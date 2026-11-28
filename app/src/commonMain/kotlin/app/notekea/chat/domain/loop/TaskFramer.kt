@@ -29,8 +29,7 @@ class TaskFramer(
 
         val reply = asking.countOf(
             task = task,
-            memory = memory,
-            today = today
+            memory = memory
         ) ?: return null
 
         val (targets, reason) = when (reply.count) {
@@ -41,7 +40,7 @@ class TaskFramer(
 
             FrameCount.SEVERAL ->
                 asking
-                    .severalOf(task, candidates, memory, today)
+                    .severalOf(task, candidates, memory)
                     ?.let { several ->
                         targetsOf(several) to FrameReason.NONE
                     }
