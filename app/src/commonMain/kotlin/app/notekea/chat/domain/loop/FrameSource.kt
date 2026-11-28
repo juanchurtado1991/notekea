@@ -16,6 +16,7 @@ fun interface FrameSource {
         notes: Collection<NoteEntry>,
         memory: List<MemoryLine>,
         isChange: Boolean,
-        openNote: RelativePath?
+        openNote: RelativePath?,
+        today: String?
     ): TaskFrame?
 }

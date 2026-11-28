@@ -169,7 +169,8 @@ class FrameEvalChatModelTest {
                                     memory = relevant,
                                     kind = route.kind,
                                     frames = frames,
-                                    openNote = null
+                                    openNote = null,
+                                    today = AgentEvalSetup.contextOf(notes = notes).today
                                 )
                             }
 

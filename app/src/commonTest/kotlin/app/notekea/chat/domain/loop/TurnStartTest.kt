@@ -77,7 +77,7 @@ class TurnStartTest {
         runTest {
             val asked = mutableListOf<Boolean>()
 
-            val frames = FrameSource { _, _, _, _, isChange, _ ->
+            val frames = FrameSource { _, _, _, _, isChange, _, _ ->
                 asked += isChange
                 null
             }
@@ -90,7 +90,8 @@ class TurnStartTest {
                     memory = emptyList(),
                     kind = kind,
                     frames = frames,
-                    openNote = null
+                    openNote = null,
+                    today = "2026-11-14"
                 )
             }
 

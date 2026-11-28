@@ -49,7 +49,7 @@ class MemoryTurnTest {
                 )
             )
         ),
-        frames = FrameSource { _, _, _, memory, _, _ ->
+        frames = FrameSource { _, _, _, memory, _, _, _ ->
             if (memory.isEmpty()) open else settled
         }
     )

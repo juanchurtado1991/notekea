@@ -89,7 +89,7 @@ class OtherTargetsTest {
                 )
             )
         ),
-        frames = FrameSource { _, _, _, _, _, _ -> frame }
+        frames = FrameSource { _, _, _, _, _, _, _ -> frame }
     )(
         task = task,
         vaultPath = VAULT,

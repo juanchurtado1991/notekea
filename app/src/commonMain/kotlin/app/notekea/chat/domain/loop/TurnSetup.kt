@@ -55,6 +55,7 @@ internal object TurnSetup {
         notes: Collection<NoteEntry>,
         memory: List<MemoryLine>,
         kind: WorkKind,
+        today: String,
         frames: FrameSource?,
         openNote: RelativePath?
     ): TaskFrame? = frames
@@ -64,7 +65,8 @@ internal object TurnSetup {
             notes = notes,
             memory = memory,
             openNote = openNote,
-            isChange = kind == WorkKind.ORGANIZE || kind == WorkKind.WRITE
+            isChange = kind == WorkKind.ORGANIZE || kind == WorkKind.WRITE,
+            today = today
         )
 
     /** The memory's lines that bear on [task]: those the frame's model and the loop's model are given. */

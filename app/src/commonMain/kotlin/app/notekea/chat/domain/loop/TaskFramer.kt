@@ -22,24 +22,29 @@ class TaskFramer(
         task: String,
         candidates: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>,
-        isChange: Boolean = false
+        isChange: Boolean = false,
+        today: String? = null
     ): TaskFrame? {
         if (candidates.isEmpty()) return null
 
         val reply = asking.countOf(
             task = task,
-            memory = memory
+            memory = memory,
+            today = today
         ) ?: return null
 
         val (targets, reason) = when (reply.count) {
             FrameCount.ONE -> {
                 val asked = reply.copy(isItem = reply.isItem && isChange)
-                oneOf(task, asked, candidates, memory)
+                oneOf(task, asked, candidates, memory, today)
             }
 
-            FrameCount.SEVERAL -> asking.severalOf(task, candidates, memory)?.let { several ->
-                targetsOf(several) to FrameReason.NONE
-            }
+            FrameCount.SEVERAL ->
+                asking
+                    .severalOf(task, candidates, memory, today)
+                    ?.let { several ->
+                        targetsOf(several) to FrameReason.NONE
+                    }
 
             else -> emptyList<FrameTarget>() to FrameReason.NONE
         } ?: return null
@@ -62,7 +67,8 @@ class TaskFramer(
         task: String,
         reply: FrameCountReply,
         candidates: List<FrameCandidates.Candidate>,
-        memory: List<MemoryLine>
+        memory: List<MemoryLine>,
+        today: String?
     ): Pair<List<FrameTarget>, FrameReason>? {
         // The set is made by the task's own words for its thing, not every word it writes: in "a property budget on
         // the garden plan", budget names the property, not the note (the loop's run of 2026-11-17).
@@ -88,7 +94,7 @@ class TaskFramer(
 
         val (fits, reason) = group
             ?.let {
-                fitsOf(task, told, it, memory) ?: return null
+                fitsOf(task, told, it, memory, today) ?: return null
             }
             ?: (emptyList<FrameCandidates.Candidate>() to FrameReason.PICK)
 
@@ -108,7 +114,7 @@ class TaskFramer(
 
         // Notes of other kinds that share a word are told apart by what the task is about: the model picks one.
         val picked = fits.singleOrNull()
-            ?: asking.pickOf(task, open.ifEmpty { candidates }, memory)
+            ?: asking.pickOf(task, open.ifEmpty { candidates }, memory, today)
             ?: return emptyList<FrameTarget>() to FrameReason.PICK
 
         // The note picked has namesakes the task's words did not find, in another language ("el presupuesto" for two
@@ -124,7 +130,7 @@ class TaskFramer(
         }
 
         val (meant, by) = if (group == null && namesakes.size > 1) {
-            val (fitting, said) = fitsOf(task, told, namesakes, memory) ?: return null
+            val (fitting, said) = fitsOf(task, told, namesakes, memory, today) ?: return null
             if (fitting.size != 1) return targetsOf(fitting.ifEmpty { namesakes }) to said
 
             fitting.single() to said
@@ -132,7 +138,7 @@ class TaskFramer(
             picked to if (fits.size == 1) reason else FrameReason.PICK
         }
 
-        return entriesOf(task, reply, meant, memory, by)
+        return entriesOf(task, reply, meant, memory, by, today)
     }
 
     // The entries of the note meant a change could be about, when its thing is an item and the note has several
@@ -143,12 +149,13 @@ class TaskFramer(
         reply: FrameCountReply,
         meant: FrameCandidates.Candidate,
         memory: List<MemoryLine>,
-        reason: FrameReason
+        reason: FrameReason,
+        today: String?
     ): Pair<List<FrameTarget>, FrameReason>? {
         // None marked is the whole note: leaving them open made the 4B ask on 99 of 319 tasks that need no
         // question (the frame alone, 2026-11-18), as it marks every entry "no" for a question about the note.
         val entries = if (reply.isItem && meant.entries.size > 1) {
-            val marked = asking.markedEntriesOf(task, meant, memory) ?: return null
+            val marked = asking.markedEntriesOf(task, meant, memory, today) ?: return null
 
             marked.singleOrNull()?.let {
                 EntryRivals.of(task, meant.path.nameWithoutExtension, it, meant.entries)
@@ -171,7 +178,8 @@ class TaskFramer(
         task: String,
         words: String,
         group: List<FrameCandidates.Candidate>,
-        memory: List<MemoryLine>
+        memory: List<MemoryLine>,
+        today: String?
     ): Pair<List<FrameCandidates.Candidate>, FrameReason>? {
         FrameGroups.settledOf(task, group)?.let {
             return listOf(it) to FrameReason.NAMES
@@ -188,7 +196,7 @@ class TaskFramer(
         val told = FrameGroups.toldOf(words, group)
         if (told.size < 2) return told.ifEmpty { group } to FrameReason.WORDS
 
-        return asking.markedNotesOf(task, told, memory)?.let {
+        return asking.markedNotesOf(task, told, memory, today)?.let {
             it to FrameReason.MARKS
         }
     }

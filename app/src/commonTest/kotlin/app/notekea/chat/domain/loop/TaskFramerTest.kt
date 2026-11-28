@@ -55,7 +55,8 @@ class TaskFramerTest {
         task: String,
         candidates: List<FrameCandidates.Candidate>,
         replies: Map<String, String>,
-        isChange: Boolean = true
+        isChange: Boolean = true,
+        today: String? = null
     ): TaskFrame? {
         engine.reply = { messages -> replies[messages.first().text].orEmpty() }
 
@@ -63,7 +64,8 @@ class TaskFramerTest {
             task = task,
             candidates = candidates,
             memory = emptyList(),
-            isChange = isChange
+            isChange = isChange,
+            today = today
         )
     }
 
@@ -251,6 +253,27 @@ class TaskFramerTest {
         assertEquals(
             expected = listOf(berger.path, novak.path),
             actual = frame?.openNotes
+        )
+    }
+
+    // The 12B's blind pool, seed 10, 2026-11-28: "add to yesterday's journal" picked the journal of the day before
+    // yesterday, as the frame was never told the day.
+    @Test
+    fun `the frame's questions say the day the request is made on`() = runTest {
+        frameOf(
+            task = "add to yesterday's journal: the board passed",
+            candidates = listOf(home, work),
+            replies = mapOf(FramePrompts.COUNT to one),
+            today = "2026-11-11"
+        )
+
+        val asked = engine
+            .generated
+            .map { it.last().text }
+
+        assertEquals(
+            expected = true,
+            actual = asked.isNotEmpty() && asked.all { "Today: 2026-11-11\nRequest:" in it }
         )
     }
 
