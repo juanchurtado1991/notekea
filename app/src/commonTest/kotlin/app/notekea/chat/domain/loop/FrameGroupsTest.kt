@@ -107,6 +107,23 @@ class FrameGroupsTest {
         )
     }
 
+    // The 12B's blind pool, seed 10, 2026-11-28: "JM's handover" was no set of Bed 3 JM and Bed 7 JM, as JM has
+    // two letters.
+    @Test
+    fun `initials the task writes make a set of the notes they name`() {
+        val three = candidate(path = "Handover/Bed 3 JM.md")
+        val seven = candidate(path = "Handover/Bed 7 JM.md")
+        val five = candidate(path = "Handover/Bed 5 RT.md")
+
+        assertEquals(
+            expected = listOf(listOf(three, seven)),
+            actual = FrameGroups.of(
+                task = "JM's handover",
+                candidates = listOf(three, seven, five)
+            )
+        )
+    }
+
     // The loop's run of 2026-11-17: "the books budget" was a set of every note in Books.
     @Test
     fun `a folder's word makes no set`() {

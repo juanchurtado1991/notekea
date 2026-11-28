@@ -33,7 +33,17 @@ internal object FrameWords {
             it.length >= NAME && it.first().isUpperCase()
         }
         .map { folded(text = it) }
-        .toSet() + codesOf(text = text)
+        .toSet() + codesOf(text = text) + initialsOf(text = text)
+
+    /** The initials [text] writes, two capitals: "JM" names Bed 3 JM and Bed 7 JM, a word of no other length. */
+    fun initialsOf(text: String): Set<String> = WORD
+        .findAll(input = text)
+        .map { it.value }
+        .filter { word ->
+            word.length == INITIALS && word.all { it.isUpperCase() }
+        }
+        .map { folded(text = it) }
+        .toSet()
 
     /** The numbers and codes [text] writes, each whole: "11:00" is not "09:00", nor "2026-038" another of 2026. */
     fun codesOf(text: String): Set<String> = CODE
@@ -79,6 +89,7 @@ internal object FrameWords {
 
     private const val LONG = 4
     private const val NAME = 3
+    private const val INITIALS = 2
     private const val INFLECTION = 2
 
     private val ACCENTS = mapOf(

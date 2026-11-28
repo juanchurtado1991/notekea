@@ -176,8 +176,11 @@ internal object FrameGroups {
 
     // The words of a note's name: what a set is made by. A folder's words made "the books budget" a set of every note
     // in Books (the loop's run of 2026-11-17).
-    private fun nameOf(candidate: FrameCandidates.Candidate): Set<String> =
-        FrameWords.of(text = candidate.path.nameWithoutExtension)
+    private fun nameOf(candidate: FrameCandidates.Candidate): Set<String> {
+        val name = candidate.path.nameWithoutExtension
+
+        return FrameWords.of(text = name) + FrameWords.initialsOf(text = name)
+    }
 
     // The words and numbers of a note's path: its name and its folders, which tell Home/Budget from Work/Budget.
     private fun titleOf(candidate: FrameCandidates.Candidate): Set<String> {
