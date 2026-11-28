@@ -71,9 +71,16 @@ internal object FrameWords {
         // An inflection, not another word: "call" is no "callouts", "note" no "Notekea" (the run of 2026-11-17).
         val isInflection = longer.length - shorter.length <= INFLECTION
 
-        return shorter.length >= LONG &&
-            isInflection &&
-            longer.startsWith(prefix = shorter)
+        // A word of three letters is the same only as its plural: "the Fraser job" is in Jobs (the 12B's blind pool,
+        // seed 10, 2026-11-28), and "car" no "card".
+        val isPlural = longer == "${shorter}s" || longer == "${shorter}es"
+
+        val isLong =
+            shorter.length >= LONG &&
+                isInflection &&
+                longer.startsWith(prefix = shorter)
+
+        return isLong || (shorter.length >= NAME && isPlural)
     }
 
     private fun folded(text: String): String = text
