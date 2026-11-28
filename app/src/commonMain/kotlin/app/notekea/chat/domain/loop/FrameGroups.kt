@@ -97,12 +97,14 @@ internal object FrameGroups {
     ): List<FrameCandidates.Candidate> {
         // What the task quotes is what it writes, not what it is about: "add 'get a first-aid certificate' to my
         // 2027 goals" was told apart by the Goals 2027 that writes certificate (the loop, 2026-11-18).
-        val words = FrameWords.of(
-            text = task.replace(
-                regex = QUOTED,
-                replacement = " "
-            )
+        val unquoted = task.replace(
+            regex = QUOTED,
+            replacement = " "
         )
+
+        // A word of three letters tells them apart too, as one note alone writes it: "the jonas with the koi" (the
+        // 12B's blind pool, seed 10, 2026-11-28); "the" or "and", which every note writes, tell none apart.
+        val words = FrameWords.of(text = unquoted) + FrameWords.shortOf(text = unquoted)
 
         return group.filter { candidate ->
             val others = group
