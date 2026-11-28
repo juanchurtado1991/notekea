@@ -268,6 +268,25 @@ class TurnVerifierTest {
             )
         }
 
+    // The 12B's blind pool, seed 10, 2026-11-28: told to ask between two notes with their titles, the model wrote
+    // the paths alone, and Personal/Mantenimiento told no one it is the van's.
+    @Test
+    fun `a question between notes shows each as the frame offered it`() = runTest {
+        frames += bothLauras.copy(labels = mapOf(lauras[0] to "People/Laura Castro (Book club)"))
+
+        script("""{"tool":"ask_user","question":"Which Laura?","options":["People/Laura Castro","People/Laura Méndez"]}""")
+
+        val asked = run(
+            task = "what is the phone of Laura?",
+            notes = notes + lauras.map { entry(path = it.value) }
+        ).last() as AgentStep.Asked
+
+        assertEquals(
+            expected = listOf("People/Laura Castro (Book club)", "People/Laura Méndez"),
+            actual = asked.options
+        )
+    }
+
     // Code review, 2026-11-15: held on the last step, the turn ran out and answered anyway, never asking.
     @Test
     fun `an answer held on the last step is followed by one call more, the question`() = runTest {

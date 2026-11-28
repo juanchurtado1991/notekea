@@ -47,6 +47,8 @@ internal class OtherTargets(
         val alike = alikeOf(target, state)
         val notes = notesOf(alike, frame, state)
 
+        notes.forEach { state.labels[it.path] = FrameCandidates.optionOf(candidate = it) }
+
         val options = notes
             .map { FrameCandidates.optionOf(candidate = it) }
             .ifEmpty { entriesOf(target, alike, frame, state) }
