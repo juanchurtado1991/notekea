@@ -257,28 +257,34 @@ class TaskFramerTest {
     }
 
     // The 12B's blind pool, seed 10, 2026-11-28: "add to yesterday's journal" picked the journal of the day before
-    // yesterday, as the frame was never told the day; told it when marking, it took "the appointment" for the next.
+    // yesterday, as the frame was never told the day; told it to mark, it took "the appointment" for the next.
     @Test
-    fun `the day the request is made on is said to pick a note, never to mark one`() = runTest {
-        frameOf(
-            task = worded,
-            candidates = listOf(kitchen, servers),
-            replies = mapOf(
-                FramePrompts.COUNT to wordedOne,
-                FramePrompts.MARK_NOTES to """{"N1":"yes","N2":"no"}"""
-            ),
-            today = "2026-11-11"
-        )
+    fun `the day the request is made on is said to pick a note, never to count or mark`() =
+        runTest {
+            frameOf(
+                task = "move the appointment to 11:00",
+                candidates = listOf(dentist),
+                replies = mapOf(
+                    FramePrompts.COUNT to appointment,
+                    FramePrompts.PICK to """{"pick":"N1"}""",
+                    FramePrompts.MARK_ENTRIES to """{"E1":"yes","E2":"no"}"""
+                ),
+                today = "2026-11-11"
+            )
 
-        val dated = engine.generated.map { asked ->
-            asked.first().text to ("Today: 2026-11-11\nRequest:" in asked.last().text)
+            val dated = engine.generated.map { asked ->
+                asked.first().text to ("Today: 2026-11-11\nRequest:" in asked.last().text)
+            }
+
+            assertEquals(
+                expected = listOf(
+                    FramePrompts.COUNT to false,
+                    FramePrompts.PICK to true,
+                    FramePrompts.MARK_ENTRIES to false
+                ),
+                actual = dated
+            )
         }
-
-        assertEquals(
-            expected = listOf(FramePrompts.COUNT to true, FramePrompts.MARK_NOTES to false),
-            actual = dated
-        )
-    }
 
     // The E4B's blind pool, seed 10, 2026-11-28: every entry of "Contrato maíz" writes maíz, and the one marked was
     // left open with the others.
