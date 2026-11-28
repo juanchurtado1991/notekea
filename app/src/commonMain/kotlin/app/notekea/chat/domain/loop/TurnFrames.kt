@@ -24,7 +24,8 @@ class TurnFrames(
         notes: Collection<NoteEntry>,
         memory: List<MemoryLine>,
         isChange: Boolean,
-        openNote: RelativePath?
+        openNote: RelativePath?,
+        today: String?
     ): TaskFrame? {
         val found = passageSearch
             .excerpts(vaultPath, notes, task)
@@ -57,7 +58,8 @@ class TurnFrames(
                 texts = texts
             ),
             memory = memory,
-            isChange = isChange
+            isChange = isChange,
+            today = today
         )
     }
 

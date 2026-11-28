@@ -110,8 +110,8 @@ class RunTurnUseCase(
             }
         } ?: notes
 
-        val frame =
-            TurnSetup.frameOf(task, vaultPath, looked, relevant, route.kind, frames, openNote)
+        val frame = TurnSetup
+            .frameOf(task, vaultPath, looked, relevant, route.kind, context.today, frames, openNote)
 
         // The vault's own web sources are trusted by definition (`docs/agent-web.md`): none were (bug hunt, E7).
         val turn = TurnSetup.contextOf(
