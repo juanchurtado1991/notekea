@@ -124,9 +124,10 @@ class FrameGroupsTest {
         )
     }
 
-    // The 12B's blind pool, seed 10, 2026-11-28: "the jonas with the koi" was left open, as koi has three letters.
+    // The 12B's blind pool, seed 10, 2026-11-28: "the jonas with the koi" was left open, as koi has three letters;
+    // taken from the whole task, "del" told one of two Presupuesto apart.
     @Test
-    fun `a word of three letters one note alone writes tells it apart, and one every note writes does not`() {
+    fun `a word of three letters of what tells the thing apart tells a note apart, one of the rest does not`() {
         fun client(
             path: String,
             words: Set<String>
@@ -147,16 +148,25 @@ class FrameGroupsTest {
             words = setOf("the", "sleeve")
         )
 
+        val group = listOf(becker, wolf)
+
         assertEquals(
-            expected = listOf(listOf(becker), emptyList()),
+            expected = listOf(listOf(becker), emptyList(), emptyList()),
             actual = listOf(
                 FrameGroups.toldOf(
                     task = "the jonas with the koi",
-                    group = listOf(becker, wolf)
+                    which = "with the koi",
+                    group = group
+                ),
+                FrameGroups.toldOf(
+                    task = "the koi of the jonas",
+                    which = "",
+                    group = group
                 ),
                 FrameGroups.toldOf(
                     task = "the jonas",
-                    group = listOf(becker, wolf)
+                    which = "",
+                    group = group
                 )
             )
         )
@@ -259,15 +269,18 @@ class FrameGroupsTest {
             actual = listOf(
                 FrameGroups.toldOf(
                     task = "the phone of Tomás from the chess club",
+                    which = "",
                     group = listOf(herrera, vargas)
                 ),
                 FrameGroups.toldOf(
                     task = "Tomás's phone",
+                    which = "",
                     group = listOf(herrera, vargas)
                 ),
                 // What it quotes is what it writes: Japan tells no Tomás apart.
                 FrameGroups.toldOf(
                     task = "add 'Japan photos' to Tomás's note",
+                    which = "",
                     group = listOf(herrera, vargas)
                 )
             )

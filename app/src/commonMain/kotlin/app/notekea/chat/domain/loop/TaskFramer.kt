@@ -93,7 +93,7 @@ class TaskFramer(
 
         val (fits, reason) = group
             ?.let {
-                fitsOf(task, told, it, memory) ?: return null
+                fitsOf(task, told, reply.which, it, memory) ?: return null
             }
             ?: (emptyList<FrameCandidates.Candidate>() to FrameReason.PICK)
 
@@ -129,7 +129,7 @@ class TaskFramer(
         }
 
         val (meant, by) = if (group == null && namesakes.size > 1) {
-            val (fitting, said) = fitsOf(task, told, namesakes, memory) ?: return null
+            val (fitting, said) = fitsOf(task, told, reply.which, namesakes, memory) ?: return null
             if (fitting.size != 1) return targetsOf(fitting.ifEmpty { namesakes }) to said
 
             fitting.single() to said
@@ -175,6 +175,7 @@ class TaskFramer(
     private suspend fun fitsOf(
         task: String,
         words: String,
+        which: String,
         group: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>
     ): Pair<List<FrameCandidates.Candidate>, FrameReason>? {
@@ -190,7 +191,7 @@ class TaskFramer(
         // several notes write words of their own is the model asked: the 4B marked one note of two Lauras "yes"
         // with nothing to tell them apart (the frame alone, 2026-11-18). Only the task's words for its thing tell
         // them apart: "call him about the March trip" told one of two Toms by a note that writes March.
-        val told = FrameGroups.toldOf(words, group)
+        val told = FrameGroups.toldOf(words, which, group)
         if (told.size < 2) return told.ifEmpty { group } to FrameReason.WORDS
 
         return asking.markedNotesOf(task, told, memory)?.let {

@@ -93,6 +93,7 @@ internal object FrameGroups {
      */
     fun toldOf(
         task: String,
+        which: String,
         group: List<FrameCandidates.Candidate>
     ): List<FrameCandidates.Candidate> {
         // What the task quotes is what it writes, not what it is about: "add 'get a first-aid certificate' to my
@@ -102,9 +103,10 @@ internal object FrameGroups {
             replacement = " "
         )
 
-        // A word of three letters tells them apart too, as one note alone writes it: "the jonas with the koi" (the
-        // 12B's blind pool, seed 10, 2026-11-28); "the" or "and", which every note writes, tell none apart.
-        val words = FrameWords.of(text = unquoted) + FrameWords.shortOf(text = unquoted)
+        // A word of three letters [which] writes, what the task says tells it apart, does too: "the jonas with the
+        // koi" (the 12B's blind pool, seed 10, 2026-11-28). Not every word of the task: "del" told one of two
+        // Presupuesto apart in "sube el arriendo del presupuesto".
+        val words = FrameWords.of(text = unquoted) + FrameWords.shortOf(text = which)
 
         return group.filter { candidate ->
             val others = group
