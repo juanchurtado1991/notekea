@@ -54,15 +54,14 @@ internal class FrameQuestions(
     suspend fun markedNotesOf(
         task: String,
         group: List<FrameCandidates.Candidate>,
-        memory: List<MemoryLine>,
-        today: String?
+        memory: List<MemoryLine>
     ): List<FrameCandidates.Candidate>? {
         val shown = FrameShown(
             notes = group.take(n = MOST_MARKED),
             extra = emptyList()
         )
 
-        val fields = marked(FramePrompts.MARK_NOTES, task, memory, shown, today) ?: return null
+        val fields = marked(FramePrompts.MARK_NOTES, task, memory, shown) ?: return null
 
         return shown.markedNotesOf(fields = fields)
     }
@@ -88,8 +87,7 @@ internal class FrameQuestions(
     suspend fun markedEntriesOf(
         task: String,
         note: FrameCandidates.Candidate,
-        memory: List<MemoryLine>,
-        today: String?
+        memory: List<MemoryLine>
     ): List<String>? {
         val shown = FrameShown(
             notes = listOf(note),
@@ -97,7 +95,7 @@ internal class FrameQuestions(
             entries = note.entries.take(n = MOST_MARKED)
         )
 
-        val fields = marked(FramePrompts.MARK_ENTRIES, task, memory, shown, today) ?: return null
+        val fields = marked(FramePrompts.MARK_ENTRIES, task, memory, shown) ?: return null
 
         return shown.markedEntriesOf(fields = fields)
     }
@@ -142,11 +140,10 @@ internal class FrameQuestions(
         system: String,
         task: String,
         memory: List<MemoryLine>,
-        shown: FrameShown,
-        today: String?
+        shown: FrameShown
     ): Map<String, String>? = asked(
         system = system,
-        user = "${remembered(memory = memory)}${shown.text}\n\n${dated(today = today)}Request: $task",
+        user = "${remembered(memory = memory)}${shown.text}\n\nRequest: $task",
         schema = shown.marksSchema(),
         tokens = TOKENS + MARK_TOKENS * MOST_MARKED
     )
@@ -183,7 +180,8 @@ internal class FrameQuestions(
         return modelJson.fields(json = json)
     }
 
-    // The day the request is made on, so "yesterday's journal" or "Monday's meeting" names a note.
+    // The day the request is made on, so "yesterday's journal" names a note: only to pick notes, never to mark
+    // entries, where the 12B took the next appointment after it for "the appointment" (blind pool, 2026-11-28).
     private fun dated(today: String?): String = today?.let { "Today: $it\n" }.orEmpty()
 
     private fun remembered(memory: List<MemoryLine>): String = memory

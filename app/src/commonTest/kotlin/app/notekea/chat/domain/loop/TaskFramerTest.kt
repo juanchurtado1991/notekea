@@ -257,23 +257,26 @@ class TaskFramerTest {
     }
 
     // The 12B's blind pool, seed 10, 2026-11-28: "add to yesterday's journal" picked the journal of the day before
-    // yesterday, as the frame was never told the day.
+    // yesterday, as the frame was never told the day; told it when marking, it took "the appointment" for the next.
     @Test
-    fun `the frame's questions say the day the request is made on`() = runTest {
+    fun `the day the request is made on is said to pick a note, never to mark one`() = runTest {
         frameOf(
-            task = "add to yesterday's journal: the board passed",
-            candidates = listOf(home, work),
-            replies = mapOf(FramePrompts.COUNT to one),
+            task = worded,
+            candidates = listOf(kitchen, servers),
+            replies = mapOf(
+                FramePrompts.COUNT to wordedOne,
+                FramePrompts.MARK_NOTES to """{"N1":"yes","N2":"no"}"""
+            ),
             today = "2026-11-11"
         )
 
-        val asked = engine
-            .generated
-            .map { it.last().text }
+        val dated = engine.generated.map { asked ->
+            asked.first().text to ("Today: 2026-11-11\nRequest:" in asked.last().text)
+        }
 
         assertEquals(
-            expected = true,
-            actual = asked.isNotEmpty() && asked.all { "Today: 2026-11-11\nRequest:" in it }
+            expected = listOf(FramePrompts.COUNT to true, FramePrompts.MARK_NOTES to false),
+            actual = dated
         )
     }
 
