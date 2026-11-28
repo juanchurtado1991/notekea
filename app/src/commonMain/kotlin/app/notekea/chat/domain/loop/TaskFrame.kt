@@ -12,7 +12,9 @@ data class TaskFrame(
     val count: FrameCount,
     val candidates: List<RelativePath>,
     val words: String? = null,
-    val reason: FrameReason = FrameReason.NONE
+    val reason: FrameReason = FrameReason.NONE,
+    // How each note is offered to choose, by its path: with its title when that tells it apart.
+    val labels: Map<RelativePath, String> = emptyMap()
 ) {
     val notes: List<RelativePath> = targets.map { it.note }.distinct()
 
@@ -46,7 +48,9 @@ data class TaskFrame(
     val isSeveral: Boolean = count == FrameCount.SEVERAL || count == FrameCount.EVERY
 
     /** What the person chooses between when [isOpen]: the notes by their paths, or the entries as written. */
-    val options: List<String> = openNotes.map { it.bare() }.ifEmpty { openEntries }
+    val options: List<String> = openNotes.map {
+        labels[it] ?: it.bare()
+    }.ifEmpty { openEntries }
 
     /** The other notes shown for the task, which it does not mean: a change or an answer from one is held back. */
     val others: List<RelativePath> = candidates.filter {

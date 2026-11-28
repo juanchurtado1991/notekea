@@ -49,7 +49,10 @@ class TaskFramer(
             count = reply.count,
             candidates = candidates.map { it.path },
             words = reply.words,
-            reason = reason
+            reason = reason,
+            labels = candidates.associate {
+                it.path to FrameCandidates.optionOf(candidate = it)
+            }
         )
     }
 

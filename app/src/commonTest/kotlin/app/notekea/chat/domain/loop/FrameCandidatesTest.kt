@@ -32,6 +32,37 @@ class FrameCandidatesTest {
         )
         .map { it.value }
 
+    // The 12B's blind pool, seed 10, 2026-11-28: asked between Personal/Mantenimiento and Taller/Mantenimiento, no
+    // one could tell which was the van's.
+    @Test
+    fun `a note is offered with its title when the title says what its name does not`() {
+        fun option(
+            path: String,
+            title: String
+        ) = FrameCandidates.optionOf(
+            candidate = FrameCandidates.Candidate(
+                path = RelativePath(value = path),
+                gist = "",
+                entries = emptyList(),
+                title = title
+            )
+        )
+
+        assertEquals(
+            expected = listOf("Taller/Mantenimiento (Mantenimiento de máquinas)", "Personal/Mantenimiento"),
+            actual = listOf(
+                option(
+                    path = "Taller/Mantenimiento.md",
+                    title = "# Mantenimiento de máquinas"
+                ),
+                option(
+                    path = "Personal/Mantenimiento.md",
+                    title = "# Mantenimiento"
+                )
+            )
+        )
+    }
+
     @Test
     fun `notes named by a word of the task are shown with every note of the same name`() {
         assertEquals(

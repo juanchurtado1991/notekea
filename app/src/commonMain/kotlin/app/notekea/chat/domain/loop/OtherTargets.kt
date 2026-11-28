@@ -48,7 +48,7 @@ internal class OtherTargets(
         val notes = notesOf(alike, frame, state)
 
         val options = notes
-            .map { it.bare() }
+            .map { FrameCandidates.optionOf(candidate = it) }
             .ifEmpty { entriesOf(target, alike, frame, state) }
 
         if (options.size < 2) return null
@@ -115,7 +115,7 @@ internal class OtherTargets(
         alike: List<NoteEntry>,
         frame: TaskFrame,
         state: TurnState
-    ): List<RelativePath> {
+    ): List<FrameCandidates.Candidate> {
         if (alike.size !in 2..MOST_NOTES) return emptyList()
 
         val texts = vaultGuide.textsOf(
@@ -142,7 +142,6 @@ internal class OtherTargets(
         return asking
             .markedNotesOf(state.task, group, state.memory)
             .orEmpty()
-            .map { it.path }
     }
 
     // The entries the request could be about, marked by the model: those of the changed line's section, or, when
