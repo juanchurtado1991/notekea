@@ -18,4 +18,30 @@ class FrameWordsTest {
             )
         )
     }
+
+    // The 12B's blind pool, seed 10, 2026-11-28: "the Fraser job" was not told to be the one in Jobs.
+    @Test
+    fun `a word of three letters is the same as its plural, and no other word it starts`() {
+        assertEquals(
+            expected = listOf(true, true, false, false),
+            actual = listOf(
+                FrameWords.isSame(
+                    one = "job",
+                    other = "jobs"
+                ),
+                FrameWords.isSame(
+                    one = "mes",
+                    other = "meses"
+                ),
+                FrameWords.isSame(
+                    one = "car",
+                    other = "card"
+                ),
+                FrameWords.isSame(
+                    one = "lab",
+                    other = "label"
+                )
+            )
+        )
+    }
 }
