@@ -49,7 +49,8 @@ enum class WorkKind(
     HELP(
         written = "help",
         description = "how to use Notekea itself, or what the chat can do: where a feature is, a shortcut, how " +
-            "do I do something in the app (a question, never done for them).",
+            "do I do something in the app (a question, never done for them). Never a question about the person's " +
+            "own life, work or things: their notes hold that, and it is ask.",
         isReply = true
     ),
     OVERVIEW(
