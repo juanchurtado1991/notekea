@@ -232,6 +232,28 @@ class TaskFramerTest {
             )
         }
 
+    // The 12B's blind pool, seed 10, 2026-11-28: "add a task to give Anna back her ladder" gave "a task" as its words
+    // and Anna as which, and no set of the two Annas was made.
+    @Test
+    fun `words that make no set leave the set to what tells the thing apart`() = runTest {
+        val berger = candidate(path = "Residents/Anna Berger.md")
+        val novak = candidate(path = "Residents/Anna Novak.md")
+
+        val frame = frameOf(
+            task = "add a task to give Anna back her ladder",
+            candidates = listOf(berger, novak),
+            replies = mapOf(
+                FramePrompts.COUNT to
+                    """{"count":"one","words":"a task","which":"to give Anna back her ladder","thing":"new"}"""
+            )
+        )
+
+        assertEquals(
+            expected = listOf(berger.path, novak.path),
+            actual = frame?.openNotes
+        )
+    }
+
     // The E4B's blind pool, seed 10, 2026-11-28: every entry of "Contrato maíz" writes maíz, and the one marked was
     // left open with the others.
     @Test

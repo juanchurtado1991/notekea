@@ -68,11 +68,19 @@ class TaskFramer(
         // What tells it from another of its kind is no word of its name: "Rita, the one from the book club".
         val told = "$words ${reply.which}"
 
+        // Words that make no set leave it to what tells the thing apart: "add a task to give Anna back her ladder"
+        // gave the task as its words and Anna as which (the 12B's blind pool, seed 10, 2026-11-28).
         val group = FrameGroups
             .of(
                 task = words,
                 candidates = candidates
             )
+            .ifEmpty {
+                FrameGroups.of(
+                    task = told,
+                    candidates = candidates
+                )
+            }
             .firstOrNull()
 
         val (fits, reason) = group
