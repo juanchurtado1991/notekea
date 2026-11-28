@@ -21,15 +21,14 @@ internal class FrameQuestions(
     /** How many things [task] means, its own words for them, and whether the thing is an item inside a note. */
     suspend fun countOf(
         task: String,
-        memory: List<MemoryLine>,
-        today: String?
+        memory: List<MemoryLine>
     ): FrameCountReply? {
         val counts = FrameCount.entries.joinToString(separator = ",") { "\"${it.written}\"" }
         val things = "\"${FramePrompts.NOTE}\",\"${FramePrompts.ITEM}\",\"${FramePrompts.NEW}\""
 
         val fields = asked(
             system = FramePrompts.COUNT,
-            user = "${remembered(memory = memory)}${dated(today = today)}Request: $task",
+            user = "${remembered(memory = memory)}Request: $task",
             schema = "{\"type\":\"object\",\"properties\":{\"$COUNT\":{\"enum\":[$counts]}," +
                 "\"$WORDS\":{\"type\":\"string\"},\"$WHICH\":{\"type\":\"string\"},\"$THING\":{\"enum\":[$things]}}," +
                 "\"required\":[\"$COUNT\",\"$WORDS\",\"$WHICH\",\"$THING\"]}"
@@ -104,8 +103,7 @@ internal class FrameQuestions(
     suspend fun severalOf(
         task: String,
         candidates: List<FrameCandidates.Candidate>,
-        memory: List<MemoryLine>,
-        today: String?
+        memory: List<MemoryLine>
     ): List<FrameCandidates.Candidate>? {
         val shown = FrameShown(
             notes = candidates,
@@ -114,7 +112,7 @@ internal class FrameQuestions(
 
         val fields = asked(
             system = FramePrompts.SEVERAL,
-            user = "${remembered(memory = memory)}${shown.text}\n\n${dated(today = today)}Request: $task",
+            user = "${remembered(memory = memory)}${shown.text}\n\nRequest: $task",
             schema = shown.listSchema()
         ) ?: return null
 
@@ -180,8 +178,9 @@ internal class FrameQuestions(
         return modelJson.fields(json = json)
     }
 
-    // The day the request is made on, so "yesterday's journal" names a note: only to pick notes, never to mark
-    // entries, where the 12B took the next appointment after it for "the appointment" (blind pool, 2026-11-28).
+    // The day the request is made on, so "yesterday's journal" names a note: only to pick one. Told it to mark
+    // entries the 12B took the next appointment for "the appointment", and to count it read "so far" as every
+    // (blind pool, seed 10, 2026-11-28).
     private fun dated(today: String?): String = today?.let { "Today: $it\n" }.orEmpty()
 
     private fun remembered(memory: List<MemoryLine>): String = memory
