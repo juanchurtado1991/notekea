@@ -47,6 +47,31 @@ internal object FrameCandidates {
         )
     }
 
+    /** How [candidate] is offered to choose: its path, with its title when that says what its name does not. */
+    fun optionOf(candidate: Candidate): String {
+        val path = candidate.path.bare()
+
+        val title = candidate
+            .title
+            .removePrefix(prefix = "# ")
+            .trim()
+
+        val named = FrameWords.of(text = candidate.path.nameWithoutExtension)
+
+        // Personal/Mantenimiento and Taller/Mantenimiento tell no one which is the van's (the 12B's blind pool,
+        // seed 10, 2026-11-28).
+        val says = FrameWords.of(text = title).any { word ->
+            named.none {
+                FrameWords.isSame(
+                    one = it,
+                    other = word
+                )
+            }
+        }
+
+        return if (says) "$path ($title)" else path
+    }
+
     // The lines of [text] that write a word of [task], headings left out: what tells a note apart from its namesake.
     private fun linesOf(
         task: String,
