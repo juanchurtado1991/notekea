@@ -142,7 +142,7 @@ internal class OtherTargets(
         if (isNamed) return emptyList()
 
         return asking
-            .markedNotesOf(state.task, group, state.memory, state.turn.today?.iso)
+            .markedNotesOf(state.task, group, state.memory)
             .orEmpty()
     }
 
@@ -192,7 +192,7 @@ internal class OtherTargets(
         )
 
         val marked = asking
-            .markedEntriesOf(state.task, note, state.memory, state.turn.today?.iso)
+            .markedEntriesOf(state.task, note, state.memory)
             .orEmpty()
 
         if (marked.size < 2) return emptyList()
