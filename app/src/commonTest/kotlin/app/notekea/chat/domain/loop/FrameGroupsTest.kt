@@ -124,6 +124,44 @@ class FrameGroupsTest {
         )
     }
 
+    // The 12B's blind pool, seed 10, 2026-11-28: "the jonas with the koi" was left open, as koi has three letters.
+    @Test
+    fun `a word of three letters one note alone writes tells it apart, and one every note writes does not`() {
+        fun client(
+            path: String,
+            words: Set<String>
+        ) = FrameCandidates.Candidate(
+            path = RelativePath(value = path),
+            gist = "",
+            entries = emptyList(),
+            words = words
+        )
+
+        val becker = client(
+            path = "Clients/Jonas Becker.md",
+            words = setOf("the", "koi", "back")
+        )
+
+        val wolf = client(
+            path = "Clients/Jonas Wolf.md",
+            words = setOf("the", "sleeve")
+        )
+
+        assertEquals(
+            expected = listOf(listOf(becker), emptyList()),
+            actual = listOf(
+                FrameGroups.toldOf(
+                    task = "the jonas with the koi",
+                    group = listOf(becker, wolf)
+                ),
+                FrameGroups.toldOf(
+                    task = "the jonas",
+                    group = listOf(becker, wolf)
+                )
+            )
+        )
+    }
+
     // The loop's run of 2026-11-17: "the books budget" was a set of every note in Books.
     @Test
     fun `a folder's word makes no set`() {
