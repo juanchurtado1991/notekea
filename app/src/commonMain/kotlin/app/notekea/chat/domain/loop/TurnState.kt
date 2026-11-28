@@ -6,6 +6,7 @@ import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.memory.domain.MemoryLine
+import app.notekea.core.notes.domain.RelativePath
 
 /**
  * One turn of the loop as it goes, held inside [RunTurnUseCase]'s flow and nowhere else: what its calls gave back
@@ -44,6 +45,9 @@ internal class TurnState(
     val withheld = mutableListOf<String>()
 
     val dropped: Int get() = drops.lastOrNull() ?: 0
+
+    // How each note shown to choose is offered, by its path: with its title when that tells it apart.
+    val labels = mutableMapOf<RelativePath, String>()
 
     // What the turn was told once, so it is not told again: that it proposed with nothing added.
     val told = mutableSetOf<String>()
