@@ -49,7 +49,14 @@ internal class TurnEnd(
         return when (tool.name) {
             AskUserTool.NAME -> AgentStep.Asked(
                 question = call.text(name = AskUserTool.QUESTION),
-                options = AskUserTool.optionsOf(call = call),
+                options = AskUserTool
+                    .optionsOf(call = call)
+                    .map {
+                        optionOf(
+                            option = it,
+                            state = state
+                        )
+                    },
                 remembering = state.frame?.rememberingOf(task = state.task)
             )
 
@@ -79,6 +86,20 @@ internal class TurnEnd(
                 )
             }
         }
+    }
+
+    // An option that names a note shown to choose, as it was shown: the model copies the paths alone, and
+    // Personal/Mantenimiento told no one it is the van's (the 12B's blind pool, seed 10, 2026-11-28).
+    private fun optionOf(
+        option: String,
+        state: TurnState
+    ): String {
+        val path = state.turn.noteNamed(name = option) ?: return option
+
+        return state.labels[path] ?: state
+            .frame
+            ?.labels
+            ?.get(path) ?: option
     }
 
     /**
