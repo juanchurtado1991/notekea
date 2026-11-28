@@ -39,7 +39,7 @@ internal object FrameCandidates {
                 task = task,
                 text = text
             ),
-            words = FrameWords.of(text = text),
+            words = FrameWords.of(text = text) + FrameWords.shortOf(text = text),
             title = text
                 .lineSequence()
                 .firstOrNull { it.startsWith(prefix = "# ") }
