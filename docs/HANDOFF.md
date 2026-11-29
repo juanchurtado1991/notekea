@@ -3,7 +3,11 @@
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
 
-Last updated: 2026-11-27 (**the chat is one loop** for every request, on every model and every scope: the modes,
+Last updated: 2026-11-29 (**the blind pool reached every target** on PR #146: E2B 66.97 %, E4B 82.92 %, 12B 90.66 %
+of 439 tasks, seed 10, commit `df91a9e7`; what changed and what was tried is `docs/gemma-plan.md`, section 9; the
+E2B is only a regression guard now, by the developer's decision; next: another seed and the sealed exams for the
+final number, then the study cards' leftovers in the same PR — the judge asking that a card name its subject,
+answers held to their sentence, and cover); before that 2026-11-27 (**the chat is one loop** for every request, on every model and every scope: the modes,
 their menu, the loop's setting, the planner, the question agent, today's agent and the 3.2 answer are gone, and the
 loop does what only they did (pasted text to notes, the untagged and broken-link lists, found tables, the clip's
 question and progress, cards of several notes, a note or folder as scope, sources, the answer as it is written):
