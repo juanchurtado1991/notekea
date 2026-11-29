@@ -8,5 +8,6 @@ internal data class FrameCountReply(
     val count: FrameCount,
     val words: String,
     val which: String,
-    val isItem: Boolean
+    val isItem: Boolean,
+    val isNew: Boolean = false
 )
