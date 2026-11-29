@@ -25,6 +25,15 @@ internal object FrameWords {
         .map { folded(text = it) }
         .toSet()
 
+    /** The words [text] joins with hyphens, whole and folded: "e-bike" is no "bike". */
+    fun compoundsOf(text: String): Set<String> = CODE
+        .findAll(input = text)
+        .map { folded(text = it.value) }
+        .filter { word ->
+            '-' in word && word.all { it.isLetter() || it == '-' }
+        }
+        .toSet()
+
     /** The full names [text] writes: two words or more in a row, each with a capital ("Isabella Cruz"), folded. */
     fun fullNamesOf(text: String): List<List<String>> = FULL_NAME
         .findAll(input = text)
