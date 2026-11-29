@@ -98,7 +98,7 @@ class ChangeLineTool(
         }
 
         val new = (said - meaning.toSet()).firstOrNull() ?: said.firstOrNull {
-            plainOf(line = it) != plainOf(line = found.line)
+            !isAsWritten(it, found.line)
         }
 
         return changed(
@@ -177,7 +177,9 @@ class ChangeLineTool(
             )
         }
 
-        val isSame = written == null || plainOf(line = written) == plainOf(line = old)
+        // Its marks are no change, its box is: "- [ ] Restock gloves" ticked was refused as reading so already, three
+        // times (the 12B's blind pool, seed 10, 2026-11-28).
+        val isSame = written == null || isAsWritten(written = written, old = old)
 
         if (written == null || isSame) {
             return ToolResult(
@@ -227,9 +229,28 @@ class ChangeLineTool(
             .ifEmpty { "(none)" }
     }
 
+    // Whether [written] says what [old] does: the same text, and its task box, if any, ticked alike.
+    private fun isAsWritten(
+        written: String,
+        old: String
+    ): Boolean {
+        val isSameText = plainOf(line = written) == plainOf(line = old)
+
+        return isSameText && boxOf(line = written) == boxOf(line = old)
+    }
+
+    // The task box [line] is written after, ticked or not, lowercase: "x", " ", or none.
+    private fun boxOf(line: String): String = BOX
+        .find(input = line)
+        ?.groupValues
+        ?.get(1)
+        ?.lowercase()
+        .orEmpty()
+
     private fun plainOf(line: String): String = TaskMatch.plain(text = LineEdit.textOf(line = line))
 
     private companion object {
+        val BOX = Regex(pattern = "^\\s*(?:[-*+]\\s+|\\d+[.)]\\s+)?\\[([ xX])]")
         const val MOST_LINES = 15
         const val WORD_CHARS = 3
     }

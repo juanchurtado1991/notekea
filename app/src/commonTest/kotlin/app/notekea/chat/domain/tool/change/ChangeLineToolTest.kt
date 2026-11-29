@@ -109,6 +109,25 @@ class ChangeLineToolTest {
             )
         }
 
+    // The 12B's blind pool, seed 10, 2026-11-28: "- [ ] Restock gloves" ticked was refused as reading so already.
+    @Test
+    fun `a task box ticked is a change, its marks alone are not`() = runTest {
+        store.texts[day] = "# Friday\n- [ ] Restock gloves in Room 1\n- [ ] Sweep the floor\n"
+
+        assertEquals(
+            expected = listOf(
+                "change_line: added.",
+                "- [ ] Restock gloves in Room 1",
+                "- [x] Restock gloves in Room 1"
+            ),
+            actual = proposed(
+                context = contextOf(),
+                line = "- [ ] Restock gloves in Room 1",
+                text = "- [x] Restock gloves in Room 1"
+            )
+        )
+    }
+
     // The loop's dev run, 2026-11-19: every time change was called with the new line first and the note's line
     // second, refused as no line, and called again until the steps ran out.
     @Test
