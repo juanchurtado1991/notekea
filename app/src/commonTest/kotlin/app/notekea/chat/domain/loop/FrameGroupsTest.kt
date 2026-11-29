@@ -172,6 +172,54 @@ class FrameGroupsTest {
         )
     }
 
+    // The 12B's blind pool, seed 10, 2026-11-28: "diésel en octubre" made a set of the two Octubre notes, though the
+    // fuel log is the note that writes diésel.
+    @Test
+    fun `a set whose notes write none of a word another note writes is not what the task is about`() {
+        fun note(
+            path: String,
+            words: Set<String>
+        ) = FrameCandidates.Candidate(
+            path = RelativePath(value = path),
+            gist = "",
+            entries = emptyList(),
+            words = words
+        )
+
+        val deliveries = note(
+            path = "Entregas/Octubre.md",
+            words = setOf("entregas", "maiz")
+        )
+
+        val payments = note(
+            path = "Pagos/Octubre.md",
+            words = setOf("pagos", "socios")
+        )
+
+        val fuel = note(
+            path = "Camioneta/Bitácora de combustible.md",
+            words = setOf("diesel", "litros")
+        )
+
+        val shown = listOf(deliveries, payments, fuel)
+
+        assertEquals(
+            expected = listOf(true, false),
+            actual = listOf(
+                FrameGroups.isElsewhere(
+                    task = "diésel en octubre",
+                    group = listOf(deliveries, payments),
+                    candidates = shown
+                ),
+                FrameGroups.isElsewhere(
+                    task = "los pagos de octubre",
+                    group = listOf(deliveries, payments),
+                    candidates = shown
+                )
+            )
+        )
+    }
+
     // The loop's run of 2026-11-17: "the books budget" was a set of every note in Books.
     @Test
     fun `a folder's word makes no set`() {
