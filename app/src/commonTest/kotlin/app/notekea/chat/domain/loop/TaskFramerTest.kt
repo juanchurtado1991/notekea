@@ -320,61 +320,6 @@ class TaskFramerTest {
         )
     }
 
-    // The 12B's blind pool, seed 10, 2026-11-29: "pasa la cita al miércoles que viene" was settled on the one cita
-    // the model marked, of three, though the task writes no word of it beyond the note's name.
-    @Test
-    fun `a dated record marked with no word of its own is open with the other dated records`() =
-        runTest {
-            val citas = candidate(
-                path = "Personal/Citas.md",
-                entries = listOf(
-                    "- 2026-11-16 09:15 · Médico de cabecera",
-                    "- 2026-11-20 12:00 · Gestoría",
-                    "- 2026-11-24 08:30 · ITV del coche"
-                )
-            )
-
-            val frame = frameOf(
-                task = "pasa la cita al miércoles que viene",
-                candidates = listOf(citas),
-                replies = mapOf(
-                    FramePrompts.COUNT to """{"count":"one","words":"la cita","which":"","thing":"item"}""",
-                    FramePrompts.PICK to """{"pick":"N1"}""",
-                    FramePrompts.MARK_ENTRIES to """{"E1":"yes","E2":"no","E3":"no"}"""
-                )
-            )
-
-            assertEquals(
-                expected = citas.entries,
-                actual = frame?.openEntries
-            )
-        }
-
-    // The 12B's blind pool, seed 10, 2026-11-29: "change the GP appointment" was open between every dated record, as
-    // GP, two letters, was no word the marked one writes.
-    @Test
-    fun `initials the task writes tell the dated record marked apart`() = runTest {
-        val appointments = candidate(
-            path = "Personal/Appointments.md",
-            entries = listOf("- 2026-11-16 09:15 · GP check-up", "- 2026-11-20 12:00 · Dentist")
-        )
-
-        val frame = frameOf(
-            task = "change the GP appointment to 17:10",
-            candidates = listOf(appointments),
-            replies = mapOf(
-                FramePrompts.COUNT to """{"count":"one","words":"the GP appointment","which":"","thing":"item"}""",
-                FramePrompts.PICK to """{"pick":"N1"}""",
-                FramePrompts.MARK_ENTRIES to """{"E1":"yes","E2":"no"}"""
-            )
-        )
-
-        assertEquals(
-            expected = appointments.entries[0],
-            actual = frame?.entry
-        )
-    }
-
     // The 12B's blind pool, seed 11, 2026-11-29: "add a task to chase Lars about his unpaid invoice" picked the Lars
     // whose note writes invoice, though the invoice is what is added, not what tells the two apart.
     @Test

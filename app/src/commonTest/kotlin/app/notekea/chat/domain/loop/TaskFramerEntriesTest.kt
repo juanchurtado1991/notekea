@@ -1,0 +1,126 @@
+package app.notekea.chat.domain.loop
+
+import app.notekea.chat.data.GhostModelJson
+import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.notes.domain.RelativePath
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** The frame's entries of dated records (`docs/agent-frame.md`): when the task's words tell none of them apart. */
+class TaskFramerEntriesTest {
+    private val engine = FakeLlmEngine()
+
+    private val framer = TaskFramer(
+        llmEngine = engine,
+        modelJson = GhostModelJson()
+    )
+
+    private fun candidate(
+        path: String,
+        entries: List<String>
+    ) = FrameCandidates.Candidate(
+        path = RelativePath(value = path),
+        gist = "",
+        entries = entries
+    )
+
+    // Each question's reply, by the prompt that asks it.
+    private suspend fun frameOf(
+        task: String,
+        candidates: List<FrameCandidates.Candidate>,
+        replies: Map<String, String>
+    ): TaskFrame? {
+        engine.reply = { messages -> replies[messages.first().text].orEmpty() }
+
+        return framer.frameOf(
+            task = task,
+            candidates = candidates,
+            memory = emptyList(),
+            isChange = true
+        )
+    }
+
+    // The 12B's blind pool, seed 10, 2026-11-29: "pasa la cita al miércoles que viene" was settled on the one cita
+    // the model marked, of three, though the task writes no word of it beyond the note's name.
+    @Test
+    fun `a dated record marked with no word of its own is open with the other dated records`() =
+        runTest {
+            val citas = candidate(
+                path = "Personal/Citas.md",
+                entries = listOf(
+                    "- 2026-11-16 09:15 · Médico de cabecera",
+                    "- 2026-11-20 12:00 · Gestoría",
+                    "- 2026-11-24 08:30 · ITV del coche"
+                )
+            )
+
+            val frame = frameOf(
+                task = "pasa la cita al miércoles que viene",
+                candidates = listOf(citas),
+                replies = mapOf(
+                    FramePrompts.COUNT to """{"count":"one","words":"la cita","which":"","thing":"item"}""",
+                    FramePrompts.PICK to """{"pick":"N1"}""",
+                    FramePrompts.MARK_ENTRIES to """{"E1":"yes","E2":"no","E3":"no"}"""
+                )
+            )
+
+            assertEquals(
+                expected = citas.entries,
+                actual = frame?.openEntries
+            )
+        }
+
+    // The 12B's blind pool, seed 10, 2026-11-29: "change the GP appointment" was open between every dated record, as
+    // GP, two letters, was no word the marked one writes.
+    @Test
+    fun `initials the task writes tell the dated record marked apart`() = runTest {
+        val appointments = candidate(
+            path = "Personal/Appointments.md",
+            entries = listOf("- 2026-11-16 09:15 · GP check-up", "- 2026-11-20 12:00 · Dentist")
+        )
+
+        val frame = frameOf(
+            task = "change the GP appointment to 17:10",
+            candidates = listOf(appointments),
+            replies = mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"the GP appointment","which":"","thing":"item"}""",
+                FramePrompts.PICK to """{"pick":"N1"}""",
+                FramePrompts.MARK_ENTRIES to """{"E1":"yes","E2":"no"}"""
+            )
+        )
+
+        assertEquals(
+            expected = appointments.entries[0],
+            actual = frame?.entry
+        )
+    }
+
+    // The 12B's blind pool, seed 11, 2026-11-29: "move the pickup to Friday" marked none of the pickups and was
+    // settled on the whole note, though it changes one of them.
+    @Test
+    fun `a change marking none of a note's dated records leaves them open`() = runTest {
+        val pickups = candidate(
+            path = "Donations/Pickups.md",
+            entries = listOf(
+                "- Fairmount Bakery — Wed 2026-11-12, 07:30",
+                "- Ostrowski Deli — Thu 2026-11-13, 09:00"
+            )
+        )
+
+        val frame = frameOf(
+            task = "move the pickup to Friday",
+            candidates = listOf(pickups),
+            replies = mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"the pickup","which":"","thing":"item"}""",
+                FramePrompts.PICK to """{"pick":"N1"}""",
+                FramePrompts.MARK_ENTRIES to """{"E1":"no","E2":"no"}"""
+            )
+        )
+
+        assertEquals(
+            expected = pickups.entries,
+            actual = frame?.openEntries
+        )
+    }
+}
