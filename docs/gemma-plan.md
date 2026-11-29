@@ -7,6 +7,9 @@ from opencode, and what changes in the product at the end. Rules for all of it: 
 
 ## 1. Where it stands
 
+On 2026-11-29 the blind pool reached every target: E2B 66.97 %, E4B 82.92 %, 12B 90.66 % (section 9). What follows
+is the starting point of 2026-11-23.
+
 Pool round 10 (439 tasks), commit `35f0260a`, the harness as tuned on Qwen. Label `gemma4-qat` in
 `~/.cache/notekea-loop-runs`; Qwen is `s68-review` on the same commit. Files: unsloth's `UD-Q4_K_XL` of Google's QAT
 weights, each checked against its SHA-256, in `~/.cache/notekea-spike/models-gemma-qat` (linked under the names the
@@ -639,3 +642,52 @@ reviews another sheet once the judge agrees.
 Fast was measured on the blind pool beside the loop (the table in "The modes measured"): the loop won on every size
 by 19 to 34 points. The developer's decision: the chat is the loop alone, no modes, no menu, no setting, and the loop
 gets every skill the app needs (`docs/agent-loop.md`, "Step 6, finished"). Deep thinking had already gone.
+
+## 9. The blind pool to its targets (2026-11-27 to 29)
+
+With one loop for every request, the goal was the blind pool alone: E2B 65 %, E4B 80 %, 12B 90 % (seed 10, 439 tasks,
+replies kept so a round differs only where the code does). Every change was read by cause on the reports, never by an
+exam's expected answer, and kept only when it held; each one has its test.
+
+| Model | 2026-11-27 evening | `df91a9e7`, 2026-11-29 | Target |
+|---|---|---|---|
+| E2B | 260 (59.2 %) | **294 (66.97 %)** | 65 % |
+| E4B | 343 (78.1 %) | **364 (82.92 %)** | 80 % |
+| 12B | 372 (84.7 %) | **398 (90.66 %)** | 90 % |
+
+By kind of task on `df91a9e7`: questions 70.2 / 88.9 / 96.5 %, changes 74.0 / 86.0 / 94.0 %, asking which
+57.4 / 74.4 / 84.5 % (E2B / E4B / 12B).
+
+Kept, by what they fix:
+
+- The loop reads before it concludes: a conclusion from search results alone, or one naming a note not read, has that
+  note read first, by the loop (`48947bc4`, `4e97f9ca`, `1cf1a548`, `ef85dd88`).
+- Figures: a tally finds a figure cited by its note's name, and a whole line given as an item counts its amount, not
+  its date (`d431e69a`, `8266b461`).
+- The frame's set of notes, by the task's own words: a proper name makes its set alone; initials name notes; a word
+  of three letters is one with its plural, and tells notes apart when it is what the task says tells the thing apart;
+  a full name the task writes picks the one note that writes it; the one note whose name writes the thing's words is
+  a set of one, unless the thing is to be added or the name is a person's; a set whose notes write none of a word
+  another note writes is no set; words that make no set leave it to what tells the thing apart (`cadfc2d7`,
+  `af412a15`, `4fd3fa66`, `4068525c`, `b461eaf9`, `deaffb86`, `f399e4c4`, `7453ec56`, `b3becd3d`, `1fcbbb6b`,
+  `bf6d00c5`, `9a8cd108`).
+- The frame's entries: an entry marked is open with those that write the same task words, the note's own name told
+  none apart; a month or a code of letters and digits the task writes keeps the entries that write it; a dated record
+  marked with no word of its own is open with the other dated records; initials are words (`d62137bc`, `b038efa3`,
+  `dc8289d6`, `cf8e57e0`, `b359400d`, `df91a9e7`).
+- Today's date is said when the frame picks a note ("yesterday's journal"), never when it counts or marks: told then,
+  the 12B took "the appointment" for the next one (`601e8aa2`, `72989b28`, `199013ef`).
+- Asking: entries left open hold back no change to the note as a whole; a change to the note whose whole name the task
+  writes is not held for other notes, though still asked between its own entries; a note to choose is offered with
+  its title when that tells it apart, also when the model copies the paths alone (`56ebbc2b`, `958a7516`, `c295750a`,
+  `1116e9fe`, `ede2f0d8`).
+- The router: help is never a question about the person's own life, work or things (`b6c6b2bd`); `change_line`
+  takes a ticked task box as a change (`2e312286`).
+
+Tried and reverted, each measured: an item held by several notes of one kind left open (E4B 75.9 %); an entry marked
+opened against every note the model chose from (12B 82.5 %, 13 lost for 1), or only the marked set's (no task moved);
+the names writing most of the words making the set (12B 87.9 %). Left as a patch the developer declined: reading
+quantifiers ("both", "los dos") by a word list.
+
+The E2B, a very small model, is only a guard now (the developer's decision): no work is aimed at it, it must stay
+above 65 % after each batch. Not yet measured: another seed and the sealed exams, the final number.
