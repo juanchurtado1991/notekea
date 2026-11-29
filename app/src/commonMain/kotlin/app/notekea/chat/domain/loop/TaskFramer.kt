@@ -78,9 +78,17 @@ class TaskFramer(
 
         val group = groupOf(words, told, reply, candidates)
 
+        // A thing to add is told apart by the names its request writes, never by what is added, which no note writes
+        // yet: "add a task to chase Lars about his unpaid invoice" picked the Lars whose note writes invoice (the 12B's
+        // blind pool, seed 11, 2026-11-29).
+        val telling =
+            if (reply.isNew) FrameWords.namesOf(text = told).joinToString(separator = " ") else told
+
+        val apart = if (reply.isNew) "" else reply.which
+
         val (fits, reason) = group
             ?.let {
-                fitsOf(task, told, reply.which, it, memory) ?: return null
+                fitsOf(task, telling, apart, it, memory) ?: return null
             }
             ?: (emptyList<FrameCandidates.Candidate>() to FrameReason.PICK)
 
@@ -116,7 +124,7 @@ class TaskFramer(
         }
 
         val (meant, by) = if (group == null && namesakes.size > 1) {
-            val (fitting, said) = fitsOf(task, told, reply.which, namesakes, memory) ?: return null
+            val (fitting, said) = fitsOf(task, telling, apart, namesakes, memory) ?: return null
             if (fitting.size != 1) return targetsOf(fitting.ifEmpty { namesakes }) to said
 
             fitting.single() to said
