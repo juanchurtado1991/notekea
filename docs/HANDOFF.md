@@ -6,7 +6,9 @@ milestone, a release candidate or the open work changes, so it never needs a con
 Last updated: 2026-11-29 (**the blind pool reached every target** on PR #146: E2B 66.97 %, E4B 82.92 %, 12B 90.66 %
 of 439 tasks, seed 10, commit `df91a9e7`; what changed and what was tried is `docs/gemma-plan.md`, section 9; the
 E2B is only a regression guard now, by the developer's decision; the sealed exams, the final number, fall about five
-points short on every size: E2B 62.16 %, E4B 77.75 %, 12B 85.55 % — what to aim for next is the developer's call;
+points short on every size: E2B 62.16 %, E4B 77.75 %, 12B 85.55 %, and **the developer decided they are the
+target**: tuning goes on over rotating unsealed seeds (seed 11: E4B 81.15 %, 12B 87.82 %), the sealed run once more at
+the end;
 then the study cards' leftovers in the same PR — the judge asking that a card name its subject,
 answers held to their sentence, and cover); before that 2026-11-27 (**the chat is one loop** for every request, on every model and every scope: the modes,
 their menu, the loop's setting, the planner, the question agent, today's agent and the 3.2 answer are gone, and the
