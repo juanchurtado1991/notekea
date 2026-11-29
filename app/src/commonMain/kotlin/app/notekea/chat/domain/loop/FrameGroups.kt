@@ -18,8 +18,8 @@ internal object FrameGroups {
     ): List<List<FrameCandidates.Candidate>> {
         // A name the task writes names its set alone: in "Chris's note", note is a word of Meeting Notes too, and
         // asked of every note the two Chris were no set (the 12B's blind pool, seed 10, 2026-11-28).
-        val named = namedOf(FrameWords.namesOf(text = task), candidates)
-            .ifEmpty { namedOf(FrameWords.of(text = task), candidates) }
+        val names = namedOf(FrameWords.namesOf(text = task), candidates)
+        val named = names.ifEmpty { namedOf(FrameWords.of(text = task), candidates) }
 
         val holding = candidates.filter { candidate ->
             named.any { isNamed(candidate, it) }
@@ -30,9 +30,10 @@ internal object FrameGroups {
         }
 
         // One name writing them all among others writing some is that note, as its name settles a set; so is the one
-        // note whose name writes them, alone: "the retreat" is Blue Mountains Retreat, not the Bookings the model
-        // picked (the 12B's blind pool, seed 10, 2026-11-28).
-        val isSet = holding.size >= 2 || isAloneSet
+        // note whose name writes the task's words, alone: "the retreat" is Blue Mountains Retreat, not the Bookings
+        // the model picked. Not a person's name: many notes are about her, as "Dr. Abernathy's letter" is in the
+        // recommendation letters, not Ruth Abernathy (the 12B's blind pool, seed 10, 2026-11-28).
+        val isSet = holding.size >= 2 || (isAloneSet && names.isEmpty())
 
         return listOf(full).filter {
             isSet && it.size in 1..MOST
