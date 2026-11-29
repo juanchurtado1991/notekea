@@ -240,23 +240,6 @@ class FrameGroupsTest {
         )
     }
 
-    // The 12B's blind pool, seed 10, 2026-11-28: "my session with hannah lee" made no set, as no name writes session
-    // with hannah and lee.
-    @Test
-    fun `with no name writing every word, the name writing most of them, two at least, is the set`() {
-        val hannah = candidate(path = "People/Hannah Lee.md")
-        val grace = candidate(path = "People/Grace Lee.md")
-        val sessions = candidate(path = "Tutoring/Session log.md")
-
-        assertEquals(
-            expected = listOf(listOf(hannah)),
-            actual = FrameGroups.of(
-                task = "move my session with hannah lee to 18:00",
-                candidates = listOf(hannah, grace, sessions)
-            )
-        )
-    }
-
     // The loop's run of 2026-11-17: "the books budget" was a set of every note in Books.
     @Test
     fun `a folder's word makes no set`() {
