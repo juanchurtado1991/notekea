@@ -165,4 +165,35 @@ class TaskFramerEntriesTest {
                 )
             )
         }
+
+    // The 12B's blind pool, seed 13, 2026-11-29: "set the status of T-1052 to waiting-supplier" opened two of its
+    // tasks, though status is a property of the note.
+    @Test
+    fun `a property the note has, named by the task, is a change to the note, none of its entries`() =
+        runTest {
+            val ticket = FrameCandidates.Candidate(
+                path = RelativePath(value = "Tickets/T-1052 Pieter Mol.md"),
+                gist = "",
+                entries = listOf("- [x] Claim sent to the supplier — 2026-11-06", "- [ ] Wait for supplier answer — 2026-11-07"),
+                properties = setOf("status", "customer")
+            )
+
+            suspend fun entries(task: String) = frameOf(
+                task = task,
+                candidates = listOf(ticket),
+                replies = mapOf(
+                    FramePrompts.COUNT to """{"count":"one","words":"T-1052","which":"","thing":"item"}""",
+                    FramePrompts.PICK to """{"pick":"N1"}""",
+                    FramePrompts.MARK_ENTRIES to """{"E1":"no","E2":"yes"}"""
+                )
+            )?.entry
+
+            assertEquals(
+                expected = listOf(null, ticket.entries[1]),
+                actual = listOf(
+                    entries(task = "set the status of T-1052 to waiting-supplier"),
+                    entries(task = "mark the supplier answer of T-1052 as done")
+                )
+            )
+        }
 }

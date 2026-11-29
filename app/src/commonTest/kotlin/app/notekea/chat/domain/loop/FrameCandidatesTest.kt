@@ -107,6 +107,20 @@ class FrameCandidatesTest {
     }
 
     @Test
+    fun `a candidate holds the keys of its frontmatter`() {
+        val shown = FrameCandidates.of(
+            task = "set the status",
+            paths = listOf(RelativePath(value = "Tickets/T-1052.md")),
+            texts = mapOf(RelativePath(value = "Tickets/T-1052.md") to "---\nstatus: open\nticket: T-1052\n---\n# T-1052\n")
+        )
+
+        assertEquals(
+            expected = setOf("status", "ticket"),
+            actual = shown.single().properties
+        )
+    }
+
+    @Test
     fun `notes named by a word of the task are shown with every note of the same name`() {
         assertEquals(
             expected = listOf(

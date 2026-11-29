@@ -150,7 +150,23 @@ class TaskFramer(
         // question (the frame alone, 2026-11-18), as it marks every entry "no" for a question about the note. A change
         // to an item of a note of dated records, though, names none of them: they stay open ("move the pickup to
         // Friday", the 12B's blind pool, seed 11, 2026-11-29); an item is only ever a change's.
-        val entries = if (reply.isItem && meant.entries.size > 1) {
+        // A property the note has, named by the task, is a change to the note, none of its entries: "set the status
+        // of T-1052" opened two of its tasks (the 12B's blind pool, seed 13, 2026-11-29).
+        val isProperty = FrameWords.of(text = task).any { word ->
+            meant.properties.any {
+                FrameWords.isSame(
+                    one = it,
+                    other = word
+                )
+            }
+        }
+
+        val isEntries =
+            reply.isItem &&
+                !isProperty &&
+                meant.entries.size > 1
+
+        val entries = if (isEntries) {
             val marked = asking.markedEntriesOf(task, meant, memory) ?: return null
             val name = meant.path.nameWithoutExtension
 
