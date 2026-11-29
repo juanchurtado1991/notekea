@@ -42,7 +42,8 @@ internal class FrameQuestions(
             count = count,
             words = fields[WORDS].orEmpty(),
             which = fields[WHICH].orEmpty(),
-            isItem = fields[THING] == FramePrompts.ITEM
+            isItem = fields[THING] == FramePrompts.ITEM,
+            isNew = fields[THING] == FramePrompts.NEW
         )
     }
 

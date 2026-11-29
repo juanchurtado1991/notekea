@@ -13,7 +13,8 @@ internal object FrameGroups {
      */
     fun of(
         task: String,
-        candidates: List<FrameCandidates.Candidate>
+        candidates: List<FrameCandidates.Candidate>,
+        isAloneSet: Boolean = true
     ): List<List<FrameCandidates.Candidate>> {
         // A name the task writes names its set alone: in "Chris's note", note is a word of Meeting Notes too, and
         // asked of every note the two Chris were no set (the 12B's blind pool, seed 10, 2026-11-28).
@@ -31,8 +32,10 @@ internal object FrameGroups {
         // One name writing them all among others writing some is that note, as its name settles a set; so is the one
         // note whose name writes them, alone: "the retreat" is Blue Mountains Retreat, not the Bookings the model
         // picked (the 12B's blind pool, seed 10, 2026-11-28).
+        val isSet = holding.size >= 2 || isAloneSet
+
         return listOf(full).filter {
-            it.size in 1..MOST
+            isSet && it.size in 1..MOST
         }
     }
 

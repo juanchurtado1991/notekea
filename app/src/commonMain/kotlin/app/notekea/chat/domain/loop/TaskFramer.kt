@@ -76,33 +76,7 @@ class TaskFramer(
         // What tells it from another of its kind is no word of its name: "Rita, the one from the book club".
         val told = "$words ${reply.which}"
 
-        // Words that make no set leave it to what tells the thing apart: "add a task to give Anna back her ladder"
-        // gave the task as its words and Anna as which (the 12B's blind pool, seed 10, 2026-11-28).
-        // A set its words make is dropped when they name another note's thing (the fuel log's diésel); the set what
-        // tells it apart makes is not, as the words named nothing ("a task" of "add a task to the workshop note").
-        val named = FrameGroups
-            .of(
-                task = words,
-                candidates = candidates
-            )
-            .firstOrNull()
-
-        val group = if (named == null) {
-            FrameGroups
-                .of(
-                    task = told,
-                    candidates = candidates
-                )
-                .firstOrNull()
-        } else {
-            named.takeUnless {
-                FrameGroups.isElsewhere(
-                    task = words,
-                    group = it,
-                    candidates = candidates
-                )
-            }
-        }
+        val group = groupOf(words, told, reply, candidates)
 
         val (fits, reason) = group
             ?.let {
@@ -183,6 +157,43 @@ class TaskFramer(
         )
 
         return listOf(target) to if (entries.isEmpty()) reason else FrameReason.ENTRY
+    }
+
+    // The set the task's words for its thing make, else the one what tells it apart makes; none when neither does.
+    // Words that make no set leave it to what tells the thing apart: "add a task to give Anna back her ladder" gave
+    // the task as its words and Anna as which (the 12B's blind pool, seed 10, 2026-11-28). A set its words make is
+    // dropped when they name another note's thing (the fuel log's diésel). A thing to add is named by what is added
+    // ("a task"), which names no note: the one note whose name writes it, Secretary tasks, is no set.
+    private fun groupOf(
+        words: String,
+        told: String,
+        reply: FrameCountReply,
+        candidates: List<FrameCandidates.Candidate>
+    ): List<FrameCandidates.Candidate>? {
+        val named = FrameGroups
+            .of(
+                task = words,
+                candidates = candidates,
+                isAloneSet = !reply.isNew
+            )
+            .firstOrNull()
+
+        return if (named == null) {
+            FrameGroups
+                .of(
+                    task = told,
+                    candidates = candidates
+                )
+                .firstOrNull()
+        } else {
+            named.takeUnless {
+                FrameGroups.isElsewhere(
+                    task = words,
+                    group = it,
+                    candidates = candidates
+                )
+            }
+        }
     }
 
     // Which of a set the task could mean: its own words first ("Laura Castro's email"), then the memory ("Laura" is
