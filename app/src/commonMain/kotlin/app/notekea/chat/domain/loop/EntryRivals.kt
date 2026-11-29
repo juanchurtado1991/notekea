@@ -125,12 +125,10 @@ internal object EntryRivals {
             .toSet()
     }
 
-    // The words of [text], its initials, its words joined by hyphens and its codes, dates and times too: "my
-    // 2026-11-28 meeting" tells that meeting apart when its line writes the day.
+    // The words of [text], its initials and its words joined by hyphens too.
     private fun allWordsOf(text: String): Set<String> = FrameWords.of(text = text) +
         FrameWords.initialsOf(text = text) +
-        FrameWords.compoundsOf(text = text) +
-        FrameWords.codesOf(text = text)
+        FrameWords.compoundsOf(text = text)
 
     // The task words [entry] writes.
     private fun writtenOf(

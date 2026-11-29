@@ -44,14 +44,6 @@ internal class OtherTargets(
         val isSaid = target == state.turn.openNote || frame.reason == FrameReason.MEMORY
         if (isSaid) return null
 
-        // Lines of the note as meant as the one changed, found by the code: no model marks them.
-        lineRivalsOf(target, frame, state)?.let {
-            return heldOn(
-                options = it,
-                state = state
-            )
-        }
-
         // A note whose whole name the task writes is the one: only its own entries can still be open.
         val alike = alikeOf(target, state).takeUnless { isWhollyNamed(target, it, state.task) }
         val notes = alike?.let { notesOf(it, frame, state) }.orEmpty()
@@ -64,43 +56,11 @@ internal class OtherTargets(
 
         if (options.size < 2) return null
 
-        return heldOn(
-            options = options,
-            state = state
-        )
-    }
-
-    // The turn held to ask between [options].
-    private fun heldOn(
-        options: List<String>,
-        state: TurnState
-    ): String {
         state.told += OPEN
         state.told += UnsettledEnd.MUST_ASK
 
         return "(Not proposed: the request could be about any of ${options.size}, and does not say which: " +
             "${options.joinToString(separator = "; ")}. Ask the person with ask_user, these as the options.)"
-    }
-
-    // The lines of [target] as meant as the one the change touches; null when fewer than two are.
-    private suspend fun lineRivalsOf(
-        target: RelativePath,
-        frame: TaskFrame,
-        state: TurnState
-    ): List<String>? {
-        val line = lineOf(changes = state.turn.work.changes) ?: return null
-        val text = textsOf(listOf(target), frame, state)[target] ?: return null
-
-        return LineRivals
-            .of(
-                task = state.task,
-                note = target,
-                line = line,
-                text = text
-            )
-            .takeIf {
-                it.size >= 2
-            }
     }
 
     // Whether [task] writes the whole name of [target], two words or more, as no other of [alike] has them all: "my
