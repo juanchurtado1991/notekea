@@ -78,25 +78,31 @@ class TaskFramer(
 
         // Words that make no set leave it to what tells the thing apart: "add a task to give Anna back her ladder"
         // gave the task as its words and Anna as which (the 12B's blind pool, seed 10, 2026-11-28).
-        val group = FrameGroups
+        // A set its words make is dropped when they name another note's thing (the fuel log's diésel); the set what
+        // tells it apart makes is not, as the words named nothing ("a task" of "add a task to the workshop note").
+        val named = FrameGroups
             .of(
                 task = words,
                 candidates = candidates
             )
-            .ifEmpty {
-                FrameGroups.of(
+            .firstOrNull()
+
+        val group = if (named == null) {
+            FrameGroups
+                .of(
                     task = told,
                     candidates = candidates
                 )
-            }
-            .firstOrNull()
-            ?.takeUnless {
+                .firstOrNull()
+        } else {
+            named.takeUnless {
                 FrameGroups.isElsewhere(
                     task = words,
                     group = it,
                     candidates = candidates
                 )
             }
+        }
 
         val (fits, reason) = group
             ?.let {
