@@ -87,6 +87,28 @@ internal object FrameGroups {
     }
 
     /**
+     * The one note of [group] that writes every word of a full name [task] writes ("Isabella Cruz … the gradebook"),
+     * when no other does. Two words with capitals, not one: "the March trip" told two Toms apart wrongly (2026-11-18).
+     */
+    fun fullNamedOf(
+        task: String,
+        group: List<FrameCandidates.Candidate>
+    ): FrameCandidates.Candidate? = FrameWords
+        .fullNamesOf(text = task)
+        .firstNotNullOfOrNull { name ->
+            group
+                .filter { candidate ->
+                    name.all {
+                        writes(
+                            candidate = candidate,
+                            word = it
+                        )
+                    }
+                }
+                .singleOrNull()
+        }
+
+    /**
      * Whether a word of [task] none of [group] writes is written by another of [candidates]: the set its name makes is
      * not what the task is about. "diésel en octubre" made a set of Entregas/Octubre and Pagos/Octubre, while the
      * fuel log writes diésel (the 12B's blind pool, seed 10, 2026-11-28).

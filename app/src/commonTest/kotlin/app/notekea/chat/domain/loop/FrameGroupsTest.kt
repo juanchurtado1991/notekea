@@ -240,6 +240,47 @@ class FrameGroupsTest {
         )
     }
 
+    // The 12B's blind pool, seed 10, 2026-11-28: "Isabella Cruz got 76 … put it in the gradebook" was open between
+    // four gradebooks, one of which lists her; a single word with a capital ("March") tells none apart.
+    @Test
+    fun `the one note writing a full name the task writes is the one meant, and a single name tells none`() {
+        fun book(
+            path: String,
+            words: Set<String>
+        ) = FrameCandidates.Candidate(
+            path = RelativePath(value = path),
+            gist = "",
+            entries = emptyList(),
+            words = words
+        )
+
+        val first = book(
+            path = "Classes/Period 1 Gradebook.md",
+            words = setOf("isabella", "march", "unit")
+        )
+
+        val third = book(
+            path = "Classes/Period 3 Gradebook.md",
+            words = setOf("isabella", "cruz", "unit")
+        )
+
+        val group = listOf(first, third)
+
+        assertEquals(
+            expected = listOf(third, null),
+            actual = listOf(
+                FrameGroups.fullNamedOf(
+                    task = "Isabella Cruz got 76 on her retake, put it in the gradebook",
+                    group = group
+                ),
+                FrameGroups.fullNamedOf(
+                    task = "the March unit test is in the gradebook",
+                    group = group
+                )
+            )
+        )
+    }
+
     // The loop's run of 2026-11-17: "the books budget" was a set of every note in Books.
     @Test
     fun `a folder's word makes no set`() {
