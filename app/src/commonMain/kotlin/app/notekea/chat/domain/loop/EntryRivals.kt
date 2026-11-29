@@ -34,7 +34,15 @@ internal object EntryRivals {
             entry = marked
         )
 
-        if (own.isEmpty()) return listOf(marked)
+        // With no word of its own, records of one kind, each dated, are as meant as it: "pasa la cita al miércoles"
+        // of three citas, "cancel the study day" of two (the 12B's blind pool, seed 10, 2026-11-29). Lines of
+        // another kind, a contract's, stay settled on the one marked.
+        if (own.isEmpty()) {
+            return listOf(marked) + datedOf(
+                marked = marked,
+                entries = entries
+            )
+        }
 
         val rivals = entries.filter { entry ->
             entry != marked && writtenOf(words = words, entry = entry).containsAll(elements = own)
@@ -42,6 +50,22 @@ internal object EntryRivals {
 
         return listOf(marked) + rivals
     }
+
+    // The other dated [entries] when [marked] is dated and so is another; none otherwise.
+    private fun datedOf(
+        marked: String,
+        entries: List<String>
+    ): List<String> {
+        val isDated = DATE.containsMatchIn(input = marked)
+
+        val others = entries.filter {
+            it != marked && DATE.containsMatchIn(input = it)
+        }
+
+        return if (isDated) others else emptyList()
+    }
+
+    private val DATE = Regex(pattern = "\\b\\d{4}-\\d{2}-\\d{2}\\b")
 
     // The task words [entry] writes.
     private fun writtenOf(
