@@ -10,6 +10,7 @@ import app.notekea.core.notes.domain.TextFolder
 internal object DatePhrases {
     private const val WEEK = 7L
     private val ISO = Regex(pattern = "(\\d{4})-(\\d{1,2})-(\\d{1,2})")
+    private val WORDS = Regex(pattern = "\\p{L}+")
     private val AHEAD = Regex(pattern = "(?:in|en|dentro de) (\\d+) ([a-z]+)")
     private val BACK = Regex(pattern = "(\\d+) ([a-z]+) ago|hace (\\d+) ([a-z]+)")
     private val WEEKDAYS = listOf(
@@ -121,6 +122,27 @@ internal object DatePhrases {
     }
 
     /** [date] as `2026-11-20 (Friday)`. */
+
+    // The months [text] names by their word, in English or Spanish ("the december session"), January as 1.
+    fun monthsOf(text: String): Set<Int> {
+        val words = WORDS
+            .findAll(input = TextFolder.fold(text = text))
+            .map { it.value }
+            .toSet()
+
+        return MONTHS
+            .indices
+            .filter { index ->
+                MONTHS[index].any {
+                    it in words
+                }
+            }
+            .map {
+                it + 1
+            }
+            .toSet()
+    }
+
     fun written(date: CalendarDate): String = "${date.iso} (${NAMES[date.dayOfWeek - 1]})"
 
     // A span before or after a written day: "una semana antes de 2026-04-03" was answered 2026-04-03 itself (the

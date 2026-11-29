@@ -168,9 +168,11 @@ class TaskFramer(
         val entries = if (reply.isItem && meant.entries.size > 1) {
             val marked = asking.markedEntriesOf(task, meant, memory) ?: return null
 
-            marked.singleOrNull()?.let {
+            val open = marked.singleOrNull()?.let {
                 EntryRivals.of(task, meant.path.nameWithoutExtension, it, meant.entries)
             } ?: marked
+
+            DatedEntries.of(task, open)
         } else {
             emptyList()
         }
