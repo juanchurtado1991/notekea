@@ -90,6 +90,13 @@ class TaskFramer(
                 )
             }
             .firstOrNull()
+            ?.takeUnless {
+                FrameGroups.isElsewhere(
+                    task = words,
+                    group = it,
+                    candidates = candidates
+                )
+            }
 
         val (fits, reason) = group
             ?.let {

@@ -87,6 +87,48 @@ internal object FrameGroups {
     }
 
     /**
+     * Whether a word of [task] none of [group] writes is written by another of [candidates]: the set its name makes is
+     * not what the task is about. "diésel en octubre" made a set of Entregas/Octubre and Pagos/Octubre, while the
+     * fuel log writes diésel (the 12B's blind pool, seed 10, 2026-11-28).
+     */
+    fun isElsewhere(
+        task: String,
+        group: List<FrameCandidates.Candidate>,
+        candidates: List<FrameCandidates.Candidate>
+    ): Boolean {
+        val others = candidates.filter {
+            it !in group
+        }
+
+        return FrameWords.of(text = task).any { word ->
+            val isInGroup = group.any {
+                writes(
+                    candidate = it,
+                    word = word
+                )
+            }
+
+            !isInGroup && others.any {
+                writes(
+                    candidate = it,
+                    word = word
+                )
+            }
+        }
+    }
+
+    // Whether [candidate] writes [word], in its text or its path.
+    private fun writes(
+        candidate: FrameCandidates.Candidate,
+        word: String
+    ): Boolean = wordsOf(candidate = candidate).any {
+        FrameWords.isSame(
+            one = it,
+            other = word
+        )
+    }
+
+    /**
      * The notes of [group] that write a word of [task] no other note of the group writes (`docs/loop-goal-plan.md`,
      * step 2.2): "Tomás from the chess club" for the Tomás whose note says chess. One is the note meant, none says
      * nothing tells them apart, several leave it to the model.
