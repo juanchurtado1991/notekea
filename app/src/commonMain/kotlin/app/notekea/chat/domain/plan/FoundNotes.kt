@@ -7,5 +7,7 @@ data class FoundNotes(
     val query: String? = null,
     val isTasks: Boolean = false,
     // The tasks' period ("overdue"), so an answer from them knows what they are.
-    val period: String? = null
+    val period: String? = null,
+    // When a query found nothing: the properties the notes its folder or tag chose do have, most written first.
+    val nearby: List<String> = emptyList()
 )
