@@ -115,7 +115,26 @@ internal object FrameCandidates {
             }
         }
 
-        val picked = (first + named + found)
+        // The notes a name the task writes names come first: "add to Callum's note … office hours" named a dozen
+        // notes by note and hours, and the second Callum was cut (the 12B's blind pool, seed 12, 2026-11-29).
+        val names = FrameWords
+            .namesOf(text = task)
+            .filter { name ->
+                name.any { it.isLetter() }
+            }
+
+        val byName = named.sortedByDescending { path ->
+            FrameWords.of(text = path.nameWithoutExtension).any { word ->
+                names.any {
+                    FrameWords.isSame(
+                        one = it,
+                        other = word
+                    )
+                }
+            }
+        }
+
+        val picked = (first + byName + found)
             .filter {
                 it in markdown
             }
