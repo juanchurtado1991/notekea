@@ -690,4 +690,17 @@ the names writing most of the words making the set (12B 87.9 %). Left as a patch
 quantifiers ("both", "los dos") by a word list.
 
 The E2B, a very small model, is only a guard now (the developer's decision): no work is aimed at it, it must stay
-above 65 % after each batch. Not yet measured: another seed and the sealed exams, the final number.
+above 65 % after each batch.
+
+The sealed exams, run once on `9ead0baf` (the code of `df91a9e7`) for the final number, without kept replies:
+
+| Model | Seed 10 | Sealed (436 tasks) | Target |
+|---|---|---|---|
+| E2B | 66.97 % | 271 (62.16 %) | 65 % |
+| E4B | 82.92 % | 339 (77.75 %) | 80 % |
+| 12B | 90.66 % | 373 (85.55 %) | 90 % |
+
+By kind (E2B / E4B / 12B): questions 64.8 / 83.5 / 89.8 %, changes 75.3 / 82.5 / 90.7 %, asking which 55.6 / 71.9 /
+77.0 %. Every size is about five points under seed 10 and under its target: the changes are general rules, but they
+were found on seed 10's failures, and they hold less on exams never read. Nothing is tuned on the sealed exams; what
+to aim for next is the developer's call.
