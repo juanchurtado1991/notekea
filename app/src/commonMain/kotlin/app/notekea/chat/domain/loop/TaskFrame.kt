@@ -12,6 +12,8 @@ data class TaskFrame(
     val count: FrameCount,
     val candidates: List<RelativePath>,
     val words: String? = null,
+    // What the task says tells its thing from another of its kind ("the one about the sidebar"), or null.
+    val which: String? = null,
     val reason: FrameReason = FrameReason.NONE,
     // How each note is offered to choose, by its path: with its title when that tells it apart.
     val labels: Map<RelativePath, String> = emptyMap()
