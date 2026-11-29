@@ -45,6 +45,7 @@ internal class OtherTargets(
         if (isSaid) return null
 
         val alike = alikeOf(target, state)
+        if (isWhollyNamed(target, alike, state.task)) return null
         val notes = notesOf(alike, frame, state)
 
         notes.forEach { state.labels[it.path] = FrameCandidates.optionOf(candidate = it) }
@@ -61,6 +62,40 @@ internal class OtherTargets(
         return "(Not proposed: the request could be about any of ${options.size}, and does not say which: " +
             "${options.joinToString(separator = "; ")}. Ask the person with ask_user, these as the options.)"
     }
+
+    // Whether [task] writes the whole name of [target], two words or more, as no other of [alike] has them all: "my
+    // session with hannah lee" is Hannah Lee, though nine notes write her name (the 12B's blind pool, seed 10,
+    // 2026-11-28). A name of one word, "the budget" of two, is no such name.
+    private fun isWhollyNamed(
+        target: RelativePath,
+        alike: List<NoteEntry>,
+        task: String
+    ): Boolean {
+        val written = FrameWords.of(text = task) + FrameWords.shortOf(text = task)
+        val name = namedWords(path = target)
+        if (name.size < 2) return false
+
+        val isWritten = name.all { word ->
+            written.any {
+                FrameWords.isSame(
+                    one = it,
+                    other = word
+                )
+            }
+        }
+
+        val isShared = alike
+            .map { it.file.path }
+            .filter {
+                it != target
+            }
+            .any { other -> namedWords(path = other).containsAll(elements = name) }
+
+        return isWritten && !isShared
+    }
+
+    private fun namedWords(path: RelativePath): Set<String> =
+        FrameWords.of(text = path.nameWithoutExtension)
 
     // The one note the changes act on; null when they act on several, or write a new one.
     private fun targetOf(state: TurnState): RelativePath? {
