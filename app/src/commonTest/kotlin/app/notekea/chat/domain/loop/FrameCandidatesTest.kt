@@ -85,6 +85,27 @@ class FrameCandidatesTest {
         )
     }
 
+    // The 12B's blind pool, seed 13, 2026-11-29: "change B-05 severity to high" showed B-01 and B-07, which write
+    // high, and never B-05.
+    @Test
+    fun `an entry that writes a code of the task is shown first`() {
+        val tracker = listOf(
+            "| ID | Bug | Severity |",
+            "|---|---|---|",
+            "| B-01 | Player clips through the stairs | high |",
+            "| B-05 | Menu freezes on resume | medium |",
+            "| B-07 | Text overflows the boxes | high |"
+        ).joinToString(separator = "\n")
+
+        assertEquals(
+            expected = "| B-05 | Menu freezes on resume | medium |",
+            actual = FrameCandidates.entriesOf(
+                task = "change B-05 severity to high",
+                text = tracker
+            ).first()
+        )
+    }
+
     @Test
     fun `notes named by a word of the task are shown with every note of the same name`() {
         assertEquals(

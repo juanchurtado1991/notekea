@@ -183,8 +183,22 @@ internal object FrameCandidates {
 
         val entries = NoteEntries.of(text = text)
 
-        val touched = entries.filter {
-            touches(it.line, words) || touches(it.heading, words)
+        // An entry that writes a code of the task, letters with digits, is touched first: "change B-05 severity to
+        // high" showed B-01 and B-07, which write high, and never B-05 (the 12B's blind pool, seed 13, 2026-11-29).
+        val codes = FrameWords
+            .codesOf(text = task)
+            .filter { code ->
+                code.any { it.isLetter() }
+            }
+
+        val coded = entries.filter { entry ->
+            FrameWords.codesOf(text = entry.line).any {
+                it in codes
+            }
+        }
+
+        val touched = coded + entries.filter {
+            it !in coded && (touches(it.line, words) || touches(it.heading, words))
         }
 
         // Fewer than two touched: every entry, for the model to mark. "My physio appointment" touched the one

@@ -113,7 +113,7 @@ internal object EntryRivals {
     ): Set<String> {
         val named = FrameWords.of(text = note)
 
-        return (FrameWords.of(text = task) + FrameWords.initialsOf(text = task))
+        return allWordsOf(text = task)
             .filterNot { word ->
                 named.any {
                     FrameWords.isSame(
@@ -125,12 +125,17 @@ internal object EntryRivals {
             .toSet()
     }
 
+    // The words of [text], its initials and its words joined by hyphens too.
+    private fun allWordsOf(text: String): Set<String> = FrameWords.of(text = text) +
+        FrameWords.initialsOf(text = text) +
+        FrameWords.compoundsOf(text = text)
+
     // The task words [entry] writes.
     private fun writtenOf(
         words: Set<String>,
         entry: String
     ): Set<String> {
-        val written = FrameWords.of(text = entry) + FrameWords.initialsOf(text = entry)
+        val written = allWordsOf(text = entry)
 
         return words
             .filterTo(destination = mutableSetOf()) { word ->
