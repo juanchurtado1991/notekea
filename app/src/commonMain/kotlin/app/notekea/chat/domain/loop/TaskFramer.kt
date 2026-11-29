@@ -146,7 +146,7 @@ class TaskFramer(
                 EntryRivals.of(task, meant.path.nameWithoutExtension, it, meant.entries)
             } ?: marked
 
-            DatedEntries.of(task, open)
+            ToldEntries.of(task, open)
         } else {
             emptyList()
         }
