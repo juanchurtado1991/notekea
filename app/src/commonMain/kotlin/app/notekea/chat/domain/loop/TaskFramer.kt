@@ -146,9 +146,14 @@ class TaskFramer(
         reason: FrameReason
     ): Pair<List<FrameTarget>, FrameReason>? {
         // None marked is the whole note: leaving them open made the 4B ask on 99 of 319 tasks that need no
-        // question (the frame alone, 2026-11-18), as it marks every entry "no" for a question about the note.
+        // question (the frame alone, 2026-11-18), as it marks every entry "no" for a question about the note. A change
+        // to an item of a note of dated records, though, names none of them: they stay open ("move the pickup to
+        // Friday", the 12B's blind pool, seed 11, 2026-11-29); an item is only ever a change's.
         val entries = if (reply.isItem && meant.entries.size > 1) {
-            val marked = asking.markedEntriesOf(task, meant, memory) ?: return null
+            val marked = asking
+                .markedEntriesOf(task, meant, memory)
+                ?.ifEmpty { EntryRivals.unmarkedOf(entries = meant.entries) }
+                ?: return null
 
             val open = marked.singleOrNull()?.let {
                 EntryRivals.of(task, meant.path.nameWithoutExtension, it, meant.entries)
