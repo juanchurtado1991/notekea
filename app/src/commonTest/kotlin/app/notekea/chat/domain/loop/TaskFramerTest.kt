@@ -350,6 +350,31 @@ class TaskFramerTest {
             )
         }
 
+    // The 12B's blind pool, seed 10, 2026-11-29: "change the GP appointment" was open between every dated record, as
+    // GP, two letters, was no word the marked one writes.
+    @Test
+    fun `initials the task writes tell the dated record marked apart`() = runTest {
+        val appointments = candidate(
+            path = "Personal/Appointments.md",
+            entries = listOf("- 2026-11-16 09:15 · GP check-up", "- 2026-11-20 12:00 · Dentist")
+        )
+
+        val frame = frameOf(
+            task = "change the GP appointment to 17:10",
+            candidates = listOf(appointments),
+            replies = mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"the GP appointment","which":"","thing":"item"}""",
+                FramePrompts.PICK to """{"pick":"N1"}""",
+                FramePrompts.MARK_ENTRIES to """{"E1":"yes","E2":"no"}"""
+            )
+        )
+
+        assertEquals(
+            expected = appointments.entries[0],
+            actual = frame?.entry
+        )
+    }
+
     // The frame alone, 2026-11-18: "total of our receipted donations" was asked which donation.
     @Test
     fun `a question about an item marks no entry, as it may add them up`() = runTest {
