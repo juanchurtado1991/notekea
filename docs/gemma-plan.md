@@ -702,5 +702,10 @@ The sealed exams, run once on `9ead0baf` (the code of `df91a9e7`) for the final 
 
 By kind (E2B / E4B / 12B): questions 64.8 / 83.5 / 89.8 %, changes 75.3 / 82.5 / 90.7 %, asking which 55.6 / 71.9 /
 77.0 %. Every size is about five points under seed 10 and under its target: the changes are general rules, but they
-were found on seed 10's failures, and they hold less on exams never read. Nothing is tuned on the sealed exams; what
-to aim for next is the developer's call.
+were found on seed 10's failures, and they hold less on exams never read. Nothing is tuned on the sealed exams.
+
+**The developer's decision (2026-11-29): the sealed exams are the target.** Seed 11, measured next on the same code:
+E4B 353 of 435 (81.15 %), 12B 382 of 435 (87.82 %; questions 94.7 %, changes 94.2 %, asking which 73.3 %). So the
+sealed gap is about two or three points of tuning on seed 10 and two of exams harder than the pool. The way on: tune on
+rotating unsealed seeds, keep a change only when it holds across them, check each batch on a seed not used to find
+it, aim above the target with margin, and run the sealed exams once more at the end.
