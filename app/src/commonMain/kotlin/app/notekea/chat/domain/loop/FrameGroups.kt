@@ -17,15 +17,27 @@ internal object FrameGroups {
     ): List<List<FrameCandidates.Candidate>> {
         // A name the task writes names its set alone: in "Chris's note", note is a word of Meeting Notes too, and
         // asked of every note the two Chris were no set (the 12B's blind pool, seed 10, 2026-11-28).
+        // A word of three letters is one when a name writes it: "lee" of "hannah lee".
         val named = namedOf(FrameWords.namesOf(text = task), candidates)
-            .ifEmpty { namedOf(FrameWords.of(text = task), candidates) }
+            .ifEmpty {
+                namedOf(FrameWords.of(text = task) + FrameWords.shortOf(text = task), candidates)
+            }
 
         val holding = candidates.filter { candidate ->
             named.any { isNamed(candidate, it) }
         }
 
-        val full = holding.filter { candidate ->
-            named.all { isNamed(candidate, it) }
+        // With no name writing them all, the names writing most of them, two at least: "my session with hannah lee"
+        // is Hannah Lee, though no name writes session too (the 12B's blind pool, seed 10, 2026-11-28). One word
+        // each, as Food bank shifts and Azores trip for "the food in the azores", is still no set.
+        val written = holding.associateWith { candidate ->
+            named.count { isNamed(candidate, it) }
+        }
+
+        val most = written.values.maxOrNull() ?: 0
+
+        val full = holding.filter {
+            written[it] == most && (most == named.size || most >= PAIR)
         }
 
         // One name writing them all among others writing some is that note, as its name settles a set.
@@ -253,6 +265,7 @@ internal object FrameGroups {
     }
 
     private const val MOST = 6
+    private const val PAIR = 2
 
     // A quote opens where no letter is before it, so "Laura's" opens none.
     private val QUOTED =
