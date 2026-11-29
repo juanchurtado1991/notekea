@@ -123,4 +123,46 @@ class TaskFramerEntriesTest {
             actual = frame?.openEntries
         )
     }
+
+    // The 12B's blind pool, seed 11, 2026-11-29: once the unmarked records were all left open, "move my call with
+    // Tom Okafor" and "the Okafor invoice from 2026-10-20" were asked, though the task names the one.
+    @Test
+    fun `of the dated records none was marked, those that write the task's words, then its dates, stay open`() =
+        runTest {
+            val calls = candidate(
+                path = "Work/Calls.md",
+                entries = listOf(
+                    "- 2026-11-12 10:00 — Tom Okafor, invoice 2026-10-20",
+                    "- 2026-11-14 09:00 — Tom Okafor, invoice 2026-10-28",
+                    "- 2026-11-15 11:00 — Rita Gomes"
+                )
+            )
+
+            suspend fun open(task: String): List<String>? {
+                val frame = frameOf(
+                    task = task,
+                    candidates = listOf(calls),
+                    replies = mapOf(
+                        FramePrompts.COUNT to """{"count":"one","words":"the call","which":"","thing":"item"}""",
+                        FramePrompts.PICK to """{"pick":"N1"}""",
+                        FramePrompts.MARK_ENTRIES to """{"E1":"no","E2":"no","E3":"no"}"""
+                    )
+                )
+
+                return frame?.openEntries?.ifEmpty { listOfNotNull(frame.entry) }
+            }
+
+            assertEquals(
+                expected = listOf(
+                    calls.entries.take(n = 2),
+                    calls.entries.take(n = 1),
+                    calls.entries
+                ),
+                actual = listOf(
+                    open(task = "move my call with Tom Okafor to 16:00"),
+                    open(task = "move my call about the Okafor invoice from 2026-10-20 to 16:00"),
+                    open(task = "move the call to 16:00")
+                )
+            )
+        }
 }
