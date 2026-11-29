@@ -14,6 +14,8 @@ import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.query.data.GhostQueryJsonReader
@@ -210,6 +212,59 @@ class VaultActionFinderTest {
                     .value
                     .rows
                     .map { it.note.value }
+            )
+        }
+
+    // The 12B's blind pool, 2026-11-29: "socios con status activo" found none, as no socio's note has status, and
+    // the model asked for status again until its steps ran out.
+    @Test
+    fun `a query that finds nothing says which properties the notes of its folder do have`() =
+        runTest {
+            engine.reply = {
+                """{"filters":[{"property":"","condition":"in folder","value":"Socios"},""" +
+                    """{"property":"status","condition":"is","value":"activo"}]}"""
+            }
+
+            fun member(
+                path: String,
+                keys: List<String>
+            ) = entry(
+                path = path,
+                metadata = NoteMetadata.NONE.copy(
+                    properties = keys.map {
+                        NoteProperty(
+                            key = it,
+                            value = PropertyValue.Text(text = "1")
+                        )
+                    }
+                )
+            )
+
+            val found = finder.find(
+                vaultPath = VAULT,
+                step = ActionStep(
+                    kind = ActionKind.FIND_NOTES,
+                    request = "socios con status activo"
+                ),
+                notes = listOf(
+                    member(
+                        path = "Socios/Aurelio Cruz.md",
+                        keys = listOf("socio", "comunidad")
+                    ),
+                    member(
+                        path = "Socios/Bartolo García.md",
+                        keys = listOf("socio")
+                    ),
+                    member(
+                        path = "Proyectos/Casa.md",
+                        keys = listOf("status")
+                    )
+                )
+            ) as Outcome.Success
+
+            assertEquals(
+                expected = listOf("socio", "comunidad"),
+                actual = found.value.nearby
             )
         }
 

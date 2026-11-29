@@ -24,6 +24,7 @@ import app.notekea.query.domain.QueryYaml
 import app.notekea.query.domain.RunQueryUseCase
 import app.notekea.query.domain.SetPropertyUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
+import app.notekea.query.domain.VaultQuery
 import app.notekea.tasks.domain.ListTasksUseCase
 import app.notekea.tasks.domain.SetTaskDoneUseCase
 import app.notekea.tasks.domain.TaskGrouping
@@ -112,6 +113,8 @@ class VaultActionFinder(
             notes = notes
         )
 
+        val nearby = if (result.rows.isEmpty()) nearbyOf(query, notes) else emptyList()
+
         return Outcome.Success(
             value = FoundNotes(
                 columns = result.columns,
@@ -121,9 +124,45 @@ class VaultActionFinder(
                         cells = row.cells.map { cellOf(it) }
                     )
                 },
-                query = queryYaml.write(query = query)
+                query = queryYaml.write(query = query),
+                nearby = nearby
             )
         )
+    }
+
+    // The properties the notes the query's folder and tag filters choose do have, most written first; none when it
+    // has no such filter, as the whole vault's would tell nothing.
+    private fun nearbyOf(
+        query: VaultQuery,
+        notes: Collection<NoteEntry>
+    ): List<String> {
+        val scope = query.filters.filter { it.property.isEmpty() }
+        if (scope.isEmpty()) return emptyList()
+
+        val chosen = runQuery(
+            query = VaultQuery(filters = scope),
+            notes = notes
+        )
+            .rows
+            .map { it.path }
+            .toSet()
+
+        return notes
+            .filter {
+                it.file.path in chosen
+            }
+            .flatMap { note ->
+                note
+                    .metadata
+                    .properties
+                    .map { it.key }
+            }
+            .groupingBy { it }
+            .eachCount()
+            .entries
+            .sortedByDescending { it.value }
+            .map { it.key }
+            .take(n = MOST_NEARBY)
     }
 
     private fun tasks(
@@ -327,6 +366,8 @@ class VaultActionFinder(
     )
 
     private companion object {
+        const val MOST_NEARBY = 12
+
         // Written bare only as a plain decimal: "08001", "+34600111222", "1e5" or "NaN" stay text, as a YAML reader
         // drops the zero or the plus, or reads another number (A8).
         val PLAIN_NUMBER = Regex(pattern = "-?(0|[1-9]\\d*)(\\.\\d+)?")

@@ -37,8 +37,17 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
                 ?.let { " with the query:\n$it" }
                 .orEmpty()
 
+            // Why, when the notes it chose by folder or tag have other properties: "socios con status activo" found
+            // none, as no socio's note has status, and the model asked again for status (the 12B's blind pool,
+            // 2026-11-29).
+            val nearby = found
+                .nearby
+                .takeIf { it.isNotEmpty() }
+                ?.let { "\nThe notes it looked in have these properties: ${it.joinToString()}. Ask with one of them." }
+                .orEmpty()
+
             return ToolResult(
-                forModel = "${step.kind.written} ${step.request.orEmpty()}: nothing found$query."
+                forModel = "${step.kind.written} ${step.request.orEmpty()}: nothing found$query.$nearby"
             )
         }
 
