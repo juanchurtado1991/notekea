@@ -375,6 +375,35 @@ class TaskFramerTest {
         )
     }
 
+    // The 12B's blind pool, seed 11, 2026-11-29: "add a task to chase Lars about his unpaid invoice" picked the Lars
+    // whose note writes invoice, though the invoice is what is added, not what tells the two apart.
+    @Test
+    fun `a thing to add is told apart by names, never by what is added`() = runTest {
+        val wit = candidate(
+            path = "Customers/Lars de Wit.md",
+            words = setOf("lars", "unpaid", "invoice")
+        )
+
+        val bakker = candidate(
+            path = "Customers/Lars Bakker.md",
+            words = setOf("lars", "deck")
+        )
+
+        suspend fun framed(thing: String) = frameOf(
+            task = "add a task to chase Lars about his unpaid invoice",
+            candidates = listOf(wit, bakker),
+            replies = mapOf(
+                FramePrompts.COUNT to
+                    """{"count":"one","words":"a task","which":"to chase Lars about his unpaid invoice","thing":"$thing"}"""
+            )
+        )
+
+        assertEquals(
+            expected = listOf(listOf(wit.path, bakker.path), listOf(wit.path)),
+            actual = listOf(framed(thing = "new")?.openNotes, framed(thing = "item")?.notes)
+        )
+    }
+
     // The frame alone, 2026-11-18: "total of our receipted donations" was asked which donation.
     @Test
     fun `a question about an item marks no entry, as it may add them up`() = runTest {
