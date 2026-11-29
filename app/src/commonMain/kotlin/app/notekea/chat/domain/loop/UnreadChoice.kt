@@ -14,9 +14,15 @@ internal object UnreadChoice {
         call: ToolCall,
         state: TurnState
     ): String? {
-        // Notes the frame says the task cannot tell apart are not told apart by reading them.
-        val isChoice = call.name == AskUserTool.NAME && state.frame?.isOpen != true
+        // Notes the frame says the task cannot tell apart are not told apart by reading them; nor are any when the
+        // task says nothing that tells its thing apart: "my kid's note" was read and then guessed between two
+        // children (the 12B's blind pool, seed 12, 2026-11-29).
+        val frame = state.frame
+        val isChoice = call.name == AskUserTool.NAME && frame?.isOpen != true
         if (!isChoice) return null
+
+        val isUntold = frame?.which?.isBlank() == true
+        if (isUntold) return null
 
         val options = AskUserTool.optionsOf(call = call)
 

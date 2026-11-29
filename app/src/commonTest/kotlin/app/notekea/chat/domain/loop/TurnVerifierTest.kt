@@ -287,6 +287,50 @@ class TurnVerifierTest {
         )
     }
 
+    // The 12B's blind pool, seed 12, 2026-11-29: "add 'buy a school uniform' to my kid's note" asked between the two
+    // children, was held to read them first, and then guessed one; reading tells nothing the task does not say.
+    @Test
+    fun `a question between unread notes is held to read them only when the task says what tells its thing apart`() =
+        runTest {
+            val kids = listOf("School/Martina.md", "School/Pau.md").map { RelativePath(value = it) }
+
+            suspend fun held(which: String): Boolean {
+                frames += TaskFrame(
+                    targets = emptyList(),
+                    count = FrameCount.ONE,
+                    candidates = kids,
+                    which = which
+                )
+
+                val ask =
+                    """{"tool":"ask_user","question":"Which one?","options":["School/Martina","School/Pau"]}"""
+
+                script(
+                    ask,
+                    ask,
+                    ask,
+                    ask,
+                    work = "organize"
+                )
+
+                val before = callPrompts().size
+
+                run(
+                    task = "add a task to my kid's note",
+                    notes = notes + kids.map { entry(path = it.value) }
+                )
+
+                return callPrompts().drop(n = before).any {
+                    "Not asked yet" in it
+                }
+            }
+
+            assertEquals(
+                expected = listOf(false, true),
+                actual = listOf(held(which = ""), held(which = "the one who plays the violin"))
+            )
+        }
+
     // Code review, 2026-11-15: held on the last step, the turn ran out and answered anyway, never asking.
     @Test
     fun `an answer held on the last step is followed by one call more, the question`() = runTest {
