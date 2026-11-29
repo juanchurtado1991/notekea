@@ -165,50 +165,34 @@ class OtherTargetsTest {
             )
         }
 
-    // The 12B's blind pool, seed 10, 2026-11-28: "move my session with hannah lee" changed a line of Hannah Lee, and
-    // was held to ask between entries of the notes that write her name.
+    // The 12B's blind pool, seed 10, 2026-11-28: once a note the task names whole passed unheld, "move the
+    // department meeting to Thursday" was proposed, though Department Meetings holds several meetings.
     @Test
-    fun `a change to the note whose whole name the task writes is proposed, a name of one word is still held`() =
+    fun `a note whose whole name the task writes is still asked between its own entries`() =
         runTest {
             val hannah = RelativePath(value = "People/Hannah Lee.md")
             store.texts[hannah] = WATERING
-            store.texts[plants] = WATERING
 
-            suspend fun ended(
-                task: String,
-                note: RelativePath
-            ): AgentStep {
-                script(
-                    change = COMPLETE.replace(
-                        oldValue = "Home/Plants",
-                        newValue = note.bare()
-                    ),
-                    marks = """{"E1":"yes","E2":"yes"}"""
-                )
-
-                return endOf(
-                    task = task,
-                    frame = settled.copy(
-                        targets = listOf(FrameTarget(note = note)),
-                        candidates = listOf(note)
-                    ),
-                    notes = listOf(note)
-                )
-            }
-
-            val named = ended(
-                task = "mark the watering for hannah lee as done",
-                note = hannah
+            script(
+                change = COMPLETE.replace(
+                    oldValue = "Home/Plants",
+                    newValue = hannah.bare()
+                ),
+                marks = """{"E1":"yes","E2":"yes"}"""
             )
 
-            val plain = ended(
-                task = "mark the watering of my plants as done",
-                note = plants
+            val end = endOf(
+                task = "mark the watering for hannah lee as done",
+                frame = settled.copy(
+                    targets = listOf(FrameTarget(note = hannah)),
+                    candidates = listOf(hannah)
+                ),
+                notes = listOf(hannah)
             )
 
             assertEquals(
-                expected = listOf(true, true),
-                actual = listOf(named is AgentStep.Proposed, plain is AgentStep.Asked)
+                expected = listOf(true, "- [ ] Water the fern; - [ ] Water the cactus"),
+                actual = listOf(end is AgentStep.Asked, heldWith())
             )
         }
 

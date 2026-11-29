@@ -44,15 +44,15 @@ internal class OtherTargets(
         val isSaid = target == state.turn.openNote || frame.reason == FrameReason.MEMORY
         if (isSaid) return null
 
-        val alike = alikeOf(target, state)
-        if (isWhollyNamed(target, alike, state.task)) return null
-        val notes = notesOf(alike, frame, state)
+        // A note whose whole name the task writes is the one: only its own entries can still be open.
+        val alike = alikeOf(target, state).takeUnless { isWhollyNamed(target, it, state.task) }
+        val notes = alike?.let { notesOf(it, frame, state) }.orEmpty()
 
         notes.forEach { state.labels[it.path] = FrameCandidates.optionOf(candidate = it) }
 
         val options = notes
             .map { FrameCandidates.optionOf(candidate = it) }
-            .ifEmpty { entriesOf(target, alike, frame, state) }
+            .ifEmpty { entriesOf(target, frame, state, alike) }
 
         if (options.size < 2) return null
 
@@ -183,16 +183,21 @@ internal class OtherTargets(
 
     // The entries the request could be about, marked by the model: those of the changed line's section, or, when
     // something is added to the note, those that write the request's words for its thing.
+    // [alike] is null when the task names the target whole: then only its own text is looked in.
     private suspend fun entriesOf(
         target: RelativePath,
-        alike: List<NoteEntry>,
         frame: TaskFrame,
-        state: TurnState
+        state: TurnState,
+        alike: List<NoteEntry>?
     ): List<String> {
         val changes = state.turn.work.changes
 
-        val paths = listOf(target) + alike.map { it.file.path }
-        val texts = textsOf(paths, frame, state)
+        val paths = listOf(target) + alike.orEmpty().map { it.file.path }
+
+        val texts = textsOf(paths, frame, state).filterKeys {
+            alike != null || it == target
+        }
+
         val line = lineOf(changes = changes)
 
         val isAdded = changes.all {
