@@ -150,14 +150,15 @@ class TaskFramer(
         // to an item of a note of dated records, though, names none of them: they stay open ("move the pickup to
         // Friday", the 12B's blind pool, seed 11, 2026-11-29); an item is only ever a change's.
         val entries = if (reply.isItem && meant.entries.size > 1) {
-            val marked = asking
-                .markedEntriesOf(task, meant, memory)
-                ?.ifEmpty { EntryRivals.unmarkedOf(entries = meant.entries) }
-                ?: return null
+            val marked = asking.markedEntriesOf(task, meant, memory) ?: return null
+            val name = meant.path.nameWithoutExtension
 
-            val open = marked.singleOrNull()?.let {
-                EntryRivals.of(task, meant.path.nameWithoutExtension, it, meant.entries)
-            } ?: marked
+            // None marked: the code tells the records apart itself, by the task's words and dates, with no rivals.
+            val open = when {
+                marked.isEmpty() -> EntryRivals.unmarkedOf(task, name, meant.entries)
+                marked.size == 1 -> EntryRivals.of(task, name, marked.single(), meant.entries)
+                else -> marked
+            }
 
             ToldEntries.of(task, open)
         } else {

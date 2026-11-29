@@ -13,21 +13,10 @@ internal object EntryRivals {
         marked: String,
         entries: List<String>
     ): List<String> {
-        // The note's own name is what every entry is about: "el contrato de maíz" tells none of its entries apart
-        // (the E4B's blind pool, seed 10, 2026-11-28).
-        val named = FrameWords.of(text = note)
-
-        // Initials are words too: "the GP appointment" (the 12B's blind pool, seed 10, 2026-11-29).
-        val words = (FrameWords.of(text = task) + FrameWords.initialsOf(text = task))
-            .filterNot { word ->
-                named.any {
-                    FrameWords.isSame(
-                        one = it,
-                        other = word
-                    )
-                }
-            }
-            .toSet()
+        val words = wordsOf(
+            task = task,
+            note = note
+        )
 
         val own = writtenOf(
             words = words,
@@ -55,12 +44,50 @@ internal object EntryRivals {
      * The dated records of [entries] when none was marked and two or more are: a change to one of them names none
      * ("move the pickup to Friday" in a note of pickups); none otherwise, and the note is meant whole.
      */
-    fun unmarkedOf(entries: List<String>): List<String> = entries
-        .filter { DATE.containsMatchIn(input = it) }
-        .takeIf {
-            it.size >= 2
+    fun unmarkedOf(
+        task: String,
+        note: String,
+        entries: List<String>
+    ): List<String> {
+        val dated = entries.filter { DATE.containsMatchIn(input = it) }
+        if (dated.size < 2) return emptyList()
+
+        // Those that write the most of the task's own words ("my call with Tom Okafor"), then of its dates ("the
+        // invoice from 2026-10-20"): a date only breaks a tie, as it may be the new value (2026-11-29).
+        val words = wordsOf(
+            task = task,
+            note = note
+        )
+
+        val dates = DATE
+            .findAll(input = task)
+            .map { it.value }
+            .toSet()
+
+        val named = mostOf(dated) { writtenOf(words, it).size }
+
+        return mostOf(named) { entry ->
+            dates.count {
+                it in entry
+            }
         }
-        .orEmpty()
+    }
+
+    // Those of [entries] that score the most, when that is more than none; else [entries].
+    private fun mostOf(
+        entries: List<String>,
+        score: (String) -> Int
+    ): List<String> {
+        val best = entries.maxOfOrNull(score) ?: 0
+
+        return if (best > 0) {
+            entries.filter {
+                score(it) == best
+            }
+        } else {
+            entries
+        }
+    }
 
     // The other dated [entries] when [marked] is dated and so is another; none otherwise.
     private fun datedOf(
@@ -77,6 +104,26 @@ internal object EntryRivals {
     }
 
     private val DATE = Regex(pattern = "\\b\\d{4}-\\d{2}-\\d{2}\\b")
+
+    // The task's words, initials too ("the GP appointment"), less those of the note's own name, which every entry is
+    // about: "el contrato de maíz" tells none of its entries apart (the blind pool, 2026-11-28 and 29).
+    private fun wordsOf(
+        task: String,
+        note: String
+    ): Set<String> {
+        val named = FrameWords.of(text = note)
+
+        return (FrameWords.of(text = task) + FrameWords.initialsOf(text = task))
+            .filterNot { word ->
+                named.any {
+                    FrameWords.isSame(
+                        one = it,
+                        other = word
+                    )
+                }
+            }
+            .toSet()
+    }
 
     // The task words [entry] writes.
     private fun writtenOf(
