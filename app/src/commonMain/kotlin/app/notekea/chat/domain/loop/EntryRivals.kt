@@ -51,6 +51,17 @@ internal object EntryRivals {
         return listOf(marked) + rivals
     }
 
+    /**
+     * The dated records of [entries] when none was marked and two or more are: a change to one of them names none
+     * ("move the pickup to Friday" in a note of pickups); none otherwise, and the note is meant whole.
+     */
+    fun unmarkedOf(entries: List<String>): List<String> = entries
+        .filter { DATE.containsMatchIn(input = it) }
+        .takeIf {
+            it.size >= 2
+        }
+        .orEmpty()
+
     // The other dated [entries] when [marked] is dated and so is another; none otherwise.
     private fun datedOf(
         marked: String,
