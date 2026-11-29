@@ -25,6 +25,17 @@ internal object FrameWords {
         .map { folded(text = it) }
         .toSet()
 
+    /** The full names [text] writes: two words or more in a row, each with a capital ("Isabella Cruz"), folded. */
+    fun fullNamesOf(text: String): List<List<String>> = FULL_NAME
+        .findAll(input = text)
+        .map { name ->
+            WORD
+                .findAll(input = name.value)
+                .map { folded(text = it.value) }
+                .toList()
+        }
+        .toList()
+
     /** The names [text] writes: its words of three letters or more with a capital, and its numbers and codes whole. */
     fun namesOf(text: String): Set<String> = WORD
         .findAll(input = text)
@@ -91,6 +102,7 @@ internal object FrameWords {
         .joinToString(separator = "")
 
     private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
+    private val FULL_NAME = Regex(pattern = "\\p{Lu}\\p{L}{2,}(?:\\s+\\p{Lu}\\p{L}{2,})+")
     private val CODE = Regex(pattern = "[\\p{L}\\p{N}]+(?:[-:./,][\\p{L}\\p{N}]+)*")
     private val NUMBER = Regex(pattern = "(?<![\\p{L}\\p{N}])\\p{N}+(?![\\p{L}\\p{N}])")
 

@@ -200,6 +200,10 @@ class TaskFramer(
             return listOf(it) to FrameReason.MEMORY
         }
 
+        FrameGroups.fullNamedOf(task, group)?.let {
+            return listOf(it) to FrameReason.WORDS
+        }
+
         // Then the words only one note writes, by the code; none is nothing to tell them apart by. Only when
         // several notes write words of their own is the model asked: the 4B marked one note of two Lauras "yes"
         // with nothing to tell them apart (the frame alone, 2026-11-18). Only the task's words for its thing tell
