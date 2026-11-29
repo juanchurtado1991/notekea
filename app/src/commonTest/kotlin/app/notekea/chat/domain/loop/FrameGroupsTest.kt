@@ -282,17 +282,26 @@ class FrameGroupsTest {
     }
 
     // The 12B's blind pool, seed 10, 2026-11-28: "the retreat" was left to the model, which picked Retreat/Bookings,
-    // though one note alone, Blue Mountains Retreat, has the word in its name.
+    // though one note alone, Blue Mountains Retreat, has the word in its name; "Dr. Abernathy's letter", made a set
+    // of her own note, missed the recommendation letters.
     @Test
-    fun `the one note whose name writes the task's words is a set of one`() {
+    fun `the one note whose name writes the task's words is a set of one, not a person's alone`() {
         val retreat = candidate(path = "Retreat/Blue Mountains Retreat.md")
         val bookings = candidate(path = "Retreat/Bookings.md")
+        val ruth = candidate(path = "People/Ruth Abernathy.md")
+        val letters = candidate(path = "Applications/Recommendation Letters.md")
 
         assertEquals(
-            expected = listOf(listOf(retreat)),
-            actual = FrameGroups.of(
-                task = "the retreat",
-                candidates = listOf(bookings, retreat)
+            expected = listOf(listOf(listOf(retreat)), emptyList()),
+            actual = listOf(
+                FrameGroups.of(
+                    task = "the retreat",
+                    candidates = listOf(bookings, retreat)
+                ),
+                FrameGroups.of(
+                    task = "Dr. Abernathy's letter",
+                    candidates = listOf(ruth, letters)
+                )
             )
         )
     }
