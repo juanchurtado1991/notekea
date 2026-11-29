@@ -28,9 +28,11 @@ internal object FrameGroups {
             named.all { isNamed(candidate, it) }
         }
 
-        // One name writing them all among others writing some is that note, as its name settles a set.
+        // One name writing them all among others writing some is that note, as its name settles a set; so is the one
+        // note whose name writes them, alone: "the retreat" is Blue Mountains Retreat, not the Bookings the model
+        // picked (the 12B's blind pool, seed 10, 2026-11-28).
         return listOf(full).filter {
-            holding.size >= 2 && it.size in 1..MOST
+            it.size in 1..MOST
         }
     }
 
