@@ -100,6 +100,10 @@ internal object FrameGroups {
             it !in group
         }
 
+        // A word a note's name writes is no such word: "note" in "Chris's note" is one of Meeting Notes, and
+        // dropped the set of the two Chris.
+        val named = candidates.flatMap { titleOf(candidate = it) }
+
         return FrameWords.of(text = task).any { word ->
             val isInGroup = group.any {
                 writes(
@@ -108,12 +112,21 @@ internal object FrameGroups {
                 )
             }
 
-            !isInGroup && others.any {
-                writes(
-                    candidate = it,
-                    word = word
+            val isName = named.any {
+                FrameWords.isSame(
+                    one = it,
+                    other = word
                 )
             }
+
+            !isInGroup &&
+                !isName &&
+                others.any {
+                    writes(
+                        candidate = it,
+                        word = word
+                    )
+                }
         }
     }
 

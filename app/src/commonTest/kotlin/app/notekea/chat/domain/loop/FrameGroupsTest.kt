@@ -173,7 +173,7 @@ class FrameGroupsTest {
     }
 
     // The 12B's blind pool, seed 10, 2026-11-28: "diésel en octubre" made a set of the two Octubre notes, though the
-    // fuel log is the note that writes diésel.
+    // fuel log is the note that writes diésel; "note", a word of Meeting Notes, dropped the set of the two Chris.
     @Test
     fun `a set whose notes write none of a word another note writes is not what the task is about`() {
         fun note(
@@ -203,9 +203,29 @@ class FrameGroupsTest {
 
         val shown = listOf(deliveries, payments, fuel)
 
+        val doyle = note(
+            path = "People/Chris Doyle.md",
+            words = setOf("nurse")
+        )
+
+        val okafor = note(
+            path = "People/Chris Okafor.md",
+            words = setOf("nurse")
+        )
+
+        val minutes = note(
+            path = "Work/Meeting Notes.md",
+            words = setOf("note", "rota")
+        )
+
         assertEquals(
-            expected = listOf(true, false),
+            expected = listOf(false, true, false),
             actual = listOf(
+                FrameGroups.isElsewhere(
+                    task = "Chris's note",
+                    group = listOf(doyle, okafor),
+                    candidates = listOf(doyle, okafor, minutes)
+                ),
                 FrameGroups.isElsewhere(
                     task = "diésel en octubre",
                     group = listOf(deliveries, payments),
