@@ -1,7 +1,9 @@
 package app.notekea.chat.domain.loop
 
+import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 
 /**
  * The notes a task may be about, with the entries in them its words touch (`docs/agent-frame.md`): found by the code
@@ -18,7 +20,9 @@ internal object FrameCandidates {
         val entries: List<String>,
         val lines: List<String> = emptyList(),
         val words: Set<String> = emptySet(),
-        val title: String = ""
+        val title: String = "",
+        // The keys of its frontmatter, folded: a change the task names by one ("set the status") is the note's.
+        val properties: Set<String> = emptySet()
     )
 
     fun of(
@@ -43,9 +47,21 @@ internal object FrameCandidates {
             title = text
                 .lineSequence()
                 .firstOrNull { it.startsWith(prefix = "# ") }
-                .orEmpty()
+                .orEmpty(),
+            properties = propertiesOf(text = text)
         )
     }
+
+    // The keys of [text]'s frontmatter, as words.
+    private fun propertiesOf(text: String): Set<String> = FrontmatterBlocks
+        .of(header = NoteDocument.fromText(text = text).header)
+        ?.blocks
+        ?.mapNotNull { it.key }
+        ?.flatMap {
+            FrameWords.of(text = it) + FrameWords.shortOf(text = it)
+        }
+        ?.toSet()
+        .orEmpty()
 
     /** How [candidate] is offered to choose: its path, with its title when that says what its name does not. */
     fun optionOf(candidate: Candidate): String {
