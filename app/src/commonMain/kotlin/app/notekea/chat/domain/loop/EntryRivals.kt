@@ -17,8 +17,8 @@ internal object EntryRivals {
         // (the E4B's blind pool, seed 10, 2026-11-28).
         val named = FrameWords.of(text = note)
 
-        val words = FrameWords
-            .of(text = task)
+        // Initials are words too: "the GP appointment" (the 12B's blind pool, seed 10, 2026-11-29).
+        val words = (FrameWords.of(text = task) + FrameWords.initialsOf(text = task))
             .filterNot { word ->
                 named.any {
                     FrameWords.isSame(
@@ -72,7 +72,7 @@ internal object EntryRivals {
         words: Set<String>,
         entry: String
     ): Set<String> {
-        val written = FrameWords.of(text = entry)
+        val written = FrameWords.of(text = entry) + FrameWords.initialsOf(text = entry)
 
         return words
             .filterTo(destination = mutableSetOf()) { word ->
