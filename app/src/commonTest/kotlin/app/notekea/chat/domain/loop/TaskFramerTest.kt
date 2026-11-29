@@ -247,9 +247,12 @@ class TaskFramerTest {
             words = setOf("task")
         )
 
+        // A note whose name writes "tasks": a thing to add names no note, so it is no set of one either.
+        val secretary = candidate(path = "Log/Secretary tasks.md")
+
         val frame = frameOf(
             task = "add a task to give Anna back her ladder",
-            candidates = listOf(berger, novak, journal),
+            candidates = listOf(berger, novak, journal, secretary),
             replies = mapOf(
                 FramePrompts.COUNT to
                     """{"count":"one","words":"a task","which":"to give Anna back her ladder","thing":"new"}"""
