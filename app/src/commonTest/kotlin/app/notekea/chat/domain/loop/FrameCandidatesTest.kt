@@ -63,6 +63,28 @@ class FrameCandidatesTest {
         )
     }
 
+    // The 12B's blind pool, seed 12, 2026-11-29: "add to Callum's note … office hours" named a dozen notes by office
+    // and hours, and the second Callum was cut from the ten shown.
+    @Test
+    fun `the notes a name the task writes names are shown before those a common word names`() {
+        val hours = (1..12).map { "Teaching/Office hours week $it.md" }
+        val people = listOf("People/Callum Baird.md", "People/Callum Reid.md")
+
+        val shown = FrameCandidates
+            .pathsOf(
+                task = "add to Callum's note that he came to office hours today",
+                notes = (hours + people).map { entry(path = it) },
+                found = emptyList(),
+                first = emptyList()
+            )
+            .map { it.value }
+
+        assertEquals(
+            expected = true,
+            actual = shown.containsAll(elements = people)
+        )
+    }
+
     @Test
     fun `notes named by a word of the task are shown with every note of the same name`() {
         assertEquals(
