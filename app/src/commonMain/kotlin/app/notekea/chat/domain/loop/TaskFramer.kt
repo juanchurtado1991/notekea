@@ -77,7 +77,7 @@ class TaskFramer(
         // What tells it from another of its kind is no word of its name: "Rita, the one from the book club".
         val told = "$words ${reply.which}"
 
-        val group = groupOf(words, told, reply, candidates)
+        val group = groupOf(words, told, reply, candidates) ?: namedGroupOf(task, candidates)
 
         // A thing to add is told apart by the names its request writes, never by what is added, which no note writes
         // yet: "add a task to chase Lars about his unpaid invoice" picked the Lars whose note writes invoice (the 12B's
@@ -226,6 +226,31 @@ class TaskFramer(
                 )
             }
         }
+    }
+
+    // The set of notes a name the task writes names, when neither its words for its thing nor what tells it apart make
+    // one: "add to Callum's note that he came to office hours" gave office hours as its words, and the two Callums
+    // were never asked between (the 12B's blind pool, seed 12, 2026-11-29). Two notes or more: a name alone makes no
+    // set of one, as many notes are about a person.
+    private fun namedGroupOf(
+        task: String,
+        candidates: List<FrameCandidates.Candidate>
+    ): List<FrameCandidates.Candidate>? {
+        val names = FrameWords
+            .namesOf(text = task)
+            .filter { name ->
+                name.any { it.isLetter() }
+            }
+
+        if (names.isEmpty()) return null
+
+        return FrameGroups
+            .of(
+                task = names.joinToString(separator = " "),
+                candidates = candidates,
+                isAloneSet = false
+            )
+            .firstOrNull()
     }
 
     // Which of a set the task could mean: its own words first ("Laura Castro's email"), then the memory ("Laura" is
