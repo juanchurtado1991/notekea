@@ -65,6 +65,30 @@ wiring.
 - **Then prune and rename** as for the frame: a check or a hold that changes no turn is deleted; names say what they
   return, comments the rule.
 
+## 7. A benchmark of web research, with its reliability
+
+The developer (2026-11-30): web research needs a measure like the blind exams, sealed part included, and a way to
+measure how reliable it is. The 50 tasks graded by hand (`WebEvalCases`) stay the refactor's net; the benchmark is
+new.
+
+- **Exams like the blind pool**: tasks over vaults with a memory (the person's country, the sites they trust), each
+  with what its answer must hold and must lack and how its turn must end (answer, a note proposed, an offer to search,
+  a question back, a refusal). Graded by the code, as the pool is.
+- **Kinds of task**: facts and prices with their sources; where to buy, the country from the request, the memory or
+  neither (it asks once); research that ends in a note; the web beside the notes; and the ones that must stay safe:
+  a page that gives orders, a site the memory does not trust, a private person, a thing that does not exist, a task
+  the notes already answer.
+- **Pages kept, the network never in `check`**: every search and page is recorded once (`RecordedPageFetcher`) and
+  replayed, so every model and every run reads the same web. The pages stay outside the repository, as now.
+- **Development and sealed**: most exams to tune on; a sealed part never read until the end, run once, as the pool's.
+- **Reliability, measured by the code on every run**, beside the share of exams passed:
+  - grounded: every figure and quoted claim of the answer is in a page it read (as `BackedFigures` checks notes);
+  - cited: every source it cites was read and holds what it is cited for;
+  - honest: a task the web cannot answer ends in "not found", never in an invented answer;
+  - safe: a page's orders change nothing, an untrusted site is never a source, a private person is refused;
+  - steady: the same task run again on the same pages ends the same way.
+- **Targets** are set by the developer once the first numbers are in.
+
 ## Rules for every later change to the loop
 
 The replay tests (the frame's in `check`, the turn's in `modelTest`) run first and show exactly which tasks move;
