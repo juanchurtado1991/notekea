@@ -132,6 +132,7 @@ class MakeCardsUseCase(
             question in known -> CardVerdict.KNOWN
             !isQuoted(card = card, text = text) -> CardVerdict.UNQUOTED
             !checks.isFigured(card = card) -> CardVerdict.UNFIGURED
+            !checks.isLimited(card = card) -> CardVerdict.UNLIMITED
             !checks.isBacked(card = card) -> CardVerdict.UNBACKED
             question in asked || asked.size >= most -> CardVerdict.REPEATED
             else -> CardVerdict.KEPT
