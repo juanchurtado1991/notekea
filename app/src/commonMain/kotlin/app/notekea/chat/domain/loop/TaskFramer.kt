@@ -77,7 +77,7 @@ class TaskFramer(
         // What tells it from another of its kind is no word of its name: "Rita, the one from the book club".
         val told = "$words ${reply.which}"
 
-        val group = groupOf(words, told, reply, candidates) ?: namedGroupOf(task, candidates)
+        val group = groupOf(words, told, reply, candidates)
 
         // A thing to add is told apart by the names its request writes, never by what is added, which no note writes
         // yet: "add a task to chase Lars about his unpaid invoice" picked the Lars whose note writes invoice (the 12B's
@@ -113,8 +113,15 @@ class TaskFramer(
             ?: return emptyList<FrameTarget>() to FrameReason.PICK
 
         // The note picked has namesakes the task's words did not find, in another language ("el presupuesto" for two
-        // Budget 2026): the same question, which of them the task could mean.
-        val namesakes = candidates.filter {
+        // Budget 2026): the same question, which of them the task could mean. So has a note picked that a name the
+        // task writes names, in the notes of its kind that name names (a meeting with Marco is no rival of Marco).
+        val named = namedGroupOf(task, candidates)
+            ?.let { FrameGroups.rivalsOf(group = it) }
+            ?.takeIf {
+                picked in it
+            }
+
+        val namesakes = named ?: candidates.filter {
             it
                 .path
                 .nameWithoutExtension
@@ -228,10 +235,9 @@ class TaskFramer(
         }
     }
 
-    // The set of notes a name the task writes names, when neither its words for its thing nor what tells it apart make
-    // one: "add to Callum's note that he came to office hours" gave office hours as its words, and the two Callums
-    // were never asked between (the 12B's blind pool, seed 12, 2026-11-29). Two notes or more: a name alone makes no
-    // set of one, as many notes are about a person.
+    // The set of notes a name the task writes names: "add to Callum's note that he came to office hours" gave office
+    // hours as its words, and the one Callum picked was settled of two (the 12B's blind pool, seed 12, 2026-11-29).
+    // Only for a note picked in it: "Jayden Price's DBQ" is in a lesson's note, not his. Two notes or more.
     private fun namedGroupOf(
         task: String,
         candidates: List<FrameCandidates.Candidate>
