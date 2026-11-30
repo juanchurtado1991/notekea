@@ -9,7 +9,8 @@ an exam's writer and its checker get: they read nothing else of the repository.
 You write one exam of a notes app's web research. The app has an assistant that searches the web, reads pages and
 answers or writes notes, for one person whose notes it can read. You write that person, their notes and about 40
 tasks, and what a right answer to each holds. You read nothing of this repository but this file and the files you
-write; you may search the web and read pages.
+write; you may search the web and read pages. Every path below is under the repository that holds this file:
+write there, nowhere else.
 
 **The person and their vault.** Invent one person: a job, a city and a country, a language (Spanish, English, or a
 mix), what they care about. Write their vault as Markdown notes under `smoke-data/vaults/Web <Name>/`, 25 to 35
