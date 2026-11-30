@@ -22,7 +22,9 @@ internal object FrameCandidates {
         val words: Set<String> = emptySet(),
         val title: String = "",
         // The keys of its frontmatter, folded: a change the task names by one ("set the status") is the note's.
-        val properties: Set<String> = emptySet()
+        val properties: Set<String> = emptySet(),
+        // The names of the notes it links to, folded: "the jonas design" is the design that links to a Jonas.
+        val links: Set<String> = emptySet()
     )
 
     fun of(
@@ -48,9 +50,22 @@ internal object FrameCandidates {
                 .lineSequence()
                 .firstOrNull { it.startsWith(prefix = "# ") }
                 .orEmpty(),
-            properties = propertiesOf(text = text)
+            properties = propertiesOf(text = text),
+            links = linksOf(text = text)
         )
     }
+
+    // The names of the notes [text] links to, the last part of a path, folded.
+    private fun linksOf(text: String): Set<String> = LINK
+        .findAll(input = text)
+        .map {
+            it
+                .groupValues[1]
+                .substringAfterLast(delimiter = '/')
+                .trim()
+                .lowercase()
+        }
+        .toSet()
 
     // The keys of [text]'s frontmatter, as words.
     private fun propertiesOf(text: String): Set<String> = FrontmatterBlocks
@@ -253,6 +268,8 @@ internal object FrameCandidates {
             )
         }
     }
+
+    private val LINK = Regex(pattern = "\\[\\[([^\\]|#]+)")
 
     private const val MOST = 10
     private const val NAMESAKES = 4
