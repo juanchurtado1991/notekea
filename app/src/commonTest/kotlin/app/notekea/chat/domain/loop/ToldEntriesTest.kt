@@ -53,4 +53,67 @@ class ToldEntriesTest {
             )
         )
     }
+
+    // The 12B's blind pool, seed 13, 2026-11-29: "change Priya's pickup time to 12:00" was open between her pickup
+    // and her deposit of August.
+    @Test
+    fun `for a new day or time the one entry not dated in the past is meant, and a change with none stays open`() {
+        val priya = listOf(
+            "- Priya Nair — 11:30",
+            "| Priya Nair | Purple | $750 | Received | 2026-08-15 |"
+        )
+
+        assertEquals(
+            expected = listOf(priya.take(n = 1), sessions.take(n = 1), priya, sessions),
+            actual = listOf(
+                ToldEntries.of(
+                    task = "change Priya's pickup time to 12:00",
+                    entries = priya,
+                    today = "2026-11-20"
+                ),
+                ToldEntries.of(
+                    task = "move the session to friday",
+                    entries = sessions,
+                    today = "2026-11-20"
+                ),
+                ToldEntries.of(
+                    task = "Priya paid, update it",
+                    entries = priya,
+                    today = "2026-11-20"
+                ),
+                ToldEntries.of(
+                    task = "move the session to friday",
+                    entries = sessions,
+                    today = "2026-11-10"
+                )
+            )
+        )
+    }
+
+    @Test
+    fun `the one task box not ticked is meant, and two not ticked stay open`() {
+        val boxes = listOf(
+            "- [x] Traducción jurada del pasaporte",
+            "- [ ] Traducción jurada del libro de familia"
+        )
+
+        val open = listOf(
+            "- [ ] Traducción jurada del pasaporte",
+            "- [ ] Traducción jurada del libro de familia"
+        )
+
+        assertEquals(
+            expected = listOf(boxes.drop(n = 1), open),
+            actual = listOf(
+                ToldEntries.of(
+                    task = "marca como hecha la traducción jurada",
+                    entries = boxes
+                ),
+                ToldEntries.of(
+                    task = "marca como hecha la traducción jurada",
+                    entries = open
+                )
+            )
+        )
+    }
 }
