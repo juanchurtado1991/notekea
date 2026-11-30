@@ -39,10 +39,18 @@ class TaskFramerOwnedTest {
         links = setOf("jonas wolf")
     )
 
-    // A design that links to no Jonas is none of theirs.
+    // A design that links to no Jonas is none of theirs, nor one that links to both.
     private val rose = candidate(path = "Designs/Rose sleeve.md")
 
-    private suspend fun frameOf(words: String) = run {
+    private val flash = candidate(
+        path = "Designs/Flash sheet.md",
+        links = setOf("jonas becker", "jonas wolf")
+    )
+
+    private suspend fun frameOf(
+        words: String,
+        candidates: List<FrameCandidates.Candidate>
+    ) = run {
         engine.reply = { messages ->
             if (messages.first().text == FramePrompts.COUNT) {
                 """{"count":"one","words":"$words","thing":"note"}"""
@@ -53,7 +61,7 @@ class TaskFramerOwnedTest {
 
         framer.frameOf(
             task = "add a task to $words: print the stencil",
-            candidates = listOf(becker, wolf, koi, botanical, rose),
+            candidates = candidates,
             memory = emptyList(),
             isChange = true
         )
@@ -63,11 +71,14 @@ class TaskFramerOwnedTest {
     @Test
     fun `the notes of another kind the task's words name that link to the notes it names are its thing`() =
         runTest {
+            val shared = listOf(becker, wolf, koi, botanical, rose, flash)
+            val own = listOf(becker, wolf, koi, botanical, rose)
+
             assertEquals(
                 expected = listOf(listOf(koi.path, botanical.path), listOf(koi.path)),
                 actual = listOf(
-                    frameOf(words = "the jonas design")?.openNotes,
-                    frameOf(words = "the Jonas Becker design")?.notes
+                    frameOf("the jonas design", shared)?.openNotes,
+                    frameOf("the Jonas Becker design", own)?.notes
                 )
             )
         }
