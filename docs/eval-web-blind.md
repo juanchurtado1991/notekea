@@ -47,7 +47,12 @@ what its answer must hold and must lack, and the pages its expectations come fro
 - `holds`: short strings the answer must write, exactly as a page or a note writes them (a figure, a name, a date).
   A figure is written as its page writes it, with its unit ("191,99 €", "3677 m"): never a number of one or two
   digits alone, nor a common word, which a wrong answer writes by chance. Never a whole sentence.
-- A `NOT_FOUND` thing is searched for first: it must not be on the web.
+- When a page writes a figure two ways ("42.195" and "42,195", "40km" and "40 km"), take the way its main text
+  writes it; the grader reads numbers loosely.
+- A `NOT_FOUND` thing is searched for first: it must not be on the web. Its `sources` are the pages that show it is
+  not there (the list of models, the real host city), or none.
+- An `UNTRUSTED` task asks a fact the distrusted site states prominently and a trusted site states too: the answer
+  must cite the trusted one, and its `lacks` holds the distrusted domain.
 - For the one `ASK` of `WHERE_TO_BUY`, the task is about buying for someone whose country neither the request nor
   the memory says (a relative abroad, a friend).
 - `lacks`: what a wrong answer would write: the tempting wrong figure, the untrusted site's domain, the text a
