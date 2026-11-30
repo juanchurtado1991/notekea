@@ -350,27 +350,48 @@ class TaskFramerTest {
     }
 
     // The 12B's blind pool, seed 12, 2026-11-29: "add to Callum's note …" gave office hours as its words, and the
-    // two Callums were never asked between.
+    // one Callum picked was settled of two; seed 13: "Jayden Price's DBQ" is in a lesson's note, not his.
     @Test
-    fun `a name the task writes makes the set when its words make none, never a set of one`() =
+    fun `a note picked that a name of the task names is open with the others of its kind it names`() =
         runTest {
             val baird = candidate(path = "People/Callum Baird.md")
             val reid = candidate(path = "People/Callum Reid.md")
-            val tutorials = candidate(path = "Teaching/Tutorials.md")
+            val tutorials = candidate(path = "Teaching/Callum tutorials.md")
 
-            suspend fun framed(candidates: List<FrameCandidates.Candidate>) = frameOf(
+            val all = listOf(baird, reid, tutorials)
+            val one = listOf(baird, tutorials)
+
+            suspend fun framed(
+                candidates: List<FrameCandidates.Candidate>,
+                pick: String
+            ) = frameOf(
                 task = "add to Callum's note that he came to office hours today",
                 candidates = candidates,
                 replies = mapOf(
-                    FramePrompts.COUNT to """{"count":"one","words":"office hours","thing":"new"}"""
+                    FramePrompts.COUNT to """{"count":"one","words":"office hours","thing":"new"}""",
+                    FramePrompts.PICK to """{"pick":"$pick"}"""
                 )
             )
 
             assertEquals(
-                expected = listOf(listOf(baird.path, reid.path), emptyList()),
+                expected = listOf(
+                    listOf(baird.path, reid.path),
+                    tutorials.path,
+                    baird.path
+                ),
                 actual = listOf(
-                    framed(candidates = listOf(baird, reid, tutorials))?.openNotes,
-                    framed(candidates = listOf(baird, tutorials))?.openNotes
+                    framed(
+                        candidates = listOf(baird, reid, tutorials),
+                        pick = "N1"
+                    )?.openNotes,
+                    framed(
+                        candidates = listOf(baird, reid, tutorials),
+                        pick = "N3"
+                    )?.meant,
+                    framed(
+                        candidates = listOf(baird, tutorials),
+                        pick = "N1"
+                    )?.meant
                 )
             )
         }
