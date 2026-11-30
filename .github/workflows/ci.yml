@@ -59,7 +59,11 @@ jobs:
       - name: Lint, test and coverage
         if: steps.changes.outputs.code == 'true'
         shell: bash
-        run: ./gradlew check koverVerify --continue --console=plain
+        # macOS runners have 7 GB: the Kotlin daemon (2 GB) ran out compiling androidMain beside Gradle's 4 GB, so
+        # there the compiler runs inside Gradle's daemon.
+        env:
+          KOTLIN_STRATEGY: ${{ runner.os == 'macOS' && '-Pkotlin.compiler.execution.strategy=in-process' || '' }}
+        run: ./gradlew $KOTLIN_STRATEGY check koverVerify --continue --console=plain
 
       - name: Upload test reports
         if: failure()
