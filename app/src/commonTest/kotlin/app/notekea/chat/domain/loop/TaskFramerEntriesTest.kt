@@ -196,4 +196,31 @@ class TaskFramerEntriesTest {
                 )
             )
         }
+
+    // The code review of 2026-11-30: a date key of the note made a change to the dentist line the note's.
+    @Test
+    fun `a property the note has is no change to it when an entry writes another word of the task`() =
+        runTest {
+            val calendar = FrameCandidates.Candidate(
+                path = RelativePath(value = "Admin/Calendar.md"),
+                gist = "",
+                entries = listOf("- 2026-11-24 09:00 — dentist", "- 2026-11-27 18:00 — physio"),
+                properties = setOf("date")
+            )
+
+            val frame = frameOf(
+                task = "change the date of the dentist appointment to Friday",
+                candidates = listOf(calendar),
+                replies = mapOf(
+                    FramePrompts.COUNT to """{"count":"one","words":"the dentist appointment","which":"","thing":"item"}""",
+                    FramePrompts.PICK to """{"pick":"N1"}""",
+                    FramePrompts.MARK_ENTRIES to """{"E1":"yes","E2":"no"}"""
+                )
+            )
+
+            assertEquals(
+                expected = calendar.entries[0],
+                actual = frame?.entry
+            )
+        }
 }

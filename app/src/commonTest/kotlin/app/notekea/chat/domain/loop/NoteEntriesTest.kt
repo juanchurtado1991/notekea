@@ -32,4 +32,28 @@ class NoteEntriesTest {
                 .map { listOf(it.line, it.kind, it.heading, it.section) }
         )
     }
+
+    // The code review of 2026-11-30: a block list of tags was offered as the note's entries.
+    @Test
+    fun `the items of a list in the frontmatter are no entries`() {
+        val text = "---\ntags:\n  - book\n  - meeting\n---\n# Dune\n\n- Read in October"
+
+        assertEquals(
+            expected = listOf("- Read in October"),
+            actual = NoteEntries.of(text = text).map { it.line }
+        )
+    }
+
+    // The code review of 2026-11-30: a tag line and a comment in code were headings, a line of code an entry.
+    @Test
+    fun `a tag line and a fenced block are no heading and hold no entry`() {
+        val text = "## Orders\n#galleries\n- One\n```\n# comment\n- code\n```\n- Two"
+
+        assertEquals(
+            expected = listOf("- One" to "## Orders", "- Two" to "## Orders"),
+            actual = NoteEntries.of(text = text).map {
+                it.line to it.heading
+            }
+        )
+    }
 }

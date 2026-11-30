@@ -20,7 +20,17 @@ internal object ToldEntries {
     ): List<String> {
         if (entries.size < 2) return entries
 
-        val months = DatePhrases.monthsOf(text = task)
+        // The month of a day the task writes by its word is the new value's: "push the training back to Dec 3" (the
+        // code review of 2026-11-30). Not of one written in digits: "december session to 2026-12-12".
+        val new = DatePhrases
+            .of(
+                phrase = task,
+                today = null
+            )
+            ?.takeUnless { ISO.containsMatchIn(input = task) }
+            ?.month
+
+        val months = DatePhrases.monthsOf(text = task) - setOfNotNull(new)
 
         val dated = narrowed(entries) { entry ->
             ISO
