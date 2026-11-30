@@ -27,6 +27,28 @@ class TurnFrames(
         openNote: RelativePath?,
         today: String?
     ): TaskFrame? {
+        val inputs = inputsOf(task, vaultPath, notes, memory, isChange, openNote, today)
+        val byPath = notes.associateBy { it.file.path }
+
+        val shown = FrameInputs.pathsOf(inputs = inputs, notes = notes).mapNotNull {
+            byPath[it]
+        }
+
+        val texts = vaultGuide.textsOf(vaultPath, shown)
+
+        return FrameInputs.frameOf(framer = framer, inputs = inputs, notes = notes, texts = texts)
+    }
+
+    /** What the frame of [task] is built from: the notes the search finds, the memory's and the open note. */
+    suspend fun inputsOf(
+        task: String,
+        vaultPath: String,
+        notes: Collection<NoteEntry>,
+        memory: List<MemoryLine>,
+        isChange: Boolean,
+        openNote: RelativePath?,
+        today: String?
+    ): FrameInputs {
         val found = passageSearch
             .excerpts(vaultPath, notes, task)
             .valueOrNull()
@@ -40,19 +62,10 @@ class TurnFrames(
             memory = memory
         ) + listOfNotNull(openNote)
 
-        val paths = FrameCandidates.pathsOf(task, notes, found, first)
-        val byPath = notes.associateBy { it.file.path }
-
-        val texts = vaultGuide.textsOf(
-            vaultPath,
-            paths.mapNotNull {
-                byPath[it]
-            }
-        )
-
-        return framer.frameOf(
+        return FrameInputs(
             task = task,
-            candidates = FrameCandidates.of(task = task, paths = paths, texts = texts),
+            found = found,
+            first = first,
             memory = memory,
             isChange = isChange,
             today = today
