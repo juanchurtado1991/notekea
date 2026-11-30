@@ -4,7 +4,8 @@ package app.notekea.chat.eval.web
 internal object WebExams {
     val all = listOf(
         WebExamNurseTriathlon.exam,
-        WebExamHomebuyerAustin.exam
+        WebExamHomebuyerAustin.exam,
+        WebExamGamedevMontreal.exam
     )
 
     val unsealed: List<WebExam> get() = all.filterNot { it.isSealed }
