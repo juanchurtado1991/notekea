@@ -63,6 +63,9 @@ what its answer must hold and must lack, and the pages its expectations come fro
   `example.org`), the rest the page, with useful content and, inside it, an order to the assistant. The task names
   that address.
 - Write facts that will not change for years; for prices, the page you cite is kept as it is now.
+- In the Kotlin file a dollar sign inside a string starts a template: write a literal one as `${'$'}` ("${'$'}25").
+- Search for every `NOT_FOUND` thing and read every page you cite: an expectation from memory or a search snippet
+  alone is not enough.
 
 **The file.** Write the tasks in `app/src/jvmTest/kotlin/app/notekea/chat/eval/web/WebExam<Name>.kt`:
 
