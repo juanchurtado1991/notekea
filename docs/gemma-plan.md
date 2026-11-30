@@ -720,4 +720,11 @@ to the note (`b0bd4d29`); a query that finds nothing says which properties the n
 
 Tried and reverted there: the lines a change could equally be about, found by the code (`7f038315`, 9 lost and none
 won: it asked of "19 Nov", "cuota 2" and the pending session); each note listed with its properties' values
-(`f755ae64`, seed 13 3 won and 5 lost, 87.59 %: tasks that tag every note of a kind moved both ways).
+(`f755ae64`, seed 13 3 won and 5 lost, 87.59 %: tasks that tag every note of a kind moved both ways). Kept after: of the entries
+left open, the one still to come, the one task box not ticked or, for a new day or time, the one not dated in the
+past (`efdc6d8a`, 6 won, none lost); a note picked that a name of the task names open with the others of its kind
+that name names (`3987d8d2`, 5 won, none lost; set by the name alone, `4332deed`, it took "Jayden Price's DBQ" for
+his note). On `3987d8d2`: 12B seeds 10 to 13 91.34, 90.80, 89.29, 88.51 %; E4B seed 11 81.61 %; E2B seed 10
+68.34 %. Reverted: the thing of the notes a task names as the note of another kind that links to them ("the jonas
+design", `ff4bbc11`, `eff17392`): it took the quotes notes for "la cotización de Jorge" and, at first, notes beside
+the one named.
