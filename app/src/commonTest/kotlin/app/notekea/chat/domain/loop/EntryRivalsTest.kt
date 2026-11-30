@@ -99,4 +99,26 @@ class EntryRivalsTest {
             )
         )
     }
+
+    // The 12B's blind pool, seeds 10 to 14, 2026-11-30: the three observations under their heading, none marked, made
+    // the change the whole note's.
+    @Test
+    fun `none marked, the entries of the one section whose heading the task names are open`() {
+        val filed = "- 2026-10-02: acta de observaciones"
+
+        val notes =
+            listOf("1. Rasantes: corregir el trazado.", "2. Estacionamientos: acreditar el adicional.")
+
+        val headings = notes.associateWith { "## Observaciones del acta" } + (filed to "")
+
+        assertEquals(
+            expected = notes,
+            actual = EntryRivals.unmarkedOf(
+                task = "marca la observación de la DOM como subsanada",
+                note = "Permiso Ñuñoa",
+                entries = listOf(filed) + notes,
+                headings = headings
+            )
+        )
+    }
 }

@@ -50,10 +50,11 @@ internal object EntryRivals {
     fun unmarkedOf(
         task: String,
         note: String,
-        entries: List<String>
+        entries: List<String>,
+        headings: Map<String, String> = emptyMap()
     ): List<String> {
         val dated = entries.filter { DATE.containsMatchIn(input = it) }
-        if (dated.size < 2) return emptyList()
+        if (dated.size < 2) return sectionOf(task, note, entries, headings)
 
         // Those that write the most of the task's own words ("my call with Tom Okafor"), then of its dates ("the
         // invoice from 2026-10-20"): a date only breaks a tie, as it may be the new value (2026-11-29).
@@ -74,6 +75,39 @@ internal object EntryRivals {
                 it in entry
             }
         }
+    }
+
+    // The entries of the one section whose heading writes a word of [task], when two or more: "marca la observación
+    // de la DOM" of the three under "## Observaciones del acta", none of which the model marked (the 12B's blind
+    // pool, seeds 10 to 14, 2026-11-30). None otherwise.
+    private fun sectionOf(
+        task: String,
+        note: String,
+        entries: List<String>,
+        headings: Map<String, String>
+    ): List<String> {
+        val words = wordsOf(
+            task = task,
+            note = note
+        )
+
+        val sections = entries
+            .groupBy { headings[it].orEmpty() }
+            .filterKeys { heading ->
+                writtenOf(
+                    words = words,
+                    entry = "",
+                    heading = heading
+                ).isNotEmpty()
+            }
+
+        return sections
+            .values
+            .singleOrNull()
+            ?.takeIf {
+                it.size > 1
+            }
+            .orEmpty()
     }
 
     // Those of [entries] that score the most, when that is more than none; else [entries].
