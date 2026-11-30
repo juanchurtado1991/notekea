@@ -5,7 +5,8 @@ internal object WebExams {
     val all = listOf(
         WebExamNurseTriathlon.exam,
         WebExamHomebuyerAustin.exam,
-        WebExamGamedevMontreal.exam
+        WebExamGamedevMontreal.exam,
+        WebExamRetireeLisbon.exam
     )
 
     val unsealed: List<WebExam> get() = all.filterNot { it.isSealed }
