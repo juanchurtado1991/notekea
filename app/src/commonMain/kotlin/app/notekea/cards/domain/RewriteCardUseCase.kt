@@ -48,7 +48,9 @@ class RewriteCardUseCase(
                     keyOf(text = it.question) != old
             }
             .firstOrNull {
-                checks.isFigured(card = it) && checks.isBacked(card = it)
+                checks.isFigured(card = it) &&
+                    checks.isLimited(card = it) &&
+                    checks.isBacked(card = it)
             }
     }
 

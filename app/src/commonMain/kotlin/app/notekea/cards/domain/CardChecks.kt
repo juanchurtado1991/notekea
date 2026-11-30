@@ -13,6 +13,10 @@ class CardChecks(private val llmEngine: LlmEngine) {
         .missingIn(text = card.answer, sources = listOf(card.sentence))
         .isEmpty()
 
+    /** [card]'s answer keeps every limit of its sentence near what it copies: "hasta … cada año". */
+    fun isLimited(card: ProposedCard): Boolean =
+        CardLimits.droppedIn(answer = card.answer, sentence = card.sentence).isEmpty()
+
     suspend fun isBacked(card: ProposedCard): Boolean {
         val score = llmEngine.rerank(
             query = "${card.question} ${card.answer}",

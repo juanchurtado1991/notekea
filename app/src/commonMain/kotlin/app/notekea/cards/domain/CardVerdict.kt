@@ -14,6 +14,9 @@ enum class CardVerdict {
     /** Its answer writes a figure its sentence does not hold: "610 USD" from a sentence that writes 320. */
     UNFIGURED,
 
+    /** Its answer drops a limit its sentence writes: "300 USD" from "hasta 300 USD cada año". */
+    UNLIMITED,
+
     /** The reranker finds that its sentence does not back the question and its answer. */
     UNBACKED,
 
