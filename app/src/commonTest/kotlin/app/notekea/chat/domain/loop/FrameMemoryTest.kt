@@ -72,4 +72,17 @@ class FrameMemoryTest {
             )
         )
     }
+
+    // The code review of 2026-11-30: "Jose" never settled the José of the memory.
+    @Test
+    fun `the memory's words are matched with their accents folded`() {
+        assertEquals(
+            expected = castro,
+            actual = FrameMemory.settledOf(
+                task = "Jose's email",
+                group = listOf(castro, mendez),
+                memory = memory
+            )
+        )
+    }
 }

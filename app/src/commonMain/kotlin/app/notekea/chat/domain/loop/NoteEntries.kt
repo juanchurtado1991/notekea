@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.loop
 
+import app.notekea.core.notes.domain.NoteDocument
+
 /**
  * The entries of a note's text: its list items, tasks and table rows, each with the section it is in. A table's
  * heading row, the one above its rule, names the columns: it is no entry.
@@ -17,14 +19,28 @@ internal object NoteEntries {
     }
 
     fun of(text: String): List<Entry> {
-        val lines = text
+        // The frontmatter's lists are no entries: "tags:" then "- book" in a block (the code review of 2026-11-30).
+        val lines = NoteDocument
+            .fromText(text = text)
+            .body
             .lineSequence()
             .map { it.trim() }
             .toList()
 
+        // A line inside a fenced block of code is neither a heading nor an entry (the code review of 2026-11-30).
+        val fenced = lines
+            .runningFold(initial = false) { isIn, line ->
+                if (line.startsWith(prefix = FENCE)) !isIn else isIn
+            }
+            .drop(n = 1)
+            .zip(other = lines) { isIn, line ->
+                isIn || line.startsWith(prefix = FENCE)
+            }
+
         val sections = lines
-            .runningFold(initial = Section()) { section, line ->
-                if (line.startsWith(prefix = HEADING)) {
+            .zip(other = fenced)
+            .runningFold(initial = Section()) { section, (line, isFenced) ->
+                if (!isFenced && HEADING.containsMatchIn(input = line)) {
                     Section(
                         heading = line,
                         number = section.number + 1
@@ -40,7 +56,11 @@ internal object NoteEntries {
         return lines
             .zip(other = sections)
             .filterIndexed { index, (line, _) ->
-                isEntry(line = line) && !isRule(line = lines.getOrNull(index = index + 1).orEmpty())
+                val isRuled = isRule(line = lines.getOrNull(index = index + 1).orEmpty())
+
+                !fenced[index] &&
+                    isEntry(line = line) &&
+                    !isRuled
             }
             .map { (line, section) ->
                 Entry(
@@ -75,7 +95,10 @@ internal object NoteEntries {
 
     private val TASK = Regex(pattern = "^[-*+]\\s\\[.]\\s")
     private val ITEM = Regex(pattern = "^([-*+]\\s|\\d+[.)]\\s)")
-    private const val HEADING = "#"
+
+    // A heading is "#" to "######" then a space: "#pedidos" is a tag (the code review of 2026-11-30).
+    private val HEADING = Regex(pattern = "^#{1,6}\\s")
+    private const val FENCE = "```"
     private const val ROW = "|"
     private const val RULE = "|-: "
     private const val SHOWN = 140
