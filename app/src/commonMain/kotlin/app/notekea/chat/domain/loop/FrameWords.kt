@@ -86,6 +86,9 @@ internal object FrameWords {
     ): Boolean {
         if (one == other) return true
 
+        // A number names only itself: "1044" is no "104412", as [numbersOf] says.
+        if (one.all { it.isDigit() } && other.all { it.isDigit() }) return false
+
         val (shorter, longer) = if (one.length <= other.length) one to other else other to one
 
         // An inflection, not another word: "call" is no "callouts", "note" no "Notekea" (the run of 2026-11-17).
@@ -95,10 +98,15 @@ internal object FrameWords {
         // seed 10, 2026-11-28), and "car" no "card".
         val isPlural = longer == "${shorter}s" || longer == "${shorter}es"
 
+        // An ending of number, tense or doer, not another word: "Luis" is no "Luisa", "plan" no "planta" (the code
+        // review of 2026-11-30).
+        val isEnding = longer.removePrefix(prefix = shorter) in ENDINGS
+
         val isLong =
             shorter.length >= LONG &&
                 isInflection &&
-                longer.startsWith(prefix = shorter)
+                longer.startsWith(prefix = shorter) &&
+                isEnding
 
         return isLong || (shorter.length >= NAME && isPlural)
     }
@@ -119,6 +127,7 @@ internal object FrameWords {
     private const val NAME = 3
     private const val INITIALS = 2
     private const val INFLECTION = 2
+    private val ENDINGS = setOf("s", "es", "d", "ed", "r", "er")
 
     private val ACCENTS = mapOf(
         'á' to 'a', 'é' to 'e', 'í' to 'i', 'ó' to 'o', 'ú' to 'u', 'ü' to 'u', 'ñ' to 'n',

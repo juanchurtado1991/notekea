@@ -160,7 +160,9 @@ class TaskFramer(
         // Friday", the 12B's blind pool, seed 11, 2026-11-29); an item is only ever a change's.
         // A property the note has, named by the task, is a change to the note, none of its entries: "set the status
         // of T-1052" opened two of its tasks (the 12B's blind pool, seed 13, 2026-11-29).
-        val isProperty = FrameWords.of(text = task).any { word ->
+        val said = FrameWords.of(text = task)
+
+        val keys = said.filter { word ->
             meant.properties.any {
                 FrameWords.isSame(
                     one = it,
@@ -168,6 +170,24 @@ class TaskFramer(
                 )
             }
         }
+
+        // Unless another of its words is written by some entries and not all: "change the date of the dentist
+        // appointment" in a note with a date key is its dentist line's (the code review of 2026-11-30); "supplier"
+        // of every entry of T-1052 tells none apart.
+        val isNamed = (said - keys.toSet()).any { word ->
+            val writing = meant.entries.count { entry ->
+                FrameWords.of(text = entry).any {
+                    FrameWords.isSame(
+                        one = it,
+                        other = word
+                    )
+                }
+            }
+
+            writing in 1 until meant.entries.size
+        }
+
+        val isProperty = keys.isNotEmpty() && !isNamed
 
         val isEntries =
             reply.isItem &&
