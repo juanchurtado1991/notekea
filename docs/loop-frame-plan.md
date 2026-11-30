@@ -112,8 +112,8 @@ only then the pool is measured. A change that moves tasks on purpose records the
 ## Where it stands (2026-11-30, evening)
 
 - Frame: step 1 done (`FrameInputs`; 2,132 frames recorded with the 12B; `FrameSnapshotTest` replays them all in
-  check). Next: invariants, the frontmatter the frame never sees (`VaultGuide.textsOf` gives it the body only, so
-  `FrameCandidates.properties` is always empty in the app), the pipeline in one list, pruning.
+  check, `NOTEKEA_FRAMES_ACCEPT=true` accepts a meant change that asks the model nothing new). The property keys
+  now come from the index (`764997d9`, kept: 12B +1). Next: invariants, the pipeline in one list, pruning.
 - Cards: `CardLimits` (UNLIMITED) in; the judge's `names_subject` agrees with the developer's review on 34 of 40
   (`CardsJudgeChatModelTest`, the review in `jvmTest/resources/cards`). Next: the maker names the subject, then
   cover, then a new review sheet for the developer.
@@ -123,4 +123,7 @@ only then the pool is measured. A change that moves tasks on purpose records the
 - Two GPUs: the 12B on this Linux machine; the E4B and the E2B on the developer's MacBook M2 Pro over SSH
   (`juan@192.168.0.14`, repository `~/Documents/notekea`, models `~/notekea-models`, runs `~/notekea-runs`, a no-op
   `flock` in `~/notekea-runs/bin` as macOS has none). Each model is measured on one machine only; the Mac's first
-  E4B and E2B runs are their new baselines.
+  E4B and E2B runs are their new baselines (queued there: `~/notekea-runs/base.sh`, then `fix.sh` for the property
+  keys). A third machine, the homelab mini PC (`ssh homelab`, 16 cores, no GPU), builds and tests: JDK 21 in `~/jdk`,
+  the Android SDK's platform 36 in `~/android-sdk`, the repository in `~/notekea`; the session's
+  `homelab-check.sh` copies the worktree there (git excluded) and runs `check koverVerify`, so the GPUs never wait.
