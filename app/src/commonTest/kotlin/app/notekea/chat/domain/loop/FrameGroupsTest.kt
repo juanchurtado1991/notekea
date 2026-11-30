@@ -339,6 +339,24 @@ class FrameGroupsTest {
         )
     }
 
+    // The 12B's blind pool, seeds 10 to 14, 2026-11-30: "el lote" was settled on the one note writing lotes.
+    @Test
+    fun `a word another name writes in another form settles nothing`() {
+        val lots = listOf(
+            candidate(path = "Finca/Renovación de lotes.md"),
+            candidate(path = "Cosecha/Lote El Higuerón.md"),
+            candidate(path = "Cosecha/Lote La Quebrada.md")
+        )
+
+        assertEquals(
+            expected = null,
+            actual = FrameGroups.settledOf(
+                task = "poné el status del lote como terminado",
+                group = lots
+            )
+        )
+    }
+
     // The frame alone, 2026-11-18: "mark ADR-015 as accepted" was asked which ADR.
     // The frame alone, 2026-11-18: "pon Jaén 9 como reservado" was open between the flat and its visits.
     @Test

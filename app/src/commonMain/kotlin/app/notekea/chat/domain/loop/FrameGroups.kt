@@ -63,7 +63,18 @@ internal object FrameGroups {
                 .flatMap { titleOf(candidate = it) }
                 .toSet()
 
-            (titleOf(candidate = candidate) - others).any { own ->
+            // A word of another's name in another form is no word of its own: "Renovación de lotes" beside "Lote El
+            // Higuerón" was settled for "el lote" (the 12B's blind pool, seeds 10 to 14, 2026-11-30).
+            val ownWords = titleOf(candidate = candidate).filterNot { word ->
+                others.any {
+                    FrameWords.isSame(
+                        one = it,
+                        other = word
+                    )
+                }
+            }
+
+            ownWords.any { own ->
                 words.any {
                     FrameWords.isSame(
                         one = it,
