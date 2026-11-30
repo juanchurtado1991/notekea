@@ -743,3 +743,7 @@ seeds 10 to 14 0, +1, 0, 0, 0 (won "marca el pedido pendiente", lost "mark the f
 Reverted: the same, with rivals told by a heading only of the marked one's kind, led by its word (`87e5e235`): 12B
 seeds 10 to 14 0, −1, 0, 0, +1; E4B −1. A heading gave the marked appointment a word, so dated records led by
 other words ("physio", "dentist") were no longer its rivals, as they were with no word.
+Kept: an undated entry that writes no word of the task, with no dated rivals, is told by its heading from the
+records of its kind, led by its word (`7a49b987`): 12B seed 14 +1 ("marca el pedido pendiente"), none lost on
+seeds 10 to 14, E4B seed 11 or E2B seed 10. On `7a49b987`: 12B seeds 10 to 14 91.34, 90.80, 89.29, 88.51,
+88.81 %.
