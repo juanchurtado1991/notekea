@@ -11,17 +11,31 @@ internal object EntryRivals {
         task: String,
         note: String,
         marked: String,
-        entries: List<String>
+        entries: List<String>,
+        headings: Map<String, String> = emptyMap()
     ): List<String> {
         val words = wordsOf(
             task = task,
             note = note
         )
 
-        val own = writtenOf(
+        // An entry that writes no task word is told by the heading of its section, of [headings]: "marca el pedido
+        // pendiente" marked one of four orders under "## Pendientes de envío" (the 12B's blind pool, seed 14). One
+        // that writes one is not: "en lo de la tupí" is no rule of the section Tupí (seed 10, `3f454eff`).
+        val lined = writtenOf(
             words = words,
             entry = marked
         )
+
+        val sections = if (lined.isEmpty()) headings else emptyMap()
+
+        val own = lined.ifEmpty {
+            writtenOf(
+                words = words,
+                entry = marked,
+                heading = sections[marked].orEmpty()
+            )
+        }
 
         // With no word of its own, records of one kind, each dated, are as meant as it: "pasa la cita al miércoles"
         // of three citas, "cancel the study day" of two (the 12B's blind pool, seed 10, 2026-11-29). Lines of
@@ -34,7 +48,13 @@ internal object EntryRivals {
         }
 
         val rivals = entries.filter { entry ->
-            entry != marked && writtenOf(words = words, entry = entry).containsAll(elements = own)
+            val written = writtenOf(
+                words = words,
+                entry = entry,
+                heading = sections[entry].orEmpty()
+            )
+
+            entry != marked && written.containsAll(elements = own)
         }
 
         return listOf(marked) + rivals
@@ -130,12 +150,13 @@ internal object EntryRivals {
         FrameWords.initialsOf(text = text) +
         FrameWords.compoundsOf(text = text)
 
-    // The task words [entry] writes.
+    // The task words [entry] writes, with those of its [heading].
     private fun writtenOf(
         words: Set<String>,
-        entry: String
+        entry: String,
+        heading: String = ""
     ): Set<String> {
-        val written = allWordsOf(text = entry)
+        val written = allWordsOf(text = entry) + FrameWords.of(text = heading)
 
         return words
             .filterTo(destination = mutableSetOf()) { word ->
