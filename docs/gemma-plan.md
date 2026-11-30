@@ -747,3 +747,7 @@ Kept: an undated entry that writes no word of the task, with no dated rivals, is
 records of its kind, led by its word (`7a49b987`): 12B seed 14 +1 ("marca el pedido pendiente"), none lost on
 seeds 10 to 14, E4B seed 11 or E2B seed 10. On `7a49b987`: 12B seeds 10 to 14 91.34, 90.80, 89.29, 88.51,
 88.81 %.
+Kept by the developer's choice, an exception to the strict rule: a word another name writes in another form is no
+word of a name's own (`0fe25ad0`; `settledOf` compared own words exactly and the task's by `isSame`): 12B seeds 10
+to 14 −1, +1, +1, 0, +1 ("poné el status del lote"), E4B +1. Its loss, "marca el pedido como recibido", passed only
+by the fault it fixes: Pedidos pendientes was settled beside Pedido herrajes noviembre by pedidos.
