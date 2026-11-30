@@ -179,11 +179,9 @@ class TaskFramer(
             val name = meant.path.nameWithoutExtension
 
             // None marked: the code tells the records apart itself, by the task's words and dates, with no rivals.
-            val all = meant.entries
-
             val open = when {
-                marked.isEmpty() -> EntryRivals.unmarkedOf(task, name, all)
-                marked.size == 1 -> EntryRivals.of(task, name, marked.single(), all, meant.headings)
+                marked.isEmpty() -> EntryRivals.unmarkedOf(task, name, meant.entries)
+                marked.size == 1 -> EntryRivals.of(task, name, marked.single(), meant.entries)
                 else -> marked
             }
 
