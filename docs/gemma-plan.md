@@ -728,3 +728,9 @@ his note). On `3987d8d2`: 12B seeds 10 to 13 91.34, 90.80, 89.29, 88.51 %; E4B s
 68.34 %. Reverted: the thing of the notes a task names as the note of another kind that links to them ("the jonas
 design", `ff4bbc11`, `eff17392`): it took the quotes notes for "la cotización de Jorge" and, at first, notes beside
 the one named.
+
+Fresh seed 14 on `8624c71d` (code of `3987d8d2`): 12B 88.58 %, E4B 81.74 %, E2B 66.89 %. Reverted: an entry writes
+the heading of its section when it is told from its rivals (`3f454eff`, "marca el pedido pendiente" of four under
+"## Pendientes de envío"): 12B seeds 14 to 10 +1, 0, 0, +2, −1; E4B seed 11 +3. Its one loss is a line added to a
+section ("añade a las normas, en lo de la tupí: …"), framed as an item: the entries of the section "Tupí" came
+open. The cause is the addition framed as a change, to fix first.
