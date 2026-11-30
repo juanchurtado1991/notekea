@@ -1,0 +1,481 @@
+vault	Blind Apicultor
+note	Clientes/Herboristería Romero.md
+note	Clientes/Hotel Cerro Azul.md
+note	Clientes/La Alacena de Lola.md
+note	Clientes/Restaurante El Aljibe.md
+note	Colmenas/Apiario Lanjarón.md
+note	Colmenas/Apiario Órgiva.md
+note	Colmenas/Cosecha 2025.md
+note	Colmenas/Cosecha 2026.md
+note	Colmenas/Inspecciones noviembre.md
+note	Colmenas/Inspecciones octubre.md
+note	Colmenas/Presupuesto 2027.md
+note	Colmenas/Reinas.md
+note	Colmenas/Tratamientos varroa.md
+note	Cooperativa/Cooperativa Miel de Sierra Nevada.md
+note	Cooperativa/Inés Quesada.md
+note	Cooperativa/Paco Jiménez.md
+note	Cooperativa/Paco Olmedo.md
+note	Cooperativa/Reunión 2026-10-20.md
+note	Diario/2026-10-24.md
+note	Diario/2026-11-02.md
+note	Diario/2026-11-07.md
+note	Diario/2026-11-09.md
+note	Diario/2026-11-10.md
+note	Home.md
+note	Normativa/Citas OCA.md
+note	Normativa/Normativa apícola Andalucía.md
+note	Normativa/Registro sanitario.md
+note	Proveedores/Apicultura Genil.md
+note	Proveedores/Envases Alpujarra.md
+note	Proveedores/Vidrios del Sur.md
+note	Ventas/Mercados noviembre.md
+note	Ventas/Pedidos online.md
+note	Ventas/Presupuesto 2027.md
+note	Ventas/Tienda online.md
+note	Ventas/Ventas octubre.md
+task	cuánto me he gastado este año en varroa en el apiario de Órgiva?
+change	false
+today	2026-11-11
+found	Cooperativa/Inés Quesada.md
+found	Colmenas/Tratamientos varroa.md
+found	Colmenas/Presupuesto 2027.md
+found	Colmenas/Cosecha 2026.md
+found	Colmenas/Inspecciones noviembre.md
+reply	3bfe26c944d700cbf83fe60c	{\n  "pick": "N3"\n}
+reply	5a51b4ca40a6edf57acf0d94	{\n  "count": "one",\n  "words": "varroa en el apiario de Órgiva",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Colmenas/Tratamientos varroa.md
+end
+task	cuántos días pasaron entre el amitraz y el sublimado de Lanjarón?
+change	false
+today	2026-11-11
+found	Colmenas/Tratamientos varroa.md
+found	Colmenas/Inspecciones noviembre.md
+found	Colmenas/Inspecciones octubre.md
+reply	9e6335801158e599c1f9e73c	{\n  "count": "several",\n  "words": "el amitraz y el sublimado de Lanjarón",\n  "which": "",\n  "thing": "item"\n}
+reply	9faef3a0dfc518c4fb8308b1	{\n  "picks": ["N2", "N4"]\n}
+decision	SEVERAL by NONE: Colmenas/Tratamientos varroa.md ; Colmenas/Inspecciones octubre.md
+end
+task	cuántos kg de miel envasé este año?
+change	false
+today	2026-11-11
+found	Cooperativa/Inés Quesada.md
+found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
+found	Colmenas/Cosecha 2026.md
+found	Colmenas/Cosecha 2025.md
+reply	2f14987e5a635d56f69116b7	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	cuántos kilos de castaño extraje este año más que en 2025?
+change	false
+today	2026-11-11
+found	Colmenas/Cosecha 2026.md
+found	Colmenas/Cosecha 2025.md
+found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
+reply	ee0d2ba3555d65266756df5e	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	quién me dio la reina nueva de la L3?
+change	false
+today	2026-11-11
+found	Colmenas/Inspecciones octubre.md
+found	Colmenas/Inspecciones noviembre.md
+reply	a2cc35a1dd9eee35dfb8b882	{\n  "count": "one",\n  "words": "la reina nueva de la L3",\n  "which": "",\n  "thing": "item"\n}
+reply	b216531104f0c1c1906c416d	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	cuánto vendí el sábado en el mercado de Órgiva, quitando la devolución?
+change	false
+today	2026-11-11
+found	Ventas/Mercados noviembre.md
+found	Ventas/Ventas octubre.md
+found	Diario/2026-11-07.md
+found	Proveedores/Envases Alpujarra.md
+reply	9c2b5fca3a799c927c37ce76	{\n  "count": "one",\n  "words": "el mercado de Órgiva",\n  "which": "el sábado",\n  "thing": "item"\n}
+reply	fd5230a59c017f44d79517b7	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Ventas/Mercados noviembre.md
+end
+task	cuál fue la media de ventas por mercado en octubre?
+change	false
+today	2026-11-11
+found	Ventas/Ventas octubre.md
+found	Home.md
+found	Ventas/Presupuesto 2027.md
+reply	ddeaeb99a91d6809ba3e0e4d	{\n  "count": "every",\n  "words": "ventas por mercado",\n  "which": "en octubre",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	cuánto suman los pedidos online pendientes de envío que ya están pagados?
+change	false
+today	2026-11-11
+found	Ventas/Pedidos online.md
+found	Ventas/Ventas octubre.md
+found	Diario/2026-11-02.md
+reply	a7528973d2c8fef982a3baa2	{\n  "count": "every",\n  "words": "los pedidos online pendientes de envío que ya están pagados",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	cuánto me deben las tiendas y restaurantes en facturas sin cobrar?
+change	false
+today	2026-11-11
+found	Ventas/Ventas octubre.md
+found	Clientes/La Alacena de Lola.md
+found	Clientes/Restaurante El Aljibe.md
+found	Ventas/Mercados noviembre.md
+found	Normativa/Normativa apícola Andalucía.md
+reply	677d8eabc8d517442c57d049	{\n  "count": "every",\n  "words": "las tiendas y restaurantes en facturas sin cobrar",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	a qué distancia mínima de una casa puedo tener colmenas?
+change	false
+today	2026-11-11
+found	Normativa/Normativa apícola Andalucía.md
+reply	baeb81776810e1a4c1df1f7a	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	cuántos días me quedan hasta el último día para presentar la declaración censal?
+change	false
+today	2026-11-11
+found	Normativa/Normativa apícola Andalucía.md
+found	Colmenas/Inspecciones octubre.md
+found	Colmenas/Inspecciones noviembre.md
+found	Normativa/Citas OCA.md
+reply	7fe153da8dcc266567ad1333	{\n  "count": "one",\n  "words": "la declaración censal",\n  "which": "",\n  "thing": "item"\n}
+reply	8a23b2f83e0d1e87a35ff7eb	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	cuánto pago de alquiler por el terreno del apiario de Órgiva?
+change	false
+today	2026-11-11
+found	Cooperativa/Inés Quesada.md
+found	Colmenas/Apiario Órgiva.md
+found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
+found	Proveedores/Envases Alpujarra.md
+reply	04dd7ebcadb09f00f1a60a9f	{\n  "count": "one",\n  "words": "el terreno del apiario de Órgiva",\n  "which": "",\n  "thing": "item"\n}
+reply	e1dbd59ed1c8ada920eb379d	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Colmenas/Apiario Órgiva.md
+end
+task	necesito 500 tarros de 1 kg con tapa: con qué proveedor me salen más baratos y cuánto pagaría en total?
+change	false
+today	2026-11-11
+found	Proveedores/Vidrios del Sur.md
+found	Proveedores/Envases Alpujarra.md
+found	Ventas/Mercados noviembre.md
+found	Ventas/Pedidos online.md
+found	Ventas/Tienda online.md
+reply	30bb3dbe213f83b6b8b087ea	{\n  "count": "one",\n  "words": "500 tarros de 1 kg con tapa",\n  "which": "",\n  "thing": "item"\n}
+reply	6ca9bef37a60e5a7d14f29b2	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Proveedores/Envases Alpujarra.md
+end
+task	qué teléfono tiene Inés Quesada?
+change	false
+today	2026-11-11
+found	Cooperativa/Inés Quesada.md
+found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
+found	Colmenas/Apiario Órgiva.md
+found	Home.md
+reply	a93e67e3b55e6dcb486314ba	{\n  "pick": "not said"\n}
+reply	dee51d54bebf517ffd1b9fac	{\n  "count": "one",\n  "words": "Inés Quesada",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	cuántas colmenas tiene Paco Olmedo?
+change	false
+today	2026-11-11
+found	Cooperativa/Paco Jiménez.md
+found	Cooperativa/Paco Olmedo.md
+found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
+found	Home.md
+reply	1a52aa0c508f24bde9e057e9	{\n  "count": "one",\n  "words": "Paco Olmedo",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Cooperativa/Paco Olmedo.md
+end
+task	cuándo me caduca el seguro de responsabilidad civil?
+change	false
+today	2026-11-11
+found	Normativa/Normativa apícola Andalucía.md
+found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
+found	Normativa/Registro sanitario.md
+reply	13630513fd68e27393d418a0	{\n  "pick": "N1"\n}
+reply	e0130614c1988274ed93ac25	{\n  "count": "one",\n  "words": "el seguro de responsabilidad civil",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Normativa/Normativa apícola Andalucía.md
+end
+task	quién es ahora el tesorero de la cooperativa?
+change	false
+today	2026-11-11
+found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
+found	Cooperativa/Reunión 2026-10-20.md
+found	Cooperativa/Paco Olmedo.md
+found	Cooperativa/Paco Jiménez.md
+reply	8016d1df25fd168e1e2b5de0	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	cuántos días lleva huérfana la L8?
+change	false
+today	2026-11-11
+found	Colmenas/Reinas.md
+found	Colmenas/Inspecciones noviembre.md
+found	Colmenas/Inspecciones octubre.md
+found	Colmenas/Apiario Lanjarón.md
+found	Diario/2026-10-24.md
+reply	1b9b8fbad172e5000e253633	{\n  "count": "one",\n  "words": "la L8",\n  "which": "",\n  "thing": "item"\n}
+reply	fa1446498477b18a416f4a8c	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Colmenas/Inspecciones noviembre.md
+end
+task	añade en Reinas una tarea: marcar en azul la reina nueva de la L8
+change	true
+today	2026-11-11
+found	Colmenas/Reinas.md
+found	Colmenas/Inspecciones octubre.md
+found	Colmenas/Inspecciones noviembre.md
+reply	8ae98ca6013dd18393d94ff8	{\n  "count": "one",\n  "words": "Reinas",\n  "which": "",\n  "thing": "new"\n}
+reply	f36db64f3690e826441d5607	{\n  "pick": "N3"\n}
+decision	ONE by PICK: Colmenas/Inspecciones octubre.md
+end
+task	marca el pedido de Marta Vílchez como enviado hoy
+change	true
+today	2026-11-11
+found	Ventas/Pedidos online.md
+found	Diario/2026-11-02.md
+found	Diario/2026-11-09.md
+reply	395c2b6b03b891035db2c4ad	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
+reply	7747ab055c05420449e9312c	{\n  "count": "one",\n  "words": "el pedido de Marta Vílchez",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Ventas/Pedidos online.md { - Pedido 1041 — Marta Vílchez (Madrid) — 3 tarros de castaño 1 kg — 45 € — pagado el 2026-11-06 }
+end
+task	en Apiario Órgiva pon la propiedad colmenas a 7, que he hecho un enjambre
+change	true
+today	2026-11-11
+found	Colmenas/Apiario Órgiva.md
+found	Colmenas/Inspecciones noviembre.md
+found	Home.md
+found	Colmenas/Inspecciones octubre.md
+reply	13fce6322c6f4e70491ff25b	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
+reply	6a29a171dc033af17f12fe08	{\n  "count": "one",\n  "words": "Apiario Órgiva",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Colmenas/Apiario Órgiva.md
+end
+task	pon la etiqueta #moroso a los clientes que tengan alguna factura sin pagar
+change	true
+today	2026-11-11
+found	Clientes/Herboristería Romero.md
+found	Normativa/Normativa apícola Andalucía.md
+found	Diario/2026-11-02.md
+found	Ventas/Pedidos online.md
+reply	5fb18a2889eb8725dc428818	{\n  "count": "every",\n  "words": "los clientes que tengan alguna factura sin pagar",\n  "which": "",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	añade a Tratamientos varroa una fila: 2026-11-12, Lanjarón, timol, 2 colmenas, 18 €
+change	true
+today	2026-11-11
+found	Colmenas/Tratamientos varroa.md
+found	Colmenas/Inspecciones noviembre.md
+found	Diario/2026-11-09.md
+reply	695e25d8259005ea57d220bc	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no"\n}
+reply	bcfbca2a658c15048ba5dec2	{\n  "count": "one",\n  "words": "Tratamientos varroa",\n  "which": "",\n  "thing": "item"\n}
+reply	e11fef6d6a37c153a1a95dde	{\n  "pick": "N2"\n}
+decision	ONE by ENTRY: Colmenas/Tratamientos varroa.md { | 2026-03-02 | Lanjarón | Ácido oxálico (goteo) | 8 | 24 | | | 2026-08-20 | Lanjarón | Tiras de amitraz | 8 | 96 | | | 2026-10-14 | Lanjarón | Ácido oxálico (sublimado) | 8 | 32 | }
+end
+task	hazme una nota Resumen cosecha con los kg totales de 2025 y de 2026
+change	true
+today	2026-11-11
+found	Colmenas/Cosecha 2025.md
+found	Colmenas/Cosecha 2026.md
+reply	85ecb358477d11ba33e017ac	{\n  "count": "one",\n  "words": "Resumen cosecha",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by WORDS: Colmenas/Cosecha 2025.md ; Colmenas/Cosecha 2026.md
+end
+task	mueve la Reunión 2026-10-20 a una carpeta Actas dentro de Cooperativa
+change	true
+today	2026-11-11
+found	Cooperativa/Reunión 2026-10-20.md
+found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
+found	Home.md
+reply	b3f3143c8248d018ba301c71	{\n  "count": "one",\n  "words": "la Reunión 2026-10-20",\n  "which": "",\n  "thing": "note"\n}
+reply	ca930007259f283415ce29cd	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Cooperativa/Reunión 2026-10-20.md
+end
+task	renombra Citas OCA a Citas oficina comarcal
+change	true
+today	2026-11-11
+found	Normativa/Normativa apícola Andalucía.md
+found	Normativa/Citas OCA.md
+found	Home.md
+reply	4572023e017f4eb4f3941ed9	{\n  "count": "one",\n  "words": "Citas OCA",\n  "which": "",\n  "thing": "note"\n}
+reply	5e17f29317b30bdf6ac7eeb8	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Normativa/Citas OCA.md
+end
+task	el mercado ecológico de Granada sube la cuota a 30 €, cámbialo en la nota
+change	true
+today	2026-11-11
+found	Ventas/Mercados noviembre.md
+found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
+found	Ventas/Ventas octubre.md
+found	Ventas/Pedidos online.md
+reply	b2a104d9a5999ef6bdd1b048	{\n  "count": "one",\n  "words": "el mercado ecológico de Granada",\n  "which": "",\n  "thing": "item"\n}
+reply	d61707839c7c6300239238c9	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "yes",\n  "E9": "no"\n}
+decision	ONE by ENTRY: Ventas/Mercados noviembre.md { - De 17:00 a 22:00. Cuota: 30 €. | - Puesto 14, montaje a las 8:30. Cuota del día: 15 €. | - De 9:00 a 14:00. Cuota: 25 €. | - De 10:00 a 19:00. Cuota: 40 €. | - Piden factura con NIF para la cuota. | - [x] Pagar la cuota de Órgiva }
+end
+task	en Inspecciones noviembre añade una tarea de tratar cada colmena con más de 10 ácaros en el conteo
+change	true
+today	2026-11-11
+found	Colmenas/Inspecciones noviembre.md
+found	Diario/2026-11-09.md
+found	Home.md
+reply	8749c115b709a6576facd4b6	{\n  "count": "one",\n  "words": "Inspecciones noviembre",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Colmenas/Inspecciones noviembre.md
+end
+task	crea una nota Pedido Envases Alpujarra: 400 tarros de 250 g con tapa
+change	true
+today	2026-11-11
+found	Proveedores/Envases Alpujarra.md
+found	Ventas/Tienda online.md
+found	Ventas/Pedidos online.md
+found	Proveedores/Vidrios del Sur.md
+reply	3df8a99daf9dd1f3a4efd952	{\n  "count": "one",\n  "words": "Pedido Envases Alpujarra",\n  "which": "",\n  "thing": "note"\n}
+reply	ee63ae1353bc465640c661e6	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Proveedores/Envases Alpujarra.md
+end
+task	en Apiario Lanjarón, en la fila de la L3, pon que la reina es de [[Paco Jiménez]]
+change	true
+today	2026-11-11
+found	Colmenas/Inspecciones octubre.md
+found	Diario/2026-10-24.md
+found	Colmenas/Inspecciones noviembre.md
+found	Cooperativa/Paco Jiménez.md
+reply	aef065614ad23f590a8bff59	{\n  "count": "one",\n  "words": "Apiario Lanjarón",\n  "which": "en la fila de la L3",\n  "thing": "item"\n}
+reply	aff9c2442733778575b132da	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no"\n}
+decision	ONE by ENTRY: Colmenas/Apiario Lanjarón.md { | L3 | Langstroth | 2026 | débil (reina nueva en octubre) | }
+end
+task	añade al presupuesto 2027 una partida de 150 € para una báscula
+change	true
+today	2026-11-11
+found	Colmenas/Presupuesto 2027.md
+found	Ventas/Presupuesto 2027.md
+found	Colmenas/Reinas.md
+reply	e93a4ed0e958c2a1b9ffaa22	{\n  "count": "one",\n  "words": "el presupuesto 2027",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Colmenas/Presupuesto 2027.md ; Ventas/Presupuesto 2027.md
+end
+task	apunta en la nota de Paco que ya ha pagado la cuota de 2027
+change	true
+today	2026-11-11
+found	Cooperativa/Paco Olmedo.md
+found	Cooperativa/Paco Jiménez.md
+found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
+found	Clientes/Herboristería Romero.md
+found	Ventas/Presupuesto 2027.md
+reply	174631f0a8fb3a02a4d2c991	{\n  "count": "one",\n  "words": "la nota de Paco",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Cooperativa/Paco Jiménez.md ; Cooperativa/Paco Olmedo.md
+end
+task	ha subido 5 € la cuota del mercado, cámbiala en la nota
+change	true
+today	2026-11-11
+found	Ventas/Mercados noviembre.md
+found	Ventas/Presupuesto 2027.md
+found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
+reply	5424b8e5de5803ff5f392768	{\n  "pick": "N1"\n}
+reply	8f53d3b8f7c2582309c9d2db	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "yes",\n  "E7": "no",\n  "E8": "yes",\n  "E9": "no"\n}
+reply	df45bd4d5f6284aaf471f95a	{\n  "count": "one",\n  "words": "la nota",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Ventas/Mercados noviembre.md { - Puesto 14, montaje a las 8:30. Cuota del día: 15 €. | - De 9:00 a 14:00. Cuota: 25 €. | - De 10:00 a 19:00. Cuota: 40 €. | - De 17:00 a 22:00. Cuota: 30 €. }
+end
+task	marca el pedido pendiente como enviado
+change	true
+today	2026-11-11
+found	Ventas/Pedidos online.md
+found	Diario/2026-11-02.md
+found	Clientes/Herboristería Romero.md
+found	Clientes/La Alacena de Lola.md
+reply	060e82e6007dfd2c5b284bde	{\n  "count": "one",\n  "words": "el pedido pendiente",\n  "which": "",\n  "thing": "item"\n}
+reply	c626ee8daed493f440d3d5e1	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
+decision	ONE by ENTRY: Ventas/Pedidos online.md { - Pedido 1044 — Carmen Ortega (Sevilla) — 6 tarros de milflores 1 kg — 78 € — sin pagar (espera transferencia) | - Pedido 1041 — Marta Vílchez (Madrid) — 3 tarros de castaño 1 kg — 45 € — pagado el 2026-11-06 | - Pedido 1043 — Jordi Puig (Girona) — 2 tarros de romero 500 g y un bote de polen — 22 € — pagado el 2026-11-08 | - Pedido 1046 — Elena Barrios (Bilbao) — lote regalo — 35 € — pagado el 2026-11-10 }
+end
+task	pasa la cita de la OCA a las 13:00
+change	true
+today	2026-11-11
+found	Normativa/Citas OCA.md
+found	Home.md
+found	Normativa/Normativa apícola Andalucía.md
+found	Ventas/Mercados noviembre.md
+reply	0b7d58ff663a258a4baecc24	{\n  "count": "one",\n  "words": "la cita de la OCA",\n  "which": "",\n  "thing": "item"\n}
+reply	5c758a978fefc698f6c5c27d	{\n  "pick": "N1"\n}
+reply	988128abb0ebdb2c03dbb54f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no"\n}
+decision	ONE by ENTRY: Normativa/Citas OCA.md { - 2026-11-26, 12:15 — Firma de la renovación del código de explotación. | - 2026-11-03, 9:00 — Revisión del libro de explotación — hecha, todo correcto. | - 2026-11-19, 10:30 — Inspección sanitaria en el apiario de Lanjarón, con la veterinaria Rosario Medina. | - 2026-12-10, 9:45 — Curso de bienestar animal en apicultura (2 horas). }
+end
+task	añade en la nota de Paco una tarea: devolverle las cajas de transporte
+change	true
+today	2026-11-11
+found	Cooperativa/Paco Olmedo.md
+found	Cooperativa/Paco Jiménez.md
+found	Colmenas/Inspecciones noviembre.md
+reply	af1651c81c1eb5f4631af615	{\n  "count": "one",\n  "words": "la nota de Paco",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Cooperativa/Paco Jiménez.md ; Cooperativa/Paco Olmedo.md
+end
+task	apunta en el tratamiento de Lanjarón que hubo que repetir la dosis
+change	true
+today	2026-11-11
+found	Colmenas/Inspecciones octubre.md
+found	Colmenas/Tratamientos varroa.md
+found	Colmenas/Inspecciones noviembre.md
+reply	03d52e094c21482b567d8b32	{\n  "pick": "N2"\n}
+reply	a1f446e988d0c7ba9a83c7a5	{\n  "count": "one",\n  "words": "el tratamiento de Lanjarón",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by PICK: Colmenas/Tratamientos varroa.md
+end
+task	marca como pagada la factura pendiente
+change	true
+today	2026-11-11
+found	Clientes/Herboristería Romero.md
+found	Clientes/La Alacena de Lola.md
+found	Clientes/Restaurante El Aljibe.md
+found	Ventas/Pedidos online.md
+found	Proveedores/Apicultura Genil.md
+reply	0b1125420f2cf312c2c6408a	{\n  "count": "one",\n  "words": "la factura pendiente",\n  "which": "",\n  "thing": "item"\n}
+reply	18fcd153d3ecbe04c09127e6	{\n  "E1": "yes",\n  "E2": "no"\n}
+reply	bc86e60a6fb92d928bc2fe3b	{\n  "pick": "N1"\n}
+decision	ONE by ENTRY: Clientes/Herboristería Romero.md { - F-2026-038 — 2026-09-28 — 95 € — pendiente }
+end
+task	apunta en la nota de Paco Olmedo que ya ha pagado la cuota de 2027
+change	true
+today	2026-11-11
+found	Cooperativa/Paco Olmedo.md
+found	Cooperativa/Paco Jiménez.md
+found	Clientes/Herboristería Romero.md
+found	Cooperativa/Cooperativa Miel de Sierra Nevada.md
+reply	45bef9f2a3019e232c8881f8	{\n  "count": "one",\n  "words": "la nota de Paco Olmedo",\n  "which": "",\n  "thing": "item"\n}
+reply	b1a67551ce02a4f84be7f712	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes"\n}
+decision	ONE by ENTRY: Cooperativa/Paco Olmedo.md { - Cuota de la cooperativa 2027: pendiente. }
+end
+task	cuánto tengo para combustible en el presupuesto 2027 de ventas?
+change	false
+today	2026-11-11
+found	Ventas/Presupuesto 2027.md
+found	Colmenas/Presupuesto 2027.md
+found	Clientes/Herboristería Romero.md
+reply	21329ef3383734cee7ea1920	{\n  "pick": "N4"\n}
+reply	d4cd94cfda307de633841031	{\n  "count": "one",\n  "words": "el presupuesto 2027 de ventas",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Ventas/Presupuesto 2027.md
+end
+task	el mercadillo de Motril empieza a las 18:00, cámbialo
+change	true
+today	2026-11-11
+found	Ventas/Mercados noviembre.md
+found	Clientes/Herboristería Romero.md
+found	Diario/2026-11-07.md
+reply	436a65edfa576548145acf94	{\n  "pick": "not said"\n}
+reply	65f6915ae5a5a6c13c68790e	{\n  "count": "one",\n  "words": "el mercadillo de Motril",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	marca como pagadas las dos facturas pendientes
+change	true
+today	2026-11-11
+found	Clientes/Herboristería Romero.md
+found	Clientes/La Alacena de Lola.md
+found	Clientes/Restaurante El Aljibe.md
+found	Ventas/Pedidos online.md
+found	Clientes/Hotel Cerro Azul.md
+reply	7520e5ddfbbab51151fc3ba9	{\n  "count": "several",\n  "words": "las dos facturas pendientes",\n  "which": "",\n  "thing": "item"\n}
+reply	79a9bd0ddf9c846baab52cf2	{\n  "picks": ["N1", "N2"]\n}
+decision	SEVERAL by NONE: Clientes/Herboristería Romero.md ; Clientes/La Alacena de Lola.md
+end
+task	en qué pueblo vive cada uno de los dos Pacos?
+change	false
+today	2026-11-11
+found	Cooperativa/Paco Olmedo.md
+found	Cooperativa/Paco Jiménez.md
+found	Colmenas/Apiario Lanjarón.md
+reply	05ece02b3ad588f305e653e2	{\n  "count": "several",\n  "words": "los dos Pacos",\n  "which": "",\n  "thing": "item"\n}
+reply	c590f497425a625efd65ac1f	{\n  "picks": ["N1", "N2"]\n}
+decision	SEVERAL by NONE: Cooperativa/Paco Jiménez.md ; Cooperativa/Paco Olmedo.md
+end

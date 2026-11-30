@@ -1,0 +1,488 @@
+vault	Blind Inmuebles
+note	Contratos/Contrato tipo de arrendamiento.md
+note	Contratos/Fianzas depositadas.md
+note	Contratos/Renovaciones y IPC.md
+note	Diario/2026-10-28.md
+note	Diario/2026-11-04.md
+note	Diario/2026-11-07.md
+note	Diario/2026-11-10.md
+note	Finanzas/Cobros 2026.md
+note	Finanzas/Cuotas de comunidad.md
+note	Finanzas/Liquidaciones octubre 2026.md
+note	Finanzas/Presupuesto 2027.md
+note	Home.md
+note	Mantenimiento/Incidencias abiertas.md
+note	Mantenimiento/Incidencias cerradas 2026.md
+note	Mantenimiento/Presupuesto 2027.md
+note	Mantenimiento/Proveedores.md
+note	Pisos/Alonso Cano 5.md
+note	Pisos/Arganzuela 3.md
+note	Pisos/Bravo Murillo 212.md
+note	Pisos/Delicias 40.md
+note	Pisos/Ercilla 22.md
+note	Pisos/Fuencarral 88.md
+note	Pisos/Jaén 9.md
+note	Pisos/Toledo 14.md
+note	Propietarios/Andrés Carrasco.md
+note	Propietarios/Carmen Vidal.md
+note	Propietarios/Javier Lozano.md
+note	Propietarios/Javier Ortega.md
+note	Propietarios/Rosa Puig.md
+note	Visitas/Candidatos.md
+note	Visitas/Visitas Bravo Murillo 212.md
+note	Visitas/Visitas Jaén 9.md
+task	cuánto paga Diego de alquiler?
+change	false
+today	2026-11-11
+found	Pisos/Ercilla 22.md
+found	Finanzas/Cobros 2026.md
+found	Contratos/Fianzas depositadas.md
+reply	15f15e92f2fd0f2d72ffc053	{\n  "pick": "N2"\n}
+reply	68deeb796697bdb32c1461ae	{\n  "count": "one",\n  "words": "Diego",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Finanzas/Cobros 2026.md
+end
+task	de quién es el piso de Arganzuela 3?
+change	false
+today	2026-11-11
+found	Pisos/Arganzuela 3.md
+found	Propietarios/Rosa Puig.md
+found	Home.md
+found	Contratos/Fianzas depositadas.md
+reply	1a1746efc6ff108bb167d7e9	{\n  "pick": "N9"\n}
+reply	594991308fe8a146a638ffd7	{\n  "count": "one",\n  "words": "el piso de Arganzuela 3",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Propietarios/Rosa Puig.md
+end
+task	quién administra la comunidad de Delicias 40?
+change	false
+today	2026-11-11
+found	Propietarios/Rosa Puig.md
+found	Finanzas/Cuotas de comunidad.md
+found	Pisos/Delicias 40.md
+found	Home.md
+reply	dd570a583228935c183a16e0	{\n  "count": "one",\n  "words": "la comunidad de Delicias 40",\n  "which": "",\n  "thing": "item"\n}
+reply	e023f06698c43d1a10ff700f	{\n  "pick": "N3"\n}
+decision	ONE by PICK: Propietarios/Rosa Puig.md
+end
+task	en el contrato tipo, hasta cuánto pagan los inquilinos de reparaciones?
+change	false
+today	2026-11-11
+found	Contratos/Contrato tipo de arrendamiento.md
+found	Mantenimiento/Incidencias cerradas 2026.md
+reply	c2b758396f964b8fc251763b	{\n  "count": "one",\n  "words": "el contrato tipo",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Contratos/Contrato tipo de arrendamiento.md
+end
+task	los inquilinos pueden tener perro? qué pone el contrato tipo
+change	false
+today	2026-11-11
+found	Contratos/Contrato tipo de arrendamiento.md
+reply	b967c1b255d706a9e380939b	{\n  "count": "one",\n  "words": "el contrato tipo",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Contratos/Contrato tipo de arrendamiento.md
+end
+task	Fuencarral 88 tiene trastero?
+change	false
+today	2026-11-11
+found	Pisos/Fuencarral 88.md
+found	Finanzas/Cobros 2026.md
+found	Propietarios/Javier Lozano.md
+found	Mantenimiento/Incidencias cerradas 2026.md
+reply	a23e0a1c56a849ad98f5e322	{\n  "count": "one",\n  "words": "Fuencarral 88",\n  "which": "",\n  "thing": "item"\n}
+reply	d416485c2bf2255e4b83a41d	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Pisos/Fuencarral 88.md
+end
+task	cuánto han pagado los propietarios en reparaciones este año?
+change	false
+today	2026-11-11
+found	Mantenimiento/Incidencias cerradas 2026.md
+found	Contratos/Contrato tipo de arrendamiento.md
+found	Mantenimiento/Presupuesto 2027.md
+reply	63209b7f35d682a174adb90c	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	cuánto suman al mes las cuotas de comunidad de todos los pisos?
+change	false
+today	2026-11-11
+found	Propietarios/Rosa Puig.md
+found	Finanzas/Liquidaciones octubre 2026.md
+found	Propietarios/Javier Ortega.md
+found	Finanzas/Cuotas de comunidad.md
+reply	3971b256fa12067a259249d4	{\n  "count": "every",\n  "words": "las cuotas de comunidad de todos los pisos",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	cuánto dinero cobré con retraso en septiembre y octubre, y de qué pisos?
+change	false
+today	2026-11-11
+found	Finanzas/Cobros 2026.md
+found	Propietarios/Rosa Puig.md
+found	Pisos/Delicias 40.md
+found	Propietarios/Javier Ortega.md
+reply	10bded5277855a4595976b78	{\n  "picks": [\n    "N5",\n    "N6",\n    "N10"\n  ]\n}
+reply	1d9ccc57e657712999f7def9	{\n  "count": "several",\n  "words": "septiembre y octubre",\n  "which": "de qué pisos",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Pisos/Delicias 40.md ; Pisos/Ercilla 22.md ; Finanzas/Cobros 2026.md
+end
+task	con cuántos días de antelación me avisó Paula de que se va?
+change	false
+today	2026-11-11
+found	Visitas/Visitas Bravo Murillo 212.md
+found	Pisos/Bravo Murillo 212.md
+found	Contratos/Contrato tipo de arrendamiento.md
+found	Diario/2026-11-04.md
+reply	0f30871f46977b164097f810	{\n  "pick": "N2"\n}
+reply	2b69db19abcefebca9616899	{\n  "count": "one",\n  "words": "Paula",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Pisos/Bravo Murillo 212.md
+end
+task	cuántos días le quedan al contrato de Samuel?
+change	false
+today	2026-11-11
+found	Contratos/Renovaciones y IPC.md
+found	Pisos/Delicias 40.md
+found	Diario/2026-11-04.md
+found	Diario/2026-10-28.md
+reply	15834c3c5cf1dbffc0fb8100	{\n  "pick": "N3"\n}
+reply	816d332fc2c10a0c71f5c506	{\n  "count": "one",\n  "words": "el contrato de Samuel",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Contratos/Renovaciones y IPC.md
+end
+task	qué propietario me deja más honorarios al mes?
+change	false
+today	2026-11-11
+found	Propietarios/Javier Lozano.md
+found	Propietarios/Andrés Carrasco.md
+found	Propietarios/Javier Ortega.md
+found	Propietarios/Rosa Puig.md
+found	Propietarios/Carmen Vidal.md
+reply	cb5a526535f57c5ad4004c16	{\n  "count": "every",\n  "words": "propietario",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	cuánto pagará Rosa en 2027 por Arganzuela 3 sumando comunidad y derrama?
+change	false
+today	2026-11-11
+found	Diario/2026-11-07.md
+found	Propietarios/Rosa Puig.md
+found	Pisos/Delicias 40.md
+found	Pisos/Arganzuela 3.md
+reply	3996a7c0f39ab1b370266a33	{\n  "count": "one",\n  "words": "Rosa",\n  "which": "en 2027 por Arganzuela 3",\n  "thing": "item"\n}
+reply	775db8defb2fa8d914ea8b56	{\n  "pick": "N3"\n}
+decision	ONE by PICK: Finanzas/Cuotas de comunidad.md
+end
+task	cuántas visitas tengo esta semana y con quién?
+change	false
+today	2026-11-11
+found	Visitas/Visitas Jaén 9.md
+found	Diario/2026-11-04.md
+found	Pisos/Bravo Murillo 212.md
+found	Diario/2026-11-10.md
+found	Visitas/Visitas Bravo Murillo 212.md
+reply	ce6de846fb8d1bf5400d3d39	{\n  "count": "every",\n  "words": "visitas",\n  "which": "esta semana",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	cuánto le tengo que transferir a Andrés de la liquidación de octubre?
+change	false
+today	2026-11-11
+found	Finanzas/Liquidaciones octubre 2026.md
+found	Propietarios/Javier Ortega.md
+found	Propietarios/Javier Lozano.md
+reply	60924b164d64991c7975e163	{\n  "count": "one",\n  "words": "la liquidación de octubre",\n  "which": "a Andrés",\n  "thing": "item"\n}
+decision	ONE by NAMES: Finanzas/Liquidaciones octubre 2026.md
+end
+task	cuál es el teléfono de Irene Castaño?
+change	false
+today	2026-11-11
+found	Pisos/Arganzuela 3.md
+found	Finanzas/Cobros 2026.md
+found	Contratos/Fianzas depositadas.md
+reply	890318d1744ce463f6be16b7	{\n  "pick": "not said"\n}
+reply	e5dbc473c555162d03cf47d7	{\n  "count": "one",\n  "words": "Irene Castaño",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	cuánto me cobró el pintor por pintar Jaén 9?
+change	false
+today	2026-11-11
+found	Finanzas/Cobros 2026.md
+found	Finanzas/Liquidaciones octubre 2026.md
+found	Propietarios/Carmen Vidal.md
+reply	c8aa1131da1d78fcf5b9a63a	{\n  "count": "one",\n  "words": "el pintor",\n  "which": "por pintar Jaén 9",\n  "thing": "item"\n}
+decision	ONE by NAMES: Pisos/Jaén 9.md
+end
+task	en qué año compró Rosa el piso de Delicias 40?
+change	false
+today	2026-11-11
+found	Pisos/Delicias 40.md
+found	Propietarios/Rosa Puig.md
+found	Contratos/Fianzas depositadas.md
+found	Home.md
+reply	815843576fafcca606f5544b	{\n  "pick": "not said"\n}
+reply	f4cafb7d6dd7699dac0ae0f7	{\n  "count": "one",\n  "words": "el piso de Delicias 40",\n  "which": "Rosa",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	tarea en Bravo Murillo 212: revisar el inventario con Paula antes del 15/01
+change	true
+today	2026-11-11
+found	Pisos/Bravo Murillo 212.md
+found	Visitas/Visitas Bravo Murillo 212.md
+found	Diario/2026-11-04.md
+found	Home.md
+reply	eaea6a8c7a3308af7268a1ec	{\n  "count": "one",\n  "words": "tarea en Bravo Murillo 212",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Pisos/Bravo Murillo 212.md
+end
+task	pon Jaén 9 como reservado
+change	true
+today	2026-11-11
+found	Pisos/Jaén 9.md
+found	Contratos/Fianzas depositadas.md
+found	Visitas/Visitas Jaén 9.md
+found	Propietarios/Carmen Vidal.md
+found	Diario/2026-10-28.md
+reply	513f6fe1f6729e11c05ee387	{\n  "count": "one",\n  "words": "Jaén 9",\n  "which": "",\n  "thing": "item"\n}
+reply	984ae7fd51a9f64671cb75c6	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
+decision	ONE by NAMES: Pisos/Jaén 9.md
+end
+task	etiqueta Delicias 40 con #moroso
+change	true
+today	2026-11-11
+found	Pisos/Delicias 40.md
+found	Finanzas/Cuotas de comunidad.md
+found	Home.md
+found	Contratos/Fianzas depositadas.md
+found	Finanzas/Cobros 2026.md
+reply	1c003b05ba2d19d6e4cbe921	{\n  "pick": "N5"\n}
+reply	c12d8e03f0189a3ce9e38baa	{\n  "count": "one",\n  "words": "Delicias 40",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Finanzas/Cobros 2026.md
+end
+task	añade a proveedores el antenista: Antenas Sol, Iván Sol, 622 310 845
+change	true
+today	2026-11-11
+found	Mantenimiento/Proveedores.md
+found	Pisos/Ercilla 22.md
+found	Mantenimiento/Incidencias abiertas.md
+found	Mantenimiento/Incidencias cerradas 2026.md
+reply	6029d9e5fde07f4acd09a02a	{\n  "count": "one",\n  "words": "proveedores",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Mantenimiento/Proveedores.md
+end
+task	hazme una nota con los pisos de Javier Ortega, su inquilino y su renta
+change	true
+today	2026-11-11
+found	Pisos/Toledo 14.md
+found	Pisos/Ercilla 22.md
+found	Propietarios/Javier Ortega.md
+found	Finanzas/Liquidaciones octubre 2026.md
+reply	68e3790adc71692e9bfa7cc1	{\n  "count": "one",\n  "words": "los pisos de Javier Ortega",\n  "which": "su inquilino y su renta",\n  "thing": "note"\n}
+decision	ONE by NAMES: Propietarios/Javier Ortega.md
+end
+task	mueve Renovaciones y IPC a la carpeta Finanzas
+change	true
+today	2026-11-11
+found	Home.md
+found	Contratos/Renovaciones y IPC.md
+found	Finanzas/Cuotas de comunidad.md
+found	Finanzas/Cobros 2026.md
+reply	b9763abdb7846df19d8556d9	{\n  "picks": [\n    "N1"\n  ]\n}
+reply	e0def69e063c98c5900c86c8	{\n  "count": "several",\n  "words": "Renovaciones y IPC",\n  "which": "",\n  "thing": "note"\n}
+decision	SEVERAL by NONE: Contratos/Renovaciones y IPC.md
+end
+task	renombra Candidatos a Candidatos Jaén 9
+change	true
+today	2026-11-11
+found	Visitas/Candidatos.md
+found	Home.md
+found	Diario/2026-11-10.md
+found	Finanzas/Cobros 2026.md
+found	Visitas/Visitas Jaén 9.md
+reply	6d6bfb6fdf7f059abbe5c79d	{\n  "count": "one",\n  "words": "Candidatos a Candidatos Jaén 9",\n  "which": "",\n  "thing": "note"\n}
+reply	fb33651d8982cb7f2f30beda	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Visitas/Candidatos.md
+end
+task	la visita de Hugo Marín pásala al viernes 13 a las 17:30
+change	true
+today	2026-11-11
+found	Visitas/Visitas Jaén 9.md
+found	Visitas/Candidatos.md
+found	Visitas/Visitas Bravo Murillo 212.md
+found	Diario/2026-11-04.md
+reply	25e6aaa216b5fa9d768c163b	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
+reply	4d378d2e841d08851ccf94ff	{\n  "count": "one",\n  "words": "la visita de Hugo Marín",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Visitas/Visitas Jaén 9.md { - 2026-11-12 (jueves) 10:00 — Hugo Marín Sanz — viene solo }
+end
+task	pon #pago-pendiente en los pisos que todavía no han pagado noviembre
+change	true
+today	2026-11-11
+found	Home.md
+found	Diario/2026-11-10.md
+found	Finanzas/Cobros 2026.md
+found	Contratos/Fianzas depositadas.md
+found	Mantenimiento/Presupuesto 2027.md
+reply	7d0e32ab2d4ca883475e63d7	{\n  "count": "every",\n  "words": "los pisos",\n  "which": "que todavía no han pagado noviembre",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	a los propietarios con más de un piso ponles honorarios_revisados: 2027
+change	true
+today	2026-11-11
+found	Finanzas/Presupuesto 2027.md
+found	Mantenimiento/Presupuesto 2027.md
+found	Propietarios/Javier Ortega.md
+found	Propietarios/Carmen Vidal.md
+reply	58694524fe1d0f9511c715fe	{\n  "count": "every",\n  "words": "los propietarios con más de un piso",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	cierra la incidencia del termo de Ercilla 22
+change	true
+today	2026-11-11
+found	Mantenimiento/Incidencias abiertas.md
+found	Pisos/Ercilla 22.md
+found	Diario/2026-11-10.md
+found	Finanzas/Cuotas de comunidad.md
+reply	115a918fa926df170e00087c	{\n  "pick": "N2"\n}
+reply	149b28ba9fdd82b218a076cf	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
+reply	55a62d05d8e3dbf83a07263a	{\n  "count": "one",\n  "words": "la incidencia del termo de Ercilla 22",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Mantenimiento/Incidencias abiertas.md { | INC-033 | [[Ercilla 22]] | El termo eléctrico no calienta | Electricidad Lumen | pendiente | abierta | }
+end
+task	enlaza la nota de Jaén 9 con sus visitas
+change	true
+today	2026-11-11
+found	Visitas/Visitas Jaén 9.md
+found	Diario/2026-11-10.md
+found	Home.md
+found	Diario/2026-11-04.md
+reply	8186464df4fc4c0452a88d2c	{\n  "picks": [\n    "N1",\n    "N2",\n    "N3",\n    "N5",\n    "N6",\n    "N7"\n  ]\n}
+reply	d9c433b162e9b99bc1be5562	{\n  "count": "several",\n  "words": "la nota de Jaén 9, sus visitas",\n  "which": "",\n  "thing": "note"\n}
+decision	SEVERAL by NONE: Pisos/Jaén 9.md ; Visitas/Visitas Jaén 9.md ; Visitas/Candidatos.md ; Diario/2026-11-10.md ; Home.md ; Diario/2026-11-04.md
+end
+task	cuánto suma el presupuesto 2027?
+change	false
+today	2026-11-11
+found	Finanzas/Presupuesto 2027.md
+found	Mantenimiento/Presupuesto 2027.md
+found	Contratos/Contrato tipo de arrendamiento.md
+reply	14b2ae5d1f7819b605e99ab4	{\n  "count": "one",\n  "words": "el presupuesto 2027",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Finanzas/Presupuesto 2027.md ; Mantenimiento/Presupuesto 2027.md
+end
+task	mete 300 € de imprevistos en el presupuesto 2027
+change	true
+today	2026-11-11
+found	Finanzas/Presupuesto 2027.md
+found	Mantenimiento/Presupuesto 2027.md
+found	Contratos/Renovaciones y IPC.md
+reply	7507c738d10a0efe3a415e5f	{\n  "count": "one",\n  "words": "el presupuesto 2027",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Finanzas/Presupuesto 2027.md ; Mantenimiento/Presupuesto 2027.md
+end
+task	qué honorarios le cobro a Javier?
+change	false
+today	2026-11-11
+found	Propietarios/Javier Ortega.md
+found	Finanzas/Liquidaciones octubre 2026.md
+found	Propietarios/Javier Lozano.md
+reply	2070477e62c6d4978060c00b	{\n  "count": "one",\n  "words": "Javier",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Propietarios/Javier Lozano.md ; Propietarios/Javier Ortega.md
+end
+task	añade una tarea para llamar a Javier el lunes
+change	true
+today	2026-11-11
+found	Diario/2026-10-28.md
+found	Pisos/Fuencarral 88.md
+found	Home.md
+found	Propietarios/Javier Ortega.md
+reply	1a4df2e30412146d9e1681c1	{\n  "count": "one",\n  "words": "llamar a Javier",\n  "which": "el lunes",\n  "thing": "new"\n}
+decision	ONE by WORDS: Propietarios/Javier Lozano.md ; Propietarios/Javier Ortega.md
+end
+task	cuándo se le acaba el contrato a Laura?
+change	false
+today	2026-11-11
+found	Pisos/Fuencarral 88.md
+found	Pisos/Toledo 14.md
+reply	17187aabdf6e66e3c409326f	{\n  "count": "one",\n  "words": "Laura",\n  "which": "",\n  "thing": "item"\n}
+reply	2e88ccf3f0c16d3a2db4cb61	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	Laura ya ha pagado noviembre, apúntalo
+change	true
+today	2026-11-11
+found	Finanzas/Cobros 2026.md
+found	Pisos/Fuencarral 88.md
+found	Contratos/Fianzas depositadas.md
+reply	15eb6ca739bba23e4b1a1861	{\n  "pick": "N1"\n}
+reply	b9190534d3c1397ce599413a	{\n  "count": "one",\n  "words": "Laura",\n  "which": "",\n  "thing": "item"\n}
+reply	bd70ac7a243427cd347d0051	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes",\n  "E6": "no",\n  "E7": "yes",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
+decision	ONE by ENTRY: Finanzas/Cobros 2026.md { - [[Toledo 14]] — Laura Pons — 1150 € — pendiente | - [[Fuencarral 88]] — Laura Benítez — 1320 € — pendiente }
+end
+task	cambia la visita de Jaén 9 a las 18:00
+change	true
+today	2026-11-11
+found	Diario/2026-11-04.md
+found	Visitas/Visitas Jaén 9.md
+found	Diario/2026-10-28.md
+found	Diario/2026-11-10.md
+reply	03e9ffe0f68512b25e557f48	{\n  "count": "one",\n  "words": "la visita de Jaén 9",\n  "which": "",\n  "thing": "item"\n}
+reply	d806a8e5f02d1d229f9174f1	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
+decision	ONE by ENTRY: Visitas/Visitas Jaén 9.md { - 2026-11-12 (jueves) 10:00 — Hugo Marín Sanz — viene solo | - 2026-11-14 (sábado) 11:30 — Sofía Llorente y su pareja | - 2026-11-18 (miércoles) 19:00 — Bruno Esteve — pregunta si admite perro }
+end
+task	cierra la incidencia de Toledo 14
+change	true
+today	2026-11-11
+found	Mantenimiento/Incidencias abiertas.md
+found	Mantenimiento/Incidencias cerradas 2026.md
+found	Pisos/Toledo 14.md
+found	Diario/2026-11-10.md
+reply	266032f2c50a43f7b74f33d1	{\n  "count": "one",\n  "words": "la incidencia de Toledo 14",\n  "which": "",\n  "thing": "item"\n}
+reply	9ef195c7b9c61d9f045f4bff	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no"\n}
+reply	a873fce0cc6c47441597fec8	{\n  "pick": "N2"\n}
+decision	ONE by ENTRY: Mantenimiento/Incidencias abiertas.md { | INC-034 | [[Toledo 14]] | Puerta del armario del dormitorio descolgada | Carpintería Ruiz Tena | 75 € | abierta | | | INC-031 | [[Toledo 14]] | Humedad en el techo del baño | Fontanería Hermanos Gálvez | 380 € | aprobada, obra el 19/11 | }
+end
+task	a qué hora es la visita de Bravo Murillo?
+change	false
+today	2026-11-11
+found	Diario/2026-11-04.md
+found	Visitas/Visitas Bravo Murillo 212.md
+found	Pisos/Bravo Murillo 212.md
+found	Home.md
+reply	1d54cd7f85d1aa3d5a269ff0	{\n  "count": "one",\n  "words": "la visita de Bravo Murillo",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Visitas/Visitas Bravo Murillo 212.md
+end
+task	qué honorarios le cobro a Javier Lozano?
+change	false
+today	2026-11-11
+found	Propietarios/Javier Lozano.md
+found	Finanzas/Liquidaciones octubre 2026.md
+found	Propietarios/Javier Ortega.md
+found	Pisos/Fuencarral 88.md
+reply	74c8fd1d3bca34c564200106	{\n  "count": "one",\n  "words": "Javier Lozano",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Propietarios/Javier Lozano.md
+end
+task	cuál es la partida más cara del presupuesto 2027 de mantenimiento?
+change	false
+today	2026-11-11
+found	Mantenimiento/Presupuesto 2027.md
+found	Finanzas/Presupuesto 2027.md
+found	Home.md
+found	Mantenimiento/Incidencias cerradas 2026.md
+reply	1afb51b330ae73433fe622c4	{\n  "count": "one",\n  "words": "el presupuesto 2027 de mantenimiento",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Mantenimiento/Presupuesto 2027.md
+end
+task	cambia la visita del sábado de Jaén 9 a las 18:00
+change	true
+today	2026-11-11
+found	Diario/2026-11-04.md
+found	Visitas/Visitas Jaén 9.md
+found	Diario/2026-10-28.md
+found	Diario/2026-11-10.md
+reply	6284a45161edfbf081e42b13	{\n  "count": "one",\n  "words": "la visita del sábado de Jaén 9",\n  "which": "",\n  "thing": "item"\n}
+reply	afbe5f95e7ea00dccf849cf7	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
+decision	ONE by ENTRY: Visitas/Visitas Jaén 9.md { - 2026-11-14 (sábado) 11:30 — Sofía Llorente y su pareja }
+end
+task	cuándo se acaban los contratos de las dos Lauras?
+change	false
+today	2026-11-11
+found	Pisos/Fuencarral 88.md
+found	Pisos/Toledo 14.md
+found	Finanzas/Cobros 2026.md
+reply	707145292d34473796130e55	{\n  "picks": [\n    "N2",\n    "N3",\n    "N4",\n    "N5",\n    "N6"\n  ]\n}
+reply	efd1bbb15e99221f0ae5682e	{\n  "count": "several",\n  "words": "las dos Lauras",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Contratos/Fianzas depositadas.md ; Contratos/Renovaciones y IPC.md ; Pisos/Fuencarral 88.md ; Pisos/Toledo 14.md ; Finanzas/Cobros 2026.md
+end
+task	Laura Benítez me ha pagado hoy noviembre, apúntalo en cobros
+change	true
+today	2026-11-11
+found	Finanzas/Cobros 2026.md
+found	Contratos/Fianzas depositadas.md
+found	Pisos/Fuencarral 88.md
+reply	791430474497b1dc5cd01e41	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "yes",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
+reply	9c1b2d6898cdf9e7d9606aaf	{\n  "count": "one",\n  "words": "cobros",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Finanzas/Cobros 2026.md { - [[Fuencarral 88]] — Laura Benítez — 1320 € — pendiente | - [[Fuencarral 88]] — Laura Benítez — 1320 € — cobrado 01/09 | - [[Fuencarral 88]] — Laura Benítez — 1320 € — cobrado 02/10 }
+end

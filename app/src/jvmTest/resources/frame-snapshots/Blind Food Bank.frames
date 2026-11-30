@@ -1,0 +1,485 @@
+vault	Blind Food Bank
+note	Distribution/Checklist.md
+note	Distribution/Distribution days November.md
+note	Distribution/Distribution days October.md
+note	Distribution/Mobile pantry.md
+note	Distribution/Thanksgiving plan.md
+note	Donations/Donation log November.md
+note	Donations/Donation log October.md
+note	Donations/Fairmount Bakery.md
+note	Donations/Harlan Family Farm.md
+note	Donations/Ostrowski Deli.md
+note	Donations/Pickups.md
+note	Donations/Riverside Grocers.md
+note	Donations/St. Brigid Parish.md
+note	Grants/Budget.md
+note	Grants/Grant report draft.md
+note	Grants/Schuylkill Hunger Relief Fund.md
+note	Home.md
+note	Journal/2026-10-29.md
+note	Journal/2026-11-03.md
+note	Journal/2026-11-06.md
+note	Journal/2026-11-10.md
+note	Operations/Budget.md
+note	Operations/Checklist.md
+note	Operations/Food safety policy.md
+note	Operations/Freezer log.md
+note	Operations/Inventory.md
+note	Volunteers/Grace Kim.md
+note	Volunteers/Grace Mensah.md
+note	Volunteers/Luis Ortega.md
+note	Volunteers/Marcus Bell.md
+note	Volunteers/Orientation.md
+note	Volunteers/Priya Shah.md
+note	Volunteers/Shift schedule November.md
+note	Volunteers/Volunteer hours October.md
+task	how many pounds did Riverside give us in October?
+change	false
+today	2026-11-11
+found	Donations/Donation log October.md
+found	Donations/Riverside Grocers.md
+found	Donations/Donation log November.md
+found	Journal/2026-11-06.md
+reply	6a2f2545f55215f41080a84f	{\n  "count": "one",\n  "words": "Riverside",\n  "which": "in October",\n  "thing": "item"\n}
+reply	781d7380def5b992bb376214	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Donations/Donation log October.md
+end
+task	total pounds donated in october?
+change	false
+today	2026-11-11
+found	Donations/Donation log October.md
+found	Distribution/Distribution days October.md
+found	Donations/Donation log November.md
+reply	13adda0edb26bd1593e1edc5	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	how many households did we serve on the October distribution days?
+change	false
+today	2026-11-11
+found	Distribution/Distribution days October.md
+found	Grants/Grant report draft.md
+found	Distribution/Distribution days November.md
+reply	67f5619199af1595087929e7	{\n  "count": "every",\n  "words": "households",\n  "which": "on the October distribution days",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	what was our average households per distribution day in oct
+change	false
+today	2026-11-11
+found	Distribution/Distribution days October.md
+found	Distribution/Thanksgiving plan.md
+found	Distribution/Distribution days November.md
+found	Grants/Grant report draft.md
+reply	9796070cb5cb2d92a2015f03	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	how many days do I have left before the grant report is due?
+change	false
+today	2026-11-11
+found	Grants/Schuylkill Hunger Relief Fund.md
+found	Grants/Grant report draft.md
+found	Home.md
+reply	c1f14f33d6579111a39b2b90	{\n  "count": "one",\n  "words": "the grant report",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Grants/Grant report draft.md
+end
+task	how long can thawed meat sit in the walk-in before we toss it?
+change	false
+today	2026-11-11
+found	Operations/Food safety policy.md
+found	Operations/Freezer log.md
+found	Operations/Inventory.md
+reply	db7bde97c222dc01b58ab966	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	who's our program officer at the Schuylkill fund again?
+change	false
+today	2026-11-11
+found	Grants/Grant report draft.md
+found	Grants/Schuylkill Hunger Relief Fund.md
+reply	9ac13d20d3fdbbe65e06e142	{\n  "pick": "not said"\n}
+reply	ef4f5f5af916690a9252d731	{\n  "count": "one",\n  "words": "program officer",\n  "which": "at the Schuylkill fund",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	who do we ask for when we pick up at Fairmount Bakery?
+change	false
+today	2026-11-11
+found	Donations/Pickups.md
+found	Donations/Fairmount Bakery.md
+found	Home.md
+found	Volunteers/Marcus Bell.md
+reply	09421666bf75c51f2d9688a2	{\n  "pick": "N2"\n}
+reply	99c5de5650bc03c67dab8d34	{\n  "count": "one",\n  "words": "Fairmount Bakery",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Donations/Pickups.md
+end
+task	how big is Harlan's last delivery of the season, and what is it?
+change	false
+today	2026-11-11
+found	Journal/2026-11-06.md
+found	Distribution/Thanksgiving plan.md
+found	Donations/Donation log November.md
+found	Donations/Harlan Family Farm.md
+found	Donations/Donation log October.md
+reply	d107da9841edcc027590d1d1	{\n  "pick": "N4"\n}
+reply	df810d2eb3348d28c2d59eb2	{\n  "count": "one",\n  "words": "Harlan's last delivery of the season",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Donations/Donation log November.md
+end
+task	october hours for individual volunteers only, leave out the school group
+change	false
+today	2026-11-11
+found	Volunteers/Volunteer hours October.md
+found	Grants/Grant report draft.md
+found	Volunteers/Grace Kim.md
+found	Grants/Schuylkill Hunger Relief Fund.md
+reply	15807e4b3c32115f265fa386	{\n  "count": "every",\n  "words": "october hours",\n  "which": "for individual volunteers only",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how many cases of canned food can we hand out right now? skip anything on hold
+change	false
+today	2026-11-11
+found	Operations/Inventory.md
+found	Operations/Food safety policy.md
+found	Grants/Grant report draft.md
+found	Donations/Donation log October.md
+reply	7034f19309ef6b60c8fc2b41	{\n  "count": "every",\n  "words": "cases of canned food",\n  "which": "skip anything on hold",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	which donor has given us the most pounds so far this month?
+change	false
+today	2026-11-11
+found	Volunteers/Priya Shah.md
+found	Donations/Donation log October.md
+found	Donations/Donation log November.md
+found	Donations/Riverside Grocers.md
+reply	2b6f3016d9007fd6dc8cffe6	{\n  "count": "every",\n  "words": "donor",\n  "which": "so far this month",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how many days between Luis's orientation and his first shift?
+change	false
+today	2026-11-11
+found	Volunteers/Luis Ortega.md
+found	Volunteers/Orientation.md
+found	Home.md
+found	Volunteers/Shift schedule November.md
+found	Volunteers/Volunteer hours October.md
+reply	991d37be1ec842443a8c8247	{\n  "picks": ["N1", "N4"]\n}
+reply	aacc1fe13c39c563ab859743	{\n  "count": "several",\n  "words": "Luis's orientation and his first shift",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Volunteers/Luis Ortega.md ; Volunteers/Orientation.md
+end
+task	did we serve more households on Nov 8 than on our best October day?
+change	false
+today	2026-11-11
+found	Grants/Grant report draft.md
+found	Distribution/Distribution days November.md
+found	Distribution/Distribution days October.md
+found	Journal/2026-11-03.md
+reply	97206730b5a1df67a0b87d6e	{\n  "picks": ["N5", "N1"]\n}
+reply	993a7de8465cb237b0f5c3fe	{\n  "count": "several",\n  "words": "households on Nov 8, our best October day",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Distribution/Distribution days November.md ; Distribution/Distribution days October.md
+end
+task	how many turkeys are we still waiting on for thanksgiving?
+change	false
+today	2026-11-11
+found	Distribution/Thanksgiving plan.md
+found	Journal/2026-11-06.md
+found	Distribution/Distribution days November.md
+found	Donations/St. Brigid Parish.md
+found	Operations/Inventory.md
+reply	97438753a67d2d008bf8a45e	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	what's Marcus Bell's phone number?
+change	false
+today	2026-11-11
+found	Volunteers/Marcus Bell.md
+found	Volunteers/Shift schedule November.md
+found	Volunteers/Volunteer hours October.md
+found	Distribution/Mobile pantry.md
+reply	0dbfad33d458744ae9973370	{\n  "count": "one",\n  "words": "Marcus Bell",\n  "which": "",\n  "thing": "item"\n}
+reply	1f121b23abaac436f4eb45ea	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	how much is the chest freezer going to cost us?
+change	false
+today	2026-11-11
+found	Operations/Budget.md
+found	Grants/Grant report draft.md
+found	Journal/2026-11-10.md
+found	Grants/Budget.md
+found	Distribution/Checklist.md
+reply	016d6240b733036e22b714ae	{\n  "pick": "not said"\n}
+reply	ec582f1866b884346575a427	{\n  "count": "one",\n  "words": "the chest freezer",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	when's Grace Mensah's birthday?
+change	false
+today	2026-11-11
+found	Volunteers/Volunteer hours October.md
+found	Journal/2026-11-03.md
+found	Volunteers/Shift schedule November.md
+found	Volunteers/Grace Mensah.md
+reply	33fb59f56b2297305f176961	{\n  "count": "one",\n  "words": "Grace Mensah",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Volunteers/Grace Mensah.md
+end
+task	add a todo to my Nov 10 journal: order 2 cases of hairnets
+change	true
+today	2026-11-11
+found	Journal/2026-11-10.md
+found	Journal/2026-11-03.md
+found	Journal/2026-11-06.md
+found	Journal/2026-10-29.md
+reply	16eb308983bfecda5f1117b5	{\n  "count": "one",\n  "words": "my Nov 10 journal",\n  "which": "",\n  "thing": "new"\n}
+reply	1b9bda4f05da05639753089d	{\n  "pick": "N4"\n}
+decision	ONE by PICK: Journal/2026-11-10.md
+end
+task	Luis moved to Pittsburgh, set his status to inactive
+change	true
+today	2026-11-11
+found	Volunteers/Luis Ortega.md
+found	Home.md
+found	Distribution/Mobile pantry.md
+found	Volunteers/Shift schedule November.md
+reply	5f2c3cd09b20d890bc900a41	{\n  "pick": "N1"\n}
+reply	c753d5d51a5033a6af0eb7e0	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
+reply	cc90289de296de9248114b42	{\n  "count": "one",\n  "words": "Luis",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Volunteers/Luis Ortega.md
+end
+task	tag Riverside Grocers as #top-donor
+change	true
+today	2026-11-11
+found	Donations/Riverside Grocers.md
+found	Donations/Donation log November.md
+found	Donations/Donation log October.md
+reply	4c253160bbf4d678fbb4434e	{\n  "pick": "N1"\n}
+reply	e5c8d1cd1b4c7a8d82455e64	{\n  "count": "one",\n  "words": "Riverside Grocers",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Donations/Riverside Grocers.md
+end
+task	log this morning's freezer reading: 07:50, freezer -3, cooler 37, by Nadia
+change	true
+today	2026-11-11
+found	Operations/Freezer log.md
+found	Journal/2026-11-10.md
+found	Operations/Food safety policy.md
+found	Operations/Checklist.md
+reply	2f003f73f22a5d0898d82f6b	{\n  "count": "one",\n  "words": "this morning's freezer reading",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Operations/Freezer log.md
+end
+task	make a note November donors so far, each donor and their pounds this month
+change	true
+today	2026-11-11
+found	Donations/Donation log November.md
+found	Home.md
+found	Grants/Grant report draft.md
+found	Donations/Donation log October.md
+reply	04bb5e57709d7df1211d161a	{\n  "count": "one",\n  "words": "November donors",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by WORDS: Donations/Donation log November.md
+end
+task	move the Orientation note into Operations
+change	true
+today	2026-11-11
+found	Operations/Checklist.md
+found	Operations/Food safety policy.md
+found	Operations/Budget.md
+found	Volunteers/Luis Ortega.md
+found	Operations/Inventory.md
+reply	091346180a97946e5fb1ac21	{\n  "count": "one",\n  "words": "the Orientation note",\n  "which": "",\n  "thing": "note"\n}
+reply	1e81ef0f4ef16546e2171cdd	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Volunteers/Orientation.md
+end
+task	rename Mobile pantry to Mobile pantry routes
+change	true
+today	2026-11-11
+found	Distribution/Mobile pantry.md
+found	Volunteers/Luis Ortega.md
+found	Volunteers/Shift schedule November.md
+found	Grants/Grant report draft.md
+reply	88490f55bcdb702a8b5f5549	{\n  "pick": "N4"\n}
+reply	c2473400943395915193ad82	{\n  "count": "one",\n  "words": "Mobile pantry",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Grants/Grant report draft.md
+end
+task	Hunting Park stop is moving to 11:00–13:00, update the mobile pantry
+change	true
+today	2026-11-11
+found	Distribution/Mobile pantry.md
+found	Grants/Grant report draft.md
+found	Volunteers/Shift schedule November.md
+reply	68118af84bbac29f458dafd7	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
+reply	8063cec784f1ba8436558406	{\n  "count": "one",\n  "words": "the mobile pantry",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Distribution/Mobile pantry.md { - Hunting Park — Wednesdays 10:00–12:00, church lot on Ninth St }
+end
+task	tag volunteers whose food handler cert runs out this year with #cert-renewal
+change	true
+today	2026-11-11
+found	Volunteers/Grace Kim.md
+found	Volunteers/Grace Mensah.md
+found	Volunteers/Priya Shah.md
+found	Volunteers/Marcus Bell.md
+found	Volunteers/Luis Ortega.md
+reply	84d1a4d497dc4552faa2545d	{\n  "count": "every",\n  "words": "volunteers whose food handler cert runs out this year",\n  "which": "",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	tag every donor that hasn't given anything in November with #lapsed
+change	true
+today	2026-11-11
+found	Donations/Donation log November.md
+found	Donations/Donation log October.md
+found	Donations/Ostrowski Deli.md
+found	Donations/St. Brigid Parish.md
+reply	e118ecb915f82f44bd6be838	{\n  "count": "every",\n  "words": "donor",\n  "which": "that hasn't given anything in November",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	I just recounted the warehouse, set the inventory's last count to 2026-11-11
+change	true
+today	2026-11-11
+found	Operations/Inventory.md
+found	Volunteers/Shift schedule November.md
+found	Distribution/Distribution days November.md
+reply	15ed99a47810e85f546007c6	{\n  "count": "one",\n  "words": "the inventory's last count",\n  "which": "",\n  "thing": "item"\n}
+reply	355161b5abb94554ce44cfa0	{\n  "pick": "N5"\n}
+reply	5283d6a2e34b966f41d66b0a	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no"\n}
+decision	ONE by PICK: Operations/Inventory.md
+end
+task	link the grant report draft to Distribution days October
+change	true
+today	2026-11-11
+found	Home.md
+found	Distribution/Distribution days October.md
+found	Grants/Grant report draft.md
+found	Journal/2026-11-10.md
+reply	4f4eca67efa87f52433e46a2	{\n  "picks": [\n    "N9",\n    "N2"\n  ]\n}
+reply	c34f78d81effef2654f192e7	{\n  "count": "several",\n  "words": "the grant report draft, Distribution days October",\n  "which": "",\n  "thing": "note"\n}
+decision	SEVERAL by NONE: Grants/Grant report draft.md ; Distribution/Distribution days October.md
+end
+task	set Grace's status to on-leave
+change	true
+today	2026-11-11
+found	Volunteers/Grace Mensah.md
+found	Volunteers/Grace Kim.md
+found	Operations/Freezer log.md
+reply	dbb0d27f969a6780e7b88ac2	{\n  "count": "one",\n  "words": "Grace",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Volunteers/Grace Kim.md ; Volunteers/Grace Mensah.md
+end
+task	add a line to the budget: new hand truck, $240
+change	true
+today	2026-11-11
+found	Operations/Budget.md
+found	Grants/Budget.md
+found	Distribution/Thanksgiving plan.md
+reply	a2f36798490917c12ac92c50	{\n  "count": "one",\n  "words": "the budget",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Grants/Budget.md ; Operations/Budget.md
+end
+task	add 'check the fire extinguisher tags' to the checklist
+change	true
+today	2026-11-11
+found	Operations/Checklist.md
+found	Distribution/Checklist.md
+found	Operations/Food safety policy.md
+reply	4c163ca675fabd68cd2aecec	{\n  "count": "one",\n  "words": "the checklist",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Distribution/Checklist.md ; Operations/Checklist.md
+end
+task	move the pickup to Friday
+change	true
+today	2026-11-11
+found	Journal/2026-11-10.md
+found	Donations/St. Brigid Parish.md
+found	Volunteers/Marcus Bell.md
+found	Volunteers/Shift schedule November.md
+found	Donations/Pickups.md
+reply	27955da15265f36964475fa7	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
+reply	61750ad22454ce1155eb2aa8	{\n  "count": "one",\n  "words": "the pickup",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Donations/Pickups.md { - Fairmount Bakery — Wed 2026-11-12, 07:30, Marcus driving | - Riverside Grocers — Thu 2026-11-13, 09:00, refrigerated van, Luis driving | - St. Brigid Parish — Sat 2026-11-15, 11:00, Thanksgiving drive bins, Marcus driving }
+end
+task	take Grace off the Nov 22 shift
+change	true
+today	2026-11-11
+found	Volunteers/Shift schedule November.md
+found	Volunteers/Grace Mensah.md
+found	Volunteers/Grace Kim.md
+reply	11c2bc72dec04bf546915608	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
+reply	77cfad6f3ec622d84774bbf2	{\n  "count": "one",\n  "words": "the Nov 22 shift",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Volunteers/Shift schedule November.md { | Sat 2026-11-22 | 07:30–14:00 | Thanksgiving distribution | Grace Kim, Grace Mensah, Marcus Bell, Luis Ortega | | | Sat 2026-11-15 | 08:00–12:00 | Warehouse sort | Grace Kim, Priya Shah | | | Sat 2026-11-15 | 09:00–13:00 | Distribution intake | Grace Mensah, Marcus Bell | | | Sat 2026-11-29 | 09:00–13:00 | Distribution intake | Grace Mensah, Priya Shah | }
+end
+task	change the mobile pantry stop to start at 4pm
+change	true
+today	2026-11-11
+found	Distribution/Mobile pantry.md
+found	Volunteers/Shift schedule November.md
+found	Grants/Grant report draft.md
+reply	2494e212b13a698cb5fd04fd	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
+reply	481d58ba411b1e1010defcc4	{\n  "count": "one",\n  "words": "the mobile pantry stop",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Distribution/Mobile pantry.md { - Eastwick — Thursdays 14:00–16:00, library side lot }
+end
+task	push the training back to Dec 3
+change	true
+today	2026-11-11
+found	Volunteers/Orientation.md
+found	Volunteers/Shift schedule November.md
+found	Operations/Food safety policy.md
+reply	32a79e262bcc8290878e3968	{\n  "pick": "N1"\n}
+reply	683e00b2df3156232adb6fed	{\n  "E1": "yes",\n  "E2": "no"\n}
+reply	a3abad4effbb3bc6ac1689bc	{\n  "count": "one",\n  "words": "the training",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Volunteers/Orientation.md { - Forklift safety training — 2026-11-19, 18:00, warehouse, led by Walt Brzezinski }
+end
+task	mark the turkey pledge as fully received
+change	true
+today	2026-11-11
+found	Distribution/Thanksgiving plan.md
+found	Donations/Ostrowski Deli.md
+found	Donations/St. Brigid Parish.md
+found	Operations/Food safety policy.md
+reply	054ea2c772153d7faabdb0dc	{\n  "count": "one",\n  "words": "the turkey pledge",\n  "which": "",\n  "thing": "item"\n}
+reply	384321ff83827dfa61a183ee	{\n  "pick": "N2"\n}
+reply	7506080f026cddd9abd709b6	{\n  "E1": "yes",\n  "E2": "no"\n}
+decision	ONE by ENTRY: Donations/Ostrowski Deli.md { - Also pledged turkeys for Thanksgiving, see [[Thanksgiving plan]] }
+end
+task	how many hours did Grace Mensah put in in October?
+change	false
+today	2026-11-11
+found	Volunteers/Volunteer hours October.md
+found	Volunteers/Grace Mensah.md
+found	Home.md
+found	Volunteers/Shift schedule November.md
+found	Volunteers/Grace Kim.md
+reply	33495ad96256be8a3ef78ffe	{\n  "count": "one",\n  "words": "Grace Mensah",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Volunteers/Grace Mensah.md
+end
+task	add 'restock nitrile gloves' to the distribution checklist
+change	true
+today	2026-11-11
+found	Distribution/Checklist.md
+found	Operations/Checklist.md
+found	Operations/Food safety policy.md
+reply	6844d26542f577f66c161340	{\n  "count": "one",\n  "words": "the distribution checklist",\n  "which": "",\n  "thing": "new"\n}
+reply	8433f95f7a71035e482a20d1	{\n  "pick": "N1"\n}
+decision	ONE by NAMES: Distribution/Checklist.md
+end
+task	push the Fairmount pickup to Friday
+change	true
+today	2026-11-11
+found	Donations/Pickups.md
+found	Donations/Fairmount Bakery.md
+found	Journal/2026-11-10.md
+found	Home.md
+reply	0025e175ec7dd4867ebbdb23	{\n  "count": "one",\n  "words": "the Fairmount pickup",\n  "which": "",\n  "thing": "item"\n}
+reply	46af5500226430556d09ef5a	{\n  "pick": "N2"\n}
+reply	edf972c9c1f404539e957402	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
+decision	ONE by ENTRY: Donations/Pickups.md { - Fairmount Bakery — Wed 2026-11-12, 07:30, Marcus driving | - Fairmount Bakery: ask for Teodoro at the back door, the bread is bagged by 07:15. }
+end
+task	what's the total planned spend across both budgets?
+change	false
+today	2026-11-11
+found	Operations/Budget.md
+found	Grants/Budget.md
+found	Grants/Schuylkill Hunger Relief Fund.md
+reply	44f4cdf54ea8385cba0c2ee5	{\n  "picks": ["N1", "N3"]\n}
+reply	4a3b63ebfc48eca01eafb7f2	{\n  "count": "several",\n  "words": "both budgets",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Grants/Budget.md ; Grants/Schuylkill Hunger Relief Fund.md
+end
+task	tag both Graces with #saturday-crew
+change	true
+today	2026-11-11
+found	Volunteers/Grace Mensah.md
+found	Volunteers/Grace Kim.md
+found	Journal/2026-11-03.md
+reply	50b03a36162460419a900fba	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+reply	de024ee8d874e4ff48ca7f4a	{\n  "count": "several",\n  "words": "both Graces",\n  "which": "",\n  "thing": "note"\n}
+decision	SEVERAL by NONE: Volunteers/Grace Kim.md ; Volunteers/Grace Mensah.md
+end

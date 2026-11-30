@@ -1,0 +1,485 @@
+vault	Blind Freelance Writer
+note	Articles/Commissions.md
+note	Articles/Draft - Canal swimmers.md
+note	Articles/Draft - Rent pressure zones.md
+note	Articles/Pitches.md
+note	Articles/Published 2026.md
+note	Book/Maeve Doran.md
+note	Book/Outline.md
+note	Book/Proposal.md
+note	Book/Timeline.md
+note	Editors/Ciara Lynch.md
+note	Editors/Ravi Menon.md
+note	Editors/Siobhan Kerr.md
+note	Editors/Tom Hegarty.md
+note	Home.md
+note	Journal/2026-11-03.md
+note	Journal/2026-11-07.md
+note	Journal/2026-11-10.md
+note	Money/Expenses 2026.md
+note	Money/Invoices.md
+note	Money/Rate card.md
+note	Money/Tax notes.md
+note	Research/FOI requests.md
+note	Research/Greenmoor investigation.md
+note	Research/Outline.md
+note	Research/Timeline.md
+note	Research/Transcript - Aoife Brady.md
+note	Research/Transcript - Declan Moran.md
+note	Sources/Aoife Brady.md
+note	Sources/Declan Fitzgerald.md
+note	Sources/Declan Moran.md
+note	Sources/Grainne Walsh.md
+note	Sources/Interview schedule.md
+note	Sources/Peter Cullen.md
+task	how much am I owed in overdue invoices?
+change	false
+today	2026-11-11
+found	Money/Invoices.md
+found	Money/Tax notes.md
+reply	8056c8fe4ac4d0c4d57b97da	{\n  "count": "every",\n  "words": "overdue invoices",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	what's my deductible expenses total so far?
+change	false
+today	2026-11-11
+found	Money/Tax notes.md
+found	Money/Expenses 2026.md
+reply	e4add053080d6fe2bb30cfb8	{\n  "count": "one",\n  "words": "my deductible expenses",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Money/Expenses 2026.md
+end
+task	how many days are there between the canal swimmers deadline and the Greenmoor deadline?
+change	false
+today	2026-11-11
+found	Editors/Siobhan Kerr.md
+found	Articles/Draft - Canal swimmers.md
+found	Research/Greenmoor investigation.md
+found	Articles/Commissions.md
+reply	2142dfdfed2330e171d4d845	{\n  "count": "several",\n  "words": "the canal swimmers deadline and the Greenmoor deadline",\n  "which": "",\n  "thing": "item"\n}
+reply	ba731ca353f7826845ef12e9	{\n  "picks": [\n    "N2",\n    "N4"\n  ]\n}
+decision	SEVERAL by NONE: Articles/Draft - Canal swimmers.md ; Articles/Commissions.md
+end
+task	if it's still unpaid on 30 November, how many days overdue will the Portrane invoice be?
+change	false
+today	2026-11-11
+found	Editors/Tom Hegarty.md
+found	Money/Invoices.md
+found	Research/FOI requests.md
+found	Editors/Ciara Lynch.md
+found	Journal/2026-11-07.md
+reply	0cf46d6153c0de7cd03ff6f4	{\n  "count": "one",\n  "words": "the Portrane invoice",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Money/Invoices.md
+end
+task	which outlet have I published the most words with this year, and how many?
+change	false
+today	2026-11-11
+found	Articles/Published 2026.md
+found	Money/Rate card.md
+found	Articles/Draft - Canal swimmers.md
+found	Articles/Draft - Rent pressure zones.md
+reply	f8f4ba506e6a0a1d596f4641	{\n  "count": "every",\n  "words": "outlet",\n  "which": "with this year",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	add up how many days each of my pending pitches has been waiting since I sent it: what's the total?
+change	false
+today	2026-11-11
+found	Articles/Pitches.md
+found	Book/Proposal.md
+found	Money/Invoices.md
+reply	195c12f838b87e6c9a045c80	{\n  "count": "every",\n  "words": "my pending pitches",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	what PO number goes on the rent pressure zones invoice?
+change	false
+today	2026-11-11
+found	Editors/Ciara Lynch.md
+found	Articles/Commissions.md
+found	Book/Proposal.md
+found	Sources/Declan Fitzgerald.md
+found	Sources/Grainne Walsh.md
+reply	5bf7bac3016084b6df17a0ba	{\n  "pick": "not said"\n}
+reply	66928e5699e53be7284008ef	{\n  "count": "one",\n  "words": "the rent pressure zones invoice",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	who do I chase about the Portrane invoice?
+change	false
+today	2026-11-11
+found	Editors/Tom Hegarty.md
+found	Home.md
+found	Journal/2026-11-07.md
+found	Research/Outline.md
+found	Research/FOI requests.md
+reply	9928d39926bd7c69feb4b1e4	{\n  "count": "one",\n  "words": "the Portrane invoice",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Money/Invoices.md
+end
+task	what ammonia reading did Aoife get beside the farm?
+change	false
+today	2026-11-11
+found	Research/Transcript - Aoife Brady.md
+found	Sources/Aoife Brady.md
+reply	b386ad0c4500605d2dd4da4c	{\n  "count": "one",\n  "words": "Aoife",\n  "which": "beside the farm",\n  "thing": "item"\n}
+decision	ONE by WORDS: Research/Transcript - Aoife Brady.md
+end
+task	how much was Declan Moran paid for each night load?
+change	false
+today	2026-11-11
+found	Research/Transcript - Declan Moran.md
+found	Research/Greenmoor investigation.md
+found	Research/Timeline.md
+reply	1ed7a5b67303b2bb7e43317c	{\n  "count": "one",\n  "words": "Declan Moran",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Sources/Declan Moran.md
+end
+task	what's my working estimate of how much extra waste went in at Portrane?
+change	false
+today	2026-11-11
+found	Research/Greenmoor investigation.md
+found	Research/Transcript - Declan Moran.md
+found	Research/Timeline.md
+reply	48a95ff2bfc55859c4f837e9	{\n  "count": "one",\n  "words": "working estimate",\n  "which": "at Portrane",\n  "thing": "item"\n}
+reply	7371f34d18c77b7e953c9820	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	how long is the full Rented Lives manuscript meant to be?
+change	false
+today	2026-11-11
+found	Book/Proposal.md
+found	Book/Outline.md
+found	Book/Timeline.md
+found	Home.md
+reply	4a6244b819785570c4127947	{\n  "pick": "not said"\n}
+reply	bfb2515b86458c57e0fd1ec7	{\n  "count": "one",\n  "words": "the full Rented Lives manuscript",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	which of my editors pays the best per word, and which pays the worst?
+change	false
+today	2026-11-11
+found	Editors/Ciara Lynch.md
+found	Editors/Siobhan Kerr.md
+found	Editors/Ravi Menon.md
+found	Money/Rate card.md
+found	Editors/Tom Hegarty.md
+reply	2b00b4bc7a5967f9efe75082	{\n  "picks": [\n    "N1",\n    "N2",\n    "N3",\n    "N4"\n  ]\n}
+reply	d1009037b49eb82d599c5faa	{\n  "count": "several",\n  "words": "my editors",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Editors/Ciara Lynch.md ; Editors/Ravi Menon.md ; Editors/Siobhan Kerr.md ; Editors/Tom Hegarty.md
+end
+task	what will my current commissions pay altogether?
+change	false
+today	2026-11-11
+found	Money/Rate card.md
+found	Articles/Commissions.md
+found	Money/Invoices.md
+found	Articles/Draft - Rent pressure zones.md
+reply	c8dc1001c6ec73f006b845a9	{\n  "count": "one",\n  "words": "my current commissions",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Articles/Commissions.md
+end
+task	what's the average amount of my paid invoices?
+change	false
+today	2026-11-11
+found	Money/Invoices.md
+found	Money/Expenses 2026.md
+reply	9541b3cf5ae261e5f6ff7bca	{\n  "count": "every",\n  "words": "my paid invoices",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	what's Siobhan's phone number?
+change	false
+today	2026-11-11
+found	Editors/Siobhan Kerr.md
+found	Research/Greenmoor investigation.md
+found	Editors/Tom Hegarty.md
+found	Sources/Grainne Walsh.md
+found	Money/Rate card.md
+reply	0123a349a8ea1ac05d748d0e	{\n  "count": "one",\n  "words": "Siobhan",\n  "which": "",\n  "thing": "item"\n}
+reply	2ff8cea53ba6738b0382ef07	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Editors/Siobhan Kerr.md
+end
+task	what time is Maeve calling me?
+change	false
+today	2026-11-11
+found	Book/Timeline.md
+found	Book/Maeve Doran.md
+found	Journal/2026-11-10.md
+found	Book/Proposal.md
+found	Sources/Interview schedule.md
+reply	4658fea467524c1d925ba9a7	{\n  "count": "one",\n  "words": "Maeve",\n  "which": "",\n  "thing": "item"\n}
+reply	af7760dc68eca84a036f04b3	{\n  "pick": "N3"\n}
+decision	ONE by PICK: Journal/2026-11-10.md
+end
+task	what did Atlantic Current pay me for the Kildare rents piece?
+change	false
+today	2026-11-11
+found	Articles/Commissions.md
+found	Money/Invoices.md
+found	Articles/Published 2026.md
+found	Book/Proposal.md
+reply	5e37c051f27ea736587cfb79	{\n  "pick": "not said"\n}
+reply	8721be27ca982e0af711af6b	{\n  "count": "one",\n  "words": "the Kildare rents piece",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	add a todo to the rent pressure zones draft: get Grainne to confirm her quotes
+change	true
+today	2026-11-11
+found	Sources/Grainne Walsh.md
+found	Journal/2026-11-10.md
+found	Articles/Draft - Rent pressure zones.md
+found	Book/Proposal.md
+reply	26089163d599230d1b694104	{\n  "count": "one",\n  "words": "the rent pressure zones draft",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Articles/Draft - Rent pressure zones.md
+end
+task	set the canal swimmers draft status to ready
+change	true
+today	2026-11-11
+found	Articles/Draft - Canal swimmers.md
+found	Articles/Commissions.md
+found	Articles/Pitches.md
+found	Editors/Siobhan Kerr.md
+reply	822a9f377a50a7f6cacc778d	{\n  "count": "one",\n  "words": "the canal swimmers draft",\n  "which": "",\n  "thing": "item"\n}
+reply	b2199c4e2396c267cdb9a6a2	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
+decision	ONE by NAMES: Articles/Draft - Canal swimmers.md
+end
+task	Tom just said no to the seaweed pitch, mark it rejected
+change	true
+today	2026-11-11
+found	Editors/Tom Hegarty.md
+found	Articles/Pitches.md
+found	Home.md
+reply	974990ee75a8d3b387054186	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes",\n  "E6": "no",\n  "E7": "no"\n}
+reply	e4f96a87113024a209a833f0	{\n  "count": "one",\n  "words": "the seaweed pitch",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Articles/Pitches.md { | 2026-10-28 | Seaweed farmers of Clew Bay | Harbour Weekly | [[Tom Hegarty]] | pending | }
+end
+task	log an expense for today: printer ink €18, equipment
+change	true
+today	2026-11-11
+found	Money/Expenses 2026.md
+found	Money/Rate card.md
+found	Money/Invoices.md
+reply	98043d499eab57767c17e91d	{\n  "count": "one",\n  "words": "today",\n  "which": "",\n  "thing": "new"\n}
+reply	f8cd19e80fb25df9a170bdab	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Money/Expenses 2026.md
+end
+task	make a note called Money owed listing every unpaid invoice with its amount and the total
+change	true
+today	2026-11-11
+found	Money/Tax notes.md
+found	Editors/Tom Hegarty.md
+found	Money/Invoices.md
+reply	fde56c5db9c5552a9132044e	{\n  "count": "every",\n  "words": "unpaid invoice",\n  "which": "",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	write a note called Greenmoor sources listing each Greenmoor source and whether they're on or off the record
+change	true
+today	2026-11-11
+found	Research/Transcript - Declan Moran.md
+found	Sources/Peter Cullen.md
+found	Research/Transcript - Aoife Brady.md
+found	Sources/Declan Moran.md
+found	Sources/Aoife Brady.md
+reply	28f8784f3b010454f93b54e2	{\n  "count": "one",\n  "words": "Greenmoor sources",\n  "which": "",\n  "thing": "note"\n}
+reply	298bd123c7ad671198f3499c	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Research/Greenmoor investigation.md
+end
+task	move the Declan Moran transcript into Sources
+change	true
+today	2026-11-11
+found	Research/Transcript - Declan Moran.md
+found	Sources/Declan Moran.md
+found	Research/Timeline.md
+reply	267a4cb04ea4a761d5027153	{\n  "pick": "N1"\n}
+reply	3f78e12145b7fa27618d6b83	{\n  "count": "one",\n  "words": "the Declan Moran transcript",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Research/Transcript - Declan Moran.md
+end
+task	rename FOI requests to FOI log
+change	true
+today	2026-11-11
+found	Research/FOI requests.md
+found	Research/Greenmoor investigation.md
+found	Journal/2026-11-03.md
+reply	2e617104d395148cc1c66e20	{\n  "count": "one",\n  "words": "FOI requests",\n  "which": "",\n  "thing": "note"\n}
+reply	beb3a6b2fe2372e88dd34dc0	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Research/FOI requests.md
+end
+task	tag every Greenmoor source who's off the record with #protect
+change	true
+today	2026-11-11
+found	Sources/Peter Cullen.md
+found	Sources/Declan Moran.md
+found	Research/Transcript - Declan Moran.md
+reply	4f3f2e081bc44bd878d6e66e	{\n  "count": "every",\n  "words": "Greenmoor source",\n  "which": "who's off the record",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	Ravi says the data centres invoice was paid yesterday, update it
+change	true
+today	2026-11-11
+found	Money/Invoices.md
+found	Journal/2026-11-03.md
+reply	9eddb211f1c0da999e148ee2	{\n  "count": "one",\n  "words": "the data centres invoice",\n  "which": "",\n  "thing": "item"\n}
+reply	f944308ed88b33350323186f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no"\n}
+decision	ONE by ENTRY: Money/Invoices.md { | INV-2026-038 | Atlantic Current | Data centres and the grid | 1,000 | €0.30 | €300 | 2026-09-15 | 2026-10-15 | overdue | }
+end
+task	link my canal swimmers draft to Siobhan's note
+change	true
+today	2026-11-11
+found	Articles/Commissions.md
+found	Articles/Draft - Canal swimmers.md
+found	Editors/Siobhan Kerr.md
+found	Articles/Pitches.md
+reply	427817a2a6bf2704cac233de	{\n  "count": "several",\n  "words": "my canal swimmers draft, Siobhan's note",\n  "which": "",\n  "thing": "note"\n}
+reply	57246c15dffedf33ec305bd1	{\n  "picks": [\n    "N2",\n    "N1"\n  ]\n}
+decision	SEVERAL by NONE: Articles/Draft - Canal swimmers.md ; Editors/Siobhan Kerr.md
+end
+task	add a task to Ciara's note to re-pitch the night bus piece on Monday
+change	true
+today	2026-11-11
+found	Articles/Pitches.md
+found	Editors/Ciara Lynch.md
+found	Money/Rate card.md
+found	Money/Expenses 2026.md
+reply	0380829d8c9fbb383436278d	{\n  "pick": "N1"\n}
+reply	28f4961ba0c300c69b39a9a5	{\n  "count": "one",\n  "words": "Ciara's note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by PICK: Editors/Ciara Lynch.md
+end
+task	what's Declan's number?
+change	false
+today	2026-11-11
+found	Sources/Declan Fitzgerald.md
+found	Sources/Declan Moran.md
+found	Research/Greenmoor investigation.md
+found	Articles/Draft - Rent pressure zones.md
+reply	8d2276a6929b4cd54126761e	{\n  "count": "one",\n  "words": "Declan",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Sources/Declan Fitzgerald.md ; Sources/Declan Moran.md
+end
+task	add a task to send Declan his quotes to check
+change	true
+today	2026-11-11
+found	Research/Transcript - Declan Moran.md
+found	Articles/Draft - Rent pressure zones.md
+found	Research/Greenmoor investigation.md
+found	Research/Transcript - Aoife Brady.md
+reply	5531a83107166c9c5d54e0fd	{\n  "count": "one",\n  "words": "a task",\n  "which": "to send Declan his quotes to check",\n  "thing": "new"\n}
+decision	ONE by WORDS: Sources/Declan Fitzgerald.md ; Sources/Declan Moran.md
+end
+task	move the interview to 4pm
+change	true
+today	2026-11-11
+found	Sources/Interview schedule.md
+found	Research/Transcript - Aoife Brady.md
+found	Sources/Aoife Brady.md
+found	Research/Greenmoor investigation.md
+reply	741bfdaf4519bc60d4257fbd	{\n  "count": "one",\n  "words": "the interview",\n  "which": "",\n  "thing": "item"\n}
+reply	fef748f87e7c2c29d32dfb2a	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "yes",\n  "E6": "yes"\n}
+decision	ONE by ENTRY: Sources/Interview schedule.md { - 2026-11-13 (Fri) 10:00 — [[Declan Fitzgerald]] — City Hall, on the record, for the rent piece | - 2026-11-17 (Tue) 14:30 — [[Peter Cullen]] — phone call, off the record, inspection dates | - 2026-11-19 (Thu) 09:30 — [[Aoife Brady]] — Tolka Water Lab, second round of sample results | - 2026-10-14 — [[Declan Moran]] — Phibsborough, 1h 40m, recorded | - 2026-10-23 — [[Aoife Brady]] — Tolka Water Lab, recorded | - 2026-10-02 — [[Grainne Walsh]] — Stoneybatter, notes only }
+end
+task	what's the next date on my timeline?
+change	false
+today	2026-11-11
+found	Book/Timeline.md
+found	Research/Timeline.md
+found	Sources/Interview schedule.md
+found	Research/Greenmoor investigation.md
+reply	323460298e2e182c0d905227	{\n  "count": "one",\n  "words": "my timeline",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Book/Timeline.md ; Research/Timeline.md
+end
+task	add a section called Open questions at the end of my outline
+change	true
+today	2026-11-11
+found	Research/Outline.md
+found	Research/Greenmoor investigation.md
+found	Book/Proposal.md
+reply	82100daed15f37768e7a52a0	{\n  "count": "one",\n  "words": "my outline",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Book/Outline.md ; Research/Outline.md
+end
+task	push the Northlight deadline back a week
+change	true
+today	2026-11-11
+found	Editors/Siobhan Kerr.md
+found	Articles/Draft - Canal swimmers.md
+found	Research/Greenmoor investigation.md
+found	Home.md
+found	Articles/Commissions.md
+reply	45f83a7920c8b342776174bf	{\n  "E1": "yes",\n  "E2": "yes"\n}
+reply	836888b3c7e3b3d03aca2c35	{\n  "count": "one",\n  "words": "the Northlight deadline",\n  "which": "",\n  "thing": "item"\n}
+reply	c27c3ad88d0cfb089c3b7e4b	{\n  "pick": "N5"\n}
+decision	ONE by ENTRY: Articles/Commissions.md { | Canal swimmers | Northlight Magazine | [[Siobhan Kerr]] | 2,500 | €0.80 | €2,000 | 2026-11-20 | drafting | | | Greenmoor investigation | Northlight Magazine | [[Siobhan Kerr]] | 6,000 | €0.80 | €4,800 | 2027-01-15 | research | }
+end
+task	add a follow-up task for the pending pitch
+change	true
+today	2026-11-11
+found	Editors/Ciara Lynch.md
+found	Articles/Pitches.md
+found	Journal/2026-11-03.md
+reply	5be8a3cea0ab28de5a0dee78	{\n  "count": "one",\n  "words": "the pending pitch",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Articles/Pitches.md
+end
+task	mark the overdue invoice as paid
+change	true
+today	2026-11-11
+found	Money/Invoices.md
+found	Editors/Tom Hegarty.md
+found	Editors/Ciara Lynch.md
+reply	42ea42152a0d6e05d83d07e3	{\n  "count": "one",\n  "words": "the overdue invoice",\n  "which": "",\n  "thing": "item"\n}
+reply	6b12735d4c0f8af64b564399	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no"\n}
+decision	ONE by ENTRY: Money/Invoices.md { | INV-2026-034 | Harbour Weekly | Coastal erosion in Portrane | 1,800 | €0.60 | €1,080 | 2026-08-20 | 2026-10-04 | overdue | | | INV-2026-038 | Atlantic Current | Data centres and the grid | 1,000 | €0.30 | €300 | 2026-09-15 | 2026-10-15 | overdue | }
+end
+task	change the transcription service expense to €75
+change	true
+today	2026-11-11
+found	Money/Expenses 2026.md
+found	Research/Transcript - Declan Moran.md
+found	Money/Rate card.md
+reply	71c6b226d6a98f4f982a39e7	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "no",\n  "E7": "yes",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "yes",\n  "E12": "no"\n}
+reply	c8acb0db084c079720491744	{\n  "count": "one",\n  "words": "the transcription service expense",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Money/Expenses 2026.md { | 2026-08-21 | Transcription service (August) | services | €60.00 | | | | 2026-09-30 | Transcription service (September) | services | €60.00 | | | | 2026-10-29 | Transcription service (October) | services | €60.00 | | }
+end
+task	what's Declan Moran's number?
+change	false
+today	2026-11-11
+found	Sources/Declan Moran.md
+found	Sources/Declan Fitzgerald.md
+found	Research/Transcript - Declan Moran.md
+reply	3231a93110b75d8b70e16918	{\n  "count": "one",\n  "words": "Declan Moran",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Sources/Declan Moran.md
+end
+task	add to the research timeline: 2026-11-03 FOI-03 released, 14 pages of complaints
+change	true
+today	2026-11-11
+found	Journal/2026-11-03.md
+found	Research/FOI requests.md
+found	Articles/Published 2026.md
+found	Book/Timeline.md
+found	Research/Greenmoor investigation.md
+reply	c27c77fa9fec0538e19e74df	{\n  "count": "one",\n  "words": "the research timeline",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Research/Timeline.md
+end
+task	tag both Declans with #followup
+change	true
+today	2026-11-11
+found	Sources/Declan Moran.md
+found	Sources/Declan Fitzgerald.md
+found	Journal/2026-11-10.md
+found	Research/Timeline.md
+found	Research/Transcript - Declan Moran.md
+reply	77966e95abdf7075c80e6f3d	{\n  "picks": [\n    "N2",\n    "N3"\n  ]\n}
+reply	7bf589530c7b31c31537fc18	{\n  "count": "several",\n  "words": "both Declans",\n  "which": "",\n  "thing": "note"\n}
+decision	SEVERAL by NONE: Sources/Declan Fitzgerald.md ; Sources/Declan Moran.md
+end
+task	move the Peter Cullen interview to 16:00, same day
+change	true
+today	2026-11-11
+found	Sources/Interview schedule.md
+found	Research/Greenmoor investigation.md
+found	Sources/Peter Cullen.md
+found	Research/Transcript - Declan Moran.md
+reply	0b30d74126860d07008907f5	{\n  "pick": "N2"\n}
+reply	26c5c5343a046865aed7a684	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
+reply	d4ba705ecc6a173ce94da895	{\n  "count": "one",\n  "words": "the Peter Cullen interview",\n  "which": "same day",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Sources/Interview schedule.md { - 2026-11-17 (Tue) 14:30 — [[Peter Cullen]] — phone call, off the record, inspection dates }
+end
+task	if every chapter in the book outline runs 9,000 words, what's the total?
+change	false
+today	2026-11-11
+found	Book/Proposal.md
+found	Book/Outline.md
+found	Research/Outline.md
+found	Articles/Published 2026.md
+reply	8382be89b00a170e0fc0693f	{\n  "count": "every",\n  "words": "every chapter in the book outline",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end

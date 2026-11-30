@@ -1,0 +1,487 @@
+vault	Blind Gym Owner
+note	Admin/Liability Waiver.md
+note	Admin/Staff Handbook.md
+note	Coaches/Certifications.md
+note	Coaches/Jess Amari.md
+note	Coaches/Payroll October.md
+note	Coaches/Ryan Delgado.md
+note	Coaches/Ryan Okafor.md
+note	Coaches/Schedule.md
+note	Equipment/Inventory.md
+note	Equipment/Purchases 2026.md
+note	Equipment/Repairs.md
+note	Equipment/Vendors.md
+note	Equipment/Wishlist.md
+note	Events/Budget.md
+note	Events/Mile High Throwdown 2026.md
+note	Events/Schedule.md
+note	Events/Sponsors.md
+note	Events/Volunteers.md
+note	Finance/Budget.md
+note	Finance/Expenses October 2026.md
+note	Finance/Invoices.md
+note	Finance/Revenue October 2026.md
+note	Home.md
+note	Journal/2026-10-31.md
+note	Journal/2026-11-07.md
+note	Journal/2026-11-10.md
+note	Members/Cancellations.md
+note	Members/Leah Whitford.md
+note	Members/Marcus Bell.md
+note	Members/Member Roster.md
+note	Members/Membership Plans.md
+note	Members/Priya Nandakumar.md
+note	Members/Tomás Reyes.md
+note	Members/Trial Signups.md
+task	what's my net revenue for october after refunds?
+change	false
+today	2026-11-11
+found	Finance/Revenue October 2026.md
+found	Members/Cancellations.md
+found	Home.md
+found	Finance/Expenses October 2026.md
+reply	16fca487aa92520e7ca3d995	{\n  "count": "one",\n  "words": "my net revenue for october",\n  "which": "after refunds",\n  "thing": "item"\n}
+decision	ONE by NAMES: Finance/Revenue October 2026.md
+end
+task	what were my operating expenses in october?
+change	false
+today	2026-11-11
+found	Finance/Expenses October 2026.md
+found	Finance/Revenue October 2026.md
+found	Home.md
+found	Members/Marcus Bell.md
+reply	b2bc21ebd8cecfa2c544e4bf	{\n  "count": "one",\n  "words": "operating expenses",\n  "which": "in october",\n  "thing": "item"\n}
+decision	ONE by NAMES: Finance/Expenses October 2026.md
+end
+task	what was the gym's operating profit in october, using revenue after refunds?
+change	false
+today	2026-11-11
+found	Finance/Revenue October 2026.md
+found	Home.md
+found	Finance/Expenses October 2026.md
+found	Finance/Budget.md
+found	Members/Cancellations.md
+reply	9ed51ff8cf598c62a1c16b18	{\n  "count": "one",\n  "words": "the gym's operating profit",\n  "which": "in october, using revenue after refunds",\n  "thing": "item"\n}
+decision	ONE by NAMES: Finance/Revenue October 2026.md
+end
+task	how much have i actually spent on equipment purchases this year?
+change	false
+today	2026-11-11
+found	Equipment/Purchases 2026.md
+found	Finance/Budget.md
+found	Finance/Expenses October 2026.md
+found	Equipment/Wishlist.md
+reply	a6f34b1fbd421b0c912970be	{\n  "count": "one",\n  "words": "equipment purchases",\n  "which": "this year",\n  "thing": "item"\n}
+decision	ONE by NAMES: Equipment/Purchases 2026.md
+end
+task	who do i contact for a warranty claim on the air bikes?
+change	false
+today	2026-11-11
+found	Equipment/Vendors.md
+found	Equipment/Repairs.md
+found	Equipment/Inventory.md
+found	Admin/Liability Waiver.md
+reply	9f830fd13ebe241a1f492703	{\n  "count": "one",\n  "words": "the air bikes",\n  "which": "",\n  "thing": "item"\n}
+reply	f56b05d427699ddb84661466	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Equipment/Vendors.md
+end
+task	which active members are on the unlimited plan?
+change	false
+today	2026-11-11
+found	Members/Member Roster.md
+found	Members/Leah Whitford.md
+found	Members/Priya Nandakumar.md
+reply	8362b1efe683874e2aef4ee2	{\n  "count": "every",\n  "words": "active members",\n  "which": "on the unlimited plan",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how much a month do my active unlimited members bring in together?
+change	false
+today	2026-11-11
+found	Members/Membership Plans.md
+found	Finance/Revenue October 2026.md
+found	Members/Member Roster.md
+found	Members/Leah Whitford.md
+reply	0ee6b982e549266758356c94	{\n  "count": "every",\n  "words": "active unlimited members",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how soon does a member have to report an injury under the waiver?
+change	false
+today	2026-11-11
+found	Admin/Staff Handbook.md
+found	Admin/Liability Waiver.md
+found	Members/Membership Plans.md
+found	Events/Mile High Throwdown 2026.md
+reply	5fa738e35311ac5984f25af3	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	how early do coaches have to be in before their first class?
+change	false
+today	2026-11-11
+found	Admin/Staff Handbook.md
+found	Members/Membership Plans.md
+reply	7eda334d3b0c81510c1be889	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	what time does athlete check-in open at the throwdown?
+change	false
+today	2026-11-11
+found	Events/Mile High Throwdown 2026.md
+found	Events/Schedule.md
+found	Admin/Liability Waiver.md
+reply	c3a4e1bd04c068419d6afa8f	{\n  "count": "one",\n  "words": "the throwdown",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Events/Mile High Throwdown 2026.md
+end
+task	how many days until the throwdown?
+change	false
+today	2026-11-11
+found	Events/Mile High Throwdown 2026.md
+found	Events/Schedule.md
+reply	4b7ef6099187318447dd8b7b	{\n  "count": "one",\n  "words": "the throwdown",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Events/Mile High Throwdown 2026.md
+end
+task	how many days after marcus's freeze starts does it end?
+change	false
+today	2026-11-11
+found	Members/Marcus Bell.md
+found	Members/Membership Plans.md
+found	Members/Cancellations.md
+found	Admin/Staff Handbook.md
+reply	449192f3bff9ed7e9202606f	{\n  "pick": "N1"\n}
+reply	a341969a488f4eab4f5a8442	{\n  "count": "one",\n  "words": "marcus's freeze",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Members/Marcus Bell.md
+end
+task	how much sponsor cash have we actually received for the throwdown?
+change	false
+today	2026-11-11
+found	Events/Sponsors.md
+found	Events/Budget.md
+found	Events/Mile High Throwdown 2026.md
+reply	20cae9c22f1e8f0789cd9fbf	{\n  "count": "one",\n  "words": "sponsor cash",\n  "which": "for the throwdown",\n  "thing": "item"\n}
+decision	ONE by NAMES: Events/Sponsors.md
+end
+task	how much is still owed to me on invoices?
+change	false
+today	2026-11-11
+found	Members/Marcus Bell.md
+found	Finance/Invoices.md
+found	Journal/2026-11-10.md
+reply	92ac13b3fb93df2e6a9c1e56	{\n  "count": "every",\n  "words": "invoices",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	what did the fire inspector want fixed?
+change	false
+today	2026-11-11
+found	Journal/2026-11-07.md
+found	Events/Mile High Throwdown 2026.md
+found	Home.md
+found	Equipment/Repairs.md
+found	Admin/Staff Handbook.md
+reply	b5f951c41f5bc141df8a66ac	{\n  "count": "one",\n  "words": "the fire inspector",\n  "which": "",\n  "thing": "item"\n}
+reply	d1a5fdcf207a2cfdf7e9dfcb	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Journal/2026-11-07.md
+end
+task	which coach worked the most hours in october?
+change	false
+today	2026-11-11
+found	Home.md
+found	Coaches/Payroll October.md
+found	Members/Cancellations.md
+found	Members/Marcus Bell.md
+reply	ac0d1b0547afca2a5585bbfe	{\n  "count": "every",\n  "words": "coach",\n  "which": "worked the most hours in october",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how much was the october water bill?
+change	false
+today	2026-11-11
+found	Finance/Expenses October 2026.md
+found	Finance/Invoices.md
+found	Members/Cancellations.md
+found	Finance/Revenue October 2026.md
+reply	ef985cdec179fbeb3237bb33	{\n  "count": "one",\n  "words": "the october water bill",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Finance/Expenses October 2026.md
+end
+task	when does ryan okafor's L2 cert expire?
+change	false
+today	2026-11-11
+found	Coaches/Certifications.md
+found	Coaches/Ryan Okafor.md
+found	Coaches/Payroll October.md
+found	Members/Priya Nandakumar.md
+reply	8ce31cc2f1af70473949e902	{\n  "count": "one",\n  "words": "ryan okafor's L2 cert",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Coaches/Ryan Okafor.md
+end
+task	how many athletes have registered for the throwdown so far?
+change	false
+today	2026-11-11
+found	Events/Mile High Throwdown 2026.md
+found	Events/Volunteers.md
+found	Members/Leah Whitford.md
+reply	3968d720dd0bcc88652cb6e4	{\n  "count": "every",\n  "words": "athletes",\n  "which": "registered for the throwdown",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	add a task to my wishlist to get quotes for a third ski erg
+change	true
+today	2026-11-11
+found	Equipment/Inventory.md
+found	Equipment/Repairs.md
+found	Equipment/Vendors.md
+found	Equipment/Wishlist.md
+reply	7215d36ba30675e84ff6a603	{\n  "count": "one",\n  "words": "my wishlist",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Equipment/Wishlist.md
+end
+task	marcus is back early, set his status to active
+change	true
+today	2026-11-11
+found	Members/Member Roster.md
+found	Members/Marcus Bell.md
+found	Members/Tomás Reyes.md
+found	Members/Leah Whitford.md
+reply	15a75f11c2bcbfc079c2aaaa	{\n  "count": "one",\n  "words": "marcus",\n  "which": "",\n  "thing": "item"\n}
+reply	bae3b1fe488f487930f34a21	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
+decision	ONE by NAMES: Members/Marcus Bell.md
+end
+task	tag leah's note #competitor
+change	true
+today	2026-11-11
+found	Members/Leah Whitford.md
+found	Events/Mile High Throwdown 2026.md
+found	Admin/Liability Waiver.md
+found	Coaches/Ryan Delgado.md
+reply	56b886681b44650749d911c9	{\n  "pick": "N1"\n}
+reply	e16fb0429861d3c7cd039881	{\n  "count": "one",\n  "words": "leah's note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Members/Leah Whitford.md
+end
+task	add to yesterday's journal: ordered the flywheel part for rower #3
+change	true
+today	2026-11-11
+found	Equipment/Inventory.md
+found	Equipment/Repairs.md
+found	Journal/2026-11-07.md
+found	Journal/2026-10-31.md
+found	Journal/2026-11-10.md
+reply	212558eaa1988c594cb0db86	{\n  "pick": "N2"\n}
+reply	b22b7f804add65f2025101ef	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by PICK: Journal/2026-11-07.md
+end
+task	make a note called October P&L with revenue after refunds, operating expenses and profit for october
+change	true
+today	2026-11-11
+found	Finance/Revenue October 2026.md
+found	Home.md
+found	Finance/Expenses October 2026.md
+reply	20be84bcc37425f12080246e	{\n  "count": "one",\n  "words": "October P&L",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by WORDS: Finance/Expenses October 2026.md ; Finance/Revenue October 2026.md
+end
+task	move the volunteers note into the admin folder
+change	true
+today	2026-11-11
+found	Home.md
+found	Events/Mile High Throwdown 2026.md
+found	Events/Volunteers.md
+found	Admin/Liability Waiver.md
+reply	6d35cf8bbc2d22553338fcdf	{\n  "count": "one",\n  "words": "the volunteers note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Events/Volunteers.md
+end
+task	rename trial signups to Leads
+change	true
+today	2026-11-11
+found	Members/Trial Signups.md
+found	Home.md
+found	Members/Cancellations.md
+found	Journal/2026-10-31.md
+reply	d61652b1911606a1d31a69ed	{\n  "count": "one",\n  "words": "trial signups",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Members/Trial Signups.md
+end
+task	change hannah cole's plan to unlimited in the roster
+change	true
+today	2026-11-11
+found	Members/Member Roster.md
+found	Members/Leah Whitford.md
+found	Members/Priya Nandakumar.md
+found	Events/Volunteers.md
+reply	00e8b752db42c26d2c52f571	{\n  "pick": "not said"\n}
+reply	219a2c0985bfbba62e81593b	{\n  "count": "one",\n  "words": "hannah cole's plan",\n  "which": "in the roster",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	tag every coach whose cpr card runs out this year with #renew-cpr
+change	true
+today	2026-11-11
+found	Coaches/Certifications.md
+found	Admin/Staff Handbook.md
+found	Home.md
+found	Coaches/Jess Amari.md
+reply	81b77dfc7549471677269ce6	{\n  "count": "every",\n  "words": "coach",\n  "which": "whose cpr card runs out this year",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	add a task in sponsors to chase each sponsor that hasn't paid yet
+change	true
+today	2026-11-11
+found	Events/Sponsors.md
+found	Journal/2026-11-10.md
+found	Finance/Invoices.md
+reply	5a4f55758966403c3f4d79ae	{\n  "count": "every",\n  "words": "sponsor",\n  "which": "that hasn't paid yet",\n  "thing": "new"\n}
+decision	EVERY by NONE: 
+end
+task	set the throwdown note's status to confirmed
+change	true
+today	2026-11-11
+found	Events/Mile High Throwdown 2026.md
+found	Home.md
+found	Events/Volunteers.md
+found	Events/Schedule.md
+reply	680978c352392050a5bba11d	{\n  "E1": "no",\n  "E2": "no"\n}
+reply	ee4fafd62b94bff25c556b18	{\n  "count": "one",\n  "words": "the throwdown note",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Events/Mile High Throwdown 2026.md
+end
+task	link tomás's note to the liability waiver
+change	true
+today	2026-11-11
+found	Members/Tomás Reyes.md
+found	Home.md
+found	Admin/Liability Waiver.md
+found	Events/Mile High Throwdown 2026.md
+reply	7322bf3eab516f4c81084ae8	{\n  "picks": [\n    "N2",\n    "N1"\n  ]\n}
+reply	fbf794f1938a0ff0dad20347	{\n  "count": "several",\n  "words": "tomás's note, the liability waiver",\n  "which": "",\n  "thing": "note"\n}
+decision	SEVERAL by NONE: Members/Tomás Reyes.md ; Admin/Liability Waiver.md
+end
+task	push the technician visit back a week
+change	true
+today	2026-11-11
+found	Equipment/Repairs.md
+found	Members/Marcus Bell.md
+found	Admin/Staff Handbook.md
+found	Coaches/Payroll October.md
+reply	313c2fdabad59c10f318d392	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "yes"\n}
+reply	3469c772a005ebb4862f84b7	{\n  "pick": "N1"\n}
+reply	7ef3f493418c3dcd28669e47	{\n  "count": "one",\n  "words": "the technician visit",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Equipment/Repairs.md { - 2026-11-14 09:00 — Front Range tech — rower #3 flywheel noise | - 2026-11-25 10:00 — Front Range tech — yearly service of the air bikes }
+end
+task	cancel priya's PT session
+change	true
+today	2026-11-11
+found	Members/Priya Nandakumar.md
+found	Members/Member Roster.md
+found	Members/Cancellations.md
+found	Admin/Staff Handbook.md
+reply	9c4fda26a4608096901a2162	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "yes",\n  "E6": "yes",\n  "E7": "no",\n  "E8": "no"\n}
+reply	f25c84f02f78c8933fe05d57	{\n  "count": "one",\n  "words": "priya's PT session",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Members/Priya Nandakumar.md { - 2026-11-13 07:30 — snatch technique | - 2026-11-18 07:30 — gymnastics: kipping pull-ups | - 2026-11-24 12:00 — strength test }
+end
+task	set ryan's hourly rate to 36
+change	true
+today	2026-11-11
+found	Coaches/Ryan Delgado.md
+found	Coaches/Ryan Okafor.md
+found	Coaches/Payroll October.md
+reply	128c576ee7073f2752338058	{\n  "count": "one",\n  "words": "ryan",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Coaches/Ryan Delgado.md ; Coaches/Ryan Okafor.md
+end
+task	ryan is covering jess's saturday 8am class this week, put that on his page
+change	true
+today	2026-11-11
+found	Coaches/Schedule.md
+found	Coaches/Jess Amari.md
+found	Coaches/Ryan Delgado.md
+reply	0f0031e7b8ad6d082b9eed42	{\n  "pick": "N3"\n}
+reply	28e4fe6f8e4df8a04ee47306	{\n  "count": "one",\n  "words": "his page",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by PICK: Coaches/Ryan Okafor.md
+end
+task	add a task to the budget note: double-check the marketing line
+change	true
+today	2026-11-11
+found	Events/Budget.md
+found	Finance/Budget.md
+found	Events/Mile High Throwdown 2026.md
+reply	c68029b16c13d95cd62b83cb	{\n  "count": "one",\n  "words": "the budget note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Events/Budget.md ; Finance/Budget.md
+end
+task	link jess's note from the schedule
+change	true
+today	2026-11-11
+found	Home.md
+found	Coaches/Jess Amari.md
+found	Journal/2026-11-10.md
+found	Coaches/Schedule.md
+found	Members/Marcus Bell.md
+reply	4d89e2acdf9062c2865781b7	{\n  "count": "one",\n  "words": "jess's note",\n  "which": "from the schedule",\n  "thing": "note"\n}
+decision	ONE by NAMES: Coaches/Jess Amari.md
+end
+task	mark marcus's invoice as paid
+change	true
+today	2026-11-11
+found	Finance/Invoices.md
+found	Journal/2026-11-10.md
+found	Members/Marcus Bell.md
+reply	3616ba70ff761ac5a5ed21ff	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
+reply	adcb1fdebdc0009b329ae3e1	{\n  "count": "one",\n  "words": "marcus's invoice",\n  "which": "",\n  "thing": "item"\n}
+reply	aecd52020650b751c32dd4ca	{\n  "pick": "N2"\n}
+decision	ONE by ENTRY: Members/Marcus Bell.md { - Still owes for the PT pack and the last part of October, see [[Invoices]]. }
+end
+task	move the saturday class to 11:00
+change	true
+today	2026-11-11
+found	Journal/2026-11-07.md
+found	Coaches/Jess Amari.md
+found	Members/Trial Signups.md
+found	Journal/2026-11-10.md
+found	Coaches/Schedule.md
+reply	3b7deb787590fa275d52d272	{\n  "pick": "not said"\n}
+reply	3c7732972f838725e0a3b600	{\n  "count": "one",\n  "words": "the saturday class",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	how many days until ryan delgado's cpr card expires?
+change	false
+today	2026-11-11
+found	Coaches/Certifications.md
+found	Admin/Staff Handbook.md
+found	Coaches/Ryan Delgado.md
+found	Events/Mile High Throwdown 2026.md
+reply	060db47137d3cb2e40b894d5	{\n  "pick": "not said"\n}
+reply	bef43cf196a417ed94ba590c	{\n  "count": "one",\n  "words": "ryan delgado's cpr card",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	how many hours did both ryans coach in october combined?
+change	false
+today	2026-11-11
+found	Coaches/Payroll October.md
+found	Members/Leah Whitford.md
+found	Coaches/Ryan Delgado.md
+found	Home.md
+found	Coaches/Schedule.md
+reply	ac30bb35bc5006e48c6bd17b	{\n  "picks": [\n    "N3",\n    "N5",\n    "N4"\n  ]\n}
+reply	f04d024134da02b2068a7937	{\n  "count": "several",\n  "words": "both ryans",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Coaches/Payroll October.md ; Coaches/Ryan Okafor.md ; Coaches/Ryan Delgado.md
+end
+task	in the event budget change t-shirts to 1240
+change	true
+today	2026-11-11
+found	Events/Budget.md
+found	Events/Mile High Throwdown 2026.md
+found	Home.md
+reply	463425894868760627af0031	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
+reply	9d91ab1109a7498bda21dd16	{\n  "count": "one",\n  "words": "the event budget",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Events/Budget.md { | T-shirts | $1,150 | }
+end
+task	move the rig bolts inspection to 2026-11-20 same time
+change	true
+today	2026-11-11
+found	Equipment/Repairs.md
+found	Journal/2026-11-07.md
+found	Equipment/Inventory.md
+found	Events/Sponsors.md
+found	Events/Mile High Throwdown 2026.md
+reply	62c377a426b8027c246bb586	{\n  "pick": "N9"\n}
+reply	d2a2b1d73a2e49b44bd9c6d3	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
+reply	efaf315aaa00445866b6c9c6	{\n  "count": "one",\n  "words": "the rig bolts inspection",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Equipment/Inventory.md { | Pull-up rig stations | 12 | bolts to be checked | }
+end
+task	mark both of marcus's unpaid invoices as paid
+change	true
+today	2026-11-11
+found	Finance/Invoices.md
+found	Journal/2026-11-10.md
+found	Members/Marcus Bell.md
+reply	c04a2dbc932c191b3a5a3594	{\n  "count": "several",\n  "words": "marcus's unpaid invoices",\n  "which": "",\n  "thing": "item"\n}
+reply	f6fef219a5e364506ae0d5db	{\n  "picks": ["N1", "N2"]\n}
+decision	SEVERAL by NONE: Finance/Invoices.md ; Members/Marcus Bell.md
+end

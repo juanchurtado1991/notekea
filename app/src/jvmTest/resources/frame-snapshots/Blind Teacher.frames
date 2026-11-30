@@ -1,0 +1,498 @@
+vault	Blind Teacher
+note	Classes/Period 1 - US History.md
+note	Classes/Period 1 Gradebook.md
+note	Classes/Period 3 - World History.md
+note	Classes/Period 3 Gradebook.md
+note	Classes/Period 5 - AP US History.md
+note	Classes/Period 5 Gradebook.md
+note	Classes/Period 7 - Civics.md
+note	Classes/Period 7 Gradebook.md
+note	Department/Budget.md
+note	Department/Department Meetings.md
+note	Department/PD Hours.md
+note	Field Trip/Budget.md
+note	Field Trip/Labor History Museum Trip.md
+note	Field Trip/Permission Slips.md
+note	Home.md
+note	Journal/2026-11-02.md
+note	Journal/2026-11-06.md
+note	Journal/2026-11-10.md
+note	Lessons/Constitution Day Lesson.md
+note	Lessons/Curriculum Guide.md
+note	Lessons/Industrial Revolution Lesson.md
+note	Lessons/Progressive Era DBQ.md
+note	Lessons/Reconstruction Unit.md
+note	People/Aaliyah Grant.md
+note	People/Helen Ward.md
+note	People/Jayden Morales.md
+note	People/Jayden Price.md
+note	People/Linda Morales.md
+note	People/Marcus Price.md
+note	People/Parent Emails.md
+note	People/Parent Meetings.md
+note	People/Victor Chen.md
+task	whats the average essay score in period 1?
+change	false
+today	2026-11-11
+found	Classes/Period 1 Gradebook.md
+found	Classes/Period 1 - US History.md
+found	People/Jayden Morales.md
+found	Classes/Period 5 Gradebook.md
+reply	1bc4aae66a8d2a3d8680a0c1	{\n  "pick": "N2"\n}
+reply	28e0523630a23dc3e2fae163	{\n  "count": "one",\n  "words": "period 1",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Classes/Period 1 Gradebook.md
+end
+task	who in period 1 got under 15 on quiz 1?
+change	false
+today	2026-11-11
+found	Classes/Period 1 Gradebook.md
+found	Field Trip/Permission Slips.md
+found	Classes/Period 1 - US History.md
+found	People/Jayden Morales.md
+reply	cb986a7c6b08f45c6d617f9d	{\n  "count": "every",\n  "words": "who in period 1",\n  "which": "got under 15 on quiz 1",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how much trip money have I actually collected from families so far, after refunds?
+change	false
+today	2026-11-11
+found	Field Trip/Budget.md
+found	Department/Budget.md
+found	People/Parent Emails.md
+found	Field Trip/Permission Slips.md
+found	Field Trip/Labor History Museum Trip.md
+reply	c72bea4319e535249948c9d3	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	what's the total cost of the museum trip?
+change	false
+today	2026-11-11
+found	Field Trip/Budget.md
+found	Field Trip/Permission Slips.md
+found	Department/Budget.md
+found	Field Trip/Labor History Museum Trip.md
+found	Lessons/Reconstruction Unit.md
+reply	682879b28d156a7343e0ac1a	{\n  "count": "one",\n  "words": "the museum trip",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Field Trip/Labor History Museum Trip.md
+end
+task	how many days until the field trip?
+change	false
+today	2026-11-11
+found	People/Helen Ward.md
+found	Lessons/Curriculum Guide.md
+found	Field Trip/Permission Slips.md
+found	Field Trip/Labor History Museum Trip.md
+found	Department/Department Meetings.md
+reply	aa3de80a1b08456ee7927eee	{\n  "count": "one",\n  "words": "the field trip",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Field Trip/Labor History Museum Trip.md
+end
+task	how many days left till the APUSH exam?
+change	false
+today	2026-11-11
+found	Lessons/Reconstruction Unit.md
+found	Lessons/Curriculum Guide.md
+found	Classes/Period 7 Gradebook.md
+reply	06d2621ab5f4814eb93b1118	{\n  "count": "one",\n  "words": "the APUSH exam",\n  "which": "",\n  "thing": "item"\n}
+reply	d2a1f299fe9a5a4cfb25fdd0	{\n  "pick": "N3"\n}
+decision	ONE by PICK: Lessons/Curriculum Guide.md
+end
+task	what time do the kids eat lunch at the museum?
+change	false
+today	2026-11-11
+found	Journal/2026-11-06.md
+found	Field Trip/Labor History Museum Trip.md
+found	Department/Department Meetings.md
+found	Classes/Period 1 Gradebook.md
+found	Department/PD Hours.md
+reply	f0f763069e858d1a4f9a1c1a	{\n  "count": "one",\n  "words": "the kids",\n  "which": "at the museum",\n  "thing": "item"\n}
+decision	ONE by NAMES: Field Trip/Labor History Museum Trip.md
+end
+task	which period 3 kids still haven't retaken the unit 2 test?
+change	false
+today	2026-11-11
+found	Classes/Period 3 Gradebook.md
+found	People/Aaliyah Grant.md
+found	Lessons/Industrial Revolution Lesson.md
+found	Classes/Period 3 - World History.md
+reply	a0a25fa77e2a0fafe8a10a8c	{\n  "count": "every",\n  "words": "period 3 kids",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how many more PD hours do I need if only the approved ones count?
+change	false
+today	2026-11-11
+found	Department/PD Hours.md
+found	Lessons/Curriculum Guide.md
+found	Department/Department Meetings.md
+found	Home.md
+reply	8eecd6b0c61d062617979b7a	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	who still hasn't turned in a permission slip?
+change	false
+today	2026-11-11
+found	Classes/Period 7 Gradebook.md
+found	Classes/Period 3 Gradebook.md
+found	People/Jayden Morales.md
+found	Home.md
+found	People/Parent Emails.md
+reply	1a9373bf0e45bbfbfa95bc24	{\n  "count": "every",\n  "words": "permission slip",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how many service learning hours do my civics kids need?
+change	false
+today	2026-11-11
+found	Lessons/Curriculum Guide.md
+found	Classes/Period 7 - Civics.md
+found	Department/PD Hours.md
+found	Home.md
+reply	0a3609123842bdc381cb59c8	{\n  "count": "one",\n  "words": "my civics kids",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Classes/Period 7 - Civics.md
+end
+task	when is Jayden Price's DBQ actually due now?
+change	false
+today	2026-11-11
+found	Classes/Period 5 - AP US History.md
+found	Journal/2026-11-06.md
+found	People/Parent Emails.md
+found	People/Jayden Price.md
+found	Lessons/Progressive Era DBQ.md
+reply	6803b608480fa5880517864b	{\n  "pick": "N6"\n}
+reply	8bd7a7c1c629e87e3b4a5c28	{\n  "count": "one",\n  "words": "Jayden Price's DBQ",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Journal/2026-11-06.md
+end
+task	which of my classes has the most students?
+change	false
+today	2026-11-11
+found	Classes/Period 7 - Civics.md
+found	Lessons/Curriculum Guide.md
+found	Classes/Period 3 - World History.md
+found	Classes/Period 1 - US History.md
+reply	bd3f36a6afe2f70cc6afc650	{\n  "count": "every",\n  "words": "my classes",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	who are the chaperones for the museum trip?
+change	false
+today	2026-11-11
+found	Journal/2026-11-10.md
+found	People/Victor Chen.md
+found	Field Trip/Labor History Museum Trip.md
+found	Lessons/Curriculum Guide.md
+found	Field Trip/Budget.md
+reply	484ef5b1939a2aa88de77a93	{\n  "count": "one",\n  "words": "the museum trip",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Field Trip/Labor History Museum Trip.md
+end
+task	what's the max late penalty the curriculum guide allows?
+change	false
+today	2026-11-11
+found	Lessons/Curriculum Guide.md
+found	Classes/Period 7 Gradebook.md
+found	Classes/Period 7 - Civics.md
+reply	27016ed2a479c030f5ed5c9f	{\n  "count": "one",\n  "words": "the curriculum guide",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Lessons/Curriculum Guide.md
+end
+task	what's the museum's phone number?
+change	false
+today	2026-11-11
+found	Field Trip/Labor History Museum Trip.md
+found	Journal/2026-11-06.md
+found	People/Linda Morales.md
+found	Classes/Period 3 - World History.md
+found	Department/Department Meetings.md
+reply	b946ba180825792b0546d6e7	{\n  "count": "one",\n  "words": "the museum",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Field Trip/Labor History Museum Trip.md
+end
+task	what did Aaliyah get on her unit 2 retake?
+change	false
+today	2026-11-11
+found	Classes/Period 3 Gradebook.md
+found	People/Aaliyah Grant.md
+found	People/Parent Emails.md
+found	Classes/Period 3 - World History.md
+reply	3f38e5e31acfc253048d8dd8	{\n  "count": "one",\n  "words": "Aaliyah",\n  "which": "on her unit 2 retake",\n  "thing": "item"\n}
+reply	64cd6366ab08f3e11ce877b5	{\n  "pick": "N3"\n}
+decision	ONE by PICK: Classes/Period 3 Gradebook.md
+end
+task	what time does the museum close?
+change	false
+today	2026-11-11
+found	Journal/2026-11-06.md
+found	Department/Department Meetings.md
+found	Field Trip/Labor History Museum Trip.md
+found	Classes/Period 1 - US History.md
+reply	a7c701eeb935824c70f16129	{\n  "count": "one",\n  "words": "the museum",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Field Trip/Labor History Museum Trip.md
+end
+task	add a todo to the museum trip note: call the bus company to confirm pickup
+change	true
+today	2026-11-11
+found	Field Trip/Labor History Museum Trip.md
+found	Lessons/Reconstruction Unit.md
+found	Journal/2026-11-10.md
+found	Journal/2026-11-06.md
+reply	434bc31bdfe95bda2da155eb	{\n  "count": "one",\n  "words": "the museum trip note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Field Trip/Labor History Museum Trip.md
+end
+task	set the museum trip status to confirmed
+change	true
+today	2026-11-11
+found	Journal/2026-11-10.md
+found	Field Trip/Labor History Museum Trip.md
+found	Department/Budget.md
+found	Department/Department Meetings.md
+found	Classes/Period 7 - Civics.md
+reply	4042d85b586a42e3c1583a0f	{\n  "count": "one",\n  "words": "the museum trip",\n  "which": "",\n  "thing": "item"\n}
+reply	e72fd01f0e5407cdf052acf6	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no"\n}
+decision	ONE by NAMES: Field Trip/Labor History Museum Trip.md
+end
+task	Omar Haddad paid the rest of his trip fee, update the slips
+change	true
+today	2026-11-11
+found	Field Trip/Permission Slips.md
+found	People/Parent Emails.md
+found	Classes/Period 5 Gradebook.md
+reply	a3857c3772064d5457d0d4ce	{\n  "picks": [\n    "N3",\n    "N5"\n  ]\n}
+reply	ad70229691bbf9efdd5c0425	{\n  "count": "several",\n  "words": "the slips",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Field Trip/Permission Slips.md ; Classes/Period 5 Gradebook.md
+end
+task	log yesterday's Teaching Hard History webinar in my PD hours, 2 hours, pending
+change	true
+today	2026-11-11
+found	Department/PD Hours.md
+found	Department/Department Meetings.md
+found	Home.md
+found	Lessons/Curriculum Guide.md
+reply	1834e372cc50b3658388a743	{\n  "count": "one",\n  "words": "yesterday's Teaching Hard History webinar",\n  "which": "",\n  "thing": "new"\n}
+reply	e4618f23544d1b460a214cbd	{\n  "pick": "N5"\n}
+decision	ONE by PICK: Department/PD Hours.md
+end
+task	make a note listing everyone who returned a slip but still owes trip money
+change	true
+today	2026-11-11
+found	Field Trip/Permission Slips.md
+found	Field Trip/Labor History Museum Trip.md
+found	People/Parent Emails.md
+reply	7a4f342c9ebb2b4ad542e02b	{\n  "count": "every",\n  "words": "everyone who returned a slip but still owes trip money",\n  "which": "",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	rename the Constitution Day Lesson note to Constitution Day 2026
+change	true
+today	2026-11-11
+found	Classes/Period 7 - Civics.md
+found	Lessons/Constitution Day Lesson.md
+found	Classes/Period 7 Gradebook.md
+found	Lessons/Progressive Era DBQ.md
+reply	1ee758c11f43f8b9d696e434	{\n  "pick": "N1"\n}
+reply	f92b8b29f25db00be313281e	{\n  "count": "one",\n  "words": "the Constitution Day Lesson note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Lessons/Constitution Day Lesson.md
+end
+task	move the Progressive Era DBQ note into the Classes folder
+change	true
+today	2026-11-11
+found	Lessons/Progressive Era DBQ.md
+found	Classes/Period 5 - AP US History.md
+found	Classes/Period 5 Gradebook.md
+found	People/Parent Emails.md
+reply	92c41f4898865d8db23256f3	{\n  "pick": "N1"\n}
+reply	b90ce77d7c90c58281badb35	{\n  "count": "one",\n  "words": "the Progressive Era DBQ note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Lessons/Progressive Era DBQ.md
+end
+task	the curriculum review meeting is in room 214 now, fix it
+change	true
+today	2026-11-11
+found	Home.md
+found	Department/Department Meetings.md
+found	Classes/Period 7 - Civics.md
+found	People/Parent Meetings.md
+found	Department/Budget.md
+reply	630971c7667842ae26e35aa1	{\n  "pick": "N1"\n}
+reply	734950b7df0b8d7026d98346	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no"\n}
+reply	7aa1a552ee3aece054670a79	{\n  "count": "one",\n  "words": "the curriculum review meeting",\n  "which": "in room 214",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Department/Department Meetings.md { - 2026-11-18 15:00 — Curriculum review, Room 210 }
+end
+task	tag every student note of a kid going on the museum trip with #field-trip
+change	true
+today	2026-11-11
+found	Field Trip/Labor History Museum Trip.md
+found	Classes/Period 1 - US History.md
+found	Field Trip/Permission Slips.md
+found	Field Trip/Budget.md
+reply	ace6519861ac4b9c310084b5	{\n  "count": "every",\n  "words": "student note",\n  "which": "of a kid going on the museum trip",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	add to yesterday's journal that Priya Raman's slip came in
+change	true
+today	2026-11-11
+found	Journal/2026-11-02.md
+found	Classes/Period 5 Gradebook.md
+found	Journal/2026-11-06.md
+found	Journal/2026-11-10.md
+found	Field Trip/Permission Slips.md
+reply	171c0ca585a28fd534d23847	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
+reply	732fce0f66d81c23f0f4f885	{\n  "pick": "N4"\n}
+decision	ONE by PICK: Journal/2026-11-10.md
+end
+task	write a note called Sub Plan 2026-12-04 with the current unit of each class the sub covers that day
+change	true
+today	2026-11-11
+found	Classes/Period 7 - Civics.md
+found	Classes/Period 3 - World History.md
+found	Field Trip/Labor History Museum Trip.md
+found	Classes/Period 1 - US History.md
+found	Department/Department Meetings.md
+reply	70f781320c846bfcd0dded57	{\n  "count": "one",\n  "words": "Sub Plan 2026-12-04",\n  "which": "",\n  "thing": "note"\n}
+reply	f370cf7777af193eb94f01dc	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	Isabella Cruz got 76 on her unit 2 retake, put it in the gradebook
+change	true
+today	2026-11-11
+found	Classes/Period 3 Gradebook.md
+found	Lessons/Curriculum Guide.md
+found	Classes/Period 1 Gradebook.md
+found	Classes/Period 7 Gradebook.md
+found	Classes/Period 5 Gradebook.md
+reply	622f32e973e576723242817f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "yes",\n  "E7": "no",\n  "E8": "no"\n}
+reply	8ec976c862d6e23edf545e9d	{\n  "count": "one",\n  "words": "the gradebook",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Classes/Period 3 Gradebook.md { | Isabella Cruz | 66 | 10 | scheduled 2026-11-12 | }
+end
+task	add a $45 line for printing to the budget
+change	true
+today	2026-11-11
+found	Field Trip/Labor History Museum Trip.md
+found	Department/Budget.md
+found	Classes/Period 1 Gradebook.md
+found	Lessons/Reconstruction Unit.md
+found	Lessons/Industrial Revolution Lesson.md
+reply	61fd85e4e35127226a4d39d5	{\n  "count": "one",\n  "words": "the budget",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Department/Budget.md ; Field Trip/Budget.md
+end
+task	mark Jayden as paid on the permission slips
+change	true
+today	2026-11-11
+found	Field Trip/Permission Slips.md
+found	Lessons/Curriculum Guide.md
+reply	05dfa34721a66dc83f779f22	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "yes",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
+reply	66c000a899eb36e91b6f67ad	{\n  "count": "one",\n  "words": "the permission slips",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Field Trip/Permission Slips.md { | Jayden Morales | Period 1 | yes | not paid | | | Jayden Price | Period 5 | yes | not paid | }
+end
+task	push the period 1 quiz back a day
+change	true
+today	2026-11-11
+found	Classes/Period 1 Gradebook.md
+found	Field Trip/Permission Slips.md
+found	Classes/Period 1 - US History.md
+reply	4f79801cda6f1f7696082ace	{\n  "pick": "N1"\n}
+reply	e98d4831df8f227f7859afe8	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no"\n}
+reply	e997322671beb45680728b18	{\n  "count": "one",\n  "words": "the period 1 quiz",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Classes/Period 1 - US History.md { - Quiz: Reconstruction Amendments — 2026-11-13 | - Quiz: Freedmen's Bureau — 2026-11-18 }
+end
+task	move the department meeting to Thursday
+change	true
+today	2026-11-11
+found	Department/Department Meetings.md
+found	People/Helen Ward.md
+found	Field Trip/Labor History Museum Trip.md
+found	Lessons/Reconstruction Unit.md
+reply	08150f3a9a0417dba19010d7	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "yes",\n  "E9": "no",\n  "E10": "no"\n}
+reply	42eebbc52e8d8e06f058a1a2	{\n  "count": "one",\n  "words": "the department meeting",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Department/Department Meetings.md { - 2026-11-18 15:00 — Curriculum review, Room 210 | - Helen approved the [[Labor History Museum Trip]]; slips due 2026-11-20. | - Everyone logs semester 1 PD hours in the district portal by 2026-12-15. | - Common Reconstruction test for every US History section on 2026-11-24. | - 2026-12-02 15:00 — Budget planning, Room 210 | - 2026-12-16 15:00 — Semester exam review, Library }
+end
+task	move my meeting with Jayden's parent to 4:30
+change	true
+today	2026-11-11
+found	People/Parent Meetings.md
+found	People/Jayden Morales.md
+found	People/Jayden Price.md
+reply	3cf9622f58c425d9ab85139e	{\n  "E1": "no",\n  "E2": "yes"\n}
+reply	dcc067db52cf81605a2ec971	{\n  "pick": "N5"\n}
+reply	e0c738234ab78a1a9dd77a7e	{\n  "count": "one",\n  "words": "my meeting with Jayden's parent",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: People/Parent Meetings.md { - 2026-11-17 16:00 — Marcus Price (father of [[Jayden Price]]) — AP workload, video call | - 2026-11-13 15:30 — Linda Morales (mother of [[Jayden Morales]]) — accommodations check-in, Room 214 }
+end
+task	add a line to Jayden's note: great participation today
+change	true
+today	2026-11-11
+found	People/Jayden Morales.md
+found	People/Jayden Price.md
+found	Field Trip/Permission Slips.md
+found	Journal/2026-11-02.md
+found	Journal/2026-11-06.md
+reply	43c4d359e5f052f9cd26f196	{\n  "count": "one",\n  "words": "Jayden's note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: People/Jayden Morales.md ; People/Jayden Price.md
+end
+task	move the parent meeting to Friday
+change	true
+today	2026-11-11
+found	People/Parent Meetings.md
+found	People/Jayden Morales.md
+found	People/Parent Emails.md
+found	Home.md
+reply	728aa566fb7a4aacfe72cc9d	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no"\n}
+reply	8e3f1b4fbd32ae59043b320d	{\n  "count": "one",\n  "words": "the parent meeting",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: People/Parent Meetings.md { - 2026-11-13 15:30 — Linda Morales (mother of [[Jayden Morales]]) — accommodations check-in, Room 214 | - 2026-11-17 16:00 — Marcus Price (father of [[Jayden Price]]) — AP workload, video call | - 2026-11-19 15:15 — Renee Grant (mother of [[Aaliyah Grant]]) — student council schedule, Room 214 }
+end
+task	move the unit test to the 25th
+change	true
+today	2026-11-11
+found	Lessons/Reconstruction Unit.md
+found	Classes/Period 1 - US History.md
+found	Lessons/Industrial Revolution Lesson.md
+found	Classes/Period 3 Gradebook.md
+reply	c0d1ab1f20c5746d3a15ea7b	{\n  "count": "one",\n  "words": "the unit test",\n  "which": "",\n  "thing": "item"\n}
+reply	c6c7f5c6501399bb43a2046e	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no"\n}
+decision	ONE by ENTRY: Lessons/Reconstruction Unit.md { 10. **Day 10 — Unit test.** | 9. **Day 9 — Review.** Station review; the extended-time students start the practice test early. | - [ ] Write two versions of the unit test | - [ ] Share the test bank with [[Victor Chen]] }
+end
+task	how much have I actually spent out of the department budget so far?
+change	false
+today	2026-11-11
+found	Department/Budget.md
+found	Field Trip/Budget.md
+found	Department/Department Meetings.md
+found	People/Helen Ward.md
+reply	e13a605d9af6e18b6a33973c	{\n  "count": "one",\n  "words": "the department budget",\n  "which": "",\n  "thing": "item"\n}
+reply	eb887bc4860963e4c2b73524	{\n  "pick": "N1"\n}
+decision	ONE by NAMES: Department/Budget.md
+end
+task	what's the biggest expense in the field trip budget?
+change	false
+today	2026-11-11
+found	Field Trip/Budget.md
+found	Field Trip/Labor History Museum Trip.md
+found	Lessons/Curriculum Guide.md
+found	Department/Budget.md
+found	Field Trip/Permission Slips.md
+reply	cf54f26bb22a6a8b05154e6e	{\n  "count": "one",\n  "words": "the field trip budget",\n  "which": "",\n  "thing": "item"\n}
+reply	eb9fef7b4ea9fb348c9ffcdb	{\n  "pick": "N2"\n}
+decision	ONE by NAMES: Field Trip/Budget.md
+end
+task	add a todo to Jayden Price's note: finish his recommendation letter
+change	true
+today	2026-11-11
+found	People/Jayden Price.md
+found	Journal/2026-11-06.md
+found	Field Trip/Permission Slips.md
+found	People/Marcus Price.md
+reply	12113f4babf3ee4b6f12e927	{\n  "count": "one",\n  "words": "Jayden Price's note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: People/Jayden Price.md
+end
+task	move the meeting with Marcus Price to 16:30
+change	true
+today	2026-11-11
+found	People/Parent Meetings.md
+found	People/Marcus Price.md
+found	People/Parent Emails.md
+reply	0b57dc51ec4d2a78a786e846	{\n  "count": "one",\n  "words": "the meeting with Marcus Price",\n  "which": "",\n  "thing": "item"\n}
+reply	d95343a59bdcd1fdcd482da3	{\n  "E1": "no",\n  "E2": "no"\n}
+decision	ONE by NAMES: People/Marcus Price.md
+end
+task	push the Freedmen's Bureau quiz to the 19th
+change	true
+today	2026-11-11
+found	Classes/Period 1 - US History.md
+found	Lessons/Reconstruction Unit.md
+found	Classes/Period 7 Gradebook.md
+found	Classes/Period 1 Gradebook.md
+found	Field Trip/Labor History Museum Trip.md
+reply	1916d5bf0bf2c5f1afc1f1f8	{\n  "E1": "no",\n  "E2": "yes"\n}
+reply	6ff299ca16e6e6e73b16b132	{\n  "pick": "N1"\n}
+reply	c0a89457a1d757f0325bd469	{\n  "count": "one",\n  "words": "the Freedmen's Bureau quiz",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Classes/Period 1 - US History.md { - Quiz: Freedmen's Bureau — 2026-11-18 }
+end
