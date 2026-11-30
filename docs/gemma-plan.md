@@ -765,3 +765,7 @@ Kept: a word the same only by its endings in the frame, the tools (`TopicNotes`,
 the looser match (`53673e47`): 12B seed 12 +1 ("marca como hecha la traducción jurada"), E4B seed 11 +1 ("change
 Priya's pickup time to 12:00"), none lost. On `53673e47`: 12B seeds 10 to 14 91.12, 91.03, 89.75, 88.51, 89.04 %
 (mean 89.89 %); E4B seed 11 82.07 %; E2B seed 10 68.34 %.
+Reverted: none marked, the entries of the one section whose heading the task names left open (`e0505772`): 12B
+seeds 10, 14, 11, 12 0, −3, −1, −1 (stopped there). It won "marca la observación de la DOM" and lost the budget's
+note-wide changes ("agregá una línea de imprevistos al presupuesto de la casa", "set status: reviewed on my home
+budget"): the section the task's words name is not always the thing changed.
