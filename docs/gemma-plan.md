@@ -737,3 +737,6 @@ open. The cause is the addition framed as a change, to fix first.
 Reverted too: the frame's prompt telling a line added in a part of a note, or given its values, as new (`a7c1b851`):
 12B seeds 10, 14, 11, 12, 13 −3, −2, 0, 0, 0; E4B seed 11 −3; none won. The 12B framed more additions as items
 ("log yesterday's webinar in my PD hours" opened two of its rows), not fewer.
+Reverted: the heading of its section told only for an entry that writes no word of the task (`1d1d4e0e`): 12B
+seeds 10 to 14 0, +1, 0, 0, 0 (won "marca el pedido pendiente", lost "mark the flash repair as done"); E4B +1. Under
+"## Speedlight #2 (flash)" the lines are one repair's fields ("Dropped off …", "Problem: …"), no records of a kind.
