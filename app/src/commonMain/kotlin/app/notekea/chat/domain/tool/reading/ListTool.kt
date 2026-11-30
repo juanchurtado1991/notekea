@@ -3,7 +3,6 @@ package app.notekea.chat.domain.tool.reading
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionRunner
 import app.notekea.chat.domain.plan.ActionStep
-import app.notekea.chat.domain.plan.NoteProperties
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolArgument
 import app.notekea.chat.domain.tool.ToolCall
@@ -24,7 +23,7 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
     override val name = NAME
 
     override val description =
-        "a folder's name or a tag; you get the names of the notes there, each with its properties and values, " +
+        "a folder's name or a tag; you get the names of the notes there, each with its properties' names, " +
             "its tags and its open tasks. Tag $NO_TAG: the notes with no tag. With neither, the notes changed last."
 
     override val arguments = listOf(
@@ -114,7 +113,7 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         )
     }
 
-    // A note's name with its properties and values, its tags and its open tasks, so a task about the notes "with a
+    // A note's name with its properties' names, its tags and its open tasks, so a task about the notes "with a
     // status", "tagged idea" or "with open tasks" is seen in the list, not read note by note.
     private fun nameOf(note: NoteEntry): String {
         val name = note
@@ -122,12 +121,13 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
             .path
             .bare()
 
-        // Each with its value, cut short: "socio: 5, cargo: chofer" answers "which socios are active" from the list,
-        // where the names alone sent the model to read the notes one by one (the 12B's blind pool, 2026-11-29).
-        val keys = NoteProperties
-            .of(note = note)
-            .filterNot { it.startsWith(prefix = "$TAGS:") }
-            .map { it.take(n = MOST_VALUE) }
+        val keys = note
+            .metadata
+            .properties
+            .map { it.key }
+            .filter {
+                it != TAGS
+            }
 
         val open = note
             .metadata
@@ -179,7 +179,6 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
     }
 
     companion object {
-        const val MOST_VALUE = 40
         const val NAME = "list"
         const val FOLDER = "folder"
         const val TAG = "tag"
