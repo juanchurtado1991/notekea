@@ -217,8 +217,8 @@ internal object FrameGroups {
     }
 
     /**
-     * The notes of another kind that link to one of [owners] and whose folder or name writes a word of [words] not
-     * of the owners' names: "the jonas design" is the Designs note that links to a Jonas, not the Jonas (the 12B's
+     * The notes of another folder that link to one of [owners] alone and whose folder or name writes a word of [words]
+     * not of the owners' names: "the jonas design" is the Designs note that links to a Jonas, not the Jonas (the 12B's
      * blind pool, seed 10, 2026-11-29).
      */
     fun ownedOf(
@@ -259,9 +259,19 @@ internal object FrameGroups {
                 }
             }
 
-            candidate !in owners &&
-                isThing &&
-                names.any { it in candidate.links }
+            // Of another kind, in no owner's folder: the Field Trip budget is no thing of the trip beside it; and one
+            // owner's: Meeting Notes that link to both Chris are neither's (the blind pool, seeds 10 and 12).
+            val isOther = owners.none {
+                it.path.parent == candidate.path.parent
+            }
+
+            val isOwn = names.count {
+                it in candidate.links
+            } == 1
+
+            isThing &&
+                isOther &&
+                isOwn
         }
     }
 
