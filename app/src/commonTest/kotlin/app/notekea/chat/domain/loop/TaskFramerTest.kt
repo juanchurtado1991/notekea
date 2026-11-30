@@ -349,6 +349,32 @@ class TaskFramerTest {
         )
     }
 
+    // The 12B's blind pool, seed 12, 2026-11-29: "add to Callum's note …" gave office hours as its words, and the
+    // two Callums were never asked between.
+    @Test
+    fun `a name the task writes makes the set when its words make none, never a set of one`() =
+        runTest {
+            val baird = candidate(path = "People/Callum Baird.md")
+            val reid = candidate(path = "People/Callum Reid.md")
+            val tutorials = candidate(path = "Teaching/Tutorials.md")
+
+            suspend fun framed(candidates: List<FrameCandidates.Candidate>) = frameOf(
+                task = "add to Callum's note that he came to office hours today",
+                candidates = candidates,
+                replies = mapOf(
+                    FramePrompts.COUNT to """{"count":"one","words":"office hours","thing":"new"}"""
+                )
+            )
+
+            assertEquals(
+                expected = listOf(listOf(baird.path, reid.path), emptyList()),
+                actual = listOf(
+                    framed(candidates = listOf(baird, reid, tutorials))?.openNotes,
+                    framed(candidates = listOf(baird, tutorials))?.openNotes
+                )
+            )
+        }
+
     // The frame alone, 2026-11-18: "total of our receipted donations" was asked which donation.
     @Test
     fun `a question about an item marks no entry, as it may add them up`() = runTest {
