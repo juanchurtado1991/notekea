@@ -236,7 +236,7 @@ found	Huéspedes/Mariana Ferreira.md
 reply	17d468672463f667017a4b62	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no"\n}
 reply	6baa75e775b993ae3fd9a17d	{\n  "count": "one",\n  "words": "su nota",\n  "which": "Valeria Rojas",\n  "thing": "item"\n}
 reply	f86d9c9139dc54a686705cf2	{\n  "pick": "N1"\n}
-decision	ONE by ENTRY: Huéspedes/Valeria Rojas.md { - Paga los S/ 340 al hacer el check-out, en efectivo. }
+decision	ONE by PICK: Huéspedes/Valeria Rojas.md
 end
 task	tag Klaus Becker's note #repeat
 change	true

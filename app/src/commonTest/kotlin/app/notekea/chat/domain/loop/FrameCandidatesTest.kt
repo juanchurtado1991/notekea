@@ -98,11 +98,14 @@ class FrameCandidatesTest {
     }
 
     @Test
-    fun `a candidate holds the keys of its frontmatter`() {
+    fun `a candidate holds the keys of its frontmatter, as the index read them`() {
+        val ticket = RelativePath(value = "Tickets/T-1052.md")
+
         val shown = FrameCandidates.of(
             task = "set the status",
-            paths = listOf(RelativePath(value = "Tickets/T-1052.md")),
-            texts = mapOf(RelativePath(value = "Tickets/T-1052.md") to "---\nstatus: open\nticket: T-1052\n---\n# T-1052\n")
+            paths = listOf(ticket),
+            texts = mapOf(ticket to "# T-1052\n"),
+            keys = mapOf(ticket to listOf("status", "ticket"))
         )
 
         assertEquals(

@@ -236,7 +236,7 @@ found	Taxes/Tax Documents 2026.md
 found	People/Priya Nandakumar.md
 reply	c5deea4a39c424434c46f3f2	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
 reply	edb30fb1dd00abe0e73c805d	{\n  "count": "one",\n  "words": "the 2025 tax return",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Taxes/Tax Return 2025.md { - Notices of assessment arrived 2026-06-03, no changes. | - Nora: refund of 1,240.18, deposited 2026-05-14 | - Theo: owed 386.50, paid 2026-04-28 }
+decision	ONE by NAMES: Taxes/Tax Return 2025.md
 end
 task	tag our insurance and loan notes that renew before april 2027 with #renewal-soon
 change	true

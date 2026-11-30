@@ -254,7 +254,7 @@ found	Diario/2026-10-28.md
 reply	161cedc684e31419616ac2d4	{\n  "E1": "no",\n  "E2": "yes"\n}
 reply	2c61cccc2dcb2ebc42ae1c18	{\n  "pick": "N2"\n}
 reply	dae42af72eb55f6988cb7902	{\n  "count": "one",\n  "words": "el armario de Amaia",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Encargos/Armario empotrado Uriarte.md { - [ ] Montaje en el piso | - Entrega y montaje: 2026-11-27. }
+decision	ONE by PICK: Encargos/Armario empotrado Uriarte.md
 end
 task	etiqueta con #urgente el encargo sin entregar que tenga la entrega más cercana
 change	true

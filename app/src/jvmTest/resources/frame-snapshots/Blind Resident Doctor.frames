@@ -236,7 +236,7 @@ found	Research/Conference trip.md
 found	Boards/Study plan.md
 reply	669f9ecf21c21f1381d554d2	{\n  "count": "one",\n  "words": "the abstract",\n  "which": "",\n  "thing": "item"\n}
 reply	d19e64d1ed203b09c691e345	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
-decision	ONE by ENTRY: Research/Abstract - Thiazide hyponatremia.md { - [ ] Decision expected by the end of November }
+decision	ONE by NAMES: Research/Abstract - Thiazide hyponatremia.md
 end
 task	tag the endocarditis case #infectious-disease
 change	true

@@ -233,7 +233,7 @@ found	Studio/Invoices.md
 found	Journal/2026-11-09.md
 reply	b07348785e7e2c716c6e54dc	{\n  "count": "one",\n  "words": "hannah lowe",\n  "which": "",\n  "thing": "item"\n}
 reply	bd2b2ec05e27180189df901d	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
-decision	ONE by ENTRY: Clients/Hannah Lowe.md { - Follow-up meeting: 2026-11-20 14:00 at her house. }
+decision	ONE by NAMES: Clients/Hannah Lowe.md
 end
 task	tag every client with an unpaid invoice #owes
 change	true

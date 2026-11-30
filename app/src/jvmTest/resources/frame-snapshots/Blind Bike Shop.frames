@@ -310,7 +310,7 @@ found	Tickets/T-1036 Lars de Wit.md
 found	Tickets/T-1038 Lars de Wit.md
 reply	1c162d4c289120b8650546f5	{\n  "E1": "yes",\n  "E2": "yes"\n}
 reply	4c6513be079027dd7ba93af3	{\n  "count": "one",\n  "words": "Lars de Wit",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Customers/Lars de Wit.md { - [[T-1036 Lars de Wit]] — puncture and mudguard | - [[T-1038 Lars de Wit]] — brakes, waiting for parts }
+decision	ONE by NAMES: Customers/Lars de Wit.md
 end
 task	the waterland loop moves to saturday the 14th, update the ride list
 change	true

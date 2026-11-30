@@ -237,7 +237,7 @@ found	Patients/Max Hollins.md
 reply	1cd7755eb73bfd047e4ff2fd	{\n  "count": "one",\n  "words": "Rook",\n  "which": "",\n  "thing": "item"\n}
 reply	79728907eba87cfa8da8889e	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
 reply	f2650e6f519dcb84814d54eb	{\n  "pick": "N1"\n}
-decision	ONE by ENTRY: Patients/Rook Delacroix.md { - 2026-09-30 — Straining in the litter box, crystals in the urine. | - 2026-10-27 — Urinary diet consult (cancelled, refunded — Victor started the diet on his own). | - 2026-11-05 — Ultrasound: a bladder stone, 8 mm. Cystotomy planned, see [[Surgeries]]. }
+decision	ONE by PICK: Patients/Rook Delacroix.md
 end
 task	tag Clover's note #exotic
 change	true
