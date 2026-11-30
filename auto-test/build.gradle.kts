@@ -88,6 +88,9 @@ tasks.test {
 
     // The Auto-Test's parts and the smoke runs are test classes of their own: up to half the cores run them at the
     // same time, each in its own JVM, since every case starts the whole app with a global Koin.
+    // The whole app runs in each fork: Gradle's default 512 MB ran out on macOS (CI, 2026-11-30).
+    maxHeapSize = "2g"
+
     maxParallelForks =
         (Runtime.getRuntime().availableProcessors() / 2).coerceIn(
             minimumValue = 1,
