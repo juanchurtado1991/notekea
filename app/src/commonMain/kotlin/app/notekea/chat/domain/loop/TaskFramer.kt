@@ -202,7 +202,7 @@ class TaskFramer(
             val all = meant.entries
 
             val open = when {
-                marked.isEmpty() -> EntryRivals.unmarkedOf(task, name, all, meant.headings)
+                marked.isEmpty() -> EntryRivals.unmarkedOf(task, name, all)
                 marked.size == 1 -> EntryRivals.of(task, name, marked.single(), all, meant.headings)
                 else -> marked
             }
