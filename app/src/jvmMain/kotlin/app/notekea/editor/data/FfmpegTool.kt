@@ -54,16 +54,10 @@ internal data class FfmpegTool(
         )
 
         /** The tool for a system ([system]: "linux", "macosx" or "windows") and its [architecture]; null when none. */
-        fun of(
-            system: String,
-            architecture: String
-        ): FfmpegTool? {
+        fun of(system: String, architecture: String): FfmpegTool? {
             val isArm = architecture.lowercase() in setOf("aarch64", "arm64")
             val folder = "$system-${if (isArm) "arm64" else "x86_64"}"
-
-            return TOOLS.firstOrNull {
-                it.folder == folder
-            }
+            return TOOLS.firstOrNull { it.folder == folder }
         }
     }
 }

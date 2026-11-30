@@ -30,17 +30,9 @@ internal suspend fun FileSystem.writeWhole(
         ?: throw IOException("$file has no folder to be written in")
 
     try {
-        writeDurably(
-            file = temporary,
-            content = content
-        )
-
+        writeDurably(file = temporary, content = content)
         beforeMove(temporary)
-
-        moveRetrying(
-            source = temporary,
-            target = file
-        )
+        moveRetrying(source = temporary, target = file)
     } finally {
         removeLeftover(file = temporary)
     }
@@ -48,10 +40,7 @@ internal suspend fun FileSystem.writeWhole(
 
 private fun FileSystem.removeLeftover(file: Path) {
     try {
-        delete(
-            path = file,
-            mustExist = false
-        )
+        delete(path = file, mustExist = false)
     } catch (_: IOException) {
         // The file is as it should be; a locked temporary file stays hidden.
     }
@@ -63,53 +52,29 @@ private fun temporaryName(): String {
         .nextInt()
         .toUInt()
         .toString(radix = HEX_RADIX)
-        .padStart(
-            length = ID_LENGTH,
-            padChar = ID_PADDING
-        )
+        .padStart(length = ID_LENGTH, padChar = ID_PADDING)
 
     return HIDDEN_PREFIX + id + TEMPORARY_SUFFIX
 }
 
-private fun FileSystem.writeDurably(
-    file: Path,
-    content: String
-) {
+private fun FileSystem.writeDurably(file: Path, content: String) {
     val bytes = Buffer().writeUtf8(string = content)
 
-    openReadWrite(
-        file = file,
-        mustCreate = true
-    ).use { handle ->
-        handle.write(
-            fileOffset = 0L,
-            source = bytes,
-            byteCount = bytes.size
-        )
-
+    openReadWrite(file = file, mustCreate = true).use { handle ->
+        handle.write(fileOffset = 0L, source = bytes, byteCount = bytes.size)
         handle.flush()
     }
 }
 
-private suspend fun FileSystem.moveRetrying(
-    source: Path,
-    target: Path
-) {
+private suspend fun FileSystem.moveRetrying(source: Path, target: Path) {
     repeat(times = MOVE_ATTEMPTS - 1) {
         try {
-            atomicMove(
-                source = source,
-                target = target
-            )
-
+            atomicMove(source = source, target = target)
             return
         } catch (_: IOException) {
             delay(timeMillis = MOVE_PAUSE_MILLIS)
         }
     }
 
-    atomicMove(
-        source = source,
-        target = target
-    )
+    atomicMove(source = source, target = target)
 }

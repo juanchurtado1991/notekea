@@ -31,10 +31,7 @@ internal class EvalTrace(private val engine: LlmEngine) {
             val written = StringBuilder()
 
             return engine
-                .generate(
-                    messages = messages,
-                    options = options
-                )
+                .generate(messages = messages, options = options)
                 .onEach { written.append(it) }
                 .onCompletion {
                     callsOf(task = task) += TracedCall(
@@ -83,10 +80,7 @@ internal class EvalTrace(private val engine: LlmEngine) {
         val TASK = Regex(pattern = "Task: (.+)")
 
         // The frame's questions write the request after the memory and the notes, so it is found on any line.
-        val REQUEST = Regex(
-            pattern = "^Request: (.+)$",
-            option = RegexOption.MULTILINE
-        )
+        val REQUEST = Regex(pattern = "^Request: (.+)$", option = RegexOption.MULTILINE)
 
         val FRAME_PROMPTS = setOf(
             FramePrompts.COUNT,
@@ -121,10 +115,7 @@ internal class TracedCall(
             emptyList()
         } else {
             prompt
-                .substringAfter(
-                    delimiter = RESULTS,
-                    missingDelimiterValue = ""
-                )
+                .substringAfter(delimiter = RESULTS, missingDelimiterValue = "")
                 .substringBefore(delimiter = STEPS_LEFT)
                 .split("\n\n")
                 .filter {

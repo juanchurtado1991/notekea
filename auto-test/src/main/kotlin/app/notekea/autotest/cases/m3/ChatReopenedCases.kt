@@ -9,10 +9,7 @@ import com.testbuddy.SuiteBuilder
  * a proposal ended, and knows it when asked. By hand: it needs the model and the app closed in the middle.
  */
 internal fun SuiteBuilder.chatReopenedCases() {
-    manual(
-        id = "3.3-15",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "3.3-15", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
         title(text = "El chat reabierto muestra lo que buscó y propuso, y lo recuerda")
 

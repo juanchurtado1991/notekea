@@ -54,26 +54,10 @@ object MacMenuBar {
         dialogs: WindowDialogs
     ) {
         MenuBar {
-            FileMenu(
-                conventions = conventions,
-                shortcuts = shortcuts
-            )
-
-            NoteMenu(
-                conventions = conventions,
-                shortcuts = shortcuts
-            )
-
-            ViewMenu(
-                conventions = conventions,
-                shortcuts = shortcuts
-            )
-
-            GoMenu(
-                conventions = conventions,
-                shortcuts = shortcuts
-            )
-
+            FileMenu(conventions = conventions, shortcuts = shortcuts)
+            NoteMenu(conventions = conventions, shortcuts = shortcuts)
+            ViewMenu(conventions = conventions, shortcuts = shortcuts)
+            GoMenu(conventions = conventions, shortcuts = shortcuts)
             HelpMenu(dialogs = dialogs)
         }
     }

@@ -73,11 +73,7 @@ internal fun DraggableTab(
     onRelease: () -> Unit,
     drag: TabDrag?
 ) {
-    val offset = tabOffset(
-        index = index,
-        targets = targets,
-        drag = drag
-    )
+    val offset = tabOffset(index = index, targets = targets, drag = drag)
 
     NotekeaContextMenuArea(
         sections = sections,
@@ -108,20 +104,13 @@ internal fun DraggableTab(
  * the others sliding aside to open its place.
  */
 @Composable
-private fun tabOffset(
-    index: Int,
-    targets: TabDropTargets,
-    drag: TabDrag?
-): () -> Offset {
+private fun tabOffset(index: Int, targets: TabDropTargets, drag: TabDrag?): () -> Offset {
     val isDragged = drag?.index == index
 
     val shiftTarget = if (drag == null || isDragged) {
         0f
     } else {
-        targets.shiftOf(
-            index = index,
-            drag = drag
-        )
+        targets.shiftOf(index = index, drag = drag)
     }
 
     val shift by animateFloatAsState(
@@ -132,13 +121,8 @@ private fun tabOffset(
     return {
         when {
             drag == null -> Offset.Zero
-
             isDragged -> targets.offsetOf(drag = drag)
-
-            else -> Offset(
-                x = shift,
-                y = 0f
-            )
+            else -> Offset(x = shift, y = 0f)
         }
     }
 }
@@ -169,10 +153,7 @@ private fun StripTab(
 
     val isHovered by hover.collectIsHoveredAsState()
 
-    val shape = RoundedCornerShape(
-        topStart = TAB_RADIUS_DP.dp,
-        topEnd = TAB_RADIUS_DP.dp
-    )
+    val shape = RoundedCornerShape(topStart = TAB_RADIUS_DP.dp, topEnd = TAB_RADIUS_DP.dp)
 
     fun startDrag(start: Offset) {
         onSelect()
@@ -192,16 +173,10 @@ private fun StripTab(
                 }
             }
             .onGloballyPositioned { place = it }
-            .focusStop(
-                isSelected = isSelected,
-                shape = shape
-            )
+            .focusStop(isSelected = isSelected, shape = shape)
             .clip(shape = shape)
             .background(
-                color = tabColor(
-                    isSelected = isSelected,
-                    isHovered = isHovered
-                )
+                color = tabColor(isSelected = isSelected, isHovered = isHovered)
             )
             .hoverable(interactionSource = hover)
             .semantics { selected = isSelected }
@@ -216,19 +191,12 @@ private fun StripTab(
                 onCancel = onCancel
             )
             .focusProperties { canFocus = false }
-            .clickable(
-                role = Role.Tab,
-                onClick = onSelect
-            ),
+            .clickable(role = Role.Tab, onClick = onSelect),
         verticalAlignment = Alignment.CenterVertically
     ) {
         NotekeaTabLabel(
             tab = tab,
-            look = TabLook(
-                isSelected = isSelected,
-                isActive = isActive,
-                isHovered = isHovered
-            ),
+            look = TabLook(isSelected = isSelected, isActive = isActive, isHovered = isHovered),
             closeLabel = closeLabel,
             onClose = onClose
         )
@@ -242,26 +210,17 @@ private fun StripTab(
 private fun Modifier.focusStop(
     isSelected: Boolean,
     shape: Shape
-): Modifier = focusBorder(
-    color = MaterialTheme.colorScheme.primary,
-    shape = shape
-)
+): Modifier = focusBorder(color = MaterialTheme.colorScheme.primary, shape = shape)
     .focusProperties { canFocus = isSelected }
     .focusable()
 
 /** The selected tab's surface, a faint fill under the pointer, or nothing. */
 @Composable
-private fun tabColor(
-    isSelected: Boolean,
-    isHovered: Boolean
-): Color = when {
+private fun tabColor(isSelected: Boolean, isHovered: Boolean): Color = when {
     isSelected -> MaterialTheme.colorScheme.surface
 
     isHovered ->
-        MaterialTheme
-            .colorScheme
-            .surfaceVariant
-            .copy(alpha = HOVER_ALPHA)
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = HOVER_ALPHA)
 
     else -> Color.Transparent
 }

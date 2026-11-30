@@ -10,10 +10,7 @@ internal class EditorFind(private val host: EditorHost) {
     fun search(query: String) {
         updateMatches(
             query = query,
-            body = host
-                .buffer
-                .text
-                .toString(),
+            body = host.buffer.text.toString(),
             keepCurrent = false
         )
 
@@ -21,21 +18,11 @@ internal class EditorFind(private val host: EditorHost) {
     }
 
     /** Finds [query] again; after an edit the current match stays the same one when it still exists. */
-    fun updateMatches(
-        query: String,
-        body: String,
-        keepCurrent: Boolean
-    ) {
-        val matches = noteSearch.matches(
-            text = body,
-            query = query
-        )
+    fun updateMatches(query: String, body: String, keepCurrent: Boolean) {
+        val matches = noteSearch.matches(text = body, query = query)
 
         host.reduce { state ->
-            val previous = state
-                .find
-                ?.current
-                ?.takeIf { keepCurrent }
+            val previous = state.find?.current?.takeIf { keepCurrent }
 
             val current = if (matches.isEmpty()) {
                 null
@@ -44,11 +31,7 @@ internal class EditorFind(private val host: EditorHost) {
             }
 
             state.copy(
-                find = FindState(
-                    query = query,
-                    matches = matches,
-                    current = current
-                )
+                find = FindState(query = query, matches = matches, current = current)
             )
         }
     }
@@ -67,7 +50,6 @@ internal class EditorFind(private val host: EditorHost) {
 
     fun close() {
         selectCurrentMatch()
-
         host.reduce { it.copy(find = null) }
     }
 

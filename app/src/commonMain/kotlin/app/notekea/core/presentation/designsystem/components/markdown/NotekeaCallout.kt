@@ -97,12 +97,7 @@ private fun CalloutHeader(
     isExpanded: Boolean,
     onToggle: (() -> Unit)?
 ) {
-    val toggle = onToggle?.let {
-        foldToggle(
-            title = title,
-            onToggle = it
-        )
-    } ?: Modifier
+    val toggle = onToggle?.let { foldToggle(title = title, onToggle = it) } ?: Modifier
 
     Row(
         modifier = Modifier.fillMaxWidth().then(other = toggle),
@@ -119,10 +114,7 @@ private fun CalloutHeader(
         Text(
             text = title,
             modifier = Modifier.weight(weight = 1f),
-            style = MaterialTheme
-                .typography
-                .bodyLarge
-                .copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
             color = color
         )
 
@@ -139,10 +131,7 @@ private fun CalloutHeader(
 
 /** A click folds without leaving a highlight or focus on the title; the hand cursor shows it can be clicked. */
 @Composable
-private fun foldToggle(
-    title: String,
-    onToggle: () -> Unit
-): Modifier {
+private fun foldToggle(title: String, onToggle: () -> Unit): Modifier {
     val interactionSource = remember { MutableInteractionSource() }
 
     return Modifier
@@ -169,12 +158,7 @@ private fun NotekeaCalloutPreview() {
                 title = PREVIEW_TITLE,
                 icon = NotekeaIcons.CalloutTip,
                 color = MaterialTheme.colorScheme.primary
-            ) {
-                Text(
-                    text = PREVIEW_BODY,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
+            ) { Text(text = PREVIEW_BODY, style = MaterialTheme.typography.bodyMedium) }
 
             NotekeaCallout(
                 title = PREVIEW_WARNING,
@@ -182,12 +166,7 @@ private fun NotekeaCalloutPreview() {
                 color = MaterialTheme.colorScheme.tertiary,
                 isExpanded = false,
                 onToggle = {}
-            ) {
-                Text(
-                    text = PREVIEW_BODY,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
+            ) { Text(text = PREVIEW_BODY, style = MaterialTheme.typography.bodyMedium) }
         }
     }
 }

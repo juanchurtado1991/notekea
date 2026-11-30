@@ -69,12 +69,7 @@ val jvmEditorModule = module {
         )
     }
 
-    single {
-        FfmpegVideoFrames(
-            installer = get(),
-            dispatchers = get()
-        )
-    }
+    single { FfmpegVideoFrames(installer = get(), dispatchers = get()) }
 
     single<YouTubeDetails> {
         KtorYouTubeDetails(
@@ -100,9 +95,6 @@ val jvmEditorModule = module {
     }
 
     single<NoteTimesReader> {
-        OkioNoteTimesReader(
-            fileSystem = FileSystem.SYSTEM,
-            dispatchers = get()
-        )
+        OkioNoteTimesReader(fileSystem = FileSystem.SYSTEM, dispatchers = get())
     }
 }

@@ -32,19 +32,12 @@ class DuplicateNoteUseCase(
             baseName = "${note.nameWithoutExtension} $suffix",
             extension = RelativePath.MARKDOWN_EXTENSION
         ) { path ->
-            val created = noteFileOperations.createFile(
-                vaultPath = vaultPath,
-                path = path
-            )
+            val created = noteFileOperations.createFile(vaultPath = vaultPath, path = path)
 
             if (created is Outcome.Failure) {
                 created
             } else {
-                noteContentStore.write(
-                    vaultPath = vaultPath,
-                    path = path,
-                    content = text
-                )
+                noteContentStore.write(vaultPath = vaultPath, path = path, content = text)
             }
         }
     }

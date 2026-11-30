@@ -31,9 +31,7 @@ class StandInTextEmbedder : TextEmbedder {
             vector[(word.value.hashCode() and Int.MAX_VALUE) % DIMENSIONS] += 1f
         }
 
-        val length = sqrt(vector.sumOf { (it * it).toDouble() }).toFloat().takeIf {
-            it > 0f
-        } ?: 1f
+        val length = sqrt(vector.sumOf { (it * it).toDouble() }).toFloat().takeIf { it > 0f } ?: 1f
 
         return FloatArray(size = DIMENSIONS) {
             vector[it] / length

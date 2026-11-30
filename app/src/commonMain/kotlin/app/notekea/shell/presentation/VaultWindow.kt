@@ -206,11 +206,7 @@ private inline fun <reified T : ViewModel> vaultViewModel(
 private fun rememberNoteLooks(state: VaultTreeState): NoteLooks =
     remember(state.tree.notes, state.dailyFolder, state.templatesFolder) {
         NoteLooks.of(
-            notePaths = state
-                .tree
-                .notes
-                .keys
-                .map { it.value },
+            notePaths = state.tree.notes.keys.map { it.value },
             dailyFolder = state.dailyFolder,
             templatesFolder = state.templatesFolder
         )
@@ -218,10 +214,7 @@ private fun rememberNoteLooks(state: VaultTreeState): NoteLooks =
 
 /** [onChange] hears the name the active tab shows, for the window's title, and null once the vault closes. */
 @Composable
-private fun FollowActiveTab(
-    name: String?,
-    onChange: (String?) -> Unit
-) {
+private fun FollowActiveTab(name: String?, onChange: (String?) -> Unit) {
     val currentOnChange by rememberUpdatedState(newValue = onChange)
 
     LaunchedEffect(name) { currentOnChange(name) }
@@ -264,10 +257,7 @@ private fun BoxScope.IndexFollower(
 ) {
     val state by viewModel.state.collectAsState()
 
-    val tabs by viewModels
-        .workspace
-        .state
-        .collectAsState()
+    val tabs by viewModels.workspace.state.collectAsState()
 
     val isIndexReady = !state.isRunning && state.readyNotes != null
 
@@ -285,18 +275,12 @@ private fun BoxScope.IndexFollower(
 
     LaunchedEffect(tree.tree, tree.isLoading) {
         // Notes and documents (4.5): both are searched, related and answered from.
-        val notes = tree
-            .tree
-            .readable
-            .map { it.file }
+        val notes = tree.tree.readable.map { it.file }
 
         val isLoaded = !tree.isLoading && tree.loadError == null
 
         viewModel.onIntent(
-            intent = SearchIndexIntent.OnNotesChange(
-                notes = notes,
-                isLoaded = isLoaded
-            )
+            intent = SearchIndexIntent.OnNotesChange(notes = notes, isLoaded = isLoaded)
         )
     }
 
@@ -321,16 +305,9 @@ private fun FollowVault(
     searchIndex: SearchIndexViewModel,
     onActiveTabChange: (String?) -> Unit
 ) {
-    FollowWorkspace(
-        state = state,
-        viewModels = viewModels,
-        sidePanel = sidePanel
-    )
+    FollowWorkspace(state = state, viewModels = viewModels, sidePanel = sidePanel)
 
-    FollowActiveTab(
-        name = workspaceState.activeTabName,
-        onChange = onActiveTabChange
-    )
+    FollowActiveTab(name = workspaceState.activeTabName, onChange = onActiveTabChange)
 
     FollowTools(
         viewModels = viewModels,
@@ -363,11 +340,7 @@ private fun Pickers(
         notes = state.tree.notes
     )
 
-    FollowTagPicker(
-        tagPicker = tagPicker,
-        editor = editor,
-        notes = state.tree.notes.values
-    )
+    FollowTagPicker(tagPicker = tagPicker, editor = editor, notes = state.tree.notes.values)
 
     FollowTemplatePicker(
         templatePicker = templatePicker,
@@ -387,15 +360,9 @@ private fun Pickers(
     val tagPickerState by tagPicker.state.collectAsState()
     val templatePickerState by templatePicker.state.collectAsState()
 
-    QuickSwitcherContent(
-        state = switcherState,
-        onIntent = switcher::onIntent
-    )
+    QuickSwitcherContent(state = switcherState, onIntent = switcher::onIntent)
 
-    TagPickerContent(
-        state = tagPickerState,
-        onIntent = tagPicker::onIntent
-    )
+    TagPickerContent(state = tagPickerState, onIntent = tagPicker::onIntent)
 
     TemplatePickerContent(
         state = templatePickerState,

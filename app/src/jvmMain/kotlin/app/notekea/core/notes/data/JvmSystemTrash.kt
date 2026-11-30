@@ -16,10 +16,14 @@ class JvmSystemTrash(
 ) {
     fun moveToTrash(absolutePath: String): Boolean = when (operatingSystem) {
         // "--" ends the options, so a file name starting with "-" is never read as one.
-        OperatingSystem.LINUX -> runCommand(listOf(GIO, GIO_TRASH, END_OF_OPTIONS, absolutePath)) ==
-            SUCCESS
+        OperatingSystem.LINUX -> {
+            runCommand(listOf(GIO, GIO_TRASH, END_OF_OPTIONS, absolutePath)) ==
+                SUCCESS
+        }
 
-        OperatingSystem.MACOS, OperatingSystem.WINDOWS -> moveWithDesktop(file = File(absolutePath))
+        OperatingSystem.MACOS, OperatingSystem.WINDOWS -> {
+            moveWithDesktop(file = File(absolutePath))
+        }
     }
 
     private fun moveWithDesktop(file: File): Boolean = try {

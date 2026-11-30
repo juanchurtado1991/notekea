@@ -90,10 +90,7 @@ fun runNotekea(
     val koin = startKoin { modules(modules) }.koin
     ModelsAtExit.install(koin = koin)
 
-    val crashBuddy = crashBuddyOf(
-        koin = koin,
-        appName = APP_ID
-    )
+    val crashBuddy = crashBuddyOf(koin = koin, appName = APP_ID)
 
     crashBuddy.installThreadHandler()
     IntentTrail.listener = Breadcrumbs::record
@@ -110,22 +107,14 @@ fun runNotekea(
     val environment = koin.get<AppEnvironment>()
 
     // Read before the first window, so it never opens in the default theme first.
-    val keptAppearance = runBlocking {
-        environment
-            .appearanceStore
-            .observe()
-            .first()
-    }
+    val keptAppearance = runBlocking { environment.appearanceStore.observe().first() }
 
     val windowOpening = WindowSizes.system.opening(
         kept = runBlocking { koin.get<WindowBoundsStore>().bounds() }
     )
 
     application {
-        NotekeaAppLocals(
-            environment = environment,
-            initialAppearance = keptAppearance
-        ) {
+        NotekeaAppLocals(environment = environment, initialAppearance = keptAppearance) {
             CompositionLocalProvider(
                 LocalWindowExceptionHandlerFactory provides crashBuddy.windowExceptionHandlers()
             ) {
@@ -159,10 +148,7 @@ private fun ApplicationScope.GalleryWindow() {
     Window(
         onCloseRequest = ::exitApplication,
         title = GALLERY_TITLE,
-        state = rememberWindowState(
-            width = GALLERY_WIDTH_DP.dp,
-            height = GALLERY_HEIGHT_DP.dp
-        )
+        state = rememberWindowState(width = GALLERY_WIDTH_DP.dp, height = GALLERY_HEIGHT_DP.dp)
     ) { DesignSystemGallery() }
 }
 
@@ -215,19 +201,12 @@ private fun ApplicationScope.NotekeaWindow(
 
         if (isMac) {
             with(MacMenuBar) {
-                Menus(
-                    conventions = conventions,
-                    shortcuts = host.shortcuts,
-                    dialogs = host.dialogs
-                )
+                Menus(conventions = conventions, shortcuts = host.shortcuts, dialogs = host.dialogs)
             }
         }
 
         CompositionLocalProvider(LocalTitleBarSpace provides titleBar) {
-            NotekeaRoot(
-                host = host,
-                onClose = onClose
-            )
+            NotekeaRoot(host = host, onClose = onClose)
         }
     }
 }
@@ -237,12 +216,7 @@ private fun ApplicationScope.NotekeaWindow(
 private fun rememberSystemIntegration(host: WindowHost): WindowQuit {
     val scope = rememberCoroutineScope()
 
-    val quit = remember {
-        WindowQuit(
-            closeGuard = host.closeGuard,
-            scope = scope
-        )
-    }
+    val quit = remember { WindowQuit(closeGuard = host.closeGuard, scope = scope) }
 
     LaunchedEffect(quit) {
         SystemQuit(quit = quit).install()

@@ -56,39 +56,36 @@ fun QueryContent(
             modifier = Modifier.fillMaxWidth().padding(all = NotekeaDimensions.SpacingS)
         )
 
-        QueryBar(
-            state = state,
-            saveTarget = saveTarget,
-            onIntent = onIntent
-        )
+        QueryBar(state = state, saveTarget = saveTarget, onIntent = onIntent)
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-        QueryNoticeLine(
-            notice = state.notice,
-            onIntent = onIntent
-        )
+        QueryNoticeLine(notice = state.notice, onIntent = onIntent)
 
         UnknownProperties(unknown = state.result.unknown)
 
         when {
-            state.isLoading -> Unit
+            state.isLoading -> {}
 
-            state.result.rows.isEmpty() -> Box(
-                modifier = Modifier.weight(weight = 1f).fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                EmptyState(
-                    title = stringResource(resource = Res.string.query_no_matches),
-                    message = stringResource(resource = Res.string.query_no_matches_message)
-                )
+            state.result.rows.isEmpty() -> {
+                Box(
+                    modifier = Modifier.weight(weight = 1f).fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    EmptyState(
+                        title = stringResource(resource = Res.string.query_no_matches),
+                        message = stringResource(resource = Res.string.query_no_matches_message)
+                    )
+                }
             }
 
-            else -> ResultTable(
-                state = state,
-                onIntent = onIntent,
-                modifier = Modifier.weight(weight = 1f)
-            )
+            else -> {
+                ResultTable(
+                    state = state,
+                    onIntent = onIntent,
+                    modifier = Modifier.weight(weight = 1f)
+                )
+            }
         }
 
         if (!state.isLoading) StatusBar(result = state.result)
@@ -110,11 +107,7 @@ private fun StatusBar(result: QueryResult) {
 }
 
 @Composable
-private fun ResultTable(
-    state: QueryState,
-    onIntent: (QueryIntent) -> Unit,
-    modifier: Modifier
-) {
+private fun ResultTable(state: QueryState, onIntent: (QueryIntent) -> Unit, modifier: Modifier) {
     val result: QueryResult = state.result
     val list = rememberLazyListState()
 
@@ -151,33 +144,41 @@ private fun ResultTable(
 
 /** What the last write told the person, until it is dismissed. */
 @Composable
-internal fun QueryNoticeLine(
-    notice: QueryNotice?,
-    onIntent: (QueryIntent) -> Unit
-) {
+internal fun QueryNoticeLine(notice: QueryNotice?, onIntent: (QueryIntent) -> Unit) {
     val message = when (notice) {
-        is QueryNotice.Saved -> stringResource(
-            resource = Res.string.query_saved,
-            notice.path.nameWithoutExtension
-        )
+        is QueryNotice.Saved -> {
+            stringResource(
+                resource = Res.string.query_saved,
+                notice.path.nameWithoutExtension
+            )
+        }
 
-        is QueryNotice.AlreadySaved ->
+        is QueryNotice.AlreadySaved -> {
             stringResource(
                 resource = Res.string.query_already_saved,
                 notice.path.nameWithoutExtension
             )
+        }
 
-        QueryNotice.WriteFailed -> stringResource(resource = Res.string.query_write_failed)
+        QueryNotice.WriteFailed -> {
+            stringResource(resource = Res.string.query_write_failed)
+        }
 
-        is QueryNotice.UnknownProperty -> stringResource(
-            Res.string.query_describe_unknown,
-            notice.property,
-            notice.suggestions.joinToString()
-        )
+        is QueryNotice.UnknownProperty -> {
+            stringResource(
+                Res.string.query_describe_unknown,
+                notice.property,
+                notice.suggestions.joinToString()
+            )
+        }
 
-        QueryNotice.NotUnderstood -> stringResource(resource = Res.string.query_describe_failed)
+        QueryNotice.NotUnderstood -> {
+            stringResource(resource = Res.string.query_describe_failed)
+        }
 
-        null -> return
+        null -> {
+            return
+        }
     }
 
     val hasFailed = notice !is QueryNotice.Saved && notice !is QueryNotice.AlreadySaved
@@ -209,30 +210,19 @@ internal fun UnknownProperties(unknown: List<String>) {
 @Preview
 @Composable
 private fun QueryNoticeLinePreview() {
-    NotekeaPreviewThemes {
-        QueryNoticeLine(
-            notice = QueryNotice.WriteFailed,
-            onIntent = {}
-        )
-    }
+    NotekeaPreviewThemes { QueryNoticeLine(notice = QueryNotice.WriteFailed, onIntent = {}) }
 }
 
 @Preview
 @Composable
 private fun UnknownPropertiesPreview() {
-    NotekeaPreviewThemes {
-        UnknownProperties(unknown = QueryPreviewData.state.result.columns)
-    }
+    NotekeaPreviewThemes { UnknownProperties(unknown = QueryPreviewData.state.result.columns) }
 }
 
 @Preview
 @Composable
 private fun QueryContentPreview() {
     NotekeaPreviewThemes {
-        QueryContent(
-            state = QueryPreviewData.state,
-            onIntent = {},
-            saveTarget = null
-        )
+        QueryContent(state = QueryPreviewData.state, onIntent = {}, saveTarget = null)
     }
 }

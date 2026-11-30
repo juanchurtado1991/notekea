@@ -17,14 +17,20 @@ class CommandSystemMotion(
 ) : SystemMotion {
     override suspend fun isReduced(): Boolean = withContext(context = dispatchers.io) {
         when (operatingSystem) {
-            OperatingSystem.LINUX -> run(LINUX_COMMAND)?.contains(other = LINUX_ANIMATIONS_OFF) ==
-                true
+            OperatingSystem.LINUX -> {
+                run(LINUX_COMMAND)?.contains(other = LINUX_ANIMATIONS_OFF) ==
+                    true
+            }
 
-            OperatingSystem.MACOS -> run(MACOS_COMMAND)?.trim() == MACOS_REDUCED
+            OperatingSystem.MACOS -> {
+                run(MACOS_COMMAND)?.trim() == MACOS_REDUCED
+            }
 
-            OperatingSystem.WINDOWS -> run(
-                WINDOWS_COMMAND
-            )?.trim()?.endsWith(suffix = WINDOWS_ANIMATIONS_OFF) == true
+            OperatingSystem.WINDOWS -> {
+                run(
+                    WINDOWS_COMMAND
+                )?.trim()?.endsWith(suffix = WINDOWS_ANIMATIONS_OFF) == true
+            }
         }
     }
 

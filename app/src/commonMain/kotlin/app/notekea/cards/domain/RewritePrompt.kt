@@ -20,14 +20,8 @@ object RewritePrompt {
             "question the sentence answers, asked another way than the old question and clearer, and its short " +
             "answer of a few words, taken from the sentence. Use only what the sentence says, in its language."
 
-    fun messages(
-        sentence: String,
-        card: StudyCard
-    ): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = INSTRUCTIONS
-        ),
+    fun messages(sentence: String, card: StudyCard): List<ChatMessage> = listOf(
+        ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
         ChatMessage(
             role = ChatRole.USER,
             text = "Sentence: $sentence\nOld question: ${card.question}\nOld answer: ${card.answer}"

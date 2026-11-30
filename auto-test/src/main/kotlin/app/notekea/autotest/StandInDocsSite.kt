@@ -35,17 +35,11 @@ class StandInDocsSite(private val real: PageFetcher) : PageFetcher {
         }
 
         return Outcome.Success(
-            value = FetchedPage(
-                url = url,
-                html = html
-            )
+            value = FetchedPage(url = url, html = html)
         )
     }
 
-    private fun pageOf(
-        title: String,
-        links: String
-    ): String =
+    private fun pageOf(title: String, links: String): String =
         "<html><head><title>$title</title></head><body><nav>$links</nav><main><h1>$title</h1>" +
             "<p>$title explains one part of the guide in sentences long enough to be read as an article. $PROSE</p>" +
             "<p>$PROSE</p></main></body></html>"

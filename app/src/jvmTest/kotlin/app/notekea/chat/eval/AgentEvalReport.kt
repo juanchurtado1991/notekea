@@ -8,11 +8,7 @@ internal class AgentEvalReport(
     private val trace: EvalTrace,
     private val size: ModelSize
 ) {
-    fun of(
-        vault: String,
-        results: List<AgentResult>,
-        right: Int
-    ): String = buildString {
+    fun of(vault: String, results: List<AgentResult>, right: Int): String = buildString {
         val moves = results.map {
             it.steps.count { step ->
                 step is AgentStep.Moving
@@ -53,10 +49,7 @@ internal class AgentEvalReport(
 
             result.problem?.let {
                 append(
-                    failed(
-                        result = result,
-                        problem = it
-                    )
+                    failed(result = result, problem = it)
                 )
             }
 
@@ -70,10 +63,7 @@ internal class AgentEvalReport(
     }
 
     // What went wrong, with what the agent had found by its last move.
-    private fun failed(
-        result: AgentResult,
-        problem: String
-    ): String = buildString {
+    private fun failed(result: AgentResult, problem: String): String = buildString {
         val calls = trace.of(task = result.case.task)
         val category = EvalTraceReport.categoryOf(problem, result.steps.last(), calls)
 

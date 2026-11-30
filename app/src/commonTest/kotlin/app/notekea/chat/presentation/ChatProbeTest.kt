@@ -67,19 +67,11 @@ class ChatProbeTest : ViewModelTestBase() {
         return viewModel
     }
 
-    private fun TestScope.asked(
-        viewModel: ChatViewModel,
-        question: String
-    ): ChatEntry {
+    private fun TestScope.asked(viewModel: ChatViewModel, question: String): ChatEntry {
         viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = question))
         viewModel.onIntent(intent = ChatIntent.OnSend)
         advanceUntilIdle()
-
-        return viewModel
-            .state
-            .value
-            .entries
-            .last()
+        return viewModel.state.value.entries.last()
     }
 
     @Test
@@ -88,25 +80,13 @@ class ChatProbeTest : ViewModelTestBase() {
             val viewModel = started()
 
             val usages = (1..16).map {
-                asked(
-                    viewModel = viewModel,
-                    question = "tell me more about the notes, part $it"
-                )
-
+                asked(viewModel = viewModel, question = "tell me more about the notes, part $it")
                 viewModel.state.value.contextUsage
             }
 
-            asked(
-                viewModel = viewModel,
-                question = "and the last one?"
-            )
+            asked(viewModel = viewModel, question = "and the last one?")
 
-            val talk = engine.generated.last {
-                it
-                    .first()
-                    .text
-                    .startsWith("You are")
-            }
+            val talk = engine.generated.last { it.first().text.startsWith("You are") }
 
             val summary = talk.any { it.text.contains("They asked about arepas and books.") }
 
@@ -125,12 +105,7 @@ class ChatProbeTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = started()
 
-            repeat(times = 4) {
-                asked(
-                    viewModel = viewModel,
-                    question = "question $it"
-                )
-            }
+            repeat(times = 4) { asked(viewModel = viewModel, question = "question $it") }
 
             val before = viewModel.state.value.contextUsage
             viewModel.onIntent(intent = ChatIntent.OnCompact)
@@ -151,40 +126,21 @@ class ChatProbeTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = started()
 
-            repeat(times = 4) {
-                asked(
-                    viewModel = viewModel,
-                    question = "question $it"
-                )
-            }
+            repeat(times = 4) { asked(viewModel = viewModel, question = "question $it") }
 
             val summaries = {
-                engine.generated.count {
-                    it
-                        .first()
-                        .text
-                        .startsWith("Summarize this conversation")
-                }
+                engine.generated.count { it.first().text.startsWith("Summarize this conversation") }
             }
 
             val before = summaries()
 
-            clock.currentTime += kotlin
-                .time
-                .Duration
-                .parse("31m")
+            clock.currentTime += kotlin.time.Duration.parse("31m")
 
-            asked(
-                viewModel = viewModel,
-                question = "back again"
-            )
+            asked(viewModel = viewModel, question = "back again")
 
             val afterIdle = summaries()
 
-            asked(
-                viewModel = viewModel,
-                question = "and now?"
-            )
+            asked(viewModel = viewModel, question = "and now?")
 
             assertEquals(
                 expected = listOf(before + 1, before + 1),
@@ -199,10 +155,7 @@ class ChatProbeTest : ViewModelTestBase() {
             val viewModel = started()
 
             listOf("how much flour do the arepas take?", "a", "b", "c", "d", "e").forEach {
-                asked(
-                    viewModel = viewModel,
-                    question = it
-                )
+                asked(viewModel = viewModel, question = it)
             }
 
             asked(
@@ -210,18 +163,11 @@ class ChatProbeTest : ViewModelTestBase() {
                 question = "going back to the start: how much flour was it?"
             )
 
-            val talk = engine.generated.last {
-                it
-                    .first()
-                    .text
-                    .startsWith("You are")
-            }
+            val talk = engine.generated.last { it.first().text.startsWith("You are") }
 
             assertEquals(
                 expected = true,
-                actual = talk.any {
-                    it.text == "how much flour do the arepas take?"
-                }
+                actual = talk.any { it.text == "how much flour do the arepas take?" }
             )
         }
 
@@ -233,18 +179,14 @@ class ChatProbeTest : ViewModelTestBase() {
             val history = FakeChatHistoryStore()
 
             history.turns[app.notekea.core.notes.domain.NoteFixtures.VAULT] = (1..60).map {
-                app
-                    .notekea
-                    .chat
-                    .domain
-                    .ChatTurn(
-                        question = "earlier question $it",
-                        scope = app.notekea.chat.domain.ChatScope.VAULT,
-                        outcome = TurnOutcome.ANSWERED,
-                        answer = "A long answer about the notes. ".repeat(n = 20),
-                        sources = emptyList(),
-                        scopeName = null
-                    )
+                app.notekea.chat.domain.ChatTurn(
+                    question = "earlier question $it",
+                    scope = app.notekea.chat.domain.ChatScope.VAULT,
+                    outcome = TurnOutcome.ANSWERED,
+                    answer = "A long answer about the notes. ".repeat(n = 20),
+                    sources = emptyList(),
+                    scopeName = null
+                )
             }
 
             val viewModel = chatViewModel(
@@ -261,12 +203,7 @@ class ChatProbeTest : ViewModelTestBase() {
             viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
             advanceUntilIdle()
 
-            repeat(times = 3) {
-                asked(
-                    viewModel = viewModel,
-                    question = "question $it"
-                )
-            }
+            repeat(times = 3) { asked(viewModel = viewModel, question = "question $it") }
 
             val state = viewModel.state.value
 
@@ -299,16 +236,9 @@ class ChatProbeTest : ViewModelTestBase() {
                 )
             )
 
-            asked(
-                viewModel = viewModel,
-                question = "What did I change today?"
-            )
+            asked(viewModel = viewModel, question = "What did I change today?")
 
-            val talk = engine
-                .generated
-                .last()
-                .first()
-                .text
+            val talk = engine.generated.last().first().text
 
             assertEquals(
                 expected = true,

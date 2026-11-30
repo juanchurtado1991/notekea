@@ -67,20 +67,11 @@ class SettingsTreePreferencesStore(
             )
         }
 
-        settings.putString(
-            key = SORT_KEY,
-            value = preferences.sort.name
-        )
+        settings.putString(key = SORT_KEY, value = preferences.sort.name)
 
-        settings.putInt(
-            key = SIDEBAR_WIDTH_KEY,
-            value = preferences.sidebarWidthDp
-        )
+        settings.putInt(key = SIDEBAR_WIDTH_KEY, value = preferences.sidebarWidthDp)
 
-        settings.putBoolean(
-            key = SIDEBAR_COLLAPSED_KEY,
-            value = preferences.isSidebarCollapsed
-        )
+        settings.putBoolean(key = SIDEBAR_COLLAPSED_KEY, value = preferences.isSidebarCollapsed)
     }
 
     private fun expandedKey(vaultPath: String): String = KEY_PREFIX + VaultKeyHash.of(

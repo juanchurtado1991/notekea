@@ -31,29 +31,17 @@ internal class JGitMerge(
         val before = repository.resolve(HEAD)
         if (before == null) return fastForward(theirs = theirs)
 
-        val rebase = git
-            .rebase()
-            .setUpstream(theirs)
-            .call()
+        val rebase = git.rebase().setUpstream(theirs).call()
 
         if (rebase.status.isSuccessful) {
-            return PullResult(
-                changed = changedBetween(before),
-                conflicts = emptyList()
-            )
+            return PullResult(changed = changedBetween(before), conflicts = emptyList())
         }
 
         if (repository.repositoryState.isRebasing) {
-            git
-                .rebase()
-                .setOperation(RebaseCommand.Operation.ABORT)
-                .call()
+            git.rebase().setOperation(RebaseCommand.Operation.ABORT).call()
         }
 
-        return merged(
-            before = before,
-            theirs = theirs
-        )
+        return merged(before = before, theirs = theirs)
     }
 
     // A vault with nothing committed yet (an empty folder): its branch starts at the remote's commit.
@@ -69,16 +57,10 @@ internal class JGitMerge(
             .setMode(ResetCommand.ResetType.HARD)
             .call()
 
-        return PullResult(
-            changed = changedBetween(before = null),
-            conflicts = emptyList()
-        )
+        return PullResult(changed = changedBetween(before = null), conflicts = emptyList())
     }
 
-    private fun merged(
-        before: ObjectId,
-        theirs: ObjectId
-    ): PullResult {
+    private fun merged(before: ObjectId, theirs: ObjectId): PullResult {
         val result = git
             .merge()
             .include(theirs)
@@ -86,10 +68,7 @@ internal class JGitMerge(
             .setMessage(MERGE_MESSAGE)
             .call()
 
-        val clashing = result
-            .conflicts
-            ?.keys
-            .orEmpty()
+        val clashing = result.conflicts?.keys.orEmpty()
 
         val isConflicting = result.mergeStatus == MergeResult.MergeStatus.CONFLICTING
 
@@ -97,26 +76,15 @@ internal class JGitMerge(
             // A merge that did not happen (a note changed meanwhile, a file Git could not write) is no pull: said
             // with the files it stopped at, rather than the push being refused next with no cause shown.
             check(result.mergeStatus.isSuccessful) { notMerged(result = result) }
-
-            return PullResult(
-                changed = changedBetween(before),
-                conflicts = emptyList()
-            )
+            return PullResult(changed = changedBetween(before), conflicts = emptyList())
         }
 
-        refuseFileAgainstFolder(
-            clashing = clashing,
-            before = before
-        )
+        refuseFileAgainstFolder(clashing = clashing, before = before)
 
         // A step that fails here would leave the vault half merged, its notes full of conflict marks, and the
         // next sync would commit them: everything goes back to what was committed before the merge instead.
         val kept = try {
-            bothKept(
-                clashing = clashing,
-                before = before,
-                theirs = theirs
-            )
+            bothKept(clashing = clashing, before = before, theirs = theirs)
         } catch (exception: Exception) {
             git
                 .reset()
@@ -127,10 +95,7 @@ internal class JGitMerge(
             throw exception
         }
 
-        return PullResult(
-            changed = changedBetween(before),
-            conflicts = kept
-        )
+        return PullResult(changed = changedBetween(before), conflicts = kept)
     }
 
     private fun bothKept(
@@ -141,21 +106,12 @@ internal class JGitMerge(
         val kept = clashing.mapNotNull { path ->
             keepBoth(
                 path = path,
-                ours = blobOf(
-                    commit = before,
-                    path = path
-                ),
-                theirs = blobOf(
-                    commit = theirs,
-                    path = path
-                )
+                ours = blobOf(commit = before, path = path),
+                theirs = blobOf(commit = theirs, path = path)
             )
         }
 
-        git
-            .add()
-            .addFilepattern(ALL)
-            .call()
+        git.add().addFilepattern(ALL).call()
 
         git
             .add()
@@ -169,17 +125,12 @@ internal class JGitMerge(
     }
 
     /** The remote's [theirs] in the note and our [ours] beside it; the note, when both still have it. */
-    private fun keepBoth(
-        path: String,
-        ours: ByteArray?,
-        theirs: ByteArray?
-    ): RelativePath? {
+    private fun keepBoth(path: String, ours: ByteArray?, theirs: ByteArray?): RelativePath? {
         val file = File(repository.workTree, path)
         val note = RelativePath(value = path)
 
         if (theirs == null || ours == null) {
             (theirs ?: ours)?.let { file.writeBytes(it) } ?: file.delete()
-
             return null
         }
 
@@ -189,11 +140,7 @@ internal class JGitMerge(
         // An older conflict of this note not settled yet: its copy is the person's too, set aside and not lost.
         if (copy.exists()) {
             val mine = File(repository.workTree, ConflictCopies.mineOf(path = note).value)
-
-            FreeFile.moveBeside(
-                file = copy,
-                wanted = mine
-            )
+            FreeFile.moveBeside(file = copy, wanted = mine)
         }
 
         copy.writeBytes(ours)
@@ -204,14 +151,8 @@ internal class JGitMerge(
     // A note on one side where the other has a folder of that name (or a link) is left unmerged with no content
     // conflict, and a commit would keep one side only: the vault goes back to its last commit and the person renames
     // one of them.
-    private fun refuseFileAgainstFolder(
-        clashing: Set<String>,
-        before: ObjectId
-    ) {
-        val unmerged = git
-            .status()
-            .call()
-            .conflicting - clashing
+    private fun refuseFileAgainstFolder(clashing: Set<String>, before: ObjectId) {
+        val unmerged = git.status().call().conflicting - clashing
 
         if (unmerged.isEmpty()) return
 
@@ -225,11 +166,7 @@ internal class JGitMerge(
     }
 
     private fun notMerged(result: MergeResult): String {
-        val paths = result
-            .failingPaths
-            ?.keys
-            .orEmpty() + result.checkoutConflicts.orEmpty()
-
+        val paths = result.failingPaths?.keys.orEmpty() + result.checkoutConflicts.orEmpty()
         return "$NOT_MERGED (${result.mergeStatus}): ${paths.sorted().joinToString()}"
     }
 
@@ -263,9 +200,7 @@ internal class JGitMerge(
                 .setOldTree(old)
                 .setNewTree(new)
                 .call()
-                .count {
-                    it.changeType != DiffEntry.ChangeType.COPY
-                }
+                .count { it.changeType != DiffEntry.ChangeType.COPY }
         }
     }
 

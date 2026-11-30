@@ -9,35 +9,19 @@ import app.notekea.core.llm.domain.LlmEngine
  * heading with nothing left under it goes too.
  */
 class SupportCheck(private val llmEngine: LlmEngine) {
-    suspend fun backed(
-        notes: String,
-        article: Article
-    ): String {
+    suspend fun backed(notes: String, article: Article): String {
         val passages = passagesOf(article = article)
         if (passages.isEmpty()) return ""
-
-        val kept = notes.lines().mapNotNull { line ->
-            keptOf(
-                line = line,
-                passages = passages
-            )
-        }
-
+        val kept = notes.lines().mapNotNull { line -> keptOf(line = line, passages = passages) }
         return withoutEmptyHeadings(lines = kept).joinToString(separator = "\n").trim()
     }
 
     /** [line] with only its backed sentences; null when none is. */
-    private suspend fun keptOf(
-        line: String,
-        passages: List<String>
-    ): String? {
+    private suspend fun keptOf(line: String, passages: List<String>): String? {
         val isHeadingOrBlank = line.isBlank() || line.trimStart().startsWith(prefix = "#")
         if (isHeadingOrBlank) return line
 
-        val marker = MARKER
-            .find(input = line)
-            ?.value
-            .orEmpty()
+        val marker = MARKER.find(input = line)?.value.orEmpty()
 
         val sentences = SENTENCE
             .findAll(input = line.removePrefix(prefix = marker))
@@ -45,11 +29,7 @@ class SupportCheck(private val llmEngine: LlmEngine) {
             .toList()
 
         val backed = sentences.filter { sentence ->
-            val scores = llmEngine.rerank(
-                query = sentence,
-                texts = passages
-            )
-
+            val scores = llmEngine.rerank(query = sentence, texts = passages)
             (scores.valueOrNull()?.maxOrNull() ?: Float.NEGATIVE_INFINITY) >= SUPPORT
         }
 

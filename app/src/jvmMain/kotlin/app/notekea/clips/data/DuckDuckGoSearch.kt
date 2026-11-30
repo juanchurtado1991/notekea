@@ -54,12 +54,7 @@ class DuckDuckGoSearch(private val fetcher: PageFetcher) : WebSearchProvider {
         val page = Jsoup.parse(html)
         val results = resultsOf(page = page)
 
-        val saysBots = page
-            .text()
-            .contains(
-                other = BOTS_TOO,
-                ignoreCase = true
-            )
+        val saysBots = page.text().contains(other = BOTS_TOO, ignoreCase = true)
 
         val isChallenge = page.selectFirst(CHALLENGE) != null || saysBots
 
@@ -86,18 +81,12 @@ class DuckDuckGoSearch(private val fetcher: PageFetcher) : WebSearchProvider {
             WebResult(
                 title = link.text(),
                 url = url,
-                snippet = result
-                    .selectFirst(".result__snippet")
-                    ?.text()
-                    .orEmpty()
+                snippet = result.selectFirst(".result__snippet")?.text().orEmpty()
             )
         }
 
     private fun addressOf(href: String): String? {
-        val wrapped = href.substringAfter(
-            delimiter = "uddg=",
-            missingDelimiterValue = ""
-        )
+        val wrapped = href.substringAfter(delimiter = "uddg=", missingDelimiterValue = "")
 
         val address = if (wrapped.isEmpty()) {
             href

@@ -41,10 +41,7 @@ class ProcessFileOpenerTest {
                 OperatingSystem.WINDOWS to 0,
                 OperatingSystem.LINUX to 4
             ).map { (system, exitCode) ->
-                opener(
-                    operatingSystem = system,
-                    exitCode = exitCode
-                ).open(vault.toString(), MENU)
+                opener(operatingSystem = system, exitCode = exitCode).open(vault.toString(), MENU)
             }
 
             assertEquals(
@@ -78,16 +75,10 @@ class ProcessFileOpenerTest {
             actual = outcome
         )
 
-        assertEquals(
-            expected = emptyList(),
-            actual = commands
-        )
+        assertEquals(expected = emptyList(), actual = commands)
     }
 
-    private fun opener(
-        operatingSystem: OperatingSystem,
-        exitCode: Int
-    ) = ProcessFileOpener(
+    private fun opener(operatingSystem: OperatingSystem, exitCode: Int) = ProcessFileOpener(
         operatingSystem = operatingSystem,
         runCommand = {
             commands += it

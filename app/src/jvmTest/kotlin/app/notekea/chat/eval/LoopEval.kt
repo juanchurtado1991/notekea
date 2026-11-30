@@ -85,10 +85,7 @@ internal object LoopEval {
         trace: EvalTrace?
     ): FrameSource {
         val frames = TurnFrames(
-            framer = TaskFramer(
-                llmEngine = engine,
-                modelJson = GhostModelJson()
-            ),
+            framer = TaskFramer(llmEngine = engine, modelJson = GhostModelJson()),
             passageSearch = passageSearch,
             vaultGuide = vaultGuide
         )

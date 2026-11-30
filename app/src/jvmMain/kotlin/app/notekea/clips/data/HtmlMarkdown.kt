@@ -12,56 +12,39 @@ import org.jsoup.nodes.TextNode
 internal object HtmlMarkdown {
     fun blocksOf(root: Element): List<String> {
         val blocks = mutableListOf<String>()
-
-        collect(
-            parent = root,
-            blocks = blocks
-        )
-
+        collect(parent = root, blocks = blocks)
         return blocks
     }
 
     // The blocks under [parent], in order: a run of text and inline elements between two blocks is a paragraph.
-    private fun collect(
-        parent: Element,
-        blocks: MutableList<String>
-    ) {
+    private fun collect(parent: Element, blocks: MutableList<String>) {
         val run = StringBuilder()
 
         parent.childNodes().forEach { node ->
             val element = node as? Element
 
             when {
-                node is TextNode -> run.append(node.text())
+                node is TextNode -> {
+                    run.append(node.text())
+                }
 
-                element == null || isLeftOut(element = element) -> Unit
+                element == null || isLeftOut(element = element) -> {}
 
-                isInline(element = element) -> run.append(HtmlInline.of(node = element))
+                isInline(element = element) -> {
+                    run.append(HtmlInline.of(node = element))
+                }
 
                 else -> {
-                    flush(
-                        run = run,
-                        blocks = blocks
-                    )
-
-                    block(
-                        element = element,
-                        blocks = blocks
-                    )
+                    flush(run = run, blocks = blocks)
+                    block(element = element, blocks = blocks)
                 }
             }
         }
 
-        flush(
-            run = run,
-            blocks = blocks
-        )
+        flush(run = run, blocks = blocks)
     }
 
-    private fun block(
-        element: Element,
-        blocks: MutableList<String>
-    ) {
+    private fun block(element: Element, blocks: MutableList<String>) {
         val tag = element.normalName()
 
         val made = when {
@@ -76,19 +59,12 @@ internal object HtmlMarkdown {
         }
 
         when {
-            made == null -> collect(
-                parent = element,
-                blocks = blocks
-            )
-
+            made == null -> collect(parent = element, blocks = blocks)
             made.isNotBlank() -> blocks += made
         }
     }
 
-    private fun flush(
-        run: StringBuilder,
-        blocks: MutableList<String>
-    ) {
+    private fun flush(run: StringBuilder, blocks: MutableList<String>) {
         val text = HtmlInline.tidy(text = run.toString())
         if (text.isNotEmpty()) blocks += text
         run.clear()
@@ -96,11 +72,7 @@ internal object HtmlMarkdown {
 
     // An article's own headings come under the note's "Original text", itself a second-level heading.
     private fun headingOf(element: Element): String {
-        val text = element
-            .text()
-            .trim()
-            .trimEnd('¶', '#')
-            .trim()
+        val text = element.text().trim().trimEnd('¶', '#').trim()
 
         if (text.isEmpty()) return ""
 
@@ -163,16 +135,18 @@ internal object HtmlMarkdown {
         val holder = pre.selectFirst("code") ?: pre
         val parts = holder.childNodes()
         val isAllLines = parts.size >= 2 && parts.all { it is Element }
-
         if (isAllLines) return parts.joinToString(separator = "\n") { (it as Element).wholeText() }
-
         return marked(node = pre)
     }
 
     private fun marked(node: Node): String = when {
-        node is TextNode -> node.wholeText
+        node is TextNode -> {
+            node.wholeText
+        }
 
-        node is Element && node.normalName() == "br" -> "\n"
+        node is Element && node.normalName() == "br" -> {
+            "\n"
+        }
 
         node is Element -> {
             val inner = node.childNodes().joinToString(separator = "") { marked(node = it) }
@@ -180,7 +154,9 @@ internal object HtmlMarkdown {
             if (isLine && node.normalName() != "pre") inner + "\n" else inner
         }
 
-        else -> ""
+        else -> {
+            ""
+        }
     }
 
     private fun quoteOf(quote: Element): String = blocksOf(root = quote)

@@ -29,42 +29,20 @@ fun SuiteBuilder.memoryCases() {
 }
 
 private fun SuiteBuilder.savedOnSwitchingVault() {
-    automated(
-        id = "1.18-01",
-        title = "A word typed just before switching vaults is saved"
-    ) {
-        openPlaygroundNote(
-            name = "Arepas",
-            shownText = AREPAS_FLOUR
-        )
-
-        typeAtEnd(
-            part = AREPAS_FLOUR,
-            text = "\nLast word."
-        )
-
+    automated(id = "1.18-01", title = "A word typed just before switching vaults is saved") {
+        openPlaygroundNote(name = "Arepas", shownText = AREPAS_FLOUR)
+        typeAtEnd(part = AREPAS_FLOUR, text = "\nLast word.")
         leaveVault()
         expectText(text = "Open folder…")
         click(text = PLAYGROUND)
         expectText(text = WELCOME)
-
-        openNote(
-            name = "Arepas",
-            shownText = "Last word."
-        )
-
-        expectFile(
-            path = "$PLAYGROUND/Recipes/Arepas.md",
-            containing = "Last word."
-        )
+        openNote(name = "Arepas", shownText = "Last word.")
+        expectFile(path = "$PLAYGROUND/Recipes/Arepas.md", containing = "Last word.")
     }
 }
 
 private fun SuiteBuilder.sharpPictures() {
-    manual(
-        id = "1.18-02",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.18-02", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Las tarjetas de una carpeta y una imagen abierta se ven nítidas")
 
@@ -85,23 +63,11 @@ private fun SuiteBuilder.sharpPictures() {
 }
 
 private fun SuiteBuilder.picturesComeBack() {
-    automated(
-        id = "1.18-03",
-        title = "A note's pictures show again when its tab comes back"
-    ) {
-        openPlaygroundNote(
-            name = IMAGES,
-            shownText = "A picture at its own size"
-        )
-
+    automated(id = "1.18-03", title = "A note's pictures show again when its tab comes back") {
+        openPlaygroundNote(name = IMAGES, shownText = "A picture at its own size")
         cursorToNoteStart()
         expectPictures(atLeast = 2)
-
-        openNote(
-            name = "Arepas",
-            shownText = AREPAS_FLOUR
-        )
-
+        openNote(name = "Arepas", shownText = AREPAS_FLOUR)
         tab(name = IMAGES).clickWhenStill()
         expectPictures(atLeast = 2)
     }
@@ -112,16 +78,10 @@ private fun SuiteBuilder.namesInOrder() {
         id = "1.18-04",
         title = "Names with numbers are listed in order, in the quick switcher and the tree"
     ) {
-        openPlaygroundNote(
-            name = WELCOME,
-            shownText = "This is a sample vault"
-        )
-
+        openPlaygroundNote(name = WELCOME, shownText = "This is a sample vault")
         pressInWindow(shortcut = Mod + Key.P)
         type(text = "2026-10")
-
         JOURNAL_DAYS.forEach { waitForResult(name = it) }
-
         expectOrderOnScreen(texts = JOURNAL_DAYS)
         press(key = Key.Escape)
         clickInTree(text = "Journal")
@@ -131,13 +91,12 @@ private fun SuiteBuilder.namesInOrder() {
 
 private fun CaseScope.expectPictures(atLeast: Int) {
     val holds = runCatching {
-        ui
-            .waitUntil(timeoutMillis = 10_000) {
-                ui
-                    .onAllNodes(matcher = hasContentDescription(value = PLATE))
-                    .fetchSemanticsNodes()
-                    .size >= atLeast
-            }
+        ui.waitUntil(timeoutMillis = 10_000) {
+            ui
+                .onAllNodes(matcher = hasContentDescription(value = PLATE))
+                .fetchSemanticsNodes()
+                .size >= atLeast
+        }
     }.isSuccess
 
     if (!holds) throw CaseFailure(message = "expected the pictures of $IMAGES to show")

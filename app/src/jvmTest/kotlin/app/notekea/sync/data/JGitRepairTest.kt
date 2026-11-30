@@ -23,74 +23,36 @@ class JGitRepairTest : TwoComputers(name = "notekea-repair") {
      * Then the person writes on in Ideas, not knowing.
      */
     private fun leftHalfWay(isRebase: Boolean) = runBlocking {
-        laptop.write(
-            path = "Plan.md",
-            text = "# Plan\n\nThe first draft.\n"
-        )
+        laptop.write(path = "Plan.md", text = "# Plan\n\nThe first draft.\n")
 
-        laptop.write(
-            path = "Ideas.md",
-            text = "# Ideas\n"
-        )
+        laptop.write(path = "Ideas.md", text = "# Ideas\n")
 
-        git.connect(
-            vaultPath = laptop.path,
-            remoteUrl = url,
-            token = null
-        )
+        git.connect(vaultPath = laptop.path, remoteUrl = url, token = null)
 
-        git.connect(
-            vaultPath = desktop.path,
-            remoteUrl = url,
-            token = null
-        )
+        git.connect(vaultPath = desktop.path, remoteUrl = url, token = null)
 
-        laptop.write(
-            path = "Plan.md",
-            text = "# Plan\n\nThe laptop's draft.\n"
-        )
+        laptop.write(path = "Plan.md", text = "# Plan\n\nThe laptop's draft.\n")
 
-        git.commitAll(
-            vaultPath = laptop.path,
-            message = "laptop"
-        )
+        git.commitAll(vaultPath = laptop.path, message = "laptop")
 
-        git.push(
-            vaultPath = laptop.path,
-            token = null
-        )
+        git.push(vaultPath = laptop.path, token = null)
 
-        desktop.write(
-            path = "Plan.md",
-            text = "# Plan\n\nThe desktop's draft.\n"
-        )
+        desktop.write(path = "Plan.md", text = "# Plan\n\nThe desktop's draft.\n")
 
-        git.commitAll(
-            vaultPath = desktop.path,
-            message = "desktop"
-        )
+        git.commitAll(vaultPath = desktop.path, message = "desktop")
 
         Git.open(desktop).use { opened ->
             opened.fetch().call()
             val theirs = opened.repository.resolve("refs/remotes/origin/main")
 
             if (isRebase) {
-                opened
-                    .rebase()
-                    .setUpstream(theirs)
-                    .call()
+                opened.rebase().setUpstream(theirs).call()
             } else {
-                opened
-                    .merge()
-                    .include(theirs)
-                    .call()
+                opened.merge().include(theirs).call()
             }
         }
 
-        desktop.write(
-            path = "Ideas.md",
-            text = "# Ideas\n\nWritten after the crash.\n"
-        )
+        desktop.write(path = "Ideas.md", text = "# Ideas\n\nWritten after the crash.\n")
     }
 
     @Test
@@ -122,23 +84,14 @@ class JGitRepairTest : TwoComputers(name = "notekea-repair") {
         runBlocking {
             leftHalfWay(isRebase = false)
 
-            git.repair(
-                vaultPath = desktop.path,
-                choice = RepairChoice.KEEP_MINE
-            )
+            git.repair(vaultPath = desktop.path, choice = RepairChoice.KEEP_MINE)
 
             val repaired =
                 listOf(desktop.state(), desktop.read(path = "Plan.md"), desktop.read(path = "Ideas.md"))
 
-            git.commitAll(
-                vaultPath = desktop.path,
-                message = "after the repair"
-            )
+            git.commitAll(vaultPath = desktop.path, message = "after the repair")
 
-            git.pull(
-                vaultPath = desktop.path,
-                token = null
-            )
+            git.pull(vaultPath = desktop.path, token = null)
 
             assertEquals(
                 expected = listOf<Any?>(
@@ -163,15 +116,9 @@ class JGitRepairTest : TwoComputers(name = "notekea-repair") {
         runBlocking {
             leftHalfWay(isRebase = false)
 
-            desktop.write(
-                path = "Plan.md",
-                text = HAND_MERGED
-            )
+            desktop.write(path = "Plan.md", text = HAND_MERGED)
 
-            git.repair(
-                vaultPath = desktop.path,
-                choice = RepairChoice.KEEP_MINE
-            )
+            git.repair(vaultPath = desktop.path, choice = RepairChoice.KEEP_MINE)
 
             assertEquals(
                 expected = "# Plan\n\nThe desktop's draft.\n" to HAND_MERGED,
@@ -184,10 +131,7 @@ class JGitRepairTest : TwoComputers(name = "notekea-repair") {
         leftHalfWay(isRebase = true)
         val before = desktop.state().isRebasing
 
-        git.repair(
-            vaultPath = desktop.path,
-            choice = RepairChoice.KEEP_MINE
-        )
+        git.repair(vaultPath = desktop.path, choice = RepairChoice.KEEP_MINE)
 
         assertEquals(
             expected = listOf<Any?>(
@@ -210,10 +154,7 @@ class JGitRepairTest : TwoComputers(name = "notekea-repair") {
         runBlocking {
             leftHalfWay(isRebase = false)
 
-            git.repair(
-                vaultPath = desktop.path,
-                choice = RepairChoice.TAKE_REMOTE
-            )
+            git.repair(vaultPath = desktop.path, choice = RepairChoice.TAKE_REMOTE)
 
             val kept = File(desktop, ".trash")
                 .walkTopDown()
@@ -244,26 +185,13 @@ class JGitRepairTest : TwoComputers(name = "notekea-repair") {
 
     @Test
     fun `a vault that is in the middle of nothing is left as it is by a repair`() = runBlocking {
-        laptop.write(
-            path = "Plan.md",
-            text = "# Plan\n"
-        )
+        laptop.write(path = "Plan.md", text = "# Plan\n")
 
-        git.connect(
-            vaultPath = laptop.path,
-            remoteUrl = url,
-            token = null
-        )
+        git.connect(vaultPath = laptop.path, remoteUrl = url, token = null)
 
-        laptop.write(
-            path = "Plan.md",
-            text = "# Plan\n\nNot committed yet.\n"
-        )
+        laptop.write(path = "Plan.md", text = "# Plan\n\nNot committed yet.\n")
 
-        git.repair(
-            vaultPath = laptop.path,
-            choice = RepairChoice.TAKE_REMOTE
-        )
+        git.repair(vaultPath = laptop.path, choice = RepairChoice.TAKE_REMOTE)
 
         assertEquals(
             expected = "# Plan\n\nNot committed yet.\n" to false,

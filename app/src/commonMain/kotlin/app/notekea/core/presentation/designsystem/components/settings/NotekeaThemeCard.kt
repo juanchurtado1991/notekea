@@ -76,15 +76,9 @@ fun NotekeaThemeCard(
                 color = if (isSelected) colors.primary else colors.outlineVariant,
                 shape = shape
             )
-            .focusBorder(
-                color = colors.primary,
-                shape = shape
-            )
+            .focusBorder(color = colors.primary, shape = shape)
             .semantics { selected = isSelected }
-            .clickable(
-                role = Role.RadioButton,
-                onClick = onClick
-            )
+            .clickable(role = Role.RadioButton, onClick = onClick)
     ) {
         Row(modifier = Modifier.fillMaxWidth().height(height = PREVIEW_HEIGHT_DP.dp)) {
             NoteSketch(
@@ -98,19 +92,13 @@ fun NotekeaThemeCard(
             )
         }
 
-        CardName(
-            name = name,
-            isSelected = isSelected
-        )
+        CardName(name = name, isSelected = isSelected)
     }
 }
 
 /** The theme's [name] under its sketches, checked when it [isSelected]. */
 @Composable
-private fun CardName(
-    name: String,
-    isSelected: Boolean
-) {
+private fun CardName(name: String, isSelected: Boolean) {
     val colors = MaterialTheme.colorScheme
 
     Row(
@@ -145,10 +133,7 @@ private fun CardName(
 
 /** A note drawn in [scheme]'s colors: its title, a line of text, a tag and a button on the page. */
 @Composable
-private fun NoteSketch(
-    scheme: ColorScheme,
-    modifier: Modifier = Modifier
-) {
+private fun NoteSketch(scheme: ColorScheme, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxHeight()
@@ -168,34 +153,19 @@ private fun NoteSketch(
             color = scheme.onBackground.copy(alpha = TEXT_ALPHA)
         )
 
-        Bar(
-            width = TAG_WIDTH_DP,
-            height = SWATCH_HEIGHT_DP,
-            color = scheme.tertiary
-        )
+        Bar(width = TAG_WIDTH_DP, height = SWATCH_HEIGHT_DP, color = scheme.tertiary)
 
         Spacer(modifier = Modifier.weight(weight = 1f))
 
-        Bar(
-            width = BUTTON_WIDTH_DP,
-            height = BUTTON_HEIGHT_DP,
-            color = scheme.primary
-        )
+        Bar(width = BUTTON_WIDTH_DP, height = BUTTON_HEIGHT_DP, color = scheme.primary)
     }
 }
 
 @Composable
-private fun Bar(
-    width: Int,
-    height: Int,
-    color: Color
-) {
+private fun Bar(width: Int, height: Int, color: Color) {
     Box(
         modifier = Modifier
-            .size(
-                width = width.dp,
-                height = height.dp
-            )
+            .size(width = width.dp, height = height.dp)
             .clip(shape = RoundedCornerShape(size = (height / 2).dp))
             .background(color = color)
     )
@@ -209,14 +179,8 @@ private fun NotekeaThemeCardPreview() {
             listOf(ColorTheme.WORKSPACE_BLUE, ColorTheme.POLAR).forEach { theme ->
                 NotekeaThemeCard(
                     name = theme.name,
-                    light = ColorThemeSchemes.of(
-                        theme = theme,
-                        darkTheme = false
-                    ),
-                    dark = ColorThemeSchemes.of(
-                        theme = theme,
-                        darkTheme = true
-                    ),
+                    light = ColorThemeSchemes.of(theme = theme, darkTheme = false),
+                    dark = ColorThemeSchemes.of(theme = theme, darkTheme = true),
                     isSelected = theme == ColorTheme.WORKSPACE_BLUE,
                     onClick = {}
                 )

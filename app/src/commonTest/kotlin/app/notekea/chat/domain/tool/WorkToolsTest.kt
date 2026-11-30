@@ -40,10 +40,7 @@ class WorkToolsTest {
                 actual = listOf(
                     ask.effect,
                     AskUserTool.optionsOf(call = call),
-                    ask.run(
-                        call = call,
-                        context = context
-                    ).forModel
+                    ask.run(call = call, context = context).forModel
                 )
             )
         }

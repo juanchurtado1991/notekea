@@ -8,15 +8,8 @@ import kotlin.test.assertTrue
 
 class TestBuddyJUnitTest {
     private val suite = sampleSuite {
-        automated(
-            id = "1.1-01",
-            title = "Shows the button"
-        ) { expectText(text = "Save later") }
-
-        automated(
-            id = "1.1-02",
-            title = "Shows a ghost"
-        ) { expectText(text = "Ghost") }
+        automated(id = "1.1-01", title = "Shows the button") { expectText(text = "Save later") }
+        automated(id = "1.1-02", title = "Shows a ghost") { expectText(text = "Ghost") }
     }
 
     @Test
@@ -50,9 +43,7 @@ class TestBuddyJUnitTest {
             ) { error("must not run") }
         }
 
-        val test = object : TestBuddyJUnit(suite = needy) {}
-            .automatedCases()
-            .single()
+        val test = object : TestBuddyJUnit(suite = needy) {}.automatedCases().single()
 
         val skipped = assertFailsWith<TestAbortedException> { test.executable.execute() }
         assertEquals("Assumption failed: Skipped: it needs a chat model", skipped.message)

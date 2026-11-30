@@ -67,11 +67,7 @@ internal object ChatPreviewData {
                     )
                 )
             ),
-            ActionStep(
-                kind = ActionKind.ADD_TAG,
-                notes = listOf(AREPAS),
-                tag = "food"
-            )
+            ActionStep(kind = ActionKind.ADD_TAG, notes = listOf(AREPAS), tag = "food")
         )
     )
 
@@ -82,14 +78,8 @@ internal object ChatPreviewData {
             FoundNotes(
                 columns = listOf("rating"),
                 rows = listOf(
-                    FoundRow(
-                        note = RelativePath(value = "Books/Dune.md"),
-                        cells = listOf("5")
-                    ),
-                    FoundRow(
-                        note = RelativePath(value = "Books/Deep Work.md"),
-                        cells = listOf("4")
-                    )
+                    FoundRow(note = RelativePath(value = "Books/Dune.md"), cells = listOf("5")),
+                    FoundRow(note = RelativePath(value = "Books/Deep Work.md"), cells = listOf("4"))
                 )
             )
         )

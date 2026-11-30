@@ -32,10 +32,7 @@ class JetBrainsMarkdownLinkFinderTest {
 
         assertEquals(
             expected = "Reading list",
-            actual = markdown.substring(
-                startIndex = link.targetStart,
-                endIndex = link.targetEnd
-            )
+            actual = markdown.substring(startIndex = link.targetStart, endIndex = link.targetEnd)
         )
     }
 

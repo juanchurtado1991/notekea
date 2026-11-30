@@ -17,10 +17,7 @@ public object Breadcrumbs {
     private val timeFormat = DateTimeFormatter.ofPattern("HH:mm:ss")
 
     /** Keeps [step] (`Editor: OnSaveShortcut`) with the time, dropping the oldest once there are [MAX_STEPS]. */
-    public fun record(
-        step: String,
-        clock: Clock = Clock.systemDefaultZone()
-    ) {
+    public fun record(step: String, clock: Clock = Clock.systemDefaultZone()) {
         val time = LocalTime.now(clock).format(timeFormat)
 
         synchronized(steps) {
@@ -33,11 +30,7 @@ public object Breadcrumbs {
                 )
             } else {
                 steps.addLast(
-                    Step(
-                        time = time,
-                        name = step,
-                        count = 1
-                    )
+                    Step(time = time, name = step, count = 1)
                 )
             }
 

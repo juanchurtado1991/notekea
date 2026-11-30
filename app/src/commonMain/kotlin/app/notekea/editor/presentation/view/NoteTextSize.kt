@@ -66,12 +66,7 @@ private fun TextUnit.scaledBy(factor: Float): TextUnit = if (isSpecified) factor
 @Composable
 private fun NoteTextSizePreview() {
     NotekeaPreviewThemes {
-        NoteTextSize {
-            Text(
-                text = PREVIEW_TEXT,
-                style = MaterialTheme.typography.bodyLarge
-            )
-        }
+        NoteTextSize { Text(text = PREVIEW_TEXT, style = MaterialTheme.typography.bodyLarge) }
     }
 }
 

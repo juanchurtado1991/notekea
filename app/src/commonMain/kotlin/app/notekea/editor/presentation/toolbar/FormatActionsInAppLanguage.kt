@@ -48,10 +48,7 @@ fun formatActions(): FormatActions {
             placeholder = stringResource(resource = Res.string.format_italic_placeholder)
         ),
         headings = (1..3).map {
-            FormatAction.Heading(
-                level = it,
-                placeholder = headingPlaceholder
-            )
+            FormatAction.Heading(level = it, placeholder = headingPlaceholder)
         },
         webLink = FormatAction.WebLink(
             placeholder = stringResource(resource = Res.string.format_web_link_placeholder)
@@ -97,10 +94,7 @@ private fun calloutTitle(kind: CalloutKind): StringResource = when (kind) {
 private fun formatActionsPreview() {
     NotekeaPreviewThemes {
         Text(
-            text = formatActions()
-                .calloutTitles
-                .values
-                .joinToString()
+            text = formatActions().calloutTitles.values.joinToString()
         )
     }
 }

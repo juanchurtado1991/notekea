@@ -54,10 +54,7 @@ internal object CommittedVault {
         }
 
     /** The notes of [vault] written since [started], to read what a card's Do it put in it. */
-    fun writtenSince(
-        vault: File,
-        started: Long
-    ): String = vault
+    fun writtenSince(vault: File, started: Long): String = vault
         .walkTopDown()
         .filter {
             it.isFile &&

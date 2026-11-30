@@ -26,10 +26,7 @@ class HiddenSkippingFileTreeVisitor : FileTreeVisitor {
     ) {
         val root = vault ?: file.also { vault = it }
 
-        val isInHidden = isHiddenBelow(
-            root = root,
-            path = file
-        )
+        val isInHidden = isHiddenBelow(root = root, path = file)
 
         if (isInHidden) return
 
@@ -42,16 +39,11 @@ class HiddenSkippingFileTreeVisitor : FileTreeVisitor {
                 ): FileVisitResult {
                     if (dir != file && isHidden(path = dir)) return FileVisitResult.SKIP_SUBTREE
                     onDirectory.call(dir)
-
                     return FileVisitResult.CONTINUE
                 }
 
-                override fun visitFile(
-                    file: Path,
-                    attrs: BasicFileAttributes
-                ): FileVisitResult {
+                override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
                     if (!isHidden(path = file)) onFile.call(file)
-
                     return FileVisitResult.CONTINUE
                 }
 
@@ -64,10 +56,7 @@ class HiddenSkippingFileTreeVisitor : FileTreeVisitor {
     }
 
     // A folder created inside a hidden one is not watched either: every name between the vault and it is checked.
-    private fun isHiddenBelow(
-        root: Path,
-        path: Path
-    ): Boolean {
+    private fun isHiddenBelow(root: Path, path: Path): Boolean {
         if (path == root) return false
         if (!path.startsWith(root)) return isHidden(path = path)
 

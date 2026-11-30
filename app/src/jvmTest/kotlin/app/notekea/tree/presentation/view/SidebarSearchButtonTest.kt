@@ -41,10 +41,7 @@ class SidebarSearchButtonTest {
                 scene.render(nanoTime = 0L)
 
                 listOf(SEARCH_BUTTON, TREE_ROW).forEach { position ->
-                    scene.sendPointerEvent(
-                        eventType = PointerEventType.Press,
-                        position = position
-                    )
+                    scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
 
                     scene.sendPointerEvent(
                         eventType = PointerEventType.Release,
@@ -56,10 +53,7 @@ class SidebarSearchButtonTest {
             }
         }
 
-        assertEquals(
-            expected = 1,
-            actual = searches
-        )
+        assertEquals(expected = 1, actual = searches)
     }
 
     companion object {
@@ -67,13 +61,7 @@ class SidebarSearchButtonTest {
         private const val FRAME_NANOS = 16_000_000L
         private const val WINDOW_HEIGHT = 560
         private const val WINDOW_WIDTH = 1_100
-        private val SEARCH_BUTTON = Offset(
-            x = 30f,
-            y = 86f
-        )
-        private val TREE_ROW = Offset(
-            x = 190f,
-            y = 295f
-        )
+        private val SEARCH_BUTTON = Offset(x = 30f, y = 86f)
+        private val TREE_ROW = Offset(x = 190f, y = 295f)
     }
 }

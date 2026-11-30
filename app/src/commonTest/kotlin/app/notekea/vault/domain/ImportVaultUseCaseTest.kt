@@ -27,7 +27,6 @@ class ImportVaultUseCaseTest {
                 token: String?
             ): Outcome<Unit, VaultError> {
                 imports += listOf(vaultPath, remoteUrl, token)
-
                 return failure?.let { Outcome.Failure(error = it) } ?: Outcome.Success(value = Unit)
             }
         },

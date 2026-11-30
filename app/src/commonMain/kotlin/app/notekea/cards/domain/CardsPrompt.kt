@@ -27,15 +27,8 @@ object CardsPrompt {
             "different sentence."
 
     /** [text] is the note, or the part of it at [place] ("part 2 of 5") when it is cut into several. */
-    fun messages(
-        title: String,
-        text: String,
-        place: String? = null
-    ): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = INSTRUCTIONS
-        ),
+    fun messages(title: String, text: String, place: String? = null): List<ChatMessage> = listOf(
+        ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
         ChatMessage(
             role = ChatRole.USER,
             text = "Note \"$title\"${place?.let { ", $it" }.orEmpty()}:\n${text.take(n = MAX_NOTE_CHARS)}"

@@ -67,10 +67,7 @@ class RunTurnUseCase(
     private val turnEnd = TurnEnd(
         finalAnswer = AgentFinalAnswer(llmEngine = llmEngine),
         proposal = proposal,
-        review = ProposalReview(
-            llmEngine = llmEngine,
-            modelJson = modelJson
-        )
+        review = ProposalReview(llmEngine = llmEngine, modelJson = modelJson)
     )
 
     private val otherTargets = OtherTargets(
@@ -79,10 +76,7 @@ class RunTurnUseCase(
         vaultGuide = vaultGuide
     )
 
-    private val router = TurnRouter(
-        llmEngine = llmEngine,
-        modelJson = modelJson
-    )
+    private val router = TurnRouter(llmEngine = llmEngine, modelJson = modelJson)
 
     operator fun invoke(
         task: String,
@@ -127,10 +121,7 @@ class RunTurnUseCase(
         )
 
         val tools = StepRecall.toolsOf(
-            tools = toolsets.of(
-                kind = route.kind,
-                task = task
-            ),
+            tools = toolsets.of(kind = route.kind, task = task),
             memory = stepMemory
         )
 
@@ -139,11 +130,7 @@ class RunTurnUseCase(
         // A line the task matched is said as a step, so a wrong memory is seen the first time it matters.
         MemoryLines.matched(lines = memory).forEach {
             emit(
-                value = AgentStep.Moving(
-                    number = 0,
-                    move = MemoryLines.MOVE,
-                    target = it.text
-                )
+                value = AgentStep.Moving(number = 0, move = MemoryLines.MOVE, target = it.text)
             )
         }
 
@@ -210,12 +197,7 @@ class RunTurnUseCase(
             if (isStopped) return emit(value = turnEnd.unread(state) { emit(value = it) })
 
             // A conclusion from search results alone: the loop reads the note first, and the model works it out again.
-            val held = heldOf(
-                number = number,
-                call = call,
-                state = state,
-                tool = tool
-            )
+            val held = heldOf(number = number, call = call, state = state, tool = tool)
 
             when {
                 held != null -> state.found += held
@@ -235,12 +217,7 @@ class RunTurnUseCase(
                     state = state
                 )
 
-                else -> made(
-                    number = number,
-                    call = call,
-                    tool = tool,
-                    state = state
-                )
+                else -> made(number = number, call = call, tool = tool, state = state)
             }
 
             // New sources found on the web wait for the person, unless this turn already says which to read.
@@ -249,21 +226,14 @@ class RunTurnUseCase(
 
             if (web.isWaiting && !isApproved) {
                 return emit(
-                    value = AgentStep.SourcesFound(
-                        sources = web.found,
-                        omitted = web.omitted
-                    )
+                    value = AgentStep.SourcesFound(sources = web.found, omitted = web.omitted)
                 )
             }
         }
 
         // Held on the last step for the question it must ask: one call more, which may only ask it.
         val asked = if (UnsettledEnd.mustAsk(state = state)) {
-            callOf(
-                state,
-                left = 1,
-                isEnding = true
-            )
+            callOf(state, left = 1, isEnding = true)
         } else {
             null
         }
@@ -275,11 +245,7 @@ class RunTurnUseCase(
         val isAsked = asked?.name == AskUserTool.NAME && asking != null
 
         if (isAsked) {
-            return ended(
-                call = asked,
-                tool = asking,
-                state = state
-            )
+            return ended(call = asked, tool = asking, state = state)
         }
 
         emit(value = turnEnd.unread(state) { emit(value = it) })
@@ -293,22 +259,14 @@ class RunTurnUseCase(
         state: TurnState,
         tool: ChatTool?
     ): String? {
-        val first = UnreadConclusion.readOf(
-            call = call,
-            state = state
-        )
+        val first = UnreadConclusion.readOf(call = call, state = state)
 
         if (first != null) {
             made(number, first.call, first.tool, state)
-
             return first.told
         }
 
-        return TurnChecks.heldOf(
-            call = call,
-            state = state,
-            tool = tool
-        ) ?: otherTargets.heldOf(
+        return TurnChecks.heldOf(call = call, state = state, tool = tool) ?: otherTargets.heldOf(
             call = call,
             state = state
         )
@@ -326,17 +284,10 @@ class RunTurnUseCase(
         // Another call is made: a tool withheld for its refusal is offered again.
         state.withheld.clear()
 
-        val shared = SharedNames.of(
-            call = call,
-            state = state
-        )
+        val shared = SharedNames.of(call = call, state = state)
 
         emit(
-            value = AgentStep.Moving(
-                number = number,
-                move = call.name,
-                target = target
-            )
+            value = AgentStep.Moving(number = number, move = call.name, target = target)
         )
 
         val key = state.tools.keyOf(call, state.turn)
@@ -346,7 +297,6 @@ class RunTurnUseCase(
         // A shared name asked again counts as made again: the 4B appended to "Ideas" 29 times (the web's third run).
         if (shared != null) {
             state.found += if (isNew) shared else "(${call.name} $target $AGAIN $shared"
-
             return
         }
 
@@ -362,18 +312,13 @@ class RunTurnUseCase(
 
         if (!isNew) {
             state.found += StepRecall.againOf(key, state).takeUnless { isChange } ?: again
-
             return
         }
 
         val before = state.turn.work.changes
         state.foundAt[key] = state.found.size
 
-        state.found += StepRecall.resultOf(
-            call = call,
-            tool = tool,
-            state = state
-        )
+        state.found += StepRecall.resultOf(call = call, tool = tool, state = state)
 
         // A change not added (refused, or held back with a question) may be asked again as it was.
         // The code review of 2026-11-22: a change put in an earlier one's place left the proposal's
@@ -406,27 +351,11 @@ class RunTurnUseCase(
     ) = emit(value = turnEnd.stepOf(call, tool, state) { emit(value = it) })
 
     // The next call, asked again once with more room when it cannot be read; null when it cannot twice.
-    private suspend fun callOf(
-        state: TurnState,
-        left: Int,
-        isEnding: Boolean
-    ): ToolCall? {
-        val first = asked(
-            state = state,
-            left = left,
-            isEnding = isEnding,
-            tokens = CALL_TOKENS
-        )
-
+    private suspend fun callOf(state: TurnState, left: Int, isEnding: Boolean): ToolCall? {
+        val first = asked(state = state, left = left, isEnding = isEnding, tokens = CALL_TOKENS)
         if (first != null) return first
         state.found += LoopPrompt.UNREAD
-
-        return asked(
-            state = state,
-            left = left,
-            isEnding = isEnding,
-            tokens = RETRY_TOKENS
-        )
+        return asked(state = state, left = left, isEnding = isEnding, tokens = RETRY_TOKENS)
     }
 
     private suspend fun asked(
@@ -437,10 +366,7 @@ class RunTurnUseCase(
     ): ToolCall? {
         val fitted = StepRecall.shownOf(state = state)
 
-        val tools = OfferedTools.of(
-            state = state,
-            isEnding = isEnding
-        )
+        val tools = OfferedTools.of(state = state, isEnding = isEnding)
 
         val json = try {
             ReplyText.of(
@@ -461,7 +387,6 @@ class RunTurnUseCase(
             )
         } catch (failed: LlmException) {
             state.failures += failed.error
-
             return null
         }
 

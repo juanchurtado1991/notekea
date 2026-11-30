@@ -6,17 +6,11 @@ package app.notekea.core.notes.domain
  * Highlight ranges move with the text they cover; one whose characters were all removed is dropped.
  */
 class MarkdownLineStripper {
-    fun strip(
-        line: String,
-        ranges: List<IntRange>
-    ): PlainLine {
+    fun strip(line: String, ranges: List<IntRange>): PlainLine {
         val removed = BooleanArray(size = line.length)
         val code = BooleanArray(size = line.length)
 
-        removeLeadingMarker(
-            line = line,
-            removed = removed
-        )
+        removeLeadingMarker(line = line, removed = removed)
 
         INLINE_CODE.findAll(input = line).forEach { match ->
             val ticks = match.groupValues[1].length
@@ -34,11 +28,7 @@ class MarkdownLineStripper {
             )
         }
 
-        removeLinkSyntax(
-            line = line,
-            removed = removed,
-            code = code
-        )
+        removeLinkSyntax(line = line, removed = removed, code = code)
 
         listOf(PAIRED_EMPHASIS, SINGLE_EMPHASIS).forEach { pattern ->
             pattern
@@ -61,34 +51,18 @@ class MarkdownLineStripper {
                 }
         }
 
-        return plainLine(
-            line = line,
-            removed = removed,
-            ranges = ranges
-        )
+        return plainLine(line = line, removed = removed, ranges = ranges)
     }
 
-    private fun removeLeadingMarker(
-        line: String,
-        removed: BooleanArray
-    ) {
+    private fun removeLeadingMarker(line: String, removed: BooleanArray) {
         LEADING_MARKER
             .find(input = line)
             ?.range
-            ?.let {
-                remove(
-                    removed = removed,
-                    range = it
-                )
-            }
+            ?.let { remove(removed = removed, range = it) }
     }
 
     /** `[[target|alias]]` keeps the alias, `[[target]]` the target, `[text](address)` the text; embeds the same. */
-    private fun removeLinkSyntax(
-        line: String,
-        removed: BooleanArray,
-        code: BooleanArray
-    ) {
+    private fun removeLinkSyntax(line: String, removed: BooleanArray, code: BooleanArray) {
         WIKI_LINK
             .findAll(input = line)
             .filter {
@@ -129,21 +103,14 @@ class MarkdownLineStripper {
             }
     }
 
-    private fun remove(
-        removed: BooleanArray,
-        range: IntRange
-    ) {
+    private fun remove(removed: BooleanArray, range: IntRange) {
         range.forEach {
             if (it in removed.indices) removed[it] = true
         }
     }
 
     /** The kept characters, and each range moved to them (from its first kept character to its last). */
-    private fun plainLine(
-        line: String,
-        removed: BooleanArray,
-        ranges: List<IntRange>
-    ): PlainLine {
+    private fun plainLine(line: String, removed: BooleanArray, ranges: List<IntRange>): PlainLine {
         val newIndex = IntArray(size = line.length)
 
         val text = buildString {

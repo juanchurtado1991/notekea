@@ -86,12 +86,7 @@ class ChatAgentTest : ViewModelTestBase() {
         viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = request))
         viewModel.onIntent(intent = ChatIntent.OnSend)
         advanceUntilIdle()
-
-        return viewModel
-            .state
-            .value
-            .entries
-            .last()
+        return viewModel.state.value.entries.last()
     }
 
     @Test
@@ -149,10 +144,7 @@ class ChatAgentTest : ViewModelTestBase() {
             calls += """{"tool":"read","note":"Dune"}"""
             calls += """{"tool":"answer","text":"No dentist appointment was found in your notes."}"""
 
-            val entry = asked(
-                viewModel = started(),
-                request = "When is my dentist appointment?"
-            )
+            val entry = asked(viewModel = started(), request = "When is my dentist appointment?")
 
             assertEquals(
                 expected = listOf<Any?>(TurnOutcome.NOT_FOUND, ""),

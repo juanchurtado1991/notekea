@@ -25,19 +25,12 @@ import kotlin.test.assertTrue
 class EditorFindMarksScreenTest {
     @Test
     fun `a match in a block the cursor is not in is marked`() {
-        val matches = NoteSearch().matches(
-            text = BODY,
-            query = QUERY
-        )
+        val matches = NoteSearch().matches(text = BODY, query = QUERY)
 
         val plain = rows(find = null)
 
         val found = rows(
-            find = FindState(
-                query = QUERY,
-                matches = matches,
-                current = 0
-            )
+            find = FindState(query = QUERY, matches = matches, current = 0)
         )
 
         val changed = plain.indices.filter {
@@ -68,10 +61,7 @@ class EditorFindMarksScreenTest {
         val pixels = IntArray(size = WINDOW_WIDTH * WINDOW_HEIGHT)
 
         UiThread.run {
-            ImageComposeScene(
-                width = WINDOW_WIDTH,
-                height = WINDOW_HEIGHT
-            ) {
+            ImageComposeScene(width = WINDOW_WIDTH, height = WINDOW_HEIGHT) {
                 NotekeaTheme(darkTheme = false) {
                     EditorList(
                         state = EditorState(

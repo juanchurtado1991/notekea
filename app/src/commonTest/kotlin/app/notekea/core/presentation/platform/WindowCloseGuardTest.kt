@@ -30,16 +30,9 @@ class WindowCloseGuardTest {
     @Test
     fun `a stuck handler is given up after its timeout, so the window still closes`() = runTest {
         val ran = mutableListOf<String>()
-
         guard.register { ran += "after" }
-
         guard.register { awaitCancellation() }
-
         guard.beforeClose()
-
-        assertEquals(
-            expected = listOf("after"),
-            actual = ran
-        )
+        assertEquals(expected = listOf("after"), actual = ran)
     }
 }

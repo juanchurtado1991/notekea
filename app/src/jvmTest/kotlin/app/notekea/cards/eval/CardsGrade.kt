@@ -32,16 +32,9 @@ internal object CardsGrade {
      * or more are the note's. A question translated from the note shares few: "Was war ein Problem nach dem Lauf"
      * for an English note (a round of 2026-11-26).
      */
-    fun isWorded(
-        card: ProposedCard,
-        text: String
-    ): Boolean {
+    fun isWorded(card: ProposedCard, text: String): Boolean {
         val note = wordsOf(text = text)
-
-        val asked = wordsOf(text = card.question).filter {
-            it.length >= WORDED
-        }
-
+        val asked = wordsOf(text = card.question).filter { it.length >= WORDED }
         return asked.isEmpty() || asked.count { it in note } * 2 >= asked.size
     }
 
@@ -49,18 +42,12 @@ internal object CardsGrade {
      * Where [sentence] is in [text], from 0 to 1 by its start and end, compared without case, spaces or marks;
      * null when it is not in it.
      */
-    fun placeOf(
-        sentence: String,
-        text: String
-    ): ClosedFloatingPointRange<Double>? {
+    fun placeOf(sentence: String, text: String): ClosedFloatingPointRange<Double>? {
         val plainText = plain(text = text)
         val plainSentence = plain(text = sentence)
         val start = plainText.indexOf(string = plainSentence)
-
         if (plainSentence.isEmpty() || start < 0) return null
-
         val length = plainText.length.toDouble()
-
         return start / length..(start + plainSentence.length) / length
     }
 
@@ -73,9 +60,7 @@ internal object CardsGrade {
             .sortedBy { it.start }
             .forEach { place ->
                 val from = maxOf(place.start, end)
-
                 if (place.endInclusive > from) covered += place.endInclusive - from
-
                 end = maxOf(end, place.endInclusive)
             }
 
@@ -83,12 +68,8 @@ internal object CardsGrade {
     }
 
     /** Where in [text] its first [chars] characters end, from 0 to 1, as [placeOf] measures. */
-    fun cutOf(
-        text: String,
-        chars: Int
-    ): Double {
+    fun cutOf(text: String, chars: Int): Double {
         val whole = plain(text = text).length
-
         return if (whole == 0) 1.0 else plain(text = text.take(n = chars)).length / whole.toDouble()
     }
 
@@ -102,17 +83,12 @@ internal object CardsGrade {
 
     private fun figuresOf(text: String): Set<String> = FIGURE
         .findAll(
-            input = text.replace(
-                oldValue = ",",
-                newValue = ""
-            )
+            input = text.replace(oldValue = ",", newValue = "")
         )
         .map { it.value }
         .toSet()
 
-    private fun plain(text: String): String = text
-        .lowercase()
-        .filter { it.isLetterOrDigit() }
+    private fun plain(text: String): String = text.lowercase().filter { it.isLetterOrDigit() }
 
     private const val MIN_WORD = 3
     private const val WORDED = 4

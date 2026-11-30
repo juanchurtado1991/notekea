@@ -21,10 +21,7 @@ class SuiteRunnerTest {
         val seen = mutableListOf<String>()
 
         val suite = sampleSuite {
-            automated(
-                id = "A",
-                title = "Changes the note"
-            ) {
+            automated(id = "A", title = "Changes the note") {
                 val original = sampleData().resolve("notes/draft.txt")
                 val copied = Files.getLastModifiedTime(file(path = "notes/draft.txt")).toMillis()
                 seen += (copied == Files.getLastModifiedTime(original).toMillis()).toString()
@@ -37,17 +34,9 @@ class SuiteRunnerTest {
                     .writeText("A")
             }
 
-            automated(
-                id = "B",
-                title = "Sees the original"
-            ) {
+            automated(id = "B", title = "Sees the original") {
                 seen += file(path = "notes/draft.txt").readText()
-
-                seen += folders
-                    .appData
-                    .listDirectoryEntries()
-                    .size
-                    .toString()
+                seen += folders.appData.listDirectoryEntries().size.toString()
             }
         }
 
@@ -67,15 +56,8 @@ class SuiteRunnerTest {
     @Test
     fun `a failure does not stop the run and keeps a screenshot`() {
         val suite = sampleSuite {
-            automated(
-                id = "1.2-03",
-                title = "Fails"
-            ) { expectText(text = "Nowhere") }
-
-            automated(
-                id = "1.2-04",
-                title = "Passes"
-            ) { expectText(text = "Save later") }
+            automated(id = "1.2-03", title = "Fails") { expectText(text = "Nowhere") }
+            automated(id = "1.2-04", title = "Passes") { expectText(text = "Save later") }
         }
 
         val reported = mutableListOf<String>()
@@ -98,18 +80,8 @@ class SuiteRunnerTest {
             automated(
                 id = "W",
                 title = "Narrow",
-                window = WindowSize(
-                    width = 320,
-                    height = 480
-                )
-            ) {
-                width = ui
-                    .onRoot()
-                    .fetchSemanticsNode()
-                    .size
-                    .width
-                    .toFloat()
-            }
+                window = WindowSize(width = 320, height = 480)
+            ) { width = ui.onRoot().fetchSemanticsNode().size.width.toFloat() }
         }
 
         assertIs<CaseResult.Passed>(runner(suite = suite).run().single())
@@ -119,10 +91,7 @@ class SuiteRunnerTest {
     @Test
     fun `an unexpected error is reported with its type`() {
         val suite = sampleSuite {
-            automated(
-                id = "E",
-                title = "Throws"
-            ) { error("the disk is full") }
+            automated(id = "E", title = "Throws") { error("the disk is full") }
         }
 
         val failed = assertIs<CaseResult.Failed>(runner(suite = suite).run().single())
@@ -134,15 +103,8 @@ class SuiteRunnerTest {
         var stop = false
 
         val suite = sampleSuite {
-            automated(
-                id = "1",
-                title = "Runs"
-            ) { stop = true }
-
-            automated(
-                id = "2",
-                title = "Skipped"
-            ) { error("must not run") }
+            automated(id = "1", title = "Runs") { stop = true }
+            automated(id = "2", title = "Skipped") { error("must not run") }
         }
 
         val results = runner(suite = suite).run(shouldStop = { stop })

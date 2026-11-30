@@ -41,10 +41,7 @@ class RowFocusAndRolesScreenTest {
 
     @Test
     fun `an action row draws the focus border`() {
-        val pixel = edgePixelFocusedAt(
-            text = ACTION,
-            tabs = 1
-        ) {
+        val pixel = edgePixelFocusedAt(text = ACTION, tabs = 1) {
             NotekeaActionRow(
                 icon = NotekeaIcons.Find,
                 label = ACTION,
@@ -53,18 +50,12 @@ class RowFocusAndRolesScreenTest {
             )
         }
 
-        assertEquals(
-            expected = true,
-            actual = pixel
-        )
+        assertEquals(expected = true, actual = pixel)
     }
 
     @Test
     fun `an already linked row draws the focus border`() {
-        val pixel = edgePixelFocusedAt(
-            text = LINKED,
-            tabs = 2
-        ) {
+        val pixel = edgePixelFocusedAt(text = LINKED, tabs = 2) {
             RelatedList(
                 state = RelatedNotesState(
                     linked = listOf(RelativePath(value = "$LINKED.md")),
@@ -81,10 +72,7 @@ class RowFocusAndRolesScreenTest {
             )
         }
 
-        assertEquals(
-            expected = true,
-            actual = pixel
-        )
+        assertEquals(expected = true, actual = pixel)
     }
 
     @Test
@@ -92,11 +80,7 @@ class RowFocusAndRolesScreenTest {
         var buttons = 0
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     Column {
                         NotekeaTreeItem(
@@ -128,10 +112,7 @@ class RowFocusAndRolesScreenTest {
         }
 
         // The row, its chevron and the properties' title.
-        assertEquals(
-            expected = 3,
-            actual = buttons
-        )
+        assertEquals(expected = 3, actual = buttons)
     }
 
     @Test
@@ -140,17 +121,9 @@ class RowFocusAndRolesScreenTest {
 
         UiThread.run {
             listOf(true, false).forEach { checked ->
-                ImageComposeScene(
-                    width = WIDTH,
-                    height = HEIGHT,
-                    density = Density(density = 1f)
-                ) {
+                ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                     NotekeaTheme(darkTheme = false) {
-                        NotekeaCheckbox(
-                            checked = checked,
-                            onClick = {},
-                            label = ACTION
-                        )
+                        NotekeaCheckbox(checked = checked, onClick = {}, label = ACTION)
                     }
                 }.use { scene ->
                     settle(scene = scene)
@@ -181,16 +154,10 @@ class RowFocusAndRolesScreenTest {
         var isPrimary = false
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     val color = MaterialTheme.colorScheme.primary
-
                     SideEffect { primary = color }
-
                     content()
                 }
             }.use { scene ->
@@ -207,17 +174,12 @@ class RowFocusAndRolesScreenTest {
                         node
                             .config
                             .getOrNull(SemanticsProperties.Text)
-                            ?.any {
-                                it.text == text
-                            } == true
+                            ?.any { it.text == text } == true
                     }
                     .boundsInRoot
 
                 isPrimary = scene.pixelAt(
-                    position = Offset(
-                        x = 0f,
-                        y = row.center.y
-                    )
+                    position = Offset(x = 0f, y = row.center.y)
                 ) == primary.toArgb()
             }
         }

@@ -14,14 +14,10 @@ class AboutViewModel(
 
     override fun handleIntent(intent: AboutIntent) {
         when (intent) {
-            AboutIntent.OnCopyDiagnostics -> launchGuarded(onError = ::showUnexpectedError) {
-                clipboard.copy(text = getDiagnostics())
-
-                reduce {
-                    it.copy(
-                        isDiagnosticsCopied = true,
-                        hasCopyFailed = false
-                    )
+            AboutIntent.OnCopyDiagnostics -> {
+                launchGuarded(onError = ::showUnexpectedError) {
+                    clipboard.copy(text = getDiagnostics())
+                    reduce { it.copy(isDiagnosticsCopied = true, hasCopyFailed = false) }
                 }
             }
         }
@@ -29,13 +25,7 @@ class AboutViewModel(
 
     private fun showUnexpectedError(throwable: Throwable) {
         logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
-
-        reduce {
-            it.copy(
-                isDiagnosticsCopied = false,
-                hasCopyFailed = true
-            )
-        }
+        reduce { it.copy(isDiagnosticsCopied = false, hasCopyFailed = true) }
     }
 
     private companion object {

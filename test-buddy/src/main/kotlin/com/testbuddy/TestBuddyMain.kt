@@ -33,18 +33,9 @@ public fun testBuddyMain(
     folders.create()
     OutputCapture.start(file = folders.report.resolve(OUTPUT))
 
-    val session = ManagerSession(
-        suite = suite,
-        folders = folders
-    )
+    val session = ManagerSession(suite = suite, folders = folders)
 
-    runApp {
-        ManagerWindow(
-            suite = suite,
-            session = session,
-            folders = folders
-        )
-    }
+    runApp { ManagerWindow(suite = suite, session = session, folders = folders) }
 }
 
 private const val RUNS = "runs"

@@ -13,10 +13,7 @@ import java.nio.file.attribute.PosixFileAttributeView
  * saved note is as new as its last save. POSIX permissions are kept on Linux and macOS; Windows has none to keep.
  */
 class NioNoteFileAttributes : NoteFileAttributes {
-    override fun copy(
-        sourcePath: String,
-        targetPath: String
-    ) {
+    override fun copy(sourcePath: String, targetPath: String) {
         val source = Path.of(sourcePath)
         val target = Path.of(targetPath)
 

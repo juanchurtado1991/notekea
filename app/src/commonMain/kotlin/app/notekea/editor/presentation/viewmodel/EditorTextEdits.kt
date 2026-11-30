@@ -33,10 +33,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
      * saved as any edit and can be undone. Nothing happens when that character is no longer a task's state.
      */
     fun toggleTask(stateIndex: Int) {
-        val state = host
-            .buffer
-            .text
-            .getOrNull(index = stateIndex) ?: return
+        val state = host.buffer.text.getOrNull(index = stateIndex) ?: return
 
         if (state !in TASK_STATES) return
         val toggled = if (state == MarkdownSyntax.TASK_OPEN_STATE) DONE_STATE else OPEN_STATE
@@ -53,10 +50,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
     fun toggleTaskAtCursor() {
         if (host.state.value.notePath == null) return
 
-        val text = host
-            .buffer
-            .text
-            .toString()
+        val text = host.buffer.text.toString()
 
         taskFinder.taskAt(
             text = text,
@@ -73,26 +67,15 @@ internal class EditorTextEdits(private val host: EditorHost) {
         val selection = takePickerSelection()
 
         val edit = markdownFormatter.format(
-            text = host
-                .buffer
-                .text
-                .toString(),
+            text = host.buffer.text.toString(),
             selectionStart = selection.start,
             selectionEnd = selection.end,
             action = action
         )
 
         host.buffer.edit {
-            replace(
-                start = edit.start,
-                end = edit.end,
-                text = edit.replacement
-            )
-
-            this.selection = TextRange(
-                start = edit.selectionStart,
-                end = edit.selectionEnd
-            )
+            replace(start = edit.start, end = edit.end, text = edit.replacement)
+            this.selection = TextRange(start = edit.selectionStart, end = edit.selectionEnd)
         }
 
         host.emit(effect = EditorEffect.FocusText)
@@ -104,10 +87,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
         val selection = host.buffer.selection
 
         val edit = listEditing.edit(
-            text = host
-                .buffer
-                .text
-                .toString(),
+            text = host.buffer.text.toString(),
             selectionStart = selection.start,
             selectionEnd = selection.end,
             action = action
@@ -121,10 +101,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
         if (!host.state.value.isEditable) return
 
         val edit = tableEditing.edit(
-            text = host
-                .buffer
-                .text
-                .toString(),
+            text = host.buffer.text.toString(),
             cursor = host.buffer.selection.end,
             action = action
         ) ?: return
@@ -134,16 +111,8 @@ internal class EditorTextEdits(private val host: EditorHost) {
 
     private fun write(edit: TextEdit) {
         host.buffer.edit {
-            replace(
-                start = edit.start,
-                end = edit.end,
-                text = edit.replacement
-            )
-
-            selection = TextRange(
-                start = edit.selectionStart,
-                end = edit.selectionEnd
-            )
+            replace(start = edit.start, end = edit.end, text = edit.replacement)
+            selection = TextRange(start = edit.selectionStart, end = edit.selectionEnd)
         }
     }
 
@@ -193,10 +162,7 @@ internal class EditorTextEdits(private val host: EditorHost) {
         val selected = host
             .buffer
             .text
-            .substring(
-                startIndex = selection.min,
-                endIndex = selection.max
-            )
+            .substring(startIndex = selection.min, endIndex = selection.max)
             .trim()
 
         return selected.takeIf {

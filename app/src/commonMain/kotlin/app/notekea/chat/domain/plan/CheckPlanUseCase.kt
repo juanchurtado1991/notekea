@@ -15,10 +15,7 @@ class CheckPlanUseCase {
         notes: Collection<NoteEntry>,
         openNote: RelativePath?
     ): Outcome<List<ActionStep>, ActionProblem> {
-        val vault = VaultNames(
-            notes = notes,
-            openNote = openNote
-        )
+        val vault = VaultNames(notes = notes, openNote = openNote)
 
         val checked = steps.map { step ->
             when (val one = check(step = MovedInto.of(step = step), vault = vault)) {
@@ -30,18 +27,12 @@ class CheckPlanUseCase {
         return Outcome.Success(value = checked)
     }
 
-    private fun check(
-        step: PlannedStep,
-        vault: VaultNames
-    ): Outcome<ActionStep, ActionProblem> {
+    private fun check(step: PlannedStep, vault: VaultNames): Outcome<ActionStep, ActionProblem> {
         val missing = step.missing.firstOrNull()
 
         if (missing != null) {
             return Outcome.Failure(
-                error = ActionProblem.Missing(
-                    kind = step.kind,
-                    field = missing
-                )
+                error = ActionProblem.Missing(kind = step.kind, field = missing)
             )
         }
 
@@ -89,9 +80,6 @@ class CheckPlanUseCase {
             .trim()
             .trimStart('#')
             .trim()
-            .replace(
-                regex = SPACES,
-                replacement = "-"
-            )
+            .replace(regex = SPACES, replacement = "-")
     }
 }

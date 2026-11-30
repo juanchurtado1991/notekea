@@ -5,7 +5,5 @@ package app.notekea.core.notes.domain.sidepanel
  * notes and mentions) and Note info.
  */
 enum class SidePanelSection {
-    OUTLINE,
-    CONNECTIONS,
-    NOTE_INFO
+    OUTLINE, CONNECTIONS, NOTE_INFO
 }

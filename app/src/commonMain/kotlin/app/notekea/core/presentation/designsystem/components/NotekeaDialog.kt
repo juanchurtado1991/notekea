@@ -48,19 +48,9 @@ fun NotekeaDialog(
 
         Layout(
             contents = listOf(
+                { NotekeaDialogSurface(modifier = modifier, content = content) },
                 {
-                    NotekeaDialogSurface(
-                        modifier = modifier,
-                        content = content
-                    )
-                },
-                {
-                    side?.let {
-                        NotekeaDialogSurface(
-                            modifier = Modifier,
-                            content = it
-                        )
-                    }
+                    side?.let { NotekeaDialogSurface(modifier = Modifier, content = it) }
                 }
             )
         ) { (mains, sides), constraints ->
@@ -74,10 +64,7 @@ fun NotekeaDialog(
                     room >= MIN_SIDE_DP.dp.roundToPx()
                 }
                 ?.measure(
-                    constraints = Constraints.fixed(
-                        width = room,
-                        height = main.height
-                    )
+                    constraints = Constraints.fixed(width = room, height = main.height)
                 )
 
             val width = main.width + (
@@ -86,14 +73,8 @@ fun NotekeaDialog(
                 } ?: 0
                 )
 
-            layout(
-                width = width,
-                height = main.height
-            ) {
-                main.place(
-                    x = 0,
-                    y = 0
-                )
+            layout(width = width, height = main.height) {
+                main.place(x = 0, y = 0)
 
                 beside?.place(
                     x = main.width + gap,
@@ -106,10 +87,7 @@ fun NotekeaDialog(
 
 /** The dialog's card: the large shape, the surface color, a hairline and a shadow. */
 @Composable
-private fun NotekeaDialogSurface(
-    modifier: Modifier,
-    content: @Composable () -> Unit
-) {
+private fun NotekeaDialogSurface(modifier: Modifier, content: @Composable () -> Unit) {
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.large,
@@ -128,10 +106,7 @@ private fun NotekeaDialogSurface(
 private fun NotekeaDialogPreview() {
     NotekeaPreviewThemes {
         NotekeaDialogSurface(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             Box(modifier = Modifier.padding(all = NotekeaDimensions.SpacingXl)) {
                 Text(text = PREVIEW_TEXT)

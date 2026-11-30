@@ -102,10 +102,7 @@ internal fun ModelCard(
 }
 
 @Composable
-private fun ModelHeading(
-    row: ModelRow,
-    isRecommended: Boolean
-) {
+private fun ModelHeading(row: ModelRow, isRecommended: Boolean) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
@@ -116,10 +113,7 @@ private fun ModelHeading(
                 stringResource(resource = nameOf(size = row.size)),
                 row.name
             ),
-            style = MaterialTheme
-                .typography
-                .titleSmall
-                .copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurface
         )
 

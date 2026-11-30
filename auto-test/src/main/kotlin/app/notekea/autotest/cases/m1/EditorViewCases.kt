@@ -28,10 +28,7 @@ fun SuiteBuilder.editorViewCases() {
 }
 
 private fun SuiteBuilder.editLook() {
-    manual(
-        id = "1.5-08",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.5-08", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "La línea donde está el cursor muestra sus signos de Markdown")
 
@@ -55,15 +52,8 @@ private fun SuiteBuilder.editLook() {
 }
 
 private fun SuiteBuilder.findInNote() {
-    automated(
-        id = "1.5-09",
-        title = "Finding in a note"
-    ) {
-        openPlaygroundNote(
-            name = READ_MODE,
-            shownText = RAW_BOLD
-        )
-
+    automated(id = "1.5-09", title = "Finding in a note") {
+        openPlaygroundNote(name = READ_MODE, shownText = RAW_BOLD)
         press(shortcut = Mod + Key.F)
         type(text = "arepas")
         expectText(text = "1 of 2")
@@ -83,10 +73,7 @@ private fun SuiteBuilder.sourceAndBack() {
         id = "1.5-10",
         title = "Source shows the note as written, and its button draws it again"
     ) {
-        openPlaygroundNote(
-            name = READ_MODE,
-            shownText = RAW_BOLD
-        )
+        openPlaygroundNote(name = READ_MODE, shownText = RAW_BOLD)
 
         // A task drawn in a block the cursor is not in is a text of its own; as written it is part of the note's.
         expectText(text = DRAWN_TASK)
@@ -98,72 +85,44 @@ private fun SuiteBuilder.sourceAndBack() {
 }
 
 private fun SuiteBuilder.noteLinks() {
-    automated(
-        id = "1.5-11",
-        title = "Links open notes, make missing ones and open the web"
-    ) {
-        openPlaygroundNote(
-            name = READ_MODE,
-            shownText = RAW_BOLD
-        )
+    automated(id = "1.5-11", title = "Links open notes, make missing ones and open the web") {
+        openPlaygroundNote(name = READ_MODE, shownText = RAW_BOLD)
 
         // In the cursor's block the words are the editor's text, not links.
         cursorToNoteStart()
 
         clickWords(words = "Arepas")
 
-        expectText(
-            text = "2 cups pre-cooked white corn flour",
-            substring = true
-        )
+        expectText(text = "2 cups pre-cooked white corn flour", substring = true)
 
-        openNote(
-            name = READ_MODE,
-            shownText = "A finished task"
-        )
+        openNote(name = READ_MODE, shownText = "A finished task")
 
         clickWords(words = "the coffee")
 
-        expectText(
-            text = "Half strong coffee",
-            substring = true
-        )
+        expectText(text = "Half strong coffee", substring = true)
 
-        openNote(
-            name = READ_MODE,
-            shownText = "A finished task"
-        )
+        openNote(name = READ_MODE, shownText = "A finished task")
 
         clickWords(words = "A note that does not exist yet")
         expectFile(path = "$PLAYGROUND/A note that does not exist yet.md")
 
-        openNote(
-            name = READ_MODE,
-            shownText = "A finished task"
-        )
+        openNote(name = READ_MODE, shownText = "A finished task")
 
         clickWords(words = "in a new folder")
         expectFile(path = "$PLAYGROUND/Drafts/A note in a folder.md")
 
-        openNote(
-            name = READ_MODE,
-            shownText = "A finished task"
-        )
+        openNote(name = READ_MODE, shownText = "A finished task")
 
         clickWords(words = "Pasta e fagioli")
         expectText(text = "Pasta e fagioli")
 
-        openNote(
-            name = READ_MODE,
-            shownText = "A finished task"
-        )
+        openNote(name = READ_MODE, shownText = "A finished task")
 
         clickWords(words = "the web")
 
-        ui
-            .waitUntil(timeoutMillis = 10_000) {
-                "https://example.com" in notekea().uriHandler.opened
-            }
+        ui.waitUntil(timeoutMillis = 10_000) {
+            "https://example.com" in notekea().uriHandler.opened
+        }
 
         val codeLink = "not a link inside code"
 
@@ -177,10 +136,7 @@ private fun SuiteBuilder.noteLinks() {
 }
 
 private fun SuiteBuilder.readingLook() {
-    manual(
-        id = "1.5-12",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.5-12", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Cómo se lee una nota")
         steps(text = "$OPEN_READ_MODE\n3. Mira la nota sin hacer clic en su texto.")
@@ -194,10 +150,7 @@ private fun SuiteBuilder.readingLook() {
 }
 
 private fun SuiteBuilder.createdKept() {
-    manual(
-        id = "1.5-13",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.5-13", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
         title(text = "Guardar una nota conserva la fecha en que se creó")
 

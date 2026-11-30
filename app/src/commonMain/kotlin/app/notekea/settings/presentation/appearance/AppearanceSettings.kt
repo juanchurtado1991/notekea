@@ -88,12 +88,7 @@ fun AppearanceSettings(
                 {
                     NotekeaSpotlight(
                         shownAt = spotlight?.serialFor(place = SettingsPlace.APPEARANCE_MODE)
-                    ) {
-                        ModeChoice(
-                            mode = state.appearance.mode,
-                            onIntent = onIntent
-                        )
-                    }
+                    ) { ModeChoice(mode = state.appearance.mode, onIntent = onIntent) }
                 },
                 {
                     val shown = spotlight?.serialFor(place = SettingsPlace.APPEARANCE_REDUCE_MOTION)
@@ -114,12 +109,7 @@ fun AppearanceSettings(
         ) {
             NotekeaSettingsGroup(
                 rows = listOf(
-                    {
-                        ThemeChoice(
-                            theme = state.appearance.theme,
-                            onIntent = onIntent
-                        )
-                    },
+                    { ThemeChoice(theme = state.appearance.theme, onIntent = onIntent) },
                     {
                         val shown =
                             spotlight?.serialFor(place = SettingsPlace.APPEARANCE_SYSTEM_ACCENT)
@@ -140,10 +130,7 @@ fun AppearanceSettings(
 }
 
 @Composable
-private fun ModeChoice(
-    mode: ThemeMode,
-    onIntent: (AppearanceIntent) -> Unit
-) {
+private fun ModeChoice(mode: ThemeMode, onIntent: (AppearanceIntent) -> Unit) {
     NotekeaSettingsRow(label = stringResource(resource = Res.string.appearance_mode)) {
         NotekeaSegmentedControl(
             segments = listOf(
@@ -167,10 +154,7 @@ private fun ModeChoice(
 }
 
 @Composable
-private fun ReduceMotionChoice(
-    isOn: Boolean,
-    onIntent: (AppearanceIntent) -> Unit
-) {
+private fun ReduceMotionChoice(isOn: Boolean, onIntent: (AppearanceIntent) -> Unit) {
     val label = stringResource(resource = Res.string.appearance_reduce_motion)
 
     NotekeaSettingsSwitchRow(
@@ -182,10 +166,7 @@ private fun ReduceMotionChoice(
 }
 
 @Composable
-private fun SystemAccentChoice(
-    isOn: Boolean,
-    onIntent: (AppearanceIntent) -> Unit
-) {
+private fun SystemAccentChoice(isOn: Boolean, onIntent: (AppearanceIntent) -> Unit) {
     val label = stringResource(resource = Res.string.appearance_system_accent)
 
     NotekeaSettingsSwitchRow(
@@ -196,10 +177,7 @@ private fun SystemAccentChoice(
 }
 
 @Composable
-private fun ThemeChoice(
-    theme: ColorTheme,
-    onIntent: (AppearanceIntent) -> Unit
-) {
+private fun ThemeChoice(theme: ColorTheme, onIntent: (AppearanceIntent) -> Unit) {
     Column(
         modifier = Modifier.padding(all = NotekeaDimensions.SpacingM),
         verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
@@ -214,14 +192,8 @@ private fun ThemeChoice(
                     row.forEach { each ->
                         NotekeaThemeCard(
                             name = stringResource(resource = nameOf(theme = each)),
-                            light = ColorThemeSchemes.of(
-                                theme = each,
-                                darkTheme = false
-                            ),
-                            dark = ColorThemeSchemes.of(
-                                theme = each,
-                                darkTheme = true
-                            ),
+                            light = ColorThemeSchemes.of(theme = each, darkTheme = false),
+                            dark = ColorThemeSchemes.of(theme = each, darkTheme = true),
                             isSelected = each == theme,
                             onClick = { onIntent(AppearanceIntent.OnThemeChoose(theme = each)) }
                         )

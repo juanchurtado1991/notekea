@@ -49,10 +49,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
 
             assertEquals(
                 expected = "Intro\nOne\nTwo\n",
-                actual = viewModel
-                    .buffer
-                    .text
-                    .toString()
+                actual = viewModel.buffer.text.toString()
             )
 
             assertEquals(
@@ -76,10 +73,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
 
             assertEquals(
                 expected = "Intro\n\n![[Pasted image 20261026143005.png|1]]\n\nMore",
-                actual = viewModel
-                    .buffer
-                    .text
-                    .toString()
+                actual = viewModel.buffer.text.toString()
             )
 
             assertEquals(
@@ -109,17 +103,9 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
                     true
                 ),
                 actual = listOf(
-                    viewModel
-                        .buffer
-                        .text
-                        .toString(),
+                    viewModel.buffer.text.toString(),
                     fixture.youTube.fetched,
-                    viewModel
-                        .state
-                        .value
-                        .attachments
-                        .single()
-                        .image != null
+                    viewModel.state.value.attachments.single().image != null
                 )
             )
         }
@@ -133,10 +119,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
 
             assertEquals(
                 expected = "![[Pasted image 20261026143005.png|400]]\n\n",
-                actual = viewModel
-                    .buffer
-                    .text
-                    .toString()
+                actual = viewModel.buffer.text.toString()
             )
         }
 
@@ -151,10 +134,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
 
             assertEquals(
                 expected = "Intro" to NotesError.ClipboardToolMissing(tool = "wl-clipboard"),
-                actual = viewModel
-                    .buffer
-                    .text
-                    .toString() to viewModel.state.value.actionError
+                actual = viewModel.buffer.text.toString() to viewModel.state.value.actionError
             )
         }
 
@@ -179,10 +159,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
 
             assertEquals(
                 expected = "![[recipe.pdf]]\n![[plate.png|1]]\n\n![[recipe 1.pdf]]\n\n",
-                actual = viewModel
-                    .buffer
-                    .text
-                    .toString()
+                actual = viewModel.buffer.text.toString()
             )
         }
 
@@ -203,10 +180,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
 
             send(intent = EditorIntent.OnFilesDrop(paths = listOf(BIG_VIDEO)))
 
-            val attached = viewModel
-                .buffer
-                .text
-                .toString()
+            val attached = viewModel.buffer.text.toString()
 
             fixture.videos.steps = listOf(CompressStep.Failed(error = CompressError.Failed))
             send(intent = EditorIntent.OnFilesDrop(paths = listOf(BIG_VIDEO)))
@@ -223,10 +197,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
                     "![[trip.mp4]]\n\n",
                     listOf(SMALL_COPY),
                     CompressError.Failed,
-                    VideoCompression(
-                        name = "trip.mov",
-                        fraction = 0.1f
-                    ),
+                    VideoCompression(name = "trip.mov", fraction = 0.1f),
                     null,
                     "![[trip.mp4]]\n\n"
                 ),
@@ -236,10 +207,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
                     failed,
                     shown,
                     viewModel.state.value.videoCompression,
-                    viewModel
-                        .buffer
-                        .text
-                        .toString()
+                    viewModel.buffer.text.toString()
                 )
             )
         }
@@ -259,10 +227,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
             assertEquals(
                 expected = Triple(listOf(menu), NotesError.OpenFailed(path = menu.value), null),
                 actual = Triple(
-                    fixture
-                        .opener
-                        .opened
-                        .toList(),
+                    fixture.opener.opened.toList(),
                     error,
                     viewModel.state.value.actionError
                 )
@@ -293,10 +258,7 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
                     emptyList<RelativePath>()
                 ),
                 actual = effects.filterIsInstance<EditorEffect.OpenFile>() + listOf(
-                    fixture
-                        .opener
-                        .opened
-                        .toList()
+                    fixture.opener.opened.toList()
                 )
             )
         }
@@ -310,21 +272,13 @@ class EditorNewAttachmentsTest : EditorAttachmentsTestBase() {
 
             send(
                 intent = EditorIntent.OnAttachmentLocate(
-                    embed = viewModel
-                        .state
-                        .value
-                        .attachments
-                        .single()
-                        .embed
+                    embed = viewModel.state.value.attachments.single().embed
                 )
             )
 
             assertEquals(
                 expected = "Before ![[found.png|250]] after",
-                actual = viewModel
-                    .buffer
-                    .text
-                    .toString()
+                actual = viewModel.buffer.text.toString()
             )
         }
 }

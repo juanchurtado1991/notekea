@@ -27,15 +27,9 @@ class SmokeScenarios(
         Files.createDirectories(scratch.resolve("New Vault Location/My Notes"))
         Files.createDirectories(scratch.resolve("Locked Vault"))
 
-        copy(
-            from = "vaults/Personal Notes",
-            to = "Movable Vault"
-        )
+        copy(from = "vaults/Personal Notes", to = "Movable Vault")
 
-        copy(
-            from = "vaults/Personal Notes",
-            to = PLAYGROUND
-        )
+        copy(from = "vaults/Personal Notes", to = PLAYGROUND)
 
         datedRecipes()
 
@@ -46,37 +40,17 @@ class SmokeScenarios(
         scratch.resolve("Locked Vault/Locked note.md").writeText("# Locked note\n")
         EditorNotes.write(folder = playground.resolve(EDITOR))
 
-        EDITOR_NOTES.forEach {
-            copy(
-                from = "notes/$it",
-                to = "$PLAYGROUND/$EDITOR/$it"
-            )
-        }
+        EDITOR_NOTES.forEach { copy(from = "notes/$it", to = "$PLAYGROUND/$EDITOR/$it") }
 
-        copy(
-            from = "notes/embeds",
-            to = "$PLAYGROUND/$EDITOR/Embeds"
-        )
+        copy(from = "notes/embeds", to = "$PLAYGROUND/$EDITOR/Embeds")
 
-        copy(
-            from = "daily",
-            to = "Daily Vault"
-        )
+        copy(from = "daily", to = "Daily Vault")
 
-        copy(
-            from = "templates",
-            to = "Templates Vault"
-        )
+        copy(from = "templates", to = "Templates Vault")
 
-        copyContents(
-            from = "attachments",
-            to = "$PLAYGROUND/attachments"
-        )
+        copyContents(from = "attachments", to = "$PLAYGROUND/attachments")
 
-        copyContents(
-            from = "outside",
-            to = "Outside files"
-        )
+        copyContents(from = "outside", to = "Outside files")
     }
 
     /** `smoke.sh outside`: another app creates, edits and deletes a note of the Playground Vault. */
@@ -123,10 +97,7 @@ class SmokeScenarios(
         }
     }
 
-    private fun copy(
-        from: String,
-        to: String
-    ) {
+    private fun copy(from: String, to: String) {
         val target = scratch.resolve(to)
         Files.createDirectories(target.parent)
 
@@ -137,19 +108,11 @@ class SmokeScenarios(
         )
     }
 
-    private fun copyContents(
-        from: String,
-        to: String
-    ) {
+    private fun copyContents(from: String, to: String) {
         Files.createDirectories(scratch.resolve(to))
 
         Files.list(smokeData.resolve(from)).use { files ->
-            files.forEach {
-                copy(
-                    from = "$from/${it.fileName}",
-                    to = "$to/${it.fileName}"
-                )
-            }
+            files.forEach { copy(from = "$from/${it.fileName}", to = "$to/${it.fileName}") }
         }
     }
 

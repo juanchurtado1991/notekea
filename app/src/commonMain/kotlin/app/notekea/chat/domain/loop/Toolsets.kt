@@ -28,26 +28,19 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
      * The tools for [kind], and for a note written from the web ([WebAsked]) the web's tools to search, read and clip
      * as well: the router sends "research it and write a note" to the writing work, which has none of them.
      */
-    fun of(
-        kind: WorkKind,
-        task: String
-    ): ToolRegistry {
+    fun of(kind: WorkKind, task: String): ToolRegistry {
         val tools = byKind[kind] ?: byKind[WorkKind.ASK].orEmpty()
         val isWritten = kind == WorkKind.WRITE && WebAsked.isIn(task = task)
         if (!isWritten) return ToolRegistry(tools = tools)
 
         val names = tools.map { it.name }.toSet()
 
-        val web = byKind[WorkKind.WEB]
-            .orEmpty()
-            .filter {
-                it.name in WEB_TOOLS && it.name !in names
-            }
+        val web = byKind[WorkKind.WEB].orEmpty().filter {
+            it.name in WEB_TOOLS && it.name !in names
+        }
 
         // Before the ends, so the model meets them among the tools that look.
-        val (ends, looks) = tools.partition {
-            it.effect == ToolEffect.ENDS
-        }
+        val (ends, looks) = tools.partition { it.effect == ToolEffect.ENDS }
 
         return ToolRegistry(tools = (looks + web + ends).take(n = MOST_TOOLS))
     }

@@ -17,26 +17,11 @@ class RemoteAddressTest {
 
         assertEquals(
             expected = listOf(
-                RemoteAddress(
-                    url = "https://github.com/me/notes.git",
-                    secret = "ghp_secret"
-                ),
-                RemoteAddress(
-                    url = "https://github.com/me/notes.git",
-                    secret = "ghp_secret"
-                ),
-                RemoteAddress(
-                    url = "https://github.com/me/notes.git",
-                    secret = null
-                ),
-                RemoteAddress(
-                    url = "ssh://git@github.com/me/notes.git",
-                    secret = null
-                ),
-                RemoteAddress(
-                    url = "git@github.com:me/notes.git",
-                    secret = null
-                )
+                RemoteAddress(url = "https://github.com/me/notes.git", secret = "ghp_secret"),
+                RemoteAddress(url = "https://github.com/me/notes.git", secret = "ghp_secret"),
+                RemoteAddress(url = "https://github.com/me/notes.git", secret = null),
+                RemoteAddress(url = "ssh://git@github.com/me/notes.git", secret = null),
+                RemoteAddress(url = "git@github.com:me/notes.git", secret = null)
             ),
             actual = addresses.map { RemoteAddress.of(written = it) }
         )

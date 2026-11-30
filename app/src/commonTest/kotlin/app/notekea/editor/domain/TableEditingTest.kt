@@ -20,12 +20,7 @@ class TableEditingTest {
                 "| It^em | Qty |\n| --- | --: |\n| Corn | 3 |" to TableAction.ROW_ABOVE,
                 "$HEAD\n| Corn | 3^ |" to TableAction.ROW_BELOW,
                 "$HEAD\n| Corn | 3^ |" to TableAction.NEXT_ROW
-            ).map { (marked, action) ->
-                apply(
-                    marked = marked,
-                    action = action
-                )
-            }
+            ).map { (marked, action) -> apply(marked = marked, action = action) }
         )
     }
 
@@ -39,12 +34,7 @@ class TableEditingTest {
             actual = listOf(
                 "| It^em | Qty |\n| --- | --: |\n| Corn | 3 |" to TableAction.COLUMN_RIGHT,
                 "$HEAD\n| Corn | ^3 |" to TableAction.COLUMN_LEFT
-            ).map { (marked, action) ->
-                apply(
-                    marked = marked,
-                    action = action
-                )
-            }
+            ).map { (marked, action) -> apply(marked = marked, action = action) }
         )
     }
 
@@ -60,12 +50,7 @@ class TableEditingTest {
                 "$HEAD\n| Co^rn | 3 |" to TableAction.ALIGN_CENTER,
                 "$HEAD\n| Corn | ^3 |" to TableAction.ALIGN_LEFT,
                 "$HEAD\n| Corn | ^3 |" to TableAction.ALIGN_RIGHT
-            ).map { (marked, action) ->
-                apply(
-                    marked = marked,
-                    action = action
-                )
-            }
+            ).map { (marked, action) -> apply(marked = marked, action = action) }
         )
     }
 
@@ -87,12 +72,7 @@ class TableEditingTest {
                 "$HEAD\n| Corn | ^3 |" to TableAction.DELETE_COLUMN,
                 "Before\n\n| It^em |\n| --- |\n\nAfter" to TableAction.DELETE_ROW,
                 "| It^em |\n| --- |\n| Corn |" to TableAction.DELETE_COLUMN
-            ).map { (marked, action) ->
-                apply(
-                    marked = marked,
-                    action = action
-                )
-            }
+            ).map { (marked, action) -> apply(marked = marked, action = action) }
         )
     }
 
@@ -112,10 +92,7 @@ class TableEditingTest {
         assertEquals(
             expected = listOf("$HEAD\n\n^", "$HEAD\n\n^", "$HEAD\n\n^"),
             actual = listOf("| It^em | Qty |\n| --- | --: |", "$HEAD^\n", "$HEAD\n\n^").map {
-                apply(
-                    marked = it,
-                    action = TableAction.AFTER
-                )
+                apply(marked = it, action = TableAction.AFTER)
             }
         )
     }
@@ -128,28 +105,17 @@ class TableEditingTest {
                 "Plain ^text",
                 "| a | b |\n| --- | --- |\n| ^c |",
                 "$HEAD\n\nTe^xt under it"
-            ).map {
-                applyOrNull(
-                    marked = it,
-                    action = TableAction.ROW_BELOW
-                )
-            }
+            ).map { applyOrNull(marked = it, action = TableAction.ROW_BELOW) }
         )
     }
 
     private fun apply(
         marked: String,
         action: TableAction
-    ): String = applyOrNull(
-        marked = marked,
-        action = action
-    ) ?: error("No edit for $marked")
+    ): String = applyOrNull(marked = marked, action = action) ?: error("No edit for $marked")
 
     /** The text after [action] on [marked], where `^` is the cursor, written back the same way; null for no edit. */
-    private fun applyOrNull(
-        marked: String,
-        action: TableAction
-    ): String? {
+    private fun applyOrNull(marked: String, action: TableAction): String? {
         val cursor = marked.indexOf(char = CURSOR)
 
         val text = marked.replace(
@@ -157,11 +123,7 @@ class TableEditingTest {
             newValue = ""
         )
 
-        val edit = editing.edit(
-            text = text,
-            cursor = cursor,
-            action = action
-        ) ?: return null
+        val edit = editing.edit(text = text, cursor = cursor, action = action) ?: return null
 
         val result = text.replaceRange(
             startIndex = edit.start,
@@ -169,10 +131,7 @@ class TableEditingTest {
             replacement = edit.replacement
         )
 
-        return result.substring(
-            startIndex = 0,
-            endIndex = edit.selectionStart
-        ) + CURSOR +
+        return result.substring(startIndex = 0, endIndex = edit.selectionStart) + CURSOR +
             result.substring(startIndex = edit.selectionStart)
     }
 

@@ -29,10 +29,7 @@ class PdfBoxPagesTest {
         DocumentFixtures.pdf(file = File(vault, path.value))
 
         val count = (
-            pages.count(
-                vaultPath = vault.path,
-                path = path
-            ) as Outcome.Success
+            pages.count(vaultPath = vault.path, path = path) as Outcome.Success
             ).value
 
         val png = (
@@ -46,19 +43,9 @@ class PdfBoxPagesTest {
 
         val image = ImageIO.read(png.inputStream())
 
-        val onItsPage = pages.marks(
-            vault.path,
-            path,
-            page = 1,
-            passage = DocumentFixtures.SENTENCE
-        )
+        val onItsPage = pages.marks(vault.path, path, page = 1, passage = DocumentFixtures.SENTENCE)
 
-        val elsewhere = pages.marks(
-            vault.path,
-            path,
-            page = 0,
-            passage = DocumentFixtures.SENTENCE
-        )
+        val elsewhere = pages.marks(vault.path, path, page = 0, passage = DocumentFixtures.SENTENCE)
 
         val mark = onItsPage.single()
 
@@ -80,10 +67,7 @@ class PdfBoxPagesTest {
         runBlocking {
             DocumentFixtures.pdf(file = File(vault, path.value))
 
-            pages.count(
-                vaultPath = vault.path,
-                path = path
-            )
+            pages.count(vaultPath = vault.path, path = path)
 
             pages.release(vault.path, RelativePath(value = "Other.pdf"))
             val afterOther = settledOpen()
@@ -100,7 +84,6 @@ class PdfBoxPagesTest {
     // Whether the PDF is open once the release, done in the background, has run.
     private suspend fun settledOpen(): Boolean {
         delay(timeMillis = SETTLE_MILLIS)
-
         return pages.isOpen
     }
 

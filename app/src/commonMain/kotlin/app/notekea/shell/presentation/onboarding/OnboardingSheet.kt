@@ -73,9 +73,7 @@ internal fun OnboardingSheet(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(all = NotekeaDimensions.SpacingXl),
+        modifier = modifier.fillMaxSize().padding(all = NotekeaDimensions.SpacingXl),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
     ) {
@@ -190,11 +188,7 @@ private fun ColumnScope.AiStep(aiChoice: OnboardingAiChoice?) {
 }
 
 @Composable
-private fun Buttons(
-    step: OnboardingStep,
-    actions: OnboardingActions,
-    hasAi: Boolean
-) {
+private fun Buttons(step: OnboardingStep, actions: OnboardingActions, hasAi: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
@@ -247,25 +241,15 @@ private fun Buttons(
 }
 
 @Composable
-private fun TextButton(
-    text: String,
-    onClick: () -> Unit
-) {
-    NotekeaButton(
-        text = text,
-        onClick = onClick,
-        style = NotekeaButtonStyle.TEXT
-    )
+private fun TextButton(text: String, onClick: () -> Unit) {
+    NotekeaButton(text = text, onClick = onClick, style = NotekeaButtonStyle.TEXT)
 }
 
 @Composable
 private fun Title(text: String) {
     Text(
         text = text,
-        style = MaterialTheme
-            .typography
-            .titleLarge
-            .copy(fontWeight = FontWeight.SemiBold),
+        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center
     )
@@ -293,11 +277,7 @@ private fun StepIcon(icon: ImageVector) {
 
 // One promise of the welcome: an icon in the theme's color, a bold title and a line under it.
 @Composable
-private fun Feature(
-    icon: ImageVector,
-    title: String,
-    text: String
-) {
+private fun Feature(icon: ImageVector, title: String, text: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
@@ -313,10 +293,7 @@ private fun Feature(
         Column {
             Text(
                 text = title,
-                style = MaterialTheme
-                    .typography
-                    .bodyMedium
-                    .copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface
             )
 
@@ -331,18 +308,11 @@ private fun Feature(
 
 // A way to choose the notes, a row that acts on a click.
 @Composable
-private fun Choice(
-    icon: ImageVector,
-    label: String,
-    onClick: () -> Unit
-) {
+private fun Choice(icon: ImageVector, label: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(
-                role = Role.Button,
-                onClick = onClick
-            )
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(
                 horizontal = NotekeaDimensions.SpacingM,
                 vertical = NotekeaDimensions.SpacingS
@@ -380,10 +350,7 @@ private fun OnboardingSheetPreview() {
         OnboardingSheet(
             step = OnboardingStep.WELCOME,
             actions = OnboardingActions(),
-            aiChoice = OnboardingAiChoice(
-                name = PREVIEW_MODEL,
-                size = PREVIEW_SIZE
-            )
+            aiChoice = OnboardingAiChoice(name = PREVIEW_MODEL, size = PREVIEW_SIZE)
         )
     }
 }

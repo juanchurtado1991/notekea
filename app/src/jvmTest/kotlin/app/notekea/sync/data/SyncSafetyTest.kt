@@ -53,10 +53,7 @@ class SyncSafetyTest {
         val unreachable = File(folder, "Gone/Plan (mine).md")
 
         val isThrown = runCatching {
-            FreeFile.moveBeside(
-                file = copy,
-                wanted = unreachable
-            )
+            FreeFile.moveBeside(file = copy, wanted = unreachable)
         }.isFailure
 
         assertEquals(
@@ -99,17 +96,11 @@ class SyncSafetyTest {
 
                 val left = LargeFiles.leaveOut(
                     git = git,
-                    changed = git
-                        .status()
-                        .call()
-                        .untracked,
+                    changed = git.status().call().untracked,
                     maxBytes = LIMIT
                 )
 
-                left to git
-                    .status()
-                    .call()
-                    .untracked
+                left to git.status().call().untracked
             }
 
         assertEquals(
@@ -131,15 +122,9 @@ class SyncSafetyTest {
             .use { git ->
                 val film = File(folder, "Film.mp4").apply { writeBytes(ByteArray(size = BIG)) }
 
-                git
-                    .add()
-                    .addFilepattern("Film.mp4")
-                    .call()
+                git.add().addFilepattern("Film.mp4").call()
 
-                val pushed = git
-                    .commit()
-                    .setMessage("A film")
-                    .call()
+                val pushed = git.commit().setMessage("A film").call()
 
                 git
                     .repository
@@ -151,18 +136,12 @@ class SyncSafetyTest {
 
                 LargeFiles.leaveOut(
                     git = git,
-                    changed = git
-                        .status()
-                        .call()
-                        .modified,
+                    changed = git.status().call().modified,
                     maxBytes = LIMIT
                 )
             }
 
-        assertEquals(
-            expected = emptyList(),
-            actual = left
-        )
+        assertEquals(expected = emptyList(), actual = left)
     }
 
     // The code review of 2026-11-22: a note beside its conflict copy in `.trash` was a conflict
@@ -178,10 +157,7 @@ class SyncSafetyTest {
             File(folder, it).apply { parentFile.mkdirs() }.writeText("A note.")
         }
 
-        val repository = JGitRepository(
-            dispatchers = JvmAppDispatchers(),
-            clock = Clock.System
-        )
+        val repository = JGitRepository(dispatchers = JvmAppDispatchers(), clock = Clock.System)
 
         assertEquals(
             expected = listOf(RelativePath(value = "Plan.md")),

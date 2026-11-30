@@ -28,8 +28,5 @@ interface LlmEngine {
     suspend fun readiness(): Outcome<LlmModelInfo, LlmError>
 
     /** How well each of [texts] answers [query], in order: the reranker's scores, higher is better. */
-    suspend fun rerank(
-        query: String,
-        texts: List<String>
-    ): Outcome<List<Float>, LlmError>
+    suspend fun rerank(query: String, texts: List<String>): Outcome<List<Float>, LlmError>
 }

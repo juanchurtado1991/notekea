@@ -66,9 +66,7 @@ class WriteNoteSourcesTest {
             )
         )
 
-        work.drop {
-            it == "Budget 2026"
-        }
+        work.drop { it == "Budget 2026" }
 
         assertEquals(
             expected = listOf(listOf("Garden plan", "Budget 2026"), listOf("Garden plan")),

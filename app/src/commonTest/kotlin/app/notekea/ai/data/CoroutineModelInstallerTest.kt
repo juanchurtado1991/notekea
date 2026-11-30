@@ -30,10 +30,7 @@ class CoroutineModelInstallerTest {
     private val downloader = FakeModelDownloader(storage = storage)
     private val activeModelStore = FakeActiveModelStore()
     private val installer = CoroutineModelInstaller(
-        install = InstallModelUseCase(
-            storage = storage,
-            downloader = downloader
-        ),
+        install = InstallModelUseCase(storage = storage, downloader = downloader),
         catalogSource = FakeModelCatalogSource(),
         storage = storage,
         activeModelStore = activeModelStore,
@@ -52,12 +49,7 @@ class CoroutineModelInstallerTest {
     ) {
         installer.start(model = ModelCatalogs.medium)
         advanceUntilIdle()
-
-        assertEquals(
-            expected = ModelSize.MEDIUM,
-            actual = activeModelStore.kept.value
-        )
-
+        assertEquals(expected = ModelSize.MEDIUM, actual = activeModelStore.kept.value)
         assertNull(actual = installer.session.value)
     }
 
@@ -79,10 +71,7 @@ class CoroutineModelInstallerTest {
         assertEquals(
             expected = InstallSession(
                 size = ModelSize.SMALL,
-                progress = InstallProgress.Downloading(
-                    doneBytes = 50,
-                    totalBytes = 100
-                ),
+                progress = InstallProgress.Downloading(doneBytes = 50, totalBytes = 100),
                 isPaused = true
             ),
             actual = paused
@@ -93,10 +82,7 @@ class CoroutineModelInstallerTest {
             actual = downloader.calls
         )
 
-        assertEquals(
-            expected = ModelSize.SMALL,
-            actual = activeModelStore.kept.value
-        )
+        assertEquals(expected = ModelSize.SMALL, actual = activeModelStore.kept.value)
     }
 
     @Test
@@ -109,14 +95,8 @@ class CoroutineModelInstallerTest {
         advanceUntilIdle()
         installer.cancel()
         advanceUntilIdle()
-
         assertNull(actual = installer.session.value)
-
-        assertEquals(
-            expected = listOf("small.gguf"),
-            actual = storage.deleted
-        )
-
+        assertEquals(expected = listOf("small.gguf"), actual = storage.deleted)
         assertNull(actual = activeModelStore.kept.value)
     }
 
@@ -152,18 +132,12 @@ class CoroutineModelInstallerTest {
         advanceUntilIdle()
 
         assertEquals(
-            expected = InstallProgress.Downloading(
-                doneBytes = 90,
-                totalBytes = 140
-            ),
+            expected = InstallProgress.Downloading(doneBytes = 90, totalBytes = 140),
             actual = paused
         )
 
         assertEquals(
-            expected = InstallProgress.Downloading(
-                doneBytes = 115,
-                totalBytes = 140
-            ),
+            expected = InstallProgress.Downloading(doneBytes = 115, totalBytes = 140),
             actual = installer.session.value?.progress
         )
     }
@@ -190,14 +164,8 @@ class CoroutineModelInstallerTest {
                 actual = firstCancel
             )
 
-            assertEquals(
-                expected = listOf("small.gguf"),
-                actual = storage.deleted
-            )
+            assertEquals(expected = listOf("small.gguf"), actual = storage.deleted)
 
-            assertEquals(
-                expected = setOf("reranker.gguf"),
-                actual = storage.installed
-            )
+            assertEquals(expected = setOf("reranker.gguf"), actual = storage.installed)
         }
 }

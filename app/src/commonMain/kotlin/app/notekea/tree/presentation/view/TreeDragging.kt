@@ -46,10 +46,7 @@ internal fun Modifier.treeDrag(
         if (target != null) onDrop(row.path, target)
     }
 
-    fun move(
-        change: PointerInputChange,
-        amount: Offset
-    ) {
+    fun move(change: PointerInputChange, amount: Offset) {
         moved += amount
         val isDragging = drag.dragged == row.path
         val isStillAClick = !isDragging && moved.getDistance() < startDistance
@@ -66,19 +63,14 @@ internal fun Modifier.treeDrag(
 
         change.consume()
 
-        val over = list
-            .layoutInfo
-            .visibleItemsInfo
-            .firstOrNull {
-                drag.y >= it.offset && drag.y < it.offset + it.size
-            }
+        val over = list.layoutInfo.visibleItemsInfo.firstOrNull {
+            drag.y >= it.offset && drag.y < it.offset + it.size
+        }
 
         drag.target = TreeDrop.folderFor(
             dragged = row.path,
             over = over?.let { item ->
-                rows().firstOrNull {
-                    it.path.value == item.key
-                }
+                rows().firstOrNull { it.path.value == item.key }
             }
         )
     }
@@ -90,9 +82,7 @@ internal fun Modifier.treeDrag(
         start(offset = down.position)
 
         while (true) {
-            val change = awaitPointerEvent().changes.firstOrNull {
-                it.id == down.id
-            }
+            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
 
             // The pointer gone (the window lost it) drops nothing; the button let go drops where it is.
             if (change == null) {
@@ -116,7 +106,5 @@ internal fun Modifier.treeDrag(
 // Where [row] starts down the list; 0 when it is not on screen.
 private fun LazyListState.offsetOf(row: TreeRow): Int = layoutInfo
     .visibleItemsInfo
-    .firstOrNull {
-        it.key == row.path.value
-    }
+    .firstOrNull { it.key == row.path.value }
     ?.offset ?: 0

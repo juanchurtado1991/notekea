@@ -15,26 +15,15 @@ private const val PREVIEW_COUNT = "12"
 
 /** How many a folder holds, at the end of its row: [text] in the row's muted [color], as macOS's source list (2A). */
 @Composable
-internal fun TreeCount(
-    text: String,
-    color: Color
-) {
+internal fun TreeCount(text: String, color: Color) {
     Spacer(modifier = Modifier.width(width = NotekeaDimensions.SpacingS))
-
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
-        color = color
-    )
+    Text(text = text, style = MaterialTheme.typography.labelMedium, color = color)
 }
 
 @Preview
 @Composable
 private fun TreeCountPreview() {
     NotekeaPreviewThemes {
-        TreeCount(
-            text = PREVIEW_COUNT,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        TreeCount(text = PREVIEW_COUNT, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

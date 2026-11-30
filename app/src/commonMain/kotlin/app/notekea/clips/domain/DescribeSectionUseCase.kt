@@ -13,10 +13,7 @@ import app.notekea.core.llm.domain.ReplyText
  * Null without a model or when it fails: the question is asked without it.
  */
 class DescribeSectionUseCase(private val llmEngine: LlmEngine) {
-    suspend operator fun invoke(
-        links: SectionLinks,
-        language: String? = null
-    ): String? {
+    suspend operator fun invoke(links: SectionLinks, language: String? = null): String? {
         val listed = links.urls.joinToString(separator = "\n") { "- ${links.aboutOf(url = it)}" }
 
         val written = try {
@@ -32,18 +29,13 @@ class DescribeSectionUseCase(private val llmEngine: LlmEngine) {
                         text = "Pages under ${links.prefix}:\n$listed"
                     )
                 ),
-                options = GenerationOptions(
-                    maxTokens = MAX_TOKENS,
-                    temperature = 0f
-                )
+                options = GenerationOptions(maxTokens = MAX_TOKENS, temperature = 0f)
             )
         } catch (_: LlmException) {
             return null
         }
 
-        return written
-            .trim()
-            .takeIf { it.isNotEmpty() }
+        return written.trim().takeIf { it.isNotEmpty() }
     }
 
     private companion object {

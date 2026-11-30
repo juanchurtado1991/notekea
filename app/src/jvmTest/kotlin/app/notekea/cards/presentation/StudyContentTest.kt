@@ -51,10 +51,7 @@ class StudyContentTest {
             intents += intent
 
             if (intent is StudyIntent.OnChoose) {
-                state = state.copy(
-                    chosen = intent.index,
-                    isShown = true
-                )
+                state = state.copy(chosen = intent.index, isShown = true)
             }
         }
 
@@ -92,19 +89,11 @@ class StudyContentTest {
             )
 
             var state by mutableStateOf(
-                value = StudyState(
-                    isLoading = false,
-                    due = listOf(card)
-                )
+                value = StudyState(isLoading = false, due = listOf(card))
             )
 
             setContent {
-                NotekeaTheme(darkTheme = false) {
-                    StudyContent(
-                        state = state,
-                        onIntent = {}
-                    )
-                }
+                NotekeaTheme(darkTheme = false) { StudyContent(state = state, onIntent = {}) }
             }
 
             val hidden = onAllNodesWithText(text = "“The 28 tram climbs to Alfama.”")
@@ -119,10 +108,7 @@ class StudyContentTest {
             onNodeWithText(text = "Note changed").assertExists()
             onNodeWithText(text = "The note no longer says this. Check the card before you grade it.").assertExists()
 
-            assertEquals(
-                expected = 0,
-                actual = hidden
-            )
+            assertEquals(expected = 0, actual = hidden)
         }
 
     // Plan step 4, 2026-11-26: a hard card offers a new wording in its sentence's box, shown beside it, chosen or not.
@@ -134,11 +120,7 @@ class StudyContentTest {
                 line = 4,
                 question = "Which tram climbs to Alfama?",
                 answer = "Line 28",
-                due = CalendarDate(
-                    year = 2026,
-                    month = 11,
-                    day = 26
-                ),
+                due = CalendarDate(year = 2026, month = 11, day = 26),
                 interval = 1,
                 ease = 170,
                 source = "The 28 tram climbs to Alfama."
@@ -147,11 +129,7 @@ class StudyContentTest {
             val intents = mutableListOf<StudyIntent>()
 
             var state by mutableStateOf(
-                value = StudyState(
-                    isLoading = false,
-                    due = listOf(card),
-                    isShown = true
-                )
+                value = StudyState(isLoading = false, due = listOf(card), isShown = true)
             )
 
             setContent {

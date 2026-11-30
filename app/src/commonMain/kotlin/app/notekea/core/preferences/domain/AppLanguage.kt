@@ -7,8 +7,6 @@ enum class AppLanguage(val id: String) {
     SPANISH(id = "es");
 
     companion object {
-        fun fromId(id: String?): AppLanguage = entries.firstOrNull {
-            it.id == id
-        } ?: SYSTEM
+        fun fromId(id: String?): AppLanguage = entries.firstOrNull { it.id == id } ?: SYSTEM
     }
 }

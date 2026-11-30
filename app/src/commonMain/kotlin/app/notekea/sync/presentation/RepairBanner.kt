@@ -17,11 +17,7 @@ import org.jetbrains.compose.resources.stringResource
  * nothing syncs until it is repaired, and Repair opens the two ways to put it right ([onRepair]).
  */
 @Composable
-fun RepairBanner(
-    isShown: Boolean,
-    onRepair: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun RepairBanner(isShown: Boolean, onRepair: () -> Unit, modifier: Modifier = Modifier) {
     if (!isShown) return
 
     ErrorBanner(
@@ -40,10 +36,5 @@ fun RepairBanner(
 @Preview
 @Composable
 private fun RepairBannerPreview() {
-    NotekeaPreviewThemes {
-        RepairBanner(
-            isShown = true,
-            onRepair = {}
-        )
-    }
+    NotekeaPreviewThemes { RepairBanner(isShown = true, onRepair = {}) }
 }

@@ -60,10 +60,7 @@ internal fun RecentVaultRow(
         val supportingText = if (recentVault.isMissing) {
             stringResource(resource = Res.string.welcome_recent_missing)
         } else {
-            displayPath(
-                path = path,
-                platformConventions = platformConventions
-            )
+            displayPath(path = path, platformConventions = platformConventions)
         }
 
         NotekeaListItem(
@@ -74,11 +71,7 @@ internal fun RecentVaultRow(
             onClickLabel = stringResource(resource = Res.string.welcome_recent_open),
             trailingContent = {
                 if (recentVault.isMissing) {
-                    MissingVaultActions(
-                        enabled = enabled,
-                        onLocate = onLocate,
-                        onRemove = onRemove
-                    )
+                    MissingVaultActions(enabled = enabled, onLocate = onLocate, onRemove = onRemove)
                 } else {
                     Text(
                         text = elapsedTimeText(elapsed = recentVault.lastOpened),
@@ -122,11 +115,7 @@ private fun recentVaultMenu(
 }
 
 @Composable
-private fun MissingVaultActions(
-    enabled: Boolean,
-    onLocate: () -> Unit,
-    onRemove: () -> Unit
-) {
+private fun MissingVaultActions(enabled: Boolean, onLocate: () -> Unit, onRemove: () -> Unit) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
         verticalAlignment = Alignment.CenterVertically

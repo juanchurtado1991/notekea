@@ -32,10 +32,7 @@ internal class ReplyCache(
         messages: List<ChatMessage>,
         options: GenerationOptions
     ): Flow<String> = flow {
-        val key = keyOf(
-            messages = messages,
-            options = options
-        )
+        val key = keyOf(messages = messages, options = options)
 
         val file = folder.resolve(key)
 
@@ -46,10 +43,7 @@ internal class ReplyCache(
             val written = StringBuilder()
 
             engine
-                .generate(
-                    messages = messages,
-                    options = options
-                )
+                .generate(messages = messages, options = options)
                 .collect {
                     written.append(it)
                     emit(value = it)
@@ -78,20 +72,14 @@ internal class ReplyCache(
     }
 
     // Written beside and moved, so a task running side by side never reads half a reply.
-    private fun keep(
-        file: Path,
-        reply: String
-    ) {
+    private fun keep(file: Path, reply: String) {
         Files.createDirectories(folder)
         val draft = Files.createTempFile(folder, DRAFT, null)
         Files.writeString(draft, reply)
         Files.move(draft, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
     }
 
-    private fun keyOf(
-        messages: List<ChatMessage>,
-        options: GenerationOptions
-    ): String {
+    private fun keyOf(messages: List<ChatMessage>, options: GenerationOptions): String {
         val written = listOf(
             model,
             options.maxTokens,
@@ -110,9 +98,7 @@ internal class ReplyCache(
             digest.update(bytes)
         }
 
-        return digest
-            .digest()
-            .joinToString(separator = "") { BYTE.format(it) }
+        return digest.digest().joinToString(separator = "") { BYTE.format(it) }
     }
 
     companion object {
@@ -129,10 +115,7 @@ internal class ReplyCache(
          * [engine] with its replies kept in the folder of [PROPERTY], or [engine] itself when none is given. The
          * model is told by the file [modelPath] leads to and its length, as a file may stand under another's name.
          */
-        fun around(
-            engine: LlmEngine,
-            modelPath: String
-        ): LlmEngine {
+        fun around(engine: LlmEngine, modelPath: String): LlmEngine {
             val folder = System.getProperty(PROPERTY).orEmpty()
             val file = Path.of(modelPath)
             val isKept = folder.isNotEmpty() && Files.isRegularFile(file)

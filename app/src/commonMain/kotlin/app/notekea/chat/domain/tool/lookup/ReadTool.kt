@@ -28,19 +28,13 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
     override val arguments = listOf(
         ToolArgument(name = NOTE),
-        ToolArgument(
-            name = SECTION,
-            isRequired = false
-        )
+        ToolArgument(name = SECTION, isRequired = false)
     )
 
     override val effect = ToolEffect.READS
 
     // A note read is listed by its path in the vault ("Read Recipes/Arepas"), however the model named it.
-    override fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String {
+    override fun targetOf(call: ToolCall, context: ToolContext): String {
         val named = call.text(name = NOTE)
 
         // A section is another read: the same note read by two of its sections is not a call made twice.
@@ -53,10 +47,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         return (context.pathOf(name = named) ?: named) + section
     }
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val name = call.text(name = NOTE)
         val path = context.lookedNamed(name = name) ?: return missingOf(name, context)
 
@@ -77,7 +68,6 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         if (read.text.isBlank()) {
             context.reads.addEmpty(name = shown)
-
             return ToolResult(forModel = "read \"$shown\": $NO_TEXT$unread")
         }
 
@@ -89,11 +79,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         val isSection = section.isNotEmpty() && read.text.length > NOTE_CHARS
 
         if (isSection) {
-            return sectionOf(
-                text = read.text,
-                section = section,
-                shown = shown
-            )
+            return sectionOf(text = read.text, section = section, shown = shown)
         }
 
         val properties = NoteProperties.of(note = note).joinToString(separator = "") { "$it\n" }
@@ -104,11 +90,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         val more = if (read.text.length > NOTE_CHARS) {
             "\n(Its first $NOTE_CHARS of ${read.text.length} characters. A write_from_notes step that names " +
                 "this note reads all of it.)" +
-                LongNote.restOf(
-                    text = read.text,
-                    task = context.task,
-                    shown = NOTE_CHARS
-                )
+                LongNote.restOf(text = read.text, task = context.task, shown = NOTE_CHARS)
         } else {
             ""
         }
@@ -150,23 +132,14 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
         .orEmpty()
 
     // One part of a long note, by its heading, its subheadings with it; a heading the note lacks gets its headings.
-    private fun sectionOf(
-        text: String,
-        section: String,
-        shown: String
-    ): ToolResult {
+    private fun sectionOf(text: String, section: String, shown: String): ToolResult {
         val parts = TextOutline.of(text = text)
 
-        val part = TextOutline.find(
-            parts = parts,
-            section = section
-        )
+        val part = TextOutline.find(parts = parts, section = section)
 
         if (part == null) {
             val headings = parts
-                .filter {
-                    it.level > 0
-                }
+                .filter { it.level > 0 }
                 .joinToString { it.heading }
                 .ifEmpty { "none" }
 
@@ -190,13 +163,9 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
     }
 
     // Asked of a note or a folder, a note elsewhere is not read, and the model is told why.
-    private fun missingOf(
-        name: String,
-        context: ToolContext
-    ): ToolResult {
+    private fun missingOf(name: String, context: ToolContext): ToolResult {
         val isElsewhere = context.noteNamed(name = name) != null
         val why = if (isElsewhere) OUTSIDE else "no note of that name."
-
         return ToolResult(forModel = "read \"$name\": $why")
     }
 

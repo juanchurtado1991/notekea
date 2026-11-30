@@ -35,10 +35,7 @@ class ApplyTemplateUseCase(
             is Outcome.Success -> outcome.value
         }
 
-        val text = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = note
-        )
+        val text = noteContentStore.read(vaultPath = vaultPath, path = note)
             ?: return Outcome.Failure(error = NotesError.EntryMissing(path = note.value))
 
         val document = NoteDocument.fromText(text = text)
@@ -57,15 +54,8 @@ class ApplyTemplateUseCase(
             replacement = result.edit.replacement
         )
 
-        val content = document.copy(
-            header = result.header,
-            body = body
-        ).toText()
+        val content = document.copy(header = result.header, body = body).toText()
 
-        return noteContentStore.write(
-            vaultPath = vaultPath,
-            path = note,
-            content = content
-        )
+        return noteContentStore.write(vaultPath = vaultPath, path = note, content = content)
     }
 }

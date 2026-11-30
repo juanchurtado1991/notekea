@@ -19,18 +19,10 @@ class MemoryToolTest {
         notes = listOf("People/Laura Castro.md", "Clips/Tomato tips.md").map { entry(path = it) },
         task = task,
         openNote = null,
-        today = CalendarDate(
-            year = 2026,
-            month = 11,
-            day = 16
-        )
+        today = CalendarDate(year = 2026, month = 11, day = 16)
     )
 
-    private fun call(
-        tool: MemoryTool,
-        line: String,
-        section: String = ""
-    ) = ToolCall(
+    private fun call(tool: MemoryTool, line: String, section: String = "") = ToolCall(
         name = tool.name,
         arguments = mapOf(MemoryTool.LINE to line, MemoryTool.SECTION to section)
     )
@@ -53,10 +45,7 @@ class MemoryToolTest {
                         ActionField.VALUE to "2026-11-16, chat: you said"
                     )
                 ),
-                actual = context
-                    .work
-                    .changes
-                    .map { it.fields }
+                actual = context.work.changes.map { it.fields }
             )
         }
 
@@ -91,10 +80,7 @@ class MemoryToolTest {
 
             assertEquals(
                 expected = listOf(ActionKind.FORGET),
-                actual = context
-                    .work
-                    .changes
-                    .map { it.kind }
+                actual = context.work.changes.map { it.kind }
             )
         }
 }

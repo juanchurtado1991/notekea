@@ -36,10 +36,7 @@ class ProcessFileRevealerTest {
     @Test
     fun `an entry that is gone is reported without opening anything, and so is a vault that moved`() =
         runBlocking {
-            val linux = revealer(
-                operatingSystem = OperatingSystem.LINUX,
-                exitCodes = emptyList()
-            )
+            val linux = revealer(operatingSystem = OperatingSystem.LINUX, exitCodes = emptyList())
 
             val missingNote = linux.reveal(
                 vaultPath = vault.toString(),
@@ -61,10 +58,7 @@ class ProcessFileRevealerTest {
                 actual = listOf(missingNote, movedVault)
             )
 
-            assertEquals(
-                expected = emptyList(),
-                actual = commands
-            )
+            assertEquals(expected = emptyList(), actual = commands)
         }
 
     @Test
@@ -118,10 +112,7 @@ class ProcessFileRevealerTest {
     fun `linux asks the file manager over D-Bus with an escaped uri`() = runBlocking {
         val note = RelativePath(value = LOOSE_NOTE)
 
-        revealer(
-            operatingSystem = OperatingSystem.LINUX,
-            exitCodes = listOf(0)
-        ).reveal(
+        revealer(operatingSystem = OperatingSystem.LINUX, exitCodes = listOf(0)).reveal(
             vaultPath = vault.toString(),
             path = note
         )

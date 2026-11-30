@@ -14,10 +14,7 @@ import kotlin.test.assertEquals
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TokenRoomTest {
-    private val room = TokenRoom(
-        total = 16_384,
-        slots = 4
-    )
+    private val room = TokenRoom(total = 16_384, slots = 4)
 
     @Test
     fun `calls that together pass the context wait their turn, and none fails`() = runTest {
@@ -25,11 +22,10 @@ class TokenRoomTest {
         val longEnds = CompletableDeferred<Unit>()
 
         launch {
-            room
-                .withRoom(tokens = 11_000) {
-                    running += "long"
-                    longEnds.await()
-                }
+            room.withRoom(tokens = 11_000) {
+                running += "long"
+                longEnds.await()
+            }
         }
 
         launch {
@@ -60,13 +56,12 @@ class TokenRoomTest {
 
         repeat(times = 6) {
             launch {
-                room
-                    .withRoom(tokens = 100) {
-                        running++
-                        most = maxOf(most, running)
-                        gate.await()
-                        running--
-                    }
+                room.withRoom(tokens = 100) {
+                    running++
+                    most = maxOf(most, running)
+                    gate.await()
+                    running--
+                }
             }
         }
 

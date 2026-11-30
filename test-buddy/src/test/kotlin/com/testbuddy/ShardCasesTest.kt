@@ -6,17 +6,9 @@ import kotlin.test.assertFailsWith
 
 class ShardCasesTest {
     private val suite = sampleSuite {
-        (1..7).forEach {
-            automated(
-                id = "1.1-0$it",
-                title = "Case $it"
-            ) {}
-        }
+        (1..7).forEach { automated(id = "1.1-0$it", title = "Case $it") {} }
 
-        manual(
-            id = "1.2-01",
-            reason = ManualReason.EYES
-        ) {
+        manual(id = "1.2-01", reason = ManualReason.EYES) {
             title(text = "T")
             steps(text = "S")
             expected(text = "E")
@@ -25,12 +17,7 @@ class ShardCasesTest {
 
     @Test
     fun `the parts take turns, cover every case once and keep the manual cases in the first`() {
-        val parts = (0 until 3).map {
-            suite.shard(
-                index = it,
-                count = 3
-            )
-        }
+        val parts = (0 until 3).map { suite.shard(index = it, count = 3) }
 
         assertEquals(
             listOf(
@@ -72,18 +59,7 @@ class ShardCasesTest {
 
     @Test
     fun `a part that does not exist is refused`() {
-        assertFailsWith<IllegalArgumentException> {
-            suite.shard(
-                index = 3,
-                count = 3
-            )
-        }
-
-        assertFailsWith<IllegalArgumentException> {
-            suite.shard(
-                index = 0,
-                count = 0
-            )
-        }
+        assertFailsWith<IllegalArgumentException> { suite.shard(index = 3, count = 3) }
+        assertFailsWith<IllegalArgumentException> { suite.shard(index = 0, count = 0) }
     }
 }

@@ -123,10 +123,7 @@ private fun ThemedMarkdown(
 
     Markdown(
         imageTransformer = images,
-        markdownState = rememberMarkdownState(
-            content = content,
-            immediate = true
-        ),
+        markdownState = rememberMarkdownState(content = content, immediate = true),
         colors = markdownColor(
             text = colors.onSurface,
             codeBackground = colors.surfaceVariant,
@@ -181,10 +178,7 @@ private fun notekeaMarkdownTypography(isCompact: Boolean): MarkdownTypography {
         text = text,
         code = block,
         inlineCode = text.copy(fontFamily = code.fontFamily),
-        quote = text.copy(
-            fontStyle = FontStyle.Italic,
-            color = colors.onSurfaceVariant
-        ),
+        quote = text.copy(fontStyle = FontStyle.Italic, color = colors.onSurfaceVariant),
         paragraph = text,
         ordered = text,
         bullet = text,

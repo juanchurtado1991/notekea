@@ -29,10 +29,7 @@ class ChangeArgumentsTest {
         tool: ChangeTool = ChangeTools.setProperty
     ): String = tool
         .run(
-            call = ToolCall(
-                name = tool.name,
-                arguments = arguments
-            ),
+            call = ToolCall(name = tool.name, arguments = arguments),
             context = context
         )
         .forModel
@@ -58,10 +55,7 @@ class ChangeArgumentsTest {
 
             val call = ToolCall.of(fields = checkNotNull(value = fields))
 
-            ChangeTools.setProperty.run(
-                call = checkNotNull(value = call),
-                context = context
-            )
+            ChangeTools.setProperty.run(call = checkNotNull(value = call), context = context)
 
             val schema = ToolRegistry(tools = listOf(ChangeTools.setProperty)).schema()
 
@@ -159,10 +153,7 @@ class ChangeArgumentsTest {
                 expected = listOf<Any>(2, listOf(listOf("Home", "Projects/Trip to Lisbon"))),
                 actual = listOf(
                     keys.distinct().size,
-                    context
-                        .work
-                        .changes
-                        .map { it.notes }
+                    context.work.changes.map { it.notes }
                 )
             )
         }

@@ -38,21 +38,22 @@ fun WindowDialogsHost(
     }
 
     when (dialogs.shown) {
-        WindowDialog.ABOUT -> AboutDialog(
-            platformConventions = platformConventions,
-            onDismiss = onDismiss
-        )
+        WindowDialog.ABOUT -> {
+            AboutDialog(platformConventions = platformConventions, onDismiss = onDismiss)
+        }
 
-        WindowDialog.SETTINGS, WindowDialog.AI_MODEL, WindowDialog.SYNC -> SettingsDialog(
-            onDismiss = onDismiss,
-            platformConventions = platformConventions,
-            vaultPath = vaultPath,
-            aiModelSection = aiModelSection,
-            syncSection = syncSection,
-            initialSection = sectionOf(dialog = dialogs.shown)
-        )
+        WindowDialog.SETTINGS, WindowDialog.AI_MODEL, WindowDialog.SYNC -> {
+            SettingsDialog(
+                onDismiss = onDismiss,
+                platformConventions = platformConventions,
+                vaultPath = vaultPath,
+                aiModelSection = aiModelSection,
+                syncSection = syncSection,
+                initialSection = sectionOf(dialog = dialogs.shown)
+            )
+        }
 
-        null -> Unit
+        null -> {}
     }
 }
 

@@ -52,10 +52,7 @@ class RecentVaultUseCasesTest {
 
         assertEquals(
             expected = listOf(VaultFixture.NOTES, VaultFixture.WORK),
-            actual = fixture
-                .store
-                .recentVaults
-                .map { it.path }
+            actual = fixture.store.recentVaults.map { it.path }
         )
     }
 
@@ -76,10 +73,7 @@ class RecentVaultUseCasesTest {
 
         assertEquals(
             expected = listOf(VaultFixture.WORK),
-            actual = fixture
-                .store
-                .recentVaults
-                .map { it.path }
+            actual = fixture.store.recentVaults.map { it.path }
         )
     }
 
@@ -87,17 +81,11 @@ class RecentVaultUseCasesTest {
     fun `a failed locate keeps the old entry`() = runTest {
         fixture.store.recentVaults = listOf(fixture.recent(path = VaultFixture.ARCHIVE))
 
-        fixture.locateVault(
-            missingPath = VaultFixture.ARCHIVE,
-            newPath = VaultFixture.WORK
-        )
+        fixture.locateVault(missingPath = VaultFixture.ARCHIVE, newPath = VaultFixture.WORK)
 
         assertEquals(
             expected = listOf(VaultFixture.ARCHIVE),
-            actual = fixture
-                .store
-                .recentVaults
-                .map { it.path }
+            actual = fixture.store.recentVaults.map { it.path }
         )
     }
 
@@ -106,17 +94,11 @@ class RecentVaultUseCasesTest {
         fixture.addFolder(path = VaultFixture.NOTES)
         fixture.store.recentVaults = listOf(fixture.recent(path = VaultFixture.NOTES))
 
-        fixture.locateVault(
-            missingPath = VaultFixture.NOTES,
-            newPath = VaultFixture.NOTES
-        )
+        fixture.locateVault(missingPath = VaultFixture.NOTES, newPath = VaultFixture.NOTES)
 
         assertEquals(
             expected = listOf(VaultFixture.NOTES),
-            actual = fixture
-                .store
-                .recentVaults
-                .map { it.path }
+            actual = fixture.store.recentVaults.map { it.path }
         )
     }
 
@@ -134,9 +116,7 @@ class RecentVaultUseCasesTest {
     @Test
     fun `nothing is restored without recents or when the last folder is gone`() = runTest {
         assertNull(actual = fixture.restoreLastVault())
-
         fixture.store.recentVaults = listOf(fixture.recent(path = VaultFixture.ARCHIVE))
-
         assertNull(actual = fixture.restoreLastVault())
     }
 }

@@ -16,15 +16,9 @@ class DescribeVaultUseCase(private val llmEngine: LlmEngine) {
     ): Flow<AnswerStep> = streamedReply(
         llmEngine = llmEngine,
         messages = OverviewPrompt
-            .messages(
-                question = question,
-                notes = notes
-            )
+            .messages(question = question, notes = notes)
             .inLanguage(language = language),
-        options = GenerationOptions(
-            maxTokens = MAX_TOKENS,
-            temperature = 0f
-        )
+        options = GenerationOptions(maxTokens = MAX_TOKENS, temperature = 0f)
     )
 
     private companion object {

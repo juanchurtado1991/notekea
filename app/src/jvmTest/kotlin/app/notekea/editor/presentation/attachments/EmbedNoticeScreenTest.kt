@@ -32,11 +32,7 @@ class EmbedNoticeScreenTest {
         var texts = emptyList<String>()
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     Column {
                         listOf(nested, missing, noHeading, circular).forEach {
@@ -53,11 +49,10 @@ class EmbedNoticeScreenTest {
                 scene.clickText(text = CREATE) { scene.render(nanoTime = 0L) }
 
                 // The frames' titles say Open note too; the missing heading's button is the last one.
-                scene
-                    .clickText(
-                        text = OPEN_NOTE,
-                        occurrence = OPEN_NOTE_BUTTON
-                    ) { scene.render(nanoTime = 0L) }
+                scene.clickText(
+                    text = OPEN_NOTE,
+                    occurrence = OPEN_NOTE_BUTTON
+                ) { scene.render(nanoTime = 0L) }
             }
         }
 
@@ -77,16 +72,10 @@ class EmbedNoticeScreenTest {
         assertEquals(
             expected = listOf<EditorIntent>(
                 EditorIntent.OnLinkClick(
-                    link = ReadLink.Note(
-                        target = "Weekend menu",
-                        kind = LinkKind.WIKI
-                    )
+                    link = ReadLink.Note(target = "Weekend menu", kind = LinkKind.WIKI)
                 ),
                 EditorIntent.OnLinkClick(
-                    link = ReadLink.Note(
-                        target = "Recipes/Arepas",
-                        kind = LinkKind.WIKI
-                    )
+                    link = ReadLink.Note(target = "Recipes/Arepas", kind = LinkKind.WIKI)
                 )
             ),
             actual = intents
@@ -107,10 +96,7 @@ class EmbedNoticeScreenTest {
                 ),
                 kind = AttachmentKind.IMAGE,
                 path = RelativePath(value = "attachments/plate.png"),
-                image = ImageBitmap(
-                    width = PLATE_WIDTH,
-                    height = PLATE_HEIGHT
-                )
+                image = ImageBitmap(width = PLATE_WIDTH, height = PLATE_HEIGHT)
             ),
             note(
                 target = "Shelf",

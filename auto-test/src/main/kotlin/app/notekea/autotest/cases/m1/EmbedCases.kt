@@ -62,10 +62,7 @@ private fun SuiteBuilder.embedsInOrder() {
 
         scrollNoteTo(text = "Weekend menu")
 
-        expectText(
-            text = "see Pantry",
-            substring = true
-        )
+        expectText(text = "see Pantry", substring = true)
     }
 }
 
@@ -85,47 +82,31 @@ private fun SuiteBuilder.nestedEmbeds() {
         expectOrderInNote(texts = listOf("Loop A", "Loop B", CIRCULAR))
         scrollNoteTo(text = "Pantry")
 
-        ui
-            .waitUntil(timeoutMillis = 10_000) {
-                ui
-                    .onAllNodes(matcher = hasContentDescription(value = "Arepas plate.png"))
-                    .fetchSemanticsNodes()
-                    .isNotEmpty()
-            }
+        ui.waitUntil(timeoutMillis = 10_000) {
+            ui
+                .onAllNodes(matcher = hasContentDescription(value = "Arepas plate.png"))
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
 
-        expectNoText(
-            text = "place:",
-            substring = true
-        )
+        expectNoText(text = "place:", substring = true)
     }
 }
 
 private fun SuiteBuilder.blockEmbeds() {
-    automated(
-        id = "1.15-03",
-        title = "A block embed shows only that block, without its marker"
-    ) {
+    automated(id = "1.15-03", title = "A block embed shows only that block, without its marker") {
         openEmbeds()
         scrollNoteTo(text = "Soak the corn flour for ten minutes, then shape the dough into discs.")
         scrollNoteTo(text = "Buy fresh corn")
         scrollNoteTo(text = "Blocks › ^prices")
 
         listOf("Item", "Price", "Flour", "Cheese").forEach {
-            expectText(
-                text = it,
-                substring = true
-            )
+            expectText(text = it, substring = true)
         }
 
-        expectNoText(
-            text = "^dough",
-            substring = false
-        )
+        expectNoText(text = "^dough", substring = false)
 
-        expectNoText(
-            text = "Buy fresh corn ^corn",
-            substring = true
-        )
+        expectNoText(text = "Buy fresh corn ^corn", substring = true)
     }
 }
 
@@ -135,28 +116,13 @@ private fun SuiteBuilder.embedNotices() {
         title = "A notice opens the note, or creates the one that does not exist"
     ) {
         openEmbeds()
-
-        clickTextOnRowOf(
-            rowText = "Shopping basics › Dessert",
-            text = OPEN_NOTE
-        )
-
+        clickTextOnRowOf(rowText = "Shopping basics › Dessert", text = OPEN_NOTE)
         tab(name = "Shopping basics")
         backToEmbeds()
-
-        clickTextOnRowOf(
-            rowText = "Deep corner",
-            text = OPEN_NOTE
-        )
-
+        clickTextOnRowOf(rowText = "Deep corner", text = OPEN_NOTE)
         tab(name = "Deep corner")
         backToEmbeds()
-
-        clickTextOnRowOf(
-            rowText = "Weekend menu",
-            text = "Create note"
-        )
-
+        clickTextOnRowOf(rowText = "Weekend menu", text = "Create note")
         expectFile(path = "$PLAYGROUND/Weekend menu.md")
         tab(name = "Weekend menu")
         backToEmbeds()
@@ -175,10 +141,7 @@ private fun SuiteBuilder.embedsInEdit() {
         scrollNoteTo(text = "Shopping basics › Dairy")
         val field = noteText(part = EMBEDS_TEXT)
 
-        val text = field
-            .fetchSemanticsNode()
-            .config[SemanticsProperties.EditableText]
-            .text
+        val text = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
 
         field.clickWhenStill()
         field.performTextInputSelection(selection = TextRange(index = text.indexOf("![[Pantry]]")))
@@ -204,18 +167,11 @@ private fun CaseScope.backToEmbeds() {
 
 /** Opens Embeds practice with the cursor in its title, so every embed shows its frame. */
 private fun CaseScope.openEmbeds() {
-    openPlaygroundNote(
-        name = EMBEDS,
-        shownText = EMBEDS_TEXT
-    )
-
+    openPlaygroundNote(name = EMBEDS, shownText = EMBEDS_TEXT)
     cursorToNoteStart()
 }
 
-private fun CaseScope.clickTextOnRowOf(
-    rowText: String,
-    text: String
-) {
+private fun CaseScope.clickTextOnRowOf(rowText: String, text: String) {
     scrollNoteTo(text = rowText)
 
     onRowOf(
@@ -270,20 +226,16 @@ private fun CaseScope.scrollNoteTo(text: String) {
 }
 
 /** One pass down the note from its top; at each step [text] has [stepMillis] to show. False if it never does. */
-private fun CaseScope.scrollPassTo(
-    text: String,
-    stepMillis: Long
-): Boolean {
+private fun CaseScope.scrollPassTo(text: String, stepMillis: Long): Boolean {
     val column = noteColumn()
     column.performSemanticsAction(key = SemanticsActions.ScrollBy) { it(0f, -SCROLL_TOP) }
 
     repeat(times = MAX_SCREENS) {
         if (stepMillis > 0) {
             runCatching {
-                ui
-                    .waitUntil(timeoutMillis = stepMillis) {
-                        firstShownTop(text = text) != null
-                    }
+                ui.waitUntil(timeoutMillis = stepMillis) {
+                    firstShownTop(text = text) != null
+                }
             }
         }
 
@@ -291,18 +243,14 @@ private fun CaseScope.scrollPassTo(
 
         if (top != null) {
             // Near the column's top, so what follows it (a frame's buttons) is on screen too.
-            val columnTop = column
-                .fetchSemanticsNode()
-                .boundsInRoot
-                .top
+            val columnTop = column.fetchSemanticsNode().boundsInRoot.top
 
-            column
-                .performSemanticsAction(key = SemanticsActions.ScrollBy) {
-                    it(
-                        0f,
-                        top - columnTop - TOP_MARGIN
-                    )
-                }
+            column.performSemanticsAction(key = SemanticsActions.ScrollBy) {
+                it(
+                    0f,
+                    top - columnTop - TOP_MARGIN
+                )
+            }
 
             ui.waitForIdle()
 
@@ -325,12 +273,7 @@ private fun CaseScope.firstShownTop(text: String): Float? {
             nodes[it]
         }
         .filter { it.isShown() }
-        .minOfOrNull {
-            it
-                .fetchSemanticsNode()
-                .boundsInRoot
-                .top
-        }
+        .minOfOrNull { it.fetchSemanticsNode().boundsInRoot.top }
 }
 
 private val hasVerticalScroll = SemanticsMatcher.keyIsDefined(

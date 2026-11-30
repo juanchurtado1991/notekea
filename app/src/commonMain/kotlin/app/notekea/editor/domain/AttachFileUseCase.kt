@@ -41,13 +41,16 @@ class AttachFileUseCase(
             .folderFor(note = note)
 
         val sourceName = when (source) {
-            is AttachmentSource.Content -> source.name
+            is AttachmentSource.Content -> {
+                source.name
+            }
 
-            is AttachmentSource.File ->
+            is AttachmentSource.File -> {
                 source
                     .absolutePath
                     .substringAfterLast(delimiter = RelativePath.SEPARATOR)
                     .substringAfterLast(delimiter = WINDOWS_SEPARATOR)
+            }
         }
 
         val name = linkable(name = sourceName)
@@ -62,17 +65,17 @@ class AttachFileUseCase(
             )
         ) { path ->
             when (source) {
-                is AttachmentSource.Content -> attachmentStore.write(
-                    vaultPath = vaultPath,
-                    path = path,
-                    bytes = source.bytes
-                )
+                is AttachmentSource.Content -> {
+                    attachmentStore.write(vaultPath = vaultPath, path = path, bytes = source.bytes)
+                }
 
-                is AttachmentSource.File -> attachmentStore.copy(
-                    vaultPath = vaultPath,
-                    absolutePath = source.absolutePath,
-                    path = path
-                )
+                is AttachmentSource.File -> {
+                    attachmentStore.copy(
+                        vaultPath = vaultPath,
+                        absolutePath = source.absolutePath,
+                        path = path
+                    )
+                }
             }
         }
     }
@@ -82,22 +85,10 @@ class AttachFileUseCase(
      * ended the embed) and `#`, `^` and `|`, which start a heading, a block or a size, become spaces.
      */
     private fun linkable(name: String): String = name
-        .replace(
-            oldChar = '[',
-            newChar = '('
-        )
-        .replace(
-            oldChar = ']',
-            newChar = ')'
-        )
-        .replace(
-            regex = LINK_BREAKERS,
-            replacement = " "
-        )
-        .replace(
-            regex = SPACES,
-            replacement = " "
-        )
+        .replace(oldChar = '[', newChar = '(')
+        .replace(oldChar = ']', newChar = ')')
+        .replace(regex = LINK_BREAKERS, replacement = " ")
+        .replace(regex = SPACES, replacement = " ")
         .trim()
 
     /** A screenshot or copied image as Obsidian names it when pasted. */

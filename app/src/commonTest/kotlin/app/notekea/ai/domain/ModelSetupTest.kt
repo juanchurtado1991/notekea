@@ -23,28 +23,11 @@ class ModelSetupTest {
         assertEquals(
             expected = listOf(true to 4, false to 2, false to 1, true to 4, false to 1),
             actual = listOf(
-                setup(
-                    memoryGb = 16,
-                    videoMemoryGb = 8
-                ),
-                setup(
-                    memoryGb = 32,
-                    videoMemoryGb = 2
-                ),
-                setup(
-                    memoryGb = 8,
-                    videoMemoryGb = null
-                ),
-                setup(
-                    memoryGb = 16,
-                    videoMemoryGb = null,
-                    sharesMemoryWithGpu = true
-                ),
-                setup(
-                    memoryGb = 4,
-                    videoMemoryGb = null,
-                    sharesMemoryWithGpu = true
-                )
+                setup(memoryGb = 16, videoMemoryGb = 8),
+                setup(memoryGb = 32, videoMemoryGb = 2),
+                setup(memoryGb = 8, videoMemoryGb = null),
+                setup(memoryGb = 16, videoMemoryGb = null, sharesMemoryWithGpu = true),
+                setup(memoryGb = 4, videoMemoryGb = null, sharesMemoryWithGpu = true)
             ).map {
                 it.onGpu to it.slots
             }
@@ -57,10 +40,7 @@ class ModelSetupTest {
         sharesMemoryWithGpu: Boolean = false
     ): ModelSetup = ModelSetup.of(
         model = medium,
-        hardware = Hardware(
-            memoryGb = memoryGb,
-            videoMemoryGb = videoMemoryGb
-        ),
+        hardware = Hardware(memoryGb = memoryGb, videoMemoryGb = videoMemoryGb),
         sharesMemoryWithGpu = sharesMemoryWithGpu,
         modelPath = "m.gguf",
         rerankerPath = "r.gguf"

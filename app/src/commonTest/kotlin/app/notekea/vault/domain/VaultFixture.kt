@@ -43,15 +43,9 @@ class VaultFixture {
         openVault = openVault
     )
 
-    val restoreLastVault = RestoreLastVaultUseCase(
-        recentVaultsStore = store,
-        openVault = openVault
-    )
+    val restoreLastVault = RestoreLastVaultUseCase(recentVaultsStore = store, openVault = openVault)
 
-    fun addFolder(
-        path: String,
-        access: FolderAccess = FolderAccess.AVAILABLE
-    ) {
+    fun addFolder(path: String, access: FolderAccess = FolderAccess.AVAILABLE) {
         fileSystem.folders[path] = access
     }
 

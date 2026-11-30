@@ -13,21 +13,14 @@ class RobustClipTest {
     private fun fetcher(pages: Map<String, String>) = PageFetcher { url ->
         pages[url]?.let {
             Outcome.Success(
-                value = FetchedPage(
-                    url = url,
-                    html = it
-                )
+                value = FetchedPage(url = url, html = it)
             )
         }
             ?: Outcome.Failure(error = ClipError.Refused(status = 404))
     }
 
-    private suspend fun found(
-        url: String,
-        html: String
-    ): List<String> {
+    private suspend fun found(url: String, html: String): List<String> {
         val section = FindSectionUseCase(fetcher = fetcher(mapOf(url to html)))(url = url)
-
         return (section as Outcome.Success).value.urls
     }
 
@@ -41,10 +34,7 @@ class RobustClipTest {
 
             assertEquals(
                 expected = listOf("https://x.com/docs/a", "https://x.com/docs/c", "https://x.com/docs/d"),
-                actual = found(
-                    url = "https://x.com/docs/",
-                    html = html
-                )
+                actual = found(url = "https://x.com/docs/", html = html)
             )
         }
 
@@ -60,14 +50,8 @@ class RobustClipTest {
                 (1..80).joinToString(separator = "") { "<a href=\"/docs/handbook/page-$it.html\">P</a>" }
 
             val counts = listOf(
-                found(
-                    url = "https://x.org/wiki/Arepa",
-                    html = wiki
-                ).size,
-                found(
-                    url = "https://x.org/docs/handbook/intro.html",
-                    html = handbook
-                ).size,
+                found(url = "https://x.org/wiki/Arepa", html = wiki).size,
+                found(url = "https://x.org/docs/handbook/intro.html", html = handbook).size,
                 found(
                     url = "https://x.org/wiki/Arepa",
                     html = "<a href=\"/wiki/Help:Contents\">Help</a><a href=\"/wiki/Corn\">Corn</a>"

@@ -35,36 +35,20 @@ class JGitRepository(
         vaultPath: String,
         remoteUrl: String,
         token: String?
-    ): Outcome<PullResult, SyncError> = git(
-        vaultPath = vaultPath,
-        isCreated = true
-    ) { git ->
+    ): Outcome<PullResult, SyncError> = git(vaultPath = vaultPath, isCreated = true) { git ->
         refuseUnfinished(git = git)
 
-        git
-            .repository
-            .config
-            .apply {
-                setString(REMOTE, ORIGIN, URL, remoteUrl)
-                setString(REMOTE, ORIGIN, FETCH, "+refs/heads/*:refs/remotes/origin/*")
-                save()
-            }
+        git.repository.config.apply {
+            setString(REMOTE, ORIGIN, URL, remoteUrl)
+            setString(REMOTE, ORIGIN, FETCH, "+refs/heads/*:refs/remotes/origin/*")
+            save()
+        }
 
-        commitIn(
-            git = git,
-            message = FIRST_MESSAGE
-        )
+        commitIn(git = git, message = FIRST_MESSAGE)
 
-        val pulled = pullIn(
-            git = git,
-            token = token,
-            isFirst = true
-        )
+        val pulled = pullIn(git = git, token = token, isFirst = true)
 
-        pushIn(
-            git = git,
-            token = token
-        )
+        pushIn(git = git, token = token)
 
         pulled
     }
@@ -73,32 +57,20 @@ class JGitRepository(
         vaultPath: String,
         message: String
     ): Outcome<Boolean, SyncError> = git(vaultPath = vaultPath) {
-        commitIn(
-            git = it,
-            message = message
-        )
+        commitIn(git = it, message = message)
     }
 
     override suspend fun pull(
         vaultPath: String,
         token: String?
     ): Outcome<PullResult, SyncError> = git(vaultPath = vaultPath) {
-        pullIn(
-            git = it,
-            token = token,
-            isFirst = false
-        )
+        pullIn(git = it, token = token, isFirst = false)
     }
 
     override suspend fun push(
         vaultPath: String,
         token: String?
-    ): Outcome<Unit, SyncError> = git(vaultPath = vaultPath) {
-        pushIn(
-            git = it,
-            token = token
-        )
-    }
+    ): Outcome<Unit, SyncError> = git(vaultPath = vaultPath) { pushIn(git = it, token = token) }
 
     override suspend fun leftOut(vaultPath: String): List<RelativePath> =
         withContext(context = dispatchers.io) {
@@ -164,9 +136,13 @@ class JGitRepository(
         val original = File(vaultPath, note.value).toPath()
 
         when (choice) {
-            ConflictChoice.MINE -> Files.move(copy, original, StandardCopyOption.REPLACE_EXISTING)
+            ConflictChoice.MINE -> {
+                Files.move(copy, original, StandardCopyOption.REPLACE_EXISTING)
+            }
 
-            ConflictChoice.THEIRS -> Files.delete(copy)
+            ConflictChoice.THEIRS -> {
+                Files.delete(copy)
+            }
 
             ConflictChoice.BOTH -> {
                 // "Note (mine).md" may be there from an earlier conflict: a free name, never a failure.
@@ -179,10 +155,7 @@ class JGitRepository(
             }
         }
 
-        commitIn(
-            git = git,
-            message = "$RESOLVED_MESSAGE ${note.nameWithoutExtension}"
-        ).let { }
+        commitIn(git = git, message = "$RESOLVED_MESSAGE ${note.nameWithoutExtension}").let { }
     }
 
     private suspend fun <T> git(
@@ -201,16 +174,21 @@ class JGitRepository(
             val isRepository = File(folder, Constants.DOT_GIT).isDirectory
 
             val git = when {
-                isRepository -> Git.open(folder)
+                isRepository -> {
+                    Git.open(folder)
+                }
 
-                isCreated ->
+                isCreated -> {
                     Git
                         .init()
                         .setDirectory(folder)
                         .setInitialBranch(MAIN)
                         .call()
+                }
 
-                else -> return@withContext Outcome.Failure(error = NOT_A_REPOSITORY)
+                else -> {
+                    return@withContext Outcome.Failure(error = NOT_A_REPOSITORY)
+                }
             }
 
             git.use {
@@ -227,10 +205,7 @@ class JGitRepository(
     private fun commitIn(
         git: Git,
         message: String
-    ): Boolean = JGitCommit.all(
-        git = git,
-        message = message
-    )
+    ): Boolean = JGitCommit.all(git = git, message = message)
 
     // In the middle of a merge or a rebase the notes may hold Git's conflict marks, which a commit would send to
     // every device: the person repairs the vault first (Settings → Sync's repair, `JGitRepair`).
@@ -238,11 +213,7 @@ class JGitRepository(
         check(!JGitRepair(git = git).isUnfinished) { INTERRUPTED }
     }
 
-    private fun pullIn(
-        git: Git,
-        isFirst: Boolean,
-        token: String?
-    ): PullResult {
+    private fun pullIn(git: Git, isFirst: Boolean, token: String?): PullResult {
         git
             .fetch()
             .setRemote(ORIGIN)
@@ -254,23 +225,12 @@ class JGitRepository(
         if (isFirst) JGitBranches.followRemote(git = git)
 
         val theirs: ObjectId = git.repository.resolve("$REMOTE_REFS${git.repository.branch}")
-            ?: return PullResult(
-                changed = 0,
-                conflicts = emptyList()
-            )
+            ?: return PullResult(changed = 0, conflicts = emptyList())
 
-        return JGitMerge(git = git) {
-            commitIn(
-                git = git,
-                message = it
-            )
-        }.bring(theirs = theirs)
+        return JGitMerge(git = git) { commitIn(git = git, message = it) }.bring(theirs = theirs)
     }
 
-    private fun pushIn(
-        git: Git,
-        token: String?
-    ) {
+    private fun pushIn(git: Git, token: String?) {
         val head = git.repository.resolve(JGitMerge.HEAD) ?: return
         val branch = git.repository.branch
 
@@ -280,10 +240,7 @@ class JGitRepository(
         val isUpToDate = head == git.repository.resolve("refs/remotes/$ORIGIN/$branch")
 
         if (isUpToDate) {
-            return track(
-                git = git,
-                branch = branch
-            )
+            return track(git = git, branch = branch)
         }
 
         val updates = git
@@ -301,24 +258,15 @@ class JGitRepository(
 
         if (refused != null) error("$PUSH_REFUSED ${refused.status}: ${refused.message.orEmpty()}")
 
-        track(
-            git = git,
-            branch = branch
-        )
+        track(git = git, branch = branch)
     }
 
-    private fun track(
-        git: Git,
-        branch: String
-    ) {
-        git
-            .repository
-            .config
-            .apply {
-                setString(BRANCH, branch, REMOTE, ORIGIN)
-                setString(BRANCH, branch, MERGE, "refs/heads/$branch")
-                save()
-            }
+    private fun track(git: Git, branch: String) {
+        git.repository.config.apply {
+            setString(BRANCH, branch, REMOTE, ORIGIN)
+            setString(BRANCH, branch, MERGE, "refs/heads/$branch")
+            save()
+        }
     }
 
     private fun credentialsOf(token: String?): CredentialsProvider? = token?.takeIf {
@@ -330,7 +278,6 @@ class JGitRepository(
         val config = git.repository.config
         val isKept = config.getString(CORE, null, AUTO_CRLF) == FALSE
         if (isKept) return
-
         config.setString(CORE, null, AUTO_CRLF, FALSE)
         config.save()
     }
@@ -349,11 +296,7 @@ class JGitRepository(
         exclude.parentFile.mkdirs()
 
         exclude.appendText(
-            missing.joinToString(
-                separator = "\n",
-                prefix = "\n",
-                postfix = "\n"
-            )
+            missing.joinToString(separator = "\n", prefix = "\n", postfix = "\n")
         )
     }
 

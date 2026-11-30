@@ -52,10 +52,7 @@ class AppearanceViewModelTest : ViewModelTestBase() {
 
         assertEquals(
             expected = listOf(
-                Appearance(
-                    theme = ColorTheme.FOREST,
-                    reduceMotion = true
-                ),
+                Appearance(theme = ColorTheme.FOREST, reduceMotion = true),
                 Appearance(theme = ColorTheme.FOREST)
             ),
             actual = listOf(turnedOn, store.kept)
@@ -97,10 +94,7 @@ class AppearanceViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(intent = AppearanceIntent.OnThemeChoose(theme = ColorTheme.LAVENDER))
         advanceUntilIdle()
 
-        val chosen = Appearance(
-            theme = ColorTheme.LAVENDER,
-            mode = ThemeMode.DARK
-        )
+        val chosen = Appearance(theme = ColorTheme.LAVENDER, mode = ThemeMode.DARK)
 
         assertEquals(
             expected = listOf(Appearance(theme = ColorTheme.FOREST), chosen, chosen),

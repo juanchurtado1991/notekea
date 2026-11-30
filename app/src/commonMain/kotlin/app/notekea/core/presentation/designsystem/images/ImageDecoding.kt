@@ -26,34 +26,22 @@ suspend fun decodedImage(
         if (isSmall) {
             whole
         } else {
-            narrowed(
-                image = whole,
-                width = maxWidth
-            )
+            narrowed(image = whole, width = maxWidth)
         }
     } catch (_: IllegalArgumentException) {
         null
     }
 }
 
-private fun narrowed(
-    image: ImageBitmap,
-    width: Int
-): ImageBitmap {
+private fun narrowed(image: ImageBitmap, width: Int): ImageBitmap {
     val height =
         (image.height.toLong() * width / image.width).toInt().coerceAtLeast(minimumValue = 1)
 
-    val narrow = ImageBitmap(
-        width = width,
-        height = height
-    )
+    val narrow = ImageBitmap(width = width, height = height)
 
     Canvas(image = narrow).drawImageRect(
         image = image,
-        dstSize = IntSize(
-            width = width,
-            height = height
-        ),
+        dstSize = IntSize(width = width, height = height),
         paint = Paint().apply { filterQuality = FilterQuality.High }
     )
 

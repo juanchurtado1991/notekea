@@ -20,44 +20,29 @@ internal object ObjC {
         .invokePointer(arrayOf(name))
 
     /** Sends [selector] to [target] and gives the object it answers, null for nil. */
-    fun send(
-        target: Pointer,
-        selector: String,
-        vararg arguments: Any?
-    ): Pointer? =
+    fun send(target: Pointer, selector: String, vararg arguments: Any?): Pointer? =
         messageSend.invokePointer(arrayOf(target, selectorOf(name = selector), *arguments))
 
     /** Sends [selector] to [target], which answers nothing. */
-    fun tell(
-        target: Pointer,
-        selector: String,
-        vararg arguments: Any?
-    ) {
+    fun tell(target: Pointer, selector: String, vararg arguments: Any?) {
         messageSend.invoke(arrayOf(target, selectorOf(name = selector), *arguments))
     }
 
     /** Sends [selector] to [target], which answers yes or no. */
-    fun ask(
-        target: Pointer,
-        selector: String,
-        vararg arguments: Any?
-    ): Boolean {
+    fun ask(target: Pointer, selector: String, vararg arguments: Any?): Boolean {
         val answer = messageSend.invokeInt(arrayOf(target, selectorOf(name = selector), *arguments))
-
         return answer and BOOL_MASK != 0
     }
 
     /** The objects of the NSArray [array], in its order. */
     fun items(array: Pointer): List<Pointer> {
         val count = messageSend.invokeLong(arrayOf(array, selectorOf(name = "count")))
-
         return (0 until count).mapNotNull { send(array, "objectAtIndex:", it) }
     }
 
     /** [text] as an NSString, autoreleased. */
     fun stringOf(text: String): Pointer? {
         val nsString = classOf(name = "NSString") ?: return null
-
         return send(nsString, "stringWithUTF8String:", text)
     }
 

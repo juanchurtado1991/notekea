@@ -13,19 +13,11 @@ import app.notekea.chat.domain.plan.ActionStep
  */
 internal object EntryTurns {
     fun turnOf(entry: ChatEntry): ChatTurn {
-        val calls = entry.moves.map {
-            TurnItem.Call(
-                name = it.move,
-                target = it.target
-            )
-        }
+        val calls = entry.moves.map { TurnItem.Call(name = it.move, target = it.target) }
 
         val proposal = entry.action?.let { proposalOf(action = it) } ?: entry.proposal
 
-        val said = ChatTurn.saidOf(
-            answer = entry.answer,
-            sources = entry.sources
-        )
+        val said = ChatTurn.saidOf(answer = entry.answer, sources = entry.sources)
 
         // Still being answered when it is kept: closed there, the app shows it as stopped.
         return ChatTurn(
@@ -37,10 +29,7 @@ internal object EntryTurns {
         )
     }
 
-    fun entryOf(
-        turn: ChatTurn,
-        id: Long
-    ): ChatEntry = ChatEntry(
+    fun entryOf(turn: ChatTurn, id: Long): ChatEntry = ChatEntry(
         id = id,
         question = turn.question,
         scope = turn.scope,
@@ -50,12 +39,7 @@ internal object EntryTurns {
         scopeName = turn.scopeName,
         outcome = turn.outcome,
         error = null,
-        moves = turn.calls.map {
-            AgentMoveLine(
-                move = it.name,
-                target = it.target
-            )
-        },
+        moves = turn.calls.map { AgentMoveLine(move = it.name, target = it.target) },
         proposal = turn.proposal
     )
 
@@ -88,10 +72,7 @@ internal object EntryTurns {
             ?.text
             .orEmpty()
             .take(n = ProposedChange.START_CHARS)
-            .replace(
-                oldChar = '\n',
-                newChar = ' '
-            ),
+            .replace(oldChar = '\n', newChar = ' '),
         title = step.title
     )
 }

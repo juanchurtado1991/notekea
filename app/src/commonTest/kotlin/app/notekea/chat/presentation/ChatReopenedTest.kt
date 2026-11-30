@@ -42,10 +42,7 @@ class ChatReopenedTest : ViewModelTestBase() {
         scope = ChatScope.VAULT,
         outcome = TurnOutcome.ACTED,
         items = listOf(
-            TurnItem.Call(
-                name = "read",
-                target = "Contract/contract"
-            ),
+            TurnItem.Call(name = "read", target = "Contract/contract"),
             TurnItem.Proposal(
                 changes = listOf(
                     ProposedChange(
@@ -80,10 +77,7 @@ class ChatReopenedTest : ViewModelTestBase() {
         return viewModel
     }
 
-    private fun TestScope.ask(
-        viewModel: ChatViewModel,
-        question: String
-    ) {
+    private fun TestScope.ask(viewModel: ChatViewModel, question: String) {
         viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = question))
         viewModel.onIntent(intent = ChatIntent.OnSend)
         advanceUntilIdle()
@@ -95,24 +89,14 @@ class ChatReopenedTest : ViewModelTestBase() {
             history.kept[VAULT] = Conversation(turns = listOf(worked))
             val viewModel = started()
 
-            val shown = viewModel
-                .state
-                .value
-                .entries
-                .single()
+            val shown = viewModel.state.value.entries.single()
 
-            ask(
-                viewModel = viewModel,
-                question = "hello"
-            )
+            ask(viewModel = viewModel, question = "hello")
 
             assertEquals(
                 expected = listOf(
                     listOf(
-                        AgentMoveLine(
-                            move = "read",
-                            target = "Contract/contract"
-                        )
+                        AgentMoveLine(move = "read", target = "Contract/contract")
                     ),
                     ProposalOutcome.CANCELLED,
                     worked
@@ -120,10 +104,7 @@ class ChatReopenedTest : ViewModelTestBase() {
                 actual = listOf(
                     shown.moves,
                     shown.proposal?.outcome,
-                    history
-                        .turns
-                        .getValue(VAULT)
-                        .first()
+                    history.turns.getValue(VAULT).first()
                 )
             )
         }
@@ -139,16 +120,11 @@ class ChatReopenedTest : ViewModelTestBase() {
 
             val viewModel = started()
 
-            ask(
-                viewModel = viewModel,
-                question = "did you make that table up?"
-            )
+            ask(viewModel = viewModel, question = "did you make that table up?")
 
-            val told = engine
-                .generated
-                .joinToString(separator = "\n") { messages ->
-                    messages.joinToString(separator = "\n") { it.text }
-                }
+            val told = engine.generated.joinToString(separator = "\n") { messages ->
+                messages.joinToString(separator = "\n") { it.text }
+            }
 
             assertEquals(
                 expected = listOf(true, true, false),
@@ -166,30 +142,19 @@ class ChatReopenedTest : ViewModelTestBase() {
             val keptWhileAnswering = mutableListOf<TurnOutcome?>()
 
             engine.reply = {
-                keptWhileAnswering += history
-                    .turns[VAULT]
-                    ?.lastOrNull()
-                    ?.outcome
-
+                keptWhileAnswering += history.turns[VAULT]?.lastOrNull()?.outcome
                 "Hello."
             }
 
             val viewModel = started()
 
-            ask(
-                viewModel = viewModel,
-                question = "hello"
-            )
+            ask(viewModel = viewModel, question = "hello")
 
             assertEquals(
                 expected = listOf(TurnOutcome.STOPPED, true),
                 actual = listOf(
                     keptWhileAnswering.first(),
-                    history
-                        .turns
-                        .getValue(VAULT)
-                        .single()
-                        .outcome != TurnOutcome.STOPPED
+                    history.turns.getValue(VAULT).single().outcome != TurnOutcome.STOPPED
                 )
             )
         }

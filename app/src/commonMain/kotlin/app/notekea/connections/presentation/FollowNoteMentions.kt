@@ -13,6 +13,5 @@ fun FollowNoteMentions(
     note: RelativePath?
 ) {
     LaunchedEffect(notes) { onIntent(NoteMentionsIntent.OnNotesChange(notes = notes)) }
-
     LaunchedEffect(note) { onIntent(NoteMentionsIntent.OnNoteChange(note = note)) }
 }

@@ -32,17 +32,9 @@ internal fun FollowGraph(
     val index by searchIndex.state.collectAsState()
     val isIndexReady = !index.isRunning && index.readyNotes != null
 
-    val tabs by viewModels
-        .workspace
-        .state
-        .collectAsState()
+    val tabs by viewModels.workspace.state.collectAsState()
 
-    val isShown = tabs
-        .workspace
-        .panes
-        .any {
-            it.activePath == Workspace.GRAPH
-        }
+    val isShown = tabs.workspace.panes.any { it.activePath == Workspace.GRAPH }
 
     LaunchedEffect(graph, state.tree.notes) {
         graph.onIntent(intent = GraphIntent.OnNotesChange(notes = state.tree.notes.values))
@@ -77,17 +69,21 @@ internal fun FollowGraph(
                     )
                 }
 
-                GraphEffect.ToggleInspector -> sidePanel.onIntent(
-                    intent = EditorIntent.OnSidePanelToggle
-                )
-
-                is GraphEffect.NoteRewritten -> viewModels.editors.forEach { editor ->
-                    editor.onIntent(
-                        intent = EditorIntent.OnNoteRewritten(
-                            path = effect.path,
-                            original = effect.original
-                        )
+                GraphEffect.ToggleInspector -> {
+                    sidePanel.onIntent(
+                        intent = EditorIntent.OnSidePanelToggle
                     )
+                }
+
+                is GraphEffect.NoteRewritten -> {
+                    viewModels.editors.forEach { editor ->
+                        editor.onIntent(
+                            intent = EditorIntent.OnNoteRewritten(
+                                path = effect.path,
+                                original = effect.original
+                            )
+                        )
+                    }
                 }
             }
         }

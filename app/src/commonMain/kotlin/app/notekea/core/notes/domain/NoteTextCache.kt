@@ -32,10 +32,7 @@ class NoteTextCache(private val contentStore: NoteContentStore) {
             val read = coroutineScope {
                 batch.map { note ->
                     async {
-                        note.file to read(
-                            vaultPath = vaultPath,
-                            path = note.file.path
-                        )
+                        note.file to read(vaultPath = vaultPath, path = note.file.path)
                     }
                 }
                     .awaitAll()
@@ -43,10 +40,7 @@ class NoteTextCache(private val contentStore: NoteContentStore) {
 
             lock.withLock {
                 read.forEach { (file, text) ->
-                    entries[file.path] = Entry(
-                        file = file,
-                        text = text
-                    )
+                    entries[file.path] = Entry(file = file, text = text)
                 }
             }
         }
@@ -63,10 +57,7 @@ class NoteTextCache(private val contentStore: NoteContentStore) {
     private suspend fun read(
         vaultPath: String,
         path: RelativePath
-    ): NoteText? = contentStore.read(
-        vaultPath = vaultPath,
-        path = path
-    )?.let { text ->
+    ): NoteText? = contentStore.read(vaultPath = vaultPath, path = path)?.let { text ->
         val body = NoteDocument.fromText(text = text).body
 
         NoteText(

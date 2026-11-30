@@ -26,7 +26,6 @@ internal object PageBody {
         while (!channel.isClosedForRead) {
             val read = channel.readAvailable(buffer)
             if (read < 0) break
-
             bytes.write(buffer, 0, read)
 
             // Stop as soon as the cap is passed: the rest of a large page never reaches memory.

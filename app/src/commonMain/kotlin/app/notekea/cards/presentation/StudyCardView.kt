@@ -68,11 +68,7 @@ private val PREVIEW_CARD = StudyCard(
  * over a progress bar, its question, then its options, or its answer on request when it has none.
  */
 @Composable
-internal fun StudyCardView(
-    state: StudyState,
-    card: StudyCard,
-    onIntent: (StudyIntent) -> Unit
-) {
+internal fun StudyCardView(state: StudyState, card: StudyCard, onIntent: (StudyIntent) -> Unit) {
     Header(
         deck = card.note.nameWithoutExtension,
         position = state.position,
@@ -95,13 +91,17 @@ internal fun StudyCardView(
             val choices = state.choices
 
             when {
-                choices != null -> Options(
-                    choices = choices,
-                    chosen = state.chosen,
-                    onChoose = { onIntent(StudyIntent.OnChoose(index = it)) }
-                )
+                choices != null -> {
+                    Options(
+                        choices = choices,
+                        chosen = state.chosen,
+                        onChoose = { onIntent(StudyIntent.OnChoose(index = it)) }
+                    )
+                }
 
-                state.isMakingChoices && !state.isShown -> Making()
+                state.isMakingChoices && !state.isShown -> {
+                    Making()
+                }
 
                 state.isShown -> {
                     HorizontalDivider()
@@ -117,10 +117,7 @@ internal fun StudyCardView(
             val source = card.source
 
             if (state.isShown && source != null) {
-                Source(
-                    sentence = source,
-                    isOutdated = card.isOutdated
-                ) {
+                Source(sentence = source, isOutdated = card.isOutdated) {
                     if (card.isStruggling && !card.isOutdated) {
                         CardRewrite(
                             isRewriting = state.isRewriting,
@@ -136,19 +133,11 @@ internal fun StudyCardView(
         }
     }
 
-    Buttons(
-        state = state,
-        onIntent = onIntent
-    )
+    Buttons(state = state, onIntent = onIntent)
 }
 
 @Composable
-private fun Header(
-    deck: String,
-    position: Int,
-    sitting: Int,
-    isOutdated: Boolean
-) {
+private fun Header(deck: String, position: Int, sitting: Int, isOutdated: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -188,11 +177,7 @@ private fun Header(
 // The note's sentence the card was made from, under its answer (the developer's design A of 2026-11-26), a word
 // when the note no longer writes it, and what a hard card offers ([below]).
 @Composable
-private fun Source(
-    sentence: String,
-    isOutdated: Boolean,
-    below: @Composable () -> Unit
-) {
+private fun Source(sentence: String, isOutdated: Boolean, below: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -228,21 +213,13 @@ private fun Source(
 }
 
 @Composable
-private fun Options(
-    choices: CardChoices,
-    chosen: Int?,
-    onChoose: (Int) -> Unit
-) {
+private fun Options(choices: CardChoices, chosen: Int?, onChoose: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
         choices.options.forEachIndexed { index, option ->
             NotekeaChoiceRow(
                 letter = "${'A' + index}",
                 text = option,
-                state = ChoiceState.of(
-                    index = index,
-                    correct = choices.correct,
-                    chosen = chosen
-                ),
+                state = ChoiceState.of(index = index, correct = choices.correct, chosen = chosen),
                 onClick = { onChoose(index) }
             )
         }
@@ -285,10 +262,7 @@ private fun Making() {
 }
 
 @Composable
-private fun Buttons(
-    state: StudyState,
-    onIntent: (StudyIntent) -> Unit
-) {
+private fun Buttons(state: StudyState, onIntent: (StudyIntent) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(
@@ -297,21 +271,27 @@ private fun Buttons(
         )
     ) {
         when {
-            state.chosen != null -> NotekeaButton(
-                text = stringResource(resource = Res.string.study_continue),
-                onClick = { onIntent(StudyIntent.OnNext) },
-                shortcutHint = "Enter"
-            )
+            state.chosen != null -> {
+                NotekeaButton(
+                    text = stringResource(resource = Res.string.study_continue),
+                    onClick = { onIntent(StudyIntent.OnNext) },
+                    shortcutHint = "Enter"
+                )
+            }
 
-            state.choices != null -> Unit
+            state.choices != null -> {}
 
-            state.isShown -> Grades(onIntent = onIntent)
+            state.isShown -> {
+                Grades(onIntent = onIntent)
+            }
 
-            else -> NotekeaButton(
-                text = stringResource(resource = Res.string.study_show),
-                onClick = { onIntent(StudyIntent.OnReveal) },
-                shortcutHint = "Space"
-            )
+            else -> {
+                NotekeaButton(
+                    text = stringResource(resource = Res.string.study_show),
+                    onClick = { onIntent(StudyIntent.OnReveal) },
+                    shortcutHint = "Space"
+                )
+            }
         }
 
         NotekeaButton(

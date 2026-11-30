@@ -46,13 +46,7 @@ internal class TreeTemplates(
                 baseName = intent.baseName
             )
 
-            host.updateTree {
-                reduceCreated(
-                    state = it,
-                    outcome = outcome,
-                    isFolder = false
-                )
-            }
+            host.updateTree { reduceCreated(state = it, outcome = outcome, isFolder = false) }
 
             val path = outcome.valueOrNull() ?: return@launch
             pending = path to intent.template
@@ -61,10 +55,7 @@ internal class TreeTemplates(
     }
 
     /** Fills the note made from a template, now [named], when [note] is that note; a failure shows in the banner. */
-    suspend fun apply(
-        note: RelativePath,
-        named: RelativePath
-    ) {
+    suspend fun apply(note: RelativePath, named: RelativePath) {
         val (path, template) = pending ?: return
         if (path != note) return
         pending = null

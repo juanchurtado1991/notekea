@@ -49,20 +49,11 @@ class FindMentionsUseCase(
                 resolver = resolver
             )
 
-            val places = links.ifEmpty {
-                mentionFinder.find(
-                    markdown = text.body,
-                    names = names
-                )
-            }
+            val places = links.ifEmpty { mentionFinder.find(markdown = text.body, names = names) }
 
             if (places.isEmpty()) return@forEach
 
-            val mention = mentionOf(
-                source = source,
-                body = text.body,
-                places = places
-            )
+            val mention = mentionOf(source = source, body = text.body, places = places)
 
             if (links.isEmpty()) unlinked += mention else linked += mention
         }
@@ -82,55 +73,25 @@ class FindMentionsUseCase(
     ): List<IntRange> = linkFinder
         .find(markdown = body)
         .filter {
-            resolver.closest(
-                link = it,
-                source = source
-            ) == target
+            resolver.closest(link = it, source = source) == target
         }
-        .map {
-            linkSpan(
-                body = body,
-                link = it
-            )
-        }
+        .map { linkSpan(body = body, link = it) }
 
     /**
      * Whether [body] may name the note at all: as written, or percent-encoded in a Markdown link, as the app's own
      * rename writes `C%23%20%28draft%29.md`. Decoding runs only when the names are not there as written.
      */
-    private fun mayName(
-        body: String,
-        names: List<String>
-    ): Boolean {
-        val isWritten = names.any {
-            body.contains(
-                other = it,
-                ignoreCase = true
-            )
-        }
-
+    private fun mayName(body: String, names: List<String>): Boolean {
+        val isWritten = names.any { body.contains(other = it, ignoreCase = true) }
         if (isWritten) return true
         val decoded = percentDecoded(target = body)
-
-        return names.any {
-            decoded.contains(
-                other = it,
-                ignoreCase = true
-            )
-        }
+        return names.any { decoded.contains(other = it, ignoreCase = true) }
     }
 
-    private fun mentionOf(
-        source: RelativePath,
-        body: String,
-        places: List<IntRange>
-    ): NoteMention {
+    private fun mentionOf(source: RelativePath, body: String, places: List<IntRange>): NoteMention {
         val first = places.first()
 
-        val (passage, highlight) = MentionPassage.of(
-            body = body,
-            range = first
-        )
+        val (passage, highlight) = MentionPassage.of(body = body, range = first)
 
         return NoteMention(
             source = source,

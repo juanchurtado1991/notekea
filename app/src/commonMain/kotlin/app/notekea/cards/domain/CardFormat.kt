@@ -29,10 +29,7 @@ object CardFormat {
     private const val MIN_SENTENCE = 12
 
     /** The cards of the note at [note] with [text]; none in a note without the deck's tag ([TAG]). */
-    fun cardsOf(
-        note: RelativePath,
-        text: String
-    ): List<StudyCard> {
+    fun cardsOf(note: RelativePath, text: String): List<StudyCard> {
         if (!DECK.containsMatchIn(input = text)) return emptyList()
 
         val lines = text.lines()
@@ -53,10 +50,7 @@ object CardFormat {
     }
 
     /** [text] with [card]'s schedule written on its line, in place of the one it had. */
-    fun scheduled(
-        text: String,
-        card: StudyCard
-    ): String {
+    fun scheduled(text: String, card: StudyCard): String {
         val lines = text.lines().toMutableList()
         val due = card.due ?: return text
         val comment = "<!--SR:!${due.iso},${card.interval},${card.ease}-->"
@@ -84,43 +78,28 @@ object CardFormat {
     }
 
     /** [card] as it is in [text] now: at its line, or found by its question when the note moved on; null when gone. */
-    fun located(
-        text: String,
-        card: StudyCard
-    ): StudyCard? {
-        val current = cardsOf(
-            note = card.note,
-            text = text
-        )
+    fun located(text: String, card: StudyCard): StudyCard? {
+        val current = cardsOf(note = card.note, text = text)
 
         return current.firstOrNull {
             it.line == card.line && it.question == card.question
         }
-            ?: current.firstOrNull {
-                it.question == card.question
-            }
+            ?: current.firstOrNull { it.question == card.question }
     }
 
     /**
      * [text] with [card] written as [with] on its line, where it starts again as a new card: its schedule, on its line
      * or below, goes with the old wording, and the line keeps its indent and list mark.
      */
-    fun replaced(
-        text: String,
-        card: StudyCard,
-        with: ProposedCard
-    ): String {
+    fun replaced(text: String, card: StudyCard, with: ProposedCard): String {
         val lines = text.lines().toMutableList()
         val line = lines[card.line]
         val lead = line.takeWhile { it.isWhitespace() }
         val mark = if (line.trimStart().startsWith(prefix = "- ")) "- " else ""
-
         lines[card.line] = lead + mark + lineOf(card = with)
-
         val below = lines.getOrNull(index = card.line + 1)
         val isScheduleBelow = below != null && SCHEDULE.matches(input = below.trim())
         if (isScheduleBelow) lines.removeAt(index = card.line + 1)
-
         return lines.joinToString(separator = "\n")
     }
 
@@ -133,10 +112,7 @@ object CardFormat {
             ) + SOURCE_CLOSE
 
     /** Whether [sentence] is written in [text], case, spaces and marks aside, the cards' own comments left out. */
-    fun isQuoted(
-        sentence: String,
-        text: String
-    ): Boolean = plain(text = sentence).let {
+    fun isQuoted(sentence: String, text: String): Boolean = plain(text = sentence).let {
         it.length >= MIN_SENTENCE && it in plain(text = SOURCE.replace(input = text, replacement = ""))
     }
 
@@ -158,10 +134,7 @@ object CardFormat {
             ?.trim()
 
         val content = SOURCE.replace(
-            input = SCHEDULE.replace(
-                input = line,
-                replacement = ""
-            ),
+            input = SCHEDULE.replace(input = line, replacement = ""),
             replacement = ""
         ).trim()
 

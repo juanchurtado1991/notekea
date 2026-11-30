@@ -10,19 +10,8 @@ class SampleVaultIndexRunTest {
     fun `memory comes back after the Sample Vault is indexed and searched`() = smokeRun(
         name = RUN
     ) { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
-
-        measureIndexing(
-            app = app,
-            run = RUN,
-            vault = SAMPLE_VAULT,
-            notes = NOTES,
-            search = SEARCH
-        )
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+        measureIndexing(app = app, run = RUN, vault = SAMPLE_VAULT, notes = NOTES, search = SEARCH)
     }
 
     companion object {

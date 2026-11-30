@@ -24,14 +24,8 @@ class ToldEntriesTest {
                     task = "push jonas becker's december session to 2026-12-12",
                     entries = sessions
                 ),
-                ToldEntries.of(
-                    task = "pasa la sesión de enero",
-                    entries = sessions
-                ),
-                ToldEntries.of(
-                    task = "move the session to friday",
-                    entries = sessions
-                )
+                ToldEntries.of(task = "pasa la sesión de enero", entries = sessions),
+                ToldEntries.of(task = "move the session to friday", entries = sessions)
             )
         )
     }
@@ -46,10 +40,7 @@ class ToldEntriesTest {
                     task = "the plumber fixed the leak in 1A, close that request",
                     entries = requests
                 ),
-                ToldEntries.of(
-                    task = "push the session to 17:00",
-                    entries = sessions
-                )
+                ToldEntries.of(task = "push the session to 17:00", entries = sessions)
             )
         )
     }
@@ -105,14 +96,8 @@ class ToldEntriesTest {
         assertEquals(
             expected = listOf(boxes.drop(n = 1), open),
             actual = listOf(
-                ToldEntries.of(
-                    task = "marca como hecha la traducción jurada",
-                    entries = boxes
-                ),
-                ToldEntries.of(
-                    task = "marca como hecha la traducción jurada",
-                    entries = open
-                )
+                ToldEntries.of(task = "marca como hecha la traducción jurada", entries = boxes),
+                ToldEntries.of(task = "marca como hecha la traducción jurada", entries = open)
             )
         )
     }
@@ -124,10 +109,7 @@ class ToldEntriesTest {
 
         assertEquals(
             expected = trainings,
-            actual = ToldEntries.of(
-                task = "push the training back to Dec 3",
-                entries = trainings
-            )
+            actual = ToldEntries.of(task = "push the training back to Dec 3", entries = trainings)
         )
     }
 }

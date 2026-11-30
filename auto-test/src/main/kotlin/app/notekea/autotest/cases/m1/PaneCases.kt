@@ -47,10 +47,7 @@ fun SuiteBuilder.paneCases() {
 }
 
 private fun SuiteBuilder.splitRight() {
-    automated(
-        id = "1.11-07",
-        title = "Mod+Shift+D moves the tab to a pane on the right"
-    ) {
+    automated(id = "1.11-07", title = "Mod+Shift+D moves the tab to a pane on the right") {
         openTwoNotes()
         pressInWindow(shortcut = Mod + Shift + Key.D)
         expectShown(text = WELCOME_TEXT)
@@ -92,23 +89,13 @@ private fun SuiteBuilder.tabBetweenPanes() {
         expectTabOrder(names = listOf("Arepas", WELCOME))
         expectShown(text = WELCOME_TEXT)
 
-        expectNoText(
-            text = AREPAS_FLOUR,
-            substring = true
-        )
+        expectNoText(text = AREPAS_FLOUR, substring = true)
     }
 }
 
 private fun SuiteBuilder.placeKept() {
-    automated(
-        id = "1.11-09",
-        title = "A tab shows the same part of its note when it comes back"
-    ) {
-        openPlaygroundNote(
-            name = "Outline practice",
-            shownText = "Arepas guide"
-        )
-
+    automated(id = "1.11-09", title = "A tab shows the same part of its note when it comes back") {
+        openPlaygroundNote(name = "Outline practice", shownText = "Arepas guide")
         clickInOutline(heading = "Serving")
         expectOnScreen(text = OUTLINE_MIDDLE)
         clickInTree(text = WELCOME)
@@ -128,26 +115,11 @@ private fun SuiteBuilder.sessionKept() {
         relaunch()
         expectShown(text = WELCOME_TEXT)
         expectShown(text = AREPAS_FLOUR)
-
-        openNote(
-            name = SHARED_NOTE,
-            shownText = SHARED_NOTE_TEXT
-        )
-
-        relaunch {
-            SmokeScenarios(
-                smokeData = folders.data,
-                scratch = folders.data
-            ).deleteNote()
-        }
-
+        openNote(name = SHARED_NOTE, shownText = SHARED_NOTE_TEXT)
+        relaunch { SmokeScenarios(smokeData = folders.data, scratch = folders.data).deleteNote() }
         expectShown(text = AREPAS_FLOUR)
         expectNoTab(name = SHARED_NOTE)
-
-        expectNoText(
-            text = "couldn't be opened",
-            substring = true
-        )
+        expectNoText(text = "couldn't be opened", substring = true)
     }
 }
 
@@ -175,10 +147,7 @@ private fun SuiteBuilder.folderCards() {
 }
 
 private fun SuiteBuilder.nativeTitleBar() {
-    manual(
-        id = "1.11-12",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.11-12", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
         title(text = "La parte de arriba de la ventana, con los botones del sistema")
 
@@ -202,10 +171,7 @@ private fun SuiteBuilder.nativeTitleBar() {
 }
 
 private fun SuiteBuilder.windowSize() {
-    manual(
-        id = "1.11-13",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.11-13", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
         title(text = "La ventana mantiene un tamaño razonable")
 
@@ -227,32 +193,22 @@ private fun SuiteBuilder.windowSize() {
 }
 
 private fun SuiteBuilder.quickFolderClicks() {
-    automated(
-        id = "1.11-14",
-        title = "Opening and closing folders quickly never shows an error"
-    ) {
+    automated(id = "1.11-14", title = "Opening and closing folders quickly never shows an error") {
         openPlayground()
 
         clickIcon(label = "Collapse all folders")
 
         repeat(times = QUICK_CLICKS) {
             val isEven = it % 2 == 0
-
             clickInTree(text = if (isEven) "Recipes" else "Travel")
         }
 
-        expectTextStaysAway(
-            text = "Something went wrong",
-            substring = true
-        )
+        expectTextStaysAway(text = "Something went wrong", substring = true)
     }
 }
 
 private fun SuiteBuilder.reorderTabs() {
-    automated(
-        id = "1.11-15",
-        title = "Tabs are reordered by dragging them along the row"
-    ) {
+    automated(id = "1.11-15", title = "Tabs are reordered by dragging them along the row") {
         openPlayground()
 
         expandInTree(name = "Recipes")
@@ -286,38 +242,18 @@ private fun SuiteBuilder.reorderTabs() {
 }
 
 private fun SuiteBuilder.tabMovedWhileTyping() {
-    automated(
-        id = "1.11-17",
-        title = "A tab moved right after typing keeps the last keystrokes"
-    ) {
+    automated(id = "1.11-17", title = "A tab moved right after typing keeps the last keystrokes") {
         openTwoNotes()
-
-        typeAtEnd(
-            part = AREPAS_FLOUR,
-            text = TYPED_BEFORE_MOVE
-        )
-
+        typeAtEnd(part = AREPAS_FLOUR, text = TYPED_BEFORE_MOVE)
         pressInWindow(shortcut = Mod + Shift + Key.D)
-
-        expectText(
-            text = TYPED_BEFORE_MOVE,
-            substring = true
-        )
-
+        expectText(text = TYPED_BEFORE_MOVE, substring = true)
         expectShown(text = WELCOME_TEXT)
-
-        expectNoText(
-            text = "This note changed outside Notekea",
-            substring = true
-        )
+        expectNoText(text = "This note changed outside Notekea", substring = true)
     }
 }
 
 private fun SuiteBuilder.tabSlides() {
-    manual(
-        id = "1.11-16",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.11-16", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Una pestaña arrastrada se desliza por la fila")
 
@@ -338,7 +274,6 @@ private fun SuiteBuilder.tabSlides() {
 
 private fun CaseScope.openTwoNotes() {
     openPlayground()
-
     expandInTree(name = "Recipes")
     clickInTree(text = WELCOME)
     clickInTree(text = "Arepas")
@@ -355,42 +290,29 @@ private fun CaseScope.card(name: String): SemanticsNodeInteraction {
             nodes[it]
         }
         .filter { it.isShown() }
-        .maxBy {
-            it
-                .fetchSemanticsNode()
-                .boundsInRoot
-                .left
-        }
+        .maxBy { it.fetchSemanticsNode().boundsInRoot.left }
 }
 
 private fun SemanticsNodeInteraction.top(): Float = fetchSemanticsNode().boundsInRoot.top
 
 private fun CaseScope.expectOnScreen(text: String) {
-    ui
-        .waitUntil(timeoutMillis = 10_000) {
-            val nodes = ui.onAllNodes(
-                matcher = hasText(
-                    text = text,
-                    substring = true
-                )
-            )
+    ui.waitUntil(timeoutMillis = 10_000) {
+        val nodes = ui.onAllNodes(
+            matcher = hasText(text = text, substring = true)
+        )
 
-            val count = nodes.fetchSemanticsNodes().size
+        val count = nodes.fetchSemanticsNodes().size
 
-            (0 until count).any { nodes[it].isShown() }
-        }
+        (0 until count).any { nodes[it].isShown() }
+    }
 }
 
 private fun CaseScope.clickInOutline(heading: String) {
     val row = inOutline(heading = heading)
 
-    ui
-        .waitUntil(timeoutMillis = 10_000) {
-            ui
-                .onAllNodes(matcher = row)
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-        }
+    ui.waitUntil(timeoutMillis = 10_000) {
+        ui.onAllNodes(matcher = row).fetchSemanticsNodes().isNotEmpty()
+    }
 
     ui.onAllNodes(matcher = row)[0].clickWhenStill()
 }

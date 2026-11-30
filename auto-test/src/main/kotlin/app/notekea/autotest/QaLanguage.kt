@@ -27,10 +27,7 @@ object QaLanguage {
 
         runBlocking {
             store.save(
-                preferences = store
-                    .observe()
-                    .first()
-                    .copy(language = AppLanguage.SPANISH)
+                preferences = store.observe().first().copy(language = AppLanguage.SPANISH)
             )
         }
 

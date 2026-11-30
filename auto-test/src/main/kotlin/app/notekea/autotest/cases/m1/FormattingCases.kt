@@ -87,11 +87,7 @@ private fun SuiteBuilder.headingAndEmphasis() {
         expectSelected(words = "bold text")
         type(text = "soft")
         expectInNote(text = "Markdown yet.**soft**")
-
-        expectFile(
-            path = FORMATTING_FILE,
-            containing = "## Weekend arepas"
-        )
+        expectFile(path = FORMATTING_FILE, containing = "## Weekend arepas")
     }
 }
 
@@ -117,10 +113,9 @@ private fun SuiteBuilder.listButtons() {
             matcher = hasContentDescription(value = "Task") and hasStateDescription("not checked")
         )
 
-        ui
-            .waitUntil(timeoutMillis = 10_000) {
-                tasks.fetchSemanticsNodes().size == 3
-            }
+        ui.waitUntil(timeoutMillis = 10_000) {
+            tasks.fetchSemanticsNodes().size == 3
+        }
 
         tasks
             .fetchSemanticsNodes()
@@ -160,10 +155,7 @@ private fun SuiteBuilder.noteLink() {
 }
 
 private fun SuiteBuilder.webLinkAndTags() {
-    automated(
-        id = "1.17-05",
-        title = "Web link and Tag write a link and the vault's tags"
-    ) {
+    automated(id = "1.17-05", title = "Web link and Tag write a link and the vault's tags") {
         openFormatting()
         select(words = "hot pan")
         press(shortcut = Mod + Shift + Key.K)
@@ -186,10 +178,7 @@ private fun SuiteBuilder.webLinkAndTags() {
 
         expectInNote(text = "Weekend arepas #recipe")
 
-        pickTag(
-            typed = "weekend",
-            expected = listOf("#weekend")
-        )
+        pickTag(typed = "weekend", expected = listOf("#weekend"))
 
         expectInNote(text = "Weekend arepas #recipe #weekend")
         expectText(text = "Saved")
@@ -208,15 +197,10 @@ private fun CaseScope.heading(level: String) {
     click(text = level)
 }
 
-private fun CaseScope.pickTag(
-    typed: String,
-    expected: List<String>
-) {
+private fun CaseScope.pickTag(typed: String, expected: List<String>) {
     if (!isTagPickerOpen()) clickIcon(label = "Tag")
     type(text = typed)
-
     expected.forEach { expectText(text = it) }
-
     press(key = Key.Enter)
 }
 

@@ -31,36 +31,49 @@ class QuickSwitcherViewModel(
 
     override fun handleIntent(intent: QuickSwitcherIntent) {
         when (intent) {
-            QuickSwitcherIntent.OnClose -> dismiss()
-
-            QuickSwitcherIntent.OnConfirm -> confirm()
-
-            QuickSwitcherIntent.OnModeSwitch -> switchMode()
-
-            is QuickSwitcherIntent.OnIndexChange -> reduce {
-                it.copy(isIndexReady = intent.isReady)
+            QuickSwitcherIntent.OnClose -> {
+                dismiss()
             }
 
-            is QuickSwitcherIntent.OnNotesChange -> changeNotes(notes = intent.notes)
-
-            is QuickSwitcherIntent.OnOpen -> openPalette(intent = intent)
-
-            is QuickSwitcherIntent.OnQueryChange -> changeQuery(query = intent.query)
-
-            is QuickSwitcherIntent.OnRowClick -> clickRow(path = intent.path)
-
-            QuickSwitcherIntent.OnSelectNext -> reduce {
-                reduceSelectionMove(
-                    state = it,
-                    step = 1
-                )
+            QuickSwitcherIntent.OnConfirm -> {
+                confirm()
             }
 
-            QuickSwitcherIntent.OnSelectPrevious -> reduce {
-                reduceSelectionMove(
-                    state = it,
-                    step = -1
-                )
+            QuickSwitcherIntent.OnModeSwitch -> {
+                switchMode()
+            }
+
+            is QuickSwitcherIntent.OnIndexChange -> {
+                reduce { it.copy(isIndexReady = intent.isReady) }
+            }
+
+            is QuickSwitcherIntent.OnNotesChange -> {
+                changeNotes(notes = intent.notes)
+            }
+
+            is QuickSwitcherIntent.OnOpen -> {
+                openPalette(intent = intent)
+            }
+
+            is QuickSwitcherIntent.OnQueryChange -> {
+                changeQuery(query = intent.query)
+            }
+
+            is QuickSwitcherIntent.OnRowClick -> {
+                clickRow(path = intent.path)
+            }
+
+            QuickSwitcherIntent.OnSelectNext -> {
+                reduce { reduceSelectionMove(state = it, step = 1) }
+            }
+
+            QuickSwitcherIntent.OnSelectPrevious -> {
+                reduce {
+                    reduceSelectionMove(
+                        state = it,
+                        step = -1
+                    )
+                }
             }
         }
     }
@@ -85,7 +98,6 @@ class QuickSwitcherViewModel(
 
     private fun close() {
         searchJob?.cancel()
-
         reduce { QuickSwitcherState(isIndexReady = it.isIndexReady) }
     }
 
@@ -101,9 +113,7 @@ class QuickSwitcherViewModel(
         state
             .value
             .rows
-            .firstOrNull {
-                it.path == path
-            }
+            .firstOrNull { it.path == path }
             ?.let { open(row = it) }
     }
 
@@ -112,12 +122,13 @@ class QuickSwitcherViewModel(
         close()
 
         val effect = when (purpose) {
-            QuickSwitcherPurpose.OPEN -> QuickSwitcherEffect.OpenNote(
-                path = row.path,
-                passage = row.passage
-            )
+            QuickSwitcherPurpose.OPEN -> {
+                QuickSwitcherEffect.OpenNote(path = row.path, passage = row.passage)
+            }
 
-            QuickSwitcherPurpose.LINK -> QuickSwitcherEffect.LinkNote(path = row.path)
+            QuickSwitcherPurpose.LINK -> {
+                QuickSwitcherEffect.LinkNote(path = row.path)
+            }
         }
 
         emit(effect = effect)
@@ -125,14 +136,7 @@ class QuickSwitcherViewModel(
 
     private fun changeQuery(query: String) {
         if (query == state.value.query) return
-
-        reduce {
-            it.copy(
-                query = query,
-                selectedIndex = 0
-            )
-        }
-
+        reduce { it.copy(query = query, selectedIndex = 0) }
         search(debounce = true)
     }
 
@@ -146,12 +150,7 @@ class QuickSwitcherViewModel(
             QuickSwitcherMode.NOTES
         }
 
-        reduce {
-            it.copy(
-                mode = next,
-                selectedIndex = 0
-            )
-        }
+        reduce { it.copy(mode = next, selectedIndex = 0) }
 
         search(debounce = false)
     }
@@ -175,26 +174,15 @@ class QuickSwitcherViewModel(
             when (mode) {
                 QuickSwitcherMode.NOTES -> {
                     val rows = withContext(context = dispatchers.default) {
-                        searchNotes(
-                            notes = notes,
-                            query = query
-                        ).map(transform = ::noteRowOf)
+                        searchNotes(notes = notes, query = query).map(transform = ::noteRowOf)
                     }
 
-                    reduce {
-                        it.copy(
-                            rows = rows,
-                            selectedIndex = 0,
-                            isSearching = false
-                        )
-                    }
+                    reduce { it.copy(rows = rows, selectedIndex = 0, isSearching = false) }
                 }
 
-                QuickSwitcherMode.CONTENT -> searchContent(
-                    notes = notes,
-                    query = query,
-                    debounce = debounce
-                )
+                QuickSwitcherMode.CONTENT -> {
+                    searchContent(notes = notes, query = query, debounce = debounce)
+                }
             }
         }
     }
@@ -209,44 +197,19 @@ class QuickSwitcherViewModel(
 
         if (debounce) delay(duration = CONTENT_DEBOUNCE)
 
-        val exact = searchNoteContent(
-            vaultPath = vaultPath,
-            notes = notes,
-            query = query
-        )
+        val exact = searchNoteContent(vaultPath = vaultPath, notes = notes, query = query)
             .map(transform = ::contentRowOf)
 
-        reduce {
-            it.copy(
-                rows = exact,
-                selectedIndex = 0
-            )
-        }
+        reduce { it.copy(rows = exact, selectedIndex = 0) }
 
-        val passages = searchPassages(
-            vaultPath = vaultPath,
-            notes = notes,
-            query = query
-        )
+        val passages = searchPassages(vaultPath = vaultPath, notes = notes, query = query)
 
-        reduce {
-            reduceHybridAnswer(
-                state = it,
-                exact = exact,
-                outcome = passages
-            )
-        }
+        reduce { reduceHybridAnswer(state = it, exact = exact, outcome = passages) }
     }
 
     private fun showUnexpectedError(throwable: Throwable) {
         logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
-
-        reduce {
-            it.copy(
-                isSearching = false,
-                hasUnexpectedError = true
-            )
-        }
+        reduce { it.copy(isSearching = false, hasUnexpectedError = true) }
     }
 
     companion object {

@@ -9,14 +9,10 @@ class FakeBookmarkStore : BookmarkStore {
 
     override suspend fun read(vaultPath: String): Bookmarks {
         gate.pass()
-
         return saved[vaultPath] ?: Bookmarks()
     }
 
-    override suspend fun write(
-        vaultPath: String,
-        bookmarks: Bookmarks
-    ) {
+    override suspend fun write(vaultPath: String, bookmarks: Bookmarks) {
         gate.pass()
         saved[vaultPath] = bookmarks
     }

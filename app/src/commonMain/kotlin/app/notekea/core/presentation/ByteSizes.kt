@@ -8,6 +8,5 @@ private const val TENTHS = 10
 fun formatBytes(bytes: Long): String {
     if (bytes < BYTES_PER_TENTH_GB) return "${(bytes + BYTES_PER_MB / 2) / BYTES_PER_MB} MB"
     val tenths = (bytes + BYTES_PER_TENTH_GB / 2) / BYTES_PER_TENTH_GB
-
     return "${tenths / TENTHS}.${tenths % TENTHS} GB"
 }

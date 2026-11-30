@@ -28,25 +28,16 @@ class ReplyCacheTest {
         val again = written(cache = cache)
         val later = written(cache = cacheOf(model = MODEL))
 
-        assertEquals(
-            expected = "reply 1",
-            actual = first
-        )
+        assertEquals(expected = "reply 1", actual = first)
 
         assertEquals(
             expected = listOf(first, first),
             actual = listOf(again, later)
         )
 
-        assertEquals(
-            expected = 1,
-            actual = engine.generated.size
-        )
+        assertEquals(expected = 1, actual = engine.generated.size)
 
-        assertEquals(
-            expected = "replies kept 1, asked 1",
-            actual = cache.counts
-        )
+        assertEquals(expected = "replies kept 1, asked 1", actual = cache.counts)
     }
 
     @Test
@@ -59,22 +50,11 @@ class ReplyCacheTest {
             GenerationOptions(jsonSchema = "{}")
         )
 
-        options.forEach {
-            written(
-                cache = cache,
-                options = it
-            )
-        }
+        options.forEach { written(cache = cache, options = it) }
 
-        written(
-            cache = cache,
-            task = "another task"
-        )
+        written(cache = cache, task = "another task")
 
-        written(
-            cache = cache,
-            system = "another system"
-        )
+        written(cache = cache, system = "another system")
 
         written(cache = cacheOf(model = "another model"))
 
@@ -86,36 +66,17 @@ class ReplyCacheTest {
 
     @Test
     fun `two calls cut at another place are not one`() = runTest {
-        written(
-            cache = cache,
-            system = "ab",
-            task = "c"
-        )
-
-        written(
-            cache = cache,
-            system = "a",
-            task = "bc"
-        )
-
-        assertEquals(
-            expected = 2,
-            actual = engine.generated.size
-        )
+        written(cache = cache, system = "ab", task = "c")
+        written(cache = cache, system = "a", task = "bc")
+        assertEquals(expected = 2, actual = engine.generated.size)
     }
 
     @Test
     fun `a reply that failed is not kept`() = runTest {
         engine.failure = LlmError.EngineFailed
-
         assertFailsWith<LlmException> { written(cache = cache) }
-
         engine.failure = null
-
-        assertEquals(
-            expected = "reply 2",
-            actual = written(cache = cache)
-        )
+        assertEquals(expected = "reply 2", actual = written(cache = cache))
     }
 
     @Test
@@ -131,11 +92,7 @@ class ReplyCacheTest {
         )
     }
 
-    private fun cacheOf(model: String) = ReplyCache(
-        engine = engine,
-        folder = folder,
-        model = model
-    )
+    private fun cacheOf(model: String) = ReplyCache(engine = engine, folder = folder, model = model)
 
     private suspend fun written(
         cache: ReplyCache,
@@ -144,21 +101,12 @@ class ReplyCacheTest {
         options: GenerationOptions = GenerationOptions()
     ): String {
         val messages = listOf(
-            ChatMessage(
-                role = ChatRole.SYSTEM,
-                text = system
-            ),
-            ChatMessage(
-                role = ChatRole.USER,
-                text = task
-            )
+            ChatMessage(role = ChatRole.SYSTEM, text = system),
+            ChatMessage(role = ChatRole.USER, text = task)
         )
 
         return cache
-            .generate(
-                messages = messages,
-                options = options
-            )
+            .generate(messages = messages, options = options)
             .toList()
             .joinToString(separator = "")
     }

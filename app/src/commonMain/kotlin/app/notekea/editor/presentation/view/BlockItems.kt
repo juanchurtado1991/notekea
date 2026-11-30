@@ -34,10 +34,7 @@ internal data class BlockItems(
     }
 
     /** The text of [block] as it is drawn: without the line break that ends its blank line. */
-    fun textOf(
-        text: CharSequence,
-        block: Int
-    ): String = text.substring(
+    fun textOf(text: CharSequence, block: Int): String = text.substring(
         startIndex = blocks.start(index = block),
         endIndex = blocks.textEnd(window = block..block)
     )

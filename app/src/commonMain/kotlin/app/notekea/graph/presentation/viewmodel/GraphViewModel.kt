@@ -64,10 +64,7 @@ class GraphViewModel(
             this@GraphViewModel.change(transform = transform)
     }
 
-    private val search = GraphSearch(
-        fuzzyMatcher = fuzzyMatcher,
-        host = host
-    )
+    private val search = GraphSearch(fuzzyMatcher = fuzzyMatcher, host = host)
 
     private val linking = GraphLinking(
         vaultPath = vaultPath,
@@ -88,9 +85,7 @@ class GraphViewModel(
     init {
         launchGuarded(onError = ::logUnexpectedError) {
             val preferences = preferencesStore.read(vaultPath = vaultPath)
-
             reduce { it.copy(excludedFolders = preferences.excludedFolders) }
-
             refresh()
         }
     }
@@ -99,10 +94,7 @@ class GraphViewModel(
         when (intent) {
             is GraphIntent.OnNotesChange -> changeNotes(notes = intent.notes)
 
-            is GraphIntent.OnRenamed -> rename(
-                from = intent.from,
-                to = intent.to
-            )
+            is GraphIntent.OnRenamed -> rename(from = intent.from, to = intent.to)
 
             is GraphIntent.OnIndexChange -> changeIndex(isReady = intent.isReady)
 
@@ -119,10 +111,7 @@ class GraphViewModel(
             is GraphIntent.OnMove -> move(direction = intent.direction)
 
             GraphIntent.OnOpenSelected ->
-                state
-                    .value
-                    .selected
-                    ?.let { emit(effect = GraphEffect.OpenNote(path = it)) }
+                state.value.selected?.let { emit(effect = GraphEffect.OpenNote(path = it)) }
 
             is GraphIntent.OnNoteOpen -> emit(effect = GraphEffect.OpenNote(path = intent.path))
 
@@ -157,10 +146,7 @@ class GraphViewModel(
         refresh()
     }
 
-    private fun rename(
-        from: RelativePath,
-        to: RelativePath
-    ) {
+    private fun rename(from: RelativePath, to: RelativePath) {
         val lost = lostCenter
         lostCenter = null
         openedFrom = openedFrom?.rebased(from, to)
@@ -176,7 +162,6 @@ class GraphViewModel(
     private fun changeIndex(isReady: Boolean) {
         if (isReady == state.value.isIndexReady) return
         relatedNotes.forget()
-
         change { it.copy(isIndexReady = isReady) }
     }
 
@@ -188,14 +173,7 @@ class GraphViewModel(
     private fun open(note: RelativePath?) {
         openedFrom = note
         lostCenter = null
-
-        change {
-            it.copy(
-                center = note,
-                selected = note,
-                scope = GraphScope.THIS_NOTE
-            )
-        }
+        change { it.copy(center = note, selected = note, scope = GraphScope.THIS_NOTE) }
     }
 
     private fun selectScope(scope: GraphScope) {
@@ -208,23 +186,12 @@ class GraphViewModel(
     }
 
     private fun select(path: RelativePath) {
-        reduce {
-            it.copy(
-                linked = null,
-                linkFailed = false
-            )
-        }
+        reduce { it.copy(linked = null, linkFailed = false) }
 
         if (state.value.scope == GraphScope.THIS_NOTE) {
-            change {
-                it.copy(
-                    center = path,
-                    selected = path
-                )
-            }
+            change { it.copy(center = path, selected = path) }
         } else {
             reduce { it.copy(selected = path) }
-
             showPreviewNow()
         }
     }
@@ -232,26 +199,19 @@ class GraphViewModel(
     private fun move(direction: GraphDirection) {
         val current = state.value
         val selected = current.selected ?: return
-
         noteTowards(direction, selected, current.dots, current.lines)?.let { select(path = it) }
     }
 
     private fun toggleFolder(folder: String) {
         change {
             val excluded = it.excludedFolders
-
             val isExcluded = folder in excluded
-
             it.copy(excludedFolders = if (isExcluded) excluded - folder else excluded + folder)
         }
 
         launchGuarded(onError = ::logUnexpectedError) {
             val preferences = GraphPreferences(excludedFolders = state.value.excludedFolders)
-
-            preferencesStore.write(
-                vaultPath = vaultPath,
-                preferences = preferences
-            )
+            preferencesStore.write(vaultPath = vaultPath, preferences = preferences)
         }
     }
 
@@ -290,9 +250,7 @@ class GraphViewModel(
                 it in notes
             }
 
-            lostCenter = wanted.takeIf {
-                center == null
-            }
+            lostCenter = wanted.takeIf { center == null }
 
             val keptCenter = if (notes.isEmpty()) wanted else center
 
@@ -330,11 +288,7 @@ class GraphViewModel(
             )
         }
 
-        return dotsOf(
-            graph = shown,
-            points = points,
-            depths = emptyMap()
-        ) to linesOf(graph = shown)
+        return dotsOf(graph = shown, points = points, depths = emptyMap()) to linesOf(graph = shown)
     }
 
     /** The notes around [center], on rings; those close in meaning go on the ring outside the last. */
@@ -344,14 +298,9 @@ class GraphViewModel(
     ): Pair<List<GraphDot>, List<GraphLine>> {
         val depth = state.value.depth
 
-        val depths = graph.depthsFrom(
-            center = center,
-            depth = depth
-        ).toMutableMap()
+        val depths = graph.depthsFrom(center = center, depth = depth).toMutableMap()
 
-        val known = graph
-            .nodes
-            .mapTo(destination = HashSet()) { it.path }
+        val known = graph.nodes.mapTo(destination = HashSet()) { it.path }
 
         val isAsked = state.value.showsRelated && state.value.isIndexReady
 
@@ -364,29 +313,18 @@ class GraphViewModel(
         }
 
         related.forEach {
-            depths
-                .getOrPut(key = it) {
-                    depth + 1
-                }
+            depths.getOrPut(key = it) {
+                depth + 1
+            }
         }
 
-        val around = graph.only(paths = depths.keys).withRelated(
-            center = center,
-            related = related
-        )
+        val around = graph.only(paths = depths.keys).withRelated(center = center, related = related)
 
         val points = withContext(context = dispatchers.default) {
-            layout.rings(
-                graph = around,
-                depths = depths
-            )
+            layout.rings(graph = around, depths = depths)
         }
 
-        return dotsOf(
-            graph = around,
-            points = points,
-            depths = depths
-        ) to linesOf(graph = around)
+        return dotsOf(graph = around, points = points, depths = depths) to linesOf(graph = around)
     }
 
     private fun linesOf(graph: NoteGraph): List<GraphLine> = graph.edges.map {
@@ -395,7 +333,6 @@ class GraphViewModel(
 
     private fun showPreviewNow() {
         previewJob?.cancel()
-
         previewJob = launchGuarded(onError = ::logUnexpectedError) { showPreview() }
     }
 
@@ -408,19 +345,9 @@ class GraphViewModel(
             notes[it]
         } ?: return reduce { it.copy(preview = null) }
 
-        val kept = current
-            .preview
-            ?.takeIf {
-                it.path == path
-            }
-            ?.suggested
-            .orEmpty()
+        val kept = current.preview?.takeIf { it.path == path }?.suggested.orEmpty()
 
-        val preview = previews.of(
-            entry = entry,
-            lines = current.lines,
-            suggested = kept
-        )
+        val preview = previews.of(entry = entry, lines = current.lines, suggested = kept)
 
         reduce {
             if ((it.selected ?: it.center) == path) it.copy(preview = preview) else it
@@ -429,11 +356,7 @@ class GraphViewModel(
         val shown = graph?.withoutFolders(folders = current.excludedFolders)
         if (shown == null || !current.isIndexReady) return
 
-        val suggested = relatedNotes.notLinked(
-            note = path,
-            graph = shown,
-            notes = notes
-        )
+        val suggested = relatedNotes.notLinked(note = path, graph = shown, notes = notes)
 
         reduce { state ->
             state.copy(

@@ -16,7 +16,6 @@ class WindowBoundsViewModel(
     init {
         launchLogged(message = UNEXPECTED_ERROR_MESSAGE) {
             val kept = windowBoundsStore.bounds()
-
             reduce { state -> state.copy(bounds = state.bounds ?: kept) }
         }
     }
@@ -26,10 +25,7 @@ class WindowBoundsViewModel(
             is WindowBoundsIntent.OnFloating -> intent.bounds.copy(isMaximized = false)
 
             WindowBoundsIntent.OnMaximized ->
-                state
-                    .value
-                    .bounds
-                    ?.copy(isMaximized = true)
+                state.value.bounds?.copy(isMaximized = true)
         }
 
         if (bounds != null) keep(bounds = bounds)
@@ -37,7 +33,6 @@ class WindowBoundsViewModel(
 
     private fun keep(bounds: WindowBounds) {
         reduce { it.copy(bounds = bounds) }
-
         launchLogged(message = UNEXPECTED_ERROR_MESSAGE) { windowBoundsStore.save(bounds = bounds) }
     }
 

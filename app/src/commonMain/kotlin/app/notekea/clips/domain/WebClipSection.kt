@@ -38,12 +38,7 @@ object WebClipSection {
         if (clips.size < MIN_SHARED) return done
 
         val shared = clips
-            .flatMap {
-                it
-                    .article
-                    .paragraphs
-                    .distinct()
-            }
+            .flatMap { it.article.paragraphs.distinct() }
             .groupingBy { it }
             .eachCount()
             .filterValues {
@@ -88,7 +83,6 @@ object WebClipSection {
         while (start < paragraphs.size) {
             var end = start
             while (isSameRun(isShort = isShort, start = start, end = end)) end++
-
             val isMenu = isShort[start] && end - start >= MENU_RUN
             if (!isMenu) kept += paragraphs.subList(start, end)
             start = end
@@ -123,10 +117,7 @@ object WebClipSection {
             Triple(
                 path,
                 name,
-                WebClipNote.textOf(
-                    clip = clip,
-                    today = today
-                )
+                WebClipNote.textOf(clip = clip, today = today)
             )
         }
 
@@ -171,10 +162,7 @@ object WebClipSection {
     }
 
     // "Axiom", then "Axiom 2" when two pages have one title.
-    private fun uniqueName(
-        wanted: String,
-        taken: MutableSet<String>
-    ): String {
+    private fun uniqueName(wanted: String, taken: MutableSet<String>): String {
         var name = wanted
         var number = 1
 

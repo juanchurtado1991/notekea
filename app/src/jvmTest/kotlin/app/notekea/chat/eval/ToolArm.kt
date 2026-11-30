@@ -37,14 +37,8 @@ internal data class EvalStep(
 
     companion object {
         /** The step [written] as an object of fields, named by [action] or by its own "action". */
-        fun of(
-            written: JsonNode?,
-            action: String? = null
-        ): EvalStep? {
-            val name = action ?: written
-                ?.path(EvalTools.NAMED)
-                ?.asText()
-                .orEmpty()
+        fun of(written: JsonNode?, action: String? = null): EvalStep? {
+            val name = action ?: written?.path(EvalTools.NAMED)?.asText().orEmpty()
 
             if (written == null || name.isEmpty()) return null
 
@@ -89,10 +83,7 @@ internal class ToolArm(
 
         val reply = model.reply(
             messages = listOf(
-                ChatMessage(
-                    role = ChatRole.SYSTEM,
-                    text = system
-                ),
+                ChatMessage(role = ChatRole.SYSTEM, text = system),
                 user
             ),
             maxTokens = MAX_TOKENS
@@ -111,11 +102,7 @@ internal class ToolArm(
             tools = tools
         )
 
-        private fun native(
-            name: String,
-            system: String,
-            tools: List<EvalTool>
-        ): ToolArm = ToolArm(
+        private fun native(name: String, system: String, tools: List<EvalTool>): ToolArm = ToolArm(
             name = name,
             system = system,
             request = { model ->
@@ -123,12 +110,7 @@ internal class ToolArm(
                 put("tool_choice", "required")
                 put("parallel_tool_calls", false)
             },
-            read = { reply, _ ->
-                EvalStep.of(
-                    written = reply.arguments,
-                    action = reply.tool
-                )
-            }
+            read = { reply, _ -> EvalStep.of(written = reply.arguments, action = reply.tool) }
         )
 
         /** One call in our JSON over [tools]: the same descriptions as [native], listed in the prompt. */
@@ -174,30 +156,16 @@ internal class ArmRun(
         file.parentFile.mkdirs()
 
         file.writeText(
-            text = rows
-                .joinToString(separator = "\n") { row ->
-                    val replied = row
-                        .reply
-                        .tool
-                        ?.let { "$it ${row.reply.arguments}" } ?: row.reply.text
+            text = rows.joinToString(separator = "\n") { row ->
+                val replied = row.reply.tool?.let { "$it ${row.reply.arguments}" } ?: row.reply.text
 
-                    listOf(
-                        row.isRight,
-                        row
-                            .asked
-                            .lines()
-                            .first()
-                            .take(n = ASKED_SHOWN),
-                        row
-                            .wanted
-                            .get("action")
-                            .asText(),
-                        replied.replace(
-                            oldChar = '\n',
-                            newChar = ' '
-                        )
-                    ).joinToString(separator = "\t")
-                } + "\n"
+                listOf(
+                    row.isRight,
+                    row.asked.lines().first().take(n = ASKED_SHOWN),
+                    row.wanted.get("action").asText(),
+                    replied.replace(oldChar = '\n', newChar = ' ')
+                ).joinToString(separator = "\t")
+            } + "\n"
         )
     }
 
@@ -212,11 +180,7 @@ internal class ArmRun(
         private const val ASKED_SHOWN = 80
 
         /** [arm] over [requests], one after another on [model], each graded on its first step. */
-        fun of(
-            arm: ToolArm,
-            model: RawChatModel,
-            requests: List<JsonNode>
-        ): ArmRun = ArmRun(
+        fun of(arm: ToolArm, model: RawChatModel, requests: List<JsonNode>): ArmRun = ArmRun(
             arm = arm,
             rows = requests.map { request ->
                 val asked = request.get("request").asText()

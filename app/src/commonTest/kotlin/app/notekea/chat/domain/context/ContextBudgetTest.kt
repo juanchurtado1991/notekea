@@ -14,12 +14,7 @@ import kotlin.test.assertEquals
  */
 class ContextBudgetTest {
     private val engine = FakeLlmEngine()
-    private val entries = (1..10).map {
-        "$it".padEnd(
-            length = 400,
-            padChar = 'x'
-        )
-    }
+    private val entries = (1..10).map { "$it".padEnd(length = 400, padChar = 'x') }
 
     private fun budget(tokens: Int) = ContextBudget(
         llmEngine = engine,
@@ -76,10 +71,7 @@ class ContextBudgetTest {
             val first = budget.fit(entries = entries)
 
             val next = budget.fit(
-                entries = entries + "11".padEnd(
-                    length = 400,
-                    padChar = 'x'
-                ),
+                entries = entries + "11".padEnd(length = 400, padChar = 'x'),
                 droppedBefore = first.dropped
             )
 
@@ -93,10 +85,7 @@ class ContextBudgetTest {
     fun `a model's profile gives the loop its tokens, never more than is read in some seconds`() =
         runTest {
             engine.readiness = Outcome.Success(
-                value = LlmModelInfo(
-                    isSmall = false,
-                    contextTokens = 16_384
-                )
+                value = LlmModelInfo(isSmall = false, contextTokens = 16_384)
             )
 
             val wide = ModelProfile.of(llmEngine = engine)

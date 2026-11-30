@@ -71,11 +71,7 @@ class RunTurnTest {
         frames = FrameSource { _, _, _, _, _, _, _ -> frames.lastOrNull() }
     )
 
-    private fun script(
-        vararg calls: String,
-        work: String = "ask",
-        skill: String = "none"
-    ) {
+    private fun script(vararg calls: String, work: String = "ask", skill: String = "none") {
         val left = ArrayDeque(elements = calls.toList())
         val route = """{"work":"$work","skill":"$skill"}"""
 
@@ -97,21 +93,13 @@ class RunTurnTest {
         task = task,
         vaultPath = VAULT,
         notes = notes,
-        context = ActionContext(
-            today = "2026-11-14",
-            notes = listOf("Home/Lease")
-        ),
+        context = ActionContext(today = "2026-11-14", notes = listOf("Home/Lease")),
         openNote = null
     ).toList()
 
     private fun callPrompts(): List<String> = engine
         .generated
-        .filter {
-            it
-                .first()
-                .text
-                .startsWith(prefix = CALLS)
-        }
+        .filter { it.first().text.startsWith(prefix = CALLS) }
         .map { it.last().text }
 
     @Test
@@ -141,10 +129,7 @@ class RunTurnTest {
                     steps.last(),
                     "950 euros a month" in callPrompts()[1],
                     "calculate: 950 * 12 = 11400" in callPrompts()[2],
-                    "Answer in one sentence." in engine
-                        .generated[1]
-                        .first()
-                        .text
+                    "Answer in one sentence." in engine.generated[1].first().text
                 )
             )
         }
@@ -181,14 +166,7 @@ class RunTurnTest {
             script(read, read, read, """{"tool":"answer","text":"950 euros a month."}""")
             val steps = run()
 
-            val last = engine
-                .options
-                .filter {
-                    it.jsonSchema != null
-                }
-                .last()
-                .jsonSchema
-                .orEmpty()
+            val last = engine.options.filter { it.jsonSchema != null }.last().jsonSchema.orEmpty()
 
             assertEquals(
                 expected = listOf(true, true, false, true),
@@ -230,10 +208,7 @@ class RunTurnTest {
 
             val steps = run(task = "tag the lease as home")
 
-            val system = engine
-                .generated[1]
-                .first()
-                .text
+            val system = engine.generated[1].first().text
 
             val proposed = steps.last() as AgentStep.Proposed
             val tagged = listOf(ActionKind.ADD_TAG)
@@ -246,10 +221,7 @@ class RunTurnTest {
                     "For this kind of work (meeting notes):" in system,
                     "add_tag: not added, no note is named \"Tacos\"" in callPrompts()[1],
                     proposed.steps.map { it.kind },
-                    proposed
-                        .steps
-                        .single()
-                        .notes,
+                    proposed.steps.single().notes,
                     proposed.summary
                 )
             )
@@ -271,10 +243,7 @@ class RunTurnTest {
                 actual = listOf(
                     "add_tag: added. The tag is \"hogar\", as the task writes it. The proposal now holds:\n" +
                         "- add_tag, Lease, hogar\n" in callPrompts()[1],
-                    (steps.last() as AgentStep.Proposed)
-                        .steps
-                        .single()
-                        .tag
+                    (steps.last() as AgentStep.Proposed).steps.single().tag
                 )
             )
         }
@@ -307,10 +276,7 @@ class RunTurnTest {
                     "was refused the same way again" in callPrompts()[2],
                     "\"add_tag\"" in schemas[2],
                     (steps.last() as AgentStep.Proposed).steps.map { it.kind },
-                    (steps.last() as AgentStep.Proposed)
-                        .steps
-                        .single()
-                        .template
+                    (steps.last() as AgentStep.Proposed).steps.single().template
                 )
             )
         }
@@ -393,14 +359,7 @@ class RunTurnTest {
                 notes = notes + entry(path = office.value)
             )
 
-            val last = engine
-                .options
-                .filter {
-                    it.jsonSchema != null
-                }
-                .last()
-                .jsonSchema
-                .orEmpty()
+            val last = engine.options.filter { it.jsonSchema != null }.last().jsonSchema.orEmpty()
 
             assertEquals(
                 expected = listOf(true, true, false),

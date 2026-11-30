@@ -13,9 +13,7 @@ fun CharSequence.lineStartAt(index: Int): Int = lastIndexOf(
 fun CharSequence.lineEndAt(index: Int): Int = indexOf(
     char = NEW_LINE_CHAR,
     startIndex = index
-).takeIf {
-    it >= 0
-} ?: length
+).takeIf { it >= 0 } ?: length
 
 /**
  * Calls [action] with the start and end of every line, the newline left out; a text ending in a newline has an empty
@@ -37,12 +35,7 @@ inline fun CharSequence.forEachLineOutsideCode(action: (start: Int, end: Int) ->
     val fences = FenceTracker()
 
     forEachLine { start, end ->
-        val isCode = fences.read(
-            text = this,
-            start = start,
-            end = end
-        )
-
+        val isCode = fences.read(text = this, start = start, end = end)
         if (!isCode) action(start, end)
     }
 }

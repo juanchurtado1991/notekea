@@ -11,9 +11,5 @@ interface NoteMetadataCache {
     suspend fun read(vaultPath: String): List<NoteEntry>
 
     /** Stores [upserted] (new or changed notes) and forgets [removed], in one transaction. */
-    suspend fun update(
-        vaultPath: String,
-        upserted: List<NoteEntry>,
-        removed: List<RelativePath>
-    )
+    suspend fun update(vaultPath: String, upserted: List<NoteEntry>, removed: List<RelativePath>)
 }

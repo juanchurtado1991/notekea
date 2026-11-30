@@ -41,22 +41,14 @@ class PlanIndexUseCase {
                     it.file.path in present && it.file.path !in toRead
                 }
                 .mapNotNull { note ->
-                    note.skipReason?.let {
-                        SkippedNote(
-                            path = note.file.path,
-                            reason = it
-                        )
-                    }
+                    note.skipReason?.let { SkippedNote(path = note.file.path, reason = it) }
                 }
                 .sortedBy { it.path.value }
         )
     }
 
     /** Whether the file is as it was when indexed: same size and date, both known. */
-    private fun isSameFile(
-        indexed: NoteFile,
-        current: NoteFile
-    ): Boolean =
+    private fun isSameFile(indexed: NoteFile, current: NoteFile): Boolean =
         current.size != null &&
             current.modifiedAt != null &&
             current.size == indexed.size &&

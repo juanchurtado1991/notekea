@@ -6,15 +6,9 @@ import app.notekea.core.notes.domain.RelativePath
 interface IndexStateStore {
     suspend fun read(vaultPath: String): List<IndexedNote>
 
-    suspend fun save(
-        vaultPath: String,
-        note: IndexedNote
-    )
+    suspend fun save(vaultPath: String, note: IndexedNote)
 
-    suspend fun delete(
-        vaultPath: String,
-        path: RelativePath
-    )
+    suspend fun delete(vaultPath: String, path: RelativePath)
 
     /** Forgets every note of the vault, so the next run indexes them all (Rebuild index); false when it could not. */
     suspend fun clear(vaultPath: String): Boolean

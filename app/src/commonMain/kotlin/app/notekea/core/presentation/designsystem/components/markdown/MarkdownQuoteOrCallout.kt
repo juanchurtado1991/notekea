@@ -53,10 +53,7 @@ private val QUOTE_MARKS = setOf(MarkdownTokenTypes.EOL, MarkdownTokenTypes.BLOCK
  * header must be a paragraph of its own, as [ReadingMarkdown] leaves it; GitHub-style alerts are drawn as callouts too.
  */
 @Composable
-internal fun MarkdownQuoteOrCallout(
-    content: String,
-    node: ASTNode
-) {
+internal fun MarkdownQuoteOrCallout(content: String, node: ASTNode) {
     val parser = remember { CalloutParser() }
 
     // The header is the first paragraph, or the title token of a GitHub-style alert (`> [!NOTE]` with no title).
@@ -76,21 +73,12 @@ internal fun MarkdownQuoteOrCallout(
                     drawLine(
                         color = bar,
                         start = Offset.Zero,
-                        end = Offset(
-                            x = 0f,
-                            y = size.height
-                        ),
+                        end = Offset(x = 0f, y = size.height),
                         strokeWidth = QUOTE_BAR_DP.dp.toPx()
                     )
                 }
                 .padding(start = NotekeaDimensions.SpacingM)
-        ) {
-            QuoteChildren(
-                content = content,
-                node = node,
-                skipped = null
-            )
-        }
+        ) { QuoteChildren(content = content, node = node, skipped = null) }
 
         return
     }
@@ -116,41 +104,32 @@ internal fun MarkdownQuoteOrCallout(
         color = calloutColor(kind = header.kind),
         isExpanded = isExpanded,
         onToggle = onToggle
-    ) {
-        QuoteChildren(
-            content = content,
-            node = node,
-            skipped = headerNode
-        )
-    }
+    ) { QuoteChildren(content = content, node = node, skipped = headerNode) }
 }
 
 /** The blocks of a quote, without its `>` marks, empty lines and the [skipped] header; nested quotes recurse. */
 @Composable
-private fun QuoteChildren(
-    content: String,
-    node: ASTNode,
-    skipped: ASTNode?
-) {
+private fun QuoteChildren(content: String, node: ASTNode, skipped: ASTNode?) {
     val components = LocalMarkdownComponents.current
 
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
         node.children.forEach { child ->
             key(child.startOffset) {
                 when {
-                    child === skipped || child.type in QUOTE_MARKS -> Unit
+                    child === skipped || child.type in QUOTE_MARKS -> {}
 
-                    child.type in QUOTES -> MarkdownQuoteOrCallout(
-                        content = content,
-                        node = child
-                    )
+                    child.type in QUOTES -> {
+                        MarkdownQuoteOrCallout(content = content, node = child)
+                    }
 
-                    else -> MarkdownElement(
-                        node = child,
-                        components = components,
-                        content = content,
-                        includeSpacer = false
-                    )
+                    else -> {
+                        MarkdownElement(
+                            node = child,
+                            components = components,
+                            content = content,
+                            includeSpacer = false
+                        )
+                    }
                 }
             }
         }

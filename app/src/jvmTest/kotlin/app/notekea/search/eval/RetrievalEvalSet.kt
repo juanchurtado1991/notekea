@@ -25,40 +25,15 @@ data class RetrievalEvalSet(val questions: List<RetrievalQuestion>) {
         fun folderOf(vault: String): File = File(VAULTS_FOLDER, vault).canonicalFile
 
         private fun questionOf(line: String) = RetrievalQuestion(
-            vault = textsOf(
-                line = line,
-                key = "vault",
-                end = ", \"question\""
-            ).single(),
-            question = textsOf(
-                line = line,
-                key = "question",
-                end = ", \"notes\""
-            ).single(),
-            notes = textsOf(
-                line = line,
-                key = "notes",
-                end = ", \"heading\""
-            ),
-            heading = textsOf(
-                line = line,
-                key = "heading",
-                end = "}"
-            ).singleOrNull()
+            vault = textsOf(line = line, key = "vault", end = ", \"question\"").single(),
+            question = textsOf(line = line, key = "question", end = ", \"notes\"").single(),
+            notes = textsOf(line = line, key = "notes", end = ", \"heading\""),
+            heading = textsOf(line = line, key = "heading", end = "}").singleOrNull()
         )
 
-        private fun textsOf(
-            line: String,
-            key: String,
-            end: String
-        ): List<String> = TEXT
+        private fun textsOf(line: String, key: String, end: String): List<String> = TEXT
             .findAll(input = line.substringAfter("\"$key\":").substringBefore(end))
-            .map {
-                it.groupValues[1].replace(
-                    oldValue = "\\\"",
-                    newValue = "\""
-                )
-            }
+            .map { it.groupValues[1].replace(oldValue = "\\\"", newValue = "\"") }
             .toList()
     }
 }

@@ -56,22 +56,15 @@ class TreeFilesScreenTest {
             }.use { scene ->
                 scene.render(nanoTime = 0L)
 
-                scene.sendPointerEvent(
-                    eventType = PointerEventType.Press,
-                    position = MENU_ROW
-                )
+                scene.sendPointerEvent(eventType = PointerEventType.Press, position = MENU_ROW)
 
-                scene.sendPointerEvent(
-                    eventType = PointerEventType.Release,
-                    position = MENU_ROW
-                )
+                scene.sendPointerEvent(eventType = PointerEventType.Release, position = MENU_ROW)
 
                 scene.render(nanoTime = FRAME_NANOS)
 
                 // The buttons by their words, wherever the layout puts them.
                 listOf(OPEN, REVEAL).forEachIndexed { index, text ->
                     val frame = FRAME_NANOS * (index + 2)
-
                     scene.clickText(text = text) { scene.render(nanoTime = frame) }
                 }
             }
@@ -112,10 +105,7 @@ class TreeFilesScreenTest {
     private fun state(): VaultTreeState {
         val tree = VaultTree.EMPTY
             .withNote(
-                note = NoteEntry(
-                    file = file(path = WELCOME),
-                    metadata = NoteMetadata.NONE
-                )
+                note = NoteEntry(file = file(path = WELCOME), metadata = NoteMetadata.NONE)
             )
             .withAttachment(file = file(path = PLATE))
             .withAttachment(file = file(path = MENU))
@@ -156,10 +146,7 @@ class TreeFilesScreenTest {
         private const val WINDOW_HEIGHT = 800
         private const val WINDOW_WIDTH = 1_300
         private val MENU = RelativePath(value = "attachments/Weekly menu.pdf")
-        private val MENU_ROW = Offset(
-            x = 168f,
-            y = 154f
-        )
+        private val MENU_ROW = Offset(x = 168f, y = 154f)
         private val PLATE = RelativePath(value = "attachments/Arepas plate.png")
         private val WELCOME = RelativePath(value = "Welcome.md")
     }

@@ -19,10 +19,7 @@ class ClipWebPageUseCase(
     private val supportCheck: SupportCheck
 ) {
     /** The clip of the page at [url]; without [withNotes] only its article, as an update of a clipped note needs. */
-    operator fun invoke(
-        url: String,
-        withNotes: Boolean = true
-    ): Flow<ClipStep> = flow {
+    operator fun invoke(url: String, withNotes: Boolean = true): Flow<ClipStep> = flow {
         emit(value = ClipStep.Fetching)
 
         // The page's Markdown copy first (a docs site's "page.md"): its text without menus; else the page itself.
@@ -43,11 +40,7 @@ class ClipWebPageUseCase(
         if (!hasModel) {
             return@flow emit(
                 value = ClipStep.Done(
-                    clip = clipOf(
-                        page = page,
-                        article = article,
-                        notes = ""
-                    )
+                    clip = clipOf(page = page, article = article, notes = "")
                 )
             )
         }
@@ -57,20 +50,11 @@ class ClipWebPageUseCase(
 
         emit(value = ClipStep.Checking)
 
-        val notes = written?.let {
-            supportCheck.backed(
-                notes = it,
-                article = article
-            )
-        }.orEmpty()
+        val notes = written?.let { supportCheck.backed(notes = it, article = article) }.orEmpty()
 
         emit(
             value = ClipStep.Done(
-                clip = clipOf(
-                    page = page,
-                    article = article,
-                    notes = notes
-                )
+                clip = clipOf(page = page, article = article, notes = notes)
             )
         )
     }
@@ -87,16 +71,12 @@ class ClipWebPageUseCase(
     private suspend fun markdownOf(url: String): Pair<FetchedPage, Article>? {
         val isCopy = COPIED.containsMatchIn(input = url)
         val isFile = FILE.containsMatchIn(input = url.substringAfterLast(delimiter = '/'))
-
         val isOtherFile = isFile && !url.endsWith(suffix = ".html")
         if (isCopy || isOtherFile) return null
-
         val copy = url.trimEnd('/').removeSuffix(suffix = ".html") + ".md"
         val fetched = fetcher.fetch(url = copy).valueOrNull() ?: return null
         if (!MarkdownArticle.isMarkdown(text = fetched.html)) return null
-
         val article = MarkdownArticle.of(text = fetched.html) ?: return null
-
         return fetched.copy(url = url) to article
     }
 
@@ -105,24 +85,15 @@ class ClipWebPageUseCase(
         val text = ReplyText.of(
             llmEngine = llmEngine,
             messages = ClipPrompt.messages(article = article),
-            options = GenerationOptions(
-                maxTokens = MAX_TOKENS,
-                temperature = 0f
-            )
+            options = GenerationOptions(maxTokens = MAX_TOKENS, temperature = 0f)
         )
 
-        text
-            .trim()
-            .takeIf { it.isNotEmpty() }
+        text.trim().takeIf { it.isNotEmpty() }
     } catch (_: LlmException) {
         null
     }
 
-    private fun clipOf(
-        page: FetchedPage,
-        article: Article,
-        notes: String
-    ) = WebClip(
+    private fun clipOf(page: FetchedPage, article: Article, notes: String) = WebClip(
         url = page.url,
         title = article.title,
         notes = notes,
@@ -132,13 +103,7 @@ class ClipWebPageUseCase(
 
     private companion object {
         const val MAX_TOKENS = 700
-        val COPIED = Regex(
-            pattern = "\\.(md|txt)$",
-            option = RegexOption.IGNORE_CASE
-        )
-        val FILE = Regex(
-            pattern = "\\.[a-z0-9]{2,5}$",
-            option = RegexOption.IGNORE_CASE
-        )
+        val COPIED = Regex(pattern = "\\.(md|txt)$", option = RegexOption.IGNORE_CASE)
+        val FILE = Regex(pattern = "\\.[a-z0-9]{2,5}$", option = RegexOption.IGNORE_CASE)
     }
 }

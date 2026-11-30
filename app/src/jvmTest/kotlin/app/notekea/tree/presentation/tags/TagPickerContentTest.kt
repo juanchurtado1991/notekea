@@ -29,10 +29,7 @@ class TagPickerContentTest {
                             query = "rec",
                             rows = listOf(
                                 TagPickerRow(name = "recipe"),
-                                TagPickerRow(
-                                    name = "rec",
-                                    isNew = true
-                                )
+                                TagPickerRow(name = "rec", isNew = true)
                             )
                         ),
                         onIntent = {
@@ -44,10 +41,7 @@ class TagPickerContentTest {
                 repeat(times = SETTLE_FRAMES) { scene.render(nanoTime = it * FRAME_NANOS) }
 
                 listOf(FIRST_ROW, SECOND_ROW).forEach { position ->
-                    scene.sendPointerEvent(
-                        eventType = PointerEventType.Press,
-                        position = position
-                    )
+                    scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
 
                     scene.sendPointerEvent(
                         eventType = PointerEventType.Release,
@@ -74,13 +68,7 @@ class TagPickerContentTest {
         private const val SETTLE_FRAMES = 3
         private const val WINDOW_HEIGHT = 640
         private const val WINDOW_WIDTH = 1200
-        private val FIRST_ROW = Offset(
-            x = 600f,
-            y = 200f
-        )
-        private val SECOND_ROW = Offset(
-            x = 600f,
-            y = 260f
-        )
+        private val FIRST_ROW = Offset(x = 600f, y = 200f)
+        private val SECOND_ROW = Offset(x = 600f, y = 260f)
     }
 }

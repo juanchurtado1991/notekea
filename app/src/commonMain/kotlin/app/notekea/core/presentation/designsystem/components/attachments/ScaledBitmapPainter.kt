@@ -22,19 +22,10 @@ class ScaledBitmapPainter(
         drawImage(
             image = bitmap,
             srcOffset = IntOffset.Zero,
-            srcSize = IntSize(
-                width = bitmap.width,
-                height = bitmap.height
-            ),
+            srcSize = IntSize(width = bitmap.width, height = bitmap.height),
             dstSize = IntSize(
-                width = this
-                    .size
-                    .width
-                    .roundToInt(),
-                height = this
-                    .size
-                    .height
-                    .roundToInt()
+                width = this.size.width.roundToInt(),
+                height = this.size.height.roundToInt()
             )
         )
     }

@@ -51,16 +51,8 @@ class NoteTaskCollectorTest {
 
         assertEquals(
             expected = listOf(
-                CalendarDate(
-                    year = 2026,
-                    month = 11,
-                    day = 2
-                ),
-                CalendarDate(
-                    year = 2026,
-                    month = 12,
-                    day = 24
-                ),
+                CalendarDate(year = 2026, month = 11, day = 2),
+                CalendarDate(year = 2026, month = 12, day = 24),
                 null
             ),
             actual = tasks.map { it.date }
@@ -84,11 +76,7 @@ class NoteTaskCollectorTest {
             expected = listOf(
                 null,
                 null,
-                CalendarDate(
-                    year = 2026,
-                    month = 2,
-                    day = 1
-                )
+                CalendarDate(year = 2026, month = 2, day = 1)
             ),
             actual = tasks.map { it.date }
         )

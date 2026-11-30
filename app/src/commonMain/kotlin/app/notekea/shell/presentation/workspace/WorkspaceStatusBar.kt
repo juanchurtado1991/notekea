@@ -68,18 +68,8 @@ internal fun WorkspaceStatusBar(
 ) {
     NotekeaStatusBar(
         start = {
-            NotekeaStatusLabel(
-                text = vaultName,
-                icon = NotekeaIcons.SwitchVault
-            )
-
-            path?.let {
-                Breadcrumbs(
-                    path = it,
-                    kind = kind,
-                    onReveal = onReveal
-                )
-            }
+            NotekeaStatusLabel(text = vaultName, icon = NotekeaIcons.SwitchVault)
+            path?.let { Breadcrumbs(path = it, kind = kind, onReveal = onReveal) }
         },
         end = {
             if (isLoading) {
@@ -90,12 +80,7 @@ internal fun WorkspaceStatusBar(
 
             searchIndex()
 
-            editor?.let {
-                NoteFacts(
-                    editor = it,
-                    buffer = buffer
-                )
-            }
+            editor?.let { NoteFacts(editor = it, buffer = buffer) }
 
             ZoomFact()
         },
@@ -105,11 +90,7 @@ internal fun WorkspaceStatusBar(
 
 /** Each folder of [path], then its file, with the icon of its [kind]; a click on one shows it in Files. */
 @Composable
-private fun Breadcrumbs(
-    path: RelativePath,
-    kind: TabKind?,
-    onReveal: (RelativePath) -> Unit
-) {
+private fun Breadcrumbs(path: RelativePath, kind: TabKind?, onReveal: (RelativePath) -> Unit) {
     val reveal = stringResource(resource = Res.string.status_reveal)
 
     generateSequence(seed = path.parent) { it.parent }
@@ -169,15 +150,9 @@ private fun Chevron() {
 
 /** The cursor's line and column, the line endings, the encoding, the words and the save state. */
 @Composable
-private fun NoteFacts(
-    editor: EditorState,
-    buffer: TextFieldState?
-) {
+private fun NoteFacts(editor: EditorState, buffer: TextFieldState?) {
     if (buffer != null) {
-        val (line, column) = cursorOf(
-            text = buffer.text,
-            offset = buffer.selection.start
-        )
+        val (line, column) = cursorOf(text = buffer.text, offset = buffer.selection.start)
 
         val fileLine = line + editor.bodyStartLine
 
@@ -203,16 +178,13 @@ private fun NoteFacts(
         tooltip = stringResource(resource = Res.string.status_encoding_tooltip)
     )
 
-    editor
-        .info
-        .stats
-        ?.let { stats ->
-            NotekeaStatusSeparator()
+    editor.info.stats?.let { stats ->
+        NotekeaStatusSeparator()
 
-            NotekeaStatusLabel(
-                text = pluralStringResource(Res.plurals.status_words, stats.words, stats.words)
-            )
-        }
+        NotekeaStatusLabel(
+            text = pluralStringResource(Res.plurals.status_words, stats.words, stats.words)
+        )
+    }
 
     NotekeaStatusSeparator()
     val isUnsaved = editor.saveStatus == SaveStatus.UNSAVED
@@ -242,15 +214,9 @@ private fun ZoomFact() {
 }
 
 /** The 1-based line and column of [offset] in [text]. */
-internal fun cursorOf(
-    text: CharSequence,
-    offset: Int
-): Pair<Int, Int> {
+internal fun cursorOf(text: CharSequence, offset: Int): Pair<Int, Int> {
     // Counted in place: it runs on every keystroke and caret move, so the text before the cursor is never copied.
-    val end = offset.coerceIn(
-        minimumValue = 0,
-        maximumValue = text.length
-    )
+    val end = offset.coerceIn(minimumValue = 0, maximumValue = text.length)
 
     var lines = 1
     var lineStart = 0

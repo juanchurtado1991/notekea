@@ -19,11 +19,7 @@ class CrashBuddyTest {
         record = { error, thread ->
             if (isStoreBroken) error("disk full")
             reports += "$thread: ${error.message}"
-
-            CrashReport(
-                text = "report of ${error.message}",
-                path = "/reports/crash.txt"
-            )
+            CrashReport(text = "report of ${error.message}", path = "/reports/crash.txt")
         },
         fallback = {
             fallbackShown += it
@@ -42,10 +38,8 @@ class CrashBuddyTest {
     fun `a window crash is kept and published, and the window closes only when the notice is closed`() {
         crashWindow(window = MAIN_WINDOW)
         val beforeClosing = events.toList()
-
         crashBuddy.close()
         crashBuddy.close()
-
         assertEquals(emptyList(), beforeClosing)
         assertEquals(listOf(CLOSE), events)
         assertEquals("/reports/crash.txt", crashBuddy.crash.value?.path)
@@ -54,7 +48,6 @@ class CrashBuddyTest {
     @Test
     fun `the failed window failing again on every frame changes nothing`() {
         repeat(times = 3) { crashWindow(window = MAIN_WINDOW) }
-
         assertEquals(emptyList<String>() to 1, events.toList() to reports.size)
     }
 
@@ -75,7 +68,6 @@ class CrashBuddyTest {
         crashWindow(window = MAIN_WINDOW)
         crashBuddy.onNoticeShown()
         crashWindow(window = NOTICE_WINDOW)
-
         assertEquals(emptyList<String>(), events.toList())
     }
 
@@ -102,22 +94,18 @@ class CrashBuddyTest {
 
         assertEquals(
             null to true,
-            crashBuddy
-                .crash
-                .value
-                ?.let {
-                    it.path to it.text.contains("Layout failed")
-                }
+            crashBuddy.crash.value?.let {
+                it.path to it.text.contains("Layout failed")
+            }
         )
     }
 
     private fun crashWindow(window: String) {
-        crashBuddy
-            .onWindowCrash(
-                error = IllegalStateException("Layout failed"),
-                threadName = "AWT",
-                window = window
-            ) { events += CLOSE }
+        crashBuddy.onWindowCrash(
+            error = IllegalStateException("Layout failed"),
+            threadName = "AWT",
+            window = window
+        ) { events += CLOSE }
     }
 
     private companion object {

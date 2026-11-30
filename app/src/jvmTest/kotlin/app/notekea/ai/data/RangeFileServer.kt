@@ -30,7 +30,6 @@ class RangeFileServer(private val body: ByteArray) : AutoCloseable {
 
         if (status != OK) {
             exchange.sendResponseHeaders(status, NO_BODY)
-
             return
         }
 
@@ -41,10 +40,7 @@ class RangeFileServer(private val body: ByteArray) : AutoCloseable {
             ?.toInt()
             ?: 0
 
-        val bytes = body.copyOfRange(
-            fromIndex = from,
-            toIndex = body.size
-        )
+        val bytes = body.copyOfRange(fromIndex = from, toIndex = body.size)
 
         exchange.sendResponseHeaders(if (from > 0) PARTIAL else OK, bytes.size.toLong())
 

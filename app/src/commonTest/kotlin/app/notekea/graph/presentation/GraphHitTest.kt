@@ -11,15 +11,9 @@ import kotlin.test.assertEquals
 class GraphHitTest {
     @Test
     fun `a click where dots overlap picks the one drawn on top, not the last in the vault`() {
-        val center = dotOf(
-            path = CENTER,
-            depth = 0
-        )
+        val center = dotOf(path = CENTER, depth = 0)
 
-        val neighbor = dotOf(
-            path = NEIGHBOR,
-            depth = 1
-        )
+        val neighbor = dotOf(path = NEIGHBOR, depth = 1)
 
         val picked = noteAt(
             point = Offset.Zero,
@@ -28,16 +22,10 @@ class GraphHitTest {
             scale = 1f
         )
 
-        assertEquals(
-            expected = CENTER,
-            actual = picked
-        )
+        assertEquals(expected = CENTER, actual = picked)
     }
 
-    private fun dotOf(
-        path: RelativePath,
-        depth: Int
-    ) = GraphDot(
+    private fun dotOf(path: RelativePath, depth: Int) = GraphDot(
         path = path,
         name = path.nameWithoutExtension,
         folder = "",

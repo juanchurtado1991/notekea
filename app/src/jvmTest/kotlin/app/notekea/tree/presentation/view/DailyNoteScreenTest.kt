@@ -32,11 +32,7 @@ class DailyNoteScreenTest {
         val editorIntents = mutableListOf<EditorIntent>()
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     DailyNoteWorkspace(
                         onTreeIntent = { treeIntents += it },
@@ -47,15 +43,9 @@ class DailyNoteScreenTest {
                 scene.render(nanoTime = 0L)
 
                 listOf(TODAY_ROW, PREVIOUS_ARROW, NEXT_ARROW).forEachIndexed { index, position ->
-                    scene.sendPointerEvent(
-                        eventType = PointerEventType.Move,
-                        position = position
-                    )
+                    scene.sendPointerEvent(eventType = PointerEventType.Move, position = position)
 
-                    scene.sendPointerEvent(
-                        eventType = PointerEventType.Press,
-                        position = position
-                    )
+                    scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
 
                     scene.sendPointerEvent(
                         eventType = PointerEventType.Release,
@@ -70,9 +60,7 @@ class DailyNoteScreenTest {
         assertEquals(
             expected = listOf<VaultTreeIntent>(VaultTreeIntent.OnTodayClick) to
                 listOf<EditorIntent>(EditorIntent.OnDayStep(step = -1)),
-            actual = treeIntents.filter {
-                it == VaultTreeIntent.OnTodayClick
-            } to
+            actual = treeIntents.filter { it == VaultTreeIntent.OnTodayClick } to
                 editorIntents.filterIsInstance<EditorIntent.OnDayStep>()
         )
     }
@@ -95,11 +83,7 @@ class DailyNoteScreenTest {
                 platformConventions = PreviewPlatformConventions.linux,
                 onIntent = onEditorIntent,
                 dayNeighbors = DayNeighbors(
-                    date = CalendarDate(
-                        year = 2026,
-                        month = 10,
-                        day = 22
-                    ),
+                    date = CalendarDate(year = 2026, month = 10, day = 22),
                     previous = RelativePath(value = PREVIOUS),
                     next = null
                 )
@@ -115,17 +99,8 @@ class DailyNoteScreenTest {
         private const val PREVIOUS = "Journal/2026-10-21.md"
         private const val VAULT_NAME = "Personal Notes"
         private const val WIDTH = 1100
-        private val NEXT_ARROW = Offset(
-            x = 1018f,
-            y = 65f
-        )
-        private val PREVIOUS_ARROW = Offset(
-            x = 990f,
-            y = 65f
-        )
-        private val TODAY_ROW = Offset(
-            x = 20f,
-            y = 167f
-        )
+        private val NEXT_ARROW = Offset(x = 1018f, y = 65f)
+        private val PREVIOUS_ARROW = Offset(x = 990f, y = 65f)
+        private val TODAY_ROW = Offset(x = 20f, y = 167f)
     }
 }

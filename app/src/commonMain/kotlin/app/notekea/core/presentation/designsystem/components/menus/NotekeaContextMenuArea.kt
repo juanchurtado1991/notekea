@@ -109,21 +109,14 @@ fun NotekeaContextMenuArea(
             )
         ) {
             CoversWindow()
-
-            MenuRows(
-                sections = menu(),
-                onChosen = state::close
-            )
+            MenuRows(sections = menu(), onChosen = state::close)
         }
     }
 }
 
 /** The rows of the menu's [sections], one submenu open at most. */
 @Composable
-private fun MenuRows(
-    sections: List<List<NotekeaMenuItem>>,
-    onChosen: () -> Unit
-) {
+private fun MenuRows(sections: List<List<NotekeaMenuItem>>, onChosen: () -> Unit) {
     // The label of the item whose submenu is open; hovering another item closes it, moving into the submenu does
     // not. A label, not the item: a choice in the submenu ("Start folded") rebuilds the items.
     var openSubmenu by remember { mutableStateOf<String?>(value = null) }
@@ -134,10 +127,7 @@ private fun MenuRows(
         if (index > 0) NotekeaMenuDivider()
 
         items.forEach { item ->
-            fun showSubmenu(
-                withKeyboard: Boolean,
-                label: String?
-            ) {
+            fun showSubmenu(withKeyboard: Boolean, label: String?) {
                 openSubmenu = label
                 hasKeyboard = withKeyboard
             }
@@ -161,10 +151,7 @@ private fun MenuRows(
 
 /** The menu is laid out below its anchor, so the pointer position is turned into an offset from the anchor's bottom. */
 @Composable
-private fun menuOffset(
-    position: Offset,
-    areaHeight: Int
-): DpOffset = with(LocalDensity.current) {
+private fun menuOffset(position: Offset, areaHeight: Int): DpOffset = with(LocalDensity.current) {
     DpOffset(
         x = position.x.toDp(),
         y = (position.y - areaHeight).toDp()
@@ -186,10 +173,7 @@ private fun Modifier.onSecondaryPress(onPress: (Offset) -> Unit): Modifier = poi
             event.changes.forEach { it.consume() }
 
             onPress(
-                event
-                    .changes
-                    .first()
-                    .position
+                event.changes.first().position
             )
         }
     }
@@ -204,10 +188,7 @@ private fun NotekeaContextMenuAreaPreview() {
 
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             NotekeaContextMenuArea(
                 sections = listOf(

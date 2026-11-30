@@ -28,10 +28,7 @@ public fun CrashNotice(
     DialogWindow(
         onCloseRequest = crashBuddy::close,
         state = rememberDialogState(
-            size = DpSize(
-                width = WIDTH_DP.dp,
-                height = HEIGHT_DP.dp
-            )
+            size = DpSize(width = WIDTH_DP.dp, height = HEIGHT_DP.dp)
         ),
         title = crashBuddy.config.texts.title,
         resizable = false
@@ -43,12 +40,7 @@ public fun CrashNotice(
                 crash = report,
                 config = crashBuddy.config,
                 onCopy = { CrashActions.copy(text = report.text) },
-                onReport = { url ->
-                    CrashActions.report(
-                        text = report.text,
-                        url = url
-                    )
-                },
+                onReport = { url -> CrashActions.report(text = report.text, url = url) },
                 onClose = crashBuddy::close
             )
         }

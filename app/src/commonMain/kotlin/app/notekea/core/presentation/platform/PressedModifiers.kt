@@ -17,18 +17,17 @@ class PressedModifiers {
         private set
 
     /** The modifier that reads every press inside the element before anything handles it; nothing is consumed. */
-    fun tracking(): Modifier = Modifier
-        .pointerInput(this) {
-            awaitPointerEventScope {
-                while (true) {
-                    val event = awaitPointerEvent(pass = PointerEventPass.Initial)
+    fun tracking(): Modifier = Modifier.pointerInput(this) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(pass = PointerEventPass.Initial)
 
-                    if (event.type == PointerEventType.Press) {
-                        isModPressed =
-                            event.keyboardModifiers.isCtrlPressed ||
-                            event.keyboardModifiers.isMetaPressed
-                    }
+                if (event.type == PointerEventType.Press) {
+                    isModPressed =
+                        event.keyboardModifiers.isCtrlPressed ||
+                        event.keyboardModifiers.isMetaPressed
                 }
             }
         }
+    }
 }

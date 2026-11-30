@@ -22,25 +22,16 @@ internal class GraphPreviews(
         val path = entry.file.path
 
         val body = noteTextCache
-            .textsOf(
-                vaultPath = vaultPath,
-                notes = listOf(entry)
-            )[path]
+            .textsOf(vaultPath = vaultPath, notes = listOf(entry))[path]
             ?.body
             .orEmpty()
 
         return GraphPreview(
             path = path,
             name = path.nameWithoutExtension,
-            folder = GraphNode(
-                path = path,
-                links = 0
-            ).folder,
+            folder = GraphNode(path = path, links = 0).folder,
             snippet = snippetOf(body = body),
-            connected = connectedTo(
-                path = path,
-                lines = lines
-            ),
+            connected = connectedTo(path = path, lines = lines),
             suggested = suggested
         )
     }
@@ -52,10 +43,7 @@ internal class GraphPreviews(
         }
         .take(n = SNIPPET_LINES)
         .joinToString(separator = " ") {
-            markdownLineStripper.strip(
-                line = it,
-                ranges = emptyList()
-            ).text
+            markdownLineStripper.strip(line = it, ranges = emptyList()).text
         }
         .take(n = MAX_SNIPPET)
 

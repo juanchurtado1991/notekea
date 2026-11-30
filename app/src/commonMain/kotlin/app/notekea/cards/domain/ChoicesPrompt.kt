@@ -20,10 +20,7 @@ object ChoicesPrompt {
             "its language and style. Never the right answer, a synonym of it, or a joke."
 
     fun messages(card: StudyCard): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = INSTRUCTIONS
-        ),
+        ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
         ChatMessage(
             role = ChatRole.USER,
             text = "Question: ${card.question}\nRight answer: ${card.answer}"

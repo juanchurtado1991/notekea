@@ -28,18 +28,14 @@ fun NotekeaWordmark(modifier: Modifier = Modifier) {
     Text(
         text = buildAnnotatedString {
             withStyle(style = SpanStyle(color = colors.primary)) { append(WORDMARK_HEAD) }
-
             withStyle(style = SpanStyle(color = colors.tertiary)) { append(WORDMARK_TAIL) }
         },
         modifier = modifier,
-        style = MaterialTheme
-            .typography
-            .headlineMedium
-            .copy(
-                fontSize = WORDMARK_SIZE_SP.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = LETTER_SPACING_SP.sp
-            )
+        style = MaterialTheme.typography.headlineMedium.copy(
+            fontSize = WORDMARK_SIZE_SP.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = LETTER_SPACING_SP.sp
+        )
     )
 }
 

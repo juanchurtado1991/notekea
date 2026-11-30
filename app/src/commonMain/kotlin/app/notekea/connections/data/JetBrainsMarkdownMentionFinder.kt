@@ -11,10 +11,7 @@ import app.notekea.core.notes.data.MarkdownCodeRanges
 class JetBrainsMarkdownMentionFinder : MentionFinder {
     private val codeRanges = MarkdownCodeRanges()
 
-    override fun find(
-        markdown: String,
-        names: List<String>
-    ): List<IntRange> {
+    override fun find(markdown: String, names: List<String>): List<IntRange> {
         val found = names.filter { it.isNotBlank() }.flatMap { name ->
             wordsOf(name = name)
                 .findAll(input = markdown)

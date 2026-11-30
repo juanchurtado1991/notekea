@@ -41,11 +41,7 @@ private const val FULL_VOLUME = 1f
  * with its memory when it leaves the screen; [onCannotPlay] when this system cannot play its format.
  */
 @Composable
-fun DesktopVideoPlayer(
-    location: String,
-    onCannotPlay: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun DesktopVideoPlayer(location: String, onCannotPlay: () -> Unit, modifier: Modifier = Modifier) {
     val player = rememberVideoPlayerState()
     val error = player.error
 
@@ -127,7 +123,5 @@ private fun labels(): VideoFrameLabels = VideoFrameLabels(
 @Preview
 @Composable
 private fun DesktopVideoPlayerPreview() {
-    NotekeaPreviewThemes {
-        NotekeaVideoFrame(controls = {}) {}
-    }
+    NotekeaPreviewThemes { NotekeaVideoFrame(controls = {}) {} }
 }

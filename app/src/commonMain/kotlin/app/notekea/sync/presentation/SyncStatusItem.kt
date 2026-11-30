@@ -28,10 +28,7 @@ import org.jetbrains.compose.resources.stringResource
  * the error color; nothing for a vault that does not sync. A click opens Settings → Sync ([onClick]).
  */
 @Composable
-fun SyncStatusItem(
-    status: SyncStatus,
-    onClick: () -> Unit
-) {
+fun SyncStatusItem(status: SyncStatus, onClick: () -> Unit) {
     if (status == SyncStatus.NotConfigured) return
 
     val (icon, isProblem) = lookOf(status = status)
@@ -51,30 +48,45 @@ fun SyncStatusItem(
 
 @Composable
 private fun textOf(status: SyncStatus): String = when (status) {
-    SyncStatus.NotConfigured, SyncStatus.UpToDate ->
+    SyncStatus.NotConfigured, SyncStatus.UpToDate -> {
         stringResource(resource = Res.string.sync_status_up_to_date)
+    }
 
-    SyncStatus.Syncing -> stringResource(resource = Res.string.sync_status_syncing)
+    SyncStatus.Syncing -> {
+        stringResource(resource = Res.string.sync_status_syncing)
+    }
 
-    SyncStatus.Offline -> stringResource(resource = Res.string.sync_status_offline)
+    SyncStatus.Offline -> {
+        stringResource(resource = Res.string.sync_status_offline)
+    }
 
-    SyncStatus.AuthFailed -> stringResource(resource = Res.string.sync_status_auth)
+    SyncStatus.AuthFailed -> {
+        stringResource(resource = Res.string.sync_status_auth)
+    }
 
-    is SyncStatus.Failed -> stringResource(resource = Res.string.sync_status_failed)
+    is SyncStatus.Failed -> {
+        stringResource(resource = Res.string.sync_status_failed)
+    }
 
-    is SyncStatus.Interrupted -> stringResource(resource = Res.string.sync_status_interrupted)
+    is SyncStatus.Interrupted -> {
+        stringResource(resource = Res.string.sync_status_interrupted)
+    }
 
-    is SyncStatus.Pending -> pluralStringResource(
-        resource = Res.plurals.sync_status_pending,
-        quantity = status.changes,
-        status.changes
-    )
+    is SyncStatus.Pending -> {
+        pluralStringResource(
+            resource = Res.plurals.sync_status_pending,
+            quantity = status.changes,
+            status.changes
+        )
+    }
 
-    is SyncStatus.Conflict -> pluralStringResource(
-        resource = Res.plurals.sync_status_conflict,
-        quantity = status.notes.size,
-        status.notes.size
-    )
+    is SyncStatus.Conflict -> {
+        pluralStringResource(
+            resource = Res.plurals.sync_status_conflict,
+            quantity = status.notes.size,
+            status.notes.size
+        )
+    }
 }
 
 private fun lookOf(status: SyncStatus): Pair<ImageVector, Boolean> = when (status) {

@@ -52,11 +52,7 @@ class TurnFrames(
 
         return framer.frameOf(
             task = task,
-            candidates = FrameCandidates.of(
-                task = task,
-                paths = paths,
-                texts = texts
-            ),
+            candidates = FrameCandidates.of(task = task, paths = paths, texts = texts),
             memory = memory,
             isChange = isChange,
             today = today
@@ -70,25 +66,14 @@ class TurnFrames(
         memory: List<MemoryLine>
     ): List<RelativePath> = memory
         .flatMap { it.names }
-        .filter {
-            MemoryLines.says(
-                text = task,
-                said = it.said
-            )
-        }
+        .filter { MemoryLines.says(text = task, said = it.said) }
         .mapNotNull { named ->
-            val link = named
-                .note
-                .removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION)
-                .lowercase()
+            val link = named.note.removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION).lowercase()
 
             notes
                 .map { it.file.path }
                 .firstOrNull {
-                    val path = it
-                        .bare()
-                        .lowercase()
-
+                    val path = it.bare().lowercase()
                     if ('/' in link) path == link else it.nameWithoutExtension.lowercase() == link
                 }
         }

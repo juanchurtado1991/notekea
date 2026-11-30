@@ -16,20 +16,12 @@ class MemoryLinesTest {
     private fun line(
         section: MemorySection,
         text: String
-    ) = MemoryLine(
-        section = section,
-        text = text,
-        origin = null
-    )
+    ) = MemoryLine(section = section, text = text, origin = null)
 
     private fun relevant(
         task: String,
         isWeb: Boolean = false
-    ) = MemoryLines.relevantTo(
-        lines = all,
-        task = task,
-        isWeb = isWeb
-    )
+    ) = MemoryLines.relevantTo(lines = all, task = task, isWeb = isWeb)
 
     @Test
     fun `how the person likes answers and who they are are always read, the sources only in web work`() {
@@ -40,10 +32,7 @@ class MemoryLinesTest {
             ),
             actual = listOf(
                 relevant(task = "what time is it in Tokyo?"),
-                relevant(
-                    task = "look up tomato greenhouses",
-                    isWeb = true
-                )
+                relevant(task = "look up tomato greenhouses", isWeb = true)
             )
         )
     }

@@ -20,10 +20,7 @@ class FolderCardsTest {
         )
             .fold(initial = VaultTree.EMPTY) { tree, path ->
                 tree.withNote(
-                    note = NoteEntry(
-                        file = file(path = path),
-                        metadata = NoteMetadata.NONE
-                    )
+                    note = NoteEntry(file = file(path = path), metadata = NoteMetadata.NONE)
                 )
             }
             .withAttachment(file = file(path = "Recipes/Menu 10.pdf"))
@@ -40,10 +37,7 @@ class FolderCardsTest {
                 "Recipes/Pasta.md" to FolderCard.Kind.NOTE
             ),
             actual = FolderCards(naturalNameComparator = NaturalNameComparator())
-                .of(
-                    folder = RelativePath(value = "Recipes"),
-                    tree = tree
-                )
+                .of(folder = RelativePath(value = "Recipes"), tree = tree)
                 .map {
                     it.path.value to it.kind
                 }

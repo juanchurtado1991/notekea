@@ -92,10 +92,7 @@ class NoteBlocksTest {
         assertEquals(
             expected = listOf(1..1, 0..1, 0..2, 2..2),
             actual = listOf(5 to 5, 4 to 5, 0 to TEXT.length, 12 to 12).map { (min, max) ->
-                blocks.window(
-                    selectionMin = min,
-                    selectionMax = max
-                )
+                blocks.window(selectionMin = min, selectionMax = max)
             }
         )
     }

@@ -34,10 +34,7 @@ import kotlin.test.assertTrue
 /** A table edited by cells: the text field is over one cell, the keys move between cells, the bar edits the table. */
 @OptIn(ExperimentalTestApi::class)
 class EditorTableCellsTest {
-    private val buffer = TextFieldState(
-        initialText = BODY,
-        initialSelection = TextRange(index = 0)
-    )
+    private val buffer = TextFieldState(initialText = BODY, initialSelection = TextRange(index = 0))
 
     private val actions = mutableListOf<TableAction>()
 
@@ -45,26 +42,15 @@ class EditorTableCellsTest {
     fun `a click on a drawn table's cell puts the cursor in it and the field shows the cell alone`() =
         runComposeUiTest {
             show()
-
             clickCell(text = "Salt")
-
-            assertEquals(
-                expected = "Salt",
-                actual = fieldText()
-            )
-
-            assertEquals(
-                expected = "Salt",
-                actual = cursorCell()
-            )
-
+            assertEquals(expected = "Salt", actual = fieldText())
+            assertEquals(expected = "Salt", actual = cursorCell())
             assertTrue(actual = bar(label = "Insert row below").fetchSemanticsNodes().isNotEmpty())
         }
 
     @Test
     fun `the bar is not shown while the cursor is out of the table`() = runComposeUiTest {
         show()
-
         assertTrue(actual = bar(label = "Insert row below").fetchSemanticsNodes().isEmpty())
     }
 
@@ -80,10 +66,7 @@ class EditorTableCellsTest {
 
         assertEquals(
             expected = BODY.lines().size,
-            actual = buffer
-                .text
-                .lines()
-                .size
+            actual = buffer.text.lines().size
         )
     }
 
@@ -92,23 +75,12 @@ class EditorTableCellsTest {
         runComposeUiTest {
             show()
             clickCell(text = "Salt")
-
             field().performKeyInput { pressKey(key = Key.Tab) }
             waitForIdle()
-
-            assertEquals(
-                expected = "1",
-                actual = cursorCell()
-            )
-
+            assertEquals(expected = "1", actual = cursorCell())
             field().performKeyInput { pressKey(key = Key.Tab) }
             waitForIdle()
-
-            assertEquals(
-                expected = listOf(TableAction.NEXT_ROW),
-                actual = actions
-            )
-
+            assertEquals(expected = listOf(TableAction.NEXT_ROW), actual = actions)
             assertTrue(actual = buffer.text.contains(other = "| Salt | 1 |\n|  |  |\n"))
         }
 
@@ -121,10 +93,7 @@ class EditorTableCellsTest {
             field().performKeyInput { pressKey(key = Key.Enter) }
             waitForIdle()
 
-            assertEquals(
-                expected = "Salt",
-                actual = cursorCell()
-            )
+            assertEquals(expected = "Salt", actual = cursorCell())
 
             field().performKeyInput { pressKey(key = Key.DirectionDown) }
             waitForIdle()
@@ -183,15 +152,9 @@ class EditorTableCellsTest {
     fun `a button of the bar edits the table from the cursor's cell`() = runComposeUiTest {
         show()
         clickCell(text = "Salt")
-
         bar(label = "Delete row")[0].performClick()
         waitForIdle()
-
-        assertEquals(
-            expected = listOf(TableAction.DELETE_ROW),
-            actual = actions
-        )
-
+        assertEquals(expected = listOf(TableAction.DELETE_ROW), actual = actions)
         assertTrue(actual = !buffer.text.contains(other = "Salt"))
     }
 
@@ -202,19 +165,13 @@ class EditorTableCellsTest {
 
             onNodeWithText(text = "Item ").performMouseInput {
                 click(
-                    position = Offset(
-                        x = 0f,
-                        y = BAND_ABOVE_HEADER_TEXT
-                    )
+                    position = Offset(x = 0f, y = BAND_ABOVE_HEADER_TEXT)
                 )
             }
 
             waitForIdle()
 
-            assertEquals(
-                expected = "Item",
-                actual = cursorCell()
-            )
+            assertEquals(expected = "Item", actual = cursorCell())
         }
 
     @Test
@@ -227,22 +184,14 @@ class EditorTableCellsTest {
             val cursor = buffer.selection.start
 
             buffer.edit {
-                replace(
-                    start = 0,
-                    end = 0,
-                    text = added
-                )
-
+                replace(start = 0, end = 0, text = added)
                 selection = TextRange(index = cursor + added.length)
             }
 
             waitForIdle()
             clickCell(text = "Corn flour")
 
-            assertEquals(
-                expected = "Corn flour",
-                actual = cursorCell()
-            )
+            assertEquals(expected = "Corn flour", actual = cursorCell())
         }
 
     private fun ComposeUiTest.show() {
@@ -257,11 +206,7 @@ class EditorTableCellsTest {
                     onIntent = { intent ->
                         if (intent is EditorIntent.OnTableEdit) {
                             actions += intent.action
-
-                            write(
-                                editing = editing,
-                                action = intent.action
-                            )
+                            write(editing = editing, action = intent.action)
                         }
                     }
                 )
@@ -270,10 +215,7 @@ class EditorTableCellsTest {
     }
 
     /** What the editor does with a table's action: the edit written into the note. */
-    private fun write(
-        editing: TableEditing,
-        action: TableAction
-    ) {
+    private fun write(editing: TableEditing, action: TableAction) {
         val edit = editing.edit(
             text = buffer.text.toString(),
             cursor = buffer.selection.end,
@@ -281,16 +223,8 @@ class EditorTableCellsTest {
         ) ?: return
 
         buffer.edit {
-            replace(
-                start = edit.start,
-                end = edit.end,
-                text = edit.replacement
-            )
-
-            selection = TextRange(
-                start = edit.selectionStart,
-                end = edit.selectionEnd
-            )
+            replace(start = edit.start, end = edit.end, text = edit.replacement)
+            selection = TextRange(start = edit.selectionStart, end = edit.selectionEnd)
         }
     }
 
@@ -317,10 +251,7 @@ class EditorTableCellsTest {
                     char = '|',
                     startIndex = cursor - 1
                 ) + 1,
-                endIndex = text.indexOf(
-                    char = '|',
-                    startIndex = cursor
-                )
+                endIndex = text.indexOf(char = '|', startIndex = cursor)
             )
             .trim()
     }
@@ -336,11 +267,7 @@ class EditorTableCellsTest {
             ?.action
             ?.invoke(layouts)
 
-        return layouts
-            .firstOrNull()
-            ?.layoutInput
-            ?.text
-            ?.text
+        return layouts.firstOrNull()?.layoutInput?.text?.text
     }
 
     companion object {

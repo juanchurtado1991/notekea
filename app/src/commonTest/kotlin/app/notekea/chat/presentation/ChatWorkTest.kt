@@ -58,12 +58,7 @@ class ChatWorkTest : ViewModelTestBase() {
             route = ASK
             asked(viewModel = viewModel)
 
-            val call = engine.generated.first {
-                it
-                    .first()
-                    .text
-                    .startsWith(prefix = CALLS)
-            }
+            val call = engine.generated.first { it.first().text.startsWith(prefix = CALLS) }
 
             route = TALK
             asked(viewModel = viewModel)
@@ -71,16 +66,8 @@ class ChatWorkTest : ViewModelTestBase() {
             assertEquals(
                 expected = listOf(true, true),
                 actual = listOf(
-                    call
-                        .last()
-                        .text
-                        .contains(LINE),
-                    engine
-                        .generated
-                        .last()
-                        .last()
-                        .text
-                        .contains(LINE)
+                    call.last().text.contains(LINE),
+                    engine.generated.last().last().text.contains(LINE)
                 )
             )
         }

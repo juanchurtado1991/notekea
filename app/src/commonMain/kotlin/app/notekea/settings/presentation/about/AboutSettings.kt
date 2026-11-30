@@ -67,12 +67,7 @@ internal fun AboutSettings(
             shownAt = spotlight?.serialFor(place = SettingsPlace.ABOUT_DIAGNOSTICS)
         ) {
             NotekeaSettingsGroup(
-                rows = listOf({
-                    Diagnostics(
-                        state = state,
-                        onIntent = onIntent
-                    )
-                }),
+                rows = listOf({ Diagnostics(state = state, onIntent = onIntent) }),
                 footnote = stringResource(resource = Res.string.settings_about_diagnostics_hint)
             )
         }
@@ -109,10 +104,7 @@ private fun Identity() {
 }
 
 @Composable
-private fun Diagnostics(
-    state: AboutState,
-    onIntent: (AboutIntent) -> Unit
-) {
+private fun Diagnostics(state: AboutState, onIntent: (AboutIntent) -> Unit) {
     val label = when {
         state.hasCopyFailed -> Res.string.about_diagnostics_failed
         state.isDiagnosticsCopied -> Res.string.about_diagnostics_copied
@@ -159,11 +151,5 @@ private fun PrivacyAndLicenses() {
 @Preview
 @Composable
 private fun AboutSettingsPreview() {
-    NotekeaPreviewThemes {
-        AboutSettings(
-            state = AboutState(),
-            onIntent = {},
-            spotlight = null
-        )
-    }
+    NotekeaPreviewThemes { AboutSettings(state = AboutState(), onIntent = {}, spotlight = null) }
 }

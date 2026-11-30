@@ -44,17 +44,9 @@ sealed interface ReadingSegment {
 
             val addMarkdown = { end: Int ->
                 text
-                    .substring(
-                        startIndex = start,
-                        endIndex = end
-                    )
+                    .substring(startIndex = start, endIndex = end)
                     .takeIf { it.isNotBlank() }
-                    ?.let {
-                        segments += Markdown(
-                            text = it,
-                            start = start
-                        )
-                    }
+                    ?.let { segments += Markdown(text = it, start = start) }
             }
 
             cutsOf(
@@ -93,26 +85,13 @@ sealed interface ReadingSegment {
                     it.embed.range.last < offset + text.length
             }.map { view ->
                 val lineStart = text.lineStartAt(index = view.embed.range.first - offset)
-
                 val lineEnd = text.lineEndAt(index = view.embed.range.last - offset)
-
-                Cut(
-                    lineStart = lineStart,
-                    lineEnd = lineEnd,
-                    view = view
-                )
+                Cut(lineStart = lineStart, lineEnd = lineEnd, view = view)
             }
 
             val titles = headings
-                .filter {
-                    it.offset < text.length
-                }
-                .map { heading ->
-                    Cut(
-                        lineStart = heading.offset,
-                        lineEnd = heading.offset
-                    )
-                }
+                .filter { it.offset < text.length }
+                .map { heading -> Cut(lineStart = heading.offset, lineEnd = heading.offset) }
 
             return (files + titles + queriesOf(text = text)).sortedBy { it.lineStart }
         }
@@ -130,16 +109,9 @@ sealed interface ReadingSegment {
 
                 val wasOpen = tracker.isOpen
 
-                tracker.read(
-                    text = text,
-                    start = lineStart,
-                    end = lineEnd
-                )
+                tracker.read(text = text, start = lineStart, end = lineEnd)
 
-                val line = text.substring(
-                    startIndex = lineStart,
-                    endIndex = lineEnd
-                ).trim()
+                val line = text.substring(startIndex = lineStart, endIndex = lineEnd).trim()
 
                 val isQueryOpening =
                     !wasOpen &&
@@ -169,34 +141,20 @@ sealed interface ReadingSegment {
             return cuts
         }
 
-        private fun queryCut(
-            text: String,
-            start: Int,
-            lastLine: Int,
-            end: Int
-        ): Cut {
-            val firstLineEnd = text.indexOf(
-                char = StringPatterns.NEW_LINE_CHAR,
-                startIndex = start
-            )
+        private fun queryCut(text: String, start: Int, lastLine: Int, end: Int): Cut {
+            val firstLineEnd = text.indexOf(char = StringPatterns.NEW_LINE_CHAR, startIndex = start)
 
             val yaml = text.substring(
                 startIndex = firstLineEnd + 1,
                 endIndex = lastLine
             )
 
-            val source = text.substring(
-                startIndex = start,
-                endIndex = end
-            )
+            val source = text.substring(startIndex = start, endIndex = end)
 
             return Cut(
                 lineStart = start,
                 lineEnd = end,
-                query = Query(
-                    text = yaml,
-                    source = source
-                )
+                query = Query(text = yaml, source = source)
             )
         }
 

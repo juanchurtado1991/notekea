@@ -12,24 +12,9 @@ class OutlineFinderTest {
 
         assertEquals(
             expected = listOf(
-                OutlineHeading(
-                    level = 1,
-                    text = "Arepas",
-                    offset = 0,
-                    depth = 0
-                ),
-                OutlineHeading(
-                    level = 2,
-                    text = "Dough and fillings",
-                    offset = 16,
-                    depth = 1
-                ),
-                OutlineHeading(
-                    level = 3,
-                    text = "1. Mix",
-                    offset = 55,
-                    depth = 2
-                )
+                OutlineHeading(level = 1, text = "Arepas", offset = 0, depth = 0),
+                OutlineHeading(level = 2, text = "Dough and fillings", offset = 16, depth = 1),
+                OutlineHeading(level = 3, text = "1. Mix", offset = 55, depth = 2)
             ),
             actual = finder.headings(text = text)
         )
@@ -60,12 +45,7 @@ class OutlineFinderTest {
     fun `windows line endings are read like the others`() {
         assertEquals(
             expected = listOf(
-                OutlineHeading(
-                    level = 2,
-                    text = "Dairy",
-                    offset = 7,
-                    depth = 0
-                )
+                OutlineHeading(level = 2, text = "Dairy", offset = 7, depth = 0)
             ),
             actual = finder.headings(text = "Intro\r\n## Dairy\r\nCheese")
         )

@@ -49,10 +49,7 @@ internal fun ChatSources(
 }
 
 @Composable
-private fun SourceLine(
-    source: AnswerSource,
-    onClick: () -> Unit
-) {
+private fun SourceLine(source: AnswerSource, onClick: () -> Unit) {
     val shape = MaterialTheme.shapes.small
 
     val place = (listOf(source.note.nameWithoutExtension) + source.headingPath.drop(n = 1))
@@ -62,10 +59,7 @@ private fun SourceLine(
         modifier = Modifier
             .clip(shape = shape)
             .pointerHoverIcon(icon = PointerIcon.Hand)
-            .clickable(
-                role = Role.Button,
-                onClick = onClick
-            )
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(
                 start = NotekeaDimensions.SpacingXs / 2,
                 end = NotekeaDimensions.SpacingS,
@@ -75,11 +69,7 @@ private fun SourceLine(
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        NotekeaCitationChip(
-            number = source.number,
-            snippet = source.text,
-            onClick = onClick
-        )
+        NotekeaCitationChip(number = source.number, snippet = source.text, onClick = onClick)
 
         Text(
             text = place,
@@ -94,10 +84,5 @@ private fun SourceLine(
 @Preview
 @Composable
 private fun ChatSourcesPreview() {
-    NotekeaPreviewThemes {
-        ChatSources(
-            sources = ChatPreviewData.sources,
-            onSourceClick = {}
-        )
-    }
+    NotekeaPreviewThemes { ChatSources(sources = ChatPreviewData.sources, onSourceClick = {}) }
 }

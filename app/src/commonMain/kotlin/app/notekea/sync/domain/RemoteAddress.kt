@@ -20,10 +20,7 @@ data class RemoteAddress(
 
         /** Whether [url] is the address of a remote Notekea can reach. */
         fun isAddress(url: String): Boolean = PREFIXES.any {
-            url.trim().startsWith(
-                prefix = it,
-                ignoreCase = true
-            )
+            url.trim().startsWith(prefix = it, ignoreCase = true)
         }
 
         fun of(written: String): RemoteAddress {

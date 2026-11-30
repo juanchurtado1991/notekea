@@ -69,32 +69,21 @@ class DirectoryWatcherFileWatcher(
         }
     }.buffer(capacity = Channel.UNLIMITED).flowOn(context = dispatchers.io)
 
-    private fun buildWatcher(
-        root: Path,
-        onChange: (VaultChange) -> Unit
-    ): DirectoryWatcher? = try {
+    private fun buildWatcher(root: Path, onChange: (VaultChange) -> Unit): DirectoryWatcher? = try {
         DirectoryWatcher
             .builder()
             .path(root)
             .fileHashing(false)
             .fileTreeVisitor(HiddenSkippingFileTreeVisitor())
             .logger(NOPLogger.NOP_LOGGER)
-            .listener { event ->
-                changeOf(
-                    root = root,
-                    event = event
-                )?.let(onChange)
-            }
+            .listener { event -> changeOf(root = root, event = event)?.let(onChange) }
             .build()
     } catch (exception: IOException) {
         logger.w(throwable = exception) { STOPPED_MESSAGE }
         null
     }
 
-    private fun changeOf(
-        root: Path,
-        event: DirectoryChangeEvent
-    ): VaultChange? {
+    private fun changeOf(root: Path, event: DirectoryChangeEvent): VaultChange? {
         if (event.eventType() == DirectoryChangeEvent.EventType.OVERFLOW) {
             return VaultChange.Overflow
         }
@@ -119,10 +108,7 @@ class DirectoryWatcherFileWatcher(
             }
 
             event.eventType() == DirectoryChangeEvent.EventType.CREATE -> {
-                VaultChange.Created(
-                    path = path,
-                    isFolder = event.isDirectory
-                )
+                VaultChange.Created(path = path, isFolder = event.isDirectory)
             }
 
             event.isDirectory -> {
@@ -138,10 +124,7 @@ class DirectoryWatcherFileWatcher(
     /**
      * The path inside the vault with `/` separators; null for the vault folder itself, which only a rescan can judge.
      */
-    private fun relativePathOf(
-        root: Path,
-        path: Path
-    ): RelativePath? {
+    private fun relativePathOf(root: Path, path: Path): RelativePath? {
         val relative = root.relativize(path)
 
         val segments = relative.map { it.toString() }.filter { it.isNotEmpty() }

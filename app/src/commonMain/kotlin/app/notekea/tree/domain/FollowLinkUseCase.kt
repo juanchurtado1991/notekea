@@ -34,26 +34,22 @@ class FollowLinkUseCase(
             kind = kind
         )
 
-        val resolved = LinkResolver(notePaths = notes).closest(
-            link = link,
-            source = source
-        )
+        val resolved = LinkResolver(notePaths = notes).closest(link = link, source = source)
 
         return when {
-            resolved != null -> Outcome.Success(
-                value = FollowedLink(
-                    path = resolved,
-                    isNew = false
+            resolved != null -> {
+                Outcome.Success(
+                    value = FollowedLink(path = resolved, isNew = false)
                 )
-            )
+            }
 
-            kind != LinkKind.WIKI -> Outcome.Failure(error = NotesError.EntryMissing(path = target))
+            kind != LinkKind.WIKI -> {
+                Outcome.Failure(error = NotesError.EntryMissing(path = target))
+            }
 
-            else -> create(
-                vaultPath = vaultPath,
-                target = target,
-                source = source
-            )
+            else -> {
+                create(vaultPath = vaultPath, target = target, source = source)
+            }
         }
     }
 
@@ -73,20 +69,26 @@ class FollowLinkUseCase(
         return when {
             segments.any {
                 !validateFileName(name = it)
-            } -> Outcome.Failure(error = NotesError.InvalidName)
+            } -> {
+                Outcome.Failure(error = NotesError.InvalidName)
+            }
 
             segments.any {
                 it.startsWith(prefix = HIDDEN_PREFIX)
-            } -> Outcome.Failure(error = NotesError.HiddenName)
+            } -> {
+                Outcome.Failure(error = NotesError.HiddenName)
+            }
 
-            else -> when (val folders = createFolders(vaultPath = vaultPath, folder = folder)) {
-                is Outcome.Failure -> folders
+            else -> {
+                when (val folders = createFolders(vaultPath = vaultPath, folder = folder)) {
+                    is Outcome.Failure -> {
+                        folders
+                    }
 
-                is Outcome.Success -> createAt(
-                    vaultPath = vaultPath,
-                    folder = folder,
-                    name = path.name
-                )
+                    is Outcome.Success -> {
+                        createAt(vaultPath = vaultPath, folder = folder, name = path.name)
+                    }
+                }
             }
         }
     }
@@ -126,12 +128,7 @@ class FollowLinkUseCase(
         vaultPath = vaultPath,
         folder = folder,
         baseName = name
-    ).map {
-        FollowedLink(
-            path = it,
-            isNew = true
-        )
-    }
+    ).map { FollowedLink(path = it, isNew = true) }
 
     private companion object {
         const val HIDDEN_PREFIX = "."

@@ -61,10 +61,7 @@ internal fun PaneTabs(
         tabs = pane.tabs.map { path ->
             NotekeaTabStripItem(
                 key = path.value,
-                label = labelOf(
-                    path = path,
-                    state = state
-                ),
+                label = labelOf(path = path, state = state),
                 icon = iconOf(path, state),
                 iconTint = fileTintOf(path = path).takeIf {
                     state.kindOf(path = path) == TabKind.FILE
@@ -80,18 +77,12 @@ internal fun PaneTabs(
         allTabsLabel = stringResource(resource = Res.string.tab_all),
         onSelect = {
             onIntent(
-                WorkspaceIntent.OnTabSelect(
-                    pane = index,
-                    tab = it
-                )
+                WorkspaceIntent.OnTabSelect(pane = index, tab = it)
             )
         },
         onClose = {
             onIntent(
-                WorkspaceIntent.OnTabClose(
-                    pane = index,
-                    tab = it
-                )
+                WorkspaceIntent.OnTabClose(pane = index, tab = it)
             )
         },
         onDrop = { tab, position -> onDrop(pane.tabs[tab], position) },
@@ -154,11 +145,7 @@ private fun tabMenu(
                 label = split,
                 onClick = {
                     onIntent(
-                        WorkspaceIntent.OnTabMove(
-                            path = path,
-                            toPane = 1,
-                            toIndex = 0
-                        )
+                        WorkspaceIntent.OnTabMove(path = path, toPane = 1, toIndex = 0)
                     )
                 },
                 shortcutHint = platformConventions.splitRightShortcut.label(
@@ -173,10 +160,7 @@ private fun tabMenu(
                     label = close,
                     onClick = {
                         onIntent(
-                            WorkspaceIntent.OnTabClose(
-                                pane = pane,
-                                tab = tab
-                            )
+                            WorkspaceIntent.OnTabClose(pane = pane, tab = tab)
                         )
                     },
                     shortcutHint = platformConventions.closeTabShortcut.label(
@@ -187,10 +171,7 @@ private fun tabMenu(
                     label = closeOthers,
                     onClick = {
                         onIntent(
-                            WorkspaceIntent.OnCloseOthers(
-                                pane = pane,
-                                tab = tab
-                            )
+                            WorkspaceIntent.OnCloseOthers(pane = pane, tab = tab)
                         )
                     },
                     enabled = workspace.panes[pane].tabs.size > 1
@@ -240,10 +221,7 @@ private fun PaneTabsPreview() {
         PaneTabs(
             pane = workspace.panes.first(),
             index = 0,
-            state = WorkspaceState(
-                workspace = workspace,
-                tree = VaultTree.EMPTY
-            ),
+            state = WorkspaceState(workspace = workspace, tree = VaultTree.EMPTY),
             platformConventions = PreviewPlatformConventions.linux,
             onIntent = {},
             onNewTab = {},

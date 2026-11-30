@@ -8,10 +8,7 @@ import app.notekea.core.notes.domain.TextFolder
  */
 class HelpGuide(val topics: List<HelpTopic>) {
     /** Up to [max] topics about [question], the closest first; none when nothing matches. */
-    fun about(
-        question: String,
-        max: Int = MAX_TOPICS
-    ): List<HelpTopic> {
+    fun about(question: String, max: Int = MAX_TOPICS): List<HelpTopic> {
         val asked = plain(text = question)
 
         return topics
@@ -21,9 +18,7 @@ class HelpGuide(val topics: List<HelpTopic>) {
                     if (words.isNotBlank() && words in asked) words.length else 0
                 }
             }
-            .filter { (_, score) ->
-                score > 0
-            }
+            .filter { (_, score) -> score > 0 }
             .sortedByDescending { (_, score) -> score }
             .take(n = max)
             .map { (topic, _) -> topic }
@@ -34,18 +29,12 @@ class HelpGuide(val topics: List<HelpTopic>) {
         private const val WORDS = "words:"
         private const val TRY = "try:"
         private val SHORTCUT = Regex(pattern = "\\{([a-zA-Z]+)\\}")
-        private val COMMENT = Regex(
-            pattern = "<!--.*?-->",
-            option = RegexOption.DOT_MATCHES_ALL
-        )
+        private val COMMENT = Regex(pattern = "<!--.*?-->", option = RegexOption.DOT_MATCHES_ALL)
 
         /** The guide in [markdown]: everything before the first `# ` heading is left out. */
         fun of(markdown: String): HelpGuide = HelpGuide(
             topics = COMMENT
-                .replace(
-                    input = markdown,
-                    replacement = ""
-                )
+                .replace(input = markdown, replacement = "")
                 .split("\n# ")
                 .map { it.removePrefix(prefix = "# ").trim() }
                 .filter { it.isNotEmpty() }
@@ -56,10 +45,9 @@ class HelpGuide(val topics: List<HelpTopic>) {
         fun filled(
             text: String,
             shortcuts: Map<String, String>
-        ): String = SHORTCUT
-            .replace(input = text) { match ->
-                shortcuts[match.groupValues[1]] ?: match.value
-            }
+        ): String = SHORTCUT.replace(input = text) { match ->
+            shortcuts[match.groupValues[1]] ?: match.value
+        }
 
         /** The `{name}`s [text] uses, so a test can check every one is known. */
         fun shortcutsIn(text: String): Set<String> = SHORTCUT

@@ -10,7 +10,6 @@ data class ModelDownloadState(val session: InstallSession? = null) {
         get() {
             val downloading = session?.progress as? InstallProgress.Downloading ?: return null
             if (downloading.totalBytes <= 0) return 0f
-
             return (downloading.doneBytes.toFloat() / downloading.totalBytes).coerceIn(0f, 1f)
         }
 }

@@ -29,11 +29,7 @@ class SmokePropertiesTest {
                 "rating" to PropertyValue.Number(text = "4"),
                 "done" to PropertyValue.Checkbox(isChecked = false),
                 "due" to PropertyValue.Date(
-                    date = CalendarDate(
-                        year = 2026,
-                        month = 11,
-                        day = 2
-                    )
+                    date = CalendarDate(year = 2026, month = 11, day = 2)
                 ),
                 "tags" to PropertyValue.Items(items = listOf("recipe", "weekend")),
                 "aliases" to PropertyValue.Items(items = listOf("Practice", "Form test")),
@@ -54,24 +50,15 @@ class SmokePropertiesTest {
             "rating" to PropertyValue.Number(text = "5"),
             "done" to PropertyValue.Checkbox(isChecked = true),
             "due" to PropertyValue.Date(
-                date = CalendarDate(
-                    year = 2026,
-                    month = 11,
-                    day = 9
-                )
+                date = CalendarDate(year = 2026, month = 11, day = 9)
             ),
             "tags" to PropertyValue.Items(items = listOf("recipe", "weekend", "brunch")),
             "aliases" to PropertyValue.Items(items = listOf("Form test", "Notekea"))
         )
 
-        val edited = edits
-            .fold(initial = header) { text, (key, value) ->
-                patch.set(
-                    header = text,
-                    key = key,
-                    value = value
-                )
-            }
+        val edited = edits.fold(initial = header) { text, (key, value) ->
+            patch.set(header = text, key = key, value = value)
+        }
 
         assertEquals(
             expected = header

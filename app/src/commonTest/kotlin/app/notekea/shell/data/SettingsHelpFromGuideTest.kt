@@ -31,17 +31,10 @@ class SettingsHelpFromGuideTest {
         engine.reply = { "Una llave." }
 
         val steps = helper
-            .answer(
-                question = "¿qué es eso?",
-                topic = SettingsTopic.SYNC,
-                history = emptyList()
-            )
+            .answer(question = "¿qué es eso?", topic = SettingsTopic.SYNC, history = emptyList())
             .toList()
 
-        val prompt = engine
-            .generated
-            .single()
-            .joinToString { it.text }
+        val prompt = engine.generated.single().joinToString { it.text }
 
         assertEquals(
             expected = listOf<Any?>(SettingsHelpStep.Done(text = "Una llave."), true, false, true),

@@ -41,10 +41,7 @@ class ChatLoopEndsTest : ViewModelTestBase() {
     private val runner = FakeActionRunner()
     private val arepas = RelativePath(value = "Recipes/Arepas.md")
 
-    private val table = FoundNotes(
-        columns = listOf("Note"),
-        rows = listOf(FoundRow(note = arepas))
-    )
+    private val table = FoundNotes(columns = listOf("Note"), rows = listOf(FoundRow(note = arepas)))
 
     private val archived = RelativePath(value = "Archive/Old menu.md")
 
@@ -134,19 +131,13 @@ class ChatLoopEndsTest : ViewModelTestBase() {
 
         asked.viewModel.onIntent(
             intent = ChatIntent.OnSourceClick(
-                source = asked
-                    .entry
-                    .sources
-                    .single()
+                source = asked.entry.sources.single()
             )
         )
 
         assertEquals(
             expected = ChatEffect.Open(note = arepas),
-            actual = asked
-                .viewModel
-                .effects
-                .first()
+            actual = asked.viewModel.effects.first()
         )
     }
 
@@ -159,12 +150,9 @@ class ChatLoopEndsTest : ViewModelTestBase() {
                 isOfNote = true
             )
 
-            val told = engine
-                .generated
-                .flatten()
-                .filter {
-                    "Archive" in it.text
-                }
+            val told = engine.generated.flatten().filter {
+                "Archive" in it.text
+            }
 
             assertEquals(
                 expected = true,
@@ -176,21 +164,13 @@ class ChatLoopEndsTest : ViewModelTestBase() {
     fun `talk asked of one note reads it`() = runTest(testDispatcher) {
         store.texts[arepas] = "Corn flour, warm water and salt."
 
-        asked(
-            tool = "",
-            question = "what do you think of it?",
-            work = "talk",
-            isOfNote = true
-        )
+        asked(tool = "", question = "what do you think of it?", work = "talk", isOfNote = true)
 
         assertEquals(
             expected = true,
-            actual = engine
-                .generated
-                .last()
-                .any {
-                    "Corn flour" in it.text
-                }
+            actual = engine.generated.last().any {
+                "Corn flour" in it.text
+            }
         )
     }
 
@@ -202,9 +182,5 @@ class ChatLoopEndsTest : ViewModelTestBase() {
 
 // The chat after one question, with that question's entry.
 private class ChatViewModelAsked(val viewModel: ChatViewModel) {
-    val entry get() = viewModel
-        .state
-        .value
-        .entries
-        .single()
+    val entry get() = viewModel.state.value.entries.single()
 }

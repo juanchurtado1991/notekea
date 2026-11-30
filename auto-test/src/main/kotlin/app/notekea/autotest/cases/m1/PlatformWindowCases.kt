@@ -13,27 +13,17 @@ internal fun SuiteBuilder.windowCases() {
 }
 
 private fun SuiteBuilder.windowTitle() {
-    automated(
-        id = "1.1-12",
-        title = "The window's title names the active note and the vault"
-    ) {
-        openPlaygroundNote(
-            name = "Arepas",
-            shownText = AREPAS_FLOUR
-        )
+    automated(id = "1.1-12", title = "The window's title names the active note and the vault") {
+        openPlaygroundNote(name = "Arepas", shownText = AREPAS_FLOUR)
 
-        ui
-            .waitUntil(timeoutMillis = TITLE_WAIT_MILLIS) {
-                notekea().windowTitle == "Arepas — $PLAYGROUND — Notekea"
-            }
+        ui.waitUntil(timeoutMillis = TITLE_WAIT_MILLIS) {
+            notekea().windowTitle == "Arepas — $PLAYGROUND — Notekea"
+        }
     }
 }
 
 private fun SuiteBuilder.windowKept() {
-    manual(
-        id = "1.1-13",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.1-13", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
         title(text = "La ventana vuelve como se dejó y se estrecha bien")
 

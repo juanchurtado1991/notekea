@@ -13,10 +13,7 @@ class TaskFrameTest {
     private val work = RelativePath(value = "Work/Budget.md")
     private val dentist = RelativePath(value = "Health/Dentist.md")
 
-    private fun frame(
-        count: FrameCount,
-        vararg targets: FrameTarget
-    ) = TaskFrame(
+    private fun frame(count: FrameCount, vararg targets: FrameTarget) = TaskFrame(
         targets = targets.toList(),
         count = count,
         candidates = listOf(home, work, dentist),
@@ -40,10 +37,7 @@ class TaskFrameTest {
 
         val open = frame(
             FrameCount.ONE,
-            FrameTarget(
-                note = dentist,
-                entries = entries
-            )
+            FrameTarget(note = dentist, entries = entries)
         )
 
         val settled = frame(

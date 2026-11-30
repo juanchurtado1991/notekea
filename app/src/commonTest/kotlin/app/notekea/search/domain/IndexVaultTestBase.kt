@@ -49,12 +49,7 @@ abstract class IndexVaultTestBase {
         size: Long = 1
     ): List<NoteFile> = notes.map { (path, text) ->
         contents.texts[path] = text
-
-        NoteFile(
-            path = path,
-            size = size,
-            modifiedAt = DATE
-        )
+        NoteFile(path = path, size = size, modifiedAt = DATE)
     }
 
     /** [file] saved again unchanged: a new date, the same text. */

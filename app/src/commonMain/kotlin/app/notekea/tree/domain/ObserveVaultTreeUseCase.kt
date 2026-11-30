@@ -50,34 +50,20 @@ class ObserveVaultTreeUseCase(
 
         var saved = cached
 
-        var tree = scanOrReport(
-            vaultPath = vaultPath,
-            previous = cached
-        )
+        var tree = scanOrReport(vaultPath = vaultPath, previous = cached)
 
         while (tree != null) {
             send(element = Outcome.Success(value = tree))
 
-            saveChanges(
-                vaultPath = vaultPath,
-                saved = saved,
-                current = tree
-            )
+            saveChanges(vaultPath = vaultPath, saved = saved, current = tree)
 
             saved = tree
             val batch = receiveBatch(changes = changes)
 
             tree = if (needsRescan(batch = batch)) {
-                scanOrReport(
-                    vaultPath = vaultPath,
-                    previous = tree
-                )
+                scanOrReport(vaultPath = vaultPath, previous = tree)
             } else {
-                applyChanges(
-                    vaultPath = vaultPath,
-                    tree = tree,
-                    batch = batch
-                )
+                applyChanges(vaultPath = vaultPath, tree = tree, batch = batch)
             }
         }
 
@@ -92,23 +78,14 @@ class ObserveVaultTreeUseCase(
         .mapNotNull { pathOf(change = it) }
         .distinct()
         .fold(
-            initial = withoutRenamedCase(
-                tree = tree,
-                batch = batch
-            )
+            initial = withoutRenamedCase(tree = tree, batch = batch)
         ) { current, path ->
-            val isOldCase = isOldCase(
-                path = path,
-                batch = batch
-            )
+            val isOldCase = isOldCase(path = path, batch = batch)
 
             if (isOldCase) return@fold current
 
             val note = if (path.isMarkdown) {
-                noteScanner.stat(
-                    vaultPath = vaultPath,
-                    path = path
-                )
+                noteScanner.stat(vaultPath = vaultPath, path = path)
             } else {
                 null
             }
@@ -116,42 +93,33 @@ class ObserveVaultTreeUseCase(
             val attachment = if (path.isMarkdown) {
                 null
             } else {
-                noteScanner.statAttachment(
-                    vaultPath = vaultPath,
-                    path = path
-                )
+                noteScanner.statAttachment(vaultPath = vaultPath, path = path)
             }
 
             when {
-                note != null -> current.withNote(
-                    note = entryOf(
-                        vaultPath = vaultPath,
-                        file = note
+                note != null -> {
+                    current.withNote(
+                        note = entryOf(vaultPath = vaultPath, file = note)
                     )
-                )
+                }
 
-                attachment != null -> current.withAttachment(file = attachment)
+                attachment != null -> {
+                    current.withAttachment(file = attachment)
+                }
 
-                else -> current.without(path = path)
+                else -> {
+                    current.without(path = path)
+                }
             }
         }
 
-    private suspend fun entryOf(
-        vaultPath: String,
-        file: NoteFile
-    ): NoteEntry {
-        val metadata = noteMetadataReader.read(
-            vaultPath = vaultPath,
-            path = file.path
-        )
+    private suspend fun entryOf(vaultPath: String, file: NoteFile): NoteEntry {
+        val metadata = noteMetadataReader.read(vaultPath = vaultPath, path = file.path)
 
         // A note that could not be read is kept without its size, so it is never trusted as unchanged and is read
         // again.
         return if (metadata != null) {
-            NoteEntry(
-                file = file,
-                metadata = metadata
-            )
+            NoteEntry(file = file, metadata = metadata)
         } else {
             NoteEntry(
                 file = file.copy(size = null),
@@ -166,10 +134,7 @@ class ObserveVaultTreeUseCase(
 
     // "Note.md" renamed "note.md" comes as a delete and a create; where the disk tells no case apart the old name
     // still answers, and stayed in the tree beside the new one (the code review of 2026-11-13).
-    private fun isOldCase(
-        path: RelativePath,
-        batch: List<VaultChange>
-    ): Boolean {
+    private fun isOldCase(path: RelativePath, batch: List<VaultChange>): Boolean {
         val isDeleted = batch.any {
             it is VaultChange.Deleted && it.path == path
         }
@@ -183,18 +148,10 @@ class ObserveVaultTreeUseCase(
         }
     }
 
-    private fun withoutRenamedCase(
-        tree: VaultTree,
-        batch: List<VaultChange>
-    ): VaultTree = batch
+    private fun withoutRenamedCase(tree: VaultTree, batch: List<VaultChange>): VaultTree = batch
         .filterIsInstance<VaultChange.Deleted>()
         .map { it.path }
-        .filter {
-            isOldCase(
-                path = it,
-                batch = batch
-            )
-        }
+        .filter { isOldCase(path = it, batch = batch) }
         .fold(initial = tree) { current, path -> current.without(path = path) }
 
     private fun pathOf(change: VaultChange): RelativePath? = when (change) {
@@ -215,52 +172,30 @@ class ObserveVaultTreeUseCase(
         files
             .map { file ->
                 val known = previous.notes[file.path]?.takeIf {
-                    isUnchanged(
-                        known = it.file,
-                        current = file
-                    )
+                    isUnchanged(known = it.file, current = file)
                 }
 
                 known?.let { CompletableDeferred(value = it) }
                     ?: async {
-                        permits.withPermit {
-                            entryOf(
-                                vaultPath = vaultPath,
-                                file = file
-                            )
-                        }
+                        permits.withPermit { entryOf(vaultPath = vaultPath, file = file) }
                     }
             }.awaitAll()
     }
 
     /** Stores in the cache only what changed since [saved], the tree the cache already holds. */
-    private suspend fun saveChanges(
-        vaultPath: String,
-        saved: VaultTree,
-        current: VaultTree
-    ) {
-        val upserted = current
-            .notes
-            .values
-            .filter {
-                saved.notes[it.file.path] != it
-            }
+    private suspend fun saveChanges(vaultPath: String, saved: VaultTree, current: VaultTree) {
+        val upserted = current.notes.values.filter {
+            saved.notes[it.file.path] != it
+        }
 
-        val removed = saved
-            .notes
-            .keys
-            .filterNot {
-                it in current.notes
-            }
+        val removed = saved.notes.keys.filterNot {
+            it in current.notes
+        }
 
         val hasChanges = upserted.isNotEmpty() || removed.isNotEmpty()
 
         if (hasChanges) {
-            noteMetadataCache.update(
-                vaultPath = vaultPath,
-                upserted = upserted,
-                removed = removed
-            )
+            noteMetadataCache.update(vaultPath = vaultPath, upserted = upserted, removed = removed)
         }
     }
 
@@ -268,7 +203,6 @@ class ObserveVaultTreeUseCase(
     private suspend fun receiveBatch(changes: Channel<VaultChange>): List<VaultChange> {
         val first = changes.receive()
         delay(duration = BATCH_WINDOW)
-
         return listOf(first) + generateSequence { changes.tryReceive().getOrNull() }
     }
 
@@ -291,18 +225,12 @@ class ObserveVaultTreeUseCase(
             VaultTree(
                 folders = scanned.value.folders,
                 notes = entries.associateBy { it.file.path },
-                attachments = scanned
-                    .value
-                    .attachments
-                    .associateBy { it.path }
+                attachments = scanned.value.attachments.associateBy { it.path }
             )
         }
     }
 
-    private fun isUnchanged(
-        known: NoteFile,
-        current: NoteFile
-    ): Boolean =
+    private fun isUnchanged(known: NoteFile, current: NoteFile): Boolean =
         known.size != null &&
             known.modifiedAt != null &&
             known == current

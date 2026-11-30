@@ -18,10 +18,7 @@ internal fun SuiteBuilder.chatMemoryCases() {
 }
 
 private fun SuiteBuilder.remembered() {
-    manual(
-        id = "4.7-10",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "4.7-10", reason = ManualReason.COSTLY) {
         prepare(AGENT_EVAL)
         title(text = "El chat recuerda a cuál Laura te refieres")
 
@@ -44,10 +41,7 @@ private fun SuiteBuilder.remembered() {
 }
 
 private fun SuiteBuilder.forgotten() {
-    manual(
-        id = "4.7-11",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "4.7-11", reason = ManualReason.COSTLY) {
         prepare(AGENT_EVAL)
         title(text = "Olvidar lo que el chat recordó")
 
@@ -66,10 +60,7 @@ private fun SuiteBuilder.forgotten() {
 }
 
 private fun SuiteBuilder.guarded() {
-    manual(
-        id = "4.7-12",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "4.7-12", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
         title(text = "Lo que el chat puede recordar y lo que no")
 
@@ -92,10 +83,7 @@ private fun SuiteBuilder.guarded() {
 }
 
 private fun SuiteBuilder.searched() {
-    manual(
-        id = "4.7-13",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "4.7-13", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
         title(text = "Buscar en la web lo que tus notas no tienen")
 

@@ -19,41 +19,20 @@ class EditorRunTest {
     fun `typing in a note is saved to its file once typing pauses`() = smokeRun(
         name = "editor-typing"
     ) { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
-
-        openNote(
-            name = PANCAKES,
-            shownText = PANCAKES_TEXT
-        )
-
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+        openNote(name = PANCAKES, shownText = PANCAKES_TEXT)
         editor(textPart = PANCAKES_TEXT).performTextInputSelection(selection = TextRange(index = 0))
         editor(textPart = PANCAKES_TEXT).performTextInput(text = TYPED)
-
-        waitForFile(
-            app = app,
-            path = PANCAKES_FILE,
-            part = TYPED
-        )
+        waitForFile(app = app, path = PANCAKES_FILE, part = TYPED)
     }
 
     @Test
     fun `mod+enter checks the task on the cursor line, and the file says so`() = smokeRun(
         name = "editor-tasks"
     ) { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
 
-        openNote(
-            name = TASKS,
-            shownText = OPEN_TASK
-        )
+        openNote(name = TASKS, shownText = OPEN_TASK)
 
         editor(
             textPart = OPEN_TASK
@@ -61,28 +40,15 @@ class EditorRunTest {
 
         pressShortcut(key = Key.Enter)
 
-        waitForFile(
-            app = app,
-            path = TASKS_FILE,
-            part = CHECKED_TASK
-        )
+        waitForFile(app = app, path = TASKS_FILE, part = CHECKED_TASK)
     }
 
     @Test
     fun `the outline lists the note's headings beside it`() = smokeRun(
         name = "editor-outline"
     ) { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
-
-        openNote(
-            name = AREPAS,
-            shownText = INGREDIENTS
-        )
-
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+        openNote(name = AREPAS, shownText = INGREDIENTS)
         waitForText(text = OUTLINE)
         waitForText(text = STEPS)
     }
@@ -91,16 +57,9 @@ class EditorRunTest {
     fun `bold from the toolbar wraps the selection, saved like typing`() = smokeRun(
         name = "editor-toolbar"
     ) { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
 
-        openNote(
-            name = PANCAKES,
-            shownText = PANCAKES_TEXT
-        )
+        openNote(name = PANCAKES, shownText = PANCAKES_TEXT)
 
         val start = PANCAKES_BODY.indexOf(string = FLOUR)
 
@@ -113,11 +72,7 @@ class EditorRunTest {
 
         onNode(matcher = hasContentDescription(value = BOLD)).performClick()
 
-        waitForFile(
-            app = app,
-            path = PANCAKES_FILE,
-            part = BOLD_FLOUR
-        )
+        waitForFile(app = app, path = PANCAKES_FILE, part = BOLD_FLOUR)
     }
 
     companion object {

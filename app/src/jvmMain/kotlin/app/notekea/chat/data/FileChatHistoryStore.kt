@@ -33,7 +33,6 @@ class FileChatHistoryStore(
 
             try {
                 val dto = Ghost.deserialize<ChatHistoryDto>(Files.readString(file))
-
                 ChatHistoryMappers.toDomain(dto = dto)
             } catch (exception: IOException) {
                 logger.w(throwable = exception) { READ_FAILED_MESSAGE }
@@ -49,18 +48,10 @@ class FileChatHistoryStore(
         vaultPath: String,
         conversation: Conversation
     ) = withContext(context = dispatchers.io) {
-        writing.withLock {
-            write(
-                vaultPath = vaultPath,
-                conversation = conversation
-            )
-        }
+        writing.withLock { write(vaultPath = vaultPath, conversation = conversation) }
     }
 
-    private fun write(
-        vaultPath: String,
-        conversation: Conversation
-    ) {
+    private fun write(vaultPath: String, conversation: Conversation) {
         val file = fileOf(vaultPath = vaultPath)
         val json = Ghost.encodeToString(ChatHistoryMappers.toDto(conversation = conversation))
 

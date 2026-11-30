@@ -73,10 +73,7 @@ internal fun ChatFollowUps(
 }
 
 @Composable
-private fun FollowUpLine(
-    text: String,
-    onClick: () -> Unit
-) {
+private fun FollowUpLine(text: String, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.extraSmall
     val interaction = remember { MutableInteractionSource() }
@@ -88,10 +85,7 @@ private fun FollowUpLine(
             .fillMaxWidth()
             .clip(shape = shape)
             .background(color = fill)
-            .focusBorder(
-                color = colors.primary,
-                shape = shape
-            )
+            .focusBorder(color = colors.primary, shape = shape)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -104,11 +98,7 @@ private fun FollowUpLine(
             ),
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
     ) {
-        Text(
-            text = ARROW,
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.primary
-        )
+        Text(text = ARROW, style = MaterialTheme.typography.bodySmall, color = colors.primary)
 
         Text(
             text = text,
@@ -123,10 +113,5 @@ private fun FollowUpLine(
 @Preview
 @Composable
 private fun ChatFollowUpsPreview() {
-    NotekeaPreviewThemes {
-        ChatFollowUps(
-            entry = ChatPreviewData.answered,
-            onAsk = {}
-        )
-    }
+    NotekeaPreviewThemes { ChatFollowUps(entry = ChatPreviewData.answered, onAsk = {}) }
 }

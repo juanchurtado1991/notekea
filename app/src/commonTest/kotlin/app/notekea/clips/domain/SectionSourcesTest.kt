@@ -13,10 +13,7 @@ class SectionSourcesTest {
     private fun fetcher(pages: Map<String, String>) = PageFetcher { url ->
         pages[url]?.let {
             Outcome.Success(
-                value = FetchedPage(
-                    url = url,
-                    html = it
-                )
+                value = FetchedPage(url = url, html = it)
             )
         }
             ?: Outcome.Failure(error = ClipError.Refused(status = 404))
@@ -78,17 +75,11 @@ class SectionSourcesTest {
             expected = listOf(0, 0),
             actual = listOf(
                 SectionLinks
-                    .within(
-                        url = "https://x.com/2026/11/11/eeuu/story",
-                        candidates = related
-                    )
+                    .within(url = "https://x.com/2026/11/11/eeuu/story", candidates = related)
                     .urls
                     .size,
                 SectionLinks
-                    .within(
-                        url = "https://x.com/es/news/story/",
-                        candidates = related
-                    )
+                    .within(url = "https://x.com/es/news/story/", candidates = related)
                     .urls
                     .size
             )
@@ -124,12 +115,7 @@ class SectionSourcesTest {
                 about = mapOf(ANDROID to "Android: Kotlin for Android apps")
             )
 
-            val embedder = app
-                .notekea
-                .core
-                .embedding
-                .domain
-                .FakeTextEmbedder()
+            val embedder = app.notekea.core.embedding.domain.FakeTextEmbedder()
 
             val ranked = SectionRanker(textEmbedder = embedder).ranked(
                 page = FetchedPage(

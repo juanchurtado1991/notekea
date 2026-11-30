@@ -27,12 +27,7 @@ object FollowUps {
             .sortedBy {
                 it.number in cited
             }
-            .mapNotNull {
-                it
-                    .headingPath
-                    .lastOrNull()
-                    ?.trim()
-            }
+            .mapNotNull { it.headingPath.lastOrNull()?.trim() }
             .filter { heading ->
                 val isPlain = heading.lowercase() in PLAIN
 

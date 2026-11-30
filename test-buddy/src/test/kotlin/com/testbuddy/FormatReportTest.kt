@@ -10,20 +10,11 @@ import kotlin.time.Duration.Companion.seconds
 
 class FormatReportTest {
     private val suite = sampleSuite {
-        automated(
-            id = "1.6-03",
-            title = "Opening a note from the quick switcher"
-        ) {}
+        automated(id = "1.6-03", title = "Opening a note from the quick switcher") {}
 
-        automated(
-            id = "1.6-04",
-            title = "Searching content"
-        ) {}
+        automated(id = "1.6-04", title = "Searching content") {}
 
-        manual(
-            id = "1.17-02",
-            reason = ManualReason.EYES
-        ) {
+        manual(id = "1.17-02", reason = ManualReason.EYES) {
             title(text = "Dark mode follows the system")
             steps(text = "Switch")
             expected(text = "Dark")
@@ -49,10 +40,7 @@ class FormatReportTest {
                     screenshot = Path.of("shots", "1.6-03.png"),
                     steps = listOf("Press Mod+P", "Type “lisbon”")
                 ),
-                CaseResult.Passed(
-                    id = "1.6-04",
-                    duration = 15.minutes
-                ),
+                CaseResult.Passed(id = "1.6-04", duration = 15.minutes),
                 CaseResult.Skipped(id = "1.6-05")
             ),
             manual = listOf(
@@ -77,10 +65,7 @@ class FormatReportTest {
             suite = suite,
             environment = environment,
             automatic = listOf(
-                CaseResult.Passed(
-                    id = "1.6-04",
-                    duration = 42.seconds
-                )
+                CaseResult.Passed(id = "1.6-04", duration = 42.seconds)
             ),
             manual = emptyList()
         )

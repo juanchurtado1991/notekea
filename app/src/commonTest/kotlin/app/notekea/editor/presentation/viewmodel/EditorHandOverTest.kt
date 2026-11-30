@@ -38,19 +38,13 @@ class EditorHandOverTest : EditorViewModelTestBase() {
 
                 assertEquals(
                     expected = "Typed just before the move\n",
-                    actual = destination
-                        .buffer
-                        .text
-                        .toString()
+                    actual = destination.buffer.text.toString()
                 )
 
                 advanceTimeBy(delayTimeMillis = TWO_SECONDS_MILLIS)
                 runCurrent()
 
-                assertEquals(
-                    expected = false,
-                    actual = destination.state.value.hasConflict
-                )
+                assertEquals(expected = false, actual = destination.state.value.hasConflict)
             } finally {
                 destination.viewModelScope.cancel()
             }
@@ -76,10 +70,7 @@ class EditorHandOverTest : EditorViewModelTestBase() {
 
                 runCurrent()
 
-                assertEquals(
-                    expected = AREPAS,
-                    actual = destination.state.value.notePath
-                )
+                assertEquals(expected = AREPAS, actual = destination.state.value.notePath)
             } finally {
                 destination.viewModelScope.cancel()
             }

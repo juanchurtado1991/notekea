@@ -65,10 +65,7 @@ abstract class WorkspaceViewModelTestBase {
     protected val tree = listOf(AREPAS, WELCOME)
         .fold(initial = VaultTree.EMPTY) { tree, path ->
             tree.withNote(
-                note = NoteEntry(
-                    file = file(path = path.value),
-                    metadata = NoteMetadata.NONE
-                )
+                note = NoteEntry(file = file(path = path.value), metadata = NoteMetadata.NONE)
             )
         }
         .withAttachment(file = file(path = PLATE.value))
@@ -93,10 +90,7 @@ abstract class WorkspaceViewModelTestBase {
 
         if (isLoaded) {
             viewModel.onIntent(
-                intent = WorkspaceIntent.OnTreeChange(
-                    tree = tree,
-                    isLoaded = true
-                )
+                intent = WorkspaceIntent.OnTreeChange(tree = tree, isLoaded = true)
             )
         }
 
@@ -112,10 +106,7 @@ abstract class WorkspaceViewModelTestBase {
 
     protected companion object {
         const val SLOW_SAVE_MILLIS = 1_000L
-        val COVER_SIZE = IntSize(
-            width = 336,
-            height = 252
-        )
+        val COVER_SIZE = IntSize(width = 336, height = 252)
         const val PNG_BASE64 =
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
         val AREPAS = RelativePath(value = "Recipes/Arepas.md")

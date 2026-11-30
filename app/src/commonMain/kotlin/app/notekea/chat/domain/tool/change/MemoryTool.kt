@@ -25,22 +25,14 @@ class MemoryTool private constructor(
 ) : ChatTool {
     override val arguments = listOfNotNull(
         ToolArgument(name = LINE),
-        ToolArgument(name = SECTION).takeIf {
-            kind == ActionKind.REMEMBER
-        }
+        ToolArgument(name = SECTION).takeIf { kind == ActionKind.REMEMBER }
     )
 
     override val effect = ToolEffect.PROPOSES
 
-    override fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = call.text(name = LINE)
+    override fun targetOf(call: ToolCall, context: ToolContext): String = call.text(name = LINE)
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val line = call.text(name = LINE).trim()
         val section = sectionOf(written = call.text(name = SECTION))
 
@@ -48,16 +40,8 @@ class MemoryTool private constructor(
             MemoryCheck.problemOf(
                 line = line,
                 said = context.task,
-                notes = context.notes.map {
-                    it
-                        .file
-                        .path
-                        .bare()
-                },
-                folders = context
-                    .notes
-                    .mapNotNull { it.file.path.parent?.value }
-                    .distinct()
+                notes = context.notes.map { it.file.path.bare() },
+                folders = context.notes.mapNotNull { it.file.path.parent?.value }.distinct()
             )
         } else {
             "a line to forget cannot be empty".takeIf { line.isEmpty() }
@@ -82,21 +66,16 @@ class MemoryTool private constructor(
     // When and how the line was learnt, kept as its hidden comment: "2026-11-16, chat: you said".
     private fun originOf(context: ToolContext): String {
         val day = context.today ?: return HOW
-
         return "${day.iso}, $HOW"
     }
 
     // The section the model names, by a word of its heading; People and names when it names none.
     private fun sectionOf(written: String): MemorySection {
-        val word = written
-            .trim()
-            .lowercase()
+        val word = written.trim().lowercase()
 
         return MemorySection
             .entries
-            .filter {
-                it != MemorySection.OTHER
-            }
+            .filter { it != MemorySection.OTHER }
             .firstOrNull {
                 word.isNotEmpty() && (it.name.lowercase() == word || word in it.heading.lowercase())
             } ?: MemorySection.PEOPLE

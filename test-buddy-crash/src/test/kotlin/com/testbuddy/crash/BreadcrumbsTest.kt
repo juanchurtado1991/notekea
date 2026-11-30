@@ -30,12 +30,7 @@ class BreadcrumbsTest {
     @Test
     fun `a step is kept with the time of the clock it is given`() {
         val clock = Clock.fixed(Instant.parse("2026-10-26T10:15:02Z"), ZoneOffset.UTC)
-
-        Breadcrumbs.record(
-            step = "Editor: OnOpen",
-            clock = clock
-        )
-
+        Breadcrumbs.record(step = "Editor: OnOpen", clock = clock)
         assertEquals(listOf("10:15:02 Editor: OnOpen"), Breadcrumbs.recent())
     }
 

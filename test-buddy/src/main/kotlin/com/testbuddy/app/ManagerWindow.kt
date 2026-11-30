@@ -114,10 +114,7 @@ private fun heightOnScreen(): Int {
             .height - SCREEN_MARGIN_DP
     }
 
-    return room.coerceIn(
-        minimumValue = MIN_HEIGHT_DP,
-        maximumValue = HEIGHT_DP
-    )
+    return room.coerceIn(minimumValue = MIN_HEIGHT_DP, maximumValue = HEIGHT_DP)
 }
 
 private const val WIDTH_DP = 380

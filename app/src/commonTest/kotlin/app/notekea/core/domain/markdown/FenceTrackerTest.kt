@@ -64,18 +64,13 @@ class FenceTrackerTest {
         assertEquals(
             expected = listOf(true, true, true, false),
             actual = listOf(0..3, 4..8, 9..12, 13..18).map {
-                tracker.read(
-                    text = text,
-                    start = it.first,
-                    end = it.last
-                )
+                tracker.read(text = text, start = it.first, end = it.last)
             }
         )
     }
 
     private fun codeLines(vararg lines: String): List<Boolean> {
         val tracker = FenceTracker()
-
         return lines.map { tracker.read(text = it) }
     }
 }

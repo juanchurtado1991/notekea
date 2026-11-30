@@ -22,16 +22,8 @@ internal object OnlyNewLines : InputTransformation {
 
         for (change in 0 until changes.changeCount) {
             val range = changes.getRange(changeIndex = change)
-
-            start = min(
-                a = start,
-                b = range.min
-            )
-
-            end = max(
-                a = end,
-                b = range.max
-            )
+            start = min(a = start, b = range.min)
+            end = max(a = end, b = range.max)
         }
 
         for (index in minOf(end, length - 1) - 1 downTo start) {

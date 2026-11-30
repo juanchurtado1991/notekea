@@ -110,10 +110,7 @@ class AttachmentRulesTest {
             expected = listOf("![[lisbon.jpg]]", "![[attachments/plate.png|300]]"),
             actual = listOf(
                 text.of(path = RelativePath(value = "attachments/lisbon.jpg")),
-                text.of(
-                    path = RelativePath(value = "attachments/plate.png"),
-                    width = 300
-                )
+                text.of(path = RelativePath(value = "attachments/plate.png"), width = 300)
             )
         )
     }

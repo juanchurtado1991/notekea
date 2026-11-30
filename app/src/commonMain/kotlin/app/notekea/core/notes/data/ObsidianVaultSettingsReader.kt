@@ -37,16 +37,8 @@ class ObsidianVaultSettingsReader(
         val dto = Ghost.deserialize<ObsidianDailyNotesDto>(json)
 
         DailyNoteSettings(
-            folder = dto
-                .folder
-                ?.trim()
-                .orEmpty()
-                .trim(RelativePath.SEPARATOR.single()),
-            format = dto
-                .format
-                ?.trim()
-                .orEmpty()
-                .ifEmpty { MomentFormat.ISO_DATE },
+            folder = dto.folder?.trim().orEmpty().trim(RelativePath.SEPARATOR.single()),
+            format = dto.format?.trim().orEmpty().ifEmpty { MomentFormat.ISO_DATE },
             template = dto
                 .template
                 ?.trim()
@@ -62,21 +54,9 @@ class ObsidianVaultSettingsReader(
         val dto = Ghost.deserialize<ObsidianTemplatesDto>(json)
 
         TemplateSettings(
-            folder = dto
-                .folder
-                ?.trim()
-                .orEmpty()
-                .trim(RelativePath.SEPARATOR.single()),
-            dateFormat = dto
-                .dateFormat
-                ?.trim()
-                .orEmpty()
-                .ifEmpty { MomentFormat.ISO_DATE },
-            timeFormat = dto
-                .timeFormat
-                ?.trim()
-                .orEmpty()
-                .ifEmpty { MomentFormat.SHORT_TIME }
+            folder = dto.folder?.trim().orEmpty().trim(RelativePath.SEPARATOR.single()),
+            dateFormat = dto.dateFormat?.trim().orEmpty().ifEmpty { MomentFormat.ISO_DATE },
+            timeFormat = dto.timeFormat?.trim().orEmpty().ifEmpty { MomentFormat.SHORT_TIME }
         )
     }
 
@@ -92,29 +72,18 @@ class ObsidianVaultSettingsReader(
 
         try {
             if (!fileSystem.exists(path = file)) return@withContext null
-
             decode(fileSystem.read(file = file) { readUtf8() })
         } catch (exception: IOException) {
-            unreadable(
-                fileName = fileName,
-                cause = exception
-            )
+            unreadable(fileName = fileName, cause = exception)
         } catch (exception: GhostJsonException) {
-            unreadable(
-                fileName = fileName,
-                cause = exception
-            )
+            unreadable(fileName = fileName, cause = exception)
         }
     }
 
-    private fun <T> unreadable(
-        fileName: String,
-        cause: Exception
-    ): T? {
-        logger
-            .w(throwable = cause) {
-                UNREADABLE_MESSAGE + fileName
-            }
+    private fun <T> unreadable(fileName: String, cause: Exception): T? {
+        logger.w(throwable = cause) {
+            UNREADABLE_MESSAGE + fileName
+        }
 
         return null
     }

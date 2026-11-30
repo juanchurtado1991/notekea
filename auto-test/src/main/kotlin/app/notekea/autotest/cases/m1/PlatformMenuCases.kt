@@ -5,10 +5,7 @@ import com.testbuddy.SuiteBuilder
 
 /** The case of 1.1 about the system's app menu on macOS (`MVP_SMOKE_TEST.md`). */
 internal fun SuiteBuilder.menuCases() {
-    manual(
-        id = "1.1-10",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.1-10", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
         title(text = "La barra de menús en macOS")
 

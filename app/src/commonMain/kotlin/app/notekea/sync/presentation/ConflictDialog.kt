@@ -58,10 +58,7 @@ fun ConflictDialog(
             review.note.nameWithoutExtension
         ),
         onDismiss = onDismiss,
-        modifier = Modifier.size(
-            width = DIALOG_WIDTH_DP.dp,
-            height = DIALOG_HEIGHT_DP.dp
-        ),
+        modifier = Modifier.size(width = DIALOG_WIDTH_DP.dp, height = DIALOG_HEIGHT_DP.dp),
         explanation = stringResource(resource = Res.string.sync_conflict_explain)
     ) {
         Row(
@@ -79,22 +76,14 @@ fun ConflictDialog(
             )
         }
 
-        Choices(
-            buttonOrder = buttonOrder,
-            onChoose = onChoose
-        )
+        Choices(buttonOrder = buttonOrder, onChoose = onChoose)
     }
 }
 
 @Composable
-private fun RowScope.Version(
-    title: String,
-    text: String
-) {
+private fun RowScope.Version(title: String, text: String) {
     Column(
-        modifier = Modifier
-            .weight(weight = 1f)
-            .fillMaxHeight(),
+        modifier = Modifier.weight(weight = 1f).fillMaxHeight(),
         verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
     ) {
         Text(
@@ -109,20 +98,14 @@ private fun RowScope.Version(
                 modifier = Modifier
                     .verticalScroll(state = rememberScrollState())
                     .padding(all = NotekeaDimensions.SpacingM),
-                style = MaterialTheme
-                    .typography
-                    .bodySmall
-                    .copy(fontFamily = FontFamily.Monospace)
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
             )
         }
     }
 }
 
 @Composable
-private fun Choices(
-    buttonOrder: DialogButtonOrder,
-    onChoose: (ConflictChoice) -> Unit
-) {
+private fun Choices(buttonOrder: DialogButtonOrder, onChoose: (ConflictChoice) -> Unit) {
     NotekeaDialogButtons(
         buttonOrder = buttonOrder,
         buttons = listOf(

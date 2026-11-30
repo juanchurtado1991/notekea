@@ -24,39 +24,23 @@ internal object QueryPreviewData {
     val state = QueryState(
         query = VaultQuery(
             filters = listOf(
-                QueryFilter(
-                    condition = QueryCondition.IN_FOLDER,
-                    value = "Books"
-                ),
+                QueryFilter(condition = QueryCondition.IN_FOLDER, value = "Books"),
                 ratingFilter
             ),
-            sort = QuerySort(
-                property = "rating",
-                isDescending = true
-            ),
+            sort = QuerySort(property = "rating", isDescending = true),
             columns = listOf("author", "rating")
         ),
         result = QueryResult(
             rows = listOf(
-                row(
-                    name = "Dune",
-                    author = "Frank Herbert",
-                    rating = "5"
-                )
+                row(name = "Dune", author = "Frank Herbert", rating = "5")
             ),
             columns = listOf("author", "rating"),
             total = 40
         ),
         catalog = QueryCatalog(
             keys = listOf(
-                QueryKey(
-                    name = "author",
-                    kind = QueryValueKind.TEXT
-                ),
-                QueryKey(
-                    name = "rating",
-                    kind = QueryValueKind.NUMBER
-                )
+                QueryKey(name = "author", kind = QueryValueKind.TEXT),
+                QueryKey(name = "rating", kind = QueryValueKind.NUMBER)
             ),
             folders = listOf("Books"),
             tags = listOf("book")
@@ -64,11 +48,7 @@ internal object QueryPreviewData {
         isLoading = false
     )
 
-    private fun row(
-        name: String,
-        author: String,
-        rating: String
-    ) = QueryRow(
+    private fun row(name: String, author: String, rating: String) = QueryRow(
         path = RelativePath(value = "Books/$name.md"),
         cells = listOf(
             NoteProperty(

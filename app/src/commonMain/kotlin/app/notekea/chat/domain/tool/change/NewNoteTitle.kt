@@ -14,10 +14,7 @@ internal object NewNoteTitle {
     private val TITLED = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES)
     private const val SEPARATOR = '/'
 
-    fun placed(
-        step: PlannedStep,
-        notes: Collection<NoteEntry>
-    ): PlannedStep {
+    fun placed(step: PlannedStep, notes: Collection<NoteEntry>): PlannedStep {
         val title = step[ActionField.TITLE]?.trim(SEPARATOR).orEmpty()
         val isPath = step.kind in TITLED && SEPARATOR in title
         if (!isPath) return step
@@ -28,16 +25,10 @@ internal object NewNoteTitle {
 
         // A folder that says another place is the one asked for, and "AC/DC tabs" is in no folder of the vault.
         val isFolder = if (said != null) {
-            said.endsWith(
-                suffix = folder,
-                ignoreCase = true
-            )
+            said.endsWith(suffix = folder, ignoreCase = true)
         } else {
             NewNotePlace.foldersOf(notes = notes).any {
-                it.value.equals(
-                    other = folder,
-                    ignoreCase = true
-                )
+                it.value.equals(other = folder, ignoreCase = true)
             }
         }
 

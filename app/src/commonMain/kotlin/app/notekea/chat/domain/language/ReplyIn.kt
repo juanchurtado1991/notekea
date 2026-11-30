@@ -12,9 +12,7 @@ internal fun List<ChatMessage>.inLanguage(
     language: String?,
     kept: String? = null
 ): List<ChatMessage> {
-    val last = indexOfLast {
-        it.role == ChatRole.USER
-    }
+    val last = indexOfLast { it.role == ChatRole.USER }
 
     val isKept = language == null || last < 0
     if (isKept) return this

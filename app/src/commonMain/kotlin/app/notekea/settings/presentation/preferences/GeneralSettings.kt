@@ -46,20 +46,11 @@ internal fun GeneralSettings(
         title = stringResource(resource = Res.string.settings_section_general),
         modifier = modifier
     ) {
-        WebUpdateSetting(
-            preferences = preferences,
-            onIntent = onIntent
-        )
+        WebUpdateSetting(preferences = preferences, onIntent = onIntent)
 
         NotekeaSettingsGroup(
             rows = listOf(
-                {
-                    Language(
-                        preferences = preferences,
-                        onIntent = onIntent,
-                        spotlight = spotlight
-                    )
-                },
+                { Language(preferences = preferences, onIntent = onIntent, spotlight = spotlight) },
                 {
                     OpenLastVault(
                         preferences = preferences,
@@ -72,12 +63,7 @@ internal fun GeneralSettings(
         )
 
         NotekeaSettingsGroup(
-            rows = listOf({
-                ShowWelcome(
-                    onIntent = onIntent,
-                    spotlight = spotlight
-                )
-            }),
+            rows = listOf({ ShowWelcome(onIntent = onIntent, spotlight = spotlight) }),
             footnote = stringResource(resource = Res.string.settings_show_welcome_hint)
         )
     }
@@ -123,10 +109,7 @@ private fun OpenLastVault(
 }
 
 @Composable
-private fun ShowWelcome(
-    onIntent: (PreferencesIntent) -> Unit,
-    spotlight: SettingsSpotlight?
-) {
+private fun ShowWelcome(onIntent: (PreferencesIntent) -> Unit, spotlight: SettingsSpotlight?) {
     NotekeaSpotlight(
         shownAt = spotlight?.serialFor(place = SettingsPlace.GENERAL_SHOW_WELCOME)
     ) {
@@ -150,10 +133,6 @@ private fun nameOf(language: AppLanguage): StringResource = when (language) {
 @Composable
 private fun GeneralSettingsPreview() {
     NotekeaPreviewThemes {
-        GeneralSettings(
-            preferences = AppPreferences(),
-            onIntent = {},
-            spotlight = null
-        )
+        GeneralSettings(preferences = AppPreferences(), onIntent = {}, spotlight = null)
     }
 }

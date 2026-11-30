@@ -38,9 +38,6 @@ class ObjCTest {
         )
 
         // The tests show no window at all: none titled so, none with the keyboard, none to fall back to.
-        assertEquals(
-            expected = null,
-            actual = shown
-        )
+        assertEquals(expected = null, actual = shown)
     }
 }

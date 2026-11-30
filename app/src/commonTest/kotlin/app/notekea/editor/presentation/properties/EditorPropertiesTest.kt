@@ -50,10 +50,7 @@ class EditorPropertiesTest : ViewModelTestBase() {
             send(intent = PropertyIntent.OnAdd(type = PropertyType.CHECKBOX))
 
             send(
-                intent = PropertyIntent.OnRename(
-                    from = "property",
-                    to = "favorite"
-                )
+                intent = PropertyIntent.OnRename(from = "property", to = "favorite")
             )
 
             send(intent = PropertyIntent.OnRemove(key = "servings"))
@@ -65,12 +62,9 @@ class EditorPropertiesTest : ViewModelTestBase() {
                     "favorite" to PropertyValue.Checkbox(isChecked = false)
                 ) to "---\n# kept\nstatus: Tested\ntags: [recipe]\nfavorite: false\n---\n# Arepas\n",
                 actual = listOf(
-                    (opened as FrontmatterContent.Properties)
-                        .properties
-                        .first()
-                        .let {
-                            it.key to it.value
-                        },
+                    (opened as FrontmatterContent.Properties).properties.first().let {
+                        it.key to it.value
+                    },
                     properties().first().let {
                         it.key to it.value
                     },
@@ -87,17 +81,11 @@ class EditorPropertiesTest : ViewModelTestBase() {
             open()
 
             send(
-                intent = PropertyIntent.OnRename(
-                    from = "status",
-                    to = "tags"
-                )
+                intent = PropertyIntent.OnRename(from = "status", to = "tags")
             )
 
             send(
-                intent = PropertyIntent.OnRename(
-                    from = "status",
-                    to = "bad: name"
-                )
+                intent = PropertyIntent.OnRename(from = "status", to = "bad: name")
             )
 
             val unchanged = fixture.store.texts[NOTE]
@@ -124,10 +112,7 @@ class EditorPropertiesTest : ViewModelTestBase() {
             val broken = viewModel.state.value.properties
 
             viewModel.onIntent(
-                intent = PropertyIntent.OnSourceEdit(
-                    path = NOTE,
-                    yaml = "title: Broken"
-                )
+                intent = PropertyIntent.OnSourceEdit(path = NOTE, yaml = "title: Broken")
             )
 
             advanceTimeBy(delayTimeMillis = TYPING_MILLIS)
@@ -135,10 +120,7 @@ class EditorPropertiesTest : ViewModelTestBase() {
             val whileTyping = fixture.store.texts[NOTE]
 
             send(
-                intent = PropertyIntent.OnSourceEdit(
-                    path = NOTE,
-                    yaml = FIXED
-                )
+                intent = PropertyIntent.OnSourceEdit(path = NOTE, yaml = FIXED)
             )
 
             assertEquals(
@@ -157,19 +139,13 @@ class EditorPropertiesTest : ViewModelTestBase() {
             open()
 
             viewModel.onIntent(
-                intent = PropertyIntent.OnSourceEdit(
-                    path = NOTE,
-                    yaml = FIXED
-                )
+                intent = PropertyIntent.OnSourceEdit(path = NOTE, yaml = FIXED)
             )
 
             send(intent = EditorIntent.OnOpen(path = OTHER))
 
             send(
-                intent = PropertyIntent.OnSourceCommit(
-                    path = NOTE,
-                    yaml = "status: lost"
-                )
+                intent = PropertyIntent.OnSourceCommit(path = NOTE, yaml = "status: lost")
             )
 
             assertEquals(
@@ -188,10 +164,7 @@ class EditorPropertiesTest : ViewModelTestBase() {
             fixture.store.refused += NOTE
 
             send(
-                intent = PropertyIntent.OnSourceEdit(
-                    path = NOTE,
-                    yaml = FIXED
-                )
+                intent = PropertyIntent.OnSourceEdit(path = NOTE, yaml = FIXED)
             )
 
             send(intent = EditorIntent.OnOpen(path = OTHER))
@@ -218,10 +191,7 @@ class EditorPropertiesTest : ViewModelTestBase() {
                 open()
 
                 viewModel.onIntent(
-                    intent = PropertyIntent.OnSourceEdit(
-                        path = NOTE,
-                        yaml = FIXED
-                    )
+                    intent = PropertyIntent.OnSourceEdit(path = NOTE, yaml = FIXED)
                 )
 
                 fixture.store.texts[NOTE] = OUTSIDE

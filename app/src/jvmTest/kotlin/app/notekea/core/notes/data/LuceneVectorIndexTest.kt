@@ -38,10 +38,7 @@ class LuceneVectorIndexTest {
                 vaultPath = VAULT,
                 note = AREPAS,
                 chunks = listOf(
-                    chunk(
-                        note = AREPAS,
-                        text = "Masa de maíz"
-                    )
+                    chunk(note = AREPAS, text = "Masa de maíz")
                 ),
                 vectors = listOf(EAST)
             )
@@ -50,25 +47,14 @@ class LuceneVectorIndexTest {
                 vaultPath = VAULT,
                 note = SONG,
                 chunks = listOf(
-                    chunk(
-                        note = SONG,
-                        text = "Una canción y sus recetas"
-                    )
+                    chunk(note = SONG, text = "Una canción y sus recetas")
                 ),
                 vectors = listOf(NORTH)
             )
 
-            val byMeaning = notesFound(
-                index = index,
-                text = "",
-                vector = NORTH_EAST_ISH
-            )
+            val byMeaning = notesFound(index = index, text = "", vector = NORTH_EAST_ISH)
 
-            val byWords = notesFound(
-                index = index,
-                text = "cancion receta",
-                vector = EAST
-            )
+            val byWords = notesFound(index = index, text = "cancion receta", vector = EAST)
 
             assertEquals(
                 expected = listOf(listOf(SONG, AREPAS), listOf(SONG, AREPAS)),
@@ -97,11 +83,7 @@ class LuceneVectorIndexTest {
         )
 
         val hits = (
-            index.nearest(
-                vaultPath = VAULT,
-                vector = NORTH_EAST_ISH,
-                limit = 2
-            ) as Outcome.Success
+            index.nearest(vaultPath = VAULT, vector = NORTH_EAST_ISH, limit = 2) as Outcome.Success
             ).value
 
         assertEquals(
@@ -119,10 +101,7 @@ class LuceneVectorIndexTest {
                 VAULT,
                 AREPAS,
                 listOf(
-                    chunk(
-                        note = AREPAS,
-                        text = "the corn flour"
-                    )
+                    chunk(note = AREPAS, text = "the corn flour")
                 ),
                 listOf(EAST)
             )
@@ -131,32 +110,17 @@ class LuceneVectorIndexTest {
                 VAULT,
                 SONG,
                 listOf(
-                    chunk(
-                        note = SONG,
-                        text = "the slow guitar"
-                    )
+                    chunk(note = SONG, text = "the slow guitar")
                 ),
                 listOf(NORTH)
             )
 
             val all = (
-                index.search(
-                    VAULT,
-                    "the guitar",
-                    NORTH,
-                    limit = 10,
-                    only = null
-                ) as Outcome.Success
+                index.search(VAULT, "the guitar", NORTH, limit = 10, only = null) as Outcome.Success
                 ).value
 
             val some = (
-                index.search(
-                    VAULT,
-                    "the",
-                    EAST,
-                    limit = 10,
-                    only = setOf(SONG)
-                ) as Outcome.Success
+                index.search(VAULT, "the", EAST, limit = 10, only = setOf(SONG)) as Outcome.Success
                 ).value
 
             assertEquals(
@@ -217,11 +181,7 @@ class LuceneVectorIndexTest {
 
         assertEquals(
             expected = Outcome.Failure(error = IndexError.Unavailable),
-            actual = index.nearest(
-                vaultPath = VAULT,
-                vector = NORTH,
-                limit = 1
-            )
+            actual = index.nearest(vaultPath = VAULT, vector = NORTH, limit = 1)
         )
     }
 
@@ -253,22 +213,11 @@ class LuceneVectorIndexTest {
                 vectors = listOf(NORTH)
             )
 
-            val afterReplace = notesFound(
-                index = index,
-                text = "",
-                vector = EAST
-            )
+            val afterReplace = notesFound(index = index, text = "", vector = EAST)
 
-            index.remove(
-                vaultPath = VAULT,
-                note = SONG
-            )
+            index.remove(vaultPath = VAULT, note = SONG)
 
-            val afterRemove = notesFound(
-                index = index,
-                text = "",
-                vector = EAST
-            )
+            val afterRemove = notesFound(index = index, text = "", vector = EAST)
 
             index.clear(vaultPath = VAULT)
 
@@ -277,11 +226,7 @@ class LuceneVectorIndexTest {
                 actual = listOf(
                     afterReplace,
                     afterRemove,
-                    notesFound(
-                        index = index,
-                        text = "",
-                        vector = EAST
-                    )
+                    notesFound(index = index, text = "", vector = EAST)
                 )
             )
         }
@@ -320,11 +265,7 @@ class LuceneVectorIndexTest {
         ) {
             val index = index()
 
-            val empty = notesFound(
-                index = index,
-                text = "masa",
-                vector = EAST
-            )
+            val empty = notesFound(index = index, text = "masa", vector = EAST)
 
             index.put(
                 vaultPath = VAULT,
@@ -337,10 +278,7 @@ class LuceneVectorIndexTest {
 
             val busy = FSDirectory.open(folder).use { directory ->
                 IndexWriter(directory, IndexWriterConfig()).use {
-                    index.remove(
-                        vaultPath = VAULT,
-                        note = AREPAS
-                    )
+                    index.remove(vaultPath = VAULT, note = AREPAS)
                 }
             }
 
@@ -375,11 +313,7 @@ class LuceneVectorIndexTest {
         val NORTH = floatArrayOf(0f, 1f, 0f, 0f)
         val NORTH_EAST_ISH = floatArrayOf(0.6f, 0.8f, 0f, 0f)
 
-        fun chunk(
-            note: RelativePath,
-            text: String,
-            index: Int = 0
-        ) = NoteChunk(
+        fun chunk(note: RelativePath, text: String, index: Int = 0) = NoteChunk(
             note = note,
             index = index,
             headingPath = listOf("Title"),

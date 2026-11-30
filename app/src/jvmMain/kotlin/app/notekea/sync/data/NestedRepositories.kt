@@ -14,24 +14,14 @@ internal object NestedRepositories {
     private val logger = Logger.withTag(tag = "Sync")
 
     /** Leaves out of [git] the folders among [untracked] that hold a `.git`; their paths. */
-    fun leaveOut(
-        git: Git,
-        untracked: Set<String>
-    ): List<String> {
+    fun leaveOut(git: Git, untracked: Set<String>): List<String> {
         val workTree = git.repository.workTree
 
         // Git lists such a folder by its own path, as the one entry it would commit for it.
         val nested = untracked.filter { File(workTree, "$it/${Constants.DOT_GIT}").exists() }
-
         if (nested.isEmpty()) return emptyList()
-
-        JGitExclude.add(
-            git = git,
-            paths = nested
-        )
-
+        JGitExclude.add(git = git, paths = nested)
         logger.w { "${nested.size} folder(s) holding a Git repository of their own are not synced" }
-
         return nested
     }
 }

@@ -19,17 +19,20 @@ class ReadingMarkdown {
                 val calloutHeader = QUOTED_CALLOUT_HEADER.matchEntire(input = line)
 
                 when {
-                    fences.read(text = line) -> line
+                    fences.read(text = line) -> {
+                        line
+                    }
 
-                    calloutHeader != null ->
+                    calloutHeader != null -> {
                         line + NEW_LINE +
                             calloutHeader.groupValues[1].trimEnd()
+                    }
 
-                    else ->
-                        UPPERCASE_TASK
-                            .replace(input = line) {
-                                it.groupValues[1] + CHECKED_TASK
-                            }
+                    else -> {
+                        UPPERCASE_TASK.replace(input = line) {
+                            it.groupValues[1] + CHECKED_TASK
+                        }
+                    }
                 }
             }
     }
@@ -38,20 +41,14 @@ class ReadingMarkdown {
      * The code of a code block that sits [depth] quotes or callouts deep, without the `>` marks the renderer leaves at
      * the start of its lines.
      */
-    fun unquoted(
-        code: String,
-        depth: Int
-    ): String {
+    fun unquoted(code: String, depth: Int): String {
         if (depth == 0) return code
         val marks = Regex(pattern = QUOTE_MARKS_UP_TO + depth + QUOTE_MARKS_END)
 
         return code
             .split(NEW_LINE_CHAR)
             .joinToString(separator = NEW_LINE) {
-                marks.replace(
-                    input = it,
-                    replacement = StringPatterns.EMPTY
-                )
+                marks.replace(input = it, replacement = StringPatterns.EMPTY)
             }
     }
 

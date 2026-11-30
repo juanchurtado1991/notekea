@@ -53,10 +53,7 @@ fun NotekeaEmbeddedNote(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.small,
         color = colors.surface,
-        border = BorderStroke(
-            width = NotekeaDimensions.BorderWidth,
-            color = colors.outline
-        )
+        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline)
     ) {
         // The bar is drawn, not laid out: a row sized to its content's intrinsic height cannot hold a picture or
         // another embed, which have no intrinsic size.
@@ -77,12 +74,7 @@ fun NotekeaEmbeddedNote(
                 modifier = Modifier.padding(all = NotekeaDimensions.SpacingM),
                 verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
             ) {
-                Title(
-                    title = title,
-                    openHint = openHint,
-                    onOpen = onOpen
-                )
-
+                Title(title = title, openHint = openHint, onOpen = onOpen)
                 content()
             }
         }
@@ -90,25 +82,14 @@ fun NotekeaEmbeddedNote(
 }
 
 @Composable
-private fun Title(
-    title: String,
-    openHint: String,
-    onOpen: () -> Unit
-) {
+private fun Title(title: String, openHint: String, onOpen: () -> Unit) {
     val colors = MaterialTheme.colorScheme
 
     Row(
         modifier = Modifier
-            .focusBorder(
-                color = colors.primary,
-                shape = MaterialTheme.shapes.small
-            )
+            .focusBorder(color = colors.primary, shape = MaterialTheme.shapes.small)
             .clip(shape = MaterialTheme.shapes.small)
-            .clickable(
-                onClickLabel = openHint,
-                role = Role.Button,
-                onClick = onOpen
-            ),
+            .clickable(onClickLabel = openHint, role = Role.Button, onClick = onOpen),
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -140,15 +121,8 @@ private fun Title(
 @Composable
 private fun NotekeaEmbeddedNotePreview() {
     NotekeaPreviewThemes {
-        NotekeaEmbeddedNote(
-            title = PREVIEW_TITLE,
-            openHint = PREVIEW_HINT,
-            onOpen = {}
-        ) {
-            Text(
-                text = PREVIEW_TEXT,
-                style = MaterialTheme.typography.bodyLarge
-            )
+        NotekeaEmbeddedNote(title = PREVIEW_TITLE, openHint = PREVIEW_HINT, onOpen = {}) {
+            Text(text = PREVIEW_TEXT, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }

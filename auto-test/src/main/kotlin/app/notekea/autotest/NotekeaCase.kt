@@ -20,12 +20,7 @@ fun NotekeaCase(folders: CaseFolders) {
     var launch by remember { mutableIntStateOf(0) }
 
     key(launch) {
-        val app = remember {
-            CaseApp(
-                appData = folders.appData,
-                vaults = folders.data
-            )
-        }
+        val app = remember { CaseApp(appData = folders.appData, vaults = folders.data) }
 
         val quit = remember { CaseApps.register(app = app) }
 

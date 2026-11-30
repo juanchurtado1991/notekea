@@ -87,10 +87,7 @@ class WelcomeImportTest : ViewModelTestBase() {
         runWelcomeTest {
             val viewModel = startedViewModel()
 
-            importing(
-                viewModel = viewModel,
-                token = "secret"
-            )
+            importing(viewModel = viewModel, token = "secret")
 
             val state = viewModel.state.value
 
@@ -136,7 +133,6 @@ class WelcomeImportTest : ViewModelTestBase() {
                 importFailure = problem
                 importing(viewModel = viewModel)
                 val state = viewModel.state.value
-
                 listOf(state.error, state.importForm != null, state.isBusy, state.openedVault)
             }
 
@@ -153,12 +149,7 @@ class WelcomeImportTest : ViewModelTestBase() {
         runWelcomeTest {
             fixture.fileSystem.filled += IMPORTED
 
-            val noAddress = startedViewModel().also {
-                importing(
-                    viewModel = it,
-                    url = "  "
-                )
-            }
+            val noAddress = startedViewModel().also { importing(viewModel = it, url = "  ") }
 
             val taken = startedViewModel().also { importing(viewModel = it) }
 

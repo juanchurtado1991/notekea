@@ -10,12 +10,8 @@ class FakeFileRevealer(
 ) : FileRevealer {
     val revealed = mutableListOf<RelativePath>()
 
-    override suspend fun reveal(
-        vaultPath: String,
-        path: RelativePath
-    ): Outcome<Unit, NotesError> {
+    override suspend fun reveal(vaultPath: String, path: RelativePath): Outcome<Unit, NotesError> {
         revealed += path
-
         return outcome
     }
 }

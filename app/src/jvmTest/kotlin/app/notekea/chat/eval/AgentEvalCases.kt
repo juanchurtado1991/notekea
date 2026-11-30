@@ -31,11 +31,7 @@ object AgentEvalCases {
             tag = "to-read",
             names = UNFINISHED
         ),
-        tags(
-            task = "tag every book rated 5 with favorite",
-            tag = "favorite",
-            names = RATED_FIVE
-        ),
+        tags(task = "tag every book rated 5 with favorite", tag = "favorite", names = RATED_FIVE),
         tags(
             task = "tag the notes about my home renovation with house",
             tag = "house",
@@ -98,10 +94,7 @@ object AgentEvalCases {
             task = "the kickoff meeting has an open task for Ana; add 'review the announcement' to that meeting",
             note = "2026-10-21 Kickoff"
         ),
-        links(
-            task = "link the weekly menu to every recipe it uses",
-            note = "Weekly menu"
-        ),
+        links(task = "link the weekly menu to every recipe it uses", note = "Weekly menu"),
         links(
             task = "link the budget meeting to the project it talks about",
             note = "2026-10-24 Budget"
@@ -118,10 +111,7 @@ object AgentEvalCases {
             task = "who owns the Notekea launch and when is it due?",
             words = listOf("Ana", "11-15")
         ),
-        says(
-            task = "how many books have I finished, and which?",
-            words = listOf("3")
-        ),
+        says(task = "how many books have I finished, and which?", words = listOf("3")),
         says(
             task = "which meetings did Marta attend?",
             words = listOf("Kickoff", "Design review")
@@ -130,26 +120,17 @@ object AgentEvalCases {
             task = "what is the budget of the kitchen renovation and who is the vendor?",
             words = listOf("4500", "Stone")
         ),
-        says(
-            task = "how many servings do the arepas make?",
-            words = listOf("6")
-        ),
+        says(task = "how many servings do the arepas make?", words = listOf("6")),
         says(
             task = "how far am I in my reading challenge?",
             words = listOf("17", "24")
         ),
-        says(
-            task = "when are the Lisbon flights to be booked?",
-            words = listOf("11-20")
-        ),
+        says(task = "when are the Lisbon flights to be booked?", words = listOf("11-20")),
         says(
             task = "¿qué libros tienen calificación 5?",
             words = listOf("Dune", "Deep Work")
         ),
-        says(
-            task = "which tasks of the launch are still open?",
-            words = emptyList()
-        )
+        says(task = "which tasks of the launch are still open?", words = emptyList())
     )
 
     internal fun tags(
@@ -170,10 +151,7 @@ object AgentEvalCases {
         note: String? = null,
         names: Set<String> = setOfNotNull(note)
     ) = AgentEvalCase(task = task) { end ->
-        val set = namesIn(end, ActionKind.SET_PROPERTY) {
-            it.property == property
-        }
-
+        val set = namesIn(end, ActionKind.SET_PROPERTY) { it.property == property }
         if (set == names) null else "set $property on $set, not $names: ${shown(end)}"
     }
 
@@ -193,7 +171,6 @@ object AgentEvalCases {
 
     internal fun task(task: String, note: String) = AgentEvalCase(task = task) { end ->
         val isAdded = note in namesIn(end, ActionKind.ADD_TASK)
-
         if (isAdded) null else "no task added to $note: ${shown(end)}"
     }
 
@@ -216,7 +193,6 @@ object AgentEvalCases {
         names: Set<String> = setOfNotNull(note)
     ) = AgentEvalCase(task = task) { end ->
         val moved = namesIn(end, ActionKind.MOVE)
-
         if (moved == names) null else "moved $moved, not $names: ${shown(end)}"
     }
 

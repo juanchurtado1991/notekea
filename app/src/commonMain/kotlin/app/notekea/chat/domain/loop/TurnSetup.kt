@@ -33,14 +33,8 @@ internal object TurnSetup {
         task = task,
         openNote = openNote,
         today = CalendarDate.ofIso(text = today),
-        country = countryOf(
-            task = task,
-            remembered = remembered
-        ),
-        trust = SourceTrust(
-            sources = sources,
-            memory = remembered
-        ),
+        country = countryOf(task = task, remembered = remembered),
+        trust = SourceTrust(sources = sources, memory = remembered),
         frame = frame
     )
 
@@ -58,16 +52,15 @@ internal object TurnSetup {
         today: String,
         frames: FrameSource?,
         openNote: RelativePath?
-    ): TaskFrame? = frames
-        ?.of(
-            task = task,
-            vaultPath = vaultPath,
-            notes = notes,
-            memory = memory,
-            openNote = openNote,
-            isChange = kind == WorkKind.ORGANIZE || kind == WorkKind.WRITE,
-            today = today
-        )
+    ): TaskFrame? = frames?.of(
+        task = task,
+        vaultPath = vaultPath,
+        notes = notes,
+        memory = memory,
+        openNote = openNote,
+        isChange = kind == WorkKind.ORGANIZE || kind == WorkKind.WRITE,
+        today = today
+    )
 
     /** The memory's lines that bear on [task]: those the frame's model and the loop's model are given. */
     fun relevantOf(
@@ -85,18 +78,8 @@ internal object TurnSetup {
      * the task does not mean. The request wins over the memory: "the household budget" is not the budget the memory
      * means when the frame says the task's words mean the other one.
      */
-    fun memoryOf(
-        relevant: List<MemoryLine>,
-        frame: TaskFrame?
-    ): List<MemoryLine> {
-        val others = frame
-            ?.others
-            ?.map {
-                it
-                    .bare()
-                    .lowercase()
-            }
-            .orEmpty()
+    fun memoryOf(relevant: List<MemoryLine>, frame: TaskFrame?): List<MemoryLine> {
+        val others = frame?.others?.map { it.bare().lowercase() }.orEmpty()
 
         if (others.isEmpty()) return relevant
 
@@ -119,8 +102,6 @@ internal object TurnSetup {
         task: String,
         remembered: List<MemoryLine>
     ): String? = Countries.codeIn(text = task) ?: remembered
-        .filter {
-            it.section == MemorySection.ABOUT
-        }
+        .filter { it.section == MemorySection.ABOUT }
         .firstNotNullOfOrNull { Countries.codeIn(text = it.text) }
 }

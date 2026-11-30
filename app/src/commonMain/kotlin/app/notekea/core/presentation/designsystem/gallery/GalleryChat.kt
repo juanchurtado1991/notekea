@@ -30,10 +30,7 @@ private const val PROMPT_WIDTH_DP = 360
 /** The chat's pieces: an answer's citation chips, and the question field, which sends and, while running, stops. */
 @Composable
 internal fun ChatSection() {
-    Text(
-        text = CHAT_TITLE,
-        style = MaterialTheme.typography.titleMedium
-    )
+    Text(text = CHAT_TITLE, style = MaterialTheme.typography.titleMedium)
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
@@ -42,11 +39,7 @@ internal fun ChatSection() {
         Text(text = CHAT_ANSWER)
 
         (1..CHAT_CITATIONS).forEach {
-            NotekeaCitationChip(
-                number = it,
-                snippet = CHAT_SNIPPET,
-                onClick = {}
-            )
+            NotekeaCitationChip(number = it, snippet = CHAT_SNIPPET, onClick = {})
         }
     }
 

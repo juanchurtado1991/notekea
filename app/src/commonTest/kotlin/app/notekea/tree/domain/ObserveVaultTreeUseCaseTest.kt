@@ -121,10 +121,7 @@ class ObserveVaultTreeUseCaseTest {
             scanner.files.remove(RelativePath(value = LISBON))
 
             scanner.addNote(
-                file = file(
-                    path = AREPAS,
-                    modifiedOffsetMillis = 1L
-                )
+                file = file(path = AREPAS, modifiedOffsetMillis = 1L)
             )
 
             scanner.addNote(file = file(path = NEW_NOTE))
@@ -144,10 +141,7 @@ class ObserveVaultTreeUseCaseTest {
             )
 
             assertEquals(
-                expected = file(
-                    path = AREPAS,
-                    modifiedOffsetMillis = 1L
-                ),
+                expected = file(path = AREPAS, modifiedOffsetMillis = 1L),
                 actual = scanner.files.getValue(RelativePath(value = AREPAS))
             )
 
@@ -167,10 +161,7 @@ class ObserveVaultTreeUseCaseTest {
             watcher.emit(change = VaultChange.Deleted(path = RelativePath(value = PLATE)))
 
             watcher.emit(
-                change = VaultChange.Created(
-                    path = RelativePath(value = MENU),
-                    isFolder = false
-                )
+                change = VaultChange.Created(path = RelativePath(value = MENU), isFolder = false)
             )
 
             assertEquals(
@@ -184,10 +175,7 @@ class ObserveVaultTreeUseCaseTest {
                 )
             )
 
-            assertEquals(
-                expected = setOf(RelativePath(value = AREPAS)),
-                actual = first.notes.keys
-            )
+            assertEquals(expected = setOf(RelativePath(value = AREPAS)), actual = first.notes.keys)
         }
     }
 
@@ -200,11 +188,7 @@ class ObserveVaultTreeUseCaseTest {
             awaitItem()
             scanner.files.clear()
             watcher.emit(change = VaultChange.Deleted(path = RelativePath(value = RECIPES)))
-
-            assertEquals(
-                expected = success(tree = VaultTree.EMPTY),
-                actual = awaitItem()
-            )
+            assertEquals(expected = success(tree = VaultTree.EMPTY), actual = awaitItem())
         }
     }
 
@@ -218,10 +202,7 @@ class ObserveVaultTreeUseCaseTest {
             reader.reads.clear()
 
             scanner.addNote(
-                file = file(
-                    path = LISBON,
-                    modifiedOffsetMillis = 1L
-                )
+                file = file(path = LISBON, modifiedOffsetMillis = 1L)
             )
 
             scanner.addNote(file = file(path = "Moved in/Packing checklist.md"))
@@ -246,20 +227,14 @@ class ObserveVaultTreeUseCaseTest {
                 actual = reader.reads.sortedBy { it.value }
             )
 
-            assertEquals(
-                expected = 3,
-                actual = scanner.scanCount
-            )
+            assertEquals(expected = 3, actual = scanner.scanCount)
         }
     }
 
     @Test
     fun `a note without size or date is always read again on a rescan`() = runTest {
         scanner.addNote(
-            file = file(
-                path = AREPAS,
-                size = null
-            )
+            file = file(path = AREPAS, size = null)
         )
 
         observeVaultTree(vaultPath = VAULT).test {
@@ -303,29 +278,20 @@ class ObserveVaultTreeUseCaseTest {
         scanner.addNote(file = file(path = AREPAS))
 
         scanner.addNote(
-            file = file(
-                path = LISBON,
-                modifiedOffsetMillis = 1L
-            )
+            file = file(path = LISBON, modifiedOffsetMillis = 1L)
         )
 
         observeVaultTree(vaultPath = VAULT).test {
             val cached = (awaitItem() as Outcome.Success).value
             val scanned = (awaitItem() as Outcome.Success).value
 
-            assertEquals(
-                expected = listOf(RelativePath(value = LISBON)),
-                actual = reader.reads
-            )
+            assertEquals(expected = listOf(RelativePath(value = LISBON)), actual = reader.reads)
 
             val arepas = scanned.notes.getValue(RelativePath(value = AREPAS))
             val lisbon = scanned.notes.getValue(RelativePath(value = LISBON))
 
             assertEquals(
-                expected = tags("recipe") to file(
-                    path = LISBON,
-                    modifiedOffsetMillis = 1L
-                ),
+                expected = tags("recipe") to file(path = LISBON, modifiedOffsetMillis = 1L),
                 actual = arepas.metadata to lisbon.file
             )
 
@@ -377,11 +343,7 @@ class ObserveVaultTreeUseCaseTest {
 
                 assertEquals(
                     expected = null,
-                    actual = cache
-                        .entries
-                        .getValue(RelativePath(value = AREPAS))
-                        .file
-                        .size
+                    actual = cache.entries.getValue(RelativePath(value = AREPAS)).file.size
                 )
             }
         }

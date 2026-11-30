@@ -19,10 +19,7 @@ private const val FULL_ROUND = 50
 private const val THICKNESS_DP = 6
 
 @Composable
-actual fun NotekeaScrollbar(
-    state: ScrollState,
-    modifier: Modifier
-) {
+actual fun NotekeaScrollbar(state: ScrollState, modifier: Modifier) {
     VerticalScrollbar(
         adapter = rememberScrollbarAdapter(scrollState = state),
         modifier = modifier,
@@ -31,10 +28,7 @@ actual fun NotekeaScrollbar(
 }
 
 @Composable
-actual fun NotekeaLazyScrollbar(
-    state: LazyListState,
-    modifier: Modifier
-) {
+actual fun NotekeaLazyScrollbar(state: LazyListState, modifier: Modifier) {
     VerticalScrollbar(
         adapter = rememberScrollbarAdapter(scrollState = state),
         modifier = modifier,

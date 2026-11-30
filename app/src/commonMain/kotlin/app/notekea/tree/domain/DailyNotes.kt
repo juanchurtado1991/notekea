@@ -14,14 +14,8 @@ import app.notekea.core.notes.domain.templates.DayNeighbors
 class DailyNotes {
     private val momentFormat = MomentFormat()
 
-    fun pathOf(
-        date: CalendarDate,
-        settings: DailyNoteSettings
-    ): RelativePath {
-        val name = momentFormat.format(
-            moment = LocalMoment(date = date),
-            pattern = settings.format
-        )
+    fun pathOf(date: CalendarDate, settings: DailyNoteSettings): RelativePath {
+        val name = momentFormat.format(moment = LocalMoment(date = date), pattern = settings.format)
 
         val inFolder = listOf(settings.folder, name + RelativePath.MARKDOWN_EXTENSION).filter {
             it.isNotEmpty()
@@ -31,10 +25,7 @@ class DailyNotes {
     }
 
     /** The date [path] is the daily note of, or null when it is not a daily note. */
-    fun dateOf(
-        path: RelativePath,
-        settings: DailyNoteSettings
-    ): CalendarDate? {
+    fun dateOf(path: RelativePath, settings: DailyNoteSettings): CalendarDate? {
         if (!path.isMarkdown) return null
 
         val prefix = settings
@@ -52,10 +43,7 @@ class DailyNotes {
             .removePrefix(prefix = prefix)
             .dropLast(n = RelativePath.MARKDOWN_EXTENSION.length)
 
-        return momentFormat.parseDate(
-            text = name,
-            pattern = settings.format
-        )
+        return momentFormat.parseDate(text = name, pattern = settings.format)
     }
 
     /** [path] as a daily note, with the daily notes of [notes] just before and after it; null when it is not one. */
@@ -64,16 +52,10 @@ class DailyNotes {
         notes: Collection<RelativePath>,
         settings: DailyNoteSettings
     ): DayNeighbors? {
-        val date = dateOf(
-            path = path,
-            settings = settings
-        ) ?: return null
+        val date = dateOf(path = path, settings = settings) ?: return null
 
         val dated = notes.mapNotNull { note ->
-            dateOf(
-                path = note,
-                settings = settings
-            )?.let {
+            dateOf(path = note, settings = settings)?.let {
                 it to note
             }
         }
@@ -81,15 +63,11 @@ class DailyNotes {
         return DayNeighbors(
             date = date,
             previous = dated
-                .filter {
-                    it.first < date
-                }
+                .filter { it.first < date }
                 .maxByOrNull { it.first }
                 ?.second,
             next = dated
-                .filter {
-                    it.first > date
-                }
+                .filter { it.first > date }
                 .minByOrNull { it.first }
                 ?.second
         )

@@ -16,9 +16,7 @@ internal object TextOutline {
         val parts = headings.mapIndexed { index, heading ->
             val next = headings
                 .drop(n = index + 1)
-                .firstOrNull {
-                    it.level <= heading.level
-                }
+                .firstOrNull { it.level <= heading.level }
 
             OutlinePart(
                 heading = heading.text,
@@ -39,18 +37,10 @@ internal object TextOutline {
     }
 
     /** The part [section] names: its heading as written, else the first heading that holds those words. */
-    fun find(
-        parts: List<OutlinePart>,
-        section: String
-    ): OutlinePart? {
-        val wanted = section
-            .trim()
-            .trimStart('#', ' ')
-            .lowercase()
+    fun find(parts: List<OutlinePart>, section: String): OutlinePart? {
+        val wanted = section.trim().trimStart('#', ' ').lowercase()
 
-        val named = parts.filter {
-            it.level > 0
-        }
+        val named = parts.filter { it.level > 0 }
 
         return named.firstOrNull {
             it.heading.lowercase() == wanted

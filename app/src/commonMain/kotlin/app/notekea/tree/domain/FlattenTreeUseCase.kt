@@ -22,18 +22,12 @@ class FlattenTreeUseCase(private val naturalNameComparator: NaturalNameComparato
             foldersByParent = tree.folders.groupBy {
                 it.parent ?: RelativePath.ROOT
             },
-            notesByParent = tree
-                .notes
-                .values
-                .groupBy {
-                    it.file.path.parent ?: RelativePath.ROOT
-                },
-            attachmentsByParent = tree
-                .attachments
-                .values
-                .groupBy {
-                    it.path.parent ?: RelativePath.ROOT
-                },
+            notesByParent = tree.notes.values.groupBy {
+                it.file.path.parent ?: RelativePath.ROOT
+            },
+            attachmentsByParent = tree.attachments.values.groupBy {
+                it.path.parent ?: RelativePath.ROOT
+            },
             fileCounts = fileCountsOf(tree = tree)
         )
 
@@ -55,10 +49,7 @@ class FlattenTreeUseCase(private val naturalNameComparator: NaturalNameComparato
         expandedFolders: Set<RelativePath>,
         sort: TreeSort
     ) {
-        subfoldersByName(
-            index = index,
-            folder = folder
-        ).forEach { child ->
+        subfoldersByName(index = index, folder = folder).forEach { child ->
             val isExpanded = child in expandedFolders
 
             add(
@@ -81,27 +72,13 @@ class FlattenTreeUseCase(private val naturalNameComparator: NaturalNameComparato
             }
         }
 
-        val notes = index
-            .notesByParent[folder]
-            .orEmpty()
-            .map { note ->
-                TreeRow.Note(
-                    path = note.file.path,
-                    depth = depth,
-                    modifiedAt = note.file.modifiedAt
-                )
-            }
+        val notes = index.notesByParent[folder].orEmpty().map { note ->
+            TreeRow.Note(path = note.file.path, depth = depth, modifiedAt = note.file.modifiedAt)
+        }
 
-        val files = index
-            .attachmentsByParent[folder]
-            .orEmpty()
-            .map { file ->
-                TreeRow.File(
-                    path = file.path,
-                    depth = depth,
-                    modifiedAt = file.modifiedAt
-                )
-            }
+        val files = index.attachmentsByParent[folder].orEmpty().map { file ->
+            TreeRow.File(path = file.path, depth = depth, modifiedAt = file.modifiedAt)
+        }
 
         addAll(elements = (notes + files).sortedWith(entryOrder(sort = sort)))
     }
@@ -111,22 +88,14 @@ class FlattenTreeUseCase(private val naturalNameComparator: NaturalNameComparato
 
         val count = { path: RelativePath ->
             generateSequence(seed = path.parent) { it.parent }
-                .takeWhile {
-                    !it.isRoot
-                }
+                .takeWhile { !it.isRoot }
                 .forEach { counts[it] = (counts[it] ?: 0) + 1 }
         }
 
         // Each key set on its own: joining them would copy every path of the vault into a new set first.
-        tree
-            .notes
-            .keys
-            .forEach(count)
+        tree.notes.keys.forEach(count)
 
-        tree
-            .attachments
-            .keys
-            .forEach(count)
+        tree.attachments.keys.forEach(count)
 
         return counts
     }
@@ -135,12 +104,16 @@ class FlattenTreeUseCase(private val naturalNameComparator: NaturalNameComparato
         val byName = compareBy(naturalNameComparator) { row: TreeRow -> displayName(row = row) }
 
         return when (sort) {
-            TreeSort.NAME -> byName
+            TreeSort.NAME -> {
+                byName
+            }
 
-            TreeSort.MODIFIED -> compareByDescending<TreeRow, Long?>(
-                nullsFirst()
-            ) { modifiedAt(row = it)?.toEpochMilliseconds() }
-                .then(byName)
+            TreeSort.MODIFIED -> {
+                compareByDescending<TreeRow, Long?>(
+                    nullsFirst()
+                ) { modifiedAt(row = it)?.toEpochMilliseconds() }
+                    .then(byName)
+            }
         }
     }
 
@@ -153,10 +126,7 @@ class FlattenTreeUseCase(private val naturalNameComparator: NaturalNameComparato
         is TreeRow.Folder -> null
     }
 
-    private fun subfoldersByName(
-        index: TreeIndex,
-        folder: RelativePath
-    ): List<RelativePath> = index
+    private fun subfoldersByName(index: TreeIndex, folder: RelativePath): List<RelativePath> = index
         .foldersByParent[folder]
         .orEmpty()
         .sortedWith(compareBy(naturalNameComparator) { it.name })

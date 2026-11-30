@@ -33,10 +33,7 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
 
         assertEquals(
             expected = "See [[Reina]].\n",
-            actual = viewModel
-                .buffer
-                .text
-                .toString()
+            actual = viewModel.buffer.text.toString()
         )
 
         typeAndSave(text = "See [[Reina]], typed.\n")
@@ -63,10 +60,7 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
 
             assertEquals(
                 expected = "See [[Arepas]], mine.\n",
-                actual = viewModel
-                    .buffer
-                    .text
-                    .toString()
+                actual = viewModel.buffer.text.toString()
             )
 
             typeAndSave(text = "See [[Reina]], mine.\n")
@@ -104,10 +98,7 @@ class EditorSelfLinkRenameTest : EditorViewModelTestBase() {
 
         assertEquals(
             expected = false to "See [[Arepas]], mine.\n",
-            actual = viewModel.state.value.hasConflict to viewModel
-                .buffer
-                .text
-                .toString()
+            actual = viewModel.state.value.hasConflict to viewModel.buffer.text.toString()
         )
     }
 

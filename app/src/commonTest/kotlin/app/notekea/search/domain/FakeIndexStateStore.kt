@@ -15,25 +15,17 @@ class FakeIndexStateStore : IndexStateStore {
         .values
         .toList()
 
-    override suspend fun save(
-        vaultPath: String,
-        note: IndexedNote
-    ) {
-        states
-            .getOrPut(key = vaultPath) { mutableMapOf() }[note.file.path] = note
+    override suspend fun save(vaultPath: String, note: IndexedNote) {
+        states.getOrPut(key = vaultPath) { mutableMapOf() }[note.file.path] = note
     }
 
-    override suspend fun delete(
-        vaultPath: String,
-        path: RelativePath
-    ) {
+    override suspend fun delete(vaultPath: String, path: RelativePath) {
         states[vaultPath]?.remove(key = path)
     }
 
     override suspend fun clear(vaultPath: String): Boolean {
         if (isClearRefused) return false
         states.remove(key = vaultPath)
-
         return true
     }
 }

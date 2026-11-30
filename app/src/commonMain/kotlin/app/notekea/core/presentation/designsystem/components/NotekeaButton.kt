@@ -40,10 +40,7 @@ private const val PREVIEW_REMOVE = "Remove"
 private const val PREVIEW_SHORTCUT = "Ctrl+O"
 private const val DISABLED_ALPHA = 0.38f
 private const val SHORTCUT_HINT_ALPHA = 0.72f
-private val BUTTON_PADDING = PaddingValues(
-    horizontal = NotekeaDimensions.SpacingM,
-    vertical = 0.dp
-)
+private val BUTTON_PADDING = PaddingValues(horizontal = NotekeaDimensions.SpacingM, vertical = 0.dp)
 
 /**
  * A text button in the four Notekea weights, as macOS's push button (5A): 24 dp tall, the secondary one white with a
@@ -60,11 +57,7 @@ fun NotekeaButton(
     shortcutHint: String? = null
 ) {
     val label: @Composable RowScope.() -> Unit = {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge
-        )
-
+        Text(text = text, style = MaterialTheme.typography.labelLarge)
         shortcutHint?.let { ShortcutHint(text = it) }
     }
 
@@ -80,11 +73,7 @@ fun NotekeaButton(
                 .heightIn(min = NotekeaDimensions.PushButtonHeight)
                 .onFocusChanged { isFocused = it.isFocused },
             enabled = enabled,
-            border = borderOf(
-                style = style,
-                enabled = enabled,
-                isFocused = isFocused
-            ),
+            border = borderOf(style = style, enabled = enabled, isFocused = isFocused),
             label = label
         )
     }
@@ -102,37 +91,43 @@ private fun StyledButton(
     val shape = RoundedCornerShape(size = NotekeaDimensions.PushButtonRadius)
 
     when (style) {
-        NotekeaButtonStyle.DESTRUCTIVE, NotekeaButtonStyle.PRIMARY -> Button(
-            onClick = onClick,
-            modifier = modifier,
-            enabled = enabled,
-            shape = shape,
-            colors = filledColors(style = style),
-            border = border,
-            contentPadding = BUTTON_PADDING
-        ) { label() }
+        NotekeaButtonStyle.DESTRUCTIVE, NotekeaButtonStyle.PRIMARY -> {
+            Button(
+                onClick = onClick,
+                modifier = modifier,
+                enabled = enabled,
+                shape = shape,
+                colors = filledColors(style = style),
+                border = border,
+                contentPadding = BUTTON_PADDING
+            ) { label() }
+        }
 
-        NotekeaButtonStyle.SECONDARY -> OutlinedButton(
-            onClick = onClick,
-            modifier = modifier,
-            enabled = enabled,
-            shape = shape,
-            colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            ),
-            border = border,
-            contentPadding = BUTTON_PADDING
-        ) { label() }
+        NotekeaButtonStyle.SECONDARY -> {
+            OutlinedButton(
+                onClick = onClick,
+                modifier = modifier,
+                enabled = enabled,
+                shape = shape,
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                border = border,
+                contentPadding = BUTTON_PADDING
+            ) { label() }
+        }
 
-        NotekeaButtonStyle.TEXT -> TextButton(
-            onClick = onClick,
-            modifier = modifier,
-            enabled = enabled,
-            shape = shape,
-            border = border,
-            contentPadding = BUTTON_PADDING
-        ) { label() }
+        NotekeaButtonStyle.TEXT -> {
+            TextButton(
+                onClick = onClick,
+                modifier = modifier,
+                enabled = enabled,
+                shape = shape,
+                border = border,
+                contentPadding = BUTTON_PADDING
+            ) { label() }
+        }
     }
 }
 
@@ -164,22 +159,19 @@ private fun borderOf(
         if (isFilled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary
 
     return when {
-        isFocused -> BorderStroke(
-            width = NotekeaDimensions.FocusRingWidth,
-            color = focusColor
-        )
+        isFocused -> {
+            BorderStroke(width = NotekeaDimensions.FocusRingWidth, color = focusColor)
+        }
 
         style == NotekeaButtonStyle.SECONDARY -> {
             val outline = MaterialTheme.colorScheme.outline
             val color = if (enabled) outline else outline.copy(alpha = DISABLED_ALPHA)
-
-            BorderStroke(
-                width = NotekeaDimensions.BorderWidth,
-                color = color
-            )
+            BorderStroke(width = NotekeaDimensions.BorderWidth, color = color)
         }
 
-        else -> null
+        else -> {
+            null
+        }
     }
 }
 
@@ -199,17 +191,9 @@ private fun ShortcutHint(text: String) {
 private fun NotekeaButtonPreview() {
     NotekeaPreviewThemes {
         Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
-            NotekeaButton(
-                text = PREVIEW_OPEN,
-                onClick = {},
-                shortcutHint = PREVIEW_SHORTCUT
-            )
+            NotekeaButton(text = PREVIEW_OPEN, onClick = {}, shortcutHint = PREVIEW_SHORTCUT)
 
-            NotekeaButton(
-                text = PREVIEW_CANCEL,
-                onClick = {},
-                style = NotekeaButtonStyle.SECONDARY
-            )
+            NotekeaButton(text = PREVIEW_CANCEL, onClick = {}, style = NotekeaButtonStyle.SECONDARY)
 
             NotekeaButton(
                 text = PREVIEW_DELETE,
@@ -217,17 +201,9 @@ private fun NotekeaButtonPreview() {
                 style = NotekeaButtonStyle.DESTRUCTIVE
             )
 
-            NotekeaButton(
-                text = PREVIEW_REMOVE,
-                onClick = {},
-                style = NotekeaButtonStyle.TEXT
-            )
+            NotekeaButton(text = PREVIEW_REMOVE, onClick = {}, style = NotekeaButtonStyle.TEXT)
 
-            NotekeaButton(
-                text = PREVIEW_DISABLED,
-                onClick = {},
-                enabled = false
-            )
+            NotekeaButton(text = PREVIEW_DISABLED, onClick = {}, enabled = false)
         }
     }
 }

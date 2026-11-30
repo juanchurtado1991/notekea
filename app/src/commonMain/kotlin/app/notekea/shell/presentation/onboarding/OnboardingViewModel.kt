@@ -15,39 +15,40 @@ class OnboardingViewModel(
 ) : BaseViewModel<OnboardingState, OnboardingIntent, Nothing>(initialState = OnboardingState()) {
 
     init {
-        launchLogged(
-            message = FAILED_MESSAGE,
-            severity = Severity.Warn
-        ) {
-            val hasSeen = store
-                .observe()
-                .first()
-                .hasSeenWelcome
-
+        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+            val hasSeen = store.observe().first().hasSeenWelcome
             reduce { it.copy(isShown = !hasSeen) }
         }
     }
 
     override fun handleIntent(intent: OnboardingIntent) {
         when (intent) {
-            OnboardingIntent.OnContinue -> move(by = 1)
-
-            OnboardingIntent.OnBack -> move(by = -1)
-
-            OnboardingIntent.OnWait -> reduce { it.copy(isWaiting = true) }
-
-            OnboardingIntent.OnWaitEnd -> reduce { it.copy(isWaiting = false) }
-
-            OnboardingIntent.OnVaultOpened -> reduce {
-                val next = if (it.step == OnboardingStep.NOTES) OnboardingStep.AI else it.step
-
-                it.copy(
-                    step = next,
-                    isWaiting = false
-                )
+            OnboardingIntent.OnContinue -> {
+                move(by = 1)
             }
 
-            OnboardingIntent.OnFinish -> finish()
+            OnboardingIntent.OnBack -> {
+                move(by = -1)
+            }
+
+            OnboardingIntent.OnWait -> {
+                reduce { it.copy(isWaiting = true) }
+            }
+
+            OnboardingIntent.OnWaitEnd -> {
+                reduce { it.copy(isWaiting = false) }
+            }
+
+            OnboardingIntent.OnVaultOpened -> {
+                reduce {
+                    val next = if (it.step == OnboardingStep.NOTES) OnboardingStep.AI else it.step
+                    it.copy(step = next, isWaiting = false)
+                }
+            }
+
+            OnboardingIntent.OnFinish -> {
+                finish()
+            }
         }
     }
 
@@ -61,10 +62,7 @@ class OnboardingViewModel(
     private fun finish() {
         reduce { it.copy(isShown = false) }
 
-        launchLogged(
-            message = FAILED_MESSAGE,
-            severity = Severity.Warn
-        ) {
+        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
             val saved = store.observe().first()
             store.save(preferences = saved.copy(hasSeenWelcome = true))
         }

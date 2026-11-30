@@ -52,21 +52,19 @@ internal class EditorTemplates(
         ) {
             is Outcome.Failure -> {
                 host.reduce { it.copy(actionError = outcome.error) }
-
                 return
             }
 
-            is Outcome.Success -> outcome.value
+            is Outcome.Success -> {
+                outcome.value
+            }
         }
 
         val selection = textEdits.takePickerSelection()
 
         val result = templateInsertion.insert(
             note = document.copy(
-                body = host
-                    .buffer
-                    .text
-                    .toString()
+                body = host.buffer.text.toString()
             ),
             selectionStart = selection.start,
             selectionEnd = selection.end,
@@ -89,17 +87,10 @@ internal class EditorTemplates(
         if (result.header != document.header) {
             val written = document.copy(
                 header = result.header,
-                body = host
-                    .buffer
-                    .text
-                    .toString()
+                body = host.buffer.text.toString()
             )
 
-            saving.write(
-                path = path,
-                document = written,
-                expectedOnDisk = saving.onDisk
-            )
+            saving.write(path = path, document = written, expectedOnDisk = saving.onDisk)
         }
 
         host.emit(effect = EditorEffect.FocusText)

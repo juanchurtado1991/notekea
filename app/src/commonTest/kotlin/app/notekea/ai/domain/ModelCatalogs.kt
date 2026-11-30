@@ -8,13 +8,7 @@ object ModelCatalogs {
         sizeBytes = 40,
         sha256 = "r"
     )
-    val small = model(
-        size = ModelSize.SMALL,
-        memoryGb = 8,
-        withGpuGb = 8,
-        videoGb = 2,
-        bytes = 100
-    )
+    val small = model(size = ModelSize.SMALL, memoryGb = 8, withGpuGb = 8, videoGb = 2, bytes = 100)
     val medium = model(
         size = ModelSize.MEDIUM,
         memoryGb = 16,

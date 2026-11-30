@@ -34,10 +34,7 @@ class AnswerHelpUseCase(
             )
             .map {
                 it.copy(
-                    text = HelpGuide.filled(
-                        text = it.text,
-                        shortcuts = shortcuts
-                    )
+                    text = HelpGuide.filled(text = it.text, shortcuts = shortcuts)
                 )
             }
 
@@ -49,16 +46,9 @@ class AnswerHelpUseCase(
             flow = streamedReply(
                 llmEngine = llmEngine,
                 messages = HelpPrompt
-                    .messages(
-                        question = question,
-                        topics = found,
-                        history = history
-                    )
+                    .messages(question = question, topics = found, history = history)
                     .inLanguage(language = language),
-                options = GenerationOptions(
-                    maxTokens = MAX_TOKENS,
-                    temperature = 0f
-                )
+                options = GenerationOptions(maxTokens = MAX_TOKENS, temperature = 0f)
             )
         )
     }

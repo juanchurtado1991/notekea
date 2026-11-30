@@ -37,9 +37,7 @@ class VideoPosterTest {
             val allBlack = VideoPoster(frameAt = { black }).pick()
 
             val short = VideoPoster(frameAt = { seconds ->
-                black.takeIf {
-                    seconds == 0
-                }
+                black.takeIf { seconds == 0 }
             }).pick()
 
             val none = VideoPoster(frameAt = { null }).pick()
@@ -53,13 +51,11 @@ class VideoPosterTest {
     private fun frame(color: Color): ByteArray {
         val image = BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_RGB)
 
-        image
-            .createGraphics()
-            .apply {
-                this.color = color
-                fillRect(0, 0, SIZE, SIZE)
-                dispose()
-            }
+        image.createGraphics().apply {
+            this.color = color
+            fillRect(0, 0, SIZE, SIZE)
+            dispose()
+        }
 
         return ByteArrayOutputStream().use { bytes ->
             ImageIO.write(image, "png", bytes)

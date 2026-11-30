@@ -61,10 +61,7 @@ class SyncEngineTest {
         runTest {
             val engine = engine()
 
-            engine.connect(
-                settings = SyncSettings(remoteUrl = URL),
-                token = TOKEN
-            )
+            engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
 
             settle()
             repository.calls.clear()
@@ -85,10 +82,7 @@ class SyncEngineTest {
 
     @Test
     fun `with auto-sync off an edit is only counted, and Sync now sends it`() = runTest {
-        settings.settings[VAULT] = SyncSettings(
-            remoteUrl = URL,
-            isAuto = false
-        )
+        settings.settings[VAULT] = SyncSettings(remoteUrl = URL, isAuto = false)
 
         val engine = engine()
         engine.start()
@@ -112,10 +106,7 @@ class SyncEngineTest {
     @Test
     fun `offline is shown and tried again on the next interval, a refused token is shown`() =
         runTest {
-            settings.settings[VAULT] = SyncSettings(
-                remoteUrl = URL,
-                intervalMinutes = 1
-            )
+            settings.settings[VAULT] = SyncSettings(remoteUrl = URL, intervalMinutes = 1)
 
             repository.pullError = SyncError.Offline
             val engine = engine()
@@ -146,10 +137,7 @@ class SyncEngineTest {
         settle()
         val conflict = engine.status.value
 
-        engine.resolve(
-            note = PLAN,
-            choice = ConflictChoice.BOTH
-        )
+        engine.resolve(note = PLAN, choice = ConflictChoice.BOTH)
 
         assertEquals(
             expected = listOf<Any?>(SyncStatus.Conflict(notes = listOf(PLAN)), UP_TO_DATE, true),
@@ -183,18 +171,12 @@ class SyncEngineTest {
         val engine = engine()
         repository.connectError = SyncError.AuthFailed
 
-        engine.connect(
-            settings = SyncSettings(remoteUrl = URL),
-            token = TOKEN
-        )
+        engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
 
         val refused = tokens.tokens[URL]
         repository.connectError = SyncError.Offline
 
-        engine.connect(
-            settings = SyncSettings(remoteUrl = URL),
-            token = TOKEN
-        )
+        engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
 
         assertEquals(
             expected = null to TOKEN,
@@ -208,10 +190,7 @@ class SyncEngineTest {
         runTest {
             val engine = engine()
 
-            engine.connect(
-                settings = SyncSettings(remoteUrl = URL),
-                token = TOKEN
-            )
+            engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
 
             repository.calls.clear()
             repository.unfinished = UnfinishedSync(changedHere = listOf(PLAN))
@@ -235,10 +214,7 @@ class SyncEngineTest {
     fun `a repair that fails says why, and nothing is synced`() = runTest {
         val engine = engine()
 
-        engine.connect(
-            settings = SyncSettings(remoteUrl = URL),
-            token = TOKEN
-        )
+        engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
 
         repository.unfinished = UnfinishedSync(changedHere = listOf(PLAN))
         repository.repairError = SyncError.Failed(message = LOCKED)
@@ -256,10 +232,7 @@ class SyncEngineTest {
     fun `disconnecting forgets the settings and the token`() = runTest {
         val engine = engine()
 
-        engine.connect(
-            settings = SyncSettings(remoteUrl = URL),
-            token = TOKEN
-        )
+        engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
 
         engine.disconnect()
 
@@ -293,16 +266,8 @@ class SyncEngineTest {
     fun `the files connecting left out are told too`() = runTest {
         val engine = engine()
         repository.waiting = listOf(FILM)
-
-        engine.connect(
-            settings = SyncSettings(remoteUrl = URL),
-            token = TOKEN
-        )
-
-        assertEquals(
-            expected = listOf(FILM),
-            actual = engine.leftOut.value
-        )
+        engine.connect(settings = SyncSettings(remoteUrl = URL), token = TOKEN)
+        assertEquals(expected = listOf(FILM), actual = engine.leftOut.value)
     }
 
     private companion object {

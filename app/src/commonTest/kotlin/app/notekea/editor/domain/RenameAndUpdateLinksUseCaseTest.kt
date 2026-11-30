@@ -40,15 +40,9 @@ class RenameAndUpdateLinksUseCaseTest {
 
     @Test
     fun `the note is renamed and the notes that link to it follow`() = runTest {
-        addNote(
-            path = AREPAS,
-            text = "# Arepas"
-        )
+        addNote(path = AREPAS, text = "# Arepas")
 
-        addNote(
-            path = WELCOME,
-            text = "Cook [[Arepas]]."
-        )
+        addNote(path = WELCOME, text = "Cook [[Arepas]].")
 
         val outcome = renameAndUpdateLinks(
             vaultPath = VAULT,
@@ -78,15 +72,9 @@ class RenameAndUpdateLinksUseCaseTest {
 
     @Test
     fun `the same name changes nothing, and a refused or unlisted rename is reported`() = runTest {
-        addNote(
-            path = AREPAS,
-            text = "# Arepas"
-        )
+        addNote(path = AREPAS, text = "# Arepas")
 
-        addNote(
-            path = WELCOME,
-            text = "Cook [[Arepas]]."
-        )
+        addNote(path = WELCOME, text = "Cook [[Arepas]].")
 
         val same = renameAndUpdateLinks(
             vaultPath = VAULT,
@@ -111,10 +99,7 @@ class RenameAndUpdateLinksUseCaseTest {
         assertEquals(
             expected = listOf(
                 Outcome.Success(
-                    value = RenamedEntry(
-                        path = RelativePath(value = AREPAS),
-                        links = null
-                    )
+                    value = RenamedEntry(path = RelativePath(value = AREPAS), links = null)
                 ),
                 Outcome.Failure(error = NotesError.HiddenName),
                 Outcome.Failure(error = NotesError.VaultMissing(path = VAULT))
@@ -122,16 +107,10 @@ class RenameAndUpdateLinksUseCaseTest {
             actual = listOf(same, hidden, missing)
         )
 
-        assertEquals(
-            expected = emptyList(),
-            actual = operations.moves
-        )
+        assertEquals(expected = emptyList(), actual = operations.moves)
     }
 
-    private fun addNote(
-        path: String,
-        text: String
-    ) {
+    private fun addNote(path: String, text: String) {
         scanner.addNote(file = file(path = path))
         operations.existing += RelativePath(value = path)
         store.texts[RelativePath(value = path)] = text

@@ -37,10 +37,7 @@ class QueryYamlHandWrittenTest {
                             value = "C# notes"
                         )
                     ),
-                    sort = QuerySort(
-                        property = "rating",
-                        isDescending = true
-                    )
+                    sort = QuerySort(property = "rating", isDescending = true)
                 )
             ),
             actual = yaml.read(text = text)
@@ -62,15 +59,9 @@ class QueryYamlHandWrittenTest {
             expected = QueryParse.Valid(
                 query = VaultQuery(
                     filters = listOf(
-                        QueryFilter(
-                            condition = QueryCondition.IS_EMPTY,
-                            property = "Due"
-                        )
+                        QueryFilter(condition = QueryCondition.IS_EMPTY, property = "Due")
                     ),
-                    sort = QuerySort(
-                        property = "Rating",
-                        isDescending = true
-                    )
+                    sort = QuerySort(property = "Rating", isDescending = true)
                 )
             ),
             actual = yaml.read(text = text)
@@ -85,10 +76,7 @@ class QueryYamlHandWrittenTest {
         )
 
         assertEquals(
-            expected = QueryParse.Invalid(
-                line = 2,
-                problem = QueryProblem.UNKNOWN_KEY
-            ),
+            expected = QueryParse.Invalid(line = 2, problem = QueryProblem.UNKNOWN_KEY),
             actual = yaml.read(text = "sort: rating\n  order: descending")
         )
     }

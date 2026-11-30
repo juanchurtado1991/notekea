@@ -29,10 +29,7 @@ class WelcomeViewModelTest : ViewModelTestBase() {
 
         val state = startedViewModel().state.value
 
-        assertEquals(
-            expected = false,
-            actual = state.isLoading
-        )
+        assertEquals(expected = false, actual = state.isLoading)
 
         assertEquals(
             expected = Vault.fromPath(path = VaultFixture.NOTES),
@@ -62,17 +59,11 @@ class WelcomeViewModelTest : ViewModelTestBase() {
         runWelcomeTest {
             val viewModel = startedViewModel()
 
-            send(
-                viewModel = viewModel,
-                intent = WelcomeIntent.OnSampleVaultClick
-            )
+            send(viewModel = viewModel, intent = WelcomeIntent.OnSampleVaultClick)
 
             val first = viewModel.state.value.openedVault?.path
 
-            send(
-                viewModel = viewModel,
-                intent = WelcomeIntent.OnSampleVaultClick
-            )
+            send(viewModel = viewModel, intent = WelcomeIntent.OnSampleVaultClick)
 
             assertEquals(
                 expected = listOf(
@@ -106,10 +97,7 @@ class WelcomeViewModelTest : ViewModelTestBase() {
         assertNull(actual = state.error)
 
         assertTrue(
-            actual = state
-                .recentVaults
-                .single()
-                .isMissing
+            actual = state.recentVaults.single().isMissing
         )
     }
 
@@ -119,24 +107,13 @@ class WelcomeViewModelTest : ViewModelTestBase() {
         fixture.folderPicker.nextPick = VaultFixture.WORK
         val viewModel = startedViewModel()
 
-        send(
-            viewModel = viewModel,
-            intent = WelcomeIntent.OnOpenFolderClick
-        )
+        send(viewModel = viewModel, intent = WelcomeIntent.OnOpenFolderClick)
 
-        assertEquals(
-            expected = VaultFixture.WORK,
-            actual = viewModel.state.value.openedVault
-                ?.path
-        )
+        assertEquals(expected = VaultFixture.WORK, actual = viewModel.state.value.openedVault?.path)
 
         assertEquals(
             expected = listOf(VaultFixture.WORK),
-            actual = viewModel
-                .state
-                .value
-                .recentVaults
-                .map { it.vault.path }
+            actual = viewModel.state.value.recentVaults.map { it.vault.path }
         )
     }
 
@@ -144,33 +121,19 @@ class WelcomeViewModelTest : ViewModelTestBase() {
     fun `cancelling the picker changes nothing`() = runWelcomeTest {
         val viewModel = startedViewModel()
         val before = viewModel.state.value
-
-        send(
-            viewModel = viewModel,
-            intent = WelcomeIntent.OnOpenFolderClick
-        )
-
-        assertEquals(
-            expected = before,
-            actual = viewModel.state.value
-        )
+        send(viewModel = viewModel, intent = WelcomeIntent.OnOpenFolderClick)
+        assertEquals(expected = before, actual = viewModel.state.value)
     }
 
     @Test
     fun `a permission error is shown until dismissed`() = runWelcomeTest {
-        fixture.addFolder(
-            path = VaultFixture.NOTES,
-            access = FolderAccess.NOT_READABLE
-        )
+        fixture.addFolder(path = VaultFixture.NOTES, access = FolderAccess.NOT_READABLE)
 
         fixture.store.recentVaults = listOf(fixture.recent(path = VaultFixture.WORK))
         fixture.addFolder(path = VaultFixture.WORK)
         val viewModel = startedViewModel()
 
-        send(
-            viewModel = viewModel,
-            intent = WelcomeIntent.OnSwitchVaultClick
-        )
+        send(viewModel = viewModel, intent = WelcomeIntent.OnSwitchVaultClick)
 
         send(
             viewModel = viewModel,
@@ -179,20 +142,14 @@ class WelcomeViewModelTest : ViewModelTestBase() {
 
         val failed = viewModel.state.value
 
-        send(
-            viewModel = viewModel,
-            intent = WelcomeIntent.OnErrorDismiss
-        )
+        send(viewModel = viewModel, intent = WelcomeIntent.OnErrorDismiss)
 
         assertEquals(
             expected = VaultError.PermissionDenied(path = VaultFixture.NOTES),
             actual = failed.error
         )
 
-        assertEquals(
-            expected = false,
-            actual = failed.isBusy
-        )
+        assertEquals(expected = false, actual = failed.isBusy)
 
         assertNull(actual = viewModel.state.value.error)
     }
@@ -213,10 +170,7 @@ class WelcomeViewModelTest : ViewModelTestBase() {
             intent = WelcomeIntent.OnNewVaultNameChange(name = NAME)
         )
 
-        send(
-            viewModel = viewModel,
-            intent = WelcomeIntent.OnNewVaultConfirm
-        )
+        send(viewModel = viewModel, intent = WelcomeIntent.OnNewVaultConfirm)
 
         assertEquals(
             expected = NewVaultForm(
@@ -228,8 +182,7 @@ class WelcomeViewModelTest : ViewModelTestBase() {
 
         assertEquals(
             expected = FakeVaultFileSystem.DEFAULT_PARENT + FakeVaultFileSystem.SEPARATOR + NAME,
-            actual = viewModel.state.value.openedVault
-                ?.path
+            actual = viewModel.state.value.openedVault?.path
         )
 
         assertNull(actual = viewModel.state.value.newVaultForm)
@@ -245,15 +198,11 @@ class WelcomeViewModelTest : ViewModelTestBase() {
             intent = WelcomeIntent.OnCreateVaultClick(suggestedName = SUGGESTED_NAME)
         )
 
-        send(
-            viewModel = viewModel,
-            intent = WelcomeIntent.OnNewVaultLocationClick
-        )
+        send(viewModel = viewModel, intent = WelcomeIntent.OnNewVaultLocationClick)
 
         assertEquals(
             expected = VaultFixture.WORK,
-            actual = viewModel.state.value.newVaultForm
-                ?.parentPath
+            actual = viewModel.state.value.newVaultForm?.parentPath
         )
 
         assertEquals(
@@ -272,27 +221,15 @@ class WelcomeViewModelTest : ViewModelTestBase() {
                 intent = WelcomeIntent.OnCreateVaultClick(suggestedName = INVALID_NAME)
             )
 
-            send(
-                viewModel = viewModel,
-                intent = WelcomeIntent.OnNewVaultConfirm
-            )
+            send(viewModel = viewModel, intent = WelcomeIntent.OnNewVaultConfirm)
 
             val failed = viewModel.state.value
 
-            send(
-                viewModel = viewModel,
-                intent = WelcomeIntent.OnNewVaultCancel
-            )
+            send(viewModel = viewModel, intent = WelcomeIntent.OnNewVaultCancel)
 
-            assertEquals(
-                expected = VaultError.InvalidName,
-                actual = failed.error
-            )
+            assertEquals(expected = VaultError.InvalidName, actual = failed.error)
 
-            assertEquals(
-                expected = INVALID_NAME,
-                actual = failed.newVaultForm?.name
-            )
+            assertEquals(expected = INVALID_NAME, actual = failed.newVaultForm?.name)
 
             assertNull(actual = viewModel.state.value.newVaultForm)
         }
@@ -306,10 +243,7 @@ class WelcomeViewModelTest : ViewModelTestBase() {
             intent = WelcomeIntent.OnCreateVaultClick(suggestedName = INVALID_NAME)
         )
 
-        send(
-            viewModel = viewModel,
-            intent = WelcomeIntent.OnNewVaultConfirm
-        )
+        send(viewModel = viewModel, intent = WelcomeIntent.OnNewVaultConfirm)
 
         send(
             viewModel = viewModel,
@@ -328,17 +262,9 @@ class WelcomeViewModelTest : ViewModelTestBase() {
             WelcomeIntent.OnNewVaultConfirm,
             WelcomeIntent.OnNewVaultLocationClick,
             WelcomeIntent.OnNewVaultNameChange(name = NAME)
-        ).forEach {
-            send(
-                viewModel = viewModel,
-                intent = it
-            )
-        }
+        ).forEach { send(viewModel = viewModel, intent = it) }
 
-        assertEquals(
-            expected = before,
-            actual = viewModel.state.value
-        )
+        assertEquals(expected = before, actual = viewModel.state.value)
     }
 
     @Test
@@ -365,18 +291,10 @@ class WelcomeViewModelTest : ViewModelTestBase() {
 
         assertEquals(
             expected = listOf(VaultFixture.WORK),
-            actual = viewModel
-                .state
-                .value
-                .recentVaults
-                .map { it.vault.path }
+            actual = viewModel.state.value.recentVaults.map { it.vault.path }
         )
 
-        assertEquals(
-            expected = VaultFixture.WORK,
-            actual = viewModel.state.value.openedVault
-                ?.path
-        )
+        assertEquals(expected = VaultFixture.WORK, actual = viewModel.state.value.openedVault?.path)
     }
 
     @Test
@@ -385,20 +303,13 @@ class WelcomeViewModelTest : ViewModelTestBase() {
         fixture.store.recentVaults = listOf(fixture.recent(path = VaultFixture.NOTES))
         val viewModel = startedViewModel()
 
-        send(
-            viewModel = viewModel,
-            intent = WelcomeIntent.OnSwitchVaultClick
-        )
+        send(viewModel = viewModel, intent = WelcomeIntent.OnSwitchVaultClick)
 
         assertNull(actual = viewModel.state.value.openedVault)
 
         assertEquals(
             expected = listOf(VaultFixture.NOTES),
-            actual = viewModel
-                .state
-                .value
-                .recentVaults
-                .map { it.vault.path }
+            actual = viewModel.state.value.recentVaults.map { it.vault.path }
         )
     }
 
@@ -406,35 +317,18 @@ class WelcomeViewModelTest : ViewModelTestBase() {
     fun `an unexpected failure shows the generic error and can be dismissed`() = runWelcomeTest {
         fixture.folderPicker.failure = IllegalStateException(FAILURE)
         val viewModel = startedViewModel()
-
-        send(
-            viewModel = viewModel,
-            intent = WelcomeIntent.OnOpenFolderClick
-        )
-
+        send(viewModel = viewModel, intent = WelcomeIntent.OnOpenFolderClick)
         val failed = viewModel.state.value
-
-        send(
-            viewModel = viewModel,
-            intent = WelcomeIntent.OnErrorDismiss
-        )
-
+        send(viewModel = viewModel, intent = WelcomeIntent.OnErrorDismiss)
         assertTrue(actual = failed.hasUnexpectedError)
-
-        assertEquals(
-            expected = false,
-            actual = viewModel.state.value.hasUnexpectedError
-        )
+        assertEquals(expected = false, actual = viewModel.state.value.hasUnexpectedError)
     }
 
     private fun runWelcomeTest(block: suspend TestScope.() -> Unit) = runTest(
         context = testDispatcher
     ) { block() }
 
-    private fun TestScope.send(
-        viewModel: WelcomeViewModel,
-        intent: WelcomeIntent
-    ) {
+    private fun TestScope.send(viewModel: WelcomeViewModel, intent: WelcomeIntent) {
         viewModel.onIntent(intent = intent)
         advanceUntilIdle()
     }

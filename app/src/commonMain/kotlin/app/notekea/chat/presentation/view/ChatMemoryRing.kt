@@ -22,16 +22,9 @@ import kotlin.math.roundToInt
  * and empties when the chat compacts itself; the tooltip says the share, or that it is compacting.
  */
 @Composable
-internal fun ChatMemoryRing(
-    usage: Float,
-    isCompacting: Boolean,
-    modifier: Modifier = Modifier
-) {
+internal fun ChatMemoryRing(usage: Float, isCompacting: Boolean, modifier: Modifier = Modifier) {
     val percent = (
-        usage.coerceIn(
-            minimumValue = 0f,
-            maximumValue = 1f
-        ) * PERCENT
+        usage.coerceIn(minimumValue = 0f, maximumValue = 1f) * PERCENT
         ).roundToInt()
 
     val label = if (isCompacting) {
@@ -54,10 +47,5 @@ private const val PERCENT = 100
 @Preview
 @Composable
 private fun ChatMemoryRingPreview() {
-    NotekeaPreviewThemes {
-        ChatMemoryRing(
-            usage = 0.45f,
-            isCompacting = false
-        )
-    }
+    NotekeaPreviewThemes { ChatMemoryRing(usage = 0.45f, isCompacting = false) }
 }

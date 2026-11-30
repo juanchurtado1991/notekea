@@ -32,12 +32,7 @@ class GetNoteCoverUseCaseTest {
 
             val covers = texts.map { text ->
                 store.texts[NOTE] = text
-
-                getNoteCover(
-                    vaultPath = VAULT,
-                    note = NOTE,
-                    files = files
-                )?.value
+                getNoteCover(vaultPath = VAULT, note = NOTE, files = files)?.value
             }
 
             assertEquals(

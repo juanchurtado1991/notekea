@@ -38,11 +38,7 @@ private const val HOVER_ALPHA = 0.06f
  * hover so a wrong memory is put right where it is seen (`docs/agent-memory.md`, layer 5).
  */
 @Composable
-internal fun ChatMemoryStep(
-    text: String,
-    onForget: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+internal fun ChatMemoryStep(text: String, onForget: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val isHovered by interaction.collectIsHoveredAsState()
@@ -90,9 +86,6 @@ internal fun ChatMemoryStep(
 @Composable
 private fun ChatMemoryStepPreview() {
     NotekeaPreviewThemes {
-        ChatMemoryStep(
-            text = "From your memory: \"Laura\" is [[Laura Castro]]",
-            onForget = {}
-        )
+        ChatMemoryStep(text = "From your memory: \"Laura\" is [[Laura Castro]]", onForget = {})
     }
 }

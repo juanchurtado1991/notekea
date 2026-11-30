@@ -15,43 +15,23 @@ class RunQueryUseCase {
     private val names = NaturalNameComparator()
     private val values = QueryValues()
 
-    operator fun invoke(
-        query: VaultQuery,
-        notes: Collection<NoteEntry>
-    ): QueryResult {
+    operator fun invoke(query: VaultQuery, notes: Collection<NoteEntry>): QueryResult {
         val found = notes.filter { note ->
-            query.filters.all {
-                passes(
-                    note = note,
-                    filter = it
-                )
-            }
+            query.filters.all { passes(note = note, filter = it) }
         }
 
         val columns = query.shownColumns
 
-        val rows = sorted(
-            notes = found,
-            sort = query.sort
-        ).map { note ->
+        val rows = sorted(notes = found, sort = query.sort).map { note ->
             QueryRow(
                 path = note.file.path,
-                cells = columns.map {
-                    propertyOf(
-                        note = note,
-                        name = it
-                    )
-                }
+                cells = columns.map { propertyOf(note = note, name = it) }
             )
         }
 
-        val known = notes
-            .flatMapTo(destination = HashSet()) { note ->
-                note
-                    .metadata
-                    .properties
-                    .map { it.key.lowercase() }
-            }
+        val known = notes.flatMapTo(destination = HashSet()) { note ->
+            note.metadata.properties.map { it.key.lowercase() }
+        }
 
         return QueryResult(
             rows,
@@ -63,43 +43,43 @@ class RunQueryUseCase {
         )
     }
 
-    private fun passes(
-        note: NoteEntry,
-        filter: QueryFilter
-    ): Boolean {
-        val value = propertyOf(
-            note = note,
-            name = filter.property
-        )?.value
+    private fun passes(note: NoteEntry, filter: QueryFilter): Boolean {
+        val value = propertyOf(note = note, name = filter.property)?.value
 
         return when (filter.condition) {
-            QueryCondition.IN_FOLDER -> isInFolder(
-                note = note,
-                folder = filter.value
-            )
-
-            QueryCondition.HAS_TAG -> note.hasTag(tag = filter.value)
-
-            QueryCondition.IS_EMPTY -> values.isEmpty(value = value)
-
-            // "books with rating" reaches here as "rating is" and no value: the property is there, whatever it holds.
-            QueryCondition.IS -> if (filter.value.isBlank()) {
-                !values.isEmpty(value = value)
-            } else {
-                value != null && isEqual(value = value, other = filter.value)
+            QueryCondition.IN_FOLDER -> {
+                isInFolder(note = note, folder = filter.value)
             }
 
-            QueryCondition.CONTAINS ->
+            QueryCondition.HAS_TAG -> {
+                note.hasTag(tag = filter.value)
+            }
+
+            QueryCondition.IS_EMPTY -> {
+                values.isEmpty(value = value)
+            }
+
+            // "books with rating" reaches here as "rating is" and no value: the property is there, whatever it holds.
+            QueryCondition.IS -> {
+                if (filter.value.isBlank()) {
+                    !values.isEmpty(value = value)
+                } else {
+                    value != null && isEqual(value = value, other = filter.value)
+                }
+            }
+
+            QueryCondition.CONTAINS -> {
                 value != null &&
                     contains(value = value, other = filter.value)
+            }
 
-            QueryCondition.MORE_THAN, QueryCondition.AFTER -> compare(filter, {
-                it > 0
-            }, value)
+            QueryCondition.MORE_THAN, QueryCondition.AFTER -> {
+                compare(filter, { it > 0 }, value)
+            }
 
-            QueryCondition.LESS_THAN, QueryCondition.BEFORE -> compare(filter, {
-                it < 0
-            }, value)
+            QueryCondition.LESS_THAN, QueryCondition.BEFORE -> {
+                compare(filter, { it < 0 }, value)
+            }
         }
     }
 
@@ -107,28 +87,18 @@ class RunQueryUseCase {
     private fun propertyOf(
         note: NoteEntry,
         name: String
-    ): NoteProperty? = note
-        .metadata
-        .properties
-        .firstOrNull {
-            it.key.equals(
-                other = name,
-                ignoreCase = true
-            )
-        }
+    ): NoteProperty? = note.metadata.properties.firstOrNull {
+        it.key.equals(other = name, ignoreCase = true)
+    }
 
     // A hand-written "books" means the folder Books, but only at a folder's end: "Book" is not "Books/".
     private fun isInFolder(
         note: NoteEntry,
         folder: String
-    ): Boolean = note
-        .file
-        .path
-        .value
-        .startsWith(
-            prefix = folder.trim().trim(FOLDER_MARK) + FOLDER_MARK,
-            ignoreCase = true
-        )
+    ): Boolean = note.file.path.value.startsWith(
+        prefix = folder.trim().trim(FOLDER_MARK) + FOLDER_MARK,
+        ignoreCase = true
+    )
 
     private fun isEqual(
         value: PropertyValue,
@@ -156,24 +126,15 @@ class RunQueryUseCase {
         isPassed: (Int) -> Boolean,
         value: PropertyValue?
     ): Boolean = value?.let {
-        values.compare(
-            value = it,
-            other = filter.value
-        )
+        values.compare(value = it, other = filter.value)
     }?.let(isPassed) == true
 
-    private fun sorted(
-        notes: List<NoteEntry>,
-        sort: QuerySort?
-    ): List<NoteEntry> {
+    private fun sorted(notes: List<NoteEntry>, sort: QuerySort?): List<NoteEntry> {
         val byName = compareBy<NoteEntry, String>(names) { it.file.path.nameWithoutExtension }
         if (sort == null) return notes.sortedWith(comparator = byName)
 
         val keyed = notes.map { note ->
-            note to propertyOf(
-                note = note,
-                name = sort.property
-            )?.value
+            note to propertyOf(note = note, name = sort.property)?.value
         }
 
         val (shown, missing) = keyed.partition {
@@ -181,10 +142,7 @@ class RunQueryUseCase {
         }
 
         val byValue = Comparator<Pair<NoteEntry, PropertyValue?>> { a, b ->
-            compareValues(
-                a = requireNotNull(a.second),
-                b = requireNotNull(b.second)
-            )
+            compareValues(a = requireNotNull(a.second), b = requireNotNull(b.second))
         }
 
         val ordered = if (sort.isDescending) byValue.reversed() else byValue
@@ -194,10 +152,7 @@ class RunQueryUseCase {
     }
 
     /** Numbers first and dates next, each in their own order, then everything else by name: the order is total. */
-    private fun compareValues(
-        a: PropertyValue,
-        b: PropertyValue
-    ): Int {
+    private fun compareValues(a: PropertyValue, b: PropertyValue): Int {
         val rank = rankOf(value = a).compareTo(other = rankOf(value = b))
         if (rank != 0) return rank
         val written = writtenOf(value = b)

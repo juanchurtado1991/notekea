@@ -25,10 +25,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
     override val arguments = listOf(
         ToolArgument(name = WHAT),
-        ToolArgument(
-            name = WHERE,
-            isRequired = false
-        )
+        ToolArgument(name = WHERE, isRequired = false)
     )
 
     override val effect = ToolEffect.READS
@@ -38,10 +35,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         context: ToolContext
     ): String = "${call.text(name = WHAT)} ${call.text(name = WHERE)}".trim()
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val what = call.text(name = WHAT).lowercase()
         val where = call.text(name = WHERE)
 
@@ -59,14 +53,9 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
             .map { it.removeSuffix(suffix = PLURAL) }
 
         val count = when {
-            "word" in asked -> wordsIn(
-                notes = notes,
-                context = context
-            )
+            "word" in asked -> wordsIn(notes = notes, context = context)
 
-            "open" in asked -> tasks.count {
-                !it.isDone
-            }
+            "open" in asked -> tasks.count { !it.isDone }
 
             "done" in asked -> tasks.count { it.isDone }
 
@@ -75,17 +64,11 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
             "note" in asked -> notes.size
 
             else -> return ToolResult(
-                forModel = summed(
-                    property = what,
-                    notes = notes
-                ) ?: WrittenFigures.of(
+                forModel = summed(property = what, notes = notes) ?: WrittenFigures.of(
                     word = what,
                     place = where.ifEmpty { "the vault" },
                     texts = noteTextCache
-                        .textsOf(
-                            vaultPath = context.vaultPath,
-                            notes = notes
-                        )
+                        .textsOf(vaultPath = context.vaultPath, notes = notes)
                         .map {
                             it.key.nameWithoutExtension to it.value.body
                         },
@@ -101,17 +84,12 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     }
 
     // The notes [where] names: a tag's, one note, a folder's; all of them when it names nothing; null when unknown.
-    private fun notesIn(
-        where: String,
-        context: ToolContext
-    ): List<NoteEntry>? {
+    private fun notesIn(where: String, context: ToolContext): List<NoteEntry>? {
         val all = context.looked.filter { it.file.path.isMarkdown }
         if (where.isEmpty()) return all
         if (where.startsWith(prefix = TAG_MARK)) return all.filter { it.hasTag(tag = where) }
 
-        val folder = where
-            .trim('/')
-            .lowercase()
+        val folder = where.trim('/').lowercase()
 
         val inFolder = all.filter {
             "/$folder/" in "/${it.file.path.value.lowercase()}"
@@ -121,21 +99,14 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         return when {
             inFolder.isNotEmpty() -> inFolder
-
-            note != null -> all.filter {
-                it.file.path == note
-            }
-
+            note != null -> all.filter { it.file.path == note }
             else -> null
         }
     }
 
     // "How many servings do all the recipes add up to": the property's numbers summed, each note's shown, so the
     // model neither reads every recipe nor adds them up itself (the loop's fifth run answered 10 and 4 for 16).
-    private fun summed(
-        property: String,
-        notes: List<NoteEntry>
-    ): String? {
+    private fun summed(property: String, notes: List<NoteEntry>): String? {
         val values = notes.mapNotNull { note ->
             note
                 .metadata
@@ -169,14 +140,8 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     private fun written(number: Double): String =
         if (number % 1.0 == 0.0) number.toLong().toString() else number.toString()
 
-    private suspend fun wordsIn(
-        notes: List<NoteEntry>,
-        context: ToolContext
-    ): Int = noteTextCache
-        .textsOf(
-            vaultPath = context.vaultPath,
-            notes = notes
-        )
+    private suspend fun wordsIn(notes: List<NoteEntry>, context: ToolContext): Int = noteTextCache
+        .textsOf(vaultPath = context.vaultPath, notes = notes)
         .values
         .sumOf { TextOutline.wordsIn(text = it.body) }
 

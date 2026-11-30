@@ -54,11 +54,7 @@ class SmokeDailyNotesTest {
             val settings = reader.dailyNotes(vaultPath = DAILY_VAULT)!!
             val notes = notesOf(folder = DAILY_VAULT)
 
-            val today = CalendarDate(
-                year = 2026,
-                month = 10,
-                day = 27
-            )
+            val today = CalendarDate(year = 2026, month = 10, day = 27)
 
             val template = File(
                 DAILY_VAULT,
@@ -73,20 +69,11 @@ class SmokeDailyNotesTest {
                     "# Tuesday, October 27th 2026\n\nCreated at 09:15.\n\n## Plan for Tuesday\n\n- [ ] \n"
                 ),
                 actual = listOf(
-                    dailyNotes.pathOf(
-                        date = today,
-                        settings = settings
-                    ).value,
+                    dailyNotes.pathOf(date = today, settings = settings).value,
                     dailyNotes
                         .neighborsOf(
-                            path = dailyNotes.pathOf(
-                                date = today,
-                                settings = settings
-                            ),
-                            notes = notes + dailyNotes.pathOf(
-                                date = today,
-                                settings = settings
-                            ),
+                            path = dailyNotes.pathOf(date = today, settings = settings),
+                            notes = notes + dailyNotes.pathOf(date = today, settings = settings),
                             settings = settings
                         )
                         ?.previous
@@ -97,11 +84,7 @@ class SmokeDailyNotesTest {
                     ),
                     TemplateFiller().fill(
                         template = template,
-                        moment = LocalMoment(
-                            date = today,
-                            hour = 9,
-                            minute = 15
-                        ),
+                        moment = LocalMoment(date = today, hour = 9, minute = 15),
                         title = "Tuesday, October 27th 2026",
                         dateFormat = settings.format
                     )
