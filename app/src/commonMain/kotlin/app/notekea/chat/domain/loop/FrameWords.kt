@@ -80,7 +80,26 @@ internal object FrameWords {
         .map { it.value }
         .toSet()
 
+    /**
+     * Whether [one] and [other] are the same word: [isAlike], by an ending of number, tense or doer only. "Luis" is no
+     * "Luisa", "plan" no "planta" (the code review of 2026-11-30).
+     */
     fun isSame(
+        one: String,
+        other: String
+    ): Boolean {
+        if (!isAlike(one = one, other = other)) return false
+
+        val (shorter, longer) = if (one.length <= other.length) one to other else other to one
+
+        return longer == shorter || longer.removePrefix(prefix = shorter) in ENDINGS
+    }
+
+    /**
+     * Whether one of [one] and [other] starts the other, two letters longer at most: the tools' looser match, as the
+     * notes on a topic and the lines a tally counts are found by it.
+     */
+    fun isAlike(
         one: String,
         other: String
     ): Boolean {
@@ -122,6 +141,7 @@ internal object FrameWords {
     private const val NAME = 3
     private const val INITIALS = 2
     private const val INFLECTION = 2
+    private val ENDINGS = setOf("s", "es", "d", "ed", "r", "er")
 
     private val ACCENTS = mapOf(
         'á' to 'a', 'é' to 'e', 'í' to 'i', 'ó' to 'o', 'ú' to 'u', 'ü' to 'u', 'ñ' to 'n',
