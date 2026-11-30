@@ -758,3 +758,6 @@ folded; a number the same only as itself; and a word the same only as its ending
 0, 0; E4B +2, −1. Both losses came from the endings: `TopicNotes` matches by `isSame`, so the notes on the topic
 offered changed, and the models went another way ("which customer pays us the most per month" held back for an
 unread investor note). The endings are taken out and the rest measured again.
+Kept: the other seven (`e604e396`, the endings taken out): no task moved on 12B seeds 10 to 14, E4B seed 11 or E2B
+seed 10. The three won with them were the endings' too. A word the same only as its endings (Luis is no Luisa) is
+right, but waits for `TopicNotes` to be weighed with it.
