@@ -21,7 +21,6 @@ class NotekeaTooltipTest {
                 SelectionContainer {
                     Column {
                         Text(text = ANSWER)
-
                         NotekeaTooltip(label = PASSAGE) { Text(text = CITATION) }
                     }
                 }

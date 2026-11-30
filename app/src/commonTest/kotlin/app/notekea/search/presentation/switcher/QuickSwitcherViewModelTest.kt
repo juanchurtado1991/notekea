@@ -41,21 +41,9 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
             modified = 3,
             aliases = listOf("Corn cakes")
         ),
-        note(
-            path = CAFE,
-            text = "Coffee with milk. #drinks\n",
-            modified = 2
-        ),
-        note(
-            path = PASTA,
-            text = "Beans and corn.\n",
-            modified = 1
-        ),
-        note(
-            path = WELCOME,
-            text = "Start with [[Arepas]].\n",
-            modified = 0
-        )
+        note(path = CAFE, text = "Coffee with milk. #drinks\n", modified = 2),
+        note(path = PASTA, text = "Beans and corn.\n", modified = 1),
+        note(path = WELCOME, text = "Start with [[Arepas]].\n", modified = 0)
     )
     private val viewModel by lazy {
         val dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
@@ -124,12 +112,9 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
             advanceTimeBy(delayTimeMillis = TYPING_PAUSE_MILLIS)
             send(QuickSwitcherIntent.OnQueryChange(query = "corn"))
 
-            val whileTyping = viewModel
-                .state
-                .value
-                .let {
-                    it.isSearching to it.rows
-                }
+            val whileTyping = viewModel.state.value.let {
+                it.isSearching to it.rows
+            }
 
             advanceTimeBy(delayTimeMillis = AFTER_DEBOUNCE_MILLIS)
             runCurrent()
@@ -144,14 +129,11 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
                     "Arepas" to "Mix the corn flour.",
                     "Pasta e fagioli" to "Beans and corn."
                 ) to false,
-                actual = viewModel
-                    .state
-                    .value
-                    .let { state ->
-                        state.rows.map {
-                            it.name to it.detail
-                        } to state.isSearching
-                    }
+                actual = viewModel.state.value.let { state ->
+                    state.rows.map {
+                        it.name to it.detail
+                    } to state.isSearching
+                }
             )
         }
 
@@ -164,10 +146,7 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
         }
 
         send(
-            QuickSwitcherIntent.OnOpen(
-                mode = QuickSwitcherMode.CONTENT,
-                query = "corn"
-            )
+            QuickSwitcherIntent.OnOpen(mode = QuickSwitcherMode.CONTENT, query = "corn")
         )
 
         advanceTimeBy(delayTimeMillis = AFTER_DEBOUNCE_MILLIS)
@@ -196,10 +175,7 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
                 actual = wrapped to effects
             )
 
-            assertEquals(
-                expected = QuickSwitcherState(),
-                actual = viewModel.state.value
-            )
+            assertEquals(expected = QuickSwitcherState(), actual = viewModel.state.value)
         }
 
     @Test
@@ -218,19 +194,13 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
     @Test
     fun `tab switches between names and content, keeping the text`() = runSwitcherTest {
         send(
-            QuickSwitcherIntent.OnOpen(
-                mode = QuickSwitcherMode.NOTES,
-                query = "corn"
-            )
+            QuickSwitcherIntent.OnOpen(mode = QuickSwitcherMode.NOTES, query = "corn")
         )
 
         val byName = names()
         send(QuickSwitcherIntent.OnModeSwitch)
 
-        assertEquals(
-            expected = listOf("Arepas"),
-            actual = byName
-        )
+        assertEquals(expected = listOf("Arepas"), actual = byName)
 
         assertEquals(
             expected = Triple(
@@ -238,10 +208,7 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
                 "corn",
                 listOf("Arepas", "Pasta e fagioli")
             ),
-            actual = viewModel
-                .state
-                .value
-                .let { Triple(it.mode, it.query, names()) }
+            actual = viewModel.state.value.let { Triple(it.mode, it.query, names()) }
         )
     }
 
@@ -251,19 +218,13 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
             val effects = effectsOf(viewModel = viewModel)
 
             send(
-                QuickSwitcherIntent.OnOpen(
-                    mode = QuickSwitcherMode.CONTENT,
-                    query = "#drinks"
-                )
+                QuickSwitcherIntent.OnOpen(mode = QuickSwitcherMode.CONTENT, query = "#drinks")
             )
 
             val found = names()
             send(QuickSwitcherIntent.OnRowClick(path = RelativePath(value = CAFE)))
 
-            assertEquals(
-                expected = listOf("Café con leche"),
-                actual = found
-            )
+            assertEquals(expected = listOf("Café con leche"), actual = found)
 
             assertEquals(
                 expected = listOf(QuickSwitcherEffect.OpenNote(path = RelativePath(value = CAFE))),
@@ -304,31 +265,20 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
         send(QuickSwitcherIntent.OnIndexChange(isReady = false))
         send(QuickSwitcherIntent.OnOpen(mode = QuickSwitcherMode.CONTENT))
         send(QuickSwitcherIntent.OnClose)
-
-        assertEquals(
-            expected = false,
-            actual = viewModel.state.value.isIndexReady
-        )
+        assertEquals(expected = false, actual = viewModel.state.value.isIndexReady)
     }
 
     @Test
     fun `notes that change while the palette is open update the results`() = runSwitcherTest {
         send(
-            QuickSwitcherIntent.OnOpen(
-                mode = QuickSwitcherMode.NOTES,
-                query = "ideas"
-            )
+            QuickSwitcherIntent.OnOpen(mode = QuickSwitcherMode.NOTES, query = "ideas")
         )
 
         val before = names()
 
         send(
             QuickSwitcherIntent.OnNotesChange(
-                notes = notes + note(
-                    path = "Ideas.md",
-                    text = "",
-                    modified = 4
-                )
+                notes = notes + note(path = "Ideas.md", text = "", modified = 4)
             )
         )
 
@@ -358,11 +308,7 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
         runCurrent()
     }
 
-    private fun names(): List<String> = viewModel
-        .state
-        .value
-        .rows
-        .map { it.name }
+    private fun names(): List<String> = viewModel.state.value.rows.map { it.name }
 
     /** Runs [body], then stops the ViewModel's scope so no search outlives the test. */
     private fun runSwitcherTest(body: suspend TestScope.() -> Unit) = runTest(

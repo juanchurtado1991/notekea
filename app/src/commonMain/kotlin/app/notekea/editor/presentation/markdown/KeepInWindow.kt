@@ -32,16 +32,8 @@ internal class KeepInWindow(private val window: () -> TextRange) : InputTransfor
 
         for (change in 0 until changes.changeCount) {
             val range = changes.getOriginalRange(changeIndex = change)
-
-            start = min(
-                a = start,
-                b = range.min
-            )
-
-            end = max(
-                a = end,
-                b = range.max
-            )
+            start = min(a = start, b = range.min)
+            end = max(a = end, b = range.max)
         }
 
         if (start >= shown.min && end <= shown.max) return

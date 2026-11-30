@@ -55,21 +55,14 @@ class ModelManagerScreenTest {
         val viewModel = viewModel()
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     SettingsDialog(
                         platformConventions = PreviewPlatformConventions.linux,
                         vaultPath = null,
                         onDismiss = {},
                         aiModelSection = { modifier, _ ->
-                            ModelManagerScreen(
-                                modifier = modifier,
-                                viewModel = viewModel
-                            )
+                            ModelManagerScreen(modifier = modifier, viewModel = viewModel)
                         },
                         syncSection = { _, _ -> },
                         viewModels = testSettingsViewModels(appearanceStore = FakeAppearanceStore())
@@ -93,10 +86,7 @@ class ModelManagerScreenTest {
 
             installer.current.value = InstallSession(
                 size = ModelSize.MEDIUM,
-                progress = InstallProgress.Downloading(
-                    doneBytes = 0,
-                    totalBytes = 0
-                )
+                progress = InstallProgress.Downloading(doneBytes = 0, totalBytes = 0)
             )
 
             clock.settle(scene = scene)
@@ -115,10 +105,7 @@ class ModelManagerScreenTest {
             texts += scene.texts()
             scene.clickText(text = PAUSE) { clock.settle(scene = scene) }
 
-            installer.current.value = installer
-                .current
-                .value
-                ?.copy(isPaused = true)
+            installer.current.value = installer.current.value?.copy(isPaused = true)
 
             clock.settle(scene = scene)
             scene.clickText(text = RESUME) { clock.settle(scene = scene) }
@@ -134,10 +121,7 @@ class ModelManagerScreenTest {
             actual = installer.started
         )
 
-        assertEquals(
-            expected = 1,
-            actual = installer.pauses
-        )
+        assertEquals(expected = 1, actual = installer.pauses)
     }
 
     @Test
@@ -162,12 +146,7 @@ class ModelManagerScreenTest {
         render { scene ->
             scene.clickText(text = DELETE) { clock.settle(scene = scene) }
             asked = scene.texts()
-
-            scene
-                .clickText(
-                    text = DELETE,
-                    occurrence = 1
-                ) { clock.settle(scene = scene) }
+            scene.clickText(text = DELETE, occurrence = 1) { clock.settle(scene = scene) }
         }
 
         assertTrue(actual = "Delete Medium?" in asked)
@@ -177,10 +156,7 @@ class ModelManagerScreenTest {
             actual = storage.deleted
         )
 
-        assertEquals(
-            expected = null,
-            actual = activeModelStore.kept.value
-        )
+        assertEquals(expected = null, actual = activeModelStore.kept.value)
     }
 
     companion object {

@@ -37,10 +37,7 @@ class VaultFolderTrash(
 
             fileSystem.atomicMove(
                 source = source,
-                target = freeTarget(
-                    trashFolder = trashFolder,
-                    path = path
-                )
+                target = freeTarget(trashFolder = trashFolder, path = path)
             )
 
             Outcome.Success(value = TrashLocation.VAULT_TRASH_FOLDER)
@@ -49,10 +46,7 @@ class VaultFolderTrash(
         }
     }
 
-    private fun freeTarget(
-        trashFolder: Path,
-        path: RelativePath
-    ): Path {
+    private fun freeTarget(trashFolder: Path, path: RelativePath): Path {
         val extension = path.name.removePrefix(prefix = path.nameWithoutExtension)
 
         return generateSequence(seed = FIRST_SUFFIX) {

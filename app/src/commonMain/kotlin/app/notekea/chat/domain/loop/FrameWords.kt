@@ -19,9 +19,7 @@ internal object FrameWords {
     fun shortOf(text: String): Set<String> = WORD
         .findAll(input = text)
         .map { it.value }
-        .filter {
-            it.length == NAME
-        }
+        .filter { it.length == NAME }
         .map { folded(text = it) }
         .toSet()
 
@@ -84,14 +82,9 @@ internal object FrameWords {
      * Whether [one] and [other] are the same word: [isAlike], by an ending of number, tense or doer only. "Luis" is no
      * "Luisa", "plan" no "planta" (the code review of 2026-11-30).
      */
-    fun isSame(
-        one: String,
-        other: String
-    ): Boolean {
+    fun isSame(one: String, other: String): Boolean {
         if (!isAlike(one = one, other = other)) return false
-
         val (shorter, longer) = if (one.length <= other.length) one to other else other to one
-
         return longer == shorter || longer.removePrefix(prefix = shorter) in ENDINGS
     }
 
@@ -99,14 +92,12 @@ internal object FrameWords {
      * Whether one of [one] and [other] starts the other, two letters longer at most: the tools' looser match, as the
      * notes on a topic and the lines a tally counts are found by it.
      */
-    fun isAlike(
-        one: String,
-        other: String
-    ): Boolean {
+    fun isAlike(one: String, other: String): Boolean {
         if (one == other) return true
 
         // A number names only itself: "1044" is no "104412", as [numbersOf] says.
-        if (one.all { it.isDigit() } && other.all { it.isDigit() }) return false
+        val isNumbers = one.all { it.isDigit() } && other.all { it.isDigit() }
+        if (isNumbers) return false
 
         val (shorter, longer) = if (one.length <= other.length) one to other else other to one
 

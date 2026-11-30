@@ -27,10 +27,7 @@ class NoteEditingUseCasesTest {
                     usesCrLf = false
                 )
             ),
-            actual = openNote(
-                vaultPath = VAULT,
-                path = NOTE
-            )
+            actual = openNote(vaultPath = VAULT, path = NOTE)
         )
     }
 
@@ -38,10 +35,7 @@ class NoteEditingUseCasesTest {
     fun `a note that cannot be read does not open`() = runTest {
         assertEquals(
             expected = Outcome.Failure(error = NotesError.EntryMissing(path = NOTE.value)),
-            actual = openNote(
-                vaultPath = VAULT,
-                path = NOTE
-            )
+            actual = openNote(vaultPath = VAULT, path = NOTE)
         )
     }
 
@@ -165,10 +159,7 @@ class NoteEditingUseCasesTest {
         assertEquals(
             expected = Triple<Any, Any, Any>(failure, failure, ORIGINAL),
             actual = Triple(
-                openNote(
-                    vaultPath = VAULT,
-                    path = NOTE
-                ),
+                openNote(vaultPath = VAULT, path = NOTE),
                 saved,
                 store.texts.getValue(NOTE)
             )

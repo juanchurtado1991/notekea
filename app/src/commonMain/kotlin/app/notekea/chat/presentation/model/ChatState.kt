@@ -41,7 +41,6 @@ data class ChatState(
         get() {
             val context = working ?: return null
             if (isPlaceHidden) return null
-
             return if (isSelectedHidden) context.copy(selected = null) else context
         }
 

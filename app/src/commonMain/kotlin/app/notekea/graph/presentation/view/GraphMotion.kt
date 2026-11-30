@@ -23,13 +23,8 @@ internal class GraphMotion private constructor(
         get() = 1f - progress.value
 
     fun placeOf(dot: GraphDot): Offset {
-        val target = Offset(
-            x = dot.x,
-            y = dot.y
-        )
-
+        val target = Offset(x = dot.x, y = dot.y)
         val start = starts[dot.path] ?: origin ?: target
-
         return start + (target - start) * progress.value
     }
 
@@ -51,12 +46,9 @@ internal class GraphMotion private constructor(
             return GraphMotion(
                 dots = dots,
                 starts = starts,
-                leaving = previous
-                    ?.dots
-                    .orEmpty()
-                    .filter {
-                        it.path !in paths
-                    },
+                leaving = previous?.dots.orEmpty().filter {
+                    it.path !in paths
+                },
                 origin = previous?.let {
                     starts[center] ?: Offset.Zero
                 }

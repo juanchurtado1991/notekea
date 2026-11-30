@@ -27,38 +27,22 @@ class ManagerSessionTest {
     private val root = Files.createTempDirectory("manager-session")
     private val folders = AutoTestFolders(root = root.resolve("Sample QA"))
     private val suite = sampleSuite {
-        automated(
-            id = "1.1-01",
-            title = "Shows the button"
-        ) {}
+        automated(id = "1.1-01", title = "Shows the button") {}
 
-        automated(
-            id = "1.1-02",
-            title = "Shows a ghost"
-        ) {}
+        automated(id = "1.1-02", title = "Shows a ghost") {}
 
-        manual(
-            id = "1.2-01",
-            reason = ManualReason.EYES
-        ) {
+        manual(id = "1.2-01", reason = ManualReason.EYES) {
             title(text = "Looks right")
             steps(text = "1. Open the app.\n2. Look at it,\n   closely.")
             expected(text = "It looks right")
         }
 
-        manual(
-            id = "1.2-02",
-            reason = ManualReason.SYSTEM
-        ) {
+        manual(id = "1.2-02", reason = ManualReason.SYSTEM) {
             prepare("notes")
             title(text = "Opens the note")
             steps(text = "Open the note")
             expected(text = "It opens")
-
-            launchWith(
-                name = "SAMPLE_CRASH_TEST",
-                value = "1"
-            )
+            launchWith(name = "SAMPLE_CRASH_TEST", value = "1")
         }
     }
     private val events = mutableListOf<RunnerEvent>()
@@ -77,12 +61,9 @@ class ManagerSessionTest {
 
         assertEquals(
             "1.1-01" to listOf("Click “Save”"),
-            session
-                .state
-                .value
-                .let {
-                    it.runningId to it.runningSteps
-                }
+            session.state.value.let {
+                it.runningId to it.runningSteps
+            }
         )
 
         assertTrue(session.state.value.isRunning)
@@ -90,10 +71,7 @@ class ManagerSessionTest {
         send(
             session,
             RunnerEvent.Ended(
-                result = CaseResult.Passed(
-                    id = "1.1-01",
-                    duration = 2.seconds
-                )
+                result = CaseResult.Passed(id = "1.1-01", duration = 2.seconds)
             ),
             RunnerEvent.Ended(
                 result = CaseResult.Failed(
@@ -112,10 +90,7 @@ class ManagerSessionTest {
 
         assertEquals(
             session.state.value.results,
-            session()
-                .state
-                .value
-                .results
+            session().state.value.results
         )
     }
 
@@ -133,11 +108,7 @@ class ManagerSessionTest {
         session.select(tab = ManagerTab.REPORT)
 
         assertTrue(
-            session
-                .state
-                .value
-                .report
-                .contains("Automatic: 0 passed, 1 failed, 1 skipped")
+            session.state.value.report.contains("Automatic: 0 passed, 1 failed, 1 skipped")
         )
     }
 
@@ -150,10 +121,7 @@ class ManagerSessionTest {
             session,
             RunnerEvent.Started(id = "1.1-01"),
             RunnerEvent.Ended(
-                result = CaseResult.Passed(
-                    id = "1.1-01",
-                    duration = 1.seconds
-                )
+                result = CaseResult.Passed(id = "1.1-01", duration = 1.seconds)
             )
         )
 
@@ -169,7 +137,6 @@ class ManagerSessionTest {
         session.startAutomatic()
         send(session, RunnerEvent.Started(id = "1.1-01"))
         end(exitCode = 0)
-
         assertIs<CaseResult.Failed>(session.state.value.results["1.1-01"])
     }
 
@@ -180,7 +147,6 @@ class ManagerSessionTest {
         send(session, RunnerEvent.Started(id = "1.1-01"))
         session.stopAutomatic()
         end(exitCode = 143)
-
         assertEquals(emptyMap(), session.state.value.results)
         assertEquals(false, session.state.value.isRunning)
     }
@@ -191,7 +157,6 @@ class ManagerSessionTest {
         session.startAutomatic()
         send(session, RunnerEvent.Done)
         end(exitCode = 0)
-
         assertEquals(emptyMap(), session.state.value.results)
     }
 
@@ -255,10 +220,7 @@ class ManagerSessionTest {
 
         assertEquals(
             listOf("Open the app.", "Look at it, closely."),
-            suite
-                .manual
-                .first()
-                .stepList
+            suite.manual.first().stepList
         )
 
         session.nextStep()
@@ -269,20 +231,14 @@ class ManagerSessionTest {
 
         assertEquals(
             1 to 0,
-            session
-                .state
-                .value
-                .let {
-                    it.manualIndex to it.manualStep
-                }
+            session.state.value.let {
+                it.manualIndex to it.manualStep
+            }
         )
 
         assertEquals(
             "first draft",
-            folders
-                .data
-                .resolve("notes/draft.txt")
-                .readText()
+            folders.data.resolve("notes/draft.txt").readText()
         )
 
         assertEquals(mapOf("SAMPLE_CRASH_TEST" to "1"), session.launchEnvironment())
@@ -291,10 +247,7 @@ class ManagerSessionTest {
 
         assertEquals(
             Triple(ManagerTab.MANUAL, 1, 0),
-            reopened
-                .state
-                .value
-                .let { Triple(it.tab, it.manualIndex, it.manualStep) }
+            reopened.state.value.let { Triple(it.tab, it.manualIndex, it.manualStep) }
         )
 
         assertEquals(ManualAnswer.Passed(id = "1.2-01"), reopened.state.value.answers["1.2-01"])
@@ -309,25 +262,16 @@ class ManagerSessionTest {
 
         val picture = root.resolve("shot.png").also { it.writeText("png") }
 
-        session.fail(
-            note = " the note was empty \n",
-            screenshot = picture
-        )
+        session.fail(note = " the note was empty \n", screenshot = picture)
 
         assertEquals(ManagerTab.REPORT, session.state.value.tab)
 
         assertEquals(
             "png",
-            folders
-                .report
-                .resolve("1.2-02.png")
-                .readText()
+            folders.report.resolve("1.2-02.png").readText()
         )
 
-        val report = folders
-            .report
-            .resolve("report.txt")
-            .readText()
+        val report = folders.report.resolve("report.txt").readText()
 
         assertTrue(
             report.contains(
@@ -345,11 +289,7 @@ class ManagerSessionTest {
     fun `the default folder is named after the app's QA build`() {
         assertEquals(
             "Sample QA",
-            AutoTestFolders
-                .default(appName = "Sample")
-                .root
-                .fileName
-                .toString()
+            AutoTestFolders.default(appName = "Sample").root.fileName.toString()
         )
     }
 
@@ -359,12 +299,7 @@ class ManagerSessionTest {
         suite = suite,
         folders = folders,
         environment = {
-            AppEnvironment(
-                system = "Test OS",
-                java = "21",
-                language = "en",
-                screen = "no screen"
-            )
+            AppEnvironment(system = "Test OS", java = "21", language = "en", screen = "no screen")
         },
         startRun = { onEvent, end ->
             onEnd = end
@@ -380,10 +315,7 @@ class ManagerSessionTest {
 
     private var sink: (RunnerEvent) -> Unit = {}
 
-    private fun send(
-        session: ManagerSession,
-        vararg sent: RunnerEvent
-    ) {
+    private fun send(session: ManagerSession, vararg sent: RunnerEvent) {
         check(session.state.value.isRunning)
         sent.forEach(sink)
     }

@@ -15,13 +15,11 @@ class FakeEditorPreferencesStore : EditorPreferencesStore {
 
     override suspend fun sidePanel(): SidePanelPreferences {
         check(value = !isSidePanelUnreadable) { "The side panel cannot be read" }
-
         return sidePanel
     }
 
     override suspend fun setSidePanel(preferences: SidePanelPreferences) {
         sidePanelSaveMillis.removeFirstOrNull()?.let { delay(timeMillis = it) }
-
         sidePanel = preferences
     }
 

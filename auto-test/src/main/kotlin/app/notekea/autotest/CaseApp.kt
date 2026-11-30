@@ -129,13 +129,10 @@ class CaseApp(
 
         runBlocking {
             store.save(
-                preferences = store
-                    .observe()
-                    .first()
-                    .copy(
-                        hasSeenWelcome = true,
-                        language = AppLanguage.ENGLISH
-                    )
+                preferences = store.observe().first().copy(
+                    hasSeenWelcome = true,
+                    language = AppLanguage.ENGLISH
+                )
             )
         }
     }
@@ -146,10 +143,7 @@ class CaseApp(
 
         runBlocking {
             store.save(
-                preferences = store
-                    .observe()
-                    .first()
-                    .copy(hasSeenWelcome = isSeen)
+                preferences = store.observe().first().copy(hasSeenWelcome = isSeen)
             )
         }
     }
@@ -165,10 +159,7 @@ class CaseApp(
     fun Content() {
         val environment = remember { koin.get<AppEnvironment>() }
 
-        NotekeaAppLocals(
-            environment = environment,
-            initialAppearance = Appearance()
-        ) {
+        NotekeaAppLocals(environment = environment, initialAppearance = Appearance()) {
             CompositionLocalProvider(
                 LocalViewModelStoreOwner provides viewModels,
                 LocalUriHandler provides uriHandler
@@ -183,12 +174,7 @@ class CaseApp(
                     // Closing the window quits, as in the app: the case's Notekea quits and starts again (1.1-07).
                     NotekeaRoot(
                         host = host,
-                        onClose = {
-                            CaseApps.quit(
-                                vaults = vaults,
-                                whileClosed = {}
-                            )
-                        }
+                        onClose = { CaseApps.quit(vaults = vaults, whileClosed = {}) }
                     )
                 }
             }
@@ -219,12 +205,7 @@ class CaseApp(
         single<TextClipboard> { clipboard }
         single<PageFetcher> { StandInDocsSite(real = KtorPageFetcher(dispatchers = get())) }
 
-        single<Trash> {
-            VaultFolderTrash(
-                fileSystem = FileSystem.SYSTEM,
-                dispatchers = get()
-            )
-        }
+        single<Trash> { VaultFolderTrash(fileSystem = FileSystem.SYSTEM, dispatchers = get()) }
 
         // The index's embedder (2.3): the bundled model in Notekea QA, a stand-in where it is not there (CI).
         if (!hasBundledModel()) {

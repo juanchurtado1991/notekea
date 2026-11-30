@@ -6,10 +6,7 @@ class FakeTokenStore : TokenStore {
 
     override suspend fun read(remoteUrl: String): String? = tokens[remoteUrl]
 
-    override suspend fun save(
-        remoteUrl: String,
-        token: String
-    ) {
+    override suspend fun save(remoteUrl: String, token: String) {
         tokens[remoteUrl] = token
     }
 

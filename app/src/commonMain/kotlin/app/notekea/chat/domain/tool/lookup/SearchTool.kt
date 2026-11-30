@@ -26,15 +26,9 @@ class SearchTool(
     override val arguments = listOf(ToolArgument(name = QUERY))
     override val effect = ToolEffect.READS
 
-    override fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = call.text(name = QUERY)
+    override fun targetOf(call: ToolCall, context: ToolContext): String = call.text(name = QUERY)
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val query = call.text(name = QUERY)
 
         val passages = passageSearch
@@ -47,10 +41,7 @@ class SearchTool(
 
         val lines = shown.map {
             "- ${it.note.nameWithoutExtension}: ${it.text.take(n = PASSAGE_CHARS).replace('\n', ' ')}"
-        } + propertiesMatching(
-            query = query,
-            context = context
-        ) + writing(
+        } + propertiesMatching(query = query, context = context) + writing(
             query = query,
             context = context
         )
@@ -62,10 +53,7 @@ class SearchTool(
 
     // The passages are the best few: a task about every note that mentions a word needs them all, by name (the
     // loop's fifth run tagged all six journal notes for "the ones that mention the garden" from four passages).
-    private suspend fun writing(
-        query: String,
-        context: ToolContext
-    ): List<String> {
+    private suspend fun writing(query: String, context: ToolContext): List<String> {
         val cache = noteTextCache ?: return emptyList()
         val words = wordsOf(query = query)
         if (words.isEmpty()) return emptyList()
@@ -88,9 +76,7 @@ class SearchTool(
         val shown = names.take(n = WRITING_NOTES).joinToString()
 
         val more = (names.size - WRITING_NOTES)
-            .takeIf {
-                it > 0
-            }
+            .takeIf { it > 0 }
             ?.let { ", and $it more" }
             .orEmpty()
 
@@ -104,15 +90,10 @@ class SearchTool(
     private fun wordsOf(query: String): List<String> = query
         .lowercase()
         .split(regex = NOT_WORD)
-        .filter {
-            it.length >= MIN_WORD
-        }
+        .filter { it.length >= MIN_WORD }
 
     // The index reads a note's text, not its frontmatter: notes whose property values hold a word of the query.
-    private fun propertiesMatching(
-        query: String,
-        context: ToolContext
-    ): List<String> {
+    private fun propertiesMatching(query: String, context: ToolContext): List<String> {
         val words = wordsOf(query = query)
 
         return context
@@ -130,7 +111,6 @@ class SearchTool(
             .take(n = PROPERTY_NOTES)
             .map { note ->
                 val written = NoteProperties.of(note = note).joinToString(separator = "; ")
-
                 "- ${note.file.path.nameWithoutExtension} (properties: $written)"
             }
     }

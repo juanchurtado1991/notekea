@@ -29,18 +29,12 @@ class QuickSwitcherContentTest {
 
                 click(
                     scene = scene,
-                    at = Offset(
-                        x = ROW_X,
-                        y = SECOND_ROW_Y
-                    )
+                    at = Offset(x = ROW_X, y = SECOND_ROW_Y)
                 )
 
                 click(
                     scene = scene,
-                    at = Offset(
-                        x = OUTSIDE_X,
-                        y = OUTSIDE_Y
-                    )
+                    at = Offset(x = OUTSIDE_X, y = OUTSIDE_Y)
                 )
             }
         }
@@ -59,10 +53,7 @@ class QuickSwitcherContentTest {
     @Test
     fun `the selected result is scrolled into view in a short window`() {
         val rows = (1..LONG_LIST).map {
-            QuickSwitcherRow(
-                path = RelativePath(value = "Note $it.md"),
-                name = "Note $it"
-            )
+            QuickSwitcherRow(path = RelativePath(value = "Note $it.md"), name = "Note $it")
         }
 
         state.value = QuickSwitcherState(
@@ -78,10 +69,7 @@ class QuickSwitcherContentTest {
 
                 click(
                     scene = scene,
-                    at = Offset(
-                        x = ROW_X,
-                        y = SHORT_WINDOW_LAST_ROW_Y
-                    )
+                    at = Offset(x = ROW_X, y = SHORT_WINDOW_LAST_ROW_Y)
                 )
             }
         }
@@ -100,20 +88,10 @@ class QuickSwitcherContentTest {
             QuickSwitcherPreviewData.notes(),
             QuickSwitcherPreviewData.content().copy(isSearching = true),
             QuickSwitcherPreviewData.content(),
-            QuickSwitcherState(
-                isOpen = true,
-                query = "zzz"
-            ),
-            QuickSwitcherState(
-                isOpen = true,
-                mode = QuickSwitcherMode.CONTENT
-            ),
+            QuickSwitcherState(isOpen = true, query = "zzz"),
+            QuickSwitcherState(isOpen = true, mode = QuickSwitcherMode.CONTENT),
             QuickSwitcherState(isOpen = true),
-            QuickSwitcherState(
-                isOpen = true,
-                query = "corn",
-                hasUnexpectedError = true
-            ),
+            QuickSwitcherState(isOpen = true, query = "corn", hasUnexpectedError = true),
             QuickSwitcherState()
         )
 
@@ -126,10 +104,7 @@ class QuickSwitcherContentTest {
             }
         }
 
-        assertEquals(
-            expected = emptyList<QuickSwitcherIntent>(),
-            actual = intents
-        )
+        assertEquals(expected = emptyList<QuickSwitcherIntent>(), actual = intents)
     }
 
     private fun palette(height: Int): ImageComposeScene = ImageComposeScene(
@@ -150,20 +125,9 @@ class QuickSwitcherContentTest {
         repeat(times = SETTLE_FRAMES) { scene.render(nanoTime = it * FRAME_NANOS) }
     }
 
-    private fun click(
-        scene: ImageComposeScene,
-        at: Offset
-    ) {
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Press,
-            position = at
-        )
-
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Release,
-            position = at
-        )
-
+    private fun click(scene: ImageComposeScene, at: Offset) {
+        scene.sendPointerEvent(eventType = PointerEventType.Press, position = at)
+        scene.sendPointerEvent(eventType = PointerEventType.Release, position = at)
         scene.render(nanoTime = SETTLE_FRAMES * FRAME_NANOS)
     }
 

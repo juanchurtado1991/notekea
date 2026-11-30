@@ -75,11 +75,7 @@ class TemplatesOnDiskTest {
                         dateFormat = "DD.MM.YYYY",
                         timeFormat = "h:mm A"
                     ),
-                    TemplateSettings(
-                        folder = "",
-                        dateFormat = "YYYY-MM-DD",
-                        timeFormat = "HH:mm"
-                    )
+                    TemplateSettings(folder = "", dateFormat = "YYYY-MM-DD", timeFormat = "HH:mm")
                 ),
                 actual = listOf(missing, full, blank)
             )
@@ -92,11 +88,7 @@ class TemplatesOnDiskTest {
                 vaultSettingsReader = settings,
                 noteFileOperations = operations,
                 noteContentStore = store
-            )(
-                vaultPath = vaultPath,
-                exampleName = "Meeting notes",
-                exampleText = EXAMPLE
-            )
+            )(vaultPath = vaultPath, exampleName = "Meeting notes", exampleText = EXAMPLE)
 
             vault.resolve("Kickoff.md").writeText(text = "")
 

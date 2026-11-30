@@ -24,12 +24,9 @@ class CommandSystemAccent(
     }
 
     // `defaults` fails with no value when the accent is macOS's default, multicolor: blue.
-    private fun macAccent(output: String?): Long = output
-        ?.trim()
-        ?.toIntOrNull()
-        ?.let {
-            MACOS_ACCENTS[it]
-        }
+    private fun macAccent(output: String?): Long = output?.trim()?.toIntOrNull()?.let {
+        MACOS_ACCENTS[it]
+    }
         ?: MACOS_BLUE
 
     // "AccentColor    REG_DWORD    0xffd77800": alpha, blue, green, red.

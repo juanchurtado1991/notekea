@@ -173,11 +173,7 @@ class LuceneVectorIndex(
     }
 
     /** Any of the first [MAX_QUERY_TERMS] words of the question, as the index reads them; null when it has none. */
-    private fun keywordQuery(
-        text: String,
-        occur: BooleanClause.Occur,
-        notes: Query?
-    ): Query? {
+    private fun keywordQuery(text: String, occur: BooleanClause.Occur, notes: Query?): Query? {
         val terms = mutableListOf<String>()
 
         analyzer.tokenStream(TEXT, text).use { stream ->
@@ -200,10 +196,7 @@ class LuceneVectorIndex(
         return query.build()
     }
 
-    private fun documentOf(
-        chunk: NoteChunk,
-        vector: FloatArray
-    ): Document = Document().apply {
+    private fun documentOf(chunk: NoteChunk, vector: FloatArray): Document = Document().apply {
         add(StringField(NOTE, chunk.note.value, Field.Store.YES))
         add(StoredField(CHUNK, chunk.index))
         add(StoredField(HEADINGS, chunk.headingPath.joinToString(separator = HEADING_SEPARATOR)))
@@ -221,23 +214,14 @@ class LuceneVectorIndex(
         add(KnnFloatVectorField(VECTOR, vector, VectorSimilarityFunction.DOT_PRODUCT))
     }
 
-    private fun hitOf(
-        document: Document,
-        score: Float
-    ): SearchHit = SearchHit(
+    private fun hitOf(document: Document, score: Float): SearchHit = SearchHit(
         note = RelativePath(value = document.get(NOTE)),
-        index = document
-            .getField(CHUNK)
-            .numericValue()
-            .toInt(),
+        index = document.getField(CHUNK).numericValue().toInt(),
         headingPath = document
             .get(HEADINGS)
             .split(HEADING_SEPARATOR)
             .filter { it.isNotEmpty() },
-        range = document
-            .getField(START)
-            .numericValue()
-            .toInt()..document
+        range = document.getField(START).numericValue().toInt()..document
             .getField(END)
             .numericValue()
             .toInt(),

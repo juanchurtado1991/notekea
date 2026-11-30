@@ -60,10 +60,7 @@ class FfmpegVideoCompressorTest {
         // The stand-in writes a second line, then its copy a second later: left running, the copy would appear.
         Thread.sleep(LATER_MILLIS)
 
-        assertEquals(
-            expected = emptyList(),
-            actual = copiesLeft()
-        )
+        assertEquals(expected = emptyList(), actual = copiesLeft())
     }
 
     private fun whereShellRuns(test: () -> Unit) {
@@ -83,12 +80,7 @@ class FfmpegVideoCompressorTest {
         return FfmpegVideoCompressor(
             installer = FfmpegInstaller(
                 folder = tools,
-                tool = FfmpegTool(
-                    folder = "stand-in",
-                    sha256 = "",
-                    size = 0,
-                    program = PROGRAM
-                )
+                tool = FfmpegTool(folder = "stand-in", sha256 = "", size = 0, program = PROGRAM)
             ),
             workFolder = work,
             dispatchers = FakeAppDispatchers(dispatcher = Dispatchers.IO)

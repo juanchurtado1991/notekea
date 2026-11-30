@@ -45,22 +45,11 @@ internal class EditorSaving(
     suspend fun alone(action: suspend () -> Unit) = lock.withLock { action() }
 
     /** Whether the text holds edits the file does not. */
-    fun hasEdits(): Boolean = host
-        .buffer
-        .text
-        .toString() != opened?.body
+    fun hasEdits(): Boolean = host.buffer.text.toString() != opened?.body
 
-    suspend fun write(
-        path: RelativePath,
-        document: NoteDocument,
-        expectedOnDisk: String?
-    ) {
+    suspend fun write(path: RelativePath, document: NoteDocument, expectedOnDisk: String?) {
         when (val outcome = saveNote(vaultPath, path, document, expectedOnDisk)) {
-            is Outcome.Success -> onWritten(
-                document = document,
-                written = outcome.value
-            )
-
+            is Outcome.Success -> onWritten(document = document, written = outcome.value)
             is Outcome.Failure -> reduceFailure(error = outcome.error)
         }
     }
@@ -69,14 +58,8 @@ internal class EditorSaving(
      * Takes the file as [written] from [document]: it is split again, as the next read would split it, so frontmatter
      * typed at the top of the body, or a `---` typed in the properties' source, moves between header and body once.
      */
-    private fun onWritten(
-        document: NoteDocument,
-        written: String
-    ) {
-        val isCurrent = host
-            .buffer
-            .text
-            .toString() == document.body
+    private fun onWritten(document: NoteDocument, written: String) {
+        val isCurrent = host.buffer.text.toString() == document.body
 
         val reread = NoteDocument.fromText(text = written)
         val isSplitMoved = reread.body != document.body
@@ -91,17 +74,11 @@ internal class EditorSaving(
         onDisk = written
 
         if (isSplitMoved && isCurrent) {
-            replaceBuffer(
-                body = reread.body,
-                isNewNote = false
-            )
+            replaceBuffer(body = reread.body, isNewNote = false)
         }
 
         host.reduce {
-            describeFile(
-                state = it,
-                document = saved
-            ).copy(
+            describeFile(state = it, document = saved).copy(
                 info = it.info.copy(modifiedAt = noteInfo.now()),
                 saveStatus = if (isCurrent) SaveStatus.SAVED else SaveStatus.UNSAVED,
                 saveError = null,
@@ -112,10 +89,7 @@ internal class EditorSaving(
 
         if (isHeaderChanged) {
             noteInfo.updateStats(
-                body = host
-                    .buffer
-                    .text
-                    .toString()
+                body = host.buffer.text.toString()
             )
         }
 
@@ -128,27 +102,14 @@ internal class EditorSaving(
     fun rebase(document: NoteDocument) {
         opened = document
         onDisk = document.toText()
-
-        host.reduce {
-            describeFile(
-                state = it,
-                document = document
-            )
-        }
+        host.reduce { describeFile(state = it, document = document) }
     }
 
     /** Shows [document] as the saved state of the note; a new note starts at the top with a fresh undo history. */
-    fun show(
-        document: NoteDocument,
-        isNewNote: Boolean
-    ) {
+    fun show(document: NoteDocument, isNewNote: Boolean) {
         rebase(document = document)
         noteInfo.readTimes()
-
-        replaceBuffer(
-            body = document.body,
-            isNewNote = isNewNote
-        )
+        replaceBuffer(body = document.body, isNewNote = isNewNote)
     }
 
     /** Forgets the open note's file before another opens. */
@@ -159,23 +120,13 @@ internal class EditorSaving(
 
     // Clearing the undo history is still experimental; without it, Undo would bring back the previous note's text.
     @OptIn(ExperimentalFoundationApi::class)
-    fun replaceBuffer(
-        body: String,
-        isNewNote: Boolean
-    ) {
+    fun replaceBuffer(body: String, isNewNote: Boolean) {
         val buffer = host.buffer
 
-        val cursor = buffer
-            .selection
-            .start
-            .coerceAtMost(maximumValue = body.length)
+        val cursor = buffer.selection.start.coerceAtMost(maximumValue = body.length)
 
         buffer.edit {
-            replace(
-                start = 0,
-                end = length,
-                text = body
-            )
+            replace(start = 0, end = length, text = body)
 
             if (isNewNote) {
                 placeCursorBeforeCharAt(
@@ -190,16 +141,11 @@ internal class EditorSaving(
     }
 
     /** What [state] says about the file of [document]: its properties, line endings, where its text starts, today. */
-    private fun describeFile(
-        state: EditorState,
-        document: NoteDocument
-    ): EditorState = state.copy(
+    private fun describeFile(state: EditorState, document: NoteDocument): EditorState = state.copy(
         properties = frontmatterReader.read(header = document.header),
         propertiesSource = propertyEditing.sourceOf(header = document.header),
         usesCrLf = document.usesCrLf,
-        bodyStartLine = document.header.count {
-            it == NEW_LINE_CHAR
-        },
+        bodyStartLine = document.header.count { it == NEW_LINE_CHAR },
         today = noteInfo.today()
     )
 

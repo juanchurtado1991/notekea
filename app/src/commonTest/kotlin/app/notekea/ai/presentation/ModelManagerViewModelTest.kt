@@ -46,10 +46,7 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
         advanceUntilIdle()
         val state = viewModel.state.value
 
-        assertEquals(
-            expected = true,
-            actual = loading
-        )
+        assertEquals(expected = true, actual = loading)
 
         assertEquals(
             expected = ModelSize.MEDIUM to ModelSize.MEDIUM,
@@ -74,10 +71,7 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
         storage.installed += ModelCatalogs.small.file.fileName
         activeModelStore.kept.value = ModelSize.SMALL
 
-        hardware.hardware = Hardware(
-            memoryGb = 32,
-            videoMemoryGb = null
-        )
+        hardware.hardware = Hardware(memoryGb = 32, videoMemoryGb = null)
 
         val viewModel = viewModel()
         advanceUntilIdle()
@@ -127,20 +121,12 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
 
         installer.current.value = InstallSession(
             size = ModelSize.MEDIUM,
-            progress = InstallProgress.Downloading(
-                doneBytes = 10,
-                totalBytes = 240
-            )
+            progress = InstallProgress.Downloading(doneBytes = 10, totalBytes = 240)
         )
 
         advanceUntilIdle()
 
-        val during = ModelSize.entries.map {
-            viewModel
-                .state
-                .value
-                .statusOf(size = it)
-        }
+        val during = ModelSize.entries.map { viewModel.state.value.statusOf(size = it) }
 
         storage.installed += ModelCatalogs.medium.file.fileName
         storage.installed += ModelCatalogs.reranker.fileName
@@ -151,10 +137,7 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
             expected = listOf(
                 ModelStatus.Waiting,
                 ModelStatus.Installing(
-                    progress = InstallProgress.Downloading(
-                        doneBytes = 10,
-                        totalBytes = 240
-                    ),
+                    progress = InstallProgress.Downloading(doneBytes = 10, totalBytes = 240),
                     isPaused = false
                 ),
                 ModelStatus.Waiting
@@ -164,16 +147,10 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
 
         assertEquals(
             expected = ModelStatus.Installed,
-            actual = viewModel
-                .state
-                .value
-                .statusOf(size = ModelSize.MEDIUM)
+            actual = viewModel.state.value.statusOf(size = ModelSize.MEDIUM)
         )
 
-        assertEquals(
-            expected = true,
-            actual = viewModel.state.value.isRerankerInstalled
-        )
+        assertEquals(expected = true, actual = viewModel.state.value.isRerankerInstalled)
     }
 
     @Test
@@ -190,10 +167,7 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(intent = ModelManagerIntent.OnDeleteConfirm)
         advanceUntilIdle()
 
-        assertEquals(
-            expected = ModelSize.MEDIUM,
-            actual = asked
-        )
+        assertEquals(expected = ModelSize.MEDIUM, actual = asked)
 
         assertEquals(
             expected = listOf("medium.gguf", "reranker.gguf"),
@@ -208,10 +182,7 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
 
         assertEquals(
             expected = ModelStatus.NotInstalled,
-            actual = viewModel
-                .state
-                .value
-                .statusOf(size = ModelSize.MEDIUM)
+            actual = viewModel.state.value.statusOf(size = ModelSize.MEDIUM)
         )
     }
 
@@ -222,27 +193,14 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
         storage.installed += ModelCatalogs.small.file.fileName
         val viewModel = viewModel()
         advanceUntilIdle()
-
         viewModel.onIntent(intent = ModelManagerIntent.OnDeleteAsk(size = ModelSize.SMALL))
         viewModel.onIntent(intent = ModelManagerIntent.OnDeleteDismiss)
         viewModel.onIntent(intent = ModelManagerIntent.OnUse(size = ModelSize.SMALL))
         viewModel.onIntent(intent = ModelManagerIntent.OnOtherSizesToggle)
         advanceUntilIdle()
-
-        assertEquals(
-            expected = emptyList(),
-            actual = storage.deleted
-        )
-
-        assertEquals(
-            expected = ModelSize.SMALL,
-            actual = activeModelStore.kept.value
-        )
-
-        assertEquals(
-            expected = true,
-            actual = viewModel.state.value.isOtherSizesShown
-        )
+        assertEquals(expected = emptyList(), actual = storage.deleted)
+        assertEquals(expected = ModelSize.SMALL, actual = activeModelStore.kept.value)
+        assertEquals(expected = true, actual = viewModel.state.value.isOtherSizesShown)
     }
 
     @Test
@@ -263,9 +221,6 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(intent = ModelManagerIntent.OnDeleteConfirm)
         advanceUntilIdle()
 
-        assertEquals(
-            expected = listOf("medium.gguf"),
-            actual = storage.deleted
-        )
+        assertEquals(expected = listOf("medium.gguf"), actual = storage.deleted)
     }
 }

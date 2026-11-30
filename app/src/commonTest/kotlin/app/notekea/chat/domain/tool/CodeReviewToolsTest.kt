@@ -47,11 +47,7 @@ class CodeReviewToolsTest {
         ),
         task = "what is due until tomorrow?",
         openNote = null,
-        today = CalendarDate(
-            year = 2026,
-            month = 11,
-            day = 14
-        )
+        today = CalendarDate(year = 2026, month = 11, day = 14)
     )
 
     private suspend fun said(
@@ -73,19 +69,11 @@ class CodeReviewToolsTest {
             rows = listOf(
                 row(
                     text = "water the plants",
-                    date = CalendarDate(
-                        year = 2026,
-                        month = 11,
-                        day = 15
-                    )
+                    date = CalendarDate(year = 2026, month = 11, day = 15)
                 ),
                 row(
                     text = "renew the passport",
-                    date = CalendarDate(
-                        year = 2027,
-                        month = 2,
-                        day = 3
-                    )
+                    date = CalendarDate(year = 2027, month = 2, day = 3)
                 )
             )
         )
@@ -114,10 +102,7 @@ class CodeReviewToolsTest {
         engine.failure = LlmError.EngineFailed
 
         val digest = said(
-            DigestTool(
-                llmEngine = engine,
-                noteTextCache = cache
-            ),
+            DigestTool(llmEngine = engine, noteTextCache = cache),
             "notes" to "Lease",
             "question" to "how much is the rent?"
         )
@@ -142,10 +127,5 @@ class CodeReviewToolsTest {
     private fun row(
         text: String,
         date: CalendarDate
-    ) = FoundRow(
-        note = lease,
-        cells = listOf(text),
-        due = "later",
-        date = date
-    )
+    ) = FoundRow(note = lease, cells = listOf(text), due = "later", date = date)
 }

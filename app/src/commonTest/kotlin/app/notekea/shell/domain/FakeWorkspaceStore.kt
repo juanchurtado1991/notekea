@@ -17,14 +17,10 @@ class FakeWorkspaceStore : WorkspaceStore {
 
     override suspend fun read(vaultPath: String): Workspace? {
         gate.pass()
-
         return workspaces[vaultPath]
     }
 
-    override suspend fun write(
-        vaultPath: String,
-        workspace: Workspace
-    ) {
+    override suspend fun write(vaultPath: String, workspace: Workspace) {
         gate.pass()
 
         failure?.let {

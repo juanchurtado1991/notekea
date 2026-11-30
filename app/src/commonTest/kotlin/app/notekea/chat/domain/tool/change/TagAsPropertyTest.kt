@@ -29,10 +29,7 @@ class TagAsPropertyTest {
                 "etiqueta con pendiente los proyectos que tienen tareas abiertas" to "pendiente",
                 "set status done on the project due on 15 November" to "done"
             ).map { (task, value) ->
-                ChangeMisuse.tagAsProperty(
-                    task = task,
-                    step = step(value = value)
-                ) != null
+                ChangeMisuse.tagAsProperty(task = task, step = step(value = value)) != null
             }
         )
     }

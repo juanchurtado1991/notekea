@@ -40,33 +40,34 @@ import app.notekea.resources.chat_web_search_request
  * with one button. Nothing is clipped before the person says so.
  */
 @Composable
-internal fun ChatNotFound(
-    entry: ChatEntry,
-    onIntent: (ChatIntent) -> Unit
-) {
+internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     val pages = entry.sitePages
 
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
         NotekeaMutedText(text = replyString(resource = Res.string.chat_not_found))
 
         when {
-            entry.isLookingInSites -> Looking(found = entry.progress?.found ?: 0)
+            entry.isLookingInSites -> {
+                Looking(found = entry.progress?.found ?: 0)
+            }
 
-            pages == null && entry.sites.isNotEmpty() -> NotekeaOptionRow(
-                title = replyString(Res.string.chat_site_search, siteOf(sites = entry.sites)),
-                onClick = { onIntent(ChatIntent.OnSiteSearch(id = entry.id)) },
-                supportingText = replyString(resource = Res.string.chat_site_search_hint)
-            )
+            pages == null && entry.sites.isNotEmpty() -> {
+                NotekeaOptionRow(
+                    title = replyString(Res.string.chat_site_search, siteOf(sites = entry.sites)),
+                    onClick = { onIntent(ChatIntent.OnSiteSearch(id = entry.id)) },
+                    supportingText = replyString(resource = Res.string.chat_site_search_hint)
+                )
+            }
 
-            pages != null && pages.isEmpty() -> NotekeaMutedText(
-                text = replyString(Res.string.chat_site_none, siteOf(sites = entry.sites))
-            )
+            pages != null && pages.isEmpty() -> {
+                NotekeaMutedText(
+                    text = replyString(Res.string.chat_site_none, siteOf(sites = entry.sites))
+                )
+            }
 
-            pages != null -> Pages(
-                entry = entry,
-                pages = pages,
-                onIntent = onIntent
-            )
+            pages != null -> {
+                Pages(entry = entry, pages = pages, onIntent = onIntent)
+            }
         }
 
         if (entry.canSearchWeb) {
@@ -82,17 +83,10 @@ internal fun ChatNotFound(
 }
 
 @Composable
-private fun Pages(
-    entry: ChatEntry,
-    pages: List<SourcePage>,
-    onIntent: (ChatIntent) -> Unit
-) {
+private fun Pages(entry: ChatEntry, pages: List<SourcePage>, onIntent: (ChatIntent) -> Unit) {
     Text(
         text = replyString(resource = Res.string.chat_site_found),
-        style = MaterialTheme
-            .typography
-            .bodyMedium
-            .copy(fontWeight = FontWeight.SemiBold),
+        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
         color = MaterialTheme.colorScheme.onSurface
     )
 
@@ -102,10 +96,7 @@ private fun Pages(
                 checked = page.url in entry.pickedPages,
                 onClick = {
                     onIntent(
-                        ChatIntent.OnSitePageToggle(
-                            id = entry.id,
-                            url = page.url
-                        )
+                        ChatIntent.OnSitePageToggle(id = entry.id, url = page.url)
                     )
                 },
                 label = page.about

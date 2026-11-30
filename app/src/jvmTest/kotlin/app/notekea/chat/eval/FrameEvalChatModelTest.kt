@@ -61,10 +61,7 @@ class FrameEvalChatModelTest {
     )
 
     // The model, its replies kept on disk when a round asks for it (`ReplyCache`).
-    private val engine = ReplyCache.around(
-        engine = llama,
-        modelPath = setup.modelPath
-    )
+    private val engine = ReplyCache.around(engine = llama, modelPath = setup.modelPath)
 
     @AfterTest
     fun tearDown() {
@@ -81,9 +78,7 @@ class FrameEvalChatModelTest {
         val memory = VaultGuide.MEMORY.value
         val settling = mapOf(memory to AgentMemoryCases.SETTLING)
 
-        val clear = AgentUnseenCases.all.filter {
-            it.ends != AgentWideCase.End.ASK
-        }
+        val clear = AgentUnseenCases.all.filter { it.ends != AgentWideCase.End.ASK }
 
         val tuned = listOf(
             framed(wide, AgentWideCases.all),
@@ -95,15 +90,9 @@ class FrameEvalChatModelTest {
 
         val development = BlindExams.all.flatMap { framed(it.vault, it.cases) }
 
-        write(
-            name = "frame-tuned",
-            verdicts = tuned
-        )
+        write(name = "frame-tuned", verdicts = tuned)
 
-        write(
-            name = "frame-dev",
-            verdicts = development
-        )
+        write(name = "frame-dev", verdicts = development)
     }
 
     // Each task's frame on [vault], built as a turn builds it: routed, its memory, then the frame.
@@ -112,11 +101,7 @@ class FrameEvalChatModelTest {
         cases: List<AgentWideCase>,
         written: Map<String, String> = emptyMap()
     ): List<FrameVerdict> {
-        val indexed = EvalVault.of(
-            vault = vault,
-            embedder = embedder,
-            dispatchers = dispatchers
-        )
+        val indexed = EvalVault.of(vault = vault, embedder = embedder, dispatchers = dispatchers)
 
         val notes = AgentEvalSetup.withWritten(
             indexed = indexed,
@@ -130,16 +115,10 @@ class FrameEvalChatModelTest {
         val trace = EvalTrace(engine = engine)
         val vaultGuide = VaultGuide(noteTextCache = cache)
 
-        val router = TurnRouter(
-            llmEngine = trace.recorded,
-            modelJson = GhostModelJson()
-        )
+        val router = TurnRouter(llmEngine = trace.recorded, modelJson = GhostModelJson())
 
         val frames = TurnFrames(
-            framer = TaskFramer(
-                llmEngine = trace.recorded,
-                modelJson = GhostModelJson()
-            ),
+            framer = TaskFramer(llmEngine = trace.recorded, modelJson = GhostModelJson()),
             passageSearch = PassageSearch(embedder, indexed.index, cache, engine),
             vaultGuide = vaultGuide
         )
@@ -187,10 +166,7 @@ class FrameEvalChatModelTest {
         }
     }
 
-    private fun write(
-        name: String,
-        verdicts: List<FrameVerdict>
-    ) {
+    private fun write(name: String, verdicts: List<FrameVerdict>) {
         val report = FrameEvalReport.of(
             title = "The frame alone, $name (${size.id})",
             verdicts = verdicts

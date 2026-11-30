@@ -26,10 +26,7 @@ class SectionDepthTest {
 
         site[url]?.let {
             Outcome.Success(
-                value = FetchedPage(
-                    url = url,
-                    html = it
-                )
+                value = FetchedPage(url = url, html = it)
             )
         } ?: Outcome.Failure(error = ClipError.Refused(status = 404))
     }
@@ -78,9 +75,7 @@ class SectionDepthTest {
                 actual = listOf(
                     counts,
                     one(depth = 1).canGoDeeper,
-                    fetched.count {
-                        it == "https://x.com/develop/ui"
-                    } == 1
+                    fetched.count { it == "https://x.com/develop/ui" } == 1
                 )
             )
         }
@@ -90,7 +85,6 @@ class SectionDepthTest {
         val links = found(depth = depth)
         fetched.clear()
         fetched += copy
-
         return links
     }
 
@@ -119,10 +113,7 @@ class SectionDepthTest {
             val fetcher = PageFetcher { url ->
                 pages[url]?.let {
                     Outcome.Success(
-                        value = FetchedPage(
-                            url = url,
-                            html = it
-                        )
+                        value = FetchedPage(url = url, html = it)
                     )
                 } ?: Outcome.Failure(error = ClipError.Refused(status = 404))
             }
@@ -130,10 +121,7 @@ class SectionDepthTest {
             val find = FindSectionUseCase(fetcher = fetcher)
             val one = find(url = "https://w.org/documentation/") as Outcome.Success
 
-            val two = find(
-                url = "https://w.org/documentation/",
-                depth = 2
-            ) as Outcome.Success
+            val two = find(url = "https://w.org/documentation/", depth = 2) as Outcome.Success
 
             assertEquals(
                 expected = listOf<Any>(
@@ -142,15 +130,9 @@ class SectionDepthTest {
                     listOf("category/faqs/", "overview/", "article/faq-install/")
                 ),
                 actual = listOf(
-                    one
-                        .value
-                        .urls
-                        .map { it.removePrefix(prefix = "https://w.org/documentation/") },
+                    one.value.urls.map { it.removePrefix(prefix = "https://w.org/documentation/") },
                     one.value.canGoDeeper,
-                    two
-                        .value
-                        .urls
-                        .map { it.removePrefix(prefix = "https://w.org/documentation/") }
+                    two.value.urls.map { it.removePrefix(prefix = "https://w.org/documentation/") }
                 )
             )
         }

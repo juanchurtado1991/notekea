@@ -29,24 +29,17 @@ class VaultScopeScreenTest {
         var close: ((() -> Unit) -> Unit)? = null
 
         UiThread.run {
-            ImageComposeScene(
-                width = SIZE,
-                height = SIZE
-            ) {
+            ImageComposeScene(width = SIZE, height = SIZE) {
                 if (isOpen) {
                     VaultScope(vaultPath = VAULT) { onClose ->
                         close = onClose
-
                         viewModel { RecordingViewModel(events = events) }
-
                         BeforeWindowClose { events += SAVED }
                     }
                 }
             }.use { scene ->
                 scene.render(nanoTime = 0L)
-
                 close?.invoke { events += LEFT }
-
                 scene.render(nanoTime = 1L)
                 isOpen = false
                 scene.render(nanoTime = 2L)
@@ -64,10 +57,7 @@ class VaultScopeScreenTest {
         val window = WindowCloseGuard()
 
         UiThread.run {
-            ImageComposeScene(
-                width = SIZE,
-                height = SIZE
-            ) {
+            ImageComposeScene(width = SIZE, height = SIZE) {
                 CompositionLocalProvider(LocalWindowCloseGuard provides window) {
                     VaultScope(vaultPath = VAULT) {
                         BeforeWindowClose { events += SAVED }
@@ -75,15 +65,11 @@ class VaultScopeScreenTest {
                 }
             }.use { scene ->
                 scene.render(nanoTime = 0L)
-
                 runBlocking { window.beforeClose() }
             }
         }
 
-        assertEquals(
-            expected = listOf(SAVED),
-            actual = events
-        )
+        assertEquals(expected = listOf(SAVED), actual = events)
     }
 
     private class RecordingViewModel(private val events: MutableList<String>) : ViewModel() {

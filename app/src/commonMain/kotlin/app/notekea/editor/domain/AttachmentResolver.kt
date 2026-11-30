@@ -16,10 +16,7 @@ class AttachmentResolver(
     private val byLowerPath = files.associateBy { it.value.lowercase() }
     private val byLowerName = files.groupBy { it.name.lowercase() }
 
-    fun resolve(
-        embed: Embed,
-        note: RelativePath
-    ): RelativePath? {
+    fun resolve(embed: Embed, note: RelativePath): RelativePath? {
         val target = embed
             .target
             .substringBefore(delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR)
@@ -28,10 +25,7 @@ class AttachmentResolver(
         val noteFolder = note.parent ?: RelativePath.ROOT
 
         if (embed.kind == EmbedKind.MARKDOWN) {
-            resolvedFrom(
-                folder = noteFolder,
-                target = target
-            )?.let { find(path = it) }?.let {
+            resolvedFrom(folder = noteFolder, target = target)?.let { find(path = it) }?.let {
                 return it
             }
         }
@@ -47,12 +41,8 @@ class AttachmentResolver(
 
         return candidates.minWithOrNull(
             comparator = compareBy<RelativePath>(
-                {
-                    it.parent != noteFolder
-                },
-                {
-                    it.parent != attachmentFolder
-                },
+                { it.parent != noteFolder },
+                { it.parent != attachmentFolder },
                 { path ->
                     path.value.count {
                         it == RelativePath.SEPARATOR.single()

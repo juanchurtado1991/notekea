@@ -44,10 +44,7 @@ class LoopEndTest {
         task = task,
         vaultPath = VAULT,
         notes = listOf(entry(path = arepas.value)),
-        context = ActionContext(
-            today = "2026-11-27",
-            notes = listOf("Recipes/Arepas")
-        ),
+        context = ActionContext(today = "2026-11-27", notes = listOf("Recipes/Arepas")),
         openNote = null
     ).toList()
 

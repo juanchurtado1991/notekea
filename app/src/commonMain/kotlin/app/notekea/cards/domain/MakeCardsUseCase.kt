@@ -36,9 +36,7 @@ class MakeCardsUseCase(
         }
 
         val kept = judged
-            .filter {
-                it.verdict == CardVerdict.KEPT
-            }
+            .filter { it.verdict == CardVerdict.KEPT }
             .map { it.card }
 
         if (kept.isEmpty()) return failed(problem = CardsProblem.NONE_BACKED)
@@ -51,10 +49,7 @@ class MakeCardsUseCase(
         vaultPath: String,
         note: RelativePath
     ): Outcome<List<JudgedCard>, CardsProblem> {
-        val text = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = note
-        )
+        val text = noteContentStore.read(vaultPath = vaultPath, path = note)
             ?: return Outcome.Failure(error = CardsProblem.NOTE_UNREADABLE)
 
         val parts = CardsParts.of(
@@ -76,10 +71,7 @@ class MakeCardsUseCase(
         val proposed = replies.filterNotNull().flatten()
 
         val known = CardFormat
-            .cardsOf(
-                note = note,
-                text = text
-            )
+            .cardsOf(note = note, text = text)
             .map { it.question.lowercase() }
             .toSet()
 
@@ -111,11 +103,7 @@ class MakeCardsUseCase(
         val json = try {
             ReplyText.of(
                 llmEngine = llmEngine,
-                messages = CardsPrompt.messages(
-                    title = title,
-                    text = part,
-                    place = place
-                ),
+                messages = CardsPrompt.messages(title = title, text = part, place = place),
                 options = GenerationOptions(
                     maxTokens = MAX_TOKENS,
                     temperature = 0f,
@@ -157,10 +145,7 @@ class MakeCardsUseCase(
     private fun isQuoted(
         card: ProposedCard,
         text: String
-    ): Boolean = CardFormat.isQuoted(
-        sentence = card.sentence,
-        text = text
-    )
+    ): Boolean = CardFormat.isQuoted(sentence = card.sentence, text = text)
 
     private fun failed(problem: CardsProblem): Outcome<List<ProposedCard>, CardsProblem> =
         Outcome.Failure(error = problem)

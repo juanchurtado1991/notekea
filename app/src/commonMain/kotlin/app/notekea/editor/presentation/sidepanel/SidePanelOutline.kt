@@ -128,10 +128,7 @@ private fun OutlineList(
 
     val onFocusChange = { isFocused: Boolean ->
         if (isFocused && !hasFocus) {
-            focused = current().coerceIn(
-                minimumValue = 0,
-                maximumValue = outline.lastIndex
-            )
+            focused = current().coerceIn(minimumValue = 0, maximumValue = outline.lastIndex)
         }
 
         hasFocus = isFocused
@@ -140,11 +137,7 @@ private fun OutlineList(
     val contentHeight =
         NotekeaDimensions.TreeRowHeight * outline.size + NotekeaDimensions.SpacingXs * 2
 
-    NotekeaLazyScrollArea(
-        state = listState,
-        modifier = modifier,
-        contentHeight = contentHeight
-    ) {
+    NotekeaLazyScrollArea(state = listState, modifier = modifier, contentHeight = contentHeight) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
@@ -195,10 +188,7 @@ private fun OutlineRow(
     NotekeaContextMenuArea(
         sections = listOf(
             listOf(
-                NotekeaMenuItem(
-                    label = goTo,
-                    onClick = onClick
-                )
+                NotekeaMenuItem(label = goTo, onClick = onClick)
             )
         )
     ) {
@@ -225,27 +215,18 @@ private fun Modifier.outlineInput(
 
 /** Keeps the row at [index] (the current heading, or the keyboard's row) in view when it changes. */
 @Composable
-private fun FollowCurrent(
-    listState: LazyListState,
-    index: () -> Int
-) {
+private fun FollowCurrent(listState: LazyListState, index: () -> Int) {
     val reduceMotion = LocalReduceMotion.current
     val currentIndex by rememberUpdatedState(newValue = index)
 
     LaunchedEffect(listState, reduceMotion) {
         snapshotFlow { currentIndex() }.collectLatest { row ->
-            val isVisible = listState
-                .layoutInfo
-                .visibleItemsInfo
-                .any {
-                    it.index == row && it.offset >= 0
-                }
+            val isVisible = listState.layoutInfo.visibleItemsInfo.any {
+                it.index == row && it.offset >= 0
+            }
 
             if (row >= 0 && !isVisible) {
-                listState.followItem(
-                    index = row,
-                    reduceMotion = reduceMotion
-                )
+                listState.followItem(index = row, reduceMotion = reduceMotion)
             }
         }
     }

@@ -9,12 +9,8 @@ import app.notekea.core.notes.domain.RelativePath
 class RecordingFileOpener : FileOpener {
     val opened = mutableListOf<RelativePath>()
 
-    override suspend fun open(
-        vaultPath: String,
-        path: RelativePath
-    ): Outcome<Unit, NotesError> {
+    override suspend fun open(vaultPath: String, path: RelativePath): Outcome<Unit, NotesError> {
         opened += path
-
         return Outcome.Success(value = Unit)
     }
 }

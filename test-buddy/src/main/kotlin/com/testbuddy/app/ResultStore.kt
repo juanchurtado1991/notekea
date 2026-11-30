@@ -22,30 +22,27 @@ internal class ResultStore(private val file: Path) {
     }
 
     private fun line(result: CaseResult): String = when (result) {
-        is CaseResult.Passed -> listOf(
-            result.id,
-            PASSED,
-            result
-                .duration
-                .inWholeMilliseconds
-                .toString()
-        )
+        is CaseResult.Passed -> {
+            listOf(
+                result.id,
+                PASSED,
+                result.duration.inWholeMilliseconds.toString()
+            )
+        }
 
-        is CaseResult.Skipped -> listOf(result.id, SKIPPED)
+        is CaseResult.Skipped -> {
+            listOf(result.id, SKIPPED)
+        }
 
-        is CaseResult.Failed -> listOf(
-            result.id,
-            FAILED,
-            result
-                .duration
-                .inWholeMilliseconds
-                .toString(),
-            result.message.replace(Regex(pattern = "\\s+"), " "),
-            result
-                .screenshot
-                ?.toString()
-                .orEmpty()
-        ) + result.steps.map { it.replace(Regex(pattern = "\\s+"), " ") }
+        is CaseResult.Failed -> {
+            listOf(
+                result.id,
+                FAILED,
+                result.duration.inWholeMilliseconds.toString(),
+                result.message.replace(Regex(pattern = "\\s+"), " "),
+                result.screenshot?.toString().orEmpty()
+            ) + result.steps.map { it.replace(Regex(pattern = "\\s+"), " ") }
+        }
     }.joinToString(separator = SEPARATOR)
 
     private fun parse(line: String): CaseResult? {
@@ -53,35 +50,35 @@ internal class ResultStore(private val file: Path) {
 
         val id = fields.firstOrNull()?.takeIf { it.isNotBlank() } ?: return null
 
-        val duration = fields
-            .getOrNull(2)
-            ?.toLongOrNull()
-            ?.milliseconds
+        val duration = fields.getOrNull(2)?.toLongOrNull()?.milliseconds
 
         return when (fields.getOrNull(1)) {
-            PASSED -> duration?.let {
-                CaseResult.Passed(
-                    id = id,
-                    duration = it
-                )
+            PASSED -> {
+                duration?.let { CaseResult.Passed(id = id, duration = it) }
             }
 
-            SKIPPED -> CaseResult.Skipped(id = id)
-
-            FAILED -> duration?.let {
-                CaseResult.Failed(
-                    id = id,
-                    message = fields.getOrElse(3) { "" },
-                    duration = it,
-                    screenshot = fields
-                        .getOrNull(4)
-                        ?.takeIf(String::isNotBlank)
-                        ?.let(Path::of),
-                    steps = fields.drop(n = 5)
-                )
+            SKIPPED -> {
+                CaseResult.Skipped(id = id)
             }
 
-            else -> null
+            FAILED -> {
+                duration?.let {
+                    CaseResult.Failed(
+                        id = id,
+                        message = fields.getOrElse(3) { "" },
+                        duration = it,
+                        screenshot = fields
+                            .getOrNull(4)
+                            ?.takeIf(String::isNotBlank)
+                            ?.let(Path::of),
+                        steps = fields.drop(n = 5)
+                    )
+                }
+            }
+
+            else -> {
+                null
+            }
         }
     }
 

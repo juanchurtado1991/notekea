@@ -13,10 +13,7 @@ class TaskFramer(
     llmEngine: LlmEngine,
     modelJson: ModelJson
 ) {
-    private val asking = FrameQuestions(
-        llmEngine = llmEngine,
-        modelJson = modelJson
-    )
+    private val asking = FrameQuestions(llmEngine = llmEngine, modelJson = modelJson)
 
     internal suspend fun frameOf(
         task: String,
@@ -27,10 +24,7 @@ class TaskFramer(
     ): TaskFrame? {
         if (candidates.isEmpty()) return null
 
-        val reply = asking.countOf(
-            task = task,
-            memory = memory
-        ) ?: return null
+        val reply = asking.countOf(task = task, memory = memory) ?: return null
 
         val (targets, reason) = when (reply.count) {
             FrameCount.ONE -> {
@@ -38,14 +32,17 @@ class TaskFramer(
                 oneOf(task, asked, candidates, memory, today)
             }
 
-            FrameCount.SEVERAL ->
+            FrameCount.SEVERAL -> {
                 asking
                     .severalOf(task, candidates, memory)
                     ?.let { several ->
                         targetsOf(several) to FrameReason.NONE
                     }
+            }
 
-            else -> emptyList<FrameTarget>() to FrameReason.NONE
+            else -> {
+                emptyList<FrameTarget>() to FrameReason.NONE
+            }
         } ?: return null
 
         return TaskFrame(
@@ -87,18 +84,15 @@ class TaskFramer(
 
         val apart = if (reply.isNew) "" else reply.which
 
-        val (fits, reason) = group
-            ?.let {
-                fitsOf(task, telling, apart, it, memory) ?: return null
-            }
+        val (fits, reason) = group?.let {
+            fitsOf(task, telling, apart, it, memory) ?: return null
+        }
             ?: (emptyList<FrameCandidates.Candidate>() to FrameReason.PICK)
 
         // None marked is no answer either: the 4B marks every one "no" when it cannot tell them apart (the frame
         // alone, 2026-11-18), so the set stays open, as when several are marked.
         val open = group
-            ?.takeIf {
-                fits.size != 1
-            }
+            ?.takeIf { fits.size != 1 }
             ?.let {
                 fits.ifEmpty { it }
             }
@@ -122,19 +116,15 @@ class TaskFramer(
             }
 
         val namesakes = named ?: candidates.filter {
-            it
-                .path
-                .nameWithoutExtension
-                .equals(
-                    other = picked.path.nameWithoutExtension,
-                    ignoreCase = true
-                )
+            it.path.nameWithoutExtension.equals(
+                other = picked.path.nameWithoutExtension,
+                ignoreCase = true
+            )
         }
 
         val (meant, by) = if (group == null && namesakes.size > 1) {
             val (fitting, said) = fitsOf(task, telling, apart, namesakes, memory) ?: return null
             if (fitting.size != 1) return targetsOf(fitting.ifEmpty { namesakes }) to said
-
             fitting.single() to said
         } else {
             picked to if (fits.size == 1) reason else FrameReason.PICK
@@ -163,12 +153,7 @@ class TaskFramer(
         val said = FrameWords.of(text = task)
 
         val keys = said.filter { word ->
-            meant.properties.any {
-                FrameWords.isSame(
-                    one = it,
-                    other = word
-                )
-            }
+            meant.properties.any { FrameWords.isSame(one = it, other = word) }
         }
 
         // Unless another of its words is written by some entries and not all: "change the date of the dentist
@@ -176,12 +161,7 @@ class TaskFramer(
         // of every entry of T-1052 tells none apart.
         val isNamed = (said - keys.toSet()).any { word ->
             val writing = meant.entries.count { entry ->
-                FrameWords.of(text = entry).any {
-                    FrameWords.isSame(
-                        one = it,
-                        other = word
-                    )
-                }
+                FrameWords.of(text = entry).any { FrameWords.isSame(one = it, other = word) }
             }
 
             writing in 1 until meant.entries.size
@@ -212,10 +192,7 @@ class TaskFramer(
             emptyList()
         }
 
-        val target = FrameTarget(
-            note = meant.path,
-            entries = entries
-        )
+        val target = FrameTarget(note = meant.path, entries = entries)
 
         return listOf(target) to if (entries.isEmpty()) reason else FrameReason.ENTRY
     }
@@ -240,19 +217,10 @@ class TaskFramer(
             .firstOrNull()
 
         return if (named == null) {
-            FrameGroups
-                .of(
-                    task = told,
-                    candidates = candidates
-                )
-                .firstOrNull()
+            FrameGroups.of(task = told, candidates = candidates).firstOrNull()
         } else {
             named.takeUnless {
-                FrameGroups.isElsewhere(
-                    task = words,
-                    group = it,
-                    candidates = candidates
-                )
+                FrameGroups.isElsewhere(task = words, group = it, candidates = candidates)
             }
         }
     }

@@ -20,10 +20,7 @@ class FirstSortedTest {
 
             assertEquals(
                 expected = elements.sortedWith(byScore).take(n = n),
-                actual = elements.firstSorted(
-                    n = n,
-                    comparator = byScore
-                )
+                actual = elements.firstSorted(n = n, comparator = byScore)
             )
         }
     }

@@ -13,31 +13,32 @@ object MemoryLines {
     /** The step a turn shows for a line it was given because the task matched it: "From your memory: …". */
     const val MOVE = "memory"
 
-    fun relevantTo(
-        lines: List<MemoryLine>,
-        task: String,
-        isWeb: Boolean
-    ): List<MemoryLine> {
+    fun relevantTo(lines: List<MemoryLine>, task: String, isWeb: Boolean): List<MemoryLine> {
         val said = wordsOf(text = task)
             .flatMap { formsOf(word = it) }
             .toSet()
 
         val picked = lines.filter { line ->
             when (line.section) {
-                MemorySection.ANSWERS, MemorySection.ABOUT -> true
+                MemorySection.ANSWERS, MemorySection.ABOUT -> {
+                    true
+                }
 
-                MemorySection.SOURCES -> isWeb
+                MemorySection.SOURCES -> {
+                    isWeb
+                }
 
-                else -> keysOf(line = line).any {
-                    it in said
+                else -> {
+                    keysOf(line = line).any {
+                        it in said
+                    }
                 }
             }
         }
 
-        val sizes = picked
-            .runningFold(initial = 0) { total, line ->
-                total + line.text.length + 1
-            }
+        val sizes = picked.runningFold(initial = 0) { total, line ->
+            total + line.text.length + 1
+        }
 
         return picked.filterIndexed { index, _ ->
             sizes[index + 1] <= MOST_CHARS
@@ -50,13 +51,9 @@ object MemoryLines {
     }
 
     /** Whether a line of [text]'s words says each word of [said], in order or not: "Laura" in "call Laura". */
-    fun says(
-        text: String,
-        said: String
-    ): Boolean {
+    fun says(text: String, said: String): Boolean {
         val words = wordsOf(text = text).toSet()
         val wanted = wordsOf(text = said)
-
         return wanted.isNotEmpty() && wanted.all { it in words }
     }
 
@@ -79,7 +76,6 @@ object MemoryLines {
      */
     private fun nameKeysOf(said: String): List<String> {
         val words = wordsOf(text = said)
-
         return if (words.size == 1) words else keyWordsOf(text = said)
     }
 
@@ -90,12 +86,8 @@ object MemoryLines {
     // A word as written and without a plural's ending: "recipes" is also "recipe", "reuniones" also "reunion".
     private fun formsOf(word: String): List<String> = listOfNotNull(
         word,
-        word.removeSuffix(suffix = "s").takeIf {
-            it.length >= MIN_WORD
-        },
-        word.removeSuffix(suffix = "es").takeIf {
-            it.length >= MIN_WORD
-        }
+        word.removeSuffix(suffix = "s").takeIf { it.length >= MIN_WORD },
+        word.removeSuffix(suffix = "es").takeIf { it.length >= MIN_WORD }
     ).distinct()
 
     fun wordsOf(text: String): List<String> = TextFolder

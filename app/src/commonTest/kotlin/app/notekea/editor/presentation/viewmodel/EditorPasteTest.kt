@@ -12,10 +12,7 @@ import kotlin.test.assertEquals
 class EditorPasteTest : EditorViewModelTestBase() {
     @Test
     fun `text pasted in a table's cell keeps the row whole, as typing it would`() = runEditorTest {
-        putOnDisk(
-            path = TASKS,
-            text = TABLE
-        )
+        putOnDisk(path = TASKS, text = TABLE)
 
         open(path = TASKS)
         fixture.clipboard.text = "one\r\ntwo | three"
@@ -27,10 +24,7 @@ class EditorPasteTest : EditorViewModelTestBase() {
 
         assertEquals(
             expected = "| A |\n| --- |\n| xone two \\| three |\n",
-            actual = viewModel
-                .buffer
-                .text
-                .toString()
+            actual = viewModel.buffer.text.toString()
         )
     }
 
@@ -46,10 +40,7 @@ class EditorPasteTest : EditorViewModelTestBase() {
 
         assertEquals(
             expected = "# Welcome\none\ntwo | three",
-            actual = viewModel
-                .buffer
-                .text
-                .toString()
+            actual = viewModel.buffer.text.toString()
         )
     }
 

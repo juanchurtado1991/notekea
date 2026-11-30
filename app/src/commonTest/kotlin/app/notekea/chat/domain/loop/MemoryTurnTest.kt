@@ -117,12 +117,7 @@ class MemoryTurnTest {
 
             val system = engine
                 .generated
-                .first {
-                    it
-                        .first()
-                        .text
-                        .startsWith(prefix = CALLS)
-                }
+                .first { it.first().text.startsWith(prefix = CALLS) }
                 .first()
                 .text
 

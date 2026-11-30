@@ -113,21 +113,13 @@ class TurnVerifierTest {
         task = task,
         vaultPath = VAULT,
         notes = notes,
-        context = ActionContext(
-            today = "2026-11-14",
-            notes = listOf("Home/Lease")
-        ),
+        context = ActionContext(today = "2026-11-14", notes = listOf("Home/Lease")),
         openNote = null
     ).toList()
 
     private fun callPrompts(): List<String> = engine
         .generated
-        .filter {
-            it
-                .first()
-                .text
-                .startsWith(prefix = CALLS)
-        }
+        .filter { it.first().text.startsWith(prefix = CALLS) }
         .map { it.last().text }
 
     @Test
@@ -157,10 +149,7 @@ class TurnVerifierTest {
                     steps.last(),
                     "950 euros a month" in callPrompts()[1],
                     "calculate: 950 * 12 = 11400" in callPrompts()[2],
-                    "Answer in one sentence." in engine
-                        .generated[1]
-                        .first()
-                        .text
+                    "Answer in one sentence." in engine.generated[1].first().text
                 )
             )
         }
@@ -208,10 +197,7 @@ class TurnVerifierTest {
                 notes = notes + people
             )
 
-            val schema = engine
-                .options
-                .mapNotNull { it.jsonSchema }
-                .last()
+            val schema = engine.options.mapNotNull { it.jsonSchema }.last()
 
             assertEquals(
                 expected = listOf(true, false, true),
@@ -418,12 +404,7 @@ class TurnVerifierTest {
 
             val shown = engine
                 .generated
-                .single {
-                    it
-                        .first()
-                        .text
-                        .startsWith(prefix = REVIEW)
-                }
+                .single { it.first().text.startsWith(prefix = REVIEW) }
                 .last()
                 .text
 

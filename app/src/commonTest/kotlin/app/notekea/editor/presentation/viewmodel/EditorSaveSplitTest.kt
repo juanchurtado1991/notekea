@@ -16,10 +16,7 @@ class EditorSaveSplitTest : EditorViewModelTestBase() {
     @Test
     fun `frontmatter typed at the top of the text becomes the note's properties, written once`() =
         runEditorTest {
-            putOnDisk(
-                path = TASKS,
-                text = "Plain\n"
-            )
+            putOnDisk(path = TASKS, text = "Plain\n")
 
             open(path = TASKS)
             type(text = "---\ntitle: x\n---\nPlain\n")
@@ -82,8 +79,5 @@ class EditorSaveSplitTest : EditorViewModelTestBase() {
         runCurrent()
     }
 
-    private fun text(): String = viewModel
-        .buffer
-        .text
-        .toString()
+    private fun text(): String = viewModel.buffer.text.toString()
 }

@@ -28,10 +28,7 @@ class TemplatesTest {
         assertEquals(
             expected = listOf("Day 9", "Day 10", "Meeting notes", "Work/Weekly review"),
             actual = listing.templates.map {
-                templates.nameOf(
-                    template = it,
-                    settings = TemplateSettings.DEFAULT
-                )
+                templates.nameOf(template = it, settings = TemplateSettings.DEFAULT)
             }
         )
     }
@@ -48,19 +45,13 @@ class TemplatesTest {
                 5
             ),
             actual = listOf(
-                templates.listing(
-                    tree = tree,
-                    settings = elsewhere
-                ),
+                templates.listing(tree = tree, settings = elsewhere),
                 templates.listing(
                     tree = tree.withFolder(path = RelativePath(value = "Snippets")),
                     settings = elsewhere
                 ),
                 (
-                    templates.listing(
-                        tree = tree,
-                        settings = root
-                    ) as TemplateListing.Found
+                    templates.listing(tree = tree, settings = root) as TemplateListing.Found
                     ).templates.size
             )
         )

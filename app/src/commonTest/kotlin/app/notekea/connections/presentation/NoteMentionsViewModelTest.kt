@@ -48,13 +48,9 @@ class NoteMentionsViewModelTest : ViewModelTestBase() {
 
         assertEquals(
             expected = listOf(WELCOME) to listOf(LISBON),
-            actual = viewModel
-                .state
-                .value
-                .mentions
-                .let { found ->
-                    found.linked.map { it.source } to found.unlinked.map { it.source }
-                }
+            actual = viewModel.state.value.mentions.let { found ->
+                found.linked.map { it.source } to found.unlinked.map { it.source }
+            }
         )
     }
 
@@ -67,12 +63,7 @@ class NoteMentionsViewModelTest : ViewModelTestBase() {
 
             viewModel.onIntent(
                 intent = NoteMentionsIntent.OnLink(
-                    mention = viewModel
-                        .state
-                        .value
-                        .mentions
-                        .unlinked
-                        .single()
+                    mention = viewModel.state.value.mentions.unlinked.single()
                 )
             )
 
@@ -92,12 +83,7 @@ class NoteMentionsViewModelTest : ViewModelTestBase() {
                 ),
                 actual = Triple(
                     contents.texts.getValue(LISBON),
-                    viewModel
-                        .state
-                        .value
-                        .mentions
-                        .linked
-                        .map { it.source },
+                    viewModel.state.value.mentions.linked.map { it.source },
                     viewModel.state.value.linkFailed
                 )
             )
@@ -109,12 +95,7 @@ class NoteMentionsViewModelTest : ViewModelTestBase() {
     ) {
         val viewModel = started()
 
-        val mention = viewModel
-            .state
-            .value
-            .mentions
-            .unlinked
-            .single()
+        val mention = viewModel.state.value.mentions.unlinked.single()
 
         contents.texts[LISBON] = "Another day, other plans."
 
@@ -164,7 +145,6 @@ class NoteMentionsViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(intent = NoteMentionsIntent.OnNotesChange(notes = notes()))
         viewModel.onIntent(intent = NoteMentionsIntent.OnNoteChange(note = AREPAS))
         advanceUntilIdle()
-
         return viewModel
     }
 

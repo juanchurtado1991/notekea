@@ -15,10 +15,7 @@ internal object DocumentFixtures {
     const val SENTENCE = "Trams climb the hills of Alfama."
 
     /** A PDF of two pages, [SENTENCE] on the second; with [isBlank], two pages without text, as a scan. */
-    fun pdf(
-        file: File,
-        isBlank: Boolean = false
-    ) = PDDocument().use { document ->
+    fun pdf(file: File, isBlank: Boolean = false) = PDDocument().use { document ->
         listOf("Lisbon, first page.", SENTENCE).forEach { line ->
             val page = PDPage()
             document.addPage(page)
@@ -37,16 +34,8 @@ internal object DocumentFixtures {
     }
 
     fun docx(file: File) = XWPFDocument().use { document ->
-        document
-            .createParagraph()
-            .createRun()
-            .setText("Lisbon guide")
-
-        document
-            .createParagraph()
-            .createRun()
-            .setText(SENTENCE)
-
+        document.createParagraph().createRun().setText("Lisbon guide")
+        document.createParagraph().createRun().setText(SENTENCE)
         file.outputStream().use { document.write(it) }
     }
 
@@ -62,11 +51,7 @@ internal object DocumentFixtures {
     }
 
     fun pptx(file: File) = XMLSlideShow().use { show ->
-        show
-            .createSlide()
-            .createTextBox()
-            .setText(SENTENCE)
-
+        show.createSlide().createTextBox().setText(SENTENCE)
         file.outputStream().use { show.write(it) }
     }
 
@@ -106,20 +91,14 @@ internal object DocumentFixtures {
         )
     )
 
-    private fun zip(
-        file: File,
-        entries: List<Pair<String, String>>
-    ) = java
+    private fun zip(file: File, entries: List<Pair<String, String>>) = java
         .util
         .zip
         .ZipOutputStream(file.outputStream())
         .use { zip ->
             entries.forEach { (name, text) ->
                 zip.putNextEntry(
-                    java
-                        .util
-                        .zip
-                        .ZipEntry(name)
+                    java.util.zip.ZipEntry(name)
                 )
 
                 zip.write(text.toByteArray())

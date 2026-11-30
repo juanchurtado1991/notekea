@@ -9,10 +9,7 @@ import app.notekea.core.notes.domain.RelativePath
  * edited meanwhile (in Notekea, another app or a sync) is skipped and reported, never overwritten.
  */
 class ApplyLinkUpdatesUseCase(private val noteContentStore: NoteContentStore) {
-    suspend operator fun invoke(
-        vaultPath: String,
-        rewrites: List<NoteRewrite>
-    ): LinkUpdateResult {
+    suspend operator fun invoke(vaultPath: String, rewrites: List<NoteRewrite>): LinkUpdateResult {
         val updated = mutableListOf<RelativePath>()
         val skipped = mutableListOf<RelativePath>()
         val originals = mutableMapOf<RelativePath, String>()
@@ -38,10 +35,6 @@ class ApplyLinkUpdatesUseCase(private val noteContentStore: NoteContentStore) {
             }
         }
 
-        return LinkUpdateResult(
-            updated = updated,
-            skipped = skipped,
-            originals = originals
-        )
+        return LinkUpdateResult(updated = updated, skipped = skipped, originals = originals)
     }
 }

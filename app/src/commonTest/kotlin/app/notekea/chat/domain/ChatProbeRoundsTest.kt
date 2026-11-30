@@ -15,20 +15,14 @@ class ChatProbeRoundsTest {
     @Test
     fun `not found is kept in any language, and its paraphrase is not found too`() {
         val messages = listOf(
-            ChatMessage(
-                role = ChatRole.USER,
-                text = "Q"
-            )
+            ChatMessage(role = ChatRole.USER, text = "Q")
         )
 
         assertEquals(
             expected = listOf(true, true, true, true, true, false, false),
             actual = listOf(
                 messages
-                    .inLanguage(
-                        language = "Spanish",
-                        kept = AnswerPrompt.NOT_FOUND
-                    )
+                    .inLanguage(language = "Spanish", kept = AnswerPrompt.NOT_FOUND)
                     .last()
                     .text
                     .endsWith("When your reply is NOT_FOUND, write NOT_FOUND as it is."),

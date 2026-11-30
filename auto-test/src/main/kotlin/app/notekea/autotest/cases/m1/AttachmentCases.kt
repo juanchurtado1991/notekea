@@ -31,37 +31,22 @@ fun SuiteBuilder.attachmentCases() {
 }
 
 private fun SuiteBuilder.embedsInEdit() {
-    automated(
-        id = "1.8-02",
-        title = "Embed lines keep their text and move with it"
-    ) {
-        openPlaygroundNote(
-            name = IMAGES_NOTE,
-            shownText = IMAGES_SHOWN
-        )
+    automated(id = "1.8-02", title = "Embed lines keep their text and move with it") {
+        openPlaygroundNote(name = IMAGES_NOTE, shownText = IMAGES_SHOWN)
 
         val original = Files.readString(file(path = IMAGES_FILE))
 
         listOf("![[Arepas plate.png|200]]", "![[Weekly menu.pdf]]", "![[Lost photo.png]]").forEach {
-            expectText(
-                text = it,
-                substring = true
-            )
+            expectText(text = it, substring = true)
         }
 
         val field = noteText(part = IMAGES_SHOWN)
         field.performTextInputSelection(selection = TextRange(index = 0))
         field.performTextInput(text = "A line at the top.\n")
 
-        expectFile(
-            path = IMAGES_FILE,
-            content = "A line at the top.\n$original"
-        )
+        expectFile(path = IMAGES_FILE, content = "A line at the top.\n$original")
 
-        val body = field
-            .fetchSemanticsNode()
-            .config[SemanticsProperties.EditableText]
-            .text
+        val body = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
 
         if (!body.startsWith("A line at the top.")) {
             throw com.testbuddy.CaseFailure(message = "expected the new line first")
@@ -88,25 +73,16 @@ private fun SuiteBuilder.attachmentFiles() {
 
         clickInTree(text = "Arepas plate.png")
 
-        expectText(
-            text = "Image · 480 × 240",
-            substring = true
-        )
+        expectText(text = "Image · 480 × 240", substring = true)
 
         clickInTree(text = "Weekly menu.pdf")
         // A PDF opens as its pages (4.5), with the system's app one click away.
         expectText(text = "Open in the system’s app")
         clickInTree(text = "broken.png")
 
-        expectText(
-            text = "Notekea can’t show this file here.",
-            substring = true
-        )
+        expectText(text = "Notekea can’t show this file here.", substring = true)
 
-        renameInTree(
-            name = "shopping.txt",
-            newName = "groceries.txt"
-        )
+        renameInTree(name = "shopping.txt", newName = "groceries.txt")
 
         expectFile(path = "$PLAYGROUND/attachments/groceries.txt")
         expectNoFile(path = "$PLAYGROUND/attachments/shopping.txt")
@@ -114,31 +90,19 @@ private fun SuiteBuilder.attachmentFiles() {
 }
 
 private fun SuiteBuilder.embeddedNotes() {
-    automated(
-        id = "1.8-13",
-        title = "A note, and a section of it, shown inside another note"
-    ) {
-        openPlaygroundNote(
-            name = IMAGES_NOTE,
-            shownText = IMAGES_SHOWN
-        )
+    automated(id = "1.8-13", title = "A note, and a section of it, shown inside another note") {
+        openPlaygroundNote(name = IMAGES_NOTE, shownText = IMAGES_SHOWN)
 
         cursorToNoteStart()
 
         scrollToEmbedded(text = "What the kitchen always needs.")
 
-        expectText(
-            text = "What the kitchen always needs.",
-            substring = true
-        )
+        expectText(text = "What the kitchen always needs.", substring = true)
 
         scrollTo(text = "Shopping basics › Dairy")
         expectText(text = "Shopping basics › Dairy")
 
-        expectNoText(
-            text = "tags: [shopping]",
-            substring = true
-        )
+        expectNoText(text = "tags: [shopping]", substring = true)
 
         click(text = "Shopping basics › Dairy")
 
@@ -156,19 +120,10 @@ private fun SuiteBuilder.embeddedNotes() {
  */
 internal fun CaseScope.scrollToEmbedded(text: String) {
     repeat(times = EMBED_TRIES - 1) {
-        val isFound = runCatching {
-            scrollTo(
-                text = text,
-                substring = true
-            )
-        }.isSuccess
-
+        val isFound = runCatching { scrollTo(text = text, substring = true) }.isSuccess
         if (isFound) return
         settle(millis = EMBED_WAIT_MILLIS)
     }
 
-    scrollTo(
-        text = text,
-        substring = true
-    )
+    scrollTo(text = text, substring = true)
 }

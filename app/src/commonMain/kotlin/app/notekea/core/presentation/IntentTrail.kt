@@ -11,18 +11,10 @@ object IntentTrail {
     @Volatile
     var listener: ((step: String) -> Unit)? = null
 
-    fun record(
-        owner: Any,
-        intent: Any?
-    ) {
+    fun record(owner: Any, intent: Any?) {
         val listener = listener ?: return
         if (intent is FeedIntent) return
-
-        val screen = owner::class
-            .simpleName
-            .orEmpty()
-            .removeSuffix(suffix = VIEW_MODEL_SUFFIX)
-
+        val screen = owner::class.simpleName.orEmpty().removeSuffix(suffix = VIEW_MODEL_SUFFIX)
         listener("$screen: ${intent?.let { it::class.simpleName }}")
     }
 

@@ -37,7 +37,7 @@ class SettingsWorkspaceStore(
                     panes += EditorPane(active = active)
                 }
 
-                line.isEmpty() -> Unit
+                line.isEmpty() -> {}
 
                 else -> {
                     val pane = panes.removeLastOrNull() ?: return@withContext null
@@ -46,10 +46,7 @@ class SettingsWorkspaceStore(
             }
         }
 
-        workspaceOf(
-            panes = panes,
-            activePane = activePane
-        )
+        workspaceOf(panes = panes, activePane = activePane)
     }
 
     override suspend fun write(
@@ -61,22 +58,15 @@ class SettingsWorkspaceStore(
 
             workspace.panes.forEach { pane ->
                 add(PANE_MARK + pane.active)
-
                 pane.tabs.forEach { add(it.value) }
             }
         }.joinToString(separator = LINE_SEPARATOR)
 
-        settings.putString(
-            key = keyOf(vaultPath = vaultPath),
-            value = text
-        )
+        settings.putString(key = keyOf(vaultPath = vaultPath), value = text)
     }
 
     /** The panes read, or null when they do not make a workspace (no pane, too many, an active tab out of range). */
-    private fun workspaceOf(
-        panes: List<EditorPane>,
-        activePane: Int
-    ): Workspace? {
+    private fun workspaceOf(panes: List<EditorPane>, activePane: Int): Workspace? {
         val isValid =
             panes.size in 1..Workspace.MAX_PANES &&
                 activePane in panes.indices &&
@@ -86,10 +76,7 @@ class SettingsWorkspaceStore(
                 }
 
         return if (isValid) {
-            Workspace(
-                panes = panes,
-                activePane = activePane
-            )
+            Workspace(panes = panes, activePane = activePane)
         } else {
             null
         }

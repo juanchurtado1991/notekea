@@ -29,26 +29,11 @@ data class ActionContext(
         openNote?.let { "Open note: $it" },
         latestNote?.let { "Last changed note: $it" },
         "Notes changed today: ${changedToday.take(n = MAX_NAMES).joinToString().ifEmpty { "none" }}",
-        listed(
-            label = "Folders",
-            names = folders
-        ),
-        listed(
-            label = "Notes",
-            names = notes
-        ),
-        listed(
-            label = "Properties",
-            names = properties
-        ),
-        listed(
-            label = "Tags",
-            names = tags
-        ),
-        listed(
-            label = "Themes",
-            names = themes
-        ),
+        listed(label = "Folders", names = folders),
+        listed(label = "Notes", names = notes),
+        listed(label = "Properties", names = properties),
+        listed(label = "Tags", names = tags),
+        listed(label = "Themes", names = themes),
         history
             .takeIf { it.isNotEmpty() }
             ?.joinToString(
@@ -57,16 +42,10 @@ data class ActionContext(
             ) { "Q: ${it.question}\nA: ${it.reply}" }
     ).joinToString(separator = "\n")
 
-    private fun listed(
-        label: String,
-        names: List<String>
-    ): String? = names
+    private fun listed(label: String, names: List<String>): String? = names
         .takeIf { it.isNotEmpty() }
         ?.take(n = MAX_NAMES)
-        ?.joinToString(
-            prefix = "$label: ",
-            separator = ", "
-        )
+        ?.joinToString(prefix = "$label: ", separator = ", ")
 
     companion object {
         private const val MAX_NAMES = 60
@@ -75,9 +54,7 @@ data class ActionContext(
         fun foldersOf(paths: List<RelativePath>): List<String> = paths
             .flatMap { path ->
                 generateSequence(seed = path.parent) { it.parent }
-                    .takeWhile {
-                        !it.isRoot
-                    }
+                    .takeWhile { !it.isRoot }
                     .map { it.value }
             }
             .distinct()

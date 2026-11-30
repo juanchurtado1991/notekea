@@ -34,7 +34,6 @@ class WindowQuit(
     fun finishBeforeShutdown() {
         runBlocking {
             guardRun.start()
-
             withTimeoutOrNull(timeout = SHUTDOWN_WAIT) { guardRun.join() }
         }
     }

@@ -28,25 +28,28 @@ data class DocumentBlock(
                 val heading = HEADING.matchEntire(input = line)
 
                 blocks += when {
-                    heading != null -> DocumentBlock(
-                        text = heading.groupValues[2],
-                        range = range,
-                        level = heading.groupValues[1].length
-                    )
+                    heading != null -> {
+                        DocumentBlock(
+                            text = heading.groupValues[2],
+                            range = range,
+                            level = heading.groupValues[1].length
+                        )
+                    }
 
-                    line.startsWith(prefix = "|") -> DocumentBlock(
-                        text = line
-                            .trim('|')
-                            .split(" | ")
-                            .joinToString(separator = "   ") { it.trim() },
-                        range = range,
-                        isTableRow = true
-                    )
+                    line.startsWith(prefix = "|") -> {
+                        DocumentBlock(
+                            text = line
+                                .trim('|')
+                                .split(" | ")
+                                .joinToString(separator = "   ") { it.trim() },
+                            range = range,
+                            isTableRow = true
+                        )
+                    }
 
-                    else -> DocumentBlock(
-                        text = line,
-                        range = range
-                    )
+                    else -> {
+                        DocumentBlock(text = line, range = range)
+                    }
                 }
             }
 

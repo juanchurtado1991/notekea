@@ -35,10 +35,7 @@ class DigestTool(
         "the names of long notes or documents and a question; you get what each says about it, read to its end."
 
     override val arguments = listOf(
-        ToolArgument(
-            name = NOTES,
-            isList = true
-        ),
+        ToolArgument(name = NOTES, isList = true),
         ToolArgument(name = QUESTION)
     )
 
@@ -57,19 +54,13 @@ class DigestTool(
         context: ToolContext
     ): String = "${targetOf(call = call, context = context)}: ${call.text(name = QUESTION)}"
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val question = call.text(name = QUESTION).ifEmpty { context.task }
         val names = call.list(name = NOTES).take(n = MAX_NOTES)
         if (names.isEmpty()) return ToolResult(forModel = "digest: name the notes to read.")
 
         val opened = names.map { name ->
-            name to opener.open(
-                name = name,
-                context = context
-            )
+            name to opener.open(name = name, context = context)
         }
 
         val parts = (MAX_PARTS / names.size).coerceAtLeast(minimumValue = 1)
@@ -77,14 +68,8 @@ class DigestTool(
         val digests = opened.map { (name, note) ->
             when {
                 note == null -> "digest \"$name\": no note of that name."
-
                 note.read.text.isBlank() -> "digest \"${note.shown}\": it holds no text."
-
-                else -> digestOf(
-                    note = note,
-                    question = question,
-                    parts = parts
-                )
+                else -> digestOf(note = note, question = question, parts = parts)
             }
         }
 
@@ -101,29 +86,19 @@ class DigestTool(
         val said = all
             .take(n = parts)
             .map { part ->
-                async {
-                    saidOf(
-                        note = note,
-                        question = question,
-                        part = part
-                    )
-                }
+                async { saidOf(note = note, question = question, part = part) }
             }
             .awaitAll()
 
         val read = said.filterNotNull()
 
         val failed = (said.size - read.size)
-            .takeIf {
-                it > 0
-            }
+            .takeIf { it > 0 }
             ?.let { "\n($it of its parts could not be read, as the model failed: digest it again.)" }
             .orEmpty()
 
         val unread = (all.size - parts)
-            .takeIf {
-                it > 0
-            }
+            .takeIf { it > 0 }
             ?.let { "\n(Its last $it parts were not read: digest it alone to read them.)" }
             .orEmpty()
 
@@ -133,23 +108,12 @@ class DigestTool(
 
     // What a part says; null when the model failed on it. The code review of 2026-11-22: the failure
     // was not caught, and one part that failed ended the whole turn.
-    private suspend fun saidOf(
-        note: OpenedNote,
-        question: String,
-        part: String
-    ): String? {
+    private suspend fun saidOf(note: OpenedNote, question: String, part: String): String? {
         val text = try {
             ReplyText.of(
                 llmEngine = llmEngine,
-                messages = WritePrompt.digest(
-                    request = question,
-                    name = note.shown,
-                    text = part
-                ),
-                options = GenerationOptions(
-                    maxTokens = DIGEST_TOKENS,
-                    temperature = TEMPERATURE
-                )
+                messages = WritePrompt.digest(request = question, name = note.shown, text = part),
+                options = GenerationOptions(maxTokens = DIGEST_TOKENS, temperature = TEMPERATURE)
             )
         } catch (_: LlmException) {
             return null

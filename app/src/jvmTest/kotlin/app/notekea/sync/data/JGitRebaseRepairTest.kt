@@ -38,38 +38,23 @@ class JGitRebaseRepairTest : TwoComputers(name = "notekea-rebase-repair") {
      */
     private fun leftHalfWayInARebase() = runBlocking {
         listOf("Plan.md", "Ideas.md", "Shared.md").forEach {
-            laptop.write(
-                path = it,
-                text = "# $it\n"
-            )
+            laptop.write(path = it, text = "# $it\n")
         }
 
         connect(vault = laptop)
         connect(vault = desktop)
 
-        laptop.write(
-            path = "Plan.md",
-            text = LAPTOP_PLAN
-        )
+        laptop.write(path = "Plan.md", text = LAPTOP_PLAN)
 
         commit(vault = laptop)
 
-        git.push(
-            vaultPath = laptop.path,
-            token = null
-        )
+        git.push(vaultPath = laptop.path, token = null)
 
-        desktop.write(
-            path = "Plan.md",
-            text = DESKTOP_PLAN
-        )
+        desktop.write(path = "Plan.md", text = DESKTOP_PLAN)
 
         commit(vault = desktop)
 
-        desktop.write(
-            path = "Later.md",
-            text = LATER
-        )
+        desktop.write(path = "Later.md", text = LATER)
 
         commit(vault = desktop)
 
@@ -82,25 +67,15 @@ class JGitRebaseRepairTest : TwoComputers(name = "notekea-rebase-repair") {
                 .call()
         }
 
-        desktop.write(
-            path = "Ideas.md",
-            text = AFTER_CRASH
-        )
+        desktop.write(path = "Ideas.md", text = AFTER_CRASH)
     }
 
     private suspend fun connect(vault: File) {
-        git.connect(
-            vaultPath = vault.path,
-            remoteUrl = url,
-            token = null
-        )
+        git.connect(vaultPath = vault.path, remoteUrl = url, token = null)
     }
 
     private suspend fun commit(vault: File) {
-        git.commitAll(
-            vaultPath = vault.path,
-            message = "work"
-        )
+        git.commitAll(vaultPath = vault.path, message = "work")
     }
 
     @Test
@@ -121,10 +96,7 @@ class JGitRebaseRepairTest : TwoComputers(name = "notekea-rebase-repair") {
         runBlocking {
             leftHalfWayInARebase()
 
-            git.repair(
-                vaultPath = desktop.path,
-                choice = RepairChoice.TAKE_REMOTE
-            )
+            git.repair(vaultPath = desktop.path, choice = RepairChoice.TAKE_REMOTE)
 
             val trash = trashed()
 
@@ -155,18 +127,11 @@ class JGitRebaseRepairTest : TwoComputers(name = "notekea-rebase-repair") {
         runBlocking {
             leftHalfWayInARebase()
 
-            desktop.write(
-                path = "Plan (conflict).md",
-                text = DESKTOP_PLAN
-            )
+            desktop.write(path = "Plan (conflict).md", text = DESKTOP_PLAN)
 
             val head = Git.open(desktop).use { it.repository.resolve("HEAD") }
 
-            val connected = git.connect(
-                vaultPath = desktop.path,
-                remoteUrl = url,
-                token = null
-            )
+            val connected = git.connect(vaultPath = desktop.path, remoteUrl = url, token = null)
 
             val resolved = git.resolve(
                 vaultPath = desktop.path,

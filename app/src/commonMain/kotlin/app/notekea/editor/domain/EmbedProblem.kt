@@ -6,11 +6,7 @@ package app.notekea.editor.domain
  * included ([CIRCULAR]), or it is deeper than [MAX_EMBED_DEPTH] notes ([TOO_DEEP]).
  */
 enum class EmbedProblem {
-    MISSING_NOTE,
-    UNREADABLE_NOTE,
-    MISSING_SECTION,
-    CIRCULAR,
-    TOO_DEEP;
+    MISSING_NOTE, UNREADABLE_NOTE, MISSING_SECTION, CIRCULAR, TOO_DEEP;
 
     companion object {
         /** How many notes deep embeds are shown: a note, the notes it embeds, and theirs. */

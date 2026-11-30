@@ -64,14 +64,8 @@ private val TABLE_ACTIONS: List<List<Triple<TableAction, ImageVector, StringReso
 
 /** The bar over the table the cursor is in: rows and columns added from its cell or deleted, its column aligned. */
 @Composable
-internal fun TableBar(
-    onIntent: (EditorIntent) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+internal fun TableBar(onIntent: (EditorIntent) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         TABLE_ACTIONS.forEachIndexed { index, group ->
             if (index > 0) Spacer(modifier = Modifier.width(width = NotekeaDimensions.SpacingS))
 
@@ -88,10 +82,7 @@ internal fun TableBar(
 
 /** The bar's actions on a right click anywhere in the table ([content]); the keyboard stays in the cell. */
 @Composable
-internal fun TableMenuArea(
-    onIntent: (EditorIntent) -> Unit,
-    content: @Composable () -> Unit
-) {
+internal fun TableMenuArea(onIntent: (EditorIntent) -> Unit, content: @Composable () -> Unit) {
     NotekeaContextMenuArea(
         menu = {
             TABLE_ACTIONS.mapIndexed { index, group ->
@@ -113,17 +104,13 @@ internal fun TableMenuArea(
 @Preview
 @Composable
 private fun TableBarPreview() {
-    NotekeaPreviewThemes {
-        TableBar(onIntent = {})
-    }
+    NotekeaPreviewThemes { TableBar(onIntent = {}) }
 }
 
 @Preview
 @Composable
 private fun TableMenuAreaPreview() {
     NotekeaPreviewThemes {
-        TableMenuArea(onIntent = {}) {
-            TableBar(onIntent = {})
-        }
+        TableMenuArea(onIntent = {}) { TableBar(onIntent = {}) }
     }
 }

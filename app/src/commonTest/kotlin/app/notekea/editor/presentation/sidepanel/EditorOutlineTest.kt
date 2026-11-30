@@ -30,15 +30,8 @@ class EditorOutlineTest : ViewModelTestBase() {
 
     @BeforeTest
     fun setUp() {
-        putOnDisk(
-            path = AREPAS,
-            text = "---\ntags: [recipe]\n---\n# Arepas\n\n## Dough\nMix.\n"
-        )
-
-        putOnDisk(
-            path = PLAIN,
-            text = "No headings here.\n"
-        )
+        putOnDisk(path = AREPAS, text = "---\ntags: [recipe]\n---\n# Arepas\n\n## Dough\nMix.\n")
+        putOnDisk(path = PLAIN, text = "No headings here.\n")
     }
 
     @Test
@@ -48,29 +41,15 @@ class EditorOutlineTest : ViewModelTestBase() {
             val opened = viewModel.state.value.outline
             type(text = "# Arepas\n\n## Dough\nMix.\n### Rest\n")
 
-            val typed = viewModel
-                .state
-                .value
-                .outline
-                .map { it.text }
+            val typed = viewModel.state.value.outline.map { it.text }
 
             open(path = PLAIN)
 
             assertEquals(
                 expected = Triple(
                     listOf(
-                        OutlineHeading(
-                            level = 1,
-                            text = "Arepas",
-                            offset = 0,
-                            depth = 0
-                        ),
-                        OutlineHeading(
-                            level = 2,
-                            text = "Dough",
-                            offset = 10,
-                            depth = 1
-                        )
+                        OutlineHeading(level = 1, text = "Arepas", offset = 0, depth = 0),
+                        OutlineHeading(level = 2, text = "Dough", offset = 10, depth = 1)
                     ),
                     listOf("Arepas", "Dough", "Rest"),
                     emptyList()
@@ -135,14 +114,8 @@ class EditorOutlineTest : ViewModelTestBase() {
             assertEquals(
                 expected = Triple(
                     TextRange(index = 0),
-                    TextRange(
-                        start = 10,
-                        end = 18
-                    ),
-                    TextRange(
-                        start = 2,
-                        end = 8
-                    )
+                    TextRange(start = 10, end = 18),
+                    TextRange(start = 2, end = 8)
                 ),
                 actual = Triple(waiting, opened, viewModel.buffer.selection)
             )
@@ -176,10 +149,7 @@ class EditorOutlineTest : ViewModelTestBase() {
 
             assertEquals(
                 expected = listOf<Any?>(
-                    TextRange(
-                        start = 2,
-                        end = 8
-                    ),
+                    TextRange(start = 2, end = 8),
                     2..7,
                     emptyList<EditorEffect>(),
                     null,
@@ -199,22 +169,14 @@ class EditorOutlineTest : ViewModelTestBase() {
     fun `going back to a note puts the cursor where it was left`() = runOutlineTest {
         open(path = AREPAS)
 
-        viewModel.buffer.edit {
-            selection = TextRange(
-                start = 2,
-                end = 8
-            )
-        }
+        viewModel.buffer.edit { selection = TextRange(start = 2, end = 8) }
 
         open(path = PLAIN)
         val plain = viewModel.buffer.selection
         open(path = AREPAS)
 
         assertEquals(
-            expected = TextRange(index = 0) to TextRange(
-                start = 2,
-                end = 8
-            ),
+            expected = TextRange(index = 0) to TextRange(start = 2, end = 8),
             actual = plain to viewModel.buffer.selection
         )
     }
@@ -247,14 +209,7 @@ class EditorOutlineTest : ViewModelTestBase() {
     }
 
     private fun TestScope.type(text: String) {
-        viewModel.buffer.edit {
-            replace(
-                start = 0,
-                end = length,
-                text = text
-            )
-        }
-
+        viewModel.buffer.edit { replace(start = 0, end = length, text = text) }
         settle()
     }
 
@@ -271,10 +226,7 @@ class EditorOutlineTest : ViewModelTestBase() {
         runCurrent()
     }
 
-    private fun putOnDisk(
-        path: RelativePath,
-        text: String
-    ) {
+    private fun putOnDisk(path: RelativePath, text: String) {
         fixture.store.texts[path] = text
         fixture.scanner.addNote(file = file(path = path.value))
         fixture.operations.existing += path

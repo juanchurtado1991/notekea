@@ -26,12 +26,7 @@ class ListEditingTest {
                 "> [!tip] Tip|",
                 "> - Flour|",
                 "- Corn|flour"
-            ).map {
-                apply(
-                    marked = it,
-                    action = ListAction.NEW_ITEM
-                )
-            }
+            ).map { apply(marked = it, action = ListAction.NEW_ITEM) }
         )
     }
 
@@ -45,12 +40,7 @@ class ListEditingTest {
                 "Plain text|",
                 "|- Flour",
                 "```\n- inside code|\n```"
-            ).map {
-                applyOrNull(
-                    marked = it,
-                    action = ListAction.NEW_ITEM
-                )
-            }
+            ).map { applyOrNull(marked = it, action = ListAction.NEW_ITEM) }
         )
     }
 
@@ -65,26 +55,11 @@ class ListEditingTest {
                 "- Cook\n  - Arepas\n  - Soak|"
             ),
             actual = listOf(
-                apply(
-                    marked = "- Cook\n- Arepas|",
-                    action = ListAction.INDENT
-                ),
-                apply(
-                    marked = "1. Cook\n1. Arepas|",
-                    action = ListAction.INDENT
-                ),
-                apply(
-                    marked = "- [ ] Cook\n- [ ] Arepas|",
-                    action = ListAction.INDENT
-                ),
-                apply(
-                    marked = "- Cook\n  - Arepas|",
-                    action = ListAction.OUTDENT
-                ),
-                apply(
-                    marked = "- Cook\n  - Arepas\n    - Soak|",
-                    action = ListAction.OUTDENT
-                )
+                apply(marked = "- Cook\n- Arepas|", action = ListAction.INDENT),
+                apply(marked = "1. Cook\n1. Arepas|", action = ListAction.INDENT),
+                apply(marked = "- [ ] Cook\n- [ ] Arepas|", action = ListAction.INDENT),
+                apply(marked = "- Cook\n  - Arepas|", action = ListAction.OUTDENT),
+                apply(marked = "- Cook\n  - Arepas\n    - Soak|", action = ListAction.OUTDENT)
             )
         )
     }
@@ -94,18 +69,9 @@ class ListEditingTest {
         assertEquals(
             expected = listOf<String?>("- Cook\n  - [Arepas\n  - Pasta]", "- First|", null),
             actual = listOf(
-                applyOrNull(
-                    marked = "- Cook\n- [Arepas\n- Pasta]",
-                    action = ListAction.INDENT
-                ),
-                applyOrNull(
-                    marked = "- First|",
-                    action = ListAction.INDENT
-                ),
-                applyOrNull(
-                    marked = "Plain|",
-                    action = ListAction.INDENT
-                )
+                applyOrNull(marked = "- Cook\n- [Arepas\n- Pasta]", action = ListAction.INDENT),
+                applyOrNull(marked = "- First|", action = ListAction.INDENT),
+                applyOrNull(marked = "Plain|", action = ListAction.INDENT)
             )
         )
     }
@@ -115,26 +81,11 @@ class ListEditingTest {
         assertEquals(
             expected = listOf<String?>("|Flour", "  |", "> |", null, null),
             actual = listOf(
-                applyOrNull(
-                    marked = "- [ ] |Flour",
-                    action = ListAction.REMOVE_MARKER
-                ),
-                applyOrNull(
-                    marked = "  1. |",
-                    action = ListAction.REMOVE_MARKER
-                ),
-                applyOrNull(
-                    marked = "> - |",
-                    action = ListAction.REMOVE_MARKER
-                ),
-                applyOrNull(
-                    marked = "- Fl|our",
-                    action = ListAction.REMOVE_MARKER
-                ),
-                applyOrNull(
-                    marked = "> |quote",
-                    action = ListAction.REMOVE_MARKER
-                )
+                applyOrNull(marked = "- [ ] |Flour", action = ListAction.REMOVE_MARKER),
+                applyOrNull(marked = "  1. |", action = ListAction.REMOVE_MARKER),
+                applyOrNull(marked = "> - |", action = ListAction.REMOVE_MARKER),
+                applyOrNull(marked = "- Fl|our", action = ListAction.REMOVE_MARKER),
+                applyOrNull(marked = "> |quote", action = ListAction.REMOVE_MARKER)
             )
         )
     }
@@ -144,14 +95,8 @@ class ListEditingTest {
         assertEquals(
             expected = listOf(null, "````\n```\n````\n- a\n- |"),
             actual = listOf(
-                applyOrNull(
-                    marked = "````\n```\n- a|\n````",
-                    action = ListAction.NEW_ITEM
-                ),
-                applyOrNull(
-                    marked = "````\n```\n````\n- a|",
-                    action = ListAction.NEW_ITEM
-                )
+                applyOrNull(marked = "````\n```\n- a|\n````", action = ListAction.NEW_ITEM),
+                applyOrNull(marked = "````\n```\n````\n- a|", action = ListAction.NEW_ITEM)
             )
         )
     }
@@ -169,34 +114,13 @@ class ListEditingTest {
                 "> - a\n>   - b\n>   - c|"
             ),
             actual = listOf(
-                apply(
-                    marked = "> - a\n> - b|",
-                    action = ListAction.INDENT
-                ),
-                apply(
-                    marked = "> [!tip] Tip\n> - a\n> - b|",
-                    action = ListAction.INDENT
-                ),
-                apply(
-                    marked = "> > 1. a\n> > 1. b|",
-                    action = ListAction.INDENT
-                ),
-                apply(
-                    marked = ">- a\n>- b|",
-                    action = ListAction.INDENT
-                ),
-                apply(
-                    marked = "  > - a\n  > - b|",
-                    action = ListAction.INDENT
-                ),
-                apply(
-                    marked = "> - a\n>   - b|",
-                    action = ListAction.OUTDENT
-                ),
-                apply(
-                    marked = "> - a\n>   - b\n>     - c|",
-                    action = ListAction.OUTDENT
-                )
+                apply(marked = "> - a\n> - b|", action = ListAction.INDENT),
+                apply(marked = "> [!tip] Tip\n> - a\n> - b|", action = ListAction.INDENT),
+                apply(marked = "> > 1. a\n> > 1. b|", action = ListAction.INDENT),
+                apply(marked = ">- a\n>- b|", action = ListAction.INDENT),
+                apply(marked = "  > - a\n  > - b|", action = ListAction.INDENT),
+                apply(marked = "> - a\n>   - b|", action = ListAction.OUTDENT),
+                apply(marked = "> - a\n>   - b\n>     - c|", action = ListAction.OUTDENT)
             )
         )
     }
@@ -206,14 +130,8 @@ class ListEditingTest {
         assertEquals(
             expected = listOf("> - a\n>   - b\n>   - |", "> - a\n>   |"),
             actual = listOf(
-                apply(
-                    marked = "> - a\n>   - b|",
-                    action = ListAction.NEW_ITEM
-                ),
-                apply(
-                    marked = "> - a\n>   - |",
-                    action = ListAction.REMOVE_MARKER
-                )
+                apply(marked = "> - a\n>   - b|", action = ListAction.NEW_ITEM),
+                apply(marked = "> - a\n>   - |", action = ListAction.REMOVE_MARKER)
             )
         )
     }
@@ -221,19 +139,13 @@ class ListEditingTest {
     private fun apply(
         marked: String,
         action: ListAction
-    ): String = applyOrNull(
-        marked = marked,
-        action = action
-    ) ?: error("No edit for $marked")
+    ): String = applyOrNull(marked = marked, action = action) ?: error("No edit for $marked")
 
     /**
      * The text after [action] on [marked], where `|` is the cursor or `[` … `]` the selection, written back the same
      * way; null when the key keeps its usual meaning.
      */
-    private fun applyOrNull(
-        marked: String,
-        action: ListAction
-    ): String? {
+    private fun applyOrNull(marked: String, action: ListAction): String? {
         val (text, start, end) = unmark(marked = marked)
 
         val edit = editing.edit(
@@ -250,16 +162,10 @@ class ListEditingTest {
         )
 
         return if (edit.selectionStart == edit.selectionEnd) {
-            result.substring(
-                startIndex = 0,
-                endIndex = edit.selectionStart
-            ) + "|" +
+            result.substring(startIndex = 0, endIndex = edit.selectionStart) + "|" +
                 result.substring(startIndex = edit.selectionStart)
         } else {
-            result.substring(
-                startIndex = 0,
-                endIndex = edit.selectionStart
-            ) + "[" +
+            result.substring(startIndex = 0, endIndex = edit.selectionStart) + "[" +
                 result.substring(
                     startIndex = edit.selectionStart,
                     endIndex = edit.selectionEnd

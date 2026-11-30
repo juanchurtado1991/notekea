@@ -21,18 +21,11 @@ class TemplatePickerContentTest {
     @Test
     fun `clicking a template chooses it, and create asks for the folder with its example`() {
         val rows = listOf("Meeting notes", "Weekly review").map {
-            TemplatePickerRow(
-                path = RelativePath(value = "Templates/$it.md"),
-                name = it
-            )
+            TemplatePickerRow(path = RelativePath(value = "Templates/$it.md"), name = it)
         }
 
         val listed = clicks(
-            state = TemplatePickerState(
-                isOpen = true,
-                rows = rows,
-                hasTemplates = true
-            ),
+            state = TemplatePickerState(isOpen = true, rows = rows, hasTemplates = true),
             act = {
                 pressAt(position = FIRST)
                 pressAt(position = SECOND)
@@ -40,10 +33,7 @@ class TemplatePickerContentTest {
         )
 
         val created = clicks(
-            state = TemplatePickerState(
-                isOpen = true,
-                hasFolder = false
-            ),
+            state = TemplatePickerState(isOpen = true, hasFolder = false),
             // Create by its word, wherever the layout puts the button.
             act = {
                 clickText(text = CREATE) { render(nanoTime = SETTLE_FRAMES * FRAME_NANOS) }
@@ -88,7 +78,6 @@ class TemplatePickerContentTest {
                 }
             }.use { scene ->
                 repeat(times = SETTLE_FRAMES) { scene.render(nanoTime = it * FRAME_NANOS) }
-
                 scene.act()
             }
         }
@@ -97,16 +86,8 @@ class TemplatePickerContentTest {
     }
 
     private fun ImageComposeScene.pressAt(position: Offset) {
-        sendPointerEvent(
-            eventType = PointerEventType.Press,
-            position = position
-        )
-
-        sendPointerEvent(
-            eventType = PointerEventType.Release,
-            position = position
-        )
-
+        sendPointerEvent(eventType = PointerEventType.Press, position = position)
+        sendPointerEvent(eventType = PointerEventType.Release, position = position)
         render(nanoTime = SETTLE_FRAMES * FRAME_NANOS)
     }
 
@@ -117,13 +98,7 @@ class TemplatePickerContentTest {
         private const val WINDOW_HEIGHT = 640
         private const val WINDOW_WIDTH = 1200
         private const val CREATE = "Create"
-        private val FIRST = Offset(
-            x = 600f,
-            y = 227f
-        )
-        private val SECOND = Offset(
-            x = 600f,
-            y = 287f
-        )
+        private val FIRST = Offset(x = 600f, y = 227f)
+        private val SECOND = Offset(x = 600f, y = 287f)
     }
 }

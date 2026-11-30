@@ -8,7 +8,6 @@ plugins {
 
 kotlin {
     explicitApi()
-
     compilerOptions { optIn.add("androidx.compose.ui.test.ExperimentalTestApi") }
 }
 
@@ -22,7 +21,6 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.kotlinx.coroutines.swing)
     compileOnly(libs.junit.jupiter)
-
     testImplementation(compose.desktop.currentOs)
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.kotlin.test)

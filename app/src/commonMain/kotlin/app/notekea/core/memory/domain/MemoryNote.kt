@@ -15,10 +15,7 @@ object MemoryNote {
         .lines()
         .map { it.trim() }
         .fold(
-            initial = Read(
-                section = MemorySection.OTHER,
-                lines = emptyList()
-            )
+            initial = Read(section = MemorySection.OTHER, lines = emptyList())
         ) { read, line ->
             val heading = MemorySection.ofHeadingLine(line = line)
 
@@ -29,12 +26,7 @@ object MemoryNote {
                     .matchEntire(input = line)
                     ?.groupValues
                     ?.get(1)
-                    ?.let {
-                        lineOf(
-                            section = read.section,
-                            written = it
-                        )
-                    }
+                    ?.let { lineOf(section = read.section, written = it) }
 
                 read.copy(lines = read.lines + listOfNotNull(kept))
             }
@@ -50,18 +42,10 @@ object MemoryNote {
     /** Whether [text] asks for leave to act rather than saying what something means or how it is liked. */
     fun isPermission(text: String): Boolean = PERMISSION.containsMatchIn(input = text)
 
-    private fun lineOf(
-        section: MemorySection,
-        written: String
-    ): MemoryLine? {
+    private fun lineOf(section: MemorySection, written: String): MemoryLine? {
         val origin = ORIGIN.find(input = written)
 
-        val text = written
-            .replace(
-                regex = ORIGIN,
-                replacement = ""
-            )
-            .trim()
+        val text = written.replace(regex = ORIGIN, replacement = "").trim()
 
         val isRead = text.isNotEmpty() && !isPermission(text = text)
         if (!isRead) return null
@@ -69,10 +53,7 @@ object MemoryNote {
         return MemoryLine(
             section = section,
             text = text,
-            origin = origin
-                ?.groupValues
-                ?.get(1)
-                ?.trim()
+            origin = origin?.groupValues?.get(1)?.trim()
         )
     }
 

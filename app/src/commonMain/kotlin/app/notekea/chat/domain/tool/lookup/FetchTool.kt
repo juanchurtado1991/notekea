@@ -24,23 +24,14 @@ class FetchTool(private val pageReader: PageReader) : ChatTool {
     override val arguments = listOf(ToolArgument(name = URL))
     override val effect = ToolEffect.READS
 
-    override fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = call.text(name = URL)
+    override fun targetOf(call: ToolCall, context: ToolContext): String = call.text(name = URL)
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val asked = call.text(name = URL)
 
         // Only an address the task writes whole (not a piece of one, such as its site's root), or a page a web search
         // found on a trusted site (docs/agent-web.md, #144); one the model cut at its query is read whole.
-        val url = allowedOf(
-            asked = asked,
-            context = context
-        ) ?: return ToolResult(
+        val url = allowedOf(asked = asked, context = context) ?: return ToolResult(
             forModel = "fetch \"$asked\": refused, the task does not write this address and it is not a trusted " +
                 "page the search found."
         )
@@ -52,22 +43,23 @@ class FetchTool(private val pageReader: PageReader) : ChatTool {
         context.web.read(url = url)
 
         return when (val page = pageReader.read(url = url)) {
-            is Outcome.Success -> ToolResult(
-                forModel = "fetch \"$url\":\n${page.value.take(n = PAGE_CHARS)}",
-                origin = ToolOrigin.UNTRUSTED
-            )
+            is Outcome.Success -> {
+                ToolResult(
+                    forModel = "fetch \"$url\":\n${page.value.take(n = PAGE_CHARS)}",
+                    origin = ToolOrigin.UNTRUSTED
+                )
+            }
 
-            is Outcome.Failure -> ToolResult(
-                forModel = "fetch \"$url\": could not be read (${page.error.name.lowercase()})."
-            )
+            is Outcome.Failure -> {
+                ToolResult(
+                    forModel = "fetch \"$url\": could not be read (${page.error.name.lowercase()})."
+                )
+            }
         }
     }
 
     // The address allowed that [asked] is: itself, or the one allowed address it is cut from at a "?", "&" or "#".
-    private fun allowedOf(
-        asked: String,
-        context: ToolContext
-    ): String? {
+    private fun allowedOf(asked: String, context: ToolContext): String? {
         val allowed = UrlsNamed.writtenIn(text = context.task) + context.web.readable
         if (asked in allowed) return asked
 

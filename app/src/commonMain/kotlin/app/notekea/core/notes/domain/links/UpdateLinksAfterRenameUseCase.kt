@@ -29,10 +29,7 @@ class UpdateLinksAfterRenameUseCase(
         return if (rewrites.isEmpty()) {
             null
         } else {
-            applyLinkUpdates(
-                vaultPath = vaultPath,
-                rewrites = rewrites
-            )
+            applyLinkUpdates(vaultPath = vaultPath, rewrites = rewrites)
         }
     }
 }

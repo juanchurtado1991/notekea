@@ -27,10 +27,7 @@ class FillTemplateUseCase(
         template: RelativePath,
         title: String
     ): Outcome<NoteDocument, NotesError> {
-        val text = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = template
-        )
+        val text = noteContentStore.read(vaultPath = vaultPath, path = template)
             ?: return Outcome.Failure(error = NotesError.EntryMissing(path = template.value))
 
         val settings =

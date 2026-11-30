@@ -69,20 +69,12 @@ class FrontmatterPatchTest {
                 PropertyValue.Text(text = "#tag"),
                 PropertyValue.Text(text = "in progress"),
                 PropertyValue.Date(
-                    date = CalendarDate(
-                        year = 2026,
-                        month = 10,
-                        day = 27
-                    )
+                    date = CalendarDate(year = 2026, month = 10, day = 27)
                 ),
                 PropertyValue.Number(text = "7")
             ).map {
                 patch
-                    .set(
-                        header = plain,
-                        key = "status",
-                        value = it
-                    )
+                    .set(header = plain, key = "status", value = it)
                     .lines()[1]
                     .removePrefix("status: ")
             }
@@ -103,11 +95,7 @@ class FrontmatterPatchTest {
             value = PropertyValue.Items(items = listOf("work"))
         )
 
-        val renamed = patch.rename(
-            header = more,
-            from = "status",
-            to = "state"
-        )
+        val renamed = patch.rename(header = more, from = "status", to = "state")
 
         assertEquals(
             expected = listOf(
@@ -121,15 +109,9 @@ class FrontmatterPatchTest {
                 added,
                 more,
                 renamed,
+                patch.remove(header = renamed, key = "state"),
                 patch.remove(
-                    header = renamed,
-                    key = "state"
-                ),
-                patch.remove(
-                    header = patch.remove(
-                        header = renamed,
-                        key = "state"
-                    ),
+                    header = patch.remove(header = renamed, key = "state"),
                     key = "tags"
                 )
             )
@@ -211,13 +193,7 @@ class FrontmatterPatchTest {
 
         assertEquals(
             expected = listOf(written, written),
-            actual = properties.map {
-                patch.set(
-                    header = written,
-                    key = it.key,
-                    value = it.value
-                )
-            }
+            actual = properties.map { patch.set(header = written, key = it.key, value = it.value) }
         )
     }
 }

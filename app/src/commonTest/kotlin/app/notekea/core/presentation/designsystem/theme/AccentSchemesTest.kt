@@ -13,14 +13,8 @@ class AccentSchemesTest {
             ColorTheme.entries.flatMap { theme ->
                 listOf(true, false).flatMap { dark ->
                     val scheme = ColorThemeSchemes
-                        .of(
-                            theme = theme,
-                            darkTheme = dark
-                        )
-                        .withAccent(
-                            accent = accent,
-                            darkTheme = dark
-                        )
+                        .of(theme = theme, darkTheme = dark)
+                        .withAccent(accent = accent, darkTheme = dark)
 
                     with(scheme) {
                         listOf(
@@ -31,18 +25,13 @@ class AccentSchemesTest {
                             "selected text" to contrastOf(onPrimaryContainer, primaryContainer)
                         )
                     }
-                        .filter { (_, ratio) ->
-                            ratio < WCAG_AA
-                        }
+                        .filter { (_, ratio) -> ratio < WCAG_AA }
                         .map { (name, ratio) -> "$theme ${if (dark) "dark" else "light"} $accent $name $ratio" }
                 }
             }
         }
 
-        assertEquals(
-            expected = emptyList(),
-            actual = failing
-        )
+        assertEquals(expected = emptyList(), actual = failing)
     }
 
     private companion object {

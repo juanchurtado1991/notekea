@@ -44,11 +44,7 @@ class AppearanceSettingsScreenTest {
         val kept = mutableListOf<Appearance>()
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     SettingsDialog(
                         platformConventions = PreviewPlatformConventions.linux,
@@ -65,23 +61,14 @@ class AppearanceSettingsScreenTest {
                 scene.clickText(text = "Forest") { clock.settle(scene = scene) }
                 kept += store.kept
 
-                focusCard(
-                    scene = scene,
-                    name = "Desert"
+                focusCard(scene = scene, name = "Desert")
+
+                scene.sendKeyEvent(
+                    event = KeyEvent(key = Key.Enter, type = KeyEventType.KeyDown)
                 )
 
                 scene.sendKeyEvent(
-                    event = KeyEvent(
-                        key = Key.Enter,
-                        type = KeyEventType.KeyDown
-                    )
-                )
-
-                scene.sendKeyEvent(
-                    event = KeyEvent(
-                        key = Key.Enter,
-                        type = KeyEventType.KeyUp
-                    )
+                    event = KeyEvent(key = Key.Enter, type = KeyEventType.KeyUp)
                 )
 
                 clock.settle(scene = scene)
@@ -95,29 +82,20 @@ class AppearanceSettingsScreenTest {
             expected = listOf(
                 Appearance(theme = ColorTheme.FOREST),
                 Appearance(theme = ColorTheme.DESERT),
-                Appearance(
-                    theme = ColorTheme.DESERT,
-                    mode = ThemeMode.DARK
-                )
+                Appearance(theme = ColorTheme.DESERT, mode = ThemeMode.DARK)
             ),
             actual = kept
         )
     }
 
     /** Gives the keyboard to the card of the theme [name], as Tab would. */
-    private fun focusCard(
-        scene: ImageComposeScene,
-        name: String
-    ) {
+    private fun focusCard(scene: ImageComposeScene, name: String) {
         val card = scene.nodes().first { node ->
             node.config.getOrNull(SemanticsProperties.Role) == Role.RadioButton &&
                 name in textsUnder(node = node)
         }
 
-        card
-            .config[SemanticsActions.RequestFocus]
-            .action
-            ?.invoke()
+        card.config[SemanticsActions.RequestFocus].action?.invoke()
 
         clock.settle(scene = scene)
     }

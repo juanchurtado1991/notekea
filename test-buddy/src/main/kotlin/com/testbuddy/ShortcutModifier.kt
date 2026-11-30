@@ -7,10 +7,7 @@ import androidx.compose.ui.input.key.Key
  * system's main one, Cmd on macOS and Ctrl elsewhere; [Ctrl] is Ctrl everywhere (Ctrl+Tab on macOS too).
  */
 public sealed class ShortcutModifier {
-    public operator fun plus(key: Key): Shortcut = Shortcut(
-        modifiers = listOf(this),
-        key = key
-    )
+    public operator fun plus(key: Key): Shortcut = Shortcut(modifiers = listOf(this), key = key)
 
     public operator fun plus(other: ShortcutModifier): Chord = Chord(
         modifiers = listOf(this, other)

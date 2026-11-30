@@ -14,10 +14,7 @@ object Countries {
         return NAMES
             .entries
             .mapNotNull { (name, code) ->
-                positionOf(
-                    name = name,
-                    words = words
-                )?.let {
+                positionOf(name = name, words = words)?.let {
                     it to code
                 }
             }
@@ -28,10 +25,7 @@ object Countries {
     // Where [name] starts in [words]. A name that is also a common word ("chile relleno", "una cuba de vino") only
     // counts after a preposition, as a place is said: "en Chile", "in the USA"; not after "de", which
     // a food takes as much ("salsa de chile").
-    private fun positionOf(
-        name: String,
-        words: String
-    ): Int? {
+    private fun positionOf(name: String, words: String): Int? {
         val escaped = Regex.escape(literal = name)
         val before = if (name in AMBIGUOUS) "(?:en|in|desde|from|a|to) (?:the )?" else ""
         val pattern = "(?<![a-z])$before$escaped(?![a-z])"

@@ -58,29 +58,19 @@ class ObsidianVaultSettingsWriter(
             fileSystem.createDirectories(dir = folder)
 
             val before = if (fileSystem.exists(path = file)) {
-                fileSystem
-                    .read(file = file) { readUtf8() }
+                fileSystem.read(file = file) { readUtf8() }
             } else {
                 ""
             }
 
-            val after = fields
-                .entries
-                .fold(initial = before) { json, (name, value) ->
-                    JsonFields.withText(
-                        json = json,
-                        name = name,
-                        value = value
-                    )
-                }
+            val after = fields.entries.fold(initial = before) { json, (name, value) ->
+                JsonFields.withText(json = json, name = name, value = value)
+            }
 
             // A crash half way never leaves Obsidian a cut file. The code review of 2026-11-22: a
             // move refused (Windows, while Obsidian reads the file) failed at once and left
             // `app.json.notekea-tmp` behind.
-            fileSystem.writeWhole(
-                file = file,
-                content = after
-            )
+            fileSystem.writeWhole(file = file, content = after)
 
             Outcome.Success(value = Unit)
         } catch (_: IOException) {

@@ -20,10 +20,7 @@ internal class CardsJudge(private val engine: LlmEngine) {
         val reply = ReplyText.of(
             llmEngine = engine,
             messages = listOf(
-                ChatMessage(
-                    role = ChatRole.SYSTEM,
-                    text = RULES
-                ),
+                ChatMessage(role = ChatRole.SYSTEM, text = RULES),
                 ChatMessage(
                     role = ChatRole.USER,
                     text = "Sentence: ${card.sentence}\nQuestion: ${card.question}\nAnswer: ${card.answer}"
@@ -58,14 +55,8 @@ internal class CardsJudge(private val engine: LlmEngine) {
         val reply = ReplyText.of(
             llmEngine = engine,
             messages = listOf(
-                ChatMessage(
-                    role = ChatRole.SYSTEM,
-                    text = WORTH
-                ),
-                ChatMessage(
-                    role = ChatRole.USER,
-                    text = listed
-                )
+                ChatMessage(role = ChatRole.SYSTEM, text = WORTH),
+                ChatMessage(role = ChatRole.USER, text = listed)
             ),
             options = GenerationOptions(
                 maxTokens = WORTH_TOKENS * ids.size + WORTH_TOKENS,
@@ -134,9 +125,7 @@ internal data class MadeCard(
     companion object {
         fun of(line: String): MadeCard? = line
             .split('\t')
-            .takeIf {
-                it.size == FIELDS
-            }
+            .takeIf { it.size == FIELDS }
             ?.let { MadeCard(it[0], it[1], it[2], it[3], it[4]) }
 
         private const val FIELDS = 5

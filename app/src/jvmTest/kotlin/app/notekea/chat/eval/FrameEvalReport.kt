@@ -5,29 +5,20 @@ package app.notekea.chat.eval
  * frame, and every miss and false alarm with its frame line and the frame's calls.
  */
 internal object FrameEvalReport {
-    fun of(
-        title: String,
-        verdicts: List<FrameVerdict>
-    ): String = buildString {
+    fun of(title: String, verdicts: List<FrameVerdict>): String = buildString {
         val asks = verdicts.count { it.mustAsk }
         val others = verdicts.size - asks
 
-        val misses = verdicts.count {
-            it.kind == FrameVerdict.Kind.MISS
-        }
+        val misses = verdicts.count { it.kind == FrameVerdict.Kind.MISS }
 
-        val alarms = verdicts.count {
-            it.kind == FrameVerdict.Kind.FALSE_ALARM
-        }
+        val alarms = verdicts.count { it.kind == FrameVerdict.Kind.FALSE_ALARM }
 
         append("# $title\n\n")
         append("$misses misses of $asks tasks that must ask (${percent(misses, asks)} %), ")
         append("$alarms false alarms of $others that must not (${percent(alarms, others)} %)\n\n")
 
         FrameVerdict.Kind.entries.forEach { kind ->
-            val of = verdicts.filter {
-                it.kind == kind
-            }
+            val of = verdicts.filter { it.kind == kind }
 
             val by = of
                 .groupingBy { reasonOf(verdict = it) }
@@ -56,11 +47,7 @@ internal object FrameEvalReport {
                 it.role == TracedCall.Role.FRAME || it.role == TracedCall.Role.ROUTE
             }
             .forEach {
-                val written = it.written.replace(
-                    oldValue = "\n",
-                    newValue = " "
-                )
-
+                val written = it.written.replace(oldValue = "\n", newValue = " ")
                 append("- ${it.role.name.lowercase()}: $written\n")
             }
     }
@@ -71,10 +58,7 @@ internal object FrameEvalReport {
         ?.name
         ?.lowercase() ?: "no frame"
 
-    private fun percent(
-        part: Int,
-        whole: Int
-    ): Int = if (whole == 0) 0 else part * PERCENT / whole
+    private fun percent(part: Int, whole: Int): Int = if (whole == 0) 0 else part * PERCENT / whole
 
     private const val PERCENT = 100
 }

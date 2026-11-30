@@ -82,10 +82,7 @@ object NotekeaSuite {
                     "una copia nueva, así que lo que cambiaste en un caso anterior ya no está."
             )
 
-            window(
-                width = WINDOW_WIDTH,
-                height = WINDOW_HEIGHT
-            )
+            window(width = WINDOW_WIDTH, height = WINDOW_HEIGHT)
 
             diagnostics { recentLog() }
 

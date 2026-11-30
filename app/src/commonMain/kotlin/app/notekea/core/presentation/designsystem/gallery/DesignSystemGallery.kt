@@ -42,11 +42,7 @@ fun DesignSystemGallery() {
 }
 
 @Composable
-private fun GalleryColumn(
-    title: String,
-    darkTheme: Boolean,
-    modifier: Modifier
-) {
+private fun GalleryColumn(title: String, darkTheme: Boolean, modifier: Modifier) {
     NotekeaTheme(darkTheme = darkTheme) {
         Surface(
             modifier = modifier.fillMaxHeight(),
@@ -58,11 +54,7 @@ private fun GalleryColumn(
                     .padding(all = NotekeaDimensions.SpacingXl),
                 verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)
             ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineMedium
-                )
-
+                Text(text = title, style = MaterialTheme.typography.headlineMedium)
                 NotekeaWordmark()
                 ButtonsSection()
                 InputsSection()
@@ -78,11 +70,7 @@ private fun GalleryColumn(
                 AttachmentsSection()
                 ChatSection()
                 StudySection()
-
-                Text(
-                    text = CODE_SAMPLE,
-                    style = LocalNotekeaCodeTextStyle.current
-                )
+                Text(text = CODE_SAMPLE, style = LocalNotekeaCodeTextStyle.current)
             }
         }
     }

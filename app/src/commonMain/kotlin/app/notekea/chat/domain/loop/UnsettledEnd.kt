@@ -12,11 +12,7 @@ import app.notekea.chat.domain.tool.work.AskUserTool
  */
 internal object UnsettledEnd {
     /** What the model is told when [call] ends without asking what the frame left open, else null. */
-    fun heldOf(
-        call: ToolCall,
-        state: TurnState,
-        tool: ChatTool?
-    ): String? {
+    fun heldOf(call: ToolCall, state: TurnState, tool: ChatTool?): String? {
         val isEnd = tool?.effect == ToolEffect.ENDS
         if (!isEnd || call.name == AskUserTool.NAME) return null
 
@@ -37,7 +33,6 @@ internal object UnsettledEnd {
     // Whether the proposal holds changes, every one of them to a note as a whole.
     private fun isOnNote(state: TurnState): Boolean {
         val changes = state.turn.work.changes
-
         return changes.isNotEmpty() && changes.all { it.kind.isOnNote }
     }
 

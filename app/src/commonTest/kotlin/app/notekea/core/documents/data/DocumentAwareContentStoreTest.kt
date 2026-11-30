@@ -25,10 +25,7 @@ class DocumentAwareContentStoreTest {
         }
     }
 
-    private val store = DocumentAwareContentStore(
-        notes = notes,
-        documents = documents
-    )
+    private val store = DocumentAwareContentStore(notes = notes, documents = documents)
 
     @Test
     fun `a note reads as stored, a document as its text, and a document is never written`() =
@@ -44,18 +41,9 @@ class DocumentAwareContentStoreTest {
             assertEquals(
                 expected = listOf<Any?>("# Plan\n", "## Page 1\n\nTrams climb.\n", null, true),
                 actual = listOf(
-                    store.read(
-                        vaultPath = VAULT,
-                        path = RelativePath(value = "Plan.md")
-                    ),
-                    store.read(
-                        vaultPath = VAULT,
-                        path = RelativePath(value = "Guide.pdf")
-                    ),
-                    store.read(
-                        vaultPath = VAULT,
-                        path = RelativePath(value = "Scan.pdf")
-                    ),
+                    store.read(vaultPath = VAULT, path = RelativePath(value = "Plan.md")),
+                    store.read(vaultPath = VAULT, path = RelativePath(value = "Guide.pdf")),
+                    store.read(vaultPath = VAULT, path = RelativePath(value = "Scan.pdf")),
                     written is Outcome.Failure
                 )
             )

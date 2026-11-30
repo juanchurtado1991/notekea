@@ -10,7 +10,6 @@ object CaseApps {
 
     fun register(app: CaseApp): QuitRequest {
         apps[app.vaults] = app
-
         return QuitRequest().also { quits[app] = it }
     }
 
@@ -24,13 +23,9 @@ object CaseApps {
     }
 
     /** Asks the Notekea on [vaults] to quit, run [whileClosed] and start again, and returns the one that quits. */
-    fun quit(
-        vaults: Path,
-        whileClosed: () -> Unit
-    ): CaseApp {
+    fun quit(vaults: Path, whileClosed: () -> Unit): CaseApp {
         val app = of(vaults = vaults)
         requireNotNull(quits[app]).request(whileClosed = whileClosed)
-
         return app
     }
 }

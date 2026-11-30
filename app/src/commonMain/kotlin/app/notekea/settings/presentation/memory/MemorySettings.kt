@@ -101,10 +101,7 @@ internal fun MemorySettings(
         val failed = stringResource(resource = Res.string.settings_memory_failed)
 
         if (state.hasFailed) {
-            NotekeaMutedText(
-                text = failed,
-                style = MaterialTheme.typography.bodyMedium
-            )
+            NotekeaMutedText(text = failed, style = MaterialTheme.typography.bodyMedium)
         }
 
         About(state, onIntent)
@@ -159,16 +156,10 @@ private fun Switch(
 
 // The simple fields, each a line of the memory the chat reads at every turn.
 @Composable
-private fun About(
-    state: MemorySettingsState,
-    onIntent: (MemorySettingsIntent) -> Unit
-) {
+private fun About(state: MemorySettingsState, onIntent: (MemorySettingsIntent) -> Unit) {
     val change = { field: MemoryField, value: String ->
         onIntent(
-            MemorySettingsIntent.OnFieldChange(
-                field = field,
-                value = value
-            )
+            MemorySettingsIntent.OnFieldChange(field = field, value = value)
         )
     }
 
@@ -205,10 +196,7 @@ private fun FieldRow(
 }
 
 @Composable
-private fun NewNotesRow(
-    state: MemorySettingsState,
-    onChoose: (String) -> Unit
-) {
+private fun NewNotesRow(state: MemorySettingsState, onChoose: (String) -> Unit) {
     val label = stringResource(resource = Res.string.settings_memory_new_notes)
     val root = stringResource(resource = Res.string.settings_folder_root)
     val current = state.valueOf(field = MemoryField.NEW_NOTES)
@@ -231,10 +219,7 @@ private fun NewNotesRow(
 
 // What the chat learnt, a row a line with where it came from; empty, what it can learn.
 @Composable
-private fun Learnt(
-    lines: List<MemoryLine>,
-    onIntent: (MemorySettingsIntent) -> Unit
-) {
+private fun Learnt(lines: List<MemoryLine>, onIntent: (MemorySettingsIntent) -> Unit) {
     val header = stringResource(resource = Res.string.settings_memory_learnt)
     val footnote = stringResource(resource = Res.string.settings_memory_where)
 
@@ -266,10 +251,7 @@ private fun Learnt(
 }
 
 @Composable
-private fun LearntRow(
-    line: MemoryLine,
-    onForget: () -> Unit
-) {
+private fun LearntRow(line: MemoryLine, onForget: () -> Unit) {
     val forget = stringResource(resource = Res.string.settings_memory_forget)
     val interaction = remember { MutableInteractionSource() }
     val isHovered by interaction.collectIsHoveredAsState()
@@ -277,18 +259,12 @@ private fun LearntRow(
     NotekeaContextMenuArea(
         sections = listOf(
             listOf(
-                NotekeaMenuItem(
-                    label = forget,
-                    onClick = onForget,
-                    icon = NotekeaIcons.Delete
-                )
+                NotekeaMenuItem(label = forget, onClick = onForget, icon = NotekeaIcons.Delete)
             )
         )
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .hoverable(interactionSource = interaction),
+            modifier = Modifier.fillMaxWidth().hoverable(interactionSource = interaction),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
         ) {
@@ -299,11 +275,7 @@ private fun LearntRow(
             )
 
             if (isHovered) {
-                NotekeaIconButton(
-                    icon = NotekeaIcons.Delete,
-                    label = forget,
-                    onClick = onForget
-                )
+                NotekeaIconButton(icon = NotekeaIcons.Delete, label = forget, onClick = onForget)
             }
         }
     }

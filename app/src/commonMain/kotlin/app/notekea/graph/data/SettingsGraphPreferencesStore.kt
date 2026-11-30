@@ -30,11 +30,7 @@ class SettingsGraphPreferencesStore(
         preferences: GraphPreferences
     ) = withContext(context = dispatchers.io) {
         val text = preferences.excludedFolders.joinToString(separator = LINE_SEPARATOR)
-
-        settings.putString(
-            key = keyOf(vaultPath = vaultPath),
-            value = text
-        )
+        settings.putString(key = keyOf(vaultPath = vaultPath), value = text)
     }
 
     private fun keyOf(vaultPath: String): String =

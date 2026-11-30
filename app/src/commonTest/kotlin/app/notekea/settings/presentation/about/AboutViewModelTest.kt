@@ -34,10 +34,7 @@ class AboutViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(intent = AboutIntent.OnCopyDiagnostics)
         advanceUntilIdle()
 
-        assertEquals(
-            expected = AboutState(hasCopyFailed = true),
-            actual = viewModel.state.value
-        )
+        assertEquals(expected = AboutState(hasCopyFailed = true), actual = viewModel.state.value)
     }
 
     @Test
@@ -58,28 +55,16 @@ class AboutViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(intent = AboutIntent.OnCopyDiagnostics)
         advanceUntilIdle()
 
-        assertEquals(
-            expected = true,
-            actual = viewModel.state.value.isDiagnosticsCopied
-        )
+        assertEquals(expected = true, actual = viewModel.state.value.isDiagnosticsCopied)
 
         assertEquals(
             expected = "Notekea diagnostics",
-            actual = clipboard
-                .copied
-                .single()
-                .lines()
-                .first()
+            actual = clipboard.copied.single().lines().first()
         )
 
         assertEquals(
             expected = "I VaultTreeViewModel: Vault tree loaded: 30 notes",
-            actual = clipboard
-                .copied
-                .single()
-                .trimEnd()
-                .lines()
-                .last()
+            actual = clipboard.copied.single().trimEnd().lines().last()
         )
     }
 }

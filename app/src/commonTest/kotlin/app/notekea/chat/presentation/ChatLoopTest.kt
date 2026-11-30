@@ -84,11 +84,7 @@ class ChatLoopTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = asked()
 
-            val asked = viewModel
-                .state
-                .value
-                .entries
-                .last()
+            val asked = viewModel.state.value.entries.last()
 
             viewModel.onIntent(intent = ChatIntent.OnFollowUp(text = asked.options.first()))
             advanceUntilIdle()
@@ -98,12 +94,7 @@ class ChatLoopTest : ViewModelTestBase() {
                 actual = listOf(
                     asked.answer,
                     asked.options,
-                    viewModel
-                        .state
-                        .value
-                        .entries
-                        .last()
-                        .question
+                    viewModel.state.value.entries.last().question
                 )
             )
         }
@@ -114,11 +105,7 @@ class ChatLoopTest : ViewModelTestBase() {
 
         val viewModel = asked(request = "hello there")
 
-        val entry = viewModel
-            .state
-            .value
-            .entries
-            .last()
+        val entry = viewModel.state.value.entries.last()
 
         assertEquals(
             expected = listOf<Any?>("Hello.", emptyList<Any>(), TurnOutcome.ANSWERED),
@@ -144,17 +131,8 @@ class ChatLoopTest : ViewModelTestBase() {
                 ),
                 actual = listOf(
                     shown.step.kind,
-                    shown
-                        .step
-                        .notes
-                        .map { it.value },
-                    viewModel
-                        .state
-                        .value
-                        .entries
-                        .last()
-                        .action
-                        ?.status
+                    shown.step.notes.map { it.value },
+                    viewModel.state.value.entries.last().action?.status
                 )
             )
         }

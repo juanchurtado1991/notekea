@@ -30,11 +30,7 @@ private const val FIELD_WIDTH_DP = 132
 private const val PREVIEW_CALENDAR = "Choose a date"
 private const val PREVIEW_DISPLAY = "Oct 27, 2026"
 private const val PREVIEW_WIDTH_DP = 260
-private val PREVIEW_DATE = CalendarDate(
-    year = 2026,
-    month = 10,
-    day = 27
-)
+private val PREVIEW_DATE = CalendarDate(year = 2026, month = 10, day = 27)
 
 /**
  * A date edited in place: its [text] typed as in a [NotekeaPropertyField] (handed to [onTextCommit], which reads it)
@@ -115,13 +111,7 @@ private fun CalendarPopup(
                 color = MaterialTheme.colorScheme.outline
             ),
             shadowElevation = NotekeaDimensions.SpacingS
-        ) {
-            NotekeaCalendar(
-                selected = date,
-                onPick = onPick,
-                today = today
-            )
-        }
+        ) { NotekeaCalendar(selected = date, onPick = onPick, today = today) }
     }
 }
 

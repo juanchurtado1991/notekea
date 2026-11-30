@@ -60,10 +60,7 @@ class CardsEvalChatModelTest {
         dispatchers = dispatchers
     )
 
-    private val engine = ReplyCache.around(
-        engine = llama,
-        modelPath = setup.modelPath
-    )
+    private val engine = ReplyCache.around(engine = llama, modelPath = setup.modelPath)
 
     @AfterTest
     fun tearDown() {
@@ -80,9 +77,7 @@ class CardsEvalChatModelTest {
                 vault = exam.vault,
                 texts = EvalVault
                     .committed(vault = exam.vault)
-                    .filterValues {
-                        it.length >= MIN_CHARS
-                    }
+                    .filterValues { it.length >= MIN_CHARS }
             )
         }
 
@@ -97,22 +92,13 @@ class CardsEvalChatModelTest {
             )
         }
 
-        write(
-            name = "cards-dev",
-            notes = dev
-        )
+        write(name = "cards-dev", notes = dev)
 
-        write(
-            name = "cards-long",
-            notes = long
-        )
+        write(name = "cards-long", notes = long)
     }
 
     // The cards made from each of [texts], as the app makes them.
-    private suspend fun made(
-        vault: String,
-        texts: Map<RelativePath, String>
-    ): List<NoteCards> {
+    private suspend fun made(vault: String, texts: Map<RelativePath, String>): List<NoteCards> {
         val store = FakeNoteContentStore()
         store.texts.putAll(texts)
 
@@ -138,17 +124,12 @@ class CardsEvalChatModelTest {
                 .map { (path, text) ->
                     async {
                         slots.withPermit {
-                            val judged = cards.judged(
-                                vaultPath = vault,
-                                note = path
-                            )
+                            val judged = cards.judged(vaultPath = vault, note = path)
 
                             val made = (judged as? Outcome.Success)?.value.orEmpty()
 
                             // The first card kept asked as a multiple choice, as the Study tab asks it.
-                            val first = made.firstOrNull {
-                                it.verdict == CardVerdict.KEPT
-                            }
+                            val first = made.firstOrNull { it.verdict == CardVerdict.KEPT }
 
                             val chosen = first?.let {
                                 choices(
@@ -176,10 +157,7 @@ class CardsEvalChatModelTest {
         }
     }
 
-    private fun write(
-        name: String,
-        notes: List<NoteCards>
-    ) {
+    private fun write(name: String, notes: List<NoteCards>) {
         val report = CardsEvalReport(
             notes = notes,
             cut = CUT

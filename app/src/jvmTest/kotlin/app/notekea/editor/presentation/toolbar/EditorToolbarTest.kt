@@ -82,10 +82,7 @@ class EditorToolbarTest {
         assertEquals(
             expected = listOf<EditorIntent>(
                 EditorIntent.OnFormat(
-                    action = FormatAction.CodeBlock(
-                        placeholder = "code",
-                        language = "kotlin"
-                    )
+                    action = FormatAction.CodeBlock(placeholder = "code", language = "kotlin")
                 ),
                 EditorIntent.OnFormat(
                     action = FormatAction.Table(
@@ -116,10 +113,7 @@ class EditorToolbarTest {
         assertEquals(
             expected = listOf<EditorIntent>(
                 EditorIntent.OnFormat(
-                    action = FormatAction.Heading(
-                        level = 2,
-                        placeholder = "Heading"
-                    )
+                    action = FormatAction.Heading(level = 2, placeholder = "Heading")
                 ),
                 EditorIntent.OnTagRequest,
                 EditorIntent.OnFormat(
@@ -142,20 +136,14 @@ class EditorToolbarTest {
         scene(
             intents = intents
         ) { scene ->
-            click(
-                scene = scene,
-                position = TEXT
-            )
+            click(scene = scene, position = TEXT)
 
             listOf(Key.B, Key.I, Key.K).forEach { key ->
                 scene.sendKeyEvent(event = ctrlKeyDown(key = key))
             }
 
             scene.sendKeyEvent(
-                event = ctrlKeyDown(
-                    key = Key.K,
-                    isShiftPressed = true
-                )
+                event = ctrlKeyDown(key = Key.K, isShiftPressed = true)
             )
         }
 
@@ -166,9 +154,7 @@ class EditorToolbarTest {
                 EditorIntent.OnNoteLinkRequest,
                 EditorIntent.OnFormat(action = FormatAction.WebLink(placeholder = "link text"))
             ),
-            actual = intents.filterNot {
-                it == EditorIntent.OnFocusLost
-            }
+            actual = intents.filterNot { it == EditorIntent.OnFocusLost }
         )
     }
 
@@ -182,10 +168,7 @@ class EditorToolbarTest {
             scene.sendPointerEvent(
                 eventType = PointerEventType.Scroll,
                 position = TEXT,
-                scrollDelta = Offset(
-                    x = 0f,
-                    y = SCROLL_TICKS
-                )
+                scrollDelta = Offset(x = 0f, y = SCROLL_TICKS)
             )
 
             settle(scene = scene)
@@ -210,39 +193,24 @@ class EditorToolbarTest {
         val buffer = TextFieldState(initialText = BODY)
         val selections = mutableListOf<String>()
 
-        scene(
-            intents = intents,
-            buffer = buffer
-        ) { scene ->
+        scene(intents = intents, buffer = buffer) { scene ->
             drag(
                 scene = scene,
                 from = TEXT.copy(x = TEXT_LEFT),
                 to = THIRD_STEP
             )
 
-            click(
-                scene = scene,
-                position = CHECKLIST
-            )
+            click(scene = scene, position = CHECKLIST)
 
             selections += buffer.text.substring(range = buffer.selection.min..<buffer.selection.max)
 
-            click(
-                scene = scene,
-                position = MORE
-            )
+            click(scene = scene, position = MORE)
 
             selections += buffer.text.substring(range = buffer.selection.min..<buffer.selection.max)
 
-            click(
-                scene = scene,
-                position = TOOLBAR_GAP
-            )
+            click(scene = scene, position = TOOLBAR_GAP)
 
-            click(
-                scene = scene,
-                position = SOURCE
-            )
+            click(scene = scene, position = SOURCE)
         }
 
         assertEquals(
@@ -269,15 +237,8 @@ class EditorToolbarTest {
         scene(
             intents = intents
         ) { scene ->
-            click(
-                scene = scene,
-                position = THIRD_STEP
-            )
-
-            click(
-                scene = scene,
-                position = BOLD
-            )
+            click(scene = scene, position = THIRD_STEP)
+            click(scene = scene, position = BOLD)
         }
 
         assertEquals(
@@ -304,10 +265,7 @@ class EditorToolbarTest {
             listOf(Key.Enter, Key.Tab).forEach { scene.sendKeyEvent(event = keyDown(key = it)) }
 
             scene.sendKeyEvent(
-                event = keyDown(
-                    key = Key.Tab,
-                    isShiftPressed = true
-                )
+                event = keyDown(key = Key.Tab, isShiftPressed = true)
             )
 
             scene.sendKeyEvent(event = keyDown(key = Key.Backspace))
@@ -323,35 +281,13 @@ class EditorToolbarTest {
         )
     }
 
-    private fun drag(
-        scene: ImageComposeScene,
-        from: Offset,
-        to: Offset
-    ) {
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Move,
-            position = from
-        )
-
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Press,
-            position = from
-        )
-
+    private fun drag(scene: ImageComposeScene, from: Offset, to: Offset) {
+        scene.sendPointerEvent(eventType = PointerEventType.Move, position = from)
+        scene.sendPointerEvent(eventType = PointerEventType.Press, position = from)
         settle(scene = scene)
-
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Move,
-            position = to
-        )
-
+        scene.sendPointerEvent(eventType = PointerEventType.Move, position = to)
         settle(scene = scene)
-
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Release,
-            position = to
-        )
-
+        scene.sendPointerEvent(eventType = PointerEventType.Release, position = to)
         settle(scene = scene)
     }
 
@@ -361,12 +297,7 @@ class EditorToolbarTest {
         scene(
             intents = intents
         ) { scene ->
-            positions.forEach {
-                click(
-                    scene = scene,
-                    position = it
-                )
-            }
+            positions.forEach { click(scene = scene, position = it) }
         }
 
         return intents
@@ -403,25 +334,10 @@ class EditorToolbarTest {
         }
     }
 
-    private fun click(
-        scene: ImageComposeScene,
-        position: Offset
-    ) {
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Move,
-            position = position
-        )
-
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Press,
-            position = position
-        )
-
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Release,
-            position = position
-        )
-
+    private fun click(scene: ImageComposeScene, position: Offset) {
+        scene.sendPointerEvent(eventType = PointerEventType.Move, position = position)
+        scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
+        scene.sendPointerEvent(eventType = PointerEventType.Release, position = position)
         settle(scene = scene)
     }
 

@@ -21,10 +21,7 @@ class ChangeLineTool(
     private val noteTextCache: NoteTextCache,
     private val change: ChangeTool = ChangeTools.changeLine
 ) : ChatTool by change {
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val path = context.noteNamed(name = call.text(name = ActionField.NOTE.written))
 
         // Either may be the line as the note writes it: the models wrote the new one first.
@@ -32,19 +29,14 @@ class ChangeLineTool(
             .map { call.text(name = it.written) }
             .filter { it.isNotEmpty() }
 
-        val entry = context.notes.firstOrNull {
-            it.file.path == path
-        }
+        val entry = context.notes.firstOrNull { it.file.path == path }
 
         // What is missing or unknown the change itself says.
         if (path == null ||
             entry == null ||
             said.size < 2
         ) {
-            return change.run(
-                call = call,
-                context = context
-            )
+            return change.run(call = call, context = context)
         }
 
         // One line takes one line's place: lines added under it are append's or add_task's, a date set_property's.
@@ -56,31 +48,17 @@ class ChangeLineTool(
         }
 
         val lines = noteTextCache
-            .textsOf(
-                vaultPath = context.vaultPath,
-                notes = listOf(entry)
-            )[path]
+            .textsOf(vaultPath = context.vaultPath, notes = listOf(entry))[path]
             ?.body
             ?.lines()
             .orEmpty()
 
         // The entry the frame settled is the line, as the code showed it; else the one a written line means.
-        val settled = context
-            .frame
-            ?.takeIf {
-                it.meant == path
-            }
-            ?.entry
+        val settled = context.frame?.takeIf { it.meant == path }?.entry
 
         val found = (listOfNotNull(settled) + said.reversed()).firstNotNullOfOrNull {
-            LineMatch.of(
-                lines = lines,
-                wanted = it
-            ) as? LineMatch.One
-        } ?: return propertyOf(
-            entry = entry,
-            said = said
-        ) ?: unfound(
+            LineMatch.of(lines = lines, wanted = it) as? LineMatch.One
+        } ?: return propertyOf(entry = entry, said = said) ?: unfound(
             path = path,
             lines = lines,
             wanted = said.last()
@@ -89,11 +67,7 @@ class ChangeLineTool(
         // The new line is the one written that does not mean the line found; when both do ("Call mom tonight"
         // holds "Call mom"), the one that does not read as it.
         val meaning = said.filter {
-            val match = LineMatch.of(
-                lines = lines,
-                wanted = it
-            )
-
+            val match = LineMatch.of(lines = lines, wanted = it)
             (match as? LineMatch.One)?.at == found.at
         }
 
@@ -101,32 +75,17 @@ class ChangeLineTool(
             !isAsWritten(it, found.line)
         }
 
-        return changed(
-            call = call,
-            old = found.line,
-            new = new,
-            context = context
-        )
+        return changed(call = call, old = found.line, new = new, context = context)
     }
 
     // A line written as a property of the note ("rating: 4"): the frontmatter is set_property's, never a line's.
-    private fun propertyOf(
-        entry: NoteEntry,
-        said: List<String>
-    ): ToolResult? {
+    private fun propertyOf(entry: NoteEntry, said: List<String>): ToolResult? {
         val property = entry
             .metadata
             .properties
             .map { it.key }
             .firstOrNull { key ->
-                said.any {
-                    it
-                        .trim()
-                        .startsWith(
-                            prefix = "$key:",
-                            ignoreCase = true
-                        )
-                }
+                said.any { it.trim().startsWith(prefix = "$key:", ignoreCase = true) }
             } ?: return null
 
         return ToolResult(
@@ -135,17 +94,10 @@ class ChangeLineTool(
         )
     }
 
-    private fun unfound(
-        path: RelativePath,
-        lines: List<String>,
-        wanted: String
-    ): ToolResult {
+    private fun unfound(path: RelativePath, lines: List<String>, wanted: String): ToolResult {
         val note = path.bare()
 
-        val match = LineMatch.of(
-            lines = lines,
-            wanted = wanted
-        )
+        val match = LineMatch.of(lines = lines, wanted = wanted)
 
         val said = if (match is LineMatch.Several) {
             "${match.lines.size} lines of $note read like \"$wanted\":\n" +
@@ -154,10 +106,7 @@ class ChangeLineTool(
                 "it does not say."
         } else {
             "No line of $note reads like \"$wanted\". Its lines:\n" +
-                shownOf(
-                    lines = lines,
-                    wanted = wanted
-                ) +
+                shownOf(lines = lines, wanted = wanted) +
                 "\nCall $name with line as the note writes it, or say the line is not there."
         }
 
@@ -170,12 +119,7 @@ class ChangeLineTool(
         context: ToolContext,
         new: String?
     ): ToolResult {
-        val written = new?.let {
-            LineEdit.written(
-                old = old,
-                new = it
-            )
-        }
+        val written = new?.let { LineEdit.written(old = old, new = it) }
 
         // Its marks are no change, its box is: "- [ ] Restock gloves" ticked was refused as reading so already, three
         // times (the 12B's blind pool, seed 10, 2026-11-28).
@@ -194,23 +138,15 @@ class ChangeLineTool(
                 (ActionField.TEXT.written to written)
         )
 
-        return change.run(
-            call = resolved,
-            context = context
-        )
+        return change.run(call = resolved, context = context)
     }
 
     // The note's lines that share a word with [wanted], else its first ones: what the model can write as text.
-    private fun shownOf(
-        lines: List<String>,
-        wanted: String
-    ): String {
+    private fun shownOf(lines: List<String>, wanted: String): String {
         val words = TaskMatch
             .plain(text = wanted)
             .split(' ')
-            .filter {
-                it.length >= WORD_CHARS
-            }
+            .filter { it.length >= WORD_CHARS }
 
         val written = lines.filter { it.isNotBlank() }
 
@@ -230,12 +166,8 @@ class ChangeLineTool(
     }
 
     // Whether [written] says what [old] does: the same text, and its task box, if any, ticked alike.
-    private fun isAsWritten(
-        written: String,
-        old: String
-    ): Boolean {
+    private fun isAsWritten(written: String, old: String): Boolean {
         val isSameText = plainOf(line = written) == plainOf(line = old)
-
         return isSameText && boxOf(line = written) == boxOf(line = old)
     }
 

@@ -20,10 +20,7 @@ private const val DEFAULT_SIZE_DP = 64
  * beside the app's name.
  */
 @Composable
-fun NotekeaLogo(
-    modifier: Modifier = Modifier,
-    size: Dp = DEFAULT_SIZE_DP.dp
-) {
+fun NotekeaLogo(modifier: Modifier = Modifier, size: Dp = DEFAULT_SIZE_DP.dp) {
     val colors = MaterialTheme.colorScheme
 
     val logo = remember(colors.primaryContainer, colors.primary, colors.tertiary) {

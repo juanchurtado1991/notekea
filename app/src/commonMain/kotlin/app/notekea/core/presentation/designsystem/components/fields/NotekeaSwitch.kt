@@ -59,24 +59,11 @@ fun NotekeaSwitch(
 
     Box(
         modifier = modifier
-            .size(
-                width = TRACK_WIDTH_DP.dp,
-                height = TRACK_HEIGHT_DP.dp
-            )
-            .background(
-                color = track,
-                shape = CircleShape
-            )
+            .size(width = TRACK_WIDTH_DP.dp, height = TRACK_HEIGHT_DP.dp)
+            .background(color = track, shape = CircleShape)
             // Before what takes the focus, which it then sees: after it the ring never showed.
-            .focusBorder(
-                color = colors.primary,
-                shape = CircleShape
-            )
-            .toggleable(
-                value = isOn,
-                role = Role.Switch,
-                onValueChange = onToggle
-            )
+            .focusBorder(color = colors.primary, shape = CircleShape)
+            .toggleable(value = isOn, role = Role.Switch, onValueChange = onToggle)
             .semantics { contentDescription = label }
             .padding(all = THUMB_INSET_DP.dp),
         contentAlignment = Alignment.CenterStart
@@ -85,14 +72,8 @@ fun NotekeaSwitch(
             modifier = Modifier
                 .offset(x = thumbOffset)
                 .size(size = THUMB_DP.dp)
-                .shadow(
-                    elevation = THUMB_SHADOW_DP.dp,
-                    shape = CircleShape
-                )
-                .background(
-                    color = NotekeaColors.switchThumb,
-                    shape = CircleShape
-                )
+                .shadow(elevation = THUMB_SHADOW_DP.dp, shape = CircleShape)
+                .background(color = NotekeaColors.switchThumb, shape = CircleShape)
         )
     }
 }
@@ -100,11 +81,5 @@ fun NotekeaSwitch(
 @Preview
 @Composable
 private fun NotekeaSwitchPreview() {
-    NotekeaPreviewThemes {
-        NotekeaSwitch(
-            isOn = true,
-            onToggle = {},
-            label = PREVIEW_LABEL
-        )
-    }
+    NotekeaPreviewThemes { NotekeaSwitch(isOn = true, onToggle = {}, label = PREVIEW_LABEL) }
 }

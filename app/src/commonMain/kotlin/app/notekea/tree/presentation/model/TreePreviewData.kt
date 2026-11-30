@@ -36,27 +36,23 @@ internal object TreePreviewData {
         title = "Tomato plan 2026"
     )
 
-    val tree: VaultTree = PATHS
-        .fold(initial = VaultTree.EMPTY) { tree, path ->
-            val file = NoteFile(
-                path = RelativePath(value = path),
-                size = SIZE,
-                modifiedAt = Instant.fromEpochMilliseconds(epochMilliseconds = MODIFIED_MILLIS)
-            )
+    val tree: VaultTree = PATHS.fold(initial = VaultTree.EMPTY) { tree, path ->
+        val file = NoteFile(
+            path = RelativePath(value = path),
+            size = SIZE,
+            modifiedAt = Instant.fromEpochMilliseconds(epochMilliseconds = MODIFIED_MILLIS)
+        )
 
-            val metadata = if (file.path == TOMATO_PLAN) {
-                TOMATO_METADATA
-            } else {
-                NoteMetadata.NONE
-            }
-
-            tree.withNote(
-                note = NoteEntry(
-                    file = file,
-                    metadata = metadata
-                )
-            )
+        val metadata = if (file.path == TOMATO_PLAN) {
+            TOMATO_METADATA
+        } else {
+            NoteMetadata.NONE
         }
+
+        tree.withNote(
+            note = NoteEntry(file = file, metadata = metadata)
+        )
+    }
 
     fun state(
         expanded: Set<RelativePath> = setOf(PROJECTS, GARDEN),
@@ -76,9 +72,6 @@ internal object TreePreviewData {
     )
 
     fun renamingState(): VaultTreeState = state().copy(
-        renaming = RenameDraft(
-            path = TOMATO_PLAN,
-            text = "Tomato plan 2027"
-        )
+        renaming = RenameDraft(path = TOMATO_PLAN, text = "Tomato plan 2027")
     )
 }

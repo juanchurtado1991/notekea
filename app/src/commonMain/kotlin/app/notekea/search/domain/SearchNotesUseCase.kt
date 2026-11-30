@@ -21,10 +21,7 @@ class SearchNotesUseCase(
         limit: Int = DEFAULT_LIMIT
     ): List<NoteSearchResult> {
         if (query.isBlank()) {
-            return recent(
-                notes = notes,
-                limit = limit
-            )
+            return recent(notes = notes, limit = limit)
         }
 
         val byName = compareBy(naturalNameComparator) { result: ScoredResult ->
@@ -32,12 +29,7 @@ class SearchNotesUseCase(
         }
 
         return notes
-            .mapNotNull {
-                bestMatch(
-                    note = it,
-                    query = query
-                )
-            }
+            .mapNotNull { bestMatch(note = it, query = query) }
             .firstSorted(
                 n = limit,
                 comparator = compareByDescending<ScoredResult> { it.score }
@@ -48,10 +40,7 @@ class SearchNotesUseCase(
             .map { it.result }
     }
 
-    private fun bestMatch(
-        note: NoteEntry,
-        query: String
-    ): ScoredResult? {
+    private fun bestMatch(note: NoteEntry, query: String): ScoredResult? {
         val name = note.file.path.nameWithoutExtension
 
         val aliases = (note.metadata.aliases + listOfNotNull(note.metadata.title)).filter {
@@ -60,20 +49,12 @@ class SearchNotesUseCase(
 
         val candidates = buildList {
             add(
-                Candidate(
-                    field = NoteMatchField.NAME,
-                    text = name,
-                    bonus = NAME_BONUS
-                )
+                Candidate(field = NoteMatchField.NAME, text = name, bonus = NAME_BONUS)
             )
 
             aliases.forEach {
                 add(
-                    Candidate(
-                        field = NoteMatchField.ALIAS,
-                        text = it,
-                        bonus = 0
-                    )
+                    Candidate(field = NoteMatchField.ALIAS, text = it, bonus = 0)
                 )
             }
 
@@ -81,20 +62,13 @@ class SearchNotesUseCase(
                 val path = LinkResolver.withoutMarkdownExtension(target = note.file.path.value)
 
                 add(
-                    Candidate(
-                        field = NoteMatchField.PATH,
-                        text = path,
-                        bonus = 0
-                    )
+                    Candidate(field = NoteMatchField.PATH, text = path, bonus = 0)
                 )
             }
         }
 
         return candidates.mapNotNull { candidate ->
-            fuzzyMatcher.match(
-                query = query,
-                text = candidate.text
-            )?.let { match ->
+            fuzzyMatcher.match(query = query, text = candidate.text)?.let { match ->
                 ScoredResult(
                     result = NoteSearchResult(
                         note = note,
@@ -108,17 +82,11 @@ class SearchNotesUseCase(
         }.maxByOrNull { it.score }
     }
 
-    private fun recent(
-        notes: Collection<NoteEntry>,
-        limit: Int
-    ): List<NoteSearchResult> = notes
+    private fun recent(notes: Collection<NoteEntry>, limit: Int): List<NoteSearchResult> = notes
         .firstSorted(
             n = limit,
             comparator = compareByDescending<NoteEntry, Long?>(nullsFirst()) {
-                it
-                    .file
-                    .modifiedAt
-                    ?.toEpochMilliseconds()
+                it.file.modifiedAt?.toEpochMilliseconds()
             }.then(compareBy(naturalNameComparator) { it.file.path.name })
         )
         .map { note ->

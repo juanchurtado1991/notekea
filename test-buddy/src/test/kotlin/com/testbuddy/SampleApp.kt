@@ -126,7 +126,6 @@ private fun LateText() {
             // On the real clock, not the test's, which skips a delay as soon as the app is idle. Long enough that a
             // slow runner's click (Windows CI took over 300 ms) ends before it shows, well under the 2 s watch.
             withContext(Dispatchers.Default) { delay(timeMillis = 1_000) }
-
             shows = true
         }
     }
@@ -145,9 +144,7 @@ private fun LinkAndMenu() {
     Text(
         text = buildAnnotatedString {
             append("Read the ")
-
             withLink(LinkAnnotation.Clickable(tag = "guide") { linked = true }) { append("guide") }
-
             append(" before you start, it is long enough to need a precise click on its words.")
         }
     )
@@ -158,10 +155,9 @@ private fun LinkAndMenu() {
 
     Text(
         text = if (menu) "Menu open" else "Right-click me",
-        modifier = Modifier
-            .onPointerEvent(PointerEventType.Press) {
-                if (it.buttons.isSecondaryPressed) menu = true
-            }
+        modifier = Modifier.onPointerEvent(PointerEventType.Press) {
+            if (it.buttons.isSecondaryPressed) menu = true
+        }
     )
 }
 
@@ -177,8 +173,7 @@ private fun FarText() {
             append("A line ")
 
             withLink(
-                LinkAnnotation
-                    .Clickable(tag = "far") { clicked = true }
+                LinkAnnotation.Clickable(tag = "far") { clicked = true }
             ) { append("far below") }
 
             append(" the window.")

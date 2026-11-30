@@ -8,23 +8,15 @@ import app.notekea.chat.domain.tool.reading.TextOutline
  * say what happens to the data" from the first 2,500 of 8,685 characters, and it says it further down).
  */
 internal object LongNote {
-    fun restOf(
-        text: String,
-        task: String,
-        shown: Int
-    ): String {
-        val named = TextOutline.of(text = text).filter {
-            it.level > 0
-        }
+    fun restOf(text: String, task: String, shown: Int): String {
+        val named = TextOutline.of(text = text).filter { it.level > 0 }
 
         // The part the first characters end in, by its innermost heading, and every part that starts after them.
         val cut = named.lastOrNull {
             it.start < shown && it.end > shown
         }
 
-        val parts = listOfNotNull(cut) + named.filter {
-            it.start >= shown
-        }
+        val parts = listOfNotNull(cut) + named.filter { it.start >= shown }
 
         val headings = parts
             .take(n = HEADINGS)
@@ -51,15 +43,10 @@ internal object LongNote {
 
     // The paragraphs that write the task's rarest words, in the note's order: a word every paragraph writes
     // ("agreement" in a contract) tells none apart, so each word counts for less the more paragraphs write it.
-    private fun writingOf(
-        rest: String,
-        task: String
-    ): List<String> {
+    private fun writingOf(rest: String, task: String): List<String> {
         val words = NOT_WORD
             .split(input = task.lowercase())
-            .filter {
-                it.length >= MIN_WORD
-            }
+            .filter { it.length >= MIN_WORD }
             .map { it.removeSuffix(suffix = "s") }
             .distinct()
 
@@ -75,9 +62,7 @@ internal object LongNote {
                 .count {
                     word in it
                 }
-                .takeIf {
-                    it > 0
-                }
+                .takeIf { it > 0 }
                 ?.let {
                     1.0 / it
                 }
@@ -90,9 +75,7 @@ internal object LongNote {
                     if (it in paragraph) weights.getValue(key = it) else 0.0
                 }
             }
-            .filter {
-                it.second > 0.0
-            }
+            .filter { it.second > 0.0 }
             .sortedByDescending { it.second }
             .take(n = PARAGRAPHS)
             .map { it.first }
@@ -103,10 +86,7 @@ internal object LongNote {
         return best.mapNotNull { index ->
             val paragraph = paragraphs[index].take(n = PARAGRAPH_CHARS)
             left -= paragraph.length
-
-            paragraph.takeIf {
-                left >= 0
-            }
+            paragraph.takeIf { left >= 0 }
         }
     }
 

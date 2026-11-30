@@ -29,12 +29,8 @@ fun SuiteBuilder.vaultTaskCases() {
 }
 
 private fun SuiteBuilder.tasksTab() {
-    automated(
-        id = "2.11-01",
-        title = "The Tasks tab lists the vault's tasks by note"
-    ) {
+    automated(id = "2.11-01", title = "The Tasks tab lists the vault's tasks by note") {
         openSample()
-
         clickIcon(label = TASKS)
         expectText(text = "By note")
         // The notes are cards in a lazy list: the one further down is made once the list is scrolled to it.
@@ -44,10 +40,7 @@ private fun SuiteBuilder.tasksTab() {
 }
 
 private fun SuiteBuilder.groupsAndLimits() {
-    automated(
-        id = "2.11-02",
-        title = "Tasks group by date and are limited by folder and done"
-    ) {
+    automated(id = "2.11-02", title = "Tasks group by date and are limited by folder and done") {
         openSample()
 
         clickIcon(label = TASKS)
@@ -76,27 +69,16 @@ private fun SuiteBuilder.checkingATask() {
         title = "A task checked or unchecked in the tab is written to its note"
     ) {
         openSample()
-
         clickIcon(label = TASKS)
         // Only its folder, so its card is on screen whatever the vault holds above it.
         click(text = "Folder")
         clickLast(text = "Projects")
         clickIcon(label = "Task: $DEMO_TASK")
         expectNoText(text = DEMO_TASK)
-
-        expectFile(
-            path = LAUNCH_FILE,
-            containing = "- [x] $DEMO_TASK"
-        )
-
+        expectFile(path = LAUNCH_FILE, containing = "- [x] $DEMO_TASK")
         click(text = "Show done")
         clickIcon(label = "Task: $DEMO_TASK")
-
-        expectFile(
-            path = LAUNCH_FILE,
-            containing = "- [ ] $DEMO_TASK"
-        )
-
+        expectFile(path = LAUNCH_FILE, containing = "- [ ] $DEMO_TASK")
         click(text = "Hide done")
         expectText(text = DEMO_TASK)
     }
@@ -108,7 +90,6 @@ private fun SuiteBuilder.changedOutside() {
         title = "A task changed outside Notekea shows its new text in the Tasks tab"
     ) {
         openSample()
-
         clickIcon(label = TASKS)
         scrollTo(text = DEMO_TASK)
 
@@ -123,12 +104,8 @@ private fun SuiteBuilder.changedOutside() {
 }
 
 private fun SuiteBuilder.openingATask() {
-    automated(
-        id = "2.11-05",
-        title = "A task's text opens its note at the task"
-    ) {
+    automated(id = "2.11-05", title = "A task's text opens its note at the task") {
         openSample()
-
         clickIcon(label = TASKS)
         scrollTo(text = FLAT_TASK)
         click(text = FLAT_TASK)
@@ -137,10 +114,7 @@ private fun SuiteBuilder.openingATask() {
 }
 
 private fun SuiteBuilder.cardsLook() {
-    manual(
-        id = "2.11-06",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.11-06", reason = ManualReason.EYES) {
         prepare(SAMPLE)
         title(text = "La pestaña Tareas muestra notas y fechas como tarjetas")
 

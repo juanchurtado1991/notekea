@@ -61,11 +61,7 @@ class WorkspaceStatusBarScreenTest {
         )
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     WorkspaceStatusBar(
                         vaultName = VAULT,

@@ -16,15 +16,11 @@ internal object StaleIndexLock {
     private const val INDEX_LOCK = "index.lock"
 
     /** Deletes the index lock of the repository in [vault] when it is old enough to be left over. */
-    fun clear(
-        vault: File,
-        now: Instant
-    ) {
+    fun clear(vault: File, now: Instant) {
         val lock = File(vault, "${Constants.DOT_GIT}/$INDEX_LOCK")
         val age = now.toEpochMilliseconds() - lock.lastModified()
         val isStale = lock.isFile && age > STALE_AFTER.inWholeMilliseconds
         if (!isStale) return
-
         lock.delete()
         logger.w { "A Git lock left by an earlier sync was removed" }
     }

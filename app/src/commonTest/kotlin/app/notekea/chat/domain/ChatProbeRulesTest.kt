@@ -42,27 +42,15 @@ class ChatProbeRulesTest {
     @Test
     fun `the person's language is said at the end of the last message, and nothing when unknown`() {
         val messages = listOf(
-            ChatMessage(
-                role = ChatRole.SYSTEM,
-                text = "Answer."
-            ),
-            ChatMessage(
-                role = ChatRole.USER,
-                text = "Who is Ana?"
-            )
+            ChatMessage(role = ChatRole.SYSTEM, text = "Answer."),
+            ChatMessage(role = ChatRole.USER, text = "Who is Ana?")
         )
 
         assertEquals(
             expected = listOf("Who is Ana?\n\nWrite your reply in Spanish, every word of it.", "Who is Ana?"),
             actual = listOf(
-                messages
-                    .inLanguage(language = "Spanish")
-                    .last()
-                    .text,
-                messages
-                    .inLanguage(language = null)
-                    .last()
-                    .text
+                messages.inLanguage(language = "Spanish").last().text,
+                messages.inLanguage(language = null).last().text
             )
         )
     }
@@ -146,18 +134,9 @@ class ChatProbeRulesTest {
                 emptyList()
             ),
             actual = listOf(
-                PropertyPassages.of(
-                    question = "who owns the Notekea launch?",
-                    notes = notes
-                ),
-                PropertyPassages.of(
-                    question = "which books did I rate 5?",
-                    notes = notes
-                ),
-                PropertyPassages.of(
-                    question = "how do I make arepas?",
-                    notes = notes
-                )
+                PropertyPassages.of(question = "who owns the Notekea launch?", notes = notes),
+                PropertyPassages.of(question = "which books did I rate 5?", notes = notes),
+                PropertyPassages.of(question = "how do I make arepas?", notes = notes)
             ).map { passages ->
                 passages.map { it.text }
             }
@@ -179,11 +158,7 @@ class ChatProbeRulesTest {
 
         assertEquals(
             expected = "Desayunos",
-            actual = moved
-                .value
-                .single()
-                .target
-                ?.value
+            actual = moved.value.single().target?.value
         )
     }
 
@@ -198,10 +173,7 @@ class ChatProbeRulesTest {
 
         assertEquals(
             expected = true,
-            actual = talk
-                .first()
-                .text
-                .endsWith("Today is 2026-11-11.")
+            actual = talk.first().text.endsWith("Today is 2026-11-11.")
         )
     }
 }

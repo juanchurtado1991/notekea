@@ -11,12 +11,7 @@ import org.koin.dsl.module
 
 /** Git sync (4.1, 4.2): each vault's engine for the app's life, its settings, the status bar and Settings → Sync. */
 val syncModule = module {
-    single<SyncSettingsStore> {
-        SettingsSyncSettingsStore(
-            settings = get(),
-            dispatchers = get()
-        )
-    }
+    single<SyncSettingsStore> { SettingsSyncSettingsStore(settings = get(), dispatchers = get()) }
 
     single<VaultSyncs> {
         SyncEngines(

@@ -8,10 +8,7 @@ import app.notekea.chat.domain.tool.ToolCall
  */
 internal object SharedNames {
     /** What the model is told when [call] names a note by a bare name several notes share; else null. */
-    fun of(
-        call: ToolCall,
-        state: TurnState
-    ): String? {
+    fun of(call: ToolCall, state: TurnState): String? {
         val named = listOf(call.text(name = NOTE)) + call.list(name = NOTES)
 
         return named
@@ -21,21 +18,11 @@ internal object SharedNames {
                     .turn
                     .sharing(name = name)
                     .takeIf { it.isNotEmpty() }
-                    ?.let { paths ->
-                        toldOf(
-                            name = name,
-                            paths = paths,
-                            frame = state.frame
-                        )
-                    }
+                    ?.let { paths -> toldOf(name = name, paths = paths, frame = state.frame) }
             }
     }
 
-    private fun toldOf(
-        name: String,
-        paths: List<String>,
-        frame: TaskFrame?
-    ): String {
+    private fun toldOf(name: String, paths: List<String>, frame: TaskFrame?): String {
         val shared = "(${paths.size} notes are named \"$name\": ${paths.joinToString()}."
 
         val meant = frame

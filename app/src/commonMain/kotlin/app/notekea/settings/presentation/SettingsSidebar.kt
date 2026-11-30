@@ -48,10 +48,7 @@ internal fun SettingsSidebar(
             .width(width = SIDEBAR_WIDTH_DP.dp)
             .fillMaxHeight()
             .background(
-                color = MaterialTheme
-                    .colorScheme
-                    .surfaceVariant
-                    .copy(alpha = TINT_ALPHA)
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = TINT_ALPHA)
             )
             .padding(all = NotekeaDimensions.SpacingM),
         verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
@@ -59,10 +56,7 @@ internal fun SettingsSidebar(
         Text(
             text = stringResource(resource = Res.string.settings_title),
             modifier = Modifier.padding(all = NotekeaDimensions.SpacingS),
-            style = MaterialTheme
-                .typography
-                .titleSmall
-                .copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurface
         )
 
@@ -77,11 +71,7 @@ internal fun SettingsSidebar(
 }
 
 @Composable
-private fun SectionRow(
-    section: SettingsSection,
-    isChosen: Boolean,
-    onClick: () -> Unit
-) {
+private fun SectionRow(section: SettingsSection, isChosen: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(size = NotekeaDimensions.ControlRadius)
     val colors = MaterialTheme.colorScheme
 
@@ -89,15 +79,9 @@ private fun SectionRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape = shape)
-            .focusBorder(
-                color = colors.primary,
-                shape = shape
-            )
+            .focusBorder(color = colors.primary, shape = shape)
             .background(color = if (isChosen) colors.primaryContainer else Color.Transparent)
-            .clickable(
-                role = Role.Tab,
-                onClick = onClick
-            )
+            .clickable(role = Role.Tab, onClick = onClick)
             .padding(
                 horizontal = NotekeaDimensions.SpacingS,
                 vertical = NotekeaDimensions.SpacingXs
@@ -125,9 +109,6 @@ private fun SectionRow(
 @Composable
 private fun SettingsSidebarPreview() {
     NotekeaPreviewThemes {
-        SettingsSidebar(
-            section = SettingsSection.GENERAL,
-            onSectionChoose = {}
-        )
+        SettingsSidebar(section = SettingsSection.GENERAL, onSectionChoose = {})
     }
 }

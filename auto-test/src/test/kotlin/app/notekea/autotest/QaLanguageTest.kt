@@ -24,10 +24,7 @@ class QaLanguageTest {
             val store = storeIn(folder = folder)
 
             store.save(
-                preferences = store
-                    .observe()
-                    .first()
-                    .copy(language = AppLanguage.ENGLISH)
+                preferences = store.observe().first().copy(language = AppLanguage.ENGLISH)
             )
         }
 
@@ -40,10 +37,7 @@ class QaLanguageTest {
     }
 
     private fun languageIn(folder: Path): AppLanguage = runBlocking {
-        storeIn(folder = folder)
-            .observe()
-            .first()
-            .language
+        storeIn(folder = folder).observe().first().language
     }
 
     private fun storeIn(folder: Path) = SettingsAppPreferencesStore(

@@ -46,34 +46,16 @@ internal fun notekeaMarkdownComponents(
         val depth = quoteDepth(node = it.node)
 
         MarkdownCodeBlock(it.content, it.node, it.typography.code) { code, language, style ->
-            val unquoted = readingMarkdown.unquoted(
-                code = code,
-                depth = depth
-            )
-
-            HighlightedCode(
-                code = unquoted,
-                style = style,
-                isDark = isDark,
-                language = language
-            )
+            val unquoted = readingMarkdown.unquoted(code = code, depth = depth)
+            HighlightedCode(code = unquoted, style = style, isDark = isDark, language = language)
         }
     },
     codeFence = {
         val depth = quoteDepth(node = it.node)
 
         MarkdownCodeFence(it.content, it.node, it.typography.code) { code, language, style ->
-            val unquoted = readingMarkdown.unquoted(
-                code = code,
-                depth = depth
-            )
-
-            HighlightedCode(
-                code = unquoted,
-                style = style,
-                isDark = isDark,
-                language = language
-            )
+            val unquoted = readingMarkdown.unquoted(code = code, depth = depth)
+            HighlightedCode(code = unquoted, style = style, isDark = isDark, language = language)
         }
     },
     checkbox = {
@@ -88,24 +70,10 @@ internal fun notekeaMarkdownComponents(
             )
         }
     },
-    blockQuote = {
-        MarkdownQuoteOrCallout(
-            content = it.content,
-            node = it.node
-        )
-    },
-    alert = {
-        MarkdownQuoteOrCallout(
-            content = it.content,
-            node = it.node
-        )
-    },
+    blockQuote = { MarkdownQuoteOrCallout(content = it.content, node = it.node) },
+    alert = { MarkdownQuoteOrCallout(content = it.content, node = it.node) },
     table = {
-        NotekeaMarkdownTable(
-            content = it.content,
-            node = it.node,
-            style = it.typography.table
-        )
+        NotekeaMarkdownTable(content = it.content, node = it.node, style = it.typography.table)
     }
 )
 
@@ -124,10 +92,7 @@ private fun TaskBox(
 
     val isDone = node
         .getTextInNode(allFileText = content)
-        .contains(
-            char = DONE_STATE,
-            ignoreCase = true
-        )
+        .contains(char = DONE_STATE, ignoreCase = true)
 
     val line = with(LocalDensity.current) { lineHeight.toDp() }
 
@@ -154,13 +119,8 @@ private fun checkBoxesOf(node: ASTNode): List<ASTNode> {
 
     while (pending.isNotEmpty()) {
         val next = pending.removeFirst()
-
         if (next.type == GFMTokenTypes.CHECK_BOX) boxes += next
-
-        pending.addAll(
-            index = 0,
-            elements = next.children
-        )
+        pending.addAll(index = 0, elements = next.children)
     }
 
     return boxes
@@ -172,12 +132,7 @@ private fun checkBoxesOf(node: ASTNode): List<ASTNode> {
  * returns color ranges past the end of the code, which crashed the app. So each block and text gets its own.
  */
 @Composable
-private fun HighlightedCode(
-    code: String,
-    style: TextStyle,
-    isDark: Boolean,
-    language: String?
-) {
+private fun HighlightedCode(code: String, style: TextStyle, isDark: Boolean, language: String?) {
     val highlights = remember(code, isDark) {
         Highlights.Builder().theme(SyntaxThemes.default(darkMode = isDark))
     }

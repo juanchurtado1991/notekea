@@ -13,10 +13,7 @@ interface AttachmentStore {
     /** Every folder of the vault, the empty ones too, without the hidden ones (.obsidian, .trash). */
     suspend fun folders(vaultPath: String): List<RelativePath>
 
-    suspend fun read(
-        vaultPath: String,
-        path: RelativePath
-    ): Outcome<ByteArray, NotesError>
+    suspend fun read(vaultPath: String, path: RelativePath): Outcome<ByteArray, NotesError>
 
     /** Saves [bytes] as a new file at [path], creating its folders. */
     suspend fun write(
@@ -33,14 +30,8 @@ interface AttachmentStore {
     ): Outcome<Unit, NotesError>
 
     /** Where [absolutePath] is inside the vault, or null when it is outside it. */
-    fun pathInVault(
-        vaultPath: String,
-        absolutePath: String
-    ): RelativePath?
+    fun pathInVault(vaultPath: String, absolutePath: String): RelativePath?
 
     /** The file at [path] as a path on the computer, to open it with the system's app. */
-    fun absolutePath(
-        vaultPath: String,
-        path: RelativePath
-    ): String
+    fun absolutePath(vaultPath: String, path: RelativePath): String
 }

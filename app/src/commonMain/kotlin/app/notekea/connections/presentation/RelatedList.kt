@@ -56,10 +56,7 @@ fun RelatedList(
 
     NotekeaLazyScrollArea(state = listState) {
         LazyColumn(state = listState) {
-            item(
-                key = STATUS_ITEM,
-                contentType = STATUS_ITEM
-            ) {
+            item(key = STATUS_ITEM, contentType = STATUS_ITEM) {
                 Column {
                     statusText(state = state)?.let { ConnectionsMuted(text = it) }
 
@@ -76,18 +73,9 @@ fun RelatedList(
                 items = state.related,
                 key = { it.path.value },
                 contentType = { RELATED_ITEM }
-            ) {
-                RelatedRow(
-                    note = it,
-                    actions = actions
-                )
-            }
+            ) { RelatedRow(note = it, actions = actions) }
 
-            linkedItems(
-                state = state,
-                onIntent = onIntent,
-                actions = actions
-            )
+            linkedItems(state = state, onIntent = onIntent, actions = actions)
         }
     }
 }
@@ -104,10 +92,7 @@ private fun statusText(state: RelatedNotesState): String? = when {
 }
 
 @Composable
-private fun RelatedRow(
-    note: RelatedNote,
-    actions: ConnectionActions
-) {
+private fun RelatedRow(note: RelatedNote, actions: ConnectionActions) {
     val path = note.path
     val looks = LocalNoteLooks.current
     val beside = stringResource(Res.string.related_open_beside)
@@ -153,10 +138,7 @@ private fun LazyListScope.linkedItems(
 ) {
     if (state.linked.isEmpty()) return
 
-    item(
-        key = LINKED_HEADER_ITEM,
-        contentType = LINKED_HEADER_ITEM
-    ) {
+    item(key = LINKED_HEADER_ITEM, contentType = LINKED_HEADER_ITEM) {
         NotekeaSectionHeader(
             title = stringResource(Res.string.related_linked),
             isOpen = state.isLinkedOpen,

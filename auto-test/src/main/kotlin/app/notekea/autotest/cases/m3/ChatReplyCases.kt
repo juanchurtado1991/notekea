@@ -32,20 +32,10 @@ private fun SuiteBuilder.notFound() {
         expectText(text = NOT_FOUND)
         ask(question = WATER_ES)
         val chat = copiedChat()
-
-        val dentist = replyTo(
-            chat = chat,
-            question = DENTIST
-        )
-
+        val dentist = replyTo(chat = chat, question = DENTIST)
         expectInChat(dentist, "Outcome: not_found")
         expectNoSources(reply = dentist)
-
-        val water = replyTo(
-            chat = chat,
-            question = WATER_ES
-        )
-
+        val water = replyTo(chat = chat, question = WATER_ES)
         expectInChat(water, *TWO_AND_A_HALF)
         expectInChat(water, " tazas", " taza")
         expectInChat(water, "] Recipes/Arepas")
@@ -64,49 +54,31 @@ private fun SuiteBuilder.talkAndFollowUps() {
         ask(question = HOW_TO)
         ask(question = FOLLOW_UP)
 
-        openNote(
-            name = "Lisbon trip",
-            shownText = "Alfama walk"
-        )
+        openNote(name = "Lisbon trip", shownText = "Alfama walk")
 
         ask(question = OPINION)
         ask(question = TRIPS)
         val chat = copiedChat()
 
-        val hello = replyTo(
-            chat = chat,
-            question = HELLO
-        )
+        val hello = replyTo(chat = chat, question = HELLO)
 
         expectInChat(hello, "Outcome: answered")
         expectInChat(hello, "hola", "¡")
         expectNoSources(reply = hello)
 
         expectInChat(
-            replyTo(
-                chat = chat,
-                question = FOLLOW_UP
-            ),
+            replyTo(chat = chat, question = FOLLOW_UP),
             *FIVE_MINUTES
         )
 
-        val opinion = replyTo(
-            chat = chat,
-            question = OPINION
-        )
+        val opinion = replyTo(chat = chat, question = OPINION)
 
         expectInChat(opinion, "] Travel/Lisbon trip")
 
-        expectLanguage(
-            reply = opinion,
-            language = "Spanish"
-        )
+        expectLanguage(reply = opinion, language = "Spanish")
 
         expectInChat(
-            replyTo(
-                chat = chat,
-                question = TRIPS
-            ),
+            replyTo(chat = chat, question = TRIPS),
             "Lisbon",
             "Lisboa"
         )
@@ -127,11 +99,7 @@ private fun SuiteBuilder.copyChat() {
         expectInChat(chat, "# Notekea chat")
 
         listOf(WATER, REST).forEach { question ->
-            val reply = replyTo(
-                chat = chat,
-                question = question
-            )
-
+            val reply = replyTo(chat = chat, question = question)
             expectInChat(reply, "Outcome: answered")
             expectInChat(reply, "Sources:")
             expectInChat(reply, "] Recipes/Arepas")

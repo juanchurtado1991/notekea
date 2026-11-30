@@ -10,14 +10,8 @@ import app.notekea.core.domain.figures.FigureValues
 internal object LineAmount {
     fun of(text: String): Double? {
         val plain = text
-            .replace(
-                regex = DATE,
-                replacement = " "
-            )
-            .replace(
-                regex = TIME,
-                replacement = " "
-            )
+            .replace(regex = DATE, replacement = " ")
+            .replace(regex = TIME, replacement = " ")
 
         val priced = PRICED
             .find(input = plain)

@@ -97,7 +97,6 @@ class ChatMemoryChatModelTest {
                 ).collect { step ->
                     val isWritten = step is AgentStep.Writing && step.answer != null
                     val isFirst = (isWritten || step is AgentStep.Finished) && first == 0L
-
                     if (isFirst) first = (System.nanoTime() - start) / NANOS_PER_MILLI
                 }
 

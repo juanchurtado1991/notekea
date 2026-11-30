@@ -64,9 +64,7 @@ internal fun ChatNotice(
     val canAnswer = status == ModelStatus.READY || status == ModelStatus.CHECKING
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(all = NotekeaDimensions.SpacingL),
+        modifier = modifier.fillMaxSize().padding(all = NotekeaDimensions.SpacingL),
         verticalArrangement = Arrangement.spacedBy(
             space = NotekeaDimensions.SpacingM,
             alignment = Alignment.CenterVertically
@@ -105,10 +103,7 @@ private fun Badge(icon: ImageVector) {
         modifier = Modifier
             .size(size = BADGE_DP.dp)
             .background(
-                color = MaterialTheme
-                    .colorScheme
-                    .primary
-                    .copy(alpha = BADGE_ALPHA),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = BADGE_ALPHA),
                 shape = CircleShape
             ),
         contentAlignment = Alignment.Center

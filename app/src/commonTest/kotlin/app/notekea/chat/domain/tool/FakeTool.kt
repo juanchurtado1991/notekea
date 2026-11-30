@@ -7,12 +7,8 @@ class FakeTool(
     override val arguments: List<ToolArgument> = emptyList(),
     override val effect: ToolEffect = ToolEffect.READS
 ) : ChatTool {
-    override fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String {
+    override fun targetOf(call: ToolCall, context: ToolContext): String {
         val note = call.text(name = NOTE)
-
         return context.pathOf(name = note) ?: note
     }
 

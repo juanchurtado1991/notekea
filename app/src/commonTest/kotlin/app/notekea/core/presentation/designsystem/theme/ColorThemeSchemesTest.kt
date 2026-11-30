@@ -17,10 +17,7 @@ class ColorThemeSchemesTest {
                 val mode = if (dark) "dark" else "light"
 
                 pairsOf(
-                    scheme = ColorThemeSchemes.of(
-                        theme = theme,
-                        darkTheme = dark
-                    )
+                    scheme = ColorThemeSchemes.of(theme = theme, darkTheme = dark)
                 )
                     .filter { (_, text, background) ->
                         contrastOf(text, background) < WCAG_AA
@@ -31,20 +28,14 @@ class ColorThemeSchemesTest {
             }
         }
 
-        assertEquals(
-            expected = emptyList(),
-            actual = failures
-        )
+        assertEquals(expected = emptyList(), actual = failures)
     }
 
     @Test
     fun `Workspace Blue is the default, and every theme paints its sidebar and tabs apart from the page`() {
         val flat = ColorTheme.entries.flatMap { theme ->
             listOf(false, true).mapNotNull { dark ->
-                val scheme = ColorThemeSchemes.of(
-                    theme = theme,
-                    darkTheme = dark
-                )
+                val scheme = ColorThemeSchemes.of(theme = theme, darkTheme = dark)
 
                 theme.takeIf {
                     scheme.sidebarSurface == scheme.background ||

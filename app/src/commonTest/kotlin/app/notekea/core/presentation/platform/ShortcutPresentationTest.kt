@@ -44,15 +44,9 @@ class ShortcutPresentationTest {
         assertEquals(
             expected = listOf("⌘↩", "Ctrl+Enter"),
             actual = listOf(
-                Shortcut(
-                    key = ShortcutKey.ENTER,
-                    modifiers = setOf(ShortcutModifier.COMMAND)
-                )
+                Shortcut(key = ShortcutKey.ENTER, modifiers = setOf(ShortcutModifier.COMMAND))
                     .label(operatingSystem = OperatingSystem.MACOS),
-                Shortcut(
-                    key = ShortcutKey.ENTER,
-                    modifiers = setOf(ShortcutModifier.CONTROL)
-                )
+                Shortcut(key = ShortcutKey.ENTER, modifiers = setOf(ShortcutModifier.CONTROL))
                     .label(operatingSystem = OperatingSystem.WINDOWS)
             )
         )
@@ -79,26 +73,11 @@ class ShortcutPresentationTest {
     @Test
     fun `named keys use symbols on macOS and words elsewhere`() {
         val shortcuts = listOf(
-            Shortcut(
-                key = ShortcutKey.ENTER,
-                modifiers = emptySet()
-            ),
-            Shortcut(
-                key = ShortcutKey.BACKSPACE,
-                modifiers = setOf(ShortcutModifier.COMMAND)
-            ),
-            Shortcut(
-                key = ShortcutKey.DELETE,
-                modifiers = emptySet()
-            ),
-            Shortcut(
-                key = ShortcutKey.BACKSLASH,
-                modifiers = setOf(ShortcutModifier.COMMAND)
-            ),
-            Shortcut(
-                key = ShortcutKey.F2,
-                modifiers = emptySet()
-            )
+            Shortcut(key = ShortcutKey.ENTER, modifiers = emptySet()),
+            Shortcut(key = ShortcutKey.BACKSPACE, modifiers = setOf(ShortcutModifier.COMMAND)),
+            Shortcut(key = ShortcutKey.DELETE, modifiers = emptySet()),
+            Shortcut(key = ShortcutKey.BACKSLASH, modifiers = setOf(ShortcutModifier.COMMAND)),
+            Shortcut(key = ShortcutKey.F2, modifiers = emptySet())
         )
 
         assertEquals(
@@ -135,10 +114,7 @@ class ShortcutPresentationTest {
         assertEquals(
             expected = List(size = keys.size) { true },
             actual = keys.zip(pressed).map { (key, composeKey) ->
-                Shortcut(
-                    key = key,
-                    modifiers = emptySet()
-                ).matches(
+                Shortcut(key = key, modifiers = emptySet()).matches(
                     key = composeKey,
                     pressedModifiers = emptySet()
                 )
@@ -148,28 +124,16 @@ class ShortcutPresentationTest {
 
     @Test
     fun `a shortcut matches only its key with exactly its modifiers`() {
-        val openFolder = Shortcut(
-            key = ShortcutKey.O,
-            modifiers = setOf(ShortcutModifier.CONTROL)
-        )
+        val openFolder = Shortcut(key = ShortcutKey.O, modifiers = setOf(ShortcutModifier.CONTROL))
 
         val control = setOf(ShortcutModifier.CONTROL)
 
         assertEquals(
             expected = listOf(true, false, false, false),
             actual = listOf(
-                openFolder.matches(
-                    key = Key.O,
-                    pressedModifiers = control
-                ),
-                openFolder.matches(
-                    key = Key.Q,
-                    pressedModifiers = control
-                ),
-                openFolder.matches(
-                    key = Key.O,
-                    pressedModifiers = emptySet()
-                ),
+                openFolder.matches(key = Key.O, pressedModifiers = control),
+                openFolder.matches(key = Key.Q, pressedModifiers = control),
+                openFolder.matches(key = Key.O, pressedModifiers = emptySet()),
                 openFolder.matches(
                     key = Key.O,
                     pressedModifiers = control + ShortcutModifier.SHIFT
@@ -180,17 +144,11 @@ class ShortcutPresentationTest {
         assertEquals(
             expected = listOf(true, true),
             actual = listOf(
-                Shortcut(
-                    key = ShortcutKey.F4,
-                    modifiers = setOf(ShortcutModifier.ALT)
-                ).matches(
+                Shortcut(key = ShortcutKey.F4, modifiers = setOf(ShortcutModifier.ALT)).matches(
                     key = Key.F4,
                     pressedModifiers = setOf(ShortcutModifier.ALT)
                 ),
-                Shortcut(
-                    key = ShortcutKey.Q,
-                    modifiers = emptySet()
-                ).matches(
+                Shortcut(key = ShortcutKey.Q, modifiers = emptySet()).matches(
                     key = Key.Q,
                     pressedModifiers = emptySet()
                 )

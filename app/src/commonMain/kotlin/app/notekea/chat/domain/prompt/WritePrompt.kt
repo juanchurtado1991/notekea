@@ -84,33 +84,17 @@ object WritePrompt {
     )
 
     /** A body written from the request alone (a note "with a simple recipe"). */
-    fun fromRequest(
-        request: String,
-        what: String
-    ): List<ChatMessage> = listOf(
+    fun fromRequest(request: String, what: String): List<ChatMessage> = listOf(
         ChatMessage(
             role = ChatRole.SYSTEM,
             text = FROM_REQUEST.replace("%d", FREE_WORDS.toString())
         ),
-        ChatMessage(
-            role = ChatRole.USER,
-            text = "Request: $request\nWhat to write: $what"
-        )
+        ChatMessage(role = ChatRole.USER, text = "Request: $request\nWhat to write: $what")
     )
 
     /** A short digest of one note, when the notes together are too long to be read at once. */
-    fun digest(
-        request: String,
-        name: String,
-        text: String
-    ): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = DIGEST
-        ),
-        ChatMessage(
-            role = ChatRole.USER,
-            text = "Request: $request\n\n### $name\n$text"
-        )
+    fun digest(request: String, name: String, text: String): List<ChatMessage> = listOf(
+        ChatMessage(role = ChatRole.SYSTEM, text = DIGEST),
+        ChatMessage(role = ChatRole.USER, text = "Request: $request\n\n### $name\n$text")
     )
 }

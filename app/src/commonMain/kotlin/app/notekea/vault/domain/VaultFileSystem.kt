@@ -7,10 +7,7 @@ interface VaultFileSystem {
     suspend fun access(path: String): FolderAccess
 
     /** Creates `parentPath/name`, or reuses it when it exists and is empty, and returns its path. */
-    suspend fun createFolder(
-        parentPath: String,
-        name: String
-    ): Outcome<String, VaultError>
+    suspend fun createFolder(parentPath: String, name: String): Outcome<String, VaultError>
 
     /**
      * Takes away the folder a failed or cancelled import was making, with what it had brought so far. Only ever

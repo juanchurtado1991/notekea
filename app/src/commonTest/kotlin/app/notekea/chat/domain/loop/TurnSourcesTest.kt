@@ -61,10 +61,7 @@ class TurnSourcesTest {
 
         val corrected = FoundNotes(
             rows = listOf(
-                FoundRow(
-                    note = lease,
-                    cells = listOf("rated 4")
-                )
+                FoundRow(note = lease, cells = listOf("rated 4"))
             )
         )
 
@@ -81,11 +78,7 @@ class TurnSourcesTest {
     fun `the not found reply has no sources`() {
         assertEquals(
             expected = emptyList(),
-            actual = TurnSources.of(
-                answer = "",
-                passages = listOf(passage),
-                read = listOf(arepas)
-            )
+            actual = TurnSources.of(answer = "", passages = listOf(passage), read = listOf(arepas))
         )
     }
 }

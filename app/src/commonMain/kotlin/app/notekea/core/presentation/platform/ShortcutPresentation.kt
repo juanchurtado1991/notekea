@@ -65,10 +65,14 @@ fun Shortcut.keys(operatingSystem: OperatingSystem): List<String> {
     }
 
     return when (operatingSystem) {
-        OperatingSystem.MACOS -> ordered.map { it.macSymbol() } + key.macLabel()
+        OperatingSystem.MACOS -> {
+            ordered.map { it.macSymbol() } + key.macLabel()
+        }
 
-        OperatingSystem.LINUX, OperatingSystem.WINDOWS -> ordered.map { it.displayName() } +
-            key.displayName()
+        OperatingSystem.LINUX, OperatingSystem.WINDOWS -> {
+            ordered.map { it.displayName() } +
+                key.displayName()
+        }
     }
 }
 

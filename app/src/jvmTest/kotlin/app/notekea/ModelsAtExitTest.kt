@@ -43,10 +43,7 @@ class ModelsAtExitTest {
                 engine
                     .generate(
                         messages = listOf(
-                            ChatMessage(
-                                role = ChatRole.USER,
-                                text = "hello"
-                            )
+                            ChatMessage(role = ChatRole.USER, text = "hello")
                         )
                     )
                     .toList()

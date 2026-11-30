@@ -62,30 +62,15 @@ fun NotekeaToolRail(
                 Spacer(modifier = Modifier.height(height = NotekeaDimensions.SpacingXs))
             }
 
-            items.forEach {
-                RailButton(
-                    item = it,
-                    takesFocus = false
-                )
-            }
+            items.forEach { RailButton(item = it, takesFocus = false) }
 
             if (toolItems.isNotEmpty()) RailDivider()
 
-            toolItems.forEach {
-                RailButton(
-                    item = it,
-                    takesFocus = false
-                )
-            }
+            toolItems.forEach { RailButton(item = it, takesFocus = false) }
 
             Spacer(modifier = Modifier.weight(weight = 1f))
 
-            bottomItems.forEach {
-                RailButton(
-                    item = it,
-                    takesFocus = true
-                )
-            }
+            bottomItems.forEach { RailButton(item = it, takesFocus = true) }
         }
 
         Box(
@@ -111,10 +96,7 @@ private fun RailDivider() {
 
 /** One button of the rail, on the selected color while [NotekeaToolRailItem.isSelected], its tooltip beside it. */
 @Composable
-private fun RailButton(
-    item: NotekeaToolRailItem,
-    takesFocus: Boolean
-) {
+private fun RailButton(item: NotekeaToolRailItem, takesFocus: Boolean) {
     val colors = MaterialTheme.colorScheme
 
     Box(
@@ -148,16 +130,8 @@ private fun NotekeaToolRailPreview() {
                     onClick = {},
                     isSelected = true
                 ),
-                NotekeaToolRailItem(
-                    icon = NotekeaIcons.Find,
-                    label = "Search notes",
-                    onClick = {}
-                ),
-                NotekeaToolRailItem(
-                    icon = NotekeaIcons.NewNote,
-                    label = "New note",
-                    onClick = {}
-                )
+                NotekeaToolRailItem(icon = NotekeaIcons.Find, label = "Search notes", onClick = {}),
+                NotekeaToolRailItem(icon = NotekeaIcons.NewNote, label = "New note", onClick = {})
             ),
             label = "Sidebar tools",
             modifier = Modifier.height(height = PREVIEW_HEIGHT_DP.dp)

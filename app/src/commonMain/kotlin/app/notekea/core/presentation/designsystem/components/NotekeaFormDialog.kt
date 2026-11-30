@@ -32,18 +32,12 @@ fun NotekeaFormDialog(
     explanation: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    NotekeaDialog(
-        onDismiss = onDismiss,
-        modifier = modifier
-    ) {
+    NotekeaDialog(onDismiss = onDismiss, modifier = modifier) {
         Column(
             modifier = Modifier.padding(all = NotekeaDimensions.SpacingL),
             verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium
-            )
+            Text(text = title, style = MaterialTheme.typography.titleMedium)
 
             explanation?.let {
                 Text(
@@ -67,11 +61,6 @@ private fun NotekeaFormDialogPreview() {
             onDismiss = {},
             modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp),
             explanation = PREVIEW_EXPLANATION
-        ) {
-            Text(
-                text = PREVIEW_FILE,
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
+        ) { Text(text = PREVIEW_FILE, style = MaterialTheme.typography.bodyMedium) }
     }
 }

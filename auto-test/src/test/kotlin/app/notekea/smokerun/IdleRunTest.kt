@@ -15,49 +15,25 @@ class IdleRunTest {
     fun `memory comes back after notes close and stays put while the app is idle`() = smokeRun(
         name = RUN
     ) { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
 
-        NOTES.forEach { (name, text) ->
-            openNote(
-                name = name,
-                shownText = text
-            )
-        }
+        NOTES.forEach { (name, text) -> openNote(name = name, shownText = text) }
 
-        SmokeRunReport.sample(
-            run = RUN,
-            moment = "notes-open"
-        )
+        SmokeRunReport.sample(run = RUN, moment = "notes-open")
 
         repeat(times = NOTES.size) { pressShortcut(key = Key.W) }
 
         waitForIdle()
 
-        SmokeRunReport.sample(
-            run = RUN,
-            moment = "notes-closed"
-        )
+        SmokeRunReport.sample(run = RUN, moment = "notes-closed")
 
         val idle = SmokeRunReport.idleSeconds
 
         if (idle > 0) {
             Thread.sleep(minOf(idle, MINUTE) * MILLIS)
-
-            SmokeRunReport.sample(
-                run = RUN,
-                moment = "idle-1min"
-            )
-
+            SmokeRunReport.sample(run = RUN, moment = "idle-1min")
             Thread.sleep((idle - MINUTE).coerceAtLeast(minimumValue = 0) * MILLIS)
-
-            SmokeRunReport.sample(
-                run = RUN,
-                moment = "idle-${idle}s"
-            )
+            SmokeRunReport.sample(run = RUN, moment = "idle-${idle}s")
         }
     }
 

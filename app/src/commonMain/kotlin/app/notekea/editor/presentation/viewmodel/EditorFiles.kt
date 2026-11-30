@@ -79,10 +79,7 @@ internal class EditorFiles(
         attachmentsJob = host.launch {
             delay(duration = PAUSE)
 
-            val views = attachments.viewsOf(
-                note = note,
-                text = body
-            )
+            val views = attachments.viewsOf(note = note, text = body)
 
             host.reduce {
                 if (it.notePath == note) it.copy(attachments = views) else it
@@ -91,10 +88,7 @@ internal class EditorFiles(
             // The pictures of its PDFs and videos come after the note shows, each made once.
             if (!attachments.makePosters(views = views)) return@launch
 
-            val pictured = attachments.viewsOf(
-                note = note,
-                text = body
-            )
+            val pictured = attachments.viewsOf(note = note, text = body)
 
             host.reduce {
                 if (it.notePath == note) it.copy(attachments = pictured) else it
@@ -117,7 +111,6 @@ internal class EditorFiles(
                 // An image the clipboard cannot give is explained, instead of pasting nothing or other text.
                 image is Outcome.Failure -> {
                     host.reduce { it.copy(actionError = image.error) }
-
                     return@launch
                 }
 
@@ -169,11 +162,7 @@ internal class EditorFiles(
 
             val kept = if (isInRow) CellInput.cellText(text = pasted) else pasted
 
-            replace(
-                start = start,
-                end = selection.max,
-                text = kept
-            )
+            replace(start = start, end = selection.max, text = kept)
 
             selection = TextRange(index = start + kept.length)
         }
@@ -183,11 +172,7 @@ internal class EditorFiles(
      * Writes the embed of a pasted YouTube video, `![](address)`, then asks YouTube once for its title and picture and
      * puts the title in the embed, as long as the same note is open and the embed is still there as written.
      */
-    private suspend fun pasteYouTube(
-        note: RelativePath,
-        id: String,
-        address: String
-    ) {
+    private suspend fun pasteYouTube(note: RelativePath, id: String, address: String) {
         val embed = "![]($address)"
         textEdits.format(action = FormatAction.Embed(markdown = embed))
 
@@ -245,10 +230,7 @@ internal class EditorFiles(
      * Attaches every source to [note] and writes their embeds, one per line, in place of the selection; images get a
      * width. The files stay attached if another note opened meanwhile, but no embed goes in it.
      */
-    private suspend fun attachAndEmbed(
-        note: RelativePath,
-        sources: List<AttachmentSource>
-    ) {
+    private suspend fun attachAndEmbed(note: RelativePath, sources: List<AttachmentSource>) {
         val embeds = mutableListOf<String>()
 
         for (source in sources) {
@@ -266,9 +248,7 @@ internal class EditorFiles(
             }
 
             // A compressed copy is let go once it is attached; the video it came from stays where it was.
-            val copy = (small as? AttachmentSource.File)?.takeIf {
-                small != source
-            }
+            val copy = (small as? AttachmentSource.File)?.takeIf { small != source }
 
             copy?.let { tools.videoCompressor.discard(path = it.absolutePath) }
         }
@@ -302,35 +282,21 @@ internal class EditorFiles(
         if (!isOver) return source
 
         // One video at a time: two at once ran two FFmpegs, and Cancel stopped only the newest.
-        return compressing.withLock {
-            compressed(
-                source = source,
-                name = name
-            )
-        }
+        return compressing.withLock { compressed(source = source, name = name) }
     }
 
-    private suspend fun compressed(
-        source: AttachmentSource.File,
-        name: String
-    ): AttachmentSource? {
+    private suspend fun compressed(source: AttachmentSource.File, name: String): AttachmentSource? {
         var small: AttachmentSource? = null
 
         host.reduce {
-            it.copy(
-                videoCompression = VideoCompression(name = name),
-                compressError = null
-            )
+            it.copy(videoCompression = VideoCompression(name = name), compressError = null)
         }
 
         coroutineScope {
             compression = launch {
                 tools
                     .videoCompressor
-                    .compress(
-                        source = source.absolutePath,
-                        maxBytes = VideoLimits.MAX_BYTES
-                    )
+                    .compress(source = source.absolutePath, maxBytes = VideoLimits.MAX_BYTES)
                     .collect { step -> small = onCompressStep(step = step) ?: small }
             }
         }
@@ -344,27 +310,35 @@ internal class EditorFiles(
     // Shows how far a video's compression is; the compressed copy once it is done.
     private fun onCompressStep(step: CompressStep): AttachmentSource? {
         when (step) {
-            is CompressStep.Downloading -> host.reduce {
-                it.copy(
-                    videoCompression = it.videoCompression?.copy(
-                        isDownloading = true,
-                        fraction = step.fraction
+            is CompressStep.Downloading -> {
+                host.reduce {
+                    it.copy(
+                        videoCompression = it.videoCompression?.copy(
+                            isDownloading = true,
+                            fraction = step.fraction
+                        )
                     )
-                )
+                }
             }
 
-            is CompressStep.Compressing -> host.reduce {
-                it.copy(
-                    videoCompression = it.videoCompression?.copy(
-                        isDownloading = false,
-                        fraction = step.fraction
+            is CompressStep.Compressing -> {
+                host.reduce {
+                    it.copy(
+                        videoCompression = it.videoCompression?.copy(
+                            isDownloading = false,
+                            fraction = step.fraction
+                        )
                     )
-                )
+                }
             }
 
-            is CompressStep.Failed -> host.reduce { it.copy(compressError = step.error) }
+            is CompressStep.Failed -> {
+                host.reduce { it.copy(compressError = step.error) }
+            }
 
-            is CompressStep.Done -> return AttachmentSource.File(absolutePath = step.path)
+            is CompressStep.Done -> {
+                return AttachmentSource.File(absolutePath = step.path)
+            }
         }
 
         return null
@@ -379,10 +353,7 @@ internal class EditorFiles(
         if (isShownHere) return host.emit(effect = EditorEffect.OpenFile(path = path))
 
         host.launch {
-            val opened = tools.fileOpener.open(
-                vaultPath = vaultPath,
-                path = path
-            )
+            val opened = tools.fileOpener.open(vaultPath = vaultPath, path = path)
 
             if (opened is Outcome.Failure) {
                 host.reduce { it.copy(actionError = opened.error) }
@@ -394,10 +365,7 @@ internal class EditorFiles(
     private fun locate(embed: Embed) {
         val note = host.state.value.notePath ?: return
 
-        val text = host
-            .buffer
-            .text
-            .toString()
+        val text = host.buffer.text.toString()
 
         // An embed inside an embedded note is at a place of that note's text, not of this one: past its end it
         // stopped the editor, and within it another text would be replaced (the code review of 2026-11-13).
@@ -417,29 +385,22 @@ internal class EditorFiles(
                     width = embed.width
                 )
             ) {
-                is Outcome.Failure -> host.reduce { it.copy(actionError = attached.error) }
+                is Outcome.Failure -> {
+                    host.reduce { it.copy(actionError = attached.error) }
+                }
 
-                is Outcome.Success -> if (isOpen(note = note)) {
-                    replaceEmbed(
-                        embed = embed,
-                        written = written,
-                        replacement = attached.value
-                    )
+                is Outcome.Success -> {
+                    if (isOpen(note = note)) {
+                        replaceEmbed(embed = embed, written = written, replacement = attached.value)
+                    }
                 }
             }
         }
     }
 
     /** Writes [replacement] where [embed] was, unless the text there changed meanwhile. */
-    private fun replaceEmbed(
-        embed: Embed,
-        written: String,
-        replacement: String
-    ) {
-        val text = host
-            .buffer
-            .text
-            .toString()
+    private fun replaceEmbed(embed: Embed, written: String, replacement: String) {
+        val text = host.buffer.text.toString()
 
         val isEmbedChanged =
             embed.range.last >= text.length || text.substring(range = embed.range) != written

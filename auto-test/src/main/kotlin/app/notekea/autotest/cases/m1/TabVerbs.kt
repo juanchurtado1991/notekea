@@ -25,11 +25,10 @@ private const val DRAG_STEPS = 12
 internal fun CaseScope.tab(name: String): SemanticsNodeInteraction {
     var found: SemanticsNodeInteraction? = null
 
-    ui
-        .waitUntil(timeoutMillis = 10_000) {
-            found = tabsShowing(name = name).firstOrNull()
-            found != null
-        }
+    ui.waitUntil(timeoutMillis = 10_000) {
+        found = tabsShowing(name = name).firstOrNull()
+        found != null
+    }
 
     return found ?: throw CaseFailure(message = "expected a tab \"$name\", there is none")
 }
@@ -46,22 +45,12 @@ internal fun CaseScope.tabsShowing(name: String): List<SemanticsNodeInteraction>
         .filter {
             it.isShown() && it.fetchSemanticsNode().boundsInRoot.bottom < TAB_STRIP_BOTTOM
         }
-        .sortedBy {
-            it
-                .fetchSemanticsNode()
-                .boundsInRoot
-                .left
-        }
+        .sortedBy { it.fetchSemanticsNode().boundsInRoot.left }
 }
 
 /** Fails unless the tabs [names] are in that order from left to right. */
 internal fun CaseScope.expectTabOrder(names: List<String>) {
-    val lefts = names.map {
-        tab(name = it)
-            .fetchSemanticsNode()
-            .boundsInRoot
-            .left
-    }
+    val lefts = names.map { tab(name = it).fetchSemanticsNode().boundsInRoot.left }
 
     if (lefts != lefts.sorted()) {
         throw CaseFailure(message = "expected the tabs ${names.joinToString()} in that order")
@@ -87,11 +76,8 @@ internal fun CaseScope.rightClickTab(name: String) {
 /** Clicks [node] holding the system's main modifier (Cmd on macOS, Ctrl elsewhere), as Mod+click. */
 internal fun CaseScope.modClick(node: SemanticsNodeInteraction) {
     val mod = if (system == HostSystem.MACOS) Key.MetaLeft else Key.CtrlLeft
-
     node.performKeyInput { keyDown(key = mod) }
-
     node.performMouseInput { this.click() }
-
     node.performKeyInput { keyUp(key = mod) }
 }
 
@@ -115,16 +101,11 @@ internal fun CaseScope.closeTabWithX(name: String) {
 }
 
 /** Drags the tab [name] with the mouse by [by] pixels, slowly, as a person would, and lets it go. */
-internal fun CaseScope.dragTab(
-    name: String,
-    by: Offset
-) {
+internal fun CaseScope.dragTab(name: String, by: Offset) {
     tab(name = name).performMouseInput {
         moveTo(position = center)
         press()
-
         repeat(times = DRAG_STEPS) { moveBy(delta = by / DRAG_STEPS.toFloat()) }
-
         release()
     }
 }

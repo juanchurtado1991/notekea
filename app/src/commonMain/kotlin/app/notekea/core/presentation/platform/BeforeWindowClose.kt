@@ -21,7 +21,6 @@ fun BeforeWindowClose(action: suspend () -> Unit) {
 
     DisposableEffect(guard) {
         val unregister = guard.register { currentAction() }
-
         onDispose { unregister() }
     }
 }

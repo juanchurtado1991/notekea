@@ -26,18 +26,12 @@ class ObserveNoteOnDiskUseCaseTest {
         scanner.addNote(file = file(path = NOTE))
         store.texts[RelativePath(value = NOTE)] = "Before"
 
-        observeNoteOnDisk(
-            vaultPath = VAULT,
-            path = RelativePath(value = NOTE)
-        ).test {
+        observeNoteOnDisk(vaultPath = VAULT, path = RelativePath(value = NOTE)).test {
             advanceTimeBy(delayTimeMillis = THREE_POLLS_MILLIS)
             expectNoEvents()
 
             scanner.addNote(
-                file = file(
-                    path = NOTE,
-                    modifiedOffsetMillis = 1L
-                )
+                file = file(path = NOTE, modifiedOffsetMillis = 1L)
             )
 
             store.texts[RelativePath(value = NOTE)] = "After"
@@ -58,19 +52,13 @@ class ObserveNoteOnDiskUseCaseTest {
         scanner.addNote(file = file(path = NOTE))
         store.texts[RelativePath(value = NOTE)] = "Text"
 
-        observeNoteOnDisk(
-            vaultPath = VAULT,
-            path = RelativePath(value = NOTE)
-        ).test {
+        observeNoteOnDisk(vaultPath = VAULT, path = RelativePath(value = NOTE)).test {
             scanner.files.remove(RelativePath(value = NOTE))
             advanceTimeBy(delayTimeMillis = THREE_POLLS_MILLIS)
             val deleted = awaitItem()
 
             scanner.addNote(
-                file = file(
-                    path = NOTE,
-                    modifiedOffsetMillis = 2L
-                )
+                file = file(path = NOTE, modifiedOffsetMillis = 2L)
             )
 
             advanceTimeBy(delayTimeMillis = THREE_POLLS_MILLIS)

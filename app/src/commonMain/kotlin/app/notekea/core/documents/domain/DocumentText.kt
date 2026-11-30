@@ -9,7 +9,5 @@ data class DocumentText(
     val parts: List<DocumentPart> = emptyList()
 ) {
     /** The part [offset] lies in: the page, slide or sheet a citation of it opens at. */
-    fun partAt(offset: Int): DocumentPart? = parts.lastOrNull {
-        it.range.first <= offset
-    }
+    fun partAt(offset: Int): DocumentPart? = parts.lastOrNull { it.range.first <= offset }
 }

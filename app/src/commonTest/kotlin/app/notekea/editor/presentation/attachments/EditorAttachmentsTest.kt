@@ -41,11 +41,7 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
 
             assertEquals(
                 expected = listOf(RelativePath(value = "Recipes/menu.pdf"), null),
-                actual = viewModel
-                    .state
-                    .value
-                    .attachments
-                    .map { it.path }
+                actual = viewModel.state.value.attachments.map { it.path }
             )
         }
 
@@ -70,13 +66,7 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
 
             assertEquals(
                 expected = 300,
-                actual = viewModel
-                    .state
-                    .value
-                    .attachments
-                    .first()
-                    .embed
-                    .width
+                actual = viewModel.state.value.attachments.first().embed.width
             )
         }
 
@@ -91,11 +81,7 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
                     listOf(AttachmentKind.VIDEO, "$VAULT/attachments/Arepas.mp4"),
                     listOf(AttachmentKind.OTHER, null)
                 ),
-                actual = viewModel
-                    .state
-                    .value
-                    .attachments
-                    .map { listOf(it.kind, it.location) }
+                actual = viewModel.state.value.attachments.map { listOf(it.kind, it.location) }
             )
         }
 
@@ -147,12 +133,7 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
             // Read when the note opened, and again only because another note was shown in between.
             assertEquals(
                 expected = 2,
-                actual = fixture
-                    .attachmentStore
-                    .reads
-                    .count {
-                        it == plate
-                    }
+                actual = fixture.attachmentStore.reads.count { it == plate }
             )
         }
 
@@ -203,10 +184,7 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
                 ),
                 actual = ReadingSegment
                     .of(
-                        text = viewModel
-                            .buffer
-                            .text
-                            .toString(),
+                        text = viewModel.buffer.text.toString(),
                         attachments = viewModel.state.value.attachments
                     )
                     .filterIsInstance<ReadingSegment.Attachment>()
@@ -229,11 +207,7 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
 
             open(text = "![[One]]\n")
 
-            val one = viewModel
-                .state
-                .value
-                .attachments
-                .single()
+            val one = viewModel.state.value.attachments.single()
 
             val two = one.nested.first()
             val three = two.nested.first()
@@ -264,14 +238,9 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
 
             assertEquals(
                 expected = "Now here" to null,
-                actual = viewModel
-                    .state
-                    .value
-                    .attachments
-                    .single()
-                    .run {
-                        noteText to problem
-                    }
+                actual = viewModel.state.value.attachments.single().run {
+                    noteText to problem
+                }
             )
         }
 
@@ -284,10 +253,7 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
 
         open(text = "![[Later]]\n")
 
-        fixture
-            .attachmentStore
-            .contents
-            .remove(key = RelativePath(value = "Old/Later.md"))
+        fixture.attachmentStore.contents.remove(key = RelativePath(value = "Old/Later.md"))
 
         fixture.attachmentStore.contents[moved] = "Here".encodeToByteArray()
 
@@ -295,14 +261,9 @@ class EditorAttachmentsTest : EditorAttachmentsTestBase() {
 
         assertEquals(
             expected = moved to null,
-            actual = viewModel
-                .state
-                .value
-                .attachments
-                .single()
-                .run {
-                    path to problem
-                }
+            actual = viewModel.state.value.attachments.single().run {
+                path to problem
+            }
         )
     }
 }

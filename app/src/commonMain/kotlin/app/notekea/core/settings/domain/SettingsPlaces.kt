@@ -8,10 +8,7 @@ object SettingsPlaces {
     private val SPACES = Regex(pattern = "\\s+")
 
     /** The place [text] names, or null; on a tie, one of [topic], the section open. */
-    fun named(
-        text: String,
-        topic: SettingsTopic? = null
-    ): SettingsPlace? {
+    fun named(text: String, topic: SettingsTopic? = null): SettingsPlace? {
         val plain = plain(text = text)
 
         return SettingsPlace
@@ -24,14 +21,10 @@ object SettingsPlaces {
 
                 place to score
             }
-            .filter { (_, score) ->
-                score > 0
-            }
+            .filter { (_, score) -> score > 0 }
             .maxWithOrNull(
                 compareBy<Pair<SettingsPlace, Int>> { (_, score) -> score }
-                    .thenBy { (place, _) ->
-                        place.topic == topic
-                    }
+                    .thenBy { (place, _) -> place.topic == topic }
             )
             ?.first
     }

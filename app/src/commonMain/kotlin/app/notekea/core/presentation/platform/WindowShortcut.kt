@@ -18,10 +18,7 @@ private const val PREVIEW_TEXT = "Ctrl+O is handled while this is shown"
  * has focus; [onTrigger] always runs its latest version. It draws nothing.
  */
 @Composable
-fun WindowShortcut(
-    shortcut: Shortcut,
-    onTrigger: () -> Unit
-) {
+fun WindowShortcut(shortcut: Shortcut, onTrigger: () -> Unit) {
     val dispatcher = LocalShortcutDispatcher.current
     val currentOnTrigger by rememberUpdatedState(newValue = onTrigger)
 
@@ -36,10 +33,7 @@ fun WindowShortcut(
 private fun WindowShortcutPreview() {
     NotekeaPreviewThemes {
         WindowShortcut(
-            shortcut = Shortcut(
-                key = ShortcutKey.O,
-                modifiers = setOf(ShortcutModifier.CONTROL)
-            ),
+            shortcut = Shortcut(key = ShortcutKey.O, modifiers = setOf(ShortcutModifier.CONTROL)),
             onTrigger = {}
         )
 

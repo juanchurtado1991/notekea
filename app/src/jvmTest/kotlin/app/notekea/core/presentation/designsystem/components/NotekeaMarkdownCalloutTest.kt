@@ -29,10 +29,7 @@ class NotekeaMarkdownCalloutTest {
         val frames = mutableListOf<String>()
 
         UiThread.run {
-            markdownScene(
-                content = FOLDED_CALLOUT,
-                height = SMALL_HEIGHT
-            ).use { scene ->
+            markdownScene(content = FOLDED_CALLOUT, height = SMALL_HEIGHT).use { scene ->
                 settle(scene = scene)
                 frames += image(scene = scene)
 
@@ -89,10 +86,7 @@ class NotekeaMarkdownCalloutTest {
         }
     }
 
-    private fun markdownScene(
-        content: String,
-        height: Int
-    ): ImageComposeScene = ImageComposeScene(
+    private fun markdownScene(content: String, height: Int): ImageComposeScene = ImageComposeScene(
         width = WIDTH,
         height = height,
         density = Density(density = DENSITY)
@@ -134,13 +128,7 @@ class NotekeaMarkdownCalloutTest {
         private const val SMOKE_NOTE = "../smoke-data/notes/Tasks and callouts.md"
         private const val TALL_HEIGHT = 4_200
         private const val WIDTH = 1_000
-        private val CALLOUT_TITLE = Offset(
-            x = 200f,
-            y = 62f
-        )
-        private val OUTSIDE = Offset(
-            x = 990f,
-            y = 290f
-        )
+        private val CALLOUT_TITLE = Offset(x = 200f, y = 62f)
+        private val OUTSIDE = Offset(x = 990f, y = 290f)
     }
 }

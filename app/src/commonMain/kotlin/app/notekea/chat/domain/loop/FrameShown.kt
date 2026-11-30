@@ -14,15 +14,9 @@ internal class FrameShown(
 
     fun schema(): String {
         val ids = if (entries.isEmpty()) {
-            idsOf(
-                prefix = NOTE_ID,
-                size = notes.size
-            )
+            idsOf(prefix = NOTE_ID, size = notes.size)
         } else {
-            idsOf(
-                prefix = ENTRY_ID,
-                size = entries.size
-            )
+            idsOf(prefix = ENTRY_ID, size = entries.size)
         }
 
         val all = (ids + extra.map { "\"$it\"" }).joinToString(separator = ",")
@@ -33,15 +27,9 @@ internal class FrameShown(
     /** One "yes" or "no" for every id shown, each required (`docs/loop-goal-plan.md`, step 2.2). */
     fun marksSchema(): String {
         val ids = if (entries.isEmpty()) {
-            idsOf(
-                prefix = NOTE_ID,
-                size = notes.size
-            )
+            idsOf(prefix = NOTE_ID, size = notes.size)
         } else {
-            idsOf(
-                prefix = ENTRY_ID,
-                size = entries.size
-            )
+            idsOf(prefix = ENTRY_ID, size = entries.size)
         }
 
         val mark = "{\"enum\":[\"${FramePrompts.YES}\",\"${FramePrompts.NO}\"]}"
@@ -66,10 +54,7 @@ internal class FrameShown(
 
     /** Several notes, as a list: every one the task names. */
     fun listSchema(): String {
-        val ids = idsOf(
-            prefix = NOTE_ID,
-            size = notes.size
-        ).joinToString(separator = ",")
+        val ids = idsOf(prefix = NOTE_ID, size = notes.size).joinToString(separator = ",")
 
         return "{\"type\":\"object\",\"properties\":{\"$PICKS\":{\"type\":\"array\",\"items\":{\"enum\":[$ids]}}}," +
             "\"required\":[\"$PICKS\"]}"
@@ -126,19 +111,13 @@ internal class FrameShown(
         .mapIndexed { at, entry -> "$ENTRY_ID${at + 1} $entry" }
         .joinToString(separator = "\n")
 
-    private fun indexOf(
-        id: String,
-        prefix: String
-    ): Int? = id
+    private fun indexOf(id: String, prefix: String): Int? = id
         .takeIf { it.startsWith(prefix = prefix) }
         ?.removePrefix(prefix = prefix)
         ?.toIntOrNull()
         ?.minus(other = 1)
 
-    private fun idsOf(
-        prefix: String,
-        size: Int
-    ): List<String> = (1..size).map { "\"$prefix$it\"" }
+    private fun idsOf(prefix: String, size: Int): List<String> = (1..size).map { "\"$prefix$it\"" }
 
     private companion object {
         const val PICK = "pick"

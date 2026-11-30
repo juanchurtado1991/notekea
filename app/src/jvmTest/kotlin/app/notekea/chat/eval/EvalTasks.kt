@@ -15,7 +15,6 @@ internal class EvalTasks(
         val said = task.trim().lowercase()
         val isWorded = words.isEmpty() || words.any { it in said }
         val isListed = listed == null || said in listed
-
         return isWorded && isListed
     }
 
@@ -46,10 +45,7 @@ internal class EvalTasks(
                         .toSet()
                 }
 
-            return EvalTasks(
-                words = words,
-                listed = listed
-            )
+            return EvalTasks(words = words, listed = listed)
         }
     }
 }

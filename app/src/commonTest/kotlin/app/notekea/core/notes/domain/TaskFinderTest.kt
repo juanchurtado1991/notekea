@@ -43,10 +43,7 @@ class TaskFinderTest {
         assertEquals(
             expected = listOf(null, 'x', ' '),
             actual = listOf(2, text.indexOf(string = "flour"), text.length).map { offset ->
-                finder.taskAt(
-                    text = text,
-                    offset = offset
-                )?.toggledState
+                finder.taskAt(text = text, offset = offset)?.toggledState
             }
         )
     }

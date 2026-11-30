@@ -100,20 +100,11 @@ abstract class GraphViewModelFixture {
                 text = store.texts.getValue(key = path)
             )
 
-            val embedded = embedChunks(
-                embedder,
-                title = path.nameWithoutExtension,
-                chunks = chunks
-            )
+            val embedded = embedChunks(embedder, title = path.nameWithoutExtension, chunks = chunks)
 
             val vectors = (embedded as Outcome.Success).value.map { (_, vector) -> vector }
 
-            index.put(
-                vaultPath = VAULT,
-                note = path,
-                chunks = chunks,
-                vectors = vectors
-            )
+            index.put(vaultPath = VAULT, note = path, chunks = chunks, vectors = vectors)
         }
     }
 
@@ -148,10 +139,7 @@ abstract class GraphViewModelFixture {
 
         override suspend fun read(vaultPath: String): GraphPreferences = kept
 
-        override suspend fun write(
-            vaultPath: String,
-            preferences: GraphPreferences
-        ) {
+        override suspend fun write(vaultPath: String, preferences: GraphPreferences) {
             kept = preferences
         }
     }

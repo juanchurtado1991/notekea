@@ -77,10 +77,7 @@ fun NotekeaTextField(
                 if (isSubmit) onSubmit()
                 isSubmit
             },
-        textStyle = MaterialTheme
-            .typography
-            .bodyMedium
-            .copy(color = colors.onSurface),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
         cursorBrush = SolidColor(value = if (isError) colors.error else colors.primary),
         singleLine = singleLine,
         visualTransformation = shown,
@@ -123,20 +120,10 @@ private fun FieldDecoration(
         interactionSource = interaction,
         isError = isError,
         placeholder = placeholder?.let { text ->
-            {
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
+            { Text(text = text, style = MaterialTheme.typography.bodyMedium) }
         },
         supportingText = errorText?.let { text ->
-            {
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
+            { Text(text = text, style = MaterialTheme.typography.bodySmall) }
         },
         contentPadding = FIELD_PADDING,
         container = {
@@ -155,11 +142,7 @@ private fun FieldDecoration(
 private fun NotekeaTextFieldPreview() {
     NotekeaPreviewThemes {
         Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
-            NotekeaTextField(
-                value = "",
-                onValueChange = {},
-                placeholder = PREVIEW_PLACEHOLDER
-            )
+            NotekeaTextField(value = "", onValueChange = {}, placeholder = PREVIEW_PLACEHOLDER)
 
             NotekeaTextField(
                 value = PREVIEW_VALUE,
@@ -167,11 +150,7 @@ private fun NotekeaTextFieldPreview() {
                 placeholder = PREVIEW_PLACEHOLDER
             )
 
-            NotekeaTextField(
-                value = PREVIEW_INVALID,
-                onValueChange = {},
-                errorText = PREVIEW_ERROR
-            )
+            NotekeaTextField(value = PREVIEW_INVALID, onValueChange = {}, errorText = PREVIEW_ERROR)
         }
     }
 }

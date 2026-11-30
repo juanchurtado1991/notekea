@@ -17,34 +17,22 @@ class SettingsRecentVaultsStore(
 ) : RecentVaultsStore {
     override suspend fun read(): List<RecentVault> = withContext(context = dispatchers.io) {
         (
-            0 until settings.getInt(
-                key = COUNT_KEY,
-                defaultValue = 0
-            )
+            0 until settings.getInt(key = COUNT_KEY, defaultValue = 0)
             ).mapNotNull { readEntry(index = it) }
     }
 
     override suspend fun write(recentVaults: List<RecentVault>) = withContext(
         context = dispatchers.io
     ) {
-        val previousCount = settings.getInt(
-            key = COUNT_KEY,
-            defaultValue = 0
-        )
+        val previousCount = settings.getInt(key = COUNT_KEY, defaultValue = 0)
 
         (recentVaults.size until previousCount).forEach { removeEntry(index = it) }
 
         recentVaults.forEachIndexed { index, recentVault ->
-            writeEntry(
-                index = index,
-                recentVault = recentVault
-            )
+            writeEntry(index = index, recentVault = recentVault)
         }
 
-        settings.putInt(
-            key = COUNT_KEY,
-            value = recentVaults.size
-        )
+        settings.putInt(key = COUNT_KEY, value = recentVaults.size)
     }
 
     private fun openedAtKey(index: Int): String = KEY_PREFIX + index + OPENED_AT_SUFFIX
@@ -66,14 +54,8 @@ class SettingsRecentVaultsStore(
         settings.remove(key = openedAtKey(index = index))
     }
 
-    private fun writeEntry(
-        index: Int,
-        recentVault: RecentVault
-    ) {
-        settings.putString(
-            key = pathKey(index = index),
-            value = recentVault.path
-        )
+    private fun writeEntry(index: Int, recentVault: RecentVault) {
+        settings.putString(key = pathKey(index = index), value = recentVault.path)
 
         settings.putLong(
             key = openedAtKey(index = index),

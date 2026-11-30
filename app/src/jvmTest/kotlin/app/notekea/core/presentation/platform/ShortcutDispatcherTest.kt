@@ -29,29 +29,19 @@ class ShortcutDispatcherTest {
     fun `a registered shortcut handles its key press and nothing else`() {
         var triggered = 0
 
-        dispatcher
-            .register(shortcut = openFolder) {
-                triggered++
-            }
+        dispatcher.register(shortcut = openFolder) {
+            triggered++
+        }
 
         val handled = listOf(
             dispatcher.dispatch(
-                event = keyEvent(
-                    type = KeyEventType.KeyDown,
-                    isCtrlPressed = true
-                )
+                event = keyEvent(type = KeyEventType.KeyDown, isCtrlPressed = true)
             ),
             dispatcher.dispatch(
-                event = keyEvent(
-                    type = KeyEventType.KeyUp,
-                    isCtrlPressed = true
-                )
+                event = keyEvent(type = KeyEventType.KeyUp, isCtrlPressed = true)
             ),
             dispatcher.dispatch(
-                event = keyEvent(
-                    type = KeyEventType.KeyDown,
-                    isCtrlPressed = false
-                )
+                event = keyEvent(type = KeyEventType.KeyDown, isCtrlPressed = false)
             )
         )
 
@@ -60,10 +50,7 @@ class ShortcutDispatcherTest {
             actual = handled
         )
 
-        assertEquals(
-            expected = 1,
-            actual = triggered
-        )
+        assertEquals(expected = 1, actual = triggered)
     }
 
     @Test
@@ -73,19 +60,13 @@ class ShortcutDispatcherTest {
         val unregister = dispatcher.register(shortcut = openFolder) { calls += SECOND }
 
         dispatcher.dispatch(
-            event = keyEvent(
-                type = KeyEventType.KeyDown,
-                isCtrlPressed = true
-            )
+            event = keyEvent(type = KeyEventType.KeyDown, isCtrlPressed = true)
         )
 
         unregister()
 
         dispatcher.dispatch(
-            event = keyEvent(
-                type = KeyEventType.KeyDown,
-                isCtrlPressed = true
-            )
+            event = keyEvent(type = KeyEventType.KeyDown, isCtrlPressed = true)
         )
 
         assertEquals(
@@ -97,11 +78,7 @@ class ShortcutDispatcherTest {
     private fun keyEvent(
         type: KeyEventType,
         isCtrlPressed: Boolean
-    ): KeyEvent = KeyEvent(
-        key = Key.O,
-        type = type,
-        isCtrlPressed = isCtrlPressed
-    )
+    ): KeyEvent = KeyEvent(key = Key.O, type = type, isCtrlPressed = isCtrlPressed)
 
     @Test
     fun `a menu's item does what its shortcut does, and nothing when no screen has it`() {
@@ -126,20 +103,14 @@ class ShortcutDispatcherTest {
         withClock.register(shortcut = openFolder) { opened += 1 }
 
         withClock.dispatch(
-            event = keyEvent(
-                type = KeyEventType.KeyDown,
-                isCtrlPressed = true
-            )
+            event = keyEvent(type = KeyEventType.KeyDown, isCtrlPressed = true)
         )
 
         withClock.trigger(shortcut = openFolder)
         clock += 1.seconds
         withClock.trigger(shortcut = openFolder)
 
-        assertEquals(
-            expected = 2,
-            actual = opened
-        )
+        assertEquals(expected = 2, actual = opened)
     }
 
     companion object {

@@ -22,20 +22,16 @@ class ToolContext(
     val openNote: RelativePath?,
     val today: CalendarDate? = null,
     val country: String? = null,
-    val trust: SourceTrust = SourceTrust(
-        sources = emptyList(),
-        memory = emptyList()
-    ),
+    val trust: SourceTrust = SourceTrust(sources = emptyList(), memory = emptyList()),
     val frame: TaskFrame? = null,
     val scope: Set<RelativePath>? = null
 ) {
     /** The notes the looking tools see: the [scope]'s, or the whole vault's. */
-    val looked: Collection<NoteEntry> = scope
-        ?.let { only ->
-            notes.filter {
-                it.file.path in only
-            }
+    val looked: Collection<NoteEntry> = scope?.let { only ->
+        notes.filter {
+            it.file.path in only
         }
+    }
         ?: notes
 
     val reads = TurnReads()
@@ -48,10 +44,7 @@ class ToolContext(
     /** The passages the turn's searches gave the model: an answer's sources, with the notes it read. */
     val passages = mutableListOf<AnswerSource>()
 
-    private val names = VaultNames(
-        notes = notes,
-        openNote = openNote
-    )
+    private val names = VaultNames(notes = notes, openNote = openNote)
 
     /** The note [name] names (its name, its path, "this note"); null when the vault has none. */
     fun noteNamed(name: String): RelativePath? = runCatching {
@@ -65,10 +58,7 @@ class ToolContext(
 
     /** The notes that share the bare name [name], by their paths: more than one is a name the person must settle. */
     fun sharing(name: String): List<String> {
-        val bare = name
-            .trim()
-            .removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION)
-            .lowercase()
+        val bare = name.trim().removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION).lowercase()
 
         if ('/' in bare) return emptyList()
 
@@ -78,13 +68,10 @@ class ToolContext(
                 it.isMarkdown && it.nameWithoutExtension.lowercase() == bare
             }
             .map { it.bare() }
-            .takeIf {
-                it.size > 1
-            }
+            .takeIf { it.size > 1 }
             .orEmpty()
     }
 
     /** The vault's path of the note [name] names, without its extension; null when no note has that name. */
-    fun pathOf(name: String): String? = noteNamed(name = name)
-        ?.bare()
+    fun pathOf(name: String): String? = noteNamed(name = name)?.bare()
 }

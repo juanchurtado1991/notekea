@@ -9,8 +9,5 @@ interface NoteFileAttributes {
      * Gives the file at [targetPath] the permissions and the creation time of the one at [sourcePath], as far as the
      * system allows. Nothing happens when there is no such file (a new note), and it never fails a save.
      */
-    fun copy(
-        sourcePath: String,
-        targetPath: String
-    )
+    fun copy(sourcePath: String, targetPath: String)
 }

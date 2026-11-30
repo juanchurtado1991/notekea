@@ -22,10 +22,7 @@ internal fun SuiteBuilder.webUpdateSettingCases() {
         id = "5.2-06",
         title = "Update web sources every week, in Settings, updates a clipped note when the vault opens again"
     ) {
-        val page = StandInDocsSite.ADDRESS.replace(
-            oldValue = "intro",
-            newValue = "page-4"
-        )
+        val page = StandInDocsSite.ADDRESS.replace(oldValue = "intro", newValue = "page-4")
 
         Files.createDirectories(file(path = "$PLAYGROUND/Web sources"))
 
@@ -43,10 +40,7 @@ internal fun SuiteBuilder.webUpdateSettingCases() {
         press(key = Key.Escape)
         relaunch()
 
-        expectFile(
-            path = NOTE,
-            containing = "Page 4 explains one part of the guide"
-        )
+        expectFile(path = NOTE, containing = "Page 4 explains one part of the guide")
 
         expectNoText(text = "Reading page")
     }
@@ -55,10 +49,7 @@ internal fun SuiteBuilder.webUpdateSettingCases() {
         id = "5.2-07",
         title = "Update now, in Settings, updates the web sources at once and says when they were last updated"
     ) {
-        val page = StandInDocsSite.ADDRESS.replace(
-            oldValue = "intro",
-            newValue = "page-4"
-        )
+        val page = StandInDocsSite.ADDRESS.replace(oldValue = "intro", newValue = "page-4")
 
         Files.createDirectories(file(path = "$PLAYGROUND/Web sources"))
 
@@ -74,10 +65,7 @@ internal fun SuiteBuilder.webUpdateSettingCases() {
         expectText(text = "Never")
         click(text = "Update now")
 
-        expectFile(
-            path = NOTE,
-            containing = "Page 4 explains one part of the guide"
-        )
+        expectFile(path = NOTE, containing = "Page 4 explains one part of the guide")
 
         expectText(text = "Today")
     }

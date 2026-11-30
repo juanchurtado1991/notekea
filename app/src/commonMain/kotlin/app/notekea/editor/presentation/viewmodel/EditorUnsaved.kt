@@ -23,11 +23,7 @@ internal class EditorUnsaved(
      * Keeps [document], the note at [path] with what could not be saved, written over the file's text [basedOn]; the
      * same text is kept only once.
      */
-    suspend fun keep(
-        path: RelativePath,
-        document: NoteDocument,
-        basedOn: String?
-    ) {
+    suspend fun keep(path: RelativePath, document: NoteDocument, basedOn: String?) {
         val text = document.toText()
         if (lastKept == path to text) return
 
@@ -36,24 +32,15 @@ internal class EditorUnsaved(
                 lastKept = path to text
 
                 host.emit(
-                    effect = EditorEffect.UnsavedKept(
-                        note = path,
-                        copy = outcome.value
-                    )
+                    effect = EditorEffect.UnsavedKept(note = path, copy = outcome.value)
                 )
             }
 
             is Outcome.Failure -> {
-                drafts[path] = Draft(
-                    body = document.body,
-                    basedOn = basedOn
-                )
+                drafts[path] = Draft(body = document.body, basedOn = basedOn)
 
                 host.emit(
-                    effect = EditorEffect.UnsavedKept(
-                        note = path,
-                        copy = null
-                    )
+                    effect = EditorEffect.UnsavedKept(note = path, copy = null)
                 )
             }
         }
@@ -63,10 +50,7 @@ internal class EditorUnsaved(
      * The text kept in memory for [path], if any; it goes back to the editor once. When the file, now [onDisk], no
      * longer holds the text the draft was kept over, it changed outside: the conflict is raised so no save replaces it.
      */
-    fun takeDraft(
-        path: RelativePath,
-        onDisk: String?
-    ): String? {
+    fun takeDraft(path: RelativePath, onDisk: String?): String? {
         val draft = drafts.remove(key = path) ?: return null
 
         if (draft.basedOn != onDisk) {

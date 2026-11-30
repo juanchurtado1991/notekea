@@ -81,11 +81,7 @@ fun EditorContent(
         onIntent(EditorIntent.OnFilesDrop(paths = paths))
     }
 
-    FollowScroll(
-        state = state,
-        page = page,
-        memory = scrollMemory
-    )
+    FollowScroll(state = state, page = page, memory = scrollMemory)
 
     FollowOutline(
         state = state,
@@ -93,26 +89,16 @@ fun EditorContent(
         tracker = outlineTracker ?: remember { OutlineTracker() }
     )
 
-    FollowMatch(
-        page = page,
-        find = state.find
-    )
+    FollowMatch(page = page, find = state.find)
 
     val surface = modifier
         .fillMaxSize()
         .then(other = fileDrop)
         .then(other = pressed.tracking())
 
-    Surface(
-        modifier = surface,
-        color = MaterialTheme.colorScheme.surface
-    ) {
+    Surface(modifier = surface, color = MaterialTheme.colorScheme.surface) {
         Column {
-            EditorTop(
-                state = state,
-                platformConventions = platformConventions,
-                onIntent = onIntent
-            )
+            EditorTop(state = state, platformConventions = platformConventions, onIntent = onIntent)
 
             NoteTextSize {
                 EditorList(
@@ -123,10 +109,7 @@ fun EditorContent(
                         isBookmarked = isBookmarked
                     ),
                     platformConventions = platformConventions,
-                    onIntent = withModClicks(
-                        pressed = pressed,
-                        onIntent = onIntent
-                    )
+                    onIntent = withModClicks(pressed = pressed, onIntent = onIntent)
                 )
             }
         }
@@ -140,18 +123,8 @@ private fun EditorTop(
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit
 ) {
-    EditorBanners(
-        state = state,
-        platformConventions = platformConventions,
-        onIntent = onIntent
-    )
-
-    state.find?.let { find ->
-        EditorFindBar(
-            find = find,
-            onIntent = onIntent
-        )
-    }
+    EditorBanners(state = state, platformConventions = platformConventions, onIntent = onIntent)
+    state.find?.let { find -> EditorFindBar(find = find, onIntent = onIntent) }
 }
 
 /**
@@ -174,10 +147,7 @@ private fun withModClicks(
 }
 
 @Composable
-private fun EditorFindBar(
-    find: FindState,
-    onIntent: (EditorIntent) -> Unit
-) {
+private fun EditorFindBar(find: FindState, onIntent: (EditorIntent) -> Unit) {
     val current = find.current
 
     val label = when {
@@ -203,10 +173,7 @@ private fun EditorFindBar(
 private fun EditorPreviewFrame(state: EditorState) {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             EditorContent(
                 state = state,

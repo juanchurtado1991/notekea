@@ -64,19 +64,13 @@ class OkioAttachmentStore(
         vaultPath: String,
         path: RelativePath
     ): Outcome<ByteArray, NotesError> = withContext(context = dispatchers.io) {
-        val file = resolve(
-            vaultPath = vaultPath,
-            path = path
-        )
+        val file = resolve(vaultPath = vaultPath, path = path)
 
         try {
             Outcome.Success(value = fileSystem.read(file = file) { readByteArray() })
         } catch (_: IOException) {
             Outcome.Failure(
-                error = fileSystem.readFailureOf(
-                    file = file,
-                    path = path
-                )
+                error = fileSystem.readFailureOf(file = file, path = path)
             )
         }
     }
@@ -85,15 +79,8 @@ class OkioAttachmentStore(
         vaultPath: String,
         path: RelativePath,
         bytes: ByteArray
-    ): Outcome<Unit, NotesError> = create(
-        vaultPath = vaultPath,
-        path = path
-    ) { target ->
-        fileSystem
-            .write(
-                file = target,
-                mustCreate = true
-            ) { write(source = bytes) }
+    ): Outcome<Unit, NotesError> = create(vaultPath = vaultPath, path = path) { target ->
+        fileSystem.write(file = target, mustCreate = true) { write(source = bytes) }
     }
 
     override suspend fun folders(vaultPath: String): List<RelativePath> =
@@ -123,26 +110,14 @@ class OkioAttachmentStore(
         vaultPath: String,
         absolutePath: String,
         path: RelativePath
-    ): Outcome<Unit, NotesError> = create(
-        vaultPath = vaultPath,
-        path = path
-    ) { target ->
-        fileSystem
-            .read(file = absolutePath.toPath()) {
-                val source = this
-
-                fileSystem
-                    .write(
-                        file = target,
-                        mustCreate = true
-                    ) { writeAll(source = source) }
-            }
+    ): Outcome<Unit, NotesError> = create(vaultPath = vaultPath, path = path) { target ->
+        fileSystem.read(file = absolutePath.toPath()) {
+            val source = this
+            fileSystem.write(file = target, mustCreate = true) { writeAll(source = source) }
+        }
     }
 
-    override fun pathInVault(
-        vaultPath: String,
-        absolutePath: String
-    ): RelativePath? {
+    override fun pathInVault(vaultPath: String, absolutePath: String): RelativePath? {
         val root = vaultPath.toPath().normalized()
         val file = absolutePath.toPath().normalized()
 
@@ -165,10 +140,7 @@ class OkioAttachmentStore(
     override fun absolutePath(
         vaultPath: String,
         path: RelativePath
-    ): String = resolve(
-        vaultPath = vaultPath,
-        path = path
-    ).toString()
+    ): String = resolve(vaultPath = vaultPath, path = path).toString()
 
     /** Creates [path]'s folders, then the file with [writeFile]; a path in use is [NotesError.NameTaken]. */
     private suspend fun create(
@@ -176,10 +148,7 @@ class OkioAttachmentStore(
         path: RelativePath,
         writeFile: (Path) -> Unit
     ): Outcome<Unit, NotesError> = withContext(context = dispatchers.io) {
-        val target = resolve(
-            vaultPath = vaultPath,
-            path = path
-        )
+        val target = resolve(vaultPath = vaultPath, path = path)
 
         try {
             if (fileSystem.exists(path = target)) {
@@ -194,10 +163,7 @@ class OkioAttachmentStore(
             // What was written before it failed is no file to keep: half a picture, and its name taken for good
             // (the code review of 2026-11-13). Nothing was there before, so nothing of the person's is removed.
             try {
-                fileSystem.delete(
-                    path = target,
-                    mustExist = false
-                )
+                fileSystem.delete(path = target, mustExist = false)
             } catch (_: IOException) {
                 // It could not be written, nor removed: the failure below is what is told.
             }

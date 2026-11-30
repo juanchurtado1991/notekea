@@ -34,17 +34,17 @@ internal object FigureValues {
                 ).replace(decimal, '.')
             }
 
-            lastComma >= 0 -> separated(
-                figure = figure,
-                mark = ','
-            )
+            lastComma >= 0 -> {
+                separated(figure = figure, mark = ',')
+            }
 
-            lastPoint >= 0 -> separated(
-                figure = figure,
-                mark = '.'
-            )
+            lastPoint >= 0 -> {
+                separated(figure = figure, mark = '.')
+            }
 
-            else -> figure
+            else -> {
+                figure
+            }
         }
 
         return plain.toDoubleOrNull()
@@ -52,10 +52,7 @@ internal object FigureValues {
 
     // One kind of mark: groups of three after it are thousands ("12,000", "2.500", "1.234.567") when one to three
     // digits that do not open with a zero come before them; else it is the decimal mark ("38,5", "2.75", "0.125").
-    private fun separated(
-        figure: String,
-        mark: Char
-    ): String {
+    private fun separated(figure: String, mark: Char): String {
         val parts = figure.split(mark)
         val first = parts.first()
 
@@ -70,10 +67,7 @@ internal object FigureValues {
     }
 
     /** Whether [one] and [other] are the same value, as a figure and its copy are. */
-    fun isSame(
-        one: Double,
-        other: Double
-    ): Boolean = kotlin.math.abs(one - other) < EPSILON
+    fun isSame(one: Double, other: Double): Boolean = kotlin.math.abs(one - other) < EPSILON
 
     private const val THOUSANDS = 3
     private const val EPSILON = 1e-9

@@ -34,10 +34,7 @@ class GraphContentTest {
         var isOffered = false
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT) {
                 CompositionLocalProvider(LocalShortcutDispatcher provides dispatcher) {
                     NotekeaTheme(darkTheme = false) {
                         GraphContent(

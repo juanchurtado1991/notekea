@@ -66,7 +66,6 @@ abstract class VaultTreeViewModelTestBase {
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(dispatcher = testDispatcher)
-
         listOf(WELCOME, ROADMAP).forEach { scanner.addNote(file = file(path = it)) }
     }
 
@@ -114,15 +113,8 @@ abstract class VaultTreeViewModelTestBase {
         baseName = UNTITLED
     )
 
-    protected fun TestScope.rename(
-        viewModel: VaultTreeViewModel,
-        from: String,
-        to: String
-    ) {
-        contents
-            .texts
-            .getOrPut(key = path("$to.md")) { "" }
-
+    protected fun TestScope.rename(viewModel: VaultTreeViewModel, from: String, to: String) {
+        contents.texts.getOrPut(key = path("$to.md")) { "" }
         viewModel.onIntent(intent = VaultTreeIntent.OnRenameRequest(path = path(from)))
         viewModel.onIntent(intent = VaultTreeIntent.OnRenameTextChange(text = to))
         viewModel.onIntent(intent = VaultTreeIntent.OnRenameConfirm)

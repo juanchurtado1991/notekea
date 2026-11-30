@@ -21,10 +21,7 @@ internal fun SuiteBuilder.webUpdateCases() {
         id = "4.4-05",
         title = "Update from the web, in the menu of Web sources, rewrites a clipped note whose page changed"
     ) {
-        val page = StandInDocsSite.ADDRESS.replace(
-            oldValue = "intro",
-            newValue = "page-3"
-        )
+        val page = StandInDocsSite.ADDRESS.replace(oldValue = "intro", newValue = "page-3")
 
         Files.createDirectories(file(path = "$PLAYGROUND/$FOLDER"))
 
@@ -40,24 +37,15 @@ internal fun SuiteBuilder.webUpdateCases() {
         expectText(text = "1 updated, 0 new, 0 unchanged.")
         click(text = "Close")
 
-        expectFile(
-            path = NOTE,
-            containing = "Page 3 explains one part of the guide"
-        )
+        expectFile(path = NOTE, containing = "Page 3 explains one part of the guide")
 
-        expectFile(
-            path = NOTE,
-            containing = MINE
-        )
+        expectFile(path = NOTE, containing = MINE)
     }
 }
 
 // The developer's request of 2026-11-13: the question says how deep, and the chat says how far it is.
 internal fun SuiteBuilder.clipDepthCases() {
-    manual(
-        id = "4.4-06",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "4.4-06", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
 
         title(

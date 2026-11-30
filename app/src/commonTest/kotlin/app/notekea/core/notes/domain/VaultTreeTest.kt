@@ -16,10 +16,7 @@ class VaultTreeTest {
             actual = tree.folders
         )
 
-        assertEquals(
-            expected = setOf(path(value = TOMATO_PLAN)),
-            actual = tree.notes.keys
-        )
+        assertEquals(expected = setOf(path(value = TOMATO_PLAN)), actual = tree.notes.keys)
     }
 
     @Test
@@ -169,10 +166,7 @@ class VaultTreeTest {
             .withNote(note = note(path = PROJECTS_PLAN))
             .withFolder(path = path(value = "Projects/Empty"))
 
-        val renamed = tree.renamed(
-            from = path(value = PROJECTS),
-            to = path(value = "Work")
-        )
+        val renamed = tree.renamed(from = path(value = PROJECTS), to = path(value = "Work"))
 
         assertEquals(
             expected = setOf(

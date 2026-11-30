@@ -49,14 +49,8 @@ class WindowSizes(
         val area = usableArea() ?: WINDOW
 
         return DpSize(
-            width = kept
-                .widthDp
-                .dp
-                .coerceIn(MINIMUM.width, maxOf(MINIMUM.width, area.width)),
-            height = kept
-                .heightDp
-                .dp
-                .coerceIn(MINIMUM.height, maxOf(MINIMUM.height, area.height))
+            width = kept.widthDp.dp.coerceIn(MINIMUM.width, maxOf(MINIMUM.width, area.width)),
+            height = kept.heightDp.dp.coerceIn(MINIMUM.height, maxOf(MINIMUM.height, area.height))
         )
     }
 
@@ -65,16 +59,8 @@ class WindowSizes(
         val x = kept.xDp?.dp ?: return null
         val y = kept.yDp?.dp ?: return null
 
-        return WindowPosition.Absolute(
-            x = x,
-            y = y
-        ).takeIf {
-            screens().any {
-                it.shows(
-                    x = x,
-                    y = y
-                )
-            }
+        return WindowPosition.Absolute(x = x, y = y).takeIf {
+            screens().any { it.shows(x = x, y = y) }
         }
     }
 
@@ -85,48 +71,32 @@ class WindowSizes(
 
     companion object {
         /** The tool rail and a note at its narrowest (480 dp); below 760 dp the sidebar floats over the note. */
-        val MINIMUM = DpSize(
-            width = 560.dp,
-            height = 400.dp
-        )
+        val MINIMUM = DpSize(width = 560.dp, height = 400.dp)
         private val TITLE_BAR_GRIP = 16.dp
-        private val WINDOW = DpSize(
-            width = 1440.dp,
-            height = 900.dp
-        )
+        private val WINDOW = DpSize(width = 1440.dp, height = 900.dp)
 
         /** The sizes for this computer's main screen. */
-        val system = WindowSizes(
-            usableArea = ::screenArea,
-            screens = ::connectedScreens
-        )
+        val system = WindowSizes(usableArea = ::screenArea, screens = ::connectedScreens)
 
         /** The main screen's area without the taskbar or dock; none without a screen. */
         private fun screenArea(): DpSize? = try {
             val bounds = GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
-
-            DpSize(
-                width = bounds.width.dp,
-                height = bounds.height.dp
-            )
+            DpSize(width = bounds.width.dp, height = bounds.height.dp)
         } catch (_: HeadlessException) {
             null
         }
 
         private fun connectedScreens(): List<DpRect> = try {
-            GraphicsEnvironment
-                .getLocalGraphicsEnvironment()
-                .screenDevices
-                .map { screen ->
-                    val bounds = screen.defaultConfiguration.bounds
+            GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices.map { screen ->
+                val bounds = screen.defaultConfiguration.bounds
 
-                    DpRect(
-                        left = bounds.x.dp,
-                        top = bounds.y.dp,
-                        right = (bounds.x + bounds.width).dp,
-                        bottom = (bounds.y + bounds.height).dp
-                    )
-                }
+                DpRect(
+                    left = bounds.x.dp,
+                    top = bounds.y.dp,
+                    right = (bounds.x + bounds.width).dp,
+                    bottom = (bounds.y + bounds.height).dp
+                )
+            }
         } catch (_: HeadlessException) {
             emptyList()
         }

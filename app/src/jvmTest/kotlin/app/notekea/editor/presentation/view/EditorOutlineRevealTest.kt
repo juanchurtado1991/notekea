@@ -24,10 +24,7 @@ class EditorOutlineRevealTest {
     @Test
     fun `a heading chosen in the outline stays the current one once its line takes the keyboard`() =
         runComposeUiTest {
-            val buffer = TextFieldState(
-                initialText = BODY,
-                initialSelection = TextRange(index = 0)
-            )
+            val buffer = TextFieldState(initialText = BODY, initialSelection = TextRange(index = 0))
 
             val tracker = OutlineTracker()
             val focus = FocusRequester()
@@ -63,10 +60,7 @@ class EditorOutlineRevealTest {
 
             waitForIdle()
 
-            assertEquals(
-                expected = CHOSEN,
-                actual = tracker.current
-            )
+            assertEquals(expected = CHOSEN, actual = tracker.current)
         }
 
     private companion object {
@@ -75,10 +69,9 @@ class EditorOutlineRevealTest {
         const val NOTE = "Recipes/Arepas.md"
         const val SECTIONS = 12
 
-        val BODY = (0 until SECTIONS)
-            .joinToString(separator = "") { section ->
-                "${MARK}Section $section\n\nMix the corn flour.\n\nAdd the warm water.\n\nKnead the dough.\n\n"
-            }
+        val BODY = (0 until SECTIONS).joinToString(separator = "") { section ->
+            "${MARK}Section $section\n\nMix the corn flour.\n\nAdd the warm water.\n\nKnead the dough.\n\n"
+        }
 
         val OUTLINE = (0 until SECTIONS).map { section ->
             val text = "Section $section"

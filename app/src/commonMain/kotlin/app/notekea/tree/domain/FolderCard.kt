@@ -8,9 +8,6 @@ data class FolderCard(
     val kind: Kind
 ) {
     enum class Kind {
-        FOLDER,
-        NOTE,
-        IMAGE,
-        FILE
+        FOLDER, NOTE, IMAGE, FILE
     }
 }

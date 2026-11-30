@@ -5,8 +5,5 @@ interface WorkspaceStore {
     /** The tabs the vault was left with, or null when it has none saved. */
     suspend fun read(vaultPath: String): Workspace?
 
-    suspend fun write(
-        vaultPath: String,
-        workspace: Workspace
-    )
+    suspend fun write(vaultPath: String, workspace: Workspace)
 }

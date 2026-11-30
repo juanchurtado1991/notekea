@@ -41,10 +41,7 @@ class CodeReviewChatTest {
             actual = listOf(
                 parts.size > 1,
                 parts.sumOf { it.length } >= text.length - parts.size * 2 - 80,
-                AnswerCitations.of(
-                    text = "See [202311081234].",
-                    read = emptyList()
-                ).text
+                AnswerCitations.of(text = "See [202311081234].", read = emptyList()).text
             )
         )
     }

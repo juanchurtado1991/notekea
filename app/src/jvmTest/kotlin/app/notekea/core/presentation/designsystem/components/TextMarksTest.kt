@@ -33,16 +33,8 @@ class TextMarksTest {
         }
 
         UiThread.run {
-            ImageComposeScene(
-                width = SCENE_WIDTH,
-                height = SCENE_HEIGHT
-            ) {
-                NotekeaTheme(darkTheme = false) {
-                    NotekeaMarkdown(
-                        content = NOTE,
-                        marks = marks
-                    )
-                }
+            ImageComposeScene(width = SCENE_WIDTH, height = SCENE_HEIGHT) {
+                NotekeaTheme(darkTheme = false) { NotekeaMarkdown(content = NOTE, marks = marks) }
             }.use { scene ->
                 val corn = marked(scene = scene)
 
@@ -62,10 +54,7 @@ class TextMarksTest {
                     message = "The marks did not follow their state: $corn, then $sentence"
                 )
 
-                assertEquals(
-                    expected = 0,
-                    actual = none
-                )
+                assertEquals(expected = 0, actual = none)
             }
         }
     }

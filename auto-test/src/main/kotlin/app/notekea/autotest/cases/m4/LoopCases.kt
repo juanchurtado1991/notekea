@@ -10,10 +10,7 @@ import com.testbuddy.SuiteBuilder
  */
 
 internal fun SuiteBuilder.loopCases() {
-    manual(
-        id = "4.7-08",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "4.7-08", reason = ManualReason.COSTLY) {
         prepare(SAMPLE)
         title(text = "El chat pregunta con botones y hace las sumas")
 
@@ -32,10 +29,7 @@ internal fun SuiteBuilder.loopCases() {
         )
     }
 
-    manual(
-        id = "4.7-09",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "4.7-09", reason = ManualReason.COSTLY) {
         prepare(SAMPLE)
         title(text = "El chat conversa, abre notas y paneles, y describe la bóveda")
 

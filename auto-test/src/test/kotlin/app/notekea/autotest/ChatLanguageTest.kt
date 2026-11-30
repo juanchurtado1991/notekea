@@ -8,10 +8,7 @@ import kotlin.test.assertEquals
 class ChatLanguageTest {
     @Test
     fun `a reply in Spanish with no el, la or es is Spanish, whatever language its sources are in`() {
-        assertEquals(
-            expected = "Spanish",
-            actual = languageOf(reply = REPLY)
-        )
+        assertEquals(expected = "Spanish", actual = languageOf(reply = REPLY))
     }
 
     private companion object {

@@ -74,10 +74,7 @@ internal fun chatViewModel(
 
     return ChatViewModel(
         vaultPath = VAULT,
-        converse = ConverseUseCase(
-            llmEngine = engine,
-            noteTextCache = cache
-        ),
+        converse = ConverseUseCase(llmEngine = engine, noteTextCache = cache),
         answerHelp = AnswerHelpUseCase(
             llmEngine = engine,
             guideSource = { guide }
@@ -96,12 +93,7 @@ internal fun chatViewModel(
             sourceSites = sourceSites
         ),
         loop = ChatLoop(
-            runTurn = loopTurn(
-                engine = engine,
-                cache = cache,
-                toolsets = tools,
-                clipper = clipper
-            ),
+            runTurn = loopTurn(engine = engine, cache = cache, toolsets = tools, clipper = clipper),
             preferencesStore = preferences
         )
     )

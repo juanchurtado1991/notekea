@@ -53,18 +53,12 @@ private fun SuiteBuilder.document() {
         expectText(text = GUIDE_SENTENCE)
         expectText(text = "Open in the system’s app")
 
-        expectFile(
-            path = "$PLAYGROUND/$GUIDE",
-            containing = GUIDE_SENTENCE
-        )
+        expectFile(path = "$PLAYGROUND/$GUIDE", containing = GUIDE_SENTENCE)
     }
 }
 
 private fun SuiteBuilder.pdfPages() {
-    manual(
-        id = "4.5-02",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "4.5-02", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
 
         title(
@@ -97,7 +91,6 @@ private fun SuiteBuilder.localClip() {
         title = "Clip a web page refuses an address on this computer before downloading anything"
     ) {
         openPlayground()
-
         click(text = "Clip a web page")
         click(text = "https://example.com/an-article")
         type(text = "http://localhost:8080/secrets")
@@ -108,10 +101,7 @@ private fun SuiteBuilder.localClip() {
 }
 
 private fun SuiteBuilder.clipOfPage() {
-    manual(
-        id = "4.4-02",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "4.4-02", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
 
         title(
@@ -143,10 +133,7 @@ private fun SuiteBuilder.clipOfPage() {
 
 // The developer's request of 2026-11-11: a documentation page asks whether to clip the pages it links too.
 private fun SuiteBuilder.clipOfSection() {
-    manual(
-        id = "4.4-03",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "4.4-03", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
 
         title(
@@ -215,43 +202,20 @@ private fun SuiteBuilder.review() {
         title = "Study cards written in a note are reviewed, and Good writes the next date in the note"
     ) {
         Files.writeString(file(path = "$PLAYGROUND/$CARDS"), "# Capitals\n\n#flashcards\n\n$QUESTION::$ANSWER\n")
-
         openPlayground()
-
         clickIcon(label = "Study cards")
-
-        expectText(
-            text = QUESTION,
-            substring = true
-        )
-
+        expectText(text = QUESTION, substring = true)
         expectNoText(text = ANSWER)
         click(text = "Show answer")
-
-        expectText(
-            text = ANSWER,
-            substring = true
-        )
-
+        expectText(text = ANSWER, substring = true)
         click(text = "Good")
-
-        expectText(
-            text = "All done for today",
-            substring = true
-        )
-
-        expectFile(
-            path = "$PLAYGROUND/$CARDS",
-            containing = "<!--SR:!"
-        )
+        expectText(text = "All done for today", substring = true)
+        expectFile(path = "$PLAYGROUND/$CARDS", containing = "<!--SR:!")
     }
 }
 
 private fun SuiteBuilder.madeCards() {
-    manual(
-        id = "4.6-02",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "4.6-02", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
 
         title(

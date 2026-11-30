@@ -25,12 +25,8 @@ internal fun reduceOpened(
 )
 
 /** Moves the selection by [step], wrapping around at both ends as `Enter` / `Shift+Enter` do in Find in note. */
-internal fun reduceSelectionMove(
-    state: QuickSwitcherState,
-    step: Int
-): QuickSwitcherState {
+internal fun reduceSelectionMove(state: QuickSwitcherState, step: Int): QuickSwitcherState {
     if (state.rows.isEmpty()) return state
-
     return state.copy(selectedIndex = (state.selectedIndex + step).mod(other = state.rows.size))
 }
 
@@ -91,10 +87,7 @@ internal fun reduceHybridAnswer(
     exact: List<QuickSwitcherRow>,
     outcome: Outcome<List<PassageResult>, IndexRunError>
 ): QuickSwitcherState {
-    val passages = outcome
-        .valueOrNull()
-        .orEmpty()
-        .map(transform = ::passageRowOf)
+    val passages = outcome.valueOrNull().orEmpty().map(transform = ::passageRowOf)
 
     val found = passages.mapTo(destination = HashSet()) { it.path }
     val exactPaths = exact.mapTo(destination = HashSet()) { it.path }
@@ -109,16 +102,11 @@ internal fun reduceHybridAnswer(
         it.path !in found
     }
 
-    val selected = state
-        .rows
-        .getOrNull(index = state.selectedIndex)
-        ?.path
+    val selected = state.rows.getOrNull(index = state.selectedIndex)?.path
 
     return state.copy(
         rows = rows,
-        selectedIndex = rows.indexOfFirst {
-            it.path == selected
-        }.coerceAtLeast(minimumValue = 0),
+        selectedIndex = rows.indexOfFirst { it.path == selected }.coerceAtLeast(minimumValue = 0),
         isSearching = false,
         isMeaningOff = outcome is Outcome.Failure
     )
@@ -126,7 +114,4 @@ internal fun reduceHybridAnswer(
 
 private const val PLACE_SEPARATOR = " › "
 
-private fun folderOf(path: RelativePath): String? = path
-    .parent
-    ?.takeUnless { it.isRoot }
-    ?.value
+private fun folderOf(path: RelativePath): String? = path.parent?.takeUnless { it.isRoot }?.value

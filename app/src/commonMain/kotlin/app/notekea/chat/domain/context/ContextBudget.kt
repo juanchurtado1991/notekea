@@ -26,10 +26,7 @@ class ContextBudget(
      * a line in place of the ones dropped. [droppedBefore] is what the turn's last fit dropped: it stays dropped, so
      * the prompt's start does not change at every move.
      */
-    suspend fun fit(
-        entries: List<String>,
-        droppedBefore: Int = 0
-    ): FittedContext {
+    suspend fun fit(entries: List<String>, droppedBefore: Int = 0): FittedContext {
         val room = tokens - countOf(text = fixed) - replyTokens - MARGIN_TOKENS
         val sizes = entries.map { countOf(text = it) }
         val most = (entries.size - 1).coerceAtLeast(minimumValue = 0)
@@ -48,9 +45,7 @@ class ContextBudget(
         val line = droppedLine(
             count = dropped,
             canRecall = memory != null
-        ).takeIf {
-            dropped > 0
-        }
+        ).takeIf { dropped > 0 }
 
         val lineTokens = if (line == null) 0 else countOf(text = line)
 
@@ -60,10 +55,7 @@ class ContextBudget(
         )
 
         if (line == null) {
-            return FittedContext(
-                entries = kept,
-                dropped = 0
-            )
+            return FittedContext(entries = kept, dropped = 0)
         }
 
         val recalled = recalledOf(
@@ -80,10 +72,7 @@ class ContextBudget(
 
     // The newest entry alone over the room overflowed the call, which was then taken for an unreadable one (the bug
     // hunt of 2026-11-17, E4): it is cut to the room, its start kept, rather than sent whole.
-    private suspend fun keptOf(
-        entries: List<String>,
-        room: Int
-    ): List<String> {
+    private suspend fun keptOf(entries: List<String>, room: Int): List<String> {
         val newest = entries.singleOrNull() ?: return entries
         val size = countOf(text = newest)
         if (size <= room) return entries
@@ -93,7 +82,6 @@ class ContextBudget(
         val cut = (0..MOST_CUTS)
             .map {
                 val length = newest.length * share * CUT_STEP.pow(n = it)
-
                 newest.take(n = length.toInt()) + CUT
             }
             .firstOrNull {
@@ -108,10 +96,7 @@ class ContextBudget(
      * folded to its first line and kept aside, so a small model reads less and asks back what it needs. The answer
      * is written from [fit], which shows them whole.
      */
-    suspend fun shown(
-        entries: List<String>,
-        droppedBefore: Int = 0
-    ): FittedContext {
+    suspend fun shown(entries: List<String>, droppedBefore: Int = 0): FittedContext {
         val fitted = fit(entries, droppedBefore)
         val whole = wholeLast ?: return fitted
         if (memory == null) return fitted
@@ -160,11 +145,7 @@ class ContextBudget(
      * What the model asks back with recall: the parts of the [hidden] results (dropped or folded) about [about],
      * [RECALL_TOKENS] at most; null when nothing is hidden.
      */
-    suspend fun recalled(
-        about: String,
-        entries: List<String>,
-        hidden: Set<Int>
-    ): String? {
+    suspend fun recalled(about: String, entries: List<String>, hidden: Set<Int>): String? {
         if (hidden.isEmpty()) return null
 
         val parts = partsOf(
@@ -222,18 +203,17 @@ class ContextBudget(
             most = MOST_RECALLED
         )
 
-        val chosen = ranked
-            .fold(initial = emptyList<Pair<StepChunk, String>>()) { taken, chunk ->
-                val text = StepChunks
-                    .of(entry = entries[chunk.entry])
-                    .getOrNull(index = chunk.chunk)
-                    ?: return@fold taken
+        val chosen = ranked.fold(initial = emptyList<Pair<StepChunk, String>>()) { taken, chunk ->
+            val text = StepChunks
+                .of(entry = entries[chunk.entry])
+                .getOrNull(index = chunk.chunk)
+                ?: return@fold taken
 
-                val used = taken.sumOf { countOf(text = it.second) }
-                val isRoomy = used + countOf(text = text) <= room
+            val used = taken.sumOf { countOf(text = it.second) }
+            val isRoomy = used + countOf(text = text) <= room
 
-                if (isRoomy) taken + (chunk to text) else taken
-            }
+            if (isRoomy) taken + (chunk to text) else taken
+        }
 
         if (chosen.isEmpty()) return null
 
@@ -272,17 +252,11 @@ class ContextBudget(
         private const val FOLDED_TOKENS = 120
 
         /** Said in place of a result kept aside, so the model knows what it was and asks it back by name. */
-        fun foldedLine(
-            step: Int,
-            entry: String
-        ): String =
+        fun foldedLine(step: Int, entry: String): String =
             "(Step $step, kept aside: recall it to see it whole. It began: ${StepChunks.headingOf(entry)})"
 
         /** Said in place of what was dropped, so the model knows something was there and does not look again blind. */
-        fun droppedLine(
-            count: Int,
-            canRecall: Boolean = false
-        ): String =
+        fun droppedLine(count: Int, canRecall: Boolean = false): String =
             "(The $count earliest results are no longer shown, to keep within what can be read. " +
                 if (canRecall) {
                     "They are kept: recall what you need from them, rather than reading or searching again.)"

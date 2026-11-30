@@ -13,9 +13,7 @@ data class Remembering(
 ) {
     /** The memory's line for the [option] the person chose, when it names one of [notes]; else null. */
     fun lineFor(option: String): String? {
-        val chosen = option
-            .trim()
-            .lowercase()
+        val chosen = option.trim().lowercase()
 
         val note = notes.firstOrNull {
             val path = it.bare()
@@ -24,9 +22,7 @@ data class Remembering(
             it.nameWithoutExtension.lowercase() in chosen
         } ?: return null
 
-        val isShared = notes.count {
-            it.nameWithoutExtension == note.nameWithoutExtension
-        } > 1
+        val isShared = notes.count { it.nameWithoutExtension == note.nameWithoutExtension } > 1
 
         val link = if (isShared) {
             note.bare()

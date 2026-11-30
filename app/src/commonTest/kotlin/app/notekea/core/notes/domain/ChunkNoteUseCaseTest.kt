@@ -16,10 +16,7 @@ class ChunkNoteUseCaseTest {
     fun `the frontmatter is left out, and short sections join into one chunk with the headings they share`() {
         val text = "---\ntags: [food]\n---\n# Arepas\nCorn dough.\n\n## Dough\nKnead it.\n\n"
 
-        val chunks = chunkNote(
-            note = NOTE,
-            text = text
-        )
+        val chunks = chunkNote(note = NOTE, text = text)
 
         val body = "# Arepas\nCorn dough.\n\n## Dough\nKnead it.\n\n"
 
@@ -42,10 +39,7 @@ class ChunkNoteUseCaseTest {
 
     @Test
     fun `a note saved with Windows line breaks has the ranges of the body the editor shows`() {
-        val chunks = chunkNote(
-            note = NOTE,
-            text = "# One\r\nFirst.\r\n# Two\r\nSecond.\r\n"
-        )
+        val chunks = chunkNote(note = NOTE, text = "# One\r\nFirst.\r\n# Two\r\nSecond.\r\n")
 
         assertEquals(
             expected = listOf(emptyList<String>() to 0..25),
@@ -60,10 +54,7 @@ class ChunkNoteUseCaseTest {
         assertEquals(
             expected = listOf(emptyList(), emptyList()),
             actual = listOf("", "---\ntitle: Empty\n---\n\n").map {
-                chunkNote(
-                    note = NOTE,
-                    text = it
-                )
+                chunkNote(note = NOTE, text = it)
             }
         )
     }
@@ -74,10 +65,7 @@ class ChunkNoteUseCaseTest {
 
         assertEquals(
             expected = listOf(listOf("Food"), listOf("Food", "Arepas"), listOf("Travel")),
-            actual = chunkNote(
-                note = NOTE,
-                text = text
-            ).map { it.headingPath }
+            actual = chunkNote(note = NOTE, text = text).map { it.headingPath }
         )
     }
 
@@ -87,10 +75,7 @@ class ChunkNoteUseCaseTest {
 
         assertEquals(
             expected = listOf(0 to listOf("One"), 1 to listOf("Two")),
-            actual = chunkNote(
-                note = NOTE,
-                text = text
-            ).map {
+            actual = chunkNote(note = NOTE, text = text).map {
                 it.index to it.headingPath
             }
         )
@@ -102,10 +87,7 @@ class ChunkNoteUseCaseTest {
 
         assertEquals(
             expected = listOf(listOf("One"), listOf("Two")),
-            actual = chunkNote(
-                note = NOTE,
-                text = text
-            ).map { it.headingPath }
+            actual = chunkNote(note = NOTE, text = text).map { it.headingPath }
         )
     }
 

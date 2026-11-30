@@ -7,10 +7,7 @@ import app.notekea.core.notes.domain.RelativePath
  * first page, and a video's first frame that is not black. Null when the file has none or it cannot be made.
  */
 fun interface FilePosters {
-    suspend fun of(
-        vaultPath: String,
-        path: RelativePath
-    ): ByteArray?
+    suspend fun of(vaultPath: String, path: RelativePath): ByteArray?
 
     companion object {
         /** Whether [path] is a file a poster is made of. */

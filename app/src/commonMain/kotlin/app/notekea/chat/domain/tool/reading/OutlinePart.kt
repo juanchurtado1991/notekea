@@ -10,10 +10,5 @@ data class OutlinePart(
     val start: Int,
     val end: Int
 ) {
-    fun textIn(text: String): String = text
-        .substring(
-            startIndex = start,
-            endIndex = end
-        )
-        .trim()
+    fun textIn(text: String): String = text.substring(startIndex = start, endIndex = end).trim()
 }

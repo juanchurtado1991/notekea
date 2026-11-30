@@ -64,22 +64,14 @@ internal fun WelcomeFeatures(modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)
         ) {
             FEATURES.forEach { (icon, title, text) ->
-                Feature(
-                    icon = icon,
-                    title = title,
-                    text = text
-                )
+                Feature(icon = icon, title = title, text = text)
             }
         }
     }
 }
 
 @Composable
-private fun Feature(
-    icon: ImageVector,
-    title: StringResource,
-    text: StringResource
-) {
+private fun Feature(icon: ImageVector, title: StringResource, text: StringResource) {
     Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)) {
         Icon(
             imageVector = icon,
@@ -93,10 +85,7 @@ private fun Feature(
         Column {
             Text(
                 text = stringResource(resource = title),
-                style = MaterialTheme
-                    .typography
-                    .titleSmall
-                    .copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface
             )
 

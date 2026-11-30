@@ -55,10 +55,7 @@ internal object ChatTranscript {
 
             val snippet = source
                 .text
-                .replace(
-                    oldChar = '\n',
-                    newChar = ' '
-                )
+                .replace(oldChar = '\n', newChar = ' ')
                 .take(n = SNIPPET_CHARS)
 
             appendLine("[${source.number}] $place: $snippet")
@@ -91,14 +88,8 @@ internal object ChatTranscript {
             .notes
             .takeIf { it.isNotEmpty() }
             ?.joinToString { it.value },
-        step
-            .folder
-            ?.value
-            ?.let { "folder=$it" },
-        step
-            .target
-            ?.value
-            ?.let { "target=$it" },
+        step.folder?.value?.let { "folder=$it" },
+        step.target?.value?.let { "target=$it" },
         step.title?.let { "title=$it" },
         step.property?.let { "$it=${step.value}" },
         step.tag?.let { "#$it" },

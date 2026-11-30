@@ -35,10 +35,7 @@ class ShowTool(
 
     override val effect = ToolEffect.ENDS
 
-    override fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = fields
+    override fun targetOf(call: ToolCall, context: ToolContext): String = fields
         .map { call.text(name = it.written) }
         .filter { it.isNotEmpty() }
         .joinToString()
@@ -49,10 +46,7 @@ class ShowTool(
     ): ToolResult = ToolResult(forModel = "$name: shown.")
 
     /** The step [call] shows, checked against the vault, or what is wrong with it for the model. */
-    suspend fun shown(
-        call: ToolCall,
-        context: ToolContext
-    ): Outcome<List<ActionStep>, String> {
+    suspend fun shown(call: ToolCall, context: ToolContext): Outcome<List<ActionStep>, String> {
         val step = PlannedStep(
             kind = kind,
             fields = fields

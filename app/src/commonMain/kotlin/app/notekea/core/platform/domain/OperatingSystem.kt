@@ -5,7 +5,5 @@ package app.notekea.core.platform.domain
  * Any Unix-like system that is not macOS (FreeBSD, unknown names) follows the [LINUX] conventions.
  */
 enum class OperatingSystem {
-    LINUX,
-    MACOS,
-    WINDOWS
+    LINUX, MACOS, WINDOWS
 }

@@ -44,7 +44,6 @@ class EvalVault(
             val notes = committed(vault = vault).map { (path, text) ->
                 store.texts[path] = text
                 val file = NoteFile(path, text.length.toLong(), modifiedAt = null)
-
                 NoteEntry(file, NoteMetadata.NONE)
             }
 
@@ -67,12 +66,7 @@ class EvalVault(
                 notes = notes.map { it.file }
             ).last()
 
-            return EvalVault(
-                path = path,
-                notes = notes,
-                store = store,
-                index = index
-            )
+            return EvalVault(path = path, notes = notes, store = store, index = index)
         }
 
         /** The Markdown notes of [vault] as committed, by their paths in it, without indexing them. */
@@ -94,10 +88,7 @@ class EvalVault(
                 .redirectErrorStream(false)
                 .start()
 
-            val output = process
-                .inputStream
-                .readBytes()
-                .decodeToString()
+            val output = process.inputStream.readBytes().decodeToString()
 
             check(process.waitFor() == 0) { "git ${arguments.first()} failed" }
 

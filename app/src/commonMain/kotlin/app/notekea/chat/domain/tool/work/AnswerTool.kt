@@ -17,10 +17,7 @@ class AnswerTool : ChatTool {
     override val arguments = listOf(ToolArgument(name = TEXT))
     override val effect = ToolEffect.ENDS
 
-    override fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = ""
+    override fun targetOf(call: ToolCall, context: ToolContext): String = ""
 
     override suspend fun run(
         call: ToolCall,

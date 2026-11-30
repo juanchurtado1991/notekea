@@ -39,18 +39,11 @@ internal class GraphSearch(
             ?.map { it.path }
             .orEmpty()
 
-        val matches = matchesOf(
-            query = state.query,
-            paths = paths,
-            matcher = fuzzyMatcher
-        )
+        val matches = matchesOf(query = state.query, paths = paths, matcher = fuzzyMatcher)
 
         val matchIndex = state.matchIndex.coerceAtMost(maximumValue = matches.lastIndex)
 
-        return state.copy(
-            matches = matches,
-            matchIndex = matchIndex
-        )
+        return state.copy(matches = matches, matchIndex = matchIndex)
     }
 
     fun step(isForward: Boolean) {
@@ -59,12 +52,18 @@ internal class GraphSearch(
         if (count == 0) return
 
         val index = when {
-            current.matchIndex >= 0 -> (current.matchIndex + if (isForward) 1 else count - 1) %
-                count
+            current.matchIndex >= 0 -> {
+                (current.matchIndex + if (isForward) 1 else count - 1) %
+                    count
+            }
 
-            isForward -> 0
+            isForward -> {
+                0
+            }
 
-            else -> count - 1
+            else -> {
+                count - 1
+            }
         }
 
         val path = current.matches[index]

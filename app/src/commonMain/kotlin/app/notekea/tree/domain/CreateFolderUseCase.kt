@@ -20,10 +20,5 @@ class CreateFolderUseCase(private val noteFileOperations: NoteFileOperations) {
         folder = folder,
         baseName = baseName,
         extension = ""
-    ) { path ->
-        noteFileOperations.createFolder(
-            vaultPath = vaultPath,
-            path = path
-        )
-    }
+    ) { path -> noteFileOperations.createFolder(vaultPath = vaultPath, path = path) }
 }

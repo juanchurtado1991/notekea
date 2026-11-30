@@ -24,15 +24,9 @@ class FollowLinkUseCaseTest {
     fun `a wiki link opens the note it names, ignoring letter case`() = runTest {
         assertEquals(
             expected = Outcome.Success(
-                value = FollowedLink(
-                    path = RelativePath(value = AREPAS),
-                    isNew = false
-                )
+                value = FollowedLink(path = RelativePath(value = AREPAS), isNew = false)
             ),
-            actual = follow(
-                target = "arepas",
-                kind = LinkKind.WIKI
-            )
+            actual = follow(target = "arepas", kind = LinkKind.WIKI)
         )
     }
 
@@ -67,10 +61,7 @@ class FollowLinkUseCaseTest {
         assertEquals(
             expected = listOf(SOUP_IN_RECIPES, SOUP_IN_ARCHIVE, SOUP_IN_RECIPES).map {
                 Outcome.Success(
-                    value = FollowedLink(
-                        path = RelativePath(value = it),
-                        isNew = false
-                    )
+                    value = FollowedLink(path = RelativePath(value = it), isNew = false)
                 )
             },
             actual = listOf(WELCOME, "Projects/Archive/Ideas.md", JOURNAL).map { source ->
@@ -83,26 +74,16 @@ class FollowLinkUseCaseTest {
             }
         )
 
-        assertEquals(
-            expected = emptySet(),
-            actual = operations.existing
-        )
+        assertEquals(expected = emptySet(), actual = operations.existing)
     }
 
     @Test
     fun `a bare wiki link to a missing note creates it at the vault root`() = runTest {
-        val outcome = follow(
-            target = "Café con leche",
-            kind = LinkKind.WIKI,
-            source = JOURNAL
-        )
+        val outcome = follow(target = "Café con leche", kind = LinkKind.WIKI, source = JOURNAL)
 
         assertEquals(
             expected = Outcome.Success(
-                value = FollowedLink(
-                    path = RelativePath(value = "Café con leche.md"),
-                    isNew = true
-                )
+                value = FollowedLink(path = RelativePath(value = "Café con leche.md"), isNew = true)
             ),
             actual = outcome
         )
@@ -112,10 +93,7 @@ class FollowLinkUseCaseTest {
     @Test
     fun `a wiki link with a folder creates the note there, folders too, and then opens it`() =
         runTest {
-            val created = follow(
-                target = "Ideas/2026/Café",
-                kind = LinkKind.WIKI
-            )
+            val created = follow(target = "Ideas/2026/Café", kind = LinkKind.WIKI)
 
             val path = RelativePath(value = "Ideas/2026/Café.md")
 
@@ -126,10 +104,7 @@ class FollowLinkUseCaseTest {
             )
 
             assertEquals(
-                expected = FollowedLink(
-                    path = path,
-                    isNew = true
-                ) to FollowedLink(
+                expected = FollowedLink(path = path, isNew = true) to FollowedLink(
                     path = path,
                     isNew = false
                 ),
@@ -149,55 +124,27 @@ class FollowLinkUseCaseTest {
     @Test
     fun `dots and a leading slash are read as paths, to open a note and to create one`() = runTest {
         val opened = listOf(
-            follow(
-                target = "./Arepas",
-                kind = LinkKind.WIKI,
-                source = "Recipes/Soup.md"
-            ),
-            follow(
-                target = "../Recipes/Arepas",
-                kind = LinkKind.WIKI,
-                source = JOURNAL
-            ),
-            follow(
-                target = "/Recipes/Arepas",
-                kind = LinkKind.WIKI
-            )
+            follow(target = "./Arepas", kind = LinkKind.WIKI, source = "Recipes/Soup.md"),
+            follow(target = "../Recipes/Arepas", kind = LinkKind.WIKI, source = JOURNAL),
+            follow(target = "/Recipes/Arepas", kind = LinkKind.WIKI)
         )
 
         val created = listOf(
-            follow(
-                target = "./New",
-                kind = LinkKind.WIKI,
-                source = "Recipes/Soup.md"
-            ),
-            follow(
-                target = "../Other",
-                kind = LinkKind.WIKI,
-                source = "Recipes/Soup.md"
-            ),
-            follow(
-                target = "/Recipes/Rooted",
-                kind = LinkKind.WIKI,
-                source = JOURNAL
-            )
+            follow(target = "./New", kind = LinkKind.WIKI, source = "Recipes/Soup.md"),
+            follow(target = "../Other", kind = LinkKind.WIKI, source = "Recipes/Soup.md"),
+            follow(target = "/Recipes/Rooted", kind = LinkKind.WIKI, source = JOURNAL)
         )
 
         assertEquals(
             expected = List(size = 3) {
-                FollowedLink(
-                    path = RelativePath(value = AREPAS),
-                    isNew = false
-                )
+                FollowedLink(path = RelativePath(value = AREPAS), isNew = false)
             },
             actual = opened.map { (it as Outcome.Success).value }
         )
 
         assertEquals(
             expected = listOf("Recipes/New.md", "Other.md", "Recipes/Rooted.md"),
-            actual = created.map {
-                (it as Outcome.Success).value.path.value
-            }
+            actual = created.map { (it as Outcome.Success).value.path.value }
         )
     }
 
@@ -210,13 +157,7 @@ class FollowLinkUseCaseTest {
             "a/../../../evil",
             "a:b",
             "folder\\evil"
-        ).map {
-            follow(
-                target = it,
-                kind = LinkKind.WIKI,
-                source = JOURNAL
-            )
-        }
+        ).map { follow(target = it, kind = LinkKind.WIKI, source = JOURNAL) }
 
         assertEquals(
             expected = List(size = 5) { Outcome.Failure(error = NotesError.InvalidName) },
@@ -225,32 +166,20 @@ class FollowLinkUseCaseTest {
 
         assertEquals(
             expected = Outcome.Failure(error = NotesError.HiddenName),
-            actual = follow(
-                target = ".obsidian/evil",
-                kind = LinkKind.WIKI
-            )
+            actual = follow(target = ".obsidian/evil", kind = LinkKind.WIKI)
         )
 
-        assertEquals(
-            expected = emptySet(),
-            actual = operations.existing
-        )
+        assertEquals(expected = emptySet(), actual = operations.existing)
     }
 
     @Test
     fun `a markdown link to a missing file is reported, nothing is created`() = runTest {
         assertEquals(
             expected = Outcome.Failure(error = NotesError.EntryMissing(path = "Missing.md")),
-            actual = follow(
-                target = "Missing.md",
-                kind = LinkKind.MARKDOWN_ANGLE
-            )
+            actual = follow(target = "Missing.md", kind = LinkKind.MARKDOWN_ANGLE)
         )
 
-        assertEquals(
-            expected = emptySet(),
-            actual = operations.existing
-        )
+        assertEquals(expected = emptySet(), actual = operations.existing)
     }
 
     private suspend fun follow(

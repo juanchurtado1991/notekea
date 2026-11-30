@@ -24,10 +24,7 @@ class EvalTraceReportTest {
         written = "{\"work\":\"ask\",\"skill\":\"none\"}"
     )
 
-    private fun step(
-        results: String,
-        written: String
-    ) = TracedCall(
+    private fun step(results: String, written: String) = TracedCall(
         role = TracedCall.Role.STEP,
         prompt = "Task: rent in the second year?\n\nResults so far:\n$results\n\nSteps left: 9. Your next call:",
         written = written
@@ -39,10 +36,7 @@ class EvalTraceReportTest {
     fun `a value the tools gave back and the answer left out is found, then not said`() {
         val calls = listOf(
             route,
-            step(
-                results = "Nothing yet.",
-                written = "{\"tool\":\"read\"}"
-            ),
+            step(results = "Nothing yet.", written = "{\"tool\":\"read\"}"),
             step(
                 results = "rent rises to 676 in the second year",
                 written = "{\"tool\":\"answer\"}"
@@ -59,10 +53,7 @@ class EvalTraceReportTest {
     fun `a value no tool gave back was never found`() {
         val calls = listOf(
             route,
-            step(
-                results = "the rent is 650 USD",
-                written = "{\"tool\":\"answer\"}"
-            )
+            step(results = "the rent is 650 USD", written = "{\"tool\":\"answer\"}")
         )
 
         assertEquals(
@@ -88,14 +79,8 @@ class EvalTraceReportTest {
         val traced = EvalTraceReport.traced(
             calls = listOf(
                 route,
-                step(
-                    results = "Nothing yet.",
-                    written = "{\"tool\":\"read\"}"
-                ),
-                step(
-                    results = "the rent is 650 USD",
-                    written = "{\"tool\":\"answer\"}"
-                )
+                step(results = "Nothing yet.", written = "{\"tool\":\"read\"}"),
+                step(results = "the rent is 650 USD", written = "{\"tool\":\"answer\"}")
             )
         )
 
@@ -114,10 +99,7 @@ class EvalTraceReportTest {
     fun `a call that stops before its JSON closes is counted as cut off`() {
         val calls = listOf(
             route,
-            step(
-                results = "Nothing yet.",
-                written = "{\"tool\":\"write_note\",\"text\":\"A long"
-            )
+            step(results = "Nothing yet.", written = "{\"tool\":\"write_note\",\"text\":\"A long")
         )
 
         assertEquals(
@@ -135,10 +117,7 @@ class EvalTraceReportTest {
             .recorded
             .generate(
                 messages = listOf(
-                    ChatMessage(
-                        role = ChatRole.SYSTEM,
-                        text = FramePrompts.MARK_NOTES
-                    ),
+                    ChatMessage(role = ChatRole.SYSTEM, text = FramePrompts.MARK_NOTES),
                     ChatMessage(
                         role = ChatRole.USER,
                         text = "Notes:\nN1 Home/Budget\n\nRequest: the budget's total"

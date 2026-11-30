@@ -44,10 +44,7 @@ internal class KeptQuery : QueryPreferencesStore {
 
     override suspend fun read(vaultPath: String): VaultQuery = query
 
-    override suspend fun write(
-        vaultPath: String,
-        query: VaultQuery
-    ) {
+    override suspend fun write(vaultPath: String, query: VaultQuery) {
         this.query = query
     }
 }
@@ -57,15 +54,8 @@ internal object QueryTestData {
     const val VAULT = "/vault"
     val DUNE = RelativePath(value = "Books/Dune.md")
 
-    fun note(
-        path: RelativePath,
-        rating: String
-    ) = NoteEntry(
-        file = NoteFile(
-            path = path,
-            size = null,
-            modifiedAt = null
-        ),
+    fun note(path: RelativePath, rating: String) = NoteEntry(
+        file = NoteFile(path = path, size = null, modifiedAt = null),
         metadata = NoteMetadata.NONE.copy(
             properties = listOf(
                 NoteProperty(
@@ -82,13 +72,7 @@ internal object QueryTestData {
     )
 
     val NOTES = listOf(
-        note(
-            path = DUNE,
-            rating = "5"
-        ),
-        note(
-            path = RelativePath("Books/Emma.md"),
-            rating = "2"
-        )
+        note(path = DUNE, rating = "5"),
+        note(path = RelativePath("Books/Emma.md"), rating = "2")
     )
 }

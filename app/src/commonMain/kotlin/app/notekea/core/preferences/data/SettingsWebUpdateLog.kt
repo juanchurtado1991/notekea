@@ -19,10 +19,7 @@ class SettingsWebUpdateLog(
         vaultPath: String,
         day: Long
     ) = withContext(context = dispatchers.io) {
-        settings.putLong(
-            key = keyOf(vaultPath = vaultPath),
-            value = day
-        )
+        settings.putLong(key = keyOf(vaultPath = vaultPath), value = day)
     }
 
     // The vault's own key, as its bookmarks and tabs use: two folders never share one.

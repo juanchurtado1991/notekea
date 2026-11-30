@@ -67,13 +67,7 @@ fun QuickSwitcherContent(
     val header: (@Composable () -> Unit)? = if (isLinking) {
         null
     } else {
-        {
-            ModeTabs(
-                mode = state.mode,
-                isSearching = state.isSearching,
-                onIntent = onIntent
-            )
-        }
+        { ModeTabs(mode = state.mode, isSearching = state.isSearching, onIntent = onIntent) }
     }
 
     val onTab = if (isLinking) {
@@ -102,12 +96,7 @@ fun QuickSwitcherContent(
         modifier = modifier,
         onTab = onTab,
         header = header
-    ) {
-        SwitcherBody(
-            state = state,
-            onIntent = onIntent
-        )
-    }
+    ) { SwitcherBody(state = state, onIntent = onIntent) }
 }
 
 /** What the search field invites to type: a note to link, a note name, or text inside notes. */
@@ -118,31 +107,29 @@ private fun placeholderOf(state: QuickSwitcherState): StringResource = when {
 }
 
 @Composable
-private fun SwitcherBody(
-    state: QuickSwitcherState,
-    onIntent: (QuickSwitcherIntent) -> Unit
-) {
+private fun SwitcherBody(state: QuickSwitcherState, onIntent: (QuickSwitcherIntent) -> Unit) {
     when {
-        state.hasUnexpectedError -> Text(
-            text = stringResource(resource = Res.string.switcher_error),
-            modifier = Modifier.padding(all = NotekeaDimensions.SpacingM),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error
-        )
-
-        state.rows.isNotEmpty() -> Column {
-            Results(
-                rows = state.rows,
-                selectedIndex = state.selectedIndex,
-                onIntent = onIntent
+        state.hasUnexpectedError -> {
+            Text(
+                text = stringResource(resource = Res.string.switcher_error),
+                modifier = Modifier.padding(all = NotekeaDimensions.SpacingM),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error
             )
-
-            if (state.showsExactWords) ExactWordsNote()
         }
 
-        state.isSearching -> Unit
+        state.rows.isNotEmpty() -> {
+            Column {
+                Results(rows = state.rows, selectedIndex = state.selectedIndex, onIntent = onIntent)
+                if (state.showsExactWords) ExactWordsNote()
+            }
+        }
 
-        else -> NoResults(state = state)
+        state.isSearching -> {}
+
+        else -> {
+            NoResults(state = state)
+        }
     }
 }
 
@@ -263,16 +250,8 @@ private fun NoResults(state: QuickSwitcherState) {
 private fun QuickSwitcherPreviewFrame(state: QuickSwitcherState) {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
-        ) {
-            QuickSwitcherContent(
-                state = state,
-                onIntent = {}
-            )
-        }
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+        ) { QuickSwitcherContent(state = state, onIntent = {}) }
     }
 }
 
@@ -298,10 +277,7 @@ private fun QuickSwitcherSearchingPreview() {
 @Composable
 private fun QuickSwitcherNoMatchPreview() {
     QuickSwitcherPreviewFrame(
-        state = QuickSwitcherState(
-            isOpen = true,
-            query = "zzz"
-        )
+        state = QuickSwitcherState(isOpen = true, query = "zzz")
     )
 }
 
@@ -309,10 +285,7 @@ private fun QuickSwitcherNoMatchPreview() {
 @Composable
 private fun QuickSwitcherContentHintPreview() {
     QuickSwitcherPreviewFrame(
-        state = QuickSwitcherState(
-            isOpen = true,
-            mode = QuickSwitcherMode.CONTENT
-        )
+        state = QuickSwitcherState(isOpen = true, mode = QuickSwitcherMode.CONTENT)
     )
 }
 
@@ -326,10 +299,6 @@ private fun QuickSwitcherEmptyVaultPreview() {
 @Composable
 private fun QuickSwitcherErrorPreview() {
     QuickSwitcherPreviewFrame(
-        state = QuickSwitcherState(
-            isOpen = true,
-            query = "corn",
-            hasUnexpectedError = true
-        )
+        state = QuickSwitcherState(isOpen = true, query = "corn", hasUnexpectedError = true)
     )
 }

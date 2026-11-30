@@ -13,83 +13,40 @@ class PlanIndexUseCaseTest {
     @Test
     fun `new, changed and other-version notes are read, gone ones removed, the rest left`() {
         val notes = listOf(
-            file(
-                path = "Recipes/Arepas.md",
-                size = 10
-            ),
-            file(
-                path = "Books/Dune.md",
-                size = 20
-            ),
-            file(
-                path = "Trip.md",
-                size = 31
-            ),
-            file(
-                path = "Old version.md",
-                size = 40
-            ),
-            file(
-                path = "New.md",
-                size = 50
-            )
+            file(path = "Recipes/Arepas.md", size = 10),
+            file(path = "Books/Dune.md", size = 20),
+            file(path = "Trip.md", size = 31),
+            file(path = "Old version.md", size = 40),
+            file(path = "New.md", size = 50)
         )
 
         val indexed = listOf(
             indexed(
-                file = file(
-                    path = "Recipes/Arepas.md",
-                    size = 10
-                )
+                file = file(path = "Recipes/Arepas.md", size = 10)
             ),
             indexed(
-                file = file(
-                    path = "Books/Dune.md",
-                    size = 20
-                )
+                file = file(path = "Books/Dune.md", size = 20)
             ),
             indexed(
-                file = file(
-                    path = "Trip.md",
-                    size = 30
-                )
+                file = file(path = "Trip.md", size = 30)
             ),
             indexed(
-                file = file(
-                    path = "Old version.md",
-                    size = 40
-                ),
+                file = file(path = "Old version.md", size = 40),
                 version = "old"
             ),
             indexed(
-                file = file(
-                    path = "Deleted.md",
-                    size = 60
-                )
+                file = file(path = "Deleted.md", size = 60)
             )
         )
 
-        val result = plan(
-            notes = notes,
-            indexed = indexed,
-            version = VERSION
-        )
+        val result = plan(notes = notes, indexed = indexed, version = VERSION)
 
         assertEquals(
             expected = IndexPlan(
                 read = listOf(
-                    file(
-                        path = "New.md",
-                        size = 50
-                    ),
-                    file(
-                        path = "Old version.md",
-                        size = 40
-                    ),
-                    file(
-                        path = "Trip.md",
-                        size = 31
-                    )
+                    file(path = "New.md", size = 50),
+                    file(path = "Old version.md", size = 40),
+                    file(path = "Trip.md", size = 31)
                 ),
                 remove = listOf(RelativePath(value = "Deleted.md")),
                 unchanged = 2
@@ -112,29 +69,17 @@ class PlanIndexUseCaseTest {
             version = VERSION
         )
 
-        assertEquals(
-            expected = listOf(unknown),
-            actual = result.read
-        )
+        assertEquals(expected = listOf(unknown), actual = result.read)
     }
 
     // Audit: a skipped note left no trace, so every run read it, and embedded it, again.
     @Test
     fun `a note left out stays out until it changes, and tells why`() {
-        val huge = file(
-            path = "Huge.md",
-            size = 10
-        )
+        val huge = file(path = "Huge.md", size = 10)
 
-        val changed = file(
-            path = "Long.md",
-            size = 20
-        )
+        val changed = file(path = "Long.md", size = 20)
 
-        val gone = file(
-            path = "Gone.md",
-            size = 30
-        )
+        val gone = file(path = "Gone.md", size = 30)
 
         val indexed = listOf(huge, changed.copy(size = 21), gone).map {
             indexed(file = it).copy(skipReason = SkipReason.TOO_LARGE)
@@ -152,10 +97,7 @@ class PlanIndexUseCaseTest {
                 remove = listOf(gone.path),
                 unchanged = 1,
                 skipped = listOf(
-                    SkippedNote(
-                        path = huge.path,
-                        reason = SkipReason.TOO_LARGE
-                    )
+                    SkippedNote(path = huge.path, reason = SkipReason.TOO_LARGE)
                 )
             ),
             actual = result
@@ -165,14 +107,8 @@ class PlanIndexUseCaseTest {
     @Test
     fun `nothing to do when every note is indexed as it is`() {
         val notes = listOf(
-            file(
-                path = "A.md",
-                size = 1
-            ),
-            file(
-                path = "B.md",
-                size = 2
-            )
+            file(path = "A.md", size = 1),
+            file(path = "B.md", size = 2)
         )
 
         val result = plan(

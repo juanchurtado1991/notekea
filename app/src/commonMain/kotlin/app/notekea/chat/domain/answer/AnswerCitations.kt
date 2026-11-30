@@ -10,10 +10,7 @@ object AnswerCitations {
     private val SPACE_BEFORE_MARK = Regex(pattern = """\s+([.,;:!?])""")
 
     /** [text], written over [read] (excerpt `[n]` is `read[n - 1]`), with its citations checked and renumbered. */
-    fun of(
-        text: String,
-        read: List<AnswerSource>
-    ): Answer {
+    fun of(text: String, read: List<AnswerSource>): Answer {
         // Sums written out are done again: a small model adds badly.
         val checked = SumsChecked.corrected(text = text)
 
@@ -25,12 +22,10 @@ object AnswerCitations {
             if (isGiven && excerpt !in order) order += excerpt
         }
 
-        val cited = CITATION
-            .replace(input = checked) { match ->
-                val position = order.indexOf(element = match.groupValues[1].toInt())
-
-                if (position < 0) "" else " [${position + 1}]"
-            }
+        val cited = CITATION.replace(input = checked) { match ->
+            val position = order.indexOf(element = match.groupValues[1].toInt())
+            if (position < 0) "" else " [${position + 1}]"
+        }
 
         return Answer(
             text = SPACE_BEFORE_MARK.replace(

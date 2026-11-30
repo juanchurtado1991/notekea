@@ -8,8 +8,6 @@ enum class ModelSize(val id: String) {
 
     companion object {
         /** The size kept as [id], or null when nothing, or a size that no longer exists, was kept. */
-        fun fromId(id: String?): ModelSize? = entries.firstOrNull {
-            it.id == id
-        }
+        fun fromId(id: String?): ModelSize? = entries.firstOrNull { it.id == id }
     }
 }

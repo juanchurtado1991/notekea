@@ -30,18 +30,12 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
 
             assertEquals(
                 expected = listOf(true, false, NotesError.Unreadable(path = AREPAS.value)),
-                actual = viewModel
-                    .state
-                    .value
-                    .run { listOf(hasConflict, isDeleted, saveError) }
+                actual = viewModel.state.value.run { listOf(hasConflict, isDeleted, saveError) }
             )
 
             assertEquals(
                 expected = "mine\n",
-                actual = viewModel
-                    .buffer
-                    .text
-                    .toString()
+                actual = viewModel.buffer.text.toString()
             )
         }
 
@@ -99,10 +93,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
     @Test
     fun `text typed in a note whose properties end its file is saved below them and counted from there`() =
         runEditorTest {
-            putOnDisk(
-                path = TASKS,
-                text = "---\ntitle: x\n---"
-            )
+            putOnDisk(path = TASKS, text = "---\ntitle: x\n---")
 
             open(path = TASKS)
 
@@ -115,10 +106,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
                 actual = store.texts[TASKS]
             )
 
-            assertEquals(
-                expected = 3,
-                actual = viewModel.state.value.bodyStartLine
-            )
+            assertEquals(expected = 3, actual = viewModel.state.value.bodyStartLine)
         }
 
     @Test
@@ -129,10 +117,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
 
         assertEquals(
             expected = false to "# Arepas from the phone\n",
-            actual = viewModel.state.value.hasConflict to viewModel
-                .buffer
-                .text
-                .toString()
+            actual = viewModel.state.value.hasConflict to viewModel.buffer.text.toString()
         )
     }
 
@@ -152,10 +137,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
             store.staleReads += first
 
             scanner.addNote(
-                file = file(
-                    path = AREPAS.value,
-                    modifiedOffsetMillis = 2L
-                )
+                file = file(path = AREPAS.value, modifiedOffsetMillis = 2L)
             )
 
             advanceTimeBy(delayTimeMillis = TWO_SECONDS_MILLIS)
@@ -170,10 +152,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
                 ),
                 actual = Triple(
                     viewModel.state.value.hasConflict,
-                    viewModel
-                        .buffer
-                        .text
-                        .toString(),
+                    viewModel.buffer.text.toString(),
                     store.texts.getValue(AREPAS)
                 )
             )
@@ -194,10 +173,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
                 actual = Triple(
                     viewModel.state.value.hasConflict,
                     store.texts.getValue(AREPAS),
-                    viewModel
-                        .buffer
-                        .text
-                        .toString()
+                    viewModel.buffer.text.toString()
                 )
             )
         }
@@ -229,10 +205,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
         assertEquals(
             expected = Triple("Theirs", false, SaveStatus.NONE),
             actual = Triple(
-                viewModel
-                    .buffer
-                    .text
-                    .toString(),
+                viewModel.buffer.text.toString(),
                 viewModel.state.value.hasConflict,
                 viewModel.state.value.saveStatus
             )
@@ -268,10 +241,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
             expected = Triple(null, "", listOf<EditorEffect>(EditorEffect.Closed)),
             actual = Triple(
                 viewModel.state.value.notePath,
-                viewModel
-                    .buffer
-                    .text
-                    .toString(),
+                viewModel.buffer.text.toString(),
                 effects
             )
         )
@@ -282,10 +252,7 @@ class EditorFileChangesTest : EditorViewModelTestBase() {
         open(path = AREPAS)
         val moved = RelativePath(value = "Recipes/Arepas reina.md")
 
-        store.texts[moved] = store
-            .texts
-            .remove(AREPAS)
-            .orEmpty()
+        store.texts[moved] = store.texts.remove(AREPAS).orEmpty()
 
         scanner.files.remove(AREPAS)
         scanner.addNote(file = file(path = moved.value))

@@ -61,21 +61,14 @@ fun NotekeaPaletteItem(
     ) {
         Column(
             modifier = Modifier
-                .clickable(
-                    role = Role.Button,
-                    onClick = onClick
-                )
+                .clickable(role = Role.Button, onClick = onClick)
                 .padding(
                     horizontal = NotekeaDimensions.SpacingM,
                     vertical = NotekeaDimensions.SpacingS
                 ),
             verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
         ) {
-            TitleLine(
-                title = title,
-                highlights = titleHighlights,
-                supportingText = supportingText
-            )
+            TitleLine(title = title, highlights = titleHighlights, supportingText = supportingText)
 
             detail?.let {
                 Text(
@@ -96,20 +89,12 @@ fun NotekeaPaletteItem(
 
 /** The title, highlighted, with the muted supporting text (the folder) at the end of the line. */
 @Composable
-private fun TitleLine(
-    title: String,
-    highlights: List<IntRange>,
-    supportingText: String?
-) {
+private fun TitleLine(title: String, highlights: List<IntRange>, supportingText: String?) {
     val colors = MaterialTheme.colorScheme
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = highlighted(
-                text = title,
-                ranges = highlights,
-                color = colors.primary
-            ),
+            text = highlighted(text = title, ranges = highlights, color = colors.primary),
             modifier = Modifier.weight(weight = 1f),
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 1,
@@ -145,10 +130,7 @@ private fun highlighted(
                 !it.isEmpty()
         }.forEach { range ->
             addStyle(
-                style = SpanStyle(
-                    color = color,
-                    fontWeight = FontWeight.Bold
-                ),
+                style = SpanStyle(color = color, fontWeight = FontWeight.Bold),
                 start = range.first,
                 end = range.last + 1
             )

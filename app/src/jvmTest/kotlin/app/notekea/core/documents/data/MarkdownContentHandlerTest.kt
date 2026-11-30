@@ -11,10 +11,7 @@ class MarkdownContentHandlerTest {
     // Code review of 2026-11-11: a long document was held whole, then cut, leaving pages past the text's end.
     @Test
     fun `a long document stops at the limit, and its pages end within the text`() {
-        val handler = MarkdownContentHandler(
-            format = DocumentFormat.PDF,
-            maxChars = LIMIT
-        )
+        val handler = MarkdownContentHandler(format = DocumentFormat.PDF, maxChars = LIMIT)
 
         val page = AttributesImpl().apply { addAttribute("", "class", "class", "CDATA", "page") }
         val line = "A line of the manual that fills the page.".toCharArray()

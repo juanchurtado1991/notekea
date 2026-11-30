@@ -32,10 +32,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
 
         // The query it ran, so the next call can try other words when a tag or a property was guessed wrong.
         if (rows.isEmpty()) {
-            val query = found
-                .query
-                ?.let { " with the query:\n$it" }
-                .orEmpty()
+            val query = found.query?.let { " with the query:\n$it" }.orEmpty()
 
             // Why, when the notes it chose by folder or tag have other properties: "socios con status activo" found
             // none, as no socio's note has status, and the model asked again for status (the 12B's blind pool,
@@ -60,9 +57,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
 
         // Said, so 30 rows are not taken for all of them.
         val more = (rows.size - ROWS)
-            .takeIf {
-                it > 0
-            }
+            .takeIf { it > 0 }
             ?.let { "\n($it more, ${rows.size} in all: narrow the request to see them.)" }
             .orEmpty()
 
@@ -71,20 +66,18 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
 
     // Why it found nothing, and where else to look: "nothing found" alone had the 9B ask for "notes tagged idea"
     // three times (the loop's fifth run). A query only chooses by properties.
-    private fun failedOf(
-        step: ActionStep,
-        problem: ActionProblem
-    ): String {
+    private fun failedOf(step: ActionStep, problem: ActionProblem): String {
         val asked = "${step.kind.written} ${step.request.orEmpty()}".trim()
 
         val why = when (problem) {
-            is ActionProblem.UnknownQuery ->
-                problem
-                    .property
-                    ?.let { "no property \"$it\" in the vault" }
+            is ActionProblem.UnknownQuery -> {
+                problem.property?.let { "no property \"$it\" in the vault" }
                     ?: "it is not a choice by properties"
+            }
 
-            else -> "it could not be run"
+            else -> {
+                "it could not be run"
+            }
         }
 
         val elsewhere = if (step.kind == ActionKind.FIND_NOTES) " $ELSEWHERE" else ""

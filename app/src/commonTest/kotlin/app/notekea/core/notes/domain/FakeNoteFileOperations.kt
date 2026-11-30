@@ -20,10 +20,7 @@ class FakeNoteFileOperations : NoteFileOperations {
         path: RelativePath
     ): Outcome<Unit, NotesError> = create(path = path)
 
-    override suspend fun deleteEmptyFile(
-        vaultPath: String,
-        path: RelativePath
-    ) {
+    override suspend fun deleteEmptyFile(vaultPath: String, path: RelativePath) {
         gate.pass()
         existing -= path
     }
@@ -33,12 +30,8 @@ class FakeNoteFileOperations : NoteFileOperations {
         path: RelativePath
     ): Outcome<Unit, NotesError> = create(path = path)
 
-    override suspend fun exists(
-        vaultPath: String,
-        path: RelativePath
-    ): Boolean {
+    override suspend fun exists(vaultPath: String, path: RelativePath): Boolean {
         gate.pass()
-
         return path in existing
     }
 

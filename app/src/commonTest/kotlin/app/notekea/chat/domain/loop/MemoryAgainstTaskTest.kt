@@ -57,10 +57,7 @@ class MemoryAgainstTaskTest {
             onText = {}
         )
 
-        val asked = engine
-            .generated
-            .single()
-            .joinToString(separator = "\n") { it.text }
+        val asked = engine.generated.single().joinToString(separator = "\n") { it.text }
 
         assertEquals(
             expected = true,

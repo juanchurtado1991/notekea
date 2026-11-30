@@ -37,10 +37,7 @@ private const val LIST_MAX_HEIGHT_DP = 240
  * close it ([onDismiss]); it shows again only when another file is left out.
  */
 @Composable
-fun LargeFilesDialog(
-    files: List<RelativePath>,
-    onDismiss: () -> Unit
-) {
+fun LargeFilesDialog(files: List<RelativePath>, onDismiss: () -> Unit) {
     NotekeaFormDialog(
         title = stringResource(resource = Res.string.sync_large_title),
         onDismiss = onDismiss,
@@ -53,12 +50,7 @@ fun LargeFilesDialog(
                 .verticalScroll(state = rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
         ) {
-            files.forEach {
-                Text(
-                    text = it.value,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
+            files.forEach { Text(text = it.value, style = MaterialTheme.typography.bodyMedium) }
         }
 
         Row(

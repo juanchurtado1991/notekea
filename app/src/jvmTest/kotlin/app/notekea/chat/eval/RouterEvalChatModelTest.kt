@@ -46,10 +46,7 @@ class RouterEvalChatModelTest {
         dispatchers = JvmAppDispatchers()
     )
 
-    private val router = TurnRouter(
-        llmEngine = engine,
-        modelJson = GhostModelJson()
-    )
+    private val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
 
     @AfterTest
     fun tearDown() {
@@ -76,17 +73,8 @@ class RouterEvalChatModelTest {
                         async {
                             slots.withPermit {
                                 val asked = request.get("request").asText()
-
-                                val action = request
-                                    .get("steps")[0]
-                                    .get("action")
-                                    .asText()
-
-                                val kind = router.route(
-                                    task = asked,
-                                    skills = emptyList()
-                                ).kind
-
+                                val action = request.get("steps")[0].get("action").asText()
+                                val kind = router.route(task = asked, skills = emptyList()).kind
                                 Triple(asked, action, kind)
                             }
                         }

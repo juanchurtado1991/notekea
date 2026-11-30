@@ -14,10 +14,7 @@ internal object AnswerLinks {
      * [answer] without the links to a site [known] (the task and what the turn found) never names: its words stay
      * when they say something ("Budget 2026"), and go with it when they do not ("site", "read …").
      */
-    fun kept(
-        answer: String,
-        known: String
-    ): String {
+    fun kept(answer: String, known: String): String {
         val sites = ADDRESS
             .findAll(input = known)
             .map { WebHost.of(address = it.value) }
@@ -37,14 +34,8 @@ internal object AnswerLinks {
                     else -> link.groupValues[BEFORE] + words
                 }
             }
-            .replace(
-                regex = LEFT_OPEN,
-                replacement = ""
-            )
-            .replace(
-                regex = BEFORE_STOP,
-                replacement = "$1"
-            )
+            .replace(regex = LEFT_OPEN, replacement = "")
+            .replace(regex = BEFORE_STOP, replacement = "$1")
             .trim()
     }
 

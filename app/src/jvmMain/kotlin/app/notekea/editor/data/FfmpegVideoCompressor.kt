@@ -56,17 +56,11 @@ class FfmpegVideoCompressor internal constructor(
         Unit
     }
 
-    override fun compress(
-        source: String,
-        maxBytes: Long
-    ): Flow<CompressStep> = channelFlow {
+    override fun compress(source: String, maxBytes: Long): Flow<CompressStep> = channelFlow {
         val program = installer.program { send(CompressStep.Downloading(fraction = it)) }
             ?: return@channelFlow send(CompressStep.Failed(error = CompressError.ToolUnavailable))
 
-        val seconds = durationOf(
-            program = program,
-            source = source
-        )
+        val seconds = durationOf(program = program, source = source)
             ?: return@channelFlow send(CompressStep.Failed(error = CompressError.Failed))
 
         val name = File(source).nameWithoutExtension
@@ -100,10 +94,7 @@ class FfmpegVideoCompressor internal constructor(
         seconds: Double,
         maxBytes: Long
     ): Boolean {
-        var bitrate = VideoBitrate.of(
-            seconds = seconds,
-            maxBytes = maxBytes
-        )
+        var bitrate = VideoBitrate.of(seconds = seconds, maxBytes = maxBytes)
 
         repeat(times = ATTEMPTS) {
             val isMade = encode(
@@ -116,7 +107,6 @@ class FfmpegVideoCompressor internal constructor(
 
             if (isMade && Files.size(target) <= maxBytes) {
                 send(CompressStep.Done(path = target.toString()))
-
                 return true
             }
 
@@ -130,16 +120,11 @@ class FfmpegVideoCompressor internal constructor(
     }
 
     // The video's length in seconds, as FFmpeg reads it ("Duration: 00:02:00.00").
-    private suspend fun durationOf(
-        program: String,
-        source: String
-    ): Double? {
+    private suspend fun durationOf(program: String, source: String): Double? {
         val output = run(arguments = listOf(program, "-hide_banner", "-i", source)) { }
         val match = DURATION.find(input = output) ?: return null
         val (hours, minutes, seconds) = match.destructured
-
         val whole = hours.toDouble() * SECONDS_IN_HOUR + minutes.toDouble() * SECONDS_IN_MINUTE
-
         return whole + seconds.toDouble()
     }
 
@@ -152,10 +137,7 @@ class FfmpegVideoCompressor internal constructor(
     ): Boolean {
         val video = bitrate.videoKbps
 
-        val scale = bitrate
-            .maxHeight
-            ?.let { listOf("-vf", "scale=-2:'min($it,ih)'") }
-            .orEmpty()
+        val scale = bitrate.maxHeight?.let { listOf("-vf", "scale=-2:'min($it,ih)'") }.orEmpty()
 
         val arguments =
             listOf(program, "-hide_banner", "-nostats", "-y", "-i", source, "-threads", THREADS) +
@@ -175,26 +157,20 @@ class FfmpegVideoCompressor internal constructor(
     }
 
     /** Runs FFmpeg with [arguments], giving each line it writes to [onLine]; stopped when the collection is. */
-    private suspend fun run(
-        arguments: List<String>,
-        onLine: (String) -> Unit
-    ): String {
+    private suspend fun run(arguments: List<String>, onLine: (String) -> Unit): String {
         val process = ProcessBuilder(arguments).redirectErrorStream(true).start()
         val job = currentCoroutineContext()[Job]
         val stop = job?.invokeOnCompletion { process.destroyForcibly() }
         val output = StringBuilder()
 
         try {
-            process
-                .inputStream
-                .bufferedReader()
-                .useLines { lines ->
-                    lines.forEach { line ->
-                        currentCoroutineContext().ensureActive()
-                        output.appendLine(line)
-                        onLine(line)
-                    }
+            process.inputStream.bufferedReader().useLines { lines ->
+                lines.forEach { line ->
+                    currentCoroutineContext().ensureActive()
+                    output.appendLine(line)
+                    onLine(line)
                 }
+            }
 
             process.waitFor()
         } finally {

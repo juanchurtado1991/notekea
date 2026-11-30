@@ -29,19 +29,10 @@ class ReadingSegmentTest {
 
         assertEquals(
             expected = listOf(
-                ReadingSegment.Markdown(
-                    text = "Intro\n",
-                    start = 0
-                ),
-                ReadingSegment.Markdown(
-                    text = "# One\nBody\n",
-                    start = 6
-                ),
+                ReadingSegment.Markdown(text = "Intro\n", start = 0),
+                ReadingSegment.Markdown(text = "# One\nBody\n", start = 6),
                 ReadingSegment.Attachment(view = view),
-                ReadingSegment.Markdown(
-                    text = "## Two\nEnd\n",
-                    start = 28
-                )
+                ReadingSegment.Markdown(text = "## Two\nEnd\n", start = 28)
             ),
             actual = ReadingSegment.of(
                 text = text,
@@ -57,18 +48,9 @@ class ReadingSegmentTest {
 
         assertEquals(
             expected = listOf(
-                ReadingSegment.Markdown(
-                    text = "Books\n\n",
-                    start = 0
-                ),
-                ReadingSegment.Query(
-                    text = "columns: [rating]\n",
-                    source = block
-                ),
-                ReadingSegment.Markdown(
-                    text = "\nThe end\n",
-                    start = 38
-                )
+                ReadingSegment.Markdown(text = "Books\n\n", start = 0),
+                ReadingSegment.Query(text = "columns: [rating]\n", source = block),
+                ReadingSegment.Markdown(text = "\nThe end\n", start = 38)
             ),
             actual = ReadingSegment.of(
                 text = "Books\n\n$block\n\nThe end\n",
@@ -81,15 +63,9 @@ class ReadingSegmentTest {
     fun `an empty query block and one ending the note are blocks too`() {
         assertEquals(
             expected = listOf(
-                ReadingSegment.Query(
-                    text = "",
-                    source = "```query\n```"
-                )
+                ReadingSegment.Query(text = "", source = "```query\n```")
             ),
-            actual = ReadingSegment.of(
-                text = "```query\n```",
-                attachments = emptyList()
-            )
+            actual = ReadingSegment.of(text = "```query\n```", attachments = emptyList())
         )
     }
 
@@ -99,15 +75,9 @@ class ReadingSegmentTest {
 
         assertEquals(
             expected = listOf(
-                ReadingSegment.Markdown(
-                    text = text,
-                    start = 0
-                )
+                ReadingSegment.Markdown(text = text, start = 0)
             ),
-            actual = ReadingSegment.of(
-                text = text,
-                attachments = emptyList()
-            )
+            actual = ReadingSegment.of(text = text, attachments = emptyList())
         )
     }
 
@@ -120,17 +90,11 @@ class ReadingSegmentTest {
         assertEquals(
             expected = listOf(quoted, open, other).map {
                 listOf(
-                    ReadingSegment.Markdown(
-                        text = it,
-                        start = 0
-                    )
+                    ReadingSegment.Markdown(text = it, start = 0)
                 )
             },
             actual = listOf(quoted, open, other).map {
-                ReadingSegment.of(
-                    text = it,
-                    attachments = emptyList()
-                )
+                ReadingSegment.of(text = it, attachments = emptyList())
             }
         )
     }

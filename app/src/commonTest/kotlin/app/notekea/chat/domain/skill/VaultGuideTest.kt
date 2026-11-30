@@ -59,11 +59,7 @@ class VaultGuideTest {
 
             store.texts[empty] = "  \n"
 
-            val blank = guide.instructionsOf(
-                vaultPath = VAULT,
-                notes = notes,
-                note = empty
-            )
+            val blank = guide.instructionsOf(vaultPath = VAULT, notes = notes, note = empty)
 
             assertEquals(
                 expected = listOf("New notes go in Inbox. Write in Spanish.", null, null),
@@ -81,10 +77,7 @@ class VaultGuideTest {
                 notes = notes.drop(n = 1) + entry(path = atRoot.value)
             )
 
-            assertEquals(
-                expected = null,
-                actual = read
-            )
+            assertEquals(expected = null, actual = read)
         }
 
     @Test
@@ -94,10 +87,7 @@ class VaultGuideTest {
             store.texts[summary] = "Summaries my way\nThree bullets, no more."
             store.texts[empty] = ""
 
-            val skills = guide.skillsOf(
-                vaultPath = VAULT,
-                notes = notes
-            )
+            val skills = guide.skillsOf(vaultPath = VAULT, notes = notes)
 
             assertEquals(
                 expected = listOf(
@@ -112,9 +102,7 @@ class VaultGuideTest {
                 actual = listOf(
                     skills.map { it.name },
                     skills.last(),
-                    skills.first {
-                        it.name == "document summary"
-                    }.instructions
+                    skills.first { it.name == "document summary" }.instructions
                 )
             )
         }

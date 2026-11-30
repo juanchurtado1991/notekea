@@ -20,10 +20,7 @@ import kotlin.test.assertEquals
  * told once, set a priority of "{2}", and two requests that change the notes were routed to ask.
  */
 class UnaskedChangeTest {
-    private fun contextOf(
-        task: String,
-        frame: TaskFrame? = null
-    ) = ToolContext(
+    private fun contextOf(task: String, frame: TaskFrame? = null) = ToolContext(
         vaultPath = VAULT,
         notes = listOf("Home.md", "Projects/Trip to Lisbon.md").map { entry(path = it) },
         task = task,
@@ -37,10 +34,7 @@ class UnaskedChangeTest {
         arguments: Map<String, String>
     ): String = tool
         .run(
-            call = ToolCall(
-                name = tool.name,
-                arguments = arguments
-            ),
+            call = ToolCall(name = tool.name, arguments = arguments),
             context = context
         )
         .forModel
@@ -156,12 +150,7 @@ class UnaskedChangeTest {
                 "which notes did I tag with latin?" to WorkKind.ASK,
                 "what did I write in a note about the garden?" to WorkKind.ASK,
                 "look up arepas online and tag the recipe with latin" to WorkKind.WEB
-            ).map { (task, routed) ->
-                RouteWords.kindOf(
-                    task = task,
-                    routed = routed
-                )
-            }
+            ).map { (task, routed) -> RouteWords.kindOf(task = task, routed = routed) }
         )
     }
 

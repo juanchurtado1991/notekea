@@ -47,22 +47,14 @@ private const val SETTLE_MILLIS = 500L
 private const val STRIP_HEIGHT_DP = 34
 
 private val PREVIEW_TABS = listOf(
-    NotekeaTabStripItem(
-        key = "a",
-        label = "Pricing ideas",
-        icon = NotekeaIcons.Note
-    ),
+    NotekeaTabStripItem(key = "a", label = "Pricing ideas", icon = NotekeaIcons.Note),
     NotekeaTabStripItem(
         key = "b",
         label = "2026-10-23",
         icon = NotekeaIcons.Note,
         unsavedLabel = PREVIEW_UNSAVED
     ),
-    NotekeaTabStripItem(
-        key = "c",
-        label = "plate.png",
-        icon = NotekeaIcons.ImageFile
-    )
+    NotekeaTabStripItem(key = "c", label = "plate.png", icon = NotekeaIcons.ImageFile)
 )
 
 /**
@@ -89,16 +81,9 @@ fun NotekeaTabStrip(
 
     val keys = tabs.map { it.key }
 
-    val release = rememberTabRelease(
-        targets = targets,
-        onReorder = onReorder,
-        onDrop = onDrop
-    )
+    val release = rememberTabRelease(targets = targets, onReorder = onReorder, onDrop = onDrop)
 
-    SettleTabDrag(
-        targets = targets,
-        keys = keys
-    )
+    SettleTabDrag(targets = targets, keys = keys)
 
     val scroll = rememberScrollState()
     val titleBar = LocalTitleBarSpace.current
@@ -113,9 +98,7 @@ fun NotekeaTabStrip(
         titleBar?.dragArea(Modifier.matchParentSize())
 
         Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(start = titleBar?.leading ?: 0.dp),
+            modifier = Modifier.fillMaxSize().padding(start = titleBar?.leading ?: 0.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(modifier = Modifier.weight(weight = 1f)) {
@@ -196,11 +179,7 @@ private fun ScrollingTabs(
                     onSelect = { onSelect(index) },
                     onClose = { onClose(index) },
                     onDrag = { start ->
-                        targets.drag = TabDrag(
-                            index = index,
-                            keys = keys,
-                            start = start
-                        )
+                        targets.drag = TabDrag(index = index, keys = keys, start = start)
                     },
                     onRelease = release,
                     drag = drag
@@ -282,7 +261,6 @@ private fun rememberTabRelease(
             if (!targets.row.contains(offset = drag.pointer)) {
                 targets.drag = null
                 currentOnDrop(drag.index, drag.pointer)
-
                 return@release
             }
 
@@ -290,16 +268,10 @@ private fun rememberTabRelease(
             drag.landing = slot
 
             scope.launch {
-                Animatable(
-                    initialValue = drag.travel,
-                    typeConverter = Offset.VectorConverter
-                )
+                Animatable(initialValue = drag.travel, typeConverter = Offset.VectorConverter)
                     .animateTo(
                         targetValue = Offset(
-                            x = targets.glideTo(
-                                slot = slot,
-                                drag = drag
-                            ),
+                            x = targets.glideTo(slot = slot, drag = drag),
                             y = 0f
                         ),
                         animationSpec = glide
@@ -316,10 +288,7 @@ private fun rememberTabRelease(
  * slid aside go back to their places.
  */
 @Composable
-private fun SettleTabDrag(
-    targets: TabDropTargets,
-    keys: List<Any>
-) {
+private fun SettleTabDrag(targets: TabDropTargets, keys: List<Any>) {
     val landing = targets.drag?.landing
 
     LaunchedEffect(keys, landing) {

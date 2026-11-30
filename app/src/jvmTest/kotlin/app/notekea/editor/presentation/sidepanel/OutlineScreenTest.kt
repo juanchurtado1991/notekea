@@ -37,16 +37,8 @@ class OutlineScreenTest {
         val intents = mutableListOf<EditorIntent>()
 
         scene(intents = intents) { scene, _, _ ->
-            scene.sendPointerEvent(
-                eventType = PointerEventType.Press,
-                position = STEPS_ROW
-            )
-
-            scene.sendPointerEvent(
-                eventType = PointerEventType.Release,
-                position = STEPS_ROW
-            )
-
+            scene.sendPointerEvent(eventType = PointerEventType.Press, position = STEPS_ROW)
+            scene.sendPointerEvent(eventType = PointerEventType.Release, position = STEPS_ROW)
             settle(scene = scene)
         }
 
@@ -68,20 +60,14 @@ class OutlineScreenTest {
             scene.sendPointerEvent(
                 eventType = PointerEventType.Scroll,
                 position = TEXT,
-                scrollDelta = Offset(
-                    x = 0f,
-                    y = 1f
-                )
+                scrollDelta = Offset(x = 0f, y = 1f)
             )
 
             settle(scene = scene)
             current = tools.tracker.current
         }
 
-        assertEquals(
-            expected = 3,
-            actual = current
-        )
+        assertEquals(expected = 3, actual = current)
     }
 
     @Test
@@ -111,9 +97,7 @@ class OutlineScreenTest {
     fun `the panel sits beside the editor while both fit, and floats over it, closed, when its narrowest does not`() {
         val layouts = listOf(WIDE, NARROW).map { width ->
             var layout = false to false
-
             scene(width = width) { _, host, _ -> layout = host.isOverlay to host.isOverlayOpen }
-
             layout
         }
 
@@ -132,19 +116,12 @@ class OutlineScreenTest {
 
         val tools = EditorPaneTools()
 
-        val state = EditorState(
-            notePath = RelativePath(value = NOTE),
-            outline = outline
-        )
+        val state = EditorState(notePath = RelativePath(value = NOTE), outline = outline)
 
         val buffer = TextFieldState(initialText = BODY)
 
         UiThread.run {
-            ImageComposeScene(
-                width = width,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = width, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     WithSidePanel(
                         preferences = SidePanelPreferences.DEFAULT,
@@ -175,10 +152,7 @@ class OutlineScreenTest {
 
     /** A key pressed alone, as the window sends it. */
     @OptIn(InternalComposeUiApi::class)
-    private fun keyDown(key: Key): KeyEvent = KeyEvent(
-        key = key,
-        type = KeyEventType.KeyDown
-    )
+    private fun keyDown(key: Key): KeyEvent = KeyEvent(key = key, type = KeyEventType.KeyDown)
 
     private fun settle(scene: ImageComposeScene) {
         // Read mode's Markdown is parsed away from the UI thread: frames alone do not wait for it.
@@ -210,13 +184,7 @@ class OutlineScreenTest {
 
             repeat(times = 20) { append("More about cooking, line ${it + 1}.\n\n") }
         }
-        private val STEPS_ROW = Offset(
-            x = 850f,
-            y = 172f
-        )
-        private val TEXT = Offset(
-            x = 300f,
-            y = 400f
-        )
+        private val STEPS_ROW = Offset(x = 850f, y = 172f)
+        private val TEXT = Offset(x = 300f, y = 400f)
     }
 }

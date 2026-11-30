@@ -24,10 +24,7 @@ class GetNoteCoverUseCase(
         note: RelativePath,
         files: Collection<RelativePath>
     ): RelativePath? {
-        val text = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = note
-        ) ?: return null
+        val text = noteContentStore.read(vaultPath = vaultPath, path = note) ?: return null
 
         val embeds = embedFinder.embeds(text = text)
         if (embeds.isEmpty()) return null
@@ -39,10 +36,7 @@ class GetNoteCoverUseCase(
         )
 
         return embeds.firstNotNullOfOrNull { embed ->
-            resolver.resolve(
-                embed = embed,
-                note = note
-            )?.takeIf {
+            resolver.resolve(embed = embed, note = note)?.takeIf {
                 AttachmentKind.of(name = it.name) == AttachmentKind.IMAGE
             }
         }

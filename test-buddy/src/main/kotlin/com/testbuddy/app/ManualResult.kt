@@ -60,10 +60,7 @@ internal fun ManualResult(
         header()
         SectionLabel(text = texts.shouldHaveSeen)
 
-        Text(
-            text = case.expected,
-            fontSize = 13.sp
-        )
+        Text(text = case.expected, fontSize = 13.sp)
 
         Answers(
             case = case,
@@ -85,11 +82,7 @@ internal fun ManualResult(
 }
 
 @Composable
-private fun Answers(
-    case: ManualCase,
-    actions: ManagerActions,
-    onFail: () -> Unit
-) {
+private fun Answers(case: ManualCase, actions: ManagerActions, onFail: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(space = 8.dp)) {
         Button(
             onClick = actions.onPass,
@@ -133,10 +126,6 @@ private fun WhatYouSaw(
             )
         }
 
-        Text(
-            text = texts.lastStepsAdded,
-            fontSize = 10.sp,
-            color = AutoTestColors.Muted
-        )
+        Text(text = texts.lastStepsAdded, fontSize = 10.sp, color = AutoTestColors.Muted)
     }
 }

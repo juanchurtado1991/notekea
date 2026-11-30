@@ -37,10 +37,7 @@ class OtherTargetsTest {
         words = "the watering"
     )
 
-    private fun script(
-        change: String,
-        marks: String
-    ) {
+    private fun script(change: String, marks: String) {
         val calls = ArrayDeque(elements = listOf(change, PROPOSE))
 
         engine.reply = { messages ->
@@ -60,12 +57,7 @@ class OtherTargetsTest {
         path = path.value,
         metadata = NoteMetadata.NONE.copy(
             tasks = listOf("Water the fern", "Water the cactus").map {
-                NoteTask(
-                    stateIndex = 0,
-                    endIndex = 0,
-                    text = it,
-                    isDone = false
-                )
+                NoteTask(stateIndex = 0, endIndex = 0, text = it, isDone = false)
             }
         )
     )
@@ -116,10 +108,7 @@ class OtherTargetsTest {
         runTest {
             store.texts[plants] = WATERING
 
-            script(
-                change = COMPLETE,
-                marks = """{"E1":"yes","E2":"yes"}"""
-            )
+            script(change = COMPLETE, marks = """{"E1":"yes","E2":"yes"}""")
 
             assertEquals(
                 expected = listOf(true, "- [ ] Water the fern; - [ ] Water the cactus"),
@@ -131,10 +120,7 @@ class OtherTargetsTest {
     fun `a change to the only entry the request could be about is proposed`() = runTest {
         store.texts[plants] = WATERING
 
-        script(
-            change = COMPLETE,
-            marks = """{"E1":"yes","E2":"no"}"""
-        )
+        script(change = COMPLETE, marks = """{"E1":"yes","E2":"no"}""")
 
         assertEquals(
             expected = listOf(true, ""),
@@ -206,15 +192,8 @@ class OtherTargetsTest {
                 settled.copy(reason = FrameReason.MEMORY) to null,
                 settled.copy(count = FrameCount.EVERY) to null
             ).map { (frame, openNote) ->
-                script(
-                    change = COMPLETE,
-                    marks = """{"E1":"yes","E2":"yes"}"""
-                )
-
-                endOf(
-                    frame = frame,
-                    openNote = openNote
-                ) is AgentStep.Proposed
+                script(change = COMPLETE, marks = """{"E1":"yes","E2":"yes"}""")
+                endOf(frame = frame, openNote = openNote) is AgentStep.Proposed
             }
 
             assertEquals(

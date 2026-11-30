@@ -60,26 +60,15 @@ internal fun FormattingGroups(
     }
 
     val links: @Composable RowScope.() -> Unit = {
-        LinkGroup(
-            active = active,
-            platformConventions = platformConventions,
-            onIntent = onIntent
-        )
+        LinkGroup(active = active, platformConventions = platformConventions, onIntent = onIntent)
     }
 
     val lists: @Composable RowScope.() -> Unit = {
-        ListGroup(
-            actions = actions,
-            active = active,
-            format = format
-        )
+        ListGroup(actions = actions, active = active, format = format)
     }
 
     val template: @Composable RowScope.() -> Unit = {
-        TemplateButton(
-            platformConventions = platformConventions,
-            onIntent = onIntent
-        )
+        TemplateButton(platformConventions = platformConventions, onIntent = onIntent)
     }
 
     val more: @Composable RowScope.() -> Unit = {

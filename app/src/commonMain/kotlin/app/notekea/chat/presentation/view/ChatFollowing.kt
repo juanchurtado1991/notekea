@@ -24,10 +24,7 @@ private const val TO_THE_END = 1_000_000f
  * again once they are back at the end or ask something new.
  */
 @Composable
-internal fun FollowNewest(
-    list: LazyListState,
-    entries: List<ChatEntry>
-) {
+internal fun FollowNewest(list: LazyListState, entries: List<ChatEntry>) {
     val shown by rememberUpdatedState(newValue = entries)
     // Read by the effects alone, never by what is drawn.
     val follows = remember { mutableStateOf(value = true) }
@@ -47,11 +44,7 @@ internal fun FollowNewest(
 
         // Also what the list measures: Markdown is laid out a moment after its text changes.
         snapshotFlow {
-            val measured = list
-                .layoutInfo
-                .visibleItemsInfo
-                .sumOf { it.size }
-
+            val measured = list.layoutInfo.visibleItemsInfo.sumOf { it.size }
             Triple(shown.size, shown.lastOrNull(), measured)
         }.collect { (count, _, _) ->
             if (count != size) follows.value = true
@@ -72,18 +65,11 @@ internal fun FollowNewest(
     }
 }
 
-private suspend fun toTheEnd(
-    list: LazyListState,
-    last: Int
-) {
+private suspend fun toTheEnd(list: LazyListState, last: Int) {
     // The new text is measured by the next frame; then to the very end of it.
     withFrameNanos { }
     val info = list.layoutInfo
-
-    val isInView = info.visibleItemsInfo.any {
-        it.index == last
-    }
-
+    val isInView = info.visibleItemsInfo.any { it.index == last }
     val isFar = !isInView && info.totalItemsCount > last
     if (isFar) list.scrollToItem(index = last)
     list.scrollBy(value = TO_THE_END)
@@ -93,8 +79,5 @@ private suspend fun toTheEnd(
 @Preview
 @Composable
 private fun FollowNewestPreview() {
-    FollowNewest(
-        list = rememberLazyListState(),
-        entries = emptyList()
-    )
+    FollowNewest(list = rememberLazyListState(), entries = emptyList())
 }

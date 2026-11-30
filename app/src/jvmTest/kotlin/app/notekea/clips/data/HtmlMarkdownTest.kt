@@ -36,10 +36,7 @@ class HtmlMarkdownTest {
     @Test
     fun `headings, lists, code, a table, a quote and links are written as Markdown, the page's chrome left out`() {
         val article = ReadabilityArticleExtractor().extract(
-            page = FetchedPage(
-                url = "https://x.com/docs/theme",
-                html = html
-            )
+            page = FetchedPage(url = "https://x.com/docs/theme", html = html)
         ) as Outcome.Success
 
         assertEquals(

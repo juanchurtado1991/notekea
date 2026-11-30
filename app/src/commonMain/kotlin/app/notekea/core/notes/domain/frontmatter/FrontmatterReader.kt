@@ -18,12 +18,7 @@ class FrontmatterReader {
         }
 
         val properties = frontmatter.blocks.mapNotNull { block ->
-            block.key?.let {
-                NoteProperty(
-                    key = it,
-                    value = valueOf(block = block)
-                )
-            }
+            block.key?.let { NoteProperty(key = it, value = valueOf(block = block)) }
         }
 
         return FrontmatterContent.Properties(properties = properties)
@@ -39,23 +34,28 @@ class FrontmatterReader {
         val isList = block.key?.lowercase() in YamlValues.LIST_KEYS
 
         return when {
-            continuation.isNotEmpty() -> continuationValue(
-                block = block,
-                inline = inline,
-                continuation = continuation
-            )
+            continuation.isNotEmpty() -> {
+                continuationValue(block = block, inline = inline, continuation = continuation)
+            }
 
-            inline in YamlValues.BLOCK_SCALARS -> PropertyValue.Other(
-                source = block.lines.joinToString(separator = NL)
-            )
+            inline in YamlValues.BLOCK_SCALARS -> {
+                PropertyValue.Other(
+                    source = block.lines.joinToString(separator = NL)
+                )
+            }
 
             inline.startsWith(prefix = YamlValues.INLINE_OPEN) &&
-                inline.endsWith(suffix = YamlValues.INLINE_CLOSE) ->
+                inline.endsWith(suffix = YamlValues.INLINE_CLOSE) -> {
                 PropertyValue.Items(items = YamlValues.inlineItems(text = inline))
+            }
 
-            isList -> PropertyValue.Items(items = YamlValues.scalarItems(text = inline))
+            isList -> {
+                PropertyValue.Items(items = YamlValues.scalarItems(text = inline))
+            }
 
-            else -> scalarValue(text = inline)
+            else -> {
+                scalarValue(text = inline)
+            }
         }
     }
 
@@ -72,10 +72,7 @@ class FrontmatterReader {
 
         val items = continuation.map {
             YamlValues.unquoted(
-                text = it
-                    .trimStart()
-                    .removePrefix(YamlValues.ITEM_MARK)
-                    .trim()
+                text = it.trimStart().removePrefix(YamlValues.ITEM_MARK).trim()
             )
         }
 
@@ -87,21 +84,25 @@ class FrontmatterReader {
         val lowered = text.lowercase()
 
         return when {
-            YamlValues.isQuoted(text = text) -> PropertyValue.Text(
-                text = YamlValues.unquoted(text = text)
-            )
+            YamlValues.isQuoted(text = text) -> {
+                PropertyValue.Text(
+                    text = YamlValues.unquoted(text = text)
+                )
+            }
 
-            lowered == YamlValues.TRUE || lowered == YamlValues.FALSE ->
+            lowered == YamlValues.TRUE || lowered == YamlValues.FALSE -> {
                 PropertyValue.Checkbox(isChecked = lowered == YamlValues.TRUE)
+            }
 
-            YamlValues.NUMBER.matches(input = text) -> PropertyValue.Number(text = text)
+            YamlValues.NUMBER.matches(input = text) -> {
+                PropertyValue.Number(text = text)
+            }
 
-            else -> momentFormat.parseDate(
-                text = text,
-                pattern = MomentFormat.ISO_DATE
-            )
-                ?.let { PropertyValue.Date(date = it) }
-                ?: PropertyValue.Text(text = text)
+            else -> {
+                momentFormat.parseDate(text = text, pattern = MomentFormat.ISO_DATE)
+                    ?.let { PropertyValue.Date(date = it) }
+                    ?: PropertyValue.Text(text = text)
+            }
         }
     }
 
@@ -125,7 +126,6 @@ class FrontmatterReader {
 
     private fun isValueLine(line: String): Boolean {
         val isComment = line.trimStart().startsWith(prefix = YamlValues.COMMENT_MARK)
-
         return line.isNotBlank() && !isComment
     }
 

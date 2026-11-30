@@ -38,11 +38,10 @@ class ClipAdaptersTest {
 
     @Test
     fun `an article keeps its title and paragraphs, without the menu, and a page with no article is told`() {
-        val body = (1..6)
-            .joinToString(separator = "") {
-                "<p>Paragraph $it of the article explains how sleep sorts what was learned during the day, " +
-                    "and why a short night makes memories weaker the next morning.</p>"
-            }
+        val body = (1..6).joinToString(separator = "") {
+            "<p>Paragraph $it of the article explains how sleep sorts what was learned during the day, " +
+                "and why a short night makes memories weaker the next morning.</p>"
+        }
 
         val page =
             "<html><head><title>Sleep and memory</title></head><body><nav><a href='/'>Home</a>" +
@@ -51,18 +50,12 @@ class ClipAdaptersTest {
 
         val article = (
             extractor.extract(
-                page = FetchedPage(
-                    url = URL,
-                    html = page
-                )
+                page = FetchedPage(url = URL, html = page)
             ) as Outcome.Success
             ).value
 
         val home = extractor.extract(
-            page = FetchedPage(
-                url = URL,
-                html = "<html><body><a href='/'>Home</a></body></html>"
-            )
+            page = FetchedPage(url = URL, html = "<html><body><a href='/'>Home</a></body></html>")
         )
 
         assertEquals(
@@ -101,10 +94,7 @@ class ClipAdaptersTest {
                 "<pre>$code</pre></div></main></body></html>"
 
         val article = ReadabilityArticleExtractor().extract(
-            page = FetchedPage(
-                url = "https://x.com/docs/axiom",
-                html = html
-            )
+            page = FetchedPage(url = "https://x.com/docs/axiom", html = html)
         ) as Outcome.Success
 
         assertEquals(
@@ -114,12 +104,7 @@ class ClipAdaptersTest {
                     .value
                     .paragraphs
                     .any { it.startsWith(prefix = "Axiom is an observability platform") },
-                article
-                    .value
-                    .paragraphs
-                    .any {
-                        it == "Page 1"
-                    }
+                article.value.paragraphs.any { it == "Page 1" }
             )
         )
     }

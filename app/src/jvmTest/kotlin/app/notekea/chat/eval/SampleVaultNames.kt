@@ -15,10 +15,7 @@ internal object SampleVaultNames {
 
     private val folders = files
         .mapNotNull {
-            it.substringBeforeLast(
-                delimiter = '/',
-                missingDelimiterValue = ""
-            ).ifEmpty { null }
+            it.substringBeforeLast(delimiter = '/', missingDelimiterValue = "").ifEmpty { null }
         }
         .distinct()
 
@@ -39,9 +36,7 @@ internal object SampleVaultNames {
                 }
                 .toList()
         }
-        .filter {
-            it != "tags"
-        }
+        .filter { it != "tags" }
         .distinct()
 
     private val tags = frontmatter
@@ -71,20 +66,14 @@ internal object SampleVaultNames {
         themes = listOf("workspace blue", "graphite", "sage", "lagoon", "iris", "rose", "clay", "honey")
     )
 
-    private val PROPERTY get() = Regex(
-        pattern = "^([A-Za-z_]+):",
-        option = RegexOption.MULTILINE
-    )
+    private val PROPERTY get() = Regex(pattern = "^([A-Za-z_]+):", option = RegexOption.MULTILINE)
     private val TAGS get() = Regex(pattern = "tags: \\[([^]]*)]")
 
     private fun git(vararg arguments: String): String {
         val process =
             ProcessBuilder(listOf("git") + arguments).directory(File("..").canonicalFile).start()
 
-        val output = process
-            .inputStream
-            .readBytes()
-            .decodeToString()
+        val output = process.inputStream.readBytes().decodeToString()
 
         check(process.waitFor() == 0) { "git ${arguments.first()} failed" }
 

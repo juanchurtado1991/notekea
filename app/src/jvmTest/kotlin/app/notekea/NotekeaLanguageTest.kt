@@ -42,29 +42,20 @@ class NotekeaLanguageTest {
     @Test
     fun `picking Spanish shows Spanish words at once and keeps what was remembered`() {
         UiThread.run {
-            ImageComposeScene(
-                width = SIZE,
-                height = SIZE
-            ) {
+            ImageComposeScene(width = SIZE, height = SIZE) {
                 NotekeaAppLocals(
                     environment = environment(),
                     initialAppearance = Appearance(),
                     content = { LanguageLabel() }
                 )
             }.use { scene ->
-                renderFrames(
-                    scene = scene,
-                    from = 0
-                )
+                renderFrames(scene = scene, from = 0)
 
                 runBlocking {
                     store.save(preferences = AppPreferences(language = AppLanguage.SPANISH))
                 }
 
-                renderFrames(
-                    scene = scene,
-                    from = FRAMES
-                )
+                renderFrames(scene = scene, from = FRAMES)
             }
         }
 
@@ -85,10 +76,7 @@ class NotekeaLanguageTest {
         }
     }
 
-    private fun renderFrames(
-        scene: ImageComposeScene,
-        from: Int
-    ) {
+    private fun renderFrames(scene: ImageComposeScene, from: Int) {
         repeat(times = FRAMES) { scene.render(nanoTime = (from + it) * FRAME_NANOS) }
     }
 

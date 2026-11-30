@@ -14,10 +14,7 @@ class FakeTreePreferencesStore : TreePreferencesStore {
         return stored
     }
 
-    override suspend fun write(
-        vaultPath: String,
-        preferences: TreePreferences
-    ) {
+    override suspend fun write(vaultPath: String, preferences: TreePreferences) {
         stored = preferences
         saved += preferences
     }

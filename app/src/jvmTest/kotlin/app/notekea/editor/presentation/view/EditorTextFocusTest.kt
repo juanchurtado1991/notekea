@@ -33,10 +33,7 @@ class EditorTextFocusTest {
         val elsewhere = FocusRequester()
 
         UiThread.run {
-            ImageComposeScene(
-                width = WINDOW_WIDTH,
-                height = WINDOW_HEIGHT
-            ) {
+            ImageComposeScene(width = WINDOW_WIDTH, height = WINDOW_HEIGHT) {
                 NotekeaTheme(darkTheme = false) {
                     Column {
                         Box(
@@ -64,10 +61,7 @@ class EditorTextFocusTest {
             }
         }
 
-        assertEquals(
-            expected = listOf<EditorIntent>(EditorIntent.OnFocusLost),
-            actual = intents
-        )
+        assertEquals(expected = listOf<EditorIntent>(EditorIntent.OnFocusLost), actual = intents)
     }
 
     companion object {

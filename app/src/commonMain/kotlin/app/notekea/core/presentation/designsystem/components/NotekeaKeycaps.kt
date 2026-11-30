@@ -21,10 +21,7 @@ private val PREVIEW_KEYS = listOf("Ctrl", "Shift", "O")
 
 /** A shortcut as keycaps, one small outlined cap per key of [keys] (`Ctrl` `Shift` `O`, or `⇧` `⌘` `O` on macOS). */
 @Composable
-fun NotekeaKeycaps(
-    keys: List<String>,
-    modifier: Modifier = Modifier
-) {
+fun NotekeaKeycaps(keys: List<String>, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.extraSmall
 
@@ -36,10 +33,7 @@ fun NotekeaKeycaps(
             Text(
                 text = key,
                 modifier = Modifier
-                    .background(
-                        color = colors.surfaceVariant,
-                        shape = shape
-                    )
+                    .background(color = colors.surfaceVariant, shape = shape)
                     .border(
                         width = NotekeaDimensions.BorderWidth,
                         color = colors.outline,

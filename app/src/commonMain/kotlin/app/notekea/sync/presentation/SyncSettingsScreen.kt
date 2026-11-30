@@ -33,10 +33,5 @@ fun SyncSettingsScreen(
 @Preview
 @Composable
 private fun SyncSettingsScreenPreview() {
-    NotekeaPreviewThemes {
-        SyncSettingsContent(
-            state = SyncSettingsState(),
-            onIntent = {}
-        )
-    }
+    NotekeaPreviewThemes { SyncSettingsContent(state = SyncSettingsState(), onIntent = {}) }
 }

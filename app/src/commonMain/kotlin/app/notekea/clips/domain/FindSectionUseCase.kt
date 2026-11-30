@@ -30,18 +30,8 @@ class FindSectionUseCase(
 
         val linked = SectionLinks.linksIn(page = page)
 
-        val listed = indexed(
-            url = page.url,
-            name = LLMS,
-            links = MARKDOWN_LINK,
-            linked = linked
-        )
-            ?: indexed(
-                url = page.url,
-                name = SITEMAP,
-                links = SITEMAP_LOC,
-                linked = linked
-            )
+        val listed = indexed(url = page.url, name = LLMS, links = MARKDOWN_LINK, linked = linked)
+            ?: indexed(url = page.url, name = SITEMAP, links = SITEMAP_LOC, linked = linked)
 
         val ownLinks = SectionLinks.within(
             url = page.url,
@@ -57,10 +47,7 @@ class FindSectionUseCase(
         val shown = if (isLoose) ownLinks.copy(urls = emptyList()) else ownLinks
 
         val fromLinks = shown.copy(
-            isIndex = isIndex(
-                html = page.html,
-                links = shown.urls.size
-            )
+            isIndex = isIndex(html = page.html, links = shown.urls.size)
         )
 
         // An index of the site counts when it lists pages under this page. WordPress's llms.txt lists the site's
@@ -93,10 +80,7 @@ class FindSectionUseCase(
         if (found.urls.size <= SectionLinks.MAX_PAGES) return Outcome.Success(value = found)
 
         // More than can be clipped: the pages closest to the one pasted first (500 of Kotlin's, its Android ones).
-        val ranked = ranker?.ranked(
-            page = page,
-            links = found
-        ) ?: found.urls
+        val ranked = ranker?.ranked(page = page, links = found) ?: found.urls
 
         return Outcome.Success(value = found.capped(chosen = ranked))
     }
@@ -152,10 +136,7 @@ class FindSectionUseCase(
     }
 
     // A page of few words for each page it links is a list of them (WordPress's documentation: 23 links, a line each).
-    private fun isIndex(
-        html: String,
-        links: Int
-    ): Boolean {
+    private fun isIndex(html: String, links: Int): Boolean {
         if (links < FEW_LINKS) return false
 
         val words = html
@@ -174,14 +155,8 @@ class FindSectionUseCase(
         links: Regex,
         linked: List<String>
     ): SectionLinks? {
-        SectionLinks.placesAbove(
-            url = url,
-            name = name
-        ).forEach { place ->
-            val text = fetcher
-                .fetch(url = place)
-                .valueOrNull()
-                ?.html ?: return@forEach
+        SectionLinks.placesAbove(url = url, name = name).forEach { place ->
+            val text = fetcher.fetch(url = place).valueOrNull()?.html ?: return@forEach
 
             // A site answers a missing file with its web page: that is no index.
             val isPage = !MarkdownArticle.isMarkdown(text = text) && "<urlset" !in text

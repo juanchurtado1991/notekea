@@ -17,10 +17,7 @@ object ClipPrompt {
             "links. Between 80 and 350 words, fewer for a short article. Write Markdown and nothing else."
 
     fun messages(article: Article): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = INSTRUCTIONS
-        ),
+        ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
         ChatMessage(
             role = ChatRole.USER,
             text = "Title: ${article.title}\n\n${article.text.take(n = MAX_ARTICLE_CHARS)}"

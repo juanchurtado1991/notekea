@@ -38,10 +38,7 @@ internal fun ComposeUiTest.waitForText(
     substring: Boolean = false,
     timeoutMillis: Long = WAIT_MILLIS
 ) = waitUntilAtLeastOneExists(
-    matcher = hasText(
-        text = text,
-        substring = substring
-    ),
+    matcher = hasText(text = text, substring = substring),
     timeoutMillis = timeoutMillis
 )
 
@@ -62,10 +59,7 @@ internal fun ComposeUiTest.leaveVault() {
 internal fun ComposeUiTest.scrollToText(text: String) {
     val lists = onAllNodes(matcher = hasScrollToNodeAction())
 
-    waitUntil(
-        conditionDescription = "a list holds \"$text\"",
-        timeoutMillis = WAIT_MILLIS
-    ) {
+    waitUntil(conditionDescription = "a list holds \"$text\"", timeoutMillis = WAIT_MILLIS) {
         (0 until lists.fetchSemanticsNodes().size).any { index ->
             runCatching {
                 lists[index].performScrollToNode(matcher = hasText(text = text))
@@ -85,21 +79,14 @@ internal fun ComposeUiTest.openVault(
     // The welcome screen shows its actions only once it has read the recent vaults, later on a slow machine (CI).
     waitForText(text = OPEN_FOLDER)
     onNodeWithText(text = OPEN_FOLDER).performClick()
-
-    waitForText(
-        text = shownNote,
-        timeoutMillis = timeoutMillis
-    )
+    waitForText(text = shownNote, timeoutMillis = timeoutMillis)
 }
 
 /** The window's own root: a tooltip or a menu open over it is a root of its own, drawn in a popup. */
 internal fun ComposeUiTest.window() = onAllNodes(matcher = isRoot()).onFirst()
 
 /** Presses [key] with the platform's primary modifier (Cmd on macOS, Ctrl elsewhere), and Shift when [withShift]. */
-internal fun ComposeUiTest.pressShortcut(
-    key: Key,
-    withShift: Boolean = false
-) {
+internal fun ComposeUiTest.pressShortcut(key: Key, withShift: Boolean = false) {
     val isMac = KoinPlatform
         .getKoin()
         .get<PlatformConventions>()
@@ -127,26 +114,14 @@ internal fun smokeRun(
     vaults: List<String> = listOf(SAMPLE_VAULT),
     prepare: (vaults: java.io.File) -> Unit = {},
     block: suspend ComposeUiTest.(SmokeRunApp) -> Unit
-) = SmokeRunApp(
-    vaults = vaults,
-    prepare = prepare
-).use { app ->
+) = SmokeRunApp(vaults = vaults, prepare = prepare).use { app ->
     // A run waits as long as the performance pass asks it to stay idle, on top of its own steps.
     runComposeUiTest(testTimeout = RUN_TIMEOUT + SmokeRunReport.idleSeconds.seconds * 2) {
         setContent { app.Content() }
-
-        SmokeRunReport.sample(
-            run = name,
-            moment = START
-        )
-
+        SmokeRunReport.sample(run = name, moment = START)
         block(app)
         waitForIdle()
-
-        SmokeRunReport.sample(
-            run = name,
-            moment = END
-        )
+        SmokeRunReport.sample(run = name, moment = END)
     }
 }
 
@@ -173,19 +148,12 @@ internal fun ComposeUiTest.openNote(
         pressKey(key = Key.Enter)
     }
 
-    waitForText(
-        text = shownText,
-        substring = true,
-        timeoutMillis = timeoutMillis
-    )
+    waitForText(text = shownText, substring = true, timeoutMillis = timeoutMillis)
 }
 
 /** The note's text field, found by a part of its text. */
 internal fun ComposeUiTest.editor(textPart: String) = onNode(
-    matcher = hasSetTextAction() and hasText(
-        text = textPart,
-        substring = true
-    )
+    matcher = hasSetTextAction() and hasText(text = textPart, substring = true)
 )
 
 /** Waits until the file [path] of the vault copy holds [part], as an autosave writes it. */

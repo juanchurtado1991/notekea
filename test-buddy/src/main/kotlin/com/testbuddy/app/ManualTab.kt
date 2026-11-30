@@ -37,82 +37,56 @@ internal fun ManualTab(
     val texts = LocalTesterTexts.current
 
     if (case == null) {
-        Text(
-            text = texts.noManualCases,
-            fontSize = 13.sp
-        )
-
+        Text(text = texts.noManualCases, fontSize = 13.sp)
         return
     }
 
     val header: @Composable ColumnScope.() -> Unit = {
-        CaseHeader(
-            case = case,
-            count = cases.size,
-            state = state
-        )
+        CaseHeader(case = case, count = cases.size, state = state)
     }
 
     val otherCases: @Composable ColumnScope.() -> Unit = {
-        OtherCases(
-            index = state.manualIndex,
-            actions = actions
-        )
+        OtherCases(index = state.manualIndex, actions = actions)
     }
 
     if (state.manualStep >= case.stepList.size) {
-        ManualResult(
-            case = case,
-            actions = actions,
-            header = header,
-            otherCases = otherCases
-        )
+        ManualResult(case = case, actions = actions, header = header, otherCases = otherCases)
     } else {
         TabLayout(actions = {
-            StepButtons(
-                case = case,
-                step = state.manualStep,
-                actions = actions
-            )
-
+            StepButtons(case = case, step = state.manualStep, actions = actions)
             otherCases()
         }) {
             header()
 
             // In full on the first step, where the vault is opened; one line after it, so the steps keep their room.
             when {
-                case.data.isEmpty() -> Unit
+                case.data.isEmpty() -> {}
 
-                state.manualStep == 0 -> TestDataCard(
-                    appName = appName,
-                    openDataHint = openDataHint,
-                    folders = case.data,
-                    dataFolder = dataFolder
-                )
+                state.manualStep == 0 -> {
+                    TestDataCard(
+                        appName = appName,
+                        openDataHint = openDataHint,
+                        folders = case.data,
+                        dataFolder = dataFolder
+                    )
+                }
 
-                else -> Text(
-                    text = texts.testDataLine(case.data.joinToString()),
-                    fontSize = 11.sp,
-                    color = AutoTestColors.Muted
-                )
+                else -> {
+                    Text(
+                        text = texts.testDataLine(case.data.joinToString()),
+                        fontSize = 11.sp,
+                        color = AutoTestColors.Muted
+                    )
+                }
             }
 
-            Steps(
-                appName = appName,
-                case = case,
-                step = state.manualStep,
-                actions = actions
-            )
+            Steps(appName = appName, case = case, step = state.manualStep, actions = actions)
         }
     }
 }
 
 @Composable
-private fun CaseHeader(
-    case: ManualCase,
-    count: Int,
-    state: ManagerState
-) {
+private fun CaseHeader(case: ManualCase, count: Int, state: ManagerState) {
     val texts = LocalTesterTexts.current
 
     val answered = state
@@ -128,47 +102,27 @@ private fun CaseHeader(
         color = AutoTestColors.Muted
     )
 
-    Text(
-        text = "${case.id} · ${case.title}",
-        fontSize = 15.sp,
-        fontWeight = FontWeight.SemiBold
-    )
+    Text(text = "${case.id} · ${case.title}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
 }
 
 @Composable
-private fun OtherCases(
-    index: Int,
-    actions: ManagerActions
-) {
+private fun OtherCases(index: Int, actions: ManagerActions) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         TextButton(
             onClick = actions.onPreviousCase,
             enabled = index > 0
-        ) {
-            Text(
-                text = LocalTesterTexts.current.previousCase,
-                fontSize = 12.sp
-            )
-        }
+        ) { Text(text = LocalTesterTexts.current.previousCase, fontSize = 12.sp) }
 
         Spacer(modifier = Modifier.weight(weight = 1f))
 
         TextButton(onClick = actions.onSkip) {
-            Text(
-                text = LocalTesterTexts.current.skipCase,
-                fontSize = 12.sp
-            )
+            Text(text = LocalTesterTexts.current.skipCase, fontSize = 12.sp)
         }
     }
 }
 
 @Composable
-private fun Steps(
-    appName: String,
-    case: ManualCase,
-    step: Int,
-    actions: ManagerActions
-) {
+private fun Steps(appName: String, case: ManualCase, step: Int, actions: ManagerActions) {
     Card {
         SectionLabel(text = LocalTesterTexts.current.stepOf(step + 1, case.stepList.size))
 
@@ -190,11 +144,7 @@ private fun Steps(
 }
 
 @Composable
-private fun StepButtons(
-    case: ManualCase,
-    step: Int,
-    actions: ManagerActions
-) {
+private fun StepButtons(case: ManualCase, step: Int, actions: ManagerActions) {
     val texts = LocalTesterTexts.current
 
     Row(

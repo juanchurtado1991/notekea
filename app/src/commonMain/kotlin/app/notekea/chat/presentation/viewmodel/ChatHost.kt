@@ -21,13 +21,7 @@ internal interface ChatHost : ViewModelHost<ChatState, ChatEffect> {
     /** Where the person is, as the model may be told ([ChatState.shared]). */
     val working: WorkContext?
 
-    fun update(
-        id: Long,
-        change: (ChatEntry) -> ChatEntry
-    )
+    fun update(id: Long, change: (ChatEntry) -> ChatEntry)
 
-    fun follow(
-        id: Long,
-        step: AnswerStep
-    )
+    fun follow(id: Long, step: AnswerStep)
 }

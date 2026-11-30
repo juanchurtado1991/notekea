@@ -15,18 +15,9 @@ enum class QueryCondition(
     LESS_THAN(written = "less than"),
     BEFORE(written = "before"),
     AFTER(written = "after"),
-    IS_EMPTY(
-        written = "is empty",
-        needsValue = false
-    ),
-    IN_FOLDER(
-        written = "in folder",
-        needsProperty = false
-    ),
-    HAS_TAG(
-        written = "has tag",
-        needsProperty = false
-    );
+    IS_EMPTY(written = "is empty", needsValue = false),
+    IN_FOLDER(written = "in folder", needsProperty = false),
+    HAS_TAG(written = "has tag", needsProperty = false);
 
     companion object {
         private val SPACES = Regex(pattern = "\\s+")
@@ -37,19 +28,13 @@ enum class QueryCondition(
          */
         fun of(text: String): QueryCondition? {
             val words = wordsOf(text = text)
-
-            return entries.firstOrNull {
-                it.written == words
-            }
+            return entries.firstOrNull { it.written == words }
         }
 
         /** [text] lowercase, with one space between its words: how a keyword is matched. */
-        fun wordsOf(text: String): String = text
-            .trim()
-            .lowercase()
-            .replace(
-                regex = SPACES,
-                replacement = " "
-            )
+        fun wordsOf(text: String): String = text.trim().lowercase().replace(
+            regex = SPACES,
+            replacement = " "
+        )
     }
 }

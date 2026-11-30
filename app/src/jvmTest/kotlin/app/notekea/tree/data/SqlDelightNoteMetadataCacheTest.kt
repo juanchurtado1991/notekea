@@ -42,11 +42,7 @@ class SqlDelightNoteMetadataCacheTest {
             removed = emptyList()
         )
 
-        cache.update(
-            vaultPath = WORK,
-            upserted = listOf(LISBON),
-            removed = emptyList()
-        )
+        cache.update(vaultPath = WORK, upserted = listOf(LISBON), removed = emptyList())
 
         assertEquals(
             expected = listOf(AREPAS, LISBON),
@@ -79,10 +75,7 @@ class SqlDelightNoteMetadataCacheTest {
             dispatchers = FakeAppDispatchers(dispatcher = testDispatcher)
         ).read(vaultPath = NOTES)
 
-        assertEquals(
-            expected = emptyList(),
-            actual = cached
-        )
+        assertEquals(expected = emptyList(), actual = cached)
     }
 
     @Test
@@ -95,53 +88,26 @@ class SqlDelightNoteMetadataCacheTest {
             text = "Book the flights",
             isDone = false,
             heading = "Bookings",
-            date = CalendarDate(
-                year = 2026,
-                month = 11,
-                day = 20
-            )
+            date = CalendarDate(year = 2026, month = 11, day = 20)
         )
 
         val planned = AREPAS.copy(
             metadata = AREPAS.metadata.copy(tasks = listOf(task, task.copy(stateIndex = 25)))
         )
 
-        cache.update(
-            vaultPath = NOTES,
-            upserted = listOf(planned),
-            removed = emptyList()
-        )
+        cache.update(vaultPath = NOTES, upserted = listOf(planned), removed = emptyList())
 
-        val kept = cache
-            .read(vaultPath = NOTES)
-            .single()
-            .metadata
-            .tasks
+        val kept = cache.read(vaultPath = NOTES).single().metadata.tasks
 
-        cache.update(
-            vaultPath = NOTES,
-            upserted = emptyList(),
-            removed = listOf(planned.file.path)
-        )
+        cache.update(vaultPath = NOTES, upserted = emptyList(), removed = listOf(planned.file.path))
 
-        cache.update(
-            vaultPath = NOTES,
-            upserted = listOf(AREPAS),
-            removed = emptyList()
-        )
+        cache.update(vaultPath = NOTES, upserted = listOf(AREPAS), removed = emptyList())
 
-        assertEquals(
-            expected = planned.metadata.tasks,
-            actual = kept
-        )
+        assertEquals(expected = planned.metadata.tasks, actual = kept)
 
         assertEquals(
             expected = emptyList(),
-            actual = cache
-                .read(vaultPath = NOTES)
-                .single()
-                .metadata
-                .tasks
+            actual = cache.read(vaultPath = NOTES).single().metadata.tasks
         )
     }
 
@@ -199,23 +165,11 @@ class SqlDelightNoteMetadataCacheTest {
     fun `a broken database reads as empty and skips updates instead of failing`() = runTest(
         context = testDispatcher
     ) {
-        cache.update(
-            vaultPath = NOTES,
-            upserted = listOf(AREPAS),
-            removed = emptyList()
-        )
+        cache.update(vaultPath = NOTES, upserted = listOf(AREPAS), removed = emptyList())
 
-        driver.execute(
-            identifier = null,
-            sql = "DROP TABLE note_cache",
-            parameters = 0
-        )
+        driver.execute(identifier = null, sql = "DROP TABLE note_cache", parameters = 0)
 
-        cache.update(
-            vaultPath = NOTES,
-            upserted = listOf(LISBON),
-            removed = emptyList()
-        )
+        cache.update(vaultPath = NOTES, upserted = listOf(LISBON), removed = emptyList())
 
         assertEquals(
             expected = emptyList(),

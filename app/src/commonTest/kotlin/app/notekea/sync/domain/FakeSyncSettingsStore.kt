@@ -6,10 +6,7 @@ class FakeSyncSettingsStore : SyncSettingsStore {
 
     override suspend fun read(vaultPath: String): SyncSettings? = settings[vaultPath]
 
-    override suspend fun write(
-        vaultPath: String,
-        settings: SyncSettings?
-    ) {
+    override suspend fun write(vaultPath: String, settings: SyncSettings?) {
         if (settings == null) this.settings -= vaultPath else this.settings[vaultPath] = settings
     }
 }

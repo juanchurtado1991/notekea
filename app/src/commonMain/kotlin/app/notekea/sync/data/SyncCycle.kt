@@ -11,16 +11,9 @@ import app.notekea.sync.domain.SyncError
 internal object SyncCycle {
     private const val MESSAGE = "Notekea: notes changed"
 
-    suspend fun run(
-        repository: GitRepository,
-        vaultPath: String,
-        token: String?
-    ): SyncError? {
+    suspend fun run(repository: GitRepository, vaultPath: String, token: String?): SyncError? {
         repository
-            .commitAll(
-                vaultPath = vaultPath,
-                message = MESSAGE
-            )
+            .commitAll(vaultPath = vaultPath, message = MESSAGE)
             .errorOrNull()
             ?.let {
                 return it
@@ -28,19 +21,13 @@ internal object SyncCycle {
 
         repeat(times = 2) { attempt ->
             repository
-                .pull(
-                    vaultPath = vaultPath,
-                    token = token
-                )
+                .pull(vaultPath = vaultPath, token = token)
                 .errorOrNull()
                 ?.let {
                     return it
                 }
 
-            val pushed = repository.push(
-                vaultPath = vaultPath,
-                token = token
-            )
+            val pushed = repository.push(vaultPath = vaultPath, token = token)
 
             if (pushed is Outcome.Success) return null
 

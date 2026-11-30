@@ -24,11 +24,7 @@ class RewriteCardsTest {
         line = 1,
         question = "Capital of Peru",
         answer = "Lima",
-        due = CalendarDate(
-            year = 2026,
-            month = 11,
-            day = 20
-        ),
+        due = CalendarDate(year = 2026, month = 11, day = 20),
         interval = 1,
         ease = CardSchedule.STRUGGLING_EASE,
         source = sentence
@@ -80,10 +76,7 @@ class RewriteCardsTest {
         runTest {
             engine.reply = { "{\"cards\":[{\"question\":\"Which city is Peru's capital?\",\"answer\":\"Lima\"}]}" }
 
-            val rewriteCard = RewriteCardUseCase(
-                llmEngine = engine,
-                reader = GhostCardsReader()
-            )
+            val rewriteCard = RewriteCardUseCase(llmEngine = engine, reader = GhostCardsReader())
 
             val unsourced = rewriteCard(card = hard.copy(source = null))
             val outdated = rewriteCard(card = hard.copy(isOutdated = true))

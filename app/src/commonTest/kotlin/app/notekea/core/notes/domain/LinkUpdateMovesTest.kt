@@ -125,10 +125,7 @@ class LinkUpdateMovesTest {
         )
     }
 
-    private suspend fun renameArepas(
-        to: String,
-        text: String
-    ): List<NoteRewrite> {
+    private suspend fun renameArepas(to: String, text: String): List<NoteRewrite> {
         store.texts[path(WELCOME)] = text
 
         return planLinkUpdates(

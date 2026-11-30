@@ -56,9 +56,7 @@ class ArchitectureTest : ArchitectureTestBase() {
                 // FenceTracker walks a text inside one function; it is never held in a state.
                 it
                     .classes()
-                    .filterNot { domainClass ->
-                        domainClass.name == "FenceTracker"
-                    }
+                    .filterNot { domainClass -> domainClass.name == "FenceTracker" }
                     .any { domainClass ->
                         domainClass.properties(includeNested = false).any { property ->
                             property.isVar
@@ -72,10 +70,7 @@ class ArchitectureTest : ArchitectureTestBase() {
         productionScope
             .files
             .filter {
-                it
-                    .packagee
-                    ?.name
-                    ?.startsWith(prefix = CORE_PACKAGE_PREFIX) == true
+                it.packagee?.name?.startsWith(prefix = CORE_PACKAGE_PREFIX) == true
             }
             .assertFalse(
                 additionalMessage = "ARCHITECTURE.md §1: features depend on core, never the other way"
@@ -104,9 +99,7 @@ class ArchitectureTest : ArchitectureTestBase() {
 
         runningCodeScope
             .files
-            .filterNot {
-                it.name == DISPATCHERS_IMPLEMENTATION
-            }
+            .filterNot { it.name == DISPATCHERS_IMPLEMENTATION }
             .assertFalse(additionalMessage = "ARCHITECTURE.md §5: inject AppDispatchers") {
                 dispatcherReference.containsMatchIn(input = it.text)
             }
@@ -133,29 +126,24 @@ class ArchitectureTest : ArchitectureTestBase() {
 
     @Test
     fun `interfaces are fully abstract`() {
-        allCodeScope
-            .interfaces()
-            .assertFalse(
-                additionalMessage = "GUIDELINES.md §1: move shared behavior to an abstract class"
-            ) { declaration ->
-                val hasFunctionBody = declaration.functions(includeNested = false).any {
-                    it.hasBlockBody || it.hasExpressionBody
-                }
-
-                val hasPropertyGetter = declaration.properties(includeNested = false).any {
-                    it.hasGetter
-                }
-
-                hasFunctionBody || hasPropertyGetter
+        allCodeScope.interfaces().assertFalse(
+            additionalMessage = "GUIDELINES.md §1: move shared behavior to an abstract class"
+        ) { declaration ->
+            val hasFunctionBody = declaration.functions(includeNested = false).any {
+                it.hasBlockBody || it.hasExpressionBody
             }
+
+            val hasPropertyGetter = declaration.properties(includeNested = false).any {
+                it.hasGetter
+            }
+
+            hasFunctionBody || hasPropertyGetter
+        }
     }
 
     @Test
     fun `interfaces are not extended with extension functions or properties`() {
-        val interfaceNames = allCodeScope
-            .interfaces()
-            .map { it.name }
-            .toSet()
+        val interfaceNames = allCodeScope.interfaces().map { it.name }.toSet()
 
         val extendedTypeName: (KoTypeDeclaration?) -> String? = { type ->
             type
@@ -165,10 +153,7 @@ class ArchitectureTest : ArchitectureTestBase() {
         }
 
         allCodeScope
-            .functions(
-                includeNested = true,
-                includeLocal = true
-            )
+            .functions(includeNested = true, includeLocal = true)
             .assertFalse(
                 additionalMessage = "GUIDELINES.md §1: declare it in the interface or a class"
             ) {
@@ -186,22 +171,16 @@ class ArchitectureTest : ArchitectureTestBase() {
 
     @Test
     fun `koin is only used through constructor injection`() {
-        runningCodeScope
-            .files
-            .assertFalse(additionalMessage = "ARCHITECTURE.md §6") { file ->
-                file.imports.any {
-                    it.name == KOIN_COMPONENT_IMPORT
-                }
-            }
+        runningCodeScope.files.assertFalse(additionalMessage = "ARCHITECTURE.md §6") { file ->
+            file.imports.any { it.name == KOIN_COMPONENT_IMPORT }
+        }
     }
 
     @Test
     fun `only the system environment reads the operating system name`() {
         productionScope
             .files
-            .filterNot {
-                it.name == SYSTEM_ENVIRONMENT_IMPLEMENTATION
-            }
+            .filterNot { it.name == SYSTEM_ENVIRONMENT_IMPLEMENTATION }
             .assertFalse(
                 additionalMessage = "PLATFORM_GUIDELINES.md: read PlatformConventions instead"
             ) { it.text.contains(other = OS_NAME_PROPERTY) }
@@ -246,12 +225,7 @@ class ArchitectureTest : ArchitectureTestBase() {
     fun `presentation does not depend on data`() {
         filesInLayer(layer = PRESENTATION_LAYER)
             .assertFalse(additionalMessage = "ARCHITECTURE.md §1") { file ->
-                file.imports.any {
-                    importsLayer(
-                        importName = it.name,
-                        layers = listOf(DATA_LAYER)
-                    )
-                }
+                file.imports.any { importsLayer(importName = it.name, layers = listOf(DATA_LAYER)) }
             }
     }
 
@@ -259,12 +233,7 @@ class ArchitectureTest : ArchitectureTestBase() {
     fun `system clock is only read in dependency injection`() {
         runningCodeScope
             .files
-            .filterNot {
-                isInLayer(
-                    file = it,
-                    layer = DI_LAYER
-                )
-            }
+            .filterNot { isInLayer(file = it, layer = DI_LAYER) }
             .assertFalse(additionalMessage = "ARCHITECTURE.md §5: inject kotlin.time.Clock") {
                 it.text.contains(other = SYSTEM_CLOCK)
             }
@@ -274,11 +243,9 @@ class ArchitectureTest : ArchitectureTestBase() {
     fun `shipped code never asks java time for the moment directly`() {
         val directRead = Regex(pattern = DIRECT_TIME_PATTERN)
 
-        shippedScope
-            .files
-            .assertFalse(additionalMessage = "ARCHITECTURE.md §5: take a clock") {
-                directRead.containsMatchIn(input = it.text)
-            }
+        shippedScope.files.assertFalse(additionalMessage = "ARCHITECTURE.md §5: take a clock") {
+            directRead.containsMatchIn(input = it.text)
+        }
     }
 
     @Test
@@ -287,9 +254,7 @@ class ArchitectureTest : ArchitectureTestBase() {
             .classes()
             .withNameEndingWith("UseCase")
             .assertTrue(additionalMessage = "ARCHITECTURE.md §2") { useCase ->
-                val invokeFunctions = useCase.functions().filter {
-                    it.name == "invoke"
-                }
+                val invokeFunctions = useCase.functions().filter { it.name == "invoke" }
 
                 val hasSingleOperatorInvoke =
                     invokeFunctions.size == 1 && invokeFunctions.first().hasOperatorModifier
@@ -303,9 +268,7 @@ class ArchitectureTest : ArchitectureTestBase() {
         productionScope
             .classes()
             .withNameEndingWith("ViewModel")
-            .filterNot {
-                it.name == BASE_VIEW_MODEL
-            }
+            .filterNot { it.name == BASE_VIEW_MODEL }
             .assertTrue(additionalMessage = "ARCHITECTURE.md §4") { viewModel ->
                 val parentNames = viewModel.parents().map {
                     it.name.substringBefore(delimiter = '<')

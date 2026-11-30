@@ -46,11 +46,7 @@ internal class TreeDays(
         inputs = Triple(current.selectedPath, current.tree.notes, settings)
 
         val neighbors = current.selectedPath?.let {
-            dailyNotes.neighborsOf(
-                path = it,
-                notes = current.tree.notes.keys,
-                settings = settings
-            )
+            dailyNotes.neighborsOf(path = it, notes = current.tree.notes.keys, settings = settings)
         }
 
         if (neighbors != current.dayNeighbors) {
@@ -63,14 +59,7 @@ internal class TreeDays(
         host.launch {
             loadSettings()
             val outcome = days.openDailyNote(vaultPath = vaultPath)
-
-            host.updateTree {
-                reduceFollowedLink(
-                    state = it,
-                    outcome = outcome
-                )
-            }
-
+            host.updateTree { reduceFollowedLink(state = it, outcome = outcome) }
             host.open(path = outcome.valueOrNull()?.path)
         }
     }

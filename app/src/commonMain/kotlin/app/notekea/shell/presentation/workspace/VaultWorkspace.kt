@@ -108,9 +108,7 @@ private fun ActiveStatusBar(
         onReveal = { viewModels.tree.onIntent(intent = VaultTreeIntent.OnRevealInTree(path = it)) },
         path = path,
         kind = kind,
-        editor = editorState.takeIf {
-            kind == TabKind.NOTE
-        },
+        editor = editorState.takeIf { kind == TabKind.NOTE },
         buffer = activeEditor.buffer,
         searchIndex = searchIndex
     )
@@ -133,10 +131,7 @@ private fun WorkspaceBody(
     val activeEditor = viewModels.editors[activePane]
     val activeEditorState by activeEditor.state.collectAsState()
 
-    val activeKind = workspaceState
-        .workspace
-        .activePath
-        ?.let { workspaceState.kindOf(path = it) }
+    val activeKind = workspaceState.workspace.activePath?.let { workspaceState.kindOf(path = it) }
 
     val isNoteShown = activeKind == TabKind.NOTE
 
@@ -188,19 +183,10 @@ private fun WorkspaceBody(
                 WithYouTubeTab(
                     onPlay = { id, title ->
                         viewModels.workspace.onIntent(
-                            intent = WorkspaceIntent.OnYouTubePlay(
-                                id = id,
-                                title = title
-                            )
+                            intent = WorkspaceIntent.OnYouTubePlay(id = id, title = title)
                         )
                     }
-                ) {
-                    PaneArea(
-                        state = state,
-                        context = context,
-                        onFindNote = findNote
-                    )
-                }
+                ) { PaneArea(state = state, context = context, onFindNote = findNote) }
             }
         }
     }
@@ -208,40 +194,22 @@ private fun WorkspaceBody(
 
 /** The tabs and the panes. */
 @Composable
-private fun PaneArea(
-    state: VaultTreeState,
-    context: PaneContext,
-    onFindNote: () -> Unit
-) {
+private fun PaneArea(state: VaultTreeState, context: PaneContext, onFindNote: () -> Unit) {
     val viewModels = context.viewModels
 
     WorkspaceContent(
         state = context.workspaceState,
         platformConventions = state.platformConventions,
         onIntent = viewModels.workspace::onIntent,
-        startActions = startActionsOf(
-            viewModels = viewModels,
-            onFindNote = onFindNote
-        ),
+        startActions = startActionsOf(viewModels = viewModels, onFindNote = onFindNote),
         unsavedPaths = unsavedPathsOf(editors = viewModels.editors)
-    ) { pane, path, kind ->
-        PaneContent(
-            pane = pane,
-            path = path,
-            kind = kind,
-            context = context
-        )
-    }
+    ) { pane, path, kind -> PaneContent(pane = pane, path = path, kind = kind, context = context) }
 }
 
 /** What the side panel's inspector shows while the graph's tab is the active one. */
 private fun graphInspectorOf(viewModels: WorkspaceViewModels): @Composable () -> Unit = {
     GraphInspector(
-        state = viewModels
-            .graph
-            .state
-            .collectAsState()
-            .value,
+        state = viewModels.graph.state.collectAsState().value,
         onIntent = viewModels.graph::onIntent
     )
 }
@@ -251,10 +219,7 @@ private fun graphInspectorOf(viewModels: WorkspaceViewModels): @Composable () ->
 private fun unsavedPathsOf(editors: List<EditorViewModel>): Set<RelativePath> {
     val paths = editors.mapNotNull { editor ->
         val editorState by editor.state.collectAsState()
-
-        editorState.notePath.takeIf {
-            editorState.saveStatus == SaveStatus.UNSAVED
-        }
+        editorState.notePath.takeIf { editorState.saveStatus == SaveStatus.UNSAVED }
     }.toSet()
 
     // The same set while its paths stay the same, so the tabs skip recomposing on every keystroke.
@@ -286,77 +251,60 @@ private fun startActionsOf(
 
 /** What a pane's active tab shows, by what [path] is. */
 @Composable
-private fun PaneContent(
-    pane: Int,
-    path: RelativePath,
-    kind: TabKind,
-    context: PaneContext
-) {
+private fun PaneContent(pane: Int, path: RelativePath, kind: TabKind, context: PaneContext) {
     val state = context.state
 
     when (kind) {
-        TabKind.NOTE -> NoteEditor(
-            pane = pane,
-            path = path,
-            context = context
-        )
+        TabKind.NOTE -> {
+            NoteEditor(pane = pane, path = path, context = context)
+        }
 
-        TabKind.FILE -> FileTab(
-            path = path,
-            context = context
-        )
+        TabKind.FILE -> {
+            FileTab(path = path, context = context)
+        }
 
-        TabKind.FOLDER -> FolderTab(
-            folder = path,
-            context = context
-        )
+        TabKind.FOLDER -> {
+            FolderTab(folder = path, context = context)
+        }
 
-        TabKind.GRAPH -> GraphContent(
-            state = context
-                .viewModels
-                .graph
-                .state
-                .collectAsState()
-                .value,
-            platformConventions = state.platformConventions,
-            onIntent = context.viewModels.graph::onIntent,
-            isActive = context.workspaceState.workspace.activePane == pane
-        )
+        TabKind.GRAPH -> {
+            GraphContent(
+                state = context.viewModels.graph.state.collectAsState().value,
+                platformConventions = state.platformConventions,
+                onIntent = context.viewModels.graph::onIntent,
+                isActive = context.workspaceState.workspace.activePane == pane
+            )
+        }
 
-        TabKind.QUERY -> QueryContent(
-            state = context
-                .viewModels
-                .query
-                .state
-                .collectAsState()
-                .value,
-            onIntent = context.viewModels.query::onIntent,
-            saveTarget = context.workspaceState.noteAtHand
-        )
+        TabKind.QUERY -> {
+            QueryContent(
+                state = context.viewModels.query.state.collectAsState().value,
+                onIntent = context.viewModels.query::onIntent,
+                saveTarget = context.workspaceState.noteAtHand
+            )
+        }
 
-        TabKind.TASKS -> TasksContent(
-            state = context
-                .viewModels
-                .tasks
-                .state
-                .collectAsState()
-                .value,
-            onIntent = context.viewModels.tasks::onIntent
-        )
+        TabKind.TASKS -> {
+            TasksContent(
+                state = context.viewModels.tasks.state.collectAsState().value,
+                onIntent = context.viewModels.tasks::onIntent
+            )
+        }
 
-        TabKind.STUDY -> StudyContent(
-            state = context
-                .viewModels
-                .study
-                .state
-                .collectAsState()
-                .value,
-            onIntent = context.viewModels.study::onIntent
-        )
+        TabKind.STUDY -> {
+            StudyContent(
+                state = context.viewModels.study.state.collectAsState().value,
+                onIntent = context.viewModels.study::onIntent
+            )
+        }
 
-        TabKind.YOUTUBE -> YouTubeTab(video = context.workspaceState.video)
+        TabKind.YOUTUBE -> {
+            YouTubeTab(video = context.workspaceState.video)
+        }
 
-        TabKind.MISSING -> MissingTab()
+        TabKind.MISSING -> {
+            MissingTab()
+        }
     }
 }
 
@@ -375,10 +323,7 @@ private fun MissingTab() {
 
 /** A folder's grid: a card opens its folder, note or file in a tab, and asks for its picture as it comes into view. */
 @Composable
-private fun FolderTab(
-    folder: RelativePath,
-    context: PaneContext
-) {
+private fun FolderTab(folder: RelativePath, context: PaneContext) {
     val tree = context.state.tree
     val workspace = context.viewModels.workspace
 
@@ -387,20 +332,12 @@ private fun FolderTab(
     FolderGrid(
         folder = folder,
         fileCount = remember(tree, folder) { tree.fileCountIn(folder = folder) },
-        cards = remember(tree, folder) {
-            folderCards.of(
-                folder = folder,
-                tree = tree
-            )
-        },
+        cards = remember(tree, folder) { folderCards.of(folder = folder, tree = tree) },
         covers = context.workspaceState.covers,
         onOpen = { workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = it)) },
         onCoverNeeded = { path, size ->
             workspace.onIntent(
-                intent = WorkspaceIntent.OnCoverRequest(
-                    path = path,
-                    size = size
-                )
+                intent = WorkspaceIntent.OnCoverRequest(path = path, size = size)
             )
         },
         cardMenu = { card, content ->
@@ -417,28 +354,18 @@ private fun FolderTab(
  * their pickers. Its shortcuts work while its pane is the active one.
  */
 @Composable
-private fun NoteEditor(
-    pane: Int,
-    path: RelativePath,
-    context: PaneContext
-) {
+private fun NoteEditor(pane: Int, path: RelativePath, context: PaneContext) {
     val state = context.state
 
     EditorScreen(
         notePath = path,
         viewModel = context.viewModels.editors[pane],
         platformConventions = state.platformConventions,
-        callbacks = editorCallbacksOf(
-            viewModels = context.viewModels,
-            pane = pane,
-            path = path
-        ),
+        callbacks = editorCallbacksOf(viewModels = context.viewModels, pane = pane, path = path),
         pane = context.panes[pane],
         sidePanel = context.sidePanel,
         isActive = context.workspaceState.workspace.activePane == pane,
-        dayNeighbors = state.dayNeighbors.takeIf {
-            state.selectedPath == path
-        },
+        dayNeighbors = state.dayNeighbors.takeIf { state.selectedPath == path },
         isBookmarked = path in state.bookmarks
     )
 }

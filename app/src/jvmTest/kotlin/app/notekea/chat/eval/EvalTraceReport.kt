@@ -11,9 +11,7 @@ import app.notekea.chat.domain.loop.TaskFrame
 internal object EvalTraceReport {
     /** The route the router wrote, or null when the task was not routed (today's agent). */
     fun routeOf(calls: List<TracedCall>): String? = calls
-        .firstOrNull {
-            it.role == TracedCall.Role.ROUTE
-        }
+        .firstOrNull { it.role == TracedCall.Role.ROUTE }
         ?.written
         ?.let {
             WORK
@@ -24,20 +22,14 @@ internal object EvalTraceReport {
 
     /** The frame in one line: how many things, settled or open, and by what (`docs/loop-goal-plan.md`, step 1.1). */
     fun frameOf(frame: TaskFrame): String {
-        val by = frame
-            .reason
-            .name
-            .lowercase()
+        val by = frame.reason.name.lowercase()
 
         return when {
             frame.isOpen -> "one, open between: ${frame.options.joinToString(separator = "; ")} (by $by)"
 
             frame.meant != null ->
                 "one, settled by $by: ${frame.meant.bare()}" +
-                    frame
-                        .entry
-                        ?.let { ", entry \"$it\"" }
-                        .orEmpty()
+                    frame.entry?.let { ", entry \"$it\"" }.orEmpty()
 
             frame.count == FrameCount.ONE -> "one, no note meant"
 
@@ -55,9 +47,7 @@ internal object EvalTraceReport {
             call
                 .results
                 .filter { shown.add(it) }
-                .forEach {
-                    append("  - gave: ${flat(text = it, chars = RESULT_CHARS)}\n")
-                }
+                .forEach { append("  - gave: ${flat(text = it, chars = RESULT_CHARS)}\n") }
 
             val cut = if (call.isCut) " (cut off: it ends before its JSON closes)" else ""
 
@@ -68,16 +58,10 @@ internal object EvalTraceReport {
     }
 
     /** What kind of failure a task that went wrong is, first match wins: what the model needed help with. */
-    fun categoryOf(
-        problem: String,
-        end: AgentStep,
-        calls: List<TracedCall>
-    ): String {
+    fun categoryOf(problem: String, end: AgentStep, calls: List<TracedCall>): String {
         val route = routeOf(calls = calls)
 
-        val steps = calls.filter {
-            it.role == TracedCall.Role.STEP
-        }
+        val steps = calls.filter { it.role == TracedCall.Role.STEP }
 
         val given = steps
             .flatMap { it.results }
@@ -126,22 +110,13 @@ internal object EvalTraceReport {
     ): Boolean = ("not as PROPOSE" in problem && route == "ask") ||
         ("not as ANSWER" in problem && route in CHANGES)
 
-    private fun flat(
-        text: String,
-        chars: Int
-    ): String = text
-        .replace(
-            oldValue = "\n",
-            newValue = " ⏎ "
-        )
+    private fun flat(text: String, chars: Int): String = text
+        .replace(oldValue = "\n", newValue = " ⏎ ")
         .let {
             if (it.length > chars) it.take(n = chars) + " …" else it
         }
 
-    private fun String.plain(): String = replace(
-        oldValue = ",",
-        newValue = ""
-    ).lowercase()
+    private fun String.plain(): String = replace(oldValue = ",", newValue = "").lowercase()
 
     private const val RESULT_CHARS = 300
     private const val CALL_CHARS = 400

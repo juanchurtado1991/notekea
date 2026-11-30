@@ -30,10 +30,7 @@ class ChatMemoryTest {
         answer: String
     ): Conversation = Conversation(turns = entriesOf(count, answer).map { it.toTurn() })
 
-    private fun entriesOf(
-        count: Long,
-        answer: String
-    ): List<ChatEntry> = (1L..count).map {
+    private fun entriesOf(count: Long, answer: String): List<ChatEntry> = (1L..count).map {
         ChatEntry(
             id = it,
             question = "question $it",
@@ -75,10 +72,7 @@ class ChatMemoryTest {
 
         val memory = ConversationMemory(compactChat = CompactChatUseCase(llmEngine = engine))
 
-        val chat = chatOf(
-            count = 3,
-            answer = "Two cups and a half."
-        )
+        val chat = chatOf(count = 3, answer = "Two cups and a half.")
 
         val before = memory.usageOf(conversation = chat)
         val after = memory.compact(conversation = chat)
@@ -104,11 +98,7 @@ class ChatMemoryTest {
             summary = "Earlier they asked about arepas."
         )
 
-        val said = engine
-            .generated
-            .last()
-            .last()
-            .text
+        val said = engine.generated.last().last().text
 
         assertEquals(
             expected = listOf(true, true, false, true),
@@ -133,11 +123,7 @@ class ChatMemoryTest {
             summary = null
         )
 
-        val said = engine
-            .generated
-            .last()
-            .last()
-            .text
+        val said = engine.generated.last().last().text
 
         assertEquals(
             expected = listOf(true, true),

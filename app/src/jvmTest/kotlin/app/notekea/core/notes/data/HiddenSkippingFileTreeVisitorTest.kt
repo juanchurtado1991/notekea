@@ -18,15 +18,10 @@ class HiddenSkippingFileTreeVisitorTest {
 
     @AfterTest
     fun tearDown() {
-        root
-            .toFile()
-            .deleteRecursively()
+        root.toFile().deleteRecursively()
     }
 
-    private fun walk(
-        visitor: HiddenSkippingFileTreeVisitor,
-        start: Path
-    ): List<String> {
+    private fun walk(visitor: HiddenSkippingFileTreeVisitor, start: Path): List<String> {
         val seen = mutableListOf<String>()
 
         visitor.recursiveVisitFiles(
@@ -40,13 +35,9 @@ class HiddenSkippingFileTreeVisitorTest {
 
     @Test
     fun `a vault named with a dot is walked, and the hidden folders below it are not`() {
-        vault
-            .resolve(".git/objects")
-            .createDirectories()
+        vault.resolve(".git/objects").createDirectories()
 
-        vault
-            .resolve("Ideas")
-            .createDirectories()
+        vault.resolve("Ideas").createDirectories()
 
         vault
             .resolve("Ideas/Plan.md")
@@ -54,22 +45,14 @@ class HiddenSkippingFileTreeVisitorTest {
 
         val visitor = HiddenSkippingFileTreeVisitor()
 
-        val walked = walk(
-            visitor = visitor,
-            start = vault
-        )
+        val walked = walk(visitor = visitor, start = vault)
 
         // Folders created later: one hidden, one inside a hidden one, one plain.
         val hidden = vault.resolve(".trash").createDirectories()
         val insideHidden = vault.resolve(".git/refs").createDirectories()
         val plain = vault.resolve("Projects").createDirectories()
 
-        val later = listOf(hidden, insideHidden, plain).map {
-            walk(
-                visitor = visitor,
-                start = it
-            )
-        }
+        val later = listOf(hidden, insideHidden, plain).map { walk(visitor = visitor, start = it) }
 
         assertEquals(
             expected = listOf(

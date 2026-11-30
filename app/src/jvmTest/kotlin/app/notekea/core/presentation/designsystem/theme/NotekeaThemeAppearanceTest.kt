@@ -21,18 +21,9 @@ class NotekeaThemeAppearanceTest {
     @Test
     fun `the theme draws the chosen color theme in the chosen mode, or the system's under System`() {
         val cases = listOf(
-            Appearance(
-                theme = ColorTheme.FOREST,
-                mode = ThemeMode.DARK
-            ) to false,
-            Appearance(
-                theme = ColorTheme.STORM,
-                mode = ThemeMode.LIGHT
-            ) to true,
-            Appearance(
-                theme = ColorTheme.OCEAN,
-                mode = ThemeMode.SYSTEM
-            ) to true,
+            Appearance(theme = ColorTheme.FOREST, mode = ThemeMode.DARK) to false,
+            Appearance(theme = ColorTheme.STORM, mode = ThemeMode.LIGHT) to true,
+            Appearance(theme = ColorTheme.OCEAN, mode = ThemeMode.SYSTEM) to true,
             Appearance() to false
         )
 
@@ -42,36 +33,20 @@ class NotekeaThemeAppearanceTest {
 
         assertEquals(
             expected = listOf(
-                ColorThemeSchemes.of(
-                    theme = ColorTheme.FOREST,
-                    darkTheme = true
-                ),
-                ColorThemeSchemes.of(
-                    theme = ColorTheme.STORM,
-                    darkTheme = false
-                ),
-                ColorThemeSchemes.of(
-                    theme = ColorTheme.OCEAN,
-                    darkTheme = true
-                ),
+                ColorThemeSchemes.of(theme = ColorTheme.FOREST, darkTheme = true),
+                ColorThemeSchemes.of(theme = ColorTheme.STORM, darkTheme = false),
+                ColorThemeSchemes.of(theme = ColorTheme.OCEAN, darkTheme = true),
                 WorkspaceBlueSchemes.light
             ),
             actual = drawn
         )
     }
 
-    private fun schemeDrawn(
-        appearance: Appearance,
-        isSystemDark: Boolean
-    ): ColorScheme? {
+    private fun schemeDrawn(appearance: Appearance, isSystemDark: Boolean): ColorScheme? {
         var scheme: ColorScheme? = null
 
         UiThread.run {
-            ImageComposeScene(
-                width = SIZE,
-                height = SIZE,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = SIZE, height = SIZE, density = Density(density = 1f)) {
                 CompositionLocalProvider(
                     LocalAppearance provides appearance,
                     LocalSystemDarkTheme provides isSystemDark

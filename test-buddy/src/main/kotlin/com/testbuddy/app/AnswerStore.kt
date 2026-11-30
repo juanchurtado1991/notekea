@@ -21,17 +21,22 @@ internal class AnswerStore(private val file: Path) {
     }
 
     private fun line(answer: ManualAnswer): String = when (answer) {
-        is ManualAnswer.Passed -> listOf(answer.id, PASSED)
+        is ManualAnswer.Passed -> {
+            listOf(answer.id, PASSED)
+        }
 
-        is ManualAnswer.NotRun -> listOf(answer.id, NOT_RUN)
+        is ManualAnswer.NotRun -> {
+            listOf(answer.id, NOT_RUN)
+        }
 
-        is ManualAnswer.Failed ->
+        is ManualAnswer.Failed -> {
             listOf(
                 answer.id,
                 FAILED,
                 LineEscape.escape(text = answer.note),
                 answer.screenshot.orEmpty()
             ) + answer.steps.map(LineEscape::escape)
+        }
     }.joinToString(separator = SEPARATOR)
 
     private fun parse(line: String): ManualAnswer? {
@@ -40,18 +45,26 @@ internal class AnswerStore(private val file: Path) {
         val id = fields.firstOrNull()?.takeIf { it.isNotBlank() } ?: return null
 
         return when (fields.getOrNull(1)) {
-            PASSED -> ManualAnswer.Passed(id = id)
+            PASSED -> {
+                ManualAnswer.Passed(id = id)
+            }
 
-            NOT_RUN -> ManualAnswer.NotRun(id = id)
+            NOT_RUN -> {
+                ManualAnswer.NotRun(id = id)
+            }
 
-            FAILED -> ManualAnswer.Failed(
-                id = id,
-                note = LineEscape.unescape(text = fields.getOrElse(2) { "" }),
-                screenshot = fields.getOrNull(3)?.takeIf { it.isNotBlank() },
-                steps = fields.drop(n = 4).map(LineEscape::unescape)
-            )
+            FAILED -> {
+                ManualAnswer.Failed(
+                    id = id,
+                    note = LineEscape.unescape(text = fields.getOrElse(2) { "" }),
+                    screenshot = fields.getOrNull(3)?.takeIf { it.isNotBlank() },
+                    steps = fields.drop(n = 4).map(LineEscape::unescape)
+                )
+            }
 
-            else -> null
+            else -> {
+                null
+            }
         }
     }
 

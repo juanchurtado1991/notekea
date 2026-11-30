@@ -16,17 +16,10 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
      * for "going back to the start…", the chat probe of 2026-11-11), then the last exchanges.
      */
     fun historyOf(conversation: Conversation): List<ChatExchange> {
-        val earlier = conversation.summary?.let {
-            ChatExchange(
-                question = EARLIER,
-                reply = it
-            )
-        }
-
+        val earlier = conversation.summary?.let { ChatExchange(question = EARLIER, reply = it) }
         val before = remembered(conversation = conversation)
         val recent = before.takeLast(n = TURNS)
         val start = before.take(n = (before.size - TURNS).coerceIn(0, 1))
-
         return listOfNotNull(earlier) + (start + recent).map { exchangeOf(turn = it) }
     }
 
@@ -62,10 +55,7 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
             .length + older.sumOf { exchangeOf(turn = it).size }
 
         val shorter = if (isWritten) {
-            within(
-                text = compacted.value,
-                chars = replaced
-            )
+            within(text = compacted.value, chars = replaced)
         } else {
             null
         }
@@ -83,15 +73,10 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
 
     // A summary never fills the memory more than what it replaces: compacting a short chat raised the ring (the
     // Auto-Test on the real app, 2026-11-11). It is cut at a sentence when longer; null when no sentence fits.
-    private fun within(
-        text: String,
-        chars: Int
-    ): String? {
+    private fun within(text: String, chars: Int): String? {
         if (text.length <= chars) return text
-
         val cut = text.take(n = chars)
         val end = cut.lastIndexOfAny(chars = SENTENCE_ENDS)
-
         return if (end > 0) cut.take(n = end + 1) else null
     }
 

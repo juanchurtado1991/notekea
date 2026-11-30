@@ -54,14 +54,8 @@ class FrameGroupsTest {
                 listOf(listOf(home, work))
             ),
             actual = listOf(
-                FrameGroups.of(
-                    task = "what is Laura's phone?",
-                    candidates = shown
-                ),
-                FrameGroups.of(
-                    task = "what is the total of the budget?",
-                    candidates = shown
-                )
+                FrameGroups.of(task = "what is Laura's phone?", candidates = shown),
+                FrameGroups.of(task = "what is the total of the budget?", candidates = shown)
             )
         )
     }
@@ -128,10 +122,7 @@ class FrameGroupsTest {
     // taken from the whole task, "del" told one of two Presupuesto apart.
     @Test
     fun `a word of three letters of what tells the thing apart tells a note apart, one of the rest does not`() {
-        fun client(
-            path: String,
-            words: Set<String>
-        ) = FrameCandidates.Candidate(
+        fun client(path: String, words: Set<String>) = FrameCandidates.Candidate(
             path = RelativePath(value = path),
             gist = "",
             entries = emptyList(),
@@ -158,16 +149,8 @@ class FrameGroupsTest {
                     which = "with the koi",
                     group = group
                 ),
-                FrameGroups.toldOf(
-                    task = "the koi of the jonas",
-                    which = "",
-                    group = group
-                ),
-                FrameGroups.toldOf(
-                    task = "the jonas",
-                    which = "",
-                    group = group
-                )
+                FrameGroups.toldOf(task = "the koi of the jonas", which = "", group = group),
+                FrameGroups.toldOf(task = "the jonas", which = "", group = group)
             )
         )
     }
@@ -176,10 +159,7 @@ class FrameGroupsTest {
     // fuel log is the note that writes diésel; "note", a word of Meeting Notes, dropped the set of the two Chris.
     @Test
     fun `a set whose notes write none of a word another note writes is not what the task is about`() {
-        fun note(
-            path: String,
-            words: Set<String>
-        ) = FrameCandidates.Candidate(
+        fun note(path: String, words: Set<String>) = FrameCandidates.Candidate(
             path = RelativePath(value = path),
             gist = "",
             entries = emptyList(),
@@ -203,15 +183,9 @@ class FrameGroupsTest {
 
         val shown = listOf(deliveries, payments, fuel)
 
-        val doyle = note(
-            path = "People/Chris Doyle.md",
-            words = setOf("nurse")
-        )
+        val doyle = note(path = "People/Chris Doyle.md", words = setOf("nurse"))
 
-        val okafor = note(
-            path = "People/Chris Okafor.md",
-            words = setOf("nurse")
-        )
+        val okafor = note(path = "People/Chris Okafor.md", words = setOf("nurse"))
 
         val minutes = note(
             path = "Work/Meeting Notes.md",
@@ -244,10 +218,7 @@ class FrameGroupsTest {
     // four gradebooks, one of which lists her; a single word with a capital ("March") tells none apart.
     @Test
     fun `the one note writing a full name the task writes is the one meant, and a single name tells none`() {
-        fun book(
-            path: String,
-            words: Set<String>
-        ) = FrameCandidates.Candidate(
+        fun book(path: String, words: Set<String>) = FrameCandidates.Candidate(
             path = RelativePath(value = path),
             gist = "",
             entries = emptyList(),
@@ -389,10 +360,7 @@ class FrameGroupsTest {
         assertEquals(
             expected = listOf(sprints[1], null),
             actual = listOf(
-                FrameGroups.settledOf(
-                    task = "rename sprint 47 to Sprint 47 beta",
-                    group = sprints
-                ),
+                FrameGroups.settledOf(task = "rename sprint 47 to Sprint 47 beta", group = sprints),
                 FrameGroups.settledOf(
                     task = "add a task to the sprint for 470 users",
                     group = sprints

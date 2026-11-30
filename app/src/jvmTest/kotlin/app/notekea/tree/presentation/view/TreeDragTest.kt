@@ -28,10 +28,7 @@ class TreeDragTest {
             setContent {
                 NotekeaTheme(darkTheme = false) {
                     Box(
-                        modifier = Modifier.size(
-                            width = 300.dp,
-                            height = 500.dp
-                        )
+                        modifier = Modifier.size(width = 300.dp, height = 500.dp)
                     ) {
                         TreeList(
                             state = TreePreviewData.state(),
@@ -43,15 +40,9 @@ class TreeDragTest {
 
             waitForIdle()
 
-            val from = onNodeWithText(text = "Welcome")
-                .fetchSemanticsNode()
-                .boundsInRoot
-                .center
+            val from = onNodeWithText(text = "Welcome").fetchSemanticsNode().boundsInRoot.center
 
-            val to = onNodeWithText(text = "Recipes")
-                .fetchSemanticsNode()
-                .boundsInRoot
-                .center
+            val to = onNodeWithText(text = "Recipes").fetchSemanticsNode().boundsInRoot.center
 
             onNodeWithText(text = "Welcome").performMouseInput {
                 val start = center
@@ -93,10 +84,7 @@ class TreeDragTest {
             setContent {
                 NotekeaTheme(darkTheme = false) {
                     Box(
-                        modifier = Modifier.size(
-                            width = 300.dp,
-                            height = 500.dp
-                        )
+                        modifier = Modifier.size(width = 300.dp, height = 500.dp)
                     ) {
                         TreeList(
                             state = TreePreviewData.state(),
@@ -113,10 +101,7 @@ class TreeDragTest {
                 press()
 
                 moveTo(
-                    position = center + Offset(
-                        x = 1f,
-                        y = 2f
-                    )
+                    position = center + Offset(x = 1f, y = 2f)
                 )
 
                 release()
@@ -138,10 +123,7 @@ class TreeDragTest {
         setContent {
             NotekeaTheme(darkTheme = false) {
                 Box(
-                    modifier = Modifier.size(
-                        width = 300.dp,
-                        height = 500.dp
-                    )
+                    modifier = Modifier.size(width = 300.dp, height = 500.dp)
                 ) {
                     TreeList(
                         state = TreePreviewData.state(),

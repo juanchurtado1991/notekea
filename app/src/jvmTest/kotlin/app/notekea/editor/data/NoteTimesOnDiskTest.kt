@@ -45,10 +45,7 @@ class NoteTimesOnDiskTest {
         Files.setLastModifiedTime(note, FileTime.fromMillis(MODIFIED.toEpochMilliseconds()))
 
         assertEquals(
-            expected = MODIFIED to NoteTimes(
-                createdAt = null,
-                modifiedAt = null
-            ),
+            expected = MODIFIED to NoteTimes(createdAt = null, modifiedAt = null),
             actual = reader.times(
                 vaultPath = vault.toString(),
                 path = RelativePath(value = NOTE)

@@ -52,34 +52,19 @@ class PropertiesFileSettingsFactoryTest {
     fun `two apps running each keep what the other saved, and a key one removes stays removed`() {
         val first = PropertiesFileSettingsFactory(appDataDirectory = appData.toString()).create()
 
-        first.putString(
-            key = "theme",
-            value = "forest"
-        )
+        first.putString(key = "theme", value = "forest")
 
-        first.putString(
-            key = "old",
-            value = "x"
-        )
+        first.putString(key = "old", value = "x")
 
         val second = PropertiesFileSettingsFactory(appDataDirectory = appData.toString()).create()
 
-        second.putString(
-            key = "language",
-            value = "es"
-        )
+        second.putString(key = "language", value = "es")
 
-        first.putString(
-            key = "theme",
-            value = "ocean"
-        )
+        first.putString(key = "theme", value = "ocean")
 
         first.remove(key = "old")
 
-        second.putString(
-            key = "size",
-            value = "large"
-        )
+        second.putString(key = "size", value = "large")
 
         val now = PropertiesFileSettingsFactory(appDataDirectory = appData.toString()).create()
 
@@ -95,13 +80,8 @@ class PropertiesFileSettingsFactoryTest {
     fun `an unreadable settings file starts empty instead of failing`() {
         Files.createDirectories(appData)
         appData.resolve(SETTINGS_FILE).writeText(text = MALFORMED)
-
         val settings = PropertiesFileSettingsFactory(appDataDirectory = appData.toString()).create()
-
-        assertEquals(
-            expected = emptySet(),
-            actual = settings.keys
-        )
+        assertEquals(expected = emptySet(), actual = settings.keys)
     }
 
     @Test
@@ -116,10 +96,7 @@ class PropertiesFileSettingsFactoryTest {
             pool.submit {
                 repeat(times = WRITES) { write ->
                     try {
-                        settings.putString(
-                            key = "key.$thread.$write",
-                            value = VALUE
-                        )
+                        settings.putString(key = "key.$thread.$write", value = VALUE)
                     } catch (exception: Exception) {
                         failures += exception
                     }
@@ -187,19 +164,11 @@ class PropertiesFileSettingsFactoryTest {
 
         Files.createDirectories(file.resolve("in the way"))
 
-        val failure = runCatching {
-            settings.putString(
-                key = "theme",
-                value = "forest"
-            )
-        }
+        val failure = runCatching { settings.putString(key = "theme", value = "forest") }
 
         file.deleteRecursively()
 
-        settings.putString(
-            key = "language",
-            value = "es"
-        )
+        settings.putString(key = "language", value = "es")
 
         val reloaded = PropertiesFileSettingsFactory(appDataDirectory = appData.toString()).create()
 

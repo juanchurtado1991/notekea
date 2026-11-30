@@ -47,10 +47,7 @@ class OkioNoteMetadataReader(
                     val readAhead = mutableListOf<String>()
 
                     val yaml = firstLine?.takeIf { FrontmatterBlocks.isDelimiter(line = it) }?.let {
-                        frontmatterOf(
-                            source = source,
-                            lines = readAhead
-                        )
+                        frontmatterOf(source = source, lines = readAhead)
                     }
 
                     val start =
@@ -68,11 +65,7 @@ class OkioNoteMetadataReader(
 
                     val properties = yaml?.let { propertiesOf(yaml = it) }.orEmpty()
 
-                    metadata.copy(
-                        textTags = textTags,
-                        properties = properties,
-                        tasks = tasks.tasks
-                    )
+                    metadata.copy(textTags = textTags, properties = properties, tasks = tasks.tasks)
                 }
         } catch (_: IOException) {
             null
@@ -92,10 +85,7 @@ class OkioNoteMetadataReader(
     }
 
     /** The frontmatter after its opening `---`, or null when it is not closed in time. */
-    private fun frontmatterOf(
-        source: BufferedSource,
-        lines: MutableList<String>
-    ): String? {
+    private fun frontmatterOf(source: BufferedSource, lines: MutableList<String>): String? {
         var length = 0
 
         while (length <= MAX_FRONTMATTER_CHARACTERS) {
@@ -149,9 +139,7 @@ class OkioNoteMetadataReader(
         var read = 0
 
         return generateSequence {
-            source.takeIf {
-                read < MAX_TEXT_CHARACTERS
-            }?.let { lineOf(source = it) }
+            source.takeIf { read < MAX_TEXT_CHARACTERS }?.let { lineOf(source = it) }
         }
             .onEach { read += it.length + 1 }
     }

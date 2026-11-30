@@ -10,10 +10,7 @@ import kotlin.test.assertTrue
 class CardsPartsTest {
     private val sections = NoteSections(outlineFinder = OutlineFinder())
 
-    private fun partsOf(
-        text: String,
-        max: Int
-    ): List<String> = CardsParts.of(
+    private fun partsOf(text: String, max: Int): List<String> = CardsParts.of(
         text = text,
         sections = sections.of(body = text),
         max = max
@@ -25,10 +22,7 @@ class CardsPartsTest {
 
         assertEquals(
             expected = listOf(text),
-            actual = partsOf(
-                text = text,
-                max = 100
-            )
+            actual = partsOf(text = text, max = 100)
         )
     }
 
@@ -47,19 +41,13 @@ class CardsPartsTest {
             expected = listOf("## One", "## Three", "ddddd"),
             actual = parts.map {
                 it.take(
-                    n = it.indexOfFirst { char ->
-                        char == '\n'
-                    }.takeIf { i ->
-                        i > 0
-                    } ?: 5
+                    n = it.indexOfFirst { char -> char == '\n' }.takeIf { i -> i > 0 } ?: 5
                 )
             }
         )
 
         assertTrue(
-            actual = parts.all {
-                it.length <= 80
-            }
+            actual = parts.all { it.length <= 80 }
         )
 
         assertTrue(actual = "## Two" in parts.first())

@@ -113,18 +113,13 @@ internal fun EditorWindow(
             OnlyNewLines
                 .then(next = KeepInWindow { page.fieldRange })
                 .then(
-                    next = CellInput {
-                        page.cell != null
-                    }
+                    next = CellInput { page.cell != null }
                 )
         },
         modifier = modifier
             .fillMaxWidth()
             .onPlaced { page.fieldPlace = it }
-            .wholeNote(
-                buffer = page.buffer,
-                label = label
-            )
+            .wholeNote(buffer = page.buffer, label = label)
             .focusRequester(focusRequester = page.focusRequester)
             .onPreviewKeyEvent(onPreviewKeyEvent = keys::onKey)
             .onFocusChanged {
@@ -132,19 +127,13 @@ internal fun EditorWindow(
                 page.hasFocus = it.isFocused
             },
         // Ligatures would turn what is typed into other glyphs (`->` into an arrow): the editor shows the characters.
-        textStyle = MaterialTheme
-            .typography
-            .bodyLarge
-            .copy(
-                color = MaterialTheme.colorScheme.onSurface,
-                fontFeatureSettings = NO_LIGATURES
-            ),
+        textStyle = MaterialTheme.typography.bodyLarge.copy(
+            color = MaterialTheme.colorScheme.onSurface,
+            fontFeatureSettings = NO_LIGATURES
+        ),
         cursorBrush = SolidColor(value = MaterialTheme.colorScheme.primary),
         onTextLayout = { getResult -> page.layout = getResult },
-        outputTransformation = rememberHighlighting(
-            page = page,
-            find = find
-        ),
+        outputTransformation = rememberHighlighting(page = page, find = find),
         decorator = remember(page, onIntent) {
             decoratorOf(
                 layout = page::currentLayout,
@@ -168,13 +157,7 @@ internal fun WindowEmbeds(
     val shown = page.items.shown
 
     ReadingView(
-        text = page
-            .buffer
-            .text
-            .substring(
-                startIndex = shown.min,
-                endIndex = shown.max
-            ),
+        text = page.buffer.text.substring(startIndex = shown.min, endIndex = shown.max),
         attachments = attachments,
         onIntent = onIntent,
         modifier = Modifier.padding(top = NotekeaDimensions.SpacingM),
@@ -189,10 +172,7 @@ internal fun WindowEmbeds(
  * only the window the field shows, whose text and offsets change as the cursor moves between blocks. A text set
  * through it replaces the whole note.
  */
-private fun Modifier.wholeNote(
-    buffer: TextFieldState,
-    label: String
-): Modifier = semantics {
+private fun Modifier.wholeNote(buffer: TextFieldState, label: String): Modifier = semantics {
     contentDescription = label
     editableText = AnnotatedString(text = buffer.text.toString())
     textSelectionRange = buffer.selection
@@ -202,14 +182,8 @@ private fun Modifier.wholeNote(
 
         buffer.edit {
             selection = TextRange(
-                start = start.coerceIn(
-                    minimumValue = 0,
-                    maximumValue = length
-                ),
-                end = end.coerceIn(
-                    minimumValue = 0,
-                    maximumValue = length
-                )
+                start = start.coerceIn(minimumValue = 0, maximumValue = length),
+                end = end.coerceIn(minimumValue = 0, maximumValue = length)
             )
         }
 
@@ -221,10 +195,7 @@ private fun Modifier.wholeNote(
             replace(
                 start = 0,
                 end = length,
-                text = text.text.replace(
-                    oldValue = WINDOWS_NEW_LINE,
-                    newValue = NEW_LINE
-                )
+                text = text.text.replace(oldValue = WINDOWS_NEW_LINE, newValue = NEW_LINE)
             )
         }
 
@@ -257,14 +228,8 @@ private fun PlaceClick(page: EditorPageState) {
 
     LaunchedEffect(page, waiting) {
         if (waiting == null) return@LaunchedEffect
-
         val layout = snapshotFlow { page.currentLayout() }.filterNotNull().first()
-
-        page.place(
-            waiting = waiting,
-            layout = layout
-        )
-
+        page.place(waiting = waiting, layout = layout)
         page.focusRequester.requestFocus()
     }
 }
@@ -288,14 +253,7 @@ private fun EditorWindowPreview() {
 @Composable
 private fun WindowEmbedsPreview() {
     val page = rememberPreviewPage()
-
-    NotekeaPreviewThemes {
-        WindowEmbeds(
-            page = page,
-            attachments = emptyList(),
-            onIntent = {}
-        )
-    }
+    NotekeaPreviewThemes { WindowEmbeds(page = page, attachments = emptyList(), onIntent = {}) }
 }
 
 @Composable

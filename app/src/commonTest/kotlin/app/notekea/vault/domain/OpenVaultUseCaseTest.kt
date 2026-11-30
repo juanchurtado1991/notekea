@@ -23,10 +23,7 @@ class OpenVaultUseCaseTest {
 
             assertEquals(
                 expected = listOf(VaultFixture.NOTES, VaultFixture.WORK),
-                actual = fixture
-                    .store
-                    .recentVaults
-                    .map { it.path }
+                actual = fixture.store.recentVaults.map { it.path }
             )
         }
 
@@ -44,10 +41,7 @@ class OpenVaultUseCaseTest {
 
         assertEquals(
             expected = listOf(VaultFixture.NOTES, VaultFixture.WORK),
-            actual = fixture
-                .store
-                .recentVaults
-                .map { it.path }
+            actual = fixture.store.recentVaults.map { it.path }
         )
     }
 
@@ -67,11 +61,7 @@ class OpenVaultUseCaseTest {
 
         assertEquals(
             expected = VaultFixture.NOTES,
-            actual = fixture
-                .store
-                .recentVaults
-                .first()
-                .path
+            actual = fixture.store.recentVaults.first().path
         )
     }
 
@@ -86,18 +76,12 @@ class OpenVaultUseCaseTest {
             actual = outcome
         )
 
-        assertEquals(
-            expected = emptyList(),
-            actual = fixture.store.recentVaults
-        )
+        assertEquals(expected = emptyList(), actual = fixture.store.recentVaults)
     }
 
     @Test
     fun `an unreadable folder fails with a permission error`() = runTest {
-        fixture.addFolder(
-            path = VaultFixture.NOTES,
-            access = FolderAccess.NOT_READABLE
-        )
+        fixture.addFolder(path = VaultFixture.NOTES, access = FolderAccess.NOT_READABLE)
 
         assertEquals(
             expected = Outcome.Failure(

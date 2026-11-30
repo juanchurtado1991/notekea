@@ -62,30 +62,19 @@ internal fun FollowWorkspace(
         tree.onIntent(intent = VaultTreeIntent.OnSidebarToggle)
     }
 
-    DailyNoteShortcuts(
-        platformConventions = conventions,
-        onIntent = tree::onIntent
-    )
+    DailyNoteShortcuts(platformConventions = conventions, onIntent = tree::onIntent)
 
     WindowShortcut(shortcut = conventions.bookmarkShortcut) {
-        val active = workspace
-            .state
-            .value
-            .workspace
-            .activePath
-            ?.takeIf {
-                it !in Workspace.TOOL_TABS
-            }
+        val active = workspace.state.value.workspace.activePath?.takeIf {
+            it !in Workspace.TOOL_TABS
+        }
 
         val path = active ?: tree.state.value.selectedPath
 
         path?.let { tree.onIntent(intent = BookmarkIntent.OnToggle(path = it)) }
     }
 
-    QuickSwitcherShortcuts(
-        platformConventions = conventions,
-        onIntent = viewModels.onSwitcher
-    )
+    QuickSwitcherShortcuts(platformConventions = conventions, onIntent = viewModels.onSwitcher)
 
     WorkspaceShortcuts(
         platformConventions = conventions,
@@ -93,21 +82,24 @@ internal fun FollowWorkspace(
         onSidePanelToggle = { sidePanel.onIntent(intent = EditorIntent.OnSidePanelToggle) }
     )
 
-    FollowTree(
-        state = state,
-        viewModels = viewModels
-    )
+    FollowTree(state = state, viewModels = viewModels)
 
     LaunchedEffect(workspace) {
         workspace.effects.collect { effect ->
             when (effect) {
-                WorkspaceEffect.FocusOutline -> sidePanel.focusOutline()
+                WorkspaceEffect.FocusOutline -> {
+                    sidePanel.focusOutline()
+                }
 
-                WorkspaceEffect.FocusChat -> sidePanel.focusChat()
+                WorkspaceEffect.FocusChat -> {
+                    sidePanel.focusChat()
+                }
 
-                WorkspaceEffect.UnexpectedError -> viewModels.tree.onIntent(
-                    intent = VaultTreeIntent.OnUnexpectedError
-                )
+                WorkspaceEffect.UnexpectedError -> {
+                    viewModels.tree.onIntent(
+                        intent = VaultTreeIntent.OnUnexpectedError
+                    )
+                }
             }
         }
     }
@@ -119,10 +111,7 @@ internal fun FollowWorkspace(
  * active tab's file. The second pane's editor closes its note when the panes merge.
  */
 @Composable
-private fun FollowTree(
-    state: VaultTreeState,
-    viewModels: WorkspaceViewModels
-) {
+private fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) {
     val viewModel = viewModels.tree
     val workspaceViewModel = viewModels.workspace
     val editors = viewModels.editors
@@ -130,10 +119,7 @@ private fun FollowTree(
 
     LaunchedEffect(viewModel, workspaceViewModel) {
         viewModel.effects.collect { effect ->
-            followTreeEffect(
-                effect = effect,
-                viewModels = viewModels
-            )
+            followTreeEffect(effect = effect, viewModels = viewModels)
         }
     }
 
@@ -169,10 +155,7 @@ private fun FollowTree(
 }
 
 /** What the tree did that the tabs, the editors and the template picker follow. */
-private fun followTreeEffect(
-    effect: VaultTreeEffect,
-    viewModels: WorkspaceViewModels
-) {
+private fun followTreeEffect(effect: VaultTreeEffect, viewModels: WorkspaceViewModels) {
     val workspace = viewModels.workspace
 
     when (effect) {
@@ -185,24 +168,20 @@ private fun followTreeEffect(
             )
         }
 
-        is VaultTreeEffect.EntryDeleted -> workspace.onIntent(
-            intent = WorkspaceIntent.OnDeleted(path = effect.path)
-        )
+        is VaultTreeEffect.EntryDeleted -> {
+            workspace.onIntent(
+                intent = WorkspaceIntent.OnDeleted(path = effect.path)
+            )
+        }
 
         is VaultTreeEffect.EntryRenamed -> {
             workspace.onIntent(
-                intent = WorkspaceIntent.OnRenamed(
-                    from = effect.from,
-                    to = effect.to
-                )
+                intent = WorkspaceIntent.OnRenamed(from = effect.from, to = effect.to)
             )
 
             // The graph follows its note to its new name rather than losing its center (the bug hunt, G6).
             viewModels.graph.onIntent(
-                intent = GraphIntent.OnRenamed(
-                    from = effect.from,
-                    to = effect.to
-                )
+                intent = GraphIntent.OnRenamed(from = effect.from, to = effect.to)
             )
 
             viewModels.editors.forEach { editor ->
@@ -211,32 +190,33 @@ private fun followTreeEffect(
                 if (open.isWithin(folder = effect.from)) {
                     editor.onIntent(
                         EditorIntent.OnNoteMoved(
-                            path = open.rebased(
-                                from = effect.from,
-                                to = effect.to
-                            )
+                            path = open.rebased(from = effect.from, to = effect.to)
                         )
                     )
                 }
             }
         }
 
-        is VaultTreeEffect.LinksRewritten -> viewModels.editors.forEach { editor ->
-            val open = editor.state.value.notePath ?: return@forEach
+        is VaultTreeEffect.LinksRewritten -> {
+            viewModels.editors.forEach { editor ->
+                val open = editor.state.value.notePath ?: return@forEach
 
-            if (open in effect.notes) {
-                editor.onIntent(
-                    EditorIntent.OnNoteRewritten(
-                        path = open,
-                        original = effect.originals[open]
+                if (open in effect.notes) {
+                    editor.onIntent(
+                        EditorIntent.OnNoteRewritten(
+                            path = open,
+                            original = effect.originals[open]
+                        )
                     )
-                )
+                }
             }
         }
 
-        is VaultTreeEffect.ChooseTemplate -> viewModels.onTemplatePicker(
-            TemplatePickerIntent.OnOpen(target = TemplateTarget.NewNote(folder = effect.folder))
-        )
+        is VaultTreeEffect.ChooseTemplate -> {
+            viewModels.onTemplatePicker(
+                TemplatePickerIntent.OnOpen(target = TemplateTarget.NewNote(folder = effect.folder))
+            )
+        }
     }
 }
 
@@ -289,10 +269,7 @@ internal fun followSwitcherEffect(
             val intent = if (passage == null) {
                 EditorIntent.OnFocusRequest(path = effect.path)
             } else {
-                EditorIntent.OnRevealRequest(
-                    path = effect.path,
-                    range = passage
-                )
+                EditorIntent.OnRevealRequest(path = effect.path, range = passage)
             }
 
             editor.onIntent(intent = intent)
@@ -310,9 +287,11 @@ internal fun followSwitcherEffect(
             editors.active.onIntent(EditorIntent.OnFormat(action = link))
         }
 
-        QuickSwitcherEffect.Dismissed -> editors.active.onIntent(
-            intent = EditorIntent.OnFocusRequest()
-        )
+        QuickSwitcherEffect.Dismissed -> {
+            editors.active.onIntent(
+                intent = EditorIntent.OnFocusRequest()
+            )
+        }
     }
 }
 
@@ -373,11 +352,15 @@ internal fun FollowTagPicker(
     LaunchedEffect(tagPicker) {
         tagPicker.effects.collect { effect ->
             val intent = when (effect) {
-                is TagPickerEffect.TagChosen -> EditorIntent.OnFormat(
-                    action = FormatAction.Tag(name = effect.name)
-                )
+                is TagPickerEffect.TagChosen -> {
+                    EditorIntent.OnFormat(
+                        action = FormatAction.Tag(name = effect.name)
+                    )
+                }
 
-                TagPickerEffect.Dismissed -> EditorIntent.OnFocusRequest()
+                TagPickerEffect.Dismissed -> {
+                    EditorIntent.OnFocusRequest()
+                }
             }
 
             currentEditor.onIntent(intent = intent)
@@ -410,25 +393,31 @@ internal fun FollowTemplatePicker(
     LaunchedEffect(templatePicker, tree) {
         templatePicker.effects.collect { effect ->
             when (effect) {
-                is TemplatePickerEffect.TemplateChosen -> when (val target = effect.target) {
-                    TemplateTarget.CurrentNote -> {
-                        currentEditor.onIntent(
-                            intent = EditorIntent.OnTemplateInsert(template = effect.template)
-                        )
-                    }
+                is TemplatePickerEffect.TemplateChosen -> {
+                    when (val target = effect.target) {
+                        TemplateTarget.CurrentNote -> {
+                            currentEditor.onIntent(
+                                intent = EditorIntent.OnTemplateInsert(template = effect.template)
+                            )
+                        }
 
-                    is TemplateTarget.NewNote -> tree.onIntent(
-                        intent = VaultTreeIntent.OnNoteFromTemplate(
-                            folder = target.folder,
-                            template = effect.template,
-                            baseName = currentUntitled
-                        )
-                    )
+                        is TemplateTarget.NewNote -> {
+                            tree.onIntent(
+                                intent = VaultTreeIntent.OnNoteFromTemplate(
+                                    folder = target.folder,
+                                    template = effect.template,
+                                    baseName = currentUntitled
+                                )
+                            )
+                        }
+                    }
                 }
 
-                TemplatePickerEffect.Dismissed -> currentEditor.onIntent(
-                    intent = EditorIntent.OnFocusRequest()
-                )
+                TemplatePickerEffect.Dismissed -> {
+                    currentEditor.onIntent(
+                        intent = EditorIntent.OnFocusRequest()
+                    )
+                }
             }
         }
     }

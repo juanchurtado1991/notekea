@@ -58,65 +58,81 @@ fun AttachmentBlock(
     val problem = view.problem
 
     when {
-        problem != null -> EmbedNoticeBlock(
-            view = view,
-            problem = problem,
-            onIntent = onIntent,
-            modifier = modifier
-        )
+        problem != null -> {
+            EmbedNoticeBlock(
+                view = view,
+                problem = problem,
+                onIntent = onIntent,
+                modifier = modifier
+            )
+        }
 
-        path != null && noteText != null -> EmbeddedNote(
-            path = path,
-            target = view.embed.target,
-            text = noteText,
-            nested = view.nested,
-            onIntent = onIntent,
-            modifier = modifier
-        )
+        path != null && noteText != null -> {
+            EmbeddedNote(
+                path = path,
+                target = view.embed.target,
+                text = noteText,
+                nested = view.nested,
+                onIntent = onIntent,
+                modifier = modifier
+            )
+        }
 
-        view.youTubeId != null -> YouTubeEmbed(
-            id = view.youTubeId,
-            title = view.embed.label,
-            thumbnail = view.image,
-            modifier = modifier
-        )
+        view.youTubeId != null -> {
+            YouTubeEmbed(
+                id = view.youTubeId,
+                title = view.embed.label,
+                thumbnail = view.image,
+                modifier = modifier
+            )
+        }
 
-        path != null && view.location != null -> VideoEmbed(
-            path = path,
-            thumbnail = view.image,
-            onIntent = onIntent,
-            modifier = modifier
-        )
+        path != null && view.location != null -> {
+            VideoEmbed(
+                path = path,
+                thumbnail = view.image,
+                onIntent = onIntent,
+                modifier = modifier
+            )
+        }
 
-        view.isPicture && image != null -> NotekeaAttachmentImage(
-            bitmap = image,
-            contentDescription = view.embed.label ?: view.embed.target,
-            modifier = modifier,
-            width = view.embed.width?.dp
-        )
+        view.isPicture && image != null -> {
+            NotekeaAttachmentImage(
+                bitmap = image,
+                contentDescription = view.embed.label ?: view.embed.target,
+                modifier = modifier,
+                width = view.embed.width?.dp
+            )
+        }
 
-        path != null && image != null -> NotekeaDocumentCard(
-            name = path.name,
-            hint = stringResource(resource = hintOf(path = path)),
-            page = image,
-            onOpen = { onIntent(EditorIntent.OnAttachmentOpen(path = path)) },
-            modifier = modifier
-        )
+        path != null && image != null -> {
+            NotekeaDocumentCard(
+                name = path.name,
+                hint = stringResource(resource = hintOf(path = path)),
+                page = image,
+                onOpen = { onIntent(EditorIntent.OnAttachmentOpen(path = path)) },
+                modifier = modifier
+            )
+        }
 
-        path != null -> NotekeaFileChip(
-            name = path.name,
-            hint = stringResource(resource = hintOf(path = path)),
-            onOpen = { onIntent(EditorIntent.OnAttachmentOpen(path = path)) },
-            modifier = modifier
-        )
+        path != null -> {
+            NotekeaFileChip(
+                name = path.name,
+                hint = stringResource(resource = hintOf(path = path)),
+                onOpen = { onIntent(EditorIntent.OnAttachmentOpen(path = path)) },
+                modifier = modifier
+            )
+        }
 
-        else -> NotekeaMissingFile(
-            title = stringResource(resource = Res.string.attachment_missing),
-            path = view.embed.target,
-            locateLabel = stringResource(resource = Res.string.attachment_locate),
-            onLocate = { onIntent(EditorIntent.OnAttachmentLocate(embed = view.embed)) },
-            modifier = modifier
-        )
+        else -> {
+            NotekeaMissingFile(
+                title = stringResource(resource = Res.string.attachment_missing),
+                path = view.embed.target,
+                locateLabel = stringResource(resource = Res.string.attachment_locate),
+                onLocate = { onIntent(EditorIntent.OnAttachmentLocate(embed = view.embed)) },
+                modifier = modifier
+            )
+        }
     }
 }
 
@@ -125,12 +141,7 @@ fun AttachmentBlock(
  * the browser where there is none. Showing the card never goes on the network; only a click does.
  */
 @Composable
-private fun YouTubeEmbed(
-    id: String,
-    modifier: Modifier,
-    title: String?,
-    thumbnail: ImageBitmap?
-) {
+private fun YouTubeEmbed(id: String, modifier: Modifier, title: String?, thumbnail: ImageBitmap?) {
     val player = LocalYouTubePlayer.current
     val browser = LocalUriHandler.current
     val shown = title ?: stringResource(resource = Res.string.video_youtube_untitled)
@@ -159,10 +170,7 @@ private fun VideoEmbed(
     modifier: Modifier,
     thumbnail: ImageBitmap?
 ) {
-    val format = path
-        .name
-        .substringAfterLast(delimiter = '.')
-        .uppercase()
+    val format = path.name.substringAfterLast(delimiter = '.').uppercase()
 
     NotekeaVideoCard(
         title = path.name.substringBeforeLast(delimiter = '.'),
@@ -198,13 +206,7 @@ private fun EmbeddedNote(
         openHint = stringResource(resource = Res.string.embedded_note_open),
         onOpen = { onIntent(EditorIntent.OnLinkClick(link = noteLinkOf(path = path))) },
         modifier = modifier
-    ) {
-        ReadingView(
-            text = text,
-            attachments = nested,
-            onIntent = onIntent
-        )
-    }
+    ) { ReadingView(text = text, attachments = nested, onIntent = onIntent) }
 }
 
 // What a click on a file's chip does: a tab of Notekea for the files it shows, the file's app for the others.
@@ -242,11 +244,7 @@ private fun AttachmentBlockPreview() {
             )
 
             AttachmentBlock(
-                view = AttachmentView(
-                    embed = embed,
-                    kind = AttachmentKind.OTHER,
-                    path = null
-                ),
+                view = AttachmentView(embed = embed, kind = AttachmentKind.OTHER, path = null),
                 onIntent = {
                 }
             )

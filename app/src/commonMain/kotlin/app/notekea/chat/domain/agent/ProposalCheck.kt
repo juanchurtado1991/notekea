@@ -53,9 +53,7 @@ class ProposalCheck(
 
         // Cards asked of several notes ("study cards of WordPress"): a note that backs none is left out, and the turn
         // stops only when none backs any.
-        val isOfSeveral = checked.count {
-            it.kind == ActionKind.MAKE_CARDS
-        } > 1
+        val isOfSeveral = checked.count { it.kind == ActionKind.MAKE_CARDS } > 1
 
         val composed = mutableListOf<ActionStep>()
 
@@ -80,9 +78,6 @@ class ProposalCheck(
         val isNoneBacked = isOfSeveral && composed.isEmpty()
         if (isNoneBacked) return AgentStep.Stopped(problem = ActionProblem.NoCards)
 
-        return AgentStep.Proposed(
-            steps = composed,
-            summary = summary
-        )
+        return AgentStep.Proposed(steps = composed, summary = summary)
     }
 }
