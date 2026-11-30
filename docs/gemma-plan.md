@@ -709,3 +709,15 @@ E4B 353 of 435 (81.15 %), 12B 382 of 435 (87.82 %; questions 94.7 %, changes 94.
 sealed gap is about two or three points of tuning on seed 10 and two of exams harder than the pool. The way on: tune on
 rotating unsealed seeds, keep a change only when it holds across them, check each batch on a seed not used to find
 it, aim above the target with margin, and run the sealed exams once more at the end.
+
+On seeds 11 to 13 (12B on seeds 10 to 13, E4B on 11 and E2B on 10 as guards), kept: a new thing told by its names
+alone (`55ed6e90`); dated records none marked left open, scored by the task's words, then its dates (`867926c8`,
+`5e910c9c`); no read held for a choice with no blank (`87052d25`); notes a name names first (`6ed42b7b`); entries that
+write the task's code first, hyphenated words whole (`2ac0e82a`); a property the note has, named by the task, a change
+to the note (`b0bd4d29`); a query that finds nothing says which properties the notes of its folder or tag have
+(`b0c7ecfd`). On `b0c7ecfd`: 12B seeds 10 to 13 91.12, 89.89, 88.84, 88.05 %; E4B seed 11 81.15 %; E2B seed 10
+68.34 %.
+
+Tried and reverted there: the lines a change could equally be about, found by the code (`7f038315`, 9 lost and none
+won: it asked of "19 Nov", "cuota 2" and the pending session); each note listed with its properties' values
+(`f755ae64`, seed 13 3 won and 5 lost, 87.59 %: tasks that tag every note of a kind moved both ways).
