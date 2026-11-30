@@ -9,7 +9,7 @@ import app.notekea.core.llm.domain.ReplyText
 
 /**
  * The study cards' judge (the developer's rules of 2026-11-26): a card passes when it asks what one would want to
- * remember, cannot be guessed, is no sentence with a gap, has one right answer and is understood without the note;
+ * remember, cannot be guessed, is no sentence with a gap, has one right answer and names what it asks about;
  * and which sentences of a note are worth a card at all, for the cover.
  */
 internal class CardsJudge(private val engine: LlmEngine) {
@@ -87,7 +87,7 @@ internal class CardsJudge(private val engine: LlmEngine) {
             "guessable" to "no",
             "gap" to "no",
             "one_answer" to "yes",
-            "standalone" to "yes"
+            "names_subject" to "yes"
         )
 
         val CARD_SCHEMA = "{\"type\":\"object\",\"properties\":{" +
@@ -100,8 +100,10 @@ internal class CardsJudge(private val engine: LlmEngine) {
                 "(a fact, a figure, a name, a date, a definition, a rule), not a filler detail.\n- guessable: it can " +
                 "be answered without having learned it: a yes or no question, the answer written in the question, " +
                 "or only one sensible answer.\n- gap: it is the sentence copied with a word left out.\n" +
-                "- one_answer: it has one right answer, the card's.\n- standalone: it is understood without seeing " +
-                "the note (\"how much does it cost?\" is not; \"how much is the gas order?\" is)."
+                "- one_answer: it has one right answer, the card's.\n- names_subject: the question names what it " +
+                "asks about, the person, place, thing or event, so someone who never saw the note knows what it " +
+                "is (\"what is the rent?\" does not; \"what is the rent of the flat at Toledo 14?\" does). A " +
+                "question that names its subject passes even if it is short."
 
         const val WORTH =
             "You read the sentences of someone's note (S1, S2…). Say yes for a sentence worth a study flashcard: it " +
