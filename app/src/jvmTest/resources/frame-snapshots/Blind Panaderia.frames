@@ -1,0 +1,505 @@
+vault	Blind Panaderia
+note	Clientes/Colegio Nuevo Horizonte.md
+note	Clientes/Facturas noviembre.md
+note	Clientes/Hostal Los Tunales.md
+note	Clientes/Julio Quispe.md
+note	Clientes/Marleny Quispe.md
+note	Clientes/Pendientes.md
+note	Equipos/Agenda técnica.md
+note	Equipos/Amasadora.md
+note	Equipos/Cámara de frío.md
+note	Equipos/Horno rotativo.md
+note	Home.md
+note	Pedidos/Historial octubre.md
+note	Pedidos/Pedido harina noviembre.md
+note	Pedidos/Pendientes.md
+note	Pedidos/Presupuesto.md
+note	Pedidos/Proveedores.md
+note	Personal/Edith Mamani.md
+note	Personal/Luis Apaza.md
+note	Personal/Luis Condori.md
+note	Personal/Planilla octubre.md
+note	Personal/Presupuesto.md
+note	Personal/Reglamento interno.md
+note	Personal/Rocío Ccama.md
+note	Personal/Turnos noviembre.md
+note	Produccion/2026-11-09.md
+note	Produccion/2026-11-10.md
+note	Produccion/2026-11-11.md
+note	Produccion/Plan de campaña navideña.md
+note	Produccion/Rutas de reparto.md
+note	Recetas/Pan de tres puntas.md
+note	Recetas/Pan de yema.md
+note	Recetas/Pan francés.md
+note	Recetas/Panetón.md
+note	Recetas/Pastel de manzana.md
+task	cuánto me deben en total por las facturas de noviembre?
+change	false
+today	2026-11-11
+found	Clientes/Julio Quispe.md
+found	Clientes/Facturas noviembre.md
+found	Pedidos/Presupuesto.md
+reply	45d9e5bd40144be94c37032d	{\n  "count": "every",\n  "words": "las facturas de noviembre",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	cuánto me debe Marleny Quispe?
+change	false
+today	2026-11-11
+found	Clientes/Marleny Quispe.md
+found	Clientes/Facturas noviembre.md
+found	Produccion/Plan de campaña navideña.md
+found	Clientes/Pendientes.md
+reply	cf1dcd42d64cb7a07f86264a	{\n  "count": "one",\n  "words": "Marleny Quispe",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Clientes/Marleny Quispe.md
+end
+task	cuánto ya me pagaron de las facturas de este mes?
+change	false
+today	2026-11-11
+found	Clientes/Facturas noviembre.md
+found	Pedidos/Historial octubre.md
+found	Home.md
+reply	f96278538dbf96df7829f671	{\n  "count": "every",\n  "words": "las facturas de este mes",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	a qué hora le dejamos el pan a Marleny?
+change	false
+today	2026-11-11
+found	Clientes/Marleny Quispe.md
+found	Personal/Reglamento interno.md
+found	Equipos/Horno rotativo.md
+found	Produccion/Plan de campaña navideña.md
+found	Recetas/Panetón.md
+reply	55b1833a9328edfec8955331	{\n  "pick": "N1"\n}
+reply	a9fe739fe50e45a3884c7f09	{\n  "count": "one",\n  "words": "Marleny",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Clientes/Marleny Quispe.md
+end
+task	a cuánto está ahora el saco de harina?
+change	false
+today	2026-11-11
+found	Pedidos/Pedido harina noviembre.md
+found	Pedidos/Proveedores.md
+found	Recetas/Pan francés.md
+found	Pedidos/Historial octubre.md
+found	Pedidos/Pendientes.md
+reply	98268c76d16f24afcb8b924d	{\n  "count": "one",\n  "words": "el saco de harina",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Pedidos/Pedido harina noviembre.md
+end
+task	cuánto sumaron los pedidos de octubre, descontando la devolución?
+change	false
+today	2026-11-11
+found	Pedidos/Historial octubre.md
+found	Pedidos/Pedido harina noviembre.md
+found	Pedidos/Pendientes.md
+found	Home.md
+reply	d3a6c87f7bfa55b58d1297ef	{\n  "count": "every",\n  "words": "los pedidos de octubre",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	cuántos días van desde el último mantenimiento del horno?
+change	false
+today	2026-11-11
+found	Equipos/Amasadora.md
+found	Personal/Reglamento interno.md
+found	Equipos/Horno rotativo.md
+reply	760a20092d6d4b8c7b6b8019	{\n  "pick": "not said"\n}
+reply	d75984eaa5f7a66b4d0b2b52	{\n  "count": "one",\n  "words": "el último mantenimiento del horno",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	cuántos días faltan para que vengan a ver la cámara de frío?
+change	false
+today	2026-11-11
+found	Personal/Reglamento interno.md
+found	Equipos/Cámara de frío.md
+found	Equipos/Agenda técnica.md
+found	Home.md
+reply	c58c57cd5ceb3553bba9ba56	{\n  "count": "one",\n  "words": "la cámara de frío",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Equipos/Cámara de frío.md
+end
+task	a cuánto vendo el panetón al por mayor?
+change	false
+today	2026-11-11
+found	Recetas/Panetón.md
+found	Produccion/Plan de campaña navideña.md
+found	Pedidos/Pedido harina noviembre.md
+found	Recetas/Pan francés.md
+reply	4361077a2099e4eae7b82027	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
+decision	NONE by NONE: 
+end
+task	a qué temperatura se hornea el panetón?
+change	false
+today	2026-11-11
+found	Recetas/Panetón.md
+found	Recetas/Pan de yema.md
+found	Recetas/Pan francés.md
+found	Equipos/Horno rotativo.md
+found	Recetas/Pan de tres puntas.md
+reply	91f37b38b26001aaa60ba0c8	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	cuánto le voy a cobrar a Marleny por sus panetones de navidad?
+change	false
+today	2026-11-11
+found	Clientes/Marleny Quispe.md
+found	Produccion/Plan de campaña navideña.md
+found	Recetas/Panetón.md
+found	Clientes/Pendientes.md
+found	Clientes/Hostal Los Tunales.md
+reply	1e5d5aae1a70ac279589721f	{\n  "pick": "N1"\n}
+reply	5869796e46bbf013c841cdef	{\n  "count": "one",\n  "words": "Marleny",\n  "which": "por sus panetones de navidad",\n  "thing": "item"\n}
+decision	ONE by PICK: Clientes/Marleny Quispe.md
+end
+task	con cuánta anticipación me tienen que pedir vacaciones?
+change	false
+today	2026-11-11
+found	Personal/Reglamento interno.md
+found	Clientes/Colegio Nuevo Horizonte.md
+found	Pedidos/Pedido harina noviembre.md
+found	Produccion/Plan de campaña navideña.md
+reply	764369ad732497bebf591515	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	cuánto fue la planilla de octubre sin contar el bono?
+change	false
+today	2026-11-11
+found	Personal/Planilla octubre.md
+found	Personal/Reglamento interno.md
+found	Personal/Presupuesto.md
+found	Pedidos/Historial octubre.md
+reply	5a34b35901f14062b4a45206	{\n  "count": "one",\n  "words": "la planilla de octubre",\n  "which": "sin contar el bono",\n  "thing": "item"\n}
+decision	ONE by NAMES: Personal/Planilla octubre.md
+end
+task	cuántos panes franceses hicimos entre el lunes 9 y el martes 10?
+change	false
+today	2026-11-11
+found	Produccion/2026-11-09.md
+found	Produccion/2026-11-10.md
+found	Recetas/Pan francés.md
+found	Clientes/Hostal Los Tunales.md
+found	Clientes/Julio Quispe.md
+reply	734db7b05bd76029768e6fb0	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	promedio diario de pan de tres puntas producido del 9 al 11 de noviembre?
+change	false
+today	2026-11-11
+found	Produccion/2026-11-09.md
+found	Produccion/2026-11-10.md
+found	Produccion/2026-11-11.md
+found	Clientes/Julio Quispe.md
+found	Equipos/Horno rotativo.md
+reply	6cc4dff7a8a7001d3411a4d5	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	cuál es el RUC de Marleny Quispe?
+change	false
+today	2026-11-11
+found	Clientes/Julio Quispe.md
+found	Clientes/Marleny Quispe.md
+found	Clientes/Facturas noviembre.md
+found	Produccion/Plan de campaña navideña.md
+reply	41a770bc2d4e30616670cd6c	{\n  "count": "one",\n  "words": "Marleny Quispe",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Clientes/Marleny Quispe.md
+end
+task	cuánto me costó el arreglo de la amasadora?
+change	false
+today	2026-11-11
+found	Equipos/Amasadora.md
+found	Recetas/Panetón.md
+found	Recetas/Pan francés.md
+found	Personal/Reglamento interno.md
+reply	0f5706945258013c50a67527	{\n  "count": "one",\n  "words": "el arreglo de la amasadora",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Equipos/Amasadora.md
+end
+task	cuándo es el cumpleaños de Luis Apaza?
+change	false
+today	2026-11-11
+found	Personal/Turnos noviembre.md
+found	Produccion/Rutas de reparto.md
+found	Personal/Luis Apaza.md
+found	Personal/Planilla octubre.md
+reply	9d7397355ba9905fd6ae4a48	{\n  "count": "one",\n  "words": "Luis Apaza",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Personal/Luis Apaza.md
+end
+task	agrega una tarea en la nota de Julio Quispe: recoger las 12 jabas el viernes
+change	true
+today	2026-11-11
+found	Clientes/Julio Quispe.md
+found	Clientes/Pendientes.md
+found	Clientes/Facturas noviembre.md
+found	Produccion/Plan de campaña navideña.md
+found	Produccion/Rutas de reparto.md
+reply	5b2525080ac8fdfe6428b22c	{\n  "pick": "N1"\n}
+reply	d0f257fd45cf87d4fcc24a8b	{\n  "count": "one",\n  "words": "la nota de Julio Quispe",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by PICK: Clientes/Julio Quispe.md
+end
+task	ponle status inactivo al Colegio Nuevo Horizonte
+change	true
+today	2026-11-11
+found	Clientes/Colegio Nuevo Horizonte.md
+found	Clientes/Facturas noviembre.md
+found	Produccion/2026-11-11.md
+found	Produccion/Plan de campaña navideña.md
+reply	1500d8b5d11b250a6bbb795d	{\n  "count": "one",\n  "words": "Colegio Nuevo Horizonte",\n  "which": "",\n  "thing": "item"\n}
+reply	1b8007ba23338c6058554204	{\n  "pick": "N1"\n}
+reply	60b4c2190b28dca0c22406ad	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
+decision	ONE by PICK: Clientes/Colegio Nuevo Horizonte.md
+end
+task	ponle el tag #moroso a todos los clientes que tienen factura pendiente
+change	true
+today	2026-11-11
+found	Clientes/Pendientes.md
+found	Clientes/Facturas noviembre.md
+found	Pedidos/Pendientes.md
+reply	07d001c18abbf037c49ae737	{\n  "count": "every",\n  "words": "los clientes que tienen factura pendiente",\n  "which": "",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	anota en la producción de hoy que se malogró la selladora a las 10
+change	true
+today	2026-11-11
+found	Personal/Reglamento interno.md
+found	Produccion/2026-11-11.md
+found	Produccion/2026-11-10.md
+found	Produccion/2026-11-09.md
+reply	56182ab008562213e54584e9	{\n  "count": "one",\n  "words": "la producción de hoy",\n  "which": "",\n  "thing": "new"\n}
+reply	7627319f4376aa13c99e6498	{\n  "pick": "N3"\n}
+decision	ONE by PICK: Produccion/2026-11-11.md
+end
+task	hazme una nota Cobranza con lo que me debe cada cliente y sus días de crédito
+change	true
+today	2026-11-11
+found	Pedidos/Historial octubre.md
+found	Clientes/Julio Quispe.md
+found	Clientes/Facturas noviembre.md
+found	Clientes/Pendientes.md
+found	Personal/Reglamento interno.md
+reply	d5989458a83fd78348035d3b	{\n  "count": "every",\n  "words": "cada cliente",\n  "which": "",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	mueve la receta del panetón a una carpeta nueva Campaña Navidad
+change	true
+today	2026-11-11
+found	Produccion/Plan de campaña navideña.md
+found	Recetas/Panetón.md
+reply	45b644f002a97b5fb7ca5e69	{\n  "count": "one",\n  "words": "la receta del panetón",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Recetas/Panetón.md
+end
+task	renombra Agenda técnica a Visitas técnicas
+change	true
+today	2026-11-11
+found	Equipos/Horno rotativo.md
+found	Equipos/Agenda técnica.md
+found	Home.md
+found	Equipos/Cámara de frío.md
+reply	4263fa066b5812fcee791ab5	{\n  "count": "one",\n  "words": "Agenda técnica",\n  "which": "",\n  "thing": "note"\n}
+reply	84f895dd19fb9782dfa1bbb1	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Equipos/Agenda técnica.md
+end
+task	ya llegó la levadura, marca el P-121 como recibido
+change	true
+today	2026-11-11
+found	Pedidos/Pendientes.md
+found	Produccion/2026-11-10.md
+found	Pedidos/Historial octubre.md
+found	Pedidos/Pedido harina noviembre.md
+found	Pedidos/Proveedores.md
+reply	5b5a744e1f6deaa4fae75ffe	{\n  "pick": "N1"\n}
+reply	6eb4c421d1cb9309fc3854ac	{\n  "count": "one",\n  "words": "P-121",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Pedidos/Pendientes.md ; Clientes/Pendientes.md
+end
+task	la cita de la cámara de frío cámbiala a las 11:30
+change	true
+today	2026-11-11
+found	Equipos/Agenda técnica.md
+found	Equipos/Cámara de frío.md
+found	Personal/Reglamento interno.md
+found	Home.md
+reply	2a052aff52418da459ef445d	{\n  "pick": "N2"\n}
+reply	4f2c3b8e73dfb94f7a04a7e6	{\n  "count": "one",\n  "words": "la cita de la cámara de frío",\n  "which": "",\n  "thing": "item"\n}
+reply	82189a6bbcbac19c719425e3	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
+decision	ONE by ENTRY: Equipos/Agenda técnica.md { - 2026-11-20 10:00 — [[Cámara de frío]] — Nélida Vargas (FríoSur) — recarga de gas refrigerante }
+end
+task	a Luis Condori agrégale la tarea renovar carnet de sanidad antes del 30
+change	true
+today	2026-11-11
+found	Personal/Luis Condori.md
+found	Personal/Reglamento interno.md
+found	Personal/Presupuesto.md
+found	Personal/Planilla octubre.md
+reply	d2b66abbc081f03065a4ddc1	{\n  "count": "one",\n  "words": "Luis Condori",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Personal/Luis Condori.md
+end
+task	ponle rating 5 a la receta de pan de tres puntas
+change	true
+today	2026-11-11
+found	Recetas/Pan de tres puntas.md
+found	Recetas/Pan francés.md
+found	Produccion/2026-11-10.md
+found	Equipos/Horno rotativo.md
+reply	25fda6fffb099fc0c8aada1e	{\n  "count": "one",\n  "words": "la receta de pan de tres puntas",\n  "which": "",\n  "thing": "item"\n}
+reply	fd51a1e5ab8b1f950cfa7924	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
+decision	ONE by NAMES: Recetas/Pan de tres puntas.md
+end
+task	enlaza la nota de Marleny Quispe con Rutas de reparto
+change	true
+today	2026-11-11
+found	Clientes/Facturas noviembre.md
+found	Produccion/Rutas de reparto.md
+found	Clientes/Marleny Quispe.md
+found	Clientes/Pendientes.md
+reply	dba8182f61fd6c194c1779ad	{\n  "count": "several",\n  "words": "la nota de Marleny Quispe, Rutas de reparto",\n  "which": "",\n  "thing": "note"\n}
+reply	fce440accc4f66f03e74fa82	{\n  "picks": [\n    "N2",\n    "N3"\n  ]\n}
+decision	SEVERAL by NONE: Clientes/Marleny Quispe.md ; Produccion/Rutas de reparto.md
+end
+task	ya pagaron la factura pendiente de Quispe, márcala como pagada
+change	true
+today	2026-11-11
+found	Clientes/Facturas noviembre.md
+found	Clientes/Julio Quispe.md
+found	Clientes/Pendientes.md
+found	Home.md
+reply	1267596e65073eebb637154c	{\n  "count": "one",\n  "words": "la factura pendiente de Quispe",\n  "which": "",\n  "thing": "item"\n}
+reply	3f76451e31e04cb6c02af3ea	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "no"\n}
+decision	ONE by ENTRY: Clientes/Julio Quispe.md { - Paga por transferencia, a veces se atrasa una semana. }
+end
+task	cambia el turno del sábado de Luis a la tarde
+change	true
+today	2026-11-11
+found	Personal/Turnos noviembre.md
+found	Personal/Luis Condori.md
+found	Personal/Luis Apaza.md
+found	Produccion/Rutas de reparto.md
+found	Personal/Rocío Ccama.md
+reply	6268cf0069591cc451731065	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
+reply	d94e5d43f930370d2a560369	{\n  "pick": "N3"\n}
+reply	f25bfc8b70fe1cebf0e9ee43	{\n  "count": "one",\n  "words": "el turno del sábado de Luis",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Personal/Turnos noviembre.md { | Luis Condori | 3:00-11:00 | 3:00-11:00 | 3:00-11:00 | 3:00-11:00 | 3:00-11:00 | 3:00-11:00 | descanso | | | Luis Apaza | 5:30-13:30 | descanso | 5:30-13:30 | 5:30-13:30 | 5:30-13:30 | 5:30-13:30 | 6:00-12:00 | }
+end
+task	cancela el pedido de Valle Sur
+change	true
+today	2026-11-11
+found	Pedidos/Pendientes.md
+found	Pedidos/Historial octubre.md
+found	Pedidos/Proveedores.md
+found	Clientes/Facturas noviembre.md
+reply	1af24449469e066ba0af92eb	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "no"\n}
+reply	4d813bf78fe4853727e11c33	{\n  "count": "one",\n  "words": "el pedido de Valle Sur",\n  "which": "",\n  "thing": "item"\n}
+reply	8c93e4980b57c114e460a01a	{\n  "pick": "N3"\n}
+decision	ONE by ENTRY: Pedidos/Pendientes.md { | P-119 | Distribuidora Valle Sur | Mantequilla | 25 kg | 2026-11-12 | 775 | por llegar | | | P-120 | Distribuidora Valle Sur | Azúcar rubia | 10 sacos de 50 kg | 2026-11-14 | 1450 | por llegar | }
+end
+task	pasa la cita del sábado con Saúl a las 11
+change	true
+today	2026-11-11
+found	Equipos/Agenda técnica.md
+found	Personal/Turnos noviembre.md
+found	Produccion/Rutas de reparto.md
+found	Equipos/Amasadora.md
+reply	735f627ea536c518a0e6d896	{\n  "pick": "N1"\n}
+reply	8db3277108eb3c0894958bf1	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no"\n}
+reply	95d5eace19cd2be6d16e2568	{\n  "count": "one",\n  "words": "la cita del sábado con Saúl",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Equipos/Agenda técnica.md { - 2026-11-14 09:00 — [[Horno rotativo]] — Saúl Pinto (TecniHornos Arequipa) — limpieza de quemadores y revisión del gas | - 2026-11-14 15:30 — [[Amasadora]] — Saúl Pinto (TecniHornos Arequipa) — cambio de faja }
+end
+task	en Presupuesto ponle status aprobado
+change	true
+today	2026-11-11
+found	Pedidos/Presupuesto.md
+found	Personal/Presupuesto.md
+found	Personal/Planilla octubre.md
+reply	84d7aaa86dc67851bd7ca15b	{\n  "count": "one",\n  "words": "Presupuesto",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Pedidos/Presupuesto.md ; Personal/Presupuesto.md
+end
+task	agrega a Pendientes: revisar todo el lunes
+change	true
+today	2026-11-11
+found	Home.md
+found	Clientes/Pendientes.md
+found	Pedidos/Pendientes.md
+reply	e68c1df19aca4ea719ae52a0	{\n  "count": "one",\n  "words": "Pendientes",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Clientes/Pendientes.md ; Pedidos/Pendientes.md
+end
+task	a Quispe súbele el crédito a 45 días
+change	true
+today	2026-11-11
+found	Clientes/Marleny Quispe.md
+found	Clientes/Julio Quispe.md
+found	Clientes/Facturas noviembre.md
+found	Clientes/Pendientes.md
+reply	20731cdde070c825d9bf9b08	{\n  "count": "one",\n  "words": "Quispe",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Clientes/Julio Quispe.md ; Clientes/Marleny Quispe.md
+end
+task	adelanta el pedido pendiente al jueves
+change	true
+today	2026-11-11
+found	Pedidos/Pendientes.md
+found	Pedidos/Pedido harina noviembre.md
+found	Clientes/Pendientes.md
+found	Pedidos/Proveedores.md
+reply	5d737d7d1e2c86edb780eec5	{\n  "pick": "N2"\n}
+reply	cdb9cfed2081cacd7a788b0b	{\n  "count": "one",\n  "words": "el pedido pendiente",\n  "which": "",\n  "thing": "item"\n}
+reply	e381df3028b5522194ed38bb	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "yes"\n}
+decision	ONE by ENTRY: Pedidos/Historial octubre.md { - 2026-10-24 — Molinos Characato — 15 sacos de harina panadera — S/ 1680 — pendiente de pago }
+end
+task	corrige el monto de la factura del Hostal Los Tunales a 480
+change	true
+today	2026-11-11
+found	Clientes/Facturas noviembre.md
+found	Clientes/Hostal Los Tunales.md
+found	Clientes/Pendientes.md
+reply	11c7b997a1fd3a3ce159c230	{\n  "pick": "N2"\n}
+reply	679cc09eb6d88a2c5e18270b	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "yes",\n  "E8": "no",\n  "E9": "no"\n}
+reply	ce745c92fe2457ad3e48ed02	{\n  "count": "one",\n  "words": "la factura del Hostal Los Tunales",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Clientes/Facturas noviembre.md { | F001-0232 | 2026-11-02 | Hostal Los Tunales | 512 | pendiente | | | F001-0237 | 2026-11-09 | Hostal Los Tunales | 448 | pagada | }
+end
+task	Marleny ya me pagó su factura pendiente, márcala como pagada
+change	true
+today	2026-11-11
+found	Clientes/Facturas noviembre.md
+found	Personal/Planilla octubre.md
+found	Pedidos/Historial octubre.md
+found	Clientes/Pendientes.md
+reply	052a8ac512f1d974fea8d62a	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no"\n}
+reply	0eeb10506698669f5906c3b1	{\n  "count": "one",\n  "words": "factura pendiente",\n  "which": "Marleny",\n  "thing": "item"\n}
+reply	5505483ee437823d49cf3878	{\n  "pick": "N2"\n}
+decision	ONE by ENTRY: Clientes/Facturas noviembre.md { | F001-0233 | 2026-11-03 | Marleny Quispe | 385 | pendiente | }
+end
+task	pasa la entrega de la mantequilla al viernes
+change	true
+today	2026-11-11
+found	Produccion/Rutas de reparto.md
+found	Pedidos/Historial octubre.md
+found	Pedidos/Pendientes.md
+found	Pedidos/Pedido harina noviembre.md
+reply	592fe54f7d2e548f98dc64e4	{\n  "pick": "N3"\n}
+reply	7a6c05ac4cd62eccd222705a	{\n  "count": "one",\n  "words": "la entrega de la mantequilla",\n  "which": "",\n  "thing": "item"\n}
+reply	c8050ef178e63d9a084d2b57	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no"\n}
+decision	ONE by ENTRY: Pedidos/Pendientes.md { | P-119 | Distribuidora Valle Sur | Mantequilla | 25 kg | 2026-11-12 | 775 | por llegar | }
+end
+task	cuánto suma el presupuesto de insumos de noviembre?
+change	false
+today	2026-11-11
+found	Pedidos/Presupuesto.md
+found	Pedidos/Pedido harina noviembre.md
+found	Home.md
+found	Pedidos/Pendientes.md
+reply	29ee2ec05380865e2144844f	{\n  "pick": "N3"\n}
+reply	a4561ab0e76fbfff944820bb	{\n  "count": "one",\n  "words": "el presupuesto de insumos de noviembre",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Pedidos/Presupuesto.md
+end
+task	en los pendientes de clientes agrega: cotizar 50 panetones para Julio Quispe
+change	true
+today	2026-11-11
+found	Clientes/Pendientes.md
+found	Clientes/Julio Quispe.md
+found	Produccion/Plan de campaña navideña.md
+found	Clientes/Facturas noviembre.md
+reply	28abbc213b62afeef21cf9d2	{\n  "count": "every",\n  "words": "los pendientes de clientes",\n  "which": "",\n  "thing": "new"\n}
+decision	EVERY by NONE: 
+end
+task	qué día descansa Luis el repartidor?
+change	false
+today	2026-11-11
+found	Personal/Luis Apaza.md
+found	Produccion/Rutas de reparto.md
+found	Personal/Turnos noviembre.md
+found	Personal/Luis Condori.md
+reply	c07e9abacaf493e337f076cb	{\n  "count": "one",\n  "words": "Luis el repartidor",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Personal/Luis Apaza.md ; Personal/Luis Condori.md
+end

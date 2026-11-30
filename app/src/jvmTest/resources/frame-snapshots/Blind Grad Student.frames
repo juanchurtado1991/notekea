@@ -1,0 +1,496 @@
+vault	Blind Grad Student
+note	Home.md
+note	Lab/Budget.md
+note	Lab/Equipment bookings.md
+note	Lab/Experiment 01 - Thermal ramp.md
+note	Lab/Experiment 02 - Respirometry.md
+note	Lab/Experiment 03 - Grazing trial.md
+note	Lab/Orders.md
+note	Lab/Spawning log.md
+note	Meetings/2026-10-14 Helen Okafor.md
+note	Meetings/2026-10-28 Marco Brandt.md
+note	Meetings/2026-11-04 Helen Okafor.md
+note	Meetings/2026-11-10 Joint advisors.md
+note	Papers/Arden 2023 - Kelp recovery after marine heatwaves.md
+note	Papers/Fischer 2021 - Grazing rates.md
+note	Papers/Kowalski 2024 - Larval heat tolerance.md
+note	Papers/Mbeki 2025 - Urchin barrens mapping.md
+note	Papers/Reading list.md
+note	Papers/Tanaka 2022 - Respirometry methods.md
+note	People/Helen Okafor.md
+note	People/Marco Brandt.md
+note	People/Priya Nair.md
+note	People/Tom Ellery.md
+note	People/Tom Kessler.md
+note	Teaching/BIO 214 Grades.md
+note	Teaching/BIO 214 TA duties.md
+note	Thesis/Chapter 1 - Introduction draft.md
+note	Thesis/Chapter 2 - Larval thermal tolerance draft.md
+note	Thesis/Outline.md
+note	Thesis/Timeline.md
+note	Travel/Budget.md
+note	Travel/Conference deadlines.md
+note	Travel/Fieldwork trip plan.md
+note	Travel/Packing list.md
+task	what LT50 did Kowalski get for the four-arm plutei?
+change	false
+today	2026-11-11
+found	Papers/Kowalski 2024 - Larval heat tolerance.md
+found	Lab/Experiment 01 - Thermal ramp.md
+found	Meetings/2026-11-04 Helen Okafor.md
+reply	33b800de4986c21db5a63168	{\n  "count": "one",\n  "words": "Kowalski",\n  "which": "",\n  "thing": "item"\n}
+reply	acaa0b5eca8491ad309d9e62	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Papers/Kowalski 2024 - Larval heat tolerance.md
+end
+task	in the Arden paper how long did kelp take to recover where urchins stayed low?
+change	false
+today	2026-11-11
+found	Papers/Arden 2023 - Kelp recovery after marine heatwaves.md
+found	Thesis/Chapter 1 - Introduction draft.md
+reply	2e4c0b387725f5fd8578a916	{\n  "count": "one",\n  "words": "the Arden paper",\n  "which": "",\n  "thing": "item"\n}
+reply	8482ad0962db0fc634ba6497	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Papers/Arden 2023 - Kelp recovery after marine heatwaves.md
+end
+task	how many degrees is my four-arm LT50 below Kowalski's prism-stage LT50?
+change	false
+today	2026-11-11
+found	Papers/Kowalski 2024 - Larval heat tolerance.md
+found	Lab/Experiment 01 - Thermal ramp.md
+found	Thesis/Chapter 2 - Larval thermal tolerance draft.md
+reply	2c44379a51dbacac49b3dcfc	{\n  "picks": [\n    "N1",\n    "N2",\n    "N3"\n  ]\n}
+reply	aeedd521bfece8e08189c1fa	{\n  "count": "several",\n  "words": "my four-arm LT50, Kowalski's prism-stage LT50",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Papers/Kowalski 2024 - Larval heat tolerance.md ; Lab/Experiment 01 - Thermal ramp.md ; Thesis/Chapter 2 - Larval thermal tolerance draft.md
+end
+task	how much of my lab budget have I actually paid so far?
+change	false
+today	2026-11-11
+found	Lab/Budget.md
+found	Travel/Fieldwork trip plan.md
+found	Home.md
+reply	087dcbb46e30dbb630a7fac5	{\n  "count": "one",\n  "words": "my lab budget",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Lab/Budget.md
+end
+task	what do my travel budget fieldwork lines add up to, minus the cancelled van?
+change	false
+today	2026-11-11
+found	Travel/Budget.md
+found	Travel/Fieldwork trip plan.md
+found	Travel/Packing list.md
+reply	a1c1c45fd941339f098101e6	{\n  "pick": "N2"\n}
+reply	bc0c505489ef05da9e9f2d60	{\n  "count": "one",\n  "words": "my travel budget fieldwork lines",\n  "which": "minus the cancelled van",\n  "thing": "item"\n}
+decision	ONE by NAMES: Travel/Budget.md
+end
+task	avg O2 consumption at 20 degrees in my respirometry run?
+change	false
+today	2026-11-11
+found	Lab/Experiment 02 - Respirometry.md
+found	Papers/Tanaka 2022 - Respirometry methods.md
+found	Thesis/Chapter 2 - Larval thermal tolerance draft.md
+reply	1991e8a894d18850a40837be	{\n  "count": "one",\n  "words": "my respirometry run",\n  "which": "",\n  "thing": "item"\n}
+reply	85dcc8fcfd5fff21981b6c65	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Lab/Experiment 02 - Respirometry.md
+end
+task	avg kelp eaten per urchin in the grazing trial? leave out the one that died
+change	false
+today	2026-11-11
+found	Papers/Fischer 2021 - Grazing rates.md
+found	Lab/Experiment 03 - Grazing trial.md
+found	Meetings/2026-10-28 Marco Brandt.md
+found	Papers/Arden 2023 - Kelp recovery after marine heatwaves.md
+found	Thesis/Chapter 1 - Introduction draft.md
+reply	9903c65f438fe8a1b1bacc31	{\n  "picks": [\n    "N1",\n    "N3",\n    "N5"\n  ]\n}
+reply	d2034780c2c3e1f5554d8fcc	{\n  "count": "several",\n  "words": "urchin",\n  "which": "in the grazing trial",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Lab/Experiment 03 - Grazing trial.md ; Papers/Fischer 2021 - Grazing rates.md ; Meetings/2026-10-28 Marco Brandt.md
+end
+task	what's my average fertilisation rate across all the spawnings?
+change	false
+today	2026-11-11
+found	Lab/Spawning log.md
+found	Papers/Fischer 2021 - Grazing rates.md
+found	Papers/Kowalski 2024 - Larval heat tolerance.md
+found	Lab/Experiment 03 - Grazing trial.md
+reply	6f27255d36d4c87b18fb9298	{\n  "count": "every",\n  "words": "the spawnings",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how many days until my quals?
+change	false
+today	2026-11-11
+found	Thesis/Chapter 1 - Introduction draft.md
+found	Travel/Budget.md
+found	Teaching/BIO 214 Grades.md
+found	Papers/Fischer 2021 - Grazing rates.md
+found	Travel/Fieldwork trip plan.md
+reply	afcee287cc41d98b6ad0f116	{\n  "count": "one",\n  "words": "my quals",\n  "which": "",\n  "thing": "item"\n}
+reply	d9f9440ce1ad5793a57f632e	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	how many days from today until fieldwork starts?
+change	false
+today	2026-11-11
+found	Travel/Fieldwork trip plan.md
+found	Thesis/Timeline.md
+found	Travel/Budget.md
+found	Travel/Packing list.md
+reply	df2564ac391a664944c7bcfb	{\n  "count": "one",\n  "words": "fieldwork",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Travel/Fieldwork trip plan.md
+end
+task	how many days are left until the Hobart abstract deadline?
+change	false
+today	2026-11-11
+found	Travel/Conference deadlines.md
+found	Meetings/2026-11-04 Helen Okafor.md
+found	Thesis/Timeline.md
+found	Teaching/BIO 214 Grades.md
+reply	938a13787057edea4c09857f	{\n  "count": "one",\n  "words": "the Hobart abstract deadline",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Travel/Conference deadlines.md
+end
+task	when does Marco go on sabbatical?
+change	false
+today	2026-11-11
+found	Meetings/2026-10-28 Marco Brandt.md
+found	Travel/Conference deadlines.md
+found	Meetings/2026-11-10 Joint advisors.md
+found	Thesis/Outline.md
+reply	08f5fff0497397bf300c49af	{\n  "pick": "N1"\n}
+reply	f4c1ce657e19fddf3e10065b	{\n  "count": "one",\n  "words": "Marco",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Meetings/2026-10-28 Marco Brandt.md
+end
+task	what's the collection permit number for the field trip?
+change	false
+today	2026-11-11
+found	Travel/Fieldwork trip plan.md
+found	Travel/Packing list.md
+found	Home.md
+found	Thesis/Timeline.md
+reply	cb1f74a52a7df56f32f5d084	{\n  "count": "one",\n  "words": "the field trip",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Travel/Fieldwork trip plan.md
+end
+task	what's the total target word count for the whole thesis?
+change	false
+today	2026-11-11
+found	Thesis/Chapter 1 - Introduction draft.md
+found	Thesis/Outline.md
+found	Thesis/Chapter 2 - Larval thermal tolerance draft.md
+reply	82cc91b776a607db3966b30e	{\n  "pick": "not said"\n}
+reply	c0c9f7c03c9e645851623dab	{\n  "count": "one",\n  "words": "the whole thesis",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	average lab report 2 grade in section 04? leave out Daniel, not submitted yet
+change	false
+today	2026-11-11
+found	Teaching/BIO 214 Grades.md
+found	Teaching/BIO 214 TA duties.md
+found	Lab/Spawning log.md
+found	Thesis/Outline.md
+reply	69f612975ce9d935d9cbaa9c	{\n  "count": "every",\n  "words": "lab report 2",\n  "which": "in section 04",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	what was the fertilisation rate on the 2026-10-26 spawning?
+change	false
+today	2026-11-11
+found	Lab/Spawning log.md
+found	Lab/Experiment 01 - Thermal ramp.md
+found	Lab/Experiment 03 - Grazing trial.md
+found	Papers/Fischer 2021 - Grazing rates.md
+reply	c17e52abcec5ab829bb48027	{\n  "count": "one",\n  "words": "the 2026-10-26 spawning",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Lab/Spawning log.md
+end
+task	what's Priya's phone number?
+change	false
+today	2026-11-11
+found	People/Priya Nair.md
+found	Meetings/2026-11-04 Helen Okafor.md
+found	People/Tom Ellery.md
+found	Home.md
+reply	211da28ca0810099e6266e29	{\n  "count": "one",\n  "words": "Priya",\n  "which": "",\n  "thing": "item"\n}
+reply	cb6b9ca49975015d34eed27c	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	what LT50 did I get for the prism stage in my own thermal ramp?
+change	false
+today	2026-11-11
+found	Papers/Kowalski 2024 - Larval heat tolerance.md
+found	Lab/Experiment 01 - Thermal ramp.md
+found	Thesis/Chapter 2 - Larval thermal tolerance draft.md
+reply	4aae2812006f91e4ea302307	{\n  "count": "one",\n  "words": "my own thermal ramp",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Lab/Experiment 01 - Thermal ramp.md
+end
+task	add a task to my chapter 2 draft: redo figure 2.3 with error bars
+change	true
+today	2026-11-11
+found	Meetings/2026-11-04 Helen Okafor.md
+found	Thesis/Chapter 2 - Larval thermal tolerance draft.md
+found	Thesis/Chapter 1 - Introduction draft.md
+found	Lab/Experiment 01 - Thermal ramp.md
+reply	857f40ad379ca3deb06c34c3	{\n  "count": "one",\n  "words": "my chapter 2 draft",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Thesis/Chapter 2 - Larval thermal tolerance draft.md
+end
+task	set the status of chapter 1 to review
+change	true
+today	2026-11-11
+found	Thesis/Chapter 1 - Introduction draft.md
+found	Thesis/Outline.md
+found	Thesis/Chapter 2 - Larval thermal tolerance draft.md
+reply	01b5f77c4f16410fa0d7b4ab	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
+reply	b463b2aba5550713e7d6bb3a	{\n  "count": "one",\n  "words": "chapter 1",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Thesis/Chapter 1 - Introduction draft.md
+end
+task	tag the Mbeki paper #fieldwork
+change	true
+today	2026-11-11
+found	Papers/Mbeki 2025 - Urchin barrens mapping.md
+found	Travel/Fieldwork trip plan.md
+found	Papers/Reading list.md
+reply	8a59cb40cd16d24d602ea30f	{\n  "pick": "N1"\n}
+reply	b959c14992e802893ae9ca8b	{\n  "count": "one",\n  "words": "the Mbeki paper",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Papers/Mbeki 2025 - Urchin barrens mapping.md
+end
+task	log today's spawning: 2 females 2 males, fertilisation 85%
+change	true
+today	2026-11-11
+found	Lab/Spawning log.md
+found	Papers/Kowalski 2024 - Larval heat tolerance.md
+found	Thesis/Chapter 2 - Larval thermal tolerance draft.md
+found	Lab/Experiment 03 - Grazing trial.md
+reply	ca2790a8a4d9c2f9a0a815c1	{\n  "count": "one",\n  "words": "today's spawning",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Lab/Spawning log.md
+end
+task	make a note called LT50 comparison with my LT50 and both of Kowalski's values
+change	true
+today	2026-11-11
+found	Thesis/Chapter 2 - Larval thermal tolerance draft.md
+found	Meetings/2026-11-04 Helen Okafor.md
+found	Lab/Experiment 01 - Thermal ramp.md
+found	Papers/Kowalski 2024 - Larval heat tolerance.md
+reply	84d66de08d7980de6fe4a667	{\n  "picks": [\n    "N2",\n    "N3",\n    "N4"\n  ]\n}
+reply	8b475473021a484e3f910561	{\n  "count": "several",\n  "words": "my LT50 and both of Kowalski's values",\n  "which": "",\n  "thing": "note"\n}
+decision	SEVERAL by NONE: Thesis/Chapter 2 - Larval thermal tolerance draft.md ; Meetings/2026-11-04 Helen Okafor.md ; Lab/Experiment 01 - Thermal ramp.md
+end
+task	rename Packing list to Fieldwork packing list
+change	true
+today	2026-11-11
+found	Travel/Packing list.md
+found	Home.md
+found	Travel/Budget.md
+found	Travel/Fieldwork trip plan.md
+reply	a6c1bc76ee4107c257f66642	{\n  "count": "one",\n  "words": "Packing list",\n  "which": "",\n  "thing": "note"\n}
+reply	baaf9de032b1247fe611d145	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Travel/Packing list.md
+end
+task	move the Tanaka methods paper into the Lab folder
+change	true
+today	2026-11-11
+found	Papers/Tanaka 2022 - Respirometry methods.md
+found	Lab/Experiment 02 - Respirometry.md
+found	Papers/Reading list.md
+found	Thesis/Chapter 1 - Introduction draft.md
+reply	98422f3ff349f03961979bf4	{\n  "pick": "N1"\n}
+reply	e2f1cfd492a9390167e8b58d	{\n  "count": "one",\n  "words": "the Tanaka methods paper",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Papers/Tanaka 2022 - Respirometry methods.md
+end
+task	change the 2026-11-18 confocal booking to 15:00–18:00
+change	true
+today	2026-11-11
+found	Lab/Equipment bookings.md
+found	Teaching/BIO 214 TA duties.md
+found	Meetings/2026-10-14 Helen Okafor.md
+found	Travel/Conference deadlines.md
+reply	0ebade98aac35abbca50a3be	{\n  "count": "one",\n  "words": "the 2026-11-18 confocal booking",\n  "which": "",\n  "thing": "item"\n}
+reply	ab5c05a9d079151aca6addaf	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no"\n}
+decision	ONE by ENTRY: Lab/Equipment bookings.md { - 2026-11-18, 14:00–17:00 — Confocal microscope (room B214) — Experiment 04 pilot | - 2026-11-13, 09:00–12:00 — Confocal microscope (room B214) — larval morphology imaging | - 2026-11-20, 10:00–13:00 — Confocal microscope (room B214) — backup slot }
+end
+task	mark the formalin as paid in the lab budget
+change	true
+today	2026-11-11
+found	Lab/Budget.md
+found	Lab/Orders.md
+reply	5f300a0727f7862fc5dc6350	{\n  "count": "one",\n  "words": "the formalin",\n  "which": "in the lab budget",\n  "thing": "item"\n}
+reply	dce77c89239f2589510d639f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "yes",\n  "E8": "no",\n  "E9": "no"\n}
+decision	ONE by ENTRY: Lab/Budget.md { | Formalin (fixative) | ChemCore | 130 | unpaid | }
+end
+task	tag every paper I rated 4 or higher with #core
+change	true
+today	2026-11-11
+found	Papers/Arden 2023 - Kelp recovery after marine heatwaves.md
+found	Papers/Reading list.md
+found	Thesis/Chapter 1 - Introduction draft.md
+found	Papers/Tanaka 2022 - Respirometry methods.md
+reply	5b48adb95f757936aee37428	{\n  "count": "every",\n  "words": "paper",\n  "which": "I rated 4 or higher",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	add #followup to every meeting note that still has an open action item
+change	true
+today	2026-11-11
+found	Meetings/2026-10-14 Helen Okafor.md
+found	Meetings/2026-10-28 Marco Brandt.md
+found	Meetings/2026-11-10 Joint advisors.md
+found	Meetings/2026-11-04 Helen Okafor.md
+found	Travel/Fieldwork trip plan.md
+reply	6bd77520bebc3683966dcf73	{\n  "count": "every",\n  "words": "meeting note",\n  "which": "that still has an open action item",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	write a Fieldwork contacts note: station manager's phone and Priya's email
+change	true
+today	2026-11-11
+found	People/Tom Kessler.md
+found	Travel/Fieldwork trip plan.md
+found	People/Priya Nair.md
+found	People/Tom Ellery.md
+reply	a61ba8555bb28bcc5b537eff	{\n  "count": "one",\n  "words": "Fieldwork contacts note",\n  "which": "",\n  "thing": "note"\n}
+reply	ff07074659076a56da276d7c	{\n  "pick": "N1"\n}
+decision	ONE by PICK: People/Priya Nair.md
+end
+task	finished the Fischer paper, set it to read with rating 3
+change	true
+today	2026-11-11
+found	Papers/Reading list.md
+found	Papers/Fischer 2021 - Grazing rates.md
+found	Papers/Mbeki 2025 - Urchin barrens mapping.md
+found	Lab/Experiment 03 - Grazing trial.md
+reply	3718a166f70d04acc2dc410b	{\n  "pick": "N1"\n}
+reply	e15096280991d694e083321d	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
+reply	f52587c196b55375c26f1c9e	{\n  "count": "one",\n  "words": "the Fischer paper",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Papers/Fischer 2021 - Grazing rates.md
+end
+task	what's the total in my budget?
+change	false
+today	2026-11-11
+found	Lab/Budget.md
+found	Lab/Orders.md
+found	Travel/Budget.md
+reply	176106e5c01b231cd1170148	{\n  "count": "one",\n  "words": "my budget",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Lab/Budget.md ; Travel/Budget.md
+end
+task	add a task in Tom's note: call him about the March trip
+change	true
+today	2026-11-11
+found	People/Tom Ellery.md
+found	Travel/Fieldwork trip plan.md
+found	Meetings/2026-11-10 Joint advisors.md
+found	Travel/Packing list.md
+reply	5817ad33db0da1497c5495b8	{\n  "count": "one",\n  "words": "Tom's note",\n  "which": "",\n  "thing": "new"\n}
+reply	cb0125efe499199287fe8581	{\n  "pick": "N1"\n}
+decision	ONE by PICK: People/Tom Ellery.md
+end
+task	put a 90 for Jordan on lab report 3
+change	true
+today	2026-11-11
+found	Teaching/BIO 214 Grades.md
+found	Teaching/BIO 214 TA duties.md
+found	Lab/Experiment 03 - Grazing trial.md
+found	Lab/Experiment 01 - Thermal ramp.md
+reply	1515694676bb7a73e673db5f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
+reply	29963a9b5976542b55d90793	{\n  "count": "one",\n  "words": "lab report 3",\n  "which": "",\n  "thing": "item"\n}
+reply	e37011beaf633c0da261e40a	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Teaching/BIO 214 Grades.md
+end
+task	cancel my confocal booking
+change	true
+today	2026-11-11
+found	Lab/Equipment bookings.md
+found	Meetings/2026-10-14 Helen Okafor.md
+found	Travel/Budget.md
+found	People/Tom Kessler.md
+reply	a3cf528514bdfeae637e3f7c	{\n  "count": "one",\n  "words": "my confocal booking",\n  "which": "",\n  "thing": "item"\n}
+reply	cb9dd0563795498fe71a968f	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "no"\n}
+decision	ONE by ENTRY: Lab/Equipment bookings.md { - 2026-11-13, 09:00–12:00 — Confocal microscope (room B214) — larval morphology imaging | - 2026-11-18, 14:00–17:00 — Confocal microscope (room B214) — Experiment 04 pilot | - 2026-11-20, 10:00–13:00 — Confocal microscope (room B214) — backup slot }
+end
+task	mark the LabWare order as delivered
+change	true
+today	2026-11-11
+found	Lab/Orders.md
+found	Lab/Budget.md
+found	Teaching/BIO 214 TA duties.md
+reply	5231121a850f1f89c6246a66	{\n  "count": "one",\n  "words": "the LabWare order",\n  "which": "",\n  "thing": "item"\n}
+reply	8b10052aa3e52fdb677e52a4	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes"\n}
+decision	ONE by ENTRY: Lab/Orders.md { - ORD-2304 — 2026-11-03 — Nitex mesh 64 µm — LabWare Direct — pending | - ORD-2322 — 2026-11-09 — Petri dishes (500) — LabWare Direct — pending }
+end
+task	move the echinoderm dissection lab to the 18th
+change	true
+today	2026-11-11
+found	Teaching/BIO 214 TA duties.md
+found	Papers/Tanaka 2022 - Respirometry methods.md
+found	Lab/Equipment bookings.md
+found	Lab/Orders.md
+reply	0de75c3d4e8bd07cc9391577	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no"\n}
+reply	348b57a28498d8ef8968918d	{\n  "pick": "N1"\n}
+reply	b2413a266304705dd6ba315d	{\n  "count": "one",\n  "words": "the echinoderm dissection lab",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Teaching/BIO 214 TA duties.md { - 2026-11-17 — Lab 9: Echinoderm dissection (section 02) | - 2026-11-19 — Lab 9: Echinoderm dissection (section 04) }
+end
+task	change the fertilisation rate of the spawning with 3 females to 90%
+change	true
+today	2026-11-11
+found	Lab/Spawning log.md
+found	Lab/Experiment 03 - Grazing trial.md
+found	Papers/Kowalski 2024 - Larval heat tolerance.md
+found	Papers/Fischer 2021 - Grazing rates.md
+reply	9b0da160da547ae3df770ca8	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
+reply	9cf772d399ac9c46f36a8af7	{\n  "count": "one",\n  "words": "the spawning with 3 females",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Lab/Spawning log.md { - **2026-09-08** — 3 females, 2 males. Fertilisation 94 %. Used for [[Experiment 01 - Thermal ramp]]. | - **2026-09-21** — 4 females, 2 males. Fertilisation 89 %. | - **2026-10-12** — 2 females, 1 male. Fertilisation 76 %. Eggs looked poor, many irregular. | - **2026-11-02** — 3 females, 3 males. Fertilisation 91 %. Cultures for Experiment 04. }
+end
+task	mark the pending conference cost as reimbursed
+change	true
+today	2026-11-11
+found	Travel/Budget.md
+found	Lab/Orders.md
+found	Travel/Conference deadlines.md
+found	Lab/Budget.md
+reply	6c13a49f8c3bf0ba2cf4c1aa	{\n  "count": "one",\n  "words": "the pending conference cost",\n  "which": "",\n  "thing": "item"\n}
+reply	7e78d537740c782a966f1a17	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
+reply	ea3d43e4bd7570d4145e5579	{\n  "pick": "N2"\n}
+decision	ONE by ENTRY: Travel/Budget.md { | Hotel, 4 nights | conference | 520 | pending | | | Poster printing | conference | 85 | pending | }
+end
+task	what's the field station Tom's phone number?
+change	false
+today	2026-11-11
+found	People/Tom Kessler.md
+found	People/Tom Ellery.md
+found	Travel/Fieldwork trip plan.md
+reply	8f4bdc0590d642ce8c793833	{\n  "count": "one",\n  "words": "the field station Tom",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: People/Tom Kessler.md
+end
+task	give Jordan from section 04 an 85 on lab report 3
+change	true
+today	2026-11-11
+found	Teaching/BIO 214 Grades.md
+found	Teaching/BIO 214 TA duties.md
+found	Lab/Spawning log.md
+found	Lab/Experiment 03 - Grazing trial.md
+reply	14584ec48a9804c2c0c637ba	{\n  "count": "one",\n  "words": "Jordan",\n  "which": "from section 04",\n  "thing": "item"\n}
+reply	2f3e6acd501e11d06749b528	{\n  "pick": "N1"\n}
+reply	6d3fb779c09d908d2feb080d	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
+decision	ONE by ENTRY: Teaching/BIO 214 Grades.md { | Jordan Webb | 04 | 74 | 79 | | | | Jordan Price | 02 | 82 | 88 | | }
+end
+task	cancel the confocal backup slot
+change	true
+today	2026-11-11
+found	Lab/Equipment bookings.md
+found	Meetings/2026-10-14 Helen Okafor.md
+found	Papers/Kowalski 2024 - Larval heat tolerance.md
+found	Travel/Budget.md
+found	Travel/Fieldwork trip plan.md
+reply	0907da2cfebf303fda701f74	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
+reply	1ef833ee49652508e2075c55	{\n  "pick": "N1"\n}
+reply	4fbaa292322b3777bb473bbb	{\n  "count": "one",\n  "words": "the confocal backup slot",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Lab/Equipment bookings.md { - 2026-11-20, 10:00–13:00 — Confocal microscope (room B214) — backup slot }
+end
+task	add a 45 USD line for bait bags to my travel budget, fieldwork category
+change	true
+today	2026-11-11
+found	Travel/Budget.md
+found	Travel/Fieldwork trip plan.md
+found	Travel/Packing list.md
+reply	715a7ef797a780d6924f63c1	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
+reply	c73696fc7f44584777893881	{\n  "count": "one",\n  "words": "my travel budget",\n  "which": "fieldwork category",\n  "thing": "item"\n}
+decision	ONE by NAMES: Travel/Budget.md
+end
+task	mark both LabWare orders as delivered
+change	true
+today	2026-11-11
+found	Lab/Orders.md
+found	Lab/Budget.md
+found	Teaching/BIO 214 TA duties.md
+reply	245e702c0dd491ca3c8b16f1	{\n  "count": "several",\n  "words": "both LabWare orders",\n  "which": "",\n  "thing": "item"\n}
+reply	ed214c87ef8bce894c445100	{\n  "picks": ["N1", "N2"]\n}
+decision	SEVERAL by NONE: Lab/Orders.md ; Lab/Budget.md
+end

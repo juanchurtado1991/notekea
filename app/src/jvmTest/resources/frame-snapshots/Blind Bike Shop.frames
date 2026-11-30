@@ -1,0 +1,496 @@
+vault	Blind Bike Shop
+note	Customers/Femke Jansen.md
+note	Customers/Lars Bakker.md
+note	Customers/Lars de Wit.md
+note	Customers/Noor El Amrani.md
+note	Customers/Pieter Mol.md
+note	Home.md
+note	Log/2026-11-04.md
+note	Log/2026-11-06.md
+note	Log/2026-11-09.md
+note	Log/2026-11-11.md
+note	Parts/Pending orders.md
+note	Parts/Price list.md
+note	Parts/Suppliers.md
+note	Parts/Velo Noord.md
+note	Rentals/Bookings November.md
+note	Rentals/Checklist.md
+note	Rentals/Fleet.md
+note	Rentals/Price list.md
+note	Rides/Checklist.md
+note	Rides/Gooi ride.md
+note	Rides/Group rides 2026.md
+note	Rides/Ride members.md
+note	Shop/Invoices.md
+note	Shop/Monthly costs.md
+note	Shop/Shop handbook.md
+note	Shop/Tools wishlist.md
+note	Shop/Warranty policy.md
+note	Tickets/T-1031 Lars Bakker.md
+note	Tickets/T-1036 Lars de Wit.md
+note	Tickets/T-1038 Lars de Wit.md
+note	Tickets/T-1041 Sem Vos.md
+note	Tickets/T-1043 Femke Jansen.md
+note	Tickets/T-1047 Lars Bakker.md
+note	Tickets/T-1049 Noor El Amrani.md
+note	Tickets/T-1052 Pieter Mol.md
+note	Tickets/T-1053.md
+task	how much did Femke end up paying for her service after the bar tape refund?
+change	false
+today	2026-11-11
+found	Tickets/T-1043 Femke Jansen.md
+found	Customers/Femke Jansen.md
+found	Shop/Warranty policy.md
+reply	45793a8cddf72f59697b7a70	{\n  "count": "one",\n  "words": "Femke",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Tickets/T-1043 Femke Jansen.md
+end
+task	how many days until the christmas ride?
+change	false
+today	2026-11-11
+found	Rides/Group rides 2026.md
+found	Rentals/Bookings November.md
+found	Shop/Warranty policy.md
+found	Log/2026-11-09.md
+reply	09f829f08eabd12f005c71cc	{\n  "count": "one",\n  "words": "the christmas ride",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Rides/Group rides 2026.md
+end
+task	how many days was Noor's wheel in the shop before it was ready?
+change	false
+today	2026-11-11
+found	Tickets/T-1049 Noor El Amrani.md
+found	Customers/Noor El Amrani.md
+found	Parts/Velo Noord.md
+found	Parts/Suppliers.md
+reply	f12fb247d3f6a75a92c6c55d	{\n  "count": "one",\n  "words": "Noor's wheel",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Tickets/T-1049 Noor El Amrani.md
+end
+task	how much is still unpaid across all my invoices?
+change	false
+today	2026-11-11
+found	Shop/Invoices.md
+found	Tickets/T-1036 Lars de Wit.md
+found	Tickets/T-1043 Femke Jansen.md
+found	Shop/Shop handbook.md
+reply	d0186373b7a3bdd096bd8485	{\n  "count": "every",\n  "words": "my invoices",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how many people are in the ride group?
+change	false
+today	2026-11-11
+found	Rides/Ride members.md
+found	Rides/Group rides 2026.md
+found	Customers/Femke Jansen.md
+reply	26effaac7857816acf91c852	{\n  "count": "every",\n  "words": "people",\n  "which": "in the ride group",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	whats the average number of riders on the autumn rides so far?
+change	false
+today	2026-11-11
+found	Rides/Group rides 2026.md
+found	Rides/Gooi ride.md
+found	Rides/Ride members.md
+found	Log/2026-11-09.md
+reply	b9525f00287fd34f1b2b7693	{\n  "count": "every",\n  "words": "the autumn rides",\n  "which": "so far",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how long are e-bike batteries under warranty?
+change	false
+today	2026-11-11
+found	Shop/Warranty policy.md
+found	Tickets/T-1052 Pieter Mol.md
+found	Customers/Pieter Mol.md
+reply	26b538e7781ea21cf9639bde	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	how long does a customer have to report a defect?
+change	false
+today	2026-11-11
+found	Shop/Warranty policy.md
+reply	531fa0ce4197b90254e91f5e	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	what day do the old tyres get picked up?
+change	false
+today	2026-11-11
+found	Shop/Shop handbook.md
+found	Parts/Velo Noord.md
+found	Parts/Suppliers.md
+found	Customers/Lars Bakker.md
+reply	7ba85dfb919c4048cff768a1	{\n  "count": "one",\n  "words": "the old tyres",\n  "which": "",\n  "thing": "item"\n}
+reply	8b3e9fe2fa69644196fcf760	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Shop/Shop handbook.md
+end
+task	what time do we start the gooi ride?
+change	false
+today	2026-11-11
+found	Log/2026-11-09.md
+found	Rides/Gooi ride.md
+found	Rides/Group rides 2026.md
+found	Shop/Shop handbook.md
+reply	4dee768d386ab84c105ea657	{\n  "count": "one",\n  "words": "the gooi ride",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Rides/Gooi ride.md
+end
+task	how many km longer is the gooi ride than the christmas ride?
+change	false
+today	2026-11-11
+found	Rides/Group rides 2026.md
+found	Rides/Gooi ride.md
+found	Log/2026-11-09.md
+reply	00f575ce7234e42c305a37a2	{\n  "picks": [\n    "N2",\n    "N3"\n  ]\n}
+reply	74034265555fa6cba4e8ec50	{\n  "count": "several",\n  "words": "the gooi ride, the christmas ride",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Rides/Gooi ride.md ; Rides/Group rides 2026.md
+end
+task	who's supplying the pads for Lars de Wit's cargo bike?
+change	false
+today	2026-11-11
+found	Log/2026-11-06.md
+found	Parts/Pending orders.md
+found	Tickets/T-1038 Lars de Wit.md
+found	Customers/Lars de Wit.md
+found	Parts/Suppliers.md
+reply	ecd75a9bcc73656b954fbb52	{\n  "count": "one",\n  "words": "Lars de Wit's cargo bike",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Tickets/T-1038 Lars de Wit.md
+end
+task	what do my monthly costs come to without the loan repayment?
+change	false
+today	2026-11-11
+found	Shop/Monthly costs.md
+found	Shop/Invoices.md
+found	Home.md
+reply	e1f8a6ddfca38e59280ac3ab	{\n  "count": "one",\n  "words": "my monthly costs",\n  "which": "without the loan repayment",\n  "thing": "item"\n}
+decision	ONE by NAMES: Shop/Monthly costs.md
+end
+task	how much rental money do I get from the november bookings, not counting the cancelled ones?
+change	false
+today	2026-11-11
+found	Rentals/Bookings November.md
+found	Shop/Invoices.md
+found	Home.md
+reply	565717cfa656c1108663153e	{\n  "count": "every",\n  "words": "the november bookings",\n  "which": "not counting the cancelled ones",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	which repair tickets are still open?
+change	false
+today	2026-11-11
+found	Tickets/T-1052 Pieter Mol.md
+found	Home.md
+found	Tickets/T-1053.md
+found	Shop/Warranty policy.md
+reply	b86090b6956ce4aa7b83b589	{\n  "count": "every",\n  "words": "repair tickets",\n  "which": "still open",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	what's Lars de Wit's email?
+change	false
+today	2026-11-11
+found	Customers/Lars de Wit.md
+found	Tickets/T-1038 Lars de Wit.md
+found	Tickets/T-1036 Lars de Wit.md
+found	Customers/Lars Bakker.md
+reply	a298ae7ece4f62f6708c4e96	{\n  "count": "one",\n  "words": "Lars de Wit",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Customers/Lars de Wit.md
+end
+task	how much is the deposit for a tandem?
+change	false
+today	2026-11-11
+found	Rentals/Price list.md
+found	Shop/Shop handbook.md
+found	Tickets/T-1043 Femke Jansen.md
+found	Tickets/T-1041 Sem Vos.md
+found	Shop/Invoices.md
+reply	09a68a16f169b467a9b0c231	{\n  "pick": "N1"\n}
+reply	40e88cf8e8b7ff8b43ce7d8d	{\n  "N1": "yes",\n  "N2": "no"\n}
+reply	e9c19c91d7c65d7d0148669e	{\n  "count": "one",\n  "words": "the deposit",\n  "which": "for a tandem",\n  "thing": "item"\n}
+decision	ONE by MARKS: Rentals/Price list.md
+end
+task	what time does the christmas ride start?
+change	false
+today	2026-11-11
+found	Rides/Group rides 2026.md
+found	Log/2026-11-09.md
+found	Rides/Gooi ride.md
+found	Shop/Shop handbook.md
+found	Customers/Femke Jansen.md
+reply	04d3f5e8f7b9df5246632458	{\n  "count": "one",\n  "words": "the christmas ride",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Rides/Group rides 2026.md
+end
+task	add a task to T-1038: call Lars when the pads arrive
+change	true
+today	2026-11-11
+found	Tickets/T-1038 Lars de Wit.md
+found	Customers/Lars de Wit.md
+found	Log/2026-11-06.md
+found	Parts/Pending orders.md
+reply	0c1db6b0c168dcbf45ff9cfd	{\n  "pick": "N5"\n}
+reply	1ad9e70aeed693bc44b80ba5	{\n  "count": "one",\n  "words": "T-1038",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Tickets/T-1038 Lars de Wit.md
+end
+task	set the status of T-1052 to waiting-supplier
+change	true
+today	2026-11-11
+found	Tickets/T-1052 Pieter Mol.md
+found	Customers/Pieter Mol.md
+found	Shop/Invoices.md
+found	Tickets/T-1038 Lars de Wit.md
+reply	113ce0f30f3f93c5e6f5b838	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no"\n}
+reply	26c185ea4df6540498f72429	{\n  "count": "one",\n  "words": "T-1052",\n  "which": "",\n  "thing": "item"\n}
+reply	b06ace93a7930f428a117b56	{\n  "pick": "N2"\n}
+decision	ONE by ENTRY: Tickets/T-1052 Pieter Mol.md { - [ ] Wait for supplier answer }
+end
+task	tag every repair ticket that has an unpaid invoice with #unpaid
+change	true
+today	2026-11-11
+found	Tickets/T-1047 Lars Bakker.md
+found	Tickets/T-1049 Noor El Amrani.md
+found	Tickets/T-1036 Lars de Wit.md
+found	Shop/Invoices.md
+found	Tickets/T-1031 Lars Bakker.md
+reply	23d8c67020079765f0e4975e	{\n  "count": "every",\n  "words": "repair ticket",\n  "which": "that has an unpaid invoice",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	put in today's log: Velo Noord delivery came in, PO-231 complete
+change	true
+today	2026-11-11
+found	Parts/Pending orders.md
+found	Log/2026-11-09.md
+found	Parts/Velo Noord.md
+found	Parts/Suppliers.md
+reply	bca943efb186a332c5fe6fe0	{\n  "pick": "N4"\n}
+reply	ed833e3b44de950bf03c2e5a	{\n  "count": "one",\n  "words": "today's log",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by PICK: Parts/Pending orders.md
+end
+task	the spokes order PO-233 came in today, mark it received
+change	true
+today	2026-11-11
+found	Parts/Pending orders.md
+found	Log/2026-11-04.md
+found	Log/2026-11-06.md
+found	Log/2026-11-09.md
+reply	09c34a19c4097d58714d4d3f	{\n  "count": "one",\n  "words": "the spokes order PO-233",\n  "which": "",\n  "thing": "item"\n}
+reply	e178ed6c1c20aabda0bf46a8	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
+decision	ONE by ENTRY: Parts/Pending orders.md { - **PO-233** · Spaakhuis Groothandel · 36× spokes 2.0 mm, 2× rim tape · ordered 2026-10-30 · expected 2026-11-10 · pending }
+end
+task	make a note called Lars Bakker account with his tickets and what he owes me
+change	true
+today	2026-11-11
+found	Customers/Lars Bakker.md
+found	Customers/Lars de Wit.md
+found	Tickets/T-1047 Lars Bakker.md
+found	Tickets/T-1031 Lars Bakker.md
+found	Shop/Invoices.md
+reply	c9b841e2ff1b9c6677312ecd	{\n  "count": "one",\n  "words": "Lars Bakker account",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Customers/Lars Bakker.md
+end
+task	move the warranty policy into a new Policies folder
+change	true
+today	2026-11-11
+found	Shop/Warranty policy.md
+found	Home.md
+found	Tickets/T-1052 Pieter Mol.md
+reply	b36220ca1487a46dd1832e95	{\n  "count": "one",\n  "words": "the warranty policy",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Shop/Warranty policy.md
+end
+task	rename T-1053 so it has the customer's name in it like the other tickets
+change	true
+today	2026-11-11
+found	Tickets/T-1053.md
+found	Tickets/T-1031 Lars Bakker.md
+found	Tickets/T-1038 Lars de Wit.md
+found	Tickets/T-1036 Lars de Wit.md
+found	Tickets/T-1043 Femke Jansen.md
+reply	5490b9924ad4e1a9b9f139d2	{\n  "pick": "not said"\n}
+reply	aad5719fe77e46191c620375	{\n  "count": "one",\n  "words": "T-1053",\n  "which": "so it has the customer's name in it like the other tickets",\n  "thing": "note"\n}
+decision	ONE by PICK: 
+end
+task	set Lars de Wit's preferred contact to whatsapp
+change	true
+today	2026-11-11
+found	Customers/Lars de Wit.md
+found	Customers/Lars Bakker.md
+found	Tickets/T-1036 Lars de Wit.md
+found	Tickets/T-1038 Lars de Wit.md
+reply	1c162d4c289120b8650546f5	{\n  "E1": "yes",\n  "E2": "yes"\n}
+reply	4c6513be079027dd7ba93af3	{\n  "count": "one",\n  "words": "Lars de Wit",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Customers/Lars de Wit.md { - [[T-1036 Lars de Wit]] — puncture and mudguard | - [[T-1038 Lars de Wit]] — brakes, waiting for parts }
+end
+task	the waterland loop moves to saturday the 14th, update the ride list
+change	true
+today	2026-11-11
+found	Rides/Group rides 2026.md
+found	Rides/Checklist.md
+found	Rides/Ride members.md
+reply	08c121eb852049a45126613c	{\n  "picks": [\n    "N5"\n  ]\n}
+reply	1d082dab410775030ecfb9d5	{\n  "count": "several",\n  "words": "the waterland loop, the ride list",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Rides/Group rides 2026.md
+end
+task	tag all my customers who ride an e-bike with #ebike
+change	true
+today	2026-11-11
+found	Tickets/T-1052 Pieter Mol.md
+found	Shop/Shop handbook.md
+found	Tickets/T-1038 Lars de Wit.md
+found	Customers/Pieter Mol.md
+found	Shop/Warranty policy.md
+reply	9c24315001627e2341289227	{\n  "count": "every",\n  "words": "my customers who ride an e-bike",\n  "which": "",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	add a truing stand to the tools wishlist
+change	true
+today	2026-11-11
+found	Shop/Tools wishlist.md
+found	Shop/Shop handbook.md
+found	Home.md
+found	Shop/Warranty policy.md
+reply	c2bdd254901c4d7768f5df50	{\n  "count": "one",\n  "words": "the tools wishlist",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Shop/Tools wishlist.md
+end
+task	Lars Bakker just paid INV-304, mark it paid
+change	true
+today	2026-11-11
+found	Tickets/T-1031 Lars Bakker.md
+found	Tickets/T-1047 Lars Bakker.md
+found	Shop/Invoices.md
+found	Customers/Lars Bakker.md
+reply	1d8adce4cc0f6c033c052007	{\n  "pick": "N6"\n}
+reply	40bed1b549ee43f53d485904	{\n  "count": "one",\n  "words": "INV-304",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Tickets/T-1031 Lars Bakker.md ; Tickets/T-1047 Lars Bakker.md
+end
+task	change Lars's phone number to 06-28374615
+change	true
+today	2026-11-11
+found	Customers/Lars de Wit.md
+found	Customers/Lars Bakker.md
+found	Customers/Femke Jansen.md
+found	Tickets/T-1038 Lars de Wit.md
+found	Tickets/T-1036 Lars de Wit.md
+reply	20bc77dd6f44fed150acb785	{\n  "count": "one",\n  "words": "Lars",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Customers/Lars Bakker.md ; Customers/Lars de Wit.md ; Tickets/T-1031 Lars Bakker.md ; Tickets/T-1036 Lars de Wit.md ; Tickets/T-1038 Lars de Wit.md ; Tickets/T-1047 Lars Bakker.md
+end
+task	add a task to chase Lars about his unpaid invoice
+change	true
+today	2026-11-11
+found	Tickets/T-1047 Lars Bakker.md
+found	Tickets/T-1036 Lars de Wit.md
+found	Shop/Invoices.md
+found	Tickets/T-1031 Lars Bakker.md
+reply	9f6fef8859b1ba76ad47ca68	{\n  "count": "one",\n  "words": "a task",\n  "which": "to chase Lars about his unpaid invoice",\n  "thing": "new"\n}
+decision	ONE by WORDS: Customers/Lars Bakker.md ; Customers/Lars de Wit.md ; Tickets/T-1031 Lars Bakker.md ; Tickets/T-1036 Lars de Wit.md ; Tickets/T-1038 Lars de Wit.md ; Tickets/T-1047 Lars Bakker.md
+end
+task	push Femke's appointment back an hour
+change	true
+today	2026-11-11
+found	Customers/Femke Jansen.md
+found	Tickets/T-1043 Femke Jansen.md
+found	Shop/Shop handbook.md
+reply	085dacf40be7e39021909bdd	{\n  "count": "one",\n  "words": "Femke's appointment",\n  "which": "",\n  "thing": "item"\n}
+reply	564f83b1ee7d2e578b900bc2	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "yes"\n}
+decision	ONE by ENTRY: Customers/Femke Jansen.md { - 2026-11-13 10:00 — bike fitting (new saddle height after the knee thing) | - 2026-11-18 16:30 — brake check | - 2026-12-02 09:30 — winter service, mudguards on }
+end
+task	add a line to the price list: prices go up 5% on 1 January
+change	true
+today	2026-11-11
+found	Parts/Price list.md
+found	Rentals/Price list.md
+found	Shop/Shop handbook.md
+found	Home.md
+reply	b9495df961e5daeacf0eea8d	{\n  "count": "one",\n  "words": "the price list",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Parts/Price list.md ; Rentals/Price list.md
+end
+task	add 'helmet' to the checklist
+change	true
+today	2026-11-11
+found	Rentals/Price list.md
+found	Rides/Checklist.md
+found	Rentals/Checklist.md
+found	Shop/Warranty policy.md
+reply	41f8dd9be2a87e66e2504943	{\n  "count": "one",\n  "words": "the checklist",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Rentals/Checklist.md ; Rides/Checklist.md
+end
+task	the Velo Noord order came in, mark it received
+change	true
+today	2026-11-11
+found	Parts/Pending orders.md
+found	Log/2026-11-09.md
+found	Parts/Velo Noord.md
+found	Parts/Suppliers.md
+reply	5796f56fe98ca7251382b977	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
+reply	836bb771e4d6b6bb0317d197	{\n  "count": "one",\n  "words": "the Velo Noord order",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Parts/Velo Noord.md
+end
+task	move the group ride to the saturday before
+change	true
+today	2026-11-11
+found	Rides/Group rides 2026.md
+found	Log/2026-11-09.md
+found	Rides/Ride members.md
+found	Customers/Femke Jansen.md
+found	Rides/Gooi ride.md
+reply	465c910dc0332508584f2c24	{\n  "count": "one",\n  "words": "the group ride",\n  "which": "to the saturday before",\n  "thing": "item"\n}
+reply	545e5dd6c5ff8abae21394ac	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
+decision	ONE by ENTRY: Rides/Group rides 2026.md { - 2026-11-29 · **Gooi ride** · 87 km · details in [[Gooi ride]] | - 2026-12-20 · **Christmas ride** · 41 km · start time to be decided · mulled wine stop at the end | | 2026-09-27 | Dunes ride | 16 | | | 2026-10-18 | Vecht ride | 9 | }
+end
+task	mark the e-bike repair ticket as done
+change	true
+today	2026-11-11
+found	Shop/Shop handbook.md
+found	Tickets/T-1036 Lars de Wit.md
+found	Shop/Warranty policy.md
+found	Tickets/T-1047 Lars Bakker.md
+found	Tickets/T-1052 Pieter Mol.md
+reply	2cece678989d0be5e37132d5	{\n  "pick": "N8"\n}
+reply	c37210cdabf3efb85cff5ca4	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes"\n}
+reply	d8a6cb12534f8d2249578033	{\n  "count": "one",\n  "words": "the e-bike repair ticket",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Tickets/T-1052 Pieter Mol.md { - [ ] Swap motor or repair }
+end
+task	rental price list: e-bike is 34 a day now
+change	true
+today	2026-11-11
+found	Rentals/Price list.md
+found	Rentals/Bookings November.md
+found	Shop/Shop handbook.md
+reply	0be4d76a80802ec01a8a13b5	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
+reply	c5885c714ba7bb3a7c5dc367	{\n  "count": "one",\n  "words": "rental price list",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Rentals/Price list.md { | E-bike | € 32 | € 125 | }
+end
+task	move Femke's brake check to 17:00
+change	true
+today	2026-11-11
+found	Customers/Femke Jansen.md
+found	Tickets/T-1043 Femke Jansen.md
+found	Shop/Shop handbook.md
+reply	bb31d34c40484e1844f9975f	{\n  "count": "one",\n  "words": "Femke's brake check",\n  "which": "",\n  "thing": "item"\n}
+reply	d4eefd487d5d7ea7c3df69af	{\n  "E1": "no",\n  "E2": "yes"\n}
+decision	ONE by ENTRY: Customers/Femke Jansen.md { - 2026-11-18 16:30 — brake check }
+end
+task	both Velo Noord orders came in today, mark them received
+change	true
+today	2026-11-11
+found	Parts/Pending orders.md
+found	Log/2026-11-09.md
+found	Parts/Velo Noord.md
+found	Parts/Suppliers.md
+reply	25f8c170156380e2a333bb4a	{\n  "count": "several",\n  "words": "both Velo Noord orders",\n  "which": "",\n  "thing": "item"\n}
+reply	8fec2e821aa1253f16104736	{\n  "picks": [\n    "N4",\n    "N5"\n  ]\n}
+decision	SEVERAL by NONE: Parts/Pending orders.md ; Log/2026-11-09.md
+end
+task	add a frame pump to my ride kit checklist
+change	true
+today	2026-11-11
+found	Rides/Checklist.md
+found	Shop/Warranty policy.md
+found	Home.md
+found	Shop/Shop handbook.md
+reply	3331c240f8a8cfa42c57ac22	{\n  "count": "one",\n  "words": "my ride kit checklist",\n  "which": "",\n  "thing": "new"\n}
+reply	9ebbdf6abcbccff0a3620ce9	{\n  "pick": "N4"\n}
+decision	ONE by PICK: Rides/Group rides 2026.md
+end
+task	add a task to chase the Lars with the cargo bike about his unpaid invoice
+change	true
+today	2026-11-11
+found	Tickets/T-1036 Lars de Wit.md
+found	Tickets/T-1047 Lars Bakker.md
+found	Log/2026-11-06.md
+found	Customers/Lars de Wit.md
+found	Shop/Invoices.md
+reply	a05cf183bd4b58561baa5dd1	{\n  "count": "one",\n  "words": "Lars",\n  "which": "with the cargo bike",\n  "thing": "new"\n}
+decision	ONE by NAMES: Tickets/T-1038 Lars de Wit.md
+end

@@ -1,0 +1,493 @@
+vault	Blind Bodas
+note	Administración/Contrato estándar.md
+note	Administración/Facturas emitidas.md
+note	Administración/Honorarios 2026.md
+note	Administración/Horas por boda.md
+note	Administración/Señas y pagos.md
+note	Agenda/Degustación Luna-Ibarra 2026-11-04.md
+note	Agenda/Degustación Paz-Gómez 2026-10-14.md
+note	Agenda/Reuniones de noviembre.md
+note	Agenda/Visitas a salones.md
+note	Bodas/Luna-Ibarra/Cronograma.md
+note	Bodas/Luna-Ibarra/Música.md
+note	Bodas/Luna-Ibarra/Sofía y Federico.md
+note	Bodas/Paz-Gómez/Cronograma.md
+note	Bodas/Paz-Gómez/Invitados.md
+note	Bodas/Paz-Gómez/Martina y Tomás.md
+note	Bodas/Rossi-Méndez/Búsqueda de salón.md
+note	Bodas/Rossi-Méndez/Camila y Diego.md
+note	Diario/2026-10-28.md
+note	Diario/2026-11-03.md
+note	Diario/2026-11-06.md
+note	Diario/2026-11-10.md
+note	Home.md
+note	Proveedores/Bruno Carrizo.md
+note	Proveedores/Catering Almagro Sur.md
+note	Proveedores/Catering Almagro.md
+note	Proveedores/Lucía Benítez.md
+note	Proveedores/Lucía Ferreyra.md
+note	Proveedores/Nicolás Sosa.md
+note	Proveedores/Pastelería Dulce Abril.md
+note	Proveedores/Quinta Los Aromos.md
+note	Proveedores/Salón Palermo Alto.md
+task	cuántos invitados confirmados tiene la boda de Martina y Tomás?
+change	false
+today	2026-11-11
+found	Bodas/Paz-Gómez/Martina y Tomás.md
+found	Bodas/Paz-Gómez/Invitados.md
+found	Proveedores/Quinta Los Aromos.md
+reply	637b5234aac9438f13a3c3c5	{\n  "count": "several",\n  "words": "Martina y Tomás",\n  "which": "",\n  "thing": "item"\n}
+reply	6980283ae7f64c0729dd9fcd	{\n  "picks": [\n    "N6",\n    "N7",\n    "N10"\n  ]\n}
+decision	SEVERAL by NONE: Bodas/Paz-Gómez/Cronograma.md ; Bodas/Paz-Gómez/Invitados.md ; Proveedores/Quinta Los Aromos.md
+end
+task	qué plato principal eligieron Sofía y Federico para su boda?
+change	false
+today	2026-11-11
+found	Agenda/Degustación Luna-Ibarra 2026-11-04.md
+found	Bodas/Luna-Ibarra/Cronograma.md
+found	Bodas/Luna-Ibarra/Música.md
+found	Bodas/Luna-Ibarra/Sofía y Federico.md
+found	Proveedores/Catering Almagro.md
+reply	0232153877fd3103d89c4c83	{\n  "count": "several",\n  "words": "Sofía y Federico",\n  "which": "",\n  "thing": "item"\n}
+reply	cfed3384861d19bafce04c15	{\n  "picks": [\n    "N10"\n  ]\n}
+decision	SEVERAL by NONE: Agenda/Degustación Luna-Ibarra 2026-11-04.md
+end
+task	cuántos días faltan para la boda de Martina y Tomás?
+change	false
+today	2026-11-11
+found	Bodas/Paz-Gómez/Cronograma.md
+found	Bodas/Paz-Gómez/Martina y Tomás.md
+found	Bodas/Paz-Gómez/Invitados.md
+reply	0cb55ff8f1163c8aa855cc82	{\n  "picks": [\n    "N1",\n    "N6"\n  ]\n}
+reply	6ba6f95cd015f0f7bb271e3b	{\n  "count": "several",\n  "words": "Martina y Tomás",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Bodas/Paz-Gómez/Martina y Tomás.md ; Bodas/Paz-Gómez/Cronograma.md
+end
+task	cuántos días hay entre la degustación de Sofía y Federico y su boda?
+change	false
+today	2026-11-11
+found	Bodas/Luna-Ibarra/Cronograma.md
+found	Bodas/Luna-Ibarra/Sofía y Federico.md
+found	Proveedores/Bruno Carrizo.md
+found	Agenda/Degustación Luna-Ibarra 2026-11-04.md
+reply	5cea3ee94cc18792c1a97b5b	{\n  "count": "several",\n  "words": "la degustación de Sofía y Federico, su boda",\n  "which": "",\n  "thing": "item"\n}
+reply	76bff40f8b78ce2911632ade	{\n  "picks": [\n    "N3",\n    "N5"\n  ]\n}
+decision	SEVERAL by NONE: Agenda/Degustación Luna-Ibarra 2026-11-04.md ; Bodas/Luna-Ibarra/Cronograma.md
+end
+task	según el contrato, cuánto cobro por cada hora extra el día de la boda?
+change	false
+today	2026-11-11
+found	Administración/Contrato estándar.md
+found	Administración/Honorarios 2026.md
+reply	a66e7b3721392294e7b395b3	{\n  "count": "one",\n  "words": "el contrato",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Administración/Contrato estándar.md
+end
+task	Martina tiene alguna alergia que tenga que avisarle al catering?
+change	false
+today	2026-11-11
+found	Bodas/Paz-Gómez/Martina y Tomás.md
+found	Agenda/Visitas a salones.md
+found	Agenda/Degustación Paz-Gómez 2026-10-14.md
+found	Diario/2026-11-10.md
+reply	9543746c7178c4718363f782	{\n  "pick": "not said"\n}
+reply	a0d9ac78d7ce39997e44ad28	{\n  "count": "one",\n  "words": "Martina",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	sumando la boda de Martina y la de Sofía, cuántos invitados confirmados tengo?
+change	false
+today	2026-11-11
+found	Bodas/Luna-Ibarra/Sofía y Federico.md
+found	Bodas/Paz-Gómez/Martina y Tomás.md
+found	Bodas/Paz-Gómez/Invitados.md
+reply	57e3df3037e339e010e2f0d9	{\n  "count": "several",\n  "words": "la boda de Martina y la de Sofía",\n  "which": "",\n  "thing": "item"\n}
+reply	a6e34ea2e80f3eed9d59a1d1	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+decision	SEVERAL by NONE: Bodas/Luna-Ibarra/Sofía y Federico.md ; Bodas/Paz-Gómez/Martina y Tomás.md
+end
+task	cuál es el promedio de invitados en lista entre mis tres bodas?
+change	false
+today	2026-11-11
+found	Bodas/Paz-Gómez/Invitados.md
+found	Bodas/Luna-Ibarra/Sofía y Federico.md
+found	Bodas/Rossi-Méndez/Camila y Diego.md
+found	Bodas/Paz-Gómez/Martina y Tomás.md
+reply	1d5ea4a4a36f2d2fed1d0e9b	{\n  "count": "several",\n  "words": "mis tres bodas",\n  "which": "",\n  "thing": "item"\n}
+reply	c60405c0769fb0120de1d2bf	{\n  "picks": [\n    "N4",\n    "N6",\n    "N9"\n  ]\n}
+decision	SEVERAL by NONE: Bodas/Luna-Ibarra/Sofía y Federico.md ; Bodas/Paz-Gómez/Invitados.md ; Bodas/Rossi-Méndez/Camila y Diego.md
+end
+task	qué catering me dio la mejor degustación, el de octubre o el de noviembre?
+change	false
+today	2026-11-11
+found	Diario/2026-10-28.md
+found	Agenda/Degustación Paz-Gómez 2026-10-14.md
+found	Agenda/Degustación Luna-Ibarra 2026-11-04.md
+reply	101a2c8b95fd8b5d64c5280f	{\n  "count": "several",\n  "words": "el de octubre o el de noviembre",\n  "which": "",\n  "thing": "item"\n}
+reply	68ad0061ed2d0a628ad0f63a	{\n  "picks": ["N1", "N2"]\n}
+decision	SEVERAL by NONE: Agenda/Degustación Luna-Ibarra 2026-11-04.md ; Agenda/Degustación Paz-Gómez 2026-10-14.md
+end
+task	qué facturas tengo sin cobrar?
+change	false
+today	2026-11-11
+found	Administración/Horas por boda.md
+found	Administración/Facturas emitidas.md
+found	Bodas/Paz-Gómez/Martina y Tomás.md
+found	Home.md
+reply	8835fd003e48fb2fbcbdccc3	{\n  "count": "every",\n  "words": "facturas",\n  "which": "sin cobrar",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	cuántas horas facturables le dediqué a la boda de Sofía y Federico en octubre?
+change	false
+today	2026-11-11
+found	Administración/Horas por boda.md
+found	Bodas/Luna-Ibarra/Sofía y Federico.md
+found	Administración/Contrato estándar.md
+found	Proveedores/Nicolás Sosa.md
+reply	061a01bde03c3d3509f2e5b7	{\n  "count": "one",\n  "words": "la boda de Sofía y Federico",\n  "which": "en octubre",\n  "thing": "item"\n}
+reply	9d46d271484bfe8bceb3b6e9	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Administración/Horas por boda.md
+end
+task	qué saldos de lo de Martina y Tomás vencen antes del 30 de noviembre?
+change	false
+today	2026-11-11
+found	Bodas/Paz-Gómez/Cronograma.md
+found	Diario/2026-11-10.md
+found	Administración/Facturas emitidas.md
+found	Bodas/Paz-Gómez/Martina y Tomás.md
+found	Diario/2026-10-28.md
+reply	1da6630188498a9d45b55390	{\n  "picks": [\n    "N3",\n    "N5"\n  ]\n}
+reply	c2ca4113cb6781eaf2c22d03	{\n  "count": "several",\n  "words": "Martina y Tomás",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Bodas/Paz-Gómez/Cronograma.md ; Administración/Facturas emitidas.md
+end
+task	qué tema eligieron Sofía y Federico para el vals?
+change	false
+today	2026-11-11
+found	Bodas/Luna-Ibarra/Música.md
+found	Bodas/Luna-Ibarra/Cronograma.md
+found	Agenda/Degustación Luna-Ibarra 2026-11-04.md
+found	Bodas/Luna-Ibarra/Sofía y Federico.md
+reply	cb11c5e438c7208cf7e72c03	{\n  "picks": [\n    "N2"\n  ]\n}
+reply	f2aa97bf4f398490d2e902f9	{\n  "count": "several",\n  "words": "Sofía y Federico",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Bodas/Luna-Ibarra/Música.md
+end
+task	cuántos días pasaron desde que Camila y Diego firmaron el contrato conmigo?
+change	false
+today	2026-11-11
+found	Bodas/Rossi-Méndez/Camila y Diego.md
+found	Diario/2026-11-10.md
+found	Agenda/Visitas a salones.md
+found	Diario/2026-10-28.md
+reply	68d3c04dbfc764b60df9a886	{\n  "picks": ["N2", "N3"]\n}
+reply	994bee03986f607126ed4f0a	{\n  "count": "several",\n  "words": "Camila y Diego",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Administración/Contrato estándar.md ; Diario/2026-11-10.md
+end
+task	cuál es el CUIT de Catering Almagro Sur?
+change	false
+today	2026-11-11
+found	Proveedores/Catering Almagro.md
+found	Proveedores/Catering Almagro Sur.md
+found	Administración/Señas y pagos.md
+found	Diario/2026-11-10.md
+reply	edb68ff9a15575864ede410e	{\n  "count": "one",\n  "words": "Catering Almagro Sur",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Proveedores/Catering Almagro Sur.md
+end
+task	cuánto pagaron Camila y Diego de seña a la Quinta Los Aromos?
+change	false
+today	2026-11-11
+found	Bodas/Rossi-Méndez/Búsqueda de salón.md
+found	Administración/Señas y pagos.md
+found	Agenda/Visitas a salones.md
+found	Administración/Facturas emitidas.md
+reply	bb037aab32615afcaf0e6efa	{\n  "picks": ["N3"]\n}
+reply	d234a00d4e2f2a0d48bdabe2	{\n  "count": "several",\n  "words": "Camila y Diego",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Administración/Señas y pagos.md
+end
+task	a qué hora llega el fotógrafo a la boda de Sofía y Federico?
+change	false
+today	2026-11-11
+found	Proveedores/Bruno Carrizo.md
+found	Bodas/Luna-Ibarra/Cronograma.md
+found	Bodas/Luna-Ibarra/Sofía y Federico.md
+found	Administración/Horas por boda.md
+found	Bodas/Paz-Gómez/Cronograma.md
+reply	08fafcbf2824a023780a93e7	{\n  "count": "one",\n  "words": "la boda de Sofía y Federico",\n  "which": "",\n  "thing": "item"\n}
+reply	bfc89df8cfba55b881a29777	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	qué salón tenía problemas de estacionamiento?
+change	false
+today	2026-11-11
+found	Agenda/Visitas a salones.md
+found	Administración/Contrato estándar.md
+found	Bodas/Rossi-Méndez/Búsqueda de salón.md
+reply	896dec791e22e22a108a8799	{\n  "count": "one",\n  "words": "salón",\n  "which": "",\n  "thing": "item"\n}
+reply	fc927771973b61591499965d	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	agregá al cronograma de Martina y Tomás la tarea de confirmar el menú infantil con el catering
+change	true
+today	2026-11-11
+found	Bodas/Paz-Gómez/Cronograma.md
+found	Agenda/Degustación Paz-Gómez 2026-10-14.md
+found	Bodas/Paz-Gómez/Invitados.md
+found	Bodas/Paz-Gómez/Martina y Tomás.md
+reply	a9ef55bd71bae95b926eaab4	{\n  "picks": [\n    "N3",\n    "N4"\n  ]\n}
+reply	c2e32a8e81e16726f99a7b40	{\n  "count": "several",\n  "words": "el cronograma de Martina y Tomás",\n  "which": "",\n  "thing": "new"\n}
+decision	SEVERAL by NONE: Bodas/Paz-Gómez/Cronograma.md ; Proveedores/Catering Almagro Sur.md
+end
+task	Camila y Diego ya eligieron El Ombú Viejo, poné la propiedad salon en su nota
+change	true
+today	2026-11-11
+found	Agenda/Visitas a salones.md
+found	Bodas/Rossi-Méndez/Búsqueda de salón.md
+found	Diario/2026-11-03.md
+reply	47c56aabf52e07a44dbf2a76	{\n  "pick": "N3"\n}
+reply	4f48d4e02b902863c07b4f22	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
+reply	65926c53e040c7259e40cb43	{\n  "count": "one",\n  "words": "su nota",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Bodas/Rossi-Méndez/Búsqueda de salón.md { | El Ombú Viejo | Cañuelas | 250 | $ 11.800.000 | 9 | | - [ ] Pedir disponibilidad a El Ombú Viejo }
+end
+task	agregale el tag #vip a la nota de Pastelería Dulce Abril
+change	true
+today	2026-11-11
+found	Proveedores/Pastelería Dulce Abril.md
+found	Bodas/Paz-Gómez/Martina y Tomás.md
+found	Administración/Señas y pagos.md
+found	Bodas/Luna-Ibarra/Sofía y Federico.md
+reply	27a6f68b1ff76985620d8ca9	{\n  "count": "one",\n  "words": "la nota de Pastelería Dulce Abril",\n  "which": "",\n  "thing": "note"\n}
+reply	53b5408b365eabb7d8630233	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Proveedores/Pastelería Dulce Abril.md
+end
+task	anotá en la nota de Sofía y Federico que Federico pidió sumar 6 invitados más, amigos del trabajo
+change	true
+today	2026-11-11
+found	Bodas/Luna-Ibarra/Sofía y Federico.md
+found	Bodas/Luna-Ibarra/Cronograma.md
+found	Bodas/Luna-Ibarra/Música.md
+reply	2e091c24fc7b1aa6c477d3b0	{\n  "count": "one",\n  "words": "la nota de Sofía y Federico",\n  "which": "",\n  "thing": "new"\n}
+reply	eaa49b72549e2dea801485b1	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Bodas/Luna-Ibarra/Sofía y Federico.md
+end
+task	armame una nota Pagos diciembre con todos los saldos pendientes que vencen en diciembre
+change	true
+today	2026-11-11
+found	Administración/Señas y pagos.md
+found	Bodas/Paz-Gómez/Martina y Tomás.md
+reply	bab9590f02dcba6896310e14	{\n  "count": "every",\n  "words": "saldos pendientes que vencen en diciembre",\n  "which": "",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	haceme una nota Contactos Martina y Tomás con el teléfono de cada proveedor de su boda
+change	true
+today	2026-11-11
+found	Bodas/Paz-Gómez/Martina y Tomás.md
+found	Proveedores/Nicolás Sosa.md
+found	Proveedores/Lucía Benítez.md
+found	Proveedores/Lucía Ferreyra.md
+found	Proveedores/Quinta Los Aromos.md
+reply	5a8c6b0ada42f9f3ca14ffa4	{\n  "picks": [\n    "N1",\n    "N6"\n  ]\n}
+reply	b6ce3871d16b87da1b2efeed	{\n  "count": "several",\n  "words": "Martina y Tomás",\n  "which": "",\n  "thing": "note"\n}
+decision	SEVERAL by NONE: Bodas/Paz-Gómez/Martina y Tomás.md ; Bodas/Paz-Gómez/Cronograma.md
+end
+task	mové la nota de la degustación de Sofía y Federico a la carpeta de su boda
+change	true
+today	2026-11-11
+found	Agenda/Degustación Luna-Ibarra 2026-11-04.md
+found	Bodas/Luna-Ibarra/Cronograma.md
+found	Bodas/Luna-Ibarra/Sofía y Federico.md
+found	Bodas/Luna-Ibarra/Música.md
+reply	0e5c160d84562637b1452268	{\n  "pick": "N3"\n}
+reply	17a9a43c9c2badf43ae92775	{\n  "count": "one",\n  "words": "la nota de la degustación de Sofía y Federico",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Agenda/Degustación Luna-Ibarra 2026-11-04.md
+end
+task	renombrá Búsqueda de salón a Salones Rossi-Méndez
+change	true
+today	2026-11-11
+found	Bodas/Rossi-Méndez/Camila y Diego.md
+found	Bodas/Rossi-Méndez/Búsqueda de salón.md
+found	Administración/Facturas emitidas.md
+found	Administración/Horas por boda.md
+found	Agenda/Reuniones de noviembre.md
+reply	11d2c6e48a50756bdc9d0ce9	{\n  "pick": "N2"\n}
+reply	847ae80010f555e9b6c76bc0	{\n  "count": "one",\n  "words": "Búsqueda de salón",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Bodas/Rossi-Méndez/Búsqueda de salón.md
+end
+task	pasá la reunión con Camila del 19 a las 18:00
+change	true
+today	2026-11-11
+found	Agenda/Reuniones de noviembre.md
+found	Diario/2026-10-28.md
+found	Agenda/Visitas a salones.md
+found	Diario/2026-11-03.md
+reply	0d6cc14bb771d72832a0a8b4	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes",\n  "E6": "no",\n  "E7": "no"\n}
+reply	3ca19927a6e675244daea616	{\n  "count": "one",\n  "words": "la reunión con Camila",\n  "which": "del 19",\n  "thing": "item"\n}
+reply	c248ec300a7bb8e3cfc8d9cd	{\n  "pick": "N2"\n}
+decision	ONE by ENTRY: Agenda/Reuniones de noviembre.md { - [ ] 2026-11-19 16:00 — Camila Rossi y Diego Méndez — repaso de salones (café en Caballito) }
+end
+task	poneles el tag #seña-pendiente a las notas de los proveedores que tienen una seña sin pagar
+change	true
+today	2026-11-11
+found	Bodas/Luna-Ibarra/Cronograma.md
+found	Proveedores/Catering Almagro.md
+found	Administración/Señas y pagos.md
+found	Bodas/Luna-Ibarra/Sofía y Federico.md
+reply	88f78c6be0883606db578a6b	{\n  "count": "every",\n  "words": "las notas de los proveedores que tienen una seña sin pagar",\n  "which": "",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	Sofía y Federico ya tienen 64 confirmados, actualizá invitados_confirmados
+change	true
+today	2026-11-11
+found	Bodas/Luna-Ibarra/Sofía y Federico.md
+found	Bodas/Luna-Ibarra/Cronograma.md
+found	Diario/2026-10-28.md
+found	Proveedores/Salón Palermo Alto.md
+reply	4bba0940ce89b5d8315c6ffe	{\n  "picks": [\n    "N1",\n    "N3",\n    "N4",\n    "N5"\n  ]\n}
+reply	aa9d9fa38b2bdc8149184b6a	{\n  "count": "several",\n  "words": "Sofía y Federico",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Bodas/Luna-Ibarra/Sofía y Federico.md ; Bodas/Luna-Ibarra/Cronograma.md ; Diario/2026-10-28.md ; Proveedores/Salón Palermo Alto.md
+end
+task	en el diario del 10 de noviembre agregá la tarea llamar a Bruno Carrizo por el álbum
+change	true
+today	2026-11-11
+found	Proveedores/Bruno Carrizo.md
+found	Bodas/Luna-Ibarra/Cronograma.md
+found	Bodas/Luna-Ibarra/Sofía y Federico.md
+found	Diario/2026-11-10.md
+reply	9da795ee6ca7eb54aa477452	{\n  "count": "one",\n  "words": "el diario del 10 de noviembre",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Agenda/Reuniones de noviembre.md
+end
+task	agregá al cronograma la tarea: mandar a todos los proveedores el horario final
+change	true
+today	2026-11-11
+found	Administración/Contrato estándar.md
+found	Bodas/Luna-Ibarra/Cronograma.md
+found	Bodas/Paz-Gómez/Cronograma.md
+found	Home.md
+reply	65c2b76633b5fa7b21a8f3b2	{\n  "count": "one",\n  "words": "el cronograma",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Bodas/Luna-Ibarra/Cronograma.md ; Bodas/Paz-Gómez/Cronograma.md
+end
+task	poné rating 8 en la nota de la degustación
+change	true
+today	2026-11-11
+found	Agenda/Degustación Luna-Ibarra 2026-11-04.md
+found	Agenda/Degustación Paz-Gómez 2026-10-14.md
+found	Bodas/Luna-Ibarra/Cronograma.md
+reply	47054cf6158fe9cd5834f848	{\n  "count": "one",\n  "words": "la nota de la degustación",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Agenda/Degustación Luna-Ibarra 2026-11-04.md ; Agenda/Degustación Paz-Gómez 2026-10-14.md
+end
+task	pasá la reunión con Sofía a las 17:00
+change	true
+today	2026-11-11
+found	Agenda/Reuniones de noviembre.md
+found	Bodas/Paz-Gómez/Martina y Tomás.md
+found	Diario/2026-10-28.md
+found	Bodas/Luna-Ibarra/Música.md
+found	Bodas/Luna-Ibarra/Cronograma.md
+reply	3dbbb7c5625fac3025ae6d7b	{\n  "pick": "N2"\n}
+reply	44eaeb71c3c407806aa65a6a	{\n  "count": "one",\n  "words": "la reunión con Sofía",\n  "which": "",\n  "thing": "item"\n}
+reply	4b5306007a25eabb9d115491	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "yes",\n  "E7": "no"\n}
+decision	ONE by ENTRY: Agenda/Reuniones de noviembre.md { - [ ] 2026-11-13 10:00 — Sofía Luna — revisión de presupuesto (oficina) | - [ ] 2026-11-17 15:30 — Sofía Luna — música y entrada, viene Federico (videollamada) | - [ ] 2026-11-24 12:00 — Sofía Luna — centros de mesa en el taller de [[Lucía Ferreyra]] }
+end
+task	actualizá el teléfono del catering, ahora es 11 3987-4410
+change	true
+today	2026-11-11
+found	Proveedores/Catering Almagro Sur.md
+found	Proveedores/Catering Almagro.md
+found	Bodas/Rossi-Méndez/Camila y Diego.md
+reply	fc03b20ac3cc03b74d731da7	{\n  "count": "one",\n  "words": "el teléfono del catering",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Proveedores/Catering Almagro Sur.md ; Proveedores/Catering Almagro.md
+end
+task	cambiá la partida de flores del presupuesto a $ 1.300.000
+change	true
+today	2026-11-11
+found	Bodas/Luna-Ibarra/Sofía y Federico.md
+found	Bodas/Rossi-Méndez/Camila y Diego.md
+found	Bodas/Paz-Gómez/Martina y Tomás.md
+found	Administración/Facturas emitidas.md
+reply	49bfc9d527e514614a21ec75	{\n  "pick": "N2"\n}
+reply	a1ac5c6ceb2f0ac188a1752b	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "no"\n}
+reply	bd3243b76741ead4fe611693	{\n  "count": "one",\n  "words": "la partida de flores del presupuesto",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Bodas/Rossi-Méndez/Camila y Diego.md { | Flores | $ 1.400.000 | | | Flores | a definir | | }
+end
+task	marcá como pagado el saldo de Lucía en lo de Martina
+change	true
+today	2026-11-11
+found	Bodas/Paz-Gómez/Cronograma.md
+found	Administración/Señas y pagos.md
+found	Administración/Facturas emitidas.md
+reply	3401b692046fad4d3f196bfa	{\n  "pick": "N3"\n}
+reply	426b634aa697e14885ef9e56	{\n  "count": "one",\n  "words": "el saldo de Lucía",\n  "which": "en lo de Martina",\n  "thing": "item"\n}
+reply	9bec03d05a4415e5772b9515	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no"\n}
+decision	ONE by ENTRY: Proveedores/Lucía Ferreyra.md { - [[Martina y Tomás]] — contratada, flores silvestres en frascos. }
+end
+task	cancelá la visita pendiente de Camila y Diego
+change	true
+today	2026-11-11
+found	Administración/Facturas emitidas.md
+found	Agenda/Visitas a salones.md
+found	Bodas/Rossi-Méndez/Camila y Diego.md
+reply	50f3b61679133edd855269cb	{\n  "count": "several",\n  "words": "la visita pendiente de Camila y Diego",\n  "which": "",\n  "thing": "item"\n}
+reply	965bed66d58f5c6a2012ea08	{\n  "picks": ["N1", "N2", "N3"]\n}
+decision	SEVERAL by NONE: Bodas/Rossi-Méndez/Camila y Diego.md ; Agenda/Visitas a salones.md ; Administración/Facturas emitidas.md
+end
+task	agregale a la nota del salón que pidieron el plano de mesas actualizado
+change	true
+today	2026-11-11
+found	Bodas/Paz-Gómez/Martina y Tomás.md
+found	Bodas/Paz-Gómez/Invitados.md
+found	Agenda/Visitas a salones.md
+found	Bodas/Rossi-Méndez/Búsqueda de salón.md
+reply	1a7542226aaf3db0616b9f8d	{\n  "pick": "N3"\n}
+reply	399885486c1c155de0962371	{\n  "count": "one",\n  "words": "la nota del salón",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by PICK: Proveedores/Salón Palermo Alto.md
+end
+task	agregá al cronograma de Sofía y Federico la tarea: mandar a todos los proveedores el horario final
+change	true
+today	2026-11-11
+found	Bodas/Luna-Ibarra/Cronograma.md
+found	Administración/Contrato estándar.md
+found	Home.md
+found	Agenda/Reuniones de noviembre.md
+reply	3928c96c202fb34ee1d50776	{\n  "count": "several",\n  "words": "el cronograma de Sofía y Federico",\n  "which": "",\n  "thing": "new"\n}
+reply	5952a25c145a62aa0c65416a	{\n  "picks": [\n    "N2",\n    "N4",\n    "N6",\n    "N8",\n    "N9"\n  ]\n}
+decision	SEVERAL by NONE: Bodas/Luna-Ibarra/Cronograma.md ; Proveedores/Bruno Carrizo.md ; Proveedores/Catering Almagro.md ; Proveedores/Lucía Ferreyra.md ; Proveedores/Nicolás Sosa.md
+end
+task	marcá como pagado el saldo de Lucía la florista en lo de Martina
+change	true
+today	2026-11-11
+found	Bodas/Paz-Gómez/Cronograma.md
+found	Administración/Señas y pagos.md
+found	Proveedores/Lucía Ferreyra.md
+found	Administración/Facturas emitidas.md
+reply	43736d5e022aa5cb6b53a233	{\n  "pick": "N3"\n}
+reply	827aeae21c95d7dd2b7920e9	{\n  "count": "one",\n  "words": "el saldo de Lucía la florista",\n  "which": "en lo de Martina",\n  "thing": "item"\n}
+reply	a53566f250451eb491f339f6	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no"\n}
+decision	ONE by ENTRY: Proveedores/Lucía Ferreyra.md { - [[Martina y Tomás]] — contratada, flores silvestres en frascos. }
+end
+task	cuánto sale el cubierto del menú Clásico Sur?
+change	false
+today	2026-11-11
+found	Agenda/Degustación Paz-Gómez 2026-10-14.md
+found	Proveedores/Catering Almagro Sur.md
+found	Proveedores/Catering Almagro.md
+found	Agenda/Visitas a salones.md
+reply	08bc1b9a6543291376880df5	{\n  "pick": "N1"\n}
+reply	77238a2bc65d7587e9e29180	{\n  "count": "one",\n  "words": "el cubierto del menú Clásico Sur",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Proveedores/Catering Almagro Sur.md
+end
+task	cancelá las dos visitas pendientes de Camila y Diego
+change	true
+today	2026-11-11
+found	Administración/Facturas emitidas.md
+found	Agenda/Visitas a salones.md
+found	Bodas/Rossi-Méndez/Camila y Diego.md
+reply	7eae0fa5370ad939c6e96054	{\n  "count": "several",\n  "words": "las dos visitas pendientes de Camila y Diego",\n  "which": "",\n  "thing": "item"\n}
+reply	ae6bd50d47dd975ff4bf8dc0	{\n  "picks": ["N1", "N2", "N3"]\n}
+decision	SEVERAL by NONE: Bodas/Rossi-Méndez/Camila y Diego.md ; Agenda/Visitas a salones.md ; Administración/Facturas emitidas.md
+end
+task	pasá la reunión de presupuesto con Sofía a las 17:00
+change	true
+today	2026-11-11
+found	Agenda/Reuniones de noviembre.md
+found	Bodas/Luna-Ibarra/Sofía y Federico.md
+found	Bodas/Paz-Gómez/Martina y Tomás.md
+found	Administración/Horas por boda.md
+reply	20f3bae275be9878661521af	{\n  "count": "one",\n  "words": "la reunión de presupuesto con Sofía",\n  "which": "",\n  "thing": "item"\n}
+reply	47d14a8921757d12b59da53d	{\n  "pick": "N2"\n}
+reply	cb4261e32dd725512283b85c	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
+decision	ONE by ENTRY: Agenda/Reuniones de noviembre.md { - [ ] 2026-11-13 10:00 — Sofía Luna — revisión de presupuesto (oficina) }
+end

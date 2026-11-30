@@ -1,0 +1,501 @@
+vault	Blind Housing Coop
+note	Assembly/Minutes 2026-03-19.md
+note	Assembly/Minutes 2026-09-24.md
+note	Assembly/Next assembly.md
+note	Documents/Bylaws.md
+note	Documents/House rules.md
+note	Documents/Insurance.md
+note	Finance/Arrears.md
+note	Finance/Budget.md
+note	Finance/Contractor invoices.md
+note	Finance/Monthly fees 2026.md
+note	Home.md
+note	Log/2026-11-03.md
+note	Log/2026-11-06.md
+note	Log/2026-11-10.md
+note	Log/Secretary tasks.md
+note	Maintenance/Boiler.md
+note	Maintenance/Contractors.md
+note	Maintenance/Courtyard garden.md
+note	Maintenance/Dachwerk Roofing.md
+note	Maintenance/Elevator.md
+note	Maintenance/Pichler Heating.md
+note	Maintenance/Requests log.md
+note	Renovation/Budget.md
+note	Renovation/Facade project.md
+note	Renovation/Renovation fund.md
+note	Renovation/Stairwell windows.md
+note	Residents/Anna Berger.md
+note	Residents/Anna Novak.md
+note	Residents/Chidi Okafor.md
+note	Residents/Georg Wimmer.md
+note	Residents/Ingrid Sorger.md
+note	Residents/Jonas Eder.md
+note	Residents/Petra Lindqvist.md
+note	Residents/Resident list.md
+note	Residents/Rudi Stastny.md
+note	Residents/Tomas Hauser.md
+task	how much do we still owe contractors in open invoices?
+change	false
+today	2026-11-11
+found	Finance/Contractor invoices.md
+found	Finance/Arrears.md
+reply	5f53d1ad818f25d567008faf	{\n  "count": "every",\n  "words": "open invoices",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	total fee arrears still open, leaving out the Okafors since they're on a plan?
+change	false
+today	2026-11-11
+found	Finance/Arrears.md
+found	Residents/Chidi Okafor.md
+found	Documents/Bylaws.md
+found	Residents/Rudi Stastny.md
+found	Finance/Monthly fees 2026.md
+reply	440bcc16d8cccca718ec0c42	{\n  "count": "every",\n  "words": "fee arrears",\n  "which": "still open, leaving out the Okafors since they're on a plan",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how many days until the next assembly?
+change	false
+today	2026-11-11
+found	Log/Secretary tasks.md
+found	Assembly/Next assembly.md
+found	Documents/Bylaws.md
+found	Assembly/Minutes 2026-09-24.md
+reply	91da5e4049b69777cf244ce1	{\n  "count": "one",\n  "words": "the next assembly",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Assembly/Next assembly.md
+end
+task	how many days has Anna Novak lived here now?
+change	false
+today	2026-11-11
+found	Residents/Resident list.md
+found	Residents/Anna Novak.md
+found	Assembly/Next assembly.md
+found	Maintenance/Requests log.md
+reply	92c4d2b412ee1e87b944cb6c	{\n  "count": "one",\n  "words": "Anna Novak",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Residents/Anna Novak.md
+end
+task	how much is the renovation fund short of the renovation budget total?
+change	false
+today	2026-11-11
+found	Renovation/Budget.md
+found	Renovation/Renovation fund.md
+found	Assembly/Minutes 2026-09-24.md
+found	Renovation/Stairwell windows.md
+reply	40039f17124009fd5d56e380	{\n  "count": "several",\n  "words": "the renovation fund, the renovation budget",\n  "which": "",\n  "thing": "item"\n}
+reply	59bb6b4d9b2a465a9162c819	{\n  "picks": [\n    "N2",\n    "N4"\n  ]\n}
+decision	SEVERAL by NONE: Renovation/Budget.md ; Renovation/Renovation fund.md
+end
+task	who's the technician that looks after our boiler?
+change	false
+today	2026-11-11
+found	Maintenance/Pichler Heating.md
+found	Maintenance/Boiler.md
+found	Maintenance/Contractors.md
+found	Home.md
+reply	7d847b9d2ee5ffa9354c2bf0	{\n  "count": "one",\n  "words": "the technician",\n  "which": "that looks after our boiler",\n  "thing": "item"\n}
+decision	ONE by NAMES: Maintenance/Boiler.md
+end
+task	per the bylaws who deals with a dispute between members first?
+change	false
+today	2026-11-11
+found	Documents/Bylaws.md
+reply	41291092848cb317b4d4ff95	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	how long can a member sublet their flat under the bylaws?
+change	false
+today	2026-11-11
+found	Documents/Bylaws.md
+reply	dcb9ee896c22ed8c252291e0	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	who did we elect as auditor in September?
+change	false
+today	2026-11-11
+found	Assembly/Minutes 2026-09-24.md
+found	Home.md
+found	Log/Secretary tasks.md
+found	Residents/Chidi Okafor.md
+reply	14a80a8b137055868bccdebf	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	what's the average monthly fee across all ten units?
+change	false
+today	2026-11-11
+found	Renovation/Renovation fund.md
+found	Residents/Resident list.md
+found	Maintenance/Boiler.md
+found	Finance/Monthly fees 2026.md
+found	Home.md
+reply	9279bfe9fe37d0b875d18919	{\n  "count": "every",\n  "words": "all ten units",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	total floor area of all the units in m²?
+change	false
+today	2026-11-11
+found	Residents/Resident list.md
+found	Residents/Anna Novak.md
+found	Documents/Bylaws.md
+found	Home.md
+found	Renovation/Renovation fund.md
+reply	a6988ad671055355286a99d8	{\n  "count": "every",\n  "words": "the units",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	which unit pays the highest monthly fee and how much?
+change	false
+today	2026-11-11
+found	Renovation/Renovation fund.md
+found	Documents/Bylaws.md
+found	Finance/Monthly fees 2026.md
+found	Residents/Resident list.md
+found	Residents/Chidi Okafor.md
+reply	dc494f05cc61422991426f52	{\n  "count": "every",\n  "words": "unit",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how many days late were the Sorgers with their October fee?
+change	false
+today	2026-11-11
+found	Log/2026-11-10.md
+found	Finance/Arrears.md
+found	Residents/Ingrid Sorger.md
+found	Residents/Rudi Stastny.md
+found	Residents/Chidi Okafor.md
+reply	1d9ba41a15ceca73830a93f3	{\n  "pick": "N2"\n}
+reply	6b2e2bcb92fe55d7a06e1c80	{\n  "count": "one",\n  "words": "the Sorgers",\n  "which": "with their October fee",\n  "thing": "item"\n}
+decision	ONE by PICK: Log/2026-11-10.md
+end
+task	what will the elevator safety inspection cost us?
+change	false
+today	2026-11-11
+found	Maintenance/Elevator.md
+found	Assembly/Minutes 2026-09-24.md
+found	Finance/Contractor invoices.md
+found	Finance/Budget.md
+found	Maintenance/Requests log.md
+reply	dccb886708654bafe7a41089	{\n  "count": "one",\n  "words": "the elevator safety inspection",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Maintenance/Elevator.md
+end
+task	what's Anna Berger's phone number?
+change	false
+today	2026-11-11
+found	Residents/Anna Berger.md
+found	Residents/Resident list.md
+found	Maintenance/Requests log.md
+found	Residents/Anna Novak.md
+reply	ee1eaeebcbe6db86857c36cc	{\n  "count": "one",\n  "words": "Anna Berger",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Residents/Anna Berger.md
+end
+task	by how much are the fees going up in 2027?
+change	false
+today	2026-11-11
+found	Renovation/Stairwell windows.md
+found	Renovation/Facade project.md
+found	Renovation/Budget.md
+found	Finance/Budget.md
+found	Finance/Arrears.md
+reply	1db256fc1d9e26a4c3b0522f	{\n  "count": "one",\n  "words": "the fees",\n  "which": "in 2027",\n  "thing": "item"\n}
+decision	ONE by NAMES: Finance/Monthly fees 2026.md
+end
+task	what colour did we pick for the new facade?
+change	false
+today	2026-11-11
+found	Renovation/Facade project.md
+found	Renovation/Stairwell windows.md
+found	Assembly/Minutes 2026-09-24.md
+reply	88b3ae710ee265b7d96a02fc	{\n  "count": "one",\n  "words": "the new facade",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Renovation/Facade project.md
+end
+task	who's making the new courtyard benches?
+change	false
+today	2026-11-11
+found	Log/2026-11-06.md
+found	Maintenance/Courtyard garden.md
+found	Assembly/Minutes 2026-09-24.md
+found	Log/Secretary tasks.md
+reply	efd8441b909826748e5c2125	{\n  "count": "one",\n  "words": "the new courtyard benches",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Maintenance/Courtyard garden.md
+end
+task	add to my secretary tasks: send the December agenda to all members
+change	true
+today	2026-11-11
+found	Log/Secretary tasks.md
+found	Home.md
+found	Documents/Bylaws.md
+found	Assembly/Next assembly.md
+reply	95afa66dea943c9b29ac1986	{\n  "count": "one",\n  "words": "my secretary tasks",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Log/Secretary tasks.md
+end
+task	set the boiler note's status to approved
+change	true
+today	2026-11-11
+found	Maintenance/Boiler.md
+found	Renovation/Budget.md
+found	Finance/Contractor invoices.md
+found	Home.md
+found	Maintenance/Contractors.md
+reply	b5ae85b0ce5188f4c897408a	{\n  "count": "one",\n  "words": "the boiler note",\n  "which": "",\n  "thing": "item"\n}
+reply	cd726df39e012c7d52ef3390	{\n  "pick": "N1"\n}
+reply	edaa0c8489e2814c2c357ef2	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
+decision	ONE by PICK: Maintenance/Boiler.md
+end
+task	tag the facade project note #priority
+change	true
+today	2026-11-11
+found	Renovation/Facade project.md
+found	Renovation/Renovation fund.md
+found	Assembly/Next assembly.md
+found	Home.md
+reply	a14a5d4506b8bfd076dc214c	{\n  "count": "one",\n  "words": "the facade project note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Renovation/Facade project.md
+end
+task	add to yesterday's log that Petra signed the Dachwerk contract
+change	true
+today	2026-11-11
+found	Log/2026-11-10.md
+found	Log/2026-11-03.md
+found	Residents/Petra Lindqvist.md
+found	Log/2026-11-06.md
+found	Maintenance/Requests log.md
+reply	bcb917f56d95bab81395c515	{\n  "count": "one",\n  "words": "yesterday's log",\n  "which": "",\n  "thing": "new"\n}
+reply	f9a9aa88d6ff1c9e119da13b	{\n  "pick": "N3"\n}
+decision	ONE by PICK: Log/2026-11-10.md
+end
+task	make a note called Open invoices listing every unpaid contractor invoice with its amount
+change	true
+today	2026-11-11
+found	Finance/Contractor invoices.md
+found	Home.md
+reply	c67ad6736724d3c3ee380bda	{\n  "count": "every",\n  "words": "unpaid contractor invoice",\n  "which": "",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	move the Insurance note into the Finance folder
+change	true
+today	2026-11-11
+found	Documents/Insurance.md
+found	Finance/Budget.md
+found	Home.md
+found	Renovation/Renovation fund.md
+found	Assembly/Minutes 2026-09-24.md
+reply	04a86cb06b9fc790ebd58c06	{\n  "count": "one",\n  "words": "the Insurance note",\n  "which": "",\n  "thing": "note"\n}
+reply	a3de2bdb04faa81d6db53c20	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Documents/Insurance.md
+end
+task	rename Courtyard garden to Courtyard and garden committee
+change	true
+today	2026-11-11
+found	Maintenance/Courtyard garden.md
+found	Residents/Anna Novak.md
+found	Assembly/Minutes 2026-09-24.md
+found	Home.md
+reply	473262037aacf615f85dd635	{\n  "pick": "N1"\n}
+reply	e58fcf0b377297dbc9b3ebbb	{\n  "count": "one",\n  "words": "Courtyard garden",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Maintenance/Courtyard garden.md
+end
+task	Kaminski gave us until 2026-12-15 for the stairwell lights invoice, update it
+change	true
+today	2026-11-11
+found	Finance/Contractor invoices.md
+found	Maintenance/Requests log.md
+found	Log/Secretary tasks.md
+found	Renovation/Renovation fund.md
+found	Finance/Budget.md
+reply	3147531171e22509e23a54a7	{\n  "pick": "not said"\n}
+reply	826b136ef8ba279afe9ca5d8	{\n  "count": "one",\n  "words": "the stairwell lights invoice",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	tag every resident who still owes fees with #arrears
+change	true
+today	2026-11-11
+found	Finance/Arrears.md
+found	Residents/Resident list.md
+found	Residents/Jonas Eder.md
+found	Residents/Anna Berger.md
+reply	00b341473d8f10ae8aa364dd	{\n  "count": "every",\n  "words": "resident who still owes fees",\n  "which": "",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	write a short reminder for Rudi Stastny with what he owes, call the note Reminder 5B
+change	true
+today	2026-11-11
+found	Residents/Rudi Stastny.md
+found	Finance/Arrears.md
+found	Maintenance/Requests log.md
+found	Residents/Resident list.md
+reply	2ac912826d518695b78f3c71	{\n  "count": "one",\n  "words": "Rudi Stastny",\n  "which": "",\n  "thing": "note"\n}
+reply	92aabdd70b959b5ff85f66b6	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Finance/Arrears.md
+end
+task	add a task to the boiler note: get a second quote for a heat pump
+change	true
+today	2026-11-11
+found	Maintenance/Boiler.md
+found	Maintenance/Contractors.md
+found	Finance/Contractor invoices.md
+found	Finance/Monthly fees 2026.md
+reply	78a5bb00af46ef8db4958d51	{\n  "count": "one",\n  "words": "the boiler note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Maintenance/Boiler.md
+end
+task	link Jonas Eder's note to the Arrears note
+change	true
+today	2026-11-11
+found	Finance/Arrears.md
+found	Maintenance/Requests log.md
+found	Residents/Jonas Eder.md
+found	Residents/Resident list.md
+reply	3e0485a1a51f7780574d8d13	{\n  "count": "several",\n  "words": "Jonas Eder's note, the Arrears note",\n  "which": "",\n  "thing": "note"\n}
+reply	bd8b0f9eaa9a4d82272d02fb	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+decision	SEVERAL by NONE: Finance/Arrears.md ; Residents/Jonas Eder.md
+end
+task	add a line Contingency 5000 to the budget
+change	true
+today	2026-11-11
+found	Renovation/Stairwell windows.md
+found	Finance/Budget.md
+found	Finance/Monthly fees 2026.md
+found	Assembly/Minutes 2026-09-24.md
+found	Renovation/Budget.md
+reply	78c3127765b2ae78ab440c03	{\n  "count": "one",\n  "words": "the budget",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Finance/Budget.md ; Renovation/Budget.md
+end
+task	add a task to give Anna back her ladder
+change	true
+today	2026-11-11
+found	Residents/Anna Berger.md
+found	Residents/Anna Novak.md
+found	Home.md
+found	Maintenance/Requests log.md
+found	Assembly/Next assembly.md
+reply	e9a58fea7249de760bb9a772	{\n  "count": "one",\n  "words": "a task",\n  "which": "to give Anna back her ladder",\n  "thing": "new"\n}
+decision	ONE by WORDS: Residents/Anna Berger.md ; Residents/Anna Novak.md
+end
+task	Anna has a new email, anna.k@posteo.at, update her note
+change	true
+today	2026-11-11
+found	Residents/Anna Novak.md
+found	Residents/Anna Berger.md
+found	Maintenance/Requests log.md
+found	Residents/Resident list.md
+found	Log/Secretary tasks.md
+reply	1bc62fbc5de4d9ce27598c9c	{\n  "pick": "N1"\n}
+reply	c94ffaf22de989b090ed229a	{\n  "count": "one",\n  "words": "her note",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Residents/Anna Berger.md ; Residents/Anna Novak.md
+end
+task	move the elevator appointment to 2026-11-20, same time
+change	true
+today	2026-11-11
+found	Maintenance/Elevator.md
+found	Finance/Contractor invoices.md
+found	Log/Secretary tasks.md
+found	Maintenance/Requests log.md
+found	Log/2026-11-06.md
+reply	7c9fc2e0094976163411cb91	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no"\n}
+reply	7fdc1ae8094f36362577d74d	{\n  "count": "one",\n  "words": "the elevator appointment",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Maintenance/Elevator.md { - 2026-11-14 09:00: Lift-Tec, follow-up on the door sensor | - 2026-11-25 13:30: annual safety inspection by Prüfstelle Nord, a board member must be present | - 2026-12-09 10:00: Lift-Tec, visit to quote for replacing the cables }
+end
+task	mark the open contractor invoice as paid
+change	true
+today	2026-11-11
+found	Finance/Contractor invoices.md
+found	Finance/Monthly fees 2026.md
+reply	d48cad313235cd2f75549cb3	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "yes"\n}
+reply	d749c4da80daf7f9ab559ec5	{\n  "count": "one",\n  "words": "the open contractor invoice",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Finance/Contractor invoices.md { | 2026-094 | [[Dachwerk Roofing]] | gutter repair, north side | 2860.00 | open, due 2026-11-20 | | | 2026-097 | Lift-Tec | elevator door sensor | 685.00 | open, due 2026-11-15 | | | 2026-099 | Grünraum Gardening | hedge cutting | 420.00 | open, due 2026-11-30 | | | 2026-104 | Kaminski Electric | stairwell lights | 1115.00 | open, due 2026-12-01 | }
+end
+task	in the minutes change the stairwell windows vote to 13 in favour
+change	true
+today	2026-11-11
+found	Assembly/Minutes 2026-03-19.md
+found	Assembly/Minutes 2026-09-24.md
+found	Renovation/Stairwell windows.md
+found	Home.md
+reply	370c0519f62d1a4599ff0dab	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
+reply	43bf05c9224bd0c0001aced1	{\n  "count": "one",\n  "words": "the stairwell windows vote",\n  "which": "",\n  "thing": "item"\n}
+reply	7418ce7a69385a11d3f8881a	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Assembly/Minutes 2026-09-24.md
+end
+task	the leak is fixed, close the request
+change	true
+today	2026-11-11
+found	Maintenance/Requests log.md
+found	Maintenance/Dachwerk Roofing.md
+found	Log/2026-11-06.md
+found	Maintenance/Elevator.md
+reply	7448b007465467572416bfe4	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
+reply	c6a7262e2954e4841f6e63c7	{\n  "pick": "N3"\n}
+reply	cf72228901e14a96029d5e96	{\n  "count": "one",\n  "words": "the leak",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Log/2026-11-06.md { - Dachwerk was here: the leak is at the chimney flashing. Contract for the repair will follow. }
+end
+task	set the insurance policy's renewal to 2027-12-31
+change	true
+today	2026-11-11
+found	Documents/Insurance.md
+found	Finance/Budget.md
+found	Renovation/Budget.md
+found	Renovation/Renovation fund.md
+reply	df00de677f225ceab40c67da	{\n  "E1": "yes",\n  "E2": "yes"\n}
+reply	fbddd77caaaf09b11c9a6b44	{\n  "count": "one",\n  "words": "the insurance policy's renewal",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Documents/Insurance.md { | Building insurance (fire, storm, water) | Donauland Versicherung | GB-118-4071 | 6510 | 2026-12-31 | | | Board liability insurance | Donauland Versicherung | HV-90-1163 | 380 | 2026-12-31 | }
+end
+task	push the garden committee meeting to 19:00
+change	true
+today	2026-11-11
+found	Maintenance/Courtyard garden.md
+found	Assembly/Minutes 2026-09-24.md
+found	Assembly/Minutes 2026-03-19.md
+found	Assembly/Next assembly.md
+reply	3121f1f06fa020f3ca8dbf2e	{\n  "count": "one",\n  "words": "the garden committee meeting",\n  "which": "",\n  "thing": "item"\n}
+reply	5321085c53bb34b4f4425bc3	{\n  "E1": "no",\n  "E2": "no"\n}
+decision	ONE by ENTRY: Maintenance/Courtyard garden.md { - 2026-11-13 17:00: planting plan for spring, in the community room | - 2026-11-27 18:30: tool shed and compost, in the courtyard }
+end
+task	how much is building insurance in next year's operating budget?
+change	false
+today	2026-11-11
+found	Finance/Budget.md
+found	Renovation/Budget.md
+found	Home.md
+found	Renovation/Facade project.md
+found	Maintenance/Elevator.md
+reply	bc973df1f3071fd84212b9be	{\n  "count": "one",\n  "words": "next year's operating budget",\n  "which": "",\n  "thing": "item"\n}
+reply	f6398c6d0aa566c7ca600381	{\n  "pick": "N3"\n}
+decision	ONE by NAMES: Finance/Budget.md
+end
+task	which units are both Annas in?
+change	false
+today	2026-11-11
+found	Residents/Anna Novak.md
+found	Residents/Anna Berger.md
+found	Residents/Resident list.md
+reply	25cf7971d0d980ea487ace92	{\n  "picks": ["N1", "N2"]\n}
+reply	a8715e9a20dc5054e394bfc8	{\n  "count": "several",\n  "words": "Annas",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Residents/Anna Berger.md ; Residents/Anna Novak.md
+end
+task	the board approved Anna Novak's balcony screen, tag her note #approved
+change	true
+today	2026-11-11
+found	Residents/Anna Novak.md
+found	Assembly/Next assembly.md
+found	Documents/Bylaws.md
+found	Maintenance/Requests log.md
+reply	f8bb73b05c124c7ef39298aa	{\n  "count": "one",\n  "words": "Anna Novak's balcony screen",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Residents/Anna Novak.md
+end
+task	the Lift-Tec invoice is paid, mark it
+change	true
+today	2026-11-11
+found	Finance/Contractor invoices.md
+found	Log/2026-11-06.md
+found	Maintenance/Elevator.md
+found	Assembly/Minutes 2026-09-24.md
+reply	0559c9cb8d062949b02b431b	{\n  "count": "one",\n  "words": "the Lift-Tec invoice",\n  "which": "",\n  "thing": "item"\n}
+reply	c569e1837410aa0e40234157	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
+decision	ONE by ENTRY: Finance/Contractor invoices.md { | 2026-097 | Lift-Tec | elevator door sensor | 685.00 | open, due 2026-11-15 | }
+end
+task	the plumber fixed the leak in 1A, close that request
+change	true
+today	2026-11-11
+found	Residents/Tomas Hauser.md
+found	Maintenance/Requests log.md
+found	Maintenance/Dachwerk Roofing.md
+reply	1fa70a8081cc8c2e591fb773	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no"\n}
+reply	ad418f416cc895b823d0dbcd	{\n  "count": "one",\n  "words": "that request",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Maintenance/Requests log.md { | R-31 | 2026-10-29 | 1A | [[Tomas Hauser]] | kitchen sink leak under the cabinet | open | }
+end

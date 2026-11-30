@@ -1,0 +1,482 @@
+vault	Blind Astronomy
+note	Club/Budget.md
+note	Club/Checklist.md
+note	Club/Dues 2026.md
+note	Club/Expenses 2026.md
+note	Club/Meeting 2026-10-08.md
+note	Club/Meeting 2026-11-05.md
+note	Club/Treasurer Tasks.md
+note	Events/Equinox Star Party 2026-09-19.md
+note	Events/October Star Party 2026-10-17.md
+note	Events/Outreach.md
+note	Events/Star Parties.md
+note	Gear/Binoculars 15x70.md
+note	Gear/Budget.md
+note	Gear/Checklist.md
+note	Gear/Dobsonian CD-10.md
+note	Gear/Dobsonian Manual.md
+note	Gear/Eyepieces.md
+note	Gear/Orders.md
+note	Home.md
+note	Observing/2026-09-14 Ortiz Ranch.md
+note	Observing/2026-10-03 Backyard.md
+note	Observing/2026-10-17 Saguaro Flats.md
+note	Observing/2026-10-24 Ortiz Ranch.md
+note	Observing/2026-11-07 Backyard.md
+note	Observing/Messier Marathon 2026.md
+note	Observing/Observing Goals.md
+note	People/Dave Kowalski.md
+note	People/Dave Lindqvist.md
+note	People/Helen Ortiz.md
+note	People/Priya Natarajan.md
+note	People/Rosa Delgado.md
+note	People/Tom Becker.md
+task	how much in dues have we actually collected this year?
+change	false
+today	2026-11-11
+found	Club/Meeting 2026-10-08.md
+found	Club/Dues 2026.md
+found	Gear/Budget.md
+reply	0f7b03fe424e3f47f20951ff	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	who still hasn't paid their dues?
+change	false
+today	2026-11-11
+found	Club/Meeting 2026-10-08.md
+found	Club/Expenses 2026.md
+found	Club/Dues 2026.md
+reply	975551940d12e7841bff1d07	{\n  "count": "every",\n  "words": "clients with an unpaid invoice",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how much has the club paid out this year, not counting what the grant covered?
+change	false
+today	2026-11-11
+found	Club/Budget.md
+found	Club/Meeting 2026-10-08.md
+found	Club/Expenses 2026.md
+found	Gear/Budget.md
+reply	47ee8e98728ac342406bc1ad	{\n  "pick": "N4"\n}
+reply	8b671431c19b5e49d5b97f43	{\n  "count": "one",\n  "words": "the club",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Club/Expenses 2026.md
+end
+task	what did the meeting room cost us in total this year?
+change	false
+today	2026-11-11
+found	Club/Budget.md
+found	Club/Expenses 2026.md
+found	Club/Treasurer Tasks.md
+found	Club/Meeting 2026-10-08.md
+reply	c22e25fa43333d8ae9a9b4e5	{\n  "count": "one",\n  "words": "the meeting room",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Club/Meeting 2026-11-05.md
+end
+task	which line of the club budget are we over on so far?
+change	false
+today	2026-11-11
+found	Club/Expenses 2026.md
+found	Club/Budget.md
+found	Gear/Budget.md
+reply	0cd4e6fe322ccd85f0b736b5	{\n  "count": "one",\n  "words": "the club budget",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Club/Budget.md
+end
+task	how much of my own gear budget have I spent so far?
+change	false
+today	2026-11-11
+found	Gear/Budget.md
+found	Home.md
+found	Club/Budget.md
+found	Gear/Orders.md
+reply	28f53228b4bceb96897f574c	{\n  "count": "one",\n  "words": "my own gear budget",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Gear/Budget.md
+end
+task	how many days since I last observed at Ortiz Ranch?
+change	false
+today	2026-11-11
+found	Observing/2026-10-24 Ortiz Ranch.md
+found	Observing/2026-09-14 Ortiz Ranch.md
+found	Observing/Messier Marathon 2026.md
+found	Home.md
+reply	e2be91550c87fe2a4c6a58a9	{\n  "count": "one",\n  "words": "Ortiz Ranch",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Observing/2026-09-14 Ortiz Ranch.md ; Observing/2026-10-24 Ortiz Ranch.md
+end
+task	how many days until the club insurance renews?
+change	false
+today	2026-11-11
+found	Club/Meeting 2026-10-08.md
+found	Club/Budget.md
+found	Club/Expenses 2026.md
+found	People/Tom Becker.md
+reply	5cfaf2fc5f50d8a7a497a4ac	{\n  "pick": "N4"\n}
+reply	b6f455fd88a830d4a54184ae	{\n  "count": "one",\n  "words": "the club insurance",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Club/Expenses 2026.md
+end
+task	what's the gate combo at the ranch now?
+change	false
+today	2026-11-11
+found	Observing/2026-09-14 Ortiz Ranch.md
+found	People/Helen Ortiz.md
+found	Club/Meeting 2026-11-05.md
+found	Events/Star Parties.md
+reply	efee039b9ac6c471a91526b1	{\n  "count": "one",\n  "words": "the gate combo",\n  "which": "at the ranch",\n  "thing": "item"\n}
+decision	ONE by WORDS: Observing/2026-09-14 Ortiz Ranch.md
+end
+task	what's the part number for the altitude bearing pads on my dob?
+change	false
+today	2026-11-11
+found	Gear/Dobsonian Manual.md
+found	People/Rosa Delgado.md
+reply	4d20bd330c0c38d2bff4ded1	{\n  "count": "one",\n  "words": "the altitude bearing pads",\n  "which": "on my dob",\n  "thing": "item"\n}
+reply	778d3ac2ea54e51749992322	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Gear/Dobsonian Manual.md
+end
+task	how long should I let my scope cool down before observing?
+change	false
+today	2026-11-11
+found	Gear/Dobsonian Manual.md
+found	Observing/2026-09-14 Ortiz Ranch.md
+found	Observing/Messier Marathon 2026.md
+reply	ba36fedfca7c31599b204f25	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	which objects did I miss in the messier marathon?
+change	false
+today	2026-11-11
+found	Observing/Observing Goals.md
+found	Observing/2026-09-14 Ortiz Ranch.md
+found	Observing/Messier Marathon 2026.md
+reply	9752a478751dcfb958215285	{\n  "count": "one",\n  "words": "the messier marathon",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Observing/Messier Marathon 2026.md
+end
+task	what's my average seeing across my observing logs since september?
+change	false
+today	2026-11-11
+found	Observing/2026-09-14 Ortiz Ranch.md
+found	Home.md
+found	Observing/2026-11-07 Backyard.md
+found	Observing/2026-10-24 Ortiz Ranch.md
+found	Observing/2026-10-03 Backyard.md
+reply	0a152fa27e9d1ca1abb02c74	{\n  "count": "every",\n  "words": "observing logs",\n  "which": "since september",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how many public visitors did the two fall star parties get altogether?
+change	false
+today	2026-11-11
+found	Events/October Star Party 2026-10-17.md
+found	Events/Equinox Star Party 2026-09-19.md
+found	Club/Meeting 2026-11-05.md
+found	Observing/2026-10-17 Saguaro Flats.md
+found	Club/Expenses 2026.md
+reply	93a804fd8703022edc2fc8d0	{\n  "picks": [\n    "N1",\n    "N2",\n    "N4"\n  ]\n}
+reply	9a72d7a0ce8ccca99f1a0076	{\n  "count": "several",\n  "words": "the two fall star parties",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Events/Equinox Star Party 2026-09-19.md ; Events/October Star Party 2026-10-17.md ; Club/Meeting 2026-11-05.md
+end
+task	how many days after buying the dob did I get first light?
+change	false
+today	2026-11-11
+found	Gear/Dobsonian CD-10.md
+found	Gear/Dobsonian Manual.md
+found	Home.md
+found	Gear/Orders.md
+found	Observing/Messier Marathon 2026.md
+reply	3f3e43e58fdd8c54ccd5f133	{\n  "count": "one",\n  "words": "the dob",\n  "which": "",\n  "thing": "item"\n}
+reply	b455da5f58e24c9b6438b243	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Gear/Dobsonian CD-10.md
+end
+task	what's the focal length of Dave Lindqvist's refractor?
+change	false
+today	2026-11-11
+found	People/Dave Lindqvist.md
+found	Club/Expenses 2026.md
+found	Club/Meeting 2026-10-08.md
+found	Gear/Dobsonian CD-10.md
+found	People/Tom Becker.md
+reply	855cdb6c755c001c32ff5c1a	{\n  "count": "one",\n  "words": "Dave Lindqvist's refractor",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: People/Dave Lindqvist.md
+end
+task	what was the SQM reading at the october star party?
+change	false
+today	2026-11-11
+found	Observing/2026-10-17 Saguaro Flats.md
+found	Club/Meeting 2026-11-05.md
+found	Club/Meeting 2026-10-08.md
+found	Events/October Star Party 2026-10-17.md
+reply	b8aaa9c7f070c3be1ac7123f	{\n  "count": "one",\n  "words": "the october star party",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Events/October Star Party 2026-10-17.md
+end
+task	what's Priya's phone number?
+change	false
+today	2026-11-11
+found	People/Priya Natarajan.md
+found	Club/Meeting 2026-10-08.md
+found	Club/Dues 2026.md
+found	Events/Outreach.md
+reply	211da28ca0810099e6266e29	{\n  "count": "one",\n  "words": "Priya",\n  "which": "",\n  "thing": "item"\n}
+reply	76e14ae1f226ddb78a66c28c	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	add a task to my treasurer list: send dues reminders by nov 20
+change	true
+today	2026-11-11
+found	Club/Meeting 2026-10-08.md
+found	Home.md
+found	Club/Treasurer Tasks.md
+reply	881665a0376e058c2031292c	{\n  "count": "one",\n  "words": "my treasurer list",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Club/Treasurer Tasks.md
+end
+task	mark my messier marathon log as done (status)
+change	true
+today	2026-11-11
+found	Observing/Messier Marathon 2026.md
+found	Home.md
+found	Observing/Observing Goals.md
+found	Club/Expenses 2026.md
+found	Observing/2026-10-17 Saguaro Flats.md
+reply	141583a80dd13e908201d991	{\n  "E1": "no",\n  "E2": "no"\n}
+reply	59c17c34572a195810e9f630	{\n  "count": "one",\n  "words": "my messier marathon log",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Observing/Messier Marathon 2026.md
+end
+task	tag the oct 24 log #galaxies
+change	true
+today	2026-11-11
+found	Observing/2026-10-24 Ortiz Ranch.md
+found	Observing/Messier Marathon 2026.md
+found	Home.md
+reply	0e14a16a2271f140adfdad66	{\n  "count": "one",\n  "words": "the oct 24 log",\n  "which": "#galaxies",\n  "thing": "note"\n}
+reply	79964776361b793a44a3da1f	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Observing/2026-10-24 Ortiz Ranch.md
+end
+task	add to my nov 7 log: Uranus showed a tiny blue-green disk at 125x
+change	true
+today	2026-11-11
+found	Observing/2026-10-03 Backyard.md
+found	Observing/2026-11-07 Backyard.md
+found	Observing/Messier Marathon 2026.md
+found	Observing/2026-10-24 Ortiz Ranch.md
+reply	9de1dc71154a3c47b3bbf10a	{\n  "count": "one",\n  "words": "my nov 7 log",\n  "which": "",\n  "thing": "new"\n}
+reply	b60d05103fd7322fff99de3b	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Observing/2026-11-07 Backyard.md
+end
+task	write a note summing up my fall Ortiz Ranch sessions, objects and conditions
+change	true
+today	2026-11-11
+found	Club/Meeting 2026-11-05.md
+found	Observing/2026-09-14 Ortiz Ranch.md
+found	Observing/2026-10-24 Ortiz Ranch.md
+found	Events/Star Parties.md
+found	Observing/Messier Marathon 2026.md
+reply	0c07befff0c9c3669a062ae7	{\n  "count": "one",\n  "words": "my fall Ortiz Ranch sessions",\n  "which": "",\n  "thing": "note"\n}
+reply	d26fd01a59e3daa827e9ccfc	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	move Outreach into the Club folder
+change	true
+today	2026-11-11
+found	People/Dave Kowalski.md
+found	Club/Budget.md
+found	Club/Checklist.md
+found	Club/Expenses 2026.md
+found	Events/Outreach.md
+reply	d029bd71df31c9e2067ae1ca	{\n  "pick": "N2"\n}
+reply	ec15d629b937508526e9c435	{\n  "count": "one",\n  "words": "Outreach",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Club/Budget.md
+end
+task	rename Orders to Gear Orders
+change	true
+today	2026-11-11
+found	Home.md
+found	Gear/Orders.md
+found	Gear/Checklist.md
+found	Gear/Eyepieces.md
+reply	345538ea4d98a41efe9ecde0	{\n  "pick": "N1"\n}
+reply	ef950fb0b1b7b8aefe263488	{\n  "count": "one",\n  "words": "Orders",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Gear/Orders.md
+end
+task	push the Mesquite Middle School visit to 2026-12-04
+change	true
+today	2026-11-11
+found	Events/Outreach.md
+found	Club/Meeting 2026-10-08.md
+found	Gear/Budget.md
+reply	02633ad786dd67631228c49c	{\n  "pick": "N3"\n}
+reply	14d9e5324979706cc03b82cf	{\n  "count": "one",\n  "words": "the Mesquite Middle School visit",\n  "which": "",\n  "thing": "item"\n}
+reply	7071cc9e350952c802e8bc5d	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
+decision	ONE by PICK: Club/Meeting 2026-10-08.md
+end
+task	tag every observing log with seeing 4 or better #steady
+change	true
+today	2026-11-11
+found	Observing/2026-11-07 Backyard.md
+found	Observing/2026-09-14 Ortiz Ranch.md
+found	Observing/2026-10-03 Backyard.md
+found	Observing/Observing Goals.md
+found	Observing/2026-10-24 Ortiz Ranch.md
+reply	c25c49ed85539bcb5f45c6fa	{\n  "count": "every",\n  "words": "observing log",\n  "which": "with seeing 4 or better",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	add a task in Treasurer Tasks to chase each member who hasn't paid dues
+change	true
+today	2026-11-11
+found	Club/Treasurer Tasks.md
+found	Club/Meeting 2026-10-08.md
+found	Home.md
+found	Club/Dues 2026.md
+reply	c5c41cab021dd27f5e4ad9e7	{\n  "count": "every",\n  "words": "each member who hasn't paid dues",\n  "which": "",\n  "thing": "new"\n}
+decision	EVERY by NONE: 
+end
+task	sign Priya up for the Fall Finale star party
+change	true
+today	2026-11-11
+found	Club/Meeting 2026-11-05.md
+found	Events/Star Parties.md
+found	Club/Meeting 2026-10-08.md
+found	Home.md
+reply	83cf96a66ad5eebcec027dcc	{\n  "count": "one",\n  "words": "Priya",\n  "which": "for the Fall Finale star party",\n  "thing": "item"\n}
+reply	8f8ae4f750aad9145b6c2f11	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	set the Budget note's status to final
+change	true
+today	2026-11-11
+found	Club/Budget.md
+found	Gear/Budget.md
+found	Home.md
+found	Club/Expenses 2026.md
+reply	31b57633973323e6c9a7637c	{\n  "count": "one",\n  "words": "the Budget note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by WORDS: Gear/Budget.md
+end
+task	tick off everything on the checklist
+change	true
+today	2026-11-11
+found	Club/Checklist.md
+found	Gear/Checklist.md
+found	Home.md
+reply	6b0f64f0946d420381a6b5bc	{\n  "count": "every",\n  "words": "the checklist",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	add a task to invite Dave to the Winter Solstice star party
+change	true
+today	2026-11-11
+found	Club/Meeting 2026-10-08.md
+found	Events/Star Parties.md
+found	Club/Treasurer Tasks.md
+reply	40919a2e0a045cbb2dd045cd	{\n  "pick": "not said"\n}
+reply	52d38f58a2b6bfbe02d2de4b	{\n  "count": "one",\n  "words": "the Winter Solstice star party",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by PICK: 
+end
+task	change Dave's phone to 520-555-0199
+change	true
+today	2026-11-11
+found	People/Dave Lindqvist.md
+found	People/Dave Kowalski.md
+found	People/Helen Ortiz.md
+found	People/Tom Becker.md
+found	People/Rosa Delgado.md
+reply	ea9f6b6362ab99831abfeaf0	{\n  "count": "one",\n  "words": "Dave",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: People/Dave Kowalski.md ; People/Dave Lindqvist.md
+end
+task	mark the Night Sky Supply order as cancelled
+change	true
+today	2026-11-11
+found	Gear/Orders.md
+found	Gear/Eyepieces.md
+found	Observing/Messier Marathon 2026.md
+found	Events/Outreach.md
+reply	5161fd638d3cd31acb3383c1	{\n  "count": "one",\n  "words": "the Night Sky Supply order",\n  "which": "",\n  "thing": "item"\n}
+reply	bb080e138e9bda5a5d4d9059	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no"\n}
+decision	ONE by ENTRY: Gear/Orders.md { - [ ] Night Sky Supply: 2x Barlow lens, 89, ordered 2026-10-28, expected 2026-11-18 | - [ ] Night Sky Supply: collimation cap, 12, ordered 2026-11-02, expected 2026-11-20 }
+end
+task	change the school visit to 7 pm
+change	true
+today	2026-11-11
+found	Club/Meeting 2026-10-08.md
+found	Events/Outreach.md
+found	People/Priya Natarajan.md
+found	Club/Meeting 2026-11-05.md
+reply	1b45daf62e12276d81030558	{\n  "count": "one",\n  "words": "the school visit",\n  "which": "",\n  "thing": "item"\n}
+reply	b330fbb4f3af94973fd38ee8	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
+reply	d93669c535f84552ce9725b4	{\n  "pick": "N2"\n}
+decision	ONE by ENTRY: Events/Outreach.md { - 2026-12-03 18:30: Mesquite Middle School, sixth grade astronomy unit. 3 scopes. Volunteers: Rosa }
+end
+task	move the Ortiz Ranch star party to the following Saturday
+change	true
+today	2026-11-11
+found	Events/Star Parties.md
+found	Events/Equinox Star Party 2026-09-19.md
+found	Club/Meeting 2026-10-08.md
+reply	74989b3f8b6e365c3f3787b6	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
+reply	e6490191e362d6ab1f858e84	{\n  "count": "one",\n  "words": "the Ortiz Ranch star party",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Observing/2026-09-14 Ortiz Ranch.md
+end
+task	add 'Jupiter's moons all in a row' to the backyard log
+change	true
+today	2026-11-11
+found	Observing/2026-10-03 Backyard.md
+found	Observing/2026-11-07 Backyard.md
+found	Home.md
+reply	84a099cac12a0ea34d6c2b9d	{\n  "count": "one",\n  "words": "the backyard log",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Observing/2026-10-03 Backyard.md ; Observing/2026-11-07 Backyard.md
+end
+task	the eyepiece order slipped, set its expected date to 2026-12-09
+change	true
+today	2026-11-11
+found	Gear/Orders.md
+found	Gear/Budget.md
+found	Observing/Observing Goals.md
+found	Gear/Eyepieces.md
+found	Club/Expenses 2026.md
+reply	0fe22c17806293622543faaf	{\n  "pick": "N8"\n}
+reply	730c39dc6bcb359907f74ef0	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "yes"\n}
+reply	bf833346997c7d4691232d66	{\n  "count": "one",\n  "words": "the eyepiece order",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Gear/Orders.md { - [ ] Desert Optics: 6 mm eyepiece, 119, ordered 2026-10-15, expected 2026-11-25 | - [ ] Desert Optics: 24 mm wide-field eyepiece, 165, ordered 2026-11-04, expected 2026-12-02 }
+end
+task	what's Dave Lindqvist's number?
+change	false
+today	2026-11-11
+found	People/Dave Lindqvist.md
+found	Club/Expenses 2026.md
+found	Club/Dues 2026.md
+found	Club/Meeting 2026-10-08.md
+reply	2da34d87c3f6637f139f17a0	{\n  "count": "one",\n  "words": "Dave Lindqvist",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: People/Dave Lindqvist.md
+end
+task	what's still unticked on my gear checklist?
+change	false
+today	2026-11-11
+found	Gear/Checklist.md
+found	Home.md
+found	Gear/Orders.md
+found	Gear/Budget.md
+reply	0c6e563c3c0f849395879988	{\n  "count": "one",\n  "words": "my gear checklist",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Gear/Checklist.md
+end
+task	add Dave Kowalski as a volunteer for the Dec 10 library event
+change	true
+today	2026-11-11
+found	Events/Outreach.md
+found	Club/Meeting 2026-10-08.md
+found	Club/Expenses 2026.md
+found	People/Dave Kowalski.md
+reply	557e19c6c8a49edc74308255	{\n  "count": "one",\n  "words": "the Dec 10 library event",\n  "which": "",\n  "thing": "new"\n}
+reply	eb721e07a5abe2f421aa8bed	{\n  "pick": "N5"\n}
+decision	ONE by PICK: Events/Outreach.md
+end
+task	change both school visits to start at 19:00
+change	true
+today	2026-11-11
+found	Club/Meeting 2026-10-08.md
+found	Events/Outreach.md
+found	Club/Meeting 2026-11-05.md
+reply	4196624efc380bf851d2e13b	{\n  "count": "several",\n  "words": "both school visits",\n  "which": "",\n  "thing": "item"\n}
+reply	e43b1d99985b35dc024d8ce8	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+decision	SEVERAL by NONE: Club/Meeting 2026-10-08.md ; Events/Outreach.md
+end
+task	set status final on the club budget
+change	true
+today	2026-11-11
+found	Club/Budget.md
+found	Club/Expenses 2026.md
+found	Home.md
+reply	d8de375117f915075b1a4819	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
+reply	f1932386659288b8ad685127	{\n  "count": "one",\n  "words": "the club budget",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Club/Budget.md
+end

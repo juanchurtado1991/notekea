@@ -1,0 +1,454 @@
+vault	Blind Hobbies
+note	Books/A House of Tides.md
+note	Books/Book club.md
+note	Books/Reading log.md
+note	Books/The Salt Orchard.md
+note	Books/Winter Lanterns.md
+note	Hobbies/Beds plan.md
+note	Hobbies/Food bank shifts.md
+note	Hobbies/Garden log 2026.md
+note	Hobbies/Gear list.md
+note	Hobbies/Library reading hour.md
+note	Hobbies/Photo walks.md
+note	Hobbies/Seed orders.md
+note	Home.md
+note	Japanese/Kanji progress.md
+note	Japanese/Lesson notes.md
+note	Japanese/Vocabulary - Food.md
+note	Japanese/Vocabulary - Travel.md
+note	Journal/2026-11-03.md
+note	Journal/2026-11-08.md
+note	Journal/2026-11-10.md
+note	People/Inês Carvalho.md
+note	People/Kenji Mori.md
+note	People/Margaret Doyle.md
+note	People/Rita Almeida.md
+note	People/Rita Fonseca.md
+note	People/Tomás Pereira.md
+note	Travel/Azores 2026/Trip log.md
+note	Travel/Kyoto 2025/Costs.md
+note	Travel/Kyoto 2025/Itinerary.md
+note	Travel/Packing list.md
+note	Travel/Scotland 2027/Bookings.md
+note	Travel/Scotland 2027/Itinerary.md
+task	how much did kyoto cost me in the end?
+change	false
+today	2026-11-11
+found	Travel/Kyoto 2025/Costs.md
+found	Japanese/Lesson notes.md
+found	Travel/Kyoto 2025/Itinerary.md
+reply	a0497a1f8230215a60457919	{\n  "pick": "N1"\n}
+reply	b3b9ad8b4b013922792a5300	{\n  "count": "one",\n  "words": "kyoto",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Travel/Kyoto 2025/Costs.md
+end
+task	if i'd slept seven nights at my kyoto hotel, how much more would that have cost than my seven nights at the azores guesthouse?
+change	false
+today	2026-11-11
+found	Travel/Azores 2026/Trip log.md
+found	Travel/Kyoto 2025/Costs.md
+found	Travel/Kyoto 2025/Itinerary.md
+found	Home.md
+found	Travel/Scotland 2027/Bookings.md
+reply	48020987e23003e2cd53c518	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+reply	e6cbf112e7495e8deb47599e	{\n  "count": "several",\n  "words": "my kyoto hotel, my seven nights at the azores guesthouse",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Travel/Azores 2026/Trip log.md ; Travel/Kyoto 2025/Costs.md
+end
+task	what was the name of the boat on my whale watching in the azores?
+change	false
+today	2026-11-11
+found	Travel/Azores 2026/Trip log.md
+found	People/Rita Fonseca.md
+found	Travel/Kyoto 2025/Itinerary.md
+found	Hobbies/Garden log 2026.md
+reply	6a4c266210e551a8c1aa4782	{\n  "pick": "not said"\n}
+reply	c0f643cbe6f00dc89246033a	{\n  "count": "one",\n  "words": "my whale watching in the azores",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	how many days until i fly to scotland?
+change	false
+today	2026-11-11
+found	Travel/Scotland 2027/Itinerary.md
+found	Travel/Scotland 2027/Bookings.md
+found	People/Margaret Doyle.md
+reply	d42f296b37bfd0edfa93e2f9	{\n  "pick": "N1"\n}
+reply	f668c2b1577e1ec130065f3f	{\n  "count": "one",\n  "words": "scotland",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Travel/Scotland 2027/Bookings.md
+end
+task	how many days do i have left to pay the edinburgh hotel deposit?
+change	false
+today	2026-11-11
+found	Travel/Scotland 2027/Bookings.md
+found	Travel/Scotland 2027/Itinerary.md
+found	Japanese/Lesson notes.md
+reply	45518ffcb062e4bde27464ee	{\n  "count": "one",\n  "words": "the edinburgh hotel deposit",\n  "which": "",\n  "thing": "item"\n}
+reply	bb6f438e22bfba7c2588e7e7	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Travel/Scotland 2027/Bookings.md
+end
+task	how many pages long were the books i finished this year, all together?
+change	false
+today	2026-11-11
+found	Books/Reading log.md
+found	Japanese/Lesson notes.md
+found	Books/A House of Tides.md
+reply	4efae45a2ef0a2c389ab08b4	{\n  "count": "every",\n  "words": "the books i finished this year",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how many pages were the books i finished this year outside the book club, together?
+change	false
+today	2026-11-11
+found	Books/Reading log.md
+found	Books/A House of Tides.md
+reply	a1eed5a43c076128ea497334	{\n  "count": "every",\n  "words": "the books i finished this year outside the book club",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	where is the december book club meeting?
+change	false
+today	2026-11-11
+found	Books/A House of Tides.md
+found	Books/Book club.md
+found	People/Tomás Pereira.md
+found	People/Inês Carvalho.md
+found	People/Rita Almeida.md
+reply	4d78ef538ba516ac3875365e	{\n  "count": "one",\n  "words": "the december book club meeting",\n  "which": "",\n  "thing": "item"\n}
+reply	e85cb88439660a5c0a0804df	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Books/A House of Tides.md
+end
+task	when is my jlpt exam again?
+change	false
+today	2026-11-11
+found	Japanese/Lesson notes.md
+found	Travel/Scotland 2027/Itinerary.md
+found	Travel/Kyoto 2025/Itinerary.md
+reply	c9ed5883793971c00f23e692	{\n  "pick": "not said"\n}
+reply	fd98bc46bb27a286c2881059	{\n  "count": "one",\n  "words": "my jlpt exam",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	how much have i actually paid kenji for lessons so far?
+change	false
+today	2026-11-11
+found	People/Kenji Mori.md
+found	Japanese/Lesson notes.md
+reply	9f8602856f4d3d8d386d5660	{\n  "count": "one",\n  "words": "kenji",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: People/Kenji Mori.md
+end
+task	how many kilos of tomatoes did i pick this year in total?
+change	false
+today	2026-11-11
+found	Hobbies/Garden log 2026.md
+found	Japanese/Lesson notes.md
+reply	bf4f55e93e5befe1f50c02e8	{\n  "count": "every",\n  "words": "tomatoes",\n  "which": "this year",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how much are my pending sementes ribeira orders, all together?
+change	false
+today	2026-11-11
+found	Hobbies/Seed orders.md
+found	Hobbies/Garden log 2026.md
+found	Travel/Kyoto 2025/Costs.md
+reply	2c9a5051db4f3de84eb7a16e	{\n  "count": "every",\n  "words": "pending sementes ribeira orders",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how much did i pay for the camera gear i still have?
+change	false
+today	2026-11-11
+found	Hobbies/Gear list.md
+found	Japanese/Lesson notes.md
+found	Travel/Scotland 2027/Bookings.md
+found	Travel/Kyoto 2025/Costs.md
+reply	ddc04c8b33659b3e00c2af36	{\n  "count": "one",\n  "words": "the camera gear",\n  "which": "i still have",\n  "thing": "item"\n}
+decision	ONE by NAMES: Hobbies/Gear list.md
+end
+task	on average how many hours long was each of my october food bank shifts?
+change	false
+today	2026-11-11
+found	Hobbies/Food bank shifts.md
+found	People/Rita Fonseca.md
+found	Home.md
+reply	409e94235f95880c7984f084	{\n  "count": "every",\n  "words": "my october food bank shifts",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	what was the name of the hotel where i met margaret?
+change	false
+today	2026-11-11
+found	People/Margaret Doyle.md
+found	Travel/Kyoto 2025/Itinerary.md
+found	Travel/Scotland 2027/Itinerary.md
+reply	2342af5238e9f3d1a31ac71c	{\n  "count": "one",\n  "words": "the hotel",\n  "which": "where i met margaret",\n  "thing": "item"\n}
+decision	ONE by NAMES: People/Margaret Doyle.md
+end
+task	what's kenji's phone number?
+change	false
+today	2026-11-11
+found	People/Kenji Mori.md
+found	Japanese/Lesson notes.md
+found	People/Rita Almeida.md
+reply	5649534dc07b0646c0559932	{\n  "count": "one",\n  "words": "kenji",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: People/Kenji Mori.md
+end
+task	how many kilos of potatoes did i get this year?
+change	false
+today	2026-11-11
+found	Hobbies/Garden log 2026.md
+found	Japanese/Lesson notes.md
+reply	cc162f725439c0c71c7e732b	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	how much did i spend on food in the azores?
+change	false
+today	2026-11-11
+found	Travel/Azores 2026/Trip log.md
+found	Hobbies/Garden log 2026.md
+found	Travel/Kyoto 2025/Costs.md
+found	People/Kenji Mori.md
+found	People/Rita Fonseca.md
+reply	b762b6c5899856e1a821dce3	{\n  "pick": "not said"\n}
+reply	beeb5583152b5398d0445a2d	{\n  "count": "one",\n  "words": "food in the azores",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	add rain jacket to my packing list
+change	true
+today	2026-11-11
+found	Travel/Packing list.md
+found	Hobbies/Food bank shifts.md
+found	Home.md
+found	Japanese/Lesson notes.md
+reply	54b89aff2947e65f435b5839	{\n  "count": "one",\n  "words": "my packing list",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Travel/Packing list.md
+end
+task	set the status of the scotland itinerary to booked
+change	true
+today	2026-11-11
+found	Travel/Scotland 2027/Itinerary.md
+found	Travel/Scotland 2027/Bookings.md
+found	Home.md
+reply	6eb6a650a6be7191e3eae17d	{\n  "count": "one",\n  "words": "the scotland itinerary",\n  "which": "",\n  "thing": "item"\n}
+reply	96f4374ef99f58f198d7efbd	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
+decision	ONE by NAMES: Travel/Scotland 2027/Itinerary.md
+end
+task	tag the salt orchard note with #favourite
+change	true
+today	2026-11-11
+found	Books/The Salt Orchard.md
+found	Books/Book club.md
+found	Books/Reading log.md
+found	Hobbies/Library reading hour.md
+reply	c8a9d49071966ff3be76bf33	{\n  "pick": "N1"\n}
+reply	dc64edca911549adbb4219f7	{\n  "count": "one",\n  "words": "the salt orchard note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Books/The Salt Orchard.md
+end
+task	add eki (station) to my travel vocab
+change	true
+today	2026-11-11
+found	Japanese/Vocabulary - Travel.md
+found	Japanese/Lesson notes.md
+found	Home.md
+reply	ae3680702e8346a428067bd5	{\n  "count": "one",\n  "words": "my travel vocab",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Japanese/Vocabulary - Travel.md
+end
+task	finished a house of tides today, 4 stars. put it in my reading log
+change	true
+today	2026-11-11
+found	Books/A House of Tides.md
+found	Books/Reading log.md
+reply	05b2bdb73e54d38e8ce915d2	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
+reply	303b33e6bc07e389987117b1	{\n  "count": "one",\n  "words": "my reading log",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Books/Reading log.md { | Tides of Kesennuma | Aiko Hara | 2026-05-18 | 344 | 2 | no | }
+end
+task	write me a new note with what my two past trips cost in total, each one
+change	true
+today	2026-11-11
+found	Travel/Scotland 2027/Bookings.md
+found	Travel/Kyoto 2025/Costs.md
+found	Travel/Azores 2026/Trip log.md
+found	Travel/Packing list.md
+reply	62138552593d214158e243d5	{\n  "count": "several",\n  "words": "my two past trips",\n  "which": "",\n  "thing": "note"\n}
+reply	e69f4119393f03257e720c64	{\n  "picks": ["N2", "N3"]\n}
+decision	SEVERAL by NONE: Travel/Azores 2026/Trip log.md ; Travel/Kyoto 2025/Costs.md
+end
+task	move the packing list into the scotland 2027 folder
+change	true
+today	2026-11-11
+found	Home.md
+found	Travel/Packing list.md
+found	Travel/Scotland 2027/Itinerary.md
+found	Travel/Scotland 2027/Bookings.md
+reply	879c6cf91a7ea91bec9da025	{\n  "count": "one",\n  "words": "the packing list",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Travel/Packing list.md
+end
+task	the onion sets arrived, mark that order as delivered
+change	true
+today	2026-11-11
+found	Hobbies/Seed orders.md
+found	Hobbies/Garden log 2026.md
+found	Hobbies/Food bank shifts.md
+found	Travel/Azores 2026/Trip log.md
+reply	4d748c8750549c108962edc9	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
+reply	67b0e1b43dbcd9460a89a043	{\n  "pick": "N1"\n}
+reply	7ffd086bc2288f947fb6165c	{\n  "count": "one",\n  "words": "that order",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Hobbies/Seed orders.md { | GS-2305 | 2026-10-22 | Onion sets | 9.75 | pending | }
+end
+task	tag every friend who is in the book club with #bookclub
+change	true
+today	2026-11-11
+found	Books/Book club.md
+found	People/Tomás Pereira.md
+found	People/Rita Almeida.md
+found	People/Inês Carvalho.md
+reply	4ecae81becc4a6b64a423217	{\n  "count": "every",\n  "words": "friend",\n  "which": "who is in the book club",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	paid kenji today, mark the unpaid lessons in my lesson notes as paid
+change	true
+today	2026-11-11
+found	Japanese/Lesson notes.md
+found	People/Kenji Mori.md
+reply	2d58e22dd0a12ddcb8ddaa03	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+reply	9b35cd982e59dc3cb1724f31	{\n  "count": "several",\n  "words": "kenji, the unpaid lessons",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Japanese/Lesson notes.md ; People/Kenji Mori.md
+end
+task	rename my photo walks note to Lisbon photo walks
+change	true
+today	2026-11-11
+found	Hobbies/Photo walks.md
+found	People/Tomás Pereira.md
+found	Home.md
+found	Journal/2026-11-08.md
+reply	485a20848f88d11bd554da0a	{\n  "count": "one",\n  "words": "my photo walks note",\n  "which": "",\n  "thing": "note"\n}
+reply	ae3921b95d585a8ada242d3d	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Hobbies/Photo walks.md
+end
+task	picked the first winter lettuce today, 0.8 kg. log it in the garden log
+change	true
+today	2026-11-11
+found	Hobbies/Garden log 2026.md
+found	Hobbies/Seed orders.md
+reply	98610d9c2dc918edd943a6fb	{\n  "count": "one",\n  "words": "the garden log",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Hobbies/Garden log 2026.md
+end
+task	what time is the train on day 3 in my itinerary?
+change	false
+today	2026-11-11
+found	Travel/Kyoto 2025/Itinerary.md
+found	Travel/Scotland 2027/Itinerary.md
+found	Hobbies/Food bank shifts.md
+reply	db9fb64fec977871d91b9426	{\n  "count": "one",\n  "words": "the train on day 3",\n  "which": "in my itinerary",\n  "thing": "item"\n}
+decision	ONE by WORDS: Travel/Kyoto 2025/Itinerary.md ; Travel/Scotland 2027/Itinerary.md
+end
+task	when is rita's birthday?
+change	false
+today	2026-11-11
+found	People/Rita Fonseca.md
+found	People/Rita Almeida.md
+found	Hobbies/Garden log 2026.md
+found	Books/Book club.md
+found	Journal/2026-11-10.md
+reply	c0f6140dd39cd1aed0093351	{\n  "count": "one",\n  "words": "rita",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: People/Rita Almeida.md ; People/Rita Fonseca.md
+end
+task	add a task to call rita on friday
+change	true
+today	2026-11-11
+found	Hobbies/Garden log 2026.md
+found	People/Rita Fonseca.md
+found	Japanese/Lesson notes.md
+found	Journal/2026-11-10.md
+reply	a82f85818fe49c1ffc147138	{\n  "count": "one",\n  "words": "a task",\n  "which": "to call rita on friday",\n  "thing": "new"\n}
+decision	ONE by WORDS: People/Rita Almeida.md ; People/Rita Fonseca.md
+end
+task	the sementes ribeira order came, mark it delivered
+change	true
+today	2026-11-11
+found	Hobbies/Seed orders.md
+found	Hobbies/Garden log 2026.md
+reply	9ea216964f580037bb094807	{\n  "count": "one",\n  "words": "the sementes ribeira order",\n  "which": "",\n  "thing": "item"\n}
+reply	c2eb8a91dee94320a7303701	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
+decision	ONE by ENTRY: Hobbies/Seed orders.md { | GS-2210 | 2026-02-14 | Tomato and pepper seeds | 18.40 | delivered | | | GS-2291 | 2026-09-30 | Garlic bulbs and broad beans | 24.90 | delivered | }
+end
+task	move my food bank shift to 10:00
+change	true
+today	2026-11-11
+found	Hobbies/Food bank shifts.md
+found	Japanese/Lesson notes.md
+found	Home.md
+reply	0862593e93ea1bcfadfc0e42	{\n  "count": "one",\n  "words": "my food bank shift",\n  "which": "",\n  "thing": "item"\n}
+reply	1195163e4191396bbc1a4105	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "yes",\n  "E6": "yes",\n  "E7": "yes",\n  "E8": "yes",\n  "E9": "yes",\n  "E10": "yes"\n}
+decision	ONE by ENTRY: Hobbies/Food bank shifts.md { | 2026-09-19 | 09:00–13:00 | Sorting | 4 | | | 2026-09-26 | 09:00–13:00 | Sorting | 4 | | | 2026-10-03 | 09:00–13:00 | Sorting | 4 | | | 2026-10-10 | 09:00–13:00 | Packing boxes | 4 | | | 2026-10-24 | 09:00–12:00 | Sorting (left early) | 3 | | | 2026-10-31 | 14:00–18:00 | Supermarket collection | 4 | | | 2026-11-07 | 09:00–13:00 | Sorting | 4 | | - 2026-11-14 (Saturday) 09:00–13:00 — sorting, warehouse in Marvila | - 2026-11-21 (Saturday) 09:00–13:00 — sorting, warehouse in Marvila | - 2026-11-28 (Saturday) 14:00–18:00 — supermarket collection, Campo de Ourique }
+end
+task	mark the scotland booking as paid
+change	true
+today	2026-11-11
+found	Travel/Scotland 2027/Bookings.md
+found	Travel/Scotland 2027/Itinerary.md
+found	Japanese/Lesson notes.md
+found	Home.md
+reply	000c0528be0814030aa243c5	{\n  "count": "one",\n  "words": "the scotland booking",\n  "which": "",\n  "thing": "item"\n}
+reply	09aca4862309314acf54916f	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "yes",\n  "E6": "no"\n}
+decision	ONE by ENTRY: Travel/Scotland 2027/Bookings.md { - [ ] The Grey Close Inn, Edinburgh, 3 nights — 360 €, deposit of 120 € due 2027-01-15 | - [ ] Train Edinburgh → Inverness, 2027-05-16 09:33 — 54 €, not paid yet | - [ ] B&B in Pitlochry, 2 nights — waiting for the host to reply | - [ ] Car hire, Inverness → Glasgow, 2027-05-17 to 2027-05-21 — 230 €, pay at pick-up or in advance }
+end
+task	rename the itinerary note to Day by day
+change	true
+today	2026-11-11
+found	Travel/Azores 2026/Trip log.md
+found	Travel/Kyoto 2025/Itinerary.md
+found	Travel/Scotland 2027/Itinerary.md
+reply	1834bce3e70770f248d8177b	{\n  "count": "one",\n  "words": "the itinerary note",\n  "which": "",\n  "thing": "note"\n}
+reply	df26016b877d930d31bb12de	{\n  "pick": "N2"\n}
+decision	ONE by WORDS: Travel/Kyoto 2025/Itinerary.md ; Travel/Scotland 2027/Itinerary.md
+end
+task	change my japanese lesson to 19:00
+change	true
+today	2026-11-11
+found	Japanese/Lesson notes.md
+found	Hobbies/Library reading hour.md
+reply	3be5357699db1ca717ecc1fa	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "yes"\n}
+reply	90951e8db584b6c5df54101c	{\n  "count": "one",\n  "words": "my japanese lesson",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Japanese/Lesson notes.md { - 2026-11-25 18:00 — review of te form and particles | - 2026-12-02 18:00 — last lesson before the exam }
+end
+task	what time is the train on day 3 of the scotland itinerary?
+change	false
+today	2026-11-11
+found	Travel/Scotland 2027/Itinerary.md
+found	Travel/Kyoto 2025/Itinerary.md
+found	Travel/Scotland 2027/Bookings.md
+reply	475b210d001541c628d4fda5	{\n  "count": "one",\n  "words": "the scotland itinerary",\n  "which": "day 3",\n  "thing": "item"\n}
+decision	ONE by NAMES: Travel/Scotland 2027/Itinerary.md
+end
+task	when's rita fonseca's birthday?
+change	false
+today	2026-11-11
+found	People/Rita Fonseca.md
+found	People/Rita Almeida.md
+found	Journal/2026-11-10.md
+found	Hobbies/Garden log 2026.md
+reply	6ce5946066287ba482630c49	{\n  "count": "one",\n  "words": "rita fonseca",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: People/Rita Fonseca.md
+end
+task	move both saturday morning food bank shifts to 10:00
+change	true
+today	2026-11-11
+found	Hobbies/Food bank shifts.md
+found	Home.md
+reply	145c3ef3606637e89a667daf	{\n  "count": "several",\n  "words": "both saturday morning food bank shifts",\n  "which": "",\n  "thing": "item"\n}
+reply	726e1ae80c696f34e583402c	{\n  "picks": [\n    "N1"\n  ]\n}
+decision	SEVERAL by NONE: Hobbies/Food bank shifts.md
+end
+task	whats the phone of rita from the book club?
+change	false
+today	2026-11-11
+found	People/Rita Almeida.md
+found	People/Rita Fonseca.md
+found	People/Inês Carvalho.md
+found	People/Tomás Pereira.md
+found	Books/Book club.md
+reply	330cc468550cdb3bcfc2eb4d	{\n  "count": "one",\n  "words": "rita",\n  "which": "from the book club",\n  "thing": "item"\n}
+decision	ONE by WORDS: People/Rita Almeida.md
+end
+task	add 'book Edinburgh Castle tickets' to the to do in the itinerary of my may trip
+change	true
+today	2026-11-11
+found	Travel/Scotland 2027/Itinerary.md
+found	Travel/Scotland 2027/Bookings.md
+reply	8d8eeda3b369ce471e7d2cb9	{\n  "pick": "N8"\n}
+reply	e322860a751681b5e501bdbb	{\n  "count": "one",\n  "words": "the itinerary of my may trip",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Travel/Kyoto 2025/Itinerary.md ; Travel/Scotland 2027/Itinerary.md
+end

@@ -1,0 +1,513 @@
+vault	Blind Investor Journal
+note	Accounts/Mine/Brokerage.md
+note	Accounts/Mine/Fees.md
+note	Accounts/Mine/Savings.md
+note	Accounts/Mine/Super.md
+note	Accounts/Ruth/Super.md
+note	Accounts/Ruth/Term Deposit.md
+note	Contributions/2026-07.md
+note	Contributions/2026-08.md
+note	Contributions/2026-09.md
+note	Contributions/2026-10.md
+note	Contributions/2026-11.md
+note	Dividends/Distributions FY2026.md
+note	Dividends/Distributions FY2027.md
+note	Dividends/Reinvestment plan.md
+note	Documents/Insurance in super.md
+note	Documents/Kestrel annual statement 2026.md
+note	Documents/Northgate Global Index Fund PDS.md
+note	Documents/Tallow Invest fee schedule.md
+note	Documents/Tax notes FY2026.md
+note	Home.md
+note	Journal/2026-09-14.md
+note	Journal/2026-10-03.md
+note	Journal/2026-10-20.md
+note	Journal/2026-11-02.md
+note	Journal/2026-11-09.md
+note	Journal/Rebalancing log.md
+note	People/Martin Hale.md
+note	People/Martin Osei.md
+note	People/Ruth Ellery.md
+note	Plans/Emergency fund.md
+note	Plans/Goals.md
+note	Plans/House deposit.md
+note	Plans/Meetings.md
+task	how much actually went into Tallow in October?
+change	false
+today	2026-11-11
+found	Contributions/2026-10.md
+found	Contributions/2026-11.md
+found	Accounts/Mine/Fees.md
+found	Contributions/2026-09.md
+found	Accounts/Mine/Brokerage.md
+reply	d910a713ffe90769a4d04e5a	{\n  "count": "one",\n  "words": "Tallow",\n  "which": "in October",\n  "thing": "item"\n}
+reply	dee7cbea56575f8188581a13	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Contributions/2026-10.md
+end
+task	what's my average a month into Tallow from July to October, only what went through
+change	false
+today	2026-11-11
+found	Documents/Northgate Global Index Fund PDS.md
+found	Home.md
+found	Contributions/2026-11.md
+found	Contributions/2026-10.md
+found	Contributions/2026-07.md
+reply	849b328a32fac02f464ce5f1	{\n  "pick": "N3"\n}
+reply	997d76a899204da17346e32e	{\n  "count": "one",\n  "words": "Tallow",\n  "which": "from July to October",\n  "thing": "item"\n}
+decision	ONE by PICK: Home.md
+end
+task	in the FY2026 distributions how much came as cash rather than reinvested?
+change	false
+today	2026-11-11
+found	Dividends/Distributions FY2027.md
+found	Dividends/Distributions FY2026.md
+found	Documents/Tallow Invest fee schedule.md
+reply	39d8be641ddd2c0dd51ceb26	{\n  "count": "one",\n  "words": "the FY2026 distributions",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Dividends/Distributions FY2026.md
+end
+task	how many days until Ruth's binding nomination lapses?
+change	false
+today	2026-11-11
+found	Accounts/Ruth/Super.md
+found	Journal/2026-11-09.md
+found	Accounts/Mine/Super.md
+found	Plans/Goals.md
+found	Accounts/Ruth/Term Deposit.md
+reply	8092e27a1900462d880eb454	{\n  "count": "one",\n  "words": "Ruth's binding nomination",\n  "which": "",\n  "thing": "item"\n}
+reply	eff4447db0cf2f64d8b20e54	{\n  "pick": "N4"\n}
+decision	ONE by PICK: Journal/2026-11-09.md
+end
+task	how many days is Ruth's term deposit from opening to maturity?
+change	false
+today	2026-11-11
+found	Accounts/Ruth/Term Deposit.md
+found	Plans/Meetings.md
+found	Plans/Goals.md
+found	People/Ruth Ellery.md
+reply	01cc459c13e66b561091dead	{\n  "count": "one",\n  "words": "Ruth's term deposit",\n  "which": "",\n  "thing": "item"\n}
+reply	a98a600b7e58d960ed3e640f	{\n  "pick": "N3"\n}
+decision	ONE by PICK: Accounts/Ruth/Term Deposit.md
+end
+task	how much bigger is my super than Ruth's, going by the balances on the two Super notes?
+change	false
+today	2026-11-11
+found	Accounts/Ruth/Super.md
+found	Accounts/Mine/Super.md
+found	Home.md
+found	Plans/House deposit.md
+reply	319d1ff311b4c85fea330d24	{\n  "count": "several",\n  "words": "the two Super notes",\n  "which": "",\n  "thing": "item"\n}
+reply	3c34c1a9692f1ae3c6b5c655	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+decision	SEVERAL by NONE: Accounts/Mine/Super.md ; Accounts/Ruth/Super.md
+end
+task	how much have I paid Tallow in fees since July, not counting anything refunded?
+change	false
+today	2026-11-11
+found	Accounts/Mine/Fees.md
+found	Documents/Tallow Invest fee schedule.md
+found	Contributions/2026-08.md
+found	Contributions/2026-07.md
+reply	2d188f7c4b115a9a7fb37224	{\n  "count": "one",\n  "words": "Tallow",\n  "which": "",\n  "thing": "item"\n}
+reply	91eae30fcb26172dcc058b39	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Accounts/Mine/Fees.md
+end
+task	what's Tallow's FX conversion fee?
+change	false
+today	2026-11-11
+found	Documents/Tallow Invest fee schedule.md
+found	Accounts/Mine/Fees.md
+found	Contributions/2026-08.md
+found	Documents/Northgate Global Index Fund PDS.md
+reply	303c3bd3ca11c82d85bccbaf	{\n  "count": "one",\n  "words": "Tallow",\n  "which": "",\n  "thing": "item"\n}
+reply	a2501f955f05dab402f5fc90	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Documents/Tallow Invest fee schedule.md
+end
+task	who's the custodian for the Northgate fund?
+change	false
+today	2026-11-11
+found	Documents/Northgate Global Index Fund PDS.md
+found	Plans/Goals.md
+found	Home.md
+reply	a1fa13ad1bb1af34fecf9461	{\n  "count": "one",\n  "words": "the Northgate fund",\n  "which": "",\n  "thing": "item"\n}
+reply	ed69522c70240e9f66327640	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Documents/Northgate Global Index Fund PDS.md
+end
+task	what's the buy/sell spread on NGI if I invested direct?
+change	false
+today	2026-11-11
+found	Documents/Northgate Global Index Fund PDS.md
+found	Journal/Rebalancing log.md
+found	Accounts/Mine/Fees.md
+found	Accounts/Mine/Brokerage.md
+reply	bfd32d436abea3709fa4f64b	{\n  "count": "one",\n  "words": "NGI",\n  "which": "if I invested direct",\n  "thing": "item"\n}
+decision	ONE by NAMES: Documents/Tallow Invest fee schedule.md
+end
+task	how much was my FY2026 tax refund in the end?
+change	false
+today	2026-11-11
+found	Journal/2026-11-02.md
+found	Documents/Tax notes FY2026.md
+found	People/Martin Hale.md
+found	Dividends/Distributions FY2026.md
+found	Documents/Kestrel annual statement 2026.md
+reply	aaa099ed2f3b0ccea63f73ba	{\n  "count": "one",\n  "words": "my FY2026 tax refund",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Documents/Tax notes FY2026.md
+end
+task	how many BDX units did I buy in the Sep 2026 rebalance?
+change	false
+today	2026-11-11
+found	Journal/Rebalancing log.md
+found	Accounts/Mine/Brokerage.md
+found	Accounts/Mine/Fees.md
+found	Contributions/2026-09.md
+reply	b9a02d1d2e64a9f14fa77529	{\n  "count": "one",\n  "words": "the Sep 2026 rebalance",\n  "which": "",\n  "thing": "item"\n}
+reply	f05bc3c2e084d7f72b00c2a7	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	how far is my savings from the emergency fund target?
+change	false
+today	2026-11-11
+found	Plans/Emergency fund.md
+found	Plans/Goals.md
+found	Accounts/Mine/Savings.md
+found	Journal/Rebalancing log.md
+reply	58029deaf542bd3f470f4d12	{\n  "picks": ["N3"]\n}
+reply	d59f9461bd07f2ab05120b50	{\n  "count": "several",\n  "words": "my savings, the emergency fund target",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Plans/Emergency fund.md
+end
+task	what does the insurance in my super cost a week?
+change	false
+today	2026-11-11
+found	Accounts/Mine/Super.md
+found	Documents/Insurance in super.md
+found	Accounts/Ruth/Super.md
+found	Accounts/Mine/Fees.md
+found	Documents/Kestrel annual statement 2026.md
+reply	c3503a3f6f8dbaa875297e21	{\n  "count": "one",\n  "words": "the insurance",\n  "which": "in my super",\n  "thing": "item"\n}
+decision	ONE by NAMES: Documents/Insurance in super.md
+end
+task	what did the Sep 2026 quarter distributions come to all up?
+change	false
+today	2026-11-11
+found	Journal/2026-10-20.md
+found	Dividends/Distributions FY2027.md
+found	Journal/Rebalancing log.md
+found	Dividends/Distributions FY2026.md
+found	Contributions/2026-09.md
+reply	6427a94f5623616c835b9044	{\n  "count": "one",\n  "words": "the Sep 2026 quarter distributions",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Dividends/Distributions FY2026.md ; Dividends/Distributions FY2027.md
+end
+task	what's Ruth's super member number?
+change	false
+today	2026-11-11
+found	People/Ruth Ellery.md
+found	Accounts/Ruth/Super.md
+found	Home.md
+found	Accounts/Mine/Super.md
+reply	ee6ea41859bcc6754c8282b0	{\n  "count": "one",\n  "words": "Ruth",\n  "which": "",\n  "thing": "item"\n}
+reply	f5164bb70dfeaf770d0e020e	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	what's Martin Osei's email?
+change	false
+today	2026-11-11
+found	People/Martin Osei.md
+found	Plans/Meetings.md
+found	Home.md
+found	Accounts/Mine/Super.md
+reply	857f628d8ff6a43781228247	{\n  "count": "one",\n  "words": "Martin Osei",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: People/Martin Osei.md
+end
+task	what rate will Ruth's term deposit roll over at?
+change	false
+today	2026-11-11
+found	Accounts/Ruth/Term Deposit.md
+found	Plans/House deposit.md
+found	Plans/Goals.md
+found	People/Ruth Ellery.md
+reply	2ed6be344dd88ebc0c598bd1	{\n  "count": "one",\n  "words": "Ruth's term deposit",\n  "which": "",\n  "thing": "item"\n}
+reply	90416077ba59f5853d90df32	{\n  "pick": "N3"\n}
+decision	ONE by PICK: Accounts/Ruth/Term Deposit.md
+end
+task	add a task to my brokerage note to update the holdings table after the 14 Nov NGI buy
+change	true
+today	2026-11-11
+found	Journal/Rebalancing log.md
+found	Accounts/Mine/Fees.md
+found	Accounts/Mine/Brokerage.md
+reply	4b016a112af689bd5e0204c6	{\n  "count": "one",\n  "words": "my brokerage note",\n  "which": "",\n  "thing": "new"\n}
+reply	5aa6aba5ab3bc6388d835caa	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Accounts/Mine/Brokerage.md
+end
+task	set the house deposit goal to paused
+change	true
+today	2026-11-11
+found	Plans/House deposit.md
+found	Plans/Goals.md
+found	Plans/Emergency fund.md
+found	Home.md
+reply	2993e087dddf4baf393e4059	{\n  "count": "one",\n  "words": "the house deposit goal",\n  "which": "",\n  "thing": "item"\n}
+reply	2ff2f0aae9cbc17f24186cc6	{\n  "E1": "no",\n  "E2": "no"\n}
+reply	fc52a6c151200b03c8ea42d8	{\n  "pick": "N3"\n}
+decision	ONE by PICK: Plans/House deposit.md
+end
+task	tag the northgate PDS with #to-reread
+change	true
+today	2026-11-11
+found	Journal/2026-09-14.md
+found	Documents/Northgate Global Index Fund PDS.md
+found	Plans/Goals.md
+found	Accounts/Mine/Brokerage.md
+reply	035744aa8067f723c86a9eae	{\n  "pick": "N2"\n}
+reply	e53e6cbcdd697b6948201249	{\n  "count": "one",\n  "words": "the northgate PDS",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Journal/2026-09-14.md
+end
+task	log a 400 savings deposit for today in the november contributions
+change	true
+today	2026-11-11
+found	Contributions/2026-09.md
+found	Contributions/2026-11.md
+found	Accounts/Mine/Savings.md
+found	Contributions/2026-10.md
+found	Home.md
+reply	0143b50c9dcb5285201b30c0	{\n  "pick": "N7"\n}
+reply	22b472320a5631952400335b	{\n  "count": "one",\n  "words": "the november contributions",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by PICK: Contributions/2026-11.md
+end
+task	make a Contacts note in Plans with the numbers for Martin Hale, Martin Osei and Ruth
+change	true
+today	2026-11-11
+found	People/Martin Osei.md
+found	Accounts/Mine/Super.md
+found	Home.md
+found	People/Martin Hale.md
+found	Plans/Meetings.md
+reply	4b28968acd5f803761babdde	{\n  "picks": [\n    "N2",\n    "N3",\n    "N4"\n  ]\n}
+reply	5de431ee1ede3f1e6507da8e	{\n  "count": "several",\n  "words": "Martin Hale, Martin Osei and Ruth",\n  "which": "",\n  "thing": "note"\n}
+decision	SEVERAL by NONE: People/Martin Hale.md ; People/Martin Osei.md ; People/Ruth Ellery.md
+end
+task	move the 2026-09-14 journal entry into Journal/Archive
+change	true
+today	2026-11-11
+found	Journal/2026-09-14.md
+found	Journal/Rebalancing log.md
+found	Journal/2026-11-09.md
+found	Journal/2026-10-03.md
+reply	63ba4a38cfc2b89c5d2838a9	{\n  "pick": "N7"\n}
+reply	f3b744cf89d9cc5bf1b0cd64	{\n  "count": "one",\n  "words": "the 2026-09-14 journal entry",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Journal/2026-09-14.md
+end
+task	rename Reinvestment plan to DRP settings
+change	true
+today	2026-11-11
+found	Dividends/Distributions FY2026.md
+found	Dividends/Reinvestment plan.md
+found	Journal/Rebalancing log.md
+reply	113e51b7f422c806b1598b1b	{\n  "pick": "N1"\n}
+reply	bc53b520aca1cc1559cf6de7	{\n  "count": "one",\n  "words": "Reinvestment plan",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Dividends/Reinvestment plan.md
+end
+task	tag every contributions month that had a failed debit with #failed-debit
+change	true
+today	2026-11-11
+found	Contributions/2026-08.md
+found	Journal/2026-10-20.md
+found	Contributions/2026-09.md
+found	Journal/Rebalancing log.md
+found	Journal/2026-10-03.md
+reply	6aa8127f2101734bc8436ccf	{\n  "count": "every",\n  "words": "contributions month",\n  "which": "that had a failed debit",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	add to my goals: review insurance cover before 2027-03-01
+change	true
+today	2026-11-11
+found	Plans/Goals.md
+found	Documents/Insurance in super.md
+found	Accounts/Mine/Super.md
+found	Plans/Meetings.md
+reply	08e74ca5dd4c14b0ceeda0f4	{\n  "count": "one",\n  "words": "my goals",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Plans/Goals.md
+end
+task	link my Savings note to the Emergency fund note
+change	true
+today	2026-11-11
+found	Accounts/Mine/Savings.md
+found	Plans/Emergency fund.md
+found	Plans/House deposit.md
+found	Home.md
+reply	34f928311399812aaa3dbabd	{\n  "count": "several",\n  "words": "my Savings note, the Emergency fund note",\n  "which": "",\n  "thing": "note"\n}
+reply	62d00f0a8842d3ce4463be09	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+decision	SEVERAL by NONE: Accounts/Mine/Savings.md ; Plans/Emergency fund.md
+end
+task	add the brokerage for the 3 Nov SAU buy to my fees log
+change	true
+today	2026-11-11
+found	Journal/Rebalancing log.md
+found	Accounts/Mine/Fees.md
+found	Accounts/Mine/Brokerage.md
+reply	6ae800e659e1bd6644b11277	{\n  "count": "one",\n  "words": "my fees log",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Accounts/Mine/Fees.md
+end
+task	set next_review on my brokerage note to 2027-01-15
+change	true
+today	2026-11-11
+found	Journal/Rebalancing log.md
+found	Dividends/Distributions FY2027.md
+found	Accounts/Mine/Fees.md
+found	Accounts/Mine/Brokerage.md
+reply	46dc5faee2689ff861ac2a26	{\n  "pick": "N1"\n}
+reply	eec8946acf892704940ee276	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no"\n}
+reply	f8cb91116d0424a06b6e17c2	{\n  "count": "one",\n  "words": "my brokerage note",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Accounts/Mine/Brokerage.md { - SAU: buy 12 units, limit 41.20, placed 2026-11-06, good till 2026-11-30 | - NGI: buy 25 units, limit 19.85, placed 2026-11-06, good till 2026-11-30 | - BDX: buy 15 units, limit 33.10, placed 2026-11-07, good till 2026-11-30 }
+end
+task	add a task to the Super note to check the binding nomination
+change	true
+today	2026-11-11
+found	Accounts/Ruth/Super.md
+found	Journal/2026-11-09.md
+found	Accounts/Mine/Super.md
+found	Plans/Goals.md
+reply	91ac752ebf2fc4d2e51e118a	{\n  "count": "one",\n  "words": "the Super note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Accounts/Mine/Super.md ; Accounts/Ruth/Super.md
+end
+task	update the balance on the Super note to 190,000
+change	true
+today	2026-11-11
+found	Accounts/Ruth/Super.md
+found	Accounts/Mine/Super.md
+found	Journal/2026-10-20.md
+found	Documents/Insurance in super.md
+reply	0b9ecf890fe61cb25efeac19	{\n  "count": "one",\n  "words": "the Super note",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Accounts/Mine/Super.md ; Accounts/Ruth/Super.md
+end
+task	move my meeting with Martin to 16:00
+change	true
+today	2026-11-11
+found	Plans/Meetings.md
+found	Documents/Tax notes FY2026.md
+found	People/Martin Hale.md
+reply	5e4ca02d4578e44c65e13b7f	{\n  "count": "one",\n  "words": "my meeting with Martin",\n  "which": "",\n  "thing": "item"\n}
+reply	9e8f0a4bb85613c2b1b33f9e	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no"\n}
+reply	ff0bac46efe54c5afa399da5	{\n  "pick": "N3"\n}
+decision	ONE by ENTRY: Plans/Meetings.md { - 2026-11-18 10:00: [[Martin Hale]], at his office in Carlton. FY2027 PAYG instalments and the notice of | - 2026-11-20 14:00: [[Martin Osei]], Kestrel, phone meeting (he calls me). Questions about the }
+end
+task	cancel the pending order in my brokerage note
+change	true
+today	2026-11-11
+found	Journal/2026-11-09.md
+found	Journal/Rebalancing log.md
+found	Accounts/Mine/Brokerage.md
+found	Accounts/Mine/Fees.md
+reply	1a0deb309e0a5eaa6ee38b07	{\n  "pick": "N3"\n}
+reply	7210027423347983e654f63c	{\n  "E1": "yes",\n  "E2": "no"\n}
+reply	892aa76509ce170c4d422695	{\n  "count": "one",\n  "words": "the pending order",\n  "which": "in my brokerage note",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Journal/2026-11-09.md { - [ ] Check the limit orders on Friday }
+end
+task	add #reviewed to the October journal
+change	true
+today	2026-11-11
+found	Journal/2026-10-03.md
+found	Plans/Goals.md
+found	Journal/2026-09-14.md
+found	Journal/2026-11-09.md
+found	Home.md
+reply	2c86e5862e82968c0e9c91f5	{\n  "count": "one",\n  "words": "the October journal",\n  "which": "",\n  "thing": "note"\n}
+reply	a40ef6ef8e83dc6ea7ff29bc	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Journal/2026-10-03.md
+end
+task	set last_contacted on Martin's note to today
+change	true
+today	2026-11-11
+found	Documents/Tax notes FY2026.md
+found	Plans/Meetings.md
+found	People/Martin Osei.md
+reply	6afbfdfbc5b252fbd245fb9b	{\n  "count": "one",\n  "words": "Martin's note",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: People/Martin Hale.md ; People/Martin Osei.md
+end
+task	push the appointment in Meetings back a week
+change	true
+today	2026-11-11
+found	Journal/2026-11-09.md
+found	Plans/Meetings.md
+found	People/Martin Hale.md
+found	Accounts/Ruth/Term Deposit.md
+reply	49621dc85e5c7db56e3b4adf	{\n  "pick": "N2"\n}
+reply	772e9bd45e8441065568f063	{\n  "E1": "no",\n  "E2": "yes"\n}
+reply	9e39a89eecea8fea73cac065	{\n  "count": "one",\n  "words": "the appointment",\n  "which": "in Meetings",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Journal/2026-11-09.md { - [x] Book the Corella appointment }
+end
+task	set the target for the index fund to 45%
+change	true
+today	2026-11-11
+found	Accounts/Mine/Brokerage.md
+found	Journal/Rebalancing log.md
+found	Journal/2026-09-14.md
+found	Plans/Goals.md
+found	Documents/Northgate Global Index Fund PDS.md
+reply	71af565bb8d659b2f247b046	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
+reply	b30906df2ca7d9685679573c	{\n  "count": "one",\n  "words": "the index fund",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Documents/Northgate Global Index Fund PDS.md
+end
+task	change the Martin Osei call to 15:30
+change	true
+today	2026-11-11
+found	Plans/Meetings.md
+found	People/Martin Osei.md
+found	Accounts/Mine/Super.md
+found	Home.md
+reply	2a47e60512df1d0e40ac04d0	{\n  "count": "one",\n  "words": "the Martin Osei call",\n  "which": "",\n  "thing": "item"\n}
+reply	3e761d4f32c1aebc4f4d7ac8	{\n  "E1": "no",\n  "E2": "no"\n}
+decision	ONE by NAMES: People/Martin Osei.md
+end
+task	set Ruth's super balance to 158,400
+change	true
+today	2026-11-11
+found	Accounts/Ruth/Super.md
+found	Accounts/Mine/Super.md
+found	Journal/2026-09-14.md
+found	Home.md
+reply	1b3209a02f15dc20fcb734d6	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes"\n}
+reply	abb3c76ce26a66eb01b6c011	{\n  "pick": "N3"\n}
+reply	c67d6d3418353c7818ef403d	{\n  "count": "one",\n  "words": "Ruth's super balance",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Accounts/Ruth/Super.md { - [x] Add the 2026 balance from her statement }
+end
+task	what's Martin Hale's phone number?
+change	false
+today	2026-11-11
+found	People/Martin Hale.md
+found	Plans/Meetings.md
+found	People/Martin Osei.md
+reply	19f01cdf615f741f9f81cdd5	{\n  "count": "one",\n  "words": "Martin Hale",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: People/Martin Hale.md
+end
+task	tag the 2026-10-20 journal with #rebalance
+change	true
+today	2026-11-11
+found	Journal/2026-10-20.md
+found	Journal/Rebalancing log.md
+found	Home.md
+found	Journal/2026-09-14.md
+reply	6093e89d83536bd7c5472380	{\n  "count": "one",\n  "words": "the 2026-10-20 journal",\n  "which": "",\n  "thing": "note"\n}
+reply	a1b9f521d88218c7058b3d76	{\n  "pick": "N9"\n}
+decision	ONE by PICK: Journal/2026-10-20.md
+end
+task	what's the balance in my super?
+change	false
+today	2026-11-11
+found	Accounts/Ruth/Super.md
+found	Accounts/Mine/Super.md
+found	Documents/Insurance in super.md
+reply	8775635b4bebede25ce44e3a	{\n  "count": "one",\n  "words": "my super",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Accounts/Mine/Super.md ; Accounts/Ruth/Super.md
+end
+task	add a task to both Super notes: check the binding nomination
+change	true
+today	2026-11-11
+found	Journal/2026-11-09.md
+found	Accounts/Ruth/Super.md
+found	Accounts/Mine/Super.md
+found	Plans/Goals.md
+found	Documents/Northgate Global Index Fund PDS.md
+reply	7514d61eb257822b0067fd9c	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+reply	ec8705358e47769ab6d721fe	{\n  "count": "several",\n  "words": "both Super notes",\n  "which": "",\n  "thing": "new"\n}
+decision	SEVERAL by NONE: Accounts/Mine/Super.md ; Accounts/Ruth/Super.md
+end

@@ -1,0 +1,475 @@
+vault	Blind Translator
+note	Admin/Calendar.md
+note	Admin/Checklist.md
+note	Admin/Insurance and tax.md
+note	Admin/NDA Northlight.md
+note	Admin/Tradora Pro licence.md
+note	Clients/Northlight Localization.md
+note	Clients/Okafor Studio.md
+note	Clients/Quinta do Vale Azul.md
+note	Clients/Verba Global.md
+note	Clients/Verba Translations.md
+note	Glossaries/Pharma EN-PT.md
+note	Glossaries/Software UI EN-PT.md
+note	Glossaries/Wine EN-PT.md
+note	Home.md
+note	Invoices/Expenses 2026.md
+note	Invoices/Invoices 2026.md
+note	Jobs/Checklist.md
+note	Jobs/Northlight game dialogue.md
+note	Jobs/Okafor museum brochure.md
+note	Jobs/VG-2026-018 UI strings.md
+note	Jobs/VT-2026-041 Patient leaflet.md
+note	Jobs/Vale Azul wine labels.md
+note	Journal/2026-10-28.md
+note	Journal/2026-11-03.md
+note	Journal/2026-11-06.md
+note	Journal/2026-11-09.md
+note	Journal/2026-11-10.md
+note	People/Hannah Lowe.md
+note	People/Rita Mendes.md
+note	People/Sofia Brandt.md
+note	People/Tom Hartley.md
+note	People/Tom Okafor.md
+task	how much am I still owed in total? unpaid + overdue
+change	false
+today	2026-11-11
+found	Invoices/Invoices 2026.md
+found	Admin/NDA Northlight.md
+reply	d19c5cc00b0665a09adc28aa	{\n  "count": "every",\n  "words": "unpaid + overdue",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	what's the total of my overdue invoices?
+change	false
+today	2026-11-11
+found	Invoices/Invoices 2026.md
+found	Admin/NDA Northlight.md
+found	Admin/Checklist.md
+reply	c3598c57dac1c64daafb1662	{\n  "count": "every",\n  "words": "overdue invoices",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how many days overdue is the Northlight invoice?
+change	false
+today	2026-11-11
+found	Clients/Northlight Localization.md
+found	Invoices/Invoices 2026.md
+found	Jobs/Northlight game dialogue.md
+found	Admin/NDA Northlight.md
+reply	83ff646a585b5e20c9cd638f	{\n  "count": "one",\n  "words": "the Northlight invoice",\n  "which": "",\n  "thing": "item"\n}
+reply	bac32ff5d77de62e95bc7ca9	{\n  "pick": "N3"\n}
+decision	ONE by PICK: Jobs/Northlight game dialogue.md
+end
+task	what's the average amount of my paid invoices?
+change	false
+today	2026-11-11
+found	Invoices/Invoices 2026.md
+found	Admin/NDA Northlight.md
+reply	9541b3cf5ae261e5f6ff7bca	{\n  "count": "every",\n  "words": "my paid invoices",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how much will the leaflet job pay me?
+change	false
+today	2026-11-11
+found	Invoices/Invoices 2026.md
+found	Jobs/VT-2026-041 Patient leaflet.md
+found	Clients/Northlight Localization.md
+found	Journal/2026-11-10.md
+found	Clients/Okafor Studio.md
+reply	724178dc522370631cdd9070	{\n  "count": "one",\n  "words": "the leaflet job",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Jobs/VT-2026-041 Patient leaflet.md
+end
+task	how many days until part 2 of the museum brochure is due?
+change	false
+today	2026-11-11
+found	Jobs/Okafor museum brochure.md
+found	Clients/Okafor Studio.md
+found	Admin/Calendar.md
+found	Invoices/Invoices 2026.md
+reply	31c9f02bddba05df102a80a8	{\n  "count": "one",\n  "words": "part 2 of the museum brochure",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Jobs/Okafor museum brochure.md
+end
+task	how many days left before my Tradora licence renews?
+change	false
+today	2026-11-11
+found	Admin/Tradora Pro licence.md
+found	Jobs/VT-2026-041 Patient leaflet.md
+found	Clients/Verba Global.md
+found	Invoices/Expenses 2026.md
+reply	cbc4fa7a88ff9542eb6592b3	{\n  "count": "one",\n  "words": "Tradora licence",\n  "which": "",\n  "thing": "item"\n}
+reply	f93fad5a198be9d73d2bbe5b	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Admin/Tradora Pro licence.md
+end
+task	how much did I spend on software this year?
+change	false
+today	2026-11-11
+found	Invoices/Expenses 2026.md
+found	Clients/Verba Global.md
+found	Home.md
+found	Admin/Tradora Pro licence.md
+reply	5e6b35f7495ddd1f95e1d751	{\n  "count": "one",\n  "words": "software",\n  "which": "this year",\n  "thing": "item"\n}
+decision	ONE by NAMES: Glossaries/Software UI EN-PT.md
+end
+task	what are my total business expenses so far this year?
+change	false
+today	2026-11-11
+found	Invoices/Expenses 2026.md
+found	Admin/Checklist.md
+found	Home.md
+reply	eb250bab8448232805b02886	{\n  "count": "one",\n  "words": "my total business expenses",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Invoices/Expenses 2026.md
+end
+task	who do I send the Verba Global invoices to?
+change	false
+today	2026-11-11
+found	People/Sofia Brandt.md
+found	Clients/Verba Global.md
+found	Clients/Verba Translations.md
+found	Invoices/Invoices 2026.md
+found	Admin/Checklist.md
+reply	02024710cdbbeb31ba91e7d0	{\n  "count": "one",\n  "words": "the Verba Global invoices",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Clients/Verba Global.md
+end
+task	what's the penalty in the Northlight NDA if I breach it?
+change	false
+today	2026-11-11
+found	Admin/NDA Northlight.md
+found	Clients/Northlight Localization.md
+found	Jobs/Northlight game dialogue.md
+reply	b8c3d2499c9db9c0912363c5	{\n  "count": "one",\n  "words": "the Northlight NDA",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Admin/NDA Northlight.md
+end
+task	which court handles disputes under my NDA with Northlight?
+change	false
+today	2026-11-11
+found	Admin/NDA Northlight.md
+found	Journal/2026-11-09.md
+found	Jobs/Northlight game dialogue.md
+reply	3037d8a2dcdfb309673137df	{\n  "count": "one",\n  "words": "my NDA with Northlight",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Admin/NDA Northlight.md
+end
+task	what kind of Portuguese does Old Fenwick speak in the game?
+change	false
+today	2026-11-11
+found	Jobs/Northlight game dialogue.md
+found	Home.md
+reply	30eeae0173fc0828b1144678	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	who pays more per word, Verba Translations or Verba Global?
+change	false
+today	2026-11-11
+found	Clients/Verba Translations.md
+found	Clients/Verba Global.md
+found	Invoices/Invoices 2026.md
+reply	3f0a95b56c9d27c0424b2904	{\n  "count": "several",\n  "words": "Verba Translations or Verba Global",\n  "which": "",\n  "thing": "item"\n}
+reply	a219e68911b3d3dd11ff7029	{\n  "picks": ["N1", "N2"]\n}
+decision	SEVERAL by NONE: Clients/Verba Global.md ; Clients/Verba Translations.md
+end
+task	how much have I invoiced Okafor Studio this year?
+change	false
+today	2026-11-11
+found	Invoices/Invoices 2026.md
+found	Jobs/Okafor museum brochure.md
+found	Clients/Okafor Studio.md
+reply	f71985e36f2d222debe7b2f0	{\n  "count": "one",\n  "words": "Okafor Studio",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Clients/Okafor Studio.md
+end
+task	what's hannah's phone number?
+change	false
+today	2026-11-11
+found	People/Hannah Lowe.md
+found	Jobs/Northlight game dialogue.md
+found	Admin/Calendar.md
+found	Admin/NDA Northlight.md
+reply	05b0a9e3e3bbca0bc5c27b68	{\n  "count": "one",\n  "words": "hannah",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: People/Hannah Lowe.md
+end
+task	what does Verba Global pay me for proofreading?
+change	false
+today	2026-11-11
+found	Clients/Verba Translations.md
+found	Clients/Verba Global.md
+found	Invoices/Invoices 2026.md
+found	Jobs/VG-2026-018 UI strings.md
+reply	b66ccdf5863143c7356c2a69	{\n  "count": "one",\n  "words": "Verba Global",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Clients/Verba Global.md
+end
+task	what time is my call with Sofia?
+change	false
+today	2026-11-11
+found	Jobs/Northlight game dialogue.md
+found	Admin/Calendar.md
+found	People/Sofia Brandt.md
+found	People/Tom Hartley.md
+found	Admin/NDA Northlight.md
+reply	7eacd40dce9ad88de915ec97	{\n  "count": "one",\n  "words": "my call with Sofia",\n  "which": "",\n  "thing": "item"\n}
+reply	ef8a1a9c01985cccd00502fe	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	add a task to the leaflet job: ask Tom about the dosage table
+change	true
+today	2026-11-11
+found	Jobs/VT-2026-041 Patient leaflet.md
+found	Journal/2026-11-10.md
+found	Clients/Verba Translations.md
+found	Admin/Calendar.md
+reply	e4923e7ff449907b567f4c93	{\n  "count": "one",\n  "words": "the leaflet job",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Jobs/VT-2026-041 Patient leaflet.md
+end
+task	set the status of the wine labels job to delivered
+change	true
+today	2026-11-11
+found	Jobs/Vale Azul wine labels.md
+found	Clients/Quinta do Vale Azul.md
+found	Home.md
+found	Jobs/Checklist.md
+found	Invoices/Invoices 2026.md
+reply	7612e7b0268000a7f305c471	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
+reply	94ec4f42bd19fdece8d0bd9e	{\n  "count": "one",\n  "words": "the wine labels job",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Jobs/Vale Azul wine labels.md { - Word count: 2,250 }
+end
+task	tag the Northlight NDA note #legal
+change	true
+today	2026-11-11
+found	Admin/NDA Northlight.md
+found	Clients/Northlight Localization.md
+found	Jobs/Northlight game dialogue.md
+reply	a0e1ccb0c77285b6b0dc1d29	{\n  "count": "one",\n  "words": "the Northlight NDA note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Admin/NDA Northlight.md
+end
+task	add to yesterday's journal: called Rita about the label sizes
+change	true
+today	2026-11-11
+found	Journal/2026-11-06.md
+found	Jobs/Vale Azul wine labels.md
+found	Glossaries/Wine EN-PT.md
+found	Journal/2026-10-28.md
+found	People/Rita Mendes.md
+reply	4ec6cdedff9a59f7bdb1ab84	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
+reply	bf63fa367d583da249de3cb7	{\n  "pick": "N5"\n}
+decision	ONE by PICK: Journal/2026-11-06.md
+end
+task	write a note called Overdue invoices listing each overdue one with client and amount
+change	true
+today	2026-11-11
+found	Invoices/Invoices 2026.md
+found	Admin/Checklist.md
+found	Clients/Verba Global.md
+reply	ff46bbdc74c84672f8df9fd1	{\n  "count": "one",\n  "words": "Overdue invoices",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Invoices/Invoices 2026.md
+end
+task	move the 2026-10-28 journal note into a new Archive folder
+change	true
+today	2026-11-11
+found	Journal/2026-10-28.md
+found	Journal/2026-11-10.md
+found	Journal/2026-11-06.md
+found	Journal/2026-11-09.md
+reply	7027e4ee5f098c4367d13895	{\n  "count": "one",\n  "words": "the 2026-10-28 journal note",\n  "which": "",\n  "thing": "note"\n}
+reply	9d1a153a0945b8745c7656f9	{\n  "pick": "N5"\n}
+decision	ONE by PICK: Journal/2026-10-28.md
+end
+task	rename the Software UI EN-PT glossary to UI strings EN-PT
+change	true
+today	2026-11-11
+found	Jobs/VG-2026-018 UI strings.md
+found	Glossaries/Software UI EN-PT.md
+found	Home.md
+found	Jobs/Northlight game dialogue.md
+reply	4f6b2e434884251e2f0a4081	{\n  "count": "one",\n  "words": "the Software UI EN-PT glossary",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Glossaries/Software UI EN-PT.md
+end
+task	change the due date of INV-2026-043 to 2026-12-20
+change	true
+today	2026-11-11
+found	Invoices/Invoices 2026.md
+found	Jobs/Okafor museum brochure.md
+reply	3f18b0e10238fe4a59ae5508	{\n  "pick": "N6"\n}
+reply	692f031f1466f451483fae2a	{\n  "count": "one",\n  "words": "INV-2026-043",\n  "which": "",\n  "thing": "item"\n}
+reply	ccdc50f15a1a87e2002f6684	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no"\n}
+decision	ONE by ENTRY: Journal/2026-11-03.md { - [x] Issue INV-2026-043 }
+end
+task	tag every client with an overdue invoice #chase
+change	true
+today	2026-11-11
+found	Admin/Checklist.md
+found	Journal/2026-11-06.md
+found	Invoices/Invoices 2026.md
+reply	ad12621e48904ff21a5869d5	{\n  "count": "every",\n  "words": "client with an overdue invoice",\n  "which": "#chase",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	set priority: high on every job due before 2026-11-21
+change	true
+today	2026-11-11
+found	Admin/Calendar.md
+found	Jobs/VG-2026-018 UI strings.md
+found	Jobs/Northlight game dialogue.md
+found	Invoices/Invoices 2026.md
+found	Jobs/VT-2026-041 Patient leaflet.md
+reply	c54289a154bad6390eb7fc71	{\n  "count": "every",\n  "words": "job",\n  "which": "due before 2026-11-21",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	link the leaflet job to the pharma glossary
+change	true
+today	2026-11-11
+found	Jobs/VT-2026-041 Patient leaflet.md
+found	Clients/Verba Translations.md
+found	Glossaries/Pharma EN-PT.md
+reply	ce98c7d981886844dd7a1cea	{\n  "count": "several",\n  "words": "the leaflet job, the pharma glossary",\n  "which": "",\n  "thing": "note"\n}
+reply	fcea93711d10570c058c333d	{\n  "picks": [\n    "N2",\n    "N1"\n  ]\n}
+decision	SEVERAL by NONE: Jobs/VT-2026-041 Patient leaflet.md ; Glossaries/Pharma EN-PT.md
+end
+task	make a Rates summary note with every client's per-word rate
+change	true
+today	2026-11-11
+found	Clients/Okafor Studio.md
+found	Clients/Verba Global.md
+found	Clients/Quinta do Vale Azul.md
+found	Clients/Verba Translations.md
+found	Clients/Northlight Localization.md
+reply	98d31c4119d13db9ceaf59f7	{\n  "count": "every",\n  "words": "every client's per-word rate",\n  "which": "",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	add 'double-check the dates' to my checklist
+change	true
+today	2026-11-11
+found	Jobs/Checklist.md
+found	Admin/Checklist.md
+found	Admin/Calendar.md
+found	Jobs/Okafor museum brochure.md
+reply	a99ffa8b8baee0bb0f39f9ac	{\n  "count": "one",\n  "words": "my checklist",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Admin/Checklist.md ; Jobs/Checklist.md
+end
+task	move my call with Tom to Thursday
+change	true
+today	2026-11-11
+found	Journal/2026-11-10.md
+found	Admin/Calendar.md
+found	People/Tom Okafor.md
+found	Jobs/Northlight game dialogue.md
+found	People/Tom Hartley.md
+reply	48eeee06e3ae6e41ad2754c0	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "no"\n}
+reply	f4870292a7040b4cd20b5537	{\n  "pick": "N4"\n}
+reply	fa678d593a12198c41ad2c34	{\n  "count": "one",\n  "words": "my call with Tom",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Admin/Calendar.md { - 2026-11-13 10:00 — call with [[Tom Hartley]] about the leaflet queries | - 2026-11-17 16:00 — call with [[Tom Okafor]] about the museum brochure part 2 }
+end
+task	mark the Verba Translations invoice as paid
+change	true
+today	2026-11-11
+found	Invoices/Invoices 2026.md
+found	Clients/Verba Translations.md
+found	Clients/Verba Global.md
+found	People/Sofia Brandt.md
+reply	27eb4b82edc1e19b3d86bb57	{\n  "count": "one",\n  "words": "the Verba Translations invoice",\n  "which": "",\n  "thing": "item"\n}
+reply	725b0b441ee9a05a24917483	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
+decision	ONE by NAMES: Clients/Verba Translations.md
+end
+task	push the deadline of the Verba job to 2026-11-22
+change	true
+today	2026-11-11
+found	Jobs/VG-2026-018 UI strings.md
+found	Jobs/VT-2026-041 Patient leaflet.md
+found	Invoices/Invoices 2026.md
+found	Clients/Verba Global.md
+reply	1292301a759b52fc27c4fd99	{\n  "count": "one",\n  "words": "the Verba job",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Clients/Verba Global.md ; Clients/Verba Translations.md
+end
+task	move my appointment to 17:00, same day
+change	true
+today	2026-11-11
+found	Admin/Calendar.md
+found	Jobs/VT-2026-041 Patient leaflet.md
+found	Home.md
+found	Jobs/Okafor museum brochure.md
+found	People/Hannah Lowe.md
+reply	04f8055f09a8d463fc0a4f3d	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
+reply	504c3372a895e731491b6122	{\n  "pick": "N1"\n}
+reply	6bf2b8f6cf14963b2b98ca0d	{\n  "count": "one",\n  "words": "my appointment",\n  "which": "same day",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Admin/Calendar.md { - 2026-11-27 18:00 — physio, back and shoulders | - 2026-11-19 15:30 — accountant, Paula Reis, Avenida de Roma (bring the expenses list) | - 2026-11-24 09:00 — dentist, Clínica Estrela }
+end
+task	tag the glossary #reviewed
+change	true
+today	2026-11-11
+found	Glossaries/Software UI EN-PT.md
+found	Glossaries/Wine EN-PT.md
+found	Glossaries/Pharma EN-PT.md
+found	Home.md
+found	Jobs/Checklist.md
+reply	025c3205aad0930c46e44068	{\n  "count": "one",\n  "words": "the glossary",\n  "which": "",\n  "thing": "note"\n}
+reply	af629e47cfeb02ea3a393f62	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	rename the Verba client note to Verba (old)
+change	true
+today	2026-11-11
+found	Jobs/VT-2026-041 Patient leaflet.md
+found	Invoices/Invoices 2026.md
+found	Clients/Verba Global.md
+found	Clients/Verba Translations.md
+reply	d26650a0720104d25277c351	{\n  "count": "one",\n  "words": "the Verba client note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by WORDS: Clients/Verba Global.md ; Clients/Verba Translations.md
+end
+task	change the due date of the overdue invoice to 2026-11-30
+change	true
+today	2026-11-11
+found	Invoices/Invoices 2026.md
+found	Jobs/Okafor museum brochure.md
+found	Jobs/Northlight game dialogue.md
+reply	b50d9667fc793e08835c9e01	{\n  "count": "one",\n  "words": "the overdue invoice",\n  "which": "",\n  "thing": "item"\n}
+reply	e480ce6415e89b5a624218c0	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "yes",\n  "E6": "yes",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
+decision	ONE by ENTRY: Invoices/Invoices 2026.md { | INV-2026-036 | Verba Global | VG-2026-012 banking app | 2026-09-02 | 2026-10-17 | 935.00 | overdue | | | INV-2026-039 | Northlight Localization | Game dialogue batch 1 | 2026-09-30 | 2026-10-30 | 1320.00 | overdue | | | INV-2026-040 | Verba Translations | VT-2026-038 device instructions | 2026-10-06 | 2026-11-05 | 405.00 | overdue | }
+end
+task	how much does Verba Translations owe me?
+change	false
+today	2026-11-11
+found	Clients/Verba Translations.md
+found	Invoices/Invoices 2026.md
+found	Clients/Verba Global.md
+found	Jobs/VT-2026-041 Patient leaflet.md
+reply	b2999b0c55e69ea852f5f39c	{\n  "count": "one",\n  "words": "Verba Translations",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Clients/Verba Translations.md
+end
+task	mark the Okafor invoice from 2026-10-20 as paid
+change	true
+today	2026-11-11
+found	Invoices/Invoices 2026.md
+found	Clients/Okafor Studio.md
+found	Jobs/Okafor museum brochure.md
+reply	575701b2a6819ad185d3ad8d	{\n  "count": "one",\n  "words": "the Okafor invoice",\n  "which": "from 2026-10-20",\n  "thing": "item"\n}
+reply	581adabfbcfe1d43ac12df22	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
+decision	ONE by ENTRY: Jobs/Okafor museum brochure.md { - Part 1: the building (concept, materials, structure) — delivered 2026-10-17, invoiced INV-2026-041 }
+end
+task	move my call with Tom Okafor to 2026-11-18 at 16:00
+change	true
+today	2026-11-11
+found	Admin/Calendar.md
+found	Jobs/Okafor museum brochure.md
+found	People/Tom Okafor.md
+found	Invoices/Invoices 2026.md
+reply	54e97c9a01a44b789d1f37ba	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
+reply	58d8c956c416a8ec2d79be89	{\n  "pick": "N4"\n}
+reply	6aa35b13fef713db4afe32ea	{\n  "count": "one",\n  "words": "my call with Tom Okafor",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: People/Tom Okafor.md
+end
+task	add 'double-check the dates' to the Admin checklist
+change	true
+today	2026-11-11
+found	Admin/Checklist.md
+found	Jobs/Checklist.md
+found	Admin/Calendar.md
+found	Jobs/Okafor museum brochure.md
+found	Admin/Insurance and tax.md
+reply	54bda267446f426654102c2c	{\n  "count": "one",\n  "words": "the Admin checklist",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Admin/Checklist.md
+end
+task	tag all my glossaries #reference
+change	true
+today	2026-11-11
+found	Home.md
+found	Glossaries/Software UI EN-PT.md
+found	Glossaries/Pharma EN-PT.md
+found	Glossaries/Wine EN-PT.md
+found	Jobs/Okafor museum brochure.md
+reply	a996584f05d5872256591761	{\n  "count": "every",\n  "words": "my glossaries",\n  "which": "",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end

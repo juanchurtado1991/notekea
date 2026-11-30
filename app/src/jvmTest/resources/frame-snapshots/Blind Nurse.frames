@@ -1,0 +1,481 @@
+vault	Blind Nurse
+note	Courses/ALS Recertification.md
+note	Courses/Budget.md
+note	Courses/CPD Log.md
+note	Courses/Certificates.md
+note	Courses/Critical Care Module.md
+note	Courses/Study Days.md
+note	Handover/Bed 2 AK.md
+note	Handover/Bed 3 JM.md
+note	Handover/Bed 5 RT.md
+note	Handover/Bed 7 JM.md
+note	Handover/Bed 9 LP.md
+note	Home.md
+note	Journal/2026-11-02.md
+note	Journal/2026-11-06.md
+note	Journal/2026-11-09.md
+note	Journal/2026-11-10.md
+note	People/Aoife Brennan.md
+note	People/Chris Doyle.md
+note	People/Chris Okafor.md
+note	People/Priya Nair.md
+note	People/Tom Reilly.md
+note	Personal/Appointments.md
+note	Personal/Bills.md
+note	Personal/Budget.md
+note	Personal/House Move.md
+note	Personal/Move Checklist.md
+note	Personal/Removal Quotes.md
+note	Union/Meeting Notes.md
+note	Union/Pay Claim.md
+note	Work/Annual Leave.md
+note	Work/Meeting Notes.md
+note	Work/Overtime Log.md
+note	Work/Rota Swaps.md
+note	Work/Shift Roster November.md
+task	how much overtime money is claimed but not paid yet?
+change	false
+today	2026-11-11
+found	Work/Overtime Log.md
+found	Personal/Budget.md
+found	Personal/Bills.md
+found	Union/Pay Claim.md
+reply	b22f06e89c943d588d2bde8e	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	what's the total of my october actuals in the home budget, leaving out savings?
+change	false
+today	2026-11-11
+found	Personal/Budget.md
+found	Personal/Bills.md
+found	Personal/House Move.md
+reply	166fe768905def9c728ae331	{\n  "count": "one",\n  "words": "the home budget",\n  "which": "october actuals",\n  "thing": "item"\n}
+reply	c59ae72405f1156f37d8cac8	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
+end
+task	how much do I still owe on my bills?
+change	false
+today	2026-11-11
+found	Personal/Bills.md
+found	Personal/House Move.md
+found	Personal/Budget.md
+found	Work/Overtime Log.md
+reply	88dba23ceeab260042fca737	{\n  "count": "every",\n  "words": "my bills",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how many participatory CPD hours have I logged so far?
+change	false
+today	2026-11-11
+found	Courses/CPD Log.md
+found	Courses/Critical Care Module.md
+found	Home.md
+reply	0752333e697994e48837e73b	{\n  "count": "one",\n  "words": "participatory CPD hours",\n  "which": "",\n  "thing": "item"\n}
+reply	a26b98b05dc142bc983d4dde	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Courses/CPD Log.md
+end
+task	how many days left until the union ballot closes?
+change	false
+today	2026-11-11
+found	Union/Pay Claim.md
+found	Work/Annual Leave.md
+found	Union/Meeting Notes.md
+found	Journal/2026-11-09.md
+reply	4f8d5b2a3b886f8ad0eda814	{\n  "pick": "N3"\n}
+reply	ee43c2d3c2eeeeb86af92f31	{\n  "count": "one",\n  "words": "the union ballot",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Union/Pay Claim.md
+end
+task	what time can I pick up the keys for the new house?
+change	false
+today	2026-11-11
+found	Personal/House Move.md
+found	Journal/2026-11-06.md
+found	Work/Annual Leave.md
+reply	86e18df450ed7fcdf8d20dd5	{\n  "count": "one",\n  "words": "the keys",\n  "which": "for the new house",\n  "thing": "item"\n}
+decision	ONE by NAMES: Personal/House Move.md
+end
+task	how many days from today until completion on the house?
+change	false
+today	2026-11-11
+found	Personal/House Move.md
+found	Work/Annual Leave.md
+reply	d571c27913adbdbf6c9f43d1	{\n  "count": "one",\n  "words": "the house",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Personal/House Move.md
+end
+task	is anyone lending me a van for the move?
+change	false
+today	2026-11-11
+found	Journal/2026-11-06.md
+found	Personal/Move Checklist.md
+found	Personal/Removal Quotes.md
+found	Personal/House Move.md
+reply	fe59d5fdf9e81a6a59713b1a	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	which removal quote is cheapest once packing materials are added?
+change	false
+today	2026-11-11
+found	Personal/Removal Quotes.md
+found	Personal/House Move.md
+found	Personal/Move Checklist.md
+found	Home.md
+reply	00f68c2eb639d62cfd0ae2d7	{\n  "count": "several",\n  "words": "removal quote",\n  "which": "once packing materials are added",\n  "thing": "item"\n}
+reply	748ebdd1be78e27a396cf9b7	{\n  "picks": [\n    "N1"\n  ]\n}
+decision	SEVERAL by NONE: Personal/Removal Quotes.md
+end
+task	what's the average price of the three removal quotes, not counting any packing extras?
+change	false
+today	2026-11-11
+found	Personal/Removal Quotes.md
+found	Personal/House Move.md
+reply	67da9c06f4851330e6306105	{\n  "picks": [\n    "N1"\n  ]\n}
+reply	93008360f95b98ee3c13e3ae	{\n  "count": "several",\n  "words": "the three removal quotes",\n  "which": "not counting any packing extras",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Personal/Removal Quotes.md
+end
+task	which of my certificates run out before the end of this year?
+change	false
+today	2026-11-11
+found	Courses/Certificates.md
+found	People/Chris Okafor.md
+found	Courses/Study Days.md
+found	Courses/ALS Recertification.md
+reply	5fc9e59b5bd7dcf2c5024021	{\n  "count": "every",\n  "words": "my certificates",\n  "which": "run out before the end of this year",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how many days before my ALS cert expires is the recert course?
+change	false
+today	2026-11-11
+found	Courses/Study Days.md
+found	Courses/ALS Recertification.md
+found	Courses/Certificates.md
+found	Work/Shift Roster November.md
+reply	7ba28abb4615acfb0d75ac56	{\n  "picks": [\n    "N1",\n    "N4",\n    "N6",\n    "N7"\n  ]\n}
+reply	c62d86bfdfde0564dded50cc	{\n  "count": "several",\n  "words": "my ALS cert, the recert course",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Courses/ALS Recertification.md ; Courses/Certificates.md ; Courses/Study Days.md ; Work/Shift Roster November.md
+end
+task	who's covering my long day on the 21st?
+change	false
+today	2026-11-11
+found	Work/Rota Swaps.md
+found	People/Chris Doyle.md
+found	Journal/2026-11-02.md
+found	Courses/Critical Care Module.md
+found	Work/Shift Roster November.md
+reply	a0ed60a51b18a96d8d2cf529	{\n  "pick": "N1"\n}
+reply	bdce441c2ceaa3f1e48d63f5	{\n  "count": "one",\n  "words": "my long day on the 21st",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Work/Rota Swaps.md
+end
+task	how many hours of nights am I rostered for in november?
+change	false
+today	2026-11-11
+found	Work/Shift Roster November.md
+found	Home.md
+reply	c934ac3bc3e46212841c41e4	{\n  "count": "every",\n  "words": "nights",\n  "which": "in november",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how many leave days have I got left, counting the december week but not the february request?
+change	false
+today	2026-11-11
+found	Work/Annual Leave.md
+found	Courses/Critical Care Module.md
+found	Home.md
+found	Work/Meeting Notes.md
+reply	fbe41ac9c54319e3c1b5cefd	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	what did Tom want me to talk about at the branch meeting?
+change	false
+today	2026-11-11
+found	Journal/2026-11-09.md
+found	Union/Meeting Notes.md
+found	People/Tom Reilly.md
+found	Home.md
+reply	665956270b1686099164da36	{\n  "count": "one",\n  "words": "the branch meeting",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Union/Meeting Notes.md
+end
+task	how much did the survey on the new house cost?
+change	false
+today	2026-11-11
+found	Personal/House Move.md
+found	Personal/Move Checklist.md
+found	Personal/Removal Quotes.md
+reply	9d960f474b6c2468e58ab209	{\n  "count": "one",\n  "words": "the survey on the new house",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Personal/House Move.md
+end
+task	what room is the delirium study day in?
+change	false
+today	2026-11-11
+found	Courses/Study Days.md
+found	Courses/Critical Care Module.md
+found	Courses/CPD Log.md
+found	Personal/House Move.md
+reply	4efc3c250c1e3b90824cf5a2	{\n  "count": "one",\n  "words": "the delirium study day",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Courses/Study Days.md
+end
+task	when's the union branch meeting after tomorrow's one?
+change	false
+today	2026-11-11
+found	Union/Meeting Notes.md
+found	Journal/2026-11-09.md
+found	Union/Pay Claim.md
+reply	0d32fd210f13621b915b73a1	{\n  "count": "several",\n  "words": "the union branch meeting",\n  "which": "after tomorrow's one",\n  "thing": "item"\n}
+reply	6ccd3fc2dcd82c7e246eaafc	{\n  "picks": ["N1", "N2"]\n}
+decision	SEVERAL by NONE: Union/Meeting Notes.md ; Union/Pay Claim.md
+end
+task	add 'return the flat keys' to my move checklist
+change	true
+today	2026-11-11
+found	Personal/Move Checklist.md
+found	Personal/House Move.md
+found	Home.md
+reply	4e4d64e777a5edf12a347446	{\n  "count": "one",\n  "words": "my move checklist",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Personal/Move Checklist.md
+end
+task	I've gone with Swiftvan, set chosen: Swiftvan on the removal quotes note
+change	true
+today	2026-11-11
+found	Personal/Removal Quotes.md
+found	Journal/2026-11-06.md
+found	Personal/House Move.md
+found	Home.md
+reply	1ae7c17604a6d38737f63289	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no"\n}
+reply	675da6d87c2dba079233fb65	{\n  "pick": "N1"\n}
+reply	c1dbfe3957d594cb50308456	{\n  "count": "one",\n  "words": "the removal quotes note",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Personal/Removal Quotes.md { | Swiftvan Removals | £640 | included | free on 2026-12-12 | }
+end
+task	tag my critical care module note #revalidation
+change	true
+today	2026-11-11
+found	Courses/Critical Care Module.md
+found	Courses/CPD Log.md
+found	People/Priya Nair.md
+reply	2e9a1edff58258d18219a717	{\n  "count": "one",\n  "words": "my critical care module note",\n  "which": "#revalidation",\n  "thing": "note"\n}
+reply	eb855771fdd14d27cee940fa	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Courses/Critical Care Module.md
+end
+task	log today in my overtime log: stayed 1.5 h late after handover, 26.10 an hour, not claimed yet
+change	true
+today	2026-11-11
+found	Work/Overtime Log.md
+found	Home.md
+found	Courses/CPD Log.md
+reply	6d541140740a990571c7f57b	{\n  "count": "one",\n  "words": "my overtime log",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Work/Overtime Log.md
+end
+task	make a new note called Move Week with the completion date, moving day and key pick-up time from my house move note
+change	true
+today	2026-11-11
+found	Personal/House Move.md
+found	Personal/Move Checklist.md
+found	Journal/2026-11-06.md
+reply	5251b0b664951f21886e1402	{\n  "picks": [\n    "N1"\n  ]\n}
+reply	96e1e83c122c32a2b8684cd8	{\n  "count": "several",\n  "words": "Move Week, my house move note",\n  "which": "",\n  "thing": "note"\n}
+decision	SEVERAL by NONE: Personal/House Move.md
+end
+task	AK has stepped down, move her handover into a Handover/Archive folder
+change	true
+today	2026-11-11
+found	Handover/Bed 2 AK.md
+found	Home.md
+found	Journal/2026-11-06.md
+found	Handover/Bed 5 RT.md
+reply	087bb2ac5207c38efe6e3cf2	{\n  "count": "one",\n  "words": "her handover",\n  "which": "",\n  "thing": "note"\n}
+reply	398421ba1c06cc01c2832812	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Handover/Bed 2 AK.md
+end
+task	rename my study days note to Study Days 2026-27
+change	true
+today	2026-11-11
+found	Courses/Study Days.md
+found	Work/Shift Roster November.md
+found	Work/Annual Leave.md
+found	Union/Pay Claim.md
+reply	bfcc66569b567d8036e4d7e8	{\n  "count": "one",\n  "words": "my study days note",\n  "which": "",\n  "thing": "note"\n}
+reply	c009436f889327bebb6e5f4a	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Courses/Study Days.md
+end
+task	change the GP appointment to 17:10
+change	true
+today	2026-11-11
+found	Personal/Appointments.md
+found	Journal/2026-11-06.md
+found	Work/Shift Roster November.md
+reply	03719bfff14fb92de82f2602	{\n  "count": "one",\n  "words": "the GP appointment",\n  "which": "",\n  "thing": "item"\n}
+reply	1b7ee319da60874c4ce6928f	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
+decision	ONE by ENTRY: Personal/Appointments.md { - 2026-11-19 16:40 — GP, blood test results }
+end
+task	tag every handover note of a ventilated patient #ventilated
+change	true
+today	2026-11-11
+found	Handover/Bed 3 JM.md
+found	Handover/Bed 5 RT.md
+found	Handover/Bed 9 LP.md
+found	Handover/Bed 7 JM.md
+reply	ac4725c54e52eeb601b3bcf6	{\n  "count": "every",\n  "words": "handover note of a ventilated patient",\n  "which": "#ventilated",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	paid all the unpaid bills this morning, mark them paid
+change	true
+today	2026-11-11
+found	Personal/Bills.md
+found	Work/Overtime Log.md
+found	Personal/Budget.md
+found	Personal/House Move.md
+reply	d56c111296e79e7dfb3d5e11	{\n  "count": "every",\n  "words": "the unpaid bills",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	RT went up to the ward today, set his handover status to stepped down
+change	true
+today	2026-11-11
+found	Handover/Bed 2 AK.md
+found	Handover/Bed 5 RT.md
+found	Home.md
+reply	8b8e3e96fd861918960bcf25	{\n  "count": "one",\n  "words": "RT",\n  "which": "",\n  "thing": "item"\n}
+reply	9a141924fca4a4c8e502bcfd	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes"\n}
+reply	c4322c70495b7631433b3161	{\n  "pick": "N3"\n}
+decision	ONE by ENTRY: Handover/Bed 5 RT.md { - Plan: step down to the ward once off pressors. }
+end
+task	write a note called Cert Renewals listing the certificates that expire in 2027 with their expiry dates
+change	true
+today	2026-11-11
+found	Courses/Certificates.md
+found	Courses/Study Days.md
+found	Courses/CPD Log.md
+found	Courses/ALS Recertification.md
+reply	7fdbcfca8f0a31d4d6db7cd2	{\n  "count": "one",\n  "words": "Cert Renewals",\n  "which": "",\n  "thing": "note"\n}
+reply	d920e2c2b5163cd6d781c40e	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Courses/Certificates.md
+end
+task	add a task to the meeting notes: send my notes round to everyone
+change	true
+today	2026-11-11
+found	Work/Meeting Notes.md
+found	Union/Meeting Notes.md
+found	Union/Pay Claim.md
+found	Home.md
+reply	24dd097673c506e5b754c6ce	{\n  "count": "one",\n  "words": "the meeting notes",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Union/Meeting Notes.md ; Work/Meeting Notes.md
+end
+task	add to Chris's note that he's moving to the HDU side in january
+change	true
+today	2026-11-11
+found	Courses/Critical Care Module.md
+found	Work/Meeting Notes.md
+found	Home.md
+found	Journal/2026-11-02.md
+found	People/Chris Doyle.md
+reply	001c54c601b1db7108d45481	{\n  "count": "one",\n  "words": "Chris's note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: People/Chris Doyle.md ; People/Chris Okafor.md
+end
+task	add to JM's handover: chest x-ray booked for 06:00
+change	true
+today	2026-11-11
+found	Handover/Bed 3 JM.md
+found	Handover/Bed 7 JM.md
+found	Home.md
+reply	1af5435fd3cad70b15df0291	{\n  "count": "one",\n  "words": "JM's handover",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Handover/Bed 3 JM.md ; Handover/Bed 7 JM.md
+end
+task	move my appointment to the 20th, same time
+change	true
+today	2026-11-11
+found	Journal/2026-11-06.md
+found	Work/Annual Leave.md
+found	Work/Rota Swaps.md
+found	Work/Shift Roster November.md
+reply	1b26f806e029443abf1881c4	{\n  "count": "one",\n  "words": "my appointment",\n  "which": "",\n  "thing": "item"\n}
+reply	40fc5978ddb1b696e653f8ae	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes"\n}
+decision	ONE by ENTRY: Personal/Appointments.md { - 2026-11-14 10:15 — Dentist, check-up, Wilmslow Road Dental Practice | - 2026-11-19 16:40 — GP, blood test results | - 2026-11-26 09:00 — Optician, eye test }
+end
+task	cancel the study day, I can't make it
+change	true
+today	2026-11-11
+found	Courses/CPD Log.md
+found	Courses/Critical Care Module.md
+found	Courses/Study Days.md
+reply	133e69689b63a661a99de7d5	{\n  "count": "one",\n  "words": "the study day",\n  "which": "",\n  "thing": "item"\n}
+reply	2361075ca64e7a640a0d871b	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
+decision	ONE by ENTRY: Courses/Study Days.md { - 2027-01-20 — Delirium study day, 09:30–15:30, Education Building | - 2026-11-25 — ALS recertification, see [[ALS Recertification]] | - 2026-12-09 — Haemofiltration refresher, 09:00–16:00, room B12, Education Building }
+end
+task	set status: reviewed on my budget
+change	true
+today	2026-11-11
+found	Courses/Budget.md
+found	Personal/Budget.md
+found	Personal/Bills.md
+reply	0cef834c777f1eb938404899	{\n  "count": "one",\n  "words": "my budget",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Courses/Budget.md ; Personal/Budget.md
+end
+task	the bank night got paid, update it in the overtime log
+change	true
+today	2026-11-11
+found	Work/Overtime Log.md
+found	Home.md
+found	Union/Meeting Notes.md
+reply	768367a2ed05c5589dc37bb9	{\n  "count": "one",\n  "words": "the overtime log",\n  "which": "",\n  "thing": "item"\n}
+reply	a03324787f9cfcc3bdbb2e8c	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "yes",\n  "E6": "no"\n}
+decision	ONE by ENTRY: Work/Overtime Log.md { | 2026-10-19 | Bank night | 11.5 | 28.40 | claimed, not paid | | | 2026-10-31 | Bank night | 11.5 | 28.40 | claimed, not paid | }
+end
+task	put it in rota swaps: I'm doing Chris's night on 2026-11-27
+change	true
+today	2026-11-11
+found	Work/Rota Swaps.md
+found	People/Chris Okafor.md
+found	People/Chris Doyle.md
+found	Work/Shift Roster November.md
+reply	ba1fbd0b4158d74cfbf16d36	{\n  "E1": "no",\n  "E2": "no"\n}
+reply	de3f6ab4eeb069c29b574b83	{\n  "count": "one",\n  "words": "rota swaps",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Work/Rota Swaps.md { - 2026-10-24 — I covered [[Chris Doyle]]'s night. In return he covers my long day on 2026-11-21 }
+end
+task	what's JM in bed 7 allergic to?
+change	false
+today	2026-11-11
+found	Handover/Bed 7 JM.md
+found	Handover/Bed 3 JM.md
+found	Home.md
+found	Handover/Bed 5 RT.md
+reply	d907f4f0dc9cd171ab84cc39	{\n  "count": "one",\n  "words": "JM",\n  "which": "in bed 7",\n  "thing": "item"\n}
+decision	ONE by NAMES: Handover/Bed 7 JM.md
+end
+task	add to Chris Okafor's note: preceptorship midpoint review on 2026-12-04
+change	true
+today	2026-11-11
+found	People/Chris Okafor.md
+found	Work/Meeting Notes.md
+found	Journal/2026-11-02.md
+found	Work/Rota Swaps.md
+reply	c53ead16d3d091719d983362	{\n  "count": "one",\n  "words": "Chris Okafor's note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: People/Chris Okafor.md
+end
+task	what's my action from the ward meeting?
+change	false
+today	2026-11-11
+found	Work/Meeting Notes.md
+found	Union/Meeting Notes.md
+found	Home.md
+found	Work/Shift Roster November.md
+reply	42fc9b0cfcd1ceef2c27f8d9	{\n  "count": "one",\n  "words": "the ward meeting",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Work/Meeting Notes.md
+end
+task	push both my dentist and optician appointments back a week, same times
+change	true
+today	2026-11-11
+found	Personal/Appointments.md
+found	Journal/2026-11-02.md
+found	Journal/2026-11-06.md
+found	Personal/House Move.md
+reply	c378d6a978a483423bf429de	{\n  "picks": [\n    "N1"\n  ]\n}
+reply	efce08afa89e656dd9835b46	{\n  "count": "several",\n  "words": "my dentist and optician appointments",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Personal/Appointments.md
+end
+task	set status: reviewed on my home budget
+change	true
+today	2026-11-11
+found	Personal/Budget.md
+found	Courses/Budget.md
+found	Personal/House Move.md
+found	Home.md
+reply	2a22e6c491096e45a0d882a3	{\n  "count": "one",\n  "words": "my home budget",\n  "which": "",\n  "thing": "item"\n}
+reply	771eff1e6b2fdfba79668978	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no"\n}
+reply	bbb07980786c8cfb2c783b6c	{\n  "pick": "N3"\n}
+decision	ONE by NAMES: Personal/Budget.md
+end

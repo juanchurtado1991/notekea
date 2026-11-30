@@ -1,0 +1,479 @@
+vault	Blind Household
+note	Home.md
+note	House/Appliances.md
+note	House/Maintenance Log.md
+note	House/Winter Prep.md
+note	Insurance/Car Insurance.md
+note	Insurance/Claims History.md
+note	Insurance/Home Insurance Policy.md
+note	Insurance/Life Insurance.md
+note	Meetings/2026-09-06 Money Meeting.md
+note	Meetings/2026-10-05 Money Meeting.md
+note	Meetings/2026-11-02 Money Meeting.md
+note	Money/Bills and Subscriptions.md
+note	Money/Budget.md
+note	Money/Car Loan.md
+note	Money/Emergency Fund.md
+note	Money/Garage Sale Log.md
+note	Money/Mortgage.md
+note	Money/Property Tax.md
+note	Money/Savings Goals.md
+note	People/Daniel Okafor.md
+note	People/Priya Nandakumar.md
+note	People/Priya Shah.md
+note	Renovation/Appliance Orders.md
+note	Renovation/Budget.md
+note	Renovation/Contractor Quotes.md
+note	Renovation/Kitchen Renovation.md
+note	Taxes/Donations 2026.md
+note	Taxes/RRSP and TFSA.md
+note	Taxes/Tax Documents 2026.md
+note	Taxes/Tax Return 2025.md
+task	how much have we spent so far this month in the household budget?
+change	false
+today	2026-11-11
+found	Money/Budget.md
+found	Meetings/2026-10-05 Money Meeting.md
+reply	7a060650ef1a78aeacd4c955	{\n  "count": "one",\n  "words": "the household budget",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Money/Budget.md
+end
+task	what's the total of the bills we still haven't paid this month?
+change	false
+today	2026-11-11
+found	Money/Bills and Subscriptions.md
+found	Renovation/Budget.md
+found	Money/Budget.md
+reply	9d0c1b6ac0f1ceefcc65a8a8	{\n  "count": "every",\n  "words": "the bills",\n  "which": "we still haven't paid this month",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how much do our subscriptions cost a month now?
+change	false
+today	2026-11-11
+found	Money/Bills and Subscriptions.md
+found	Money/Budget.md
+found	Meetings/2026-10-05 Money Meeting.md
+found	Insurance/Car Insurance.md
+reply	c62384cb90b7444a8e47bfab	{\n  "count": "one",\n  "words": "our subscriptions",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Money/Bills and Subscriptions.md
+end
+task	how many days until the mortgage renews?
+change	false
+today	2026-11-11
+found	Money/Mortgage.md
+found	Insurance/Home Insurance Policy.md
+found	Meetings/2026-11-02 Money Meeting.md
+reply	a3bb72dd724fde2b3ebc19db	{\n  "count": "one",\n  "words": "the mortgage",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Money/Mortgage.md
+end
+task	how much did we actually make at the garage sale?
+change	false
+today	2026-11-11
+found	Money/Garage Sale Log.md
+found	Meetings/2026-09-06 Money Meeting.md
+found	Money/Savings Goals.md
+reply	5b2ca29d094258fb6f450e2b	{\n  "count": "one",\n  "words": "the garage sale",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Money/Garage Sale Log.md
+end
+task	how much is left in the kitchen reno budget after what we've already paid?
+change	false
+today	2026-11-11
+found	Renovation/Budget.md
+found	Renovation/Appliance Orders.md
+found	Meetings/2026-10-05 Money Meeting.md
+found	Money/Savings Goals.md
+reply	8317d7655155e6b92effef62	{\n  "pick": "N2"\n}
+reply	bb53590dee9bd476229d52fd	{\n  "count": "one",\n  "words": "the kitchen reno budget",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Renovation/Budget.md
+end
+task	how many days between the reno start and the scheduled finish?
+change	false
+today	2026-11-11
+found	Renovation/Kitchen Renovation.md
+found	Insurance/Home Insurance Policy.md
+reply	6cfb31be7dd71d0462467f21	{\n  "picks": [\n    "N1"\n  ]\n}
+reply	e39b1ae927da8562097d2537	{\n  "count": "several",\n  "words": "the reno start and the scheduled finish",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Renovation/Kitchen Renovation.md
+end
+task	total of our receipted donations so far this year?
+change	false
+today	2026-11-11
+found	Taxes/Tax Documents 2026.md
+found	Taxes/Donations 2026.md
+found	Money/Budget.md
+found	Taxes/RRSP and TFSA.md
+reply	bb4988f90352dbd8b2ca4abb	{\n  "count": "every",\n  "words": "receipted donations",\n  "which": "so far this year",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	how much more is the contractor we picked than the cheapest quote?
+change	false
+today	2026-11-11
+found	Renovation/Kitchen Renovation.md
+found	Meetings/2026-10-05 Money Meeting.md
+found	Renovation/Contractor Quotes.md
+found	Meetings/2026-09-06 Money Meeting.md
+reply	3412e568bc1be13716f40206	{\n  "count": "several",\n  "words": "the contractor, the cheapest quote",\n  "which": "",\n  "thing": "item"\n}
+reply	a41a342e87ea86401e34749a	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+decision	SEVERAL by NONE: Renovation/Contractor Quotes.md ; Renovation/Kitchen Renovation.md
+end
+task	how long is the warranty on the reno work?
+change	false
+today	2026-11-11
+found	Insurance/Home Insurance Policy.md
+found	Renovation/Contractor Quotes.md
+found	House/Appliances.md
+found	Renovation/Kitchen Renovation.md
+reply	70fe8f85ad8d73af1f831d03	{\n  "pick": "N2"\n}
+reply	e8f4db49619f802360ba15f5	{\n  "count": "one",\n  "words": "the reno work",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Renovation/Contractor Quotes.md
+end
+task	what interest is the emergency fund earning?
+change	false
+today	2026-11-11
+found	Money/Emergency Fund.md
+found	Meetings/2026-11-02 Money Meeting.md
+found	Money/Savings Goals.md
+found	Meetings/2026-09-06 Money Meeting.md
+reply	27bf6e4255ac8c9221c99f8a	{\n  "count": "one",\n  "words": "the emergency fund",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Money/Emergency Fund.md
+end
+task	if we're at theo's parents over christmas is a frozen pipe still covered by the home insurance?
+change	false
+today	2026-11-11
+found	Insurance/Home Insurance Policy.md
+found	Home.md
+found	Insurance/Car Insurance.md
+reply	9c7be7f2299380e1240b97a8	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	do we have to tell the insurance company about the kitchen reno?
+change	false
+today	2026-11-11
+found	Renovation/Kitchen Renovation.md
+found	Insurance/Home Insurance Policy.md
+found	Money/Emergency Fund.md
+reply	3955d171a0caa83422d6f56f	{\n  "count": "one",\n  "words": "the kitchen reno",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Renovation/Kitchen Renovation.md
+end
+task	is the car loan rate higher than the mortgage rate? by how much?
+change	false
+today	2026-11-11
+found	Money/Bills and Subscriptions.md
+found	Money/Car Loan.md
+found	Money/Budget.md
+found	Money/Mortgage.md
+reply	8d9a27ab4d3af453c7920a03	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+reply	e9c6c6cabad46ce487bb8a4c	{\n  "count": "several",\n  "words": "the car loan rate, the mortgage rate",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Money/Car Loan.md ; Money/Mortgage.md
+end
+task	how much more do we need to save for lisbon?
+change	false
+today	2026-11-11
+found	Money/Savings Goals.md
+found	Meetings/2026-10-05 Money Meeting.md
+found	Renovation/Kitchen Renovation.md
+found	Meetings/2026-11-02 Money Meeting.md
+found	Money/Car Loan.md
+reply	37085317f72d93978e61724e	{\n  "pick": "N1"\n}
+reply	574cd2c0c40e5ef5a5646094	{\n  "count": "one",\n  "words": "lisbon",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Money/Savings Goals.md
+end
+task	what's our house assessed at for property tax?
+change	false
+today	2026-11-11
+found	Money/Property Tax.md
+found	Taxes/Tax Documents 2026.md
+found	Insurance/Home Insurance Policy.md
+found	Home.md
+reply	6f1520da95cb363e75385bdb	{\n  "pick": "N4"\n}
+reply	d7356784b36519d42b390b3d	{\n  "count": "one",\n  "words": "our house",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Money/Property Tax.md
+end
+task	how much was biscuit's vet bill this month?
+change	false
+today	2026-11-11
+found	Money/Budget.md
+found	Meetings/2026-09-06 Money Meeting.md
+found	Money/Bills and Subscriptions.md
+reply	45d298ee5866c4985dd233e0	{\n  "pick": "not said"\n}
+reply	807f6eba92d82169065ed9b9	{\n  "count": "one",\n  "words": "biscuit's vet bill",\n  "which": "this month",\n  "thing": "item"\n}
+decision	ONE by PICK: 
+end
+task	what's the policy number on the life insurance?
+change	false
+today	2026-11-11
+found	Insurance/Life Insurance.md
+found	Insurance/Home Insurance Policy.md
+found	Insurance/Car Insurance.md
+reply	6ad32203fbd0d6442285eb68	{\n  "count": "one",\n  "words": "the life insurance",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Insurance/Life Insurance.md
+end
+task	add 'buy rock salt' to winter prep
+change	true
+today	2026-11-11
+found	House/Winter Prep.md
+found	Home.md
+found	Money/Savings Goals.md
+found	Insurance/Car Insurance.md
+reply	bf3d1dc18b4d2ed2fadd0d02	{\n  "count": "one",\n  "words": "winter prep",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: House/Winter Prep.md
+end
+task	mark the water bill as paid
+change	true
+today	2026-11-11
+found	Money/Bills and Subscriptions.md
+found	Insurance/Claims History.md
+found	Money/Property Tax.md
+found	House/Maintenance Log.md
+reply	4c1f6ee68c43b409bc808d38	{\n  "count": "one",\n  "words": "the water bill",\n  "which": "",\n  "thing": "item"\n}
+reply	9aa93ce43b16579921492022	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
+decision	ONE by ENTRY: Money/Bills and Subscriptions.md { | Water | 74.00 | 2026-11-30 | no | joint chequing | }
+end
+task	set the status of the 2025 tax return to assessed
+change	true
+today	2026-11-11
+found	Taxes/Tax Return 2025.md
+found	Taxes/Tax Documents 2026.md
+found	People/Priya Nandakumar.md
+reply	c5deea4a39c424434c46f3f2	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
+reply	edb30fb1dd00abe0e73c805d	{\n  "count": "one",\n  "words": "the 2025 tax return",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Taxes/Tax Return 2025.md { - Notices of assessment arrived 2026-06-03, no changes. | - Nora: refund of 1,240.18, deposited 2026-05-14 | - Theo: owed 386.50, paid 2026-04-28 }
+end
+task	tag our insurance and loan notes that renew before april 2027 with #renewal-soon
+change	true
+today	2026-11-11
+found	Insurance/Home Insurance Policy.md
+found	Money/Mortgage.md
+found	Insurance/Car Insurance.md
+reply	da13f1450930ca2e88b1f007	{\n  "count": "every",\n  "words": "insurance and loan notes",\n  "which": "that renew before april 2027",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	add to the garage sale log that the next sale is planned for May 2027
+change	true
+today	2026-11-11
+found	Meetings/2026-09-06 Money Meeting.md
+found	Money/Garage Sale Log.md
+found	Money/Savings Goals.md
+found	House/Appliances.md
+reply	3eba6a15c01ce7c874a7a2f9	{\n  "count": "one",\n  "words": "the garage sale log",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Money/Garage Sale Log.md
+end
+task	make a note called Reno Contacts with Daniel's and our insurance broker's phone and email
+change	true
+today	2026-11-11
+found	People/Daniel Okafor.md
+found	People/Priya Shah.md
+found	Renovation/Kitchen Renovation.md
+found	Meetings/2026-11-02 Money Meeting.md
+found	Insurance/Home Insurance Policy.md
+reply	73d2d3ef3c1e1627c0961288	{\n  "count": "one",\n  "words": "Reno Contacts",\n  "which": "",\n  "thing": "note"\n}
+reply	b7640c0a176d4a245a0d4b2b	{\n  "pick": "N1"\n}
+decision	ONE by PICK: People/Daniel Okafor.md
+end
+task	move the 2025 tax return into an Archive folder
+change	true
+today	2026-11-11
+found	Taxes/Tax Return 2025.md
+found	Taxes/Donations 2026.md
+found	People/Priya Nandakumar.md
+found	Home.md
+reply	72fc1bf7fc519702914e6bec	{\n  "count": "one",\n  "words": "the 2025 tax return",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Taxes/Tax Return 2025.md
+end
+task	rename winter prep to Winter Prep 2026
+change	true
+today	2026-11-11
+found	House/Winter Prep.md
+found	Home.md
+found	Insurance/Car Insurance.md
+found	Money/Savings Goals.md
+reply	12944ec0a1ef9ef6a05c4a98	{\n  "count": "one",\n  "words": "winter prep",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: House/Winter Prep.md
+end
+task	add 'book a call with the accountant before Feb' to the tax documents checklist
+change	true
+today	2026-11-11
+found	Taxes/Tax Documents 2026.md
+found	Home.md
+found	Money/Property Tax.md
+found	People/Priya Nandakumar.md
+reply	00d257f87ad7937cb5301c16	{\n  "count": "one",\n  "words": "the tax documents checklist",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Taxes/Tax Documents 2026.md
+end
+task	update lisbon saved to 4,480 in savings goals
+change	true
+today	2026-11-11
+found	Money/Savings Goals.md
+found	Money/Garage Sale Log.md
+found	Meetings/2026-09-06 Money Meeting.md
+found	Meetings/2026-11-02 Money Meeting.md
+reply	1486f15551842050135dcf87	{\n  "count": "one",\n  "words": "lisbon",\n  "which": "saved to 4,480 in savings goals",\n  "thing": "item"\n}
+reply	eceaecf1c9827d2abe38795b	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
+decision	ONE by ENTRY: Money/Savings Goals.md { | Lisbon trip | 6,500 | 4,180 | 2027-05-01 | | - Lisbon includes the garage sale money (moved 2026-09-28). }
+end
+task	write a note called Debts with what we still owe on the mortgage and the car loan, and the total
+change	true
+today	2026-11-11
+found	Money/Bills and Subscriptions.md
+found	Home.md
+found	Meetings/2026-10-05 Money Meeting.md
+found	Money/Budget.md
+found	Money/Car Loan.md
+reply	11c62f045cb8a87e2d730f6d	{\n  "count": "one",\n  "words": "Debts",\n  "which": "",\n  "thing": "note"\n}
+reply	94867ab8d760c288d1214722	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Money/Mortgage.md
+end
+task	add the renovation tag to appliance orders
+change	true
+today	2026-11-11
+found	Renovation/Appliance Orders.md
+found	House/Appliances.md
+found	Home.md
+found	Renovation/Kitchen Renovation.md
+reply	ecec3acd1c5b71d0f2bd4716	{\n  "count": "every",\n  "words": "appliance orders",\n  "which": "",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	what's left in the budget?
+change	false
+today	2026-11-11
+found	Renovation/Kitchen Renovation.md
+found	Money/Budget.md
+found	Meetings/2026-10-05 Money Meeting.md
+found	Renovation/Budget.md
+reply	9f7be727af6a23b5967c79d4	{\n  "count": "one",\n  "words": "the budget",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Money/Budget.md ; Renovation/Budget.md
+end
+task	add a misc line of 200 to the budget
+change	true
+today	2026-11-11
+found	Meetings/2026-10-05 Money Meeting.md
+found	Renovation/Budget.md
+found	Money/Budget.md
+found	Money/Car Loan.md
+found	Renovation/Kitchen Renovation.md
+reply	1953c186c765e49768bfa8d6	{\n  "count": "one",\n  "words": "the budget",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Money/Budget.md ; Renovation/Budget.md
+end
+task	rename the budget note to Budget 2026
+change	true
+today	2026-11-11
+found	Renovation/Budget.md
+found	Money/Budget.md
+found	Meetings/2026-10-05 Money Meeting.md
+found	Home.md
+found	Taxes/Tax Documents 2026.md
+reply	ceda5b8bdecb84c154ab9895	{\n  "count": "one",\n  "words": "the budget note",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Money/Budget.md
+end
+task	add a task to call priya on monday
+change	true
+today	2026-11-11
+found	People/Priya Shah.md
+found	Meetings/2026-11-02 Money Meeting.md
+found	People/Priya Nandakumar.md
+found	Meetings/2026-10-05 Money Meeting.md
+found	Home.md
+reply	b72d9242a2385586cf0d1e07	{\n  "count": "one",\n  "words": "a task",\n  "which": "to call priya on monday",\n  "thing": "new"\n}
+decision	ONE by WORDS: People/Priya Nandakumar.md ; People/Priya Shah.md
+end
+task	update priya's phone number to 416-555-0199
+change	true
+today	2026-11-11
+found	People/Priya Nandakumar.md
+found	People/Priya Shah.md
+found	Home.md
+reply	fc30c7c352db10a5b8783121	{\n  "count": "one",\n  "words": "priya",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: People/Priya Nandakumar.md ; People/Priya Shah.md
+end
+task	move my appointment with daniel to 11:00
+change	true
+today	2026-11-11
+found	People/Daniel Okafor.md
+found	Renovation/Kitchen Renovation.md
+found	Taxes/Tax Documents 2026.md
+reply	09bb02d4e513a14f192f8ba9	{\n  "count": "one",\n  "words": "my appointment with daniel",\n  "which": "",\n  "thing": "item"\n}
+reply	71b4cd34c049c367f9617ebf	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes"\n}
+decision	ONE by ENTRY: People/Daniel Okafor.md { - 2026-12-04 09:00 — electrical walkthrough with his electrician }
+end
+task	cancel the appointment with daniel
+change	true
+today	2026-11-11
+found	Renovation/Kitchen Renovation.md
+found	People/Daniel Okafor.md
+found	Meetings/2026-10-05 Money Meeting.md
+found	Money/Bills and Subscriptions.md
+reply	143a1d246ea1cbd614339101	{\n  "count": "one",\n  "words": "the appointment with daniel",\n  "which": "",\n  "thing": "item"\n}
+reply	b71b0a9d70b00782bec12951	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes"\n}
+decision	ONE by ENTRY: People/Daniel Okafor.md { - 2026-12-04 09:00 — electrical walkthrough with his electrician }
+end
+task	one of the appliance deliveries has to move a week later, change it
+change	true
+today	2026-11-11
+found	Renovation/Appliance Orders.md
+found	House/Appliances.md
+found	Renovation/Kitchen Renovation.md
+reply	4b49628650699cb4058af26e	{\n  "count": "one",\n  "words": "one of the appliance deliveries",\n  "which": "",\n  "thing": "item"\n}
+reply	e9f9182efe050943d0a55481	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
+decision	ONE by ENTRY: House/Appliances.md { | Washer | 2024-12-31 | 2026-12-31 | front-load | | | Dryer | 2025-08-31 | 2027-08-31 | | | | Microwave | 2026-10-01 | 2027-10-01 | bought after the garage sale | | | Furnace parts | 2026-08-19 | 2028-08-19 | from the repair | }
+end
+task	change the coverage on the life insurance policy to 800,000
+change	true
+today	2026-11-11
+found	Insurance/Life Insurance.md
+found	Insurance/Home Insurance Policy.md
+reply	0ce048ebf63a2b9f1f65b1dd	{\n  "E1": "yes",\n  "E2": "yes"\n}
+reply	6aec8ef8ed089be5cded9343	{\n  "pick": "N4"\n}
+reply	70d2f62f0bbbc96e91b9769b	{\n  "count": "one",\n  "words": "the life insurance policy",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Insurance/Life Insurance.md { | Nora | 600,000 | 38.40 | Theo | 2021-05-01 to 2041-05-01 | | | Theo | 750,000 | 46.15 | Nora | 2021-05-01 to 2041-05-01 | }
+end
+task	in the money folder budget, what are groceries planned at?
+change	false
+today	2026-11-11
+found	Money/Budget.md
+found	Meetings/2026-10-05 Money Meeting.md
+found	Renovation/Kitchen Renovation.md
+found	Taxes/Donations 2026.md
+reply	a5e2f9fdbc8d2609c50b0254	{\n  "count": "one",\n  "words": "budget",\n  "which": "in the money folder",\n  "thing": "item"\n}
+decision	ONE by NAMES: Money/Budget.md
+end
+task	what's priya shah's email?
+change	false
+today	2026-11-11
+found	People/Priya Shah.md
+found	People/Priya Nandakumar.md
+found	Insurance/Home Insurance Policy.md
+found	Insurance/Car Insurance.md
+reply	fec95e4697b7a53bbebdb5dc	{\n  "count": "one",\n  "words": "priya shah",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: People/Priya Shah.md
+end
+task	what does priya nandakumar charge us?
+change	false
+today	2026-11-11
+found	People/Priya Nandakumar.md
+found	Taxes/Tax Return 2025.md
+found	Taxes/Tax Documents 2026.md
+found	Home.md
+reply	ceaeaf9b80ba37151c928cea	{\n  "count": "one",\n  "words": "priya nandakumar",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: People/Priya Nandakumar.md
+end
+task	change the cabinet sample review with daniel to 17:00
+change	true
+today	2026-11-11
+found	People/Daniel Okafor.md
+found	Renovation/Kitchen Renovation.md
+found	Renovation/Appliance Orders.md
+reply	3c9c8b14181e7f2a3c68423f	{\n  "count": "one",\n  "words": "the cabinet sample review",\n  "which": "with daniel",\n  "thing": "item"\n}
+reply	e9bb1c3a4705bb45c58c5d6d	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "no"\n}
+decision	ONE by ENTRY: People/Daniel Okafor.md { - 2026-11-20 16:30 — cabinet sample review (bring the paint chips) }
+end
+task	add a task to both budget notes: review on Dec 1
+change	true
+today	2026-11-11
+found	Meetings/2026-10-05 Money Meeting.md
+found	Money/Budget.md
+found	Meetings/2026-11-02 Money Meeting.md
+found	Home.md
+found	Renovation/Kitchen Renovation.md
+reply	10700157e24a93b8455bd4ca	{\n  "count": "several",\n  "words": "both budget notes",\n  "which": "",\n  "thing": "new"\n}
+reply	20f9d74a0d15326a5d16a8ea	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+decision	SEVERAL by NONE: Money/Budget.md ; Renovation/Budget.md
+end

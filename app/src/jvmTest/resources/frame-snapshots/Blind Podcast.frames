@@ -1,0 +1,477 @@
+vault	Blind Podcast
+note	Episodes/Checklist.md
+note	Episodes/Ep 141 - Priya Nair.md
+note	Episodes/Ep 142 - Tomas Lindqvist.md
+note	Episodes/Ep 143 - Priya Desai.md
+note	Episodes/Ep 144 - Okonkwo Adeyemi.md
+note	Episodes/Ep 145 - Lucia Ferraro.md
+note	Episodes/Pipeline.md
+note	Episodes/Recording Schedule.md
+note	Episodes/Show Notes Template.md
+note	Gear/Checklist.md
+note	Gear/Equipment.md
+note	Gear/Repairs.md
+note	Guests/Dev Raman.md
+note	Guests/Guest Wishlist.md
+note	Guests/Lucia Ferraro.md
+note	Guests/Okonkwo Adeyemi.md
+note	Guests/Priya Desai.md
+note	Guests/Priya Nair.md
+note	Guests/Tomas Lindqvist.md
+note	Home.md
+note	Journal/2026-11-03.md
+note	Journal/2026-11-06.md
+note	Journal/2026-11-09.md
+note	Journal/2026-11-10.md
+note	Sponsors/Ad Reads Log.md
+note	Sponsors/Harbourline Bikes.md
+note	Sponsors/Northfield Coffee.md
+note	Sponsors/Northfield Sponsorship Agreement.md
+note	Sponsors/Quillstack.md
+note	Sponsors/Rates.md
+note	Stats/Download Notes.md
+note	Stats/Downloads 2026.md
+note	Stats/Listener Survey.md
+note	Team/Rates.md
+note	Team/Sam Osei.md
+note	Team/Sam Whitford.md
+task	how much in ad reads is still unpaid?
+change	false
+today	2026-11-11
+found	Sponsors/Northfield Sponsorship Agreement.md
+found	Team/Sam Whitford.md
+found	Sponsors/Ad Reads Log.md
+reply	cade1aa58de6a74e9e30b49d	{\n  "count": "one",\n  "words": "ad reads",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Sponsors/Ad Reads Log.md
+end
+task	how much have sponsors actually paid me in the ad reads log, refund aside?
+change	false
+today	2026-11-11
+found	Sponsors/Ad Reads Log.md
+found	Sponsors/Rates.md
+found	Sponsors/Northfield Sponsorship Agreement.md
+reply	205330c6fda086b08b891ce5	{\n  "count": "one",\n  "words": "the ad reads log",\n  "which": "refund aside",\n  "thing": "item"\n}
+decision	ONE by NAMES: Sponsors/Ad Reads Log.md
+end
+task	add up what I've billed Northfield in the ad reads log
+change	false
+today	2026-11-11
+found	Sponsors/Northfield Sponsorship Agreement.md
+found	Sponsors/Northfield Coffee.md
+found	Episodes/Ep 141 - Priya Nair.md
+found	Sponsors/Ad Reads Log.md
+reply	aad7a0bf01ac0bc857269e31	{\n  "count": "one",\n  "words": "the ad reads log",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Sponsors/Ad Reads Log.md
+end
+task	average 7-day downloads for eps 137 to 141?
+change	false
+today	2026-11-11
+found	Stats/Downloads 2026.md
+found	Stats/Download Notes.md
+found	Sponsors/Northfield Sponsorship Agreement.md
+reply	2282f5fe41b3a36750dd7051	{\n  "count": "several",\n  "words": "eps 137 to 141",\n  "which": "",\n  "thing": "item"\n}
+reply	ab7f8e51734cad3848239c4d	{\n  "picks": ["N2"]\n}
+decision	SEVERAL by NONE: Stats/Downloads 2026.md
+end
+task	what's the real 30-day number for ep 139?
+change	false
+today	2026-11-11
+found	Stats/Download Notes.md
+found	Stats/Downloads 2026.md
+found	Sponsors/Ad Reads Log.md
+found	Sponsors/Northfield Sponsorship Agreement.md
+reply	815ff4f69926347a86eb66e4	{\n  "count": "one",\n  "words": "ep 139",\n  "which": "",\n  "thing": "item"\n}
+reply	e338d0bbedea342d7b703d8f	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Stats/Download Notes.md
+end
+task	do I qualify for the Northfield download bonus? how much is it?
+change	false
+today	2026-11-11
+found	Sponsors/Northfield Sponsorship Agreement.md
+reply	33f85e69a0ba099bc6f967f4	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
+end
+task	what's the late fee if Northfield pays late?
+change	false
+today	2026-11-11
+found	Sponsors/Northfield Sponsorship Agreement.md
+found	Sponsors/Ad Reads Log.md
+reply	3c28aaf94fcbb1f757fe34b7	{\n  "count": "one",\n  "words": "Northfield",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Sponsors/Northfield Coffee.md ; Sponsors/Northfield Sponsorship Agreement.md
+end
+task	what topic did listeners ask for most in the survey?
+change	false
+today	2026-11-11
+found	Stats/Listener Survey.md
+found	Episodes/Ep 141 - Priya Nair.md
+reply	9e293be2368019649c1add45	{\n  "count": "one",\n  "words": "the survey",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Stats/Listener Survey.md
+end
+task	what timestamp did Tomas want cut from his episode?
+change	false
+today	2026-11-11
+found	Journal/2026-11-03.md
+found	Episodes/Ep 142 - Tomas Lindqvist.md
+found	Stats/Downloads 2026.md
+reply	13bb4b38af8379f740fe3903	{\n  "count": "one",\n  "words": "his episode",\n  "which": "Tomas",\n  "thing": "item"\n}
+decision	ONE by NAMES: Episodes/Ep 142 - Tomas Lindqvist.md
+end
+task	how long has mic 2 been at the repair shop?
+change	false
+today	2026-11-11
+found	Gear/Repairs.md
+found	Gear/Equipment.md
+found	Stats/Listener Survey.md
+found	Sponsors/Northfield Sponsorship Agreement.md
+found	Episodes/Pipeline.md
+reply	800185cac77e009c4531d3e5	{\n  "pick": "N1"\n}
+reply	e9b021eef2c77f285721308e	{\n  "count": "one",\n  "words": "mic 2",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Gear/Repairs.md
+end
+task	how many days between recording ep 143 and when it comes out?
+change	false
+today	2026-11-11
+found	Stats/Downloads 2026.md
+found	Episodes/Recording Schedule.md
+found	Episodes/Pipeline.md
+found	Journal/2026-11-09.md
+found	Stats/Download Notes.md
+reply	594ce503c38817ef5cca70f1	{\n  "count": "one",\n  "words": "recording ep 143",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Episodes/Recording Schedule.md
+end
+task	how much did my gear cost, not counting the acoustic panels?
+change	false
+today	2026-11-11
+found	Gear/Equipment.md
+found	Gear/Repairs.md
+found	Sponsors/Ad Reads Log.md
+found	Home.md
+reply	d83a4fba12f5029797c67631	{\n  "count": "several",\n  "words": "my gear, the acoustic panels",\n  "which": "",\n  "thing": "item"\n}
+reply	e1d0a8bc3cffd1a0aa0df6d7	{\n  "picks": ["N2"]\n}
+decision	SEVERAL by NONE: Gear/Equipment.md
+end
+task	which days of the week is Dev free to record?
+change	false
+today	2026-11-11
+found	Guests/Dev Raman.md
+found	Episodes/Recording Schedule.md
+found	Guests/Priya Desai.md
+found	Episodes/Checklist.md
+found	Guests/Lucia Ferraro.md
+reply	b5b94476e5ca90d29d7fd737	{\n  "count": "one",\n  "words": "Dev",\n  "which": "",\n  "thing": "item"\n}
+reply	d16a065bf77d200abc0c2a10	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Guests/Dev Raman.md
+end
+task	which guests are booked but not recorded yet?
+change	false
+today	2026-11-11
+found	Guests/Guest Wishlist.md
+found	Episodes/Ep 145 - Lucia Ferraro.md
+found	Episodes/Pipeline.md
+found	Episodes/Recording Schedule.md
+reply	111d1eb770633bd3a4c9a541	{\n  "count": "every",\n  "words": "guests",\n  "which": "booked but not recorded yet",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	is there any reason ep 144 can't go out earlier?
+change	false
+today	2026-11-11
+found	Journal/2026-11-09.md
+found	Stats/Downloads 2026.md
+found	Episodes/Pipeline.md
+found	Journal/2026-11-03.md
+found	Journal/2026-11-06.md
+reply	05a11ad48150cdfac2c1fe6c	{\n  "pick": "N5"\n}
+reply	eb423d58e95748db4cfe24dd	{\n  "count": "one",\n  "words": "ep 144",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Journal/2026-11-06.md
+end
+task	what's Priya Desai's email?
+change	false
+today	2026-11-11
+found	Guests/Priya Nair.md
+found	Guests/Priya Desai.md
+found	Episodes/Ep 143 - Priya Desai.md
+found	Episodes/Pipeline.md
+reply	70b57eae9c4c7b9e54b3b8d1	{\n  "count": "one",\n  "words": "Priya Desai",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Guests/Priya Desai.md
+end
+task	when did mic 2 come back from the shop?
+change	false
+today	2026-11-11
+found	Gear/Equipment.md
+found	Gear/Repairs.md
+found	Episodes/Pipeline.md
+found	Team/Sam Whitford.md
+reply	3d0b4887446cc949a2b7e87b	{\n  "pick": "N1"\n}
+reply	cb259d3f5e60db1216519019	{\n  "count": "one",\n  "words": "mic 2",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Gear/Equipment.md
+end
+task	how many downloads did ep 142 get in its first 30 days?
+change	false
+today	2026-11-11
+found	Stats/Downloads 2026.md
+found	Stats/Download Notes.md
+found	Sponsors/Northfield Sponsorship Agreement.md
+reply	55bcf9dcba68218e2e10774f	{\n  "count": "one",\n  "words": "ep 142",\n  "which": "",\n  "thing": "item"\n}
+reply	58e2dacc3bc6344705c69a64	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Stats/Downloads 2026.md
+end
+task	set ep 144's status to edited
+change	true
+today	2026-11-11
+found	Episodes/Pipeline.md
+found	Episodes/Ep 144 - Okonkwo Adeyemi.md
+found	Team/Sam Whitford.md
+found	Stats/Downloads 2026.md
+reply	1814d46d0a2cc82e8d88a0b2	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes",\n  "E6": "no",\n  "E7": "no"\n}
+reply	4c734f09af357bd9671db4eb	{\n  "pick": "N3"\n}
+reply	742e327c53f49fbe71425147	{\n  "count": "one",\n  "words": "ep 144",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Team/Sam Whitford.md { - Ep 144 — in the edit, not invoiced yet }
+end
+task	tag every sponsor that still has an unpaid ad read with #overdue
+change	true
+today	2026-11-11
+found	Sponsors/Ad Reads Log.md
+found	Sponsors/Northfield Coffee.md
+found	Sponsors/Northfield Sponsorship Agreement.md
+reply	1bb84ad75bb135da96303b82	{\n  "count": "every",\n  "words": "sponsor",\n  "which": "that still has an unpaid ad read",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	add a task to Lucia's guest note: send her the studio address
+change	true
+today	2026-11-11
+found	Guests/Lucia Ferraro.md
+found	Episodes/Ep 145 - Lucia Ferraro.md
+found	Episodes/Recording Schedule.md
+reply	e875bec3cfe25d35ea6dcd2f	{\n  "count": "one",\n  "words": "Lucia's guest note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Guests/Lucia Ferraro.md
+end
+task	make a note for ep 146 from Dev's guest note and the pipeline
+change	true
+today	2026-11-11
+found	Guests/Dev Raman.md
+found	Home.md
+found	Episodes/Pipeline.md
+reply	ae839e6db593dddb3a9ae48a	{\n  "count": "several",\n  "words": "Dev's guest note, the pipeline",\n  "which": "",\n  "thing": "note"\n}
+reply	b097ad6c25e199222c23f232	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+decision	SEVERAL by NONE: Guests/Dev Raman.md ; Episodes/Pipeline.md
+end
+task	rename Guest Wishlist to Guest Prospects
+change	true
+today	2026-11-11
+found	Guests/Guest Wishlist.md
+found	Home.md
+found	Episodes/Checklist.md
+found	Gear/Checklist.md
+reply	33f02ffb3e5a12f289bbbe49	{\n  "pick": "N1"\n}
+reply	43ab6aa44274757ec751352d	{\n  "count": "one",\n  "words": "Guest Wishlist",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Guests/Guest Wishlist.md
+end
+task	move the show notes template into a new Templates folder
+change	true
+today	2026-11-11
+found	Episodes/Show Notes Template.md
+found	Episodes/Checklist.md
+found	Sponsors/Northfield Sponsorship Agreement.md
+found	Journal/2026-11-03.md
+found	Stats/Listener Survey.md
+reply	6da5fe29e79d461ccb5858c2	{\n  "count": "one",\n  "words": "the show notes template",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by NAMES: Episodes/Show Notes Template.md
+end
+task	change Marguerite's recording to 17:00
+change	true
+today	2026-11-11
+found	Episodes/Recording Schedule.md
+found	Team/Sam Osei.md
+found	Episodes/Ep 142 - Tomas Lindqvist.md
+found	Episodes/Pipeline.md
+reply	6db62005633728be2759b9c8	{\n  "count": "one",\n  "words": "Marguerite's recording",\n  "which": "",\n  "thing": "item"\n}
+reply	ff79a996675e8654e19cd42f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes"\n}
+decision	ONE by ENTRY: Episodes/Recording Schedule.md { - 2026-11-27, 16:00 — Marguerite Bell (Ep 147), Studio B }
+end
+task	add to yesterday's journal: Northfield wants a live read at the Dundas café in December
+change	true
+today	2026-11-11
+found	Sponsors/Northfield Sponsorship Agreement.md
+found	Sponsors/Northfield Coffee.md
+found	Sponsors/Ad Reads Log.md
+reply	9f3aff4fa164978087701387	{\n  "pick": "N4"\n}
+reply	fa52a9bb61dec38e71d36734	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by PICK: Journal/2026-11-06.md
+end
+task	mic 2 is back from the shop today, it cost $85. note it in repairs
+change	true
+today	2026-11-11
+found	Gear/Repairs.md
+found	Gear/Equipment.md
+found	Guests/Lucia Ferraro.md
+found	Episodes/Ep 142 - Tomas Lindqvist.md
+reply	2cd4e1d1f54feaf25dffc595	{\n  "count": "one",\n  "words": "repairs",\n  "which": "",\n  "thing": "item"\n}
+reply	fa6706f4f5a90f66d7942a5c	{\n  "E1": "no",\n  "E2": "no"\n}
+decision	ONE by ENTRY: Gear/Repairs.md { - Expected back: 2026-11-17. }
+end
+task	put a task in Quillstack's note to chase their unpaid invoice, with the invoice number
+change	true
+today	2026-11-11
+found	Journal/2026-11-03.md
+found	Sponsors/Quillstack.md
+found	Sponsors/Ad Reads Log.md
+reply	2e8fc44bbc1520148be269fd	{\n  "count": "one",\n  "words": "Quillstack's note",\n  "which": "",\n  "thing": "new"\n}
+reply	57d3bbf4c30fc6b5c1a319b8	{\n  "pick": "N5"\n}
+decision	ONE by PICK: Sponsors/Ad Reads Log.md
+end
+task	update the promo code in Harbourline's note to the new one Rob gave me
+change	true
+today	2026-11-11
+found	Journal/2026-11-06.md
+found	Sponsors/Harbourline Bikes.md
+found	Stats/Listener Survey.md
+found	Sponsors/Ad Reads Log.md
+reply	79df6fde4a5707e2cd2fe407	{\n  "count": "one",\n  "words": "Harbourline's note",\n  "which": "",\n  "thing": "item"\n}
+reply	a5885813162d1e001d285015	{\n  "pick": "N4"\n}
+decision	ONE by PICK: Journal/2026-11-06.md
+end
+task	write me a note with what each sponsor still owes me from the ad reads log
+change	true
+today	2026-11-11
+found	Sponsors/Ad Reads Log.md
+found	Sponsors/Northfield Coffee.md
+found	Episodes/Checklist.md
+found	Sponsors/Northfield Sponsorship Agreement.md
+reply	0cbee79aec4dee0399ba1028	{\n  "count": "every",\n  "words": "each sponsor",\n  "which": "from the ad reads log",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
+end
+task	add to Priya's note that she's away until January
+change	true
+today	2026-11-11
+found	Team/Sam Whitford.md
+found	Guests/Priya Desai.md
+found	Guests/Priya Nair.md
+found	Episodes/Pipeline.md
+found	Episodes/Ep 143 - Priya Desai.md
+reply	4bf6c914db768fafa1c94cc1	{\n  "count": "one",\n  "words": "Priya's note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Episodes/Ep 141 - Priya Nair.md ; Episodes/Ep 143 - Priya Desai.md ; Guests/Priya Desai.md ; Guests/Priya Nair.md
+end
+task	push the recording back an hour
+change	false
+today	2026-11-11
+found	Episodes/Ep 142 - Tomas Lindqvist.md
+found	Gear/Repairs.md
+found	Journal/2026-11-06.md
+found	Gear/Checklist.md
+reply	ce69accedc2998ddf90a3801	{\n  "count": "one",\n  "words": "the recording",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Episodes/Recording Schedule.md
+end
+task	tick off the first item on my checklist
+change	true
+today	2026-11-11
+found	Gear/Checklist.md
+found	Episodes/Ep 142 - Tomas Lindqvist.md
+found	Gear/Equipment.md
+found	Episodes/Checklist.md
+found	Stats/Listener Survey.md
+reply	86757be4c11114e58d310679	{\n  "count": "one",\n  "words": "the first item",\n  "which": "on my checklist",\n  "thing": "item"\n}
+decision	ONE by WORDS: Episodes/Checklist.md ; Gear/Checklist.md
+end
+task	mark Sam Whitford's invoice as paid
+change	true
+today	2026-11-11
+found	Team/Sam Whitford.md
+found	Team/Rates.md
+found	Journal/2026-11-03.md
+found	Sponsors/Northfield Sponsorship Agreement.md
+found	Sponsors/Quillstack.md
+reply	d968454c3b1963b348465682	{\n  "count": "one",\n  "words": "Sam Whitford's invoice",\n  "which": "",\n  "thing": "item"\n}
+reply	f59c38383a7370923767f4df	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "no"\n}
+decision	ONE by ENTRY: Team/Sam Whitford.md { - Ep 142 — $280 — unpaid | - Ep 143 — $280 — unpaid }
+end
+task	add a task to call Sam on Friday
+change	true
+today	2026-11-11
+found	Episodes/Ep 142 - Tomas Lindqvist.md
+found	Gear/Checklist.md
+found	Stats/Listener Survey.md
+found	Episodes/Recording Schedule.md
+reply	9a55b6b212fea9251a183a21	{\n  "count": "one",\n  "words": "a task",\n  "which": "to call Sam on Friday",\n  "thing": "new"\n}
+decision	ONE by WORDS: Team/Sam Osei.md ; Team/Sam Whitford.md
+end
+task	mark the Northfield read as paid
+change	true
+today	2026-11-11
+found	Sponsors/Northfield Sponsorship Agreement.md
+found	Sponsors/Rates.md
+found	Sponsors/Ad Reads Log.md
+reply	71fb318264edac75ad5cfcf0	{\n  "count": "one",\n  "words": "the Northfield",\n  "which": "read",\n  "thing": "item"\n}
+decision	ONE by WORDS: Sponsors/Northfield Coffee.md ; Sponsors/Northfield Sponsorship Agreement.md
+end
+task	mark the guest who never replied as declined
+change	true
+today	2026-11-11
+found	Guests/Guest Wishlist.md
+found	Guests/Priya Nair.md
+found	Episodes/Ep 143 - Priya Desai.md
+found	Stats/Listener Survey.md
+found	Guests/Dev Raman.md
+reply	d05bfc55428a67f095bf739f	{\n  "count": "every",\n  "words": "the guest who never replied",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
+end
+task	add 'review these in January' to my rates note
+change	true
+today	2026-11-11
+found	Stats/Listener Survey.md
+found	Sponsors/Northfield Sponsorship Agreement.md
+found	Sponsors/Rates.md
+found	Journal/2026-11-10.md
+found	Episodes/Checklist.md
+reply	8ff2afbf004bdcadb7d853e9	{\n  "pick": "N4"\n}
+reply	f158ca1500e2b59089b997cf	{\n  "count": "one",\n  "words": "my rates note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by WORDS: Sponsors/Rates.md ; Team/Rates.md
+end
+task	tag Priya Nair's guest note #returning-guest
+change	true
+today	2026-11-11
+found	Guests/Priya Nair.md
+found	Episodes/Ep 141 - Priya Nair.md
+found	Guests/Priya Desai.md
+reply	d9458018c4169e08d9bde66a	{\n  "count": "one",\n  "words": "Priya Nair's guest note",\n  "which": "#returning-guest",\n  "thing": "note"\n}
+decision	ONE by NAMES: Guests/Priya Nair.md
+end
+task	move Dev's recording to 11:00
+change	true
+today	2026-11-11
+found	Episodes/Recording Schedule.md
+found	Guests/Dev Raman.md
+found	Episodes/Ep 142 - Tomas Lindqvist.md
+found	Episodes/Checklist.md
+reply	805d83fa83df00937382a1ec	{\n  "pick": "N2"\n}
+reply	8da4d50730732d189cb2303d	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
+reply	c9be147512365ad739b3367d	{\n  "count": "one",\n  "words": "Dev's recording",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Episodes/Recording Schedule.md { - 2026-11-20, 10:30 — Dev Raman (Ep 146), remote }
+end
+task	add a task to Sam Osei's note: confirm Studio B for the 27th
+change	true
+today	2026-11-11
+found	Team/Sam Osei.md
+found	Episodes/Recording Schedule.md
+found	Episodes/Ep 142 - Tomas Lindqvist.md
+found	Home.md
+reply	3e90b99cfde3b6f879cf6ade	{\n  "count": "one",\n  "words": "Sam Osei's note",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by NAMES: Team/Sam Osei.md
+end
+task	mark both unpaid Northfield reads as paid
+change	true
+today	2026-11-11
+found	Sponsors/Ad Reads Log.md
+found	Sponsors/Northfield Sponsorship Agreement.md
+reply	f056f65ed9840430ecc71587	{\n  "count": "several",\n  "words": "both unpaid Northfield reads",\n  "which": "",\n  "thing": "item"\n}
+reply	fac4e7b194dd165a743a29fc	{\n  "picks": [\n    "N3"\n  ]\n}
+decision	SEVERAL by NONE: Sponsors/Ad Reads Log.md
+end
+task	how much do I owe Sam Whitford on invoices he has already sent?
+change	false
+today	2026-11-11
+found	Team/Sam Whitford.md
+found	Team/Rates.md
+found	Sponsors/Northfield Sponsorship Agreement.md
+reply	09af649e4e8fe0c58613b09b	{\n  "count": "one",\n  "words": "Sam Whitford",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Team/Sam Whitford.md
+end
