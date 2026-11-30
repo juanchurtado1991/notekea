@@ -54,11 +54,7 @@ private const val PROGRESS_WIDTH_DP = 72
  * A piece of a group's card in the Tasks tab: the list draws a card as its head and one piece per task, so a long
  * group stays lazy. The first piece rounds the card's top and the last its bottom, with room under it.
  */
-private fun Modifier.cardPiece(
-    surface: Color,
-    isFirst: Boolean,
-    isLast: Boolean
-): Modifier {
+private fun Modifier.cardPiece(surface: Color, isFirst: Boolean, isLast: Boolean): Modifier {
     val top = if (isFirst) NotekeaDimensions.CardRadius else 0.dp
     val bottom = if (isLast) NotekeaDimensions.CardRadius else 0.dp
 
@@ -80,10 +76,7 @@ private fun Modifier.cardPiece(
  * (Overdue in the error color, Today in the theme's) with how many tasks it holds.
  */
 @Composable
-internal fun TaskCardHead(
-    group: TaskGroup,
-    modifier: Modifier = Modifier
-) {
+internal fun TaskCardHead(group: TaskGroup, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
 
     Row(
@@ -137,10 +130,7 @@ private fun RowScope.NoteHead(group: TaskGroup.OfNote) {
     ) {
         Text(
             text = group.path.nameWithoutExtension,
-            modifier = Modifier.weight(
-                weight = 1f,
-                fill = false
-            ),
+            modifier = Modifier.weight(weight = 1f, fill = false),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
             color = colors.onSurface,
@@ -149,10 +139,7 @@ private fun RowScope.NoteHead(group: TaskGroup.OfNote) {
         )
 
         if (!folder.isNullOrEmpty()) {
-            NotekeaMutedText(
-                text = folder,
-                maxLines = 1
-            )
+            NotekeaMutedText(text = folder, maxLines = 1)
         }
     }
 
@@ -162,10 +149,7 @@ private fun RowScope.NoteHead(group: TaskGroup.OfNote) {
         modifier = Modifier.width(width = PROGRESS_WIDTH_DP.dp)
     )
 
-    NotekeaMutedText(
-        text = progress,
-        maxLines = 1
-    )
+    NotekeaMutedText(text = progress, maxLines = 1)
 }
 
 @Composable
@@ -192,10 +176,7 @@ private fun RowScope.DateHead(group: TaskGroup.OfDate) {
     )
 
     NotekeaMutedText(
-        text = group
-            .rows
-            .size
-            .toString(),
+        text = group.rows.size.toString(),
         maxLines = 1
     )
 }
@@ -226,11 +207,7 @@ internal fun TaskCardRow(
 
     Row(
         modifier = modifier
-            .cardPiece(
-                surface = colors.surface,
-                isFirst = false,
-                isLast = isLast
-            )
+            .cardPiece(surface = colors.surface, isFirst = false, isLast = isLast)
             .padding(
                 start = NotekeaDimensions.SpacingM,
                 end = NotekeaDimensions.SpacingM,
@@ -261,22 +238,14 @@ internal fun TaskCardRow(
 
         task.date?.let { date ->
             Text(
-                text = readableDate(
-                    date = date,
-                    withYear = false
-                ),
+                text = readableDate(date = date, withYear = false),
                 style = MaterialTheme.typography.bodySmall,
                 color = dueColor(due = row.due) ?: colors.onSurfaceVariant,
                 maxLines = 1
             )
         }
 
-        place?.let {
-            NotekeaMutedText(
-                text = it,
-                maxLines = 1
-            )
-        }
+        place?.let { NotekeaMutedText(text = it, maxLines = 1) }
     }
 }
 
@@ -285,11 +254,7 @@ internal fun TaskCardRow(
 private fun TaskCardHeadPreview() {
     NotekeaPreviewThemes {
         Column {
-            TasksPreviewData
-                .state
-                .list
-                .groups
-                .forEach { TaskCardHead(group = it) }
+            TasksPreviewData.state.list.groups.forEach { TaskCardHead(group = it) }
 
             TaskCardHead(
                 group = TaskGroup.OfDate(
@@ -305,11 +270,6 @@ private fun TaskCardHeadPreview() {
 @Composable
 private fun TaskCardRowPreview() {
     NotekeaPreviewThemes {
-        TaskCardRow(
-            row = TasksPreviewData.row,
-            isInNote = true,
-            isLast = true,
-            onIntent = {}
-        )
+        TaskCardRow(row = TasksPreviewData.row, isInNote = true, isLast = true, onIntent = {})
     }
 }

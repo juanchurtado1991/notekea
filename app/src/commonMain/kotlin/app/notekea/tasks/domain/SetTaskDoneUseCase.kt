@@ -6,6 +6,7 @@ import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.tasks.TaskFinder
+import app.notekea.core.notes.domain.tasks.TaskMarker
 
 /**
  * Checks or unchecks a task from the Tasks tab, changing that one character of its note: to the opposite of what
@@ -18,48 +19,47 @@ class SetTaskDoneUseCase(
 ) {
     private val finder = TaskFinder()
 
-    suspend operator fun invoke(
-        vaultPath: String,
-        row: TaskRow
-    ): NoteRewrite? {
-        val original = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = row.path
-        ) ?: return null
+    suspend operator fun invoke(vaultPath: String, row: TaskRow): NoteRewrite? {
+        val original = noteContentStore.read(vaultPath = vaultPath, path = row.path)
+            ?: return null
 
         val document = NoteDocument.fromText(text = original)
-        val text = document.body
+        val noteBody = document.body
 
-        val marker = finder.tasks(text = text).firstOrNull {
-            it.stateIndex == row.task.stateIndex
-        } ?: return null
+        val taskInNote = finder.tasks(text = noteBody)
+            .firstOrNull { it.stateIndex == row.task.stateIndex }
+            ?: return null
 
-        val lineEnd = text.indexOf(
-            char = StringPatterns.NEW_LINE_CHAR,
-            startIndex = marker.stateIndex
-        )
+        if (!endsWhereListed(noteBody = noteBody, taskInNote = taskInNote, row = row)) return null
 
-        if ((lineEnd.takeIf { it >= 0 } ?: text.length) != row.task.endIndex) return null
-        val isAsked = marker.isDone != row.task.isDone
-        val state = marker.toggledState.toString()
+        val isAlreadyChanged = taskInNote.isDone != row.task.isDone
+        val newState = taskInNote.toggledState.toString()
 
-        val body = if (isAsked) {
-            text
+        val updatedBody = if (isAlreadyChanged) {
+            noteBody
         } else {
-            text.replaceRange(
-                marker.stateIndex,
-                marker.stateIndex + 1,
-                state
-            )
+            noteBody.replaceRange(taskInNote.stateIndex, taskInNote.stateIndex + 1, newState)
         }
 
         val rewrite = NoteRewrite(
             path = row.path,
             original = original,
-            updated = document.copy(body = body).toText(),
+            updated = document.copy(body = updatedBody).toText(),
             linkCount = 0
         )
 
         return rewrite.takeIf { applyLinkUpdates(vaultPath, listOf(it)).updated.isNotEmpty() }
+    }
+
+    /** Whether the task's line still ends where the list saw it end: if not, the line was edited since. */
+    private fun endsWhereListed(noteBody: String, taskInNote: TaskMarker, row: TaskRow): Boolean {
+        val lineBreak = noteBody.indexOf(
+            char = StringPatterns.NEW_LINE_CHAR,
+            startIndex = taskInNote.stateIndex
+        )
+
+        val lineEnd = if (lineBreak >= 0) lineBreak else noteBody.length
+
+        return lineEnd == row.task.endIndex
     }
 }
