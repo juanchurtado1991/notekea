@@ -116,4 +116,18 @@ class ToldEntriesTest {
             )
         )
     }
+
+    // The code review of 2026-11-30: the month of the new day kept the December training.
+    @Test
+    fun `the month of a day written whole is the new value's and keeps no entry`() {
+        val trainings = listOf("- Training — 2026-11-19", "- Training — 2026-12-10")
+
+        assertEquals(
+            expected = trainings,
+            actual = ToldEntries.of(
+                task = "push the training back to Dec 3",
+                entries = trainings
+            )
+        )
+    }
 }

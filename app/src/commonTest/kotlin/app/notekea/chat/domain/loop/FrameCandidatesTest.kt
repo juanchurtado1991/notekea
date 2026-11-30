@@ -218,4 +218,19 @@ class FrameCandidatesTest {
             )
         )
     }
+
+    // The code review of 2026-11-30: the one row touched, of twenty, was cut by the entries shown.
+    @Test
+    fun `the one entry touched is shown when the note has more than are shown`() {
+        val rows = (1..20).joinToString(separator = "\n") { "- Row $it — low" }
+        val text = "# Bugs\n\n$rows\n- B-05 — crash on save — low"
+
+        assertEquals(
+            expected = true,
+            actual = "- B-05 — crash on save — low" in FrameCandidates.entriesOf(
+                task = "change B-05 severity to high",
+                text = text
+            )
+        )
+    }
 }

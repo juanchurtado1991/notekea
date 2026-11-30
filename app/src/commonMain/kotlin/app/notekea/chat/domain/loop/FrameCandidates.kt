@@ -227,12 +227,16 @@ internal object FrameCandidates {
         // Fewer than two touched: every entry, for the model to mark. "My physio appointment" touched the one
         // entry that says physio, and the other sessions of the note were never asked about (the frame alone,
         // 2026-11-18).
+        // The one touched goes first when the note has more than are shown: "B-05" of twenty rows was cut (the code
+        // review of 2026-11-30).
+        val every = if (entries.size > MOST_ENTRIES) touched + entries else entries
+
         return touched
             .takeIf {
                 it.size > 1
             }
             .orEmpty()
-            .ifEmpty { entries }
+            .ifEmpty { every }
             .map { it.shown }
             .distinct()
             .take(n = MOST_ENTRIES)

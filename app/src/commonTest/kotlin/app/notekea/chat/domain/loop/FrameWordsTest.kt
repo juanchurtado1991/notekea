@@ -44,4 +44,38 @@ class FrameWordsTest {
             )
         )
     }
+
+    // The code review of 2026-11-30: Luis was Luisa, and a number one that starts it.
+    @Test
+    fun `a word is the same only as its endings, and a number only as itself`() {
+        assertEquals(
+            expected = listOf(true, true, true, false, false, false),
+            actual = listOf(
+                FrameWords.isSame(
+                    one = "cita",
+                    other = "citas"
+                ),
+                FrameWords.isSame(
+                    one = "cotizacion",
+                    other = "cotizaciones"
+                ),
+                FrameWords.isSame(
+                    one = "edit",
+                    other = "edited"
+                ),
+                FrameWords.isSame(
+                    one = "luis",
+                    other = "luisa"
+                ),
+                FrameWords.isSame(
+                    one = "plan",
+                    other = "planta"
+                ),
+                FrameWords.isSame(
+                    one = "1044",
+                    other = "104412"
+                )
+            )
+        )
+    }
 }
