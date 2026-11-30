@@ -20,4 +20,44 @@ class EntryRivalsTest {
             )
         )
     }
+
+    // The 12B's blind pool, seed 14, 2026-11-30: the one pending order marked was settled, as none of the four
+    // under "## Pendientes de envío" writes pendiente itself.
+    @Test
+    fun `the heading of an entry's section is a word it writes`() {
+        val pending = listOf("- Pedido 1041 — Marta — pagado", "- Pedido 1044 — Carmen — sin pagar")
+        val sent = "- Pedido 1038 — Raúl — enviado el 2026-11-02"
+        val headings = pending.associateWith { "## Pendientes de envío" } + (sent to "## Enviados")
+
+        assertEquals(
+            expected = listOf(pending[1], pending[0]),
+            actual = EntryRivals.of(
+                task = "marca el pedido pendiente como enviado",
+                note = "Pedidos online",
+                marked = pending[1],
+                entries = pending + sent,
+                headings = headings
+            )
+        )
+    }
+
+    // The 12B's blind pool, seed 10, 2026-11-30: a rule that writes the tupí was opened with those of the section
+    // Tupí, which a line added "en lo de la tupí" is not about.
+    @Test
+    fun `an entry that writes a word of the task is not told by its heading`() {
+        val ear = "- Orejeras en la regruesadora y la tupí."
+        val tupi = listOf("- Velocidad según la fresa.", "- Siempre con prensores.")
+        val headings = mapOf(ear to "## 2. Equipos") + tupi.associateWith { "## 4. Tupí" }
+
+        assertEquals(
+            expected = listOf(ear),
+            actual = EntryRivals.of(
+                task = "añade a las normas, en lo de la tupí: nunca sin el protector",
+                note = "Normas de seguridad",
+                marked = ear,
+                entries = listOf(ear) + tupi,
+                headings = headings
+            )
+        )
+    }
 }
