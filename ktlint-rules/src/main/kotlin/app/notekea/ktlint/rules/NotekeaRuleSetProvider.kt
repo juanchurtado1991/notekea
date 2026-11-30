@@ -13,7 +13,9 @@ class NotekeaRuleSetProvider : RuleSetProviderV3(id = RuleSetId(RULE_SET_ID)) {
         RuleProvider { CallbackLambdaRule() },
         RuleProvider { ChainPerLineRule() },
         RuleProvider { CodeLineLengthRule() },
+        RuleProvider { EnumEntriesLineRule() },
         RuleProvider { ExpressionOnAssignmentLineRule() },
+        RuleProvider { IfElseBracesRule() },
         RuleProvider { KdocRule() },
         RuleProvider { LambdaBodyLineRule() },
         RuleProvider { LocalFunctionReferenceRule() },
@@ -25,7 +27,8 @@ class NotekeaRuleSetProvider : RuleSetProviderV3(id = RuleSetId(RULE_SET_ID)) {
         RuleProvider { NoSamePackageImportRule() },
         RuleProvider { ParameterOrderRule() },
         RuleProvider { ParametersLayoutRule() },
-        RuleProvider { StatementSpacingRule() }
+        RuleProvider { StatementSpacingRule() },
+        RuleProvider { WhenBranchBracesRule() }
     )
 
     companion object {

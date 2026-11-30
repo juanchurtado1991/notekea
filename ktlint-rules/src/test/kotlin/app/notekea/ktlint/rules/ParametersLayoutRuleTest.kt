@@ -85,30 +85,22 @@ class ParametersLayoutRuleTest {
     }
 
     @Test
-    fun `signature is measured up to the assignment of an expression body`() {
+    fun `signature is measured with its expression body's first line`() {
         val code =
             """
             fun load(
                 path: String
             ): List<Note> = queries.select(path = path).executeAsList()
             """.trimIndent()
-        val formattedCode =
-            """
-            fun load(path: String): List<Note> = queries.select(path = path).executeAsList()
-            """.trimIndent()
 
         assertThatCode(code)
             .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to SHORT_MAX_LINE_LENGTH)
-            .isFormattedAs(formattedCode)
+            .hasNoLintViolations()
     }
 
     @Test
-    fun `three parameters go one per line`() {
+    fun `a function's parameters that fit join the declaration's line, however many`() {
         val code =
-            """
-            fun plan(notes: List<Note>, indexed: List<Note>, version: String) = Unit
-            """.trimIndent()
-        val formattedCode =
             """
             fun plan(
                 notes: List<Note>,
@@ -116,27 +108,33 @@ class ParametersLayoutRuleTest {
                 version: String
             ) = Unit
             """.trimIndent()
+        val formattedCode =
+            """
+            fun plan(notes: List<Note>, indexed: List<Note>, version: String) = Unit
+            """.trimIndent()
 
         assertThatCode(code).isFormattedAs(formattedCode)
     }
 
     @Test
-    fun `two parameters go either way`() {
+    fun `a class's two or more properties go one per line`() {
         val code =
             """
-            data class Kept(val note: String, val copy: String?) : Notice
-
-            fun isSame(
-                indexed: Note,
-                current: Note
-            ): Boolean = indexed == current
+            data class OfDate(val date: TaskWhen, override val rows: List<TaskRow>) : TaskGroup
+            """.trimIndent()
+        val formattedCode =
+            """
+            data class OfDate(
+                val date: TaskWhen,
+                override val rows: List<TaskRow>
+            ) : TaskGroup
             """.trimIndent()
 
-        assertThatCode(code).hasNoLintViolations()
+        assertThatCode(code).isFormattedAs(formattedCode)
     }
 
     @Test
-    fun `two parameters on different lines without one per line are spread`() {
+    fun `parameters on different lines that fit are joined`() {
         val code =
             """
             fun isSame(indexed: Note,
@@ -144,10 +142,7 @@ class ParametersLayoutRuleTest {
             """.trimIndent()
         val formattedCode =
             """
-            fun isSame(
-                indexed: Note,
-                current: Note
-            ): Boolean = indexed == current
+            fun isSame(indexed: Note, current: Note): Boolean = indexed == current
             """.trimIndent()
 
         assertThatCode(code).isFormattedAs(formattedCode)

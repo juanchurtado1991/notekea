@@ -1,5 +1,6 @@
 package app.notekea.ktlint.rules
 
+import com.pinterest.ktlint.rule.engine.core.api.editorconfig.MAX_LINE_LENGTH_PROPERTY
 import com.pinterest.ktlint.test.KtLintAssertThat.Companion.assertThatRule
 import org.junit.jupiter.api.Test
 
@@ -39,58 +40,73 @@ class NamedArgumentsPerLineRuleTest {
     }
 
     @Test
-    fun `call with two named arguments goes one argument per line`() {
+    fun `simple named arguments that fit go on the call's line`() {
         val code =
-            """
-            fun delete() {
-                queries.deleteState(vault = vaultPath, path = path.value)
-            }
-            """.trimIndent()
-        val formattedCode =
             """
             fun delete() {
                 queries.deleteState(
                     vault = vaultPath,
                     path = path.value
                 )
+                format(template, first = a, last = keyOf(group = group)) { it.trim() }
             }
+            class Rule : Base(id = ID, about = ABOUT)
+            """.trimIndent()
+        val formattedCode =
+            """
+            fun delete() {
+                queries.deleteState(vault = vaultPath, path = path.value)
+                format(template, first = a, last = keyOf(group = group)) { it.trim() }
+            }
+            class Rule : Base(id = ID, about = ABOUT)
             """.trimIndent()
 
         assertThatCode(code).isFormattedAs(formattedCode)
     }
 
     @Test
-    fun `positional argument of a call with two named ones goes on its own line too`() {
+    fun `named arguments that are not all simple go one per line`() {
         val code =
             """
-            val text = format(template, first = a, last = b) { it.trim() }
+            val start = minOf(a = row.start + BOX_END, b = row.end)
+            val row = TaskRow(path = path, due = whenOf(task = it, today = today))
+            """.trimIndent()
+        val formattedCode =
+            """
+            val start = minOf(
+                a = row.start + BOX_END,
+                b = row.end
+            )
+            val row = TaskRow(
+                path = path,
+                due = whenOf(task = it, today = today)
+            )
+            """.trimIndent()
+
+        assertThatCode(code).isFormattedAs(formattedCode)
+    }
+
+    @Test
+    fun `named arguments that do not fit go one per line`() {
+        val code =
+            """
+            val text = format(template, first = firstName, last = lastName)
             """.trimIndent()
         val formattedCode =
             """
             val text = format(
                 template,
-                first = a,
-                last = b
-            ) { it.trim() }
-            """.trimIndent()
-
-        assertThatCode(code).isFormattedAs(formattedCode)
-    }
-
-    @Test
-    fun `super type call with two named arguments goes one argument per line`() {
-        val code =
-            """
-            class Rule : Base(id = ID, about = ABOUT)
-            """.trimIndent()
-        val formattedCode =
-            """
-            class Rule : Base(
-                id = ID,
-                about = ABOUT
+                first = firstName,
+                last = lastName
             )
             """.trimIndent()
 
-        assertThatCode(code).isFormattedAs(formattedCode)
+        assertThatCode(code)
+            .withEditorConfigOverride(MAX_LINE_LENGTH_PROPERTY to SHORT_MAX_LINE_LENGTH)
+            .isFormattedAs(formattedCode)
+    }
+
+    companion object {
+        private const val SHORT_MAX_LINE_LENGTH = 40
     }
 }

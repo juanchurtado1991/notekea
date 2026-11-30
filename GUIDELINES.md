@@ -150,22 +150,29 @@ Composables are stateless: they receive `state` and `onIntent` and never talk to
 
 - **Imports** are in IntelliJ's order (everything else, then `java`, `javax`, `kotlin`, aliases last), with no
   wildcard, no unused import and none of the file's own package (`notekea:no-same-package-import`).
-- **Parameters**: one stays on the signature's line when it fits, three or more go one per line, two either way
-  (`notekea:parameters-layout`). Their order is mandatory, then nullable, then with a default value
+- **Parameters** of a function stay on the signature's line when they fit, however many, else one per line; a
+  class's properties, two or more, always go one per line (`notekea:parameters-layout`). Their order is mandatory, then nullable, then with a default value
   (`notekea:parameter-order`, lint only).
-- **A call with two or more named arguments** puts one on each line, in tests and Compose too
-  (`notekea:named-arguments-per-line`). Inside a condition the call may stay on one line.
-- **A chain of three or more `.`** puts the receiver and each segment on its own line (`notekea:chain-per-line`).
-  A call on a receiver with arguments and a trailing lambda of several lines leaves the receiver alone on its line;
-  with a lambda of one line it stays whole: `logger.e(throwable = throwable) { MESSAGE }`.
+- **A call with two or more named arguments** puts them on its line when they fit and each is simple (a name, a
+  constant, a property path, a reference, `{}` or a call of one simple argument): `isInView(note = it, view = view)`.
+  Otherwise one on each line: `minOf(` then `a = start + BOX_END,` then `b = end` (`notekea:named-arguments-per-line`).
+- **A chain with at most one call that takes arguments** goes on one line when it fits:
+  `it.metadata.tasks.isNotEmpty()`. Otherwise a chain of three or more `.` puts the receiver and each segment on its
+  own line (`notekea:chain-per-line`).
 - **A lambda of one short statement** (a property path, a call, an assignment) goes on one line when it fits:
   `{ it.path }`, `onClick = { onReveal(path) }`. A comparison, an `if`, a `when` or several statements go on their
   own lines (`notekea:lambda-body-line`).
 - **`&&` and `||` with three or more operands** put one operand on each line, the operator at the end
   (`notekea:logical-operands-per-line`). A comparison is never broken after its operator when it fits on its line:
   `if (path == null) {`, not `if (path ==` and `null` below.
-- **Blank lines**: one before `return` when the function has other statements, and one around a statement of
-  several lines; one-line statements that belong together stay together (`notekea:statement-spacing`).
+- **Blank lines**: one around a statement of several lines; a block of statements of one line each has none, a
+  `return` included (`notekea:statement-spacing`).
+- **A `when` with a branch of several lines** puts every branch in braces; one of one-line branches stays a table
+  (`notekea:when-branch-braces`).
+- **An `if … else` that does not fit on one line** puts both branches in braces instead of breaking the line
+  (`notekea:if-else-braces`).
+- **An enum's entries** go on one line when they fit and each is only a name: `NOTE, DATE`
+  (`notekea:enum-entries-line`).
 - **An expression stays on the line of its `=`** when it fits (`notekea:expression-on-assignment-line`).
 - **KDoc** has at most three lines of text, says more than the name it documents, and tells what the code does, not
   the story of how it got there: no roadmap steps, PR numbers or smoke findings (`notekea:kdoc`, lint only). Its
