@@ -740,3 +740,6 @@ Reverted too: the frame's prompt telling a line added in a part of a note, or gi
 Reverted: the heading of its section told only for an entry that writes no word of the task (`1d1d4e0e`): 12B
 seeds 10 to 14 0, +1, 0, 0, 0 (won "marca el pedido pendiente", lost "mark the flash repair as done"); E4B +1. Under
 "## Speedlight #2 (flash)" the lines are one repair's fields ("Dropped off …", "Problem: …"), no records of a kind.
+Reverted: the same, with rivals told by a heading only of the marked one's kind, led by its word (`87e5e235`): 12B
+seeds 10 to 14 0, −1, 0, 0, +1; E4B −1. A heading gave the marked appointment a word, so dated records led by
+other words ("physio", "dentist") were no longer its rivals, as they were with no word.
