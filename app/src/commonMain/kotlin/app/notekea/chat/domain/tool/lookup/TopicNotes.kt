@@ -55,7 +55,7 @@ internal object TopicNotes {
                 val written = FrameWords.of(text = near.body)
 
                 words.any { word ->
-                    written.any { FrameWords.isSame(word, it) }
+                    written.any { FrameWords.isAlike(word, it) }
                 }
             }
             .keys

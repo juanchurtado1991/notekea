@@ -243,7 +243,7 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         val lineWords = FrameWords.of(text = line)
 
         return words.count { word ->
-            lineWords.any { FrameWords.isSame(word, it) }
+            lineWords.any { FrameWords.isAlike(word, it) }
         }
     }
 
