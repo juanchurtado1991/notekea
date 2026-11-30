@@ -133,7 +133,7 @@ class TaskFramer(
             picked to if (fits.size == 1) reason else FrameReason.PICK
         }
 
-        return entriesOf(task, reply, meant, memory, by)
+        return entriesOf(task, reply, meant, memory, by, today)
     }
 
     // The entries of the note meant a change could be about, when its thing is an item and the note has several
@@ -144,7 +144,8 @@ class TaskFramer(
         reply: FrameCountReply,
         meant: FrameCandidates.Candidate,
         memory: List<MemoryLine>,
-        reason: FrameReason
+        reason: FrameReason,
+        today: String?
     ): Pair<List<FrameTarget>, FrameReason>? {
         // None marked is the whole note: leaving them open made the 4B ask on 99 of 319 tasks that need no
         // question (the frame alone, 2026-11-18), as it marks every entry "no" for a question about the note. A change
@@ -177,7 +178,7 @@ class TaskFramer(
                 else -> marked
             }
 
-            ToldEntries.of(task, open)
+            ToldEntries.of(task, open, today)
         } else {
             emptyList()
         }
