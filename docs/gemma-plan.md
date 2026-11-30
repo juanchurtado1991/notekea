@@ -769,3 +769,10 @@ Reverted: none marked, the entries of the one section whose heading the task nam
 seeds 10, 14, 11, 12 0, −3, −1, −1 (stopped there). It won "marca la observación de la DOM" and lost the budget's
 note-wide changes ("agregá una línea de imprevistos al presupuesto de la casa", "set status: reviewed on my home
 budget"): the section the task's words name is not always the thing changed.
+
+### The loop's refactor (2026-11-30)
+
+On `refactor/loop-frame`, measured on the 12B with the current code (the token estimate of #151 changes the
+chunks): baseline seeds 10, 14, 11, 12, 13 at 91.34, 89.27, 90.80, 89.98, 88.28 % (mean 89.93 %). Kept: a note's
+property keys from the index (`764997d9`, the frame was given bodies with no frontmatter): seed 13 +1 ("set Rook's
+weight to 5.2 kg"), none lost; mean 89.98 %. The E4B and E2B guards run on the MacBook from now on.
