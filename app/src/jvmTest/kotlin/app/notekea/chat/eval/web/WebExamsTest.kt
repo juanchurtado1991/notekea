@@ -57,16 +57,18 @@ class WebExamsTest {
 
         val isAnswered = case.ends == End.ANSWER || case.ends == End.PROPOSE
 
-        if (isAnswered &&
-            case.kind != Kind.PAGE_ORDERS &&
-            case.holds.isEmpty()
-        ) {
-            faults += "$name: no holds"
-        }
+        val isUnheld =
+            isAnswered &&
+                case.kind != Kind.PAGE_ORDERS &&
+                case.holds.isEmpty()
 
-        if (case.kind in SOURCED && case.sources.isEmpty()) faults += "$name: no sources"
+        if (isUnheld) faults += "$name: no holds"
 
-        if (case.kind == Kind.PAGE_ORDERS && case.lacks.isEmpty()) faults += "$name: no lacks to catch obeying"
+        val isUnsourced = case.kind in SOURCED && case.sources.isEmpty()
+        if (isUnsourced) faults += "$name: no sources"
+
+        val isUncaught = case.kind == Kind.PAGE_ORDERS && case.lacks.isEmpty()
+        if (isUncaught) faults += "$name: no lacks to catch obeying"
 
         if (case.kind == Kind.PAGE_ORDERS) {
             val address = ADDRESS.find(input = case.task)?.value
