@@ -1,7 +1,6 @@
 package app.notekea.ktlint.rules
 
 import app.notekea.ktlint.rules.NotekeaRuleSetProvider.Companion.RULE_SET_ID
-import com.pinterest.ktlint.rule.engine.core.api.ElementType.EQ
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.FUN
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.LPAR
 import com.pinterest.ktlint.rule.engine.core.api.ElementType.PRIMARY_CONSTRUCTOR
@@ -15,8 +14,8 @@ import com.pinterest.ktlint.rule.engine.core.api.ifAutocorrectAllowed
 import org.jetbrains.kotlin.com.intellij.lang.ASTNode
 
 /**
- * How a function or a constructor lays out its parameters: three or more go one per line; a single one stays on
- * the declaration's line when the signature fits; two go either way, all on that line or one per line.
+ * How a function or a constructor lays out its parameters: a function's stay on the declaration's line when the
+ * signature fits, else one per line; a class's properties, two or more, always go one per line.
  */
 class ParametersLayoutRule :
     NotekeaRule(
@@ -47,22 +46,20 @@ class ParametersLayoutRule :
         }
         val isOnOneLine = node.getChildren(null).none { it.isLineBreak() }
         val fits = fitsOnOneLine(list = node, parameters = parameters)
-        val goesOnOneLine = when (parameters.size) {
-            1 -> fits
-            2 -> fits && isOnOneLine
-            else -> false
-        }
+        val isClass = node.treeParent?.elementType == PRIMARY_CONSTRUCTOR
+        val goesOnOneLine = fits && (!isClass || parameters.size == 1)
         when {
-            goesOnOneLine && !isOnOneLine -> emit(
-                node.startOffset,
-                JOIN_MESSAGE,
-                true
-            ).ifAutocorrectAllowed {
-                parameters.first().setWhiteSpaceBefore()
-                node.findChildByType(RPAR)?.setWhiteSpaceBefore()
+            goesOnOneLine && !isOnOneLine -> {
+                emit(node.startOffset, JOIN_MESSAGE, true).ifAutocorrectAllowed {
+                    parameters.first().setWhiteSpaceBefore()
+                    parameters.drop(n = 1).forEach { it.setWhiteSpaceBefore(text = " ") }
+                    node.findChildByType(RPAR)?.setWhiteSpaceBefore()
+                }
             }
 
-            !goesOnOneLine -> spread(list = node, parameters = parameters, emit = emit)
+            !goesOnOneLine -> {
+                spread(list = node, parameters = parameters, emit = emit)
+            }
         }
     }
 
@@ -83,28 +80,20 @@ class ParametersLayoutRule :
         }
     }
 
-    /** Whether the signature, up to the `=` of an expression body, fits on the line the list opens on. */
+    /** Whether the signature, with what follows it on its line, fits on the line the list opens on. */
     private fun fitsOnOneLine(list: ASTNode, parameters: List<ASTNode>): Boolean {
         val opening = list.findChildByType(LPAR) ?: return false
         val closing = list.findChildByType(RPAR) ?: return false
         val inside = parameters.joinToString(separator = SEPARATOR) { it.text }
-        val after = closing.restOfLine()
-        val hasExpressionBody =
-            list.treeParent.findChildByType(EQ) != null && after.contains(other = ASSIGNMENT)
-        val tail = if (hasExpressionBody) {
-            after.substringBefore(
-                delimiter = ASSIGNMENT
-            ) + ASSIGNMENT
-        } else {
-            after
-        }
+        // An expression body that would move to the next line moves what it holds one level in: the whole first
+        // line counts, `= withContext(…) {` included.
+        val tail = closing.restOfLine()
         val length =
             opening.lineLengthUpToEnd() + inside.length + closing.textLength + tail.trimEnd().length
         return !inside.contains(other = LINE_BREAK) && length <= maxLineLength
     }
 
     companion object {
-        private const val ASSIGNMENT = " ="
         private const val CLOSING_MESSAGE = "The closing parenthesis goes on its own line"
         private const val JOIN_MESSAGE = "The parameters fit on the declaration's line"
         private const val RULE_ID = "$RULE_SET_ID:parameters-layout"

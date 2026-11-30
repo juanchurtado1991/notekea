@@ -130,6 +130,9 @@ internal fun ASTNode.lineLengthUpToEnd(): Int {
             )
 }
 
+/** The length of the node's first line before the node starts. */
+internal fun ASTNode.lineLengthBefore(): Int = firstLeaf().lineLengthUpToEnd() - firstLeaf().textLength
+
 /** The text that follows the node on the line it ends on. */
 internal fun ASTNode.restOfLine(): String {
     val end = startOffset + textLength

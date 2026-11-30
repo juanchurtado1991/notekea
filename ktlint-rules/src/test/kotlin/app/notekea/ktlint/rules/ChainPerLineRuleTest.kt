@@ -7,23 +7,15 @@ class ChainPerLineRuleTest {
     private val assertThatCode = assertThatRule { ChainPerLineRule() }
 
     @Test
-    fun `call with arguments and a trailing lambda of several lines goes under its receiver`() {
+    fun `call with arguments and a trailing lambda of several lines stays on its receiver's line`() {
         val code =
             """
             val present = notes.mapTo(destination = HashSet()) {
                 it.path == path
             }
             """.trimIndent()
-        // The standard indent rule then moves the lambda's lines in.
-        val formattedCode =
-            """
-            val present = notes
-                .mapTo(destination = HashSet()) {
-                it.path == path
-            }
-            """.trimIndent()
 
-        assertThatCode(code).isFormattedAs(formattedCode)
+        assertThatCode(code).hasNoLintViolations()
     }
 
     @Test
@@ -132,17 +124,28 @@ class ChainPerLineRuleTest {
     }
 
     @Test
-    fun `properties of a chain that calls something go on their own lines`() {
+    fun `chain with at most one call that takes arguments goes on one line when it fits`() {
         val code =
             """
             val first = held?.keys!!.sorted()[0].value
+            val hasTasks = it
+                .metadata
+                .tasks
+                .isNotEmpty()
+            val rows = note
+                .metadata
+                .tasks
+                .map {
+                    it.name
+                }
             """.trimIndent()
         val formattedCode =
             """
-            val first = held
-                ?.keys!!
-                .sorted()[0]
-                .value
+            val first = held?.keys!!.sorted()[0].value
+            val hasTasks = it.metadata.tasks.isNotEmpty()
+            val rows = note.metadata.tasks.map {
+                    it.name
+                }
             """.trimIndent()
 
         assertThatCode(code).isFormattedAs(formattedCode)
@@ -154,13 +157,16 @@ class ChainPerLineRuleTest {
             """
             val now = Clock.System.now().toEpochMilliseconds()
             val later = Clock.System.now().plus(duration = wait).toEpochMilliseconds()
+            val held = Clock.System.now().plus(duration = wait).minus(duration = gap).toEpochMilliseconds()
             """.trimIndent()
         val formattedCode =
             """
             val now = Clock.System.now().toEpochMilliseconds()
-            val later = Clock.System
+            val later = Clock.System.now().plus(duration = wait).toEpochMilliseconds()
+            val held = Clock.System
                 .now()
                 .plus(duration = wait)
+                .minus(duration = gap)
                 .toEpochMilliseconds()
             """.trimIndent()
 
