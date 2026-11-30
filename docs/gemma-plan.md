@@ -734,3 +734,6 @@ the heading of its section when it is told from its rivals (`3f454eff`, "marca e
 "## Pendientes de envío"): 12B seeds 14 to 10 +1, 0, 0, +2, −1; E4B seed 11 +3. Its one loss is a line added to a
 section ("añade a las normas, en lo de la tupí: …"), framed as an item: the entries of the section "Tupí" came
 open. The cause is the addition framed as a change, to fix first.
+Reverted too: the frame's prompt telling a line added in a part of a note, or given its values, as new (`a7c1b851`):
+12B seeds 10, 14, 11, 12, 13 −3, −2, 0, 0, 0; E4B seed 11 −3; none won. The 12B framed more additions as items
+("log yesterday's webinar in my PD hours" opened two of its rows), not fewer.
