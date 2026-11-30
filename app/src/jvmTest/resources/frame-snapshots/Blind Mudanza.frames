@@ -326,7 +326,7 @@ found	Colegio/Inscripción escolar.md
 reply	205a914fc1795737e2b4e679	{\n  "count": "one",\n  "words": "Pau",\n  "which": "",\n  "thing": "item"\n}
 reply	30887e9f8b77730c0540cf0a	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
 reply	3dfc6c2e54287d0992321f15	{\n  "pick": "N1"\n}
-decision	ONE by ENTRY: Colegio/Pau.md { - Nivel de inglés estimado por su profesora: B1. }
+decision	ONE by PICK: Colegio/Pau.md
 end
 task	añade al inventario que la bici de Martina va en el contenedor
 change	true

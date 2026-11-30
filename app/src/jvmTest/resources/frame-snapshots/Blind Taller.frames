@@ -238,7 +238,7 @@ found	Bitácora/2026-11-06.md
 reply	931a7bef976e788fdbf5ef33	{\n  "E1": "yes",\n  "E2": "no"\n}
 reply	956bdd3b34a0d79282e60eac	{\n  "pick": "N2"\n}
 reply	f7f190aa2b0254a116cdb3a0	{\n  "count": "one",\n  "words": "la orden",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Órdenes/OT-107 Suzuki Swift.md { - Batería 12V 45Ah: $ 340.000 }
+decision	ONE by PICK: Órdenes/OT-107 Suzuki Swift.md
 end
 task	ponle la etiqueta #credito a Transportes La Ladera
 change	true

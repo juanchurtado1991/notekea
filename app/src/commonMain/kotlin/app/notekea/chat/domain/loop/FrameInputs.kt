@@ -29,10 +29,15 @@ data class FrameInputs(
             notes: Collection<NoteEntry>,
             texts: Map<RelativePath, String>
         ): TaskFrame? {
+            val keys = notes.associate { note ->
+                note.file.path to note.metadata.properties.map { it.key }
+            }
+
             val candidates = FrameCandidates.of(
                 task = inputs.task,
                 paths = pathsOf(inputs = inputs, notes = notes),
-                texts = texts
+                texts = texts,
+                keys = keys
             )
 
             return framer.frameOf(

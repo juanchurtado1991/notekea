@@ -1,9 +1,7 @@
 package app.notekea.chat.domain.loop
 
-import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 
 /**
  * The notes a task may be about, with the entries in them its words touch (`docs/agent-frame.md`): found by the code
@@ -27,10 +25,15 @@ internal object FrameCandidates {
         val headings: Map<String, String> = emptyMap()
     )
 
+    /**
+     * The candidates of [paths], from their [texts] (the notes' bodies) and the [keys] of their frontmatter, which
+     * the index holds: a body has no frontmatter left to read them from.
+     */
     fun of(
         task: String,
         paths: List<RelativePath>,
-        texts: Map<RelativePath, String>
+        texts: Map<RelativePath, String>,
+        keys: Map<RelativePath, List<String>> = emptyMap()
     ): List<Candidate> = paths.map { path ->
         val text = texts[path].orEmpty()
 
@@ -41,7 +44,9 @@ internal object FrameCandidates {
             lines = linesOf(task = task, text = text),
             words = FrameWords.of(text = text) + FrameWords.shortOf(text = text),
             title = text.lineSequence().firstOrNull { it.startsWith(prefix = "# ") }.orEmpty(),
-            properties = propertiesOf(text = text),
+            properties = keys[path].orEmpty().flatMapTo(destination = mutableSetOf()) {
+                FrameWords.of(text = it) + FrameWords.shortOf(text = it)
+            },
             headings = NoteEntries
                 .of(text = text)
                 .associate {
@@ -49,17 +54,6 @@ internal object FrameCandidates {
                 }
         )
     }
-
-    // The keys of [text]'s frontmatter, as words.
-    private fun propertiesOf(text: String): Set<String> = FrontmatterBlocks
-        .of(header = NoteDocument.fromText(text = text).header)
-        ?.blocks
-        ?.mapNotNull { it.key }
-        ?.flatMap {
-            FrameWords.of(text = it) + FrameWords.shortOf(text = it)
-        }
-        ?.toSet()
-        .orEmpty()
 
     /** How [candidate] is offered to choose: its path, with its title when that says what its name does not. */
     fun optionOf(candidate: Candidate): String {

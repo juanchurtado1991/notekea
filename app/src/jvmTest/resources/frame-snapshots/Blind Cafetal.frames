@@ -352,7 +352,7 @@ found	Home.md
 found	Compradores/Contratos 2026-27.md
 reply	4841b02f4fcdc0a56fefc120	{\n  "count": "one",\n  "words": "la nota del hotel",\n  "which": "",\n  "thing": "item"\n}
 reply	876209d4a73dcd335c672aa9	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
-decision	ONE by ENTRY: Compradores/Hotel Las Nubes.md { - Contacto: Gabriela Cascante, la administradora. }
+decision	ONE by NAMES: Compradores/Hotel Las Nubes.md
 end
 task	haceme una nota nueva Cosecha a la fecha con los kg de fruta de cada lote hasta hoy, sin contar lo rechazado en el recibidor
 change	true

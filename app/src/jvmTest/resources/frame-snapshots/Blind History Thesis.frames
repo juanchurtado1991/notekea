@@ -245,7 +245,7 @@ found	Supervision/Annual review.md
 found	People/Helen Grant.md
 reply	4ee0d7d6c17f062606dd1bcd	{\n  "count": "one",\n  "words": "chapter 3",\n  "which": "",\n  "thing": "item"\n}
 reply	f8267825b71b794e2426f672	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
-decision	ONE by ENTRY: Thesis/Chapter 3 Timber duties.md { - Draft sent to Helen 2026-09-22. | - Helen's comments came back 2026-10-30: more on the national picture, less narrative. }
+decision	ONE by NAMES: Thesis/Chapter 3 Timber duties.md
 end
 task	tag the Bergen workshop note #presented
 change	true
