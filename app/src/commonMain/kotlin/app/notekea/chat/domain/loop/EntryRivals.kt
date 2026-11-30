@@ -11,16 +11,20 @@ internal object EntryRivals {
         task: String,
         note: String,
         marked: String,
-        entries: List<String>
+        entries: List<String>,
+        headings: Map<String, String> = emptyMap()
     ): List<String> {
         val words = wordsOf(
             task = task,
             note = note
         )
 
+        // An entry writes the heading of its section, of [headings], too: "marca el pedido pendiente" marked one of four
+        // orders under "## Pendientes de envío", which write no word of the task (the 12B's blind pool, seed 14).
         val own = writtenOf(
             words = words,
-            entry = marked
+            entry = marked,
+            heading = headings[marked].orEmpty()
         )
 
         // With no word of its own, records of one kind, each dated, are as meant as it: "pasa la cita al miércoles"
@@ -34,7 +38,13 @@ internal object EntryRivals {
         }
 
         val rivals = entries.filter { entry ->
-            entry != marked && writtenOf(words = words, entry = entry).containsAll(elements = own)
+            val written = writtenOf(
+                words = words,
+                entry = entry,
+                heading = headings[entry].orEmpty()
+            )
+
+            entry != marked && written.containsAll(elements = own)
         }
 
         return listOf(marked) + rivals
@@ -130,12 +140,13 @@ internal object EntryRivals {
         FrameWords.initialsOf(text = text) +
         FrameWords.compoundsOf(text = text)
 
-    // The task words [entry] writes.
+    // The task words [entry] writes, with those of its [heading].
     private fun writtenOf(
         words: Set<String>,
-        entry: String
+        entry: String,
+        heading: String = ""
     ): Set<String> {
-        val written = allWordsOf(text = entry)
+        val written = allWordsOf(text = entry) + FrameWords.of(text = heading)
 
         return words
             .filterTo(destination = mutableSetOf()) { word ->
