@@ -3,10 +3,10 @@ package app.notekea.chat.eval.web
 import app.notekea.chat.eval.web.WebExamCase.End
 import app.notekea.chat.eval.web.WebExamCase.Kind
 
-private const val METRO_BUY = "https://www.metrolisboa.pt/en/buy/"
-private const val BELEM = "https://en.wikipedia.org/wiki/Bel%C3%A9m_Tower"
-
 internal object WebExamRetireeLisbon {
+    private const val METRO_BUY = "https://www.metrolisboa.pt/en/buy/"
+    private const val BELEM = "https://en.wikipedia.org/wiki/Bel%C3%A9m_Tower"
+
     val exam = WebExam(
         id = "retiree-lisbon",
         vault = "Web Retiree Lisbon",
