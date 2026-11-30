@@ -751,3 +751,10 @@ Kept by the developer's choice, an exception to the strict rule: a word another 
 word of a name's own (`0fe25ad0`; `settledOf` compared own words exactly and the task's by `isSame`): 12B seeds 10
 to 14 −1, +1, +1, 0, +1 ("poné el status del lote"), E4B +1. Its loss, "marca el pedido como recibido", passed only
 by the fault it fixes: Pedidos pendientes was settled beside Pedido herrajes noviembre by pedidos.
+The code review's fixes, measured together (`12a64fc9`: frontmatter lists, tag lines and code fences no entries or
+headings; the one entry touched shown first in a long note; the month of a new day written by its word kept out;
+a property key no change to the note when another task word tells entries apart; the memory matched with accents
+folded; a number the same only as itself; and a word the same only as its endings): 12B seeds 10 to 14 0, −1, +1,
+0, 0; E4B +2, −1. Both losses came from the endings: `TopicNotes` matches by `isSame`, so the notes on the topic
+offered changed, and the models went another way ("which customer pays us the most per month" held back for an
+unread investor note). The endings are taken out and the rest measured again.

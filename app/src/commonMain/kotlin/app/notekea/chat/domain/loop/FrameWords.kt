@@ -98,15 +98,10 @@ internal object FrameWords {
         // seed 10, 2026-11-28), and "car" no "card".
         val isPlural = longer == "${shorter}s" || longer == "${shorter}es"
 
-        // An ending of number, tense or doer, not another word: "Luis" is no "Luisa", "plan" no "planta" (the code
-        // review of 2026-11-30).
-        val isEnding = longer.removePrefix(prefix = shorter) in ENDINGS
-
         val isLong =
             shorter.length >= LONG &&
                 isInflection &&
-                longer.startsWith(prefix = shorter) &&
-                isEnding
+                longer.startsWith(prefix = shorter)
 
         return isLong || (shorter.length >= NAME && isPlural)
     }
@@ -127,7 +122,6 @@ internal object FrameWords {
     private const val NAME = 3
     private const val INITIALS = 2
     private const val INFLECTION = 2
-    private val ENDINGS = setOf("s", "es", "d", "ed", "r", "er")
 
     private val ACCENTS = mapOf(
         'á' to 'a', 'é' to 'e', 'í' to 'i', 'ó' to 'o', 'ú' to 'u', 'ü' to 'u', 'ñ' to 'n',
