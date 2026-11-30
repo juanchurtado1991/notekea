@@ -37,11 +37,7 @@ val clipsModule = module {
             noteFileOperations = get(),
             localCalendar = get(),
             clock = get(),
-            automatic = AutomaticWebUpdate(
-                preferences = get(),
-                log = get(),
-                clock = get()
-            )
+            automatic = AutomaticWebUpdate(preferences = get(), log = get(), clock = get())
         )
     }
 }

@@ -33,10 +33,7 @@ fun SuiteBuilder.platformCases() {
 }
 
 private fun SuiteBuilder.quitShortcut() {
-    manual(
-        id = "1.1-01",
-        reason = ManualReason.PACKAGED
-    ) {
+    manual(id = "1.1-01", reason = ManualReason.PACKAGED) {
         title(text = "Salir de Notekea con el atajo del sistema")
 
         steps(
@@ -56,10 +53,7 @@ private fun SuiteBuilder.quitShortcut() {
 }
 
 private fun SuiteBuilder.quitSavesTheNote() {
-    manual(
-        id = "1.1-06",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.1-06", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
         title(text = "Salir desde el sistema conserva lo que se acaba de escribir")
 
@@ -83,48 +77,20 @@ private fun SuiteBuilder.quitSavesTheNote() {
 }
 
 private fun SuiteBuilder.closeWindowShortcuts() {
-    automated(
-        id = "1.1-07",
-        title = "Close window and Quit save the note and close the window"
-    ) {
-        openPlaygroundNote(
-            name = "Arepas",
-            shownText = AREPAS_FLOUR
-        )
-
-        typeAtEnd(
-            part = AREPAS_FLOUR,
-            text = "\nClosed with the keyboard."
-        )
-
+    automated(id = "1.1-07", title = "Close window and Quit save the note and close the window") {
+        openPlaygroundNote(name = "Arepas", shownText = AREPAS_FLOUR)
+        typeAtEnd(part = AREPAS_FLOUR, text = "\nClosed with the keyboard.")
         closeWindowWith(shortcut = Mod + Shift + Key.W)
-
-        expectFile(
-            path = "$PLAYGROUND/Recipes/Arepas.md",
-            containing = "Closed with the keyboard."
-        )
-
-        typeAtEnd(
-            part = AREPAS_FLOUR,
-            text = "\nQuit with the keyboard."
-        )
-
+        expectFile(path = "$PLAYGROUND/Recipes/Arepas.md", containing = "Closed with the keyboard.")
+        typeAtEnd(part = AREPAS_FLOUR, text = "\nQuit with the keyboard.")
         closeWindowWith(shortcut = if (system == HostSystem.WINDOWS) Alt + Key.F4 else Mod + Key.Q)
-
-        expectFile(
-            path = "$PLAYGROUND/Recipes/Arepas.md",
-            containing = "Quit with the keyboard."
-        )
+        expectFile(path = "$PLAYGROUND/Recipes/Arepas.md", containing = "Quit with the keyboard.")
     }
 }
 
 private fun SuiteBuilder.shortcutModifier() {
-    automated(
-        id = "1.1-02",
-        title = "Shortcuts use Cmd on macOS and Ctrl elsewhere"
-    ) {
+    automated(id = "1.1-02", title = "Shortcuts use Cmd on macOS and Ctrl elsewhere") {
         openPersonalNotes()
-
         click(text = WELCOME)
         press(shortcut = Mod + Key.N)
         expectFile(path = "$PERSONAL_NOTES/Untitled.md")
@@ -132,10 +98,7 @@ private fun SuiteBuilder.shortcutModifier() {
 }
 
 private fun SuiteBuilder.dialogButtonOrder() {
-    automated(
-        id = "1.1-03",
-        title = "Dialog buttons in the system's order"
-    ) {
+    automated(id = "1.1-03", title = "Dialog buttons in the system's order") {
         openPersonalNotes()
 
         click(text = WELCOME)
@@ -155,10 +118,7 @@ private fun SuiteBuilder.dialogButtonOrder() {
 }
 
 private fun SuiteBuilder.appDataFolder() {
-    automated(
-        id = "1.1-04",
-        title = "The app's data goes to the system's app data folder"
-    ) {
+    automated(id = "1.1-04", title = "The app's data goes to the system's app data folder") {
         val expected = when (system) {
             HostSystem.MACOS -> "/Library/Application Support/Notekea"
             HostSystem.WINDOWS -> "\\Notekea"
@@ -188,10 +148,7 @@ private fun SuiteBuilder.appDataFolder() {
 }
 
 private fun SuiteBuilder.xdgDataHome() {
-    automated(
-        id = "1.1-05",
-        title = "On Linux, XDG_DATA_HOME moves the app data folder"
-    ) {
+    automated(id = "1.1-05", title = "On Linux, XDG_DATA_HOME moves the app data folder") {
         val environment = XdgEnvironment(xdgDataHome = "/tmp/xdg-test")
 
         val resolved = ResolvePlatformConventionsUseCase(
@@ -222,17 +179,13 @@ private fun CaseScope.left(text: String): Float = ui
     .left
 
 private fun CaseScope.expectAppDataFile() {
-    ui
-        .waitUntil(timeoutMillis = 10_000) {
-            Files.list(folders.appData).use { it.findAny().isPresent }
-        }
+    ui.waitUntil(timeoutMillis = 10_000) {
+        Files.list(folders.appData).use { it.findAny().isPresent }
+    }
 }
 
 private fun filesIn(folder: Path): Set<String> = Files.walk(folder).use { paths ->
-    paths
-        .map { folder.relativize(it).toString() }
-        .toList()
-        .toSet()
+    paths.map { folder.relativize(it).toString() }.toList().toSet()
 }
 
 /** The machine as JvmSystemEnvironment reads it, with XDG_DATA_HOME set. */

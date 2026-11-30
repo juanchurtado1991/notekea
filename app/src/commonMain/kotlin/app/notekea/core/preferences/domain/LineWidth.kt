@@ -7,8 +7,6 @@ enum class LineWidth(val id: String) {
     FULL(id = "full");
 
     companion object {
-        fun fromId(id: String?): LineWidth = entries.firstOrNull {
-            it.id == id
-        } ?: WIDE
+        fun fromId(id: String?): LineWidth = entries.firstOrNull { it.id == id } ?: WIDE
     }
 }

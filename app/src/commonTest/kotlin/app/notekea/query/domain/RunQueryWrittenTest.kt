@@ -98,10 +98,7 @@ class RunQueryWrittenTest {
             actual = result.rows.map { it.cells.single() }
         )
 
-        assertEquals(
-            expected = emptyList(),
-            actual = result.unknown
-        )
+        assertEquals(expected = emptyList(), actual = result.unknown)
     }
 
     @Test
@@ -122,11 +119,7 @@ class RunQueryWrittenTest {
         condition: QueryCondition,
         property: String,
         value: String
-    ) = QueryFilter(
-        condition = condition,
-        property = property,
-        value = value
-    )
+    ) = QueryFilter(condition = condition, property = property, value = value)
 
     private fun namesOf(
         notes: List<NoteEntry>,
@@ -138,15 +131,8 @@ class RunQueryWrittenTest {
     private companion object {
         fun text(key: String, text: String) = NoteProperty(key, PropertyValue.Text(text))
 
-        fun note(
-            path: String,
-            vararg properties: NoteProperty
-        ) = NoteEntry(
-            file = NoteFile(
-                path = RelativePath(value = path),
-                size = null,
-                modifiedAt = null
-            ),
+        fun note(path: String, vararg properties: NoteProperty) = NoteEntry(
+            file = NoteFile(path = RelativePath(value = path), size = null, modifiedAt = null),
             metadata = NoteMetadata(
                 tags = emptyList(),
                 aliases = emptyList(),

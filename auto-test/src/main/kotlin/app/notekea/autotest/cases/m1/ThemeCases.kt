@@ -18,10 +18,7 @@ fun SuiteBuilder.themeCases() {
 }
 
 private fun SuiteBuilder.fonts() {
-    manual(
-        id = "1.2-01",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.2-01", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Las fuentes de la app")
 
@@ -41,10 +38,7 @@ private fun SuiteBuilder.fonts() {
 }
 
 private fun SuiteBuilder.lightAndDark() {
-    manual(
-        id = "1.2-02",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.2-02", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Colores en modo claro y oscuro")
 
@@ -64,10 +58,7 @@ private fun SuiteBuilder.lightAndDark() {
 }
 
 private fun SuiteBuilder.roundedCorners() {
-    manual(
-        id = "1.2-03",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.2-03", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Esquinas redondeadas")
 
@@ -82,10 +73,7 @@ private fun SuiteBuilder.roundedCorners() {
 }
 
 private fun SuiteBuilder.keyboardFocus() {
-    manual(
-        id = "1.2-04",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.2-04", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Moverse por la ventana con el teclado")
 
@@ -104,10 +92,7 @@ private fun SuiteBuilder.keyboardFocus() {
 }
 
 private fun SuiteBuilder.screenReader() {
-    manual(
-        id = "1.2-05",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.2-05", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
         title(text = "Un lector de pantalla lee la ventana")
 
@@ -127,10 +112,7 @@ private fun SuiteBuilder.screenReader() {
 }
 
 private fun SuiteBuilder.noDeveloperTools() {
-    manual(
-        id = "1.2-06",
-        reason = ManualReason.PACKAGED
-    ) {
+    manual(id = "1.2-06", reason = ManualReason.PACKAGED) {
         title(text = "Sin herramientas de desarrollo en la app instalada")
         steps(text = "1. En Notekea, revisa Acerca de, Ajustes y los menús del clic derecho.")
         expected(text = "Nada ofrece una galería de diseño ni una pantalla de desarrollo.")
@@ -138,10 +120,7 @@ private fun SuiteBuilder.noDeveloperTools() {
 }
 
 private fun SuiteBuilder.narrowWindow() {
-    manual(
-        id = "1.2-07",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.2-07", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Una ventana muy estrecha")
 

@@ -26,13 +26,9 @@ class ContextSizeChatModelTest {
         report.append("|---|---|---|---|---|---|---|---|\n")
 
         SETUPS.forEach { (slots, isShared) ->
-            RawChatModel(
-                slots = slots,
-                isShared = isShared
-            ).use { model ->
+            RawChatModel(slots = slots, isShared = isShared).use { model ->
                 CLAUSES.forEach { clauses ->
                     val reply = model.asked(clauses = clauses)
-
                     report.append("| $slots | $isShared | $clauses | ${document(clauses).length} | ")
                     report.append("${reply.promptTokens} | ${reply.millis / MILLIS} | ")
                     report.append("${residentMegabytes()} | ${reply.text} |\n")
@@ -56,10 +52,7 @@ class ContextSizeChatModelTest {
         report.append("|---|---|---|---|---|\n")
 
         listOf(false, true).forEach { isShared ->
-            RawChatModel(
-                slots = SIDE_BY_SIDE,
-                isShared = isShared
-            ).use { model ->
+            RawChatModel(slots = SIDE_BY_SIDE, isShared = isShared).use { model ->
                 TOGETHER.forEach { clauses ->
                     val replies = runBlocking(context = Dispatchers.IO) {
                         clauses.map {
@@ -96,22 +89,15 @@ class ContextSizeChatModelTest {
         )
 
         return reply.copy(
-            text = reply.text.replace(
-                oldChar = '\n',
-                newChar = ' '
-            )
+            text = reply.text.replace(oldChar = '\n', newChar = ' ')
         )
     }
 
-    private fun document(clauses: Int): String = (1..clauses)
-        .joinToString(separator = "\n") {
-            "Clause $it: the fee for service $it is ${FEE + it} dollars a month."
-        }
+    private fun document(clauses: Int): String = (1..clauses).joinToString(separator = "\n") {
+        "Clause $it: the fee for service $it is ${FEE + it} dollars a month."
+    }
 
-    private fun written(
-        name: String,
-        text: String
-    ) {
+    private fun written(name: String, text: String) {
         File("build/reports/$name").run {
             parentFile.mkdirs()
             writeText(text = text)
@@ -123,10 +109,7 @@ class ContextSizeChatModelTest {
         "-o",
         "rss=",
         "-p",
-        ProcessHandle
-            .current()
-            .pid()
-            .toString()
+        ProcessHandle.current().pid().toString()
     )
         .start()
         .inputStream

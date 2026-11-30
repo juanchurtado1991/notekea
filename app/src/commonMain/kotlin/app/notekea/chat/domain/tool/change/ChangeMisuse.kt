@@ -9,10 +9,7 @@ import app.notekea.chat.domain.plan.PlannedStep
  */
 internal object ChangeMisuse {
     /** create_note for a note the task says what to hold: it would be made empty. */
-    fun emptyNote(
-        task: String,
-        step: PlannedStep
-    ): String? {
+    fun emptyNote(task: String, step: PlannedStep): String? {
         val isFilled =
             HOLDS.containsMatchIn(input = task.lowercase()) && step[ActionField.TEMPLATE] == null
 
@@ -25,10 +22,7 @@ internal object ChangeMisuse {
     }
 
     /** append for a task the task asks to add: a line of text is no task. */
-    fun taskAppended(
-        task: String,
-        step: PlannedStep
-    ): String? =
+    fun taskAppended(task: String, step: PlannedStep): String? =
         if (ADDS_TASK.containsMatchIn(input = task.lowercase()) && step[ActionField.TEXT] != null) {
             "append adds text, and the task asks for a task: call add_task with the note and the task's text."
         } else {
@@ -36,10 +30,7 @@ internal object ChangeMisuse {
         }
 
     /** complete_task where nothing is asked to be done: a status set or a task added. */
-    fun doneUnasked(
-        task: String,
-        step: PlannedStep
-    ): String? {
+    fun doneUnasked(task: String, step: PlannedStep): String? {
         val words = task.lowercase()
 
         return when {
@@ -61,10 +52,7 @@ internal object ChangeMisuse {
      * set_property with the value a task tags with: "tag the notes that have a status property with tracked" had
      * both models set status to tracked on every project (the loop's fifth run).
      */
-    fun tagAsProperty(
-        task: String,
-        step: PlannedStep
-    ): String? {
+    fun tagAsProperty(task: String, step: PlannedStep): String? {
         val words = task.lowercase()
         val value = step[ActionField.VALUE]?.lowercase()?.removePrefix(prefix = "#") ?: return null
 
@@ -84,16 +72,12 @@ internal object ChangeMisuse {
      * add_task where the task names another change and no task: "tag the notes about my home renovation" got "Task to
      * tag home renovation notes" added to one of them, and four more like it (the loop's seventh run). Every time.
      */
-    fun taskUnasked(
-        task: String,
-        step: PlannedStep
-    ): String? {
+    fun taskUnasked(task: String, step: PlannedStep): String? {
         // The task's own words: "add 'set up the router' to Home" names no change in what it quotes (T12).
-        val words = QUOTED
-            .replace(
-                input = task.lowercase(),
-                replacement = " "
-            )
+        val words = QUOTED.replace(
+            input = task.lowercase(),
+            replacement = " "
+        )
 
         val isAdded =
             ADDS_TO.containsMatchIn(input = words) && !ADDS_OTHER.containsMatchIn(input = words)

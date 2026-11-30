@@ -32,17 +32,13 @@ internal class NotesWriter(
         notes: Collection<NoteEntry>
     ): String {
         val known = step.notes.filter { path ->
-            notes.any {
-                it.file.path == path
-            }
+            notes.any { it.file.path == path }
         }
 
         val read = known.map { path ->
             path.nameWithoutExtension to attachedTexts.of(
                 vaultPath = vaultPath,
-                note = notes.first {
-                    it.file.path == path
-                },
+                note = notes.first { it.file.path == path },
                 notes = notes
             )
         }
@@ -79,18 +75,12 @@ internal class NotesWriter(
         val isTooLong = tokensOf(sources = sources) > tokens - PROMPT_TOKENS - ANSWER_TOKENS
 
         val given = if (isTooLong) {
-            digested(
-                request = request,
-                sources = sources
-            )
+            digested(request = request, sources = sources)
         } else {
             sources
         }
 
-        val words = WritePrompt.wordsFor(
-            notes = sources.size,
-            chars = chars
-        )
+        val words = WritePrompt.wordsFor(notes = sources.size, chars = chars)
 
         val messages = WritePrompt.fromNotes(
             request = request,
@@ -105,16 +95,10 @@ internal class NotesWriter(
 
         val maxTokens = (words * TOKENS_PER_WORD).coerceAtMost(maximumValue = room)
 
-        val first = written(
-            messages = messages,
-            maxTokens = maxTokens
-        )
+        val first = written(messages = messages, maxTokens = maxTokens)
 
         // Its last step, as a person rereads their work: no placeholders, and no figure the notes do not hold.
-        val wrong = problemsOf(
-            text = first,
-            sources = sources
-        ) ?: return whole(text = first)
+        val wrong = problemsOf(text = first, sources = sources) ?: return whole(text = first)
 
         val again = written(
             messages = messages + WritePrompt.again(problem = wrong),
@@ -130,10 +114,7 @@ internal class NotesWriter(
         sources.sumOf { llmEngine.countTokens(text = it.second) }
 
     // What is wrong with a body, as the model is told before it writes it again; null when nothing is.
-    private fun problemsOf(
-        text: String,
-        sources: List<Pair<String, String>>
-    ): String? {
+    private fun problemsOf(text: String, sources: List<Pair<String, String>>): String? {
         val figures = BackedFigures.missingIn(
             text = text,
             sources = sources.map { it.second }
@@ -150,7 +131,6 @@ internal class NotesWriter(
     private fun whole(text: String): String {
         val last = text.substringAfterLast(delimiter = '\n').trim()
         val isCutRow = last.startsWith(prefix = "|") && !last.endsWith(suffix = "|")
-
         return if (isCutRow) text.substringBeforeLast(delimiter = '\n').trimEnd() else text
     }
 
@@ -189,17 +169,11 @@ internal class NotesWriter(
         }.awaitAll()
     }
 
-    private suspend fun written(
-        messages: List<ChatMessage>,
-        maxTokens: Int
-    ): String {
+    private suspend fun written(messages: List<ChatMessage>, maxTokens: Int): String {
         val text = ReplyText.of(
             llmEngine = llmEngine,
             messages = messages,
-            options = GenerationOptions(
-                maxTokens = maxTokens,
-                temperature = TEMPERATURE
-            )
+            options = GenerationOptions(maxTokens = maxTokens, temperature = TEMPERATURE)
         )
 
         return text.trim()

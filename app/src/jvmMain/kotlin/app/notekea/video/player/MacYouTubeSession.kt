@@ -36,10 +36,7 @@ internal class MacYouTubeSession(
     }
 
     /** Puts the player over [place] of the window's content, [contentHeight] high, in points. */
-    fun place(
-        place: PlayerPlace,
-        contentHeight: Double
-    ) = worker.execute {
+    fun place(place: PlayerPlace, contentHeight: Double) = worker.execute {
         view?.place(
             left = place.left,
             top = place.top,

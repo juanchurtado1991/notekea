@@ -23,10 +23,7 @@ class EditorViewModelTest : EditorViewModelTestBase() {
         runEditorTest {
             open(path = AREPAS)
 
-            val opened = viewModel
-                .buffer
-                .text
-                .toString()
+            val opened = viewModel.buffer.text.toString()
 
             type(text = "# Arepas reina\n")
             advanceTimeBy(delayTimeMillis = HALF_SECOND_MILLIS)
@@ -43,10 +40,7 @@ class EditorViewModelTest : EditorViewModelTestBase() {
                 actual = listOf(opened, beforeTheDelay, store.texts.getValue(AREPAS))
             )
 
-            assertEquals(
-                expected = SaveStatus.SAVED,
-                actual = viewModel.state.value.saveStatus
-            )
+            assertEquals(expected = SaveStatus.SAVED, actual = viewModel.state.value.saveStatus)
         }
 
     @Test
@@ -95,10 +89,7 @@ class EditorViewModelTest : EditorViewModelTestBase() {
             actual = listOf(bySave, bySwitch, store.texts.getValue(WELCOME))
         )
 
-        assertEquals(
-            expected = listOf<EditorEffect>(EditorEffect.Flushed),
-            actual = effects
-        )
+        assertEquals(expected = listOf<EditorEffect>(EditorEffect.Flushed), actual = effects)
     }
 
     @Test
@@ -109,20 +100,14 @@ class EditorViewModelTest : EditorViewModelTestBase() {
         runCurrent()
 
         scanner.addNote(
-            file = file(
-                path = AREPAS.value,
-                modifiedOffsetMillis = 1L
-            )
+            file = file(path = AREPAS.value, modifiedOffsetMillis = 1L)
         )
 
         advanceTimeBy(delayTimeMillis = TWO_SECONDS_MILLIS)
 
         assertEquals(
             expected = false to "Mine",
-            actual = viewModel.state.value.hasConflict to viewModel
-                .buffer
-                .text
-                .toString()
+            actual = viewModel.state.value.hasConflict to viewModel.buffer.text.toString()
         )
     }
 
@@ -171,10 +156,7 @@ class EditorViewModelTest : EditorViewModelTestBase() {
             actual = Triple(
                 failed,
                 viewModel.state.value.loadError,
-                viewModel
-                    .buffer
-                    .text
-                    .toString()
+                viewModel.buffer.text.toString()
             )
         )
     }
@@ -192,10 +174,7 @@ class EditorViewModelTest : EditorViewModelTestBase() {
                 expected = Triple(NotesError.Unreadable(path = WELCOME.value), "", false),
                 actual = Triple(
                     viewModel.state.value.loadError,
-                    viewModel
-                        .buffer
-                        .text
-                        .toString(),
+                    viewModel.buffer.text.toString(),
                     viewModel.state.value.isEditable
                 )
             )
@@ -232,14 +211,9 @@ class EditorViewModelTest : EditorViewModelTestBase() {
     fun `a focus request for the open note gives its text the keyboard at once`() = runEditorTest {
         val effects = collectEffects()
         open(path = AREPAS)
-
         viewModel.onIntent(intent = EditorIntent.OnFocusRequest())
         runCurrent()
-
-        assertEquals(
-            expected = listOf<EditorEffect>(EditorEffect.FocusText),
-            actual = effects
-        )
+        assertEquals(expected = listOf<EditorEffect>(EditorEffect.FocusText), actual = effects)
     }
 
     @Test
@@ -265,15 +239,10 @@ class EditorViewModelTest : EditorViewModelTestBase() {
     fun `a focus request is dropped when another note opens instead`() = runEditorTest {
         val effects = collectEffects()
         open(path = AREPAS)
-
         viewModel.onIntent(intent = EditorIntent.OnFocusRequest(path = WELCOME))
         runCurrent()
         open(path = RelativePath(value = "Other.md"))
         open(path = WELCOME)
-
-        assertEquals(
-            expected = emptyList<EditorEffect>(),
-            actual = effects
-        )
+        assertEquals(expected = emptyList<EditorEffect>(), actual = effects)
     }
 }

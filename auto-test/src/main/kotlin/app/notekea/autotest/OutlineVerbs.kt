@@ -38,19 +38,12 @@ fun CaseScope.expectNotInOutline(heading: String) {
 
 private fun CaseScope.shown(heading: String): Boolean {
     val nodes = ui.onAllNodes(matcher = inOutline(heading = heading))
-
     return (0 until nodes.fetchSemanticsNodes().size).any { nodes[it].isShown() }
 }
 
-private fun CaseScope.awaitOutline(
-    failure: String,
-    condition: () -> Boolean
-) {
+private fun CaseScope.awaitOutline(failure: String, condition: () -> Boolean) {
     try {
-        ui.waitUntil(
-            timeoutMillis = WAIT_MILLIS,
-            condition = condition
-        )
+        ui.waitUntil(timeoutMillis = WAIT_MILLIS, condition = condition)
     } catch (exception: ComposeTimeoutException) {
         throw CaseFailure(message = failure).apply { initCause(exception) }
     }

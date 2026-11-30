@@ -67,37 +67,20 @@ val jvmCoreNotesModule = module {
     }
 
     single<NoteFileOperations> {
-        OkioNoteFileOperations(
-            fileSystem = FileSystem.SYSTEM,
-            dispatchers = get()
-        )
+        OkioNoteFileOperations(fileSystem = FileSystem.SYSTEM, dispatchers = get())
     }
 
     single<AttachmentStore> {
-        OkioAttachmentStore(
-            fileSystem = FileSystem.SYSTEM,
-            dispatchers = get()
-        )
+        OkioAttachmentStore(fileSystem = FileSystem.SYSTEM, dispatchers = get())
     }
 
     single<VaultSettingsWriter> {
-        ObsidianVaultSettingsWriter(
-            fileSystem = FileSystem.SYSTEM,
-            dispatchers = get()
-        )
+        ObsidianVaultSettingsWriter(fileSystem = FileSystem.SYSTEM, dispatchers = get())
     }
 
     single<VaultSettingsReader> {
-        ObsidianVaultSettingsReader(
-            fileSystem = FileSystem.SYSTEM,
-            dispatchers = get()
-        )
+        ObsidianVaultSettingsReader(fileSystem = FileSystem.SYSTEM, dispatchers = get())
     }
 
-    single<NoteScanner> {
-        OkioNoteScanner(
-            fileSystem = FileSystem.SYSTEM,
-            dispatchers = get()
-        )
-    }
+    single<NoteScanner> { OkioNoteScanner(fileSystem = FileSystem.SYSTEM, dispatchers = get()) }
 }

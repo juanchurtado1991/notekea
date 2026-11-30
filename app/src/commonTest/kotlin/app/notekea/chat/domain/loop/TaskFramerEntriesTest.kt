@@ -11,19 +11,12 @@ import kotlin.test.assertEquals
 class TaskFramerEntriesTest {
     private val engine = FakeLlmEngine()
 
-    private val framer = TaskFramer(
-        llmEngine = engine,
-        modelJson = GhostModelJson()
-    )
+    private val framer = TaskFramer(llmEngine = engine, modelJson = GhostModelJson())
 
     private fun candidate(
         path: String,
         entries: List<String>
-    ) = FrameCandidates.Candidate(
-        path = RelativePath(value = path),
-        gist = "",
-        entries = entries
-    )
+    ) = FrameCandidates.Candidate(path = RelativePath(value = path), gist = "", entries = entries)
 
     // Each question's reply, by the prompt that asks it.
     private suspend fun frameOf(
@@ -65,10 +58,7 @@ class TaskFramerEntriesTest {
                 )
             )
 
-            assertEquals(
-                expected = citas.entries,
-                actual = frame?.openEntries
-            )
+            assertEquals(expected = citas.entries, actual = frame?.openEntries)
         }
 
     // The 12B's blind pool, seed 10, 2026-11-29: "change the GP appointment" was open between every dated record, as
@@ -118,10 +108,7 @@ class TaskFramerEntriesTest {
             )
         )
 
-        assertEquals(
-            expected = pickups.entries,
-            actual = frame?.openEntries
-        )
+        assertEquals(expected = pickups.entries, actual = frame?.openEntries)
     }
 
     // The 12B's blind pool, seed 11, 2026-11-29: once the unmarked records were all left open, "move my call with

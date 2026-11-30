@@ -8,10 +8,7 @@ import app.notekea.chat.domain.tool.work.AskUserTool
  * is nothing to choose, so it is held back once and the model told which note they both are.
  */
 internal object SameNoteQuestion {
-    fun heldOf(
-        call: ToolCall,
-        state: TurnState
-    ): String? {
+    fun heldOf(call: ToolCall, state: TurnState): String? {
         if (call.name != AskUserTool.NAME) return null
 
         val options = AskUserTool.optionsOf(call = call)
@@ -21,10 +18,7 @@ internal object SameNoteQuestion {
         val isOneNote = notes.all { it != null } && notes.distinct().size == 1
         if (!isOneNote) return null
 
-        val path = notes
-            .first()
-            ?.value
-            .orEmpty()
+        val path = notes.first()?.value.orEmpty()
 
         val held =
             "(Not asked: ${options.joinToString(separator = " and ")} are the same note, $path, so " +

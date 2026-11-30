@@ -67,24 +67,11 @@ internal fun QueryBar(
 
             Spacer(modifier = Modifier.weight(weight = 1f))
 
-            SortMenu(
-                query = state.query,
-                catalog = state.catalog,
-                onIntent = onIntent
-            )
+            SortMenu(query = state.query, catalog = state.catalog, onIntent = onIntent)
 
-            ColumnsMenu(
-                query = state.query,
-                catalog = state.catalog,
-                onIntent = onIntent
-            )
+            ColumnsMenu(query = state.query, catalog = state.catalog, onIntent = onIntent)
 
-            saveTarget?.let {
-                SaveButton(
-                    note = it,
-                    onIntent = onIntent
-                )
-            }
+            saveTarget?.let { SaveButton(note = it, onIntent = onIntent) }
         }
 
         QueryRules(
@@ -99,10 +86,7 @@ internal fun QueryBar(
 
 /** What the rules below do or, with none, Add filter. */
 @Composable
-private fun RulesTitle(
-    hasRules: Boolean,
-    onAdd: () -> Unit
-) {
+private fun RulesTitle(hasRules: Boolean, onAdd: () -> Unit) {
     if (hasRules) {
         Text(
             text = stringResource(resource = Res.string.query_matching),
@@ -120,10 +104,7 @@ private fun RulesTitle(
 }
 
 @Composable
-private fun SaveButton(
-    note: RelativePath,
-    onIntent: (QueryIntent) -> Unit
-) {
+private fun SaveButton(note: RelativePath, onIntent: (QueryIntent) -> Unit) {
     NotekeaToolButton(
         icon = NotekeaIcons.QuerySave,
         text = stringResource(resource = Res.string.query_save_in, note.nameWithoutExtension),
@@ -133,11 +114,7 @@ private fun SaveButton(
 }
 
 @Composable
-private fun SortMenu(
-    query: VaultQuery,
-    catalog: QueryCatalog,
-    onIntent: (QueryIntent) -> Unit
-) {
+private fun SortMenu(query: VaultQuery, catalog: QueryCatalog, onIntent: (QueryIntent) -> Unit) {
     val sort = query.sort
 
     val choose = { chosen: QuerySort? -> onIntent(QueryIntent.OnSortChange(sort = chosen)) }
@@ -186,11 +163,7 @@ private fun SortMenu(
 }
 
 @Composable
-private fun ColumnsMenu(
-    query: VaultQuery,
-    catalog: QueryCatalog,
-    onIntent: (QueryIntent) -> Unit
-) {
+private fun ColumnsMenu(query: VaultQuery, catalog: QueryCatalog, onIntent: (QueryIntent) -> Unit) {
     val shown = query.shownColumns
 
     NotekeaToolMenu(

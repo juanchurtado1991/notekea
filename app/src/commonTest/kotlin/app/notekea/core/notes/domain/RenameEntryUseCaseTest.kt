@@ -18,11 +18,7 @@ class RenameEntryUseCaseTest {
     fun `a note is renamed without typing its extension, and a typed one is not doubled`() =
         runTest {
             val outcomes = listOf("  Arepas reina ", "Arepas reina.MD").map {
-                renameEntry(
-                    vaultPath = VAULT,
-                    path = AREPAS,
-                    newName = it
-                )
+                renameEntry(vaultPath = VAULT, path = AREPAS, newName = it)
             }
 
             assertEquals(
@@ -55,11 +51,7 @@ class RenameEntryUseCaseTest {
                 Outcome.Failure(error = NotesError.InvalidName)
             ),
             actual = listOf(fits, fits + "a").map {
-                renameEntry(
-                    vaultPath = VAULT,
-                    path = AREPAS,
-                    newName = it
-                )
+                renameEntry(vaultPath = VAULT, path = AREPAS, newName = it)
             }
         )
     }
@@ -67,11 +59,7 @@ class RenameEntryUseCaseTest {
     @Test
     fun `invalid and hidden names are refused without touching the disk`() = runTest {
         val outcomes = listOf("", "  .md", "a/b", "Arepas: reina", ".secret").map {
-            renameEntry(
-                vaultPath = VAULT,
-                path = AREPAS,
-                newName = it
-            )
+            renameEntry(vaultPath = VAULT, path = AREPAS, newName = it)
         }
 
         assertEquals(
@@ -80,27 +68,16 @@ class RenameEntryUseCaseTest {
             actual = outcomes
         )
 
-        assertEquals(
-            expected = emptyList(),
-            actual = operations.moves
-        )
+        assertEquals(expected = emptyList(), actual = operations.moves)
     }
 
     @Test
     fun `keeping the same name changes nothing and a move failure is returned`() = runTest {
-        val unchanged = renameEntry(
-            vaultPath = VAULT,
-            path = AREPAS,
-            newName = "Arepas"
-        )
+        val unchanged = renameEntry(vaultPath = VAULT, path = AREPAS, newName = "Arepas")
 
         operations.failure = NotesError.NameTaken(name = "Pasta e fagioli.md")
 
-        val taken = renameEntry(
-            vaultPath = VAULT,
-            path = AREPAS,
-            newName = "Pasta e fagioli"
-        )
+        val taken = renameEntry(vaultPath = VAULT, path = AREPAS, newName = "Pasta e fagioli")
 
         assertEquals(
             expected = listOf(
@@ -110,10 +87,7 @@ class RenameEntryUseCaseTest {
             actual = listOf(unchanged, taken)
         )
 
-        assertEquals(
-            expected = emptyList(),
-            actual = operations.moves
-        )
+        assertEquals(expected = emptyList(), actual = operations.moves)
     }
 
     companion object {

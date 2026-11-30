@@ -49,10 +49,7 @@ class EditorTagClickTest {
                     Thread.sleep(PARSE_PAUSE_MILLIS)
                 }
 
-                scene.sendPointerEvent(
-                    eventType = PointerEventType.Press,
-                    position = TAG_POSITION
-                )
+                scene.sendPointerEvent(eventType = PointerEventType.Press, position = TAG_POSITION)
 
                 scene.sendPointerEvent(
                     eventType = PointerEventType.Release,
@@ -78,9 +75,6 @@ class EditorTagClickTest {
         private const val PARSE_PAUSE_MILLIS = 30L
         private const val WINDOW_HEIGHT = 500
         private const val WINDOW_WIDTH = 900
-        private val TAG_POSITION = Offset(
-            x = 225f,
-            y = 353f
-        )
+        private val TAG_POSITION = Offset(x = 225f, y = 353f)
     }
 }

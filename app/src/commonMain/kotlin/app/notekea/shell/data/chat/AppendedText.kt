@@ -13,25 +13,17 @@ internal object AppendedText {
     private val LINE_END = Regex(pattern = "\\r?\\n")
     private val LIST_ITEM = Regex(pattern = "^\\s*(?:>\\s*)*(?:[-*+]|\\d+[.)])\\s")
 
-    fun of(
-        before: String,
-        added: String
-    ): String {
+    fun of(before: String, added: String): String {
         // A line feed alone in a CRLF note left its tasks unable to be ticked.
         val end = if ("\r\n" in before) "\r\n" else "\n"
 
-        val text = added.trim().replace(
-            regex = LINE_END,
-            replacement = end
-        )
+        val text = added.trim().replace(regex = LINE_END, replacement = end)
 
         if (before.isBlank()) return text + end
 
         val kept = before.trimEnd()
 
-        val last = kept
-            .lines()
-            .last()
+        val last = kept.lines().last()
 
         val fence = openFenceOf(text = kept)
 

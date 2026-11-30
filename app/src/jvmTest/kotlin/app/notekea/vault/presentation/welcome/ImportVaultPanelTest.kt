@@ -85,20 +85,11 @@ class ImportVaultPanelTest {
             }
         }
 
-        val token = onNodeWithText(text = "Token")
-            .fetchSemanticsNode()
-            .boundsInRoot
-            .top
+        val token = onNodeWithText(text = "Token").fetchSemanticsNode().boundsInRoot.top
 
-        val name = onNodeWithText(text = "Folder name")
-            .fetchSemanticsNode()
-            .boundsInRoot
-            .top
+        val name = onNodeWithText(text = "Folder name").fetchSemanticsNode().boundsInRoot.top
 
-        val problem = onNodeWithText(
-            text = "refused the token",
-            substring = true
-        )
+        val problem = onNodeWithText(text = "refused the token", substring = true)
             .fetchSemanticsNode()
             .boundsInRoot
             .top

@@ -8,13 +8,7 @@ import androidx.compose.ui.Modifier
 // The Android target only renders the previews, which need no scrollbar.
 
 @Composable
-actual fun NotekeaScrollbar(
-    state: ScrollState,
-    modifier: Modifier
-) = Unit
+actual fun NotekeaScrollbar(state: ScrollState, modifier: Modifier) = Unit
 
 @Composable
-actual fun NotekeaLazyScrollbar(
-    state: LazyListState,
-    modifier: Modifier
-) = Unit
+actual fun NotekeaLazyScrollbar(state: LazyListState, modifier: Modifier) = Unit

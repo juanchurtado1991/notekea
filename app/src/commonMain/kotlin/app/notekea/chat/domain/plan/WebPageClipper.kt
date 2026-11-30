@@ -10,10 +10,7 @@ interface WebPageClipper {
     suspend fun clip(url: String): Outcome<NoteDraft, PageProblem>
 
     /** How many pages the page links under its path ([SectionAsked.prefix]); none when it links none. */
-    suspend fun sectionOf(
-        url: String,
-        language: String? = null
-    ): Outcome<SectionAsked, PageProblem>
+    suspend fun sectionOf(url: String, language: String? = null): Outcome<SectionAsked, PageProblem>
 
     /**
      * The pages [depth] levels of links give, counted before any is clipped ([SectionAsked.isCounted]), [onProgress]

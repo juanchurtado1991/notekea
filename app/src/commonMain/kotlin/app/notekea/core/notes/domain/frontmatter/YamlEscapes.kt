@@ -41,35 +41,31 @@ internal object YamlEscapes {
     )
 
     /** Whether [text] holds a line break or another character only an escape can write. */
-    fun needsEscapes(text: String): Boolean = text.any {
-        it < FIRST_PRINTABLE
-    }
+    fun needsEscapes(text: String): Boolean = text.any { it < FIRST_PRINTABLE }
 
     /** [text], the inside of a double-quoted YAML text, with its escapes undone; an unknown one stays as written. */
-    fun decoded(text: String): String = ESCAPE
-        .replace(input = text) { match ->
-            val named = match.groupValues[4].firstOrNull()
+    fun decoded(text: String): String = ESCAPE.replace(input = text) { match ->
+        val named = match.groupValues[4].firstOrNull()
 
-            if (named != null) {
-                READ[named] ?: match.value
-            } else {
-                val digits = match
-                    .groupValues
-                    .subList(
-                        fromIndex = 1,
-                        toIndex = 4
-                    )
-                    .first { it.isNotEmpty() }
+        if (named != null) {
+            READ[named] ?: match.value
+        } else {
+            val digits = match
+                .groupValues
+                .subList(fromIndex = 1, toIndex = 4)
+                .first { it.isNotEmpty() }
 
-                digits.toIntOrNull(radix = HEX_RADIX)?.let { textOf(codePoint = it) } ?: match.value
-            }
+            digits.toIntOrNull(radix = HEX_RADIX)?.let { textOf(codePoint = it) } ?: match.value
         }
+    }
 
     /** [text] as the inside of a double-quoted YAML text. */
     fun encoded(text: String): String = buildString {
         text.forEach { char ->
             when {
-                char in WRITTEN -> append(WRITTEN[char])
+                char in WRITTEN -> {
+                    append(WRITTEN[char])
+                }
 
                 char < FIRST_PRINTABLE -> {
                     append(HEX_ESCAPE)
@@ -78,23 +74,26 @@ internal object YamlEscapes {
                         char
                             .code
                             .toString(radix = HEX_RADIX)
-                            .padStart(
-                                length = HEX_ESCAPE_DIGITS,
-                                padChar = ZERO
-                            )
+                            .padStart(length = HEX_ESCAPE_DIGITS, padChar = ZERO)
                     )
                 }
 
-                else -> append(char)
+                else -> {
+                    append(char)
+                }
             }
         }
     }
 
     /** The character of [codePoint], two for one outside the first plane; null past the last. */
     private fun textOf(codePoint: Int): String? = when {
-        codePoint !in 0..LAST_CODE_POINT -> null
+        codePoint !in 0..LAST_CODE_POINT -> {
+            null
+        }
 
-        codePoint < FIRST_SUPPLEMENTARY -> Char(code = codePoint).toString()
+        codePoint < FIRST_SUPPLEMENTARY -> {
+            Char(code = codePoint).toString()
+        }
 
         else -> {
             val offset = codePoint - FIRST_SUPPLEMENTARY

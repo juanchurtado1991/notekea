@@ -25,13 +25,7 @@ class SqliteDatabaseFactoryTest {
         SqliteDatabaseFactory(appDataDirectory = appData.toString())
             .create()
             .noteCacheQueries
-            .upsertNote(
-                vault = VAULT,
-                path = NOTE,
-                size = null,
-                modified_at = null,
-                title = TITLE
-            )
+            .upsertNote(vault = VAULT, path = NOTE, size = null, modified_at = null, title = TITLE)
 
         val reopened = SqliteDatabaseFactory(appDataDirectory = appData.toString()).create()
 
@@ -63,12 +57,7 @@ class SqliteDatabaseFactoryTest {
             appDataDirectory = appData.toString()
         ).create().noteCacheQueries
 
-        queries.insertTextTag(
-            vault = VAULT,
-            path = NOTE,
-            position = 0,
-            tag = TITLE
-        )
+        queries.insertTextTag(vault = VAULT, path = NOTE, position = 0, tag = TITLE)
 
         assertEquals(
             expected = emptyList<String>() to listOf(TITLE),
@@ -127,10 +116,7 @@ class SqliteDatabaseFactoryTest {
 
         assertEquals(
             expected = emptyList(),
-            actual = database
-                .noteCacheQueries
-                .selectNotes(vault = VAULT)
-                .executeAsList()
+            actual = database.noteCacheQueries.selectNotes(vault = VAULT).executeAsList()
         )
     }
 

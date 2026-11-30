@@ -20,29 +20,26 @@ class ClipSectionUseCase(private val clipWebPage: ClipWebPageUseCase) {
 
         (listOf(url) + links.urls).forEachIndexed { index, page ->
             emit(
-                value = SectionStep.Clipping(
-                    done = index,
-                    total = total,
-                    url = page
-                )
+                value = SectionStep.Clipping(done = index, total = total, url = page)
             )
 
             var last: ClipStep = ClipStep.Fetching
 
-            clipWebPage(
-                url = page,
-                withNotes = withNotes
-            ).collect { last = it }
+            clipWebPage(url = page, withNotes = withNotes).collect { last = it }
 
             when (val step = last) {
-                is ClipStep.Done -> clips += step.clip
+                is ClipStep.Done -> {
+                    clips += step.clip
+                }
 
                 is ClipStep.Failed -> {
                     if (index == 0) return@flow emit(SectionStep.Failed(step.error))
                     skipped += page
                 }
 
-                else -> skipped += page
+                else -> {
+                    skipped += page
+                }
             }
         }
 

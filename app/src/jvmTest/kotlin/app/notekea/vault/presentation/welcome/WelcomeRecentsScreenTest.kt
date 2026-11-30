@@ -24,25 +24,18 @@ class WelcomeRecentsScreenTest {
         val intents = mutableListOf<WelcomeIntent>()
 
         val vaults = (1..RECENTS).map { index ->
-            WelcomePreviewData
-                .recentVaults
-                .first()
-                .let {
-                    it.copy(
-                        vault = Vault(
-                            path = PATH + index,
-                            name = NAME + index
-                        )
+            WelcomePreviewData.recentVaults.first().let {
+                it.copy(
+                    vault = Vault(
+                        path = PATH + index,
+                        name = NAME + index
                     )
-                }
+                )
+            }
         }
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     WelcomeContent(
                         state = WelcomePreviewData.state().copy(recentVaults = vaults),
@@ -53,28 +46,17 @@ class WelcomeRecentsScreenTest {
             }.use { scene ->
                 clock.settle(scene = scene)
 
-                listOf(FIFTH_ROW, BELOW_CARD).forEach {
-                    click(
-                        scene = scene,
-                        position = it
-                    )
-                }
+                listOf(FIFTH_ROW, BELOW_CARD).forEach { click(scene = scene, position = it) }
 
                 scene.sendPointerEvent(
                     eventType = PointerEventType.Scroll,
                     position = FIFTH_ROW,
-                    scrollDelta = Offset(
-                        x = 0f,
-                        y = SCROLL_TICKS
-                    )
+                    scrollDelta = Offset(x = 0f, y = SCROLL_TICKS)
                 )
 
                 clock.settle(scene = scene)
 
-                click(
-                    scene = scene,
-                    position = FIFTH_ROW
-                )
+                click(scene = scene, position = FIFTH_ROW)
             }
         }
 
@@ -84,25 +66,10 @@ class WelcomeRecentsScreenTest {
         )
     }
 
-    private fun click(
-        scene: ImageComposeScene,
-        position: Offset
-    ) {
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Move,
-            position = position
-        )
-
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Press,
-            position = position
-        )
-
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Release,
-            position = position
-        )
-
+    private fun click(scene: ImageComposeScene, position: Offset) {
+        scene.sendPointerEvent(eventType = PointerEventType.Move, position = position)
+        scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
+        scene.sendPointerEvent(eventType = PointerEventType.Release, position = position)
         clock.settle(scene = scene)
     }
 
@@ -115,13 +82,7 @@ class WelcomeRecentsScreenTest {
         // Far more than the list holds: a wheel tick scrolls a different distance on each system (CI runs all three).
         private const val SCROLL_TICKS = 100f
         private const val WIDTH = 1300
-        private val BELOW_CARD = Offset(
-            x = 900f,
-            y = 560f
-        )
-        private val FIFTH_ROW = Offset(
-            x = 900f,
-            y = 495f
-        )
+        private val BELOW_CARD = Offset(x = 900f, y = 560f)
+        private val FIFTH_ROW = Offset(x = 900f, y = 495f)
     }
 }

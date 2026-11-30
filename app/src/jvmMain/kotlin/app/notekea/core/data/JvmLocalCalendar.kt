@@ -15,10 +15,7 @@ class JvmLocalCalendar(
     private val zone: () -> ZoneId = { ZoneId.systemDefault() }
 ) : LocalCalendar {
     override fun momentOf(instant: Instant): LocalMoment {
-        val local = instant
-            .toJavaInstant()
-            .atZone(zone())
-            .toLocalDateTime()
+        val local = instant.toJavaInstant().atZone(zone()).toLocalDateTime()
 
         return LocalMoment(
             date = CalendarDate(

@@ -79,10 +79,7 @@ class ChatRunnerFixture {
             runQuery = RunQueryUseCase(),
             queryYaml = QueryYaml(),
             listTasks = ListTasksUseCase(),
-            setTaskDone = SetTaskDoneUseCase(
-                noteContentStore = store,
-                applyLinkUpdates = apply
-            ),
+            setTaskDone = SetTaskDoneUseCase(noteContentStore = store, applyLinkUpdates = apply),
             setPropertyUseCase = SetPropertyUseCase(
                 noteContentStore = store,
                 applyLinkUpdates = apply

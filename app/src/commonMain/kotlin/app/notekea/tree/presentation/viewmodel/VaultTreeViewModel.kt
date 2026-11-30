@@ -47,10 +47,7 @@ class VaultTreeViewModel(
     days: DailyNoteTools,
     bookmarkStore: BookmarkStore
 ) : BaseViewModel<VaultTreeState, VaultTreeIntent, VaultTreeEffect>(
-    initialState = VaultTreeState(
-        vaultPath = vaultPath,
-        platformConventions = platformConventions
-    )
+    initialState = VaultTreeState(vaultPath = vaultPath, platformConventions = platformConventions)
 ) {
     private val host = object :
         TreeHost,
@@ -70,30 +67,15 @@ class VaultTreeViewModel(
         vaultPath = vaultPath,
         bookmarkStore = bookmarkStore
     )
-    private val dailyNotes = TreeDays(
-        host = host,
-        vaultPath = vaultPath,
-        days = days
-    )
-    private val templates = TreeTemplates(
-        host = host,
-        vaultPath = vaultPath,
-        newNotes = newNotes
-    )
+    private val dailyNotes = TreeDays(host = host, vaultPath = vaultPath, days = days)
+    private val templates = TreeTemplates(host = host, vaultPath = vaultPath, newNotes = newNotes)
     private val renaming =
         TreeRenaming(host, vaultPath, renameEntry, updateLinksAfterRename, bookmarks, templates)
 
     init {
         launchGuarded(onError = ::showUnexpectedError) {
             val preferences = treePreferencesStore.read(vaultPath = vaultPath)
-
-            updateTree {
-                restorePreferences(
-                    state = it,
-                    preferences = preferences
-                )
-            }
-
+            updateTree { restorePreferences(state = it, preferences = preferences) }
             dailyNotes.loadSettings()
             templates.loadSettings()
             bookmarks.load()
@@ -103,117 +85,183 @@ class VaultTreeViewModel(
 
     override fun handleIntent(intent: VaultTreeIntent) {
         when (intent) {
-            is VaultTreeIntent.OnChevronClick -> updateTree {
-                reduceToggleFolder(
-                    state = it,
-                    folder = intent.path
-                )
+            is VaultTreeIntent.OnChevronClick -> {
+                updateTree { reduceToggleFolder(state = it, folder = intent.path) }
             }
 
-            VaultTreeIntent.OnCollapseSelected -> updateTree(transform = ::reduceCollapseSelected)
-
-            VaultTreeIntent.OnDeleteCancel -> reduce { it.copy(pendingDelete = null) }
-
-            VaultTreeIntent.OnDeleteConfirm -> delete()
-
-            is VaultTreeIntent.OnEntryRenamed -> renaming.onRenamedElsewhere(intent = intent)
-
-            is VaultTreeIntent.OnDeleteRequest -> reduce {
-                it.copy(
-                    pendingDelete =
-                    intent.path ?: it.selectedPath
-                )
+            VaultTreeIntent.OnCollapseSelected -> {
+                updateTree(transform = ::reduceCollapseSelected)
             }
 
-            VaultTreeIntent.OnErrorDismiss -> reduce {
-                it.copy(
-                    actionError = null,
-                    hasUnexpectedError = false
-                )
+            VaultTreeIntent.OnDeleteCancel -> {
+                reduce { it.copy(pendingDelete = null) }
             }
 
-            VaultTreeIntent.OnExpandSelected -> updateTree(transform = ::reduceExpandSelected)
+            VaultTreeIntent.OnDeleteConfirm -> {
+                delete()
+            }
 
-            VaultTreeIntent.OnExpandAll -> updateTree { it.copy(expandedFolders = it.tree.folders) }
+            is VaultTreeIntent.OnEntryRenamed -> {
+                renaming.onRenamedElsewhere(intent = intent)
+            }
 
-            VaultTreeIntent.OnCollapseAll -> updateTree { it.copy(expandedFolders = emptySet()) }
+            is VaultTreeIntent.OnDeleteRequest -> {
+                reduce {
+                    it.copy(
+                        pendingDelete =
+                        intent.path ?: it.selectedPath
+                    )
+                }
+            }
 
-            is VaultTreeIntent.OnFollowLink -> follow(intent = intent)
+            VaultTreeIntent.OnErrorDismiss -> {
+                reduce { it.copy(actionError = null, hasUnexpectedError = false) }
+            }
 
-            is VaultTreeIntent.OnNewFolderClick -> create(
-                baseName = intent.baseName,
-                isFolder = true
-            )
+            VaultTreeIntent.OnExpandSelected -> {
+                updateTree(transform = ::reduceExpandSelected)
+            }
 
-            is VaultTreeIntent.OnMoveInto ->
+            VaultTreeIntent.OnExpandAll -> {
+                updateTree { it.copy(expandedFolders = it.tree.folders) }
+            }
+
+            VaultTreeIntent.OnCollapseAll -> {
+                updateTree { it.copy(expandedFolders = emptySet()) }
+            }
+
+            is VaultTreeIntent.OnFollowLink -> {
+                follow(intent = intent)
+            }
+
+            is VaultTreeIntent.OnNewFolderClick -> {
+                create(baseName = intent.baseName, isFolder = true)
+            }
+
+            is VaultTreeIntent.OnMoveInto -> {
                 renaming.moveInto(intent.path, intent.folder, newNotes.moveEntry)
-
-            is VaultTreeIntent.OnDuplicate -> duplicate(intent = intent)
-
-            is VaultTreeIntent.OnNewNoteClick -> create(
-                baseName = intent.baseName,
-                isFolder = false
-            )
-
-            VaultTreeIntent.OnNewNoteFromTemplateClick -> templates.choose()
-
-            is VaultTreeIntent.OnNoteFromTemplate -> templates.create(intent = intent)
-
-            VaultTreeIntent.OnNoticeDismiss -> reduce { it.copy(notice = null) }
-
-            VaultTreeIntent.OnUnexpectedError, is VaultTreeIntent.OnUnsavedKept -> tellFromOutside(
-                intent = intent
-            )
-
-            VaultTreeIntent.OnRenameCancel -> renaming.cancel()
-
-            VaultTreeIntent.OnRenameConfirm -> renaming.confirm()
-
-            is VaultTreeIntent.OnRenameRequest -> renaming.start(path = intent.path)
-
-            is VaultTreeIntent.OnRenameTextChange -> renaming.changeText(text = intent.text)
-
-            VaultTreeIntent.OnRetryClick -> retry()
-
-            is VaultTreeIntent.OnRevealRequest -> files.showInFileManager(path = intent.path)
-
-            is VaultTreeIntent.OnRevealNote -> reveal(path = intent.path)
-
-            is VaultTreeIntent.OnRevealInTree -> revealInTree(path = intent.path)
-
-            is VaultTreeIntent.OnRowClick -> clickRow(
-                path = intent.path,
-                inBackground = intent.inBackground
-            )
-
-            VaultTreeIntent.OnOpenSelected -> openSelected()
-
-            is VaultTreeIntent.OnRowSelect -> reduce { it.copy(selectedPath = intent.path) }
-
-            VaultTreeIntent.OnSelectionClear -> reduce { it.copy(selectedPath = null) }
-
-            VaultTreeIntent.OnSelectNext, VaultTreeIntent.OnSelectPrevious -> moveSelection(
-                intent = intent
-            )
-
-            is VaultTreeIntent.OnSidebarResize -> resizeSidebar(widthDp = intent.widthDp)
-
-            VaultTreeIntent.OnSidebarToggle -> updateTree {
-                it.copy(isSidebarCollapsed = !it.isSidebarCollapsed)
             }
 
-            is VaultTreeIntent.OnSortChange -> updateTree { it.copy(sort = intent.sort) }
+            is VaultTreeIntent.OnDuplicate -> {
+                duplicate(intent = intent)
+            }
 
-            is VaultTreeIntent.OnFileOpen -> files.openWithApp(path = intent.path)
+            is VaultTreeIntent.OnNewNoteClick -> {
+                create(baseName = intent.baseName, isFolder = false)
+            }
 
-            is BookmarkIntent -> bookmarks.onIntent(intent = intent)
+            VaultTreeIntent.OnNewNoteFromTemplateClick -> {
+                templates.choose()
+            }
 
-            VaultTreeIntent.OnTodayClick, is VaultTreeIntent.OnDayStep -> dailyNotes.onIntent(
-                intent = intent
-            )
+            is VaultTreeIntent.OnNoteFromTemplate -> {
+                templates.create(intent = intent)
+            }
+
+            VaultTreeIntent.OnNoticeDismiss -> {
+                reduce { it.copy(notice = null) }
+            }
+
+            VaultTreeIntent.OnUnexpectedError, is VaultTreeIntent.OnUnsavedKept -> {
+                tellFromOutside(
+                    intent = intent
+                )
+            }
+
+            else -> {
+                handleRenameAndSelection(intent = intent)
+            }
         }
 
         dailyNotes.update()
+    }
+
+    // The intents of renaming, revealing, selecting, the sidebar, bookmarks and daily notes: the rest of
+    // [handleIntent].
+    private fun handleRenameAndSelection(intent: VaultTreeIntent) {
+        when (intent) {
+            VaultTreeIntent.OnRenameCancel -> {
+                renaming.cancel()
+            }
+
+            VaultTreeIntent.OnRenameConfirm -> {
+                renaming.confirm()
+            }
+
+            is VaultTreeIntent.OnRenameRequest -> {
+                renaming.start(path = intent.path)
+            }
+
+            is VaultTreeIntent.OnRenameTextChange -> {
+                renaming.changeText(text = intent.text)
+            }
+
+            VaultTreeIntent.OnRetryClick -> {
+                retry()
+            }
+
+            is VaultTreeIntent.OnRevealRequest -> {
+                files.showInFileManager(path = intent.path)
+            }
+
+            is VaultTreeIntent.OnRevealNote -> {
+                reveal(path = intent.path)
+            }
+
+            is VaultTreeIntent.OnRevealInTree -> {
+                revealInTree(path = intent.path)
+            }
+
+            is VaultTreeIntent.OnRowClick -> {
+                clickRow(path = intent.path, inBackground = intent.inBackground)
+            }
+
+            VaultTreeIntent.OnOpenSelected -> {
+                openSelected()
+            }
+
+            is VaultTreeIntent.OnRowSelect -> {
+                reduce { it.copy(selectedPath = intent.path) }
+            }
+
+            VaultTreeIntent.OnSelectionClear -> {
+                reduce { it.copy(selectedPath = null) }
+            }
+
+            VaultTreeIntent.OnSelectNext, VaultTreeIntent.OnSelectPrevious -> {
+                moveSelection(
+                    intent = intent
+                )
+            }
+
+            is VaultTreeIntent.OnSidebarResize -> {
+                resizeSidebar(widthDp = intent.widthDp)
+            }
+
+            VaultTreeIntent.OnSidebarToggle -> {
+                updateTree { it.copy(isSidebarCollapsed = !it.isSidebarCollapsed) }
+            }
+
+            is VaultTreeIntent.OnSortChange -> {
+                updateTree { it.copy(sort = intent.sort) }
+            }
+
+            is VaultTreeIntent.OnFileOpen -> {
+                files.openWithApp(path = intent.path)
+            }
+
+            is BookmarkIntent -> {
+                bookmarks.onIntent(intent = intent)
+            }
+
+            VaultTreeIntent.OnTodayClick, is VaultTreeIntent.OnDayStep -> {
+                dailyNotes.onIntent(
+                    intent = intent
+                )
+            }
+
+            else -> {}
+        }
     }
 
     /** The editors and the tabs have no banner of their own: the sidebar's says what happened to them. */
@@ -229,70 +277,32 @@ class VaultTreeViewModel(
 
     private fun moveSelection(intent: VaultTreeIntent) {
         val step = if (intent == VaultTreeIntent.OnSelectNext) 1 else -1
-
-        reduce {
-            reduceSelectionMove(
-                state = it,
-                step = step
-            )
-        }
+        reduce { reduceSelectionMove(state = it, step = step) }
     }
 
     private fun openSelected() {
-        state
-            .value
-            .selectedPath
-            ?.let {
-                clickRow(
-                    path = it,
-                    inBackground = false
-                )
-            }
+        state.value.selectedPath?.let { clickRow(path = it, inBackground = false) }
     }
 
     /**
      * A note, file or folder clicked (or chosen with Enter) opens in a tab; a folder also opens or closes in the tree.
      */
-    private fun clickRow(
-        path: RelativePath,
-        inBackground: Boolean
-    ) {
-        updateTree {
-            reduceRowClick(
-                state = it,
-                path = path
-            )
-        }
-
-        open(
-            path = path,
-            inBackground = inBackground
-        )
+    private fun clickRow(path: RelativePath, inBackground: Boolean) {
+        updateTree { reduceRowClick(state = it, path = path) }
+        open(path = path, inBackground = inBackground)
     }
 
     /** An entry chosen outside the tree (the quick switcher) is selected with its folders open, and opened in a tab. */
     private fun reveal(path: RelativePath) {
-        updateTree {
-            reduceReveal(
-                state = it,
-                path = path
-            )
-        }
-
+        updateTree { reduceReveal(state = it, path = path) }
         open(path = path)
     }
 
     /** Asks the tabs to open [path]; [inBackground] keeps the current tab shown (`Mod+click`, middle click). */
-    private fun open(
-        path: RelativePath?,
-        inBackground: Boolean = false
-    ) {
+    private fun open(path: RelativePath?, inBackground: Boolean = false) {
         path?.let {
             emit(
-                effect = VaultTreeEffect.OpenEntry(
-                    path = it,
-                    inBackground = inBackground
-                )
+                effect = VaultTreeEffect.OpenEntry(path = it, inBackground = inBackground)
             )
         }
     }
@@ -302,22 +312,14 @@ class VaultTreeViewModel(
      * sidebar if it was hidden; a note chosen in the quick switcher goes to [reveal].
      */
     private fun revealInTree(path: RelativePath) {
-        updateTree {
-            reduceReveal(
-                state = it,
-                path = path
-            ).copy(isSidebarCollapsed = false)
-        }
+        updateTree { reduceReveal(state = it, path = path).copy(isSidebarCollapsed = false) }
     }
 
     /**
      * Creates a note or folder in the selected folder; a hidden sidebar opens first, so the new entry is seen where it
      * went, with its name ready to type.
      */
-    private fun create(
-        baseName: String,
-        isFolder: Boolean
-    ) {
+    private fun create(baseName: String, isFolder: Boolean) {
         if (state.value.isSidebarCollapsed) {
             updateTree { it.copy(isSidebarCollapsed = false) }
         }
@@ -326,26 +328,12 @@ class VaultTreeViewModel(
             val folder = targetFolder(state = state.value)
 
             val outcome = if (isFolder) {
-                createFolder(
-                    vaultPath = vaultPath,
-                    folder = folder,
-                    baseName = baseName
-                )
+                createFolder(vaultPath = vaultPath, folder = folder, baseName = baseName)
             } else {
-                newNotes.createNote(
-                    vaultPath = vaultPath,
-                    folder = folder,
-                    baseName = baseName
-                )
+                newNotes.createNote(vaultPath = vaultPath, folder = folder, baseName = baseName)
             }
 
-            updateTree {
-                reduceCreated(
-                    state = it,
-                    outcome = outcome,
-                    isFolder = isFolder
-                )
-            }
+            updateTree { reduceCreated(state = it, outcome = outcome, isFolder = isFolder) }
 
             if (!isFolder) open(path = outcome.valueOrNull())
         }
@@ -360,13 +348,7 @@ class VaultTreeViewModel(
             )
 
             // As a new note: it shows in the tree with its name ready to change.
-            updateTree {
-                reduceCreated(
-                    state = it,
-                    outcome = outcome,
-                    isFolder = false
-                )
-            }
+            updateTree { reduceCreated(state = it, outcome = outcome, isFolder = false) }
         }
     }
 
@@ -377,22 +359,12 @@ class VaultTreeViewModel(
         reduce { it.copy(pendingDelete = null) }
 
         launchGuarded(onError = ::showUnexpectedError) {
-            val outcome = trash.moveToTrash(
-                vaultPath = vaultPath,
-                path = path
-            )
+            val outcome = trash.moveToTrash(vaultPath = vaultPath, path = path)
 
-            updateTree {
-                reduceDeleted(
-                    state = it,
-                    path = path,
-                    outcome = outcome
-                )
-            }
+            updateTree { reduceDeleted(state = it, path = path, outcome = outcome) }
 
             if (outcome is Outcome.Success) {
                 bookmarks.change { it.deleted(path = path) }
-
                 emit(effect = VaultTreeEffect.EntryDeleted(path = path))
             }
         }
@@ -405,12 +377,7 @@ class VaultTreeViewModel(
         observeVaultTree(vaultPath = vaultPath).collect { outcome ->
             when (outcome) {
                 is Outcome.Failure -> {
-                    reduce {
-                        reduceLoadFailed(
-                            state = it,
-                            error = outcome.error
-                        )
-                    }
+                    reduce { reduceLoadFailed(state = it, error = outcome.error) }
                 }
 
                 is Outcome.Success -> {
@@ -445,12 +412,7 @@ class VaultTreeViewModel(
                 kind = intent.kind
             )
 
-            updateTree {
-                reduceFollowedLink(
-                    state = it,
-                    outcome = outcome
-                )
-            }
+            updateTree { reduceFollowedLink(state = it, outcome = outcome) }
 
             open(
                 path = outcome.valueOrNull()?.path,
@@ -480,13 +442,7 @@ class VaultTreeViewModel(
 
     private fun showUnexpectedError(throwable: Throwable) {
         logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
-
-        reduce {
-            it.copy(
-                isLoading = false,
-                hasUnexpectedError = true
-            )
-        }
+        reduce { it.copy(isLoading = false, hasUnexpectedError = true) }
     }
 
     /** Applies [transform], flattens the rows again and saves the expanded folders and sort if they changed. */
@@ -523,10 +479,7 @@ class VaultTreeViewModel(
 
         if (hasNewPreferences) {
             launchGuarded(onError = ::showUnexpectedError) {
-                treePreferencesStore.write(
-                    vaultPath = vaultPath,
-                    preferences = preferences
-                )
+                treePreferencesStore.write(vaultPath = vaultPath, preferences = preferences)
             }
         }
     }

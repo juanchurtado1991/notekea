@@ -90,22 +90,14 @@ class EditorOnDiskTest {
             viewModel.onIntent(intent = EditorIntent.OnOpen(path = RelativePath(value = NOTE)))
         }
 
-        awaitUntil {
-            viewModel
-                .buffer
-                .text
-                .isNotEmpty()
-        }
+        awaitUntil { viewModel.buffer.text.isNotEmpty() }
 
         runBlocking(context = main) {
             viewModel.buffer.edit { append(text = "Added line.\n") }
-
             Snapshot.sendApplyNotifications()
         }
 
-        awaitUntil {
-            viewModel.state.value.saveStatus == SaveStatus.SAVED
-        }
+        awaitUntil { viewModel.state.value.saveStatus == SaveStatus.SAVED }
 
         runBlocking(context = main) { viewModel.viewModelScope.cancel() }
 
@@ -126,9 +118,7 @@ class EditorOnDiskTest {
             viewModel.onIntent(intent = EditorIntent.OnOpen(path = RelativePath(value = NOTE)))
         }
 
-        awaitUntil {
-            viewModel.state.value.properties != FrontmatterContent.None
-        }
+        awaitUntil { viewModel.state.value.properties != FrontmatterContent.None }
 
         val key = (viewModel.state.value.properties as FrontmatterContent.Properties)
             .properties
@@ -168,31 +158,18 @@ class EditorOnDiskTest {
             viewModel.onIntent(intent = EditorIntent.OnOpen(path = RelativePath(value = NOTE)))
         }
 
-        awaitUntil {
-            viewModel
-                .state
-                .value
-                .outline
-                .isNotEmpty()
-        }
+        awaitUntil { viewModel.state.value.outline.isNotEmpty() }
 
-        val opened = viewModel
-            .state
-            .value
-            .outline
-            .map {
-                it.text to it.offset
-            }
+        val opened = viewModel.state.value.outline.map {
+            it.text to it.offset
+        }
 
         runBlocking(context = main) {
             viewModel.buffer.edit { append(text = "## Added heading\n") }
-
             Snapshot.sendApplyNotifications()
         }
 
-        awaitUntil {
-            viewModel.state.value.outline.size == 2
-        }
+        awaitUntil { viewModel.state.value.outline.size == 2 }
 
         runBlocking(context = main) { viewModel.viewModelScope.cancel() }
 
@@ -200,11 +177,7 @@ class EditorOnDiskTest {
             expected =
             listOf("Windows line endings" to 0) to
                 listOf("Windows line endings", "Added heading"),
-            actual = opened to viewModel
-                .state
-                .value
-                .outline
-                .map { it.text }
+            actual = opened to viewModel.state.value.outline.map { it.text }
         )
     }
 
@@ -220,12 +193,7 @@ class EditorOnDiskTest {
             viewModel.onIntent(intent = EditorIntent.OnOpen(path = RelativePath(value = NOTE)))
         }
 
-        awaitUntil {
-            viewModel
-                .buffer
-                .text
-                .isNotEmpty()
-        }
+        awaitUntil { viewModel.buffer.text.isNotEmpty() }
 
         runBlocking(context = main) {
             viewModel.buffer.edit { selection = TextRange(index = length) }
@@ -236,12 +204,7 @@ class EditorOnDiskTest {
         }
 
         awaitUntil {
-            viewModel
-                .state
-                .value
-                .attachments
-                .singleOrNull()
-                ?.path != null
+            viewModel.state.value.attachments.singleOrNull()?.path != null
         }
 
         runBlocking(context = main) { viewModel.viewModelScope.cancel() }
@@ -251,17 +214,8 @@ class EditorOnDiskTest {
         assertEquals(
             expected = Triple("Intro\n\n![[${outside.fileName}]]\n\n", copied, "%PDF"),
             actual = Triple(
-                viewModel
-                    .buffer
-                    .text
-                    .toString(),
-                viewModel
-                    .state
-                    .value
-                    .attachments
-                    .single()
-                    .path
-                    ?.value,
+                viewModel.buffer.text.toString(),
+                viewModel.state.value.attachments.single().path?.value,
                 vault.resolve(copied).readText()
             )
         )
@@ -313,10 +267,7 @@ class EditorOnDiskTest {
             attributes = NioNoteFileAttributes()
         )
 
-        val scanner = OkioNoteScanner(
-            fileSystem = FileSystem.SYSTEM,
-            dispatchers = dispatchers
-        )
+        val scanner = OkioNoteScanner(fileSystem = FileSystem.SYSTEM, dispatchers = dispatchers)
 
         val preferences = SettingsEditorPreferencesStore(
             settings = MapSettings(),
@@ -338,10 +289,7 @@ class EditorOnDiskTest {
             ),
             editorPreferences = preferences,
             attachmentTools = attachmentTools(dispatchers = dispatchers),
-            fillTemplate = fillTemplate(
-                store = store,
-                dispatchers = dispatchers
-            ),
+            fillTemplate = fillTemplate(store = store, dispatchers = dispatchers),
             propertyTools = propertyTools(),
             keepUnsavedText = KeepUnsavedTextUseCase(
                 noteFileOperations = OkioNoteFileOperations(
@@ -408,7 +356,6 @@ class EditorOnDiskTest {
 
             // Edits the ViewModel makes reach its own text observer once the snapshot is applied, as a frame does.
             runBlocking(context = main) { Snapshot.sendApplyNotifications() }
-
             Thread.sleep(POLL_MILLIS)
         }
     }

@@ -23,19 +23,12 @@ class OutlineTool(noteTextCache: NoteTextCache) : ChatTool {
     override val arguments = listOf(ToolArgument(name = NOTE))
     override val effect = ToolEffect.READS
 
-    override fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String {
+    override fun targetOf(call: ToolCall, context: ToolContext): String {
         val named = call.text(name = NOTE)
-
         return context.pathOf(name = named) ?: named
     }
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val name = call.text(name = NOTE)
 
         val note = opener.open(
@@ -48,14 +41,12 @@ class OutlineTool(noteTextCache: NoteTextCache) : ChatTool {
 
         val parts = TextOutline.of(text = text)
 
-        val lines = parts
-            .joinToString(separator = "\n") { part ->
-                val words = TextOutline.wordsIn(text = part.textIn(text = text))
-                val indent = "  ".repeat(n = (part.level - 1).coerceAtLeast(minimumValue = 0))
-                val heading = part.heading.ifEmpty { BEFORE }
-
-                "$indent- $heading ($words words)"
-            }
+        val lines = parts.joinToString(separator = "\n") { part ->
+            val words = TextOutline.wordsIn(text = part.textIn(text = text))
+            val indent = "  ".repeat(n = (part.level - 1).coerceAtLeast(minimumValue = 0))
+            val heading = part.heading.ifEmpty { BEFORE }
+            "$indent- $heading ($words words)"
+        }
 
         val with = note
             .read

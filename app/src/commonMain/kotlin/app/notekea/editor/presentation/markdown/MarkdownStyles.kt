@@ -50,12 +50,7 @@ class MarkdownStyles(
                 typography.bodyLarge,
                 typography.bodyLarge,
                 typography.bodyLarge
-            ).map {
-                SpanStyle(
-                    fontSize = it.fontSize,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
+            ).map { SpanStyle(fontSize = it.fontSize, fontWeight = FontWeight.SemiBold) }
 
             return MarkdownStyles(
                 byKind = mapOf(

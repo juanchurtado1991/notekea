@@ -27,25 +27,37 @@ class ReadModeLinks {
     }
 
     fun classify(uri: String): ReadLink? = when {
-        uri.startsWith(prefix = TAG_SCHEME) -> ReadLink.Tag(
-            name = percentDecoded(target = uri.removePrefix(prefix = TAG_SCHEME))
-        )
+        uri.startsWith(prefix = TAG_SCHEME) -> {
+            ReadLink.Tag(
+                name = percentDecoded(target = uri.removePrefix(prefix = TAG_SCHEME))
+            )
+        }
 
-        uri.startsWith(prefix = FILE_SCHEME) -> ReadLink.File(target = fileOf(address = uri).first)
+        uri.startsWith(prefix = FILE_SCHEME) -> {
+            ReadLink.File(target = fileOf(address = uri).first)
+        }
 
-        uri.startsWith(prefix = SCHEME) -> ReadLink.Note(
-            target = percentDecoded(target = uri.removePrefix(prefix = SCHEME)),
-            kind = LinkKind.WIKI
-        )
+        uri.startsWith(prefix = SCHEME) -> {
+            ReadLink.Note(
+                target = percentDecoded(target = uri.removePrefix(prefix = SCHEME)),
+                kind = LinkKind.WIKI
+            )
+        }
 
-        uri.startsWith(char = MarkdownSyntax.HEADING_ANCHOR_CHAR) -> null
+        uri.startsWith(char = MarkdownSyntax.HEADING_ANCHOR_CHAR) -> {
+            null
+        }
 
-        OTHER_SCHEME.containsMatchIn(input = uri) -> ReadLink.External(uri = uri)
+        OTHER_SCHEME.containsMatchIn(input = uri) -> {
+            ReadLink.External(uri = uri)
+        }
 
-        else -> ReadLink.Note(
-            target = uri.substringBefore(delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR),
-            kind = LinkKind.MARKDOWN_ENCODED
-        )
+        else -> {
+            ReadLink.Note(
+                target = uri.substringBefore(delimiter = MarkdownSyntax.HEADING_ANCHOR_CHAR),
+                kind = LinkKind.MARKDOWN_ENCODED
+            )
+        }
     }
 
     /** Rewrites the tags and wiki links of one line that are not inside inline code. */
@@ -57,28 +69,27 @@ class ReadModeLinks {
             .map { it.range }
             .toList()
 
-        return WIKI_LINK
-            .replace(input = withTags) { match ->
-                val inCode = code.any {
-                    it.first <= match.range.first && match.range.last <= it.last
-                }
-
-                val inner = match.groupValues[1].replace(
-                    oldValue = ESCAPED_SEPARATOR,
-                    newValue = MarkdownSyntax.LINK_LABEL_SEPARATOR
-                )
-
-                when {
-                    inCode -> match.value
-
-                    match.value.startsWith(
-                        prefix = EMBED_MARK
-                    ) && isFile(inner = inner) -> fileEmbed(inner = inner)
-
-                    // Unescaped, or a table's `[[A\|b]]` would lead to a note named `A\`.
-                    else -> markdownLink(inner = inner) ?: match.value
-                }
+        return WIKI_LINK.replace(input = withTags) { match ->
+            val inCode = code.any {
+                it.first <= match.range.first && match.range.last <= it.last
             }
+
+            val inner = match.groupValues[1].replace(
+                oldValue = ESCAPED_SEPARATOR,
+                newValue = MarkdownSyntax.LINK_LABEL_SEPARATOR
+            )
+
+            when {
+                inCode -> match.value
+
+                match.value.startsWith(
+                    prefix = EMBED_MARK
+                ) && isFile(inner = inner) -> fileEmbed(inner = inner)
+
+                // Unescaped, or a table's `[[A\|b]]` would lead to a note named `A\`.
+                else -> markdownLink(inner = inner) ?: match.value
+            }
+        }
     }
 
     /** Rewrites each `#tag` of one line as a link, leaving alone those inside code, links and web addresses. */
@@ -93,21 +104,20 @@ class ReadModeLinks {
             pattern.findAll(input = line).map { it.range }
         }
 
-        return MarkdownSyntax.TAG
-            .replace(input = line) { match ->
-                val isProtected = protected.any {
-                    it.first <= match.range.first && match.range.last <= it.last
-                }
-
-                if (isProtected) {
-                    match.value
-                } else {
-                    link(
-                        text = match.value,
-                        address = TAG_SCHEME + encoded(text = match.groupValues[1])
-                    )
-                }
+        return MarkdownSyntax.TAG.replace(input = line) { match ->
+            val isProtected = protected.any {
+                it.first <= match.range.first && match.range.last <= it.last
             }
+
+            if (isProtected) {
+                match.value
+            } else {
+                link(
+                    text = match.value,
+                    address = TAG_SCHEME + encoded(text = match.groupValues[1])
+                )
+            }
+        }
     }
 
     /** `Arepas#Dough|the arepas` → `[the arepas](notekea:Arepas)`; null for a link to a heading of this note. */
@@ -161,10 +171,7 @@ class ReadModeLinks {
         val address = FILE_SCHEME + encoded(text = target)
 
         if (AttachmentKind.of(name = target) != AttachmentKind.IMAGE) {
-            return link(
-                text = label,
-                address = address
-            )
+            return link(text = label, address = address)
         }
 
         return EMBED_MARK + link(
@@ -223,10 +230,7 @@ class ReadModeLinks {
                 PERCENT + (byte.toInt() and BYTE_MASK)
                     .toString(radix = HEX_RADIX)
                     .uppercase()
-                    .padStart(
-                        length = HEX_DIGITS,
-                        padChar = StringPatterns.ZERO_CHAR
-                    )
+                    .padStart(length = HEX_DIGITS, padChar = StringPatterns.ZERO_CHAR)
             }
         }
 

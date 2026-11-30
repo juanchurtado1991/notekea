@@ -36,10 +36,7 @@ class PassageSearch(
         return if (found.isEmpty()) {
             Outcome.Success(value = emptyList())
         } else {
-            best(
-                question = query,
-                passages = found
-            )
+            best(question = query, passages = found)
         }
     }
 
@@ -49,10 +46,7 @@ class PassageSearch(
         notes: Collection<NoteEntry>,
         question: String
     ): Outcome<List<AnswerSource>, ChatError> {
-        val vector = textEmbedder
-            .embed(texts = listOf(question))
-            .valueOrNull()
-            ?.single()
+        val vector = textEmbedder.embed(texts = listOf(question)).valueOrNull()?.single()
             ?: return Outcome.Failure(error = ChatError.Search)
 
         val hits = vectorIndex.search(
@@ -84,10 +78,7 @@ class PassageSearch(
         return Outcome.Success(value = passages + PropertyPassages.of(question, notes))
     }
 
-    private fun sourceOf(
-        hit: SearchHit,
-        body: String?
-    ): AnswerSource? {
+    private fun sourceOf(hit: SearchHit, body: String?): AnswerSource? {
         val isInBody = body != null && hit.range.last < body.length
         if (!isInBody) return null
 
@@ -114,11 +105,15 @@ class PassageSearch(
         val scores = when (
             val reranked = llmEngine.rerank(query = question, texts = passages.map { it.text })
         ) {
-            is Outcome.Success -> reranked.value
+            is Outcome.Success -> {
+                reranked.value
+            }
 
-            is Outcome.Failure -> return Outcome.Failure(
-                error = ChatError.Model(error = reranked.error)
-            )
+            is Outcome.Failure -> {
+                return Outcome.Failure(
+                    error = ChatError.Model(error = reranked.error)
+                )
+            }
         }
 
         val ranked = passages

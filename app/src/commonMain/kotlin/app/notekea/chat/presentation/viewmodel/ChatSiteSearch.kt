@@ -35,13 +35,17 @@ internal class ChatSiteSearch(
 
         // The code review of 2026-11-22: a clip of an older turn started while one was answering took
         // the place of that answer's work, so both ran and Stop ended the wrong one.
-        is ChatIntent.OnSiteClip -> if (host.state.value.isAnswering) {
-            null
-        } else {
-            host.launch { clipAndAnswer(id = intent.id) }
+        is ChatIntent.OnSiteClip -> {
+            if (host.state.value.isAnswering) {
+                null
+            } else {
+                host.launch { clipAndAnswer(id = intent.id) }
+            }
         }
 
-        else -> null
+        else -> {
+            null
+        }
     }
 
     /** Offers the sites to turn [id] when it ended on not found. */
@@ -55,9 +59,7 @@ internal class ChatSiteSearch(
     private suspend fun search(id: Long) {
         val sites = sourceSites ?: return
 
-        val entry = entryOf(id = id)?.takeIf {
-            !it.isLookingInSites
-        } ?: return
+        val entry = entryOf(id = id)?.takeIf { !it.isLookingInSites } ?: return
 
         host.update(id) { it.copy(isLookingInSites = true) }
 
@@ -70,55 +72,43 @@ internal class ChatSiteSearch(
                 }
             )
         } finally {
-            host
-                .update(id) {
-                    it.copy(
-                        isLookingInSites = false,
-                        progress = null
-                    )
-                }
+            host.update(id) { it.copy(isLookingInSites = false, progress = null) }
         }
 
-        host
-            .update(id) { shown ->
-                shown.copy(
-                    sitePages = pages,
-                    pickedPages = pages.map { it.url }.toSet()
-                )
-            }
+        host.update(id) { shown ->
+            shown.copy(
+                sitePages = pages,
+                pickedPages = pages.map { it.url }.toSet()
+            )
+        }
     }
 
-    private fun toggle(intent: ChatIntent.OnSitePageToggle) = host
-        .update(intent.id) {
-            val url = intent.url
-            val picked = if (url in it.pickedPages) it.pickedPages - url else it.pickedPages + url
-            it.copy(pickedPages = picked)
-        }
+    private fun toggle(intent: ChatIntent.OnSitePageToggle) = host.update(intent.id) {
+        val url = intent.url
+        val picked = if (url in it.pickedPages) it.pickedPages - url else it.pickedPages + url
+        it.copy(pickedPages = picked)
+    }
 
     /** The ticked pages clipped, and turn [id] answered again from them; not found again when they do not say. */
     private suspend fun clipAndAnswer(id: Long) {
         val sites = sourceSites ?: return
         val entry = entryOf(id = id) ?: return
 
-        val picked = entry
-            .sitePages
-            .orEmpty()
-            .filter {
-                it.url in entry.pickedPages
-            }
+        val picked = entry.sitePages.orEmpty().filter {
+            it.url in entry.pickedPages
+        }
 
         val isReady = picked.isNotEmpty() && !entry.isAnswering
         if (!isReady) return
 
-        host
-            .update(id) {
-                it.copy(
-                    outcome = null,
-                    step = ChatStep.COMPOSING,
-                    sitePages = null,
-                    sites = emptyList()
-                )
-            }
+        host.update(id) {
+            it.copy(
+                outcome = null,
+                step = ChatStep.COMPOSING,
+                sitePages = null,
+                sites = emptyList()
+            )
+        }
 
         var answer = ""
 
@@ -131,28 +121,16 @@ internal class ChatSiteSearch(
                 }
             )
 
-            host
-                .update(id) {
-                    it.copy(
-                        progress = null,
-                        step = ChatStep.WRITING
-                    )
-                }
+            host.update(id) { it.copy(progress = null, step = ChatStep.WRITING) }
 
             if (clipped.isNotEmpty()) {
-                answerFromPages(
-                    question = entry.question,
-                    pages = clipped
-                ).collect { text ->
+                answerFromPages(question = entry.question, pages = clipped).collect { text ->
                     answer = text
                     host.update(id) { it.copy(answer = text) }
                 }
             }
         } finally {
-            ended(
-                id = id,
-                answer = answer
-            )
+            ended(id = id, answer = answer)
         }
 
         onAnswered()
@@ -160,33 +138,23 @@ internal class ChatSiteSearch(
 
     // The turn ends on [answer], while it still answers. The code review of 2026-11-22: a clip answer
     // that was stopped was written here as not found or answered, when its work was cancelled.
-    private fun ended(
-        id: Long,
-        answer: String
-    ) {
+    private fun ended(id: Long, answer: String) {
         val isNotFound = AnswerPrompt.isNotFound(text = answer)
         val outcome = if (isNotFound) TurnOutcome.NOT_FOUND else TurnOutcome.ANSWERED
 
-        host
-            .update(id) {
-                if (it.isAnswering) {
-                    it.copy(
-                        step = ChatStep.DONE,
-                        progress = null,
-                        answer = if (isNotFound) "" else answer,
-                        outcome = outcome
-                    )
-                } else {
-                    it
-                }
+        host.update(id) {
+            if (it.isAnswering) {
+                it.copy(
+                    step = ChatStep.DONE,
+                    progress = null,
+                    answer = if (isNotFound) "" else answer,
+                    outcome = outcome
+                )
+            } else {
+                it
             }
+        }
     }
 
-    private fun entryOf(id: Long): ChatEntry? = host
-        .state
-        .value
-        .entries
-        .firstOrNull {
-            it.id == id
-        }
+    private fun entryOf(id: Long): ChatEntry? = host.state.value.entries.firstOrNull { it.id == id }
 }

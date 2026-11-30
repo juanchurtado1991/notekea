@@ -58,19 +58,11 @@ private fun SuiteBuilder.connectAndCommit() {
         val remote = bareRemote()
         connect(remote = remote)
 
-        expectInRemote(
-            remote = remote,
-            path = NOTE
-        ) {
-            it != null
-        }
+        expectInRemote(remote = remote, path = NOTE) { it != null }
 
         Files.writeString(file(path = "$PLAYGROUND/Synced.md"), "# Synced\n\nWritten on this computer.\n")
 
-        expectInRemote(
-            remote = remote,
-            path = "Synced.md"
-        ) {
+        expectInRemote(remote = remote, path = "Synced.md") {
             it?.contains("this computer") == true
         }
 
@@ -87,12 +79,7 @@ private fun SuiteBuilder.conflict() {
         val remote = bareRemote()
         connect(remote = remote)
 
-        expectInRemote(
-            remote = remote,
-            path = NOTE
-        ) {
-            it != null
-        }
+        expectInRemote(remote = remote, path = NOTE) { it != null }
 
         changeOnOtherComputer(
             remote = remote,
@@ -108,40 +95,25 @@ private fun SuiteBuilder.conflict() {
         click(text = "Review")
         expectText(text = "Welcome changed in two places")
 
-        expectText(
-            text = "Changed on this computer.",
-            substring = true
-        )
+        expectText(text = "Changed on this computer.", substring = true)
 
-        expectText(
-            text = "Changed on the other computer.",
-            substring = true
-        )
+        expectText(text = "Changed on the other computer.", substring = true)
 
         click(text = "Keep mine")
 
-        expectFile(
-            path = "$PLAYGROUND/$NOTE",
-            containing = "Changed on this computer."
-        )
+        expectFile(path = "$PLAYGROUND/$NOTE", containing = "Changed on this computer.")
 
         expectNoFile(path = "$PLAYGROUND/Welcome (conflict).md")
         expectNoText(text = "Review")
 
-        expectInRemote(
-            remote = remote,
-            path = NOTE
-        ) {
+        expectInRemote(remote = remote, path = NOTE) {
             it?.contains("this computer") == true
         }
     }
 }
 
 private fun SuiteBuilder.gitHub() {
-    manual(
-        id = "4.2-03",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "4.2-03", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
 
         title(
@@ -190,17 +162,11 @@ private fun SuiteBuilder.helpAndSize() {
         clickIcon(label = "Settings")
         expectText(text = "Ask about Settings")
 
-        expectText(
-            text = "Ask what any setting here does",
-            substring = true
-        )
+        expectText(text = "Ask what any setting here does", substring = true)
 
         click(text = "Sync")
 
-        expectText(
-            text = FIRST_STEP,
-            substring = true
-        )
+        expectText(text = FIRST_STEP, substring = true)
 
         // Kept on this computer, with no address typed: nothing is said (local remotes are in the unit tests).
         expectNoText(text = TOO_LARGE)
@@ -208,10 +174,7 @@ private fun SuiteBuilder.helpAndSize() {
         type(text = GITHUB_ADDRESS)
         expectText(text = TOO_LARGE)
 
-        expectText(
-            text = "This vault is 1.1 GB.",
-            substring = true
-        )
+        expectText(text = "This vault is 1.1 GB.", substring = true)
     }
 }
 
@@ -240,7 +203,6 @@ private fun SuiteBuilder.helpShows() {
         title = "A question in Ask about Settings opens the section of the setting it names, which Show shows again"
     ) {
         openPlayground()
-
         clickIcon(label = "Settings")
         expectText(text = "Language")
         clickIcon(label = HELP_FIELD)
@@ -258,7 +220,6 @@ private fun SuiteBuilder.helpShows() {
 /** Opens the Playground Vault and Settings → Sync. */
 private fun CaseScope.openSync() {
     openPlayground()
-
     clickIcon(label = "Settings")
     click(text = "Sync")
 }
@@ -288,10 +249,7 @@ internal fun CaseScope.connect(remote: File) {
 }
 
 /** The other computer: a clone of [remote] whose Welcome note is changed to [text] and pushed. */
-private fun CaseScope.changeOnOtherComputer(
-    remote: File,
-    text: String
-) {
+private fun CaseScope.changeOnOtherComputer(remote: File, text: String) {
     val other = file(path = OTHER).toFile()
 
     Git
@@ -302,10 +260,7 @@ private fun CaseScope.changeOnOtherComputer(
         .use { git ->
             File(other, NOTE).writeText(text)
 
-            git
-                .add()
-                .addFilepattern(".")
-                .call()
+            git.add().addFilepattern(".").call()
 
             git
                 .commit()
@@ -318,21 +273,13 @@ private fun CaseScope.changeOnOtherComputer(
 }
 
 /** Waits until the file at [path] on [remote]'s branch passes [check] (its text, null while it is not there). */
-internal fun CaseScope.expectInRemote(
-    remote: File,
-    path: String,
-    check: (String?) -> Boolean
-) {
+internal fun CaseScope.expectInRemote(remote: File, path: String, check: (String?) -> Boolean) {
     step(description = "Expect “$path” in the repository")
     var last: String? = null
     val deadline = System.currentTimeMillis() + REMOTE_WAIT_MILLIS
 
     while (System.currentTimeMillis() < deadline) {
-        last = textInRemote(
-            remote = remote,
-            path = path
-        )
-
+        last = textInRemote(remote = remote, path = path)
         if (check(last)) return
         settle(millis = POLL_MILLIS)
     }
@@ -340,10 +287,7 @@ internal fun CaseScope.expectInRemote(
     throw CaseFailure(message = "expected the repository's \"$path\" to change, it holds: $last")
 }
 
-private fun textInRemote(
-    remote: File,
-    path: String
-): String? = Git.open(remote).use { git ->
+private fun textInRemote(remote: File, path: String): String? = Git.open(remote).use { git ->
     val repository = git.repository
     val head = repository.resolve("refs/heads/main") ?: repository.resolve("HEAD") ?: return null
 

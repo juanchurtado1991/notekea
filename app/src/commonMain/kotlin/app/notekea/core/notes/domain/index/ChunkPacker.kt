@@ -6,10 +6,7 @@ package app.notekea.core.notes.domain.index
  * [ChunkSize.OVERLAP] and the chunk still fits [ChunkSize.MAX], so a sentence cut between two chunks is whole in one.
  */
 object ChunkPacker {
-    fun pack(
-        body: String,
-        ranges: List<IntRange>
-    ): List<IntRange> {
+    fun pack(body: String, ranges: List<IntRange>): List<IntRange> {
         val chunks = mutableListOf<IntRange>()
 
         ranges.forEach { range ->
@@ -35,10 +32,7 @@ object ChunkPacker {
         if (index == 0) return@mapIndexed chunk
         val previous = chunks[index - 1]
 
-        val start = lastUnitStart(
-            body = body,
-            range = previous
-        )
+        val start = lastUnitStart(body = body, range = previous)
 
         val fits = ChunkSize.of(body = body, range = start..previous.last) <= ChunkSize.OVERLAP &&
             ChunkSize.of(body = body, range = start..chunk.last) <= ChunkSize.MAX
@@ -47,10 +41,7 @@ object ChunkPacker {
     }
 
     /** Where the last sentence or line of [range] starts. */
-    private fun lastUnitStart(
-        body: String,
-        range: IntRange
-    ): Int {
+    private fun lastUnitStart(body: String, range: IntRange): Int {
         val text = body.substring(range = range).trimEnd()
         val lineStart = text.lastIndexOf(char = '\n') + 1
 
@@ -59,9 +50,7 @@ object ChunkPacker {
             .map {
                 it.range.last + 1
             }
-            .filter {
-                it < text.length
-            }
+            .filter { it < text.length }
             .lastOrNull() ?: 0
 
         val start = maxOf(lineStart, sentenceStart)

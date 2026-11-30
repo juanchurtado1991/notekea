@@ -26,13 +26,7 @@ class PropertiesRoundTripTest {
             val properties = (content as? FrontmatterContent.Properties)?.properties.orEmpty()
 
             val unchanged = listOf(FrontmatterBlocks.of(header = header)?.toHeader() ?: header) +
-                properties.map {
-                    patch.set(
-                        header = header,
-                        key = it.key,
-                        value = it.value
-                    )
-                }
+                properties.map { patch.set(header = header, key = it.key, value = it.value) }
 
             val isBrokenOnPurpose = file.name == BROKEN_ON_PURPOSE
 
@@ -42,17 +36,12 @@ class PropertiesRoundTripTest {
                 }
             )
 
-            invalid + unchanged.filter {
-                it != header
-            }.map {
+            invalid + unchanged.filter { it != header }.map {
                 file.path + ": " + it
             }
         }
 
-        assertEquals(
-            expected = emptyList(),
-            actual = changed
-        )
+        assertEquals(expected = emptyList(), actual = changed)
     }
 
     private fun notes(): List<File> = File(SMOKE_DATA)

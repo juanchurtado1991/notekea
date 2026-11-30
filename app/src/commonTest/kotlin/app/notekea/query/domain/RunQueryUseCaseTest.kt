@@ -97,10 +97,7 @@ class RunQueryUseCaseTest {
             )
         )
 
-        assertEquals(
-            expected = listOf("Dune"),
-            actual = namesOf(query)
-        )
+        assertEquals(expected = listOf("Dune"), actual = namesOf(query))
     }
 
     @Test
@@ -109,10 +106,7 @@ class RunQueryUseCaseTest {
             expected = listOf("Dune", "Sapiens", "Emma", "Plan"),
             actual = namesOf(
                 VaultQuery(
-                    sort = QuerySort(
-                        property = "rating",
-                        isDescending = true
-                    )
+                    sort = QuerySort(property = "rating", isDescending = true)
                 )
             )
         )
@@ -160,16 +154,10 @@ class RunQueryUseCaseTest {
 
         assertEquals(
             expected = listOf(NoteProperty("rating", PropertyValue.Number("10")), null),
-            actual = chosen
-                .rows
-                .single()
-                .cells
+            actual = chosen.rows.single().cells
         )
 
-        assertEquals(
-            expected = listOf("rating"),
-            actual = derived.columns
-        )
+        assertEquals(expected = listOf("rating"), actual = derived.columns)
     }
 
     @Test
@@ -189,11 +177,7 @@ class RunQueryUseCaseTest {
         condition: QueryCondition,
         property: String,
         value: String
-    ) = QueryFilter(
-        condition = condition,
-        property = property,
-        value = value
-    )
+    ) = QueryFilter(condition = condition, property = property, value = value)
 
     private fun namesOf(filter: QueryFilter): List<String> = namesOf(
         VaultQuery(filters = listOf(filter))
@@ -219,11 +203,7 @@ class RunQueryUseCaseTest {
             tags: List<String> = emptyList(),
             textTags: List<String> = emptyList()
         ) = NoteEntry(
-            file = NoteFile(
-                path = RelativePath(value = path),
-                size = null,
-                modifiedAt = null
-            ),
+            file = NoteFile(path = RelativePath(value = path), size = null, modifiedAt = null),
             metadata = NoteMetadata(
                 tags = tags,
                 aliases = emptyList(),

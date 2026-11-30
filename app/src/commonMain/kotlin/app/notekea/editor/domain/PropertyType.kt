@@ -5,11 +5,7 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
 /** The types a new property can have, each with the empty value it starts with. */
 enum class PropertyType {
-    TEXT,
-    LIST,
-    NUMBER,
-    CHECKBOX,
-    DATE;
+    TEXT, LIST, NUMBER, CHECKBOX, DATE;
 
     /** The value a new property of this type starts with; a date starts on [today]. */
     fun emptyValue(today: CalendarDate): PropertyValue = when (this) {

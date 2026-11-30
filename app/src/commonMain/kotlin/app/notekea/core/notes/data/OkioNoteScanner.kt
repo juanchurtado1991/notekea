@@ -46,12 +46,7 @@ class OkioNoteScanner(
             null
         }
 
-        metadata?.takeIf { it.isRegularFile }?.let {
-            noteFileOf(
-                path = path,
-                metadata = it
-            )
-        }
+        metadata?.takeIf { it.isRegularFile }?.let { noteFileOf(path = path, metadata = it) }
     }
 
     override suspend fun statAttachment(
@@ -69,12 +64,7 @@ class OkioNoteScanner(
             null
         }
 
-        metadata?.takeIf { it.isRegularFile }?.let {
-            noteFileOf(
-                path = path,
-                metadata = it
-            )
-        }
+        metadata?.takeIf { it.isRegularFile }?.let { noteFileOf(path = path, metadata = it) }
     }
 
     private fun collect(
@@ -100,11 +90,7 @@ class OkioNoteScanner(
                 )
             } else if (metadata.isRegularFile) {
                 val target = if (path.isMarkdown) files else attachments
-
-                target += noteFileOf(
-                    path = path,
-                    metadata = metadata
-                )
+                target += noteFileOf(path = path, metadata = metadata)
             }
         }
     }
@@ -124,11 +110,7 @@ class OkioNoteScanner(
             attachments = attachments
         )
 
-        return VaultListing(
-            folders = folders,
-            files = files,
-            attachments = attachments
-        )
+        return VaultListing(folders = folders, files = files, attachments = attachments)
     }
 
     private fun listOrEmpty(folder: Path): List<Path> = fileSystem.listOrNull(
@@ -161,17 +143,12 @@ class OkioNoteScanner(
     }
 
     private fun metadataOrNull(path: Path): FileMetadata? = try {
-        fileSystem.metadataOrNull(path = path)?.takeIf {
-            it.symlinkTarget == null
-        }
+        fileSystem.metadataOrNull(path = path)?.takeIf { it.symlinkTarget == null }
     } catch (_: IOException) {
         null
     }
 
-    private fun noteFileOf(
-        path: RelativePath,
-        metadata: FileMetadata
-    ): NoteFile = NoteFile(
+    private fun noteFileOf(path: RelativePath, metadata: FileMetadata): NoteFile = NoteFile(
         path = path,
         size = metadata.size,
         modifiedAt = metadata.lastModifiedAtMillis?.let {

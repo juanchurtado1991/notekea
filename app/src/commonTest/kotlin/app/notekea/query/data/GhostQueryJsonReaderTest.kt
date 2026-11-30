@@ -26,10 +26,7 @@ class GhostQueryJsonReaderTest {
         assertEquals(
             expected = VaultQuery(
                 filters = listOf(
-                    QueryFilter(
-                        condition = QueryCondition.IS_EMPTY,
-                        property = "due"
-                    )
+                    QueryFilter(condition = QueryCondition.IS_EMPTY, property = "due")
                 )
             ),
             actual = reader.read(json = json)

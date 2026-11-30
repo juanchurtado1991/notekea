@@ -9,14 +9,10 @@ import app.notekea.core.domain.figures.FigureValues
  * itself or made up (`docs/agent-figures.md`): held back once, to work it out with a tool or leave it out.
  */
 internal object AnswerFigures {
-    fun heldOf(
-        call: ToolCall,
-        state: TurnState
-    ): String? {
+    fun heldOf(call: ToolCall, state: TurnState): String? {
         if (call.name != AnswerTool.NAME) return null
 
-        val backed = (state.found + state.task)
-            .flatMap { FigureValues.allIn(text = it) }
+        val backed = (state.found + state.task).flatMap { FigureValues.allIn(text = it) }
 
         val unbacked = FIGURE
             .findAll(input = call.text(name = AnswerTool.TEXT))
@@ -26,13 +22,7 @@ internal object AnswerFigures {
             }
             .filter { written ->
                 val value = FigureValues.valueOf(written = written) ?: return@filter false
-
-                backed.none {
-                    FigureValues.isSame(
-                        one = it,
-                        other = value
-                    )
-                }
+                backed.none { FigureValues.isSame(one = it, other = value) }
             }
             .distinct()
             .toList()

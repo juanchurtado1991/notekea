@@ -53,19 +53,22 @@ class ClipsForChat(
         clipWebPage(url = url).collect { last = it }
 
         return when (val step = last) {
-            is ClipStep.Done -> Outcome.Success(
-                value = NoteDraft(
-                    path = WebClipNote.pathOf(title = step.clip.title),
-                    text = WebClipNote.textOf(
-                        clip = step.clip,
-                        today = today()
+            is ClipStep.Done -> {
+                Outcome.Success(
+                    value = NoteDraft(
+                        path = WebClipNote.pathOf(title = step.clip.title),
+                        text = WebClipNote.textOf(clip = step.clip, today = today())
                     )
                 )
-            )
+            }
 
-            is ClipStep.Failed -> Outcome.Failure(error = problemOf(error = step.error))
+            is ClipStep.Failed -> {
+                Outcome.Failure(error = problemOf(error = step.error))
+            }
 
-            else -> Outcome.Failure(error = PageProblem.REFUSED)
+            else -> {
+                Outcome.Failure(error = PageProblem.REFUSED)
+            }
         }
     }
 
@@ -73,28 +76,27 @@ class ClipsForChat(
         url: String,
         language: String?
     ): Outcome<SectionAsked, PageProblem> = when (val found = findSection(url = url)) {
-        is Outcome.Success -> Outcome.Success(
-            value = SectionAsked(
-                url = url,
-                prefix = found.value.prefix,
-                count = found.value.urls.size,
-                more = found.value.more,
-                canGoDeeper = found.value.canGoDeeper,
-                isIndex = found.value.isIndex,
-                summary = found
-                    .value
-                    .urls
-                    .takeIf { it.isNotEmpty() }
-                    ?.let {
-                        describeSection(
-                            links = found.value,
-                            language = language
-                        )
-                    }
+        is Outcome.Success -> {
+            Outcome.Success(
+                value = SectionAsked(
+                    url = url,
+                    prefix = found.value.prefix,
+                    count = found.value.urls.size,
+                    more = found.value.more,
+                    canGoDeeper = found.value.canGoDeeper,
+                    isIndex = found.value.isIndex,
+                    summary = found
+                        .value
+                        .urls
+                        .takeIf { it.isNotEmpty() }
+                        ?.let { describeSection(links = found.value, language = language) }
+                )
             )
-        )
+        }
 
-        is Outcome.Failure -> Outcome.Failure(error = problemOf(error = found.error))
+        is Outcome.Failure -> {
+            Outcome.Failure(error = problemOf(error = found.error))
+        }
     }
 
     // The pages a count found, kept for the clip the person then confirms: a documentation is not read twice.
@@ -161,7 +163,9 @@ class ClipsForChat(
             )
         }
 
-        is Outcome.Failure -> Outcome.Failure(error = problemOf(error = found.error))
+        is Outcome.Failure -> {
+            Outcome.Failure(error = problemOf(error = found.error))
+        }
     }
 
     override suspend fun clipSection(
@@ -170,11 +174,7 @@ class ClipsForChat(
         depth: Int,
         onProgress: suspend (PageProgress) -> Unit
     ): Outcome<List<NoteDraft>, PageProblem> {
-        val found = scan(
-            url = url,
-            depth = depth,
-            onProgress = onProgress
-        )
+        val found = scan(url = url, depth = depth, onProgress = onProgress)
 
         scanned = null
 
@@ -195,34 +195,31 @@ class ClipsForChat(
 
             if (step is SectionStep.Clipping) {
                 onProgress(
-                    PageProgress(
-                        done = step.done,
-                        total = step.total,
-                        url = step.url
-                    )
+                    PageProgress(done = step.done, total = step.total, url = step.url)
                 )
             }
         }
 
         return when (val step = last) {
-            is SectionStep.Done -> Outcome.Success(
-                value = WebClipSection
-                    .notesOf(
-                        done = step.copy(summary = describeSection(links = links)),
-                        today = today(),
-                        levels = depth
-                    )
-                    .map { (path, text) ->
-                        NoteDraft(
-                            path = path,
-                            text = text
+            is SectionStep.Done -> {
+                Outcome.Success(
+                    value = WebClipSection
+                        .notesOf(
+                            done = step.copy(summary = describeSection(links = links)),
+                            today = today(),
+                            levels = depth
                         )
-                    }
-            )
+                        .map { (path, text) -> NoteDraft(path = path, text = text) }
+                )
+            }
 
-            is SectionStep.Failed -> Outcome.Failure(error = problemOf(error = step.error))
+            is SectionStep.Failed -> {
+                Outcome.Failure(error = problemOf(error = step.error))
+            }
 
-            else -> Outcome.Failure(error = PageProblem.REFUSED)
+            else -> {
+                Outcome.Failure(error = PageProblem.REFUSED)
+            }
         }
     }
 

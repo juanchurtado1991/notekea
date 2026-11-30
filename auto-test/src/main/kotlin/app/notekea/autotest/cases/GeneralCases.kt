@@ -26,17 +26,11 @@ fun SuiteBuilder.generalCases() {
 
 /** The last case of the QA build (G-09): free use, after every other case, to catch what no case thought of. */
 fun SuiteBuilder.freeUseCase() {
-    manual(
-        id = "G-09",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "G-09", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Usa Notekea libremente durante 15 minutos")
 
-        answers(
-            passed = "Nada raro",
-            failed = "Encontré algo"
-        )
+        answers(passed = "Nada raro", failed = "Encontré algo")
 
         steps(
             text =
@@ -55,10 +49,7 @@ fun SuiteBuilder.freeUseCase() {
 }
 
 private fun SuiteBuilder.installAndLaunch() {
-    manual(
-        id = "G-01",
-        reason = ManualReason.PACKAGED
-    ) {
+    manual(id = "G-01", reason = ManualReason.PACKAGED) {
         title(text = "Notekea se instala y se abre como cualquier app")
 
         steps(
@@ -77,10 +68,7 @@ private fun SuiteBuilder.installAndLaunch() {
 }
 
 private fun SuiteBuilder.cleanOutput() {
-    manual(
-        id = "G-02",
-        reason = ManualReason.PACKAGED
-    ) {
+    manual(id = "G-02", reason = ManualReason.PACKAGED) {
         prepare(PLAYGROUND)
         title(text = "Notekea arranca sin errores")
 
@@ -99,10 +87,7 @@ private fun SuiteBuilder.cleanOutput() {
 }
 
 private fun SuiteBuilder.processExits() {
-    manual(
-        id = "G-03",
-        reason = ManualReason.PACKAGED
-    ) {
+    manual(id = "G-03", reason = ManualReason.PACKAGED) {
         title(text = "Cerrar la ventana cierra Notekea")
 
         steps(
@@ -116,10 +101,7 @@ private fun SuiteBuilder.processExits() {
 }
 
 private fun SuiteBuilder.worksOffline() {
-    manual(
-        id = "G-04",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "G-04", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
         title(text = "Notekea funciona sin internet")
 
@@ -138,10 +120,7 @@ private fun SuiteBuilder.worksOffline() {
 }
 
 private fun SuiteBuilder.noTraffic() {
-    manual(
-        id = "G-05",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "G-05", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
         title(text = "Notekea no envía nada por la red")
 
@@ -157,10 +136,7 @@ private fun SuiteBuilder.noTraffic() {
 }
 
 private fun SuiteBuilder.followsSystemTheme() {
-    manual(
-        id = "G-06",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "G-06", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
         title(text = "Notekea sigue el modo claro y oscuro del sistema")
 
@@ -179,17 +155,11 @@ private fun SuiteBuilder.followsSystemTheme() {
 }
 
 private fun SuiteBuilder.crashNotice() {
-    manual(
-        id = "G-07",
-        reason = ManualReason.PACKAGED
-    ) {
+    manual(id = "G-07", reason = ManualReason.PACKAGED) {
         prepare(PLAYGROUND)
         title(text = "Un cierre inesperado muestra un aviso y conserva lo que escribiste")
 
-        launchWith(
-            name = "NOTEKEA_CRASH_TEST",
-            value = "1"
-        )
+        launchWith(name = "NOTEKEA_CRASH_TEST", value = "1")
 
         steps(
             text =
@@ -212,10 +182,7 @@ private fun SuiteBuilder.crashNotice() {
 }
 
 private fun SuiteBuilder.launcherAndUpdate() {
-    manual(
-        id = "G-08",
-        reason = ManualReason.PACKAGED
-    ) {
+    manual(id = "G-08", reason = ManualReason.PACKAGED) {
         prepare(PLAYGROUND)
         title(text = "Notekea está en el lanzador, e instalarlo de nuevo lo actualiza")
 

@@ -10,11 +10,7 @@ object CommandOutput {
     /** Everything [command] printed, its errors included; null when it cannot start. */
     fun of(command: List<String>): String? = try {
         val process = ProcessBuilder(command).redirectErrorStream(true).start()
-
-        process
-            .inputStream
-            .bufferedReader()
-            .use { it.readText() }
+        process.inputStream.bufferedReader().use { it.readText() }
     } catch (exception: IOException) {
         Logger
             .withTag(tag = LOG_TAG)

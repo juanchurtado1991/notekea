@@ -38,24 +38,14 @@ class BookmarksScreenTest {
         val editorIntents = mutableListOf<EditorIntent>()
 
         UiThread.run {
-            scene(
-                treeIntents = treeIntents,
-                editorIntents = editorIntents
-            ).use { scene ->
+            scene(treeIntents = treeIntents, editorIntents = editorIntents).use { scene ->
                 clock.settle(scene = scene)
 
                 listOf(HEADER, FIRST_BOOKMARK, MISSING_REMOVE, STAR).forEach {
-                    click(
-                        scene = scene,
-                        position = it
-                    )
+                    click(scene = scene, position = it)
                 }
 
-                drag(
-                    scene = scene,
-                    from = FIRST_BOOKMARK,
-                    to = SECOND_BOOKMARK
-                )
+                drag(scene = scene, from = FIRST_BOOKMARK, to = SECOND_BOOKMARK)
             }
         }
 
@@ -64,15 +54,10 @@ class BookmarksScreenTest {
                 BookmarkIntent.OnSectionToggle,
                 BookmarkIntent.OnClick(path = base.rows[2].path),
                 BookmarkIntent.OnRemove(path = missing),
-                BookmarkIntent.OnMove(
-                    from = 0,
-                    to = 1
-                )
+                BookmarkIntent.OnMove(from = 0, to = 1)
             ) to listOf<EditorIntent>(EditorIntent.OnBookmarkToggle),
             actual = treeIntents.filterIsInstance<BookmarkIntent>() to
-                editorIntents.filter {
-                    it == EditorIntent.OnBookmarkToggle
-                }
+                editorIntents.filter { it == EditorIntent.OnBookmarkToggle }
         )
     }
 
@@ -82,16 +67,10 @@ class BookmarksScreenTest {
         val treeIntents = mutableListOf<VaultTreeIntent>()
 
         UiThread.run {
-            scene(
-                treeIntents = treeIntents,
-                editorIntents = mutableListOf()
-            ).use { scene ->
+            scene(treeIntents = treeIntents, editorIntents = mutableListOf()).use { scene ->
                 clock.settle(scene = scene)
 
-                scene.sendPointerEvent(
-                    eventType = PointerEventType.Move,
-                    position = IDEAS_ROW
-                )
+                scene.sendPointerEvent(eventType = PointerEventType.Move, position = IDEAS_ROW)
 
                 clock.settle(scene = scene)
 
@@ -108,10 +87,7 @@ class BookmarksScreenTest {
                     clock.settle(scene = scene)
                 }
 
-                click(
-                    scene = scene,
-                    position = REMOVE_BOOKMARK_ITEM
-                )
+                click(scene = scene, position = REMOVE_BOOKMARK_ITEM)
             }
         }
 
@@ -124,11 +100,7 @@ class BookmarksScreenTest {
     private fun scene(
         treeIntents: MutableList<VaultTreeIntent>,
         editorIntents: MutableList<EditorIntent>
-    ) = ImageComposeScene(
-        width = WIDTH,
-        height = HEIGHT,
-        density = Density(density = 1f)
-    ) {
+    ) = ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
         NotekeaTheme(darkTheme = false) {
             VaultTreeContent(
                 state = base.copy(
@@ -151,39 +123,17 @@ class BookmarksScreenTest {
         }
     }
 
-    private fun click(
-        scene: ImageComposeScene,
-        position: Offset
-    ) {
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Move,
-            position = position
-        )
-
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Press,
-            position = position
-        )
-
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Release,
-            position = position
-        )
-
+    private fun click(scene: ImageComposeScene, position: Offset) {
+        scene.sendPointerEvent(eventType = PointerEventType.Move, position = position)
+        scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
+        scene.sendPointerEvent(eventType = PointerEventType.Release, position = position)
         clock.settle(scene = scene)
     }
 
-    private fun drag(
-        scene: ImageComposeScene,
-        from: Offset,
-        to: Offset
-    ) {
+    private fun drag(scene: ImageComposeScene, from: Offset, to: Offset) {
         val pressed = PointerButtons(isPrimaryPressed = true)
 
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Move,
-            position = from
-        )
+        scene.sendPointerEvent(eventType = PointerEventType.Move, position = from)
 
         scene.sendPointerEvent(
             eventType = PointerEventType.Press,
@@ -218,33 +168,12 @@ class BookmarksScreenTest {
         private const val HEIGHT = 520
         private const val NOTE = "Projects/Garden/Tomato plan.md"
         private const val WIDTH = 1100
-        private val FIRST_BOOKMARK = Offset(
-            x = 140f,
-            y = 93f
-        )
-        private val HEADER = Offset(
-            x = 110f,
-            y = 65f
-        )
-        private val IDEAS_ROW = Offset(
-            x = 110f,
-            y = 217f
-        )
-        private val REMOVE_BOOKMARK_ITEM = Offset(
-            x = 220f,
-            y = 189f
-        )
-        private val MISSING_REMOVE = Offset(
-            x = 354f,
-            y = 149f
-        )
-        private val SECOND_BOOKMARK = Offset(
-            x = 140f,
-            y = 121f
-        )
-        private val STAR = Offset(
-            x = 1053f,
-            y = 66f
-        )
+        private val FIRST_BOOKMARK = Offset(x = 140f, y = 93f)
+        private val HEADER = Offset(x = 110f, y = 65f)
+        private val IDEAS_ROW = Offset(x = 110f, y = 217f)
+        private val REMOVE_BOOKMARK_ITEM = Offset(x = 220f, y = 189f)
+        private val MISSING_REMOVE = Offset(x = 354f, y = 149f)
+        private val SECOND_BOOKMARK = Offset(x = 140f, y = 121f)
+        private val STAR = Offset(x = 1053f, y = 66f)
     }
 }

@@ -14,10 +14,7 @@ object WebSourcesFolder {
     )
 
     /** Where the page's own text starts in a clipped note's [body]; null for a note that is no clip. */
-    fun originalStartIn(body: String): Int? = ORIGINAL
-        .find(input = body)
-        ?.range
-        ?.first
+    fun originalStartIn(body: String): Int? = ORIGINAL.find(input = body)?.range?.first
 
     /** Whether [path] is the folder itself or something inside it. */
     fun holds(path: RelativePath): Boolean = path == PATH || path.isWithin(folder = PATH)

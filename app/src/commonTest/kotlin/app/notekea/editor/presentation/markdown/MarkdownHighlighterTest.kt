@@ -103,9 +103,7 @@ class MarkdownHighlighterTest {
     fun `spaces ending a code line keep the text's font, so the cursor moves past them`() {
         assertEquals(
             expected = listOf("```" to HighlightKind.CODE_BLOCK, "val" to HighlightKind.CODE_BLOCK),
-            actual = shown(text = "```\nval \n").filter {
-                it.second == HighlightKind.CODE_BLOCK
-            }
+            actual = shown(text = "```\nval \n").filter { it.second == HighlightKind.CODE_BLOCK }
         )
     }
 
@@ -193,9 +191,6 @@ class MarkdownHighlighterTest {
     private fun shown(text: String): List<Pair<String, HighlightKind>> = highlighter.highlight(
         text = text
     ).map {
-        text.substring(
-            startIndex = it.start,
-            endIndex = it.end
-        ) to it.kind
+        text.substring(startIndex = it.start, endIndex = it.end) to it.kind
     }
 }

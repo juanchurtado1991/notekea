@@ -36,14 +36,8 @@ class QuickSwitcherHybridTest {
             expected = Triple(2, "Recipes › Dough", 4..8),
             actual = Triple(
                 answered.selectedIndex,
-                answered
-                    .rows
-                    .first()
-                    .folder,
-                answered
-                    .rows
-                    .first()
-                    .passage
+                answered.rows.first().folder,
+                answered.rows.first().passage
             )
         )
     }

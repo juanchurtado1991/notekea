@@ -43,22 +43,13 @@ class VaultActionFinderTest {
     private val home = RelativePath(value = "Home.md")
 
     private val finder = VaultActionFinder(
-        translateQuery = TranslateQueryUseCase(
-            llmEngine = engine,
-            reader = GhostQueryJsonReader()
-        ),
+        translateQuery = TranslateQueryUseCase(llmEngine = engine, reader = GhostQueryJsonReader()),
         buildCatalog = BuildQueryCatalogUseCase(),
         runQuery = RunQueryUseCase(),
         queryYaml = QueryYaml(),
         listTasks = ListTasksUseCase(),
-        setTaskDone = SetTaskDoneUseCase(
-            noteContentStore = store,
-            applyLinkUpdates = apply
-        ),
-        setPropertyUseCase = SetPropertyUseCase(
-            noteContentStore = store,
-            applyLinkUpdates = apply
-        ),
+        setTaskDone = SetTaskDoneUseCase(noteContentStore = store, applyLinkUpdates = apply),
+        setPropertyUseCase = SetPropertyUseCase(noteContentStore = store, applyLinkUpdates = apply),
         noteTextCache = NoteTextCache(contentStore = store),
         linkFinder = JetBrainsMarkdownLinkFinder(),
         localCalendar = FakeLocalCalendar(),
@@ -74,21 +65,9 @@ class VaultActionFinderTest {
                 path = home.value,
                 metadata = NoteMetadata.NONE.copy(
                     tasks = listOf(
-                        task(
-                            state = 3,
-                            end = 6,
-                            text = ""
-                        ),
-                        task(
-                            state = 10,
-                            end = 16,
-                            text = "Pay"
-                        ),
-                        task(
-                            state = 20,
-                            end = 31,
-                            text = "Pay rent"
-                        )
+                        task(state = 3, end = 6, text = ""),
+                        task(state = 10, end = 16, text = "Pay"),
+                        task(state = 20, end = 31, text = "Pay rent")
                     )
                 )
             )
@@ -117,16 +96,8 @@ class VaultActionFinderTest {
             path = home.value,
             metadata = NoteMetadata.NONE.copy(
                 tasks = listOf(
-                    task(
-                        state = 3,
-                        end = 14,
-                        text = "Buy milk"
-                    ),
-                    task(
-                        state = 18,
-                        end = 52,
-                        text = "Buy milk and eggs"
-                    )
+                    task(state = 3, end = 14, text = "Buy milk"),
+                    task(state = 18, end = 52, text = "Buy milk and eggs")
                 )
             )
         )
@@ -156,11 +127,7 @@ class VaultActionFinderTest {
             listOf("a", "b", "A").forEach { tag ->
                 finder.setProperty(
                     vaultPath = VAULT,
-                    step = ActionStep(
-                        kind = ActionKind.ADD_TAG,
-                        notes = listOf(home),
-                        tag = tag
-                    ),
+                    step = ActionStep(kind = ActionKind.ADD_TAG, notes = listOf(home), tag = tag),
                     path = home,
                     notes = notes
                 )
@@ -208,10 +175,7 @@ class VaultActionFinderTest {
 
             assertEquals(
                 expected = listOf("Work/Projects/Garden.md"),
-                actual = found
-                    .value
-                    .rows
-                    .map { it.note.value }
+                actual = found.value.rows.map { it.note.value }
             )
         }
 
@@ -225,10 +189,7 @@ class VaultActionFinderTest {
                     """{"property":"status","condition":"is","value":"activo"}]}"""
             }
 
-            fun member(
-                path: String,
-                keys: List<String>
-            ) = entry(
+            fun member(path: String, keys: List<String>) = entry(
                 path = path,
                 metadata = NoteMetadata.NONE.copy(
                     properties = keys.map {
@@ -251,14 +212,8 @@ class VaultActionFinderTest {
                         path = "Socios/Aurelio Cruz.md",
                         keys = listOf("socio", "comunidad")
                     ),
-                    member(
-                        path = "Socios/Bartolo García.md",
-                        keys = listOf("socio")
-                    ),
-                    member(
-                        path = "Proyectos/Casa.md",
-                        keys = listOf("status")
-                    )
+                    member(path = "Socios/Bartolo García.md", keys = listOf("socio")),
+                    member(path = "Proyectos/Casa.md", keys = listOf("status"))
                 )
             ) as Outcome.Success
 
@@ -275,22 +230,10 @@ class VaultActionFinderTest {
 
         val done = finder.completeTask(
             vaultPath = VAULT,
-            step = ActionStep(
-                kind = ActionKind.COMPLETE_TASK,
-                notes = listOf(home),
-                text = "call"
-            ),
+            step = ActionStep(kind = ActionKind.COMPLETE_TASK, notes = listOf(home), text = "call"),
             tasks = listOf(
-                task(
-                    state = 3,
-                    end = 14,
-                    text = "Call mom"
-                ),
-                task(
-                    state = 18,
-                    end = 33,
-                    text = "Call dentist"
-                )
+                task(state = 3, end = 14, text = "Call mom"),
+                task(state = 18, end = 33, text = "Call dentist")
             )
         )
 
@@ -322,10 +265,7 @@ class VaultActionFinderTest {
                     notes = emptyList()
                 )
 
-                store
-                    .texts[home]
-                    .orEmpty()
-                    .lines()[1]
+                store.texts[home].orEmpty().lines()[1]
             }
 
             assertEquals(
@@ -344,29 +284,18 @@ class VaultActionFinderTest {
     fun `a period of no name here is no period`() = runTest {
         val found = finder.find(
             vaultPath = VAULT,
-            step = ActionStep(
-                kind = ActionKind.SHOW_TASKS,
-                period = "tomorrow"
-            ),
+            step = ActionStep(kind = ActionKind.SHOW_TASKS, period = "tomorrow"),
             notes = emptyList()
         ) as Outcome.Success
 
-        assertEquals(
-            expected = null,
-            actual = found.value.period
-        )
+        assertEquals(expected = null, actual = found.value.period)
     }
 
     private fun task(
         state: Int,
         end: Int,
         text: String
-    ) = NoteTask(
-        stateIndex = state,
-        endIndex = end,
-        text = text,
-        isDone = false
-    )
+    ) = NoteTask(stateIndex = state, endIndex = end, text = text, isDone = false)
 
     private companion object {
         const val NO_PRIORITY =

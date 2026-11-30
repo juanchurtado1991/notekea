@@ -5,8 +5,5 @@ package app.notekea.core.presentation.platform
  * its AI model section, from the chat.
  */
 enum class WindowDialog {
-    ABOUT,
-    SETTINGS,
-    AI_MODEL,
-    SYNC
+    ABOUT, SETTINGS, AI_MODEL, SYNC
 }

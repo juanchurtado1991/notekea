@@ -5,8 +5,7 @@ package app.notekea.chat.domain.language
  * words; anything else is English, the language of the app's strings.
  */
 enum class ReplyLanguage {
-    ENGLISH,
-    SPANISH;
+    ENGLISH, SPANISH;
 
     companion object {
         private val WORD = Regex(pattern = "[\\p{L}]+")

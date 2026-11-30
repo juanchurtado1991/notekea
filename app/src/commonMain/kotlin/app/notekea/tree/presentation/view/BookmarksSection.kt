@@ -115,21 +115,13 @@ private fun BookmarkRow(
             count = count,
             onMove = { from, to ->
                 onIntent(
-                    BookmarkIntent.OnMove(
-                        from = from,
-                        to = to
-                    )
+                    BookmarkIntent.OnMove(from = from, to = to)
                 )
             }
         )
     ) {
         val labelContent: (@Composable () -> Unit)? = if (isMissing) {
-            {
-                MissingLabel(
-                    path = path,
-                    onIntent = onIntent
-                )
-            }
+            { MissingLabel(path = path, onIntent = onIntent) }
         } else {
             null
         }
@@ -138,10 +130,7 @@ private fun BookmarkRow(
             label = labelOf(path = path),
             depth = 1,
             onClick = { onIntent(BookmarkIntent.OnClick(path = path)) },
-            icon = iconOf(
-                path = path,
-                state = state
-            ),
+            icon = iconOf(path = path, state = state),
             iconTint = fileTintOf(path = path).takeUnless {
                 path in state.tree.folders
             },
@@ -197,10 +186,7 @@ private fun Modifier.bookmarkDrag(
  * A bookmark whose entry is gone: its name muted and struck through, and a ✕ that removes it, its tooltip saying why.
  */
 @Composable
-private fun MissingLabel(
-    path: RelativePath,
-    onIntent: (VaultTreeIntent) -> Unit
-) {
+private fun MissingLabel(path: RelativePath, onIntent: (VaultTreeIntent) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = labelOf(path = path),
@@ -226,10 +212,7 @@ private fun labelOf(path: RelativePath): String =
     if (path.isMarkdown) path.nameWithoutExtension else path.name
 
 /** The icon of what the bookmark points to: a folder, a note, or another file by its kind. */
-private fun iconOf(
-    path: RelativePath,
-    state: VaultTreeState
-): ImageVector = when {
+private fun iconOf(path: RelativePath, state: VaultTreeState): ImageVector = when {
     path in state.tree.folders -> NotekeaIcons.Folder
     path.isMarkdown -> NotekeaIcons.Note
     else -> fileIconOf(path = path)
@@ -245,10 +228,7 @@ private fun BookmarksSectionPreview() {
                     bookmarks = state
                         .bookmarks
                         .toggled(
-                            path = state
-                                .rows
-                                .first()
-                                .path
+                            path = state.rows.first().path
                         )
                         .toggled(path = RelativePath(value = PREVIEW_MISSING))
                 )

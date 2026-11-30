@@ -31,20 +31,23 @@ class RenameEntryUseCase(
         val target = (path.parent ?: RelativePath.ROOT).child(name = fileName)
 
         return when {
-            !validateFileName(name = baseName.trimEnd()) || !validateFileName(name = fileName) ->
+            !validateFileName(name = baseName.trimEnd()) || !validateFileName(name = fileName) -> {
                 Outcome.Failure(error = NotesError.InvalidName)
+            }
 
-            fileName.startsWith(prefix = HIDDEN_PREFIX) -> Outcome.Failure(
-                error = NotesError.HiddenName
-            )
+            fileName.startsWith(prefix = HIDDEN_PREFIX) -> {
+                Outcome.Failure(
+                    error = NotesError.HiddenName
+                )
+            }
 
-            target == path -> Outcome.Success(value = path)
+            target == path -> {
+                Outcome.Success(value = path)
+            }
 
-            else -> moveTo(
-                vaultPath = vaultPath,
-                path = path,
-                target = target
-            )
+            else -> {
+                moveTo(vaultPath = vaultPath, path = path, target = target)
+            }
         }
     }
 
@@ -59,11 +62,7 @@ class RenameEntryUseCase(
     ).map { target }
 
     private fun String.removeSuffixIgnoringCase(suffix: String): String {
-        val hasSuffix = endsWith(
-            suffix = suffix,
-            ignoreCase = true
-        )
-
+        val hasSuffix = endsWith(suffix = suffix, ignoreCase = true)
         return if (hasSuffix) dropLast(n = suffix.length) else this
     }
 

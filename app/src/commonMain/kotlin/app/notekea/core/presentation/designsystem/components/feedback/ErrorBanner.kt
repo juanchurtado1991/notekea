@@ -45,13 +45,11 @@ fun ErrorBanner(
     val colors = MaterialTheme.colorScheme
 
     Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .border(
-                width = NotekeaDimensions.BorderWidth,
-                color = colors.error,
-                shape = MaterialTheme.shapes.small
-            ),
+        modifier = modifier.fillMaxWidth().border(
+            width = NotekeaDimensions.BorderWidth,
+            color = colors.error,
+            shape = MaterialTheme.shapes.small
+        ),
         shape = MaterialTheme.shapes.small,
         color = colors.surface,
         contentColor = colors.error
@@ -63,20 +61,14 @@ fun ErrorBanner(
             )
         ) {
             val buttons: @Composable () -> Unit = {
-                BannerButtons(
-                    onDismiss = onDismiss,
-                    action = action
-                )
+                BannerButtons(onDismiss = onDismiss, action = action)
             }
 
             if (maxWidth < STACKED_BELOW_DP.dp) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
                 ) {
-                    BannerMessage(
-                        message = message,
-                        modifier = Modifier
-                    )
+                    BannerMessage(message = message, modifier = Modifier)
 
                     if (action != null || onDismiss != null) {
                         Row(modifier = Modifier.align(alignment = Alignment.End)) { buttons() }
@@ -97,22 +89,12 @@ fun ErrorBanner(
 }
 
 @Composable
-private fun BannerMessage(
-    message: String,
-    modifier: Modifier
-) {
-    Text(
-        text = message,
-        modifier = modifier,
-        style = MaterialTheme.typography.bodyMedium
-    )
+private fun BannerMessage(message: String, modifier: Modifier) {
+    Text(text = message, modifier = modifier, style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable
-private fun BannerButtons(
-    onDismiss: (() -> Unit)?,
-    action: (@Composable () -> Unit)?
-) {
+private fun BannerButtons(onDismiss: (() -> Unit)?, action: (@Composable () -> Unit)?) {
     action?.invoke()
 
     onDismiss?.let {

@@ -8,11 +8,7 @@ import app.notekea.chat.domain.tool.web.WebSearchTool
  * searches and pages, and the whole end, for a person to grade. Only what the run can tell is counted here.
  */
 internal object WebEvalReport {
-    fun of(
-        size: String,
-        results: List<WebEvalResult>,
-        trace: EvalTrace
-    ): String = buildString {
+    fun of(size: String, results: List<WebEvalResult>, trace: EvalTrace): String = buildString {
         val ended = results.count {
             it.end is AgentStep.Finished ||
                 it.end is AgentStep.Proposed ||
@@ -46,10 +42,7 @@ internal object WebEvalReport {
                 append(
                     EvalTraceReport.traced(
                         calls = trace.of(
-                            task = result
-                                .turns
-                                .last()
-                                .asked
+                            task = result.turns.last().asked
                         )
                     )
                 )

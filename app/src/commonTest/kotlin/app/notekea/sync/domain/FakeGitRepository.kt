@@ -32,10 +32,7 @@ class FakeGitRepository : GitRepository {
         }
 
         return Outcome.Success(
-            value = PullResult(
-                changed = 0,
-                conflicts = emptyList()
-            )
+            value = PullResult(changed = 0, conflicts = emptyList())
         )
     }
 
@@ -45,23 +42,16 @@ class FakeGitRepository : GitRepository {
     ): Outcome<Boolean, SyncError> {
         delay(timeMillis = 1)
         calls += "commit"
-
         return Outcome.Success(value = true)
     }
 
     override suspend fun leftOut(vaultPath: String): List<RelativePath> = waiting
 
-    override suspend fun acknowledgeLeftOut(
-        vaultPath: String,
-        files: List<RelativePath>
-    ) {
+    override suspend fun acknowledgeLeftOut(vaultPath: String, files: List<RelativePath>) {
         waiting = waiting - files.toSet()
     }
 
-    override suspend fun pull(
-        vaultPath: String,
-        token: String?
-    ): Outcome<PullResult, SyncError> {
+    override suspend fun pull(vaultPath: String, token: String?): Outcome<PullResult, SyncError> {
         delay(timeMillis = 1)
         calls += "pull $token"
 
@@ -72,18 +62,12 @@ class FakeGitRepository : GitRepository {
         conflicts = conflicts + conflictsAfterPull
 
         return Outcome.Success(
-            value = PullResult(
-                changed = 1,
-                conflicts = conflictsAfterPull
-            )
+            value = PullResult(changed = 1, conflicts = conflictsAfterPull)
         )
             .also { conflictsAfterPull = emptyList() }
     }
 
-    override suspend fun push(
-        vaultPath: String,
-        token: String?
-    ): Outcome<Unit, SyncError> {
+    override suspend fun push(vaultPath: String, token: String?): Outcome<Unit, SyncError> {
         delay(timeMillis = 1)
         calls += "push"
 
@@ -102,10 +86,7 @@ class FakeGitRepository : GitRepository {
 
     override suspend fun unfinished(vaultPath: String): UnfinishedSync? = unfinished
 
-    override suspend fun repair(
-        vaultPath: String,
-        choice: RepairChoice
-    ): Outcome<Unit, SyncError> {
+    override suspend fun repair(vaultPath: String, choice: RepairChoice): Outcome<Unit, SyncError> {
         calls += "repair $choice"
 
         repairError?.let {

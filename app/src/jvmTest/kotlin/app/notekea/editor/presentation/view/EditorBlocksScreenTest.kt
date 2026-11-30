@@ -35,10 +35,7 @@ class EditorBlocksScreenTest {
         val buffer = buffer(cursor = 0)
 
         render(buffer = buffer) { scene, _ ->
-            click(
-                scene = scene,
-                position = REST_LINE
-            )
+            click(scene = scene, position = REST_LINE)
 
             assertTrue(
                 actual = buffer.selection.collapsed && buffer.selection.end in rangeOf(part = REST),
@@ -47,16 +44,9 @@ class EditorBlocksScreenTest {
 
             val anchor = buffer.selection.start
 
-            click(
-                scene = scene,
-                position = SERVE_LINE,
-                isShiftPressed = true
-            )
+            click(scene = scene, position = SERVE_LINE, isShiftPressed = true)
 
-            assertEquals(
-                expected = anchor,
-                actual = buffer.selection.start
-            )
+            assertEquals(expected = anchor, actual = buffer.selection.start)
 
             assertTrue(
                 actual = buffer.selection.end in rangeOf(part = SERVE),
@@ -76,10 +66,7 @@ class EditorBlocksScreenTest {
 
             // The block keeps the blank line after it: one arrow to it, another out of the block.
             listOf(Key.DirectionRight, Key.DirectionRight).forEach {
-                press(
-                    scene = scene,
-                    key = it
-                )
+                press(scene = scene, key = it)
             }
 
             assertEquals(
@@ -87,41 +74,28 @@ class EditorBlocksScreenTest {
                 actual = buffer.selection
             )
 
-            press(
-                scene = scene,
-                key = Key.DirectionLeft
-            )
+            press(scene = scene, key = Key.DirectionLeft)
 
             assertEquals(
                 expected = TextRange(index = BODY.indexOf(string = REST) - 1),
                 actual = buffer.selection
             )
 
-            press(
-                scene = scene,
-                key = Key.DirectionDown
-            )
+            press(scene = scene, key = Key.DirectionDown)
 
             assertEquals(
                 expected = TextRange(index = BODY.indexOf(string = REST)),
                 actual = buffer.selection
             )
 
-            press(
-                scene = scene,
-                key = Key.DirectionUp
-            )
+            press(scene = scene, key = Key.DirectionUp)
 
             assertEquals(
                 expected = TextRange(index = BODY.indexOf(string = REST) - 1),
                 actual = buffer.selection
             )
 
-            press(
-                scene = scene,
-                key = Key.DirectionDown,
-                isShiftPressed = true
-            )
+            press(scene = scene, key = Key.DirectionDown, isShiftPressed = true)
 
             assertEquals(
                 expected = TextRange(
@@ -142,16 +116,10 @@ class EditorBlocksScreenTest {
             focus.requestFocus()
             settle(scene = scene)
 
-            press(
-                scene = scene,
-                key = Key.Backspace
-            )
+            press(scene = scene, key = Key.Backspace)
 
             assertEquals(
-                expected = BODY.replace(
-                    oldValue = "\n\n$REST",
-                    newValue = "\n$REST"
-                ),
+                expected = BODY.replace(oldValue = "\n\n$REST", newValue = "\n$REST"),
                 actual = buffer.text.toString()
             )
 
@@ -164,10 +132,7 @@ class EditorBlocksScreenTest {
             buffer.edit { selection = TextRange(index = "# Arepas\n".length) }
             settle(scene = scene)
 
-            press(
-                scene = scene,
-                key = Key.Delete
-            )
+            press(scene = scene, key = Key.Delete)
 
             assertTrue(
                 actual = buffer.text.startsWith(prefix = "# Arepas\n$MIX"),
@@ -188,18 +153,11 @@ class EditorBlocksScreenTest {
                 PointerEventType.Move to MIX_LINE,
                 PointerEventType.Move to REST_LINE
             ).forEach { (type, position) ->
-                scene.sendPointerEvent(
-                    eventType = type,
-                    position = position
-                )
-
+                scene.sendPointerEvent(eventType = type, position = position)
                 settle(scene = scene)
             }
 
-            scene.sendPointerEvent(
-                eventType = PointerEventType.Release,
-                position = REST_LINE
-            )
+            scene.sendPointerEvent(eventType = PointerEventType.Release, position = REST_LINE)
 
             settle(scene = scene)
 
@@ -220,10 +178,7 @@ class EditorBlocksScreenTest {
             focus.requestFocus()
             settle(scene = scene)
 
-            press(
-                scene = scene,
-                key = Key.Backspace
-            )
+            press(scene = scene, key = Key.Backspace)
 
             assertEquals(
                 expected = long.dropLast(n = 1),
@@ -248,10 +203,7 @@ class EditorBlocksScreenTest {
         val focus = FocusRequester()
 
         UiThread.run {
-            ImageComposeScene(
-                width = WINDOW_WIDTH,
-                height = WINDOW_HEIGHT
-            ) {
+            ImageComposeScene(width = WINDOW_WIDTH, height = WINDOW_HEIGHT) {
                 NotekeaTheme(darkTheme = false) {
                     EditorContent(
                         state = EditorState(notePath = RelativePath(value = NOTE)),
@@ -263,17 +215,12 @@ class EditorBlocksScreenTest {
                 }
             }.use { scene ->
                 settle(scene = scene)
-
                 actions(scene, focus)
             }
         }
     }
 
-    private fun click(
-        scene: ImageComposeScene,
-        position: Offset,
-        isShiftPressed: Boolean = false
-    ) {
+    private fun click(scene: ImageComposeScene, position: Offset, isShiftPressed: Boolean = false) {
         listOf(PointerEventType.Move, PointerEventType.Press, PointerEventType.Release).forEach {
             scene.sendPointerEvent(
                 eventType = it,
@@ -285,18 +232,10 @@ class EditorBlocksScreenTest {
         settle(scene = scene)
     }
 
-    private fun press(
-        scene: ImageComposeScene,
-        key: Key,
-        isShiftPressed: Boolean = false
-    ) {
+    private fun press(scene: ImageComposeScene, key: Key, isShiftPressed: Boolean = false) {
         listOf(KeyEventType.KeyDown, KeyEventType.KeyUp).forEach {
             scene.sendKeyEvent(
-                event = KeyEvent(
-                    key = key,
-                    type = it,
-                    isShiftPressed = isShiftPressed
-                )
+                event = KeyEvent(key = key, type = it, isShiftPressed = isShiftPressed)
             )
         }
 
@@ -322,21 +261,9 @@ class EditorBlocksScreenTest {
         private const val SETTLE_FRAMES = 4
         private const val WINDOW_HEIGHT = 600
         private const val WINDOW_WIDTH = 900
-        private val HEADING_LINE = Offset(
-            x = 140f,
-            y = 174f
-        )
-        private val MIX_LINE = Offset(
-            x = 140f,
-            y = 236f
-        )
-        private val REST_LINE = Offset(
-            x = 140f,
-            y = 290f
-        )
-        private val SERVE_LINE = Offset(
-            x = 140f,
-            y = 344f
-        )
+        private val HEADING_LINE = Offset(x = 140f, y = 174f)
+        private val MIX_LINE = Offset(x = 140f, y = 236f)
+        private val REST_LINE = Offset(x = 140f, y = 290f)
+        private val SERVE_LINE = Offset(x = 140f, y = 344f)
     }
 }

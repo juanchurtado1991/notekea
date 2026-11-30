@@ -6,11 +6,7 @@ import kotlin.test.assertEquals
 class MomentFormatTest {
     private val format = MomentFormat()
     private val moment = LocalMoment(
-        date = CalendarDate(
-            year = 2026,
-            month = 10,
-            day = 3
-        ),
+        date = CalendarDate(year = 2026, month = 10, day = 3),
         hour = 14,
         minute = 5
     )
@@ -35,12 +31,7 @@ class MomentFormatTest {
                 "[Week] W [of] GGGG, [day] DDD",
                 "HH:mm h:mm A a hh",
                 "[[YYYY]] YYYY"
-            ).map {
-                format.format(
-                    moment = moment,
-                    pattern = it
-                )
-            }
+            ).map { format.format(moment = moment, pattern = it) }
         )
     }
 
@@ -51,11 +42,7 @@ class MomentFormatTest {
             actual = listOf(1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 31).map {
                 format.format(
                     moment = LocalMoment(
-                        date = CalendarDate(
-                            year = 2026,
-                            month = 1,
-                            day = it
-                        )
+                        date = CalendarDate(year = 2026, month = 1, day = it)
                     ),
                     pattern = "Do"
                 )
@@ -65,11 +52,7 @@ class MomentFormatTest {
 
     @Test
     fun `a name is read back as the date it was written from, and only then`() {
-        val date = CalendarDate(
-            year = 2026,
-            month = 10,
-            day = 3
-        )
+        val date = CalendarDate(year = 2026, month = 10, day = 3)
 
         assertEquals(
             expected = listOf(date, date, date, date, null, null, null, null),
@@ -82,12 +65,7 @@ class MomentFormatTest {
                 "Monday, October 3rd 2026" to "dddd, MMMM Do YYYY",
                 "2026-02-30" to "YYYY-MM-DD",
                 "Shopping list" to "YYYY-MM-DD"
-            ).map { (text, pattern) ->
-                format.parseDate(
-                    text = text,
-                    pattern = pattern
-                )
-            }
+            ).map { (text, pattern) -> format.parseDate(text = text, pattern = pattern) }
         )
     }
 }

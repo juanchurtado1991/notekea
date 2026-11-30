@@ -20,11 +20,7 @@ class WelcomeOpenErrorScreenTest {
         var texts = emptyList<String>()
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     WelcomeContent(
                         state = WelcomePreviewData.state().copy(
@@ -37,7 +33,6 @@ class WelcomeOpenErrorScreenTest {
                 }
             }.use { scene ->
                 repeat(times = SETTLE_FRAMES) { scene.render(nanoTime = it * FRAME_NANOS) }
-
                 texts = scene.texts()
             }
         }

@@ -23,14 +23,8 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             "overdue, due or next. from and to (2027-01-01), both optional, keep only the tasks dated between them."
 
     override val arguments = listOf(
-        ToolArgument(
-            name = FROM,
-            isRequired = false
-        ),
-        ToolArgument(
-            name = TO,
-            isRequired = false
-        )
+        ToolArgument(name = FROM, isRequired = false),
+        ToolArgument(name = TO, isRequired = false)
     )
 
     override val effect = ToolEffect.READS
@@ -42,18 +36,10 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
         .filter { it.isNotEmpty() }
         .joinToString(separator = " to ")
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val written = listOf(call.text(name = FROM), call.text(name = TO))
 
-        val days = written.map {
-            dayOf(
-                written = it,
-                context = context
-            )
-        }
+        val days = written.map { dayOf(written = it, context = context) }
 
         // The code review of 2026-11-22: a day that was not read ("next Friday") was left out
         // without a word, and every task came back.
@@ -75,24 +61,15 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             keep = { row ->
                 val isFrom = from == null || row.date?.let { it >= from } == true
                 val isTo = to == null || row.date?.let { it <= to } == true
-
                 isFrom && isTo
             }
         )
     }
 
     // A day as the date tool reads it: written whole, or a phrase counted from today ("tomorrow").
-    private fun dayOf(
-        written: String,
-        context: ToolContext
-    ): CalendarDate? = written
+    private fun dayOf(written: String, context: ToolContext): CalendarDate? = written
         .takeIf { it.isNotEmpty() }
-        ?.let {
-            DatePhrases.of(
-                phrase = it,
-                today = context.today
-            )
-        }
+        ?.let { DatePhrases.of(phrase = it, today = context.today) }
 
     companion object {
         const val NAME = "tasks"

@@ -19,10 +19,7 @@ class SmokeCasesConsistencyTest {
                 !it.startsWith("#")
         }
     private val suite = NotekeaSuite.suite
-    private val automated = suite
-        .automated
-        .map { it.id }
-        .toSet()
+    private val automated = suite.automated.map { it.id }.toSet()
     private val manual = suite.manual.associate {
         it.id to "Manual (${it.reason.label})"
     }

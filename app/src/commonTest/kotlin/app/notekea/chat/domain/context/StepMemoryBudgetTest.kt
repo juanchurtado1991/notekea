@@ -18,10 +18,7 @@ class StepMemoryBudgetTest {
         "fetch \"https://athenify.io/es\":\nMemorizing\n\nSpaced repetition helps memorizing."
 
     private val sections = (1..9).map {
-        "read \"Applied statistics\" section $it:\n\n".padEnd(
-            length = 400,
-            padChar = 'x'
-        )
+        "read \"Applied statistics\" section $it:\n\n".padEnd(length = 400, padChar = 'x')
     }
 
     private fun budget(memory: StepMemory?) = ContextBudget(
@@ -70,11 +67,7 @@ class StepMemoryBudgetTest {
         val budget = budget(memory = memory)
         budget.fit(entries = listOf(page) + sections)
         budget.forget()
-
-        assertEquals(
-            expected = emptyMap(),
-            actual = memory.kept
-        )
+        assertEquals(expected = emptyMap(), actual = memory.kept)
     }
 
     @Test
@@ -175,10 +168,7 @@ class StepMemoryBudgetTest {
             wholeLast = 3
         ).shown(entries = entries)
 
-        assertEquals(
-            expected = entries,
-            actual = shown.entries
-        )
+        assertEquals(expected = entries, actual = shown.entries)
     }
 
     @Test

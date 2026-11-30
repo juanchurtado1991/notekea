@@ -36,12 +36,7 @@ class EditorUnderBlockTest {
     fun `two lines under a callout it is drawn, and the field holds only the lines under it`() =
         runComposeUiTest {
             show()
-
-            assertEquals(
-                expected = "",
-                actual = fieldText()
-            )
-
+            assertEquals(expected = "", actual = fieldText())
             assertTrue(actual = drawn(text = "Rest the dough").fetchSemanticsNodes().isNotEmpty())
         }
 
@@ -93,10 +88,7 @@ class EditorUnderBlockTest {
 
     /** The texts drawn that hold [text]: the field's is the whole note's, so it does not count. */
     private fun ComposeUiTest.drawn(text: String) = onAllNodes(
-        matcher = hasText(
-            text = text,
-            substring = true
-        ) and !hasSetTextAction()
+        matcher = hasText(text = text, substring = true) and !hasSetTextAction()
     )
 
     /** The body's field: the note's title is the first text field of the editor. */
@@ -113,11 +105,7 @@ class EditorUnderBlockTest {
             ?.action
             ?.invoke(layouts)
 
-        return layouts
-            .firstOrNull()
-            ?.layoutInput
-            ?.text
-            ?.text
+        return layouts.firstOrNull()?.layoutInput?.text?.text
     }
 
     companion object {

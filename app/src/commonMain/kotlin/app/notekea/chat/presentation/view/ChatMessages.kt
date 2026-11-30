@@ -77,10 +77,7 @@ internal fun ChatMessages(
 ) {
     val list = rememberLazyListState()
 
-    FollowNewest(
-        list = list,
-        entries = entries
-    )
+    FollowNewest(list = list, entries = entries)
 
     NotekeaLazyScrollArea(
         state = list,
@@ -100,11 +97,7 @@ internal fun ChatMessages(
                 // A thin line between turns, as between a document's sections (7B).
                 if (index > 0) TurnDivider()
 
-                ChatEntryView(
-                    entry = entry,
-                    isSmall = isSmall,
-                    onIntent = onIntent
-                )
+                ChatEntryView(entry = entry, isSmall = isSmall, onIntent = onIntent)
 
                 // What to ask next, under the newest answer only.
                 if (index == entries.lastIndex) {
@@ -121,11 +114,7 @@ internal fun ChatMessages(
 
 /** One question and its answer, rising into place when it is new. */
 @Composable
-private fun ChatEntryView(
-    entry: ChatEntry,
-    isSmall: Boolean,
-    onIntent: (ChatIntent) -> Unit
-) {
+private fun ChatEntryView(entry: ChatEntry, isSmall: Boolean, onIntent: (ChatIntent) -> Unit) {
     val reduceMotion = LocalReduceMotion.current
 
     val isNew = remember {
@@ -135,30 +124,19 @@ private fun ChatEntryView(
     val rise = remember { Animatable(initialValue = if (isNew) 0f else 1f) }
     val spec = motionTween<Float>(durationMillis = NotekeaDimensions.MOTION_PANEL_MILLIS)
 
-    LaunchedEffect(Unit) {
-        rise.animateTo(
-            targetValue = 1f,
-            animationSpec = spec
-        )
-    }
+    LaunchedEffect(Unit) { rise.animateTo(targetValue = 1f, animationSpec = spec) }
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                alpha = rise.value
-                translationY = (1f - rise.value) * RISE_DP * density
-            },
+        modifier = Modifier.fillMaxWidth().graphicsLayer {
+            alpha = rise.value
+            translationY = (1f - rise.value) * RISE_DP * density
+        },
         verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
     ) {
         QuestionBubble(text = entry.question)
 
         CompositionLocalProvider(LocalReplyLanguage provides entry.language) {
-            Answer(
-                entry = entry,
-                isSmall = isSmall,
-                onIntent = onIntent
-            )
+            Answer(entry = entry, isSmall = isSmall, onIntent = onIntent)
         }
     }
 }
@@ -170,9 +148,7 @@ private fun ChatEntryView(
 @Composable
 private fun QuestionBubble(text: String) {
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = NotekeaDimensions.SpacingXl),
+        modifier = Modifier.fillMaxWidth().padding(start = NotekeaDimensions.SpacingXl),
         contentAlignment = Alignment.CenterEnd
     ) {
         Text(
@@ -193,11 +169,7 @@ private fun QuestionBubble(text: String) {
 }
 
 @Composable
-private fun Answer(
-    entry: ChatEntry,
-    isSmall: Boolean,
-    onIntent: (ChatIntent) -> Unit
-) {
+private fun Answer(entry: ChatEntry, isSmall: Boolean, onIntent: (ChatIntent) -> Unit) {
     val onSourceClick = { source: AnswerSource ->
         onIntent(ChatIntent.OnSourceClick(source = source))
     }
@@ -226,10 +198,7 @@ private fun Answer(
                 omitted = entry.omittedSources,
                 onToggle = {
                     onIntent(
-                        ChatIntent.OnSourceToggle(
-                            id = entry.id,
-                            url = it
-                        )
+                        ChatIntent.OnSourceToggle(id = entry.id, url = it)
                     )
                 },
                 onTrust = { domain, isTrusted ->
@@ -252,59 +221,64 @@ private fun AnswerContent(
     val action = entry.action
 
     when {
-        action != null && !entry.isAnswering -> ChatActionView(
-            entryId = entry.id,
-            action = action,
-            onIntent = onIntent
-        )
+        action != null && !entry.isAnswering -> {
+            ChatActionView(entryId = entry.id, action = action, onIntent = onIntent)
+        }
 
-        entry.outcome == TurnOutcome.ACTED ->
+        entry.outcome == TurnOutcome.ACTED -> {
             NotekeaMutedText(
                 text = replyString(resource = actedOf(outcome = entry.proposal?.outcome)),
                 style = MaterialTheme.typography.bodyMedium
             )
+        }
 
         entry.isAnswering &&
             !isWriting &&
-            entry.progress != null ->
+            entry.progress != null -> {
             ChatClipProgress(progress = entry.progress)
+        }
 
         // Its list of tasks, above, says where it stands.
-        entry.isAnswering && !isWriting -> Unit
+        entry.isAnswering && !isWriting -> {}
 
-        entry.outcome == TurnOutcome.NOT_FOUND -> ChatNotFound(
-            entry = entry,
-            onIntent = onIntent
-        )
+        entry.outcome == TurnOutcome.NOT_FOUND -> {
+            ChatNotFound(entry = entry, onIntent = onIntent)
+        }
 
-        entry.outcome == TurnOutcome.FAILED -> Failed(
-            isSearch = entry.error == ChatError.Search,
-            onRetry = { onIntent(ChatIntent.OnRetry(id = entry.id)) }
-        )
+        entry.outcome == TurnOutcome.FAILED -> {
+            Failed(
+                isSearch = entry.error == ChatError.Search,
+                onRetry = { onIntent(ChatIntent.OnRetry(id = entry.id)) }
+            )
+        }
 
-        entry.sectionAsked != null -> ChatSectionQuestion(
-            section = entry.sectionAsked,
-            onChoose = { isWhole, isEvery, depth ->
-                onIntent(
-                    ChatIntent.OnSectionChoose(
-                        id = entry.id,
-                        isWhole = isWhole,
-                        isEvery = isEvery,
-                        depth = depth
+        entry.sectionAsked != null -> {
+            ChatSectionQuestion(
+                section = entry.sectionAsked,
+                onChoose = { isWhole, isEvery, depth ->
+                    onIntent(
+                        ChatIntent.OnSectionChoose(
+                            id = entry.id,
+                            isWhole = isWhole,
+                            isEvery = isEvery,
+                            depth = depth
+                        )
                     )
-                )
-            }
-        )
+                }
+            )
+        }
 
-        else -> Written(
-            entry = entry,
-            isWriting = isWriting,
-            isSourcesFirst = isSmall,
-            onSourceClick = onSourceClick,
-            onOfferedClick = { onIntent(ChatIntent.OnOfferedClick(id = entry.id)) },
-            onOptionChoose = { onIntent(ChatIntent.OnFollowUp(text = it)) },
-            onRemember = { onIntent(ChatIntent.OnRemember(line = it)) }
-        )
+        else -> {
+            Written(
+                entry = entry,
+                isWriting = isWriting,
+                isSourcesFirst = isSmall,
+                onSourceClick = onSourceClick,
+                onOfferedClick = { onIntent(ChatIntent.OnOfferedClick(id = entry.id)) },
+                onOptionChoose = { onIntent(ChatIntent.OnFollowUp(text = it)) },
+                onRemember = { onIntent(ChatIntent.OnRemember(line = it)) }
+            )
+        }
     }
 }
 
@@ -323,10 +297,7 @@ private fun Written(
 
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
         if (isSourcesFirst && isDone) {
-            ChatSources(
-                sources = entry.sources,
-                onSourceClick = onSourceClick
-            )
+            ChatSources(sources = entry.sources, onSourceClick = onSourceClick)
 
             NotekeaMutedText(
                 text = replyString(resource = Res.string.chat_small_hint),
@@ -369,20 +340,12 @@ private fun Written(
             visible = !isSourcesFirst && isDone,
             enter = fadeIn(animationSpec = motionTween(NotekeaDimensions.MOTION_PANEL_MILLIS)) +
                 expandVertically(animationSpec = motionTween(NotekeaDimensions.MOTION_PANEL_MILLIS))
-        ) {
-            ChatSources(
-                sources = entry.sources,
-                onSourceClick = onSourceClick
-            )
-        }
+        ) { ChatSources(sources = entry.sources, onSourceClick = onSourceClick) }
     }
 }
 
 @Composable
-private fun Failed(
-    isSearch: Boolean,
-    onRetry: () -> Unit
-) {
+private fun Failed(isSearch: Boolean, onRetry: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
@@ -428,16 +391,7 @@ private fun TurnDivider() {
 private fun ChatMessagesPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = 320.dp,
-                height = 420.dp
-            )
-        ) {
-            ChatMessages(
-                entries = ChatPreviewData.state.entries,
-                isSmall = false,
-                onIntent = {}
-            )
-        }
+            modifier = Modifier.size(width = 320.dp, height = 420.dp)
+        ) { ChatMessages(entries = ChatPreviewData.state.entries, isSmall = false, onIntent = {}) }
     }
 }

@@ -25,7 +25,6 @@ class FakeVaultSettingsWriter(var fails: Boolean = false) : VaultSettingsWriter 
     private fun written(text: String): Outcome<Unit, NotesError> {
         if (fails) return Outcome.Failure(error = NotesError.OperationFailed(path = ".obsidian"))
         written += text
-
         return Outcome.Success(value = Unit)
     }
 }

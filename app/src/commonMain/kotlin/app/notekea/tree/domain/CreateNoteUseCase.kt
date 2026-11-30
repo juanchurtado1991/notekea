@@ -28,10 +28,7 @@ class CreateNoteUseCase(
         baseName = baseName,
         extension = RelativePath.MARKDOWN_EXTENSION
     ) { path ->
-        val created = noteFileOperations.createFile(
-            vaultPath = vaultPath,
-            path = path
-        )
+        val created = noteFileOperations.createFile(vaultPath = vaultPath, path = path)
 
         // Written after the file exists: a note without them is still a note, so a failure here is not the creation's.
         if (created is Outcome.Success && defaults != null) {

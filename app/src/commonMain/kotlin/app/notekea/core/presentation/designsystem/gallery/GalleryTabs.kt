@@ -58,9 +58,7 @@ internal fun TabsSection() {
                 text = label,
                 selected = selectedTab == index,
                 onClick = { selectedTab = index },
-                badgeCount = BADGE_SAMPLE_COUNT.takeIf {
-                    index == BADGE_TAB_INDEX
-                }
+                badgeCount = BADGE_SAMPLE_COUNT.takeIf { index == BADGE_TAB_INDEX }
             )
         }
     }
@@ -75,15 +73,9 @@ internal fun DocumentTabsSection() {
 
     var selectedDocument by remember { mutableIntStateOf(value = 0) }
 
-    fun reorder(
-        from: Int,
-        to: Int
-    ) {
+    fun reorder(from: Int, to: Int) {
         documents = documents.toMutableList().apply {
-            add(
-                index = to,
-                element = removeAt(index = from)
-            )
+            add(index = to, element = removeAt(index = from))
         }
 
         selectedDocument = to
@@ -91,20 +83,14 @@ internal fun DocumentTabsSection() {
 
     NotekeaTabStrip(
         tabs = documents.map {
-            NotekeaTabStripItem(
-                key = it,
-                label = it,
-                icon = NotekeaIcons.Note
-            )
+            NotekeaTabStripItem(key = it, label = it, icon = NotekeaIcons.Note)
         },
         selectedIndex = selectedDocument.coerceAtMost(maximumValue = documents.lastIndex),
         isActive = true,
         closeLabel = DOCUMENT_CLOSE,
         onSelect = { selectedDocument = it },
         onClose = { closed ->
-            documents = documents.filterIndexed { index, _ ->
-                index != closed
-            }
+            documents = documents.filterIndexed { index, _ -> index != closed }
         },
         onDrop = { _, _ -> },
         onReorder = { from, to -> reorder(from, to) }
@@ -113,11 +99,7 @@ internal fun DocumentTabsSection() {
     Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)) {
         NotekeaToolRail(
             items = SAMPLE_DOCUMENTS.map {
-                NotekeaToolRailItem(
-                    icon = NotekeaIcons.Note,
-                    label = it,
-                    onClick = {}
-                )
+                NotekeaToolRailItem(icon = NotekeaIcons.Note, label = it, onClick = {})
             },
             label = RAIL_LABEL,
             modifier = Modifier.height(height = RAIL_HEIGHT_DP.dp)
@@ -125,11 +107,7 @@ internal fun DocumentTabsSection() {
 
         SAMPLE_DOCUMENTS.take(n = 2).forEach { name ->
             Box(modifier = Modifier.width(width = GRID_CARD_WIDTH_DP.dp)) {
-                NotekeaGridCard(
-                    label = name,
-                    icon = NotekeaIcons.Note,
-                    onClick = {}
-                )
+                NotekeaGridCard(label = name, icon = NotekeaIcons.Note, onClick = {})
             }
         }
     }
@@ -138,20 +116,10 @@ internal fun DocumentTabsSection() {
         groups = listOf(
             {
                 SAMPLE_DOCUMENTS.forEach {
-                    NotekeaIconButton(
-                        icon = NotekeaIcons.Note,
-                        label = it,
-                        onClick = {}
-                    )
+                    NotekeaIconButton(icon = NotekeaIcons.Note, label = it, onClick = {})
                 }
             },
-            {
-                NotekeaIconButton(
-                    icon = NotekeaIcons.More,
-                    label = DOCUMENT_CLOSE,
-                    onClick = {}
-                )
-            }
+            { NotekeaIconButton(icon = NotekeaIcons.More, label = DOCUMENT_CLOSE, onClick = {}) }
         )
     )
 }
@@ -189,22 +157,9 @@ internal fun PaletteSection() {
 @Composable
 internal fun FeedbackSection() {
     Row {
-        StatusBarItem(
-            label = STATUS_INDEXED,
-            onClick = {},
-            indicator = StatusIndicator.ACTIVE
-        )
-
-        StatusBarItem(
-            label = STATUS_MODEL,
-            onClick = {}
-        )
-
-        StatusBarItem(
-            label = STATUS_SYNC,
-            onClick = {},
-            indicator = StatusIndicator.ERROR
-        )
+        StatusBarItem(label = STATUS_INDEXED, onClick = {}, indicator = StatusIndicator.ACTIVE)
+        StatusBarItem(label = STATUS_MODEL, onClick = {})
+        StatusBarItem(label = STATUS_SYNC, onClick = {}, indicator = StatusIndicator.ERROR)
     }
 
     Row(
@@ -212,11 +167,7 @@ internal fun FeedbackSection() {
         verticalAlignment = Alignment.CenterVertically
     ) {
         NotekeaProgressIndicator(label = PROGRESS_LABEL)
-
-        Text(
-            text = PROGRESS_LABEL,
-            style = MaterialTheme.typography.bodySmall
-        )
+        Text(text = PROGRESS_LABEL, style = MaterialTheme.typography.bodySmall)
     }
 
     NotekeaProgressBar(
@@ -240,12 +191,7 @@ internal fun FeedbackSection() {
     EmptyState(
         title = EMPTY_TITLE,
         message = EMPTY_MESSAGE,
-        action = {
-            NotekeaButton(
-                text = BUTTON_NEW_NOTE,
-                onClick = {}
-            )
-        }
+        action = { NotekeaButton(text = BUTTON_NEW_NOTE, onClick = {}) }
     )
 }
 
@@ -253,26 +199,16 @@ internal fun FeedbackSection() {
 internal fun AttachmentsSection() {
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
         NotekeaAttachmentImage(
-            bitmap = ImageBitmap(
-                width = SAMPLE_IMAGE_WIDTH,
-                height = SAMPLE_IMAGE_HEIGHT
-            ),
+            bitmap = ImageBitmap(width = SAMPLE_IMAGE_WIDTH, height = SAMPLE_IMAGE_HEIGHT),
             contentDescription = null
         )
 
-        NotekeaFileChip(
-            name = SAMPLE_FILE,
-            hint = SAMPLE_FILE_HINT,
-            onOpen = {}
-        )
+        NotekeaFileChip(name = SAMPLE_FILE, hint = SAMPLE_FILE_HINT, onOpen = {})
 
         NotekeaDocumentCard(
             name = SAMPLE_FILE,
             hint = SAMPLE_FILE_HINT,
-            page = ImageBitmap(
-                width = SAMPLE_PAGE_WIDTH,
-                height = SAMPLE_PAGE_HEIGHT
-            ),
+            page = ImageBitmap(width = SAMPLE_PAGE_WIDTH, height = SAMPLE_PAGE_HEIGHT),
             onOpen = {}
         )
 
@@ -280,12 +216,7 @@ internal fun AttachmentsSection() {
             title = SAMPLE_EMBEDDED_NOTE,
             openHint = SAMPLE_EMBEDDED_NOTE_HINT,
             onOpen = {}
-        ) {
-            Text(
-                text = SAMPLE_EMBEDDED_NOTE_TEXT,
-                style = MaterialTheme.typography.bodyLarge
-            )
-        }
+        ) { Text(text = SAMPLE_EMBEDDED_NOTE_TEXT, style = MaterialTheme.typography.bodyLarge) }
 
         NotekeaEmbedNotice(
             title = SAMPLE_EMBED_MISSING_TITLE,

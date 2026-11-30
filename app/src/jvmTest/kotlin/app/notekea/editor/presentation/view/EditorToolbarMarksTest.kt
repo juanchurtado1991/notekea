@@ -28,7 +28,6 @@ class EditorToolbarMarksTest {
     @Test
     fun `no button is marked while the text has no keyboard`() = runComposeUiTest {
         show()
-
         onNodeWithContentDescription(label = "Bold").assertIsNotSelected()
     }
 

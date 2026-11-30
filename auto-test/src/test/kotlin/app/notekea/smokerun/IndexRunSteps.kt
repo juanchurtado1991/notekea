@@ -31,91 +31,40 @@ internal fun ComposeUiTest.measureIndexing(
     notes: Int,
     search: Pair<String, String>
 ) {
-    waitForText(
-        text = "$notes notes $READY",
-        substring = true,
-        timeoutMillis = INDEX_MILLIS
-    )
+    waitForText(text = "$notes notes $READY", substring = true, timeoutMillis = INDEX_MILLIS)
 
-    SmokeRunReport.sample(
-        run = run,
-        moment = "first-index"
-    )
+    SmokeRunReport.sample(run = run, moment = "first-index")
 
-    searchText(
-        app = app,
-        word = search.first,
-        result = search.second
-    )
+    searchText(app = app, word = search.first, result = search.second)
 
-    SmokeRunReport.sample(
-        run = run,
-        moment = "search"
-    )
+    SmokeRunReport.sample(run = run, moment = "search")
 
-    searchText(
-        app = app,
-        word = search.first,
-        result = search.second
-    )
+    searchText(app = app, word = search.first, result = search.second)
 
-    SmokeRunReport.sample(
-        run = run,
-        moment = "search-again"
-    )
+    SmokeRunReport.sample(run = run, moment = "search-again")
 
     if (SmokeRunReport.idleSeconds > 0) {
         Thread.sleep(MODEL_LET_GO_SECONDS * MILLIS)
-
-        SmokeRunReport.sample(
-            run = run,
-            moment = "model-let-go"
-        )
-
-        searchText(
-            app = app,
-            word = search.first,
-            result = search.second
-        )
-
-        SmokeRunReport.sample(
-            run = run,
-            moment = "search-after-let-go"
-        )
+        SmokeRunReport.sample(run = run, moment = "model-let-go")
+        searchText(app = app, word = search.first, result = search.second)
+        SmokeRunReport.sample(run = run, moment = "search-after-let-go")
     }
 
     File(app.vaultPath(name = vault), NEW_NOTE).writeText(text = NEW_NOTE_TEXT)
 
-    waitForText(
-        text = "${notes + 1} notes $READY",
-        substring = true,
-        timeoutMillis = INDEX_MILLIS
-    )
+    waitForText(text = "${notes + 1} notes $READY", substring = true, timeoutMillis = INDEX_MILLIS)
 
-    SmokeRunReport.sample(
-        run = run,
-        moment = "note-indexed"
-    )
+    SmokeRunReport.sample(run = run, moment = "note-indexed")
 
     idle(run = run)
     leaveVault()
     waitForText(text = RECENT)
 
-    SmokeRunReport.sample(
-        run = run,
-        moment = "vault-closed"
-    )
+    SmokeRunReport.sample(run = run, moment = "vault-closed")
 
     onNode(matcher = hasText(text = vault)).performClick()
 
-    waitForText(
-        text = READY,
-        substring = true,
-        timeoutMillis = INDEX_MILLIS
-    )
+    waitForText(text = READY, substring = true, timeoutMillis = INDEX_MILLIS)
 
-    SmokeRunReport.sample(
-        run = run,
-        moment = "reopened"
-    )
+    SmokeRunReport.sample(run = run, moment = "reopened")
 }

@@ -55,11 +55,7 @@ internal fun ContextMenuSection() {
                 icon = NotekeaIcons.Rename,
                 shortcutHint = MENU_RENAME_SHORTCUT
             ),
-            NotekeaMenuItem(
-                label = MENU_REVEAL,
-                onClick = {},
-                icon = NotekeaIcons.Reveal
-            )
+            NotekeaMenuItem(label = MENU_REVEAL, onClick = {}, icon = NotekeaIcons.Reveal)
         ),
         listOf(
             NotekeaMenuItem(

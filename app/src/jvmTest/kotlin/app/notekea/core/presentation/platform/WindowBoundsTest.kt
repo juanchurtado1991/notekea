@@ -24,25 +24,13 @@ class WindowBoundsTest {
             expected = listOf(
                 WindowOpening(
                     placement = WindowPlacement.Floating,
-                    size = DpSize(
-                        width = 900.dp,
-                        height = 700.dp
-                    ),
-                    position = WindowPosition.Absolute(
-                        x = 40.dp,
-                        y = 60.dp
-                    )
+                    size = DpSize(width = 900.dp, height = 700.dp),
+                    position = WindowPosition.Absolute(x = 40.dp, y = 60.dp)
                 ),
                 WindowOpening(
                     placement = WindowPlacement.Maximized,
-                    size = DpSize(
-                        width = 900.dp,
-                        height = 700.dp
-                    ),
-                    position = WindowPosition.Absolute(
-                        x = 40.dp,
-                        y = 60.dp
-                    )
+                    size = DpSize(width = 900.dp, height = 700.dp),
+                    position = WindowPosition.Absolute(x = 40.dp, y = 60.dp)
                 )
             ),
             actual = listOf(
@@ -55,21 +43,13 @@ class WindowBoundsTest {
     @Test
     fun `a screen that is gone centers the window, and a size beyond the limits is brought back`() {
         val opening = sizes.opening(
-            kept = KEPT.copy(
-                widthDp = 100,
-                heightDp = 5_000,
-                xDp = 4_000,
-                yDp = 60
-            )
+            kept = KEPT.copy(widthDp = 100, heightDp = 5_000, xDp = 4_000, yDp = 60)
         )
 
         assertEquals(
             expected = WindowOpening(
                 placement = WindowPlacement.Floating,
-                size = DpSize(
-                    width = WindowSizes.MINIMUM.width,
-                    height = SCREEN_AREA.height
-                ),
+                size = DpSize(width = WindowSizes.MINIMUM.width, height = SCREEN_AREA.height),
                 position = sizes.opening(kept = null).position
             ),
             actual = opening
@@ -84,15 +64,9 @@ class WindowBoundsTest {
 
     @Test
     fun `the window's state becomes what happened to it`() {
-        val position = WindowPosition.Absolute(
-            x = 40.dp,
-            y = 60.dp
-        )
+        val position = WindowPosition.Absolute(x = 40.dp, y = 60.dp)
 
-        val size = DpSize(
-            width = 900.dp,
-            height = 700.dp
-        )
+        val size = DpSize(width = 900.dp, height = 700.dp)
 
         assertEquals(
             expected = listOf(
@@ -104,13 +78,7 @@ class WindowBoundsTest {
                 WindowPlacement.Floating,
                 WindowPlacement.Maximized,
                 WindowPlacement.Fullscreen
-            ).map {
-                windowBoundsIntent(
-                    placement = it,
-                    size = size,
-                    position = position
-                )
-            }
+            ).map { windowBoundsIntent(placement = it, size = size, position = position) }
         )
     }
 
@@ -119,18 +87,9 @@ class WindowBoundsTest {
         assertEquals(
             expected = listOf("Arepas — Playground — Notekea", "Playground — Notekea", "Notekea"),
             actual = listOf(
-                WindowTitle.of(
-                    vaultName = "Playground",
-                    activeTabName = "Arepas"
-                ),
-                WindowTitle.of(
-                    vaultName = "Playground",
-                    activeTabName = null
-                ),
-                WindowTitle.of(
-                    vaultName = null,
-                    activeTabName = null
-                )
+                WindowTitle.of(vaultName = "Playground", activeTabName = "Arepas"),
+                WindowTitle.of(vaultName = "Playground", activeTabName = null),
+                WindowTitle.of(vaultName = null, activeTabName = null)
             )
         )
     }
@@ -145,15 +104,7 @@ class WindowBoundsTest {
             yDp = 60,
             isMaximized = false
         )
-        val SCREEN = DpRect(
-            left = 0.dp,
-            top = 0.dp,
-            right = 1920.dp,
-            bottom = 1080.dp
-        )
-        val SCREEN_AREA = DpSize(
-            width = 1920.dp,
-            height = 1040.dp
-        )
+        val SCREEN = DpRect(left = 0.dp, top = 0.dp, right = 1920.dp, bottom = 1080.dp)
+        val SCREEN_AREA = DpSize(width = 1920.dp, height = 1040.dp)
     }
 }

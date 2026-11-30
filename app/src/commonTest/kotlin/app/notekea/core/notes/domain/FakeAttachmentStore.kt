@@ -36,9 +36,7 @@ class FakeAttachmentStore(
     override suspend fun folders(vaultPath: String): List<RelativePath> {
         val holding = contents.keys.flatMap { file ->
             generateSequence(seed = file.parent) { it.parent }
-                .takeWhile {
-                    !it.isRoot
-                }
+                .takeWhile { !it.isRoot }
                 .toList()
         }
 
@@ -91,11 +89,7 @@ class FakeAttachmentStore(
         val bytes = outside[absolutePath]
             ?: return Outcome.Failure(error = NotesError.EntryMissing(absolutePath))
 
-        return write(
-            vaultPath = vaultPath,
-            path = path,
-            bytes = bytes
-        )
+        return write(vaultPath = vaultPath, path = path, bytes = bytes)
     }
 
     override fun pathInVault(

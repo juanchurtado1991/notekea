@@ -25,10 +25,7 @@ class RewriteCardUseCase(
         val json = try {
             ReplyText.of(
                 llmEngine = llmEngine,
-                messages = RewritePrompt.messages(
-                    sentence = sentence,
-                    card = card
-                ),
+                messages = RewritePrompt.messages(sentence = sentence, card = card),
                 options = GenerationOptions(
                     maxTokens = MAX_TOKENS,
                     temperature = TEMPERATURE,

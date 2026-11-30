@@ -17,10 +17,7 @@ class TagRankingTest {
                 path = "Pasta.md",
                 metadata = tags("recipe", "Italian")
             ),
-            entry(
-                path = "Lisbon.md",
-                metadata = tags("travel")
-            ),
+            entry(path = "Lisbon.md", metadata = tags("travel")),
             entry(path = "Welcome.md")
         )
 

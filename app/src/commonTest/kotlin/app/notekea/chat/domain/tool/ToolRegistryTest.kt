@@ -23,22 +23,13 @@ class ToolRegistryTest {
         description = "a new note written from others.",
         arguments = listOf(
             ToolArgument(name = "title"),
-            ToolArgument(
-                name = "folder",
-                isRequired = false
-            ),
-            ToolArgument(
-                name = "notes",
-                isList = true
-            )
+            ToolArgument(name = "folder", isRequired = false),
+            ToolArgument(name = "notes", isList = true)
         ),
         effect = ToolEffect.PROPOSES
     )
 
-    private val tasks = FakeTool(
-        name = "tasks",
-        description = "the open tasks."
-    )
+    private val tasks = FakeTool(name = "tasks", description = "the open tasks.")
 
     private val registry = ToolRegistry(tools = listOf(read, write, tasks))
 
@@ -142,10 +133,7 @@ class ToolRegistryTest {
             name = "tally",
             description = "figures.",
             arguments = listOf(
-                ToolArgument(
-                    name = "why",
-                    isReason = true
-                ),
+                ToolArgument(name = "why", isReason = true),
                 ToolArgument(name = "how")
             )
         )

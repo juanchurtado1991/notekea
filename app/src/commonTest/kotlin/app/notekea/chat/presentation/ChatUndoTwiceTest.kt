@@ -65,12 +65,7 @@ class ChatUndoTwiceTest : ViewModelTestBase() {
             viewModel.onIntent(intent = ChatIntent.OnSend)
             advanceUntilIdle()
 
-            val id = viewModel
-                .state
-                .value
-                .entries
-                .last()
-                .id
+            val id = viewModel.state.value.entries.last().id
 
             viewModel.onIntent(intent = ChatIntent.OnActionConfirm(id = id))
             advanceUntilIdle()
@@ -83,13 +78,7 @@ class ChatUndoTwiceTest : ViewModelTestBase() {
                 expected = listOf<Any?>(1, ActionStatus.UNDONE),
                 actual = listOf(
                     runner.undone.size,
-                    viewModel
-                        .state
-                        .value
-                        .entries
-                        .last()
-                        .action
-                        ?.status
+                    viewModel.state.value.entries.last().action?.status
                 )
             )
         }

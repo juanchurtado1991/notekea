@@ -29,10 +29,7 @@ private const val PREVIEW_TEXT = "Details"
  * ([onDismiss]); it takes the keyboard while open.
  */
 @Composable
-fun NotekeaPopover(
-    onDismiss: () -> Unit,
-    content: @Composable ColumnScope.() -> Unit
-) {
+fun NotekeaPopover(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val gap = with(LocalDensity.current) { NotekeaDimensions.SpacingXs.roundToPx() }
 
     Popup(

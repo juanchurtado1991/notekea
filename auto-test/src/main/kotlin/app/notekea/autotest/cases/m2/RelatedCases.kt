@@ -30,47 +30,26 @@ private fun SuiteBuilder.linkedLeftOut() {
         id = "2.4-01",
         title = "The notes a note links are under Already linked, not among its cards"
     ) {
-        openVault(
-            name = SAMPLE,
-            shownText = "Recipes"
-        )
-
+        openVault(name = SAMPLE, shownText = "Recipes")
         expectText(text = SAMPLE_READY)
-
-        openNote(
-            name = "Weekly menu",
-            shownText = "Monday"
-        )
-
+        openNote(name = "Weekly menu", shownText = "Monday")
         expectAlreadyLinked()
     }
 }
 
 private fun SuiteBuilder.newLinkLeftOut() {
-    automated(
-        id = "2.4-02",
-        title = "A link typed in the note moves that note to Already linked"
-    ) {
-        openVault(
-            name = SAMPLE,
-            shownText = "Recipes"
-        )
+    automated(id = "2.4-02", title = "A link typed in the note moves that note to Already linked") {
+        openVault(name = SAMPLE, shownText = "Recipes")
 
         expectText(text = SAMPLE_READY)
 
-        openNote(
-            name = "Arepas",
-            shownText = "pre-cooked corn flour"
-        )
+        openNote(name = "Arepas", shownText = "pre-cooked corn flour")
 
         if (runCatching { scrollTo(text = ALREADY_LINKED) }.isSuccess) {
             throw CaseFailure(message = "expected no \"$ALREADY_LINKED\" before the note links one")
         }
 
-        typeAtEnd(
-            part = "pre-cooked corn flour",
-            text = "\nSee [[Pancakes]]."
-        )
+        typeAtEnd(part = "pre-cooked corn flour", text = "\nSee [[Pancakes]].")
 
         expectAlreadyLinked()
     }
@@ -78,17 +57,13 @@ private fun SuiteBuilder.newLinkLeftOut() {
 
 /** The header sits below Related's rows, in a lazy list that makes it only when it is scrolled to. */
 private fun CaseScope.expectAlreadyLinked() {
-    ui
-        .waitUntil(timeoutMillis = WAIT_MILLIS) {
-            runCatching { scrollTo(text = ALREADY_LINKED) }.isSuccess
-        }
+    ui.waitUntil(timeoutMillis = WAIT_MILLIS) {
+        runCatching { scrollTo(text = ALREADY_LINKED) }.isSuccess
+    }
 }
 
 private fun SuiteBuilder.byMeaning() {
-    manual(
-        id = "2.4-03",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.4-03", reason = ManualReason.EYES) {
         prepare(SAMPLE)
 
         title(
@@ -115,10 +90,7 @@ private fun SuiteBuilder.byMeaning() {
 }
 
 private fun SuiteBuilder.rowActions() {
-    manual(
-        id = "2.4-04",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.4-04", reason = ManualReason.EYES) {
         prepare(SAMPLE)
 
         title(

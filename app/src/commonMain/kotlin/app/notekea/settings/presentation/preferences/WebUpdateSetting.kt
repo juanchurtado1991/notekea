@@ -45,10 +45,7 @@ private val NAMES: Map<WebUpdateEvery, StringResource> = mapOf(
  * the update the Web sources folder's menu offers.
  */
 @Composable
-internal fun WebUpdateSetting(
-    preferences: AppPreferences,
-    onIntent: (PreferencesIntent) -> Unit
-) {
+internal fun WebUpdateSetting(preferences: AppPreferences, onIntent: (PreferencesIntent) -> Unit) {
     val label = stringResource(resource = Res.string.settings_web_update)
     val sources = LocalWindowWebSources.current
     val updateNow = sources.updateNow
@@ -86,12 +83,7 @@ internal fun WebUpdateSetting(
 }
 
 @Composable
-private fun LastUpdate(
-    isUpdating: Boolean,
-    hasFailed: Boolean,
-    onUpdate: () -> Unit,
-    days: Int?
-) {
+private fun LastUpdate(isUpdating: Boolean, hasFailed: Boolean, onUpdate: () -> Unit, days: Int?) {
     val last = when (days) {
         null -> stringResource(resource = Res.string.settings_web_last_never)
         0 -> stringResource(resource = Res.string.settings_web_last_today)

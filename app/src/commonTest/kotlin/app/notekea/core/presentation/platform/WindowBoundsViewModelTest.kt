@@ -57,14 +57,9 @@ class WindowBoundsViewModelTest : ViewModelTestBase() {
     ) {
         val viewModel = WindowBoundsViewModel(windowBoundsStore = FailingStore())
         advanceUntilIdle()
-
         viewModel.onIntent(intent = WindowBoundsIntent.OnFloating(bounds = BOUNDS))
         advanceUntilIdle()
-
-        assertEquals(
-            expected = BOUNDS,
-            actual = viewModel.state.value.bounds
-        )
+        assertEquals(expected = BOUNDS, actual = viewModel.state.value.bounds)
     }
 
     private class FailingStore : WindowBoundsStore {

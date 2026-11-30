@@ -16,16 +16,14 @@ internal object ModelsAtExit {
     private val WAIT = 6.seconds
 
     fun install(koin: Koin) {
-        Runtime
-            .getRuntime()
-            .addShutdownHook(
-                Thread {
-                    release(
-                        engine = koin.getOrNull(),
-                        embedder = koin.getOrNull()
-                    )
-                }
-            )
+        Runtime.getRuntime().addShutdownHook(
+            Thread {
+                release(
+                    engine = koin.getOrNull(),
+                    embedder = koin.getOrNull()
+                )
+            }
+        )
     }
 
     /**

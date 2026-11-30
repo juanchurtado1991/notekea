@@ -20,15 +20,9 @@ internal object TopicNotes {
         val words = FrameWords.of(text = context.task)
         if (words.isEmpty()) return emptyList()
 
-        val read = context
-            .reads
-            .read
-            .toSet() + note.file.path
+        val read = context.reads.read.toSet() + note.file.path
 
-        val tags = note
-            .allTags
-            .map { it.lowercase() }
-            .toSet()
+        val tags = note.allTags.map { it.lowercase() }.toSet()
 
         val linked = LINK
             .findAll(input = text)
@@ -47,10 +41,7 @@ internal object TopicNotes {
         if (near.isEmpty() || near.size > MOST_NEAR) return emptyList()
 
         return cache
-            .textsOf(
-                vaultPath = context.vaultPath,
-                notes = near
-            )
+            .textsOf(vaultPath = context.vaultPath, notes = near)
             .filter { (_, near) ->
                 val written = FrameWords.of(text = near.body)
 

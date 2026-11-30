@@ -37,10 +37,7 @@ class ModelFilesOnDiskTest {
         folder = folder,
         dispatchers = dispatchers
     )
-    private val storage = NioModelStorage(
-        modelFolder = folder,
-        dispatchers = dispatchers
-    )
+    private val storage = NioModelStorage(modelFolder = folder, dispatchers = dispatchers)
     private val file = ModelFile(
         fileName = FILE_NAME,
         url = server.url,
@@ -57,10 +54,7 @@ class ModelFilesOnDiskTest {
 
     @Test
     fun `a whole download is checked and installed under its own name`() = runBlocking {
-        val finished = downloader.download(
-            file = file,
-            fromByte = 0
-        ).last()
+        val finished = downloader.download(file = file, fromByte = 0).last()
 
         val installed = storage.verifyAndInstall(file = file)
 
@@ -91,18 +85,12 @@ class ModelFilesOnDiskTest {
         runBlocking {
             server.cutAfter = 100_000
 
-            val dropped = downloader.download(
-                file = file,
-                fromByte = 0
-            ).last()
+            val dropped = downloader.download(file = file, fromByte = 0).last()
 
             val kept = storage.partialBytes(file = file)
             server.cutAfter = null
 
-            downloader.download(
-                file = file,
-                fromByte = kept
-            ).last()
+            downloader.download(file = file, fromByte = kept).last()
 
             assertEquals(
                 expected = DownloadStep.Finished(
@@ -120,9 +108,7 @@ class ModelFilesOnDiskTest {
             assertEquals(
                 expected = listOf(
                     null,
-                    "bytes=$kept-".takeIf {
-                        kept > 0
-                    }
+                    "bytes=$kept-".takeIf { kept > 0 }
                 ),
                 actual = server.ranges
             )
@@ -139,18 +125,12 @@ class ModelFilesOnDiskTest {
 
         Files.write(
             folder.partial(file = file),
-            bytes.copyOfRange(
-                fromIndex = 0,
-                toIndex = 1_000
-            )
+            bytes.copyOfRange(fromIndex = 0, toIndex = 1_000)
         )
 
         server.ignoresRange = true
 
-        downloader.download(
-            file = file,
-            fromByte = 1_000
-        ).last()
+        downloader.download(file = file, fromByte = 1_000).last()
 
         assertContentEquals(
             expected = bytes,
@@ -162,10 +142,7 @@ class ModelFilesOnDiskTest {
     fun `a server error is a network failure that writes nothing`() = runBlocking {
         server.status = 404
 
-        val finished = downloader.download(
-            file = file,
-            fromByte = 0
-        ).last()
+        val finished = downloader.download(file = file, fromByte = 0).last()
 
         assertEquals(
             expected = DownloadStep.Finished(outcome = Outcome.Failure(error = ModelError.Network)),
@@ -182,10 +159,7 @@ class ModelFilesOnDiskTest {
     fun `a file that does not match its checksum is deleted, never installed`() = runBlocking {
         val wrong = file.copy(sha256 = sha256(bytes = byteArrayOf(1)))
 
-        downloader.download(
-            file = wrong,
-            fromByte = 0
-        ).last()
+        downloader.download(file = wrong, fromByte = 0).last()
 
         val installed = storage.verifyAndInstall(file = wrong)
 
@@ -203,10 +177,7 @@ class ModelFilesOnDiskTest {
 
     @Test
     fun `deleting removes the installed file, and the disk reports free space`() = runBlocking {
-        downloader.download(
-            file = file,
-            fromByte = 0
-        ).last()
+        downloader.download(file = file, fromByte = 0).last()
 
         storage.verifyAndInstall(file = file)
 
@@ -228,10 +199,7 @@ class ModelFilesOnDiskTest {
         runBlocking {
             Files.writeString(folder.root, "not a folder")
 
-            val finished = downloader.download(
-                file = file,
-                fromByte = 0
-            ).last()
+            val finished = downloader.download(file = file, fromByte = 0).last()
 
             assertEquals(
                 expected = DownloadStep.Finished(

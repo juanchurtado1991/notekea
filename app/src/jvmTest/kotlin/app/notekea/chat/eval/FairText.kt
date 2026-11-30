@@ -8,18 +8,9 @@ package app.notekea.chat.eval
 internal object FairText {
     /** [text] as it is compared: lower case, with no commas, emphasis or runs of spaces. */
     fun plain(text: String): String = text
-        .replace(
-            oldValue = ",",
-            newValue = ""
-        )
-        .replace(
-            regex = EMPHASIS,
-            replacement = ""
-        )
-        .replace(
-            regex = SPACES,
-            replacement = " "
-        )
+        .replace(oldValue = ",", newValue = "")
+        .replace(regex = EMPHASIS, replacement = "")
+        .replace(regex = SPACES, replacement = " ")
         .lowercase()
 
     /** Whether [answer], already [plain], holds [wanted]: as written, or a day as words. */
@@ -29,7 +20,6 @@ internal object FairText {
     ): Boolean = plain(text = wanted) in answer || daysOf(wanted = wanted).any { day ->
         // "16 december" does not hold "6 december", nor "december 16" hold "december 1".
         val whole = "(?<!\\d)${Regex.escape(literal = day)}(?!\\d)"
-
         Regex(pattern = whole).containsMatchIn(input = answer)
     }
 
@@ -40,7 +30,6 @@ internal object FairText {
         val date = day.groupValues[3].toInt()
         val english = ENGLISH.getOrNull(index = month - 1) ?: return emptyList()
         val spanish = SPANISH[month - 1]
-
         return listOf("$date $english", "$english $date", "$date de $spanish")
     }
 

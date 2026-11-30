@@ -9,10 +9,7 @@ internal object OfferedTools {
     /** What a call made again is told: the last one made so is not offered next. */
     const val AGAIN = "again: its result is above."
 
-    fun of(
-        state: TurnState,
-        isEnding: Boolean
-    ): ToolRegistry {
+    fun of(state: TurnState, isEnding: Boolean): ToolRegistry {
         // Held back for a question it must ask: only that one.
         val asking = state
             .tools
@@ -27,10 +24,7 @@ internal object OfferedTools {
             .lastOrNull()
             ?.substringBefore(delimiter = ':')
             ?.takeIf {
-                state
-                    .found
-                    .lastOrNull()
-                    ?.contains(other = AGAIN) == true
+                state.found.lastOrNull()?.contains(other = AGAIN) == true
             }
 
         // Recall is offered once something is no longer shown: before, there is nothing to ask back.

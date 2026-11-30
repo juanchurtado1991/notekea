@@ -10,10 +10,7 @@ import app.notekea.core.notes.domain.RelativePath
 class EmbedText(files: Collection<RelativePath>) {
     private val names = files.groupingBy { it.name.lowercase() }.eachCount()
 
-    fun of(
-        path: RelativePath,
-        width: Int? = null
-    ): String {
+    fun of(path: RelativePath, width: Int? = null): String {
         val isUnique = (names[path.name.lowercase()] ?: 0) <= 1
         val target = if (isUnique) path.name else path.value
 

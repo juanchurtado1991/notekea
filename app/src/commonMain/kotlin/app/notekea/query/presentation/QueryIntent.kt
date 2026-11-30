@@ -14,7 +14,10 @@ sealed interface QueryIntent {
 
     data class OnFilterAdd(val filter: QueryFilter) : QueryIntent
 
-    data class OnFilterChange(val index: Int, val filter: QueryFilter) : QueryIntent
+    data class OnFilterChange(
+        val index: Int,
+        val filter: QueryFilter
+    ) : QueryIntent
 
     data class OnFilterRemove(val index: Int) : QueryIntent
 
@@ -24,7 +27,10 @@ sealed interface QueryIntent {
 
     data class OnNoteOpen(val path: RelativePath) : QueryIntent
 
-    data class OnCellChange(val path: RelativePath, val property: NoteProperty) : QueryIntent
+    data class OnCellChange(
+        val path: RelativePath,
+        val property: NoteProperty
+    ) : QueryIntent
 
     data class OnSave(val path: RelativePath) : QueryIntent
 

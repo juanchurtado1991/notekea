@@ -58,16 +58,10 @@ class AttachmentsOnDiskTest {
                 ),
                 actual = listOf(
                     (
-                        store.read(
-                            vaultPath = vaultPath,
-                            path = private
-                        ) as Outcome.Failure
+                        store.read(vaultPath = vaultPath, path = private) as Outcome.Failure
                         ).error,
                     (
-                        store.read(
-                            vaultPath = vaultPath,
-                            path = IMAGE
-                        ) as Outcome.Failure
+                        store.read(vaultPath = vaultPath, path = IMAGE) as Outcome.Failure
                         ).error,
                     (store.files(vaultPath = "$vaultPath/gone") as Outcome.Failure).error
                 )
@@ -83,17 +77,9 @@ class AttachmentsOnDiskTest {
             Files.write(vault.resolve(".obsidian/workspace.json"), PDF)
             Files.write(vault.resolve("Welcome.md"), PDF)
 
-            val written = store.write(
-                vaultPath = vaultPath,
-                path = IMAGE,
-                bytes = PNG
-            )
+            val written = store.write(vaultPath = vaultPath, path = IMAGE, bytes = PNG)
 
-            val again = store.write(
-                vaultPath = vaultPath,
-                path = IMAGE,
-                bytes = PDF
-            )
+            val again = store.write(vaultPath = vaultPath, path = IMAGE, bytes = PDF)
 
             val copied = store.copy(
                 vaultPath = vaultPath,
@@ -114,10 +100,7 @@ class AttachmentsOnDiskTest {
                 expected = listOf(PNG.toList(), PDF.toList()),
                 actual = listOf(IMAGE, MENU).map {
                     (
-                        store.read(
-                            vaultPath = vaultPath,
-                            path = it
-                        ) as Outcome.Success
+                        store.read(vaultPath = vaultPath, path = it) as Outcome.Success
                         ).value.toList()
                 }
             )
@@ -142,22 +125,10 @@ class AttachmentsOnDiskTest {
         assertEquals(
             expected = listOf("Travel/lisbon.jpg", null, null),
             actual = listOf(
-                vault
-                    .resolve("Travel/lisbon.jpg")
-                    .toOkioPath()
-                    .toString(),
-                vault
-                    .parent
-                    .resolve("other.png")
-                    .toOkioPath()
-                    .toString(),
+                vault.resolve("Travel/lisbon.jpg").toOkioPath().toString(),
+                vault.parent.resolve("other.png").toOkioPath().toString(),
                 vaultPath
-            ).map {
-                store.pathInVault(
-                    vaultPath = vaultPath,
-                    absolutePath = it
-                )?.value
-            }
+            ).map { store.pathInVault(vaultPath = vaultPath, absolutePath = it)?.value }
         )
     }
 

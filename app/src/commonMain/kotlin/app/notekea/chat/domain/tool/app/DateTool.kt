@@ -21,24 +21,15 @@ class DateTool : ChatTool {
     override val arguments = listOf(ToolArgument(name = PHRASE))
     override val effect = ToolEffect.READS
 
-    override fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = call.text(name = PHRASE)
+    override fun targetOf(call: ToolCall, context: ToolContext): String = call.text(name = PHRASE)
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val phrase = call.text(name = PHRASE)
 
         val today =
             context.today ?: return ToolResult(forModel = "date: today's date is not known here.")
 
-        val date = DatePhrases.of(
-            phrase = phrase,
-            today = today
-        )
+        val date = DatePhrases.of(phrase = phrase, today = today)
 
         val now = DatePhrases.written(date = today)
 

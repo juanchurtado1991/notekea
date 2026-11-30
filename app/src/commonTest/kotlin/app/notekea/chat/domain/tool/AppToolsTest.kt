@@ -28,11 +28,7 @@ import kotlin.test.assertEquals
 class AppToolsTest {
     private val store = FakeNoteContentStore()
     private val arepas = RelativePath(value = "Recipes/Arepas.md")
-    private val today = CalendarDate(
-        year = 2026,
-        month = 11,
-        day = 14
-    )
+    private val today = CalendarDate(year = 2026, month = 11, day = 14)
 
     private fun task(isDone: Boolean) = NoteTask(
         stateIndex = 0,
@@ -312,10 +308,7 @@ class AppToolsTest {
             ),
             actual = phrases.map { phrase ->
                 DatePhrases
-                    .of(
-                        phrase = phrase,
-                        today = today
-                    )
+                    .of(phrase = phrase, today = today)
                     ?.let { DatePhrases.written(date = it) }
             }
         )
@@ -326,11 +319,7 @@ class AppToolsTest {
         runTest {
             val january = DatePhrases.of(
                 phrase = "in 1 month",
-                today = CalendarDate(
-                    year = 2026,
-                    month = 1,
-                    day = 31
-                )
+                today = CalendarDate(year = 2026, month = 1, day = 31)
             )
 
             assertEquals(

@@ -58,20 +58,13 @@ fun NotekeaPopUpButton(
         )
     }
 
-    NotekeaContextMenuArea(
-        sections = listOf(choices),
-        modifier = modifier,
-        state = menuState
-    ) {
+    NotekeaContextMenuArea(sections = listOf(choices), modifier = modifier, state = menuState) {
         val shape = RoundedCornerShape(size = NotekeaDimensions.PushButtonRadius)
 
         Surface(
             modifier = Modifier
                 .heightIn(min = NotekeaDimensions.PushButtonHeight)
-                .focusBorder(
-                    color = colors.primary,
-                    shape = shape
-                )
+                .focusBorder(color = colors.primary, shape = shape)
                 .clip(shape = shape)
                 .clickable(
                     onClickLabel = label,
@@ -80,10 +73,7 @@ fun NotekeaPopUpButton(
                 ),
             shape = shape,
             color = colors.surface,
-            border = BorderStroke(
-                width = NotekeaDimensions.BorderWidth,
-                color = colors.outline
-            )
+            border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline)
         ) {
             Row(
                 modifier = Modifier.padding(
@@ -96,10 +86,7 @@ fun NotekeaPopUpButton(
                 // A long folder's path ends in "…" rather than pushing the arrows out of the button.
                 Text(
                     text = choice,
-                    modifier = Modifier.weight(
-                        weight = 1f,
-                        fill = false
-                    ),
+                    modifier = Modifier.weight(weight = 1f, fill = false),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurface,
                     maxLines = 1,
@@ -140,11 +127,7 @@ private fun NotekeaPopUpButtonPreview() {
         NotekeaPopUpButton(
             choice = PREVIEW_CHOICE,
             choices = listOf(
-                NotekeaMenuItem(
-                    label = PREVIEW_CHOICE,
-                    onClick = {},
-                    isChecked = true
-                )
+                NotekeaMenuItem(label = PREVIEW_CHOICE, onClick = {}, isChecked = true)
             ),
             label = PREVIEW_LABEL
         )

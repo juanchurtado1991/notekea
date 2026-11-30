@@ -35,36 +35,35 @@ class FilesSettingsViewModel(
 
     init {
         vaultPath?.let { vault ->
-            launchLogged(
-                message = FAILED_MESSAGE,
-                severity = Severity.Warn
-            ) { load(vault = vault) }
+            launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) { load(vault = vault) }
         }
     }
 
     override fun handleIntent(intent: FilesSettingsIntent) {
         when (intent) {
-            FilesSettingsIntent.OnShown -> vaultPath?.let { vault ->
-                launchLogged(
-                    message = FAILED_MESSAGE,
-                    severity = Severity.Warn
-                ) { load(vault = vault) }
+            FilesSettingsIntent.OnShown -> {
+                vaultPath?.let { vault ->
+                    launchLogged(
+                        message = FAILED_MESSAGE,
+                        severity = Severity.Warn
+                    ) { load(vault = vault) }
+                }
             }
 
-            is FilesSettingsIntent.OnAttachmentsChange -> change(field = Field.ATTACHMENTS) {
-                it.copy(attachments = intent.folder)
+            is FilesSettingsIntent.OnAttachmentsChange -> {
+                change(field = Field.ATTACHMENTS) { it.copy(attachments = intent.folder) }
             }
 
-            is FilesSettingsIntent.OnDailyFolderChange -> change(field = Field.DAILY) {
-                it.copy(dailyFolder = intent.folder)
+            is FilesSettingsIntent.OnDailyFolderChange -> {
+                change(field = Field.DAILY) { it.copy(dailyFolder = intent.folder) }
             }
 
-            is FilesSettingsIntent.OnDailyFormatChange -> change(field = Field.DAILY) {
-                it.copy(dailyFormat = intent.format)
+            is FilesSettingsIntent.OnDailyFormatChange -> {
+                change(field = Field.DAILY) { it.copy(dailyFormat = intent.format) }
             }
 
-            is FilesSettingsIntent.OnTemplatesFolderChange -> change(field = Field.TEMPLATES) {
-                it.copy(templatesFolder = intent.folder)
+            is FilesSettingsIntent.OnTemplatesFolderChange -> {
+                change(field = Field.TEMPLATES) { it.copy(templatesFolder = intent.folder) }
             }
         }
     }
@@ -106,36 +105,21 @@ class FilesSettingsViewModel(
                 templatesFolder = templatesFolder,
                 folders = folders.map { it.value }.sorted(),
                 formats = DateFormatChoice.choicesOf(
-                    today = CalendarDate.today(
-                        localCalendar = localCalendar,
-                        clock = clock
-                    ),
+                    today = CalendarDate.today(localCalendar = localCalendar, clock = clock),
                     current = format
                 )
             )
         }
     }
 
-    private fun change(
-        field: Field,
-        transform: (FilesSettingsState) -> FilesSettingsState
-    ) {
+    private fun change(field: Field, transform: (FilesSettingsState) -> FilesSettingsState) {
         val vault = vaultPath ?: return
         reduce { transform(it).copy(hasFailed = false) }
         saving[field]?.cancel()
 
-        saving[field] = launchLogged(
-            message = FAILED_MESSAGE,
-            severity = Severity.Warn
-        ) {
+        saving[field] = launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
             delay(duration = PAUSE)
-
-            val saved = save(
-                vault = vault,
-                field = field,
-                state = state.value
-            )
-
+            val saved = save(vault = vault, field = field, state = state.value)
             if (saved is Outcome.Failure) reduce { it.copy(hasFailed = true) }
         }
     }
@@ -145,21 +129,27 @@ class FilesSettingsViewModel(
         field: Field,
         state: FilesSettingsState
     ): Outcome<Unit, *> = when (field) {
-        Field.ATTACHMENTS -> writer.setAttachmentFolder(
-            vaultPath = vault,
-            folder = state.attachments.trim()
-        )
+        Field.ATTACHMENTS -> {
+            writer.setAttachmentFolder(
+                vaultPath = vault,
+                folder = state.attachments.trim()
+            )
+        }
 
-        Field.DAILY -> writer.setDailyNotes(
-            vaultPath = vault,
-            folder = state.dailyFolder.trim(),
-            format = state.dailyFormat.trim()
-        )
+        Field.DAILY -> {
+            writer.setDailyNotes(
+                vaultPath = vault,
+                folder = state.dailyFolder.trim(),
+                format = state.dailyFormat.trim()
+            )
+        }
 
-        Field.TEMPLATES -> writer.setTemplatesFolder(
-            vaultPath = vault,
-            folder = state.templatesFolder.trim()
-        )
+        Field.TEMPLATES -> {
+            writer.setTemplatesFolder(
+                vaultPath = vault,
+                folder = state.templatesFolder.trim()
+            )
+        }
     }
 
     // The file a field goes to.

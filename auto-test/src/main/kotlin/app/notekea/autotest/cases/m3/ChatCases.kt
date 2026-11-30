@@ -35,11 +35,7 @@ private fun SuiteBuilder.chatShortcut() {
         id = "3.3-01",
         title = "Mod+L shows the chat from the note, and Mod+Shift+O goes back to the inspector"
     ) {
-        openPlaygroundNote(
-            name = "Arepas",
-            shownText = AREPAS_FLOUR
-        )
-
+        openPlaygroundNote(name = "Arepas", shownText = AREPAS_FLOUR)
         expectText(text = NOTE_INFO)
         pressInWindow(shortcut = Mod + Key.L)
         expectNoText(text = NOTE_INFO)
@@ -57,21 +53,12 @@ private fun SuiteBuilder.answerWithCitations() {
     ) {
         openChat(withArepas = false)
         ask(question = WATER)
-
-        val reply = replyTo(
-            chat = copiedChat(),
-            question = WATER
-        )
-
+        val reply = replyTo(chat = copiedChat(), question = WATER)
         expectInChat(reply, "Outcome: answered")
         expectInChat(reply, *TWO_AND_A_HALF)
         expectInChat(reply, "] Recipes/Arepas")
         click(text = "Arepas")
-
-        expectText(
-            text = AREPAS_FLOUR,
-            substring = true
-        )
+        expectText(text = AREPAS_FLOUR, substring = true)
     }
 }
 
@@ -93,30 +80,18 @@ private fun SuiteBuilder.scopes() {
         val chat = copiedChat()
 
         expectInChat(
-            replyTo(
-                chat = chat,
-                question = CHECKLIST
-            ),
+            replyTo(chat = chat, question = CHECKLIST),
             "Outcome: not_found"
         )
 
-        val rest = replyTo(
-            chat = chat,
-            question = REST
-        )
+        val rest = replyTo(chat = chat, question = REST)
 
         expectInChat(rest, "Scope: folder (Recipes)")
         expectInChat(rest, *FIVE_MINUTES)
 
-        expectOnlyFrom(
-            reply = rest,
-            folder = "Recipes/"
-        )
+        expectOnlyFrom(reply = rest, folder = "Recipes/")
 
-        openNote(
-            name = "Lisbon trip",
-            shownText = "Alfama walk"
-        )
+        openNote(name = "Lisbon trip", shownText = "Alfama walk")
 
         expectText(text = "This folder (Travel)")
     }
@@ -148,10 +123,7 @@ private fun SuiteBuilder.stopAndHistory() {
 }
 
 private fun SuiteBuilder.noModel() {
-    manual(
-        id = "3.3-06",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "3.3-06", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
 
         title(

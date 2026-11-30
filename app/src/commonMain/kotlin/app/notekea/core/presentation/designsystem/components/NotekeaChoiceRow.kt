@@ -79,10 +79,7 @@ fun NotekeaChoiceRow(
                 color = accent ?: colors.outlineVariant,
                 shape = shape
             )
-            .focusBorder(
-                color = colors.primary,
-                shape = shape
-            )
+            .focusBorder(color = colors.primary, shape = shape)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -97,10 +94,7 @@ fun NotekeaChoiceRow(
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        LetterBadge(
-            letter = letter,
-            accent = accent
-        )
+        LetterBadge(letter = letter, accent = accent)
 
         Text(
             text = text,
@@ -127,10 +121,7 @@ fun NotekeaChoiceRow(
 }
 
 @Composable
-private fun LetterBadge(
-    letter: String,
-    accent: Color?
-) {
+private fun LetterBadge(letter: String, accent: Color?) {
     val colors = MaterialTheme.colorScheme
 
     Box(

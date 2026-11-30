@@ -20,17 +20,9 @@ class FileLogWriter(
 ) : LogWriter() {
     private val lock = Any()
 
-    override fun isLoggable(
-        tag: String,
-        severity: Severity
-    ): Boolean = severity >= Severity.Info
+    override fun isLoggable(tag: String, severity: Severity): Boolean = severity >= Severity.Info
 
-    override fun log(
-        severity: Severity,
-        message: String,
-        tag: String,
-        throwable: Throwable?
-    ) {
+    override fun log(severity: Severity, message: String, tag: String, throwable: Throwable?) {
         val error = throwable?.let {
             " | ${it::class.simpleName}: ${it.message.orEmpty()}"
         }.orEmpty()

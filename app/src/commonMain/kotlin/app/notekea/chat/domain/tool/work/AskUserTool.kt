@@ -21,23 +21,14 @@ class AskUserTool : ChatTool {
 
     override val arguments = listOf(
         ToolArgument(name = QUESTION),
-        ToolArgument(
-            name = OPTIONS,
-            isList = true
-        )
+        ToolArgument(name = OPTIONS, isList = true)
     )
 
     override val effect = ToolEffect.ENDS
 
-    override fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = call.text(name = QUESTION)
+    override fun targetOf(call: ToolCall, context: ToolContext): String = call.text(name = QUESTION)
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val question = call.text(name = QUESTION)
         if (question.isEmpty()) return ToolResult(forModel = "ask_user: write the question.")
 
@@ -47,10 +38,7 @@ class AskUserTool : ChatTool {
             forModel = "asked the person: $question" +
                 options
                     .takeIf { it.isNotEmpty() }
-                    ?.joinToString(
-                        separator = " | ",
-                        prefix = " ["
-                    )
+                    ?.joinToString(separator = " | ", prefix = " [")
                     ?.plus(other = "]")
                     .orEmpty()
         )

@@ -52,37 +52,32 @@ fun QueryBlock(
 
     Column(modifier = modifier.fillMaxWidth()) {
         when (parse) {
-            is QueryParse.Invalid -> InvalidBlock(
-                invalid = parse,
-                source = source
-            )
+            is QueryParse.Invalid -> {
+                InvalidBlock(invalid = parse, source = source)
+            }
 
-            is QueryParse.Valid -> ValidBlock(
-                query = parse.query,
-                notesVersion,
-                run,
-                onIntent,
-                notice
-            )
+            is QueryParse.Valid -> {
+                ValidBlock(
+                    query = parse.query,
+                    notesVersion,
+                    run,
+                    onIntent,
+                    notice
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun InvalidBlock(
-    invalid: QueryParse.Invalid,
-    source: String
-) {
+private fun InvalidBlock(invalid: QueryParse.Invalid, source: String) {
     Text(
         text = stringResource(resource = Res.string.query_invalid_title),
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.error
     )
 
-    Text(
-        text = invalidLabel(invalid = invalid),
-        style = MaterialTheme.typography.bodySmall
-    )
+    Text(text = invalidLabel(invalid = invalid), style = MaterialTheme.typography.bodySmall)
 
     NotekeaMarkdown(content = source)
 }
@@ -112,31 +107,14 @@ private fun ValidBlock(
             shape = MaterialTheme.shapes.medium
         )
     ) {
-        Chips(
-            query = query,
-            count = result?.rows?.size
-        )
-
-        QueryNoticeLine(
-            notice = notice,
-            onIntent = onIntent
-        )
-
-        result?.let { found ->
-            FoundRows(
-                query = query,
-                result = found,
-                onIntent = onIntent
-            )
-        }
+        Chips(query = query, count = result?.rows?.size)
+        QueryNoticeLine(notice = notice, onIntent = onIntent)
+        result?.let { found -> FoundRows(query = query, result = found, onIntent = onIntent) }
     }
 }
 
 @Composable
-private fun Chips(
-    query: VaultQuery,
-    count: Int?
-) {
+private fun Chips(query: VaultQuery, count: Int?) {
     FlowRow(
         modifier = Modifier.fillMaxWidth().padding(all = NotekeaDimensions.SpacingS),
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
@@ -156,30 +134,17 @@ private fun Chips(
 }
 
 @Composable
-private fun FoundRows(
-    query: VaultQuery,
-    result: QueryResult,
-    onIntent: (QueryIntent) -> Unit
-) {
+private fun FoundRows(query: VaultQuery, result: QueryResult, onIntent: (QueryIntent) -> Unit) {
     UnknownProperties(unknown = result.unknown)
     if (result.rows.isEmpty()) return
 
-    QueryHeader(
-        columns = result.columns,
-        sort = query.sort,
-        onSortChange = null
-    )
+    QueryHeader(columns = result.columns, sort = query.sort, onSortChange = null)
 
     result
         .rows
         .take(n = MAX_ROWS)
         .forEachIndexed { index, row ->
-            QueryTableRow(
-                row = row,
-                index = index,
-                columns = result.columns,
-                onIntent = onIntent
-            )
+            QueryTableRow(row = row, index = index, columns = result.columns, onIntent = onIntent)
         }
 
     if (result.rows.size > MAX_ROWS) {

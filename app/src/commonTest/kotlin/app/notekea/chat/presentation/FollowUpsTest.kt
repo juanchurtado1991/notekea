@@ -10,10 +10,7 @@ import kotlin.test.assertEquals
 
 /** What the chat suggests asking next (the developer's request of 2026-11-13): the headings of the notes it read. */
 class FollowUpsTest {
-    private fun source(
-        number: Int,
-        heading: String
-    ) = AnswerSource(
+    private fun source(number: Int, heading: String) = AnswerSource(
         number = number,
         note = RelativePath(value = "Web sources/Themes.md"),
         headingPath = listOf("Themes", heading),
@@ -26,30 +23,12 @@ class FollowUpsTest {
         val answered = ChatPreviewData.answered.copy(
             answer = "A theme sets the look [1].",
             sources = listOf(
-                source(
-                    number = 1,
-                    heading = "What is a theme?"
-                ),
-                source(
-                    number = 2,
-                    heading = "Original text"
-                ),
-                source(
-                    number = 3,
-                    heading = "Block themes"
-                ),
-                source(
-                    number = 4,
-                    heading = "block themes"
-                ),
-                source(
-                    number = 5,
-                    heading = "Classic themes"
-                ),
-                source(
-                    number = 6,
-                    heading = "Child themes"
-                )
+                source(number = 1, heading = "What is a theme?"),
+                source(number = 2, heading = "Original text"),
+                source(number = 3, heading = "Block themes"),
+                source(number = 4, heading = "block themes"),
+                source(number = 5, heading = "Classic themes"),
+                source(number = 6, heading = "Child themes")
             )
         )
 

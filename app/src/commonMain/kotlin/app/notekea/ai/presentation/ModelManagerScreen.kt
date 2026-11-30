@@ -30,9 +30,6 @@ fun ModelManagerScreen(
 @Composable
 private fun ModelManagerScreenPreview() {
     NotekeaPreviewThemes {
-        ModelManagerContent(
-            state = ModelManagerSamples.notInstalled,
-            onIntent = {}
-        )
+        ModelManagerContent(state = ModelManagerSamples.notInstalled, onIntent = {})
     }
 }

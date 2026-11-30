@@ -23,26 +23,17 @@ class SmokeFormattingToolbarTest {
         val headings = listOf(1, 1, 2).map { level ->
             steps.atLineOf(
                 line = "Weekend arepas",
-                action = FormatAction.Heading(
-                    level = level,
-                    placeholder = HEADING
-                )
+                action = FormatAction.Heading(level = level, placeholder = HEADING)
             )
 
             steps.lineWith(part = "Weekend arepas")
         }
 
-        steps.select(
-            part = "corn flour",
-            action = BOLD
-        )
+        steps.select(part = "corn flour", action = BOLD)
 
         val bold = steps.lineWith(part = "corn flour")
 
-        steps.select(
-            part = "corn flour",
-            action = BOLD
-        )
+        steps.select(part = "corn flour", action = BOLD)
 
         steps.select(
             part = "fresh",
@@ -113,19 +104,13 @@ class SmokeFormattingToolbarTest {
         ).map { action ->
             steps.select(
                 part = steps.text.substring(
-                    range = steps.rangeOfLines(
-                        first = "corn flour",
-                        last = "beans"
-                    )
+                    range = steps.rangeOfLines(first = "corn flour", last = "beans")
                 ),
                 action = action
             )
 
             steps.text.substring(
-                range = steps.rangeOfLines(
-                    first = "corn flour",
-                    last = "beans"
-                )
+                range = steps.rangeOfLines(first = "corn flour", last = "beans")
             )
         }
 
@@ -191,10 +176,7 @@ class SmokeFormattingToolbarTest {
 
         steps.atLineOf(
             line = "Weekend arepas",
-            action = FormatAction.Heading(
-                level = 2,
-                placeholder = HEADING
-            )
+            action = FormatAction.Heading(level = 2, placeholder = HEADING)
         )
 
         steps.select(
@@ -231,20 +213,12 @@ class SmokeFormattingToolbarTest {
 
         steps.select(
             part = REMINDER,
-            action = callout(
-                type = "warning",
-                title = "Warning",
-                isFolded = true
-            )
+            action = callout(type = "warning", title = "Warning", isFolded = true)
         )
 
         steps.at(
             index = steps.text.length,
-            action = callout(
-                type = "tip",
-                title = "Tip",
-                isFolded = false
-            )
+            action = callout(type = "tip", title = "Tip", isFolded = false)
         )
 
         val placeholder = steps.selected()
@@ -274,18 +248,12 @@ class SmokeFormattingToolbarTest {
 
         steps.at(
             index = steps.text.length,
-            action = FormatAction.CodeBlock(
-                placeholder = "code",
-                language = "kotlin"
-            )
+            action = FormatAction.CodeBlock(placeholder = "code", language = "kotlin")
         )
 
         val code = steps.selected()
 
-        steps.at(
-            index = steps.text.length,
-            action = FormatAction.Divider
-        )
+        steps.at(index = steps.text.length, action = FormatAction.Divider)
 
         steps.at(
             index = steps.text.length,
@@ -309,18 +277,12 @@ class SmokeFormattingToolbarTest {
 
         steps.select(
             part = steps.text.substring(
-                range = steps.rangeOfLines(
-                    first = "corn flour",
-                    last = "beans"
-                )
+                range = steps.rangeOfLines(first = "corn flour", last = "beans")
             ),
             action = CHECKLIST
         )
 
-        steps.atEndOf(
-            line = "Soak the beans",
-            key = ListAction.NEW_ITEM
-        )
+        steps.atEndOf(line = "Soak the beans", key = ListAction.NEW_ITEM)
 
         steps.type(text = "Buy salt")
         steps.key(action = ListAction.NEW_ITEM)
@@ -328,10 +290,7 @@ class SmokeFormattingToolbarTest {
         steps.key(action = ListAction.NEW_ITEM)
         val ended = steps.lineAtCursor()
 
-        steps.atEndOf(
-            line = "Buy fresh cheese",
-            key = ListAction.INDENT
-        )
+        steps.atEndOf(line = "Buy fresh cheese", key = ListAction.INDENT)
 
         val nested = steps.lineWith(part = "cheese")
         steps.key(action = ListAction.OUTDENT)
@@ -343,24 +302,14 @@ class SmokeFormattingToolbarTest {
 
         steps.key(action = ListAction.REMOVE_MARKER)
 
-        steps.atEndOf(
-            line = REMINDER,
-            key = null
-        )
+        steps.atEndOf(line = REMINDER, key = null)
 
         steps.select(
             part = REMINDER,
-            action = callout(
-                type = "tip",
-                title = "Tip",
-                isFolded = false
-            )
+            action = callout(type = "tip", title = "Tip", isFolded = false)
         )
 
-        steps.atEndOf(
-            line = REMINDER,
-            key = ListAction.NEW_ITEM
-        )
+        steps.atEndOf(line = REMINDER, key = ListAction.NEW_ITEM)
 
         assertEquals(
             expected = listOf(

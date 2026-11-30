@@ -18,10 +18,7 @@ private const val STEP = 0.08f
 private const val STEPS = 12
 private const val WCAG_AA = 4.5f
 
-internal fun ColorScheme.withAccent(
-    accent: Color,
-    darkTheme: Boolean
-): ColorScheme {
+internal fun ColorScheme.withAccent(accent: Color, darkTheme: Boolean): ColorScheme {
     val lead = readableLead(accent = accent)
     val onLead = listOf(Color.White, Color.Black).maxBy { contrastOf(it, lead) }
 
@@ -47,24 +44,15 @@ private fun ColorScheme.readableLead(accent: Color): Color {
     }
 
     while (step < STEPS && isUnreadable()) {
-        lead = lerp(
-            start = lead,
-            stop = onSurface,
-            fraction = STEP
-        )
-
+        lead = lerp(start = lead, stop = onSurface, fraction = STEP)
         step++
     }
 
     return lead
 }
 
-internal fun contrastOf(
-    first: Color,
-    second: Color
-): Float {
+internal fun contrastOf(first: Color, second: Color): Float {
     val lighter = maxOf(first.luminance(), second.luminance())
     val darker = minOf(first.luminance(), second.luminance())
-
     return (lighter + LUMINANCE_OFFSET) / (darker + LUMINANCE_OFFSET)
 }

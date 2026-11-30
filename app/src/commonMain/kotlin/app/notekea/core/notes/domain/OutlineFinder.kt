@@ -18,10 +18,7 @@ class OutlineFinder {
         var lineStart = 0
 
         while (lineStart <= text.length) {
-            val newline = text.indexOf(
-                char = StringPatterns.NEW_LINE_CHAR,
-                startIndex = lineStart
-            )
+            val newline = text.indexOf(char = StringPatterns.NEW_LINE_CHAR, startIndex = lineStart)
 
             val lineEnd = if (newline < 0) text.length else newline
 
@@ -46,11 +43,7 @@ class OutlineFinder {
     }
 
     /** The heading on [line], one step deeper than the lower levels still open above it; null for any other line. */
-    private fun headingOf(
-        line: String,
-        offset: Int,
-        openLevels: ArrayDeque<Int>
-    ): OutlineHeading? {
+    private fun headingOf(line: String, offset: Int, openLevels: ArrayDeque<Int>): OutlineHeading? {
         val match = HEADING.matchEntire(input = line) ?: return null
         val marks = match.groupValues[1]
 

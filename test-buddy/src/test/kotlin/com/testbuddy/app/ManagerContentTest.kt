@@ -18,18 +18,14 @@ import kotlin.test.assertTrue
  */
 class ManagerContentTest {
     private val suite = sampleSuite {
-        manual(
-            id = "1.2-01",
-            reason = ManualReason.SYSTEM
-        ) {
+        manual(id = "1.2-01", reason = ManualReason.SYSTEM) {
             prepare("notes")
             title(text = "Opens the note")
 
             steps(
-                text = (1..STEPS)
-                    .joinToString(separator = "\n") {
-                        "$it. Do a long step number $it of the case."
-                    }
+                text = (1..STEPS).joinToString(separator = "\n") {
+                    "$it. Do a long step number $it of the case."
+                }
             )
 
             expected(text = "It opens")
@@ -56,10 +52,7 @@ class ManagerContentTest {
         setContent {
             AutoTestTheme {
                 Box(
-                    modifier = Modifier.size(
-                        width = WIDTH_DP.dp,
-                        height = SHORT_HEIGHT_DP.dp
-                    )
+                    modifier = Modifier.size(width = WIDTH_DP.dp, height = SHORT_HEIGHT_DP.dp)
                 ) {
                     ManagerContent(
                         suite = suite,

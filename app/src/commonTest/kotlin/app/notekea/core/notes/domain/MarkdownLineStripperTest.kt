@@ -31,12 +31,7 @@ class MarkdownLineStripperTest {
                 "> [!tip]- Folded",
                 "> - [ ] Water the beds"
             )
-                .map {
-                    stripper.strip(
-                        line = it,
-                        ranges = emptyList()
-                    ).text
-                }
+                .map { stripper.strip(line = it, ranges = emptyList()).text }
         )
     }
 

@@ -19,56 +19,54 @@ internal object HtmlInline {
         val element = node as? Element ?: return ""
         if (HtmlMarkdown.isLeftOut(node = element)) return ""
 
-        val inner = element
-            .childNodes()
-            .joinToString(separator = "") { written(node = it) }
+        val inner = element.childNodes().joinToString(separator = "") { written(node = it) }
 
         val text = inner.trim()
         val tag = element.normalName()
 
         return when {
-            tag == "br" -> " "
+            tag == "br" -> {
+                " "
+            }
 
-            text.isEmpty() -> inner
+            text.isEmpty() -> {
+                inner
+            }
 
             // A footnote's number, "[12]": it points into a page the note does not have.
-            tag == "sup" && FOOTNOTE.matches(input = text) -> ""
+            tag == "sup" && FOOTNOTE.matches(input = text) -> {
+                ""
+            }
 
-            tag == "strong" || tag == "b" -> spaced(
-                inner = inner,
-                marked = "**$text**"
-            )
+            tag == "strong" || tag == "b" -> {
+                spaced(inner = inner, marked = "**$text**")
+            }
 
-            tag == "em" || tag == "i" -> spaced(
-                inner = inner,
-                marked = "*$text*"
-            )
+            tag == "em" || tag == "i" -> {
+                spaced(inner = inner, marked = "*$text*")
+            }
 
             tag == "code" ||
                 tag == "kbd" ||
-                tag == "samp" ->
+                tag == "samp" -> {
+                spaced(inner = inner, marked = "`${element.text().trim()}`")
+            }
+
+            tag == "a" -> {
                 spaced(
                     inner = inner,
-                    marked = "`${element.text().trim()}`"
+                    marked = linkOf(link = element, text = text)
                 )
+            }
 
-            tag == "a" -> spaced(
-                inner = inner,
-                marked = linkOf(
-                    link = element,
-                    text = text
-                )
-            )
-
-            else -> inner
+            else -> {
+                inner
+            }
         }
     }
 
     // A link to another page keeps its address, whole; one into this page, or of no address, only its words.
-    private fun linkOf(
-        link: Element,
-        text: String
-    ): String {
+    private fun linkOf(link: Element, text: String): String {
         val address = link.absUrl("href")
         val isPage = address.startsWith(prefix = "http") && '#' !in link.attr("href").take(n = 1)
 
@@ -81,30 +79,17 @@ internal object HtmlInline {
         if (isPlain) return text
 
         val safe = address
-            .replace(
-                oldValue = "(",
-                newValue = "%28"
-            )
-            .replace(
-                oldValue = ")",
-                newValue = "%29"
-            )
-            .replace(
-                oldValue = " ",
-                newValue = "%20"
-            )
+            .replace(oldValue = "(", newValue = "%28")
+            .replace(oldValue = ")", newValue = "%29")
+            .replace(oldValue = " ", newValue = "%20")
 
         return "[$text]($safe)"
     }
 
     // The spaces the element had around its words stay outside its marks: "a <b>b </b>c" is "a **b** c".
-    private fun spaced(
-        inner: String,
-        marked: String
-    ): String {
+    private fun spaced(inner: String, marked: String): String {
         val before = if (inner.firstOrNull()?.isWhitespace() == true) " " else ""
         val after = if (inner.lastOrNull()?.isWhitespace() == true) " " else ""
-
         return before + marked + after
     }
 

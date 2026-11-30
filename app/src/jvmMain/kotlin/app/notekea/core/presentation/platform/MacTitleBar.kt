@@ -42,10 +42,9 @@ object MacTitleBar {
                 height = HEIGHT,
                 leading = LIGHTS_WIDTH,
                 dragArea = { modifier ->
-                    scope
-                        .WindowDraggableArea(modifier = modifier) {
-                            TitleBarZoom(onZoom = { state.toggleZoom() })
-                        }
+                    scope.WindowDraggableArea(modifier = modifier) {
+                        TitleBarZoom(onZoom = { state.toggleZoom() })
+                    }
                 }
             )
         }
@@ -58,15 +57,12 @@ object MacTitleBar {
     @Composable
     internal fun TitleBarZoom(onZoom: () -> Unit) {
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .pointerInput(onZoom) {
-                    awaitEachGesture {
-                        awaitFirstDown(requireUnconsumed = false)
-
-                        if (currentEvent.awtEventOrNull?.clickCount == DOUBLE_CLICK) onZoom()
-                    }
+            modifier = Modifier.fillMaxSize().pointerInput(onZoom) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    if (currentEvent.awtEventOrNull?.clickCount == DOUBLE_CLICK) onZoom()
                 }
+            }
         )
     }
 

@@ -27,15 +27,8 @@ class SetPropertyUseCase(
      * [tag] added to the tags the note writes now, read from its text and not from an index that may be behind it:
      * two tags added to one note in a plan lost the first (the bug hunt of 2026-11-17). Null when it has the tag.
      */
-    suspend fun withTag(
-        vaultPath: String,
-        path: RelativePath,
-        tag: String
-    ): NoteRewrite? {
-        val original = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = path
-        ) ?: return null
+    suspend fun withTag(vaultPath: String, path: RelativePath, tag: String): NoteRewrite? {
+        val original = noteContentStore.read(vaultPath = vaultPath, path = path) ?: return null
 
         val block = FrontmatterBlocks
             .of(header = NoteDocument.fromText(text = original).header)
@@ -48,10 +41,7 @@ class SetPropertyUseCase(
         }.filter { it.isNotBlank() }
 
         if (held.any {
-                it.equals(
-                    other = tag,
-                    ignoreCase = true
-                )
+                it.equals(other = tag, ignoreCase = true)
             }
         ) {
             return null
@@ -72,10 +62,7 @@ class SetPropertyUseCase(
         path: RelativePath,
         property: NoteProperty
     ): NoteRewrite? {
-        val original = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = path
-        ) ?: return null
+        val original = noteContentStore.read(vaultPath = vaultPath, path = path) ?: return null
 
         val document = NoteDocument.fromText(text = original)
 
@@ -83,11 +70,7 @@ class SetPropertyUseCase(
             FrontmatterBlocks.of(header = document.header)?.blockOf(key = property.key) != null
 
         val header = if (isKnown) {
-            patch.set(
-                header = document.header,
-                key = property.key,
-                value = property.value
-            )
+            patch.set(header = document.header, key = property.key, value = property.value)
         } else {
             patch.add(
                 document.header,

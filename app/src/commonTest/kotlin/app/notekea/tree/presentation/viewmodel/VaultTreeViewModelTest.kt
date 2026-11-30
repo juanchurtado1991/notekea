@@ -41,10 +41,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
             actual = state.isLoading to state.sort
         )
 
-        assertEquals(
-            expected = emptyList(),
-            actual = preferences.saved
-        )
+        assertEquals(expected = emptyList(), actual = preferences.saved)
     }
 
     @Test
@@ -56,22 +53,15 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
 
         assertEquals(
             expected = listOf(
-                TreePreferences(
-                    expandedFolders = setOf(path(PROJECTS)),
-                    sort = TreeSort.NAME
-                )
+                TreePreferences(expandedFolders = setOf(path(PROJECTS)), sort = TreeSort.NAME)
             ),
             actual = preferences.saved
         )
 
         assertTrue(
-            actual = viewModel
-                .state
-                .value
-                .rows
-                .any {
-                    it is TreeRow.Note && it.path == path(ROADMAP)
-                }
+            actual = viewModel.state.value.rows.any {
+                it is TreeRow.Note && it.path == path(ROADMAP)
+            }
         )
     }
 
@@ -105,10 +95,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
         advanceUntilIdle()
 
         assertEquals(
-            expected = RenameDraft(
-                path = path("$PROJECTS/Untitled.md"),
-                text = UNTITLED
-            ),
+            expected = RenameDraft(path = path("$PROJECTS/Untitled.md"), text = UNTITLED),
             actual = viewModel.state.value.renaming
         )
 
@@ -125,10 +112,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
             }
 
             viewModel.onIntent(
-                intent = BookmarkIntent.OnMove(
-                    from = 2,
-                    to = 0
-                )
+                intent = BookmarkIntent.OnMove(from = 2, to = 0)
             )
 
             advanceUntilIdle()
@@ -149,11 +133,9 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
     fun `clearing the selection sends a new folder to the vault root`() = runTreeTest {
         val viewModel = startedViewModel()
         viewModel.onIntent(intent = VaultTreeIntent.OnRowClick(path = path(ROADMAP)))
-
         viewModel.onIntent(intent = VaultTreeIntent.OnSelectionClear)
         viewModel.onIntent(intent = VaultTreeIntent.OnNewFolderClick(baseName = UNTITLED))
         advanceUntilIdle()
-
         assertTrue(actual = path(UNTITLED) in operations.existing)
     }
 
@@ -165,10 +147,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(intent = VaultTreeIntent.OnSortChange(sort = TreeSort.MODIFIED))
         advanceUntilIdle()
 
-        val modified = TreePreferences(
-            expandedFolders = emptySet(),
-            sort = TreeSort.MODIFIED
-        )
+        val modified = TreePreferences(expandedFolders = emptySet(), sort = TreeSort.MODIFIED)
 
         assertEquals(
             expected = TreeSort.MODIFIED to listOf(modified),
@@ -199,16 +178,11 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
     @Test
     fun `keyboard moves select rows in order`() = runTreeTest {
         val viewModel = startedViewModel()
-
         viewModel.onIntent(intent = VaultTreeIntent.OnSelectNext)
         viewModel.onIntent(intent = VaultTreeIntent.OnExpandSelected)
         viewModel.onIntent(intent = VaultTreeIntent.OnExpandSelected)
         advanceUntilIdle()
-
-        assertEquals(
-            expected = path(ROADMAP),
-            actual = viewModel.state.value.selectedPath
-        )
+        assertEquals(expected = path(ROADMAP), actual = viewModel.state.value.selectedPath)
     }
 
     @Test
@@ -235,10 +209,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
             viewModel.onIntent(intent = VaultTreeIntent.OnRowClick(path = path("attachments")))
 
             viewModel.onIntent(
-                intent = VaultTreeIntent.OnRowClick(
-                    path = path(WELCOME),
-                    inBackground = true
-                )
+                intent = VaultTreeIntent.OnRowClick(path = path(WELCOME), inBackground = true)
             )
 
             viewModel.onIntent(intent = VaultTreeIntent.OnSelectPrevious)
@@ -249,10 +220,7 @@ class VaultTreeViewModelTest : VaultTreeViewModelTestBase() {
                 expected = listOf<VaultTreeEffect>(
                     VaultTreeEffect.OpenEntry(path = path(PLATE)),
                     VaultTreeEffect.OpenEntry(path = path("attachments")),
-                    VaultTreeEffect.OpenEntry(
-                        path = path(WELCOME),
-                        inBackground = true
-                    ),
+                    VaultTreeEffect.OpenEntry(path = path(WELCOME), inBackground = true),
                     VaultTreeEffect.OpenEntry(path = viewModel.state.value.selectedPath!!)
                 ),
                 actual = effects.toList()

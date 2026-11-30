@@ -19,44 +19,21 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         note: RelativePath = INSTRUCTIONS
     ): String? {
         val entry = notes.firstOrNull {
-            it
-                .file
-                .path
-                .value
-                .equals(
-                    other = note.value,
-                    ignoreCase = true
-                )
+            it.file.path.value.equals(other = note.value, ignoreCase = true)
         } ?: return null
 
-        return textsOf(
-            vaultPath = vaultPath,
-            notes = listOf(entry)
-        )[entry.file.path]
+        return textsOf(vaultPath = vaultPath, notes = listOf(entry))[entry.file.path]
             ?.take(n = INSTRUCTIONS_CHARS)
             ?.takeIf { it.isNotBlank() }
     }
 
     /** The lines of the chat's memory (`docs/agent-memory.md`); empty when the vault has none. */
-    suspend fun memoryOf(
-        vaultPath: String,
-        notes: Collection<NoteEntry>
-    ): List<MemoryLine> {
+    suspend fun memoryOf(vaultPath: String, notes: Collection<NoteEntry>): List<MemoryLine> {
         val entry = notes.firstOrNull {
-            it
-                .file
-                .path
-                .value
-                .equals(
-                    other = MEMORY.value,
-                    ignoreCase = true
-                )
+            it.file.path.value.equals(other = MEMORY.value, ignoreCase = true)
         } ?: return emptyList()
 
-        val text = textsOf(
-            vaultPath = vaultPath,
-            notes = listOf(entry)
-        )[entry.file.path].orEmpty()
+        val text = textsOf(vaultPath = vaultPath, notes = listOf(entry))[entry.file.path].orEmpty()
 
         return MemoryNote.linesOf(text = text)
     }
@@ -79,14 +56,8 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
             }
             .take(n = MAX_SKILLS)
 
-        val written = textsOf(
-            vaultPath = vaultPath,
-            notes = own
-        ).mapNotNull { (path, text) ->
-            skillOf(
-                name = path.nameWithoutExtension,
-                text = text
-            )
+        val written = textsOf(vaultPath = vaultPath, notes = own).mapNotNull { (path, text) ->
+            skillOf(name = path.nameWithoutExtension, text = text)
         }
 
         val names = written.mapTo(destination = HashSet()) { it.name.lowercase() }
@@ -96,18 +67,13 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         } + written.sortedBy { it.name }
     }
 
-    private fun skillOf(
-        name: String,
-        text: String
-    ): Skill? {
+    private fun skillOf(name: String, text: String): Skill? {
         val lines = text
             .lines()
             .map { it.trim() }
             .filter { it.isNotEmpty() }
 
-        val description = lines
-            .firstOrNull()
-            ?.trimStart('#', ' ')
+        val description = lines.firstOrNull()?.trimStart('#', ' ')
             ?: return null
 
         return Skill(
@@ -126,16 +92,8 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         vaultPath: String,
         notes: List<NoteEntry>
     ): Map<RelativePath, String> = noteTextCache
-        .textsOf(
-            vaultPath = vaultPath,
-            notes = notes
-        )
-        .mapValues {
-            it
-                .value
-                .body
-                .trim()
-        }
+        .textsOf(vaultPath = vaultPath, notes = notes)
+        .mapValues { it.value.body.trim() }
 
     companion object {
         /**

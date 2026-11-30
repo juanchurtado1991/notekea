@@ -61,24 +61,17 @@ internal fun EntryMenuArea(
 
 /** The row a folder's card stands for, in what its menu says and does. */
 internal fun FolderCard.asTreeRow(): TreeRow = when (kind) {
-    FolderCard.Kind.FOLDER -> TreeRow.Folder(
-        path = path,
-        depth = 0,
-        fileCount = 0,
-        isExpanded = false
-    )
+    FolderCard.Kind.FOLDER -> {
+        TreeRow.Folder(path = path, depth = 0, fileCount = 0, isExpanded = false)
+    }
 
-    FolderCard.Kind.NOTE -> TreeRow.Note(
-        path = path,
-        depth = 0,
-        modifiedAt = null
-    )
+    FolderCard.Kind.NOTE -> {
+        TreeRow.Note(path = path, depth = 0, modifiedAt = null)
+    }
 
-    FolderCard.Kind.IMAGE, FolderCard.Kind.FILE -> TreeRow.File(
-        path = path,
-        depth = 0,
-        modifiedAt = null
-    )
+    FolderCard.Kind.IMAGE, FolderCard.Kind.FILE -> {
+        TreeRow.File(path = path, depth = 0, modifiedAt = null)
+    }
 }
 
 @Composable
@@ -97,11 +90,7 @@ private fun menuSections(
     return listOf(
         createItems,
         webSection(row = row),
-        editSection(
-            row = row,
-            state = state,
-            onIntent = onIntent
-        ),
+        editSection(row = row, state = state, onIntent = onIntent),
         listOf(
             NotekeaMenuItem(
                 label = stringResource(resource = deleteResource),
@@ -150,24 +139,15 @@ private fun editSection(
             label = stringResource(resource = bookmarkLabel),
             onClick = { onIntent(BookmarkIntent.OnToggle(path = row.path)) },
             icon = NotekeaIcons.Bookmark,
-            shortcutHint = state
-                .platformConventions
-                .bookmarkShortcut
-                .label(operatingSystem = os)
+            shortcutHint = state.platformConventions.bookmarkShortcut.label(operatingSystem = os)
         ),
         NotekeaMenuItem(
             label = stringResource(resource = Res.string.tree_rename),
             onClick = { onIntent(VaultTreeIntent.OnRenameRequest(path = row.path)) },
             icon = NotekeaIcons.Rename,
-            shortcutHint = state
-                .platformConventions
-                .renameShortcut
-                .label(operatingSystem = os)
+            shortcutHint = state.platformConventions.renameShortcut.label(operatingSystem = os)
         ),
-        duplicateItem(
-            row = row,
-            onIntent = onIntent
-        ),
+        duplicateItem(row = row, onIntent = onIntent),
         NotekeaMenuItem(
             label = stringResource(resource = revealLabel(operatingSystem = os)),
             onClick = { onIntent(VaultTreeIntent.OnRevealRequest(path = row.path)) },
@@ -178,10 +158,7 @@ private fun editSection(
 
 // A copy of a note beside it (the developer's request of 2026-11-14); a folder or another file has none.
 @Composable
-private fun duplicateItem(
-    row: TreeRow,
-    onIntent: (VaultTreeIntent) -> Unit
-): NotekeaMenuItem? {
+private fun duplicateItem(row: TreeRow, onIntent: (VaultTreeIntent) -> Unit): NotekeaMenuItem? {
     val suffix = stringResource(resource = Res.string.tree_copy_suffix)
     val label = stringResource(resource = Res.string.tree_duplicate)
     if (row !is TreeRow.Note) return null
@@ -190,10 +167,7 @@ private fun duplicateItem(
         label = label,
         onClick = {
             onIntent(
-                VaultTreeIntent.OnDuplicate(
-                    path = row.path,
-                    suffix = suffix
-                )
+                VaultTreeIntent.OnDuplicate(path = row.path, suffix = suffix)
             )
         },
         icon = NotekeaIcons.Duplicate

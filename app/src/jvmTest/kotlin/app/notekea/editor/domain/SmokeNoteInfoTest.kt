@@ -26,13 +26,7 @@ class SmokeNoteInfoTest {
             .flatMap { (it.value as PropertyValue.Items).items }
 
         assertEquals(
-            expected = NoteStats(
-                words = 236,
-                links = 0,
-                tags = 2,
-                tasks = 9,
-                doneTasks = 4
-            ),
+            expected = NoteStats(words = 236, links = 0, tags = 2, tasks = 9, doneTasks = 4),
             actual = GetNoteStatsUseCase(linkFinder = JetBrainsMarkdownLinkFinder())(
                 body = document.body,
                 propertyTags = tags

@@ -56,11 +56,7 @@ internal fun VaultStatusOf(
 ) {
     LocalVaultClips.current?.let {
         val clips by it.state.collectAsState()
-
-        WebUpdateStatus(
-            state = clips,
-            onIntent = it::onIntent
-        )
+        WebUpdateStatus(state = clips, onIntent = it::onIntent)
     }
 
     SyncStatusOf(sync = sync)
@@ -69,10 +65,7 @@ internal fun VaultStatusOf(
 
 /** Over the workspace while notes changed in two places: the banner, and the review of one side by side. */
 @Composable
-internal fun SyncConflictsOf(
-    sync: SyncStatusViewModel,
-    platformConventions: PlatformConventions
-) {
+internal fun SyncConflictsOf(sync: SyncStatusViewModel, platformConventions: PlatformConventions) {
     val state by sync.state.collectAsState()
 
     ConflictBanner(
@@ -113,22 +106,14 @@ internal fun SyncConflictsOf(
 @Preview
 @Composable
 private fun SyncStatusOfPreview() {
-    NotekeaPreviewThemes {
-        SyncStatusItem(
-            status = SyncStatus.UpToDate,
-            onClick = {}
-        )
-    }
+    NotekeaPreviewThemes { SyncStatusItem(status = SyncStatus.UpToDate, onClick = {}) }
 }
 
 @Preview
 @Composable
 private fun SyncConflictsOfPreview() {
     NotekeaPreviewThemes {
-        ConflictBanner(
-            notes = listOf(RelativePath(value = "Plan.md")),
-            onReview = {}
-        )
+        ConflictBanner(notes = listOf(RelativePath(value = "Plan.md")), onReview = {})
     }
 }
 

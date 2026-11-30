@@ -55,39 +55,19 @@ class AboutAndSettingsScreenTest {
                     )
                 }
             ).forEach { (close, dialog) ->
-                ImageComposeScene(
-                    width = WIDTH,
-                    height = HEIGHT,
-                    density = Density(density = 1f)
-                ) {
+                ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                     NotekeaTheme(darkTheme = false) { dialog() }
                 }.use { scene ->
                     clock.settle(scene = scene)
-
-                    scene.sendPointerEvent(
-                        eventType = PointerEventType.Move,
-                        position = close
-                    )
-
-                    scene.sendPointerEvent(
-                        eventType = PointerEventType.Press,
-                        position = close
-                    )
-
-                    scene.sendPointerEvent(
-                        eventType = PointerEventType.Release,
-                        position = close
-                    )
-
+                    scene.sendPointerEvent(eventType = PointerEventType.Move, position = close)
+                    scene.sendPointerEvent(eventType = PointerEventType.Press, position = close)
+                    scene.sendPointerEvent(eventType = PointerEventType.Release, position = close)
                     clock.settle(scene = scene)
                 }
             }
         }
 
-        assertEquals(
-            expected = 2,
-            actual = dismissed
-        )
+        assertEquals(expected = 2, actual = dismissed)
     }
 
     private fun aboutViewModel() = AboutViewModel(
@@ -104,13 +84,7 @@ class AboutAndSettingsScreenTest {
     companion object {
         private const val HEIGHT = 640
         private const val WIDTH = 1000
-        private val ABOUT_CLOSE = Offset(
-            x = 852f,
-            y = 98f
-        )
-        private val SETTINGS_CLOSE = Offset(
-            x = 857f,
-            y = 62f
-        )
+        private val ABOUT_CLOSE = Offset(x = 852f, y = 98f)
+        private val SETTINGS_CLOSE = Offset(x = 857f, y = 62f)
     }
 }

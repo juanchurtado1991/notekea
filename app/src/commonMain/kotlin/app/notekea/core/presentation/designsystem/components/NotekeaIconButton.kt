@@ -67,11 +67,7 @@ fun NotekeaIconButton(
 
     val wash = if (isMarked) colors.primary.copy(alpha = MARKED_ALPHA) else Color.Transparent
 
-    NotekeaTooltip(
-        label = label,
-        shortcutHint = shortcutHint,
-        isBeside = isTooltipBeside
-    ) {
+    NotekeaTooltip(label = label, shortcutHint = shortcutHint, isBeside = isTooltipBeside) {
         Box(
             modifier = modifier
                 .size(size = NotekeaDimensions.CompactControlSize)

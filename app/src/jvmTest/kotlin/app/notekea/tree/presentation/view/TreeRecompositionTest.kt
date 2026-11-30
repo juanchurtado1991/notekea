@@ -45,17 +45,8 @@ class TreeRecompositionTest {
         val traced = mutableListOf<String>()
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
-                NotekeaTheme(darkTheme = false) {
-                    TreeList(
-                        state = state,
-                        onIntent = {}
-                    )
-                }
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
+                NotekeaTheme(darkTheme = false) { TreeList(state = state, onIntent = {}) }
             }.use { scene ->
                 clock.settle(scene = scene)
 
@@ -83,11 +74,7 @@ class TreeRecompositionTest {
         val traced = mutableListOf<String>()
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         SidePanel(
@@ -124,22 +111,14 @@ class TreeRecompositionTest {
         )
     }
 
-    private fun tracing(
-        into: MutableList<String>,
-        block: () -> Unit
-    ) {
+    private fun tracing(into: MutableList<String>, block: () -> Unit) {
         Composer.setTracer(
             object : CompositionTracer {
                 override fun isTraceInProgress(): Boolean = true
 
                 override fun traceEventEnd() = Unit
 
-                override fun traceEventStart(
-                    key: Int,
-                    dirty1: Int,
-                    dirty2: Int,
-                    info: String
-                ) {
+                override fun traceEventStart(key: Int, dirty1: Int, dirty2: Int, info: String) {
                     into += info
                 }
             }

@@ -9,16 +9,10 @@ interface NoteContentStore {
      * ([NotesError.EntryMissing]), or there but not readable as UTF-8 text ([NotesError.Unreadable]). Text is never
      * guessed: a file with other bytes would be corrupted by writing it back.
      */
-    suspend fun readText(
-        vaultPath: String,
-        path: RelativePath
-    ): Outcome<String, NotesError>
+    suspend fun readText(vaultPath: String, path: RelativePath): Outcome<String, NotesError>
 
     /** [readText] for who only needs the text: null when it cannot be read. */
-    suspend fun read(
-        vaultPath: String,
-        path: RelativePath
-    ): String?
+    suspend fun read(vaultPath: String, path: RelativePath): String?
 
     /** Replaces the note's text in one step, so a crash leaves either the old or the new text, never a mix. */
     suspend fun write(

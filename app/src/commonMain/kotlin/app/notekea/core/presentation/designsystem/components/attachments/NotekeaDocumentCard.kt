@@ -73,10 +73,7 @@ private fun NotekeaDocumentCardPreview() {
         NotekeaDocumentCard(
             name = PREVIEW_NAME,
             hint = PREVIEW_HINT,
-            page = ImageBitmap(
-                width = PREVIEW_PAGE_WIDTH,
-                height = PREVIEW_PAGE_HEIGHT
-            ),
+            page = ImageBitmap(width = PREVIEW_PAGE_WIDTH, height = PREVIEW_PAGE_HEIGHT),
             onOpen = {}
         )
     }

@@ -22,11 +22,7 @@ class CaseScopeTest {
             click(text = "first draft")
             type(text = "edited ")
             press(shortcut = Mod + Key.S)
-
-            expectFile(
-                path = "notes/draft.txt",
-                containing = "edited"
-            )
+            expectFile(path = "notes/draft.txt", containing = "edited")
         }
 
         assertIs<CaseResult.Passed>(result)
@@ -38,11 +34,7 @@ class CaseScopeTest {
             click(text = "first draft")
             type(text = "later ")
             click(text = "Save later")
-
-            expectFile(
-                path = "notes/draft.txt",
-                containing = "later"
-            )
+            expectFile(path = "notes/draft.txt", containing = "later")
         }
 
         assertIs<CaseResult.Passed>(result)
@@ -57,11 +49,7 @@ class CaseScopeTest {
             clearText()
             type(text = "fresh")
             press(shortcut = Mod + Key.S)
-
-            expectFile(
-                path = "notes/draft.txt",
-                content = "fresh"
-            )
+            expectFile(path = "notes/draft.txt", content = "fresh")
         }
 
         assertIs<CaseResult.Passed>(result)
@@ -95,12 +83,7 @@ class CaseScopeTest {
         )
 
         val stayed = assertIs<CaseResult.Failed>(
-            runCase {
-                expectNoText(
-                    text = "need a precise",
-                    substring = true
-                )
-            }
+            runCase { expectNoText(text = "need a precise", substring = true) }
         )
 
         assertEquals("expected \"need a precise\" to go away, it stayed", stayed.message)
@@ -124,7 +107,6 @@ class CaseScopeTest {
     @Test
     fun `a text that never shows fails with a message a tester can read`() {
         val result = assertIs<CaseResult.Failed>(runCase { expectText(text = "Goodbye") })
-
         assertEquals("expected to see \"Goodbye\", it did not appear", result.message)
     }
 
@@ -141,7 +123,6 @@ class CaseScopeTest {
     @Test
     fun `a text that stays fails expectNoText`() {
         val result = assertIs<CaseResult.Failed>(runCase { expectNoText(text = "Save later") })
-
         assertEquals("expected \"Save later\" to go away, it stayed", result.message)
     }
 
@@ -167,12 +148,7 @@ class CaseScopeTest {
     @Test
     fun `a text that never shows passes expectTextStaysAway`() {
         assertIs<CaseResult.Passed>(
-            runCase {
-                expectTextStaysAway(
-                    text = "Never",
-                    settleMillis = 100
-                )
-            }
+            runCase { expectTextStaysAway(text = "Never", settleMillis = 100) }
         )
     }
 
@@ -183,22 +159,14 @@ class CaseScopeTest {
                 click(text = "first draft")
                 type(text = "later ")
                 click(text = "Save later")
-
-                expectFileStays(
-                    path = "notes/draft.txt",
-                    content = "first draft"
-                )
+                expectFileStays(path = "notes/draft.txt", content = "first draft")
             }
         )
 
         assertEquals("expected \"notes/draft.txt\" to stay as it was, it changed", changed.message)
 
         val untouched = runCase {
-            expectFileStays(
-                path = "notes/draft.txt",
-                content = "first draft",
-                settleMillis = 100
-            )
+            expectFileStays(path = "notes/draft.txt", content = "first draft", settleMillis = 100)
         }
 
         assertIs<CaseResult.Passed>(untouched)
@@ -207,21 +175,14 @@ class CaseScopeTest {
     @Test
     fun `settle lets the app run for the time it is given`() {
         val started = TimeSource.Monotonic.markNow()
-
         assertIs<CaseResult.Passed>(runCase { settle(millis = 200) })
-
         assertTrue(started.elapsedNow() >= 200.milliseconds)
     }
 
     @Test
     fun `file expectations say what the file holds instead`() {
         val wrong = assertIs<CaseResult.Failed>(
-            runCase {
-                expectFile(
-                    path = "notes/draft.txt",
-                    content = "other"
-                )
-            }
+            runCase { expectFile(path = "notes/draft.txt", content = "other") }
         )
 
         assertEquals(
@@ -251,13 +212,7 @@ class CaseScopeTest {
     }
 
     private fun runCase(body: CaseScope.() -> Unit): CaseResult {
-        val suite = sampleSuite {
-            automated(
-                id = "T-1",
-                title = "A case",
-                body = body
-            )
-        }
+        val suite = sampleSuite { automated(id = "T-1", title = "A case", body = body) }
 
         val runner = SuiteRunner(
             suite = suite,

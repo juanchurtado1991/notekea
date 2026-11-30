@@ -86,11 +86,7 @@ fun WorkspaceContent(
             position = position
         )?.let { (pane, index) ->
             onIntent(
-                WorkspaceIntent.OnTabMove(
-                    path = path,
-                    toPane = pane,
-                    toIndex = index
-                )
+                WorkspaceIntent.OnTabMove(path = path, toPane = pane, toIndex = index)
             )
         }
 
@@ -108,9 +104,7 @@ fun WorkspaceContent(
                 // Only the first pane's tabs meet the window's buttons (macOS, 1A).
                 val titleBar = LocalTitleBarSpace
                     .current
-                    ?.takeIf {
-                        index > 0
-                    }
+                    ?.takeIf { index > 0 }
                     ?.withLeading(leading = 0.dp)
                     ?: LocalTitleBarSpace.current
 
@@ -153,15 +147,22 @@ private fun dropTarget(
         ?.key ?: return null
 
     return when {
-        workspace.isSplit && pane != from -> pane to workspace.panes[pane].tabs.size
+        workspace.isSplit && pane != from -> {
+            pane to workspace.panes[pane].tabs.size
+        }
 
-        workspace.isSplit -> null
+        workspace.isSplit -> {
+            null
+        }
 
-        position.x > paneBounds.getValue(pane).let { it.left + it.width * SPLIT_DROP_ZONE } ->
+        position.x > paneBounds.getValue(pane).let { it.left + it.width * SPLIT_DROP_ZONE } -> {
             1 to
                 0
+        }
 
-        else -> null
+        else -> {
+            null
+        }
     }
 }
 
@@ -204,10 +205,7 @@ private fun RowScope.PaneColumn(
             val path = pane.activePath
 
             if (path == null) {
-                NoTabs(
-                    platformConventions = platformConventions,
-                    actions = startActions
-                )
+                NoTabs(platformConventions = platformConventions, actions = startActions)
             } else {
                 paneContent(index, path, state.kindOf(path))
             }
@@ -295,10 +293,7 @@ private fun WorkspaceContentPreview() {
 
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             WorkspaceContent(
                 state = WorkspaceState(
@@ -321,10 +316,7 @@ private fun WorkspaceContentPreview() {
 private fun WorkspaceContentEmptyPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             WorkspaceContent(
                 state = WorkspaceState(),

@@ -72,11 +72,7 @@ private const val CELL_SEPARATOR = " · "
  * note, a line for each thing it showed, the card of what it will write, or why it could not.
  */
 @Composable
-internal fun ChatActionView(
-    entryId: Long,
-    action: ChatAction,
-    onIntent: (ChatIntent) -> Unit
-) {
+internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
         action.found.forEach { found ->
             FoundTable(
@@ -95,11 +91,7 @@ internal fun ChatActionView(
                 onUndo = { onIntent(ChatIntent.OnActionUndo(id = entryId)) },
                 onPlace = { step, folder ->
                     onIntent(
-                        ChatIntent.OnActionPlace(
-                            id = entryId,
-                            step = step,
-                            folder = folder
-                        )
+                        ChatIntent.OnActionPlace(id = entryId, step = step, folder = folder)
                     )
                 }
             )
@@ -117,10 +109,7 @@ internal fun ChatActionView(
 
 /** A table of notes (by their properties) or tasks, its count first, each row its note and its cells. */
 @Composable
-private fun FoundTable(
-    found: FoundNotes,
-    onRowClick: (FoundRow) -> Unit
-) {
+private fun FoundTable(found: FoundNotes, onRowClick: (FoundRow) -> Unit) {
     val isTasks = found.isTasks
 
     val count = if (isTasks) Res.string.chat_found_tasks else Res.string.chat_found_count
@@ -151,11 +140,7 @@ private fun FoundTable(
 }
 
 @Composable
-private fun FoundRowLine(
-    row: FoundRow,
-    columns: List<String>,
-    onClick: () -> Unit
-) {
+private fun FoundRowLine(row: FoundRow, columns: List<String>, onClick: () -> Unit) {
     val cells = row
         .cells
         .mapIndexed { index, cell ->
@@ -167,10 +152,7 @@ private fun FoundRowLine(
         modifier = Modifier
             .fillMaxWidth()
             .pointerHoverIcon(icon = PointerIcon.Hand)
-            .clickable(
-                role = Role.Button,
-                onClick = onClick
-            )
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = NotekeaDimensions.SpacingXs / 2)
     ) {
         Text(
@@ -194,28 +176,40 @@ private fun FoundRowLine(
 @Composable
 private fun ShownLine(step: ActionStep) {
     val text = when (step.kind) {
-        ActionKind.OPEN_NOTE -> replyString(
-            Res.string.chat_shown_open_note,
-            step
-                .notes
-                .firstOrNull()
-                ?.nameWithoutExtension
-                .orEmpty()
-        )
+        ActionKind.OPEN_NOTE -> {
+            replyString(
+                Res.string.chat_shown_open_note,
+                step.notes.firstOrNull()?.nameWithoutExtension.orEmpty()
+            )
+        }
 
-        ActionKind.OPEN_TODAY -> replyString(resource = Res.string.chat_shown_open_today)
+        ActionKind.OPEN_TODAY -> {
+            replyString(resource = Res.string.chat_shown_open_today)
+        }
 
-        ActionKind.SEARCH -> replyString(Res.string.chat_shown_search, step.text.orEmpty())
+        ActionKind.SEARCH -> {
+            replyString(Res.string.chat_shown_search, step.text.orEmpty())
+        }
 
-        ActionKind.SHOW_PANEL -> replyString(Res.string.chat_shown_panel, step.panel.orEmpty())
+        ActionKind.SHOW_PANEL -> {
+            replyString(Res.string.chat_shown_panel, step.panel.orEmpty())
+        }
 
-        ActionKind.SPLIT_PANE -> replyString(resource = Res.string.chat_shown_split)
+        ActionKind.SPLIT_PANE -> {
+            replyString(resource = Res.string.chat_shown_split)
+        }
 
-        ActionKind.CLOSE_OTHER_TABS -> replyString(resource = Res.string.chat_shown_close_tabs)
+        ActionKind.CLOSE_OTHER_TABS -> {
+            replyString(resource = Res.string.chat_shown_close_tabs)
+        }
 
-        ActionKind.TOGGLE_SOURCE -> replyString(resource = Res.string.chat_shown_source)
+        ActionKind.TOGGLE_SOURCE -> {
+            replyString(resource = Res.string.chat_shown_source)
+        }
 
-        else -> replyString(Res.string.chat_shown_theme, step.theme.orEmpty())
+        else -> {
+            replyString(Res.string.chat_shown_theme, step.theme.orEmpty())
+        }
     }
 
     Text(
@@ -227,46 +221,74 @@ private fun ShownLine(step: ActionStep) {
 
 @Composable
 private fun problemText(problem: ActionProblem): String = when (problem) {
-    is ActionProblem.UnknownNote -> replyString(Res.string.chat_problem_note, problem.name)
-
-    is ActionProblem.UnknownFolder -> replyString(Res.string.chat_problem_folder, problem.name)
-
-    is ActionProblem.Missing ->
-        replyString(Res.string.chat_problem_missing, problem.field.written)
-
-    is ActionProblem.TooManyNotes -> replyString(Res.string.chat_problem_many, problem.count)
-
-    is ActionProblem.Exists ->
-        replyString(Res.string.chat_problem_exists, problem.path.nameWithoutExtension)
-
-    is ActionProblem.UnknownTask -> replyString(Res.string.chat_problem_task, problem.text)
-
-    is ActionProblem.UnknownLine -> replyString(Res.string.chat_problem_line, problem.text)
-
-    is ActionProblem.UnknownQuery -> problem.property?.let {
-        replyString(Res.string.chat_problem_query, it)
+    is ActionProblem.UnknownNote -> {
+        replyString(Res.string.chat_problem_note, problem.name)
     }
-        ?: replyString(resource = Res.string.chat_problem_query_failed)
 
-    is ActionProblem.TextTooLong -> replyString(Res.string.chat_problem_long, problem.words)
+    is ActionProblem.UnknownFolder -> {
+        replyString(Res.string.chat_problem_folder, problem.name)
+    }
 
-    is ActionProblem.Failed -> replyString(resource = Res.string.chat_problem_failed)
+    is ActionProblem.Missing -> {
+        replyString(Res.string.chat_problem_missing, problem.field.written)
+    }
 
-    ActionProblem.NoCards -> replyString(resource = Res.string.chat_problem_no_cards)
+    is ActionProblem.TooManyNotes -> {
+        replyString(Res.string.chat_problem_many, problem.count)
+    }
 
-    is ActionProblem.NothingToRead ->
+    is ActionProblem.Exists -> {
+        replyString(Res.string.chat_problem_exists, problem.path.nameWithoutExtension)
+    }
+
+    is ActionProblem.UnknownTask -> {
+        replyString(Res.string.chat_problem_task, problem.text)
+    }
+
+    is ActionProblem.UnknownLine -> {
+        replyString(Res.string.chat_problem_line, problem.text)
+    }
+
+    is ActionProblem.UnknownQuery -> {
+        problem.property?.let { replyString(Res.string.chat_problem_query, it) }
+            ?: replyString(resource = Res.string.chat_problem_query_failed)
+    }
+
+    is ActionProblem.TextTooLong -> {
+        replyString(Res.string.chat_problem_long, problem.words)
+    }
+
+    is ActionProblem.Failed -> {
+        replyString(resource = Res.string.chat_problem_failed)
+    }
+
+    ActionProblem.NoCards -> {
+        replyString(resource = Res.string.chat_problem_no_cards)
+    }
+
+    is ActionProblem.NothingToRead -> {
         replyString(Res.string.chat_problem_nothing_to_read, problem.names.joinToString())
+    }
 
-    ActionProblem.NotBacked -> replyString(resource = Res.string.chat_problem_not_backed)
+    ActionProblem.NotBacked -> {
+        replyString(resource = Res.string.chat_problem_not_backed)
+    }
 
-    ActionProblem.CannotUndo -> replyString(resource = Res.string.chat_problem_cannot_undo)
+    ActionProblem.CannotUndo -> {
+        replyString(resource = Res.string.chat_problem_cannot_undo)
+    }
 
-    ActionProblem.AgentStopped -> replyString(resource = Res.string.chat_problem_agent_stopped)
+    ActionProblem.AgentStopped -> {
+        replyString(resource = Res.string.chat_problem_agent_stopped)
+    }
 
-    is ActionProblem.PageFailed -> replyString(resource = PAGE_PROBLEMS.getValue(problem.reason))
+    is ActionProblem.PageFailed -> {
+        replyString(resource = PAGE_PROBLEMS.getValue(problem.reason))
+    }
 
-    is ActionProblem.SectionAsked ->
+    is ActionProblem.SectionAsked -> {
         replyString(Res.string.chat_section_found, problem.section.count)
+    }
 }
 
 private val PAGE_PROBLEMS = mapOf(
@@ -283,10 +305,6 @@ private val PAGE_PROBLEMS = mapOf(
 @Composable
 private fun ChatActionViewPreview() {
     NotekeaPreviewThemes {
-        ChatActionView(
-            entryId = 1,
-            action = ChatPreviewData.found,
-            onIntent = {}
-        )
+        ChatActionView(entryId = 1, action = ChatPreviewData.found, onIntent = {})
     }
 }

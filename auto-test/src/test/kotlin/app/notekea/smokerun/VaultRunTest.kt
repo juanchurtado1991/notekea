@@ -23,12 +23,7 @@ class VaultRunTest {
     fun `a vault opens, is left for the welcome screen and opens again from Recent`() = smokeRun(
         name = "vault"
     ) { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
-
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
         leaveVault()
         waitForText(text = RECENT)
         onNode(matcher = hasText(text = SAMPLE_VAULT)).performClick()
@@ -39,16 +34,9 @@ class VaultRunTest {
     fun `leaving the vault right after typing keeps what was typed in the file`() = smokeRun(
         name = "vault-leave"
     ) { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
 
-        openNote(
-            name = PANCAKES,
-            shownText = PANCAKES_TEXT
-        )
+        openNote(name = PANCAKES, shownText = PANCAKES_TEXT)
 
         editor(textPart = PANCAKES_TEXT).performTextInputSelection(selection = TextRange(index = 0))
         editor(textPart = PANCAKES_TEXT).performTextInput(text = TYPED)
@@ -68,24 +56,14 @@ class VaultRunTest {
     fun `a folder opens in the tree, and notes open in tabs that close`() = smokeRun(
         name = "tree-and-tabs"
     ) { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
 
         onNode(matcher = hasText(text = RECIPES)).performClick()
         waitForText(text = PANCAKES)
 
-        openNote(
-            name = AREPAS,
-            shownText = INGREDIENTS
-        )
+        openNote(name = AREPAS, shownText = INGREDIENTS)
 
-        openNote(
-            name = PANCAKES,
-            shownText = PANCAKES_TEXT
-        )
+        openNote(name = PANCAKES, shownText = PANCAKES_TEXT)
 
         val before = onAllNodes(
             matcher = hasContentDescription(value = CLOSE_TAB)
@@ -106,22 +84,9 @@ class VaultRunTest {
 
     @Test
     fun `the open note is bookmarked with its shortcut`() = smokeRun(name = "bookmarks") { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
-
-        openNote(
-            name = PANCAKES,
-            shownText = PANCAKES_TEXT
-        )
-
-        pressShortcut(
-            key = Key.B,
-            withShift = true
-        )
-
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+        openNote(name = PANCAKES, shownText = PANCAKES_TEXT)
+        pressShortcut(key = Key.B, withShift = true)
         waitForText(text = BOOKMARKS)
     }
 

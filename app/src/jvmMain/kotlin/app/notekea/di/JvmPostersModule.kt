@@ -36,18 +36,11 @@ fun Scope.filePosters(withVideos: Boolean = true): FilePosters {
     return DesktopFilePosters(
         folder = Path.of(get<PlatformConventions>().appDataDirectory, POSTERS_FOLDER),
         pdfPage = { vaultPath, path ->
-            firstPage(
-                pdfPages = pdfPages,
-                vaultPath = vaultPath,
-                path = path
-            )
+            firstPage(pdfPages = pdfPages, vaultPath = vaultPath, path = path)
         },
         videoFrame = { file, seconds ->
             if (withVideos) {
-                frames.frameAt(
-                    file = file,
-                    seconds = seconds
-                )
+                frames.frameAt(file = file, seconds = seconds)
             } else {
                 null
             }
@@ -62,17 +55,7 @@ private suspend fun firstPage(
     vaultPath: String,
     path: RelativePath
 ): ByteArray? {
-    val page = pdfPages.render(
-        vaultPath = vaultPath,
-        path = path,
-        page = 0,
-        scale = PAGE_SCALE
-    )
-
-    pdfPages.release(
-        vaultPath = vaultPath,
-        path = path
-    )
-
+    val page = pdfPages.render(vaultPath = vaultPath, path = path, page = 0, scale = PAGE_SCALE)
+    pdfPages.release(vaultPath = vaultPath, path = path)
     return page.valueOrNull()
 }

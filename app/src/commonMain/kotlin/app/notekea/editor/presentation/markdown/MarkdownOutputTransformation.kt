@@ -21,11 +21,7 @@ class MarkdownOutputTransformation(
         // Between an edit and the next window the text may be shorter than the window: it is shown as it is.
         if (window.max > length) return
 
-        replace(
-            start = window.max,
-            end = length,
-            text = ""
-        )
+        replace(start = window.max, end = length, text = "")
 
         // From the end, so the offsets of what is still to change stay the note's.
         var hidden = shown.hidden.lastIndex
@@ -56,11 +52,7 @@ class MarkdownOutputTransformation(
             }
         }
 
-        replace(
-            start = 0,
-            end = window.min,
-            text = ""
-        )
+        replace(start = 0, end = window.min, text = "")
 
         shown.spans.forEach { span ->
             addStyle(
@@ -75,18 +67,10 @@ class MarkdownOutputTransformation(
         find.matches.forEachIndexed { index, match ->
             val start = shown.toShown(offset = match.first)
             val end = shown.toShown(offset = match.last + 1)
-
             val isOutside = match.first < window.min || match.last >= window.max
-
             if (isOutside || end <= start) return@forEachIndexed
-
             val style = if (index == find.current) styles.currentFindMatch else styles.findMatch
-
-            addStyle(
-                spanStyle = style,
-                start = start,
-                end = end
-            )
+            addStyle(spanStyle = style, start = start, end = end)
         }
     }
 }

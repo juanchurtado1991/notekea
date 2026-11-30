@@ -40,10 +40,7 @@ class EditorWindowEmbedsTest {
             setContent {
                 NotekeaTheme(darkTheme = false) {
                     EditorContent(
-                        state = EditorState(
-                            notePath = NOTE,
-                            attachments = listOf(file)
-                        ),
+                        state = EditorState(notePath = NOTE, attachments = listOf(file)),
                         buffer = buffer,
                         platformConventions = PreviewPlatformConventions.linux,
                         onIntent = {}

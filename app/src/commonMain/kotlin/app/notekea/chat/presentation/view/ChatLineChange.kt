@@ -37,10 +37,7 @@ internal fun ChatLineChange(step: ActionStep) {
     val before = LineEdit.textOf(line = step.line.orEmpty())
     val after = LineEdit.textOf(line = step.text.orEmpty())
 
-    val change = LineDiff.of(
-        old = before,
-        new = after
-    )
+    val change = LineDiff.of(old = before, new = after)
 
     Column(
         modifier = Modifier
@@ -57,29 +54,14 @@ internal fun ChatLineChange(step: ActionStep) {
             color = MaterialTheme.colorScheme.primary
         )
 
-        ChangedLine(
-            mark = REMOVED,
-            text = before,
-            changed = change.old,
-            isNew = false
-        )
+        ChangedLine(mark = REMOVED, text = before, changed = change.old, isNew = false)
 
-        ChangedLine(
-            mark = ADDED,
-            text = after,
-            changed = change.new,
-            isNew = true
-        )
+        ChangedLine(mark = ADDED, text = after, changed = change.new, isNew = true)
     }
 }
 
 @Composable
-private fun ChangedLine(
-    mark: String,
-    text: String,
-    changed: IntRange,
-    isNew: Boolean
-) {
+private fun ChangedLine(mark: String, text: String, changed: IntRange, isNew: Boolean) {
     val colors = MaterialTheme.colorScheme
     val strong = if (isNew) colors.primary else colors.error
     val plain = if (isNew) colors.onSurface else colors.onSurfaceVariant
@@ -112,10 +94,7 @@ private fun marked(
     isStruck: Boolean
 ) = buildAnnotatedString {
     append(
-        text.substring(
-            startIndex = 0,
-            endIndex = changed.first
-        )
+        text.substring(startIndex = 0, endIndex = changed.first)
     )
 
     withStyle(

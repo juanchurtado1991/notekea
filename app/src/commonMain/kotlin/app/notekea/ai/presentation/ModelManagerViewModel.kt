@@ -46,9 +46,7 @@ class ModelManagerViewModel(
         launchGuarded(onError = ::onLoadError) {
             installer.session.collect { session ->
                 val finished = session == null && state.value.session != null
-
                 reduce { it.copy(session = session) }
-
                 if (finished) refreshInstalled()
             }
         }
@@ -56,26 +54,36 @@ class ModelManagerViewModel(
 
     override fun handleIntent(intent: ModelManagerIntent) {
         when (intent) {
-            is ModelManagerIntent.OnInstall -> modelOf(size = intent.size)?.let {
-                installer.start(model = it)
+            is ModelManagerIntent.OnInstall -> {
+                modelOf(size = intent.size)?.let { installer.start(model = it) }
             }
 
-            ModelManagerIntent.OnPause -> installer.pause()
-
-            ModelManagerIntent.OnCancel -> installer.cancel()
-
-            is ModelManagerIntent.OnUse -> launchGuarded(onError = ::onLoadError) {
-                activeModelStore.save(size = intent.size)
+            ModelManagerIntent.OnPause -> {
+                installer.pause()
             }
 
-            is ModelManagerIntent.OnDeleteAsk -> reduce { it.copy(pendingDelete = intent.size) }
+            ModelManagerIntent.OnCancel -> {
+                installer.cancel()
+            }
 
-            ModelManagerIntent.OnDeleteConfirm -> deletePending()
+            is ModelManagerIntent.OnUse -> {
+                launchGuarded(onError = ::onLoadError) { activeModelStore.save(size = intent.size) }
+            }
 
-            ModelManagerIntent.OnDeleteDismiss -> reduce { it.copy(pendingDelete = null) }
+            is ModelManagerIntent.OnDeleteAsk -> {
+                reduce { it.copy(pendingDelete = intent.size) }
+            }
 
-            ModelManagerIntent.OnOtherSizesToggle -> reduce {
-                it.copy(isOtherSizesShown = !it.isOtherSizesShown)
+            ModelManagerIntent.OnDeleteConfirm -> {
+                deletePending()
+            }
+
+            ModelManagerIntent.OnDeleteDismiss -> {
+                reduce { it.copy(pendingDelete = null) }
+            }
+
+            ModelManagerIntent.OnOtherSizesToggle -> {
+                reduce { it.copy(isOtherSizesShown = !it.isOtherSizesShown) }
             }
         }
     }
@@ -103,10 +111,7 @@ class ModelManagerViewModel(
                 isLoading = false,
                 memoryGb = hardware.memoryGb,
                 models = rows,
-                recommended = recommendModel(
-                    catalog = catalog,
-                    hardware = hardware
-                ).size,
+                recommended = recommendModel(catalog = catalog, hardware = hardware).size,
                 rerankerBytes = catalog.reranker.sizeBytes,
                 isRerankerInstalled = rerankerInstalled,
                 folder = storage.folder
@@ -138,7 +143,6 @@ class ModelManagerViewModel(
 
         launchGuarded(onError = ::onLoadError) {
             modelOf(size = size)?.let { storage.delete(file = it.file) }
-
             if (state.value.active == size) activeModelStore.save(size = null)
             deleteRerankerIfAlone()
             refreshInstalled()
@@ -157,19 +161,11 @@ class ModelManagerViewModel(
         }
     }
 
-    private fun modelOf(size: ModelSize) = loadedCatalog?.models?.firstOrNull {
-        it.size == size
-    }
+    private fun modelOf(size: ModelSize) = loadedCatalog?.models?.firstOrNull { it.size == size }
 
     private fun onLoadError(throwable: Throwable) {
         logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
-
-        reduce {
-            it.copy(
-                isLoading = false,
-                hasLoadFailed = true
-            )
-        }
+        reduce { it.copy(isLoading = false, hasLoadFailed = true) }
     }
 
     private companion object {

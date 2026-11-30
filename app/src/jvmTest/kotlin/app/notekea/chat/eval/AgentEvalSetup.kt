@@ -33,10 +33,7 @@ import kotlin.time.Clock
 /** What the agent's evaluation works on: the vault's notes with their metadata, the context, and the runner. */
 internal object AgentEvalSetup {
     /** The vault's notes with the properties, tags and tasks of their committed text, read from a copy on disk. */
-    suspend fun withMetadata(
-        indexed: EvalVault,
-        dispatchers: AppDispatchers
-    ): List<NoteEntry> {
+    suspend fun withMetadata(indexed: EvalVault, dispatchers: AppDispatchers): List<NoteEntry> {
         val copy = Files.createTempDirectory("notekea-agent").toFile()
 
         val reader =
@@ -47,10 +44,7 @@ internal object AgentEvalSetup {
             target.parentFile.mkdirs()
 
             target.writeText(
-                text = indexed
-                    .store
-                    .texts
-                    .getValue(note.file.path)
+                text = indexed.store.texts.getValue(note.file.path)
             )
 
             note.copy(metadata = reader.read(copy.path, note.file.path) ?: note.metadata)
@@ -64,34 +58,21 @@ internal object AgentEvalSetup {
         written: Map<String, String>
     ): List<NoteEntry> {
         written.forEach { (path, text) -> indexed.store.texts[RelativePath(value = path)] = text }
-
         return notes + written.keys.map { NoteFixtures.entry(path = it) }
     }
 
     fun contextOf(notes: List<NoteEntry>) = ActionContext(
         today = "2026-11-11",
         folders = ActionContext.foldersOf(paths = notes.map { it.file.path }),
-        notes = notes.map {
-            it
-                .file
-                .path
-                .bare()
-        },
+        notes = notes.map { it.file.path.bare() },
         properties = notes.flatMap { note ->
-            note
-                .metadata
-                .properties
-                .map { it.key }
+            note.metadata.properties.map { it.key }
         }.distinct(),
         tags = notes.flatMap { it.metadata.tags }.distinct()
     )
 
     // Nothing is ever run in the evaluation: the runner's find is the vault's, the rest a fake.
-    fun runnerOf(
-        indexed: EvalVault,
-        cache: NoteTextCache,
-        engine: LlmEngine
-    ): ActionRunner {
+    fun runnerOf(indexed: EvalVault, cache: NoteTextCache, engine: LlmEngine): ActionRunner {
         val apply = ApplyLinkUpdatesUseCase(noteContentStore = indexed.store)
         val calendar = JvmLocalCalendar()
 
@@ -114,11 +95,7 @@ internal object AgentEvalSetup {
                 vaultPath: String,
                 step: ActionStep,
                 notes: Collection<NoteEntry>
-            ) = finder.find(
-                vaultPath = vaultPath,
-                step = step,
-                notes = notes
-            )
+            ) = finder.find(vaultPath = vaultPath, step = step, notes = notes)
         }
     }
 }

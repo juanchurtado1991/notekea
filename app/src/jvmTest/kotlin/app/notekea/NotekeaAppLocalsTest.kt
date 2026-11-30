@@ -71,23 +71,14 @@ class NotekeaAppLocalsTest {
             actual = seen
         )
 
-        assertNotEquals(
-            illegal = PointerIcon.Hand,
-            actual = cursor
-        )
+        assertNotEquals(illegal = PointerIcon.Hand, actual = cursor)
 
-        assertNotEquals(
-            illegal = Modifier,
-            actual = fileDrop
-        )
+        assertNotEquals(illegal = Modifier, actual = fileDrop)
     }
 
     private fun render(content: @Composable () -> Unit) {
         UiThread.run {
-            ImageComposeScene(
-                width = SIZE,
-                height = SIZE
-            ) {
+            ImageComposeScene(width = SIZE, height = SIZE) {
                 NotekeaAppLocals(
                     environment = environment,
                     initialAppearance = Appearance(),

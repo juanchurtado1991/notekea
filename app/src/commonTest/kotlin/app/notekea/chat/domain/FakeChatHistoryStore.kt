@@ -10,10 +10,7 @@ class FakeChatHistoryStore : ChatHistoryStore {
     override suspend fun load(vaultPath: String): Conversation =
         kept[vaultPath] ?: Conversation(turns = turns[vaultPath].orEmpty())
 
-    override suspend fun save(
-        vaultPath: String,
-        conversation: Conversation
-    ) {
+    override suspend fun save(vaultPath: String, conversation: Conversation) {
         turns[vaultPath] = conversation.turns
         kept[vaultPath] = conversation
     }

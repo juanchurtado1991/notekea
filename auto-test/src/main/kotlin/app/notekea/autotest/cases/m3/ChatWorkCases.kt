@@ -22,12 +22,11 @@ internal fun SuiteBuilder.chatWorkCases() {
         expectText(text = "Arepas")
         clickIcon(label = REMOVE)
 
-        ui
-            .waitUntil(timeoutMillis = GONE_MILLIS) {
-                ui
-                    .onAllNodes(matcher = hasContentDescription(value = REMOVE))
-                    .fetchSemanticsNodes()
-                    .isEmpty()
-            }
+        ui.waitUntil(timeoutMillis = GONE_MILLIS) {
+            ui
+                .onAllNodes(matcher = hasContentDescription(value = REMOVE))
+                .fetchSemanticsNodes()
+                .isEmpty()
+        }
     }
 }

@@ -16,12 +16,7 @@ class BlindGoldenTest {
 
     private fun written(): String = buildString {
         (BlindExams.all + BlindPool.all).forEach {
-            exam(
-                id = it.id,
-                vault = it.vault,
-                isSealed = it.isSealed,
-                cases = it.cases
-            )
+            exam(id = it.id, vault = it.vault, isSealed = it.isSealed, cases = it.cases)
         }
     }
 

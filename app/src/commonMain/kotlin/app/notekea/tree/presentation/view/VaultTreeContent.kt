@@ -89,12 +89,7 @@ fun VaultTreeContent(
                     panel = {
                         Column {
                             NotekeaTitleBarBand(modifier = Modifier.fillMaxWidth())
-
-                            VaultSidebar(
-                                state = state,
-                                vaultName = vaultName,
-                                onIntent = onIntent
-                            )
+                            VaultSidebar(state = state, vaultName = vaultName, onIntent = onIntent)
                         }
                     },
                     content = {
@@ -103,12 +98,7 @@ fun VaultTreeContent(
                             LocalTitleBarSpace provides titleBar?.withLeading(
                                 leading = if (isTreeShown) 0.dp else titleBar.leading - railWidth
                             )
-                        ) {
-                            NoteDetailsPanel(
-                                state = state,
-                                content = content
-                            )
-                        }
+                        ) { NoteDetailsPanel(state = state, content = content) }
                     },
                     isOverlay = isOverlay
                 )
@@ -116,17 +106,11 @@ fun VaultTreeContent(
         }
     }
 
-    TreeQuestions(
-        state = state,
-        onIntent = onIntent
-    )
+    TreeQuestions(state = state, onIntent = onIntent)
 }
 
 @Composable
-private fun TreeQuestions(
-    state: VaultTreeState,
-    onIntent: (VaultTreeIntent) -> Unit
-) {
+private fun TreeQuestions(state: VaultTreeState, onIntent: (VaultTreeIntent) -> Unit) {
     state.pendingDelete?.let { path ->
         DeleteEntryDialog(
             path = path,
@@ -140,10 +124,7 @@ private fun TreeQuestions(
 }
 
 @Composable
-private fun VaultTreeContentPreviewFrame(
-    state: VaultTreeState,
-    widthDp: Int = PREVIEW_WIDTH_DP
-) {
+private fun VaultTreeContentPreviewFrame(state: VaultTreeState, widthDp: Int = PREVIEW_WIDTH_DP) {
     NotekeaPreviewThemes {
         VaultTreeContent(
             state = state,

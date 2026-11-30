@@ -81,37 +81,39 @@ class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnv
 
     private fun appDataDirectoryFor(operatingSystem: OperatingSystem): String =
         when (operatingSystem) {
-            OperatingSystem.LINUX -> linuxAppDataDirectory()
+            OperatingSystem.LINUX -> {
+                linuxAppDataDirectory()
+            }
 
-            OperatingSystem.MACOS -> joinUnixPath(
-                systemEnvironment.userHome,
-                MACOS_APPLICATION_SUPPORT,
-                APP_DATA_FOLDER
-            )
+            OperatingSystem.MACOS -> {
+                joinUnixPath(
+                    systemEnvironment.userHome,
+                    MACOS_APPLICATION_SUPPORT,
+                    APP_DATA_FOLDER
+                )
+            }
 
-            OperatingSystem.WINDOWS -> windowsAppDataDirectory()
+            OperatingSystem.WINDOWS -> {
+                windowsAppDataDirectory()
+            }
         }
 
     private fun deleteShortcutFor(operatingSystem: OperatingSystem): Shortcut =
         when (operatingSystem) {
-            OperatingSystem.MACOS -> Shortcut(
-                key = ShortcutKey.BACKSPACE,
-                modifiers = setOf(ShortcutModifier.COMMAND)
-            )
+            OperatingSystem.MACOS -> {
+                Shortcut(key = ShortcutKey.BACKSPACE, modifiers = setOf(ShortcutModifier.COMMAND))
+            }
 
-            OperatingSystem.LINUX, OperatingSystem.WINDOWS -> Shortcut(
-                key = ShortcutKey.DELETE,
-                modifiers = emptySet()
-            )
+            OperatingSystem.LINUX, OperatingSystem.WINDOWS -> {
+                Shortcut(key = ShortcutKey.DELETE, modifiers = emptySet())
+            }
         }
 
     private fun alternateDeleteShortcutFor(operatingSystem: OperatingSystem): Shortcut? = Shortcut(
         key = ShortcutKey.BACKSPACE,
         modifiers = emptySet()
     )
-        .takeIf {
-            operatingSystem == OperatingSystem.MACOS
-        }
+        .takeIf { operatingSystem == OperatingSystem.MACOS }
 
     private fun detectOperatingSystem(name: String): OperatingSystem {
         val normalizedName = name.trim().lowercase()
@@ -154,47 +156,40 @@ class ResolvePlatformConventionsUseCase(private val systemEnvironment: SystemEnv
 
     private fun quitShortcutFor(operatingSystem: OperatingSystem): Shortcut =
         when (operatingSystem) {
-            OperatingSystem.LINUX -> Shortcut(
-                key = ShortcutKey.Q,
-                modifiers = setOf(ShortcutModifier.CONTROL)
-            )
+            OperatingSystem.LINUX -> {
+                Shortcut(key = ShortcutKey.Q, modifiers = setOf(ShortcutModifier.CONTROL))
+            }
 
-            OperatingSystem.MACOS -> Shortcut(
-                key = ShortcutKey.Q,
-                modifiers = setOf(ShortcutModifier.COMMAND)
-            )
+            OperatingSystem.MACOS -> {
+                Shortcut(key = ShortcutKey.Q, modifiers = setOf(ShortcutModifier.COMMAND))
+            }
 
-            OperatingSystem.WINDOWS -> Shortcut(
-                key = ShortcutKey.F4,
-                modifiers = setOf(ShortcutModifier.ALT)
-            )
+            OperatingSystem.WINDOWS -> {
+                Shortcut(key = ShortcutKey.F4, modifiers = setOf(ShortcutModifier.ALT))
+            }
         }
 
     // Finder renames with Enter and opens with Cmd+Down; File Explorer and Linux file managers open with Enter.
     private fun openSelectedShortcutFor(operatingSystem: OperatingSystem): Shortcut =
         when (operatingSystem) {
-            OperatingSystem.MACOS -> Shortcut(
-                key = ShortcutKey.DOWN,
-                modifiers = setOf(ShortcutModifier.COMMAND)
-            )
+            OperatingSystem.MACOS -> {
+                Shortcut(key = ShortcutKey.DOWN, modifiers = setOf(ShortcutModifier.COMMAND))
+            }
 
-            OperatingSystem.LINUX, OperatingSystem.WINDOWS -> Shortcut(
-                key = ShortcutKey.ENTER,
-                modifiers = emptySet()
-            )
+            OperatingSystem.LINUX, OperatingSystem.WINDOWS -> {
+                Shortcut(key = ShortcutKey.ENTER, modifiers = emptySet())
+            }
         }
 
     private fun renameShortcutFor(operatingSystem: OperatingSystem): Shortcut =
         when (operatingSystem) {
-            OperatingSystem.MACOS -> Shortcut(
-                key = ShortcutKey.ENTER,
-                modifiers = emptySet()
-            )
+            OperatingSystem.MACOS -> {
+                Shortcut(key = ShortcutKey.ENTER, modifiers = emptySet())
+            }
 
-            OperatingSystem.LINUX, OperatingSystem.WINDOWS -> Shortcut(
-                key = ShortcutKey.F2,
-                modifiers = emptySet()
-            )
+            OperatingSystem.LINUX, OperatingSystem.WINDOWS -> {
+                Shortcut(key = ShortcutKey.F2, modifiers = emptySet())
+            }
         }
 
     private fun windowsAppDataDirectory(): String {

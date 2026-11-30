@@ -56,10 +56,7 @@ fun NotekeaInlineTextField(
 
     var selection by remember {
         mutableStateOf(
-            value = TextRange(
-                start = 0,
-                end = value.length
-            )
+            value = TextRange(start = 0, end = value.length)
         )
     }
 
@@ -73,10 +70,7 @@ fun NotekeaInlineTextField(
     }
 
     BasicTextField(
-        value = TextFieldValue(
-            text = value,
-            selection = selection
-        ),
+        value = TextFieldValue(text = value, selection = selection),
         onValueChange = { changeField(it) },
         modifier = modifier
             .fillMaxWidth()
@@ -85,35 +79,19 @@ fun NotekeaInlineTextField(
                 if (state.isFocused) hasHadFocus = true
                 if (!state.isFocused && hasHadFocus) onFocusLost?.invoke()
             }
-            .submitOrCancelOnKeys(
-                onSubmit = onSubmit,
-                onCancel = onCancel
-            )
+            .submitOrCancelOnKeys(onSubmit = onSubmit, onCancel = onCancel)
             // Space is typed as text; its key events must not reach a clickable parent (a tree row), where Space
             // clicks, which would take focus from the field and end the edit.
-            .onKeyEvent {
-                it.key == Key.Spacebar
-            },
-        textStyle = MaterialTheme
-            .typography
-            .bodyMedium
-            .copy(color = colors.onSurface),
+            .onKeyEvent { it.key == Key.Spacebar },
+        textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
         singleLine = true,
         cursorBrush = SolidColor(value = colors.primary),
-        decorationBox = { field ->
-            InlineFieldFrame(
-                isError = isError,
-                field = field
-            )
-        }
+        decorationBox = { field -> InlineFieldFrame(isError = isError, field = field) }
     )
 }
 
 @Composable
-private fun InlineFieldFrame(
-    isError: Boolean,
-    field: @Composable () -> Unit
-) {
+private fun InlineFieldFrame(isError: Boolean, field: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
 
     Box(

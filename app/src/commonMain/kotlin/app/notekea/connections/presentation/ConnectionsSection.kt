@@ -49,10 +49,7 @@ fun ColumnScope.ConnectionsSection(
 
     NotekeaFold(
         isOpen = isOpen,
-        modifier = Modifier.weight(
-            weight = 1f,
-            fill = false
-        )
+        modifier = Modifier.weight(weight = 1f, fill = false)
     ) {
         Column {
             NotekeaCountTabs(
@@ -61,10 +58,7 @@ fun ColumnScope.ConnectionsSection(
                     stringResource(Res.string.connections_linked),
                     stringResource(Res.string.connections_unlinked)
                 ),
-                counts = countsOf(
-                    related = related,
-                    mentions = mentions
-                ),
+                counts = countsOf(related = related, mentions = mentions),
                 selectedIndex = tab.ordinal,
                 onSelect = { onTabSelect(ConnectionsTab.entries[it]) },
                 modifier = Modifier.padding(
@@ -75,18 +69,18 @@ fun ColumnScope.ConnectionsSection(
 
             key(tab) {
                 when (tab) {
-                    ConnectionsTab.RELATED -> RelatedList(
-                        state = related,
-                        onIntent = onRelatedIntent,
-                        actions = actions
-                    )
+                    ConnectionsTab.RELATED -> {
+                        RelatedList(state = related, onIntent = onRelatedIntent, actions = actions)
+                    }
 
-                    ConnectionsTab.LINKED, ConnectionsTab.UNLINKED -> MentionList(
-                        state = mentions,
-                        isLinked = tab == ConnectionsTab.LINKED,
-                        onIntent = onMentionsIntent,
-                        actions = actions
-                    )
+                    ConnectionsTab.LINKED, ConnectionsTab.UNLINKED -> {
+                        MentionList(
+                            state = mentions,
+                            isLinked = tab == ConnectionsTab.LINKED,
+                            onIntent = onMentionsIntent,
+                            actions = actions
+                        )
+                    }
                 }
             }
         }
@@ -94,29 +88,15 @@ fun ColumnScope.ConnectionsSection(
 }
 
 /** How many each tab lists, or none while it is not known yet (the index not ready, mentions being found). */
-private fun countsOf(
-    related: RelatedNotesState,
-    mentions: NoteMentionsState
-): List<Int?> {
+private fun countsOf(related: RelatedNotesState, mentions: NoteMentionsState): List<Int?> {
     val isFinding = mentions.isLoading || mentions.searchFailed
 
     return listOf(
-        related
-            .related
-            .size
-            .takeIf {
-                related.isIndexReady && !related.isLoading
-            },
-        mentions
-            .mentions
-            .linked
-            .size
-            .takeUnless { isFinding },
-        mentions
-            .mentions
-            .unlinked
-            .size
-            .takeUnless { isFinding }
+        related.related.size.takeIf {
+            related.isIndexReady && !related.isLoading
+        },
+        mentions.mentions.linked.size.takeUnless { isFinding },
+        mentions.mentions.unlinked.size.takeUnless { isFinding }
     )
 }
 

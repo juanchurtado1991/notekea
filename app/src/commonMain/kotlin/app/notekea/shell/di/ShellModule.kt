@@ -35,12 +35,7 @@ import org.koin.dsl.module
  * The window around the features: its panes, tabs and side panel, kept per vault.
  */
 val shellModule = module {
-    single<WorkspaceStore> {
-        SettingsWorkspaceStore(
-            settings = get(),
-            dispatchers = get()
-        )
-    }
+    single<WorkspaceStore> { SettingsWorkspaceStore(settings = get(), dispatchers = get()) }
 
     factoryOf(::GetWorkspaceUseCase)
     factoryOf(::GetNoteCoverUseCase)
@@ -52,10 +47,7 @@ val shellModule = module {
     // Sync commits after a pause in the vault's changes, which the tree's watcher sees.
     single<VaultEdits> {
         val watcher = get<FileWatcher>()
-
-        VaultEdits { vaultPath ->
-            watcher.watch(vaultPath = vaultPath).map { }
-        }
+        VaultEdits { vaultPath -> watcher.watch(vaultPath = vaultPath).map { } }
     }
 
     single<CardMaker> { CardsForChat(makeCards = get()) }
@@ -72,12 +64,7 @@ val shellModule = module {
         )
     }
 
-    single<SettingsHelpSource> {
-        SettingsHelpFromGuide(
-            answerHelp = get(),
-            conventions = get()
-        )
-    }
+    single<SettingsHelpSource> { SettingsHelpFromGuide(answerHelp = get(), conventions = get()) }
 
     single {
         ClipsForChat(

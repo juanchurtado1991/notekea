@@ -10,10 +10,7 @@ enum class DocumentFormat(
     val extensions: Set<String>,
     val isPaged: Boolean = false
 ) {
-    PDF(
-        extensions = setOf("pdf"),
-        isPaged = true
-    ),
+    PDF(extensions = setOf("pdf"), isPaged = true),
     WORD(extensions = setOf("docx")),
     OPEN_DOCUMENT(extensions = setOf("odt")),
     EPUB(extensions = setOf("epub")),
@@ -28,10 +25,7 @@ enum class DocumentFormat(
         fun of(path: RelativePath): DocumentFormat? {
             val extension = path
                 .name
-                .substringAfterLast(
-                    delimiter = '.',
-                    missingDelimiterValue = ""
-                )
+                .substringAfterLast(delimiter = '.', missingDelimiterValue = "")
                 .lowercase()
 
             return entries.firstOrNull {

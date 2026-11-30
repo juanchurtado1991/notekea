@@ -45,13 +45,19 @@ data class ListLine(
 
     /** The marker of the next item of the same list: the next number, or an unchecked task. */
     fun nextMarker(): String = when {
-        number != null -> (number + 1).toString() + delimiter + StringPatterns.SPACE
+        number != null -> {
+            (number + 1).toString() + delimiter + StringPatterns.SPACE
+        }
 
-        marker.contains(other = MarkdownSyntax.TASK_BOX_OPEN) -> marker.first() +
-            StringPatterns.SPACE +
-            MarkdownSyntax.TASK_BOX
+        marker.contains(other = MarkdownSyntax.TASK_BOX_OPEN) -> {
+            marker.first() +
+                StringPatterns.SPACE +
+                MarkdownSyntax.TASK_BOX
+        }
 
-        else -> marker
+        else -> {
+            marker
+        }
     }
 
     companion object {
@@ -62,10 +68,7 @@ data class ListLine(
         )
 
         fun of(line: String): ListLine {
-            val groups = LINE
-                .find(input = line)
-                ?.groupValues
-                .orEmpty()
+            val groups = LINE.find(input = line)?.groupValues.orEmpty()
 
             return ListLine(
                 prefix = groups.getOrElse(index = 1) { StringPatterns.EMPTY },

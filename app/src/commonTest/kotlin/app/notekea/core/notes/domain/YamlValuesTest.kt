@@ -67,10 +67,7 @@ class YamlValuesTest {
             expected = listOf("\"a\\nb\"", "\"a\\nb\""),
             actual = listOf(
                 YamlValues.written(text = "a\nb"),
-                YamlValues.written(
-                    text = "a\nb",
-                    quote = '\''
-                )
+                YamlValues.written(text = "a\nb", quote = '\'')
             )
         )
     }

@@ -16,9 +16,7 @@ class NewNoteTitleTest {
         folder: String? = null,
         kind: ActionKind = ActionKind.CREATE_NOTE
     ): List<String?> {
-        val inFolder = folder
-            ?.let { mapOf(ActionField.FOLDER to it) }
-            .orEmpty()
+        val inFolder = folder?.let { mapOf(ActionField.FOLDER to it) }.orEmpty()
 
         val step = NewNoteTitle.placed(
             step = PlannedStep(
@@ -36,10 +34,7 @@ class NewNoteTitleTest {
         assertEquals(
             expected = List(size = 2) { listOf<String?>("2026-11-11", "Diary") },
             actual = listOf(
-                placed(
-                    title = "Diary/2026-11-11",
-                    folder = "Diary"
-                ),
+                placed(title = "Diary/2026-11-11", folder = "Diary"),
                 placed(title = "Diary/2026-11-11")
             )
         )
@@ -55,14 +50,8 @@ class NewNoteTitleTest {
             ),
             actual = listOf(
                 placed(title = "AC/DC tabs"),
-                placed(
-                    title = "Diary/2026-11-11",
-                    folder = "Music"
-                ),
-                placed(
-                    title = "Diary/2026-11-11",
-                    kind = ActionKind.RENAME
-                )
+                placed(title = "Diary/2026-11-11", folder = "Music"),
+                placed(title = "Diary/2026-11-11", kind = ActionKind.RENAME)
             )
         )
     }

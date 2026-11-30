@@ -69,10 +69,7 @@ class ChatMemoryRingUiTest {
 
             NotekeaTheme(darkTheme = false) {
                 Box(
-                    modifier = Modifier.size(
-                        width = WIDTH_DP.dp,
-                        height = HEIGHT_DP.dp
-                    )
+                    modifier = Modifier.size(width = WIDTH_DP.dp, height = HEIGHT_DP.dp)
                 ) {
                     ChatPanel(
                         state = state,
@@ -140,15 +137,8 @@ class ChatMemoryRingUiTest {
         assertEquals(
             expected = listOf(true, true),
             actual = listOf(
-                filled.zipWithNext().all { (before, after) ->
-                    after > before
-                },
-                engine.generated.any {
-                    it
-                        .first()
-                        .text
-                        .startsWith("Summarize this conversation")
-                }
+                filled.zipWithNext().all { (before, after) -> after > before },
+                engine.generated.any { it.first().text.startsWith("Summarize this conversation") }
             )
         )
     }

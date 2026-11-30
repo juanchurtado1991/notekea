@@ -21,16 +21,10 @@ internal object NoteSentences {
         .withoutCode()
         .flatMap { line ->
             MARK
-                .replace(
-                    input = line,
-                    replacement = ""
-                )
+                .replace(input = line, replacement = "")
                 .trim()
                 .trim('|')
-                .replace(
-                    oldValue = "|",
-                    newValue = ";"
-                )
+                .replace(oldValue = "|", newValue = ";")
                 .split(END)
                 .map { it.trim() }
         }
@@ -41,12 +35,7 @@ internal object NoteSentences {
     // The note without its properties, the block between two "---" lines at its top.
     private fun bodyOf(text: String): String {
         if (!text.startsWith(prefix = PROPERTIES)) return text
-
-        val end = text.indexOf(
-            string = "\n$PROPERTIES",
-            startIndex = PROPERTIES.length
-        )
-
+        val end = text.indexOf(string = "\n$PROPERTIES", startIndex = PROPERTIES.length)
         return if (end < 0) text else text.substring(startIndex = end + PROPERTIES.length + 1)
     }
 
@@ -63,7 +52,6 @@ internal object NoteSentences {
         return filter { line ->
             val isFence = line.startsWith(prefix = FENCE)
             if (isFence) isCode = !isCode
-
             !isFence && !isCode
         }
     }

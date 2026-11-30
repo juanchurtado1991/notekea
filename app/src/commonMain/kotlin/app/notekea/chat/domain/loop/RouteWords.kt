@@ -7,10 +7,7 @@ package app.notekea.chat.domain.loop
  */
 internal object RouteWords {
     /** [routed], or the work [task] names in so many words when it was routed to [WorkKind.ASK]. */
-    fun kindOf(
-        task: String,
-        routed: WorkKind
-    ): WorkKind {
+    fun kindOf(task: String, routed: WorkKind): WorkKind {
         val words = task.lowercase()
         val isRead = routed == WorkKind.ASK && !QUESTION.containsMatchIn(input = words)
 

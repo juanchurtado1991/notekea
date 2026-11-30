@@ -88,9 +88,7 @@ internal fun NewVaultPanel(
                 focusRequester = nameFocus,
                 onNameChange = onNameChange,
                 error = error?.takeIf { isAboutName(error = it) },
-                onSubmit = onConfirm.takeIf {
-                    !isBusy
-                }
+                onSubmit = onConfirm.takeIf { !isBusy }
             )
 
             FieldLabel(
@@ -134,10 +132,7 @@ private fun LocationRow(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = displayPath(
-                path = form.parentPath,
-                platformConventions = platformConventions
-            ),
+            text = displayPath(path = form.parentPath, platformConventions = platformConventions),
             modifier = Modifier.weight(weight = 1f),
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 1,
@@ -156,10 +151,7 @@ private fun LocationRow(
 
     Text(
         text = error?.let {
-            vaultErrorMessage(
-                error = it,
-                platformConventions = platformConventions
-            )
+            vaultErrorMessage(error = it, platformConventions = platformConventions)
         }
             ?: stringResource(
                 Res.string.welcome_new_vault_summary,
@@ -187,10 +179,7 @@ private fun NameField(
         modifier = Modifier.fillMaxWidth().focusRequester(focusRequester = focusRequester),
         placeholder = stringResource(resource = Res.string.welcome_new_vault_default_name),
         errorText = error?.let {
-            vaultErrorMessage(
-                error = it,
-                platformConventions = platformConventions
-            )
+            vaultErrorMessage(error = it, platformConventions = platformConventions)
         },
         onSubmit = onSubmit
     )
@@ -256,18 +245,11 @@ private fun Modifier.cancelOnEscape(onCancel: () -> Unit): Modifier = onPreviewK
 private fun isAboutName(error: VaultError): Boolean =
     error is VaultError.InvalidName || error is VaultError.FolderAlreadyExists
 
-private fun newFolderPath(
-    form: NewVaultForm,
-    platformConventions: PlatformConventions
-): String {
+private fun newFolderPath(form: NewVaultForm, platformConventions: PlatformConventions): String {
     val isWindows = platformConventions.operatingSystem == OperatingSystem.WINDOWS
     val separator = if (isWindows) WINDOWS_SEPARATOR else UNIX_SEPARATOR
     val folder = form.parentPath.removeSuffix(suffix = separator) + separator + form.name.trim()
-
-    return displayPath(
-        path = folder,
-        platformConventions = platformConventions
-    )
+    return displayPath(path = folder, platformConventions = platformConventions)
 }
 
 @Preview

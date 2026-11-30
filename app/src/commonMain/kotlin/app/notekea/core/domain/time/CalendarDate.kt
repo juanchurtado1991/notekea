@@ -42,11 +42,7 @@ data class CalendarDate(
     /** The day's place in its year, from 1 (January 1st). */
     val dayOfYear: Int
         get() = (
-            epochDay - CalendarDate(
-                year = year,
-                month = 1,
-                day = 1
-            ).epochDay
+            epochDay - CalendarDate(year = year, month = 1, day = 1).epochDay
             ).toInt() + 1
 
     /** The ISO week (1 to 53) and the year it belongs to, which differs from [year] around New Year. */
@@ -152,10 +148,7 @@ data class CalendarDate(
         fun isLeapYear(year: Int): Boolean =
             year % LEAP_CYCLE == 0 && (year % CENTURY != 0 || year % ERA_YEARS.toInt() == 0)
 
-        fun lengthOfMonth(
-            year: Int,
-            month: Int
-        ): Int = when {
+        fun lengthOfMonth(year: Int, month: Int): Int = when {
             month == FEBRUARY -> if (isLeapYear(year = year)) FEBRUARY_LEAP_DAYS else FEBRUARY_DAYS
             month in SHORT_MONTHS -> SHORT_MONTH
             else -> LONG_MONTH
@@ -168,14 +161,8 @@ data class CalendarDate(
 
         /** How many ISO weeks [year] has: 53 when it starts on a Thursday, or on a Wednesday in a leap year. */
         private fun weeksIn(year: Int): Int {
-            val firstDay = CalendarDate(
-                year = year,
-                month = 1,
-                day = 1
-            ).dayOfWeek
-
+            val firstDay = CalendarDate(year = year, month = 1, day = 1).dayOfWeek
             val isLong = firstDay == THURSDAY || (firstDay == WEDNESDAY && isLeapYear(year = year))
-
             return if (isLong) WEEKS_IN_LONG_YEAR else WEEKS_IN_YEAR
         }
     }

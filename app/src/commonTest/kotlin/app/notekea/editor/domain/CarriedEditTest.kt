@@ -31,11 +31,7 @@ class CarriedEditTest {
     fun `a rewrite that leaves the text alone carries nothing, whatever was typed`() {
         assertEquals(
             expected = "Typed at the end.",
-            actual = carried(
-                base = "Typed",
-                theirs = "Typed",
-                mine = "Typed at the end."
-            )
+            actual = carried(base = "Typed", theirs = "Typed", mine = "Typed at the end.")
         )
     }
 
@@ -58,16 +54,8 @@ class CarriedEditTest {
         )
     }
 
-    private fun carried(
-        base: String,
-        theirs: String,
-        mine: String
-    ): String? {
-        val edit = CarriedEdit.of(
-            base = base,
-            theirs = theirs,
-            mine = mine
-        ) ?: return null
+    private fun carried(base: String, theirs: String, mine: String): String? {
+        val edit = CarriedEdit.of(base = base, theirs = theirs, mine = mine) ?: return null
 
         return mine.replaceRange(
             startIndex = edit.start,

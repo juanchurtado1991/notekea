@@ -61,19 +61,13 @@ class UnchangedEndTest {
                 task = "lower the rating of Sapiens to 3",
                 vaultPath = VAULT,
                 notes = listOf(entry(path = "Books/Sapiens.md")),
-                context = ActionContext(
-                    today = "2026-11-17",
-                    notes = listOf("Books/Sapiens")
-                ),
+                context = ActionContext(today = "2026-11-17", notes = listOf("Books/Sapiens")),
                 openNote = null
             )
                 .toList()
                 .last()
 
-            val written = engine
-                .generated
-                .last()
-                .joinToString(separator = "\n") { it.text }
+            val written = engine.generated.last().joinToString(separator = "\n") { it.text }
 
             assertEquals(
                 expected = listOf(AgentStep.Finished(summary = SAID), true),

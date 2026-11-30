@@ -51,8 +51,5 @@ class SaveQueryUseCase(
         MarkdownSyntax.FENCE
     )
         .filter { it.isNotEmpty() }
-        .joinToString(
-            separator = StringPatterns.NEW_LINE,
-            postfix = StringPatterns.NEW_LINE
-        )
+        .joinToString(separator = StringPatterns.NEW_LINE, postfix = StringPatterns.NEW_LINE)
 }

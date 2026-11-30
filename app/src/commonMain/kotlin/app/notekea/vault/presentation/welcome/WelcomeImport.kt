@@ -26,35 +26,40 @@ internal class WelcomeImport(
 
     fun on(intent: WelcomeIntent) {
         when (intent) {
-            WelcomeIntent.OnImportClick -> start()
-
-            WelcomeIntent.OnImportCancel -> cancel()
-
-            WelcomeIntent.OnImportConfirm -> confirm()
-
-            WelcomeIntent.OnImportLocationClick -> changeLocation()
-
-            is WelcomeIntent.OnImportNameChange -> update {
-                it.copy(
-                    name = intent.name,
-                    isNamed = true
-                )
+            WelcomeIntent.OnImportClick -> {
+                start()
             }
 
-            is WelcomeIntent.OnImportTokenChange -> update { it.copy(token = intent.token) }
-
-            is WelcomeIntent.OnImportUrlChange -> update { form ->
-                // The folder is named after the repository until the person names it.
-                val followed = ImportVaultUseCase.nameOf(remoteUrl = intent.url)
-                val name = if (form.isNamed) form.name else followed
-
-                form.copy(
-                    url = intent.url,
-                    name = name
-                )
+            WelcomeIntent.OnImportCancel -> {
+                cancel()
             }
 
-            else -> Unit
+            WelcomeIntent.OnImportConfirm -> {
+                confirm()
+            }
+
+            WelcomeIntent.OnImportLocationClick -> {
+                changeLocation()
+            }
+
+            is WelcomeIntent.OnImportNameChange -> {
+                update { it.copy(name = intent.name, isNamed = true) }
+            }
+
+            is WelcomeIntent.OnImportTokenChange -> {
+                update { it.copy(token = intent.token) }
+            }
+
+            is WelcomeIntent.OnImportUrlChange -> {
+                update { form ->
+                    // The folder is named after the repository until the person names it.
+                    val followed = ImportVaultUseCase.nameOf(remoteUrl = intent.url)
+                    val name = if (form.isNamed) form.name else followed
+                    form.copy(url = intent.url, name = name)
+                }
+            }
+
+            else -> {}
         }
     }
 
@@ -91,12 +96,7 @@ internal class WelcomeImport(
                 reduce { it.copy(isBusy = false) }
             }
         } else {
-            reduce {
-                it.copy(
-                    importForm = null,
-                    error = null
-                )
-            }
+            reduce { it.copy(importForm = null, error = null) }
         }
     }
 

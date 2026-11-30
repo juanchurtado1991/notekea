@@ -19,10 +19,7 @@ class CalculateTool : ChatTool {
             "what it comes to. Never do sums yourself."
 
     override val arguments = listOf(
-        ToolArgument(
-            name = FigureReason.WHY,
-            isReason = true
-        ),
+        ToolArgument(name = FigureReason.WHY, isReason = true),
         ToolArgument(name = EXPRESSION)
     )
     override val effect = ToolEffect.READS
@@ -32,10 +29,7 @@ class CalculateTool : ChatTool {
         context: ToolContext
     ): String = call.text(name = EXPRESSION)
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val expression = call.text(name = EXPRESSION)
 
         // A date is no number: "2027-03-01 - 2026-11-11" came to 95 as three subtractions (the loop's dev run).

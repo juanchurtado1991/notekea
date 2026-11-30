@@ -22,10 +22,7 @@ data class TreePreferences(
 
         /** In a window narrower than this the sidebar floats over the note. */
         const val SIDEBAR_OVERLAY_BELOW_DP = 760
-        val DEFAULT = TreePreferences(
-            expandedFolders = emptySet(),
-            sort = TreeSort.NAME
-        )
+        val DEFAULT = TreePreferences(expandedFolders = emptySet(), sort = TreeSort.NAME)
 
         fun clampSidebarWidth(widthDp: Int): Int = widthDp.coerceIn(
             minimumValue = MIN_SIDEBAR_WIDTH_DP,

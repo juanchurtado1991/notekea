@@ -32,10 +32,7 @@ internal class EditorKeys(
 ) {
     private val listEditing = ListEditing()
 
-    private val cellKeys = CellKeys(
-        page = page,
-        onIntent = onIntent
-    )
+    private val cellKeys = CellKeys(page = page, onIntent = onIntent)
 
     private val isMac = platformConventions.primaryModifier == ShortcutModifier.COMMAND
 
@@ -47,7 +44,6 @@ internal class EditorKeys(
 
         if (intent != null) {
             onIntent(intent)
-
             return true
         }
 
@@ -99,10 +95,7 @@ internal class EditorKeys(
         val selection = page.buffer.selection
 
         val edit = listEditing.edit(
-            text = page
-                .buffer
-                .text
-                .toString(),
+            text = page.buffer.text.toString(),
             selectionStart = selection.start,
             selectionEnd = selection.end,
             action = action
@@ -117,20 +110,11 @@ internal class EditorKeys(
         val isMod = if (isMac) event.isMetaPressed else event.isCtrlPressed
 
         if (isMod && event.key == Key.A) {
-            buffer.edit {
-                selection = TextRange(
-                    start = 0,
-                    end = length
-                )
-            }
-
+            buffer.edit { selection = TextRange(start = 0, end = length) }
             return true
         }
 
-        val target = target(
-            event = event,
-            isMod = isMod
-        ) ?: return false
+        val target = target(event = event, isMod = isMod) ?: return false
 
         buffer.edit {
             selection = TextRange(
@@ -143,21 +127,14 @@ internal class EditorKeys(
     }
 
     /** Where the cursor goes when the key takes it out of the shown blocks; null when it stays in them. */
-    private fun target(
-        event: KeyEvent,
-        isMod: Boolean
-    ): Int? {
+    private fun target(event: KeyEvent, isMod: Boolean): Int? {
         val selection = page.buffer.selection
         val length = page.buffer.text.length
         val shown = page.fieldRange
 
-        val before = (shown.min - 1).takeIf {
-            it >= 0
-        }
+        val before = (shown.min - 1).takeIf { it >= 0 }
 
-        val after = (shown.max + 1).takeIf {
-            it <= length
-        }
+        val after = (shown.max + 1).takeIf { it <= length }
 
         val isPlain =
             !event.isCtrlPressed &&

@@ -71,10 +71,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
             val notes = write(count = 2)
 
             viewModel.onIntent(
-                intent = SearchIndexIntent.OnNotesChange(
-                    notes = notes,
-                    isLoaded = false
-                )
+                intent = SearchIndexIntent.OnNotesChange(notes = notes, isLoaded = false)
             )
 
             advanceUntilIdle()
@@ -82,10 +79,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
 
             repeat(times = 3) {
                 viewModel.onIntent(
-                    intent = SearchIndexIntent.OnNotesChange(
-                        notes = notes,
-                        isLoaded = true
-                    )
+                    intent = SearchIndexIntent.OnNotesChange(notes = notes, isLoaded = true)
                 )
             }
 
@@ -98,12 +92,9 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
 
             assertEquals(
                 expected = false to 2,
-                actual = viewModel
-                    .state
-                    .value
-                    .let {
-                        it.isRunning to it.readyNotes
-                    }
+                actual = viewModel.state.value.let {
+                    it.isRunning to it.readyNotes
+                }
             )
         }
 
@@ -115,10 +106,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
         index.isBusy = true
 
         viewModel.onIntent(
-            intent = SearchIndexIntent.OnNotesChange(
-                notes = write(count = 1),
-                isLoaded = true
-            )
+            intent = SearchIndexIntent.OnNotesChange(notes = write(count = 1), isLoaded = true)
         )
 
         advanceTimeBy(delayTimeMillis = 1_000)
@@ -139,10 +127,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
         val viewModel = viewModel()
 
         viewModel.onIntent(
-            intent = SearchIndexIntent.OnNotesChange(
-                notes = write(count = 2),
-                isLoaded = true
-            )
+            intent = SearchIndexIntent.OnNotesChange(notes = write(count = 2), isLoaded = true)
         )
 
         advanceUntilIdle()
@@ -151,10 +136,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(intent = SearchIndexIntent.OnRebuildClick)
         advanceUntilIdle()
 
-        assertEquals(
-            expected = 2,
-            actual = index.puts.size
-        )
+        assertEquals(expected = 2, actual = index.puts.size)
     }
 
     // Audit: a change of the tree cancelled Rebuild between emptying the index and forgetting the state, which went on
@@ -175,10 +157,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
             val notes = write(count = 2)
 
             viewModel.onIntent(
-                intent = SearchIndexIntent.OnNotesChange(
-                    notes = notes,
-                    isLoaded = true
-                )
+                intent = SearchIndexIntent.OnNotesChange(notes = notes, isLoaded = true)
             )
 
             advanceUntilIdle()
@@ -187,20 +166,14 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
             advanceTimeBy(delayTimeMillis = 50)
 
             viewModel.onIntent(
-                intent = SearchIndexIntent.OnNotesChange(
-                    notes = notes,
-                    isLoaded = true
-                )
+                intent = SearchIndexIntent.OnNotesChange(notes = notes, isLoaded = true)
             )
 
             advanceUntilIdle()
 
             assertEquals(
                 expected = 2,
-                actual = index
-                    .notes
-                    .getValue(VAULT)
-                    .size
+                actual = index.notes.getValue(VAULT).size
             )
         }
 
@@ -218,10 +191,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
         val viewModel = viewModel(vectorIndex = busyToClear)
 
         viewModel.onIntent(
-            intent = SearchIndexIntent.OnNotesChange(
-                notes = write(count = 2),
-                isLoaded = true
-            )
+            intent = SearchIndexIntent.OnNotesChange(notes = write(count = 2), isLoaded = true)
         )
 
         advanceUntilIdle()
@@ -262,10 +232,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
             val viewModel = viewModel(vectorIndex = slowToPut)
 
             viewModel.onIntent(
-                intent = SearchIndexIntent.OnNotesChange(
-                    notes = write(count = 2),
-                    isLoaded = true
-                )
+                intent = SearchIndexIntent.OnNotesChange(notes = write(count = 2), isLoaded = true)
             )
 
             advanceUntilIdle()
@@ -273,10 +240,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
             index.puts.clear()
 
             viewModel.onIntent(
-                intent = SearchIndexIntent.OnNotesChange(
-                    notes = notes,
-                    isLoaded = true
-                )
+                intent = SearchIndexIntent.OnNotesChange(notes = notes, isLoaded = true)
             )
 
             advanceTimeBy(delayTimeMillis = 350)
@@ -284,10 +248,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
             advanceTimeBy(delayTimeMillis = 10)
 
             viewModel.onIntent(
-                intent = SearchIndexIntent.OnNotesChange(
-                    notes = notes,
-                    isLoaded = true
-                )
+                intent = SearchIndexIntent.OnNotesChange(notes = notes, isLoaded = true)
             )
 
             advanceUntilIdle()
@@ -306,10 +267,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
             val viewModel = viewModel()
 
             viewModel.onIntent(
-                intent = SearchIndexIntent.OnNotesChange(
-                    notes = write(count = 2),
-                    isLoaded = true
-                )
+                intent = SearchIndexIntent.OnNotesChange(notes = write(count = 2), isLoaded = true)
             )
 
             advanceUntilIdle()
@@ -320,10 +278,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
 
             assertEquals(
                 expected = 2 to IndexRunError.Index,
-                actual = index
-                    .notes
-                    .getValue(VAULT)
-                    .size to viewModel.state.value.error
+                actual = index.notes.getValue(VAULT).size to viewModel.state.value.error
             )
         }
 
@@ -360,12 +315,7 @@ class SearchIndexViewModelTest : ViewModelTestBase() {
     private fun write(count: Int): List<NoteFile> = (1..count).map { number ->
         val path = RelativePath(value = "Note $number.md")
         contents.texts[path] = "# Note $number\nSome words of note $number."
-
-        NoteFile(
-            path = path,
-            size = 1,
-            modifiedAt = NOW
-        )
+        NoteFile(path = path, size = 1, modifiedAt = NOW)
     }
 
     private companion object {

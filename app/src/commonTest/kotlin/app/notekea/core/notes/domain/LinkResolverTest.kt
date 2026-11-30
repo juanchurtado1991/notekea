@@ -39,10 +39,7 @@ class LinkResolverTest {
                     target = RelativePath(value = "Recipes/Arepas.md"),
                     isRelativeToSource = false
                 ),
-                ResolvedLink(
-                    target = RelativePath(value = "C/Note.md"),
-                    isRelativeToSource = false
-                )
+                ResolvedLink(target = RelativePath(value = "C/Note.md"), isRelativeToSource = false)
             ),
             actual = listOf(
                 resolver.resolve(
@@ -53,10 +50,7 @@ class LinkResolverTest {
                     link = markdownLink(target = "recipes/AREPAS.md"),
                     source = A_NOTE
                 ),
-                resolver.resolve(
-                    link = markdownLink(target = "Note.md"),
-                    source = A_NOTE
-                )
+                resolver.resolve(link = markdownLink(target = "Note.md"), source = A_NOTE)
             )
         )
     }
@@ -75,10 +69,7 @@ class LinkResolverTest {
 
         assertEquals(
             expected = null,
-            actual = resolver.resolve(
-                link = markdownLink(target = "Soup.md"),
-                source = A_NOTE
-            )
+            actual = resolver.resolve(link = markdownLink(target = "Soup.md"), source = A_NOTE)
         )
     }
 
@@ -92,10 +83,7 @@ class LinkResolverTest {
                 target = RelativePath(value = "Note.md"),
                 isRelativeToSource = false
             ),
-            actual = resolver.resolve(
-                link = markdownLink(target = "/Note.md"),
-                source = A_NOTE
-            )
+            actual = resolver.resolve(link = markdownLink(target = "/Note.md"), source = A_NOTE)
         )
     }
 
@@ -109,10 +97,7 @@ class LinkResolverTest {
                 target = RelativePath(value = "A/Note.md"),
                 isRelativeToSource = true
             ),
-            actual = resolver.resolve(
-                link = markdownLink(target = "Note"),
-                source = A_NOTE
-            )
+            actual = resolver.resolve(link = markdownLink(target = "Note"), source = A_NOTE)
         )
     }
 
@@ -121,10 +106,7 @@ class LinkResolverTest {
     fun `links and embeds to an attachment it knows resolve to it`() {
         val pic = RelativePath(value = "assets/pic.png")
 
-        val resolver = LinkResolver(
-            notePaths = listOf(A_NOTE),
-            attachmentPaths = listOf(pic)
-        )
+        val resolver = LinkResolver(notePaths = listOf(A_NOTE), attachmentPaths = listOf(pic))
 
         val links = listOf(
             markdownLink(target = "../assets/pic.png"),
@@ -134,12 +116,7 @@ class LinkResolverTest {
 
         assertEquals(
             expected = listOf(pic, pic, pic),
-            actual = links.map {
-                resolver.resolve(
-                    link = it,
-                    source = A_NOTE
-                )?.target
-            }
+            actual = links.map { resolver.resolve(link = it, source = A_NOTE)?.target }
         )
     }
 

@@ -24,10 +24,7 @@ internal object WebAsked {
 
     /** Whether [task] asks for a note to be written or added to, not only for an answer. */
     fun isNoteAsked(task: String): Boolean = NOTE_ASKED.containsMatchIn(
-        input = task.replace(
-            regex = ADDRESS,
-            replacement = "the page"
-        )
+        input = task.replace(regex = ADDRESS, replacement = "the page")
     )
 
     // An address's dots would end the sentence the note is asked for in: "add what https://a.org/b says to my note".

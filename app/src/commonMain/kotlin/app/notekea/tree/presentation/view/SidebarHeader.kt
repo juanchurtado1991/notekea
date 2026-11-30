@@ -67,10 +67,7 @@ internal fun SidebarHeader(
             modifier = Modifier.weight(weight = 1f)
         )
 
-        SortButton(
-            sort = sort,
-            onSortChange = actions.onSortChange
-        )
+        SortButton(sort = sort, onSortChange = actions.onSortChange)
 
         NotekeaIconButton(
             icon = NotekeaIcons.ExpandAll,
@@ -108,10 +105,7 @@ private fun VaultName(
 ) {
     Box(modifier = modifier) {
         NotekeaTooltip(
-            label = displayPath(
-                path = vaultPath,
-                platformConventions = platformConventions
-            )
+            label = displayPath(path = vaultPath, platformConventions = platformConventions)
         ) {
             Text(
                 text = vaultName,
@@ -125,10 +119,7 @@ private fun VaultName(
 
 /** Shows the current sort (icon and tooltip) and opens the choices, the current one checked. */
 @Composable
-private fun SortButton(
-    sort: TreeSort,
-    onSortChange: (TreeSort) -> Unit
-) {
+private fun SortButton(sort: TreeSort, onSortChange: (TreeSort) -> Unit) {
     val strings = Res.string
 
     val choices = listOf(TreeSort.NAME, TreeSort.MODIFIED).map { choice ->

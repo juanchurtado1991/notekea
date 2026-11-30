@@ -74,21 +74,9 @@ fun GraphInspector(
                 )
             } else {
                 Summary(preview = preview)
-
-                Connected(
-                    preview = preview,
-                    onIntent = onIntent
-                )
-
-                Suggested(
-                    preview = preview,
-                    onIntent = onIntent
-                )
-
-                LinkResult(
-                    state = state,
-                    onIntent = onIntent
-                )
+                Connected(preview = preview, onIntent = onIntent)
+                Suggested(preview = preview, onIntent = onIntent)
+                LinkResult(state = state, onIntent = onIntent)
             }
         }
 
@@ -115,11 +103,7 @@ private fun Summary(preview: GraphPreview) {
         modifier = InsetModifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
     ) {
-        Text(
-            text = preview.name,
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 2
-        )
+        Text(text = preview.name, style = MaterialTheme.typography.titleMedium, maxLines = 2)
 
         if (preview.folder.isNotEmpty()) NotekeaMutedText(text = preview.folder)
 
@@ -133,10 +117,7 @@ private fun Summary(preview: GraphPreview) {
 }
 
 @Composable
-private fun Connected(
-    preview: GraphPreview,
-    onIntent: (GraphIntent) -> Unit
-) {
+private fun Connected(preview: GraphPreview, onIntent: (GraphIntent) -> Unit) {
     if (preview.connected.isEmpty()) return
 
     NotekeaSectionHeader(
@@ -148,19 +129,12 @@ private fun Connected(
         .connected
         .take(n = MAX_CONNECTED)
         .forEach { path ->
-            NoteRow(
-                path = path,
-                color = MaterialTheme.colorScheme.primary,
-                onIntent = onIntent
-            )
+            NoteRow(path = path, color = MaterialTheme.colorScheme.primary, onIntent = onIntent)
         }
 }
 
 @Composable
-private fun Suggested(
-    preview: GraphPreview,
-    onIntent: (GraphIntent) -> Unit
-) {
+private fun Suggested(preview: GraphPreview, onIntent: (GraphIntent) -> Unit) {
     if (preview.suggested.isEmpty()) return
 
     NotekeaSectionHeader(
@@ -172,11 +146,7 @@ private fun Suggested(
         .suggested
         .take(n = MAX_SUGGESTED)
         .forEach { path ->
-            NoteRow(
-                path = path,
-                color = MaterialTheme.colorScheme.onSurface,
-                onIntent = onIntent
-            ) {
+            NoteRow(path = path, color = MaterialTheme.colorScheme.onSurface, onIntent = onIntent) {
                 TextAction(
                     text = stringResource(resource = Res.string.graph_link),
                     onClick = { onIntent(GraphIntent.OnLink(path = path)) }
@@ -215,18 +185,12 @@ private fun NoteRow(
 
 /** A small action at a row's end, the size of the row's own text. */
 @Composable
-private fun TextAction(
-    text: String,
-    onClick: () -> Unit
-) {
+private fun TextAction(text: String, onClick: () -> Unit) {
     Text(
         text = text,
         modifier = Modifier
             .pointerHoverIcon(icon = PointerIcon.Hand)
-            .clickable(
-                role = Role.Button,
-                onClick = onClick
-            )
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(start = NotekeaDimensions.SpacingS),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.primary
@@ -235,10 +199,7 @@ private fun TextAction(
 
 /** The link just made, with Undo, or why the note could not be changed. */
 @Composable
-private fun LinkResult(
-    state: GraphState,
-    onIntent: (GraphIntent) -> Unit
-) {
+private fun LinkResult(state: GraphState, onIntent: (GraphIntent) -> Unit) {
     val linked = state.linked
 
     if (state.linkFailed) {
@@ -269,12 +230,7 @@ private fun LinkResult(
 @Preview
 @Composable
 private fun GraphInspectorPreview() {
-    NotekeaPreviewThemes {
-        GraphInspector(
-            state = GraphPreviewData.state,
-            onIntent = {}
-        )
-    }
+    NotekeaPreviewThemes { GraphInspector(state = GraphPreviewData.state, onIntent = {}) }
 }
 
 @Preview

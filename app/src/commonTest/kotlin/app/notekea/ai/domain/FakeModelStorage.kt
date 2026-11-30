@@ -24,7 +24,6 @@ class FakeModelStorage(var freeSpace: Long = Long.MAX_VALUE / 2) : ModelStorage 
         partial.remove(key = file.fileName)
         if (file.fileName in corrupted) return Outcome.Failure(error = ModelError.ChecksumMismatch)
         installed += file.fileName
-
         return Outcome.Success(value = Unit)
     }
 

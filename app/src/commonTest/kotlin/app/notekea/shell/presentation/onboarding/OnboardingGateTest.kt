@@ -12,14 +12,8 @@ class OnboardingGateTest {
             actual = listOf(
                 isOpen(isStarting = true),
                 isOpen(openedVault = "/vault"),
-                isOpen(
-                    openedVault = "/vault",
-                    loadedVault = "/other"
-                ),
-                isOpen(
-                    openedVault = "/vault",
-                    loadedVault = "/vault"
-                ),
+                isOpen(openedVault = "/vault", loadedVault = "/other"),
+                isOpen(openedVault = "/vault", loadedVault = "/vault"),
                 isOpen(),
                 isOpen(isShown = false)
             )

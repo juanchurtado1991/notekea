@@ -17,17 +17,11 @@ import app.notekea.core.notes.domain.RelativePath
  */
 internal object UnreadConclusion {
     /** The read the loop makes before [call]: the first unread note it names, else the search's first, else null. */
-    fun readOf(
-        call: ToolCall,
-        state: TurnState
-    ): ReadFirst? {
+    fun readOf(call: ToolCall, state: TurnState): ReadFirst? {
         val reader = state.tools[ReadTool.NAME]
         if (reader == null || call.name !in CONCLUDING) return null
 
-        val named = namedOf(
-            call = call,
-            state = state
-        )
+        val named = namedOf(call = call, state = state)
 
         val note = named ?: searchedOf(state = state) ?: return null
 
@@ -48,15 +42,10 @@ internal object UnreadConclusion {
     }
 
     // The unread note the call names first, its reason left aside, told once each, unless quoted from a note read.
-    private fun namedOf(
-        call: ToolCall,
-        state: TurnState
-    ): RelativePath? {
+    private fun namedOf(call: ToolCall, state: TurnState): RelativePath? {
         val written = call
             .arguments
-            .filterKeys {
-                it != FigureReason.WHY
-            }
+            .filterKeys { it != FigureReason.WHY }
             .values
             .joinToString(separator = "\n")
 
@@ -73,11 +62,7 @@ internal object UnreadConclusion {
                     it.nameWithoutExtension.length >= MIN_NAME
             }
             .filterNot {
-                isQuoted(
-                    name = it.nameWithoutExtension,
-                    written = written,
-                    readLines = readLines
-                )
+                isQuoted(name = it.nameWithoutExtension, written = written, readLines = readLines)
             }
             .mapNotNull { path ->
                 TurnSources
@@ -94,11 +79,7 @@ internal object UnreadConclusion {
     // A name quoted from a note read: a line of it writes the name and a figure the call writes with it. The E2B's
     // blind pool, seed 10, 2026-11-27: "Deposits" rows, each linking a client, had every client read and the tally
     // refused, one by one; a link of Home's, with no figure, left "Suppliers" unread and summed from a search.
-    private fun isQuoted(
-        name: String,
-        written: String,
-        readLines: List<String>
-    ): Boolean {
+    private fun isQuoted(name: String, written: String, readLines: List<String>): Boolean {
         val figures = written
             .lines()
             .filter {
@@ -111,12 +92,7 @@ internal object UnreadConclusion {
 
             isNamed &&
                 FigureValues.allIn(text = line).any { value ->
-                    figures.any {
-                        FigureValues.isSame(
-                            one = it,
-                            other = value
-                        )
-                    }
+                    figures.any { FigureValues.isSame(one = it, other = value) }
                 }
         }
     }
@@ -131,11 +107,7 @@ internal object UnreadConclusion {
 
     // With nothing read, the first note the search showed, once.
     private fun searchedOf(state: TurnState): RelativePath? {
-        val shown = state
-            .turn
-            .passages
-            .firstOrNull()
-            ?.note
+        val shown = state.turn.passages.firstOrNull()?.note
 
         val isFirst =
             shown != null &&

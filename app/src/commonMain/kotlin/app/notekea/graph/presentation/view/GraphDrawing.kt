@@ -26,10 +26,7 @@ private const val LINK_WIDTH = 1.4f
 private const val RELATED_WIDTH = 1.2f
 private val RELATED_DASH = floatArrayOf(4f, 6f)
 
-internal fun DrawScope.drawLines(
-    lines: List<GraphLine>,
-    paint: GraphPaint
-) {
+internal fun DrawScope.drawLines(lines: List<GraphLine>, paint: GraphPaint) {
     lines.forEach { line ->
         val start = paint.places[line.first]
         val end = paint.places[line.second]
@@ -129,15 +126,8 @@ private fun DrawScope.drawName(
             width = text.size.width + LABEL_PADDING * 2,
             height = text.size.height + LABEL_PADDING
         ),
-        cornerRadius = CornerRadius(
-            x = LABEL_PADDING,
-            y = LABEL_PADDING
-        )
+        cornerRadius = CornerRadius(x = LABEL_PADDING, y = LABEL_PADDING)
     )
 
-    drawText(
-        textLayoutResult = text,
-        topLeft = topLeft,
-        alpha = alpha
-    )
+    drawText(textLayoutResult = text, topLeft = topLeft, alpha = alpha)
 }

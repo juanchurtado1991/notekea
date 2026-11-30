@@ -95,7 +95,6 @@ class LlamaTextEmbedder(
         val isGone = runBlocking {
             withTimeoutOrNull(timeout = within) {
                 mutex.withLock { unload() }
-
                 true
             }
         } ?: false
@@ -110,7 +109,6 @@ class LlamaTextEmbedder(
 
         release = scope.launch {
             delay(timeMillis = idleMillis)
-
             mutex.withLock { unload() }
         }
     }
@@ -125,12 +123,7 @@ class LlamaTextEmbedder(
             texts.forEachIndexed { index, text ->
                 coroutineContext.ensureActive()
                 val tokens = loaded.encode(text).size
-
-                val tooLong = EmbeddingError.TextTooLong(
-                    index = index,
-                    tokens = tokens
-                )
-
+                val tooLong = EmbeddingError.TextTooLong(index = index, tokens = tokens)
                 if (tokens > maxTokens) return Outcome.Failure(error = tooLong)
                 vectors += normalized(vector = loaded.embed(text))
             }

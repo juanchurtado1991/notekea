@@ -27,8 +27,5 @@ data class SyncSettingsState(
 
     /** The vault is over GitHub's 1 GB and the address, typed or connected, is on GitHub; never for a local vault. */
     val isTooLargeForGitHub: Boolean
-        get() = GitHubLimits.isOver(
-            url = url,
-            bytes = vaultBytes
-        )
+        get() = GitHubLimits.isOver(url = url, bytes = vaultBytes)
 }

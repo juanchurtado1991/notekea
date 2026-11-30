@@ -29,17 +29,11 @@ private const val PREVIEW_WIDTH_DP = 200
  * Android previews have none.
  */
 @Composable
-expect fun NotekeaScrollbar(
-    state: ScrollState,
-    modifier: Modifier = Modifier
-)
+expect fun NotekeaScrollbar(state: ScrollState, modifier: Modifier = Modifier)
 
 /** [NotekeaScrollbar] for a lazy list's [state]. */
 @Composable
-expect fun NotekeaLazyScrollbar(
-    state: LazyListState,
-    modifier: Modifier = Modifier
-)
+expect fun NotekeaLazyScrollbar(state: LazyListState, modifier: Modifier = Modifier)
 
 @Preview
 @Composable
@@ -48,10 +42,7 @@ private fun NotekeaScrollbarPreview() {
         val state = rememberScrollState()
 
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             Column(modifier = Modifier.verticalScroll(state = state)) {
                 repeat(times = PREVIEW_ROWS) { Text(text = PREVIEW_ROW + it) }
@@ -72,10 +63,7 @@ private fun NotekeaLazyScrollbarPreview() {
         val state = rememberLazyListState()
 
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             LazyColumn(state = state) {
                 items(count = PREVIEW_ROWS) { Text(text = PREVIEW_ROW + it) }

@@ -13,20 +13,13 @@ internal object ToldEntries {
      * [entries] narrowed by the months, then the codes, [task] writes, then to the one still to come on [today];
      * [entries] when none tells them apart.
      */
-    fun of(
-        task: String,
-        entries: List<String>,
-        today: String? = null
-    ): List<String> {
+    fun of(task: String, entries: List<String>, today: String? = null): List<String> {
         if (entries.size < 2) return entries
 
         // The month of a day the task writes by its word is the new value's: "push the training back to Dec 3" (the
         // code review of 2026-11-30). Not of one written in digits: "december session to 2026-12-12".
         val new = DatePhrases
-            .of(
-                phrase = task,
-                today = null
-            )
+            .of(phrase = task, today = null)
             ?.takeUnless { ISO.containsMatchIn(input = task) }
             ?.month
 
@@ -54,22 +47,14 @@ internal object ToldEntries {
             }
         }
 
-        return comingOf(
-            task = task,
-            entries = coded,
-            today = today
-        )
+        return comingOf(task = task, entries = coded, today = today)
     }
 
     // The one of [entries] still to come, when only one is: a task box not ticked ("mark the translation done" of
     // one done and one not), or, when [task] gives a new day or time, an entry not dated before [today] ("change
     // Priya's pickup to 12:00" of her pickup and her deposit of August: the 12B's blind pool, seed 13, 2026-11-29).
     // A change with no new day or time may be to a past record ("the Quincy shift got paid"): it stays open.
-    private fun comingOf(
-        task: String,
-        entries: List<String>,
-        today: String?
-    ): List<String> {
+    private fun comingOf(task: String, entries: List<String>, today: String?): List<String> {
         if (entries.size < 2) return entries
 
         val open = entries.filterNot { TICKED.containsMatchIn(input = it) }
@@ -97,13 +82,9 @@ internal object ToldEntries {
     }
 
     // Those of [entries] that [keeps], when some are and some are not; else [entries].
-    private fun narrowed(
-        entries: List<String>,
-        keeps: (String) -> Boolean
-    ): List<String> {
+    private fun narrowed(entries: List<String>, keeps: (String) -> Boolean): List<String> {
         val kept = entries.filter(predicate = keeps)
         val isTold = kept.isNotEmpty() && kept.size < entries.size
-
         return if (isTold) kept else entries
     }
 

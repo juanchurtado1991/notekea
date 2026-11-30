@@ -116,7 +116,6 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
             scale: Float
         ): Outcome<ByteArray, DocumentError> {
             if (brokenRenders-- > 0) error(BROKEN)
-
             return Outcome.Success(value = Base64.decode(source = PNG))
         }
 
@@ -127,10 +126,7 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
             passage: String
         ): List<PageMark> = emptyList()
 
-        override fun release(
-            vaultPath: String,
-            path: RelativePath
-        ) {
+        override fun release(vaultPath: String, path: RelativePath) {
             releases += 1
         }
     }

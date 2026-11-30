@@ -47,11 +47,7 @@ class EditorHiddenMarksTest {
     @Test
     fun `Source shows the whole note as written`() = runComposeUiTest {
         show(isSource = true)
-
-        assertEquals(
-            expected = BODY,
-            actual = fieldText()
-        )
+        assertEquals(expected = BODY, actual = fieldText())
     }
 
     private fun ComposeUiTest.show(isSource: Boolean) {
@@ -87,11 +83,7 @@ class EditorHiddenMarksTest {
             ?.action
             ?.invoke(layouts)
 
-        return layouts
-            .firstOrNull()
-            ?.layoutInput
-            ?.text
-            ?.text
+        return layouts.firstOrNull()?.layoutInput?.text?.text
     }
 
     companion object {

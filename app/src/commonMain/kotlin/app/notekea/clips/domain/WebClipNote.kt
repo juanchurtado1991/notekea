@@ -53,11 +53,7 @@ object WebClipNote {
             append(VIDEOS).append("\n\n")
 
             clip.videos.forEach { video ->
-                val title = video
-                    .title
-                    ?.replace(BRACKETS, " ")
-                    ?.trim()
-                    .orEmpty()
+                val title = video.title?.replace(BRACKETS, " ")?.trim().orEmpty()
 
                 append("![")
                     .append(title)
@@ -70,10 +66,7 @@ object WebClipNote {
         append(ORIGINAL).append("\n\n")
 
         append(
-            clip
-                .article
-                .text
-                .trim()
+            clip.article.text.trim()
         ).append('\n')
     }
 }

@@ -42,10 +42,7 @@ class EmbedFinderTest {
                 "Recipes/Arepas.md#Dough" to true,
                 "plate.png" to false
             ),
-            actual = finder.embeds(
-                text = text,
-                includeNotes = true
-            ).map {
+            actual = finder.embeds(text = text, includeNotes = true).map {
                 it.target to it.isNote
             }
         )

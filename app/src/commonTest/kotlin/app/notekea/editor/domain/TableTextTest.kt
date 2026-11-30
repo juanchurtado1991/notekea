@@ -12,10 +12,7 @@ class TableTextTest {
         val text = "| Name | Qty |\n| :-- | --: |\n| Corn flour |2|\n|  | \\| |\n"
 
         val table = assertNotNull(
-            actual = TableText.of(
-                text = text,
-                offset = OFFSET
-            )
+            actual = TableText.of(text = text, offset = OFFSET)
         )
 
         assertEquals(
@@ -47,10 +44,7 @@ class TableTextTest {
         val text = "| Name | Qty |\r\n| :-- | --: |\r\n| Corn flour | 2 |\r\n| Salt | 1 |\r\n"
 
         val table = assertNotNull(
-            actual = TableText.of(
-                text = text,
-                offset = OFFSET
-            )
+            actual = TableText.of(text = text, offset = OFFSET)
         )
 
         assertEquals(
@@ -95,7 +89,6 @@ class TableTextTest {
             expected = listOf(0 to 0, 0 to 0, 0 to 1, 0 to 1, 1 to 0, 1 to 1),
             actual = listOf(0, 2, 5, 12, 25, text.length).map {
                 val cell = table.cellAt(offset = it)
-
                 cell.row to cell.column
             }
         )
@@ -108,12 +101,7 @@ class TableTextTest {
 
         assertEquals(
             expected = OFFSET + 15,
-            actual = TableText
-                .of(
-                    text = "| a |\n| --- |\n\n",
-                    offset = OFFSET
-                )
-                ?.afterStart
+            actual = TableText.of(text = "| a |\n| --- |\n\n", offset = OFFSET)?.afterStart
         )
     }
 

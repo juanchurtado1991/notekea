@@ -10,10 +10,7 @@ object RerankScores {
     private val SCORE = Regex(pattern = """(?<!\\)"score"\s*:\s*(-?[0-9.]+(?:[eE][-+]?\d+)?)""")
 
     /** The [count] scores of [json], by the index of their document; a document missing from it scores -infinity. */
-    fun parse(
-        json: String,
-        count: Int
-    ): List<Float> {
+    fun parse(json: String, count: Int): List<Float> {
         val scores = FloatArray(size = count) { Float.NEGATIVE_INFINITY }
         val indexes = INDEX.findAll(input = json).map { it.groupValues[1].toInt() }
         val values = SCORE.findAll(input = json).map { it.groupValues[1].toFloat() }

@@ -10,14 +10,8 @@ interface NoteScanner {
     suspend fun scan(vaultPath: String): Outcome<VaultListing, NotesError>
 
     /** The current state of one note, or null when it no longer exists or is not a visible Markdown file. */
-    suspend fun stat(
-        vaultPath: String,
-        path: RelativePath
-    ): NoteFile?
+    suspend fun stat(vaultPath: String, path: RelativePath): NoteFile?
 
     /** The current state of one file that is not a note, or null when it no longer exists, is hidden or is a note. */
-    suspend fun statAttachment(
-        vaultPath: String,
-        path: RelativePath
-    ): NoteFile?
+    suspend fun statAttachment(vaultPath: String, path: RelativePath): NoteFile?
 }

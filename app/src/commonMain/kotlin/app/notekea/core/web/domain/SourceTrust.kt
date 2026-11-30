@@ -16,21 +16,15 @@ class SourceTrust(
     private val untrusted: List<String>
 
     init {
-        val lines = memory.filter {
-            it.section == MemorySection.SOURCES
-        }
-
+        val lines = memory.filter { it.section == MemorySection.SOURCES }
         val notTrusted = lines.filter { NOT.containsMatchIn(input = it.text) }
-
         untrusted = notTrusted.flatMap { domainsIn(text = it.text) }
         val own = sources.map { it.lowercase().removePrefix(prefix = "www.") }
         trusted = own + (lines - notTrusted.toSet()).flatMap { domainsIn(text = it.text) }
     }
 
     fun of(domain: String): Trust {
-        val site = domain
-            .lowercase()
-            .removePrefix(prefix = "www.")
+        val site = domain.lowercase().removePrefix(prefix = "www.")
 
         // Only a bare host is judged: one with a query, a path or a user in it ("evil.com?x=.fao.org") could end in a
         // trusted suffix it is not on.
@@ -40,17 +34,11 @@ class SourceTrust(
             !isHost -> Trust.NEW
 
             untrusted.any {
-                covers(
-                    pattern = it,
-                    site = site
-                )
+                covers(pattern = it, site = site)
             } -> Trust.NOT_TRUSTED
 
             trusted.any {
-                covers(
-                    pattern = it,
-                    site = site
-                )
+                covers(pattern = it, site = site)
             } -> Trust.TRUSTED
 
             else -> Trust.NEW
@@ -68,12 +56,7 @@ class SourceTrust(
 
     private fun domainsIn(text: String): List<String> = DOMAIN
         .findAll(input = text)
-        .map {
-            it
-                .value
-                .lowercase()
-                .removePrefix(prefix = "www.")
-        }
+        .map { it.value.lowercase().removePrefix(prefix = "www.") }
         .toList()
 
     enum class Trust { TRUSTED, NOT_TRUSTED, NEW }

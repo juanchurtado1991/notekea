@@ -13,32 +13,19 @@ class BlindExamsTest {
         .all
         .map { Triple(it.id, it.vault, it.cases) }
         .map { (id, vault, cases) ->
-            BlindExam(
-                id = id,
-                vault = vault,
-                cases = cases,
-                isSealed = false
-            )
+            BlindExam(id = id, vault = vault, cases = cases, isSealed = false)
         } + BlindPool.all
 
     private fun textOf(vault: String): String = File("../smoke-data/vaults/$vault")
         .walkTopDown()
-        .filter {
-            it.extension == "md"
-        }
+        .filter { it.extension == "md" }
         .joinToString(separator = "\n") { "${it.path}\n${it.readText()}" }
-        .replace(
-            oldValue = ",",
-            newValue = ""
-        )
+        .replace(oldValue = ",", newValue = "")
         .lowercase()
 
     // As the check reads an answer: commas out and lower-cased, so "4,480" is "4480".
     private fun plain(text: String): String = text
-        .replace(
-            oldValue = ",",
-            newValue = ""
-        )
+        .replace(oldValue = ",", newValue = "")
         .lowercase()
 
     @Test
@@ -51,12 +38,7 @@ class BlindExamsTest {
                 exam.cases.flatMap { case ->
                     case
                         .holds
-                        .map {
-                            it.replace(
-                                oldValue = ",",
-                                newValue = ""
-                            ).lowercase()
-                        }
+                        .map { it.replace(oldValue = ",", newValue = "").lowercase() }
                         .filterNot {
                             it in vault || it in plain(text = case.task)
                         }
@@ -72,17 +54,8 @@ class BlindExamsTest {
             expected = emptyList(),
             actual = everyExam.flatMap { exam ->
                 val tools = exam.cases.flatMap { it.tools } - AgentWideCases.TOOLS
-
-                val kinds = AgentWideCase.Kind.entries - exam
-                    .cases
-                    .map { it.kind }
-                    .toSet()
-
-                val ends = AgentWideCase.End.entries - exam
-                    .cases
-                    .map { it.ends }
-                    .toSet()
-
+                val kinds = AgentWideCase.Kind.entries - exam.cases.map { it.kind }.toSet()
+                val ends = AgentWideCase.End.entries - exam.cases.map { it.ends }.toSet()
                 (tools + kinds + ends).map { "${exam.id}: $it" }
             }
         )

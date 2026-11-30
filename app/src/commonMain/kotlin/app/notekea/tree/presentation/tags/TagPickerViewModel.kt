@@ -16,40 +16,46 @@ class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPic
 
     override fun handleIntent(intent: TagPickerIntent) {
         when (intent) {
-            is TagPickerIntent.OnOpen -> reduce {
-                rowsFor(
-                    state = TagPickerState(
-                        isOpen = true,
-                        query = intent.query
+            is TagPickerIntent.OnOpen -> {
+                reduce {
+                    rowsFor(
+                        state = TagPickerState(isOpen = true, query = intent.query)
                     )
-                )
+                }
             }
 
-            TagPickerIntent.OnClose -> close(effect = TagPickerEffect.Dismissed)
-
-            TagPickerIntent.OnConfirm -> choose(index = state.value.selectedIndex)
-
-            is TagPickerIntent.OnQueryChange -> reduce {
-                rowsFor(state = it.copy(query = intent.query))
+            TagPickerIntent.OnClose -> {
+                close(effect = TagPickerEffect.Dismissed)
             }
 
-            is TagPickerIntent.OnRowClick -> choose(index = intent.index)
-
-            TagPickerIntent.OnSelectNext -> reduce {
-                moved(
-                    state = it,
-                    step = 1
-                )
+            TagPickerIntent.OnConfirm -> {
+                choose(index = state.value.selectedIndex)
             }
 
-            TagPickerIntent.OnSelectPrevious -> reduce {
-                moved(
-                    state = it,
-                    step = -1
-                )
+            is TagPickerIntent.OnQueryChange -> {
+                reduce { rowsFor(state = it.copy(query = intent.query)) }
             }
 
-            is TagPickerIntent.OnTagsChange -> changeTags(tags = intent.tags)
+            is TagPickerIntent.OnRowClick -> {
+                choose(index = intent.index)
+            }
+
+            TagPickerIntent.OnSelectNext -> {
+                reduce { moved(state = it, step = 1) }
+            }
+
+            TagPickerIntent.OnSelectPrevious -> {
+                reduce {
+                    moved(
+                        state = it,
+                        step = -1
+                    )
+                }
+            }
+
+            is TagPickerIntent.OnTagsChange -> {
+                changeTags(tags = intent.tags)
+            }
         }
     }
 
@@ -62,17 +68,12 @@ class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPic
     }
 
     private fun choose(index: Int) {
-        val row = state
-            .value
-            .rows
-            .getOrNull(index = index) ?: return
-
+        val row = state.value.rows.getOrNull(index = index) ?: return
         close(effect = TagPickerEffect.TagChosen(name = row.name))
     }
 
     private fun close(effect: TagPickerEffect) {
         reduce { TagPickerState() }
-
         emit(effect = effect)
     }
 
@@ -86,14 +87,8 @@ class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPic
             limit = limit
         ).map { TagPickerRow(name = it) }
 
-        val new = tagSearch.newTag(
-            tags = tags,
-            query = state.query
-        )?.let {
-            TagPickerRow(
-                name = it,
-                isNew = true
-            )
+        val new = tagSearch.newTag(tags = tags, query = state.query)?.let {
+            TagPickerRow(name = it, isNew = true)
         }
 
         return state.copy(
@@ -103,12 +98,8 @@ class TagPickerViewModel : BaseViewModel<TagPickerState, TagPickerIntent, TagPic
     }
 
     /** Moves the selection by [step], wrapping around at both ends. */
-    private fun moved(
-        state: TagPickerState,
-        step: Int
-    ): TagPickerState {
+    private fun moved(state: TagPickerState, step: Int): TagPickerState {
         if (state.rows.isEmpty()) return state
-
         return state.copy(selectedIndex = (state.selectedIndex + step).mod(other = state.rows.size))
     }
 

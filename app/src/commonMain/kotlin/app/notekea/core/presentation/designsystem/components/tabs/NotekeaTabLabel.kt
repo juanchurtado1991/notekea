@@ -135,11 +135,7 @@ private fun NotekeaTabLabelPreview() {
                 label = PREVIEW_LABEL,
                 icon = NotekeaIcons.Note
             ),
-            look = TabLook(
-                isSelected = true,
-                isActive = true,
-                isHovered = false
-            ),
+            look = TabLook(isSelected = true, isActive = true, isHovered = false),
             closeLabel = PREVIEW_CLOSE,
             onClose = {}
         )

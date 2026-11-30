@@ -54,16 +54,10 @@ internal fun GraphToolbar(
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ScopeTabs(
-            state = state,
-            onIntent = onIntent
-        )
+        ScopeTabs(state = state, onIntent = onIntent)
 
         if (isAround) {
-            DepthTabs(
-                state = state,
-                onIntent = onIntent
-            )
+            DepthTabs(state = state, onIntent = onIntent)
         }
 
         Toggle(
@@ -90,10 +84,7 @@ internal fun GraphToolbar(
 }
 
 @Composable
-private fun ScopeTabs(
-    state: GraphState,
-    onIntent: (GraphIntent) -> Unit
-) {
+private fun ScopeTabs(state: GraphState, onIntent: (GraphIntent) -> Unit) {
     NotekeaCountTabs(
         labels = listOf(
             stringResource(resource = Res.string.graph_this_note),
@@ -107,10 +98,7 @@ private fun ScopeTabs(
 }
 
 @Composable
-private fun DepthTabs(
-    state: GraphState,
-    onIntent: (GraphIntent) -> Unit
-) {
+private fun DepthTabs(state: GraphState, onIntent: (GraphIntent) -> Unit) {
     NotekeaCountTabs(
         labels = listOf(
             stringResource(resource = Res.string.graph_depth_one),
@@ -127,26 +115,13 @@ private fun DepthTabs(
 }
 
 @Composable
-private fun Toggle(
-    label: String,
-    isChecked: Boolean,
-    onClick: () -> Unit
-) {
+private fun Toggle(label: String, isChecked: Boolean, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
     ) {
-        NotekeaCheckbox(
-            checked = isChecked,
-            onClick = onClick,
-            label = label
-        )
-
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            maxLines = 1
-        )
+        NotekeaCheckbox(checked = isChecked, onClick = onClick, label = label)
+        Text(text = label, style = MaterialTheme.typography.bodySmall, maxLines = 1)
     }
 }
 

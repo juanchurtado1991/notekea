@@ -52,10 +52,7 @@ class SmokeQuickSwitcherTest {
     fun `1_6-01 typing are puts Arepas first, its first letters highlighted`() = runTest(
         context = testDispatcher
     ) {
-        val first = searchNotes(
-            notes = loadNotes(),
-            query = "are"
-        ).first()
+        val first = searchNotes(notes = loadNotes(), query = "are").first()
 
         assertEquals(
             expected = Triple(AREPAS, NoteMatchField.NAME, listOf(0..2)),
@@ -69,10 +66,7 @@ class SmokeQuickSwitcherTest {
     ) {
         val notes = loadNotes()
 
-        val alias = searchNotes(
-            notes = notes,
-            query = "corn cakes"
-        ).first()
+        val alias = searchNotes(notes = notes, query = "corn cakes").first()
 
         assertEquals(
             expected = Triple(AREPAS, "Corn cakes", NoteMatchField.ALIAS),
@@ -81,24 +75,13 @@ class SmokeQuickSwitcherTest {
 
         assertEquals(
             expected = CAFE,
-            actual = searchNotes(
-                notes = notes,
-                query = "cafe"
-            )
-                .first()
-                .note
-                .file
-                .path
-                .value
+            actual = searchNotes(notes = notes, query = "cafe").first().note.file.path.value
         )
     }
 
     @Test
     fun `1_6-03 a search with a slash matches the path`() = runTest(context = testDispatcher) {
-        val first = searchNotes(
-            notes = loadNotes(),
-            query = "gard/tom"
-        ).first()
+        val first = searchNotes(notes = loadNotes(), query = "gard/tom").first()
 
         assertEquals(
             expected = Triple(TOMATO_PLAN, NoteMatchField.PATH, "Projects/Garden/Tomato plan"),
@@ -128,9 +111,7 @@ class SmokeQuickSwitcherTest {
                     ),
                     Triple(TOMATO_PLAN, 1, "Tomato plan")
                 ),
-                actual = results.map {
-                    Triple(it.note.file.path.value, it.matchCount, it.snippet)
-                }
+                actual = results.map { Triple(it.note.file.path.value, it.matchCount, it.snippet) }
             )
         }
 

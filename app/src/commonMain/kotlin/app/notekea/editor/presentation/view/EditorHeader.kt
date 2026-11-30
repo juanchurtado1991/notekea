@@ -63,10 +63,7 @@ private const val PATH_SEPARATOR = " / "
  * The note's [folder] above its title, muted, turning to the link color under the pointer: a click shows it in Files.
  */
 @Composable
-private fun FolderPath(
-    folder: RelativePath,
-    onClick: () -> Unit
-) {
+private fun FolderPath(folder: RelativePath, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
 
     val isHovered by interaction.collectIsHoveredAsState()
@@ -162,10 +159,7 @@ internal fun EditorHeader(
 
     state.titleError?.let { error ->
         Text(
-            text = notesErrorMessage(
-                error = error,
-                platformConventions = platformConventions
-            ),
+            text = notesErrorMessage(error = error, platformConventions = platformConventions),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error
         )
@@ -260,10 +254,7 @@ private fun EditorHeaderPreview() {
         Column {
             EditorHeader(
                 state = EditorPreviewData.state(),
-                header = EditorHeaderData(
-                    dayNeighbors = null,
-                    isBookmarked = true
-                ),
+                header = EditorHeaderData(dayNeighbors = null, isBookmarked = true),
                 platformConventions = EditorPreviewData.platformConventions,
                 onIntent = {}
             )

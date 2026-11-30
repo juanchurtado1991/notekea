@@ -150,11 +150,7 @@ class WebEvalChatModelTest {
             parentFile.mkdirs()
 
             writeText(
-                text = WebEvalReport.of(
-                    size = size.id,
-                    results = results,
-                    trace = trace
-                )
+                text = WebEvalReport.of(size = size.id, results = results, trace = trace)
             )
         }
 
@@ -174,10 +170,7 @@ class WebEvalChatModelTest {
         val notes = AgentEvalSetup.withWritten(
             indexed = indexed,
             notes = AgentEvalSetup.withMetadata(indexed, dispatchers),
-            written = case
-                .memory
-                ?.let { mapOf(VaultGuide.MEMORY.value to it) }
-                .orEmpty()
+            written = case.memory?.let { mapOf(VaultGuide.MEMORY.value to it) }.orEmpty()
         )
 
         val cache = NoteTextCache(contentStore = indexed.store)
@@ -193,10 +186,7 @@ class WebEvalChatModelTest {
         while (asked != null && turns.size < MOST_TURNS) {
             val steps = loop(asked, indexed.path, notes, context, null).toList()
 
-            turns += WebEvalResult.Turn(
-                asked = asked,
-                steps = steps
-            )
+            turns += WebEvalResult.Turn(asked = asked, steps = steps)
 
             asked = nextOf(
                 task = case.task,
@@ -213,32 +203,31 @@ class WebEvalChatModelTest {
     }
 
     // What the person does next: clicks Search the web on a not found, or reads the sources they would tick.
-    private fun nextOf(
-        task: String,
-        asked: String,
-        end: AgentStep
-    ): String? = when {
+    private fun nextOf(task: String, asked: String, end: AgentStep): String? = when {
         end is AgentStep.Finished &&
             AnswerPrompt.isNotFound(text = end.summary) &&
-            asked == task ->
-            if (SPANISH.containsMatchIn(input = task)) "Busca en internet: $task" else "Search the web: $task"
+            asked == task -> {
+            if (SPANISH.containsMatchIn(input = task)) {
+                "Busca en internet: $task"
+            } else {
+                "Search the web: $task"
+            }
+        }
 
         end is AgentStep.SourcesFound -> {
-            val trusted = end.sources.filter {
-                it.trust == SourceTrust.Trust.TRUSTED
-            }
+            val trusted = end.sources.filter { it.trust == SourceTrust.Trust.TRUSTED }
 
             val new = end
                 .sources
-                .filter {
-                    it.trust == SourceTrust.Trust.NEW
-                }
+                .filter { it.trust == SourceTrust.Trust.NEW }
                 .take(n = NEW_TICKED)
 
             "$asked\n\n${(trusted + new).joinToString(separator = "\n") { it.result.url }}"
         }
 
-        else -> null
+        else -> {
+            null
+        }
     }
 
     private companion object {

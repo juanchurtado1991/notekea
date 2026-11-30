@@ -53,21 +53,17 @@ class FileStructureTest : ArchitectureTestBase() {
                 file.functions(
                     includeNested = false,
                     includeLocal = false
-                ).any {
-                    !it.hasPrivateModifier
-                }
+                ).any { !it.hasPrivateModifier }
             }
     }
 
     @Test
     fun `each file declares at most one top-level type`() {
-        productionScope
-            .files
-            .assertTrue(
-                additionalMessage = "GUIDELINES.md §2: one class, interface or object per file"
-            ) {
-                topLevelTypeCount(file = it) <= 1
-            }
+        productionScope.files.assertTrue(
+            additionalMessage = "GUIDELINES.md §2: one class, interface or object per file"
+        ) {
+            topLevelTypeCount(file = it) <= 1
+        }
     }
 
     @Test

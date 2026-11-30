@@ -56,10 +56,7 @@ class NotesFromTextTurnTest {
                 task = "make notes of this in a Garden folder:\n\n$PASTED",
                 vaultPath = VAULT,
                 notes = listOf(entry(path = "Home.md")),
-                context = ActionContext(
-                    today = "2026-11-27",
-                    notes = listOf("Home")
-                ),
+                context = ActionContext(today = "2026-11-27", notes = listOf("Home")),
                 openNote = null
             )
                 .toList()

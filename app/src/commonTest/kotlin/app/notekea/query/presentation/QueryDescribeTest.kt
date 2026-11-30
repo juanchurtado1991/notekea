@@ -57,10 +57,7 @@ class QueryDescribeTest : ViewModelTestBase() {
             vaultPath = VAULT,
             runQuery = RunQueryUseCase(),
             buildCatalog = BuildQueryCatalogUseCase(),
-            setProperty = SetPropertyUseCase(
-                noteContentStore = store,
-                applyLinkUpdates = apply
-            ),
+            setProperty = SetPropertyUseCase(noteContentStore = store, applyLinkUpdates = apply),
             saveQuery = SaveQueryUseCase(store, apply, QueryYaml()),
             preferencesStore = preferences,
             translateQuery = TranslateQueryUseCase(
@@ -120,16 +117,11 @@ class QueryDescribeTest : ViewModelTestBase() {
     fun `an order by a property the vault lacks asks which was meant, instead of being left out`() =
         test {
             show()
-
             engine.reply = { BY_PRICE }
             viewModel.onIntent(intent = QueryIntent.OnDescribe(request = "notes by price"))
             advanceUntilIdle()
             val notice = viewModel.state.value.notice as? QueryNotice.UnknownProperty
-
-            assertEquals(
-                expected = "price",
-                actual = notice?.property
-            )
+            assertEquals(expected = "price", actual = notice?.property)
         }
 
     private companion object {

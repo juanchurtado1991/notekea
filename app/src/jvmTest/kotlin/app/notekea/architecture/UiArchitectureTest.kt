@@ -12,9 +12,7 @@ class UiArchitectureTest : ArchitectureTestBase() {
     fun `icons come from NotekeaIcons, never from the icon library`() {
         productionScope
             .files
-            .filterNot {
-                it.name == ICONS_FILE
-            }
+            .filterNot { it.name == ICONS_FILE }
             .assertFalse(
                 additionalMessage = "LIBRARIES.md §2: add the icon to NotekeaIcons and use it from there"
             ) { file ->
@@ -28,19 +26,13 @@ class UiArchitectureTest : ArchitectureTestBase() {
             .files
             .filterNot { file ->
                 PREVIEW_EXEMPT_PACKAGES.any {
-                    file
-                        .packagee
-                        ?.name
-                        ?.startsWith(prefix = it) == true
+                    file.packagee?.name?.startsWith(prefix = it) == true
                 }
             }
             .assertTrue(
                 additionalMessage = "GUIDELINES.md §6: add a @Preview named <Composable>…Preview"
             ) { file ->
-                val functions = file.functions(
-                    includeNested = false,
-                    includeLocal = false
-                )
+                val functions = file.functions(includeNested = false, includeLocal = false)
 
                 val previews = functions.filter { it.hasAnnotationWithName(PREVIEW_ANNOTATION) }
 
@@ -63,10 +55,7 @@ class UiArchitectureTest : ArchitectureTestBase() {
         productionScope
             .files
             .filterNot {
-                it
-                    .packagee
-                    ?.name
-                    ?.startsWith(prefix = THEME_PACKAGE) == true
+                it.packagee?.name?.startsWith(prefix = THEME_PACKAGE) == true
             }
             .assertFalse(additionalMessage = "ARCHITECTURE.md §1: use theme tokens") {
                 it.text.contains(other = COLOR_LITERAL)
@@ -84,9 +73,7 @@ class UiArchitectureTest : ArchitectureTestBase() {
 
         (productionScope + Konsist.scopeFromProduction(moduleName = AUTO_TEST_MODULE_NAME))
             .files
-            .filterNot {
-                it.name == ROOT_FILE
-            }
+            .filterNot { it.name == ROOT_FILE }
             .assertFalse(additionalMessage = "audit 64: provide them in NotekeaRoot") { file ->
                 rootLocals.any { local -> file.text.contains(other = "$local provides") }
             }
@@ -98,10 +85,7 @@ class UiArchitectureTest : ArchitectureTestBase() {
             .files
             .filterNot { file ->
                 DESIGN_SYSTEM_PACKAGES.any {
-                    file
-                        .packagee
-                        ?.name
-                        ?.startsWith(prefix = it) == true
+                    file.packagee?.name?.startsWith(prefix = it) == true
                 }
             }
             .assertFalse(

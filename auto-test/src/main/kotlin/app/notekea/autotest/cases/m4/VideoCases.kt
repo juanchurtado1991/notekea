@@ -32,22 +32,14 @@ private fun SuiteBuilder.videoCard() {
         Files.createDirectories(file(path = "$PLAYGROUND/attachments"))
         Files.write(file(path = "$PLAYGROUND/attachments/trip.mp4"), ByteArray(size = 1024))
         Files.writeString(file(path = "$PLAYGROUND/$TRIP.md"), "# Trip\n\n![[trip.mp4]]\n")
-
-        openPlaygroundNote(
-            name = TRIP,
-            shownText = "Video · MP4"
-        )
-
+        openPlaygroundNote(name = TRIP, shownText = "Video · MP4")
         expectText(text = "trip")
         expectNoText(text = "Pause")
     }
 }
 
 private fun SuiteBuilder.playing() {
-    manual(
-        id = "4.9-02",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "4.9-02", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
 
         title(
@@ -86,20 +78,14 @@ private fun SuiteBuilder.youTubeCard() {
             "# Arepas\n\n![Cómo hacer arepas](https://youtu.be/${StandInDocsSite.VIDEO_ID})\n"
         )
 
-        openPlaygroundNote(
-            name = YOUTUBE,
-            shownText = "Cómo hacer arepas"
-        )
+        openPlaygroundNote(name = YOUTUBE, shownText = "Cómo hacer arepas")
 
         expectText(text = "YouTube")
     }
 }
 
 private fun SuiteBuilder.pastedYouTube() {
-    manual(
-        id = "4.9-04",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "4.9-04", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
 
         title(
@@ -149,10 +135,7 @@ private fun SuiteBuilder.clippedVideo() {
 }
 
 private fun SuiteBuilder.compressed() {
-    manual(
-        id = "4.9-06",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "4.9-06", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
 
         title(

@@ -29,12 +29,7 @@ class VaultFolderTrashTest {
         val outcomes = listOf(
             "Recipes/Arepas.md",
             "Travel"
-        ).map {
-            trash().moveToTrash(
-                vaultPath = VAULT,
-                path = path(it)
-            )
-        }
+        ).map { trash().moveToTrash(vaultPath = VAULT, path = path(it)) }
 
         assertEquals(
             expected = List(size = 2) { Outcome.Success(value = TrashLocation.VAULT_TRASH_FOLDER) },
@@ -63,10 +58,7 @@ class VaultFolderTrashTest {
         ).forEach { writeNote(path = it) }
 
         listOf("Arepas.md", "Recipes/Arepas.md").forEach {
-            trash().moveToTrash(
-                vaultPath = VAULT,
-                path = path(it)
-            )
+            trash().moveToTrash(vaultPath = VAULT, path = path(it))
         }
 
         assertEquals(
@@ -88,10 +80,7 @@ class VaultFolderTrashTest {
                 Outcome.Failure(error = NotesError.OperationFailed(path = "Arepas.md"))
             ),
             actual = listOf(
-                trash().moveToTrash(
-                    vaultPath = VAULT,
-                    path = path("Gone.md")
-                ),
+                trash().moveToTrash(vaultPath = VAULT, path = path("Gone.md")),
                 trash(fileSystem = refusing()).moveToTrash(
                     vaultPath = VAULT,
                     path = path("Arepas.md")
@@ -103,10 +92,7 @@ class VaultFolderTrashTest {
     private fun path(value: String): RelativePath = RelativePath(value = value)
 
     private fun refusing(): FileSystem = object : ForwardingFileSystem(delegate = fakeFileSystem) {
-        override fun atomicMove(
-            source: Path,
-            target: Path
-        ) = throw IOException(DENIED)
+        override fun atomicMove(source: Path, target: Path) = throw IOException(DENIED)
     }
 
     private fun runTrashTest(block: suspend TestScope.() -> Unit) = runTest(
@@ -122,7 +108,6 @@ class VaultFolderTrashTest {
 
     private fun writeNote(path: String) {
         val file = vaultPath(path = path)
-
         file.parent?.let { fakeFileSystem.createDirectories(dir = it) }
         fakeFileSystem.write(file = file) { writeUtf8(string = CONTENT) }
     }

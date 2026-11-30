@@ -48,18 +48,10 @@ internal fun EditorBlock(
 ) {
     val content = text.trimEnd()
 
-    val blankLines = text.count {
-        it == NEW_LINE_CHAR
-    } - content.count {
-        it == NEW_LINE_CHAR
-    }
+    val blankLines = text.count { it == NEW_LINE_CHAR } - content.count { it == NEW_LINE_CHAR }
 
     val lineHeight = with(LocalDensity.current) {
-        MaterialTheme
-            .typography
-            .bodyLarge
-            .lineHeight
-            .toDp()
+        MaterialTheme.typography.bodyLarge.lineHeight.toDp()
     }
 
     val blankHeight by rememberUpdatedState(newValue = lineHeight * blankLines)

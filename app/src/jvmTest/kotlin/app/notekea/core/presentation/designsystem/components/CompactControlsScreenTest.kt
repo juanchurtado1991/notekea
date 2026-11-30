@@ -24,11 +24,7 @@ class CompactControlsScreenTest {
         var heights = emptyMap<String, Float>()
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     Column {
                         NotekeaButtonStyle.entries.forEach {

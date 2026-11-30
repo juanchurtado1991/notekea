@@ -13,29 +13,17 @@ object ChunkBlocks {
     fun of(
         body: String,
         range: IntRange
-    ): List<IntRange> = blocks(
-        body = body,
-        range = range
-    ).flatMap {
-        pieces(
-            body = body,
-            block = it
-        )
+    ): List<IntRange> = blocks(body = body, range = range).flatMap {
+        pieces(body = body, block = it)
     }
 
     /** The blank-line separated blocks of [range], a fenced code block never split by its blank lines. */
-    private fun blocks(
-        body: String,
-        range: IntRange
-    ): List<IntRange> {
+    private fun blocks(body: String, range: IntRange): List<IntRange> {
         val blocks = mutableListOf<IntRange>()
         var blockStart = -1
         val fences = FenceTracker()
 
-        lines(
-            body = body,
-            range = range
-        ).forEach { line ->
+        lines(body = body, range = range).forEach { line ->
             val text = body.substring(range = line)
             fences.read(text = text)
 
@@ -66,40 +54,21 @@ object ChunkBlocks {
     /**
      * [block] as it is, or, when it is larger than [ChunkSize.MAX], its units packed into pieces of the target size.
      */
-    private fun pieces(
-        body: String,
-        block: IntRange
-    ): List<IntRange> {
+    private fun pieces(body: String, block: IntRange): List<IntRange> {
         if (ChunkSize.of(body = body, range = block) <= ChunkSize.MAX) return listOf(block)
         val text = body.substring(range = block)
 
         val units = if (isLineByLine(text = text)) {
-            lines(
-                body = body,
-                range = block
-            )
+            lines(body = body, range = block)
         } else {
-            sentences(
-                body = body,
-                range = block
-            )
+            sentences(body = body, range = block)
         }
 
         return ChunkPacker.pack(
             body = body,
-            ranges = units.flatMap {
-                hardSplit(
-                    body = body,
-                    range = it
-                )
-            }
+            ranges = units.flatMap { hardSplit(body = body, range = it) }
         )
-            .map {
-                trimmed(
-                    body = body,
-                    range = it
-                )
-            }
+            .map { trimmed(body = body, range = it) }
     }
 
     /** Code, tables and lists are split between lines; prose between sentences. */
@@ -109,19 +78,12 @@ object ChunkBlocks {
     }
 
     /** The lines of [range], each without its line break. */
-    internal fun lines(
-        body: String,
-        range: IntRange
-    ): List<IntRange> {
+    internal fun lines(body: String, range: IntRange): List<IntRange> {
         val lines = mutableListOf<IntRange>()
         var start = range.first
 
         while (start <= range.last) {
-            val newline = body.indexOf(
-                char = StringPatterns.NEW_LINE_CHAR,
-                startIndex = start
-            )
-
+            val newline = body.indexOf(char = StringPatterns.NEW_LINE_CHAR, startIndex = start)
             val end = if (newline < 0 || newline > range.last) range.last + 1 else newline
             lines += start until end
             start = end + 1
@@ -131,10 +93,7 @@ object ChunkBlocks {
     }
 
     /** The sentences of [range]: each up to its `.`, `!` or `?` and the space after it. */
-    private fun sentences(
-        body: String,
-        range: IntRange
-    ): List<IntRange> {
+    private fun sentences(body: String, range: IntRange): List<IntRange> {
         val ends = SENTENCE_END.findAll(input = body.substring(range = range)).map {
             range.first + it.range.last
         }
@@ -151,16 +110,10 @@ object ChunkBlocks {
     }
 
     /** [range], or when even it is larger than [ChunkSize.MAX] (a sentence without an end), cut at spaces. */
-    private fun hardSplit(
-        body: String,
-        range: IntRange
-    ): List<IntRange> {
+    private fun hardSplit(body: String, range: IntRange): List<IntRange> {
         if (ChunkSize.of(body = body, range = range) <= ChunkSize.MAX) return listOf(range)
 
-        val cut = hardCut(
-            body = body,
-            range = range
-        )
+        val cut = hardCut(body = body, range = range)
 
         return hardSplit(
             body = body,
@@ -175,32 +128,18 @@ object ChunkBlocks {
      * Where to cut [range]: the last space before the target size, or before its middle when it is shorter than twice
      * that (many short words reach the maximum in few characters), and there when it has no space.
      */
-    private fun hardCut(
-        body: String,
-        range: IntRange
-    ): Int {
+    private fun hardCut(body: String, range: IntRange): Int {
         val limit = minOf(range.first + HARD_SPLIT_CHARACTERS, (range.first + range.last) / 2)
-
-        return body.lastIndexOf(
-            char = ' ',
-            startIndex = limit
-        ).takeIf {
-            it > range.first
-        } ?: limit
+        return body.lastIndexOf(char = ' ', startIndex = limit).takeIf { it > range.first } ?: limit
     }
 
     /** [range] without the whitespace at its ends. */
-    internal fun trimmed(
-        body: String,
-        range: IntRange
-    ): IntRange {
+    internal fun trimmed(body: String, range: IntRange): IntRange {
         var start = range.first
         var end = range.last
         fun isBlank(index: Int): Boolean = index in start..end && body[index].isWhitespace()
-
         while (isBlank(index = start)) start++
         while (isBlank(index = end)) end--
-
         return start..end
     }
 

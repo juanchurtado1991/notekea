@@ -76,10 +76,7 @@ fun AboutDialog(
 
     NotekeaDialog(
         onDismiss = onDismiss,
-        modifier = Modifier.size(
-            width = DIALOG_WIDTH_DP.dp,
-            height = DIALOG_HEIGHT_DP.dp
-        )
+        modifier = Modifier.size(width = DIALOG_WIDTH_DP.dp, height = DIALOG_HEIGHT_DP.dp)
     ) {
         AboutContent(
             platformConventions = platformConventions,
@@ -98,10 +95,7 @@ private fun AboutContent(
     onDismiss: () -> Unit
 ) {
     Row {
-        Identity(
-            state = state,
-            onIntent = onIntent
-        )
+        Identity(state = state, onIntent = onIntent)
 
         Column(modifier = Modifier.weight(weight = 1f).padding(all = NotekeaDimensions.SpacingXl)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -128,19 +122,13 @@ private fun AboutContent(
 
 /** The logo, the name, the version, the tagline, GitHub and Copy diagnostics, on a soft column. */
 @Composable
-private fun Identity(
-    state: AboutState,
-    onIntent: (AboutIntent) -> Unit
-) {
+private fun Identity(state: AboutState, onIntent: (AboutIntent) -> Unit) {
     Column(
         modifier = Modifier
             .width(width = IDENTITY_WIDTH_DP.dp)
             .fillMaxHeight()
             .background(
-                color = MaterialTheme
-                    .colorScheme
-                    .surfaceVariant
-                    .copy(alpha = IDENTITY_TINT_ALPHA)
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = IDENTITY_TINT_ALPHA)
             )
             .padding(all = NotekeaDimensions.SpacingXl),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -165,19 +153,13 @@ private fun Identity(
             textAlign = TextAlign.Center
         )
 
-        IdentityButtons(
-            state = state,
-            onIntent = onIntent
-        )
+        IdentityButtons(state = state, onIntent = onIntent)
     }
 }
 
 /** GitHub, and Copy diagnostics, which says once it has copied them. */
 @Composable
-private fun IdentityButtons(
-    state: AboutState,
-    onIntent: (AboutIntent) -> Unit
-) {
+private fun IdentityButtons(state: AboutState, onIntent: (AboutIntent) -> Unit) {
     val uriHandler = LocalUriHandler.current
 
     NotekeaButton(
@@ -220,13 +202,10 @@ private fun ShortcutList(platformConventions: PlatformConventions) {
                 Text(
                     text = stringResource(resource = group.title).uppercase(),
                     modifier = Modifier.padding(top = NotekeaDimensions.SpacingS),
-                    style = MaterialTheme
-                        .typography
-                        .labelSmall
-                        .copy(
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = GROUP_LETTER_SPACING_SP.sp
-                        ),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = GROUP_LETTER_SPACING_SP.sp
+                    ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
@@ -242,10 +221,7 @@ private fun ShortcutList(platformConventions: PlatformConventions) {
 }
 
 @Composable
-private fun ShortcutRow(
-    shortcut: AboutShortcut,
-    keys: List<String>
-) {
+private fun ShortcutRow(shortcut: AboutShortcut, keys: List<String>) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -266,10 +242,7 @@ private fun ShortcutRow(
 private fun AboutDialogPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = DIALOG_WIDTH_DP.dp,
-                height = DIALOG_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = DIALOG_WIDTH_DP.dp, height = DIALOG_HEIGHT_DP.dp)
         ) {
             AboutContent(
                 platformConventions = PreviewPlatformConventions.linux,

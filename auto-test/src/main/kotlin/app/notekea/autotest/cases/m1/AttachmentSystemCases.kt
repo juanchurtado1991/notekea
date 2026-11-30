@@ -33,10 +33,7 @@ private fun SuiteBuilder.pdfOpens() {
         id = "1.8-03",
         title = "A PDF's card and a link to it open the PDF in a tab of Notekea, not with the system's app"
     ) {
-        openPlaygroundNote(
-            name = IMAGES_NOTE,
-            shownText = IMAGES_SHOWN
-        )
+        openPlaygroundNote(name = IMAGES_NOTE, shownText = IMAGES_SHOWN)
 
         cursorToNoteStart()
         scrollTo(text = MENU_PDF)
@@ -59,21 +56,12 @@ private fun SuiteBuilder.locateMissing() {
         id = "1.8-04",
         title = "Locate… points a missing picture at the file chosen, copied into the attachments folder"
     ) {
-        openPlaygroundNote(
-            name = IMAGES_NOTE,
-            shownText = IMAGES_SHOWN
-        )
-
+        openPlaygroundNote(name = IMAGES_NOTE, shownText = IMAGES_SHOWN)
         notekea().attachmentPicker.nextPick = outside(name = "Found plate.png")
         cursorToNoteStart()
         scrollToEmbedded(text = "Locate…")
         click(text = "Locate…")
-
-        expectFile(
-            path = IMAGES_FILE,
-            containing = "![[Found plate.png]]"
-        )
-
+        expectFile(path = IMAGES_FILE, containing = "![[Found plate.png]]")
         expectFile(path = "$PLAYGROUND/attachments/Found plate.png")
     }
 }
@@ -83,21 +71,12 @@ private fun SuiteBuilder.attachFromMenu() {
         id = "1.8-05",
         title = "More › Image or file attaches the file chosen and embeds it on a line of its own"
     ) {
-        openPlaygroundNote(
-            name = IMAGES_NOTE,
-            shownText = IMAGES_SHOWN
-        )
-
+        openPlaygroundNote(name = IMAGES_NOTE, shownText = IMAGES_SHOWN)
         notekea().attachmentPicker.nextPick = outside(name = "Shopping list.pdf")
         cursorToNoteStart()
         clickIcon(label = "More")
         click(text = "Image or file")
-
-        expectFile(
-            path = IMAGES_FILE,
-            containing = "![[Shopping list.pdf]]"
-        )
-
+        expectFile(path = IMAGES_FILE, containing = "![[Shopping list.pdf]]")
         expectFile(path = "$PLAYGROUND/attachments/Shopping list.pdf")
     }
 }

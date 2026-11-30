@@ -22,16 +22,9 @@ class SyncRunTest {
         name = RUN,
         vaults = listOf(SAMPLE_VAULT, GHOST)
     ) { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
 
-        SmokeRunReport.sample(
-            run = RUN,
-            moment = "sample-open"
-        )
+        SmokeRunReport.sample(run = RUN, moment = "sample-open")
 
         val sample = app.syncOf(name = SAMPLE_VAULT)
 
@@ -40,10 +33,7 @@ class SyncRunTest {
             token = null
         )
 
-        SmokeRunReport.sample(
-            run = RUN,
-            moment = "sample-first-sync"
-        )
+        SmokeRunReport.sample(run = RUN, moment = "sample-first-sync")
 
         val note = File(app.vaultPath(name = SAMPLE_VAULT), "Home.md")
 
@@ -53,22 +43,14 @@ class SyncRunTest {
             Thread.sleep(SAVE_EVERY_MILLIS)
         }
 
-        awaitStatus(sync = sample) {
-            it == SyncStatus.UpToDate
-        }
+        awaitStatus(sync = sample) { it == SyncStatus.UpToDate }
 
-        SmokeRunReport.sample(
-            run = RUN,
-            moment = "sample-typing-committed"
-        )
+        SmokeRunReport.sample(run = RUN, moment = "sample-typing-committed")
 
         note.appendText("\nOne more change.\n")
         sample.syncNow()
 
-        SmokeRunReport.sample(
-            run = RUN,
-            moment = "sample-sync-now"
-        )
+        SmokeRunReport.sample(run = RUN, moment = "sample-sync-now")
 
         val ghost = app.syncOf(name = GHOST)
 
@@ -77,20 +59,13 @@ class SyncRunTest {
             token = null
         )
 
-        SmokeRunReport.sample(
-            run = RUN,
-            moment = "ghost-first-sync"
-        )
+        SmokeRunReport.sample(run = RUN, moment = "ghost-first-sync")
 
         val idle = SmokeRunReport.idleSeconds
 
         if (idle > 0) {
             Thread.sleep(idle * MILLIS)
-
-            SmokeRunReport.sample(
-                run = RUN,
-                moment = "idle-${idle}s-sync-on"
-            )
+            SmokeRunReport.sample(run = RUN, moment = "idle-${idle}s-sync-on")
         }
 
         assertEquals(

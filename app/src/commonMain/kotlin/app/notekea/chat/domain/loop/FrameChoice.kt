@@ -12,11 +12,7 @@ import app.notekea.core.notes.domain.RelativePath
  * with the note meant: the frame was settled by the task's words or the person's memory, which win over a guess.
  */
 internal object FrameChoice {
-    fun heldOf(
-        call: ToolCall,
-        state: TurnState,
-        tool: ChatTool?
-    ): String? {
+    fun heldOf(call: ToolCall, state: TurnState, tool: ChatTool?): String? {
         val frame = state.frame ?: return null
         val meant = frame.meant ?: return null
 
@@ -46,16 +42,8 @@ internal object FrameChoice {
 
     // An answer from another note the task's words were shown with: "Tomás from the chess club" answered with the
     // phone of the first Tomás read, or the budget's total given with the other budget's figures.
-    private fun answeredOf(
-        state: TurnState,
-        frame: TaskFrame,
-        meant: RelativePath
-    ): String? {
-        val read = state
-            .turn
-            .reads
-            .read
-            .toSet()
+    private fun answeredOf(state: TurnState, frame: TaskFrame, meant: RelativePath): String? {
+        val read = state.turn.reads.read.toSet()
 
         val others = frame.others.filter {
             it in read && it.nameWithoutExtension == meant.nameWithoutExtension

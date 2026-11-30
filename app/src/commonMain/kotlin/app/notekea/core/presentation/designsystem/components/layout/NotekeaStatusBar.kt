@@ -79,10 +79,7 @@ fun NotekeaStatusBar(
                 content = start
             )
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                content = end
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, content = end)
         }
     }
 }
@@ -107,10 +104,7 @@ fun NotekeaStatusLabel(
             .clip(shape = MaterialTheme.shapes.small)
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .focusProperties { canFocus = false }
-            .clickable(
-                role = Role.Button,
-                onClick = it
-            )
+            .clickable(role = Role.Button, onClick = it)
     } ?: Modifier
 
     val label = @Composable {
@@ -184,15 +178,8 @@ private fun NotekeaStatusBarPreview() {
     NotekeaPreviewThemes {
         NotekeaStatusBar(
             start = {
-                NotekeaStatusLabel(
-                    text = PREVIEW_VAULT,
-                    icon = NotekeaIcons.SwitchVault
-                )
-
-                NotekeaStatusLabel(
-                    text = PREVIEW_NOTE,
-                    icon = NotekeaIcons.Note
-                )
+                NotekeaStatusLabel(text = PREVIEW_VAULT, icon = NotekeaIcons.SwitchVault)
+                NotekeaStatusLabel(text = PREVIEW_NOTE, icon = NotekeaIcons.Note)
             },
             end = {
                 NotekeaStatusProgress(label = PREVIEW_LOADING)
@@ -207,12 +194,7 @@ private fun NotekeaStatusBarPreview() {
 @Preview
 @Composable
 private fun NotekeaStatusLabelPreview() {
-    NotekeaPreviewThemes {
-        NotekeaStatusLabel(
-            text = PREVIEW_NOTE,
-            icon = NotekeaIcons.Note
-        )
-    }
+    NotekeaPreviewThemes { NotekeaStatusLabel(text = PREVIEW_NOTE, icon = NotekeaIcons.Note) }
 }
 
 @Preview

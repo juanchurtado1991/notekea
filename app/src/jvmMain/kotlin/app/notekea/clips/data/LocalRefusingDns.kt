@@ -13,7 +13,6 @@ internal class LocalRefusingDns(private val system: Dns = Dns.SYSTEM) : Dns {
     override fun lookup(hostname: String): List<InetAddress> {
         val addresses = system.lookup(hostname)
         if (addresses.any { isLocal(address = it) }) throw Refused(host = hostname)
-
         return addresses
     }
 

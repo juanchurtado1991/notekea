@@ -24,18 +24,12 @@ fun <T> motionTween(durationMillis: Int): FiniteAnimationSpec<T> = if (LocalRedu
 fun <T> motionSpring(): FiniteAnimationSpec<T> = if (LocalReduceMotion.current) {
     snap()
 } else {
-    spring(
-        dampingRatio = Spring.DampingRatioNoBouncy,
-        stiffness = SPRING_STIFFNESS
-    )
+    spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = SPRING_STIFFNESS)
 }
 
 private const val SPRING_STIFFNESS = 500f
 
 /** Brings the row at [index] into view, gliding unless [reduceMotion]. */
-suspend fun LazyListState.followItem(
-    index: Int,
-    reduceMotion: Boolean
-) {
+suspend fun LazyListState.followItem(index: Int, reduceMotion: Boolean) {
     if (reduceMotion) scrollToItem(index = index) else animateScrollToItem(index = index)
 }

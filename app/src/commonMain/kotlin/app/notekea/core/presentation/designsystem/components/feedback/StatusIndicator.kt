@@ -5,9 +5,7 @@ import androidx.compose.ui.graphics.Color
 
 /** State shown by the dot of a `StatusBarItem` (indexing, model, sync). */
 enum class StatusIndicator {
-    ACTIVE,
-    ERROR,
-    IDLE;
+    ACTIVE, ERROR, IDLE;
 
     fun color(colorScheme: ColorScheme): Color = when (this) {
         ACTIVE -> colorScheme.primary

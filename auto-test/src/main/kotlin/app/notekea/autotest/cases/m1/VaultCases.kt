@@ -34,10 +34,7 @@ fun SuiteBuilder.vaultCases() {
 }
 
 private fun SuiteBuilder.firstLaunch() {
-    automated(
-        id = "1.3-01",
-        title = "The first launch shows the welcome screen"
-    ) {
+    automated(id = "1.3-01", title = "The first launch shows the welcome screen") {
         expectText(text = OPEN_FOLDER)
 
         listOf(CREATE, "Plain Markdown", "Works with Obsidian", "Local AI", "Private").forEach {
@@ -49,10 +46,7 @@ private fun SuiteBuilder.firstLaunch() {
 }
 
 private fun SuiteBuilder.vaultOpens() {
-    automated(
-        id = "1.3-02",
-        title = "A vault opens with its notes, without hidden folders"
-    ) {
+    automated(id = "1.3-02", title = "A vault opens with its notes, without hidden folders") {
         openPersonalNotes()
 
         listOf("Ideas", "Journal", "Projects", "Recipes", "Travel", "attachments").forEach {
@@ -67,12 +61,8 @@ private fun SuiteBuilder.vaultOpens() {
 }
 
 private fun SuiteBuilder.lastVaultReopens() {
-    automated(
-        id = "1.3-03",
-        title = "The last vault reopens at launch"
-    ) {
+    automated(id = "1.3-03", title = "The last vault reopens at launch") {
         openPersonalNotes()
-
         relaunch()
         expectText(text = WELCOME)
         expectNoText(text = OPEN_FOLDER)
@@ -80,21 +70,12 @@ private fun SuiteBuilder.lastVaultReopens() {
 }
 
 private fun SuiteBuilder.recentVaults() {
-    automated(
-        id = "1.3-04",
-        title = "Recent vaults, the most recent first"
-    ) {
+    automated(id = "1.3-04", title = "Recent vaults, the most recent first") {
         openPersonalNotes()
 
-        openAnother(
-            name = "Work Obsidian",
-            shownText = "Projects"
-        )
+        openAnother(name = "Work Obsidian", shownText = "Projects")
 
-        openAnother(
-            name = "Empty Vault",
-            shownText = NO_NOTES
-        )
+        openAnother(name = "Empty Vault", shownText = NO_NOTES)
 
         leaveVault()
         expectText(text = "Just now")
@@ -110,10 +91,7 @@ private fun SuiteBuilder.recentVaults() {
 }
 
 private fun SuiteBuilder.openFolderShortcut() {
-    manual(
-        id = "1.3-05",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.3-05", reason = ManualReason.SYSTEM) {
         prepare(PERSONAL_NOTES)
         title(text = "Ctrl+O (Cmd+O) abre el selector de carpetas")
 
@@ -134,16 +112,10 @@ private fun SuiteBuilder.openFolderShortcut() {
 }
 
 private fun SuiteBuilder.movedVault() {
-    automated(
-        id = "1.3-06",
-        title = "A moved vault can be located or removed"
-    ) {
+    automated(id = "1.3-06", title = "A moved vault can be located or removed") {
         openPersonalNotes()
 
-        openAnother(
-            name = "Movable Vault",
-            shownText = WELCOME
-        )
+        openAnother(name = "Movable Vault", shownText = WELCOME)
 
         relaunch {
             Files.move(folders.data.resolve("Movable Vault"), folders.data.resolve("Moved Vault"))
@@ -156,17 +128,11 @@ private fun SuiteBuilder.movedVault() {
 
         expectText(text = NOT_FOUND)
 
-        ui
-            .onAllNodes(matcher = hasText(text = "Remove"))
-            .onFirst()
-            .clickWhenStill()
+        ui.onAllNodes(matcher = hasText(text = "Remove")).onFirst().clickWhenStill()
 
         expectNoText(text = "Movable Vault")
 
-        notekea().folderPicker.nextPick = folders
-            .data
-            .resolve("Personal Notes moved")
-            .toString()
+        notekea().folderPicker.nextPick = folders.data.resolve("Personal Notes moved").toString()
 
         click(text = "Locate…")
         expectText(text = WELCOME)
@@ -174,10 +140,7 @@ private fun SuiteBuilder.movedVault() {
 }
 
 private fun SuiteBuilder.createVault() {
-    automated(
-        id = "1.3-07",
-        title = "Create new vault makes an empty vault in Documents"
-    ) {
+    automated(id = "1.3-07", title = "Create new vault makes an empty vault in Documents") {
         click(text = CREATE)
         expectText(text = "My Notes")
         click(text = CREATE_CONFIRM)
@@ -198,24 +161,15 @@ private fun SuiteBuilder.createVault() {
 }
 
 private fun SuiteBuilder.badVaultName() {
-    automated(
-        id = "1.3-08",
-        title = "A vault name that cannot be used is explained"
-    ) {
+    automated(id = "1.3-08", title = "A vault name that cannot be used is explained") {
         click(text = CREATE)
 
-        notekea().folderPicker.nextPick = folders
-            .data
-            .resolve("New Vault Location")
-            .toString()
+        notekea().folderPicker.nextPick = folders.data.resolve("New Vault Location").toString()
 
         click(text = "Change…")
         click(text = CREATE_CONFIRM)
 
-        expectText(
-            text = "already has files in it",
-            substring = true
-        )
+        expectText(text = "already has files in it", substring = true)
 
         click(text = "My Notes")
         clearText()
@@ -236,10 +190,7 @@ private fun SuiteBuilder.badVaultName() {
 }
 
 private fun SuiteBuilder.lockedVault() {
-    manual(
-        id = "1.3-09",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "1.3-09", reason = ManualReason.COSTLY) {
         prepare("Locked Vault")
         title(text = "Una bóveda cuya carpeta no se puede leer")
 
@@ -264,10 +215,7 @@ private fun SuiteBuilder.lockedVault() {
 }
 
 private fun SuiteBuilder.createVaultByKeyboard() {
-    automated(
-        id = "1.3-10",
-        title = "Create new vault with the keyboard only"
-    ) {
+    automated(id = "1.3-10", title = "Create new vault with the keyboard only") {
         click(text = CREATE)
         clearText()
         type(text = "Keyboard vault")
@@ -279,16 +227,9 @@ private fun SuiteBuilder.createVaultByKeyboard() {
     }
 }
 
-private fun CaseScope.openAnother(
-    name: String,
-    shownText: String
-) {
+private fun CaseScope.openAnother(name: String, shownText: String) {
     leaveVault()
-
-    openVault(
-        name = name,
-        shownText = shownText
-    )
+    openVault(name = name, shownText = shownText)
 }
 
 private fun CaseScope.top(text: String): Float = ui

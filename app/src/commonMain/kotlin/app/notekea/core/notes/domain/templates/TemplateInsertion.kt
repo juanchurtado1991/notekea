@@ -47,10 +47,7 @@ class TemplateInsertion {
         )
 
         val header = if (note.header.isEmpty()) {
-            withLineBreaksOf(
-                note = note,
-                header = merged
-            )
+            withLineBreaksOf(note = note, header = merged)
         } else {
             merged
         }
@@ -67,10 +64,7 @@ class TemplateInsertion {
         )
     }
 
-    private fun withLineBreaksOf(
-        note: NoteDocument,
-        header: String
-    ): String {
+    private fun withLineBreaksOf(note: NoteDocument, header: String): String {
         val unix = header.replace(
             oldValue = StringPatterns.WINDOWS_NEW_LINE,
             newValue = StringPatterns.NEW_LINE

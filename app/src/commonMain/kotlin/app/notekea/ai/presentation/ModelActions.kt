@@ -50,33 +50,39 @@ internal fun ModelActions(
     modifier: Modifier = Modifier
 ) {
     when (status) {
-        is ModelStatus.Installing -> ModelProgress(
-            size = row.size,
-            status = status,
-            onIntent = onIntent,
-            modifier = modifier
-        )
+        is ModelStatus.Installing -> {
+            ModelProgress(
+                size = row.size,
+                status = status,
+                onIntent = onIntent,
+                modifier = modifier
+            )
+        }
 
-        is ModelStatus.Failed -> ErrorBanner(
-            message = errorMessage(error = status.error),
-            modifier = modifier,
-            action = {
-                NotekeaButton(
-                    text = stringResource(resource = Res.string.models_retry),
-                    onClick = { onIntent(ModelManagerIntent.OnInstall(size = row.size)) },
-                    style = NotekeaButtonStyle.SECONDARY
-                )
-            }
-        )
+        is ModelStatus.Failed -> {
+            ErrorBanner(
+                message = errorMessage(error = status.error),
+                modifier = modifier,
+                action = {
+                    NotekeaButton(
+                        text = stringResource(resource = Res.string.models_retry),
+                        onClick = { onIntent(ModelManagerIntent.OnInstall(size = row.size)) },
+                        style = NotekeaButtonStyle.SECONDARY
+                    )
+                }
+            )
+        }
 
-        else -> ActionRow(
-            row = row,
-            status = status,
-            searchBytes = searchBytes,
-            isFeatured = isFeatured,
-            onIntent = onIntent,
-            modifier = modifier
-        )
+        else -> {
+            ActionRow(
+                row = row,
+                status = status,
+                searchBytes = searchBytes,
+                isFeatured = isFeatured,
+                onIntent = onIntent,
+                modifier = modifier
+            )
+        }
     }
 }
 
@@ -96,13 +102,8 @@ private fun ActionRow(
     ) {
         val statusText = when (status) {
             ModelStatus.InUse -> stringResource(resource = Res.string.models_in_use)
-
             ModelStatus.Installed -> formatBytes(bytes = row.downloadBytes)
-
-            else -> downloadText(
-                downloadBytes = row.downloadBytes,
-                searchBytes = searchBytes
-            )
+            else -> downloadText(downloadBytes = row.downloadBytes, searchBytes = searchBytes)
         }
 
         val statusColor = if (status == ModelStatus.InUse) {
@@ -118,12 +119,7 @@ private fun ActionRow(
             color = statusColor
         )
 
-        ActionButtons(
-            row = row,
-            status = status,
-            isFeatured = isFeatured,
-            onIntent = onIntent
-        )
+        ActionButtons(row = row, status = status, isFeatured = isFeatured, onIntent = onIntent)
     }
 }
 
@@ -136,19 +132,23 @@ private fun ActionButtons(
     onIntent: (ModelManagerIntent) -> Unit
 ) {
     when (status) {
-        ModelStatus.NotInstalled -> NotekeaButton(
-            text = stringResource(resource = Res.string.models_download),
-            onClick = { onIntent(ModelManagerIntent.OnInstall(size = row.size)) },
-            style = if (isFeatured) NotekeaButtonStyle.PRIMARY else NotekeaButtonStyle.SECONDARY
-        )
+        ModelStatus.NotInstalled -> {
+            NotekeaButton(
+                text = stringResource(resource = Res.string.models_download),
+                onClick = { onIntent(ModelManagerIntent.OnInstall(size = row.size)) },
+                style = if (isFeatured) NotekeaButtonStyle.PRIMARY else NotekeaButtonStyle.SECONDARY
+            )
+        }
 
-        ModelStatus.Installed -> NotekeaButton(
-            text = stringResource(resource = Res.string.models_use),
-            onClick = { onIntent(ModelManagerIntent.OnUse(size = row.size)) },
-            style = NotekeaButtonStyle.SECONDARY
-        )
+        ModelStatus.Installed -> {
+            NotekeaButton(
+                text = stringResource(resource = Res.string.models_use),
+                onClick = { onIntent(ModelManagerIntent.OnUse(size = row.size)) },
+                style = NotekeaButtonStyle.SECONDARY
+            )
+        }
 
-        else -> Unit
+        else -> {}
     }
 
     val isInstalled = status == ModelStatus.Installed || status == ModelStatus.InUse
@@ -178,16 +178,24 @@ private fun downloadText(
 
 @Composable
 private fun errorMessage(error: ModelError): String = when (error) {
-    ModelError.ChecksumMismatch -> stringResource(resource = Res.string.models_error_checksum)
+    ModelError.ChecksumMismatch -> {
+        stringResource(resource = Res.string.models_error_checksum)
+    }
 
-    ModelError.Network -> stringResource(resource = Res.string.models_error_network)
+    ModelError.Network -> {
+        stringResource(resource = Res.string.models_error_network)
+    }
 
-    ModelError.Storage -> stringResource(resource = Res.string.models_error_storage)
+    ModelError.Storage -> {
+        stringResource(resource = Res.string.models_error_storage)
+    }
 
-    is ModelError.NotEnoughDisk -> stringResource(
-        resource = Res.string.models_error_disk,
-        formatBytes(bytes = error.neededBytes)
-    )
+    is ModelError.NotEnoughDisk -> {
+        stringResource(
+            resource = Res.string.models_error_disk,
+            formatBytes(bytes = error.neededBytes)
+        )
+    }
 }
 
 @Preview

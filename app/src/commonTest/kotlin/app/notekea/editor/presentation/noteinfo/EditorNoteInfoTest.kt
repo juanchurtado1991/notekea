@@ -57,58 +57,20 @@ class EditorNoteInfoTest : ViewModelTestBase() {
 
             assertEquals(
                 expected = NoteInfo(
-                    stats = NoteStats(
-                        words = 6,
-                        links = 1,
-                        tags = 2,
-                        tasks = 2,
-                        doneTasks = 1
-                    ),
-                    createdAt = moment(
-                        day = 12,
-                        hour = 9,
-                        minute = 30
-                    ),
-                    modifiedAt = moment(
-                        day = 20,
-                        hour = 18,
-                        minute = 5
-                    )
+                    stats = NoteStats(words = 6, links = 1, tags = 2, tasks = 2, doneTasks = 1),
+                    createdAt = moment(day = 12, hour = 9, minute = 30),
+                    modifiedAt = moment(day = 20, hour = 18, minute = 5)
                 ) to NoteInfo(
-                    stats = NoteStats(
-                        words = 6,
-                        links = 1,
-                        tags = 3,
-                        tasks = 2,
-                        doneTasks = 1
-                    ),
-                    createdAt = moment(
-                        day = 12,
-                        hour = 9,
-                        minute = 30
-                    ),
-                    modifiedAt = moment(
-                        day = 26,
-                        hour = 14,
-                        minute = 30,
-                        second = 5
-                    )
+                    stats = NoteStats(words = 6, links = 1, tags = 3, tasks = 2, doneTasks = 1),
+                    createdAt = moment(day = 12, hour = 9, minute = 30),
+                    modifiedAt = moment(day = 26, hour = 14, minute = 30, second = 5)
                 ),
                 actual = opened to viewModel.state.value.info
             )
         }
 
-    private fun moment(
-        day: Int,
-        hour: Int,
-        minute: Int,
-        second: Int = 0
-    ) = LocalMoment(
-        date = CalendarDate(
-            year = 2026,
-            month = 10,
-            day = day
-        ),
+    private fun moment(day: Int, hour: Int, minute: Int, second: Int = 0) = LocalMoment(
+        date = CalendarDate(year = 2026, month = 10, day = day),
         hour = hour,
         minute = minute,
         second = second

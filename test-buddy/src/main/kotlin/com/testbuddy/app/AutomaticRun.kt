@@ -22,10 +22,7 @@ internal class AutomaticRun(
         val started = startProcess()
         process = started
 
-        thread(
-            isDaemon = true,
-            name = "test-buddy-run"
-        ) {
+        thread(isDaemon = true, name = "test-buddy-run") {
             // The code review of 2026-11-22: an event that broke the manager ended this thread before the end was
             // told, and the manager stayed on "running". A run nobody reads any more is stopped, then told as ended.
             try {
@@ -40,23 +37,16 @@ internal class AutomaticRun(
     }
 
     private fun read(started: Process) {
-        log
-            .toFile()
-            .bufferedWriter()
-            .use { writer ->
-                started
-                    .inputStream
-                    .bufferedReader()
-                    .forEachLine { line ->
-                        val event = RunnerEvent.parse(line = line)
-                        if (event == null) writer.appendLine(line) else onEvent(event)
-                    }
+        log.toFile().bufferedWriter().use { writer ->
+            started.inputStream.bufferedReader().forEachLine { line ->
+                val event = RunnerEvent.parse(line = line)
+                if (event == null) writer.appendLine(line) else onEvent(event)
             }
+        }
     }
 
     fun stop() {
         process?.descendants()?.forEach { it.destroy() }
-
         process?.destroy()
     }
 }

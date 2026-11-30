@@ -14,10 +14,7 @@ import kotlin.test.assertNull
 class QueryNoteWritesTest {
     private val store = FakeNoteContentStore()
     private val apply = ApplyLinkUpdatesUseCase(noteContentStore = store)
-    private val setProperty = SetPropertyUseCase(
-        noteContentStore = store,
-        applyLinkUpdates = apply
-    )
+    private val setProperty = SetPropertyUseCase(noteContentStore = store, applyLinkUpdates = apply)
     private val saveQuery = SaveQueryUseCase(store, apply, QueryYaml())
 
     @Test

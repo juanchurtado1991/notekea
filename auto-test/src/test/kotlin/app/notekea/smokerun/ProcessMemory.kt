@@ -23,7 +23,6 @@ internal object ProcessMemory {
     fun heapUsedMegabytes(): Long {
         System.gc()
         val runtime = Runtime.getRuntime()
-
         return (runtime.totalMemory() - runtime.freeMemory()) / BYTES_PER_MEGABYTE
     }
 
@@ -32,31 +31,31 @@ internal object ProcessMemory {
         val os = System.getProperty(OS_NAME).lowercase()
 
         val kilobytes = when {
-            os.contains(other = WINDOWS) -> windowsKilobytes()
+            os.contains(other = WINDOWS) -> {
+                windowsKilobytes()
+            }
 
-            os.contains(other = MAC) -> commandKilobytes(
-                command = listOf("ps", "-o", "rss=", "-p", pid())
-            )
+            os.contains(other = MAC) -> {
+                commandKilobytes(
+                    command = listOf("ps", "-o", "rss=", "-p", pid())
+                )
+            }
 
-            else -> linuxKilobytes()
+            else -> {
+                linuxKilobytes()
+            }
         }
 
         return kilobytes?.div(other = KILOBYTES_PER_MEGABYTE)
     }
 
-    private fun pid(): String = ProcessHandle
-        .current()
-        .pid()
-        .toString()
+    private fun pid(): String = ProcessHandle.current().pid().toString()
 
     private fun linuxKilobytes(): Long? = File(LINUX_STATUS)
         .takeIf { it.exists() }
         ?.readLines()
         ?.firstOrNull { it.startsWith(prefix = LINUX_RESIDENT) }
-        ?.replace(
-            regex = DIGITS,
-            replacement = ""
-        )
+        ?.replace(regex = DIGITS, replacement = "")
         ?.toLongOrNull()
 
     /** `tasklist` writes `"java.exe","1234","Console","1","345,678 K"`: the last field is the memory. */
@@ -68,10 +67,7 @@ internal object ProcessMemory {
         return line
             ?.split("\",\"")
             ?.lastOrNull()
-            ?.replace(
-                regex = DIGITS,
-                replacement = ""
-            )
+            ?.replace(regex = DIGITS, replacement = "")
             ?.toLongOrNull()
     }
 
@@ -82,10 +78,6 @@ internal object ProcessMemory {
     private fun commandOutput(command: List<String>): String? = runCatching {
         val process = ProcessBuilder(command).redirectErrorStream(true).start()
         process.waitFor(COMMAND_SECONDS, TimeUnit.SECONDS)
-
-        process
-            .inputStream
-            .bufferedReader()
-            .readText()
+        process.inputStream.bufferedReader().readText()
     }.getOrNull()
 }

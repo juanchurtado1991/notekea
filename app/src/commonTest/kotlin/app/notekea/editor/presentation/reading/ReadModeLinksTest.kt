@@ -63,10 +63,7 @@ class ReadModeLinksTest {
         assertEquals(
             expected = listOf(
                 ReadLink.Tag(name = "café/morning"),
-                ReadLink.Note(
-                    target = "Café con leche",
-                    kind = LinkKind.WIKI
-                ),
+                ReadLink.Note(target = "Café con leche", kind = LinkKind.WIKI),
                 ReadLink.Note(
                     target = "Recipes/Arepas%20reina.md",
                     kind = LinkKind.MARKDOWN_ENCODED

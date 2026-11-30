@@ -30,40 +30,17 @@ val coreModule = module {
     factoryOf(::DescribeElapsedTimeUseCase)
     factoryOf(::ValidateFileNameUseCase)
 
-    single<UiZoomStore> {
-        SettingsUiZoomStore(
-            settings = get(),
-            dispatchers = get()
-        )
-    }
+    single<UiZoomStore> { SettingsUiZoomStore(settings = get(), dispatchers = get()) }
 
-    single<AppearanceStore> {
-        SettingsAppearanceStore(
-            settings = get(),
-            dispatchers = get()
-        )
-    }
+    single<AppearanceStore> { SettingsAppearanceStore(settings = get(), dispatchers = get()) }
 
     single<AppPreferencesStore> {
-        SettingsAppPreferencesStore(
-            settings = get(),
-            dispatchers = get()
-        )
+        SettingsAppPreferencesStore(settings = get(), dispatchers = get())
     }
 
-    single<WebUpdateLog> {
-        SettingsWebUpdateLog(
-            settings = get(),
-            dispatchers = get()
-        )
-    }
+    single<WebUpdateLog> { SettingsWebUpdateLog(settings = get(), dispatchers = get()) }
 
-    single<WindowBoundsStore> {
-        SettingsWindowBoundsStore(
-            settings = get(),
-            dispatchers = get()
-        )
-    }
+    single<WindowBoundsStore> { SettingsWindowBoundsStore(settings = get(), dispatchers = get()) }
 
     factoryOf(::GetUiZoomUseCase)
     factoryOf(::SaveUiZoomUseCase)

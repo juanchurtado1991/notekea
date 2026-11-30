@@ -15,70 +15,39 @@ import kotlin.test.assertEquals
 class ChatComparisonTest {
     @Test
     fun `books asked in Spanish give the books' properties to answer from`() {
-        val dune = app
-            .notekea
-            .core
-            .notes
-            .domain
-            .NoteFixtures
-            .entry(
-                path = "Books/Dune.md",
-                metadata = app
-                    .notekea
-                    .core
-                    .notes
-                    .domain
-                    .NoteMetadata
-                    .NONE
-                    .copy(
-                        properties = listOf(
-                            NoteProperty(
-                                key = "finished",
-                                value = PropertyValue
-                                    .Checkbox(isChecked = true)
-                            )
-                        )
+        val dune = app.notekea.core.notes.domain.NoteFixtures.entry(
+            path = "Books/Dune.md",
+            metadata = app.notekea.core.notes.domain.NoteMetadata.NONE.copy(
+                properties = listOf(
+                    NoteProperty(
+                        key = "finished",
+                        value = PropertyValue.Checkbox(isChecked = true)
                     )
+                )
             )
+        )
 
         assertEquals(
             expected = listOf("Dune — finished: true"),
             actual = PropertyPassages
-                .of(
-                    question = "cuantos libros terminé?",
-                    notes = listOf(dune)
-                )
+                .of(question = "cuantos libros terminé?", notes = listOf(dune))
                 .map { it.text }
         )
     }
 
     @Test
     fun `the vault's overview names the notes marked with a priority`() {
-        val launch = app
-            .notekea
-            .core
-            .notes
-            .domain
-            .NoteFixtures
-            .entry(
-                path = "Projects/Notekea launch.md",
-                metadata = app
-                    .notekea
-                    .core
-                    .notes
-                    .domain
-                    .NoteMetadata
-                    .NONE
-                    .copy(
-                        properties = listOf(
-                            NoteProperty(
-                                key = "priority",
-                                value = PropertyValue
-                                    .Number(text = "1")
-                            )
-                        )
+        val launch = app.notekea.core.notes.domain.NoteFixtures.entry(
+            path = "Projects/Notekea launch.md",
+            metadata = app.notekea.core.notes.domain.NoteMetadata.NONE.copy(
+                properties = listOf(
+                    NoteProperty(
+                        key = "priority",
+                        value = PropertyValue.Number(text = "1")
                     )
+                )
             )
+        )
 
         assertEquals(
             expected = true,

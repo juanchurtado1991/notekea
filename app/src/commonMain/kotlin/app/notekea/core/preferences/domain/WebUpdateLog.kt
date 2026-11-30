@@ -5,8 +5,5 @@ interface WebUpdateLog {
     /** The day's number (days since 1970) of the vault at [vaultPath]'s last update; null when there was none. */
     suspend fun lastDay(vaultPath: String): Long?
 
-    suspend fun mark(
-        vaultPath: String,
-        day: Long
-    )
+    suspend fun mark(vaultPath: String, day: Long)
 }

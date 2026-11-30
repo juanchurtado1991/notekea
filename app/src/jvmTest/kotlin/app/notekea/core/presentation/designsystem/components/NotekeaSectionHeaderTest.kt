@@ -34,17 +34,10 @@ class NotekeaSectionHeaderTest {
         var isShown = false
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     Column {
-                        NotekeaSectionHeader(
-                            title = BOOKMARKS,
-                            onToggle = {}
-                        )
+                        NotekeaSectionHeader(title = BOOKMARKS, onToggle = {})
 
                         NotekeaSectionHeader(
                             title = OUTLINE,
@@ -60,17 +53,12 @@ class NotekeaSectionHeaderTest {
                     node
                         .config
                         .getOrNull(SemanticsProperties.Text)
-                        ?.any {
-                            it.text == title
-                        } == true
+                        ?.any { it.text == title } == true
                 }
 
                 scene.sendPointerEvent(
                     eventType = PointerEventType.Move,
-                    position = Offset(
-                        x = 1f,
-                        y = 1f
-                    )
+                    position = Offset(x = 1f, y = 1f)
                 )
 
                 scene.sendPointerEvent(

@@ -57,7 +57,6 @@ class PaneEditorsTest : ViewModelTestBase() {
     @BeforeTest
     fun setUp() {
         listOf(AREPAS, WELCOME).forEach { fixture.store.texts[it] = TEXT }
-
         listOf(AREPAS, WELCOME).forEach { fixture.scanner.addNote(file = file(path = it.value)) }
     }
 
@@ -76,10 +75,7 @@ class PaneEditorsTest : ViewModelTestBase() {
         assertEquals(
             expected = Triple(
                 1,
-                TextRange(
-                    start = 2,
-                    end = 6
-                ),
+                TextRange(start = 2, end = 6),
                 1
             ),
             actual = Triple(
@@ -104,10 +100,7 @@ class PaneEditorsTest : ViewModelTestBase() {
 
             runCurrent()
 
-            assertEquals(
-                expected = 1,
-                actual = focused.size
-            )
+            assertEquals(expected = 1, actual = focused.size)
         }
 
     @Test
@@ -143,14 +136,8 @@ class PaneEditorsTest : ViewModelTestBase() {
     ) {
         workspaces.workspaces[VAULT] = Workspace(
             panes = listOf(
-                EditorPane(
-                    tabs = listOf(AREPAS),
-                    active = 0
-                ),
-                EditorPane(
-                    tabs = listOf(WELCOME),
-                    active = 0
-                )
+                EditorPane(tabs = listOf(AREPAS), active = 0),
+                EditorPane(tabs = listOf(WELCOME), active = 0)
             ),
             activePane = 0
         )
@@ -190,18 +177,12 @@ class PaneEditorsTest : ViewModelTestBase() {
         val tree = listOf(AREPAS, WELCOME)
             .fold(initial = VaultTree.EMPTY) { tree, path ->
                 tree.withNote(
-                    note = NoteEntry(
-                        file = file(path = path.value),
-                        metadata = NoteMetadata.NONE
-                    )
+                    note = NoteEntry(file = file(path = path.value), metadata = NoteMetadata.NONE)
                 )
             }
 
         viewModel.onIntent(
-            intent = WorkspaceIntent.OnTreeChange(
-                tree = tree,
-                isLoaded = true
-            )
+            intent = WorkspaceIntent.OnTreeChange(tree = tree, isLoaded = true)
         )
 
         runCurrent()

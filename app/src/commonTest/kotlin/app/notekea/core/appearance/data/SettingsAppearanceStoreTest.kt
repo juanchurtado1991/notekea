@@ -34,25 +34,16 @@ class SettingsAppearanceStoreTest {
         runTest(context = testDispatcher) {
             val firstRun = store().observe().first()
 
-            assertEquals(
-                expected = ColorTheme.WORKSPACE_BLUE,
-                actual = firstRun.theme
-            )
+            assertEquals(expected = ColorTheme.WORKSPACE_BLUE, actual = firstRun.theme)
 
             store().save(
-                appearance = Appearance(
-                    theme = ColorTheme.FOREST,
-                    mode = ThemeMode.DARK
-                )
+                appearance = Appearance(theme = ColorTheme.FOREST, mode = ThemeMode.DARK)
             )
 
             assertEquals(
                 expected = listOf(
                     Appearance(),
-                    Appearance(
-                        theme = ColorTheme.FOREST,
-                        mode = ThemeMode.DARK
-                    )
+                    Appearance(theme = ColorTheme.FOREST, mode = ThemeMode.DARK)
                 ),
                 actual = listOf(firstRun, store().observe().first())
             )
@@ -69,10 +60,7 @@ class SettingsAppearanceStoreTest {
             expected = listOf(false, true),
             actual = listOf(
                 firstRun.reduceMotion,
-                store()
-                    .observe()
-                    .first()
-                    .reduceMotion
+                store().observe().first().reduceMotion
             )
         )
     }
@@ -81,33 +69,21 @@ class SettingsAppearanceStoreTest {
     fun `whoever kept a theme that is gone gets the closest one`() = runTest(
         context = testDispatcher
     ) {
-        settings.putString(
-            key = "app.theme",
-            value = "lagoon"
-        )
+        settings.putString(key = "app.theme", value = "lagoon")
 
         assertEquals(
             expected = ColorTheme.OCEAN,
-            actual = store()
-                .observe()
-                .first()
-                .theme
+            actual = store().observe().first().theme
         )
     }
 
     @Test
     fun `whoever kept the first palette gets the default`() = runTest(context = testDispatcher) {
-        settings.putString(
-            key = "app.theme",
-            value = "default"
-        )
+        settings.putString(key = "app.theme", value = "default")
 
         assertEquals(
             expected = ColorTheme.WORKSPACE_BLUE,
-            actual = store()
-                .observe()
-                .first()
-                .theme
+            actual = store().observe().first().theme
         )
     }
 
@@ -161,12 +137,7 @@ class SettingsAppearanceStoreTest {
 
         assertEquals(
             expected = listOf(ColorTheme.DESERT, ColorTheme.DESERT),
-            actual = listOf(store, store()).map {
-                it
-                    .observe()
-                    .first()
-                    .theme
-            }
+            actual = listOf(store, store()).map { it.observe().first().theme }
         )
     }
 
@@ -174,10 +145,7 @@ class SettingsAppearanceStoreTest {
     private class HeldDispatcher : CoroutineDispatcher() {
         private val held = mutableListOf<Runnable>()
 
-        override fun dispatch(
-            context: CoroutineContext,
-            block: Runnable
-        ) {
+        override fun dispatch(context: CoroutineContext, block: Runnable) {
             held += block
         }
 
@@ -190,15 +158,9 @@ class SettingsAppearanceStoreTest {
     fun `a theme or mode this version does not know falls back to the default`() = runTest(
         context = testDispatcher
     ) {
-        settings.putString(
-            key = "app.theme",
-            value = "a_later_theme"
-        )
+        settings.putString(key = "app.theme", value = "a_later_theme")
 
-        settings.putString(
-            key = "app.theme_mode",
-            value = "sepia"
-        )
+        settings.putString(key = "app.theme_mode", value = "sepia")
 
         assertEquals(
             expected = Appearance(),

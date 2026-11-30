@@ -36,10 +36,7 @@ internal object TurnSources {
         return (passages + whole)
             .distinctBy { it.note }
             .mapNotNull { source ->
-                namedAt(
-                    answer = answer,
-                    name = source.note.nameWithoutExtension
-                )?.let {
+                namedAt(answer = answer, name = source.note.nameWithoutExtension)?.let {
                     it to source
                 }
             }
@@ -54,28 +51,23 @@ internal object TurnSources {
     fun tablesOf(
         answer: String,
         tables: List<FoundNotes>
-    ): List<FoundNotes> = tables
-        .distinct()
-        .filter { table ->
-            table.rows.any { row ->
-                val isNamed = namedAt(answer, row.note.nameWithoutExtension) != null
+    ): List<FoundNotes> = tables.distinct().filter { table ->
+        table.rows.any { row ->
+            val isNamed = namedAt(answer, row.note.nameWithoutExtension) != null
 
-                val isQuoted = row.cells.any {
-                    it.length >= MIN_CELL && answer.contains(it, ignoreCase = true)
-                }
-
-                isNamed || isQuoted
+            val isQuoted = row.cells.any {
+                it.length >= MIN_CELL && answer.contains(it, ignoreCase = true)
             }
+
+            isNamed || isQuoted
         }
+    }
 
     // A cell shorter than this ("4", "yes") is in many answers that are not from it.
     private const val MIN_CELL = 4
 
     /** Where [answer] first names the note [name] as a whole word: "Art" is not named by "start". */
-    fun namedAt(
-        answer: String,
-        name: String
-    ): Int? = Regex(
+    fun namedAt(answer: String, name: String): Int? = Regex(
         pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(literal = name)}(?![\\p{L}\\p{N}])",
         option = RegexOption.IGNORE_CASE
     )

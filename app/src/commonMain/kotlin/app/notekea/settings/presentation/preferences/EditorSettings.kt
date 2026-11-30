@@ -41,20 +41,8 @@ internal fun EditorSettings(
     ) {
         NotekeaSettingsGroup(
             rows = listOf(
-                {
-                    TextSize(
-                        preferences = preferences,
-                        onIntent = onIntent,
-                        spotlight = spotlight
-                    )
-                },
-                {
-                    Width(
-                        preferences = preferences,
-                        onIntent = onIntent,
-                        spotlight = spotlight
-                    )
-                }
+                { TextSize(preferences = preferences, onIntent = onIntent, spotlight = spotlight) },
+                { Width(preferences = preferences, onIntent = onIntent, spotlight = spotlight) }
             ),
             footnote = stringResource(resource = Res.string.settings_editor_hint)
         )
@@ -118,10 +106,6 @@ private fun nameOf(width: LineWidth): StringResource = when (width) {
 @Composable
 private fun EditorSettingsPreview() {
     NotekeaPreviewThemes {
-        EditorSettings(
-            preferences = AppPreferences(),
-            onIntent = {},
-            spotlight = null
-        )
+        EditorSettings(preferences = AppPreferences(), onIntent = {}, spotlight = null)
     }
 }

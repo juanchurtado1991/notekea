@@ -34,35 +34,46 @@ class TemplatePickerViewModel(
 
     override fun handleIntent(intent: TemplatePickerIntent) {
         when (intent) {
-            is TemplatePickerIntent.OnOpen -> open(target = intent.target)
-
-            TemplatePickerIntent.OnClose -> close(effect = TemplatePickerEffect.Dismissed)
-
-            TemplatePickerIntent.OnConfirm -> choose(index = state.value.selectedIndex)
-
-            is TemplatePickerIntent.OnQueryChange -> reduce {
-                rowsFor(state = it.copy(query = intent.query))
+            is TemplatePickerIntent.OnOpen -> {
+                open(target = intent.target)
             }
 
-            is TemplatePickerIntent.OnRowClick -> choose(index = intent.index)
-
-            TemplatePickerIntent.OnSelectNext -> reduce {
-                moved(
-                    state = it,
-                    step = 1
-                )
+            TemplatePickerIntent.OnClose -> {
+                close(effect = TemplatePickerEffect.Dismissed)
             }
 
-            TemplatePickerIntent.OnSelectPrevious -> reduce {
-                moved(
-                    state = it,
-                    step = -1
-                )
+            TemplatePickerIntent.OnConfirm -> {
+                choose(index = state.value.selectedIndex)
             }
 
-            is TemplatePickerIntent.OnCreateFolderClick -> createFolder(intent = intent)
+            is TemplatePickerIntent.OnQueryChange -> {
+                reduce { rowsFor(state = it.copy(query = intent.query)) }
+            }
 
-            is TemplatePickerIntent.OnTreeChange -> changeTree(tree = intent.tree)
+            is TemplatePickerIntent.OnRowClick -> {
+                choose(index = intent.index)
+            }
+
+            TemplatePickerIntent.OnSelectNext -> {
+                reduce { moved(state = it, step = 1) }
+            }
+
+            TemplatePickerIntent.OnSelectPrevious -> {
+                reduce {
+                    moved(
+                        state = it,
+                        step = -1
+                    )
+                }
+            }
+
+            is TemplatePickerIntent.OnCreateFolderClick -> {
+                createFolder(intent = intent)
+            }
+
+            is TemplatePickerIntent.OnTreeChange -> {
+                changeTree(tree = intent.tree)
+            }
         }
     }
 
@@ -98,12 +109,7 @@ class TemplatePickerViewModel(
     private fun createFolder(intent: TemplatePickerIntent.OnCreateFolderClick) {
         if (state.value.isCreating) return
 
-        reduce {
-            it.copy(
-                isCreating = true,
-                error = null
-            )
-        }
+        reduce { it.copy(isCreating = true, error = null) }
 
         launchGuarded(onError = ::showCreateFailure) {
             val outcome = createTemplatesFolder(
@@ -113,16 +119,12 @@ class TemplatePickerViewModel(
             )
 
             when (outcome) {
-                is Outcome.Failure -> reduce {
-                    it.copy(
-                        isCreating = false,
-                        error = outcome.error
-                    )
+                is Outcome.Failure -> {
+                    reduce { it.copy(isCreating = false, error = outcome.error) }
                 }
 
                 is Outcome.Success -> {
                     tree = tree.withNote(note = createdNote(path = outcome.value))
-
                     reduce { rowsFor(state = it.copy(isCreating = false)) }
                 }
             }
@@ -142,10 +144,7 @@ class TemplatePickerViewModel(
     }
 
     private fun choose(index: Int) {
-        val row = state
-            .value
-            .rows
-            .getOrNull(index = index) ?: return
+        val row = state.value.rows.getOrNull(index = index) ?: return
 
         close(
             effect = TemplatePickerEffect.TemplateChosen(
@@ -157,36 +156,23 @@ class TemplatePickerViewModel(
 
     private fun close(effect: TemplatePickerEffect) {
         reduce { TemplatePickerState(folder = settings.folder) }
-
         emit(effect = effect)
     }
 
     /** The rows for the state's query, best match first (all of them, in natural order, without a query). */
     private fun rowsFor(state: TemplatePickerState): TemplatePickerState {
-        val listing = templates.listing(
-            tree = tree,
-            settings = settings
-        )
+        val listing = templates.listing(tree = tree, settings = settings)
 
-        val found = (listing as? TemplateListing.Found)
-            ?.templates
-            .orEmpty()
-            .map {
-                TemplatePickerRow(
-                    path = it,
-                    name = templates.nameOf(
-                        template = it,
-                        settings = settings
-                    )
-                )
-            }
+        val found = (listing as? TemplateListing.Found)?.templates.orEmpty().map {
+            TemplatePickerRow(
+                path = it,
+                name = templates.nameOf(template = it, settings = settings)
+            )
+        }
 
         val rows = found
             .mapNotNull { row ->
-                fuzzyMatcher.match(
-                    query = state.query,
-                    text = row.name
-                )?.let {
+                fuzzyMatcher.match(query = state.query, text = row.name)?.let {
                     row to it
                 }
             }
@@ -202,21 +188,13 @@ class TemplatePickerViewModel(
     }
 
     /** Moves the selection by [step], wrapping around at both ends. */
-    private fun moved(
-        state: TemplatePickerState,
-        step: Int
-    ): TemplatePickerState {
+    private fun moved(state: TemplatePickerState, step: Int): TemplatePickerState {
         if (state.rows.isEmpty()) return state
-
         return state.copy(selectedIndex = (state.selectedIndex + step).mod(other = state.rows.size))
     }
 
     private fun createdNote(path: RelativePath): NoteEntry = NoteEntry(
-        file = NoteFile(
-            path = path,
-            size = null,
-            modifiedAt = null
-        ),
+        file = NoteFile(path = path, size = null, modifiedAt = null),
         metadata = NoteMetadata.NONE
     )
 

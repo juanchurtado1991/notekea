@@ -9,10 +9,7 @@ import app.notekea.core.notes.domain.NoteEntry
  */
 internal object NamedApart {
     /** The one of [notes] that [task] tells apart; null when it tells none, or more than one. */
-    fun of(
-        task: String,
-        notes: List<NoteEntry>
-    ): NoteEntry? {
+    fun of(task: String, notes: List<NoteEntry>): NoteEntry? {
         val said = FrameWords.of(text = task) + FrameWords.shortOf(text = task)
 
         val called = notes.associateWith { wordsOf(note = it) }
@@ -27,12 +24,7 @@ internal object NamedApart {
                         it in others
                     }
                     .any { word ->
-                        said.any {
-                            FrameWords.isAlike(
-                                one = it,
-                                other = word
-                            )
-                        }
+                        said.any { FrameWords.isAlike(one = it, other = word) }
                     }
             }
             .singleOrNull()

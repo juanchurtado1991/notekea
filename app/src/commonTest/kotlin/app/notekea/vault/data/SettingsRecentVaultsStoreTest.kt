@@ -20,14 +20,8 @@ class SettingsRecentVaultsStoreTest {
     @Test
     fun `recent vaults round-trip in order`() = runTest(context = testDispatcher) {
         val recentVaults = listOf(
-            recent(
-                path = NOTES,
-                millis = LATER
-            ),
-            recent(
-                path = WORK,
-                millis = EARLIER
-            )
+            recent(path = NOTES, millis = LATER),
+            recent(path = WORK, millis = EARLIER)
         )
 
         store.write(recentVaults = recentVaults)
@@ -44,23 +38,14 @@ class SettingsRecentVaultsStoreTest {
     ) {
         store.write(
             recentVaults = listOf(
-                recent(
-                    path = NOTES,
-                    millis = LATER
-                ),
-                recent(
-                    path = WORK,
-                    millis = EARLIER
-                )
+                recent(path = NOTES, millis = LATER),
+                recent(path = WORK, millis = EARLIER)
             )
         )
 
         store.write(
             recentVaults = listOf(
-                recent(
-                    path = WORK,
-                    millis = LATER
-                )
+                recent(path = WORK, millis = LATER)
             )
         )
 
@@ -78,36 +63,21 @@ class SettingsRecentVaultsStoreTest {
     fun `an entry without a path is dropped and one without a time is kept as long ago`() = runTest(
         context = testDispatcher
     ) {
-        settings.putInt(
-            key = "vaults.recent.count",
-            value = 2
-        )
+        settings.putInt(key = "vaults.recent.count", value = 2)
 
-        settings.putLong(
-            key = "vaults.recent.0.openedAt",
-            value = LATER
-        )
+        settings.putLong(key = "vaults.recent.0.openedAt", value = LATER)
 
-        settings.putString(
-            key = "vaults.recent.1.path",
-            value = WORK
-        )
+        settings.putString(key = "vaults.recent.1.path", value = WORK)
 
         assertEquals(
             expected = listOf(
-                recent(
-                    path = WORK,
-                    millis = 0L
-                )
+                recent(path = WORK, millis = 0L)
             ),
             actual = store.read()
         )
     }
 
-    private fun recent(
-        path: String,
-        millis: Long
-    ): RecentVault = RecentVault(
+    private fun recent(path: String, millis: Long): RecentVault = RecentVault(
         path = path,
         lastOpenedAt = Instant.fromEpochMilliseconds(epochMilliseconds = millis)
     )

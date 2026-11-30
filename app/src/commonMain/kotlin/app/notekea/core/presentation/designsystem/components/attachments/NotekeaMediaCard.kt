@@ -45,22 +45,12 @@ fun NotekeaMediaCard(
 
     Surface(
         modifier = modifier
-            .focusBorder(
-                color = colors.primary,
-                shape = MaterialTheme.shapes.small
-            )
+            .focusBorder(color = colors.primary, shape = MaterialTheme.shapes.small)
             .clip(shape = MaterialTheme.shapes.small)
-            .clickable(
-                onClickLabel = clickLabel,
-                role = Role.Button,
-                onClick = onClick
-            ),
+            .clickable(onClickLabel = clickLabel, role = Role.Button, onClick = onClick),
         shape = MaterialTheme.shapes.small,
         color = colors.surface,
-        border = BorderStroke(
-            width = NotekeaDimensions.BorderWidth,
-            color = colors.outline
-        )
+        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline)
     ) {
         Row(
             modifier = Modifier.padding(all = NotekeaDimensions.SpacingS),

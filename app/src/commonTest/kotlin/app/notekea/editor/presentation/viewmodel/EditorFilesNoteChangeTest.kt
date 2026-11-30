@@ -28,16 +28,8 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
 
     @BeforeTest
     fun setUp() {
-        putOnDisk(
-            path = FIRST,
-            text = "![[gone.png]]\n"
-        )
-
-        putOnDisk(
-            path = SECOND,
-            text = "![[gone.png]]\n"
-        )
-
+        putOnDisk(path = FIRST, text = "![[gone.png]]\n")
+        putOnDisk(path = SECOND, text = "![[gone.png]]\n")
         fixture.attachmentStore.outside[OUTSIDE] = BYTES
     }
 
@@ -52,10 +44,7 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
 
         assertEquals(
             expected = "![[gone.png]]\n",
-            actual = viewModel
-                .buffer
-                .text
-                .toString()
+            actual = viewModel.buffer.text.toString()
         )
     }
 
@@ -70,10 +59,7 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
 
         assertEquals(
             expected = "![[gone.png]]\n",
-            actual = viewModel
-                .buffer
-                .text
-                .toString()
+            actual = viewModel.buffer.text.toString()
         )
     }
 
@@ -92,16 +78,10 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
 
             assertEquals(
                 expected = "![[gone.png]]\n",
-                actual = viewModel
-                    .buffer
-                    .text
-                    .toString()
+                actual = viewModel.buffer.text.toString()
             )
 
-            assertEquals(
-                expected = 1,
-                actual = fixture.attachmentStore.contents.size
-            )
+            assertEquals(expected = 1, actual = fixture.attachmentStore.contents.size)
         }
 
     @Test
@@ -119,10 +99,7 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
 
         assertEquals(
             expected = "![[gone.png]]\n",
-            actual = viewModel
-                .buffer
-                .text
-                .toString()
+            actual = viewModel.buffer.text.toString()
         )
     }
 
@@ -135,12 +112,7 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
             fixture.picker.closes = closes
             fixture.picker.picked = OUTSIDE
 
-            val embed = viewModel
-                .state
-                .value
-                .attachments
-                .single()
-                .embed
+            val embed = viewModel.state.value.attachments.single().embed
 
             viewModel.onIntent(intent = EditorIntent.OnAttachmentLocate(embed = embed))
             runCurrent()
@@ -150,10 +122,7 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
 
             assertEquals(
                 expected = "![[gone.png]]\n",
-                actual = viewModel
-                    .buffer
-                    .text
-                    .toString()
+                actual = viewModel.buffer.text.toString()
             )
         }
 
@@ -170,10 +139,7 @@ class EditorFilesNoteChangeTest : ViewModelTestBase() {
         runCurrent()
     }
 
-    private fun putOnDisk(
-        path: RelativePath,
-        text: String
-    ) {
+    private fun putOnDisk(path: RelativePath, text: String) {
         fixture.store.texts[path] = text
         fixture.scanner.addNote(file = file(path = path.value))
         fixture.operations.existing += path

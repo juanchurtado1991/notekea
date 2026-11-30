@@ -52,10 +52,7 @@ class WaylandClipboardReaderTest {
             actual = commands
         )
 
-        assertEquals(
-            expected = 0,
-            actual = java.imageReads
-        )
+        assertEquals(expected = 0, actual = java.imageReads)
 
         assertEquals(
             expected = "word",
@@ -125,11 +122,7 @@ class WaylandClipboardReaderTest {
 
     @Test
     fun `readCommand returns what a command printed, and null when it fails or does not exist`() {
-        val java = ProcessHandle
-            .current()
-            .info()
-            .command()
-            .get()
+        val java = ProcessHandle.current().info().command().get()
 
         assertTrue(
             actual = readCommand(command = listOf(java, "--version"))
@@ -156,7 +149,6 @@ class WaylandClipboardReaderTest {
 
         override fun image(): Outcome<ByteArray?, NotesError> {
             imageReads++
-
             return Outcome.Failure(error = NotesError.ClipboardImageUnreadable)
         }
 

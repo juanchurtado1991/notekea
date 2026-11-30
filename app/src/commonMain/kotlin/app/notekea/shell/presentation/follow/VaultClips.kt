@@ -44,10 +44,7 @@ internal fun FollowAssistants(
 ) {
     FollowChat(chat, state, viewModels, editors, searchIndex)
 
-    ReportLoaded(
-        vaultPath = state.vaultPath,
-        isLoading = state.isLoading
-    )
+    ReportLoaded(vaultPath = state.vaultPath, isLoading = state.isLoading)
 
     ReportWebSources(clip = clip)
 
@@ -58,10 +55,7 @@ internal fun FollowAssistants(
         onRewritten = { path, original ->
             viewModels.editors.forEach {
                 it.onIntent(
-                    intent = EditorIntent.OnNoteRewritten(
-                        path = path,
-                        original = original
-                    )
+                    intent = EditorIntent.OnNoteRewritten(path = path, original = original)
                 )
             }
         }
@@ -94,18 +88,12 @@ private fun ReportWebSources(clip: ClipViewModel) {
 }
 
 private fun updateAll(clip: ClipViewModel) = clip.onIntent(
-    intent = ClipIntent.OnUpdate(
-        path = WebSourcesFolder.PATH,
-        isShown = false
-    )
+    intent = ClipIntent.OnUpdate(path = WebSourcesFolder.PATH, isShown = false)
 )
 
 // The window is told once this vault's first scan ended, and that it is gone when the vault closes.
 @Composable
-private fun ReportLoaded(
-    vaultPath: String,
-    isLoading: Boolean
-) {
+private fun ReportLoaded(vaultPath: String, isLoading: Boolean) {
     val loading = LocalWindowLoading.current
 
     LaunchedEffect(vaultPath, isLoading) {
@@ -132,28 +120,22 @@ internal fun ClipsOf(
     LaunchedEffect(clip) {
         clip.effects.collect { effect ->
             when (effect) {
-                is ClipEffect.Opened ->
+                is ClipEffect.Opened -> {
                     workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = effect.path))
+                }
 
                 // A note an update rewrote is read again by an editor that has it open, its unsaved edits kept on
                 // the text it was rewritten from.
-                is ClipEffect.Rewritten -> effect.originals.forEach { (path, original) ->
-                    onRewritten(path, original)
+                is ClipEffect.Rewritten -> {
+                    effect.originals.forEach { (path, original) -> onRewritten(path, original) }
                 }
             }
         }
     }
 
-    ClipDialog(
-        state = state,
-        buttonOrder = buttonOrder,
-        onIntent = clip::onIntent
-    )
+    ClipDialog(state = state, buttonOrder = buttonOrder, onIntent = clip::onIntent)
 
-    ClipUpdateDialog(
-        state = state,
-        onIntent = clip::onIntent
-    )
+    ClipUpdateDialog(state = state, onIntent = clip::onIntent)
 }
 
 /**
@@ -180,10 +162,7 @@ internal fun WithVaultLocals(
 @Composable
 private fun WithVaultLocalsPreview() {
     NotekeaPreviewThemes {
-        ClipUpdateDialog(
-            state = ClipState(isUpdateShown = true),
-            onIntent = {}
-        )
+        ClipUpdateDialog(state = ClipState(isUpdateShown = true), onIntent = {})
     }
 }
 
@@ -204,10 +183,7 @@ private fun ClipsOfPreview() {
 private fun FollowAssistantsPreview() {
     NotekeaPreviewThemes {
         ClipDialog(
-            state = ClipState(
-                isOpen = true,
-                url = "https://example.com/sleep"
-            ),
+            state = ClipState(isOpen = true, url = "https://example.com/sleep"),
             buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
             onIntent = {}
         )

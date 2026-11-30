@@ -18,9 +18,7 @@ data class NoteLooks(
     /** The color of the top-level folder [path] is or is in; null at the vault's root and in a folder with no notes. */
     fun colorOf(path: String): Color? = folders
         .indexOf(element = path.substringBefore(delimiter = SEPARATOR))
-        .takeIf {
-            it >= 0
-        }
+        .takeIf { it >= 0 }
         ?.let { GraphPalette.colorAt(index = it) }
 
     /** Whether the note at [path] is in the daily notes' folder; never when they are kept at the vault's root. */

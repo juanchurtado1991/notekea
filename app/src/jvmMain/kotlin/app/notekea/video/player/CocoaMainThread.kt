@@ -21,11 +21,7 @@ internal object CocoaMainThread {
     @Suppress("FunctionName", "ktlint:standard:function-naming")
     private interface Dispatch : Library {
         // The context is a pointer, never used here: 0 is C's NULL on the 64-bit Macs Notekea runs on.
-        fun dispatch_async_f(
-            queue: Pointer,
-            context: Long,
-            work: Work
-        )
+        fun dispatch_async_f(queue: Pointer, context: Long, work: Work)
     }
 
     private fun interface Work : Callback {
@@ -54,11 +50,7 @@ internal object CocoaMainThread {
 
         Native
             .load(SYSTEM, Dispatch::class.java)
-            .dispatch_async_f(
-                queue = mainQueue,
-                context = NO_CONTEXT,
-                work = callback
-            )
+            .dispatch_async_f(queue = mainQueue, context = NO_CONTEXT, work = callback)
 
         done.await()
         // Kept alive until the main thread has run it, whatever the compiler makes of a variable read no more.

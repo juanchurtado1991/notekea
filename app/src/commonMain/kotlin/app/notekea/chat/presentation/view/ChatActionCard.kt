@@ -132,9 +132,7 @@ internal fun ChatActionCard(
             )
         }
 
-        val isTrashing = action.steps.any {
-            it.kind == ActionKind.TRASH
-        }
+        val isTrashing = action.steps.any { it.kind == ActionKind.TRASH }
 
         if (isTrashing) Quiet(resource = Res.string.chat_action_trash_note)
 
@@ -144,12 +142,7 @@ internal fun ChatActionCard(
                 fadeIn(animationSpec = fade).togetherWith(fadeOut(animationSpec = fade))
             }
         ) { status ->
-            CardFooter(
-                status = status,
-                onConfirm = onConfirm,
-                onCancel = onCancel,
-                onUndo = onUndo
-            )
+            CardFooter(status = status, onConfirm = onConfirm, onCancel = onCancel, onUndo = onUndo)
         }
     }
 }
@@ -183,29 +176,34 @@ private fun CardFooter(
                 )
             }
 
-            ActionStatus.RUNNING -> Quiet(resource = Res.string.chat_action_running)
+            ActionStatus.RUNNING -> {
+                Quiet(resource = Res.string.chat_action_running)
+            }
 
-            ActionStatus.DONE -> NotekeaButton(
-                text = replyString(resource = Res.string.chat_action_undo),
-                onClick = onUndo,
-                style = NotekeaButtonStyle.TEXT
-            )
+            ActionStatus.DONE -> {
+                NotekeaButton(
+                    text = replyString(resource = Res.string.chat_action_undo),
+                    onClick = onUndo,
+                    style = NotekeaButtonStyle.TEXT
+                )
+            }
 
-            ActionStatus.UNDONE -> Quiet(resource = Res.string.chat_action_undone)
+            ActionStatus.UNDONE -> {
+                Quiet(resource = Res.string.chat_action_undone)
+            }
 
-            ActionStatus.CANCELLED -> Quiet(resource = Res.string.chat_action_cancelled)
+            ActionStatus.CANCELLED -> {
+                Quiet(resource = Res.string.chat_action_cancelled)
+            }
 
-            else -> Unit
+            else -> {}
         }
     }
 }
 
 /** One step: its icon and verb, what it acts on, and the start of what it writes. */
 @Composable
-private fun StepLine(
-    step: ActionStep,
-    onPlace: ((RelativePath) -> Unit)?
-) {
+private fun StepLine(step: ActionStep, onPlace: ((RelativePath) -> Unit)?) {
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
@@ -315,10 +313,7 @@ private fun targetOf(step: ActionStep): String {
         } + "\n← " + notes
 
         ActionKind.NOTES_FROM_TEXT ->
-            step
-                .folder
-                ?.value
-                .orEmpty()
+            step.folder?.value.orEmpty()
 
         ActionKind.MAKE_CARDS ->
             notes + "\n" + step
@@ -347,17 +342,11 @@ private fun targetOf(step: ActionStep): String {
         ActionKind.CHANGE_LINE -> ""
 
         ActionKind.LINK_NOTES ->
-            notes + ARROW + step
-                .target
-                ?.nameWithoutExtension
-                .orEmpty()
+            notes + ARROW + step.target?.nameWithoutExtension.orEmpty()
 
         ActionKind.RENAME -> (folder ?: notes) + ARROW + step.title.orEmpty()
 
-        ActionKind.MOVE -> (folder ?: notes) + ARROW + step
-            .target
-            ?.value
-            .orEmpty()
+        ActionKind.MOVE -> (folder ?: notes) + ARROW + step.target?.value.orEmpty()
 
         else -> listOfNotNull(folder, notes.ifEmpty { null }, step.panel, step.theme, step.text)
             .joinToString(separator = "\n")

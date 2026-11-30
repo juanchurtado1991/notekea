@@ -27,21 +27,9 @@ import kotlin.time.Clock
  */
 class JGitRepositoryTest : TwoComputers(name = "notekea-sync") {
     private fun sync(vault: File): Outcome<PullResult, SyncError> = runBlocking {
-        git.commitAll(
-            vaultPath = vault.path,
-            message = "change"
-        )
-
-        val pulled = git.pull(
-            vaultPath = vault.path,
-            token = null
-        )
-
-        git.push(
-            vaultPath = vault.path,
-            token = null
-        )
-
+        git.commitAll(vaultPath = vault.path, message = "change")
+        val pulled = git.pull(vaultPath = vault.path, token = null)
+        git.push(vaultPath = vault.path, token = null)
         pulled
     }
 
@@ -50,16 +38,9 @@ class JGitRepositoryTest : TwoComputers(name = "notekea-sync") {
     @Test
     fun `a repository that takes no pushes still connects when there is nothing to push`() =
         runBlocking {
-            laptop.write(
-                path = "Home.md",
-                text = "# Home"
-            )
+            laptop.write(path = "Home.md", text = "# Home")
 
-            git.connect(
-                vaultPath = laptop.path,
-                remoteUrl = url,
-                token = null
-            )
+            git.connect(vaultPath = laptop.path, remoteUrl = url, token = null)
 
             val daemon = Daemon(InetSocketAddress(InetAddress.getLoopbackAddress(), 0))
 
@@ -90,29 +71,15 @@ class JGitRepositoryTest : TwoComputers(name = "notekea-sync") {
     @Test
     fun `an empty folder connected to a repository gets all of its notes and folders`() =
         runBlocking {
-            laptop.write(
-                path = "Recipes/Arepas.md",
-                text = "# Arepas"
-            )
+            laptop.write(path = "Recipes/Arepas.md", text = "# Arepas")
 
-            laptop.write(
-                path = "Home.md",
-                text = "# Home"
-            )
+            laptop.write(path = "Home.md", text = "# Home")
 
-            git.connect(
-                vaultPath = laptop.path,
-                remoteUrl = url,
-                token = null
-            )
+            git.connect(vaultPath = laptop.path, remoteUrl = url, token = null)
 
             val imported = File(root, "Imported").apply { mkdirs() }
 
-            val connected = git.connect(
-                vaultPath = imported.path,
-                remoteUrl = url,
-                token = null
-            )
+            val connected = git.connect(vaultPath = imported.path, remoteUrl = url, token = null)
 
             assertEquals(
                 expected = listOf<Any?>(true, "# Arepas", "# Home", 0),
@@ -127,34 +94,16 @@ class JGitRepositoryTest : TwoComputers(name = "notekea-sync") {
 
     @Test
     fun `a vault connected to an empty remote reaches a second vault, and an edit comes back on pull`() {
-        laptop.write(
-            path = "Ideas/Plan.md",
-            text = "# Plan\n"
-        )
+        laptop.write(path = "Ideas/Plan.md", text = "# Plan\n")
 
-        laptop.write(
-            path = "Plan.md.notekea-tmp",
-            text = "half a save"
-        )
+        laptop.write(path = "Plan.md.notekea-tmp", text = "half a save")
 
         runBlocking {
-            git.connect(
-                vaultPath = laptop.path,
-                remoteUrl = url,
-                token = null
-            )
-
-            git.connect(
-                vaultPath = desktop.path,
-                remoteUrl = url,
-                token = null
-            )
+            git.connect(vaultPath = laptop.path, remoteUrl = url, token = null)
+            git.connect(vaultPath = desktop.path, remoteUrl = url, token = null)
         }
 
-        laptop.write(
-            path = "Ideas/Plan.md",
-            text = "# Plan\n\nBuy seeds.\n"
-        )
+        laptop.write(path = "Ideas/Plan.md", text = "# Plan\n\nBuy seeds.\n")
 
         sync(vault = laptop)
         val pulled = sync(vault = desktop) as Outcome.Success
@@ -172,41 +121,20 @@ class JGitRepositoryTest : TwoComputers(name = "notekea-sync") {
 
     @Test
     fun `a note changed on both sides keeps the remote's version and ours beside it, and each choice settles it`() {
-        laptop.write(
-            path = "Plan.md",
-            text = "first\n"
-        )
+        laptop.write(path = "Plan.md", text = "first\n")
 
         runBlocking {
-            git.connect(
-                vaultPath = laptop.path,
-                remoteUrl = url,
-                token = null
-            )
-
-            git.connect(
-                vaultPath = desktop.path,
-                remoteUrl = url,
-                token = null
-            )
+            git.connect(vaultPath = laptop.path, remoteUrl = url, token = null)
+            git.connect(vaultPath = desktop.path, remoteUrl = url, token = null)
         }
 
-        laptop.write(
-            path = "Plan.md",
-            text = "laptop\n"
-        )
+        laptop.write(path = "Plan.md", text = "laptop\n")
 
-        laptop.write(
-            path = "Other.md",
-            text = "only on the laptop\n"
-        )
+        laptop.write(path = "Other.md", text = "only on the laptop\n")
 
         sync(vault = laptop)
 
-        desktop.write(
-            path = "Plan.md",
-            text = "desktop\n"
-        )
+        desktop.write(path = "Plan.md", text = "desktop\n")
 
         val pulled = sync(vault = desktop) as Outcome.Success
         val conflicts = runBlocking { git.conflicts(vaultPath = desktop.path) }
@@ -241,33 +169,15 @@ class JGitRepositoryTest : TwoComputers(name = "notekea-sync") {
 
     @Test
     fun `keep mine puts our version in the note, keep theirs drops it`() {
-        desktop.write(
-            path = "A.md",
-            text = "theirs\n"
-        )
+        desktop.write(path = "A.md", text = "theirs\n")
 
-        desktop.write(
-            path = "A (conflict).md",
-            text = "mine\n"
-        )
+        desktop.write(path = "A (conflict).md", text = "mine\n")
 
-        desktop.write(
-            path = "B.md",
-            text = "theirs\n"
-        )
+        desktop.write(path = "B.md", text = "theirs\n")
 
-        desktop.write(
-            path = "B (conflict).md",
-            text = "mine\n"
-        )
+        desktop.write(path = "B (conflict).md", text = "mine\n")
 
-        runBlocking {
-            git.connect(
-                vaultPath = desktop.path,
-                remoteUrl = url,
-                token = null
-            )
-        }
+        runBlocking { git.connect(vaultPath = desktop.path, remoteUrl = url, token = null) }
 
         runBlocking {
             git.resolve(desktop.path, RelativePath(value = "A.md"), ConflictChoice.MINE)
@@ -284,37 +194,17 @@ class JGitRepositoryTest : TwoComputers(name = "notekea-sync") {
 
     @Test
     fun `changes not pushed are counted, and none once they are`() {
-        laptop.write(
-            path = "Plan.md",
-            text = "first\n"
-        )
+        laptop.write(path = "Plan.md", text = "first\n")
 
-        runBlocking {
-            git.connect(
-                vaultPath = laptop.path,
-                remoteUrl = url,
-                token = null
-            )
-        }
+        runBlocking { git.connect(vaultPath = laptop.path, remoteUrl = url, token = null) }
 
-        laptop.write(
-            path = "Plan.md",
-            text = "second\n"
-        )
+        laptop.write(path = "Plan.md", text = "second\n")
 
-        laptop.write(
-            path = "New.md",
-            text = "new\n"
-        )
+        laptop.write(path = "New.md", text = "new\n")
 
         val before = runBlocking { git.pendingChanges(vaultPath = laptop.path) }
 
-        runBlocking {
-            git.commitAll(
-                vaultPath = laptop.path,
-                message = "edit"
-            )
-        }
+        runBlocking { git.commitAll(vaultPath = laptop.path, message = "edit") }
 
         val committed = runBlocking { git.pendingChanges(vaultPath = laptop.path) }
         sync(vault = laptop)
@@ -341,10 +231,7 @@ class JGitRepositoryTest : TwoComputers(name = "notekea-sync") {
             .use { clone ->
                 File(other, "Old.md").writeText("old\n")
 
-                clone
-                    .add()
-                    .addFilepattern(".")
-                    .call()
+                clone.add().addFilepattern(".").call()
 
                 clone
                     .commit()
@@ -359,18 +246,9 @@ class JGitRepositoryTest : TwoComputers(name = "notekea-sync") {
                     .call()
             }
 
-        laptop.write(
-            path = "New.md",
-            text = "new\n"
-        )
+        laptop.write(path = "New.md", text = "new\n")
 
-        runBlocking {
-            git.connect(
-                vaultPath = laptop.path,
-                remoteUrl = url,
-                token = null
-            )
-        }
+        runBlocking { git.connect(vaultPath = laptop.path, remoteUrl = url, token = null) }
 
         val branch = Git.open(laptop).use { it.repository.branch }
 
@@ -396,18 +274,9 @@ class JGitRepositoryTest : TwoComputers(name = "notekea-sync") {
     // with CRLF line ends. A vault keeps its notes' bytes as they were written.
     @Test
     fun `a note keeps its line ends on a computer whose Git converts them`() {
-        laptop.write(
-            path = "Ideas/Plan.md",
-            text = "# Plan\n\nBuy seeds.\n"
-        )
+        laptop.write(path = "Ideas/Plan.md", text = "# Plan\n\nBuy seeds.\n")
 
-        runBlocking {
-            git.connect(
-                vaultPath = laptop.path,
-                remoteUrl = url,
-                token = null
-            )
-        }
+        runBlocking { git.connect(vaultPath = laptop.path, remoteUrl = url, token = null) }
 
         Git
             .init()
@@ -415,24 +284,11 @@ class JGitRepositoryTest : TwoComputers(name = "notekea-sync") {
             .setInitialBranch("main")
             .call()
             .use {
-                it
-                    .repository
-                    .config
-                    .setString("core", null, "autocrlf", "true")
-
-                it
-                    .repository
-                    .config
-                    .save()
+                it.repository.config.setString("core", null, "autocrlf", "true")
+                it.repository.config.save()
             }
 
-        runBlocking {
-            git.connect(
-                vaultPath = desktop.path,
-                remoteUrl = url,
-                token = null
-            )
-        }
+        runBlocking { git.connect(vaultPath = desktop.path, remoteUrl = url, token = null) }
 
         assertEquals(
             expected = "# Plan\n\nBuy seeds.\n",

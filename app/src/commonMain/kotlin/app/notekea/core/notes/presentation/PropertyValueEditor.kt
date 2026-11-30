@@ -56,34 +56,42 @@ fun PropertyValueEditor(
     itemFieldWidth: Dp = ITEM_FIELD_WIDTH_DP.dp
 ) {
     when (val value = property.value) {
-        is PropertyValue.Text -> NotekeaPropertyField(
-            value = value.text,
-            onCommit = { change(PropertyValue.Text(text = it)) },
-            placeholder = stringResource(resource = Res.string.properties_empty)
-        )
+        is PropertyValue.Text -> {
+            NotekeaPropertyField(
+                value = value.text,
+                onCommit = { change(PropertyValue.Text(text = it)) },
+                placeholder = stringResource(resource = Res.string.properties_empty)
+            )
+        }
 
-        is PropertyValue.Number -> NotekeaPropertyField(
-            value = value.text,
-            onCommit = { change(PropertyValue.Number(text = it)) },
-            isValid = { NUMBER.matches(input = it) }
-        )
+        is PropertyValue.Number -> {
+            NotekeaPropertyField(
+                value = value.text,
+                onCommit = { change(PropertyValue.Number(text = it)) },
+                isValid = { NUMBER.matches(input = it) }
+            )
+        }
 
-        is PropertyValue.Checkbox -> NotekeaCheckbox(
-            checked = value.isChecked,
-            onClick = { change(PropertyValue.Checkbox(isChecked = !value.isChecked)) },
-            label = property.key,
-            modifier = Modifier.padding(start = NotekeaDimensions.SpacingXs)
-        )
+        is PropertyValue.Checkbox -> {
+            NotekeaCheckbox(
+                checked = value.isChecked,
+                onClick = { change(PropertyValue.Checkbox(isChecked = !value.isChecked)) },
+                label = property.key,
+                modifier = Modifier.padding(start = NotekeaDimensions.SpacingXs)
+            )
+        }
 
-        is PropertyValue.Date -> DateEditor(
-            value = value,
-            today = today,
-            change = change
-        )
+        is PropertyValue.Date -> {
+            DateEditor(value = value, today = today, change = change)
+        }
 
-        is PropertyValue.Items -> ItemsEditor(property, value.items, itemFieldWidth, change)
+        is PropertyValue.Items -> {
+            ItemsEditor(property, value.items, itemFieldWidth, change)
+        }
 
-        is PropertyValue.Other -> OtherValue(source = value.source)
+        is PropertyValue.Other -> {
+            OtherValue(source = value.source)
+        }
     }
 }
 
@@ -112,10 +120,7 @@ private fun DateEditor(
         displayText = readableDate(date = value.date),
         today = today,
         isValid = {
-            format.parseDate(
-                text = it,
-                pattern = MomentFormat.ISO_DATE
-            ) != null
+            format.parseDate(text = it, pattern = MomentFormat.ISO_DATE) != null
         }
     )
 }

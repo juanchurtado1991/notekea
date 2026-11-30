@@ -114,10 +114,7 @@ class LlamaTextEmbedderRealModelTest {
             Logger.setLogWriters(platformLogWriter())
         }
 
-        assertEquals(
-            expected = emptyList(),
-            actual = errors
-        )
+        assertEquals(expected = emptyList(), actual = errors)
     }
 
     @Test
@@ -169,10 +166,7 @@ class LlamaTextEmbedderRealModelTest {
             while (embedder.isLoaded) delay(timeMillis = POLL_MILLIS)
         }
 
-        assertEquals(
-            expected = false,
-            actual = embedder.isLoaded
-        )
+        assertEquals(expected = false, actual = embedder.isLoaded)
     }
 
     @Test
@@ -245,19 +239,12 @@ class LlamaTextEmbedderRealModelTest {
     private fun embedder(
         modelPath: String = this.modelPath,
         idleMillis: Long = DEFAULT_IDLE_MILLIS
-    ) = LlamaTextEmbedder(
-        modelPath = modelPath,
-        nativeFolder = natives,
-        idleMillis = idleMillis
-    )
+    ) = LlamaTextEmbedder(modelPath = modelPath, nativeFolder = natives, idleMillis = idleMillis)
 
     private fun dot(
         first: FloatArray,
         second: FloatArray
-    ): Float = first
-        .indices
-        .sumOf { (first[it] * second[it]).toDouble() }
-        .toFloat()
+    ): Float = first.indices.sumOf { (first[it] * second[it]).toDouble() }.toFloat()
 
     private companion object {
         const val MODEL_PROPERTY = "notekea.embedding.model"

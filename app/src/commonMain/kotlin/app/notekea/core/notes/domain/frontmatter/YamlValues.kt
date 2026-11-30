@@ -56,10 +56,7 @@ internal object YamlValues {
                 char == COMMENT_MARK.first() &&
                     index > 0 &&
                     text[index - 1].isWhitespace() ->
-                    return text.substring(
-                        startIndex = 0,
-                        endIndex = index
-                    ).trim()
+                    return text.substring(startIndex = 0, endIndex = index).trim()
             }
 
             index++
@@ -72,19 +69,9 @@ internal object YamlValues {
      * Whether [index] of [text] is a quote that opens a quoted value: at the value's start, or an inline list item's.
      * The apostrophe in "Don't" is text, and opening a quote there kept the comment after it (bug hunt S7).
      */
-    private fun opensQuote(
-        text: String,
-        index: Int
-    ): Boolean {
+    private fun opensQuote(text: String, index: Int): Boolean {
         if (text[index] !in QUOTES) return false
-
-        val before = text
-            .substring(
-                startIndex = 0,
-                endIndex = index
-            )
-            .trimEnd()
-
+        val before = text.substring(startIndex = 0, endIndex = index).trimEnd()
         return before.isEmpty() || before.last() in ITEM_STARTS
     }
 
@@ -146,23 +133,27 @@ internal object YamlValues {
 
             when {
                 quote == null && char == ITEM_SEPARATOR -> {
-                    items += text.substring(
-                        startIndex = itemStart,
-                        endIndex = index
-                    )
-
+                    items += text.substring(startIndex = itemStart, endIndex = index)
                     itemStart = index + 1
                 }
 
-                quote == null -> if (opensQuote) quote = char
+                quote == null -> {
+                    if (opensQuote) quote = char
+                }
 
-                quote == QUOTE && char == ESCAPE -> index++
+                quote == QUOTE && char == ESCAPE -> {
+                    index++
+                }
 
                 char == quote &&
                     text.getOrNull(index = index + 1) == APOSTROPHE &&
-                    quote == APOSTROPHE -> index++
+                    quote == APOSTROPHE -> {
+                    index++
+                }
 
-                char == quote -> quote = null
+                char == quote -> {
+                    quote = null
+                }
             }
 
             index++
@@ -180,10 +171,7 @@ internal object YamlValues {
     ): Boolean = (start until end).all { text[it].isWhitespace() }
 
     /** [text] as an item of an inline list, where a comma that is not in quotes would split it in two. */
-    fun writtenInline(
-        text: String,
-        quote: Char? = null
-    ): String = written(
+    fun writtenInline(text: String, quote: Char? = null): String = written(
         text = text,
         quote = quote ?: QUOTE.takeIf {
             ITEM_SEPARATOR in text
@@ -194,10 +182,7 @@ internal object YamlValues {
      * [text] as YAML writes it: as it is when that reads back the same text, otherwise quoted. [quote] keeps the
      * quotes a property already had (`'` or `"`), even where none are needed.
      */
-    fun written(
-        text: String,
-        quote: Char? = null
-    ): String {
+    fun written(text: String, quote: Char? = null): String {
         if (quote == null && !needsQuotes(text = text)) return text
 
         val fitsApostrophes = quote == APOSTROPHE && !YamlEscapes.needsEscapes(text = text)

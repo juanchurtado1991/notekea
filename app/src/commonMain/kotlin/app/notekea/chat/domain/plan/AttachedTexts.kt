@@ -12,15 +12,8 @@ import app.notekea.core.notes.domain.WebSourcesFolder
  */
 internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
     /** [note]'s text and, under a heading each, the text of the documents among [notes] it attaches. */
-    suspend fun of(
-        vaultPath: String,
-        note: NoteEntry,
-        notes: Collection<NoteEntry>
-    ): ReadNote {
-        val whole = textOf(
-            vaultPath = vaultPath,
-            note = note
-        )
+    suspend fun of(vaultPath: String, note: NoteEntry, notes: Collection<NoteEntry>): ReadNote {
+        val whole = textOf(vaultPath = vaultPath, note = note)
 
         // A clipped page is read from the page's own text: the notes a model wrote about it above are no source
         // to answer or write from either (code review, 2026-11-14).
@@ -37,20 +30,10 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
         }.distinct()
 
         val read = documents.map {
-            it.file.path.name to textOf(
-                vaultPath = vaultPath,
-                note = it
-            )
+            it.file.path.name to textOf(vaultPath = vaultPath, note = it)
         }
 
-        val known = documents
-            .mapTo(destination = HashSet()) {
-                it
-                    .file
-                    .path
-                    .name
-                    .lowercase()
-            }
+        val known = documents.mapTo(destination = HashSet()) { it.file.path.name.lowercase() }
 
         // A document attached that is not in the vault, or one with no text in it. A link to a note whose name has
         // a dot ("Dr. Who") and a picture are no documents, and are not said to be unread ones.
@@ -64,17 +47,11 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
         val attached = read.filter { it.second.isNotBlank() }
 
         // A note of embeds alone says nothing itself: with none of them read, it holds no text to work from.
-        val own = body.takeIf {
-            EMBED.replace(
-                input = it,
-                replacement = ""
-            ).isNotBlank()
-        }.orEmpty()
+        val own = body.takeIf { EMBED.replace(input = it, replacement = "").isNotBlank() }.orEmpty()
 
-        val text = own.trim() + attached
-            .joinToString(separator = "") { (name, text) ->
-                "\n\n## Attached document: $name\n\n${text.trim()}"
-            }
+        val text = own.trim() + attached.joinToString(separator = "") { (name, text) ->
+            "\n\n## Attached document: $name\n\n${text.trim()}"
+        }
 
         return ReadNote(
             text = text.trim(),
@@ -83,14 +60,8 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
         )
     }
 
-    private suspend fun textOf(
-        vaultPath: String,
-        note: NoteEntry
-    ): String = noteTextCache
-        .textsOf(
-            vaultPath = vaultPath,
-            notes = listOf(note)
-        )[note.file.path]
+    private suspend fun textOf(vaultPath: String, note: NoteEntry): String = noteTextCache
+        .textsOf(vaultPath = vaultPath, notes = listOf(note))[note.file.path]
         ?.body
         .orEmpty()
 
@@ -101,12 +72,7 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
         }
 
         val inline = INLINE.findAll(input = body).map {
-            it
-                .groupValues[1]
-                .replace(
-                    oldValue = "%20",
-                    newValue = " "
-                )
+            it.groupValues[1].replace(oldValue = "%20", newValue = " ")
         }
 
         return (wiki + inline)
@@ -134,10 +100,7 @@ internal class AttachedTexts(private val noteTextCache: NoteTextCache) {
         }
     }
 
-    private fun isNamed(
-        note: NoteEntry,
-        target: String
-    ): Boolean {
+    private fun isNamed(note: NoteEntry, target: String): Boolean {
         val path = note.file.path
         if (DocumentFormat.of(path = path) == null) return false
 

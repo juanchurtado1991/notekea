@@ -10,10 +10,7 @@ import kotlin.test.assertTrue
 class InstallModelUseCaseTest {
     private val storage = FakeModelStorage()
     private val downloader = FakeModelDownloader(storage = storage)
-    private val install = InstallModelUseCase(
-        storage = storage,
-        downloader = downloader
-    )
+    private val install = InstallModelUseCase(storage = storage, downloader = downloader)
 
     @Test
     fun `the reranker and the model download in turn, counted as one total, and both are installed`() =
@@ -33,9 +30,7 @@ class InstallModelUseCaseTest {
             )
 
             assertTrue(
-                actual = done.all {
-                    it.second == 240L
-                }
+                actual = done.all { it.second == 240L }
             )
 
             assertEquals(
@@ -53,10 +48,7 @@ class InstallModelUseCaseTest {
     fun `a second model skips the installed reranker`() = runTest {
         storage.installed += ModelCatalogs.reranker.fileName
 
-        install(
-            model = ModelCatalogs.small,
-            reranker = ModelCatalogs.reranker
-        ).toList()
+        install(model = ModelCatalogs.small, reranker = ModelCatalogs.reranker).toList()
 
         assertEquals(
             expected = listOf("small.gguf" to 0L),
@@ -80,10 +72,7 @@ class InstallModelUseCaseTest {
         )
 
         assertEquals(
-            expected = InstallProgress.Downloading(
-                doneBytes = 60,
-                totalBytes = 100
-            ),
+            expected = InstallProgress.Downloading(doneBytes = 60, totalBytes = 100),
             actual = progress.first()
         )
     }
@@ -98,10 +87,7 @@ class InstallModelUseCaseTest {
             reranker = ModelCatalogs.reranker
         ).toList()
 
-        assertEquals(
-            expected = emptyList(),
-            actual = downloader.calls
-        )
+        assertEquals(expected = emptyList(), actual = downloader.calls)
 
         assertEquals(
             expected = InstallProgress.Installed,
@@ -127,10 +113,7 @@ class InstallModelUseCaseTest {
             actual = progress
         )
 
-        assertEquals(
-            expected = emptyList(),
-            actual = downloader.calls
-        )
+        assertEquals(expected = emptyList(), actual = downloader.calls)
     }
 
     @Test
@@ -176,10 +159,7 @@ class InstallModelUseCaseTest {
             actual = progress.takeLast(n = 2)
         )
 
-        assertEquals(
-            expected = setOf("reranker.gguf"),
-            actual = storage.installed
-        )
+        assertEquals(expected = setOf("reranker.gguf"), actual = storage.installed)
     }
 
     @Test
@@ -195,10 +175,7 @@ class InstallModelUseCaseTest {
             ).toList()
 
             assertEquals(
-                expected = InstallProgress.Downloading(
-                    doneBytes = 100,
-                    totalBytes = 140
-                ),
+                expected = InstallProgress.Downloading(doneBytes = 100, totalBytes = 140),
                 actual = progress.first()
             )
 

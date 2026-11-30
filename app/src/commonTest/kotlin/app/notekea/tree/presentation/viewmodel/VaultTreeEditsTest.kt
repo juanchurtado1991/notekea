@@ -127,17 +127,9 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
             val slowDisk = CompletableDeferred<Unit>()
             contents.readGate = slowDisk
 
-            rename(
-                viewModel = viewModel,
-                from = WELCOME,
-                to = "Start here"
-            )
+            rename(viewModel = viewModel, from = WELCOME, to = "Start here")
 
-            rename(
-                viewModel = viewModel,
-                from = ROADMAP,
-                to = "Plan"
-            )
+            rename(viewModel = viewModel, from = ROADMAP, to = "Plan")
 
             val renamed = operations.moves.map { it.second }
             slowDisk.complete(value = Unit)
@@ -163,17 +155,9 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         val slowDisk = CompletableDeferred<Unit>()
         contents.readGate = slowDisk
 
-        rename(
-            viewModel = viewModel,
-            from = WELCOME,
-            to = "Start here"
-        )
+        rename(viewModel = viewModel, from = WELCOME, to = "Start here")
 
-        rename(
-            viewModel = viewModel,
-            from = ROADMAP,
-            to = "Plan"
-        )
+        rename(viewModel = viewModel, from = ROADMAP, to = "Plan")
 
         slowDisk.complete(value = Unit)
         advanceUntilIdle()
@@ -190,11 +174,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         val viewModel = startedViewModel()
         val effects = effectsOf(viewModel = viewModel)
 
-        rename(
-            viewModel = viewModel,
-            from = WELCOME,
-            to = "Start here"
-        )
+        rename(viewModel = viewModel, from = WELCOME, to = "Start here")
 
         advanceUntilIdle()
         runCurrent()
@@ -235,31 +215,17 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
             contents.texts[path(ROADMAP)] = "Begin with [[Welcome]]."
             val viewModel = startedViewModel()
 
-            rename(
-                viewModel = viewModel,
-                from = WELCOME,
-                to = "Start here"
-            )
+            rename(viewModel = viewModel, from = WELCOME, to = "Start here")
 
             val first = viewModel.state.value.notice
 
-            rename(
-                viewModel = viewModel,
-                from = "Start here.md",
-                to = "Begin"
-            )
+            rename(viewModel = viewModel, from = "Start here.md", to = "Begin")
 
             assertEquals(
                 expected = Triple(
-                    TreeNotice.LinksUpdated(
-                        notes = listOf("Roadmap"),
-                        skippedCount = 0
-                    ),
+                    TreeNotice.LinksUpdated(notes = listOf("Roadmap"), skippedCount = 0),
                     "Begin with [[Begin]].",
-                    TreeNotice.LinksUpdated(
-                        notes = listOf("Roadmap"),
-                        skippedCount = 0
-                    )
+                    TreeNotice.LinksUpdated(notes = listOf("Roadmap"), skippedCount = 0)
                 ),
                 actual = Triple(
                     first,
@@ -298,10 +264,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
 
         assertEquals(
             expected = listOf<VaultTreeEffect>(
-                VaultTreeEffect.EntryRenamed(
-                    from = path(WELCOME),
-                    to = path("Start here.md")
-                )
+                VaultTreeEffect.EntryRenamed(from = path(WELCOME), to = path("Start here.md"))
             ),
             actual = effects
         )
@@ -401,10 +364,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
         viewModel.onIntent(intent = VaultTreeIntent.OnDeleteConfirm)
         advanceUntilIdle()
 
-        assertEquals(
-            expected = emptyList(),
-            actual = trash.trashed
-        )
+        assertEquals(expected = emptyList(), actual = trash.trashed)
 
         assertEquals(
             expected = TrashLocation.VAULT_TRASH_FOLDER,

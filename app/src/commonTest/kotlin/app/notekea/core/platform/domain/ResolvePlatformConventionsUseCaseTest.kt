@@ -12,39 +12,21 @@ class ResolvePlatformConventionsUseCaseTest {
             environmentVariables = mapOf(XDG_DATA_HOME_VARIABLE to "/data/ana/")
         )
 
-        assertEquals(
-            expected = "/data/ana/notekea",
-            actual = conventions.appDataDirectory
-        )
+        assertEquals(expected = "/data/ana/notekea", actual = conventions.appDataDirectory)
     }
 
     @Test
     fun `linux uses ctrl, ctrl+o, ctrl+q, f2, delete and cancel first with the default data home`() {
-        val conventions = resolve(
-            operatingSystemName = LINUX_NAME,
-            userHome = LINUX_HOME
-        )
+        val conventions = resolve(operatingSystemName = LINUX_NAME, userHome = LINUX_HOME)
 
         assertEquals(
             expected = expectedConventions(
                 operatingSystem = OperatingSystem.LINUX,
                 primary = ShortcutModifier.CONTROL,
-                quit = Shortcut(
-                    key = ShortcutKey.Q,
-                    modifiers = setOf(ShortcutModifier.CONTROL)
-                ),
-                rename = Shortcut(
-                    key = ShortcutKey.F2,
-                    modifiers = emptySet()
-                ),
-                open = Shortcut(
-                    key = ShortcutKey.ENTER,
-                    modifiers = emptySet()
-                ),
-                delete = Shortcut(
-                    key = ShortcutKey.DELETE,
-                    modifiers = emptySet()
-                ),
+                quit = Shortcut(key = ShortcutKey.Q, modifiers = setOf(ShortcutModifier.CONTROL)),
+                rename = Shortcut(key = ShortcutKey.F2, modifiers = emptySet()),
+                open = Shortcut(key = ShortcutKey.ENTER, modifiers = emptySet()),
+                delete = Shortcut(key = ShortcutKey.DELETE, modifiers = emptySet()),
                 buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
                 appDataDirectory = "/home/ana/.local/share/notekea",
                 homeDirectory = LINUX_HOME
@@ -69,23 +51,14 @@ class ResolvePlatformConventionsUseCaseTest {
 
     @Test
     fun `macos uses cmd, cmd+o, cmd+q, enter, cmd+backspace, cancel first and application support`() {
-        val conventions = resolve(
-            operatingSystemName = MACOS_NAME,
-            userHome = MACOS_HOME
-        )
+        val conventions = resolve(operatingSystemName = MACOS_NAME, userHome = MACOS_HOME)
 
         assertEquals(
             expected = expectedConventions(
                 operatingSystem = OperatingSystem.MACOS,
                 primary = ShortcutModifier.COMMAND,
-                quit = Shortcut(
-                    key = ShortcutKey.Q,
-                    modifiers = setOf(ShortcutModifier.COMMAND)
-                ),
-                rename = Shortcut(
-                    key = ShortcutKey.ENTER,
-                    modifiers = emptySet()
-                ),
+                quit = Shortcut(key = ShortcutKey.Q, modifiers = setOf(ShortcutModifier.COMMAND)),
+                rename = Shortcut(key = ShortcutKey.ENTER, modifiers = emptySet()),
                 open = Shortcut(
                     key = ShortcutKey.DOWN,
                     modifiers = setOf(ShortcutModifier.COMMAND)
@@ -112,12 +85,7 @@ class ResolvePlatformConventionsUseCaseTest {
             LINUX_NAME,
             "FreeBSD",
             "SomethingNew"
-        ).map {
-            resolve(
-                operatingSystemName = it,
-                userHome = LINUX_HOME
-            ).operatingSystem
-        }
+        ).map { resolve(operatingSystemName = it, userHome = LINUX_HOME).operatingSystem }
 
         assertEquals(
             expected = listOf(
@@ -135,10 +103,7 @@ class ResolvePlatformConventionsUseCaseTest {
 
     @Test
     fun `windows falls back to the roaming folder when APPDATA is missing`() {
-        val conventions = resolve(
-            operatingSystemName = WINDOWS_NAME,
-            userHome = WINDOWS_HOME
-        )
+        val conventions = resolve(operatingSystemName = WINDOWS_NAME, userHome = WINDOWS_HOME)
 
         assertEquals(
             expected = "C:\\Users\\ana\\AppData\\Roaming\\Notekea",
@@ -158,22 +123,10 @@ class ResolvePlatformConventionsUseCaseTest {
             expected = expectedConventions(
                 operatingSystem = OperatingSystem.WINDOWS,
                 primary = ShortcutModifier.CONTROL,
-                quit = Shortcut(
-                    key = ShortcutKey.F4,
-                    modifiers = setOf(ShortcutModifier.ALT)
-                ),
-                rename = Shortcut(
-                    key = ShortcutKey.F2,
-                    modifiers = emptySet()
-                ),
-                open = Shortcut(
-                    key = ShortcutKey.ENTER,
-                    modifiers = emptySet()
-                ),
-                delete = Shortcut(
-                    key = ShortcutKey.DELETE,
-                    modifiers = emptySet()
-                ),
+                quit = Shortcut(key = ShortcutKey.F4, modifiers = setOf(ShortcutModifier.ALT)),
+                rename = Shortcut(key = ShortcutKey.F2, modifiers = emptySet()),
+                open = Shortcut(key = ShortcutKey.ENTER, modifiers = emptySet()),
+                delete = Shortcut(key = ShortcutKey.DELETE, modifiers = emptySet()),
                 buttonOrder = DialogButtonOrder.PRIMARY_THEN_CANCEL,
                 appDataDirectory = "D:\\Profiles\\ana\\Roaming\\Notekea",
                 homeDirectory = WINDOWS_HOME
@@ -228,10 +181,7 @@ class ResolvePlatformConventionsUseCaseTest {
         ),
         closeTabShortcut = primary.with(ShortcutKey.W),
         closeWindowShortcut = primary.withShift(ShortcutKey.W),
-        nextTabShortcut = Shortcut(
-            key = ShortcutKey.TAB,
-            modifiers = CONTROL
-        ),
+        nextTabShortcut = Shortcut(key = ShortcutKey.TAB, modifiers = CONTROL),
         previousTabShortcut = Shortcut(
             key = ShortcutKey.TAB,
             modifiers = CONTROL + ShortcutModifier.SHIFT
@@ -243,13 +193,8 @@ class ResolvePlatformConventionsUseCaseTest {
         dialogButtonOrder = buttonOrder,
         appDataDirectory = appDataDirectory,
         homeDirectory = homeDirectory,
-        alternateDeleteShortcut = Shortcut(
-            key = ShortcutKey.BACKSPACE,
-            modifiers = emptySet()
-        )
-            .takeIf {
-                operatingSystem == OperatingSystem.MACOS
-            }
+        alternateDeleteShortcut = Shortcut(key = ShortcutKey.BACKSPACE, modifiers = emptySet())
+            .takeIf { operatingSystem == OperatingSystem.MACOS }
     )
 
     private fun ShortcutModifier.with(key: ShortcutKey) = Shortcut(

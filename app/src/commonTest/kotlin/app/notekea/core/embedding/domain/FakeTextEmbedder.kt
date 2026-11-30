@@ -37,10 +37,7 @@ class FakeTextEmbedder(
 
             if (words.size > maxTokens) {
                 return Outcome.Failure(
-                    error = EmbeddingError.TextTooLong(
-                        index = index,
-                        tokens = words.size
-                    )
+                    error = EmbeddingError.TextTooLong(index = index, tokens = words.size)
                 )
             }
 
@@ -56,9 +53,7 @@ class FakeTextEmbedder(
 
         words.forEach { vector[(it.hashCode() and Int.MAX_VALUE) % DIMENSIONS] += 1f }
 
-        val length = sqrt(vector.sumOf { (it * it).toDouble() }).toFloat().takeIf {
-            it > 0f
-        } ?: 1f
+        val length = sqrt(vector.sumOf { (it * it).toDouble() }).toFloat().takeIf { it > 0f } ?: 1f
 
         return FloatArray(size = DIMENSIONS) {
             vector[it] / length

@@ -44,10 +44,7 @@ internal object SmokeRunReport {
     val idleSeconds: Long get() = System.getProperty(IDLE_SECONDS)?.toLongOrNull() ?: 0L
 
     /** Samples the memory now, as [moment] of [run]. */
-    fun sample(
-        run: String,
-        moment: String
-    ) {
+    fun sample(run: String, moment: String) {
         val seconds = (System.nanoTime() - lastSample) / NANOS_PER_SECOND
         val folder = folder ?: return
         folder.mkdirs()

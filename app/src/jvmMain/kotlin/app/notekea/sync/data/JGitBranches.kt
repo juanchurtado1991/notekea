@@ -20,9 +20,7 @@ internal object JGitBranches {
             .refDatabase
             .getRefsByPrefix(REMOTE_PREFIX)
             .map { it.name.removePrefix(prefix = REMOTE_PREFIX) }
-            .filter {
-                it != Constants.HEAD
-            }
+            .filter { it != Constants.HEAD }
 
         if (remote.isEmpty() || local in remote) return
 
@@ -33,7 +31,6 @@ internal object JGitBranches {
         if (repository.resolve(Constants.HEAD) == null) {
             // Nothing committed yet: the branch only has a name, which follows the remote's.
             repository.updateRef(Constants.HEAD).link("${Constants.R_HEADS}$chosen")
-
             return
         }
 

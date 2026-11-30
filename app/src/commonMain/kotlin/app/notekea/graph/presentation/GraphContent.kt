@@ -94,11 +94,7 @@ fun GraphContent(
             }
             .focusable()
     ) {
-        GraphToolbar(
-            state = state,
-            platformConventions = platformConventions,
-            onIntent = onIntent
-        )
+        GraphToolbar(state = state, platformConventions = platformConventions, onIntent = onIntent)
 
         MapArea(
             state = state,
@@ -106,20 +102,13 @@ fun GraphContent(
             modifier = Modifier.weight(weight = 1f).fillMaxWidth()
         )
 
-        Footer(
-            state = state,
-            onIntent = onIntent
-        )
+        Footer(state = state, onIntent = onIntent)
     }
 }
 
 /** The map, with what the tab has to say over it, and the search. */
 @Composable
-private fun MapArea(
-    state: GraphState,
-    onIntent: (GraphIntent) -> Unit,
-    modifier: Modifier
-) {
+private fun MapArea(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier: Modifier) {
     Box(modifier = modifier) {
         GraphCanvas(
             state = state,
@@ -155,10 +144,7 @@ private fun MapArea(
 }
 
 @Composable
-private fun NoNote(
-    onIntent: (GraphIntent) -> Unit,
-    modifier: Modifier
-) {
+private fun NoNote(onIntent: (GraphIntent) -> Unit, modifier: Modifier) {
     EmptyState(
         title = stringResource(resource = Res.string.graph_no_note_title),
         message = stringResource(resource = Res.string.graph_no_note_message),
@@ -172,14 +158,9 @@ private fun NoNote(
     )
 }
 
-private fun onKey(
-    key: Key,
-    isSearching: Boolean,
-    onIntent: (GraphIntent) -> Unit
-): Boolean {
+private fun onKey(key: Key, isSearching: Boolean, onIntent: (GraphIntent) -> Unit): Boolean {
     if (isSearching) {
         if (key == Key.Escape) onIntent(GraphIntent.OnSearchClose)
-
         return key == Key.Escape
     }
 
@@ -201,20 +182,22 @@ private fun onKey(
 
 /** Finds notes by name on the map: Enter goes through them, Esc closes. */
 @Composable
-private fun SearchBar(
-    state: GraphState,
-    onIntent: (GraphIntent) -> Unit,
-    modifier: Modifier
-) {
+private fun SearchBar(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier: Modifier) {
     val label = when {
-        state.query.isBlank() -> ""
+        state.query.isBlank() -> {
+            ""
+        }
 
-        state.matches.isEmpty() -> stringResource(resource = Res.string.editor_find_none)
+        state.matches.isEmpty() -> {
+            stringResource(resource = Res.string.editor_find_none)
+        }
 
-        else -> matchCount(
-            index = maxOf(state.matchIndex, 0),
-            count = state.matches.size
-        )
+        else -> {
+            matchCount(
+                index = maxOf(state.matchIndex, 0),
+                count = state.matches.size
+            )
+        }
     }
 
     NotekeaFindBar(
@@ -237,10 +220,7 @@ private fun matchCount(
 
 /** The legend, and what the graph has to say: the index is not ready, or the vault is too large. */
 @Composable
-private fun Footer(
-    state: GraphState,
-    onIntent: (GraphIntent) -> Unit
-) {
+private fun Footer(state: GraphState, onIntent: (GraphIntent) -> Unit) {
     val message = when {
         state.isTooLarge -> Res.string.graph_too_large
         state.isWaitingForIndex -> Res.string.graph_index_not_ready
@@ -308,10 +288,7 @@ private fun LegendItem(
 private fun GraphContentPreview() {
     NotekeaPreviewThemes {
         GraphContent(
-            state = GraphPreviewData.state.copy(
-                isSearching = true,
-                query = "are"
-            ),
+            state = GraphPreviewData.state.copy(isSearching = true, query = "are"),
             platformConventions = PreviewPlatformConventions.linux,
             onIntent = {}
         )

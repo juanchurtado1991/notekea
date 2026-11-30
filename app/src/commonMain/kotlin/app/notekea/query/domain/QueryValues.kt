@@ -11,19 +11,31 @@ internal class QueryValues {
 
     /** The value's words: one for a scalar, one per item for a list. */
     fun textsOf(value: PropertyValue): List<String> = when (value) {
-        is PropertyValue.Text -> listOf(value.text)
+        is PropertyValue.Text -> {
+            listOf(value.text)
+        }
 
-        is PropertyValue.Number -> listOf(value.text)
+        is PropertyValue.Number -> {
+            listOf(value.text)
+        }
 
-        is PropertyValue.Checkbox -> listOf(value.isChecked.toString())
+        is PropertyValue.Checkbox -> {
+            listOf(value.isChecked.toString())
+        }
 
-        is PropertyValue.Date -> listOf(
-            momentFormat.format(LocalMoment(date = value.date), MomentFormat.ISO_DATE)
-        )
+        is PropertyValue.Date -> {
+            listOf(
+                momentFormat.format(LocalMoment(date = value.date), MomentFormat.ISO_DATE)
+            )
+        }
 
-        is PropertyValue.Items -> value.items
+        is PropertyValue.Items -> {
+            value.items
+        }
 
-        is PropertyValue.Other -> listOf(value.source)
+        is PropertyValue.Other -> {
+            listOf(value.source)
+        }
     }
 
     // YAML writes "nothing" as `null` or `~` too, and the frontmatter reads those as text: they would pass "is"
@@ -39,30 +51,29 @@ internal class QueryValues {
     }
 
     /** How [value] compares with [other], written by a person; null when they are not numbers or dates. */
-    fun compare(
-        value: PropertyValue,
-        other: String
-    ): Int? = when (value) {
-        is PropertyValue.Number -> other.toDoubleOrNull()?.let {
-            value
-                .text
-                .toDoubleOrNull()
-                ?.compareTo(other = it)
+    fun compare(value: PropertyValue, other: String): Int? = when (value) {
+        is PropertyValue.Number -> {
+            other.toDoubleOrNull()?.let { value.text.toDoubleOrNull()?.compareTo(other = it) }
         }
 
-        is PropertyValue.Date -> dateOf(text = other)?.let { value.date.compareTo(other = it) }
+        is PropertyValue.Date -> {
+            dateOf(text = other)?.let { value.date.compareTo(other = it) }
+        }
 
         // A date with a time is read as text, so its day is what "before", "after" and "is" compare.
-        is PropertyValue.Text -> dateOf(text = value.text)?.let { day ->
-            dateOf(text = other)?.let { day.compareTo(other = it) }
+        is PropertyValue.Text -> {
+            dateOf(text = value.text)?.let { day ->
+                dateOf(text = other)?.let { day.compareTo(other = it) }
+            }
         }
 
-        else -> null
+        else -> {
+            null
+        }
     }
 
     private fun isNothing(text: String): Boolean {
         val trimmed = text.trim()
-
         return trimmed.isEmpty() || trimmed.lowercase() in NOTHING
     }
 
@@ -70,11 +81,7 @@ internal class QueryValues {
     private fun dateOf(text: String): CalendarDate? {
         val trimmed = text.trim()
         val day = if (TIMED.matches(input = trimmed)) trimmed.take(n = ISO_DATE_LENGTH) else trimmed
-
-        return momentFormat.parseDate(
-            text = day,
-            pattern = MomentFormat.ISO_DATE
-        )
+        return momentFormat.parseDate(text = day, pattern = MomentFormat.ISO_DATE)
     }
 
     private companion object {

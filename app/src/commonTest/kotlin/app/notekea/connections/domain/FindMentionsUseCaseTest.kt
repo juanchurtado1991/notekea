@@ -77,10 +77,7 @@ class FindMentionsUseCaseTest {
             actual = Triple(
                 mentions.linked.map { it.source.value },
                 mentions.unlinked.map { it.copy(range = IntRange.EMPTY) },
-                mentions
-                    .unlinked
-                    .map { it.range }
-                    .reversed()
+                mentions.unlinked.map { it.range }.reversed()
             )
         )
     }
@@ -111,20 +108,13 @@ class FindMentionsUseCaseTest {
         val source = RelativePath(value = "Travel/Lisbon.md")
 
         val texts = mapOf(
-            source to NoteText(
-                body = "Try [[Arepas]].",
-                folded = "try [[arepas]]."
-            )
+            source to NoteText(body = "Try [[Arepas]].", folded = "try [[arepas]].")
         )
 
         val notes = texts.keys + RelativePath(value = root) + RelativePath(value = shared)
 
         val linked = listOf(root, shared).map { path ->
-            findMentions(
-                note = entry(path = path),
-                notes = notes,
-                texts = texts
-            ).linked.size
+            findMentions(note = entry(path = path), notes = notes, texts = texts).linked.size
         }
 
         assertEquals(
@@ -136,11 +126,7 @@ class FindMentionsUseCaseTest {
     @Test
     fun `a Markdown link never closed is not a link, and finding mentions goes on`() {
         val mentions = find("Travel/Lisbon.md" to "See [x](<Arepas.md>")
-
-        assertEquals(
-            expected = 0,
-            actual = mentions.linked.size
-        )
+        assertEquals(expected = 0, actual = mentions.linked.size)
     }
 
     @Test
@@ -185,12 +171,7 @@ class FindMentionsUseCaseTest {
         )
     }
 
-    private fun mention(
-        source: String,
-        count: Int,
-        passage: String,
-        lit: String
-    ): NoteMention {
+    private fun mention(source: String, count: Int, passage: String, lit: String): NoteMention {
         val start = passage.indexOf(string = lit)
 
         return NoteMention(

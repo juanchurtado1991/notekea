@@ -31,10 +31,7 @@ class ReduceMotionScreenTest {
             var isReduced = false
 
             UiThread.run {
-                ImageComposeScene(
-                    width = SIZE,
-                    height = SIZE
-                ) {
+                ImageComposeScene(width = SIZE, height = SIZE) {
                     CompositionLocalProvider(
                         LocalAppearance provides Appearance(reduceMotion = setting),
                         LocalSystemReduceMotion provides system
@@ -70,11 +67,7 @@ class ReduceMotionScreenTest {
         var frame = 0L
 
         UiThread.run {
-            ImageComposeScene(
-                width = SIZE,
-                height = SIZE,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = SIZE, height = SIZE, density = Density(density = 1f)) {
                 CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
                     NotekeaSplitPane(
                         panelWidth = PANEL_WIDTH.dp,
@@ -96,7 +89,6 @@ class ReduceMotionScreenTest {
             }.use { scene ->
                 scene.render(nanoTime = frame++ * FRAME_NANOS)
                 isVisible = false
-
                 repeat(times = FRAMES) { scene.render(nanoTime = frame++ * FRAME_NANOS) }
             }
         }

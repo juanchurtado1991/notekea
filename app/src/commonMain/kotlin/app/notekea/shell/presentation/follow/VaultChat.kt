@@ -44,17 +44,9 @@ private const val PREVIEW_READY_NOTES = 40
 
 /** The side panel's chat: the vault's [chat], its question field taking the keyboard from [inputFocus] (`Mod+L`). */
 @Composable
-internal fun VaultChatPanel(
-    chat: ChatViewModel,
-    inputFocus: FocusRequester
-) {
+internal fun VaultChatPanel(chat: ChatViewModel, inputFocus: FocusRequester) {
     val state by chat.state.collectAsState()
-
-    ChatPanel(
-        state = state,
-        onIntent = chat::onIntent,
-        inputFocus = inputFocus
-    )
+    ChatPanel(state = state, onIntent = chat::onIntent, inputFocus = inputFocus)
 }
 
 /**
@@ -92,9 +84,7 @@ internal fun FollowChat(
 
     // The note of the tab in front, and none when it is a PDF, a view or nothing at all: the editor still holds
     // the last note it showed, which the chat kept asking about (the code review of 2026-11-13).
-    val activeNote = editorState.notePath?.takeIf {
-        it == activePath
-    }
+    val activeNote = editorState.notePath?.takeIf { it == activePath }
 
     LaunchedEffect(chat, activeNote) {
         chat.onIntent(intent = ChatIntent.OnActiveNoteChange(path = activeNote))
@@ -118,19 +108,23 @@ internal fun FollowChat(
 
         chat.effects.collect { effect ->
             when (effect) {
-                is ChatEffect.Reveal -> actions.onShow(effect.note, effect.range)
+                is ChatEffect.Reveal -> {
+                    actions.onShow(effect.note, effect.range)
+                }
 
-                ChatEffect.OpenModelSettings -> dialogs.shown = WindowDialog.AI_MODEL
+                ChatEffect.OpenModelSettings -> {
+                    dialogs.shown = WindowDialog.AI_MODEL
+                }
 
-                is ChatEffect.Open -> currentViewModels.workspace.onIntent(
-                    intent = WorkspaceIntent.OnOpen(path = effect.note)
-                )
+                is ChatEffect.Open -> {
+                    currentViewModels.workspace.onIntent(
+                        intent = WorkspaceIntent.OnOpen(path = effect.note)
+                    )
+                }
 
-                is ChatEffect.Show -> showStep(
-                    step = effect.step,
-                    viewModels = currentViewModels,
-                    editors = editors
-                )
+                is ChatEffect.Show -> {
+                    showStep(step = effect.step, viewModels = currentViewModels, editors = editors)
+                }
             }
         }
     }
@@ -141,10 +135,7 @@ internal fun FollowChat(
  * the search index's status.
  */
 @Composable
-internal fun AiStatusOf(
-    searchIndex: SearchIndexViewModel,
-    modelDownload: ModelDownloadViewModel
-) {
+internal fun AiStatusOf(searchIndex: SearchIndexViewModel, modelDownload: ModelDownloadViewModel) {
     val indexState by searchIndex.state.collectAsState()
     val downloadState by modelDownload.state.collectAsState()
     val dialogs = LocalWindowDialogs.current
@@ -157,15 +148,9 @@ internal fun AiStatusOf(
         }
     }
 
-    ModelDownloadStatus(
-        state = downloadState,
-        onIntent = modelDownload::onIntent
-    )
+    ModelDownloadStatus(state = downloadState, onIntent = modelDownload::onIntent)
 
-    SearchIndexStatus(
-        state = indexState,
-        onIntent = searchIndex::onIntent
-    )
+    SearchIndexStatus(state = indexState, onIntent = searchIndex::onIntent)
 }
 
 @Preview
@@ -173,10 +158,7 @@ internal fun AiStatusOf(
 private fun VaultChatPanelPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             ChatPanel(
                 state = ChatPreviewData.state,

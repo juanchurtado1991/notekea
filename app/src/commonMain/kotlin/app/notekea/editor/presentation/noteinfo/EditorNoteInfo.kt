@@ -55,10 +55,7 @@ internal class EditorNoteInfo(
             val tags = propertyTagsOf(content = host.state.value.properties)
 
             val stats = withContext(context = dispatchers.default) {
-                noteInfoTools.getNoteStats(
-                    body = body,
-                    propertyTags = tags
-                )
+                noteInfoTools.getNoteStats(body = body, propertyTags = tags)
             }
 
             host.reduce {
@@ -72,10 +69,7 @@ internal class EditorNoteInfo(
         val note = host.state.value.notePath ?: return
 
         host.launch {
-            val times = noteInfoTools.noteTimesReader.times(
-                vaultPath = vaultPath,
-                path = note
-            )
+            val times = noteInfoTools.noteTimesReader.times(vaultPath = vaultPath, path = note)
 
             host.reduce {
                 if (it.notePath != note) return@reduce it
@@ -93,10 +87,7 @@ internal class EditorNoteInfo(
     /** Now, where the user is: the note was just saved. */
     fun now(): LocalMoment? = momentOf(instant = propertyTools.clock.now())
 
-    fun today() = propertyTools
-        .localCalendar
-        .momentOf(instant = propertyTools.clock.now())
-        .date
+    fun today() = propertyTools.localCalendar.momentOf(instant = propertyTools.clock.now()).date
 
     private fun momentOf(instant: Instant?): LocalMoment? = instant?.let {
         propertyTools.localCalendar.momentOf(instant = it)

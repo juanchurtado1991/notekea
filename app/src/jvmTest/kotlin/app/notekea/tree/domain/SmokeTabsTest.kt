@@ -41,21 +41,13 @@ class SmokeTabsTest {
             val cover = GetNoteCoverUseCase(
                 noteContentStore = store,
                 vaultSettingsReader = FakeVaultSettingsReader()
-            )(
-                vaultPath = PERSONAL_NOTES,
-                note = note,
-                files = vaultFiles
-            )
+            )(vaultPath = PERSONAL_NOTES, note = note, files = vaultFiles)
 
             val tree = vaultFiles
                 .filterNot { it.isMarkdown }
                 .fold(initial = VaultTree.EMPTY) { tree, path ->
                     tree.withAttachment(
-                        file = NoteFile(
-                            path = path,
-                            size = null,
-                            modifiedAt = null
-                        )
+                        file = NoteFile(path = path, size = null, modifiedAt = null)
                     )
                 }
 
@@ -69,10 +61,7 @@ class SmokeTabsTest {
                 ),
                 actual =
                 cover?.value to FolderCards(naturalNameComparator = NaturalNameComparator())
-                    .of(
-                        folder = RelativePath(value = "attachments"),
-                        tree = tree
-                    )
+                    .of(folder = RelativePath(value = "attachments"), tree = tree)
                     .map {
                         it.path.name to it.kind
                     }

@@ -8,11 +8,7 @@ internal object JsonFields {
     private const val EMPTY_OBJECT = "{}"
 
     /** [json] with its top-level field [name] set to the text [value]; a new object when [json] is blank. */
-    fun withText(
-        json: String,
-        name: String,
-        value: String
-    ): String {
+    fun withText(json: String, name: String, value: String): String {
         val written = "\"${escaped(text = name)}\": \"${escaped(text = value)}\""
         val text = json.trim().ifEmpty { EMPTY_OBJECT }
 
@@ -22,20 +18,14 @@ internal object JsonFields {
         )
 
         field.find(input = text)?.let {
-            return text.replaceRange(
-                range = it.range,
-                replacement = written
-            )
+            return text.replaceRange(range = it.range, replacement = written)
         }
 
         val end = text.lastIndexOf(char = '}')
         if (end < 0) return "{\n  $written\n}"
 
         val isEmpty = text
-            .substring(
-                startIndex = 0,
-                endIndex = end
-            )
+            .substring(startIndex = 0, endIndex = end)
             .trimEnd()
             .endsWith(suffix = "{")
 

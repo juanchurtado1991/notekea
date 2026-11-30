@@ -70,29 +70,17 @@ internal class MacWebView private constructor(
          * A web view showing [html], as if it came from [origin] (what YouTube takes as the app's identity), in the
          * window titled [windowTitle], or else the one that has the keyboard; null with no window or no WebKit.
          */
-        fun show(
-            html: String,
-            origin: String,
-            windowTitle: String? = null
-        ): MacWebView? {
+        fun show(html: String, origin: String, windowTitle: String? = null): MacWebView? {
             var shown: MacWebView? = null
 
             CocoaMainThread.run {
-                shown = made(
-                    html = html,
-                    origin = origin,
-                    windowTitle = windowTitle
-                )
+                shown = made(html = html, origin = origin, windowTitle = windowTitle)
             }
 
             return shown
         }
 
-        private fun made(
-            html: String,
-            origin: String,
-            windowTitle: String?
-        ): MacWebView? {
+        private fun made(html: String, origin: String, windowTitle: String?): MacWebView? {
             NativeLibrary.getInstance(WEBKIT)
             val parent = contentView(title = windowTitle) ?: return null
             val configuration = configuration() ?: return null

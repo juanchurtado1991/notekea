@@ -34,10 +34,7 @@ class NotekeaOptionRowTest {
             }
 
             // Unmerged: the row is one button, and merged the badge is the whole row.
-            height = onNodeWithText(
-                text = BADGE,
-                useUnmergedTree = true
-            )
+            height = onNodeWithText(text = BADGE, useUnmergedTree = true)
                 .fetchSemanticsNode()
                 .size
                 .height

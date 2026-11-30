@@ -21,10 +21,7 @@ data class Bookmarks(val paths: List<RelativePath> = emptyList()) {
     fun without(path: RelativePath): Bookmarks = Bookmarks(paths = paths - path)
 
     /** The bookmark at [from] moved to [to] among the others (both within range); the same bookmarks otherwise. */
-    fun moved(
-        from: Int,
-        to: Int
-    ): Bookmarks {
+    fun moved(from: Int, to: Int): Bookmarks {
         val isInvalidMove =
             from !in paths.indices ||
                 to !in paths.indices ||
@@ -33,26 +30,15 @@ data class Bookmarks(val paths: List<RelativePath> = emptyList()) {
         if (isInvalidMove) return this
 
         val reordered = paths.toMutableList().apply {
-            add(
-                index = to,
-                element = removeAt(index = from)
-            )
+            add(index = to, element = removeAt(index = from))
         }
 
         return Bookmarks(paths = reordered)
     }
 
     /** After [from] was renamed or moved to [to]: its bookmark and those inside it follow. */
-    fun renamed(
-        from: RelativePath,
-        to: RelativePath
-    ): Bookmarks = Bookmarks(
-        paths = paths.map {
-            it.rebased(
-                from = from,
-                to = to
-            )
-        }.distinct()
+    fun renamed(from: RelativePath, to: RelativePath): Bookmarks = Bookmarks(
+        paths = paths.map { it.rebased(from = from, to = to) }.distinct()
     )
 
     /** After [path] was deleted: its bookmark and those inside it go. */

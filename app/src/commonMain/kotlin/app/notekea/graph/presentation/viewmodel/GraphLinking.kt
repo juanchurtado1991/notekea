@@ -28,16 +28,10 @@ internal class GraphLinking(
             val isLinked = link != null
 
             if (link != null) {
-                host.graph = host.graph?.withLink(
-                    one = source,
-                    other = target
-                )
+                host.graph = host.graph?.withLink(one = source, other = target)
 
                 host.emit(
-                    effect = GraphEffect.NoteRewritten(
-                        path = source,
-                        original = link.original
-                    )
+                    effect = GraphEffect.NoteRewritten(path = source, original = link.original)
                 )
             }
 
@@ -62,10 +56,7 @@ internal class GraphLinking(
             ).updated.isNotEmpty()
 
             if (isUndone) {
-                host.graph = host.graph?.withoutLink(
-                    one = rewrite.path,
-                    other = target
-                )
+                host.graph = host.graph?.withoutLink(one = rewrite.path, other = target)
 
                 // The undo starts from the text the link wrote.
                 host.emit(

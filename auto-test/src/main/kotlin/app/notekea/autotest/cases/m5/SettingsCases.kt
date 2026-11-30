@@ -41,7 +41,6 @@ private fun SuiteBuilder.language() {
         title = "Choosing Español in Settings → General shows Notekea in Spanish at once, and English brings it back"
     ) {
         openPlayground()
-
         pressInWindow(shortcut = Mod + Key.Comma)
         expectText(text = LANGUAGE)
         click(text = "English")
@@ -55,10 +54,7 @@ private fun SuiteBuilder.language() {
 }
 
 private fun SuiteBuilder.macLook() {
-    manual(
-        id = "5.2-05",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "5.2-05", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "El rediseño al estilo macOS, en tu sistema")
 
@@ -86,10 +82,7 @@ private fun SuiteBuilder.macLook() {
 }
 
 private fun SuiteBuilder.memorySettings() {
-    manual(
-        id = "5.2-08",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "5.2-08", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "La memoria del chat en Ajustes")
 
@@ -117,7 +110,6 @@ private fun SuiteBuilder.lastVault() {
         title = "Mod+, opens Settings on General, and turning off the last vault starts on the welcome screen"
     ) {
         openPlayground()
-
         pressInWindow(shortcut = Mod + Key.Comma)
         expectText(text = LANGUAGE)
         clickIcon(label = OPEN_LAST)
@@ -152,10 +144,7 @@ private fun SuiteBuilder.filesInObsidian() {
 }
 
 private fun SuiteBuilder.look() {
-    manual(
-        id = "5.2-03",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "5.2-03", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
 
         title(

@@ -14,7 +14,6 @@ dependencies {
     implementation(compose.desktop.common)
     implementation(libs.compose.material3)
     implementation(libs.kotlinx.coroutines.swing)
-
     testImplementation(compose.desktop.currentOs)
     testImplementation(libs.compose.ui.test)
     testImplementation(libs.junit.jupiter)

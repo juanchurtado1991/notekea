@@ -14,19 +14,12 @@ object NewNotePlace {
     fun isChosenFor(step: ActionStep): Boolean = step.kind in PLACED && step.content.size <= 1
 
     /** The folder [step]'s note will be created in. */
-    fun of(step: ActionStep): RelativePath = step
-        .content
-        .firstOrNull()
-        ?.path
-        ?.parent
+    fun of(step: ActionStep): RelativePath = step.content.firstOrNull()?.path?.parent
         ?: step.folder
         ?: RelativePath.ROOT
 
     /** [step] creating its note in [folder] instead. */
-    fun placed(
-        step: ActionStep,
-        folder: RelativePath
-    ): ActionStep = step.copy(
+    fun placed(step: ActionStep, folder: RelativePath): ActionStep = step.copy(
         folder = folder,
         content = step.content.map { it.copy(path = folder.child(name = it.path.name)) }
     )

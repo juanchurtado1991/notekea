@@ -63,11 +63,7 @@ private fun NotekeaToolbarGroupsPreview() {
         NotekeaToolbarGroups(
             groups = listOf(
                 {
-                    NotekeaIconButton(
-                        icon = NotekeaIcons.Bold,
-                        label = PREVIEW_BOLD,
-                        onClick = {}
-                    )
+                    NotekeaIconButton(icon = NotekeaIcons.Bold, label = PREVIEW_BOLD, onClick = {})
 
                     NotekeaIconButton(
                         icon = NotekeaIcons.Italic,
@@ -82,13 +78,7 @@ private fun NotekeaToolbarGroupsPreview() {
                         onClick = {}
                     )
                 },
-                {
-                    NotekeaIconButton(
-                        icon = NotekeaIcons.More,
-                        label = PREVIEW_MORE,
-                        onClick = {}
-                    )
-                }
+                { NotekeaIconButton(icon = NotekeaIcons.More, label = PREVIEW_MORE, onClick = {}) }
             )
         )
     }

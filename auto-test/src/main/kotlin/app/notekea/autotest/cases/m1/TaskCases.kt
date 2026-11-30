@@ -31,50 +31,23 @@ fun SuiteBuilder.taskCases() {
 }
 
 private fun SuiteBuilder.tasksShowAsCheckboxes() {
-    automated(
-        id = "1.7-01",
-        title = "Tasks show as checkboxes, the done ones checked"
-    ) {
-        openPlaygroundNote(
-            name = TASKS_NOTE,
-            shownText = SHOWN
-        )
+    automated(id = "1.7-01", title = "Tasks show as checkboxes, the done ones checked") {
+        openPlaygroundNote(name = TASKS_NOTE, shownText = SHOWN)
 
         // The note is a lazy list: the callout's two tasks are made once the page is scrolled to them.
         expectTasks(states = listOf(false, true, false, false, true, false, true))
-
-        scrollTo(
-            text = "A finished task inside a callout",
-            substring = true
-        )
-
+        scrollTo(text = "A finished task inside a callout", substring = true)
         expectLastTasks(states = listOf(false, true))
     }
 }
 
 private fun SuiteBuilder.checkboxClick() {
-    automated(
-        id = "1.7-02",
-        title = "Clicking a task's checkbox checks it in the file"
-    ) {
-        openPlaygroundNote(
-            name = TASKS_NOTE,
-            shownText = SHOWN
-        )
-
+    automated(id = "1.7-02", title = "Clicking a task's checkbox checks it in the file") {
+        openPlaygroundNote(name = TASKS_NOTE, shownText = SHOWN)
         clickFirstTaskBox()
-
-        expectFile(
-            path = TASKS_FILE,
-            containing = "- [x] Buy corn flour"
-        )
-
+        expectFile(path = TASKS_FILE, containing = "- [x] Buy corn flour")
         clickFirstTaskBox()
-
-        expectFile(
-            path = TASKS_FILE,
-            containing = "- [ ] Buy corn flour"
-        )
+        expectFile(path = TASKS_FILE, containing = "- [ ] Buy corn flour")
     }
 }
 
@@ -83,42 +56,21 @@ private fun SuiteBuilder.toggleWithShortcut() {
         id = "1.7-03",
         title = "Mod+Enter checks the task on the cursor's line, and nothing else"
     ) {
-        openPlaygroundNote(
-            name = TASKS_NOTE,
-            shownText = SHOWN
-        )
-
+        openPlaygroundNote(name = TASKS_NOTE, shownText = SHOWN)
         clickWords(words = "Arepas on Monday")
         press(shortcut = Mod + Key.Enter)
-
-        expectFile(
-            path = TASKS_FILE,
-            containing = "- [x] Arepas on Monday"
-        )
-
+        expectFile(path = TASKS_FILE, containing = "- [x] Arepas on Monday")
         press(shortcut = Mod + Key.Enter)
-
-        expectFile(
-            path = TASKS_FILE,
-            containing = "- [ ] Arepas on Monday"
-        )
-
+        expectFile(path = TASKS_FILE, containing = "- [ ] Arepas on Monday")
         val before = Files.readString(file(path = TASKS_FILE))
         clickWords(words = "A summary of the week.")
         press(shortcut = Mod + Key.Enter)
-
-        expectFileStays(
-            path = TASKS_FILE,
-            content = before
-        )
+        expectFileStays(path = TASKS_FILE, content = before)
     }
 }
 
 private fun SuiteBuilder.calloutColors() {
-    manual(
-        id = "1.7-04",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.7-04", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Los destacados se ven como tarjetas, cada uno en su color")
         steps(text = "$OPEN_TASKS\n3. Desplázate por las secciones Callouts y Aliases.")
@@ -135,23 +87,12 @@ private fun SuiteBuilder.calloutColors() {
 }
 
 private fun SuiteBuilder.calloutFolding() {
-    automated(
-        id = "1.7-05",
-        title = "A folded callout opens and folds with a click on its title"
-    ) {
-        openPlaygroundNote(
-            name = TASKS_NOTE,
-            shownText = SHOWN
-        )
+    automated(id = "1.7-05", title = "A folded callout opens and folds with a click on its title") {
+        openPlaygroundNote(name = TASKS_NOTE, shownText = SHOWN)
 
         // In the cursor's block the words are the editor's text, not a callout.
         cursorToNoteStart()
-
-        scrollTo(
-            text = "A folded question",
-            substring = true
-        )
-
+        scrollTo(text = "A folded question", substring = true)
         expectNoText(text = "This text is hidden until the title is clicked.")
         clickWords(words = "A folded question")
         expectText(text = "This text is hidden until the title is clicked.")
@@ -164,10 +105,7 @@ private fun SuiteBuilder.calloutFolding() {
 }
 
 private fun SuiteBuilder.nestedCallouts() {
-    manual(
-        id = "1.7-06",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.7-06", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Destacados dentro de destacados, y código dentro de un destacado")
         steps(text = "$OPEN_TASKS\n3. Mira la sección Nesting y el destacado Example.")
@@ -193,19 +131,15 @@ private fun CaseScope.expectLastTasks(states: List<Boolean>) {
     awaitTasks(expected = states) { it.takeLast(n = states.size) }
 }
 
-private fun CaseScope.awaitTasks(
-    expected: List<Boolean>,
-    pick: (List<Boolean>) -> List<Boolean>
-) {
+private fun CaseScope.awaitTasks(expected: List<Boolean>, pick: (List<Boolean>) -> List<Boolean>) {
     fun drawn(): List<Boolean> = taskBoxes().map {
         it.config.getOrNull(SemanticsProperties.StateDescription) == "checked"
     }
 
     try {
-        ui
-            .waitUntil(timeoutMillis = 10_000) {
-                pick(drawn()) == expected
-            }
+        ui.waitUntil(timeoutMillis = 10_000) {
+            pick(drawn()) == expected
+        }
     } catch (exception: ComposeTimeoutException) {
         throw CaseFailure(
             message = "expected the tasks checked as $expected, they are ${pick(drawn())}"
@@ -225,10 +159,5 @@ private fun CaseScope.clickFirstTaskBox() {
         boxes[it]
     }.filter { it.isShown() }
 
-    shown.minBy {
-        it
-            .fetchSemanticsNode()
-            .boundsInRoot
-            .top
-    }.clickWhenStill()
+    shown.minBy { it.fetchSemanticsNode().boundsInRoot.top }.clickWhenStill()
 }

@@ -60,11 +60,7 @@ internal class SmokeRunApp(
         Runtime.getRuntime().addShutdownHook(
             Thread {
                 // Git writes its objects read-only (the sync run's vaults), which Windows refuses to delete.
-                root
-                    .toFile()
-                    .walkBottomUp()
-                    .forEach { it.setWritable(true) }
-
+                root.toFile().walkBottomUp().forEach { it.setWritable(true) }
                 root.deleteRecursively()
             }
         )

@@ -34,10 +34,7 @@ internal class ChatReplies(
         message = message,
         history = history,
         notes = notes,
-        language = SpokenLanguage.inChat(
-            text = message,
-            history = history
-        )
+        language = SpokenLanguage.inChat(text = message, history = history)
     )
 
     private fun repliedIn(
@@ -47,31 +44,31 @@ internal class ChatReplies(
         notes: Collection<NoteEntry>,
         language: String?
     ): Flow<AnswerStep> = when (reply) {
-        is ChatReply.Talk -> converse(
-            message = message,
-            history = history,
-            vaultPath = vaultPath,
-            note = notes.firstOrNull {
-                it.file.path == reply.note
-            },
-            language = language,
-            today = todayIn(notes),
-            working = working()?.described(),
-            notes = notes
-        )
+        is ChatReply.Talk -> {
+            converse(
+                message = message,
+                history = history,
+                vaultPath = vaultPath,
+                note = notes.firstOrNull { it.file.path == reply.note },
+                language = language,
+                today = todayIn(notes),
+                working = working()?.described(),
+                notes = notes
+            )
+        }
 
-        is ChatReply.Help -> answerHelp(
-            question = message,
-            request = reply.request,
-            history = history,
-            shortcuts = shortcuts,
-            language = language
-        )
+        is ChatReply.Help -> {
+            answerHelp(
+                question = message,
+                request = reply.request,
+                history = history,
+                shortcuts = shortcuts,
+                language = language
+            )
+        }
 
-        ChatReply.Overview -> describeVault(
-            question = message,
-            notes = notes,
-            language = language
-        )
+        ChatReply.Overview -> {
+            describeVault(question = message, notes = notes, language = language)
+        }
     }
 }

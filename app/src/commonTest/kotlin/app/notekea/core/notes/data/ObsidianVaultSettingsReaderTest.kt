@@ -25,8 +25,7 @@ class ObsidianVaultSettingsReaderTest {
     ) {
         disk.createDirectories(dir = FOLDER)
 
-        disk
-            .write(file = FOLDER / "app.json") { writeUtf8(string = "{ not json") }
+        disk.write(file = FOLDER / "app.json") { writeUtf8(string = "{ not json") }
 
         assertEquals(
             expected = null,

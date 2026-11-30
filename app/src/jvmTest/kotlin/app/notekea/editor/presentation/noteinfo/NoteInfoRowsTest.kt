@@ -29,11 +29,7 @@ class NoteInfoRowsTest {
                 NoteInfoRows(
                     info = NoteInfo(
                         createdAt = LocalMoment(date = DAY),
-                        modifiedAt = LocalMoment(
-                            date = DAY,
-                            hour = 15,
-                            minute = 8
-                        )
+                        modifiedAt = LocalMoment(date = DAY, hour = 15, minute = 8)
                     )
                 )
             }
@@ -44,10 +40,6 @@ class NoteInfoRowsTest {
     }
 
     private companion object {
-        val DAY = CalendarDate(
-            year = 2026,
-            month = 11,
-            day = 11
-        )
+        val DAY = CalendarDate(year = 2026, month = 11, day = 11)
     }
 }

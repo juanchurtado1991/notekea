@@ -15,17 +15,10 @@ object InlineLinks {
     const val PREFIX = "inline:"
 
     /** The Markdown that draws the inline content [id], reading [text] where it cannot be drawn. */
-    fun of(
-        id: String,
-        text: String
-    ): String = "[$text]($PREFIX$id)"
+    fun of(id: String, text: String): String = "[$text]($PREFIX$id)"
 
     /** Appends the inline content [child] stands for; false for any other node, which is then drawn as usual. */
-    fun annotate(
-        builder: AnnotatedString.Builder,
-        content: String,
-        child: ASTNode
-    ): Boolean {
+    fun annotate(builder: AnnotatedString.Builder, content: String, child: ASTNode): Boolean {
         if (child.type != MarkdownElementTypes.INLINE_LINK) return false
 
         val destination = child
@@ -41,14 +34,8 @@ object InlineLinks {
             ?.getTextInNode(allFileText = content)
             ?.toString()
             .orEmpty()
-            .removeSurrounding(
-                prefix = "[",
-                suffix = "]"
-            )
-            .replace(
-                oldValue = "\\",
-                newValue = ""
-            )
+            .removeSurrounding(prefix = "[", suffix = "]")
+            .replace(oldValue = "\\", newValue = "")
 
         builder.appendInlineContent(
             id = destination.removePrefix(prefix = PREFIX),

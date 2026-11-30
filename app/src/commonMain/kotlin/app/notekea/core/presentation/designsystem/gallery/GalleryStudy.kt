@@ -24,10 +24,7 @@ private const val STUDY_WIDTH_DP = 360
 /** A study card's options: click one to see it marked right or wrong. */
 @Composable
 internal fun StudySection() {
-    Text(
-        text = STUDY_TITLE,
-        style = MaterialTheme.typography.titleMedium
-    )
+    Text(text = STUDY_TITLE, style = MaterialTheme.typography.titleMedium)
 
     var chosen by remember { mutableStateOf<Int?>(value = null) }
 
@@ -39,11 +36,7 @@ internal fun StudySection() {
             NotekeaChoiceRow(
                 letter = "${'A' + index}",
                 text = option,
-                state = ChoiceState.of(
-                    index = index,
-                    correct = STUDY_CORRECT,
-                    chosen = chosen
-                ),
+                state = ChoiceState.of(index = index, correct = STUDY_CORRECT, chosen = chosen),
                 onClick = { chosen = index }
             )
         }

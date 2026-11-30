@@ -28,13 +28,9 @@ internal object FreeFile {
      * Moves [file] to [wanted], or to the free name beside it, and returns where it went. A move that cannot happen
      * (a file another program holds open) throws, so nothing goes on to write over the file left in place.
      */
-    fun moveBeside(
-        file: File,
-        wanted: File
-    ): File {
+    fun moveBeside(file: File, wanted: File): File {
         val free = beside(file = wanted)
         Files.move(file.toPath(), free.toPath())
-
         return free
     }
 }

@@ -72,26 +72,23 @@ fun WelcomeContent(
             val openedVault = state.openedVault
 
             when {
-                state.isLoading -> NotekeaWordmark(
-                    modifier = Modifier.align(alignment = Alignment.Center)
-                )
+                state.isLoading -> {
+                    NotekeaWordmark(
+                        modifier = Modifier.align(alignment = Alignment.Center)
+                    )
+                }
 
-                openedVault != null -> openedVaultContent(openedVault) {
-                    onIntent(WelcomeIntent.OnSwitchVaultClick)
+                openedVault != null -> {
+                    openedVaultContent(openedVault) { onIntent(WelcomeIntent.OnSwitchVaultClick) }
                 }
 
                 else -> {
                     // Under macOS's unified title bar the welcome screen's top moves the window (1A).
                     NotekeaTitleBarBand(
-                        modifier = Modifier
-                            .align(alignment = Alignment.TopCenter)
-                            .fillMaxWidth()
+                        modifier = Modifier.align(alignment = Alignment.TopCenter).fillMaxWidth()
                     )
 
-                    WelcomeHome(
-                        state = state,
-                        onIntent = onIntent
-                    )
+                    WelcomeHome(state = state, onIntent = onIntent)
                 }
             }
 
@@ -117,10 +114,7 @@ fun WelcomeContent(
  * start side; on the end side the recent vaults, or what Notekea is while there are none.
  */
 @Composable
-private fun WelcomeHome(
-    state: WelcomeState,
-    onIntent: (WelcomeIntent) -> Unit
-) {
+private fun WelcomeHome(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isWide = maxWidth >= TWO_COLUMNS_MIN_WIDTH_DP.dp
         val scrollState = rememberScrollState()
@@ -169,15 +163,8 @@ private fun WelcomeHome(
                     modifier = page,
                     verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXl)
                 ) {
-                    WelcomeStartColumn(
-                        state = state,
-                        onIntent = onIntent
-                    )
-
-                    WelcomeEndColumn(
-                        state = state,
-                        onIntent = onIntent
-                    )
+                    WelcomeStartColumn(state = state, onIntent = onIntent)
+                    WelcomeEndColumn(state = state, onIntent = onIntent)
                 }
             }
         }
@@ -214,10 +201,7 @@ private fun WelcomeStartColumn(
             )
         }
 
-        WelcomeStart(
-            state = state,
-            onIntent = onIntent
-        )
+        WelcomeStart(state = state, onIntent = onIntent)
     }
 }
 
@@ -232,10 +216,7 @@ private fun WelcomeEndColumn(
         if (state.recentVaults.isEmpty()) {
             WelcomeFeatures(modifier = Modifier.fillMaxWidth())
         } else {
-            RecentVaultsSection(
-                state = state,
-                onIntent = onIntent
-            )
+            RecentVaultsSection(state = state, onIntent = onIntent)
         }
     }
 }
@@ -253,10 +234,7 @@ private fun WelcomeHeader() {
 }
 
 @Composable
-private fun WelcomeStart(
-    state: WelcomeState,
-    onIntent: (WelcomeIntent) -> Unit
-) {
+private fun WelcomeStart(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
     val form = state.newVaultForm
 
     if (form != null) {
@@ -288,19 +266,13 @@ private fun WelcomeStart(
         return
     }
 
-    StartActions(
-        state = state,
-        onIntent = onIntent
-    )
+    StartActions(state = state, onIntent = onIntent)
 
     StartHint(isBusy = state.isBusy)
 }
 
 @Composable
-private fun StartActions(
-    state: WelcomeState,
-    onIntent: (WelcomeIntent) -> Unit
-) {
+private fun StartActions(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
     val conventions = state.platformConventions
     val suggestedName = stringResource(resource = Res.string.welcome_new_vault_default_name)
 

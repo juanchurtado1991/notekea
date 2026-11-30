@@ -23,10 +23,7 @@ class JvmHardwareProbeTest {
         drm.deleteRecursively()
     }
 
-    private fun probe(
-        operatingSystem: OperatingSystem,
-        nvidia: String?
-    ) = JvmHardwareProbe(
+    private fun probe(operatingSystem: OperatingSystem, nvidia: String?) = JvmHardwareProbe(
         operatingSystem = operatingSystem,
         readCommand = { nvidia?.encodeToByteArray() },
         dispatchers = JvmAppDispatchers(),
@@ -52,10 +49,7 @@ class JvmHardwareProbeTest {
             nvidia = "16311\n8192\n"
         ).probe()
 
-        assertEquals(
-            expected = 16,
-            actual = hardware.videoMemoryGb
-        )
+        assertEquals(expected = 16, actual = hardware.videoMemoryGb)
 
         assertTrue(actual = hardware.memoryGb > 0)
     }

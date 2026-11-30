@@ -15,10 +15,7 @@ class ContextBudgetPropertyTest {
 
     // One turn: results of any size found one after another, fitted before each move as the agent does.
     private suspend fun turn(random: Random): List<String> {
-        val tokens = random.nextInt(
-            from = 200,
-            until = 4_000
-        )
+        val tokens = random.nextInt(from = 200, until = 4_000)
 
         val fixed = "x".repeat(n = random.nextInt(until = 200))
 
@@ -35,16 +32,10 @@ class ContextBudgetPropertyTest {
         var dropped = 0
 
         repeat(
-            times = random.nextInt(
-                from = 1,
-                until = 30
-            )
+            times = random.nextInt(from = 1, until = 30)
         ) { number ->
             found += "$number ".padEnd(
-                length = random.nextInt(
-                    from = 8,
-                    until = 3_000
-                ),
+                length = random.nextInt(from = 8, until = 3_000),
                 padChar = 'x'
             )
 

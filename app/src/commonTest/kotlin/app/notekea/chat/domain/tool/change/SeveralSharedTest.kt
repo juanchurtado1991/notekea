@@ -28,10 +28,7 @@ class SeveralSharedTest {
         candidates = goals
     )
 
-    private suspend fun said(
-        task: String,
-        count: FrameCount
-    ): String = ChangeTools
+    private suspend fun said(task: String, count: FrameCount): String = ChangeTools
         .addTag
         .run(
             call = ToolCall(
@@ -64,10 +61,7 @@ class SeveralSharedTest {
                         task = "tag both of my Goals 2027 notes with 2027",
                         count = FrameCount.SEVERAL
                     ),
-                    said(
-                        task = "tag my Goals 2027 with 2027",
-                        count = FrameCount.ONE
-                    )
+                    said(task = "tag my Goals 2027 with 2027", count = FrameCount.ONE)
                 )
             )
         }

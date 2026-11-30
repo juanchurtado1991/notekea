@@ -32,12 +32,7 @@ class GhostQueryJsonReader : QueryJsonReader {
                 .sort
                 ?.trim()
                 ?.takeIf { it.isNotEmpty() }
-                ?.let {
-                    QuerySort(
-                        property = it,
-                        isDescending = dto.descending
-                    )
-                }
+                ?.let { QuerySort(property = it, isDescending = dto.descending) }
         )
     }
 }

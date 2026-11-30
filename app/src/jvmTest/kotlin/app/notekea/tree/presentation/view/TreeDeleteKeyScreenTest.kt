@@ -37,18 +37,11 @@ class TreeDeleteKeyScreenTest {
                 key = ShortcutKey.BACKSPACE,
                 modifiers = setOf(ShortcutModifier.COMMAND)
             ),
-            alternateDeleteShortcut = Shortcut(
-                key = ShortcutKey.BACKSPACE,
-                modifiers = emptySet()
-            )
+            alternateDeleteShortcut = Shortcut(key = ShortcutKey.BACKSPACE, modifiers = emptySet())
         )
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     TreeList(
                         state = TreePreviewData.state().copy(platformConventions = macos),
@@ -62,10 +55,7 @@ class TreeDeleteKeyScreenTest {
                 settle(scene = scene)
 
                 scene.sendKeyEvent(
-                    event = KeyEvent(
-                        key = Key.Backspace,
-                        type = KeyEventType.KeyDown
-                    )
+                    event = KeyEvent(key = Key.Backspace, type = KeyEventType.KeyDown)
                 )
 
                 settle(scene = scene)

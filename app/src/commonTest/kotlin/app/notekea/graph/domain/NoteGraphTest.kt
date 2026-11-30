@@ -9,12 +9,7 @@ import kotlin.test.assertTrue
 /** The graph's shape and places, on a small vault. */
 class NoteGraphTest {
     private val graph = NoteGraph(
-        nodes = listOf(A, B, C, D, ORPHAN).map {
-            GraphNode(
-                path = it,
-                links = 1
-            )
-        },
+        nodes = listOf(A, B, C, D, ORPHAN).map { GraphNode(path = it, links = 1) },
         edges = listOf(GraphEdge.between(A, B), GraphEdge.between(B, C), GraphEdge.between(C, D))
     )
 
@@ -23,14 +18,8 @@ class NoteGraphTest {
         assertEquals(
             expected = listOf(mapOf(A to 0, B to 1), mapOf(A to 0, B to 1, C to 2)),
             actual = listOf(
-                graph.depthsFrom(
-                    center = A,
-                    depth = 1
-                ),
-                graph.depthsFrom(
-                    center = A,
-                    depth = 2
-                )
+                graph.depthsFrom(center = A, depth = 1),
+                graph.depthsFrom(center = A, depth = 2)
             )
         )
     }
@@ -55,29 +44,18 @@ class NoteGraphTest {
 
     @Test
     fun `a link comes and goes with the count of both notes`() {
-        val linked = graph.withLink(
-            one = A,
-            other = D
-        )
+        val linked = graph.withLink(one = A, other = D)
 
         assertTrue(actual = GraphEdge.between(A, D) in linked.edges)
 
         assertEquals(
             expected = 2,
-            actual = linked
-                .nodes
-                .first {
-                    it.path == A
-                }
-                .links
+            actual = linked.nodes.first { it.path == A }.links
         )
 
         assertEquals(
             expected = graph,
-            actual = linked.withoutLink(
-                one = D,
-                other = A
-            )
+            actual = linked.withoutLink(one = D, other = A)
         )
     }
 
@@ -90,33 +68,21 @@ class NoteGraphTest {
                     .withoutFolders(folders = setOf("Work"))
                     .nodes
                     .map { it.path },
-                graph
-                    .withoutOrphans()
-                    .nodes
-                    .map { it.path }
+                graph.withoutOrphans().nodes.map { it.path }
             )
         )
     }
 
     @Test
     fun `rings put the center in the middle and each ring farther out, the same way every time`() {
-        val depths = graph.depthsFrom(
-            center = A,
-            depth = 2
-        )
+        val depths = graph.depthsFrom(center = A, depth = 2)
 
         val around = graph.only(paths = depths.keys)
 
-        val points = GraphLayout().rings(
-            graph = around,
-            depths = depths
-        )
+        val points = GraphLayout().rings(graph = around, depths = depths)
 
         assertEquals(
-            expected = GraphPoint(
-                x = 0f,
-                y = 0f
-            ),
+            expected = GraphPoint(x = 0f, y = 0f),
             actual = points[A]
         )
 
@@ -124,10 +90,7 @@ class NoteGraphTest {
 
         assertEquals(
             expected = points,
-            actual = GraphLayout().rings(
-                graph = around,
-                depths = depths
-            )
+            actual = GraphLayout().rings(graph = around, depths = depths)
         )
     }
 
@@ -141,12 +104,7 @@ class NoteGraphTest {
 
         val points = GraphLayout().rings(
             graph = NoteGraph(
-                nodes = (listOf(hub, far) + near).map {
-                    GraphNode(
-                        path = it,
-                        links = 1
-                    )
-                },
+                nodes = (listOf(hub, far) + near).map { GraphNode(path = it, links = 1) },
                 edges = emptyList()
             ),
             depths = depths
@@ -164,10 +122,7 @@ class NoteGraphTest {
 
             val large = NoteGraph(
                 nodes = (0 until 2_000).map {
-                    GraphNode(
-                        path = RelativePath(value = "$it.md"),
-                        links = 0
-                    )
+                    GraphNode(path = RelativePath(value = "$it.md"), links = 0)
                 },
                 edges = emptyList()
             )
@@ -176,10 +131,7 @@ class NoteGraphTest {
 
             assertTrue(actual = gap(points, A, B) < gap(points, A, D))
 
-            assertEquals(
-                expected = 2_000,
-                actual = spread.size
-            )
+            assertEquals(expected = 2_000, actual = spread.size)
         }
 
     private fun distance(point: GraphPoint): Float = point.x * point.x + point.y * point.y

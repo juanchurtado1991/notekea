@@ -41,19 +41,17 @@ internal object ChangeChecks {
     }
 
     /** Why a step is not added, in words that name what is wrong, not a data class's text (E3). */
-    fun said(
-        problem: ActionProblem,
-        call: ToolCall
-    ): String = when (problem) {
+    fun said(problem: ActionProblem, call: ToolCall): String = when (problem) {
         is ActionProblem.Missing -> {
             val field = problem.field.written
 
-            val written = call
-                .arguments[field]
-                ?.trim()
-                .orEmpty()
+            val written = call.arguments[field]?.trim().orEmpty()
 
-            if (written.isEmpty()) "the $field is missing" else "the $field \"$written\" says no $field"
+            if (written.isEmpty()) {
+                "the $field is missing"
+            } else {
+                "the $field \"$written\" says no $field"
+            }
         }
 
         is ActionProblem.UnknownNote -> "no note is named \"${problem.name}\""
@@ -76,10 +74,7 @@ internal object ChangeChecks {
      * create_note from a note that is no template: "Lista de compras" made from another note was a copy of it, and
      * passed as one the task says what to hold (T3). A template is one the task calls so, or one in a templates folder.
      */
-    fun notTemplate(
-        step: PlannedStep,
-        context: ToolContext
-    ): String? {
+    fun notTemplate(step: PlannedStep, context: ToolContext): String? {
         val template = step[ActionField.TEMPLATE] ?: return null
         val task = context.task.lowercase()
         val isAsked = TEMPLATE_WORD.containsMatchIn(input = task)
@@ -107,37 +102,18 @@ internal object ChangeChecks {
         before: List<ActionStep>,
         context: ToolContext
     ): String? = when (checked.kind) {
-        ActionKind.CREATE_NOTE -> existing(
-            step = checked,
-            context = context
-        )
-
-        ActionKind.COMPLETE_TASK -> unmatched(
-            step = checked,
-            before = before,
-            context = context
-        )
-
+        ActionKind.CREATE_NOTE -> existing(step = checked, context = context)
+        ActionKind.COMPLETE_TASK -> unmatched(step = checked, before = before, context = context)
         else -> null
     }
 
-    private fun existing(
-        step: ActionStep,
-        context: ToolContext
-    ): String? {
+    private fun existing(step: ActionStep, context: ToolContext): String? {
         val path = (step.folder ?: RelativePath.ROOT).child(
             name = NoteFileName.of(title = step.title) + RelativePath.MARKDOWN_EXTENSION
         )
 
         val isThere = context.notes.any {
-            it
-                .file
-                .path
-                .value
-                .equals(
-                    other = path.value,
-                    ignoreCase = true
-                )
+            it.file.path.value.equals(other = path.value, ignoreCase = true)
         }
 
         if (!isThere) return null
@@ -153,14 +129,7 @@ internal object ChangeChecks {
     ): String? {
         val note = step.notes.firstOrNull() ?: return null
 
-        val indexed = context
-            .notes
-            .firstOrNull {
-                it.file.path == note
-            }
-            ?.metadata
-            ?.tasks
-            .orEmpty()
+        val indexed = context.notes.firstOrNull { it.file.path == note }?.metadata?.tasks.orEmpty()
 
         // A task this proposal adds first may be ticked after it.
         val added = before

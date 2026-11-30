@@ -73,14 +73,8 @@ fun ReadingView(
     val onLinkClick = { uri: String ->
         when (val link = readLinks.classify(uri = uri)) {
             is ReadLink.External -> systemUriHandler.openUri(uri = link.uri)
-
             null -> Unit
-
-            else -> openLink(
-                link = link,
-                attachments = attachments,
-                onIntent = onIntent
-            )
+            else -> openLink(link = link, attachments = attachments, onIntent = onIntent)
         }
     }
 
@@ -90,25 +84,28 @@ fun ReadingView(
     ) {
         segments.forEach { segment ->
             when (segment) {
-                is ReadingSegment.Markdown -> NotekeaMarkdown(
-                    content = remember(segment.text) { readLinks.prepare(body = segment.text) },
-                    onLinkClick = onLinkClick,
-                    marks = marks,
-                    isSelectable = isSelectable,
-                    imagePainter = imagePainter,
-                    onTaskClick = taskClicks(
-                        segment = segment,
-                        textStart = textStart,
-                        onIntent = onIntent
-                    ).takeUnless { isSelectable }
-                )
+                is ReadingSegment.Markdown -> {
+                    NotekeaMarkdown(
+                        content = remember(segment.text) { readLinks.prepare(body = segment.text) },
+                        onLinkClick = onLinkClick,
+                        marks = marks,
+                        isSelectable = isSelectable,
+                        imagePainter = imagePainter,
+                        onTaskClick = taskClicks(
+                            segment = segment,
+                            textStart = textStart,
+                            onIntent = onIntent
+                        ).takeUnless { isSelectable }
+                    )
+                }
 
-                is ReadingSegment.Attachment -> AttachmentBlock(
-                    view = segment.view,
-                    onIntent = onIntent
-                )
+                is ReadingSegment.Attachment -> {
+                    AttachmentBlock(view = segment.view, onIntent = onIntent)
+                }
 
-                is ReadingSegment.Query -> QuerySegment(segment = segment)
+                is ReadingSegment.Query -> {
+                    QuerySegment(segment = segment)
+                }
             }
         }
     }
@@ -130,7 +127,6 @@ internal fun taskClicks(
     // click.
     if (tasks.size == count) {
         val stateIndex = textStart + segment.start + tasks[index].stateIndex
-
         onIntent(EditorIntent.OnTaskToggle(stateIndex = stateIndex))
     }
 }
@@ -191,17 +187,19 @@ private fun openLink(
     onIntent: (EditorIntent) -> Unit
 ) {
     when (link) {
-        is ReadLink.Note -> onIntent(EditorIntent.OnLinkClick(link = link))
+        is ReadLink.Note -> {
+            onIntent(EditorIntent.OnLinkClick(link = link))
+        }
 
-        is ReadLink.Tag -> onIntent(EditorIntent.OnTagClick(tag = link.name))
+        is ReadLink.Tag -> {
+            onIntent(EditorIntent.OnTagClick(tag = link.name))
+        }
 
-        is ReadLink.File -> openFile(
-            target = link.target,
-            attachments = attachments,
-            onIntent = onIntent
-        )
+        is ReadLink.File -> {
+            openFile(target = link.target, attachments = attachments, onIntent = onIntent)
+        }
 
-        is ReadLink.External -> Unit
+        is ReadLink.External -> {}
     }
 }
 
@@ -211,9 +209,7 @@ private fun openFile(
     attachments: List<AttachmentView>,
     onIntent: (EditorIntent) -> Unit
 ) {
-    val view = attachments.firstOrNull {
-        it.embed.target == target
-    } ?: return
+    val view = attachments.firstOrNull { it.embed.target == target } ?: return
 
     val path = view.path
 
@@ -230,11 +226,7 @@ private fun openFile(
 @Composable
 private fun ReadingViewPreview() {
     NotekeaPreviewThemes {
-        ReadingView(
-            text = PREVIEW_TEXT,
-            attachments = emptyList(),
-            onIntent = {}
-        )
+        ReadingView(text = PREVIEW_TEXT, attachments = emptyList(), onIntent = {})
     }
 }
 

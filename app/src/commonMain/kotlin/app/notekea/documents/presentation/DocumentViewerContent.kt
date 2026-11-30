@@ -71,36 +71,39 @@ fun DocumentViewerContent(
             contentAlignment = Alignment.TopCenter
         ) {
             when {
-                state.isLoading -> NotekeaProgressIndicator(
-                    label = stringResource(resource = Res.string.document_loading),
-                    modifier = Modifier.padding(all = NotekeaDimensions.SpacingXl)
-                )
+                state.isLoading -> {
+                    NotekeaProgressIndicator(
+                        label = stringResource(resource = Res.string.document_loading),
+                        modifier = Modifier.padding(all = NotekeaDimensions.SpacingXl)
+                    )
+                }
 
-                state.isPaged -> Pages(
-                    state = state,
-                    onPageShown = { onIntent(DocumentViewerIntent.OnPageShown(page = it)) }
-                )
+                state.isPaged -> {
+                    Pages(
+                        state = state,
+                        onPageShown = { onIntent(DocumentViewerIntent.OnPageShown(page = it)) }
+                    )
+                }
 
-                state.error != null -> Problem(error = state.error)
+                state.error != null -> {
+                    Problem(error = state.error)
+                }
 
-                else -> Blocks(state = state)
+                else -> {
+                    Blocks(state = state)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun Header(
-    name: String,
-    onOpen: () -> Unit
-) {
+private fun Header(name: String, onOpen: () -> Unit) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                horizontal = NotekeaDimensions.SpacingL,
-                vertical = NotekeaDimensions.SpacingS
-            ),
+        modifier = Modifier.fillMaxWidth().padding(
+            horizontal = NotekeaDimensions.SpacingL,
+            vertical = NotekeaDimensions.SpacingS
+        ),
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -120,10 +123,7 @@ private fun Header(
 }
 
 @Composable
-private fun Pages(
-    state: DocumentViewerState,
-    onPageShown: (Int) -> Unit
-) {
+private fun Pages(state: DocumentViewerState, onPageShown: (Int) -> Unit) {
     val list = rememberLazyListState()
     val shown = state.shown
 
@@ -155,18 +155,12 @@ private fun Pages(
 }
 
 @Composable
-private fun Page(
-    marks: List<PageMark>,
-    image: androidx.compose.ui.graphics.ImageBitmap?
-) {
+private fun Page(marks: List<PageMark>, image: androidx.compose.ui.graphics.ImageBitmap?) {
     val ratio = image?.let {
         it.width.toFloat() / it.height
     } ?: PAGE_RATIO
 
-    val markColor = MaterialTheme
-        .colorScheme
-        .tertiary
-        .copy(alpha = MARK_ALPHA)
+    val markColor = MaterialTheme.colorScheme.tertiary.copy(alpha = MARK_ALPHA)
 
     Box(
         modifier = Modifier
@@ -205,15 +199,9 @@ private fun Blocks(state: DocumentViewerState) {
     val list = rememberLazyListState()
     val shown = state.shown
 
-    val markColor = MaterialTheme
-        .colorScheme
-        .tertiary
-        .copy(alpha = MARK_ALPHA)
+    val markColor = MaterialTheme.colorScheme.tertiary.copy(alpha = MARK_ALPHA)
 
-    ScrollToPassage(
-        list = list,
-        state = state
-    )
+    ScrollToPassage(list = list, state = state)
 
     LazyColumn(
         state = list,
@@ -233,29 +221,18 @@ private fun Blocks(state: DocumentViewerState) {
 
             val marking = if (isMarked) Modifier.background(color = markColor) else Modifier
 
-            Text(
-                text = block.text,
-                modifier = marking,
-                style = styleOf(block = block)
-            )
+            Text(text = block.text, modifier = marking, style = styleOf(block = block))
         }
     }
 }
 
 @Composable
-private fun ScrollToPassage(
-    list: LazyListState,
-    state: DocumentViewerState
-) {
+private fun ScrollToPassage(list: LazyListState, state: DocumentViewerState) {
     val shown = state.shown
 
     LaunchedEffect(shown?.count, state.blocks.size) {
         shown ?: return@LaunchedEffect
-
-        val index = state.blocks.indexOfFirst {
-            it.range.last >= shown.range.first
-        }
-
+        val index = state.blocks.indexOfFirst { it.range.last >= shown.range.first }
         if (index >= 0) list.animateScrollToItem(index = index)
     }
 }
@@ -266,16 +243,10 @@ private fun styleOf(block: DocumentBlock) = when {
     block.level in 1..2 -> MaterialTheme.typography.displaySmall
 
     block.level >= 3 ->
-        MaterialTheme
-            .typography
-            .bodyLarge
-            .copy(fontWeight = FontWeight.SemiBold)
+        MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
 
     block.isTableRow ->
-        MaterialTheme
-            .typography
-            .bodyMedium
-            .copy(fontFamily = FontFamily.Monospace)
+        MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
 
     else -> MaterialTheme.typography.bodyLarge
 }

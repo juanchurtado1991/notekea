@@ -19,10 +19,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** The model in use under the question field ("Medium"), as in Claude Code. */
 @Composable
-internal fun ChatModelLabel(
-    tier: ModelTier,
-    modifier: Modifier = Modifier
-) {
+internal fun ChatModelLabel(tier: ModelTier, modifier: Modifier = Modifier) {
     val name = when (tier) {
         ModelTier.SMALL -> Res.string.chat_model_small
         ModelTier.MEDIUM -> Res.string.chat_model_medium

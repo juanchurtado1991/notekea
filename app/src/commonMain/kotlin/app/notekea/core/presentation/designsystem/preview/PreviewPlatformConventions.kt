@@ -19,38 +19,20 @@ object PreviewPlatformConventions {
             key = ShortcutKey.O,
             modifiers = setOf(ShortcutModifier.CONTROL)
         ),
-        quitShortcut = Shortcut(
-            key = ShortcutKey.Q,
-            modifiers = setOf(ShortcutModifier.CONTROL)
-        ),
+        quitShortcut = Shortcut(key = ShortcutKey.Q, modifiers = setOf(ShortcutModifier.CONTROL)),
         newNoteShortcut = Shortcut(
             key = ShortcutKey.N,
             modifiers = setOf(ShortcutModifier.CONTROL)
         ),
-        renameShortcut = Shortcut(
-            key = ShortcutKey.F2,
-            modifiers = emptySet()
-        ),
-        openSelectedShortcut = Shortcut(
-            key = ShortcutKey.ENTER,
-            modifiers = emptySet()
-        ),
-        deleteShortcut = Shortcut(
-            key = ShortcutKey.DELETE,
-            modifiers = emptySet()
-        ),
+        renameShortcut = Shortcut(key = ShortcutKey.F2, modifiers = emptySet()),
+        openSelectedShortcut = Shortcut(key = ShortcutKey.ENTER, modifiers = emptySet()),
+        deleteShortcut = Shortcut(key = ShortcutKey.DELETE, modifiers = emptySet()),
         toggleSidebarShortcut = Shortcut(
             key = ShortcutKey.BACKSLASH,
             modifiers = setOf(ShortcutModifier.CONTROL)
         ),
-        saveShortcut = Shortcut(
-            key = ShortcutKey.S,
-            modifiers = setOf(ShortcutModifier.CONTROL)
-        ),
-        findShortcut = Shortcut(
-            key = ShortcutKey.F,
-            modifiers = setOf(ShortcutModifier.CONTROL)
-        ),
+        saveShortcut = Shortcut(key = ShortcutKey.S, modifiers = setOf(ShortcutModifier.CONTROL)),
+        findShortcut = Shortcut(key = ShortcutKey.F, modifiers = setOf(ShortcutModifier.CONTROL)),
         toggleSourceShortcut = Shortcut(
             key = ShortcutKey.E,
             modifiers = setOf(ShortcutModifier.CONTROL)
@@ -67,14 +49,8 @@ object PreviewPlatformConventions {
             key = ShortcutKey.ENTER,
             modifiers = setOf(ShortcutModifier.CONTROL)
         ),
-        boldShortcut = Shortcut(
-            key = ShortcutKey.B,
-            modifiers = setOf(ShortcutModifier.CONTROL)
-        ),
-        italicShortcut = Shortcut(
-            key = ShortcutKey.I,
-            modifiers = setOf(ShortcutModifier.CONTROL)
-        ),
+        boldShortcut = Shortcut(key = ShortcutKey.B, modifiers = setOf(ShortcutModifier.CONTROL)),
+        italicShortcut = Shortcut(key = ShortcutKey.I, modifiers = setOf(ShortcutModifier.CONTROL)),
         noteLinkShortcut = Shortcut(
             key = ShortcutKey.K,
             modifiers = setOf(ShortcutModifier.CONTROL)
@@ -83,10 +59,7 @@ object PreviewPlatformConventions {
             key = ShortcutKey.K,
             modifiers = setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)
         ),
-        pasteShortcut = Shortcut(
-            key = ShortcutKey.V,
-            modifiers = setOf(ShortcutModifier.CONTROL)
-        ),
+        pasteShortcut = Shortcut(key = ShortcutKey.V, modifiers = setOf(ShortcutModifier.CONTROL)),
         toggleSidePanelShortcut = Shortcut(
             key = ShortcutKey.BACKSLASH,
             modifiers = setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)
@@ -95,14 +68,8 @@ object PreviewPlatformConventions {
             key = ShortcutKey.O,
             modifiers = setOf(ShortcutModifier.CONTROL, ShortcutModifier.SHIFT)
         ),
-        chatShortcut = Shortcut(
-            key = ShortcutKey.L,
-            modifiers = setOf(ShortcutModifier.CONTROL)
-        ),
-        todayShortcut = Shortcut(
-            key = ShortcutKey.D,
-            modifiers = setOf(ShortcutModifier.CONTROL)
-        ),
+        chatShortcut = Shortcut(key = ShortcutKey.L, modifiers = setOf(ShortcutModifier.CONTROL)),
+        todayShortcut = Shortcut(key = ShortcutKey.D, modifiers = setOf(ShortcutModifier.CONTROL)),
         previousDayShortcut = Shortcut(
             key = ShortcutKey.LEFT,
             modifiers = setOf(ShortcutModifier.CONTROL, ShortcutModifier.ALT)
@@ -144,12 +111,7 @@ object PreviewPlatformConventions {
             .filter {
                 it.name.startsWith(prefix = "DIGIT_") && it != ShortcutKey.DIGIT_0
             }
-            .map {
-                Shortcut(
-                    key = it,
-                    modifiers = setOf(ShortcutModifier.CONTROL)
-                )
-            },
+            .map { Shortcut(key = it, modifiers = setOf(ShortcutModifier.CONTROL)) },
         dialogButtonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
         appDataDirectory = APP_DATA,
         homeDirectory = HOME,

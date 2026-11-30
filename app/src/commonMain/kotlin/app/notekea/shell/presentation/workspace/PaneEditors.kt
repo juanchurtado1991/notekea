@@ -20,10 +20,6 @@ internal class PaneEditors(
 
     /** The editor of the pane that shows, or is about to show, the note at [path]. */
     fun of(path: RelativePath): EditorViewModel = editors[
-        workspace
-            .state
-            .value
-            .workspace
-            .paneOpening(path = path)
+        workspace.state.value.workspace.paneOpening(path = path)
     ]
 }

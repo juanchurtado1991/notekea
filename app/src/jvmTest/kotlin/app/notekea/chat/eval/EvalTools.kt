@@ -73,10 +73,7 @@ internal object EvalTools {
                 "done) are optional.",
             fields = listOf(FOLDER, TAG, PERIOD)
         ),
-        EvalTool(
-            kind = ActionKind.LIST_UNTAGGED,
-            description = "List the notes without tags."
-        ),
+        EvalTool(kind = ActionKind.LIST_UNTAGGED, description = "List the notes without tags."),
         EvalTool(
             kind = ActionKind.LIST_BROKEN_LINKS,
             description = "List the links to notes that do not exist."
@@ -86,10 +83,7 @@ internal object EvalTools {
             description = "Open a note. text: a heading to go to, optional.",
             fields = listOf(NOTE, TEXT)
         ),
-        EvalTool(
-            kind = ActionKind.OPEN_TODAY,
-            description = "Open today's daily note."
-        ),
+        EvalTool(kind = ActionKind.OPEN_TODAY, description = "Open today's daily note."),
         EvalTool(
             kind = ActionKind.SEARCH,
             description = "Find words in the notes, the notes about a topic or the notes linking to a note. " +
@@ -102,10 +96,7 @@ internal object EvalTools {
                 "bookmarks.",
             fields = listOf(PANEL)
         ),
-        EvalTool(
-            kind = ActionKind.SPLIT_PANE,
-            description = "Split the editor in two panes."
-        ),
+        EvalTool(kind = ActionKind.SPLIT_PANE, description = "Split the editor in two panes."),
         EvalTool(
             kind = ActionKind.CLOSE_OTHER_TABS,
             description = "Close every tab but the current one."
@@ -145,15 +136,14 @@ internal object EvalTools {
             "Keep names, tags and quoted text exactly as the request writes them, never translated."
 
     /** [tools] as the model's own format takes them (`tools` of the request). */
-    fun native(tools: List<EvalTool>): String = tools
-        .joinToString(
-            separator = ",",
-            prefix = "[",
-            postfix = "]"
-        ) {
-            "{\"type\":\"function\",\"function\":{\"name\":\"${it.name}\",\"description\":" +
-                "\"${it.description.replace(oldValue = "\"", newValue = "\\\"")}\",\"parameters\":${it.schema()}}}"
-        }
+    fun native(tools: List<EvalTool>): String = tools.joinToString(
+        separator = ",",
+        prefix = "[",
+        postfix = "]"
+    ) {
+        "{\"type\":\"function\",\"function\":{\"name\":\"${it.name}\",\"description\":" +
+            "\"${it.description.replace(oldValue = "\"", newValue = "\\\"")}\",\"parameters\":${it.schema()}}}"
+    }
 
     /** One call in our JSON: the name of one of [tools], then only that tool's fields. */
     fun call(tools: List<EvalTool>): String = tools.joinToString(
@@ -163,17 +153,16 @@ internal object EvalTools {
     ) { it.schema(leading = "\"$NAMED\":{\"const\":\"${it.name}\"}") }
 
     /** [tools] as lines of a prompt, for our JSON: what the model's own format writes by itself. */
-    fun listed(tools: List<EvalTool>): String = tools
-        .joinToString(
-            separator = "\n",
-            prefix = "Reply with JSON: \"$NAMED\", the tool, and its fields.\nTools:\n"
-        ) { tool ->
-            val fields = tool.fields.joinToString {
-                it.written + if (it in tool.kind.needs) "" else "?"
-            }
-
-            "- ${tool.name}($fields): ${tool.description}"
+    fun listed(tools: List<EvalTool>): String = tools.joinToString(
+        separator = "\n",
+        prefix = "Reply with JSON: \"$NAMED\", the tool, and its fields.\nTools:\n"
+    ) { tool ->
+        val fields = tool.fields.joinToString {
+            it.written + if (it in tool.kind.needs) "" else "?"
         }
+
+        "- ${tool.name}($fields): ${tool.description}"
+    }
 }
 
 /** The tools that change the vault, and the refusal. */

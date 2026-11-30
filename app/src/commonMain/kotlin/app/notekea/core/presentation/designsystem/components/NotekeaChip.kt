@@ -47,14 +47,8 @@ fun NotekeaChip(
     Row(
         modifier = modifier
             .clip(shape = shape)
-            .background(
-                color = containerColor,
-                shape = shape
-            )
-            .padding(
-                start = NotekeaDimensions.SpacingS,
-                end = endPadding
-            ),
+            .background(color = containerColor, shape = shape)
+            .padding(start = NotekeaDimensions.SpacingS, end = endPadding),
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs / 2),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -66,12 +60,7 @@ fun NotekeaChip(
             overflow = TextOverflow.Ellipsis
         )
 
-        onRemove?.let {
-            ChipRemove(
-                onRemove = it,
-                removeLabel = removeLabel
-            )
-        }
+        onRemove?.let { ChipRemove(onRemove = it, removeLabel = removeLabel) }
     }
 }
 
@@ -79,21 +68,14 @@ private const val FULL_ROUND = 50
 
 /** The chip's small ✕. */
 @Composable
-private fun ChipRemove(
-    onRemove: () -> Unit,
-    removeLabel: String?
-) {
+private fun ChipRemove(onRemove: () -> Unit, removeLabel: String?) {
     val shape = RoundedCornerShape(percent = FULL_ROUND)
 
     Box(
         modifier = Modifier
             .focusProperties { canFocus = false }
             .clip(shape = shape)
-            .clickable(
-                onClickLabel = removeLabel,
-                role = Role.Button,
-                onClick = onRemove
-            )
+            .clickable(onClickLabel = removeLabel, role = Role.Button, onClick = onRemove)
             .padding(all = NotekeaDimensions.SpacingXs),
         contentAlignment = Alignment.Center
     ) {
@@ -112,11 +94,7 @@ private fun NotekeaChipPreview() {
     NotekeaPreviewThemes {
         Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
             PREVIEW_ITEMS.forEach {
-                NotekeaChip(
-                    label = it,
-                    onRemove = {},
-                    removeLabel = PREVIEW_REMOVE
-                )
+                NotekeaChip(label = it, onRemove = {}, removeLabel = PREVIEW_REMOVE)
             }
 
             NotekeaChip(label = PREVIEW_REMOVE)

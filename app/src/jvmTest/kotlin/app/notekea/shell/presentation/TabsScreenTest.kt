@@ -34,15 +34,11 @@ class TabsScreenTest {
     private val notes = listOf("Recipes/Arepas.md", "Welcome.md", "Ideas.md").map {
         RelativePath(value = it)
     }
-    private val tree = notes
-        .fold(initial = VaultTree.EMPTY) { tree, path ->
-            tree.withNote(
-                note = NoteEntry(
-                    file = file(path = path.value),
-                    metadata = NoteMetadata.NONE
-                )
-            )
-        }
+    private val tree = notes.fold(initial = VaultTree.EMPTY) { tree, path ->
+        tree.withNote(
+            note = NoteEntry(file = file(path = path.value), metadata = NoteMetadata.NONE)
+        )
+    }
     private val single = notes
         .fold(initial = Workspace.EMPTY) { workspace, path -> workspace.open(path = path) }
     private val clock = SceneClock(frames = 10)
@@ -50,48 +46,18 @@ class TabsScreenTest {
     @Test
     fun `a click selects a tab, its close and middle buttons close it, and its menu splits right`() {
         val intents = scene(workspace = single) { scene ->
-            click(
-                scene = scene,
-                position = WELCOME_TAB
-            )
-
-            click(
-                scene = scene,
-                position = AREPAS_CLOSE
-            )
-
-            click(
-                scene = scene,
-                position = IDEAS_TAB,
-                button = PointerButton.Tertiary
-            )
-
-            click(
-                scene = scene,
-                position = AREPAS_TAB,
-                button = PointerButton.Secondary
-            )
-
-            click(
-                scene = scene,
-                position = SPLIT_RIGHT
-            )
+            click(scene = scene, position = WELCOME_TAB)
+            click(scene = scene, position = AREPAS_CLOSE)
+            click(scene = scene, position = IDEAS_TAB, button = PointerButton.Tertiary)
+            click(scene = scene, position = AREPAS_TAB, button = PointerButton.Secondary)
+            click(scene = scene, position = SPLIT_RIGHT)
         }
 
         assertEquals(
             expected = listOf(
-                WorkspaceIntent.OnTabSelect(
-                    pane = 0,
-                    tab = 1
-                ),
-                WorkspaceIntent.OnTabClose(
-                    pane = 0,
-                    tab = 0
-                ),
-                WorkspaceIntent.OnTabClose(
-                    pane = 0,
-                    tab = 2
-                ),
+                WorkspaceIntent.OnTabSelect(pane = 0, tab = 1),
+                WorkspaceIntent.OnTabClose(pane = 0, tab = 0),
+                WorkspaceIntent.OnTabClose(pane = 0, tab = 2),
                 WorkspaceIntent.OnTabMove(
                     path = notes[0],
                     toPane = 1,
@@ -107,24 +73,12 @@ class TabsScreenTest {
     @Test
     fun `a click in the other pane gives it the keyboard, and a tab dragged there or to a single pane's edge moves`() {
         val split = scene(workspace = single.splitRight()) { scene ->
-            click(
-                scene = scene,
-                position = LEFT_PANE
-            )
-
-            drag(
-                scene = scene,
-                from = AREPAS_TAB,
-                to = RIGHT_PANE
-            )
+            click(scene = scene, position = LEFT_PANE)
+            drag(scene = scene, from = AREPAS_TAB, to = RIGHT_PANE)
         }
 
         val edge = scene(workspace = single) { scene ->
-            drag(
-                scene = scene,
-                from = AREPAS_TAB,
-                to = RIGHT_EDGE
-            )
+            drag(scene = scene, from = AREPAS_TAB, to = RIGHT_EDGE)
         }
 
         assertEquals(
@@ -154,11 +108,7 @@ class TabsScreenTest {
     @Test
     fun `a tab dragged along its own row takes the place where it is dropped`() {
         val intents = scene(workspace = single) { scene ->
-            drag(
-                scene = scene,
-                from = AREPAS_TAB,
-                to = BEFORE_IDEAS
-            )
+            drag(scene = scene, from = AREPAS_TAB, to = BEFORE_IDEAS)
         }
 
         assertEquals(
@@ -182,17 +132,10 @@ class TabsScreenTest {
         val intents = mutableListOf<WorkspaceIntent>()
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     WorkspaceContent(
-                        state = WorkspaceState(
-                            workspace = workspace,
-                            tree = tree
-                        ),
+                        state = WorkspaceState(workspace = workspace, tree = tree),
                         platformConventions = PreviewPlatformConventions.linux,
                         onIntent = { intents += it },
                         startActions = WorkspaceStartActions(),
@@ -219,10 +162,7 @@ class TabsScreenTest {
             isTertiaryPressed = button == PointerButton.Tertiary
         )
 
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Move,
-            position = position
-        )
+        scene.sendPointerEvent(eventType = PointerEventType.Move, position = position)
 
         scene.sendPointerEvent(
             eventType = PointerEventType.Press,
@@ -243,17 +183,10 @@ class TabsScreenTest {
         clock.settle(scene = scene)
     }
 
-    private fun drag(
-        scene: ImageComposeScene,
-        from: Offset,
-        to: Offset
-    ) {
+    private fun drag(scene: ImageComposeScene, from: Offset, to: Offset) {
         val pressed = PointerButtons(isPrimaryPressed = true)
 
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Move,
-            position = from
-        )
+        scene.sendPointerEvent(eventType = PointerEventType.Move, position = from)
 
         scene.sendPointerEvent(
             eventType = PointerEventType.Press,
@@ -290,41 +223,14 @@ class TabsScreenTest {
         private const val GLIDE_SETTLES = 2
         private const val HEIGHT = 400
         private const val WIDTH = 900
-        private val AREPAS_CLOSE = Offset(
-            x = 91f,
-            y = 17f
-        )
-        private val AREPAS_TAB = Offset(
-            x = 40f,
-            y = 17f
-        )
-        private val BEFORE_IDEAS = Offset(
-            x = 230f,
-            y = 17f
-        )
-        private val IDEAS_TAB = Offset(
-            x = 268f,
-            y = 17f
-        )
-        private val LEFT_PANE = Offset(
-            x = 200f,
-            y = 200f
-        )
-        private val RIGHT_EDGE = Offset(
-            x = 820f,
-            y = 200f
-        )
-        private val RIGHT_PANE = Offset(
-            x = 650f,
-            y = 200f
-        )
-        private val SPLIT_RIGHT = Offset(
-            x = 85f,
-            y = 145f
-        )
-        private val WELCOME_TAB = Offset(
-            x = 160f,
-            y = 17f
-        )
+        private val AREPAS_CLOSE = Offset(x = 91f, y = 17f)
+        private val AREPAS_TAB = Offset(x = 40f, y = 17f)
+        private val BEFORE_IDEAS = Offset(x = 230f, y = 17f)
+        private val IDEAS_TAB = Offset(x = 268f, y = 17f)
+        private val LEFT_PANE = Offset(x = 200f, y = 200f)
+        private val RIGHT_EDGE = Offset(x = 820f, y = 200f)
+        private val RIGHT_PANE = Offset(x = 650f, y = 200f)
+        private val SPLIT_RIGHT = Offset(x = 85f, y = 145f)
+        private val WELCOME_TAB = Offset(x = 160f, y = 17f)
     }
 }

@@ -29,9 +29,7 @@ class CompactChatUseCase(private val llmEngine: LlmEngine) {
             .runningFold(initial = "") { kept, exchange ->
                 exchange + kept
             }
-            .takeWhile {
-                it.length <= MAX_INPUT_CHARS
-            }
+            .takeWhile { it.length <= MAX_INPUT_CHARS }
             .last()
 
         val conversation = summary?.let { "Summary so far: $it\n\n$said" } ?: said
@@ -40,19 +38,13 @@ class CompactChatUseCase(private val llmEngine: LlmEngine) {
             ReplyText.of(
                 llmEngine = llmEngine,
                 messages = listOf(
-                    ChatMessage(
-                        role = ChatRole.SYSTEM,
-                        text = INSTRUCTIONS
-                    ),
+                    ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
                     ChatMessage(
                         role = ChatRole.USER,
                         text = conversation.trim()
                     )
                 ),
-                options = GenerationOptions(
-                    maxTokens = MAX_TOKENS,
-                    temperature = 0f
-                )
+                options = GenerationOptions(maxTokens = MAX_TOKENS, temperature = 0f)
             )
         } catch (exception: LlmException) {
             return Outcome.Failure(error = exception.error)

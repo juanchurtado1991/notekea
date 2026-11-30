@@ -42,9 +42,7 @@ class WaylandClipboardReader(
             ?.map { it.trim() }
             .orEmpty()
 
-        val type = types.firstOrNull {
-            it == PNG_TYPE
-        }
+        val type = types.firstOrNull { it == PNG_TYPE }
             ?: types.firstOrNull { it.startsWith(prefix = IMAGE_TYPE_PREFIX) }
             ?: return null
 

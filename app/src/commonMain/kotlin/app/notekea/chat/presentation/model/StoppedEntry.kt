@@ -5,10 +5,7 @@ import app.notekea.chat.domain.answer.AnswerCitations
 
 /** This answer stopped where it was: its text so far stays, with the citations it already holds. */
 internal fun ChatEntry.stopped(): ChatEntry {
-    val kept = AnswerCitations.of(
-        text = answer,
-        read = sources
-    )
+    val kept = AnswerCitations.of(text = answer, read = sources)
 
     return copy(
         step = ChatStep.DONE,

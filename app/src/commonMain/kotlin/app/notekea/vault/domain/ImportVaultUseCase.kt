@@ -49,13 +49,11 @@ class ImportVaultUseCase(
         } catch (cancelled: CancellationException) {
             // Cancelled half way: the folder made for it goes too, so the same name can be used again.
             withContext(context = NonCancellable) { vaultFileSystem.discardImport(path = folder) }
-
             throw cancelled
         }
 
         if (imported is Outcome.Failure) {
             vaultFileSystem.discardImport(path = folder)
-
             return imported
         }
 

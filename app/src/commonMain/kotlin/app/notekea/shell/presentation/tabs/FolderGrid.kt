@@ -64,10 +64,7 @@ fun FolderGrid(
         color = MaterialTheme.colorScheme.surface
     ) {
         Column(modifier = Modifier.padding(all = NotekeaDimensions.SpacingXl)) {
-            Text(
-                text = folder.name,
-                style = MaterialTheme.typography.headlineSmall
-            )
+            Text(text = folder.name, style = MaterialTheme.typography.headlineSmall)
 
             Text(
                 text = pluralStringResource(
@@ -160,10 +157,7 @@ private fun iconOf(kind: FolderCard.Kind): ImageVector = when (kind) {
 private fun FolderGridPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             FolderGrid(
                 folder = RelativePath(value = "Recipes"),
@@ -175,10 +169,7 @@ private fun FolderGridPreview() {
                         else -> FolderCard.Kind.FOLDER
                     }
 
-                    FolderCard(
-                        path = RelativePath(value = it),
-                        kind = kind
-                    )
+                    FolderCard(path = RelativePath(value = it), kind = kind)
                 },
                 covers = emptyMap(),
                 onOpen = {},
@@ -194,10 +185,7 @@ private fun FolderGridPreview() {
 private fun FolderGridEmptyPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             FolderGrid(
                 folder = RelativePath(value = "Empty"),

@@ -17,10 +17,7 @@ interface VectorIndex {
         vectors: List<FloatArray>
     ): Outcome<Unit, IndexError>
 
-    suspend fun remove(
-        vaultPath: String,
-        note: RelativePath
-    ): Outcome<Unit, IndexError>
+    suspend fun remove(vaultPath: String, note: RelativePath): Outcome<Unit, IndexError>
 
     /** Forgets every note of the vault (Rebuild index). */
     suspend fun clear(vaultPath: String): Outcome<Unit, IndexError>

@@ -20,21 +20,12 @@ class WorkspaceTest {
         assertEquals(
             expected = listOf(
                 listOf(
-                    EditorPane(
-                        tabs = listOf(arepas),
-                        active = 0
-                    ),
-                    EditorPane(
-                        tabs = listOf(welcome),
-                        active = 0
-                    )
+                    EditorPane(tabs = listOf(arepas), active = 0),
+                    EditorPane(tabs = listOf(welcome), active = 0)
                 ) to
                     1,
                 listOf(
-                    EditorPane(
-                        tabs = listOf(arepas),
-                        active = 0
-                    ),
+                    EditorPane(tabs = listOf(arepas), active = 0),
                     EditorPane(
                         tabs = listOf(welcome, plate),
                         active = 1
@@ -42,10 +33,7 @@ class WorkspaceTest {
                 ) to
                     1,
                 listOf(
-                    EditorPane(
-                        tabs = listOf(arepas),
-                        active = 0
-                    ),
+                    EditorPane(tabs = listOf(arepas), active = 0),
                     EditorPane(
                         tabs = listOf(welcome, plate),
                         active = 1
@@ -64,18 +52,12 @@ class WorkspaceTest {
         val opened = Workspace.EMPTY
             .open(path = arepas)
             .open(path = welcome)
-            .select(
-                pane = 0,
-                tab = 0
-            )
+            .select(pane = 0, tab = 0)
             .open(path = plate)
 
         val again = opened.open(path = welcome)
 
-        val background = again.open(
-            path = today,
-            inBackground = true
-        )
+        val background = again.open(path = today, inBackground = true)
 
         assertEquals(
             expected = listOf(
@@ -117,36 +99,15 @@ class WorkspaceTest {
                     tabs = listOf(welcome, plate),
                     active = 1
                 ),
-                EditorPane(
-                    tabs = listOf(welcome),
-                    active = 0
-                ),
+                EditorPane(tabs = listOf(welcome), active = 0),
                 EditorPane()
             ),
             actual = listOf(
-                three.select(
-                    pane = 0,
-                    tab = 1
-                ).close(
-                    pane = 0,
-                    tab = 1
-                ),
-                three.close(
-                    pane = 0,
-                    tab = 2
-                ),
-                three.close(
-                    pane = 0,
-                    tab = 0
-                ),
-                three.closeOthers(
-                    pane = 0,
-                    tab = 1
-                ),
-                Workspace.EMPTY.open(path = arepas).close(
-                    pane = 0,
-                    tab = 0
-                )
+                three.select(pane = 0, tab = 1).close(pane = 0, tab = 1),
+                three.close(pane = 0, tab = 2),
+                three.close(pane = 0, tab = 0),
+                three.closeOthers(pane = 0, tab = 1),
+                Workspace.EMPTY.open(path = arepas).close(pane = 0, tab = 0)
             ).map { it.panes.single() }
         )
     }
@@ -166,12 +127,7 @@ class WorkspaceTest {
                 three.jump(number = 1),
                 three.jump(number = 9),
                 three.jump(number = 5)
-            ).map {
-                it
-                    .panes
-                    .single()
-                    .active
-            }
+            ).map { it.panes.single().active }
         )
     }
 
@@ -185,14 +141,8 @@ class WorkspaceTest {
         assertEquals(
             expected = Workspace(
                 panes = listOf(
-                    EditorPane(
-                        tabs = listOf(arepas),
-                        active = 0
-                    ),
-                    EditorPane(
-                        tabs = listOf(welcome),
-                        active = 0
-                    )
+                    EditorPane(tabs = listOf(arepas), active = 0),
+                    EditorPane(tabs = listOf(welcome), active = 0)
                 ),
                 activePane = 1
             ),
@@ -212,17 +162,9 @@ class WorkspaceTest {
             .open(path = welcome)
             .splitRight()
 
-        val moved = split.open(path = plate).move(
-            path = arepas,
-            toPane = 1,
-            toIndex = 1
-        )
+        val moved = split.open(path = plate).move(path = arepas, toPane = 1, toIndex = 1)
 
-        val emptied = split.move(
-            path = welcome,
-            toPane = 0,
-            toIndex = 0
-        )
+        val emptied = split.move(path = welcome, toPane = 0, toIndex = 0)
 
         assertEquals(
             expected = Workspace(
@@ -261,18 +203,12 @@ class WorkspaceTest {
 
         val reopened = split.open(path = welcome)
 
-        val closed = split.close(
-            pane = 1,
-            tab = 0
-        )
+        val closed = split.close(pane = 1, tab = 0)
 
         assertEquals(
             expected = 1 to Workspace(
                 panes = listOf(
-                    EditorPane(
-                        tabs = listOf(arepas),
-                        active = 0
-                    )
+                    EditorPane(tabs = listOf(arepas), active = 0)
                 ),
                 activePane = 0
             ),
@@ -302,11 +238,7 @@ class WorkspaceTest {
                 listOf("Welcome.md")
             ),
             actual = listOf(renamed, deleted, missing).map {
-                it
-                    .panes
-                    .single()
-                    .tabs
-                    .map { tab -> tab.value }
+                it.panes.single().tabs.map { tab -> tab.value }
             }
         )
     }

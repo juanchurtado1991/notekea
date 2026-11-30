@@ -31,11 +31,7 @@ class SmokeTemplatesTest {
     )
     private val templates = Templates()
     private val moment = LocalMoment(
-        date = CalendarDate(
-            year = 2026,
-            month = 10,
-            day = 27
-        ),
+        date = CalendarDate(year = 2026, month = 10, day = 27),
         hour = 14,
         minute = 5
     )
@@ -65,11 +61,7 @@ class SmokeTemplatesTest {
 
             val note = NoteDocument.fromText(text = read(path = "Projects/Kickoff notes.md"))
 
-            val result = insert(
-                note = note,
-                title = "Kickoff notes",
-                settings = settings
-            )
+            val result = insert(note = note, title = "Kickoff notes", settings = settings)
 
             assertEquals(
                 expected = listOf(
@@ -80,10 +72,7 @@ class SmokeTemplatesTest {
                 ),
                 actual = listOf(
                     (listing as TemplateListing.Found).templates.map {
-                        templates.nameOf(
-                            template = it,
-                            settings = settings
-                        )
+                        templates.nameOf(template = it, settings = settings)
                     },
                     result.first,
                     result.second

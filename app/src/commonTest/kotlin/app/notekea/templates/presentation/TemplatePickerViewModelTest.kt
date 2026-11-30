@@ -141,11 +141,7 @@ class TemplatePickerViewModelTest : ViewModelTestBase() {
             )
         }
 
-    private fun names(): List<String> = viewModel
-        .state
-        .value
-        .rows
-        .map { it.name }
+    private fun names(): List<String> = viewModel.state.value.rows.map { it.name }
 
     private fun TestScope.send(intent: TemplatePickerIntent) {
         viewModel.onIntent(intent = intent)

@@ -27,18 +27,15 @@ internal class EditorRenaming(
                 newName = name
             )
         ) {
-            is Outcome.Failure -> host.reduce { it.copy(titleError = outcome.error) }
+            is Outcome.Failure -> {
+                host.reduce { it.copy(titleError = outcome.error) }
+            }
 
             is Outcome.Success -> {
                 val renamed = outcome.value
                 disk.stop()
 
-                host.reduce {
-                    it.copy(
-                        notePath = renamed.path,
-                        titleError = null
-                    )
-                }
+                host.reduce { it.copy(notePath = renamed.path, titleError = null) }
 
                 if (renamed.path in renamed.links?.updated.orEmpty()) {
                     disk.followRewrite(path = renamed.path)

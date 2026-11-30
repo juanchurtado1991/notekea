@@ -107,35 +107,20 @@ private fun Conversation(
         scrollState.animateScrollTo(value = scrollState.maxValue)
     }
 
-    NotekeaScrollArea(
-        state = scrollState,
-        modifier = modifier
-    ) {
+    NotekeaScrollArea(state = scrollState, modifier = modifier) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(state = scrollState),
+            modifier = Modifier.fillMaxWidth().verticalScroll(state = scrollState),
             verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
         ) {
             Reply(text = stringResource(resource = intro))
-
-            state.exchanges.forEach { exchange ->
-                Exchange(
-                    exchange = exchange,
-                    onShow = onShow
-                )
-            }
-
+            state.exchanges.forEach { exchange -> Exchange(exchange = exchange, onShow = onShow) }
             state.error?.let { Problem(error = it) }
         }
     }
 }
 
 @Composable
-private fun Exchange(
-    exchange: SettingsHelpExchange,
-    onShow: (SettingsPlace) -> Unit
-) {
+private fun Exchange(exchange: SettingsHelpExchange, onShow: (SettingsPlace) -> Unit) {
     Box(
         modifier = Modifier.fillMaxWidth(),
         contentAlignment = Alignment.CenterEnd

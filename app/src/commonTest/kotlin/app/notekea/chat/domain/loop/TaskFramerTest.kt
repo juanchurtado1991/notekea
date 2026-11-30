@@ -14,10 +14,7 @@ import kotlin.test.assertEquals
 class TaskFramerTest {
     private val engine = FakeLlmEngine()
 
-    private val framer = TaskFramer(
-        llmEngine = engine,
-        modelJson = GhostModelJson()
-    )
+    private val framer = TaskFramer(llmEngine = engine, modelJson = GhostModelJson())
 
     private val home = candidate(path = "Home/Budget.md")
     private val work = candidate(path = "Work/Budget.md")
@@ -28,14 +25,8 @@ class TaskFramerTest {
     )
 
     // Two budgets whose notes each write a word of the task the other does not: only the model can tell.
-    private val kitchen = candidate(
-        path = "Home/Budget.md",
-        words = setOf("kitchen")
-    )
-    private val servers = candidate(
-        path = "Work/Budget.md",
-        words = setOf("servers")
-    )
+    private val kitchen = candidate(path = "Home/Budget.md", words = setOf("kitchen"))
+    private val servers = candidate(path = "Work/Budget.md", words = setOf("servers"))
     private val worded = "the budget for the kitchen servers"
     private val wordedOne = """{"count":"one","words":"$worded","thing":"note"}"""
 
@@ -176,10 +167,7 @@ class TaskFramerTest {
             )
         )
 
-        assertEquals(
-            expected = null,
-            actual = frame
-        )
+        assertEquals(expected = null, actual = frame)
     }
 
     @Test
@@ -242,10 +230,7 @@ class TaskFramerTest {
         val novak = candidate(path = "Residents/Anna Novak.md")
 
         // A note that writes "task", the words for the thing: they made no set, so they drop none.
-        val journal = candidate(
-            path = "Journal/2026-11-10.md",
-            words = setOf("task")
-        )
+        val journal = candidate(path = "Journal/2026-11-10.md", words = setOf("task"))
 
         // A note whose name writes "tasks": a thing to add names no note, so it is no set of one either.
         val secretary = candidate(path = "Log/Secretary tasks.md")
@@ -361,10 +346,7 @@ class TaskFramerTest {
             val all = listOf(baird, reid, tutorials)
             val one = listOf(baird, tutorials)
 
-            suspend fun framed(
-                candidates: List<FrameCandidates.Candidate>,
-                pick: String
-            ) = frameOf(
+            suspend fun framed(candidates: List<FrameCandidates.Candidate>, pick: String) = frameOf(
                 task = "add to Callum's note that he came to office hours today",
                 candidates = candidates,
                 replies = mapOf(
@@ -425,11 +407,7 @@ class TaskFramerTest {
         assertEquals(
             expected = listOf(false, listOf(FramePrompts.COUNT, FramePrompts.PICK)),
             actual = listOf(
-                "Health/Dentist" in engine
-                    .generated
-                    .first()
-                    .last()
-                    .text,
+                "Health/Dentist" in engine.generated.first().last().text,
                 asked
             )
         )
@@ -477,9 +455,6 @@ class TaskFramerTest {
             replies = mapOf(FramePrompts.COUNT to words)
         )
 
-        assertEquals(
-            expected = kitchen.path,
-            actual = frame?.meant
-        )
+        assertEquals(expected = kitchen.path, actual = frame?.meant)
     }
 }

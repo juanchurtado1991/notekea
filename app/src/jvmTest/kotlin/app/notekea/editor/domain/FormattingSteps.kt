@@ -22,10 +22,7 @@ internal class FormattingSteps(var text: String) {
     )
     val cursor: Int get() = selection.last + 1
 
-    fun select(
-        part: String,
-        action: FormatAction
-    ) {
+    fun select(part: String, action: FormatAction) {
         val start = text.indexOf(string = part)
 
         apply(
@@ -35,29 +32,18 @@ internal class FormattingSteps(var text: String) {
         )
     }
 
-    fun at(
-        index: Int,
-        action: FormatAction?
-    ) {
+    fun at(index: Int, action: FormatAction?) {
         if (action == null) {
             selection = index..<index
         } else {
-            apply(
-                start = index,
-                end = index,
-                action = action
-            )
+            apply(start = index, end = index, action = action)
         }
     }
 
     /** The cursor at the end of [line], then [key] pressed there, if any. */
-    fun atEndOf(
-        line: String,
-        key: ListAction?
-    ) {
+    fun atEndOf(line: String, key: ListAction?) {
         val end = text.indexOf(string = line) + line.length
         selection = end..<end
-
         key?.let { key(action = it) }
     }
 
@@ -80,29 +66,17 @@ internal class FormattingSteps(var text: String) {
 
     fun lineAtCursor(): String {
         val start = text.lineStartAt(index = selection.first)
-
         val end = text.lineEndAt(index = selection.first)
-
-        return text.substring(
-            startIndex = start,
-            endIndex = end
-        )
+        return text.substring(startIndex = start, endIndex = end)
     }
 
-    fun atLineOf(
-        line: String,
-        action: FormatAction
-    ) = at(
+    fun atLineOf(line: String, action: FormatAction) = at(
         index = text.indexOf(string = line) + 1,
         action = action
     )
 
     fun type(text: String) {
-        this.text = this.text.replaceRange(
-            range = selection,
-            replacement = text
-        )
-
+        this.text = this.text.replaceRange(range = selection, replacement = text)
         val end = selection.first + text.length
         selection = end..<end
     }
@@ -111,10 +85,7 @@ internal class FormattingSteps(var text: String) {
 
     fun lineWith(part: String): String = text.lines().first { it.contains(other = part) }
 
-    fun rangeOfLines(
-        first: String,
-        last: String
-    ): IntRange {
+    fun rangeOfLines(first: String, last: String): IntRange {
         val start = text.lastIndexOf(
             char = '\n',
             startIndex = text.indexOf(string = first)
@@ -130,11 +101,7 @@ internal class FormattingSteps(var text: String) {
 
     fun tag(name: String): FormatAction.Tag = FormatAction.Tag(name = name)
 
-    private fun apply(
-        start: Int,
-        end: Int,
-        action: FormatAction
-    ) {
+    private fun apply(start: Int, end: Int, action: FormatAction) {
         val edit = formatter.format(
             text = text,
             selectionStart = start,

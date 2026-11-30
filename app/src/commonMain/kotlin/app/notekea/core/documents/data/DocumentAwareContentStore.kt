@@ -20,10 +20,7 @@ class DocumentAwareContentStore(
         path: RelativePath
     ): Outcome<String, NotesError> {
         if (DocumentFormat.of(path = path) == null) {
-            return notes.readText(
-                vaultPath = vaultPath,
-                path = path
-            )
+            return notes.readText(vaultPath = vaultPath, path = path)
         }
 
         return when (val read = documents.read(vaultPath = vaultPath, path = path)) {
@@ -35,10 +32,7 @@ class DocumentAwareContentStore(
     override suspend fun read(
         vaultPath: String,
         path: RelativePath
-    ): String? = readText(
-        vaultPath = vaultPath,
-        path = path
-    ).valueOrNull()
+    ): String? = readText(vaultPath = vaultPath, path = path).valueOrNull()
 
     override suspend fun write(
         vaultPath: String,
@@ -48,11 +42,6 @@ class DocumentAwareContentStore(
         val isDocument = DocumentFormat.of(path = path) != null
         val refused = NotesError.OperationFailed(path = path.value)
         if (isDocument) return Outcome.Failure(error = refused)
-
-        return notes.write(
-            vaultPath = vaultPath,
-            path = path,
-            content = content
-        )
+        return notes.write(vaultPath = vaultPath, path = path, content = content)
     }
 }

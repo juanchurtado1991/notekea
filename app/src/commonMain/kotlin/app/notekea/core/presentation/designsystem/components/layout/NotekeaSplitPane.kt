@@ -83,12 +83,7 @@ fun NotekeaSplitPane(
     val dragState = rememberPanelDrag(
         isStart = isStart,
         width = { draggedWidth }
-    ) {
-        draggedWidth = it.coerceIn(
-            minimumValue = minPanelWidth,
-            maximumValue = maxPanelWidth
-        )
-    }
+    ) { draggedWidth = it.coerceIn(minimumValue = minPanelWidth, maximumValue = maxPanelWidth) }
 
     val hasHandle = isPanelVisible && !isOverlay
 
@@ -274,8 +269,5 @@ private fun NotekeaSplitPaneEndPreview() {
 @Preview
 @Composable
 private fun NotekeaSplitPaneOverlayPreview() {
-    SplitPanePreviewFrame(
-        panelSide = PaneSide.END,
-        isOverlay = true
-    )
+    SplitPanePreviewFrame(panelSide = PaneSide.END, isOverlay = true)
 }

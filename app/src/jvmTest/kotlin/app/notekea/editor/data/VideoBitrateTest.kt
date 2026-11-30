@@ -11,55 +11,22 @@ class VideoBitrateTest {
 
         assertEquals(
             expected = listOf<Any?>(
-                VideoBitrate(
-                    videoKbps = 6205,
-                    audioKbps = 128,
-                    maxHeight = null
-                ),
-                VideoBitrate(
-                    videoKbps = 1138,
-                    audioKbps = 128,
-                    maxHeight = 720
-                ),
-                VideoBitrate(
-                    videoKbps = 147,
-                    audioKbps = 64,
-                    maxHeight = 480
-                ),
+                VideoBitrate(videoKbps = 6205, audioKbps = 128, maxHeight = null),
+                VideoBitrate(videoKbps = 1138, audioKbps = 128, maxHeight = 720),
+                VideoBitrate(videoKbps = 147, audioKbps = 64, maxHeight = 480),
                 "linux-x86_64",
                 "macosx-arm64",
                 "windows-x86_64",
                 null
             ),
             actual = listOf(
-                VideoBitrate.of(
-                    seconds = 120.0,
-                    maxBytes = limit
-                ),
-                VideoBitrate.of(
-                    seconds = 600.0,
-                    maxBytes = limit
-                ),
-                VideoBitrate.of(
-                    seconds = 3600.0,
-                    maxBytes = limit
-                ),
-                FfmpegTool.of(
-                    system = "linux",
-                    architecture = "amd64"
-                )?.folder,
-                FfmpegTool.of(
-                    system = "macosx",
-                    architecture = "aarch64"
-                )?.folder,
-                FfmpegTool.of(
-                    system = "windows",
-                    architecture = "amd64"
-                )?.folder,
-                FfmpegTool.of(
-                    system = "freebsd",
-                    architecture = "amd64"
-                )
+                VideoBitrate.of(seconds = 120.0, maxBytes = limit),
+                VideoBitrate.of(seconds = 600.0, maxBytes = limit),
+                VideoBitrate.of(seconds = 3600.0, maxBytes = limit),
+                FfmpegTool.of(system = "linux", architecture = "amd64")?.folder,
+                FfmpegTool.of(system = "macosx", architecture = "aarch64")?.folder,
+                FfmpegTool.of(system = "windows", architecture = "amd64")?.folder,
+                FfmpegTool.of(system = "freebsd", architecture = "amd64")
             )
         )
     }

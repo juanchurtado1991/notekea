@@ -36,10 +36,9 @@ data class WorkspaceState(
 
     /** The note being read: the active pane's, or the one in the other pane, beside a tab that shows no note. */
     val noteShown: RelativePath?
-        get() = (listOf(workspace.activePath) + workspace.panes.map { it.activePath })
-            .firstOrNull {
-                it != null && kindOf(path = it) == TabKind.NOTE
-            }
+        get() = (listOf(workspace.activePath) + workspace.panes.map { it.activePath }).firstOrNull {
+            it != null && kindOf(path = it) == TabKind.NOTE
+        }
 
     /** The note something can be written to from a tool's tab: [noteShown], or else the last one open in a tab. */
     val noteAtHand: RelativePath?

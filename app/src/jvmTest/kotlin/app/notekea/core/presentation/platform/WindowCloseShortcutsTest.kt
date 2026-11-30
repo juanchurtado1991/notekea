@@ -21,10 +21,7 @@ class WindowCloseShortcutsTest {
         var closes = 0
 
         UiThread.run {
-            ImageComposeScene(
-                width = SIZE,
-                height = SIZE
-            ) {
+            ImageComposeScene(width = SIZE, height = SIZE) {
                 CompositionLocalProvider(LocalShortcutDispatcher provides dispatcher) {
                     WindowCloseShortcuts(
                         platformConventions = PreviewPlatformConventions.linux,
@@ -38,26 +35,17 @@ class WindowCloseShortcutsTest {
                 dispatcher.dispatch(event = key(key = Key.Q))
 
                 dispatcher.dispatch(
-                    event = key(
-                        key = Key.W,
-                        isShiftPressed = true
-                    )
+                    event = key(key = Key.W, isShiftPressed = true)
                 )
 
                 dispatcher.dispatch(event = key(key = Key.W))
             }
         }
 
-        assertEquals(
-            expected = 2,
-            actual = closes
-        )
+        assertEquals(expected = 2, actual = closes)
     }
 
-    private fun key(
-        key: Key,
-        isShiftPressed: Boolean = false
-    ): KeyEvent = KeyEvent(
+    private fun key(key: Key, isShiftPressed: Boolean = false): KeyEvent = KeyEvent(
         key = key,
         type = KeyEventType.KeyDown,
         isCtrlPressed = true,

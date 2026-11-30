@@ -30,22 +30,10 @@ class VaultActionRunnerFixesTest {
 
             fixture.run(
                 notes,
-                task(
-                    text = "[ ] Buy milk",
-                    due = "2027-02-30"
-                ),
-                task(
-                    text = "- [x] Call\nmom",
-                    due = "2027-02-03"
-                ),
-                appended(
-                    note = BLANK,
-                    text = "First"
-                ),
-                appended(
-                    note = CODE,
-                    text = "After"
-                )
+                task(text = "[ ] Buy milk", due = "2027-02-30"),
+                task(text = "- [x] Call\nmom", due = "2027-02-03"),
+                appended(note = BLANK, text = "First"),
+                appended(note = CODE, text = "After")
             )
 
             assertEquals(
@@ -94,14 +82,8 @@ class VaultActionRunnerFixesTest {
             assertEquals(
                 expected = listOf(emptyList<RelativePath>(), listOf(DAILY)),
                 actual = listOf(
-                    fixture
-                        .trash
-                        .trashed
-                        .toList(),
-                    untouched
-                        .trash
-                        .trashed
-                        .toList()
+                    fixture.trash.trashed.toList(),
+                    untouched.trash.trashed.toList()
                 )
             )
         }
@@ -149,11 +131,7 @@ class VaultActionRunnerFixesTest {
 
             val made = fixture.run(
                 notes,
-                ActionStep(
-                    kind = ActionKind.CREATE_NOTE,
-                    title = "Standup",
-                    template = TEMPLATE
-                )
+                ActionStep(kind = ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE)
             )
 
             fixture.undo(done = made)
@@ -172,10 +150,7 @@ class VaultActionRunnerFixesTest {
 
             val trashed = fixture.run(
                 notes,
-                ActionStep(
-                    kind = ActionKind.TRASH,
-                    notes = listOf(HOME)
-                )
+                ActionStep(kind = ActionKind.TRASH, notes = listOf(HOME))
             )
 
             assertEquals(
@@ -195,10 +170,7 @@ class VaultActionRunnerFixesTest {
 
         val failed = fixture.run(
             notes,
-            ActionStep(
-                kind = ActionKind.TRASH,
-                notes = listOf(HOME)
-            ),
+            ActionStep(kind = ActionKind.TRASH, notes = listOf(HOME)),
             ActionStep(
                 kind = ActionKind.MOVE,
                 notes = listOf(BLANK),
@@ -210,10 +182,7 @@ class VaultActionRunnerFixesTest {
             expected = listOf<Any>(true, emptyList<RelativePath>()),
             actual = listOf(
                 failed is Outcome.Failure,
-                fixture
-                    .trash
-                    .trashed
-                    .toList()
+                fixture.trash.trashed.toList()
             )
         )
     }
@@ -221,17 +190,9 @@ class VaultActionRunnerFixesTest {
     private fun task(
         text: String,
         due: String? = null
-    ) = ActionStep(
-        kind = ActionKind.ADD_TASK,
-        notes = listOf(HOME),
-        text = text,
-        due = due
-    )
+    ) = ActionStep(kind = ActionKind.ADD_TASK, notes = listOf(HOME), text = text, due = due)
 
-    private fun dailyTask() = ActionStep(
-        kind = ActionKind.ADD_TASK,
-        text = "Call mom"
-    )
+    private fun dailyTask() = ActionStep(kind = ActionKind.ADD_TASK, text = "Call mom")
 
     private fun done(text: String) = ActionStep(
         kind = ActionKind.COMPLETE_TASK,
@@ -242,11 +203,7 @@ class VaultActionRunnerFixesTest {
     private fun appended(
         note: RelativePath,
         text: String
-    ) = ActionStep(
-        kind = ActionKind.APPEND_TEXT,
-        notes = listOf(note),
-        text = text
-    )
+    ) = ActionStep(kind = ActionKind.APPEND_TEXT, notes = listOf(note), text = text)
 
     private companion object {
         val HOME = RelativePath(value = "Home.md")

@@ -20,15 +20,10 @@ sealed interface LineMatch {
         // A code fence, a table's separator row or a thematic break: no line a change means.
         private val FRAME = Regex(pattern = "^\\s*(```|~~~|\\|?[\\s:|-]*-[\\s:|-]*\\|?\\s*$)")
 
-        fun of(
-            lines: List<String>,
-            wanted: String
-        ): LineMatch {
-            val changeable = lines
-                .withIndex()
-                .filter { (_, line) ->
-                    line.isNotBlank() && !FRAME.containsMatchIn(input = line)
-                }
+        fun of(lines: List<String>, wanted: String): LineMatch {
+            val changeable = lines.withIndex().filter { (_, line) ->
+                line.isNotBlank() && !FRAME.containsMatchIn(input = line)
+            }
 
             val tier = TaskMatch.closest(
                 items = changeable,
@@ -43,13 +38,8 @@ sealed interface LineMatch {
 
             return when {
                 first == null -> None
-
                 texts.size > 1 -> Several(lines = texts)
-
-                else -> One(
-                    at = first.index,
-                    line = first.value
-                )
+                else -> One(at = first.index, line = first.value)
             }
         }
     }

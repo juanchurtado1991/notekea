@@ -55,11 +55,7 @@ class SyncEngine(
     override val leftOut: StateFlow<List<RelativePath>> = mutableLeftOut.asStateFlow()
 
     override suspend fun acknowledgeLeftOut() = notice.withLock {
-        repository.acknowledgeLeftOut(
-            vaultPath = vaultPath,
-            files = mutableLeftOut.value
-        )
-
+        repository.acknowledgeLeftOut(vaultPath = vaultPath, files = mutableLeftOut.value)
         mutableLeftOut.value = repository.leftOut(vaultPath = vaultPath)
     }
 
@@ -124,12 +120,7 @@ class SyncEngine(
 
         val typed = token?.takeIf { it.isNotBlank() } ?: address.secret
 
-        typed?.let {
-            tokens.save(
-                remoteUrl = settings.remoteUrl,
-                token = it
-            )
-        }
+        typed?.let { tokens.save(remoteUrl = settings.remoteUrl, token = it) }
 
         val saved = tokens.read(remoteUrl = settings.remoteUrl)
 
@@ -138,11 +129,7 @@ class SyncEngine(
 
         when (connected) {
             is Outcome.Success -> {
-                settingsStore.write(
-                    vaultPath = vaultPath,
-                    settings = settings
-                )
-
+                settingsStore.write(vaultPath = vaultPath, settings = settings)
                 mutableStatus.value = settled()
                 Outcome.Success(value = Unit)
             }
@@ -152,7 +139,6 @@ class SyncEngine(
                 // field was later left empty, for a repository that needs none (code review, 2026-11-14).
                 val isRefused = typed != null && connected.error == SyncError.AuthFailed
                 if (isRefused) tokens.delete(remoteUrl = settings.remoteUrl)
-
                 mutableStatus.value = statusOf(error = connected.error)
                 Outcome.Failure(error = connected.error)
             }
@@ -164,45 +150,28 @@ class SyncEngine(
     override suspend fun disconnect() {
         stop()
         settingsStore.read(vaultPath = vaultPath)?.let { tokens.delete(remoteUrl = it.remoteUrl) }
-
-        settingsStore.write(
-            vaultPath = vaultPath,
-            settings = null
-        )
-
+        settingsStore.write(vaultPath = vaultPath, settings = null)
         mutableStatus.value = NOT_SET
     }
 
     override suspend fun change(settings: SyncSettings) {
-        settingsStore.write(
-            vaultPath = vaultPath,
-            settings = settings
-        )
-
+        settingsStore.write(vaultPath = vaultPath, settings = settings)
         start()
     }
 
-    override suspend fun resolve(
-        note: RelativePath,
-        choice: ConflictChoice
-    ) {
+    override suspend fun resolve(note: RelativePath, choice: ConflictChoice) {
         val resolved = cycle.withLock {
             // Settling a conflict commits the vault: the merge cut short is repaired first.
             if (isInterrupted()) return
 
             repository
-                .resolve(
-                    vaultPath = vaultPath,
-                    note = note,
-                    choice = choice
-                )
+                .resolve(vaultPath = vaultPath, note = note, choice = choice)
                 .also { readLeftOut() }
         }
 
         // A conflict that could not be settled says why, as a repair that failed does.
         if (resolved is Outcome.Failure) {
             mutableStatus.value = statusOf(error = resolved.error)
-
             return
         }
 
@@ -210,17 +179,11 @@ class SyncEngine(
     }
 
     override suspend fun repair(choice: RepairChoice) {
-        val repaired = cycle.withLock {
-            repository.repair(
-                vaultPath = vaultPath,
-                choice = choice
-            )
-        }
+        val repaired = cycle.withLock { repository.repair(vaultPath = vaultPath, choice = choice) }
 
         // A repair that failed says why, rather than the vault showing as interrupted again with no reason.
         if (repaired is Outcome.Failure) {
             mutableStatus.value = statusOf(error = repaired.error)
-
             return
         }
 
@@ -252,15 +215,8 @@ class SyncEngine(
         // Whatever ends the cycle (stopped half way, or something thrown), the ring stops turning.
         try {
             if (isInterrupted()) return@withLock
-
             val token = tokens.read(remoteUrl = settings.remoteUrl)
-
-            val error = SyncCycle.run(
-                repository = repository,
-                vaultPath = vaultPath,
-                token = token
-            )
-
+            val error = SyncCycle.run(repository = repository, vaultPath = vaultPath, token = token)
             mutableStatus.value = error?.let { statusOf(error = it) } ?: settled()
         } finally {
             if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = before
@@ -275,7 +231,6 @@ class SyncEngine(
     private suspend fun isInterrupted(): Boolean {
         val unfinished = repository.unfinished(vaultPath = vaultPath) ?: return false
         mutableStatus.value = SyncStatus.Interrupted(changedHere = unfinished.changedHere)
-
         return true
     }
 
@@ -294,18 +249,25 @@ class SyncEngine(
     }
 
     private suspend fun statusOf(error: SyncError): SyncStatus = when (error) {
-        SyncError.AuthFailed -> SyncStatus.AuthFailed
+        SyncError.AuthFailed -> {
+            SyncStatus.AuthFailed
+        }
 
-        SyncError.Offline -> SyncStatus.Offline
+        SyncError.Offline -> {
+            SyncStatus.Offline
+        }
 
-        SyncError.BadAddress -> SyncStatus.Failed(message = BAD_ADDRESS)
+        SyncError.BadAddress -> {
+            SyncStatus.Failed(message = BAD_ADDRESS)
+        }
 
-        is SyncError.Failed ->
+        is SyncError.Failed -> {
             repository
                 .conflicts(vaultPath = vaultPath)
                 .takeIf { it.isNotEmpty() }
                 ?.let { SyncStatus.Conflict(notes = it) }
                 ?: SyncStatus.Failed(message = error.message)
+        }
     }
 
     private companion object {

@@ -36,10 +36,7 @@ class SmokeOutlineTest {
     fun `1_9-02 typing today at the end of the Steps heading renames it in the outline`() {
         val steps = finder.headings(text = body)[STEPS]
 
-        val lineEnd = body.indexOf(
-            char = '\n',
-            startIndex = steps.offset
-        )
+        val lineEnd = body.indexOf(char = '\n', startIndex = steps.offset)
 
         val typed = body.substring(
             startIndex = 0,

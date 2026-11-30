@@ -27,15 +27,11 @@ import kotlin.test.assertEquals
  */
 class WorkspaceStartScreenTest {
     private val notes = listOf("Welcome.md", "Ideas.md").map { RelativePath(value = it) }
-    private val tree = notes
-        .fold(initial = VaultTree.EMPTY) { tree, path ->
-            tree.withNote(
-                note = NoteEntry(
-                    file = file(path = path.value),
-                    metadata = NoteMetadata.NONE
-                )
-            )
-        }
+    private val tree = notes.fold(initial = VaultTree.EMPTY) { tree, path ->
+        tree.withNote(
+            note = NoteEntry(file = file(path = path.value), metadata = NoteMetadata.NONE)
+        )
+    }
 
     @Test
     fun `an editor without tabs offers find a note, a new note, today's note and a search, each doing its own`() {
@@ -86,9 +82,7 @@ class WorkspaceStartScreenTest {
 
         assertEquals(
             expected = 1,
-            actual = descriptions.count {
-                it == UNSAVED
-            }
+            actual = descriptions.count { it == UNSAVED }
         )
     }
 
@@ -96,17 +90,10 @@ class WorkspaceStartScreenTest {
         workspace: Workspace,
         actions: WorkspaceStartActions,
         unsaved: Set<RelativePath>
-    ) = ImageComposeScene(
-        width = WIDTH,
-        height = HEIGHT,
-        density = Density(density = 1f)
-    ) {
+    ) = ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
         NotekeaTheme(darkTheme = false) {
             WorkspaceContent(
-                state = WorkspaceState(
-                    workspace = workspace,
-                    tree = tree
-                ),
+                state = WorkspaceState(workspace = workspace, tree = tree),
                 platformConventions = PreviewPlatformConventions.linux,
                 onIntent = {},
                 startActions = actions,

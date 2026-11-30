@@ -34,22 +34,14 @@ class GhostSerializerVaultTest {
         val unresolved = notes.flatMap { (path, text) ->
             finder
                 .find(markdown = text)
-                .filter {
-                    it.kind == LinkKind.WIKI
-                }
+                .filter { it.kind == LinkKind.WIKI }
                 .map { it.target }
                 .filter {
-                    resolver.closestWiki(
-                        target = it,
-                        source = path
-                    ) == null
+                    resolver.closestWiki(target = it, source = path) == null
                 }
         }.toSet()
 
-        assertEquals(
-            expected = emptySet(),
-            actual = unresolved
-        )
+        assertEquals(expected = emptySet(), actual = unresolved)
     }
 
     @Test

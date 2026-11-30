@@ -16,12 +16,9 @@ class CalloutParser {
             else -> CalloutFold.NONE
         }
 
-        val title = match
-            .groupValues[TITLE_GROUP]
-            .trim()
-            .ifEmpty {
-                type.replaceFirstChar { it.uppercaseChar() }
-            }
+        val title = match.groupValues[TITLE_GROUP].trim().ifEmpty {
+            type.replaceFirstChar { it.uppercaseChar() }
+        }
 
         return CalloutHeader(
             kind = CalloutKind.of(type = type),

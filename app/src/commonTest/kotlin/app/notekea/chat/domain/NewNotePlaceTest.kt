@@ -35,28 +35,18 @@ class NewNotePlaceTest {
             kind = ActionKind.WRITE_FROM_NOTES,
             title = "Summary",
             content = listOf(
-                NoteDraft(
-                    path = RelativePath(value = "Summary.md"),
-                    text = "# Summary"
-                )
+                NoteDraft(path = RelativePath(value = "Summary.md"), text = "# Summary")
             )
         )
 
-        val placed = NewNotePlace.placed(
-            step = step,
-            folder = RelativePath(value = "Recipes")
-        )
+        val placed = NewNotePlace.placed(step = step, folder = RelativePath(value = "Recipes"))
 
         assertEquals(
             expected = listOf("", "Recipes", "Recipes/Summary.md"),
             actual = listOf(
                 NewNotePlace.of(step = step).value,
                 NewNotePlace.of(step = placed).value,
-                placed
-                    .content
-                    .single()
-                    .path
-                    .value
+                placed.content.single().path.value
             )
         )
     }
@@ -76,11 +66,7 @@ class NewNotePlaceTest {
 
         assertEquals(
             expected = "Recipes",
-            actual = (checked as Outcome.Success)
-                .value
-                .single()
-                .folder
-                ?.value
+            actual = (checked as Outcome.Success).value.single().folder?.value
         )
     }
 }

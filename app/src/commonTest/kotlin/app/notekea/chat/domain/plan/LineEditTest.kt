@@ -19,18 +19,12 @@ class LineEditTest {
                     old = "- 10:00 Interview with Ana",
                     new = "16:00 Interview with Ana"
                 ),
-                LineEdit.written(
-                    old = "  - [ ] call mom",
-                    new = "- [x] call mom"
-                ),
+                LineEdit.written(old = "  - [ ] call mom", new = "- [x] call mom"),
                 LineEdit.written(
                     old = "| 3 | Day trip to Sintra |",
                     new = " | 3 | Day trip to Cascais | "
                 ),
-                LineEdit.written(
-                    old = "## Thursday",
-                    new = "Friday"
-                )
+                LineEdit.written(old = "## Thursday", new = "Friday")
             )
         )
     }
@@ -58,22 +52,10 @@ class LineEditTest {
         assertEquals(
             expected = listOf(null, null, "# Calls\n- Call mom tonight\n- Call dad\n- Call mom\n"),
             actual = listOf(
-                LineEdit.changed(
-                    text = note,
-                    old = "call",
-                    new = "x"
-                ),
-                LineEdit.changed(
-                    text = note,
-                    old = "Lunch",
-                    new = "x"
-                ),
+                LineEdit.changed(text = note, old = "call", new = "x"),
+                LineEdit.changed(text = note, old = "Lunch", new = "x"),
                 // Identical lines are one: the first is changed, as changing either reads the same.
-                LineEdit.changed(
-                    text = note,
-                    old = "Call mom",
-                    new = "Call mom tonight"
-                )
+                LineEdit.changed(text = note, old = "Call mom", new = "Call mom tonight")
             )
         )
     }

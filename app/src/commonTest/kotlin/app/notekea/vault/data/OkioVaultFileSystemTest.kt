@@ -40,15 +40,9 @@ class OkioVaultFileSystemTest {
     fun `a new folder is created, or reused when it exists and is empty`() = runVaultTest {
         fakeFileSystem.createDirectories(dir = DOCUMENTS.toPath())
 
-        val created = vaultFileSystem().createFolder(
-            parentPath = DOCUMENTS,
-            name = NAME
-        )
+        val created = vaultFileSystem().createFolder(parentPath = DOCUMENTS, name = NAME)
 
-        val reused = vaultFileSystem().createFolder(
-            parentPath = DOCUMENTS,
-            name = NAME
-        )
+        val reused = vaultFileSystem().createFolder(parentPath = DOCUMENTS, name = NAME)
 
         assertEquals(
             expected = listOf(
@@ -68,18 +62,12 @@ class OkioVaultFileSystemTest {
                 expected = Outcome.Failure(
                     error = VaultError.FolderAlreadyExists(path = NEW_VAULT)
                 ),
-                actual = vaultFileSystem().createFolder(
-                    parentPath = DOCUMENTS,
-                    name = NAME
-                )
+                actual = vaultFileSystem().createFolder(parentPath = DOCUMENTS, name = NAME)
             )
 
             assertEquals(
                 expected = Outcome.Failure(error = VaultError.FolderMissing(path = MISSING)),
-                actual = vaultFileSystem().createFolder(
-                    parentPath = MISSING,
-                    name = NAME
-                )
+                actual = vaultFileSystem().createFolder(parentPath = MISSING, name = NAME)
             )
 
             assertEquals(
@@ -111,10 +99,7 @@ class OkioVaultFileSystemTest {
         fakeFileSystem.createDirectories(dir = NOTES.toPath())
 
         return object : ForwardingFileSystem(delegate = fakeFileSystem) {
-            override fun createDirectory(
-                dir: Path,
-                mustCreate: Boolean
-            ) = throw IOException(DENIED)
+            override fun createDirectory(dir: Path, mustCreate: Boolean) = throw IOException(DENIED)
         }
     }
 

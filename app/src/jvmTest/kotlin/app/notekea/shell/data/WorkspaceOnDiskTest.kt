@@ -41,10 +41,7 @@ class WorkspaceOnDiskTest {
             .fold(initial = Workspace.EMPTY) { it, path -> it.open(path = path) }
             .splitRight()
 
-        store().write(
-            vaultPath = VAULT,
-            workspace = workspace
-        )
+        store().write(vaultPath = VAULT, workspace = workspace)
 
         assertEquals(
             expected = workspace,

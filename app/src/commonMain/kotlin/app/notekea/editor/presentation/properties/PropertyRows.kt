@@ -68,11 +68,7 @@ internal fun PropertyRow(
     onIntent: (EditorIntent) -> Unit
 ) {
     RowFrame(isHighlighted = false) {
-        PropertyKey(
-            property = property,
-            keys = keys,
-            onIntent = onIntent
-        )
+        PropertyKey(property = property, keys = keys, onIntent = onIntent)
 
         NotekeaFieldFrame(
             modifier = Modifier.weight(weight = 1f).padding(start = NotekeaDimensions.SpacingXs)
@@ -81,10 +77,7 @@ internal fun PropertyRow(
                 property = property,
                 change = {
                     onIntent(
-                        PropertyIntent.OnValueChange(
-                            key = property.key,
-                            value = it
-                        )
+                        PropertyIntent.OnValueChange(key = property.key, value = it)
                     )
                 },
                 today = today
@@ -109,10 +102,7 @@ private fun RowFrame(
 ) {
     val shape = MaterialTheme.shapes.small
 
-    val highlight = MaterialTheme
-        .colorScheme
-        .onSurface
-        .copy(alpha = HOVER_ALPHA)
+    val highlight = MaterialTheme.colorScheme.onSurface.copy(alpha = HOVER_ALPHA)
 
     Row(
         modifier = modifier
@@ -158,20 +148,13 @@ private fun PropertyKey(
                 value = property.key,
                 onCommit = {
                     onIntent(
-                        PropertyIntent.OnRename(
-                            from = property.key,
-                            to = it
-                        )
+                        PropertyIntent.OnRename(from = property.key, to = it)
                     )
                 },
                 placeholder = stringResource(resource = Res.string.properties_key_label),
                 textColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 isValid = {
-                    PropertyKeys.isValid(
-                        key = it,
-                        existing = keys,
-                        renaming = property.key
-                    )
+                    PropertyKeys.isValid(key = it, existing = keys, renaming = property.key)
                 }
             )
         }
@@ -259,17 +242,9 @@ private fun iconOf(property: NoteProperty) = when (val value = property.value) {
 private fun PropertyRowPreview() {
     NotekeaPreviewThemes {
         Column(modifier = Modifier.width(width = PREVIEW_ROWS_WIDTH_DP.dp)) {
-            EditorPreviewData
-                .typedProperties
-                .properties
-                .forEach { property ->
-                    PropertyRow(
-                        property = property,
-                        keys = emptyList(),
-                        today = null,
-                        onIntent = {}
-                    )
-                }
+            EditorPreviewData.typedProperties.properties.forEach { property ->
+                PropertyRow(property = property, keys = emptyList(), today = null, onIntent = {})
+            }
         }
     }
 }

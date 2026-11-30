@@ -33,16 +33,10 @@ private fun SuiteBuilder.passageRows() {
         title = "A search result names its heading and opens the note at the passage"
     ) {
         openSample()
-
         pressInWindow(shortcut = Mod + Shift + Key.F)
         type(text = "rest five minutes")
         waitForResult(name = "Arepas")
-
-        expectText(
-            text = "Recipes › Steps",
-            substring = true
-        )
-
+        expectText(text = "Recipes › Steps", substring = true)
         press(key = Key.Enter)
         expectPassageSelected()
         pressInWindow(shortcut = Mod + Shift + Key.F)
@@ -57,10 +51,7 @@ private fun SuiteBuilder.passageRows() {
 private fun CaseScope.expectPassageSelected() = expectLineSelected(line = REST_LINE)
 
 private fun SuiteBuilder.byMeaning() {
-    manual(
-        id = "2.6-02",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.6-02", reason = ManualReason.EYES) {
         prepare(SAMPLE)
 
         title(
@@ -85,10 +76,7 @@ private fun SuiteBuilder.byMeaning() {
 }
 
 private fun SuiteBuilder.nothingClose() {
-    manual(
-        id = "2.6-03",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.6-03", reason = ManualReason.EYES) {
         prepare(SAMPLE)
 
         title(
@@ -108,10 +96,7 @@ private fun SuiteBuilder.nothingClose() {
 }
 
 private fun SuiteBuilder.exactWordsNotice() {
-    manual(
-        id = "2.6-04",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.6-04", reason = ManualReason.EYES) {
         prepare(SAMPLE)
         title(text = "Mientras el índice no está listo, la búsqueda sigue funcionando y lo dice")
 

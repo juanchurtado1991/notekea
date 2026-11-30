@@ -18,27 +18,18 @@ object YouTubeLinks {
 
     /** The video's id in [url] ("dQw4w9WgXcQ"), or null when it is not a YouTube video's address. */
     fun idOf(url: String): String? {
-        val parts = ADDRESS
-            .matchEntire(input = url.trim())
-            ?.groupValues ?: return null
+        val parts = ADDRESS.matchEntire(input = url.trim())?.groupValues ?: return null
 
         val host = parts[1]
         val rest = parts[2]
 
-        val bare = SHORT_PATH.takeIf {
-            host.equals(
-                other = SHORT_HOST,
-                ignoreCase = true
-            )
-        }
+        val bare = SHORT_PATH.takeIf { host.equals(other = SHORT_HOST, ignoreCase = true) }
 
         val match = WATCH.matchEntire(input = rest)
             ?: PATH.matchEntire(input = rest)
             ?: bare?.matchEntire(input = rest)
 
-        return match
-            ?.groupValues
-            ?.get(index = 1)
+        return match?.groupValues?.get(index = 1)
     }
 
     /** YouTube's own player for the video [id], without its tracking cookies, starting at once. */

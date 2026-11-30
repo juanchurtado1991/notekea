@@ -15,17 +15,10 @@ class DaysToolTest {
         notes = emptyList(),
         task = "how many days until Andrés's birthday?",
         openNote = null,
-        today = CalendarDate(
-            year = 2026,
-            month = 11,
-            day = 11
-        )
+        today = CalendarDate(year = 2026, month = 11, day = 11)
     )
 
-    private suspend fun said(
-        from: String,
-        to: String
-    ): String = DaysTool()
+    private suspend fun said(from: String, to: String): String = DaysTool()
         .run(
             call = ToolCall(
                 name = DaysTool.NAME,
@@ -44,10 +37,7 @@ class DaysToolTest {
         assertEquals(
             expected = "days: 76 days from 2026-11-11 (Wednesday) to 2027-01-26 (Tuesday). Today is 2026-11-11 " +
                 "(Wednesday).",
-            actual = said(
-                from = "today",
-                to = "2027-01-26"
-            )
+            actual = said(from = "today", to = "2027-01-26")
         )
     }
 
@@ -61,10 +51,7 @@ class DaysToolTest {
                     "1990-03-02 comes round again on 2027-03-02 (Tuesday), in 111 days."
                 ),
                 actual = listOf("1983-11-25", "1990-03-02").map {
-                    said(
-                        from = "today",
-                        to = it
-                    ).substringAfter(delimiter = "(Wednesday). ")
+                    said(from = "today", to = it).substringAfter(delimiter = "(Wednesday). ")
                 }
             )
         }

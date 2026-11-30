@@ -67,10 +67,7 @@ class NaturalNameComparatorTest {
 
         names.zipWithNext().forEach { (a, b) ->
             assertEquals(
-                expected = referenceCompare(
-                    a = a,
-                    b = b
-                ).sign,
+                expected = referenceCompare(a = a, b = b).sign,
                 actual = comparator.compare(a, b).sign,
                 message = "\"$a\" against \"$b\""
             )
@@ -104,10 +101,7 @@ class NaturalNameComparatorTest {
      * The comparison before 1.18, with its pattern, kept to prove the faster one orders names the same way; only
      * ASCII digits are numbers, as its pattern reads them.
      */
-    private fun referenceCompare(
-        a: String,
-        b: String
-    ): Int {
+    private fun referenceCompare(a: String, b: String): Int {
         val chunksA = CHUNK
             .findAll(input = a)
             .map { it.value }

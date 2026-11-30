@@ -77,10 +77,7 @@ private fun TaskCheckboxes(
                             y = open.top.roundToInt()
                         )
                     }
-                    .size(
-                        width = width,
-                        height = height
-                    )
+                    .size(width = width, height = height)
                     .background(color = background)
                     // The focus stays in the text: losing it hides the line's marks, which moves this box
                     // from under the pointer before the click ends.
@@ -115,12 +112,7 @@ internal fun decoratorOf(
     Box {
         CodeBlockBackgrounds(layout = layout)
         innerTextField()
-
-        TaskCheckboxes(
-            layout = layout,
-            shown = shown,
-            onIntent = onIntent
-        )
+        TaskCheckboxes(layout = layout, shown = shown, onIntent = onIntent)
     }
 }
 
@@ -163,10 +155,7 @@ private fun BoxScope.CodeBlockBackgrounds(layout: () -> TextLayoutResult?) {
                     width = size.width + 2 * padding,
                     height = bottom - top
                 ),
-                cornerRadius = CornerRadius(
-                    x = radius,
-                    y = radius
-                )
+                cornerRadius = CornerRadius(x = radius, y = radius)
             )
         }
     }

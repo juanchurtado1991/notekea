@@ -7,27 +7,31 @@ import app.notekea.ai.domain.ModelSize
 internal fun ModelManagerState.statusOf(size: ModelSize): ModelStatus {
     val session = session
 
-    val row = models.firstOrNull {
-        it.size == size
-    }
+    val row = models.firstOrNull { it.size == size }
 
     return when {
-        session?.size == size -> when (val progress = session.progress) {
-            is InstallProgress.Failed -> ModelStatus.Failed(error = progress.error)
-
-            else -> ModelStatus.Installing(
-                progress = progress,
-                isPaused = session.isPaused
-            )
+        session?.size == size -> {
+            when (val progress = session.progress) {
+                is InstallProgress.Failed -> ModelStatus.Failed(error = progress.error)
+                else -> ModelStatus.Installing(progress = progress, isPaused = session.isPaused)
+            }
         }
 
-        row?.isInstalled == true && active == size -> ModelStatus.InUse
+        row?.isInstalled == true && active == size -> {
+            ModelStatus.InUse
+        }
 
-        row?.isInstalled == true -> ModelStatus.Installed
+        row?.isInstalled == true -> {
+            ModelStatus.Installed
+        }
 
-        session != null && session.progress !is InstallProgress.Failed -> ModelStatus.Waiting
+        session != null && session.progress !is InstallProgress.Failed -> {
+            ModelStatus.Waiting
+        }
 
-        else -> ModelStatus.NotInstalled
+        else -> {
+            ModelStatus.NotInstalled
+        }
     }
 }
 
@@ -42,25 +46,27 @@ internal fun ModelManagerState.freedBy(row: ModelRow): Long {
 
 /** A download speed in the largest unit that keeps it above 1, with one decimal: "24.5 MB/s", "850 KB/s". */
 internal fun formatSpeed(bytesPerSecond: Long): String = when {
-    bytesPerSecond >= BYTES_PER_GB -> "${oneDecimal(
-        value = bytesPerSecond,
-        unit = BYTES_PER_GB
-    )} GB/s"
+    bytesPerSecond >= BYTES_PER_GB -> {
+        "${oneDecimal(
+            value = bytesPerSecond,
+            unit = BYTES_PER_GB
+        )} GB/s"
+    }
 
-    bytesPerSecond >= BYTES_PER_MB -> "${oneDecimal(
-        value = bytesPerSecond,
-        unit = BYTES_PER_MB
-    )} MB/s"
+    bytesPerSecond >= BYTES_PER_MB -> {
+        "${oneDecimal(
+            value = bytesPerSecond,
+            unit = BYTES_PER_MB
+        )} MB/s"
+    }
 
-    else -> "${(bytesPerSecond + BYTES_PER_KB / 2) / BYTES_PER_KB} KB/s"
+    else -> {
+        "${(bytesPerSecond + BYTES_PER_KB / 2) / BYTES_PER_KB} KB/s"
+    }
 }
 
-private fun oneDecimal(
-    value: Long,
-    unit: Long
-): String {
+private fun oneDecimal(value: Long, unit: Long): String {
     val tenths = (value * TENTHS + unit / 2) / unit
-
     return "${tenths / TENTHS}.${tenths % TENTHS}"
 }
 

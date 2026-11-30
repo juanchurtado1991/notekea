@@ -33,18 +33,16 @@ class KtorYouTubeDetails(
     private val client by lazy {
         HttpClient(engineFactory = OkHttp) {
             expectSuccess = false
-
             install(HttpTimeout) { requestTimeoutMillis = TIMEOUT_MILLIS }
         }
     }
 
     override suspend fun fetch(id: String): String? = withContext(context = dispatchers.io) {
         try {
-            val response = client
-                .get(urlString = OEMBED) {
-                    parameter("url", YouTubeLinks.pageOf(id = id))
-                    parameter("format", "json")
-                }
+            val response = client.get(urlString = OEMBED) {
+                parameter("url", YouTubeLinks.pageOf(id = id))
+                parameter("format", "json")
+            }
 
             if (!response.status.isSuccess()) return@withContext null
             val details = Ghost.deserialize<OEmbedDto>(response.bodyAsText())
@@ -52,12 +50,7 @@ class KtorYouTubeDetails(
             details
                 .thumbnailUrl
                 ?.takeIf { isYouTubePicture(url = it) }
-                ?.let {
-                    keepThumbnail(
-                        id = id,
-                        url = it
-                    )
-                }
+                ?.let { keepThumbnail(id = id, url = it) }
 
             details.title?.takeIf { it.isNotBlank() }
         } catch (exception: CancellationException) {
@@ -78,17 +71,12 @@ class KtorYouTubeDetails(
         }
     }
 
-    private suspend fun keepThumbnail(
-        id: String,
-        url: String
-    ) {
+    private suspend fun keepThumbnail(id: String, url: String) {
         val file = fileOf(id = id) ?: return
         val response: HttpResponse = client.get(urlString = url)
         if (!response.status.isSuccess()) return
-
         val bytes = response.bodyAsBytes()
         if (bytes.size > MAX_PICTURE_BYTES) return
-
         Files.createDirectories(folder)
         Files.write(file, bytes)
     }

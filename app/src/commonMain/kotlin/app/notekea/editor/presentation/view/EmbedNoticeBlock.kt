@@ -62,15 +62,14 @@ internal fun EmbedNoticeBlock(
         EmbedProblem.MISSING_NOTE -> {
             {
                 open(
-                    ReadLink.Note(
-                        target = name,
-                        kind = LinkKind.WIKI
-                    )
+                    ReadLink.Note(target = name, kind = LinkKind.WIKI)
                 )
             }
         }
 
-        else -> openNote ?: {}
+        else -> {
+            openNote ?: {}
+        }
     }
 
     val actionLabel = when (problem) {
@@ -87,11 +86,7 @@ internal fun EmbedNoticeBlock(
         title = listOf(shownName, anchor).filter {
             it.isNotBlank()
         }.joinToString(separator = SECTION_SEPARATOR),
-        message = messageOf(
-            problem = problem,
-            name = shownName,
-            anchor = anchor
-        ),
+        message = messageOf(problem = problem, name = shownName, anchor = anchor),
         modifier = modifier,
         isWarning = problem == EmbedProblem.CIRCULAR || problem == EmbedProblem.TOO_DEEP,
         actionLabel = actionLabel,
@@ -106,9 +101,13 @@ private fun messageOf(
     name: String,
     anchor: String
 ): String = when (problem) {
-    EmbedProblem.MISSING_NOTE -> stringResource(resource = Res.string.embed_missing_note)
+    EmbedProblem.MISSING_NOTE -> {
+        stringResource(resource = Res.string.embed_missing_note)
+    }
 
-    EmbedProblem.UNREADABLE_NOTE -> stringResource(resource = Res.string.embed_unreadable_note)
+    EmbedProblem.UNREADABLE_NOTE -> {
+        stringResource(resource = Res.string.embed_unreadable_note)
+    }
 
     EmbedProblem.MISSING_SECTION -> {
         val isBlock = anchor.startsWith(char = MarkdownSyntax.BLOCK_ANCHOR_CHAR)
@@ -120,9 +119,13 @@ private fun messageOf(
         )
     }
 
-    EmbedProblem.CIRCULAR -> stringResource(resource = Res.string.embed_circular)
+    EmbedProblem.CIRCULAR -> {
+        stringResource(resource = Res.string.embed_circular)
+    }
 
-    EmbedProblem.TOO_DEEP -> stringResource(Res.string.embed_too_deep, EmbedProblem.MAX_EMBED_DEPTH)
+    EmbedProblem.TOO_DEEP -> {
+        stringResource(Res.string.embed_too_deep, EmbedProblem.MAX_EMBED_DEPTH)
+    }
 }
 
 @Preview

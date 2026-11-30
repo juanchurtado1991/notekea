@@ -40,10 +40,7 @@ class UpdateWebSourcesTest {
 
         if (url in articles) {
             Outcome.Success(
-                value = FetchedPage(
-                    url = url,
-                    html = links
-                )
+                value = FetchedPage(url = url, html = links)
             )
         } else {
             Outcome.Failure(error = ClipError.Refused(status = 404))
@@ -77,12 +74,7 @@ class UpdateWebSourcesTest {
         noteFileOperations = FakeNoteFileOperations()
     )
 
-    private fun note(
-        path: String,
-        source: String,
-        original: String,
-        above: String = ""
-    ) {
+    private fun note(path: String, source: String, original: String, above: String = "") {
         val text = "---\nsource: \"$source\"\nclipped: 2026-10-01\n---\n\n# Title\n\n$above" +
             "## Original text\n\n$original\n"
 
@@ -191,11 +183,7 @@ class UpdateWebSourcesTest {
             assertEquals(
                 expected = listOf<Any?>(
                     listOf(
-                        UpdateStep.Reading(
-                            done = 0,
-                            total = 1,
-                            url = "https://y.com/sleep"
-                        )
+                        UpdateStep.Reading(done = 0, total = 1, url = "https://y.com/sleep")
                     ),
                     UpdateStep.Done(
                         updated = listOf(RelativePath(value = "Web sources/Sleep.md")),
@@ -216,11 +204,7 @@ class UpdateWebSourcesTest {
     // The code review of 2026-11-13: the notes were read when the update began and written minutes later.
     @Test
     fun `what the person writes in a note while the update runs is kept`() = runTest {
-        note(
-            path = "Web sources/Sleep.md",
-            source = "https://y.com/sleep",
-            original = "Old text."
-        )
+        note(path = "Web sources/Sleep.md", source = "https://y.com/sleep", original = "Old text.")
 
         val path = RelativePath(value = "Web sources/Sleep.md")
 
@@ -231,11 +215,7 @@ class UpdateWebSourcesTest {
                 .replace("# Title", "# Title\n\nWritten meanwhile.")
         }
 
-        update(
-            vaultPath = "/vault",
-            target = path,
-            today = "2026-11-13"
-        ).toList()
+        update(vaultPath = "/vault", target = path, today = "2026-11-13").toList()
 
         val text = contents.texts.getValue(path)
 
@@ -299,10 +279,7 @@ class UpdateWebSourcesTest {
             today = "2026-11-13"
         ).toList().last() as UpdateStep.Done
 
-        assertEquals(
-            expected = emptyList(),
-            actual = done.added
-        )
+        assertEquals(expected = emptyList(), actual = done.added)
     }
 
     @Test
@@ -355,10 +332,7 @@ class UpdateWebSourcesTest {
         assertEquals(
             expected = listOf<Any>(true, true, true, false, true),
             actual = listOf(
-                WebSourceNote.isSame(
-                    text = windows,
-                    article = "Line one.\n\nLine two."
-                ),
+                WebSourceNote.isSame(text = windows, article = "Line one.\n\nLine two."),
                 "### Original text\r\n\r\nMine.\r\n\r\n## Original text\r\n\r\nNew one.\r\n\r\nNew two.\r\n" in rewritten,
                 "clipped: 2026-11-13\r\n" in rewritten,
                 "\n" in rewritten.replace("\r\n", ""),
@@ -378,10 +352,7 @@ class UpdateWebSourcesTest {
         assertEquals(
             expected = "# Docs\n\n## Pages\n\n- [[Docs/Axiom|Axiom]]\n- [[Docs/Datadog|Datadog]]\n\n" +
                 "## Original text\n\n- [[not a page]]\n",
-            actual = WebSourceNote.withPages(
-                text = index,
-                links = listOf("Docs/Datadog|Datadog")
-            )
+            actual = WebSourceNote.withPages(text = index, links = listOf("Docs/Datadog|Datadog"))
         )
     }
 

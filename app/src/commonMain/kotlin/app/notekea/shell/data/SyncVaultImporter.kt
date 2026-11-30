@@ -26,10 +26,7 @@ class SyncVaultImporter(private val vaultSyncs: VaultSyncs) : VaultImporter {
 
         val connected = vaultSyncs
             .of(vaultPath = vaultPath)
-            .connect(
-                settings = SyncSettings(remoteUrl = remoteUrl),
-                token = token
-            )
+            .connect(settings = SyncSettings(remoteUrl = remoteUrl), token = token)
 
         return when (connected) {
             is Outcome.Success -> connected

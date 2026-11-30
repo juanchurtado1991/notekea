@@ -5,9 +5,6 @@ package app.notekea.ai.domain
  * memory or its GPU, and the smallest when none does, so the person has nothing technical to choose.
  */
 class RecommendModelUseCase {
-    operator fun invoke(
-        catalog: ModelCatalog,
-        hardware: Hardware
-    ): ChatModel =
+    operator fun invoke(catalog: ModelCatalog, hardware: Hardware): ChatModel =
         catalog.models.lastOrNull { it.fits(hardware = hardware) } ?: catalog.models.first()
 }

@@ -13,15 +13,8 @@ class ReadDeckUseCase(private val noteContentStore: NoteContentStore) {
             (note.metadata.tags + note.metadata.textTags).any { it.equals(TAG, ignoreCase = true) }
         }
         .flatMap { note ->
-            val text = noteContentStore.read(
-                vaultPath = vaultPath,
-                path = note.file.path
-            ).orEmpty()
-
-            CardFormat.cardsOf(
-                note = note.file.path,
-                text = text
-            )
+            val text = noteContentStore.read(vaultPath = vaultPath, path = note.file.path).orEmpty()
+            CardFormat.cardsOf(note = note.file.path, text = text)
         }
 
     private companion object {

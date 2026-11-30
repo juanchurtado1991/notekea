@@ -56,10 +56,7 @@ class QueryViewModelTest : ViewModelTestBase() {
             vaultPath = VAULT,
             runQuery = RunQueryUseCase(),
             buildCatalog = BuildQueryCatalogUseCase(),
-            setProperty = SetPropertyUseCase(
-                noteContentStore = store,
-                applyLinkUpdates = apply
-            ),
+            setProperty = SetPropertyUseCase(noteContentStore = store, applyLinkUpdates = apply),
             saveQuery = SaveQueryUseCase(store, apply, QueryYaml()),
             preferencesStore = preferences,
             translateQuery = TranslateQueryUseCase(FakeLlmEngine(), GhostQueryJsonReader()),
@@ -110,10 +107,7 @@ class QueryViewModelTest : ViewModelTestBase() {
 
             assertEquals(
                 expected = listOf(
-                    QueryKey(
-                        name = "rating",
-                        kind = QueryValueKind.NUMBER
-                    )
+                    QueryKey(name = "rating", kind = QueryValueKind.NUMBER)
                 ),
                 actual = viewModel.state.value.catalog.keys
             )
@@ -145,10 +139,7 @@ class QueryViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(intent = QueryIntent.OnColumnToggle(column = "rating"))
         advanceUntilIdle()
 
-        assertEquals(
-            expected = emptyList(),
-            actual = viewModel.state.value.result.columns
-        )
+        assertEquals(expected = emptyList(), actual = viewModel.state.value.result.columns)
     }
 
     @Test
@@ -158,18 +149,12 @@ class QueryViewModelTest : ViewModelTestBase() {
         val version = viewModel.state.value.notesVersion
 
         viewModel.onIntent(
-            intent = QueryIntent.OnCellChange(
-                path = DUNE,
-                property = rating(text = "1")
-            )
+            intent = QueryIntent.OnCellChange(path = DUNE, property = rating(text = "1"))
         )
 
         advanceUntilIdle()
 
-        val first = viewModel
-            .resultOf(query = VaultQuery(columns = listOf("rating")))
-            .rows
-            .first()
+        val first = viewModel.resultOf(query = VaultQuery(columns = listOf("rating"))).rows.first()
 
         assertTrue(actual = viewModel.state.value.notesVersion > version)
 
@@ -181,25 +166,12 @@ class QueryViewModelTest : ViewModelTestBase() {
 
     @Test
     fun `the vault's root is no folder to choose`() = test {
-        val file = NoteFile(
-            path = RelativePath(value = "Inbox.md"),
-            size = null,
-            modifiedAt = null
-        )
-
-        val inbox = NoteEntry(
-            file = file,
-            metadata = NoteMetadata.NONE
-        )
-
+        val file = NoteFile(path = RelativePath(value = "Inbox.md"), size = null, modifiedAt = null)
+        val inbox = NoteEntry(file = file, metadata = NoteMetadata.NONE)
         viewModel.onIntent(intent = QueryIntent.OnNotesChange(notes = NOTES + inbox))
         viewModel.onIntent(intent = QueryIntent.OnShownChange(isShown = true))
         advanceUntilIdle()
-
-        assertEquals(
-            expected = listOf("Books"),
-            actual = viewModel.state.value.catalog.folders
-        )
+        assertEquals(expected = listOf("Books"), actual = viewModel.state.value.catalog.folders)
     }
 
     @Test
@@ -234,11 +206,7 @@ class QueryViewModelTest : ViewModelTestBase() {
         advanceUntilIdle()
         viewModel.onIntent(intent = QueryIntent.OnColumnToggle(column = "rating"))
         advanceUntilIdle()
-
-        assertEquals(
-            expected = null,
-            actual = viewModel.state.value.notice
-        )
+        assertEquals(expected = null, actual = viewModel.state.value.notice)
     }
 
     @Test
@@ -259,27 +227,18 @@ class QueryViewModelTest : ViewModelTestBase() {
 
         assertEquals(
             expected = 1 to 2,
-            actual = viewModel
-                .state
-                .value
-                .result
-                .let {
-                    it.rows.size to it.total
-                }
+            actual = viewModel.state.value.result.let {
+                it.rows.size to it.total
+            }
         )
     }
 
     @Test
     fun `the vault's change reaches the table`() = test {
         show()
-
         viewModel.onIntent(intent = QueryIntent.OnNotesChange(notes = NOTES.take(n = 1)))
         advanceUntilIdle()
-
-        assertEquals(
-            expected = listOf("Dune"),
-            actual = names()
-        )
+        assertEquals(expected = listOf("Dune"), actual = names())
     }
 
     @Test
@@ -308,15 +267,9 @@ class QueryViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(intent = QueryIntent.OnFilterRemove(index = 0))
         advanceUntilIdle()
 
-        assertEquals(
-            expected = listOf("Dune"),
-            actual = added
-        )
+        assertEquals(expected = listOf("Dune"), actual = added)
 
-        assertEquals(
-            expected = emptyList(),
-            actual = changed
-        )
+        assertEquals(expected = emptyList(), actual = changed)
 
         assertEquals(
             expected = listOf("Dune", "Emma"),
@@ -363,10 +316,7 @@ class QueryViewModelTest : ViewModelTestBase() {
                 actual = shown
             )
 
-            assertEquals(
-                expected = listOf("rating"),
-                actual = viewModel.state.value.query.columns
-            )
+            assertEquals(expected = listOf("rating"), actual = viewModel.state.value.query.columns)
         }
 
     @Test
@@ -386,10 +336,7 @@ class QueryViewModelTest : ViewModelTestBase() {
         )
 
         viewModel.onIntent(
-            intent = QueryIntent.OnCellChange(
-                path = DUNE,
-                property = changed
-            )
+            intent = QueryIntent.OnCellChange(path = DUNE, property = changed)
         )
 
         advanceUntilIdle()
@@ -402,14 +349,7 @@ class QueryViewModelTest : ViewModelTestBase() {
 
         assertEquals(
             expected = changed,
-            actual = viewModel
-                .state
-                .value
-                .result
-                .rows
-                .first()
-                .cells
-                .single()
+            actual = viewModel.state.value.result.rows.first().cells.single()
         )
     }
 
@@ -431,15 +371,9 @@ class QueryViewModelTest : ViewModelTestBase() {
 
         advanceUntilIdle()
 
-        assertEquals(
-            expected = QueryNotice.WriteFailed,
-            actual = viewModel.state.value.notice
-        )
+        assertEquals(expected = QueryNotice.WriteFailed, actual = viewModel.state.value.notice)
 
-        assertEquals(
-            expected = before,
-            actual = viewModel.state.value.result
-        )
+        assertEquals(expected = before, actual = viewModel.state.value.result)
     }
 
     @Test
@@ -463,10 +397,7 @@ class QueryViewModelTest : ViewModelTestBase() {
             actual = notice
         )
 
-        assertEquals(
-            expected = null,
-            actual = viewModel.state.value.notice
-        )
+        assertEquals(expected = null, actual = viewModel.state.value.notice)
     }
 
     @Test

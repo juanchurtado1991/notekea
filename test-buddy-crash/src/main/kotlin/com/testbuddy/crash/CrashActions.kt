@@ -13,17 +13,11 @@ import java.net.URI
  */
 internal object CrashActions {
     fun copy(text: String) {
-        Toolkit
-            .getDefaultToolkit()
-            .systemClipboard
-            .setContents(StringSelection(text), null)
+        Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)
     }
 
     /** Copies [text] and opens [url], through the desktop API or `xdg-open` where it is missing (some Linux). */
-    fun report(
-        text: String,
-        url: String
-    ) {
+    fun report(text: String, url: String) {
         copy(text = text)
 
         val canBrowse =

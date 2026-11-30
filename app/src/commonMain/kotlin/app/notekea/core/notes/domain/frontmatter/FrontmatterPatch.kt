@@ -14,48 +14,28 @@ class FrontmatterPatch {
     private val reader = FrontmatterReader()
 
     /** [header] with [key]'s value set to [value]; as it is when the note has no such property. */
-    fun set(
-        header: String,
-        key: String,
-        value: PropertyValue
-    ): String {
+    fun set(header: String, key: String, value: PropertyValue): String {
         val frontmatter = FrontmatterBlocks.of(header = header) ?: return header
         val old = frontmatter.blockOf(key = key) ?: return header
 
         // The value it already has is kept as written: `record: off` was rewritten as `record: "off"`, a note's
         // frontmatter changed though nothing in it did (seen on a blind evaluation vault, 2026-11-17).
-        val isSame = valueOf(
-            header = header,
-            key = key
-        ) == value
+        val isSame = valueOf(header = header, key = key) == value
 
         if (isSame) return header
 
-        val keyText = old
-            .lines
-            .first()
-            .substringBefore(delimiter = FrontmatterBlocks.KEY_SEPARATOR)
+        val keyText = old.lines.first().substringBefore(delimiter = FrontmatterBlocks.KEY_SEPARATOR)
 
-        val lines = linesOf(
-            keyText = keyText,
-            value = value,
-            old = old
-        )
+        val lines = linesOf(keyText = keyText, value = value, old = old)
 
         // Another value is its source as written, its comments included.
         val written = if (value is PropertyValue.Other) {
             lines
         } else {
-            withComment(
-                lines = lines,
-                old = old
-            )
+            withComment(lines = lines, old = old)
         }
 
-        val block = FrontmatterBlocks.Block(
-            lines = written,
-            key = key
-        )
+        val block = FrontmatterBlocks.Block(lines = written, key = key)
 
         return frontmatter.copy(
             blocks = frontmatter.blocks.map {
@@ -69,19 +49,14 @@ class FrontmatterPatch {
         key: String
     ): PropertyValue? = (reader.read(header = header) as? FrontmatterContent.Properties)
         ?.properties
-        ?.firstOrNull {
-            it.key == key
-        }
+        ?.firstOrNull { it.key == key }
         ?.value
 
     /**
      * [lines] with the comment that ended [old]'s key line (`status: draft # for now`), while the value still fits on
      * one line. Editing the value dropped it (bug hunt D10).
      */
-    private fun withComment(
-        lines: List<String>,
-        old: FrontmatterBlocks.Block
-    ): List<String> {
+    private fun withComment(lines: List<String>, old: FrontmatterBlocks.Block): List<String> {
         val written = old
             .lines
             .first()
@@ -110,11 +85,7 @@ class FrontmatterPatch {
         )
 
         val block = FrontmatterBlocks.Block(
-            lines = linesOf(
-                keyText = key,
-                value = value,
-                old = null
-            ),
+            lines = linesOf(keyText = key, value = value, old = null),
             key = key
         )
 
@@ -122,15 +93,10 @@ class FrontmatterPatch {
     }
 
     /** [header] without [key]; no frontmatter at all once nothing but blank lines is left. */
-    fun remove(
-        header: String,
-        key: String
-    ): String {
+    fun remove(header: String, key: String): String {
         val frontmatter = FrontmatterBlocks.of(header = header) ?: return header
 
-        val blocks = frontmatter.blocks.filterNot {
-            it.key == key
-        }
+        val blocks = frontmatter.blocks.filterNot { it.key == key }
 
         val isEmpty = blocks.all { block ->
             block.key == null && block.lines.all { it.isBlank() }
@@ -140,11 +106,7 @@ class FrontmatterPatch {
     }
 
     /** [header] with the key [from] renamed [to], its value untouched. */
-    fun rename(
-        header: String,
-        from: String,
-        to: String
-    ): String {
+    fun rename(header: String, from: String, to: String): String {
         val frontmatter = FrontmatterBlocks.of(header = header) ?: return header
         val old = frontmatter.blockOf(key = from) ?: return header
         val first = old.lines.first()
@@ -174,12 +136,7 @@ class FrontmatterPatch {
         val quote = inline.firstOrNull()?.takeIf { YamlValues.isQuoted(text = inline) }
 
         if (value is PropertyValue.Items) {
-            return itemLines(
-                keyText = keyText,
-                items = value.items,
-                quote = quote,
-                old = old
-            )
+            return itemLines(keyText = keyText, items = value.items, quote = quote, old = old)
         }
 
         if (value is PropertyValue.Other) return value.source.split(StringPatterns.NEW_LINE)
@@ -187,34 +144,32 @@ class FrontmatterPatch {
         return listOf(
             keyLine(
                 keyText = keyText,
-                value = scalarText(
-                    value = value,
-                    quote = quote
-                )
+                value = scalarText(value = value, quote = quote)
             )
         )
     }
 
     /** A text, number, checkbox or date value as YAML writes it. */
-    private fun scalarText(
-        value: PropertyValue,
-        quote: Char?
-    ): String = when (value) {
-        is PropertyValue.Text -> YamlValues.written(
-            text = value.text,
-            quote = quote
-        )
+    private fun scalarText(value: PropertyValue, quote: Char?): String = when (value) {
+        is PropertyValue.Text -> {
+            YamlValues.written(text = value.text, quote = quote)
+        }
 
-        is PropertyValue.Number -> value.text
+        is PropertyValue.Number -> {
+            value.text
+        }
 
-        is PropertyValue.Checkbox -> if (value.isChecked) YamlValues.TRUE else YamlValues.FALSE
+        is PropertyValue.Checkbox -> {
+            if (value.isChecked) YamlValues.TRUE else YamlValues.FALSE
+        }
 
-        is PropertyValue.Date -> momentFormat.format(
-            moment = LocalMoment(date = value.date),
-            pattern = ISO_DATE
-        )
+        is PropertyValue.Date -> {
+            momentFormat.format(moment = LocalMoment(date = value.date), pattern = ISO_DATE)
+        }
 
-        is PropertyValue.Items, is PropertyValue.Other -> StringPatterns.EMPTY
+        is PropertyValue.Items, is PropertyValue.Other -> {
+            StringPatterns.EMPTY
+        }
     }
 
     /** A list in the style the property had: inline (`[a, b]`), comma-separated (`a, b`) or block items. */
@@ -231,15 +186,9 @@ class FrontmatterPatch {
 
         val written = items.map { item ->
             kept[item] ?: if (inline.isEmpty()) {
-                YamlValues.written(
-                    text = item,
-                    quote = quote
-                )
+                YamlValues.written(text = item, quote = quote)
             } else {
-                YamlValues.writtenInline(
-                    text = item,
-                    quote = quote
-                )
+                YamlValues.writtenInline(text = item, quote = quote)
             }
         }
 
@@ -254,12 +203,11 @@ class FrontmatterPatch {
             )
 
         return when {
-            items.isEmpty() -> listOf(
-                keyLine(
-                    keyText = keyText,
-                    value = StringPatterns.EMPTY
+            items.isEmpty() -> {
+                listOf(
+                    keyLine(keyText = keyText, value = StringPatterns.EMPTY)
                 )
-            )
+            }
 
             isInlineList -> {
                 listOf(
@@ -270,22 +218,20 @@ class FrontmatterPatch {
                 )
             }
 
-            inline.isNotEmpty() -> listOf(
-                keyLine(
-                    keyText = keyText,
-                    value = joined
+            inline.isNotEmpty() -> {
+                listOf(
+                    keyLine(keyText = keyText, value = joined)
                 )
-            )
+            }
 
-            else -> listOf(
-                keyLine(
-                    keyText = keyText,
-                    value = StringPatterns.EMPTY
-                )
-            ) +
-                written.map {
-                    indentOf(old = old) + YamlValues.ITEM_MARK + StringPatterns.SPACE + it
-                }
+            else -> {
+                listOf(
+                    keyLine(keyText = keyText, value = StringPatterns.EMPTY)
+                ) +
+                    written.map {
+                        indentOf(old = old) + YamlValues.ITEM_MARK + StringPatterns.SPACE + it
+                    }
+            }
         }
     }
 
@@ -312,10 +258,7 @@ class FrontmatterPatch {
         ?.firstOrNull { it.trimStart().startsWith(prefix = YamlValues.ITEM_MARK) }
         ?.takeWhile { it.isWhitespace() } ?: DEFAULT_INDENT
 
-    private fun keyLine(
-        keyText: String,
-        value: String
-    ): String = if (value.isEmpty()) {
+    private fun keyLine(keyText: String, value: String): String = if (value.isEmpty()) {
         keyText + FrontmatterBlocks.KEY_SEPARATOR
     } else {
         keyText + KEY_VALUE_SEPARATOR +

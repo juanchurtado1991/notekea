@@ -13,18 +13,14 @@ class WindowCloseGuard {
 
     /** Runs every registered handler, the most recent first. */
     suspend fun beforeClose() {
-        handlers
-            .asReversed()
-            .toList()
-            .forEach { handler ->
-                withTimeoutOrNull(timeout = HANDLER_TIMEOUT) { handler() }
-            }
+        handlers.asReversed().toList().forEach { handler ->
+            withTimeoutOrNull(timeout = HANDLER_TIMEOUT) { handler() }
+        }
     }
 
     /** Adds [handler] and returns the function that removes it. */
     fun register(handler: suspend () -> Unit): () -> Unit {
         handlers += handler
-
         return { handlers -= handler }
     }
 

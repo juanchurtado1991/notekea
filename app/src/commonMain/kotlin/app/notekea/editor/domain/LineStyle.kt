@@ -11,10 +11,7 @@ sealed interface LineStyle {
     fun matches(line: String): Boolean
 
     /** [line] starting this way, as item [number] of the lines changed together. */
-    fun add(
-        line: String,
-        number: Int
-    ): String
+    fun add(line: String, number: Int): String
 
     /** [line] without this start. */
     fun remove(line: String): String
@@ -46,10 +43,7 @@ sealed interface LineStyle {
         override fun add(
             line: String,
             number: Int
-        ): String = listItem(
-            line = line,
-            marker = MarkdownSyntax.BULLET
-        )
+        ): String = listItem(line = line, marker = MarkdownSyntax.BULLET)
 
         override fun remove(line: String): String = withoutListMarker(line = line)
     }
@@ -57,10 +51,7 @@ sealed interface LineStyle {
     data object Numbered : LineStyle {
         override fun matches(line: String): Boolean = NUMBERED.containsMatchIn(input = line)
 
-        override fun add(
-            line: String,
-            number: Int
-        ): String = listItem(
+        override fun add(line: String, number: Int): String = listItem(
             line = line,
             marker =
             number.toString() + MarkdownSyntax.NUMBER_DELIMITER + StringPatterns.SPACE
@@ -72,10 +63,7 @@ sealed interface LineStyle {
     data object Checklist : LineStyle {
         override fun matches(line: String): Boolean = CHECKLIST.containsMatchIn(input = line)
 
-        override fun add(
-            line: String,
-            number: Int
-        ): String = listItem(
+        override fun add(line: String, number: Int): String = listItem(
             line = line,
             marker = MarkdownSyntax.BULLET + MarkdownSyntax.TASK_BOX
         )
@@ -88,10 +76,7 @@ sealed interface LineStyle {
             char = MarkdownSyntax.QUOTE_MARK
         )
 
-        override fun add(
-            line: String,
-            number: Int
-        ): String = MarkdownSyntax.QUOTE + line
+        override fun add(line: String, number: Int): String = MarkdownSyntax.QUOTE + line
 
         override fun remove(line: String): String = line.replaceFirst(
             regex = QUOTE,
@@ -107,10 +92,7 @@ sealed interface LineStyle {
         private val NUMBERED = Regex(pattern = "^\\s*\\d+[.)] ")
         private val QUOTE = Regex(pattern = "^> ?")
 
-        private fun listItem(
-            line: String,
-            marker: String
-        ): String {
+        private fun listItem(line: String, marker: String): String {
             val indent = LIST_MARKER
                 .find(input = line)
                 ?.groupValues
@@ -122,7 +104,6 @@ sealed interface LineStyle {
 
         private fun withoutListMarker(line: String): String {
             val match = LIST_MARKER.find(input = line) ?: return line
-
             return match.groupValues[1] + line.substring(startIndex = match.range.last + 1)
         }
     }

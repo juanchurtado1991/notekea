@@ -27,10 +27,7 @@ internal class DesktopFilePosters(
     // One poster made at a time: a note with ten videos does not start ten FFmpegs.
     private val making = Mutex()
 
-    override suspend fun of(
-        vaultPath: String,
-        path: RelativePath
-    ): ByteArray? = making.withLock {
+    override suspend fun of(vaultPath: String, path: RelativePath): ByteArray? = making.withLock {
         val file = File(vaultPath, path.value)
         if (!file.isFile) return@withLock null
         val kept = folder.resolve(nameOf(file = file))
@@ -41,11 +38,7 @@ internal class DesktopFilePosters(
             // Made to its end and kept even when who asked stopped waiting (the note was typed in): each keystroke
             // threw the poster away as it was ready and started FFmpeg again (the code review of 2026-11-13).
             ?: withContext(context = NonCancellable) {
-                made(
-                    vaultPath = vaultPath,
-                    path = path,
-                    file = file
-                )?.also { poster ->
+                made(vaultPath = vaultPath, path = path, file = file)?.also { poster ->
                     withContext(context = dispatchers.io) {
                         Files.createDirectories(folder)
                         Files.write(kept, poster)
@@ -54,11 +47,7 @@ internal class DesktopFilePosters(
             }
     }
 
-    private suspend fun made(
-        vaultPath: String,
-        path: RelativePath,
-        file: File
-    ): ByteArray? = when {
+    private suspend fun made(vaultPath: String, path: RelativePath, file: File): ByteArray? = when {
         FilesShownHere.isPdf(path = path) -> pdfPage(vaultPath, path)
 
         FilesShownHere.isVideo(path = path) ->

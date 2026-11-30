@@ -11,10 +11,7 @@ class RerankScoresTest {
 
         assertEquals(
             expected = listOf(3.25f, -2.5f),
-            actual = RerankScores.parse(
-                json = json,
-                count = 2
-            )
+            actual = RerankScores.parse(json = json, count = 2)
         )
     }
 
@@ -24,10 +21,7 @@ class RerankScoresTest {
 
         assertEquals(
             expected = listOf(1.5f, Float.NEGATIVE_INFINITY),
-            actual = RerankScores.parse(
-                json = json,
-                count = 2
-            )
+            actual = RerankScores.parse(json = json, count = 2)
         )
     }
 }

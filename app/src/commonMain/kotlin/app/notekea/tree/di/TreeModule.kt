@@ -28,26 +28,13 @@ import org.koin.dsl.module
  * The sidebar: the vault tree, new notes, daily notes, bookmarks and the tag picker.
  */
 val treeModule = module {
-    single<NoteMetadataCache> {
-        SqlDelightNoteMetadataCache(
-            database = get(),
-            dispatchers = get()
-        )
-    }
+    single<NoteMetadataCache> { SqlDelightNoteMetadataCache(database = get(), dispatchers = get()) }
 
     single<TreePreferencesStore> {
-        SettingsTreePreferencesStore(
-            settings = get(),
-            dispatchers = get()
-        )
+        SettingsTreePreferencesStore(settings = get(), dispatchers = get())
     }
 
-    single<BookmarkStore> {
-        SettingsBookmarkStore(
-            settings = get(),
-            dispatchers = get()
-        )
-    }
+    single<BookmarkStore> { SettingsBookmarkStore(settings = get(), dispatchers = get()) }
 
     factoryOf(::GetDailyNoteSettingsUseCase)
     factoryOf(::OpenDailyNoteUseCase)
@@ -59,11 +46,7 @@ val treeModule = module {
     factoryOf(::MoveEntryUseCase)
 
     factory {
-        CreateNoteUseCase(
-            noteFileOperations = get(),
-            noteContentStore = get(),
-            defaults = get()
-        )
+        CreateNoteUseCase(noteFileOperations = get(), noteContentStore = get(), defaults = get())
     }
 
     factoryOf(::FlattenTreeUseCase)

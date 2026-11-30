@@ -68,10 +68,7 @@ fun NotekeaOptionRow(
                 color = if (isSuggested) colors.primary else colors.outlineVariant,
                 shape = shape
             )
-            .focusBorder(
-                color = colors.primary,
-                shape = shape
-            )
+            .focusBorder(color = colors.primary, shape = shape)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -89,10 +86,7 @@ fun NotekeaOptionRow(
             modifier = Modifier.weight(weight = 1f),
             verticalArrangement = Arrangement.spacedBy(space = 2.dp)
         ) {
-            OptionTitle(
-                title = title,
-                badge = badge
-            )
+            OptionTitle(title = title, badge = badge)
 
             supportingText?.let {
                 Text(
@@ -116,10 +110,7 @@ fun NotekeaOptionRow(
 }
 
 @Composable
-private fun OptionTitle(
-    title: String,
-    badge: String?
-) {
+private fun OptionTitle(title: String, badge: String?) {
     val colors = MaterialTheme.colorScheme
 
     // Where the two do not fit on a line the badge goes under the title, whole: squeezed beside it, its word broke
@@ -131,10 +122,7 @@ private fun OptionTitle(
     ) {
         Text(
             text = title,
-            style = MaterialTheme
-                .typography
-                .bodyMedium
-                .copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
             color = colors.onSurface
         )
 
@@ -142,14 +130,8 @@ private fun OptionTitle(
             Text(
                 text = it,
                 modifier = Modifier
-                    .background(
-                        color = colors.primary,
-                        shape = MaterialTheme.shapes.extraSmall
-                    )
-                    .padding(
-                        horizontal = NotekeaDimensions.SpacingXs,
-                        vertical = 1.dp
-                    ),
+                    .background(color = colors.primary, shape = MaterialTheme.shapes.extraSmall)
+                    .padding(horizontal = NotekeaDimensions.SpacingXs, vertical = 1.dp),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.onPrimary,
                 maxLines = 1,

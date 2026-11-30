@@ -92,10 +92,7 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
                 actual = listOf(
                     "Laura" in forgotten,
                     preferences.saved.chatMemory,
-                    files
-                        .moves
-                        .single()
-                        .first
+                    files.moves.single().first
                 )
             )
         }

@@ -83,21 +83,12 @@ internal fun GraphCanvas(
     var hovered by remember { mutableStateOf<RelativePath?>(value = null) }
 
     val scale = rememberFit(
-        target = fitOf(
-            state = state,
-            size = size
-        )
+        target = fitOf(state = state, size = size)
     ) * zoom
 
     val motion = rememberMotion(state = state)
 
-    val places = placesOf(
-        dots = state.dots,
-        motion = motion,
-        size = size,
-        pan = pan,
-        scale = scale
-    )
+    val places = placesOf(dots = state.dots, motion = motion, size = size, pan = pan, scale = scale)
 
     val current by rememberUpdatedState(newValue = places)
     val dots by rememberUpdatedState(newValue = state.dots)
@@ -113,12 +104,7 @@ internal fun GraphCanvas(
     }
 
     val hit = { at: Offset ->
-        noteAt(
-            point = at,
-            dots = dots,
-            places = current,
-            scale = currentScale
-        )
+        noteAt(point = at, dots = dots, places = current, scale = currentScale)
     }
 
     Box(
@@ -128,12 +114,7 @@ internal fun GraphCanvas(
                 hit = hit,
                 onIntent = onIntent,
                 onPan = { pan += it },
-                onScroll = {
-                    zoom = zoomedBy(
-                        zoom = zoom,
-                        scroll = it
-                    )
-                },
+                onScroll = { zoom = zoomedBy(zoom = zoom, scroll = it) },
                 onHover = { hovered = it }
             )
     ) {
@@ -205,17 +186,9 @@ private fun RevealNote(
         val startPan = pan()
         val startZoom = zoom()
 
-        animate(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = spec
-        ) { value, _ ->
+        animate(initialValue = 0f, targetValue = 1f, animationSpec = spec) { value, _ ->
             onMove(
-                lerp(
-                    start = startPan,
-                    stop = Offset.Zero,
-                    fraction = value
-                ),
+                lerp(start = startPan, stop = Offset.Zero, fraction = value),
                 lerp(startZoom, 1f, value)
             )
         }
@@ -246,23 +219,14 @@ private fun rememberMotion(state: GraphState): GraphMotion {
     var last by remember { mutableStateOf<GraphMotion?>(value = null) }
 
     val motion = remember(state.dots) {
-        GraphMotion.after(
-            dots = state.dots,
-            previous = last,
-            center = state.center
-        )
+        GraphMotion.after(dots = state.dots, previous = last, center = state.center)
     }
 
     val spec = motionTween<Float>(durationMillis = NotekeaDimensions.MOTION_LONGEST_MILLIS)
 
     SideEffect { last = motion }
 
-    LaunchedEffect(motion) {
-        motion.progress.animateTo(
-            targetValue = 1f,
-            animationSpec = spec
-        )
-    }
+    LaunchedEffect(motion) { motion.progress.animateTo(targetValue = 1f, animationSpec = spec) }
 
     return motion
 }
@@ -287,18 +251,10 @@ private fun placesOf(
 }
 
 /** The scale that fits every note in [size], never above their own size. */
-private fun fitOf(
-    state: GraphState,
-    size: IntSize
-): Float {
+private fun fitOf(state: GraphState, size: IntSize): Float {
     val reach = state.dots.maxOfOrNull { max(kotlin.math.abs(it.x), kotlin.math.abs(it.y)) } ?: 1f
-
     val scaleToFit = if (reach <= 0f) 1f else min(size.width, size.height) * FIT_MARGIN / reach
-
-    return min(
-        a = scaleToFit,
-        b = 1f
-    )
+    return min(a = scaleToFit, b = 1f)
 }
 
 /** The note under [point]: the dot drawn on top of the others there, as [drawOrderOf] paints them. */
@@ -324,26 +280,15 @@ private fun Map(
     val colors = MaterialTheme.colorScheme
     val measurer = rememberTextMeasurer(cacheSize = MAX_SEMANTIC_DOTS)
 
-    val labelStyle = MaterialTheme
-        .typography
-        .labelMedium
-        .copy(color = colors.onSurface)
+    val labelStyle = MaterialTheme.typography.labelMedium.copy(color = colors.onSurface)
 
     val paint = GraphPaint(
         places = places,
         scale = scale,
-        hovered = hovered?.let {
-            neighborhoodOf(
-                path = it,
-                lines = state.lines
-            )
-        }.orEmpty(),
+        hovered = hovered?.let { neighborhoodOf(path = it, lines = state.lines) }.orEmpty(),
         selected = state.selected,
         matches = remember(state.matches, state.query) {
-            state
-                .matches
-                .toSet()
-                .takeIf { state.query.isNotBlank() }
+            state.matches.toSet().takeIf { state.query.isNotBlank() }
         },
         showsAllLabels = state.scope == GraphScope.THIS_NOTE || zoom >= VAULT_LABEL_ZOOM,
         lineColor = colors.outline,
@@ -360,17 +305,9 @@ private fun Map(
     )
 
     Canvas(modifier = Modifier.fillMaxSize()) {
-        drawDots(
-            dots = motion.leaving,
-            paint = paint,
-            measurer = measurer,
-            fade = motion.fade
-        )
+        drawDots(dots = motion.leaving, paint = paint, measurer = measurer, fade = motion.fade)
 
-        drawLines(
-            lines = state.lines,
-            paint = paint
-        )
+        drawLines(lines = state.lines, paint = paint)
 
         drawDots(
             dots = drawOrderOf(dots = state.dots),
@@ -385,21 +322,12 @@ private fun Map(
 private fun drawOrderOf(dots: List<GraphDot>): List<GraphDot> = dots.sortedByDescending { it.depth }
 
 /** The color of [folder] in the graph and its legend. */
-internal fun folderColor(
-    folder: String,
-    folders: List<String>,
-    root: Color
-): Color = folders
+internal fun folderColor(folder: String, folders: List<String>, root: Color): Color = folders
     .indexOf(element = folder)
-    .takeIf {
-        it >= 0
-    }
+    .takeIf { it >= 0 }
     ?.let { GraphPalette.colorAt(index = it) } ?: root
 
-private fun neighborhoodOf(
-    path: RelativePath,
-    lines: List<GraphLine>
-): Set<RelativePath> = lines
+private fun neighborhoodOf(path: RelativePath, lines: List<GraphLine>): Set<RelativePath> = lines
     .filter {
         it.first == path || it.second == path
     }

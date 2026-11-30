@@ -21,9 +21,6 @@ internal class ActionJournal {
         changed = changed.distinct(),
         moved = moved.toList(),
         trashed = trashed.toList(),
-        opened = created.firstOrNull() ?: moved
-            .lastOrNull()
-            ?.second
-            ?.takeIf { it.isMarkdown }
+        opened = created.firstOrNull() ?: moved.lastOrNull()?.second?.takeIf { it.isMarkdown }
     )
 }

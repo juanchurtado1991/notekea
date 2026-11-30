@@ -10,13 +10,11 @@ class FakeYouTubeDetails(
 
     override suspend fun fetch(id: String): String? {
         fetched += id
-
         return titles[id]
     }
 
     override suspend fun thumbnail(id: String): ByteArray? {
         read += id
-
         return pictures[id]
     }
 }

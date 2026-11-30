@@ -33,17 +33,11 @@ internal fun editorCallbacksOf(
         )
 
         workspace.onIntent(
-            intent = WorkspaceIntent.OnRenamed(
-                from = effect.from,
-                to = effect.to
-            )
+            intent = WorkspaceIntent.OnRenamed(from = effect.from, to = effect.to)
         )
 
         viewModels.graph.onIntent(
-            intent = GraphIntent.OnRenamed(
-                from = effect.from,
-                to = effect.to
-            )
+            intent = GraphIntent.OnRenamed(from = effect.from, to = effect.to)
         )
     }
 
@@ -88,10 +82,7 @@ internal fun editorCallbacksOf(
         onRevealFolder = { tree.onIntent(intent = VaultTreeIntent.OnRevealInTree(path = it)) },
         onUnsavedKept = {
             tree.onIntent(
-                intent = VaultTreeIntent.OnUnsavedKept(
-                    note = it.note,
-                    copy = it.copy
-                )
+                intent = VaultTreeIntent.OnUnsavedKept(note = it.note, copy = it.copy)
             )
         },
         onBeforeOpen = {

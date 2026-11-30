@@ -36,10 +36,7 @@ class FrameCandidatesTest {
     // one could tell which was the van's.
     @Test
     fun `a note is offered with its title when the title says what its name does not`() {
-        fun option(
-            path: String,
-            title: String
-        ) = FrameCandidates.optionOf(
+        fun option(path: String, title: String) = FrameCandidates.optionOf(
             candidate = FrameCandidates.Candidate(
                 path = RelativePath(value = path),
                 gist = "",
@@ -51,14 +48,8 @@ class FrameCandidatesTest {
         assertEquals(
             expected = listOf("Taller/Mantenimiento (Mantenimiento de máquinas)", "Personal/Mantenimiento"),
             actual = listOf(
-                option(
-                    path = "Taller/Mantenimiento.md",
-                    title = "# Mantenimiento de máquinas"
-                ),
-                option(
-                    path = "Personal/Mantenimiento.md",
-                    title = "# Mantenimiento"
-                )
+                option(path = "Taller/Mantenimiento.md", title = "# Mantenimiento de máquinas"),
+                option(path = "Personal/Mantenimiento.md", title = "# Mantenimiento")
             )
         )
     }
@@ -169,14 +160,8 @@ class FrameCandidatesTest {
                 listOf("| 2026-10-02 | 40 |", "- insurance card renewed")
             ),
             actual = listOf(
-                FrameCandidates.entriesOf(
-                    task = "change the appointment to 11:00",
-                    text = text
-                ),
-                FrameCandidates.entriesOf(
-                    task = "which bills did I pay?",
-                    text = text
-                )
+                FrameCandidates.entriesOf(task = "change the appointment to 11:00", text = text),
+                FrameCandidates.entriesOf(task = "which bills did I pay?", text = text)
             )
         )
     }
@@ -212,10 +197,7 @@ class FrameCandidatesTest {
 
         assertEquals(
             expected = listOf("| Water bill | 30 | no |", "| Power bill | 50 | no |"),
-            actual = FrameCandidates.entriesOf(
-                task = "mark the bill as paid",
-                text = text
-            )
+            actual = FrameCandidates.entriesOf(task = "mark the bill as paid", text = text)
         )
     }
 

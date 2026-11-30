@@ -27,30 +27,15 @@ internal fun SuiteBuilder.studyChoiceCases() {
     ) {
         Files.writeString(file(path = "$PLAYGROUND/$CARDS"), "# Rivers\n\n#flashcards\n\n$QUESTION::$ANSWER\n")
         notekea().useChatModel()
-
         openPlayground()
-
         clickIcon(label = "Study cards")
-
-        expectText(
-            text = QUESTION,
-            substring = true
-        )
-
+        expectText(text = QUESTION, substring = true)
         expectText(text = "D")
         expectNoText(text = "Show answer")
         click(text = ANSWER)
         expectText(text = RIGHT)
         press(key = Key.Enter)
-
-        expectText(
-            text = "All done for today",
-            substring = true
-        )
-
-        expectFile(
-            path = "$PLAYGROUND/$CARDS",
-            containing = ",3,250-->"
-        )
+        expectText(text = "All done for today", substring = true)
+        expectFile(path = "$PLAYGROUND/$CARDS", containing = ",3,250-->")
     }
 }

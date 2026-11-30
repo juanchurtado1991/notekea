@@ -46,10 +46,7 @@ class LoopTools(
     private val webSearch: WebSearchProvider
 ) {
     fun toolsets(): Toolsets {
-        val search = SearchTool(
-            passageSearch = passageSearch,
-            noteTextCache = noteTextCache
-        )
+        val search = SearchTool(passageSearch = passageSearch, noteTextCache = noteTextCache)
 
         val read = ReadTool(noteTextCache = noteTextCache)
         val outline = OutlineTool(noteTextCache = noteTextCache)
@@ -60,10 +57,7 @@ class LoopTools(
         val answer = AnswerTool()
         val propose = ProposeTool()
 
-        val digest = DigestTool(
-            llmEngine = llmEngine,
-            noteTextCache = noteTextCache
-        )
+        val digest = DigestTool(llmEngine = llmEngine, noteTextCache = noteTextCache)
 
         val links = LinksTool(
             noteTextCache = noteTextCache,
@@ -96,10 +90,7 @@ class LoopTools(
                     ask,
                     propose
                 ),
-                WorkKind.ORGANIZE to linking + organizing(
-                    ask = ask,
-                    ends = listOf(propose)
-                ),
+                WorkKind.ORGANIZE to linking + organizing(ask = ask, ends = listOf(propose)),
                 // Shown at once, after looking up the note or the heading the request means.
                 WorkKind.APP to looking + shows + listOf(HandTool.help, ask, answer),
                 WorkKind.WEB to listOf(
@@ -128,10 +119,7 @@ class LoopTools(
     )
 
     // Organizing, with a note to write as it is often asked with the tasks or tags it is about.
-    private fun organizing(
-        ask: AskUserTool,
-        ends: List<ChatTool>
-    ): List<ChatTool> = listOf(
+    private fun organizing(ask: AskUserTool, ends: List<ChatTool>): List<ChatTool> = listOf(
         DateTool(),
         ChangeTools.writeNote,
         ChangeTools.createNote,

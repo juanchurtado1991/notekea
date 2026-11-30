@@ -30,10 +30,7 @@ class LoopSkillsTest {
     private val arepas = RelativePath(value = "Recipes/Arepas.md")
     private val lease = RelativePath(value = "Home/Lease.md")
 
-    private val table = FoundNotes(
-        columns = listOf("Note"),
-        rows = listOf(FoundRow(note = arepas))
-    )
+    private val table = FoundNotes(columns = listOf("Note"), rows = listOf(FoundRow(note = arepas)))
 
     private fun contextOf(scope: Set<RelativePath>? = null) = ToolContext(
         vaultPath = VAULT,
@@ -63,10 +60,7 @@ class LoopSkillsTest {
                 noteTextCache = cache,
                 linkFinder = JetBrainsMarkdownLinkFinder(),
                 actionRunner = runner
-            ).run(
-                call = callOf(),
-                context = context
-            )
+            ).run(call = callOf(), context = context)
 
             assertEquals(
                 expected = listOf<Any>(

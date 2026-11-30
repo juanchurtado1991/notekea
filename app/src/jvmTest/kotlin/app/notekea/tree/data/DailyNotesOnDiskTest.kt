@@ -74,11 +74,7 @@ class DailyNotesOnDiskTest {
                         format = "DD-MM-YYYY",
                         template = "Templates/Day"
                     ),
-                    DailyNoteSettings(
-                        folder = "",
-                        format = "YYYY-MM-DD",
-                        template = null
-                    ),
+                    DailyNoteSettings(folder = "", format = "YYYY-MM-DD", template = null),
                     null
                 ),
                 actual = listOf(missing, full, blank, settings.dailyNotes(vaultPath = vaultPath))
@@ -98,10 +94,7 @@ class DailyNotesOnDiskTest {
             vault.resolve("Templates/Day.md").writeText(text = "# {{date:dddd, MMMM Do}}\n")
             val tokyo = openDailyNote(zone = "Asia/Tokyo")
 
-            val opened = tokyo(
-                vaultPath = vaultPath,
-                date = null
-            )
+            val opened = tokyo(vaultPath = vaultPath, date = null)
 
             assertEquals(
                 expected = Outcome.Success(

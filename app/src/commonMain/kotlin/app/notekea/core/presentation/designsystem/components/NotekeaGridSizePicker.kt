@@ -59,27 +59,23 @@ fun NotekeaGridSizePicker(
         verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
     ) {
         Column(
-            modifier = Modifier
-                .pointerInput(columns, rows) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent()
+            modifier = Modifier.pointerInput(columns, rows) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
 
-                            val position = event
-                                .changes
-                                .first()
-                                .position
+                        val position = event.changes.first().position
 
-                            if (event.type != PointerEventType.Exit) {
-                                size = cellOf(position.x, position.y)
-                            }
+                        if (event.type != PointerEventType.Exit) {
+                            size = cellOf(position.x, position.y)
+                        }
 
-                            if (event.type == PointerEventType.Release) {
-                                onPick(size.first, size.second)
-                            }
+                        if (event.type == PointerEventType.Release) {
+                            onPick(size.first, size.second)
                         }
                     }
-                },
+                }
+            },
             verticalArrangement = Arrangement.spacedBy(space = CELL_GAP_DP.dp)
         ) {
             repeat(times = rows) { row ->
@@ -108,10 +104,7 @@ private fun GridCell(isSelected: Boolean) {
     Box(
         modifier = Modifier
             .size(size = CELL_DP.dp)
-            .background(
-                color = fill,
-                shape = RectangleShape
-            )
+            .background(color = fill, shape = RectangleShape)
             .border(
                 width = NotekeaDimensions.BorderWidth,
                 color = if (isSelected) colors.primary else colors.outline,

@@ -15,11 +15,7 @@ class GhostFrontmatterParser {
         val lines = yaml.lines()
 
         return NoteMetadata(
-            tags = valuesOf(
-                lines = lines,
-                keys = TAG_KEYS,
-                scalarSeparators = TAG_SEPARATORS
-            )
+            tags = valuesOf(lines = lines, keys = TAG_KEYS, scalarSeparators = TAG_SEPARATORS)
                 .map { it.removePrefix(prefix = TAG_PREFIX).trim() }
                 .filter { it.isNotEmpty() }
                 .distinct(),
@@ -28,10 +24,7 @@ class GhostFrontmatterParser {
                 keys = ALIAS_KEYS,
                 scalarSeparators = ALIAS_SEPARATORS
             ),
-            title = keyBlock(
-                lines = lines,
-                keys = TITLE_KEYS
-            )
+            title = keyBlock(lines = lines, keys = TITLE_KEYS)
                 ?.let { decodeText(block = it) }
                 ?.trim()
                 ?.ifBlank { null }
@@ -53,17 +46,9 @@ class GhostFrontmatterParser {
     }
 
     /** The first top-level line of any of [keys] and its indented continuation, with the key renamed to `value`. */
-    private fun keyBlock(
-        lines: List<String>,
-        keys: List<String>
-    ): String? {
+    private fun keyBlock(lines: List<String>, keys: List<String>): String? {
         val start = lines.indexOfFirst { line ->
-            keys.any {
-                isKeyLine(
-                    line = line,
-                    key = it
-                )
-            }
+            keys.any { isKeyLine(line = line, key = it) }
         }
 
         if (start < 0) return null
@@ -83,10 +68,7 @@ class GhostFrontmatterParser {
     }
 
     // Keys are read whatever their case, as Obsidian reads them: `Tags:` and `Title:` were ignored.
-    private fun isKeyLine(
-        line: String,
-        key: String
-    ): Boolean = line.startsWith(
+    private fun isKeyLine(line: String, key: String): Boolean = line.startsWith(
         prefix = key + KEY_SEPARATOR,
         ignoreCase = true
     )
@@ -101,10 +83,7 @@ class GhostFrontmatterParser {
         keys: List<String>,
         scalarSeparators: Regex
     ): List<String> {
-        val block = keyBlock(
-            lines = lines,
-            keys = keys
-        ) ?: return emptyList()
+        val block = keyBlock(lines = lines, keys = keys) ?: return emptyList()
 
         val values = decodeList(block = block)
             ?: decodeText(block = block)?.split(scalarSeparators).orEmpty()

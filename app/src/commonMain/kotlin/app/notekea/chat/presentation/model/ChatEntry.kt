@@ -72,12 +72,6 @@ data class ChatEntry(
 
     companion object {
         /** A [turn] of the history, shown again as entry [id]. */
-        fun of(
-            turn: ChatTurn,
-            id: Long
-        ): ChatEntry = EntryTurns.entryOf(
-            turn = turn,
-            id = id
-        )
+        fun of(turn: ChatTurn, id: Long): ChatEntry = EntryTurns.entryOf(turn = turn, id = id)
     }
 }

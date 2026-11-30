@@ -13,18 +13,11 @@ internal object PageTextPositions {
     private const val LOOKED_FOR = 80
     private val SPACES = Regex(pattern = "\\s+")
 
-    fun marksOf(
-        document: PDDocument,
-        page: Int,
-        passage: String
-    ): List<PageMark> {
+    fun marksOf(document: PDDocument, page: Int, passage: String): List<PageMark> {
         val letters = mutableListOf<TextPosition>()
 
         val stripper = object : PDFTextStripper() {
-            override fun writeString(
-                text: String?,
-                textPositions: MutableList<TextPosition>?
-            ) {
+            override fun writeString(text: String?, textPositions: MutableList<TextPosition>?) {
                 letters += textPositions.orEmpty()
             }
         }
@@ -46,11 +39,7 @@ internal object PageTextPositions {
         val start = pageText.indexOf(string = wanted)
         if (start < 0) return emptyList()
 
-        val found = positionsCovering(
-            kept = kept,
-            start = start,
-            length = wanted.length
-        )
+        val found = positionsCovering(kept = kept, start = start, length = wanted.length)
 
         val box = document.getPage(page).mediaBox
 
@@ -90,7 +79,6 @@ internal object PageTextPositions {
         return kept.filter { letter ->
             val at = offset
             offset += letter.unicode.length
-
             at + letter.unicode.length > start && at < start + length
         }
     }

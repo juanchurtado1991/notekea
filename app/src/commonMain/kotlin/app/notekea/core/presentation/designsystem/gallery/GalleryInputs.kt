@@ -32,35 +32,11 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 @Composable
 internal fun ButtonsSection() {
     Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
-        NotekeaButton(
-            text = BUTTON_OPEN_FOLDER,
-            onClick = {},
-            shortcutHint = BUTTON_OPEN_SHORTCUT
-        )
-
-        NotekeaButton(
-            text = BUTTON_CANCEL,
-            onClick = {},
-            style = NotekeaButtonStyle.SECONDARY
-        )
-
-        NotekeaButton(
-            text = BUTTON_DELETE,
-            onClick = {},
-            style = NotekeaButtonStyle.DESTRUCTIVE
-        )
-
-        NotekeaButton(
-            text = BUTTON_REMOVE,
-            onClick = {},
-            style = NotekeaButtonStyle.TEXT
-        )
-
-        NotekeaButton(
-            text = BUTTON_DISABLED,
-            onClick = {},
-            enabled = false
-        )
+        NotekeaButton(text = BUTTON_OPEN_FOLDER, onClick = {}, shortcutHint = BUTTON_OPEN_SHORTCUT)
+        NotekeaButton(text = BUTTON_CANCEL, onClick = {}, style = NotekeaButtonStyle.SECONDARY)
+        NotekeaButton(text = BUTTON_DELETE, onClick = {}, style = NotekeaButtonStyle.DESTRUCTIVE)
+        NotekeaButton(text = BUTTON_REMOVE, onClick = {}, style = NotekeaButtonStyle.TEXT)
+        NotekeaButton(text = BUTTON_DISABLED, onClick = {}, enabled = false)
     }
 
     Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
@@ -71,11 +47,7 @@ internal fun ButtonsSection() {
             shortcutHint = BUTTON_NEW_NOTE_SHORTCUT
         )
 
-        NotekeaIconButton(
-            icon = NotekeaIcons.NewFolder,
-            label = BUTTON_NEW_FOLDER,
-            onClick = {}
-        )
+        NotekeaIconButton(icon = NotekeaIcons.NewFolder, label = BUTTON_NEW_FOLDER, onClick = {})
 
         NotekeaIconButton(
             icon = NotekeaIcons.SortByName,
@@ -147,10 +119,7 @@ internal fun InputsSection() {
             supportingText = NOTE_FOLDER_JOURNAL,
             selected = selectedNote == 1,
             trailingContent = {
-                Text(
-                    text = NOTE_EDITED,
-                    style = MaterialTheme.typography.bodySmall
-                )
+                Text(text = NOTE_EDITED, style = MaterialTheme.typography.bodySmall)
             }
         )
 
@@ -188,10 +157,7 @@ internal fun TreeSection() {
         if (isExpanded) TreeSectionChildren()
         NotekeaSkeletonRow(widthFraction = SKELETON_SHORT_FRACTION)
 
-        NotekeaSkeletonRow(
-            widthFraction = SKELETON_LONG_FRACTION,
-            depth = 1
-        )
+        NotekeaSkeletonRow(widthFraction = SKELETON_LONG_FRACTION, depth = 1)
     }
 }
 

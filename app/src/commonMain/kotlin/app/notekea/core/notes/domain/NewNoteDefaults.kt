@@ -15,11 +15,7 @@ class NewNoteDefaults(
 ) {
     /** The frontmatter of a note created now. */
     fun header(): String {
-        val today = CalendarDate.today(
-            localCalendar = localCalendar,
-            clock = clock
-        )
-
+        val today = CalendarDate.today(localCalendar = localCalendar, clock = clock)
         return "---\n$CREATED: ${today.iso}\n$TAGS: []\n---\n"
     }
 

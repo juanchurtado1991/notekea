@@ -99,11 +99,7 @@ fun NotekeaPropertyField(
         interactionSource = interactions,
         cursorBrush = SolidColor(value = MaterialTheme.colorScheme.primary),
         decorationBox = { field ->
-            FieldFrame(
-                isFocused = isFocused,
-                isError = isError,
-                interactions = interactions
-            ) {
+            FieldFrame(isFocused = isFocused, isError = isError, interactions = interactions) {
                 if (text.isEmpty() && placeholder != null) {
                     NotekeaMutedText(
                         text = placeholder,
@@ -168,11 +164,7 @@ private fun NotekeaPropertyFieldPreview() {
 private fun NotekeaPropertyFieldEmptyPreview() {
     NotekeaPreviewThemes {
         Box(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
-            NotekeaPropertyField(
-                value = "",
-                onCommit = {},
-                placeholder = PREVIEW_PLACEHOLDER
-            )
+            NotekeaPropertyField(value = "", onCommit = {}, placeholder = PREVIEW_PLACEHOLDER)
         }
     }
 }

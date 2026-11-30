@@ -9,19 +9,12 @@ import app.notekea.chat.domain.tool.work.AnswerTool
  * once, the model told which notes it has not read.
  */
 internal object SeveralUnread {
-    fun heldOf(
-        call: ToolCall,
-        state: TurnState
-    ): String? {
+    fun heldOf(call: ToolCall, state: TurnState): String? {
         val frame = state.frame ?: return null
         val isSeveral = call.name == AnswerTool.NAME && frame.count == FrameCount.SEVERAL
         if (!isSeveral) return null
 
-        val read = state
-            .turn
-            .reads
-            .read
-            .toSet()
+        val read = state.turn.reads.read.toSet()
 
         val unread = frame.notes.filterNot {
             it in read

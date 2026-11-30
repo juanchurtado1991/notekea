@@ -46,20 +46,12 @@ class CoroutineModelInstaller(
     override fun start(model: ChatModel) {
         val previous = job.value
 
-        val resumed = counted
-            .value
-            ?.takeIf {
-                it.size == model.size
-            }
-            ?.files
+        val resumed = counted.value?.takeIf { it.size == model.size }?.files
 
         current.value =
             InstallSession(
                 size = model.size,
-                progress = InstallProgress.Downloading(
-                    doneBytes = 0,
-                    totalBytes = 0
-                )
+                progress = InstallProgress.Downloading(doneBytes = 0, totalBytes = 0)
             )
 
         job.value = scope.launch {
@@ -69,18 +61,11 @@ class CoroutineModelInstaller(
             val files =
                 resumed ?: listOf(reranker, model.file).filterNot { storage.isInstalled(file = it) }
 
-            counted.value = Counted(
-                size = model.size,
-                files = files
-            )
+            counted.value = Counted(size = model.size, files = files)
 
             val speed = DownloadSpeedMeter(clock = clock)
 
-            install(
-                model = model,
-                reranker = reranker,
-                counted = files
-            ).collect { progress ->
+            install(model = model, reranker = reranker, counted = files).collect { progress ->
                 val measured = (progress as? InstallProgress.Downloading)
                     ?.let { it.copy(bytesPerSecond = speed.measure(doneBytes = it.doneBytes)) }
                     ?: progress
@@ -98,20 +83,13 @@ class CoroutineModelInstaller(
 
     override fun pause() {
         job.value?.cancel()
-
         current.update { it?.copy(isPaused = true) }
     }
 
     override fun cancel() {
         val size = current.value?.size ?: return
 
-        val started = counted
-            .value
-            ?.takeIf {
-                it.size == size
-            }
-            ?.files
-            .orEmpty()
+        val started = counted.value?.takeIf { it.size == size }?.files.orEmpty()
 
         val previous = job.value
         current.value = null
@@ -120,13 +98,7 @@ class CoroutineModelInstaller(
         job.value = scope.launch {
             previous?.cancelAndJoin()
 
-            val model = catalogSource
-                .load()
-                .models
-                .firstOrNull {
-                    it.size == size
-                }
-                ?.file
+            val model = catalogSource.load().models.firstOrNull { it.size == size }?.file
 
             // Cancelled a moment after it finished: the model is the one in use now, and is not deleted under it.
             val active = activeModelStore.observe().first()

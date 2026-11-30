@@ -40,7 +40,6 @@ class UiZoomViewModel(
     private fun change(scale: Float) {
         isChanged = true
         reduce { scale }
-
         launchLogged(message = UNEXPECTED_ERROR_MESSAGE) { saveUiZoom(scale = scale) }
     }
 

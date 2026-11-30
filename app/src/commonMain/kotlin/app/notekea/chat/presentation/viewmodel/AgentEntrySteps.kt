@@ -13,59 +13,66 @@ import app.notekea.core.web.domain.SourceTrust
 
 /** The entry once the loop's turn reached [step]: its moves listed, its notes or answer being written, how it ended. */
 internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
-    is AgentStep.Moving -> copy(
-        moves = moves + AgentMoveLine(
-            move = step.move,
-            target = step.target
+    is AgentStep.Moving -> {
+        copy(
+            moves = moves + AgentMoveLine(move = step.move, target = step.target)
         )
-    )
+    }
 
     // Its notes being written, a clip's pages counted as they come; or its answer so far.
-    is AgentStep.Writing -> copy(
-        step = if (step.answer == null) ChatStep.COMPOSING else ChatStep.WRITING,
-        progress = step.progress ?: progress,
-        answer = step.answer ?: answer
-    )
-
-    is AgentStep.Proposed -> ended(outcome = TurnOutcome.ACTED).copy(
-        answer = step.summary,
-        action = ChatAction(
-            status = ActionStatus.PROPOSED,
-            steps = step.steps
+    is AgentStep.Writing -> {
+        copy(
+            step = if (step.answer == null) ChatStep.COMPOSING else ChatStep.WRITING,
+            progress = step.progress ?: progress,
+            answer = step.answer ?: answer
         )
-    )
+    }
 
-    is AgentStep.Finished -> finished(step = step)
-
-    is AgentStep.Asked -> ended(outcome = TurnOutcome.ANSWERED).copy(
-        answer = step.question,
-        options = step.options,
-        remembering = step.remembering
-    )
-
-    is AgentStep.Shown -> ended(outcome = TurnOutcome.ACTED).copy(
-        action = ChatAction(
-            status = ActionStatus.FINISHED,
-            shown = step.steps
+    is AgentStep.Proposed -> {
+        ended(outcome = TurnOutcome.ACTED).copy(
+            answer = step.summary,
+            action = ChatAction(status = ActionStatus.PROPOSED, steps = step.steps)
         )
-    )
+    }
 
-    is AgentStep.SourcesFound -> ended(outcome = TurnOutcome.ANSWERED).copy(
-        foundSources = step.sources,
-        omittedSources = step.omitted,
-        pickedSources = step
-            .sources
-            .filter {
-                it.trust == SourceTrust.Trust.TRUSTED
-            }
-            .map { it.result.url }
-            .toSet()
-    )
+    is AgentStep.Finished -> {
+        finished(step = step)
+    }
 
-    is AgentStep.Stopped -> stopped(step = step)
+    is AgentStep.Asked -> {
+        ended(outcome = TurnOutcome.ANSWERED).copy(
+            answer = step.question,
+            options = step.options,
+            remembering = step.remembering
+        )
+    }
+
+    is AgentStep.Shown -> {
+        ended(outcome = TurnOutcome.ACTED).copy(
+            action = ChatAction(status = ActionStatus.FINISHED, shown = step.steps)
+        )
+    }
+
+    is AgentStep.SourcesFound -> {
+        ended(outcome = TurnOutcome.ANSWERED).copy(
+            foundSources = step.sources,
+            omittedSources = step.omitted,
+            pickedSources = step
+                .sources
+                .filter { it.trust == SourceTrust.Trust.TRUSTED }
+                .map { it.result.url }
+                .toSet()
+        )
+    }
+
+    is AgentStep.Stopped -> {
+        stopped(step = step)
+    }
 
     // The chat's own reply is written next; a failing model is shown as a failing answer's, before the entry changes.
-    is AgentStep.Replied, is AgentStep.Failed -> this
+    is AgentStep.Replied, is AgentStep.Failed -> {
+        this
+    }
 }
 
 private fun ChatEntry.ended(outcome: TurnOutcome): ChatEntry = copy(
@@ -78,21 +85,13 @@ private fun ChatEntry.ended(outcome: TurnOutcome): ChatEntry = copy(
 // tasks found show as tables under the answer, each row opening its note.
 private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
     if (AnswerPrompt.isNotFound(text = step.summary)) {
-        return ended(outcome = TurnOutcome.NOT_FOUND).copy(
-            answer = "",
-            canSearchWeb = true
-        )
+        return ended(outcome = TurnOutcome.NOT_FOUND).copy(answer = "", canSearchWeb = true)
     }
 
     val found = step
         .tables
         .takeIf { it.isNotEmpty() }
-        ?.let {
-            ChatAction(
-                status = ActionStatus.FINISHED,
-                found = it
-            )
-        }
+        ?.let { ChatAction(status = ActionStatus.FINISHED, found = it) }
 
     return ended(outcome = TurnOutcome.ANSWERED).copy(
         answer = step.summary,
@@ -106,10 +105,7 @@ private fun ChatEntry.stopped(step: AgentStep.Stopped): ChatEntry {
     val section = (step.problem as? ActionProblem.SectionAsked)?.section
 
     if (section != null) {
-        return ended(outcome = TurnOutcome.ANSWERED).copy(
-            action = null,
-            sectionAsked = section
-        )
+        return ended(outcome = TurnOutcome.ANSWERED).copy(action = null, sectionAsked = section)
     }
 
     return ended(outcome = TurnOutcome.ACTED).copy(

@@ -17,13 +17,11 @@ object StepChunks {
             .filter { it.isNotEmpty() }
             .flatMap { it.chunked(size = MOST_CHARS) }
 
-        val joined = paragraphs
-            .fold(initial = emptyList<String>()) { parts, paragraph ->
-                val last = parts.lastOrNull()
-                val isJoined = last != null && last.length + paragraph.length < MOST_CHARS
-
-                if (isJoined) parts.dropLast(n = 1) + "$last\n\n$paragraph" else parts + paragraph
-            }
+        val joined = paragraphs.fold(initial = emptyList<String>()) { parts, paragraph ->
+            val last = parts.lastOrNull()
+            val isJoined = last != null && last.length + paragraph.length < MOST_CHARS
+            if (isJoined) parts.dropLast(n = 1) + "$last\n\n$paragraph" else parts + paragraph
+        }
 
         return listOf(first) + joined
     }

@@ -27,19 +27,11 @@ internal fun SuiteBuilder.formattingMoreCases() {
 }
 
 private fun SuiteBuilder.callouts() {
-    automated(
-        id = "1.17-06",
-        title = "Callout wraps the line or inserts one, folded when asked"
-    ) {
+    automated(id = "1.17-06", title = "Callout wraps the line or inserts one, folded when asked") {
         openFormatting()
         select(words = PAN_LINE)
         openFromMore(item = "Callout")
-
-        expectText(
-            text = "A colored box for a tip, a warning",
-            substring = true
-        )
-
+        expectText(text = "A colored box for a tip, a warning", substring = true)
         click(text = "Start folded")
         click(text = "Warning")
         expectInNote(text = "> [!warning]- Warning\n> $PAN_LINE")
@@ -59,10 +51,7 @@ private fun SuiteBuilder.callouts() {
 }
 
 private fun SuiteBuilder.tableCodeDividerQuote() {
-    automated(
-        id = "1.17-07",
-        title = "More inserts a table, a code block, a divider and a quote"
-    ) {
+    automated(id = "1.17-07", title = "More inserts a table, a code block, a divider and a quote") {
         openFormatting()
         cursorAtEnd()
         openFromMore(item = "Code block")
@@ -88,10 +77,7 @@ private fun SuiteBuilder.narrowToolbar() {
     automated(
         id = "1.17-08",
         title = "In a narrow window the buttons that do not fit move to the top of More",
-        window = WindowSize(
-            width = 800,
-            height = 800
-        )
+        window = WindowSize(width = 800, height = 800)
     ) {
         openFormatting()
 
@@ -112,10 +98,7 @@ private fun SuiteBuilder.narrowToolbar() {
 }
 
 private fun SuiteBuilder.undoAndObsidian() {
-    manual(
-        id = "1.17-09",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.17-09", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
 
         title(
@@ -169,10 +152,7 @@ private fun SuiteBuilder.listEditing() {
         press(shortcut = Shift + Key.Tab)
         expectInNote(text = "- [ ] Buy corn flour\n- [ ] Buy fresh cheese")
 
-        cursorAt(
-            words = "Buy salt",
-            before = true
-        )
+        cursorAt(words = "Buy salt", before = true)
 
         press(key = Key.Backspace)
         expectInNote(text = "\nBuy salt")
@@ -183,10 +163,7 @@ private fun SuiteBuilder.listEditing() {
 }
 
 private fun SuiteBuilder.codeTyping() {
-    automated(
-        id = "1.17-11",
-        title = "Typing in a code block keeps every character as typed"
-    ) {
+    automated(id = "1.17-11", title = "Typing in a code block keeps every character as typed") {
         openFormatting()
         editor().performTextReplacement(text = editorText() + "\n```kotlin\ncode\n```\n")
         select(words = "code\n```")
@@ -196,11 +173,7 @@ private fun SuiteBuilder.codeTyping() {
         cursorAt(words = "Weekend arepas")
         type(text = " ->")
         expectInNote(text = "Weekend arepas ->")
-
-        expectFile(
-            path = FORMATTING_FILE,
-            containing = TYPED_CODE
-        )
+        expectFile(path = FORMATTING_FILE, containing = TYPED_CODE)
     }
 }
 

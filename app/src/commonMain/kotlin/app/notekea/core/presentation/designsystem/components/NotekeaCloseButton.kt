@@ -14,11 +14,7 @@ private const val PREVIEW_LABEL = "Close"
  * request of 2026-11-14: in the text's gray it was lost in the dialog's corner). Esc closes too, so it takes no focus.
  */
 @Composable
-fun NotekeaCloseButton(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun NotekeaCloseButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     NotekeaIconButton(
         icon = NotekeaIcons.Close,
         label = label,
@@ -32,10 +28,5 @@ fun NotekeaCloseButton(
 @Preview
 @Composable
 private fun NotekeaCloseButtonPreview() {
-    NotekeaPreviewThemes {
-        NotekeaCloseButton(
-            label = PREVIEW_LABEL,
-            onClick = {}
-        )
-    }
+    NotekeaPreviewThemes { NotekeaCloseButton(label = PREVIEW_LABEL, onClick = {}) }
 }

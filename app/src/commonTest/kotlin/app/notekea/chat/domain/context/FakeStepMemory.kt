@@ -4,18 +4,10 @@ package app.notekea.chat.domain.context
 class FakeStepMemory : StepMemory {
     val kept = mutableMapOf<String, MutableMap<StepChunk, String>>()
 
-    override suspend fun keep(
-        space: String,
-        entry: Int,
-        chunks: List<String>
-    ) {
+    override suspend fun keep(space: String, entry: Int, chunks: List<String>) {
         chunks.forEachIndexed { index, text ->
-            kept
-                .getOrPut(key = space) { mutableMapOf() }[
-                StepChunk(
-                    entry = entry,
-                    chunk = index
-                )
+            kept.getOrPut(key = space) { mutableMapOf() }[
+                StepChunk(entry = entry, chunk = index)
             ] = text
         }
     }
@@ -29,9 +21,7 @@ class FakeStepMemory : StepMemory {
         val words = need
             .lowercase()
             .split(Regex(pattern = "[^\\p{L}]+"))
-            .filter {
-                it.length >= 3
-            }
+            .filter { it.length >= 3 }
 
         return kept[space]
             .orEmpty()
@@ -43,9 +33,7 @@ class FakeStepMemory : StepMemory {
                     it in text.lowercase()
                 }
             }
-            .filterValues {
-                it > 0
-            }
+            .filterValues { it > 0 }
             .entries
             .sortedByDescending { it.value }
             .map { it.key }

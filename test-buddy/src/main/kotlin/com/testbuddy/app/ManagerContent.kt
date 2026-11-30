@@ -34,61 +34,44 @@ internal fun ManagerContent(
     actions: ManagerActions
 ) {
     Column(modifier = Modifier.fillMaxSize().background(color = Color.White)) {
-        TitleBar(
-            title = "${suite.appName} QA",
-            subtitle = "${suite.version} · $machine"
-        )
+        TitleBar(title = "${suite.appName} QA", subtitle = "${suite.version} · $machine")
 
-        Tabs(
-            selected = state.tab,
-            onSelect = actions.onTab
-        )
+        Tabs(selected = state.tab, onSelect = actions.onTab)
 
         Box(
-            modifier = Modifier.fillMaxSize().padding(
-                start = 14.dp,
-                end = 14.dp,
-                bottom = 12.dp
-            )
+            modifier = Modifier.fillMaxSize().padding(start = 14.dp, end = 14.dp, bottom = 12.dp)
         ) {
             when (state.tab) {
-                ManagerTab.AUTOMATIC -> AutomaticTab(
-                    cases = suite.automated,
-                    state = state,
-                    actions = actions
-                )
+                ManagerTab.AUTOMATIC -> {
+                    AutomaticTab(cases = suite.automated, state = state, actions = actions)
+                }
 
-                ManagerTab.MANUAL -> ManualTab(
-                    appName = suite.appName,
-                    openDataHint = suite.openDataHint,
-                    cases = suite.manual,
-                    dataFolder = dataFolder,
-                    state = state,
-                    actions = actions
-                )
+                ManagerTab.MANUAL -> {
+                    ManualTab(
+                        appName = suite.appName,
+                        openDataHint = suite.openDataHint,
+                        cases = suite.manual,
+                        dataFolder = dataFolder,
+                        state = state,
+                        actions = actions
+                    )
+                }
 
-                ManagerTab.REPORT -> ReportTab(
-                    state = state,
-                    actions = actions
-                )
+                ManagerTab.REPORT -> {
+                    ReportTab(state = state, actions = actions)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun TitleBar(
-    title: String,
-    subtitle: String
-) {
+private fun TitleBar(title: String, subtitle: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(color = AutoTestColors.Page)
-            .padding(
-                horizontal = 14.dp,
-                vertical = 10.dp
-            ),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -97,48 +80,22 @@ private fun TitleBar(
                 shape = RoundedCornerShape(size = 6.dp)
             ),
             contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "TB",
-                color = Color.White,
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        ) { Text(text = "TB", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold) }
 
         Column(modifier = Modifier.padding(start = 8.dp)) {
-            Text(
-                text = title,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-
-            Text(
-                text = subtitle,
-                fontSize = 10.sp,
-                color = AutoTestColors.Muted,
-                maxLines = 1
-            )
+            Text(text = title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Text(text = subtitle, fontSize = 10.sp, color = AutoTestColors.Muted, maxLines = 1)
         }
     }
 }
 
 @Composable
-private fun Tabs(
-    selected: ManagerTab,
-    onSelect: (ManagerTab) -> Unit
-) {
+private fun Tabs(selected: ManagerTab, onSelect: (ManagerTab) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(
-                horizontal = 12.dp,
-                vertical = 8.dp
-            )
-            .background(
-                color = AutoTestColors.Quiet,
-                shape = RoundedCornerShape(size = 8.dp)
-            )
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .background(color = AutoTestColors.Quiet, shape = RoundedCornerShape(size = 8.dp))
             .padding(all = 3.dp)
     ) {
         ManagerTab.entries.forEach { tab ->

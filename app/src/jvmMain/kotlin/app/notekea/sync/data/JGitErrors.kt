@@ -27,13 +27,7 @@ internal object JGitErrors {
         val causes = generateSequence(seed = throwable) { it.cause }.toList()
 
         val messages = causes.mapNotNull {
-            it
-                .message
-                ?.lowercase()
-                ?.replace(
-                    regex = ADDRESS,
-                    replacement = ""
-                )
+            it.message?.lowercase()?.replace(regex = ADDRESS, replacement = "")
         }
 
         val isOffline = causes.any {
@@ -46,20 +40,27 @@ internal object JGitErrors {
         val isAuth = throwable is TransportException && messages.any { isRefusal(message = it) }
 
         return when {
-            isOffline -> SyncError.Offline
+            isOffline -> {
+                SyncError.Offline
+            }
 
-            isAuth -> SyncError.AuthFailed
+            isAuth -> {
+                SyncError.AuthFailed
+            }
 
-            throwable is InvalidRemoteException -> SyncError.BadAddress
+            throwable is InvalidRemoteException -> {
+                SyncError.BadAddress
+            }
 
             // An address written with its token ("https://token@host/…") is never shown or kept with it.
-            else -> SyncError.Failed(
-                message = (throwable.message ?: throwable::class.simpleName.orEmpty())
-                    .replace(
+            else -> {
+                SyncError.Failed(
+                    message = (throwable.message ?: throwable::class.simpleName.orEmpty()).replace(
                         regex = SECRET,
                         replacement = "://"
                     )
-            )
+                )
+            }
         }
     }
 

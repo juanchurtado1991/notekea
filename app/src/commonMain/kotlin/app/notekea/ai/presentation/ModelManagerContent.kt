@@ -67,10 +67,7 @@ fun ModelManagerContent(
         if (isOtherSizes && isFolded) onIntent(ModelManagerIntent.OnOtherSizesToggle)
     }
 
-    NotekeaScrollArea(
-        state = scrollState,
-        modifier = modifier
-    ) {
+    NotekeaScrollArea(state = scrollState, modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -85,28 +82,24 @@ fun ModelManagerContent(
             )
 
             when {
-                state.isLoading -> Checking()
+                state.isLoading -> {
+                    Checking()
+                }
 
-                state.hasLoadFailed -> ErrorBanner(
-                    message = stringResource(resource = Res.string.models_load_failed)
-                )
+                state.hasLoadFailed -> {
+                    ErrorBanner(
+                        message = stringResource(resource = Res.string.models_load_failed)
+                    )
+                }
 
-                else -> Models(
-                    state = state,
-                    onIntent = onIntent,
-                    spotlight = spotlight
-                )
+                else -> {
+                    Models(state = state, onIntent = onIntent, spotlight = spotlight)
+                }
             }
         }
     }
 
-    state.pendingDelete?.let {
-        DeleteDialog(
-            size = it,
-            state = state,
-            onIntent = onIntent
-        )
-    }
+    state.pendingDelete?.let { DeleteDialog(size = it, state = state, onIntent = onIntent) }
 }
 
 @Composable
@@ -132,13 +125,9 @@ private fun Models(
     onIntent: (ModelManagerIntent) -> Unit,
     spotlight: SettingsSpotlight?
 ) {
-    val featured = state.models.firstOrNull {
-        it.size == state.featured
-    }
+    val featured = state.models.firstOrNull { it.size == state.featured }
 
-    val others = state.models.filterNot {
-        it == featured
-    }
+    val others = state.models.filterNot { it == featured }
 
     Text(
         text = stringResource(resource = Res.string.models_intro),
@@ -148,9 +137,7 @@ private fun Models(
 
     state
         .models
-        .firstOrNull {
-            it.size == state.recommended
-        }
+        .firstOrNull { it.size == state.recommended }
         ?.let {
             Text(
                 text = stringResource(
@@ -179,13 +166,7 @@ private fun Models(
 
     NotekeaSpotlight(
         shownAt = spotlight?.serialFor(place = SettingsPlace.AI_MODEL_OTHER_SIZES)
-    ) {
-        OtherSizes(
-            others = others,
-            state = state,
-            onIntent = onIntent
-        )
-    }
+    ) { OtherSizes(others = others, state = state, onIntent = onIntent) }
 
     NotekeaSpotlight(
         shownAt = spotlight?.serialFor(place = SettingsPlace.AI_MODEL_FOLDER)
@@ -219,12 +200,7 @@ private fun OtherSizes(
                 verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)
             ) {
                 others.forEach {
-                    ModelCard(
-                        row = it,
-                        state = state,
-                        isFeatured = false,
-                        onIntent = onIntent
-                    )
+                    ModelCard(row = it, state = state, isFeatured = false, onIntent = onIntent)
                 }
             }
         }
@@ -237,9 +213,7 @@ private fun DeleteDialog(
     state: ModelManagerState,
     onIntent: (ModelManagerIntent) -> Unit
 ) {
-    val row = state.models.firstOrNull {
-        it.size == size
-    } ?: return
+    val row = state.models.firstOrNull { it.size == size } ?: return
 
     NotekeaConfirmDialog(
         title = stringResource(
@@ -266,10 +240,7 @@ private fun ModelManagerContentPreview() {
     NotekeaPreviewThemes {
         listOf(
             ModelManagerState(),
-            ModelManagerState(
-                isLoading = false,
-                hasLoadFailed = true
-            ),
+            ModelManagerState(isLoading = false, hasLoadFailed = true),
             ModelManagerSamples.notInstalled,
             ModelManagerSamples.downloading,
             ModelManagerSamples.inUse
@@ -278,10 +249,7 @@ private fun ModelManagerContentPreview() {
                 state = it,
                 onIntent = {
                 },
-                modifier = Modifier.size(
-                    width = PREVIEW_WIDTH_DP.dp,
-                    height = PREVIEW_HEIGHT_DP.dp
-                )
+                modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
             )
         }
     }

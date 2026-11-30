@@ -26,10 +26,7 @@ import kotlin.test.assertEquals
 class EditorWindowSemanticsTest {
     @Test
     fun `the field reads, selects and replaces the whole note`() = runComposeUiTest {
-        val buffer = TextFieldState(
-            initialText = BODY,
-            initialSelection = TextRange(index = 0)
-        )
+        val buffer = TextFieldState(initialText = BODY, initialSelection = TextRange(index = 0))
 
         setContent {
             NotekeaTheme(darkTheme = false) {
@@ -58,10 +55,7 @@ class EditorWindowSemanticsTest {
 
         field.performTextInputSelection(selection = TextRange(index = serve))
 
-        assertEquals(
-            expected = TextRange(index = serve),
-            actual = buffer.selection
-        )
+        assertEquals(expected = TextRange(index = serve), actual = buffer.selection)
 
         assertEquals(
             expected = TextRange(index = serve),
@@ -74,10 +68,7 @@ class EditorWindowSemanticsTest {
         field.performTextInput(text = "Then: ")
 
         assertEquals(
-            expected = BODY.replace(
-                oldValue = SERVE,
-                newValue = "Then: $SERVE"
-            ),
+            expected = BODY.replace(oldValue = SERVE, newValue = "Then: $SERVE"),
             actual = buffer.text.toString()
         )
 

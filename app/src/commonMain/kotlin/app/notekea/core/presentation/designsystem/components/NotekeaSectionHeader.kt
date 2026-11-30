@@ -48,54 +48,28 @@ fun NotekeaSectionHeader(
 ) {
     Box(modifier = modifier.fillMaxWidth().padding(horizontal = NotekeaDimensions.SpacingXs)) {
         if (shortcutHint == null) {
-            HeaderRow(
-                title = title,
-                isOpen = isOpen,
-                onToggle = onToggle,
-                count = count
-            )
+            HeaderRow(title = title, isOpen = isOpen, onToggle = onToggle, count = count)
         } else {
-            NotekeaTooltip(
-                label = title,
-                shortcutHint = shortcutHint
-            ) {
-                HeaderRow(
-                    title = title,
-                    isOpen = isOpen,
-                    onToggle = onToggle,
-                    count = count
-                )
+            NotekeaTooltip(label = title, shortcutHint = shortcutHint) {
+                HeaderRow(title = title, isOpen = isOpen, onToggle = onToggle, count = count)
             }
         }
     }
 }
 
 @Composable
-private fun HeaderRow(
-    title: String,
-    isOpen: Boolean,
-    onToggle: (() -> Unit)?,
-    count: Int?
-) {
+private fun HeaderRow(title: String, isOpen: Boolean, onToggle: (() -> Unit)?, count: Int?) {
     val colors = MaterialTheme.colorScheme
     val muted = colors.onSurfaceVariant
     val shape = MaterialTheme.shapes.small
 
-    val click = onToggle?.let {
-        Modifier.clickable(
-            role = Role.Button,
-            onClick = it
-        )
-    } ?: Modifier
+    val click = onToggle?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = NotekeaDimensions.CompactControlSize)
-            .focusBorder(
-                color = colors.primary,
-                shape = shape
-            )
+            .focusBorder(color = colors.primary, shape = shape)
             .clip(shape = shape)
             .then(other = click)
             .padding(horizontal = NotekeaDimensions.SpacingXs),
@@ -116,10 +90,7 @@ private fun HeaderRow(
         Text(
             text = title,
             modifier = Modifier.weight(weight = 1f),
-            style = MaterialTheme
-                .typography
-                .labelMedium
-                .copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
             color = muted
         )
 
@@ -138,12 +109,7 @@ private fun HeaderRow(
 private fun NotekeaSectionHeaderPreview() {
     NotekeaPreviewThemes {
         Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
-            NotekeaSectionHeader(
-                title = PREVIEW_BOOKMARKS,
-                onToggle = {},
-                count = PREVIEW_COUNT
-            )
-
+            NotekeaSectionHeader(title = PREVIEW_BOOKMARKS, onToggle = {}, count = PREVIEW_COUNT)
             NotekeaSectionHeader(title = PREVIEW_FILES)
         }
     }

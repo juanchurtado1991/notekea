@@ -24,7 +24,6 @@ private fun SuiteBuilder.recommendedSize() {
         title = "Settings → AI model recommends a size, with the others folded under it"
     ) {
         openPlayground()
-
         clickIcon(label = "Settings")
         click(text = "AI model")
         expectText(text = "Recommended")
@@ -42,24 +41,13 @@ private fun SuiteBuilder.startPauseAndCancel() {
         title = "A download shows its progress, pauses and is cancelled, leaving nothing behind"
     ) {
         openPlayground()
-
         clickIcon(label = "Settings")
         click(text = "AI model")
         click(text = "Download")
         expectText(text = "Pause")
-
-        expectText(
-            text = " GB of ",
-            substring = true
-        )
-
+        expectText(text = " GB of ", substring = true)
         click(text = "Pause")
-
-        expectText(
-            text = "Paused · ",
-            substring = true
-        )
-
+        expectText(text = "Paused · ", substring = true)
         expectText(text = "Resume")
         click(text = "Cancel")
         expectText(text = "Download")
@@ -68,10 +56,7 @@ private fun SuiteBuilder.startPauseAndCancel() {
 }
 
 private fun SuiteBuilder.downloadAndResume() {
-    manual(
-        id = "3.1-02",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "3.1-02", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
         title(text = "El modelo recomendado se descarga, se pausa, se reanuda y queda en uso")
 
@@ -96,10 +81,7 @@ private fun SuiteBuilder.downloadAndResume() {
 }
 
 private fun SuiteBuilder.cancelAndDelete() {
-    manual(
-        id = "3.1-03",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "3.1-03", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
         title(text = "Eliminar un modelo pregunta primero y libera el espacio")
 
@@ -119,10 +101,7 @@ private fun SuiteBuilder.cancelAndDelete() {
 }
 
 private fun SuiteBuilder.droppedConnection() {
-    manual(
-        id = "3.1-04",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "3.1-04", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
 
         title(

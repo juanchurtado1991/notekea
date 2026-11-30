@@ -100,12 +100,7 @@ class SmokeEmbedsTest {
                     "- Buy fresh corn",
                     "| Item | Price |\n|---|---|\n| Flour | 3 |\n| Cheese | 5 |"
                 ),
-                actual = practiceViews().filter {
-                    it
-                        .embed
-                        .target
-                        .startsWith(prefix = "Blocks#^")
-                }
+                actual = practiceViews().filter { it.embed.target.startsWith(prefix = "Blocks#^") }
                     .mapNotNull { it.noteText }
             )
         }
@@ -116,11 +111,7 @@ class SmokeEmbedsTest {
         File(SHOPPING_NOTE).copyTo(target = vault.resolve("Editor/Shopping basics.md").toFile())
         File(SMOKE_ATTACHMENTS).copyRecursively(target = vault.resolve("attachments").toFile())
         val text = File(SMOKE_EMBEDS, PRACTICE.name).readText()
-
-        return attachments().viewsOf(
-            note = PRACTICE,
-            text = text
-        )
+        return attachments().viewsOf(note = PRACTICE, text = text)
     }
 
     private fun attachments() = EditorAttachments(

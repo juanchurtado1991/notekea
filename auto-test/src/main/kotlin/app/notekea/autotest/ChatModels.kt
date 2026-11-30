@@ -39,18 +39,9 @@ object ChatModels {
         listOf(ModelSize.MEDIUM, ModelSize.SMALL, ModelSize.LARGE).firstOrNull { has(size = it) }
 
     /** Puts the files of [size] and the reranker in [folder], as a download would, without copying when it can. */
-    fun install(
-        size: ModelSize,
-        folder: Path
-    ) {
+    fun install(size: ModelSize, folder: Path) {
         Files.createDirectories(folder)
-
-        filesOf(size = size).forEach {
-            link(
-                file = it,
-                folder = folder
-            )
-        }
+        filesOf(size = size).forEach { link(file = it, folder = folder) }
     }
 
     private fun has(size: ModelSize): Boolean = filesOf(size = size).all { file ->
@@ -60,19 +51,14 @@ object ChatModels {
 
     private fun filesOf(size: ModelSize): List<ModelFile> = catalog
         .models
-        .filter {
-            it.size == size
-        }
+        .filter { it.size == size }
         .map { it.file } + catalog.reranker
 
     private fun source(): Path = System.getProperty(FOLDER_PROPERTY)?.let { Path.of(it) }
         ?: QaAppData.current().resolve(QA_MODELS)
 
     // A hard link where the file system allows it, a symbolic one where not, and a copy as the last resort.
-    private fun link(
-        file: ModelFile,
-        folder: Path
-    ) {
+    private fun link(file: ModelFile, folder: Path) {
         val from = source().resolve(file.fileName)
         val to = folder.resolve(file.fileName)
         if (Files.exists(to)) return

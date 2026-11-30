@@ -26,29 +26,21 @@ internal object SumsChecked {
     private const val DECIMALS = 1_000_000.0
 
     fun corrected(text: String): String {
-        val after = RESULT_AFTER
-            .replace(input = text) { match ->
-                val (terms, equals, result) = match.destructured
+        val after = RESULT_AFTER.replace(input = text) { match ->
+            val (terms, equals, result) = match.destructured
+            "$terms$equals${rightResult(terms = terms, written = result)}"
+        }
 
-                "$terms$equals${rightResult(terms = terms, written = result)}"
-            }
-
-        return RESULT_BEFORE
-            .replace(input = after) { match ->
-                val (result, open, terms, close) = match.destructured
-
-                "${rightResult(terms = terms, written = result)}$open$terms$close"
-            }
+        return RESULT_BEFORE.replace(input = after) { match ->
+            val (result, open, terms, close) = match.destructured
+            "${rightResult(terms = terms, written = result)}$open$terms$close"
+        }
     }
 
     // The result as it was written when it is right, or when a number cannot be read; else the sum done again.
-    private fun rightResult(
-        terms: String,
-        written: String
-    ): String {
+    private fun rightResult(terms: String, written: String): String {
         val total = totalOf(terms = terms) ?: return written
         val given = valueOf(number = written) ?: return written
-
         return if (abs(x = total - given) < CLOSE) written else writtenOf(total = total)
     }
 
@@ -57,7 +49,6 @@ internal object SumsChecked {
             .findAll(input = terms)
             .map { part ->
                 val value = valueOf(number = part.groupValues[2])
-
                 if (part.groupValues[1] == "-") value?.unaryMinus() else value
             }
             .toList()
@@ -69,10 +60,7 @@ internal object SumsChecked {
         val plain = if (THOUSANDS.matches(input = number)) {
             number.filter { it.isDigit() }
         } else {
-            number.replace(
-                oldChar = ',',
-                newChar = '.'
-            )
+            number.replace(oldChar = ',', newChar = '.')
         }
 
         return plain.toDoubleOrNull()
@@ -82,7 +70,6 @@ internal object SumsChecked {
     private fun writtenOf(total: Double): String {
         val rounded = round(x = total * DECIMALS) / DECIMALS
         val whole = rounded.toLong()
-
         return if (rounded == whole.toDouble()) whole.toString() else rounded.toString()
     }
 }

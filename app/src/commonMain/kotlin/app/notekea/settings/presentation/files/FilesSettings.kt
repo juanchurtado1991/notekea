@@ -130,11 +130,7 @@ private fun FolderChoice(
 
 // The daily note's name as today is written in each format ("13-11-2026"), not as the format's letters.
 @Composable
-private fun FormatChoice(
-    state: FilesSettingsState,
-    shownAt: Int?,
-    onChoose: (String) -> Unit
-) {
+private fun FormatChoice(state: FilesSettingsState, shownAt: Int?, onChoose: (String) -> Unit) {
     val label = stringResource(resource = Res.string.settings_daily_notes_format)
     val current = state.dailyFormat.ifBlank { DateFormatChoice.FORMATS.first() }
 
@@ -146,20 +142,10 @@ private fun FormatChoice(
         )
     }
 
-    val shown = state
-        .formats
-        .firstOrNull {
-            it.format == current
-        }
-        ?.example
+    val shown = state.formats.firstOrNull { it.format == current }?.example
         ?: current
 
-    NotekeaSettingsChoiceRow(
-        label = label,
-        choice = shown,
-        choices = choices,
-        spotlitAt = shownAt
-    )
+    NotekeaSettingsChoiceRow(label = label, choice = shown, choices = choices, spotlitAt = shownAt)
 }
 
 @Preview
@@ -173,10 +159,7 @@ private fun FilesSettingsPreview() {
                 dailyFolder = "Journal/Daily",
                 folders = listOf("attachments", "Journal", "Journal/Daily", "Templates"),
                 formats = listOf(
-                    DateFormatChoice(
-                        format = "YYYY-MM-DD",
-                        example = "2026-11-13"
-                    )
+                    DateFormatChoice(format = "YYYY-MM-DD", example = "2026-11-13")
                 )
             ),
             onIntent = {},

@@ -36,43 +36,24 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
                     size = IndexVaultUseCase.MAX_NOTE_BYTES + 1,
                     modifiedAt = DATE
                 ) +
-                NoteFile(
-                    path = LOCKED,
-                    size = 1,
-                    modifiedAt = DATE
-                )
+                NoteFile(path = LOCKED, size = 1, modifiedAt = DATE)
 
             val shortModel = indexVault(embedder = FakeTextEmbedder(maxTokens = SHORT_LIMIT))
 
-            val last = shortModel(
-                vaultPath = VAULT,
-                notes = notes
-            ).last()
+            val last = shortModel(vaultPath = VAULT, notes = notes).last()
 
             assertEquals(
                 expected = listOf(
-                    SkippedNote(
-                        path = HUGE,
-                        reason = SkipReason.TOO_LARGE
-                    ),
-                    SkippedNote(
-                        path = LOCKED,
-                        reason = SkipReason.UNREADABLE
-                    ),
-                    SkippedNote(
-                        path = LONG,
-                        reason = SkipReason.TOO_LONG
-                    )
+                    SkippedNote(path = HUGE, reason = SkipReason.TOO_LARGE),
+                    SkippedNote(path = LOCKED, reason = SkipReason.UNREADABLE),
+                    SkippedNote(path = LONG, reason = SkipReason.TOO_LONG)
                 ),
                 actual = last.skipped
             )
 
             assertEquals(
                 expected = setOf(AREPAS),
-                actual = index
-                    .notes
-                    .getValue(VAULT)
-                    .keys
+                actual = index.notes.getValue(VAULT).keys
             )
         }
 
@@ -99,10 +80,7 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
 
         val notes = write(AREPAS to "Corn.", DUNE to "Water.", LISBON to "River.")
 
-        val last = indexVault(
-            embedder = embedder,
-            vectorIndex = broken
-        )(
+        val last = indexVault(embedder = embedder, vectorIndex = broken)(
             vaultPath = VAULT,
             notes = notes
         ).last()
@@ -117,10 +95,7 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
         assertEquals(
             expected = true to setOf(AREPAS, LISBON),
             actual =
-            last.isFinished to index
-                .notes
-                .getValue(VAULT)
-                .keys
+            last.isFinished to index.notes.getValue(VAULT).keys
         )
     }
 
@@ -131,38 +106,23 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
             val shortModel = indexVault(embedder = shortEmbedder)
             val small = write(AREPAS to "Corn.", LONG to "Few words.")
 
-            shortModel(
-                vaultPath = VAULT,
-                notes = small
-            ).last()
+            shortModel(vaultPath = VAULT, notes = small).last()
 
             val grown = listOf(small[0].copy(size = IndexVaultUseCase.MAX_NOTE_BYTES + 1)) +
                 write(LONG to List(size = 50) { "word" }.joinToString(separator = " "), size = 2)
 
-            val first = shortModel(
-                vaultPath = VAULT,
-                notes = grown
-            ).last()
+            val first = shortModel(vaultPath = VAULT, notes = grown).last()
 
             shortEmbedder.embedded.clear()
 
-            val next = shortModel(
-                vaultPath = VAULT,
-                notes = grown
-            ).last()
+            val next = shortModel(vaultPath = VAULT, notes = grown).last()
 
             assertEquals(
                 expected = emptySet<RelativePath>(),
-                actual = index
-                    .notes
-                    .getValue(VAULT)
-                    .keys
+                actual = index.notes.getValue(VAULT).keys
             )
 
-            assertEquals(
-                expected = first.skipped,
-                actual = next.skipped
-            )
+            assertEquals(expected = first.skipped, actual = next.skipped)
 
             assertEquals(
                 expected = listOf(SkipReason.TOO_LONG, SkipReason.TOO_LARGE) to emptyList<String>(),
@@ -179,10 +139,7 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
             )
         }
 
-        indexVault(
-            vaultPath = VAULT,
-            notes = notes
-        ).last()
+        indexVault(vaultPath = VAULT, notes = notes).last()
 
         val last = indexVault(
             vaultPath = VAULT,
@@ -196,10 +153,7 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
 
         assertEquals(
             expected = setOf(AREPAS),
-            actual = index
-                .notes
-                .getValue(VAULT)
-                .keys
+            actual = index.notes.getValue(VAULT).keys
         )
     }
 
@@ -225,10 +179,7 @@ class IndexVaultSkippedNotesTest : IndexVaultTestBase() {
             actual = last.indexed to last.skipped
         )
 
-        assertEquals(
-            expected = listOf(listOf("Two")),
-            actual = held
-        )
+        assertEquals(expected = listOf(listOf("Two")), actual = held)
     }
 
     // Audit: the title and headings in front of a chunk that just fits pushed it past the model's limit.

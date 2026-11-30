@@ -36,15 +36,9 @@ class PassageSearchTest {
 
     @Test
     fun `the best passages are found, reranked and numbered from 1`() = runTest {
-        indexed(
-            path = AREPAS,
-            body = AREPAS_BODY
-        )
+        indexed(path = AREPAS, body = AREPAS_BODY)
 
-        indexed(
-            path = BEANS,
-            body = BEANS_BODY
-        )
+        indexed(path = BEANS, body = BEANS_BODY)
 
         engine.scoreOf = { _, text ->
             if ("corn" in text) 4f else -2f
@@ -62,10 +56,7 @@ class PassageSearchTest {
 
     @Test
     fun `nothing close enough is no passage, and the model never writes`() = runTest {
-        indexed(
-            path = AREPAS,
-            body = AREPAS_BODY
-        )
+        indexed(path = AREPAS, body = AREPAS_BODY)
 
         engine.scoreOf = { _, _ ->
             -9f
@@ -81,10 +72,7 @@ class PassageSearchTest {
     fun `an empty vault finds nothing, and a model or an index that fails says which`() = runTest {
         val empty = passages(query = "Anything?")
 
-        indexed(
-            path = AREPAS,
-            body = AREPAS_BODY
-        )
+        indexed(path = AREPAS, body = AREPAS_BODY)
 
         engine.failure = LlmError.NoModel
         val noModel = passages(query = "Flour?")
@@ -101,11 +89,7 @@ class PassageSearchTest {
     }
 
     private suspend fun passages(query: String): Outcome<List<AnswerSource>, ChatError> =
-        search.excerpts(
-            vaultPath = VAULT,
-            notes = notes,
-            query = query
-        )
+        search.excerpts(vaultPath = VAULT, notes = notes, query = query)
 
     private suspend fun excerpts(query: String): List<AnswerSource> =
         (passages(query = query) as Outcome.Success).value
@@ -151,10 +135,7 @@ class PassageSearchTest {
             )
         }
 
-    private suspend fun indexed(
-        path: RelativePath,
-        body: String
-    ) {
+    private suspend fun indexed(path: RelativePath, body: String) {
         store.texts[path] = body
         notes += entry(path = path.value)
 

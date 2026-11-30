@@ -36,17 +36,20 @@ internal class EditorProperties(
 
     fun onIntent(intent: PropertyIntent) {
         when (intent) {
-            PropertyIntent.OnFoldToggle -> toggleFold()
-
-            PropertyIntent.OnSourceToggle -> host.reduce {
-                it.copy(isSourceShown = !it.isSourceShown)
+            PropertyIntent.OnFoldToggle -> {
+                toggleFold()
             }
 
-            is PropertyIntent.OnSourceEdit -> editSourceLater(intent = intent)
+            PropertyIntent.OnSourceToggle -> {
+                host.reduce { it.copy(isSourceShown = !it.isSourceShown) }
+            }
+
+            is PropertyIntent.OnSourceEdit -> {
+                editSourceLater(intent = intent)
+            }
 
             else -> {
                 cancelSourceEdit()
-
                 saving.runSave { edit(intent = intent) }
             }
         }
@@ -87,9 +90,7 @@ internal class EditorProperties(
 
     private fun toggleFold() {
         isExpandedChosen = !isExpandedChosen
-
         host.reduce { it.copy(isPropertiesExpanded = isExpandedChosen) }
-
         host.launch { preferences.setPropertiesExpanded(isExpanded = isExpandedChosen) }
     }
 
@@ -101,7 +102,6 @@ internal class EditorProperties(
         sourceJob = host.launch {
             delay(duration = EditorViewModel.AUTOSAVE_DELAY)
             sourceJob = null
-
             saving.alone { writePendingSource() }
         }
     }
@@ -141,21 +141,15 @@ internal class EditorProperties(
             path = path,
             document = document.copy(
                 header = header,
-                body = host
-                    .buffer
-                    .text
-                    .toString()
+                body = host.buffer.text.toString()
             ),
             expectedOnDisk = saving.onDisk
         )
     }
 
-    private fun isBlocked(): Boolean = host
-        .state
-        .value
-        .let {
-            it.hasConflict || it.isDeleted
-        }
+    private fun isBlocked(): Boolean = host.state.value.let {
+        it.hasConflict || it.isDeleted
+    }
 
     /** The note a source view edit was typed in; null for the form's edits, which always concern the open note. */
     private fun sourcePathOf(intent: PropertyIntent): RelativePath? = when (intent) {

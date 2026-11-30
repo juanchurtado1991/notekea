@@ -31,26 +31,15 @@ class ClipSectionChatTest {
     private val clipper = object : WebPageClipper {
         override suspend fun clip(url: String) = Outcome.Success(value = draft(name = "Overview"))
 
-        override suspend fun sectionOf(
-            url: String,
-            language: String?
-        ) = Outcome.Success(
-            value = SectionAsked(
-                url = url,
-                prefix = "https://x.com/docs/",
-                count = 2,
-                more = 0
-            )
+        override suspend fun sectionOf(url: String, language: String?) = Outcome.Success(
+            value = SectionAsked(url = url, prefix = "https://x.com/docs/", count = 2, more = 0)
         )
 
         override suspend fun counted(
             url: String,
             depth: Int,
             onProgress: suspend (PageProgress) -> Unit
-        ): Outcome<SectionAsked, PageProblem> = sectionOf(
-            url = url,
-            language = null
-        )
+        ): Outcome<SectionAsked, PageProblem> = sectionOf(url = url, language = null)
 
         override suspend fun clipSection(
             url: String,
@@ -63,11 +52,7 @@ class ClipSectionChatTest {
             progressShown()
 
             onProgress(
-                PageProgress(
-                    done = 1,
-                    total = FOUND,
-                    url = "https://x.com/docs/axiom"
-                )
+                PageProgress(done = 1, total = FOUND, url = "https://x.com/docs/axiom")
             )
 
             return clips()
@@ -88,10 +73,7 @@ class ClipSectionChatTest {
     )
 
     private suspend fun clipped(request: String) = compose(
-        step = ActionStep(
-            kind = ActionKind.CLIP_URL,
-            url = URL
-        ),
+        step = ActionStep(kind = ActionKind.CLIP_URL, url = URL),
         request = request,
         vaultPath = "/vault",
         notes = emptyList()
@@ -108,12 +90,7 @@ class ClipSectionChatTest {
             assertEquals(
                 expected = listOf<Any?>(
                     ActionProblem.SectionAsked(
-                        SectionAsked(
-                            url = URL,
-                            prefix = "https://x.com/docs/",
-                            count = 2,
-                            more = 0
-                        )
+                        SectionAsked(url = URL, prefix = "https://x.com/docs/", count = 2, more = 0)
                     ),
                     1,
                     3,
@@ -153,10 +130,7 @@ class ClipSectionChatTest {
             val progress = mutableListOf<PageProgress>()
 
             compose(
-                step = ActionStep(
-                    kind = ActionKind.CLIP_URL,
-                    url = URL
-                ),
+                step = ActionStep(kind = ActionKind.CLIP_URL, url = URL),
                 request = "clip $URL with its linked pages, 2 levels deep",
                 vaultPath = "/vault",
                 notes = emptyList(),

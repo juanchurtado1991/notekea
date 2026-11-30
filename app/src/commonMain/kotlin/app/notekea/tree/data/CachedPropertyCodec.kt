@@ -13,52 +13,62 @@ internal class CachedPropertyCodec {
     private val momentFormat = MomentFormat()
 
     fun encode(value: PropertyValue): Pair<String, String> = when (value) {
-        is PropertyValue.Text -> TEXT to value.text
+        is PropertyValue.Text -> {
+            TEXT to value.text
+        }
 
-        is PropertyValue.Number -> NUMBER to value.text
+        is PropertyValue.Number -> {
+            NUMBER to value.text
+        }
 
-        is PropertyValue.Checkbox -> CHECKBOX to value.isChecked.toString()
+        is PropertyValue.Checkbox -> {
+            CHECKBOX to value.isChecked.toString()
+        }
 
-        is PropertyValue.Date ->
+        is PropertyValue.Date -> {
             DATE to
                 momentFormat.format(LocalMoment(date = value.date), MomentFormat.ISO_DATE)
+        }
 
-        is PropertyValue.Items -> ITEMS to value.items.joinToString(separator = ITEM_SEPARATOR)
+        is PropertyValue.Items -> {
+            ITEMS to value.items.joinToString(separator = ITEM_SEPARATOR)
+        }
 
-        is PropertyValue.Other -> OTHER to value.source
+        is PropertyValue.Other -> {
+            OTHER to value.source
+        }
     }
 
-    fun decode(
-        key: String,
-        type: String,
-        value: String
-    ): NoteProperty = NoteProperty(
+    fun decode(key: String, type: String, value: String): NoteProperty = NoteProperty(
         key = key,
-        value = valueOf(
-            type = type,
-            value = value
-        )
+        value = valueOf(type = type, value = value)
     )
 
-    private fun valueOf(
-        type: String,
-        value: String
-    ): PropertyValue = when (type) {
-        NUMBER -> PropertyValue.Number(text = value)
+    private fun valueOf(type: String, value: String): PropertyValue = when (type) {
+        NUMBER -> {
+            PropertyValue.Number(text = value)
+        }
 
-        CHECKBOX -> PropertyValue.Checkbox(isChecked = value.toBoolean())
+        CHECKBOX -> {
+            PropertyValue.Checkbox(isChecked = value.toBoolean())
+        }
 
-        DATE -> momentFormat.parseDate(
-            text = value,
-            pattern = MomentFormat.ISO_DATE
-        )
-            ?.let { PropertyValue.Date(date = it) } ?: PropertyValue.Text(text = value)
+        DATE -> {
+            momentFormat.parseDate(text = value, pattern = MomentFormat.ISO_DATE)
+                ?.let { PropertyValue.Date(date = it) } ?: PropertyValue.Text(text = value)
+        }
 
-        ITEMS -> PropertyValue.Items(items = itemsOf(value = value))
+        ITEMS -> {
+            PropertyValue.Items(items = itemsOf(value = value))
+        }
 
-        OTHER -> PropertyValue.Other(source = value)
+        OTHER -> {
+            PropertyValue.Other(source = value)
+        }
 
-        else -> PropertyValue.Text(text = value)
+        else -> {
+            PropertyValue.Text(text = value)
+        }
     }
 
     private fun itemsOf(value: String): List<String> = if (value.isEmpty()) {

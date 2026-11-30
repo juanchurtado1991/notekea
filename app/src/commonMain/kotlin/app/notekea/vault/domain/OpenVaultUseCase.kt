@@ -30,9 +30,7 @@ class OpenVaultUseCase(
     }
 
     private suspend fun rememberAsMostRecent(path: String) {
-        val others = recentVaultsStore.read().filterNot {
-            it.path == path
-        }
+        val others = recentVaultsStore.read().filterNot { it.path == path }
 
         val opened = RecentVault(
             path = path,

@@ -18,10 +18,7 @@ class NotekeaMarkdownCodeTest {
         val isShown = mutableStateOf(value = true)
 
         UiThread.run {
-            ImageComposeScene(
-                width = SCENE_WIDTH,
-                height = SCENE_HEIGHT
-            ) {
+            ImageComposeScene(width = SCENE_WIDTH, height = SCENE_HEIGHT) {
                 NotekeaTheme {
                     if (isShown.value) NotekeaMarkdown(content = NOTE)
                 }
@@ -46,13 +43,12 @@ class NotekeaMarkdownCodeTest {
         private const val SCENE_HEIGHT = 2400
         private const val SCENE_WIDTH = 800
         private const val TOGGLES = 60
-        private val NOTE = (1..12)
-            .joinToString(separator = "\n\n") { block ->
-                "```kotlin\nfun servings$block(people: Int): Int {\n    val perPerson = 2 // arepas per person\n" +
-                    "    return people * perPerson\n}\n```\n\n```python\ndef greet(name):\n" +
-                    "    return f\"Hello, {name}\"  # [[not a link inside code]]" +
-                    " ".repeat(n = block) +
-                    "\n```"
-            }
+        private val NOTE = (1..12).joinToString(separator = "\n\n") { block ->
+            "```kotlin\nfun servings$block(people: Int): Int {\n    val perPerson = 2 // arepas per person\n" +
+                "    return people * perPerson\n}\n```\n\n```python\ndef greet(name):\n" +
+                "    return f\"Hello, {name}\"  # [[not a link inside code]]" +
+                " ".repeat(n = block) +
+                "\n```"
+        }
     }
 }

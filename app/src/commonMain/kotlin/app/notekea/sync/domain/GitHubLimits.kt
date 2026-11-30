@@ -20,10 +20,7 @@ object GitHubLimits {
         }
 
     /** Whether a vault of [bytes] synced with [url] may be too large for GitHub's free account. */
-    fun isOver(
-        url: String,
-        bytes: Long?
-    ): Boolean =
+    fun isOver(url: String, bytes: Long?): Boolean =
         bytes != null &&
             bytes > REPOSITORY_BYTES &&
             isGitHub(url = url.trim())

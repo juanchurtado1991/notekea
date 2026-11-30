@@ -9,10 +9,7 @@ internal object BackedFigures {
     private val FIGURE = Regex(pattern = "\\d[\\d.,]*")
     private const val MIN_DIGITS = 2
 
-    fun missingIn(
-        text: String,
-        sources: List<String>
-    ): List<String> {
+    fun missingIn(text: String, sources: List<String>): List<String> {
         val held = sources.flatMap { FigureValues.allIn(text = it) }
 
         return text

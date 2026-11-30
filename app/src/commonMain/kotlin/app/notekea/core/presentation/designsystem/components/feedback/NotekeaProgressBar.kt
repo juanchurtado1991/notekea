@@ -26,11 +26,7 @@ private const val PREVIEW_WIDTH_DP = 240
  * (the size is not known yet, or the job checks what it did). [label] is what a screen reader announces.
  */
 @Composable
-fun NotekeaProgressBar(
-    label: String,
-    fraction: Float?,
-    modifier: Modifier = Modifier
-) {
+fun NotekeaProgressBar(label: String, fraction: Float?, modifier: Modifier = Modifier) {
     val barModifier = modifier
         .height(height = HEIGHT_DP.dp)
         .semantics { contentDescription = label }
@@ -47,12 +43,7 @@ fun NotekeaProgressBar(
         )
     } else {
         LinearProgressIndicator(
-            progress = {
-                fraction.coerceIn(
-                    minimumValue = 0f,
-                    maximumValue = 1f
-                )
-            },
+            progress = { fraction.coerceIn(minimumValue = 0f, maximumValue = 1f) },
             modifier = barModifier,
             color = color,
             trackColor = track,

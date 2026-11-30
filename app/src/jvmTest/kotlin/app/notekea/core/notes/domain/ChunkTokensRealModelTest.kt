@@ -38,10 +38,7 @@ class ChunkTokensRealModelTest {
             }
         }
 
-        assertEquals(
-            expected = emptyList(),
-            actual = overs
-        )
+        assertEquals(expected = emptyList(), actual = overs)
     }
 
     // Audit: without spaces a text is one word and half its characters, while the model reads about one token each.
@@ -61,10 +58,7 @@ class ChunkTokensRealModelTest {
             }
         }
 
-        assertEquals(
-            expected = emptyList(),
-            actual = overs
-        )
+        assertEquals(expected = emptyList(), actual = overs)
     }
 
     private fun notes(): List<File> = File(SMOKE_DATA)

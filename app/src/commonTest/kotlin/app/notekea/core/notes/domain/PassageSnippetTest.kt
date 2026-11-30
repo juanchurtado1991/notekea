@@ -15,10 +15,7 @@ class PassageSnippetTest {
 
         assertEquals(
             expected = "Summer tomatoes from the beds make it sweeter.",
-            actual = snippet
-                .text
-                .substring(range = snippet.highlight)
-                .trim()
+            actual = snippet.text.substring(range = snippet.highlight).trim()
         )
 
         assertEquals(
@@ -36,10 +33,7 @@ class PassageSnippetTest {
 
         assertEquals(
             expected = "Quartz counters.",
-            actual = snippet
-                .text
-                .substring(range = snippet.highlight)
-                .trim()
+            actual = snippet.text.substring(range = snippet.highlight).trim()
         )
     }
 
@@ -51,18 +45,10 @@ class PassageSnippetTest {
         val snippet = PassageSnippet.of(
             passage = "## Beds\n> [!summary]\n> Tomatoes ripen in [[July]].\n- [ ] Water the **beds**",
             words = setOf("tomatoes"),
-            plain = {
-                stripper.strip(
-                    line = it,
-                    ranges = emptyList()
-                ).text
-            }
+            plain = { stripper.strip(line = it, ranges = emptyList()).text }
         )
 
-        assertEquals(
-            expected = "Tomatoes ripen in July. Water the beds",
-            actual = snippet.text
-        )
+        assertEquals(expected = "Tomatoes ripen in July. Water the beds", actual = snippet.text)
     }
 
     // A passage shares many words with its note: marking them all would mark whole lines in Related.
@@ -75,16 +61,10 @@ class PassageSnippetTest {
 
         assertEquals(
             expected = "serializer",
-            actual = snippet
-                .text
-                .substring(range = snippet.keywords.first())
-                .lowercase()
+            actual = snippet.text.substring(range = snippet.keywords.first()).lowercase()
         )
 
-        assertEquals(
-            expected = 4,
-            actual = snippet.keywords.size
-        )
+        assertEquals(expected = 4, actual = snippet.keywords.size)
     }
 
     // Bug hunt S3: a dot inside a number or a version ended the sentence, so a snippet started at "500 euros".
@@ -97,10 +77,7 @@ class PassageSnippetTest {
 
         assertEquals(
             expected = "It costs 3.500 euros for v2.1 now.",
-            actual = snippet
-                .text
-                .substring(range = snippet.highlight)
-                .trim()
+            actual = snippet.text.substring(range = snippet.highlight).trim()
         )
     }
 
@@ -112,9 +89,6 @@ class PassageSnippetTest {
             words = setOf("install")
         )
 
-        assertEquals(
-            expected = "```bash # install first ``` Then run it.",
-            actual = snippet.text
-        )
+        assertEquals(expected = "```bash # install first ``` Then run it.", actual = snippet.text)
     }
 }

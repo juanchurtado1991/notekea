@@ -12,11 +12,7 @@ class MarkdownBlocksTest {
         val text = "Keep this"
 
         val results = listOf(
-            FormatAction.Table(
-                columnNames = listOf("A"),
-                rows = 1,
-                cellText = "Text"
-            ),
+            FormatAction.Table(columnNames = listOf("A"), rows = 1, cellText = "Text"),
             FormatAction.Divider
         ).map { action ->
             val edit = formatter.format(

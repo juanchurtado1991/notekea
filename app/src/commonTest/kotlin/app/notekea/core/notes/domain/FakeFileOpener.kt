@@ -7,10 +7,7 @@ class FakeFileOpener : FileOpener {
     val opened = mutableListOf<RelativePath>()
     var failure: NotesError? = null
 
-    override suspend fun open(
-        vaultPath: String,
-        path: RelativePath
-    ): Outcome<Unit, NotesError> {
+    override suspend fun open(vaultPath: String, path: RelativePath): Outcome<Unit, NotesError> {
         failure?.let {
             return Outcome.Failure(error = it)
         }

@@ -74,10 +74,7 @@ private fun NotekeaScrollAreaPreview() {
 
         NotekeaScrollArea(
             state = state,
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             Column(modifier = Modifier.verticalScroll(state = state)) {
                 repeat(times = PREVIEW_ROWS) { Text(text = PREVIEW_ROW + it) }
@@ -94,10 +91,7 @@ private fun NotekeaLazyScrollAreaPreview() {
 
         NotekeaLazyScrollArea(
             state = state,
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             LazyColumn(state = state) {
                 items(count = PREVIEW_ROWS) { Text(text = PREVIEW_ROW + it) }

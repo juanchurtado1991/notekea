@@ -81,10 +81,7 @@ internal fun PropertiesView(
             .fillMaxWidth()
             .clip(shape = shape)
             .background(
-                color = MaterialTheme
-                    .colorScheme
-                    .surfaceVariant
-                    .copy(alpha = CARD_ALPHA),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = CARD_ALPHA),
                 shape = shape
             )
             .padding(all = NotekeaDimensions.SpacingXs)
@@ -146,11 +143,7 @@ private fun PropertiesHeader(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        FoldTitle(
-            isExpanded = state.isPropertiesExpanded,
-            count = count,
-            onIntent = onIntent
-        )
+        FoldTitle(isExpanded = state.isPropertiesExpanded, count = count, onIntent = onIntent)
 
         Spacer(modifier = Modifier.weight(weight = 1f))
 
@@ -170,21 +163,14 @@ private fun PropertiesHeader(
 
 /** The chevron, "Properties" and their number in a small pill; a click folds or opens the form. */
 @Composable
-private fun FoldTitle(
-    isExpanded: Boolean,
-    count: Int,
-    onIntent: (EditorIntent) -> Unit
-) {
+private fun FoldTitle(isExpanded: Boolean, count: Int, onIntent: (EditorIntent) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val muted = colors.onSurfaceVariant
     val shape = MaterialTheme.shapes.small
 
     Row(
         modifier = Modifier
-            .focusBorder(
-                color = colors.primary,
-                shape = shape
-            )
+            .focusBorder(color = colors.primary, shape = shape)
             .clip(shape = shape)
             .clickable(role = Role.Button) { onIntent(PropertyIntent.OnFoldToggle) }
             .padding(
@@ -203,10 +189,7 @@ private fun FoldTitle(
 
         Text(
             text = stringResource(resource = Res.string.properties_title),
-            style = MaterialTheme
-                .typography
-                .labelLarge
-                .copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
             color = muted
         )
 
@@ -220,10 +203,7 @@ private fun FoldTitle(
 }
 
 @Composable
-private fun SourceToggle(
-    isSourceShown: Boolean,
-    onToggle: () -> Unit
-) {
+private fun SourceToggle(isSourceShown: Boolean, onToggle: () -> Unit) {
     val strings = Res.string
     val label = if (isSourceShown) strings.properties_show_form else strings.properties_show_source
 

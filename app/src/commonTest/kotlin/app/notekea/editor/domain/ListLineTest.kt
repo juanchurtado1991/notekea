@@ -36,20 +36,12 @@ class ListLineTest {
 
             assertEquals(
                 expected = "- a\n- b${char}c\n- ",
-                actual = applied(
-                    text = text,
-                    cursor = end,
-                    action = ListAction.NEW_ITEM
-                )
+                actual = applied(text = text, cursor = end, action = ListAction.NEW_ITEM)
             )
 
             assertEquals(
                 expected = "- a\n  - b${char}c",
-                actual = applied(
-                    text = text,
-                    cursor = end,
-                    action = ListAction.INDENT
-                )
+                actual = applied(text = text, cursor = end, action = ListAction.INDENT)
             )
 
             assertEquals(
@@ -63,11 +55,7 @@ class ListLineTest {
         }
     }
 
-    private fun applied(
-        text: String,
-        cursor: Int,
-        action: ListAction
-    ): String {
+    private fun applied(text: String, cursor: Int, action: ListAction): String {
         val edit = requireNotNull(
             editing.edit(
                 text = text,

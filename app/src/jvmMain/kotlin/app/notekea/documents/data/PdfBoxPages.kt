@@ -69,24 +69,14 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
         page: Int,
         passage: String
     ): List<PageMark> {
-        val found = withDocument(
-            vaultPath = vaultPath,
-            path = path
-        ) { document ->
-            PageTextPositions.marksOf(
-                document = document,
-                page = page,
-                passage = passage
-            )
+        val found = withDocument(vaultPath = vaultPath, path = path) { document ->
+            PageTextPositions.marksOf(document = document, page = page, passage = passage)
         }
 
         return found.valueOrNull().orEmpty()
     }
 
-    override fun release(
-        vaultPath: String,
-        path: RelativePath
-    ) {
+    override fun release(vaultPath: String, path: RelativePath) {
         val file = File(vaultPath, path.value).absolutePath
 
         scope.launch {

@@ -29,10 +29,7 @@ class WelcomeReducersTest {
     @Test
     fun `a failed open keeps the form and shows the error`() {
         assertEquals(
-            expected = busy.copy(
-                isBusy = false,
-                error = VaultError.InvalidName
-            ),
+            expected = busy.copy(isBusy = false, error = VaultError.InvalidName),
             actual = reduceOpenOutcome(
                 state = busy,
                 outcome = Outcome.Failure(error = VaultError.InvalidName)

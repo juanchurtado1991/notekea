@@ -61,9 +61,7 @@ internal fun Modifier.cellPress(
     awaitEachGesture {
         val down = awaitFirstDown()
         val isForMenu = isMenuKept && currentEvent.buttons.isSecondaryPressed
-
         onPress(down.position.x - NotekeaDimensions.TableCellPadding.toPx())
-
         if (!isForMenu) down.consume()
     }
 }

@@ -37,20 +37,16 @@ private fun SuiteBuilder.agentWorks() {
         ask(question = TASK)
 
         // Its steps vary (a search, notes listed, the recipe read): one of them is listed before the card.
-        ui
-            .waitUntil(timeoutMillis = STEP_MILLIS) {
-                STEPS.any { step ->
-                    ui
-                        .onAllNodes(
-                            matcher = hasText(
-                                text = step,
-                                substring = true
-                            )
-                        )
-                        .fetchSemanticsNodes()
-                        .isNotEmpty()
-                }
+        ui.waitUntil(timeoutMillis = STEP_MILLIS) {
+            STEPS.any { step ->
+                ui
+                    .onAllNodes(
+                        matcher = hasText(text = step, substring = true)
+                    )
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
             }
+        }
 
         expectText(text = "Do it")
 
@@ -61,10 +57,7 @@ private fun SuiteBuilder.agentWorks() {
 
         click(text = "Do it")
 
-        expectFile(
-            path = AREPAS,
-            containing = "latin"
-        )
+        expectFile(path = AREPAS, containing = "latin")
     }
 }
 
@@ -78,12 +71,7 @@ private fun SuiteBuilder.overviewByTheLoop() {
     ) {
         openChat(withArepas = false)
         ask(question = NOTES_ABOUT)
-
-        val reply = replyTo(
-            chat = copiedChat(),
-            question = NOTES_ABOUT
-        )
-
+        val reply = replyTo(chat = copiedChat(), question = NOTES_ABOUT)
         expectInChat(reply, "Recipes", "Recetas", "recetas")
     }
 }

@@ -78,11 +78,7 @@ internal fun ModelProgress(
             )
 
             if (downloading != null) {
-                ProgressButtons(
-                    size = size,
-                    isPaused = status.isPaused,
-                    onIntent = onIntent
-                )
+                ProgressButtons(size = size, isPaused = status.isPaused, onIntent = onIntent)
             }
         }
     }
@@ -121,10 +117,7 @@ private fun ProgressButtons(
 }
 
 @Composable
-private fun progressText(
-    progress: InstallProgress,
-    isPaused: Boolean
-): String? {
+private fun progressText(progress: InstallProgress, isPaused: Boolean): String? {
     val downloading = progress as? InstallProgress.Downloading
         ?: return stringResource(resource = Res.string.models_verifying)
 
@@ -134,16 +127,22 @@ private fun progressText(
     val speed = downloading.bytesPerSecond
 
     return when {
-        isPaused -> stringResource(resource = Res.string.models_paused, done, total)
+        isPaused -> {
+            stringResource(resource = Res.string.models_paused, done, total)
+        }
 
-        speed == null -> stringResource(resource = Res.string.models_progress, done, total)
+        speed == null -> {
+            stringResource(resource = Res.string.models_progress, done, total)
+        }
 
-        else -> stringResource(
-            resource = Res.string.models_progress_speed,
-            done,
-            total,
-            formatSpeed(bytesPerSecond = speed)
-        )
+        else -> {
+            stringResource(
+                resource = Res.string.models_progress_speed,
+                done,
+                total,
+                formatSpeed(bytesPerSecond = speed)
+            )
+        }
     }
 }
 

@@ -70,10 +70,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
             )
 
             assertEquals(
-                expected = null to TextRange(
-                    start = 8,
-                    end = 11
-                ),
+                expected = null to TextRange(start = 8, end = 11),
                 actual = viewModel.state.value.find to viewModel.buffer.selection
             )
         }
@@ -87,28 +84,18 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
         viewModel.onIntent(intent = EditorIntent.OnFindNext)
 
         assertEquals(
-            expected = FindState(
-                query = "pizza",
-                matches = emptyList(),
-                current = null
-            ),
+            expected = FindState(query = "pizza", matches = emptyList(), current = null),
             actual = viewModel.state.value.find
         )
     }
 
     @Test
     fun `clicking a task checks it in the text, which is saved like any edit`() = runEditorTest {
-        putOnDisk(
-            path = TASKS,
-            text = TASKS_TEXT
-        )
+        putOnDisk(path = TASKS, text = TASKS_TEXT)
 
         open(path = TASKS)
 
-        val flour = viewModel
-            .buffer
-            .text
-            .indexOf(string = "[ ] Buy flour") + 1
+        val flour = viewModel.buffer.text.indexOf(string = "[ ] Buy flour") + 1
 
         viewModel.onIntent(intent = EditorIntent.OnTaskToggle(stateIndex = flour))
         Snapshot.sendApplyNotifications()
@@ -123,10 +110,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
 
     @Test
     fun `mod+enter toggles the task on the cursor line`() = runEditorTest {
-        putOnDisk(
-            path = TASKS,
-            text = TASKS_TEXT
-        )
+        putOnDisk(path = TASKS, text = TASKS_TEXT)
 
         open(path = TASKS)
 
@@ -136,19 +120,13 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
 
         assertEquals(
             expected = "- [ ] Buy flour\n- [ ] Soak beans\n",
-            actual = viewModel
-                .buffer
-                .text
-                .toString()
+            actual = viewModel.buffer.text.toString()
         )
     }
 
     @Test
     fun `a click on what is no longer a task changes nothing`() = runEditorTest {
-        putOnDisk(
-            path = TASKS,
-            text = TASKS_TEXT
-        )
+        putOnDisk(path = TASKS, text = TASKS_TEXT)
 
         open(path = TASKS)
 
@@ -157,10 +135,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
 
         assertEquals(
             expected = TASKS_TEXT,
-            actual = viewModel
-                .buffer
-                .text
-                .toString()
+            actual = viewModel.buffer.text.toString()
         )
     }
 
@@ -169,10 +144,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
         runEditorTest {
             val effects = collectEffects()
 
-            putOnDisk(
-                path = TASKS,
-                text = TASKS_TEXT
-            )
+            putOnDisk(path = TASKS, text = TASKS_TEXT)
 
             open(path = TASKS)
             val flour = TASKS_TEXT.indexOf(string = "flour")
@@ -212,10 +184,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
     @Test
     fun `the selection is kept while the quick switcher picks a note, which links it, or comes back on closing`() =
         runEditorTest {
-            putOnDisk(
-                path = TASKS,
-                text = TASKS_TEXT
-            )
+            putOnDisk(path = TASKS, text = TASKS_TEXT)
 
             open(path = TASKS)
             val flour = TASKS_TEXT.indexOf(string = "flour")
@@ -256,10 +225,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
                     end = flour + "flour".length
                 ) to
                     "- [ ] Buy [[Flour|flour]]\n- [x] Soak beans\n",
-                actual = restored to viewModel
-                    .buffer
-                    .text
-                    .toString()
+                actual = restored to viewModel.buffer.text.toString()
             )
         }
 
@@ -268,10 +234,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
         runEditorTest {
             val effects = collectEffects()
 
-            putOnDisk(
-                path = TASKS,
-                text = TASKS_TEXT
-            )
+            putOnDisk(path = TASKS, text = TASKS_TEXT)
 
             open(path = TASKS)
             val flour = TASKS_TEXT.indexOf(string = "flour")
@@ -298,19 +261,13 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
                 expected =
                 EditorEffect.RequestTag(query = "flour") to
                     "- [ ] Buy #flour \n- [x] Soak beans\n",
-                actual = effects.first() to viewModel
-                    .buffer
-                    .text
-                    .toString()
+                actual = effects.first() to viewModel.buffer.text.toString()
             )
         }
 
     @Test
     fun `list keys edit the list at the cursor in edit mode`() = runEditorTest {
-        putOnDisk(
-            path = TASKS,
-            text = TASKS_TEXT
-        )
+        putOnDisk(path = TASKS, text = TASKS_TEXT)
 
         open(path = TASKS)
 
@@ -320,10 +277,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
 
         assertEquals(
             expected = "- [ ] Buy flour\n- [ ] \n- [x] Soak beans\n",
-            actual = viewModel
-                .buffer
-                .text
-                .toString()
+            actual = viewModel.buffer.text.toString()
         )
     }
 
@@ -348,10 +302,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
 
         viewModel.onIntent(
             intent = EditorIntent.OnLinkClick(
-                link = ReadLink.Note(
-                    target = "Welcome",
-                    kind = LinkKind.WIKI
-                )
+                link = ReadLink.Note(target = "Welcome", kind = LinkKind.WIKI)
             )
         )
 
@@ -359,11 +310,7 @@ class EditorTextEditsTest : EditorViewModelTestBase() {
 
         assertEquals(
             expected = listOf<EditorEffect>(
-                EditorEffect.OpenLink(
-                    source = AREPAS,
-                    target = "Welcome",
-                    kind = LinkKind.WIKI
-                )
+                EditorEffect.OpenLink(source = AREPAS, target = "Welcome", kind = LinkKind.WIKI)
             ),
             actual = effects
         )

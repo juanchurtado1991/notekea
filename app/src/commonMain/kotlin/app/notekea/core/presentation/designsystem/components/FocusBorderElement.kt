@@ -22,11 +22,7 @@ internal data class FocusBorderElement(
     val shape: Shape,
     val width: Dp
 ) : ModifierNodeElement<FocusBorderElement.Node>() {
-    override fun create(): Node = Node(
-        color = color,
-        shape = shape,
-        width = width
-    )
+    override fun create(): Node = Node(color = color, shape = shape, width = width)
 
     override fun update(node: Node) {
         node.color = color
@@ -75,13 +71,7 @@ internal data class FocusBorderElement(
             translate(
                 left = stroke / 2,
                 top = stroke / 2
-            ) {
-                drawOutline(
-                    outline = outline,
-                    color = color,
-                    style = Stroke(width = stroke)
-                )
-            }
+            ) { drawOutline(outline = outline, color = color, style = Stroke(width = stroke)) }
         }
     }
 

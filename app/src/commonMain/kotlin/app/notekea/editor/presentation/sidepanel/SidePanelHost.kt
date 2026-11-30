@@ -62,7 +62,6 @@ class SidePanelHost(
 
             try {
                 chatFocus.requestFocus()
-
                 return
             } catch (_: IllegalStateException) {
                 // Not laid out yet, or no model: the chat shows its notice, with no question field.

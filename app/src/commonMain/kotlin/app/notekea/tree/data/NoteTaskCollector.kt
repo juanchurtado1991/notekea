@@ -39,14 +39,8 @@ internal class NoteTaskCollector {
             }
 
             if (TASK_MARK in line) {
-                finder.markerIn(
-                    line = line,
-                    lineStart = offset
-                )?.let {
-                    tasks += taskOf(
-                        line = line,
-                        marker = it
-                    )
+                finder.markerIn(line = line, lineStart = offset)?.let {
+                    tasks += taskOf(line = line, marker = it)
                 }
             }
         }
@@ -54,29 +48,14 @@ internal class NoteTaskCollector {
         offset += line.length + 1
     }
 
-    private fun taskOf(
-        line: String,
-        marker: TaskMarker
-    ): NoteTask {
-        val plain = PLUGIN_DATE.replace(
-            input = line,
-            replacement = StringPatterns.EMPTY
-        )
-            .replace(
-                regex = BLOCK_ID,
-                replacement = StringPatterns.EMPTY
-            )
+    private fun taskOf(line: String, marker: TaskMarker): NoteTask {
+        val plain = PLUGIN_DATE.replace(input = line, replacement = StringPatterns.EMPTY)
+            .replace(regex = BLOCK_ID, replacement = StringPatterns.EMPTY)
 
         return NoteTask(
             stateIndex = marker.stateIndex,
             endIndex = offset + line.length,
-            text = stripper
-                .strip(
-                    line = plain,
-                    ranges = emptyList()
-                )
-                .text
-                .trim(),
+            text = stripper.strip(line = plain, ranges = emptyList()).text.trim(),
             isDone = marker.isDone,
             heading = heading,
             date = dateOf(line = line)
@@ -90,12 +69,7 @@ internal class NoteTaskCollector {
             ?.get(index = 1)
             ?: PLAIN_DATE.find(input = plainTextOf(line = line))?.value
 
-        return written?.let {
-            momentFormat.parseDate(
-                text = it,
-                pattern = MomentFormat.ISO_DATE
-            )
-        }
+        return written?.let { momentFormat.parseDate(text = it, pattern = MomentFormat.ISO_DATE) }
     }
 
     /**
@@ -104,14 +78,8 @@ internal class NoteTaskCollector {
      */
     private fun plainTextOf(line: String): String = tagFinder
         .textOf(line = line)
-        .replace(
-            regex = ADDRESS,
-            replacement = StringPatterns.EMPTY
-        )
-        .replace(
-            regex = OTHER_PLUGIN_DATE,
-            replacement = StringPatterns.EMPTY
-        )
+        .replace(regex = ADDRESS, replacement = StringPatterns.EMPTY)
+        .replace(regex = OTHER_PLUGIN_DATE, replacement = StringPatterns.EMPTY)
 
     private companion object {
         const val HEADING_MARK = "#"

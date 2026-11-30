@@ -12,10 +12,7 @@ import java.nio.file.Files
 // The developer's requests of 2026-11-13: what the notes do not hold is looked for in the site the web sources came
 // from, and study cards are made of a subject, not only of a note.
 internal fun SuiteBuilder.lookFurtherCases() {
-    manual(
-        id = "4.4-07",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "4.4-07", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
 
         title(
@@ -42,10 +39,7 @@ internal fun SuiteBuilder.lookFurtherCases() {
         )
     }
 
-    manual(
-        id = "4.6-04",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "4.6-04", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
 
         title(text = "Las tarjetas de estudio de un tema salen de las notas que llevan su nombre")

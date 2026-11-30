@@ -31,10 +31,7 @@ class SystemFirstTrash(
         return if (isInSystemTrash) {
             Outcome.Success(value = TrashLocation.SYSTEM_TRASH)
         } else {
-            vaultTrash.moveToTrash(
-                vaultPath = vaultPath,
-                path = path
-            )
+            vaultTrash.moveToTrash(vaultPath = vaultPath, path = path)
         }
     }
 }

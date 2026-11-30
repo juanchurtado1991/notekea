@@ -72,18 +72,11 @@ class LlamaLlmEngine(
         options: GenerationOptions
     ): Flow<String> = channelFlow {
         withModels(tokensOf = {
-            tokensOf(
-                models = it,
-                messages = messages,
-                options = options
-            )
+            tokensOf(models = it, messages = messages, options = options)
         }) { models ->
             withContext(context = dispatchers.io) {
                 val reply = models.chat.generateChat(
-                    parametersOf(
-                        messages = messages,
-                        options = options
-                    )
+                    parametersOf(messages = messages, options = options)
                 )
 
                 val pieces = reply.iterator()
@@ -124,17 +117,14 @@ class LlamaLlmEngine(
                 )
             }
 
-            is Outcome.Failure -> found
+            is Outcome.Failure -> {
+                found
+            }
         }
 
     override suspend fun countTokens(text: String): Int = try {
         withModels(tokensOf = null) { models ->
-            withContext(context = dispatchers.io) {
-                models
-                    .chat
-                    .encode(text)
-                    .size
-            }
+            withContext(context = dispatchers.io) { models.chat.encode(text).size }
         }
     } catch (_: LlmException) {
         (text.length + CHARS_PER_TOKEN - 1) / CHARS_PER_TOKEN
@@ -147,10 +137,7 @@ class LlamaLlmEngine(
         messages: List<ChatMessage>,
         options: GenerationOptions
     ): Int = messages.sumOf {
-        models
-            .chat
-            .encode(it.text)
-            .size + MESSAGE_TOKENS
+        models.chat.encode(it.text).size + MESSAGE_TOKENS
     } + options.maxTokens
 
     override suspend fun rerank(
@@ -162,10 +149,7 @@ class LlamaLlmEngine(
                 val json = models.reranker.handleRerank(query, *texts.toTypedArray())
 
                 Outcome.Success(
-                    value = RerankScores.parse(
-                        json = json,
-                        count = texts.size
-                    )
+                    value = RerankScores.parse(json = json, count = texts.size)
                 )
             }
         }
@@ -192,7 +176,6 @@ class LlamaLlmEngine(
                 while (true) {
                     val isGone = mutex.withLock {
                         if (users == 0) unload()
-
                         users == 0
                     }
 
@@ -297,11 +280,7 @@ class LlamaLlmEngine(
                 throw exception
             }
 
-            LoadedLlama(
-                setup = setup,
-                chat = chat,
-                reranker = reranker
-            )
+            LoadedLlama(setup = setup, chat = chat, reranker = reranker)
         } catch (exception: RuntimeException) {
             logger.e(throwable = exception) { LOAD_FAILED_MESSAGE }
             throw LlmException(error = LlmError.EngineFailed)
@@ -404,10 +383,7 @@ class LlamaLlmEngine(
                 .withMessages(
                     messages.map {
                         LlamaMessage(
-                            it
-                                .role
-                                .name
-                                .lowercase(),
+                            it.role.name.lowercase(),
                             it.text
                         )
                     }

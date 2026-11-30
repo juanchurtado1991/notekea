@@ -28,10 +28,7 @@ import kotlin.test.assertEquals
 /** The chat history on the disk: one file per vault, read back as written, and an empty chat for a damaged file. */
 class FileChatHistoryStoreTest {
     private val folder = Files.createTempDirectory("notekea-chat")
-    private val store = FileChatHistoryStore(
-        folder = folder,
-        dispatchers = JvmAppDispatchers()
-    )
+    private val store = FileChatHistoryStore(folder = folder, dispatchers = JvmAppDispatchers())
 
     private val turn = ChatTurn(
         question = "¿Cuánta agua lleva la masa?",
@@ -55,15 +52,9 @@ class FileChatHistoryStoreTest {
         runBlocking {
             val unanswered = turn.copy(outcome = TurnOutcome.NOT_FOUND)
 
-            store.save(
-                vaultPath = VAULT,
-                conversation = Conversation(turns = listOf(turn))
-            )
+            store.save(vaultPath = VAULT, conversation = Conversation(turns = listOf(turn)))
 
-            store.save(
-                vaultPath = OTHER,
-                conversation = Conversation(turns = listOf(unanswered))
-            )
+            store.save(vaultPath = OTHER, conversation = Conversation(turns = listOf(unanswered)))
 
             val saved = store.load(vaultPath = VAULT).turns to store
                 .load(vaultPath = OTHER)
@@ -81,22 +72,13 @@ class FileChatHistoryStoreTest {
 
     @Test
     fun `a damaged file is an empty chat, and the next save replaces it`() = runBlocking {
-        store.save(
-            vaultPath = VAULT,
-            conversation = Conversation(turns = listOf(turn))
-        )
+        store.save(vaultPath = VAULT, conversation = Conversation(turns = listOf(turn)))
 
-        folder
-            .listDirectoryEntries()
-            .single()
-            .writeText(text = "{ not json")
+        folder.listDirectoryEntries().single().writeText(text = "{ not json")
 
         val damaged = store.load(vaultPath = VAULT)
 
-        store.save(
-            vaultPath = VAULT,
-            conversation = Conversation(turns = listOf(turn))
-        )
+        store.save(vaultPath = VAULT, conversation = Conversation(turns = listOf(turn)))
 
         assertEquals(
             expected = Conversation() to listOf(turn),
@@ -113,10 +95,7 @@ class FileChatHistoryStoreTest {
                 scope = ChatScope.VAULT,
                 outcome = TurnOutcome.ACTED,
                 items = listOf(
-                    TurnItem.Call(
-                        name = "read",
-                        target = "Contract/contract"
-                    ),
+                    TurnItem.Call(name = "read", target = "Contract/contract"),
                     TurnItem.Result(
                         text = "read \"contract\" (120 words)",
                         origin = ToolOrigin.VAULT
@@ -143,10 +122,7 @@ class FileChatHistoryStoreTest {
                 compacted = 1
             )
 
-            store.save(
-                vaultPath = VAULT,
-                conversation = conversation
-            )
+            store.save(vaultPath = VAULT, conversation = conversation)
 
             assertEquals(
                 expected = conversation,
@@ -157,20 +133,14 @@ class FileChatHistoryStoreTest {
     // A history written before step 3 holds, for each turn, only its answer and its sources.
     @Test
     fun `a history of the format before is read once as turns that only answered`() = runBlocking {
-        store.save(
-            vaultPath = VAULT,
-            conversation = Conversation()
-        )
+        store.save(vaultPath = VAULT, conversation = Conversation())
 
-        folder
-            .listDirectoryEntries()
-            .single()
-            .writeText(
-                text = """{"version":1,"turns":[{"question":"¿Cuánta agua lleva la masa?","scope":"FOLDER",""" +
-                    """"scopeName":"Recipes","outcome":"ANSWERED","answer":"Dos tazas y media [1].","sources":""" +
-                    """[{"number":1,"note":"Recipes/Arepas.md","first":10,"last":42,"text":"2½ cups of warm """ +
-                    """water","headingPath":["Arepas","Ingredients"]}]}]}"""
-            )
+        folder.listDirectoryEntries().single().writeText(
+            text = """{"version":1,"turns":[{"question":"¿Cuánta agua lleva la masa?","scope":"FOLDER",""" +
+                """"scopeName":"Recipes","outcome":"ANSWERED","answer":"Dos tazas y media [1].","sources":""" +
+                """[{"number":1,"note":"Recipes/Arepas.md","first":10,"last":42,"text":"2½ cups of warm """ +
+                """water","headingPath":["Arepas","Ingredients"]}]}]}"""
+        )
 
         assertEquals(
             expected = Conversation(turns = listOf(turn)),
@@ -212,10 +182,7 @@ class FileChatHistoryStoreTest {
                 Logger.setLogWriters(platformLogWriter())
             }
 
-            assertEquals(
-                expected = emptyList(),
-                actual = failures
-            )
+            assertEquals(expected = emptyList(), actual = failures)
         }
 
     private companion object {

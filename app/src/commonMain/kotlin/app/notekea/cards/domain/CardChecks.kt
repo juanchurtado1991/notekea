@@ -10,10 +10,7 @@ import app.notekea.core.llm.domain.LlmEngine
 class CardChecks(private val llmEngine: LlmEngine) {
     /** Every figure of [card]'s answer is its sentence's, or one worked from them. */
     fun isFigured(card: ProposedCard): Boolean = BackedFigures
-        .missingIn(
-            text = card.answer,
-            sources = listOf(card.sentence)
-        )
+        .missingIn(text = card.answer, sources = listOf(card.sentence))
         .isEmpty()
 
     suspend fun isBacked(card: ProposedCard): Boolean {

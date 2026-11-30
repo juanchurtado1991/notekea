@@ -73,14 +73,9 @@ class UiZoomViewModelTest : ViewModelTestBase() {
     ) {
         val viewModel = viewModel(uiZoomStore = FailingStore())
         advanceUntilIdle()
-
         viewModel.onIntent(intent = UiZoomIntent.OnLarger)
         advanceUntilIdle()
-
-        assertEquals(
-            expected = 1.1f,
-            actual = viewModel.state.value
-        )
+        assertEquals(expected = 1.1f, actual = viewModel.state.value)
     }
 
     private class FailingStore : UiZoomStore {

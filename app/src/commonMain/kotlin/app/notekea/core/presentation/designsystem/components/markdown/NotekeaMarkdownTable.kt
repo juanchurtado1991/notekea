@@ -47,17 +47,8 @@ val LocalMarkdownTableCells = compositionLocalOf<((row: Int, column: Int) -> Mod
  * taking [LocalMarkdownTableCells].
  */
 @Composable
-internal fun NotekeaMarkdownTable(
-    content: String,
-    node: ASTNode,
-    style: TextStyle
-) {
-    val alignments = remember(content, node) {
-        alignmentsOf(
-            content = content,
-            table = node
-        )
-    }
+internal fun NotekeaMarkdownTable(content: String, node: ASTNode, style: TextStyle) {
+    val alignments = remember(content, node) { alignmentsOf(content = content, table = node) }
 
     MarkdownTable(
         content = content,
@@ -100,9 +91,7 @@ private fun TableRow(
     Row(modifier = Modifier.widthIn(min = tableWidth).height(intrinsicSize = IntrinsicSize.Max)) {
         row
             .children
-            .filter {
-                it.type == GFMTokenTypes.CELL
-            }
+            .filter { it.type == GFMTokenTypes.CELL }
             .forEachIndexed { column, cell ->
                 val place = Modifier
                     .weight(weight = 1f)
@@ -124,29 +113,17 @@ private fun TableRow(
                     else -> Alignment.CenterStart
                 }
 
-                Box(
-                    modifier = place,
-                    contentAlignment = alignment
-                ) {
-                    MarkdownTableBasicText(
-                        content = content,
-                        cell = cell,
-                        style = style
-                    )
+                Box(modifier = place, contentAlignment = alignment) {
+                    MarkdownTableBasicText(content = content, cell = cell, style = style)
                 }
             }
     }
 }
 
 /** How each column of [table] lines up: what its delimiter row says, the row between the header and the rest. */
-private fun alignmentsOf(
-    content: String,
-    table: ASTNode
-): List<TableAlignment> = table
+private fun alignmentsOf(content: String, table: ASTNode): List<TableAlignment> = table
     .children
-    .firstOrNull {
-        it.type == GFMTokenTypes.TABLE_SEPARATOR
-    }
+    .firstOrNull { it.type == GFMTokenTypes.TABLE_SEPARATOR }
     ?.getTextInNode(allFileText = content)
     ?.trim()
     ?.removeSurrounding(delimiter = MarkdownSyntax.TABLE_COLUMN)

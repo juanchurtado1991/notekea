@@ -32,12 +32,7 @@ private fun SuiteBuilder.graphFromNote() {
         title = "The graph opens around a note, and a note chosen on it opens"
     ) {
         openSample()
-
-        openNote(
-            name = "Arepas",
-            shownText = "pre-cooked corn flour"
-        )
-
+        openNote(name = "Arepas", shownText = "pre-cooked corn flour")
         pressInWindow(shortcut = Mod + Key.G)
         expectText(text = "This note")
         clickIcon(label = "Weekly menu")
@@ -48,10 +43,7 @@ private fun SuiteBuilder.graphFromNote() {
 }
 
 private fun SuiteBuilder.aroundANote() {
-    manual(
-        id = "2.7-02",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.7-02", reason = ManualReason.EYES) {
         prepare(SAMPLE)
 
         title(
@@ -75,10 +67,7 @@ private fun SuiteBuilder.aroundANote() {
 }
 
 private fun SuiteBuilder.wholeVault() {
-    manual(
-        id = "2.7-03",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.7-03", reason = ManualReason.EYES) {
         prepare(SAMPLE)
         title(text = "Toda la bóveda muestra sus enlaces, hace zoom y deja fuera una carpeta")
 
@@ -100,10 +89,7 @@ private fun SuiteBuilder.wholeVault() {
 }
 
 private fun SuiteBuilder.keyboard() {
-    manual(
-        id = "2.7-04",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.7-04", reason = ManualReason.EYES) {
         prepare(SAMPLE)
         title(text = "El grafo funciona con el teclado")
 
@@ -122,10 +108,7 @@ private fun SuiteBuilder.keyboard() {
 }
 
 private fun SuiteBuilder.depthAndMotion() {
-    manual(
-        id = "2.7-05",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.7-05", reason = ManualReason.EYES) {
         prepare(SAMPLE)
 
         title(
@@ -151,10 +134,7 @@ private fun SuiteBuilder.depthAndMotion() {
 }
 
 private fun SuiteBuilder.findANote() {
-    manual(
-        id = "2.7-06",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.7-06", reason = ManualReason.EYES) {
         prepare(SAMPLE)
         title(text = "La búsqueda te lleva al grafo de una nota con un deslizamiento")
 
@@ -176,10 +156,7 @@ private fun SuiteBuilder.findANote() {
 }
 
 private fun SuiteBuilder.linkFromTheGraph() {
-    manual(
-        id = "2.7-07",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.7-07", reason = ManualReason.EYES) {
         prepare(SAMPLE)
         title(text = "Enlazar une dos notas desde el grafo, y Deshacer lo revierte")
 
@@ -201,12 +178,8 @@ private fun SuiteBuilder.linkFromTheGraph() {
 }
 
 private fun SuiteBuilder.noNote() {
-    automated(
-        id = "2.7-08",
-        title = "With no note open the graph asks to find one"
-    ) {
+    automated(id = "2.7-08", title = "With no note open the graph asks to find one") {
         openSample()
-
         pressInWindow(shortcut = Mod + Key.G)
         expectText(text = "No note selected")
         click(text = "Find a note")
@@ -219,10 +192,7 @@ private fun SuiteBuilder.noNote() {
 }
 
 private fun SuiteBuilder.doubleClickAndSplit() {
-    manual(
-        id = "2.7-09",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.7-09", reason = ManualReason.EYES) {
         prepare(SAMPLE)
         title(text = "Un doble clic abre esa nota, y Buscar se queda con el panel en uso")
 

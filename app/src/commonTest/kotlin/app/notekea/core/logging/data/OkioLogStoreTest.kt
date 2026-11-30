@@ -17,20 +17,11 @@ class OkioLogStoreTest {
         runTest(
             testDispatcher
         ) {
-            write(
-                name = "notekea.2.log",
-                text = "a1\na2\n"
-            )
+            write(name = "notekea.2.log", text = "a1\na2\n")
 
-            write(
-                name = "notekea.1.log",
-                text = "b1\n\nb2\n"
-            )
+            write(name = "notekea.1.log", text = "b1\n\nb2\n")
 
-            write(
-                name = "notekea.log",
-                text = "c1\nc2\n"
-            )
+            write(name = "notekea.log", text = "c1\nc2\n")
 
             assertEquals(
                 expected = listOf("a2", "b1", "b2", "c1", "c2"),
@@ -56,10 +47,7 @@ class OkioLogStoreTest {
         appDataDirectory = APP_DATA
     )
 
-    private fun write(
-        name: String,
-        text: String
-    ) {
+    private fun write(name: String, text: String) {
         fileSystem.write(file = LOGS / name) { writeUtf8(string = text) }
     }
 

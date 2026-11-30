@@ -19,24 +19,15 @@ internal object ScrollAreaMeasurePolicy : MeasurePolicy {
         constraints: Constraints
     ): MeasureResult {
         val content = measurables.first().measure(
-            constraints = constraints.copy(
-                minWidth = 0,
-                minHeight = 0
-            )
+            constraints = constraints.copy(minWidth = 0, minHeight = 0)
         )
 
         val width = maxOf(content.width, constraints.minWidth)
         val height = maxOf(content.height, constraints.minHeight)
         val bar = measurables.last().measure(constraints = Constraints.fixedHeight(height = height))
 
-        return layout(
-            width = width,
-            height = height
-        ) {
-            content.placeRelative(
-                x = 0,
-                y = 0
-            )
+        return layout(width = width, height = height) {
+            content.placeRelative(x = 0, y = 0)
 
             bar.placeRelative(
                 x = width - bar.width,

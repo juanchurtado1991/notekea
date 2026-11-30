@@ -26,10 +26,7 @@ public object CrashReports {
         environment: AppEnvironment = AppEnvironment.current(),
         steps: List<String> = Breadcrumbs.recent()
     ): CrashReport {
-        val time = clock
-            .instant()
-            .truncatedTo(ChronoUnit.SECONDS)
-            .toString()
+        val time = clock.instant().truncatedTo(ChronoUnit.SECONDS).toString()
 
         val text = text(config, error, threadName, time, environment, steps)
 
@@ -43,10 +40,7 @@ public object CrashReports {
             null
         }
 
-        return CrashReport(
-            text = text,
-            path = path
-        )
+        return CrashReport(text = text, path = path)
     }
 
     private fun text(
@@ -63,17 +57,11 @@ public object CrashReports {
 
         val lastSteps = listOf("", "Last steps:") + steps.ifEmpty { listOf("(none recorded)") }
 
-        val trace = listOf("") + error
-            .stackTraceToString()
-            .lines()
-            .filter { it.isNotBlank() }
+        val trace = listOf("") + error.stackTraceToString().lines().filter { it.isNotBlank() }
 
         return (header + lastSteps + trace)
             .take(n = MAX_LINES)
-            .joinToString(
-                separator = "\n",
-                postfix = "\n"
-            ) {
+            .joinToString(separator = "\n", postfix = "\n") {
                 if (it.length > MAX_LINE_LENGTH) {
                     it.take(MAX_LINE_LENGTH) + "…"
                 } else {
@@ -84,32 +72,18 @@ public object CrashReports {
 
     // The code review of 2026-11-22: two errors in one second share a name, and the second replaced the first, the
     // root cause. A report only goes to a file that is not there yet: "crash-….txt", then "crash-…-2.txt" and on.
-    private fun save(
-        folder: Path,
-        stem: String,
-        text: String
-    ): String {
+    private fun save(folder: Path, stem: String, text: String): String {
         Files.createDirectories(folder)
 
         val file = generateSequence(seed = 1) {
             it + 1
         }
             .map { folder.resolve(if (it == 1) "$stem.txt" else "$stem-$it.txt") }
-            .first {
-                isCreated(
-                    file = it,
-                    text = text
-                )
-            }
+            .first { isCreated(file = it, text = text) }
 
         Files.list(folder).use { files ->
             files
-                .filter {
-                    it
-                        .fileName
-                        .toString()
-                        .startsWith("crash-")
-                }
+                .filter { it.fileName.toString().startsWith("crash-") }
                 .sorted(Comparator.reverseOrder())
                 .skip(KEPT.toLong())
                 .forEach { Files.deleteIfExists(it) }
@@ -118,10 +92,7 @@ public object CrashReports {
         return file.toString()
     }
 
-    private fun isCreated(
-        file: Path,
-        text: String
-    ): Boolean = try {
+    private fun isCreated(file: Path, text: String): Boolean = try {
         Files.writeString(file, text, StandardOpenOption.CREATE_NEW)
         true
     } catch (_: FileAlreadyExistsException) {

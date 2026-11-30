@@ -95,15 +95,11 @@ abstract class ArchitectureTestBase {
     protected fun featureOf(packageName: String?): String? {
         val segments = packageName
             ?.removePrefix(prefix = APP_PACKAGE_PREFIX)
-            ?.takeIf {
-                it != packageName
-            }
+            ?.takeIf { it != packageName }
             ?.split(".")
 
         return segments
-            ?.takeIf {
-                it.size > 1
-            }
+            ?.takeIf { it.size > 1 }
             ?.first()
             ?.takeUnless {
                 it in NON_FEATURE_PACKAGES
@@ -111,22 +107,14 @@ abstract class ArchitectureTestBase {
     }
 
     protected fun filesInLayer(layer: String): List<KoFileDeclaration> =
-        productionScope.files.filter {
-            isInLayer(
-                file = it,
-                layer = layer
-            )
-        }
+        productionScope.files.filter { isInLayer(file = it, layer = layer) }
 
     protected fun importsLayer(
         importName: String,
         layers: List<String>
     ): Boolean = layers.any { importName.split(".").contains(element = it) }
 
-    protected fun isInLayer(
-        file: KoFileDeclaration,
-        layer: String
-    ): Boolean = file
+    protected fun isInLayer(file: KoFileDeclaration, layer: String): Boolean = file
         .packagee
         ?.name
         ?.split(".")

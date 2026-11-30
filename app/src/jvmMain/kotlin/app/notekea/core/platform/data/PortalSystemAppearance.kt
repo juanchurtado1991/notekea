@@ -33,14 +33,11 @@ class PortalSystemAppearance(
             trySend(element = start(command = READ_COMMAND)?.let { read(process = it) })
 
             launch {
-                monitor
-                    ?.inputStream
-                    ?.bufferedReader()
-                    ?.useLines { lines ->
-                        lines.mapNotNull {
-                            parser.isDark(output = it)
-                        }.forEach { trySend(element = it) }
-                    }
+                monitor?.inputStream?.bufferedReader()?.useLines { lines ->
+                    lines.mapNotNull {
+                        parser.isDark(output = it)
+                    }.forEach { trySend(element = it) }
+                }
             }
 
             awaitClose { monitor?.destroy() }

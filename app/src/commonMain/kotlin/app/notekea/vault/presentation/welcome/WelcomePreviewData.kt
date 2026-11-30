@@ -37,10 +37,7 @@ internal object WelcomePreviewData {
         )
     )
 
-    val newVaultForm = NewVaultForm(
-        name = NEW_VAULT_NAME,
-        parentPath = DOCUMENTS_PATH
-    )
+    val newVaultForm = NewVaultForm(name = NEW_VAULT_NAME, parentPath = DOCUMENTS_PATH)
 
     val importForm = ImportVaultForm(
         url = "https://github.com/ana/notes.git",

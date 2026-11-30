@@ -9,11 +9,7 @@ import kotlin.test.assertEquals
 
 class DailyNotesTest {
     private val dailyNotes = DailyNotes()
-    private val date = CalendarDate(
-        year = 2026,
-        month = 10,
-        day = 26
-    )
+    private val date = CalendarDate(year = 2026, month = 10, day = 26)
 
     @Test
     fun `a date's note is its name in the format, in the folder, or at the root when the folder is empty`() {
@@ -25,22 +21,9 @@ class DailyNotesTest {
             ),
             actual = listOf(
                 DailyNoteSettings.DEFAULT,
-                DailyNoteSettings(
-                    folder = "",
-                    format = "YYYY-MM-DD",
-                    template = null
-                ),
-                DailyNoteSettings(
-                    folder = "Daily",
-                    format = "YYYY/MM/dddd D",
-                    template = null
-                )
-            ).map {
-                dailyNotes.pathOf(
-                    date = date,
-                    settings = it
-                ).value
-            }
+                DailyNoteSettings(folder = "", format = "YYYY-MM-DD", template = null),
+                DailyNoteSettings(folder = "Daily", format = "YYYY/MM/dddd D", template = null)
+            ).map { dailyNotes.pathOf(date = date, settings = it).value }
         )
     }
 
@@ -76,11 +59,7 @@ class DailyNotesTest {
         assertEquals(
             expected = listOf(
                 DayNeighbors(
-                    date = CalendarDate(
-                        year = 2026,
-                        month = 10,
-                        day = 22
-                    ),
+                    date = CalendarDate(year = 2026, month = 10, day = 22),
                     previous = RelativePath(value = "Journal/2026-10-20.md"),
                     next = RelativePath(value = "Journal/2026-10-26.md")
                 ),

@@ -30,10 +30,7 @@ class ShownText(
         val end = toShown(offset = window.min + span.end)
 
         if (end > start) {
-            span.copy(
-                start = start,
-                end = end
-            )
+            span.copy(start = start, end = end)
         } else {
             null
         }
@@ -41,10 +38,7 @@ class ShownText(
 
     /** Where the note's [offset] is in the shown text: a hidden mark's characters are all where the mark was. */
     fun toShown(offset: Int): Int {
-        val inWindow = offset.coerceIn(
-            minimumValue = window.min,
-            maximumValue = window.max
-        )
+        val inWindow = offset.coerceIn(minimumValue = window.min, maximumValue = window.max)
 
         var removed = 0
 
@@ -58,10 +52,7 @@ class ShownText(
 
     /** Where the shown text's [offset] is in the note: after the marks hidden there, so before a line's text. */
     fun toNote(offset: Int): Int {
-        var inNote = window.min + offset.coerceIn(
-            minimumValue = 0,
-            maximumValue = text.length
-        )
+        var inNote = window.min + offset.coerceIn(minimumValue = 0, maximumValue = text.length)
 
         for (range in hidden) {
             if (range.first > inNote) break

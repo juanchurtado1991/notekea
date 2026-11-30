@@ -67,15 +67,9 @@ class ContentSearchOnDiskTest {
             text = "---\r\ntags: [recipe, venezuelan]\r\n---\r\nMix the corn flour.\r\n"
         )
 
-        write(
-            path = CAFE,
-            text = "Café for breakfast #recipe/drinks\n"
-        )
+        write(path = CAFE, text = "Café for breakfast #recipe/drinks\n")
 
-        write(
-            path = CODE,
-            text = "```\n#recipe\n```\n"
-        )
+        write(path = CODE, text = "```\n#recipe\n```\n")
 
         val notes = loadTree().notes.values
 
@@ -106,24 +100,14 @@ class ContentSearchOnDiskTest {
     fun `a note changed on disk is read again, the others come from memory`() = runTest(
         context = testDispatcher
     ) {
-        write(
-            path = AREPAS,
-            text = "Corn\n"
-        )
+        write(path = AREPAS, text = "Corn\n")
 
-        write(
-            path = CAFE,
-            text = "Coffee\n"
-        )
+        write(path = CAFE, text = "Coffee\n")
 
         search(vault.toString(), loadTree().notes.values, "corn")
         reads.clear()
 
-        write(
-            path = CAFE,
-            text = "Coffee with corn bread\n",
-            modifiedLater = true
-        )
+        write(path = CAFE, text = "Coffee with corn bread\n", modifiedLater = true)
 
         val results = search(vault.toString(), loadTree().notes.values, "corn")
 
@@ -133,11 +117,7 @@ class ContentSearchOnDiskTest {
         )
     }
 
-    private fun write(
-        path: String,
-        text: String,
-        modifiedLater: Boolean = false
-    ) {
+    private fun write(path: String, text: String, modifiedLater: Boolean = false) {
         val file = vault.resolve(path)
         file.parent.createDirectories()
         file.writeText(text = text)
@@ -174,10 +154,7 @@ class ContentSearchOnDiskTest {
             override suspend fun read(
                 vaultPath: String,
                 path: RelativePath
-            ): String? = real.read(
-                vaultPath = vaultPath,
-                path = path
-            ).also { reads += path }
+            ): String? = real.read(vaultPath = vaultPath, path = path).also { reads += path }
         }
 
     companion object {

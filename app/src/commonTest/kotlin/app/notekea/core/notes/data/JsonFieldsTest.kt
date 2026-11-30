@@ -28,16 +28,8 @@ class JsonFieldsTest {
                     name = "attachmentFolderPath",
                     value = "a \"b\""
                 ),
-                JsonFields.withText(
-                    json = "",
-                    name = "folder",
-                    value = "Journal"
-                ),
-                JsonFields.withText(
-                    json = "{}",
-                    name = "folder",
-                    value = "Journal"
-                )
+                JsonFields.withText(json = "", name = "folder", value = "Journal"),
+                JsonFields.withText(json = "{}", name = "folder", value = "Journal")
             )
         )
     }

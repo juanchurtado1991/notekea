@@ -14,54 +14,40 @@ class ToolRegistry(val tools: List<ChatTool>) {
      * What tells a call made twice: the tool and what it acts on, however the model names it, or what the tool
      * itself says tells its calls apart ([DistinctCalls]).
      */
-    fun keyOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String {
+    fun keyOf(call: ToolCall, context: ToolContext): String {
         val tool = byName[call.name]
 
         val told = (tool as? DistinctCalls)?.sameAs(
             call = call,
             context = context
-        ) ?: tool?.targetOf(
-            call = call,
-            context = context
-        )
+        ) ?: tool?.targetOf(call = call, context = context)
 
         return "${call.name}:${told.orEmpty()}".lowercase()
     }
 
     /** The tools that end the turn and no other. */
     fun ends(): ToolRegistry = ToolRegistry(
-        tools = tools.filter {
-            it.effect == ToolEffect.ENDS
-        }
+        tools = tools.filter { it.effect == ToolEffect.ENDS }
     )
 
     /** The tools that change or end, none that looks: what a call may be once the turn has looked enough. */
     fun ending(): ToolRegistry = ToolRegistry(
-        tools = tools.filter {
-            it.effect != ToolEffect.READS
-        }
+        tools = tools.filter { it.effect != ToolEffect.READS }
     )
 
     /** These tools without the one named [name]: a call made again is not offered a third time. */
     fun without(name: String): ToolRegistry = ToolRegistry(
-        tools = tools.filter {
-            it.name != name
-        }
+        tools = tools.filter { it.name != name }
     )
 
     /** The one tool named [name], when these have it: a call that may only be that one. */
     fun only(name: String): ToolRegistry? = byName[name]?.let { ToolRegistry(tools = listOf(it)) }
 
     /** The tools as the prompt lists them: a line each, its name, its arguments and what it does. */
-    fun described(): String = tools
-        .joinToString(separator = "\n") { tool ->
-            val arguments = tool.arguments.joinToString { it.name }
-
-            "- ${tool.name}${if (arguments.isEmpty()) "" else " ($arguments)"}: ${tool.description}"
-        }
+    fun described(): String = tools.joinToString(separator = "\n") { tool ->
+        val arguments = tool.arguments.joinToString { it.name }
+        "- ${tool.name}${if (arguments.isEmpty()) "" else " ($arguments)"}: ${tool.description}"
+    }
 
     /** The JSON schema of one call: any of the tools, named in [NAMED], with its own arguments and no other. */
     fun schema(): String = tools.joinToString(

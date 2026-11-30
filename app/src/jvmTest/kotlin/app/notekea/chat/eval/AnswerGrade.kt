@@ -23,24 +23,23 @@ object AnswerGrade {
     private val ACCENTS = Regex(pattern = "\\p{Mn}+")
 
     /** Whether [answer] (null when it said the notes do not answer) is right for [question], read from [excerpts]. */
-    fun isRight(
-        question: AnswerQuestion,
-        excerpts: List<String>,
-        answer: String?
-    ): Boolean = when {
-        question.isTrap -> answer == null
+    fun isRight(question: AnswerQuestion, excerpts: List<String>, answer: String?): Boolean = when {
+        question.isTrap -> {
+            answer == null
+        }
 
-        answer == null -> false
+        answer == null -> {
+            false
+        }
 
-        else -> hasFacts(question = question, text = answer) &&
-            isInLanguage(question = question, answer = answer) &&
-            !isPasted(answer = answer, excerpts = excerpts)
+        else -> {
+            hasFacts(question = question, text = answer) &&
+                isInLanguage(question = question, answer = answer) &&
+                !isPasted(answer = answer, excerpts = excerpts)
+        }
     }
 
-    fun hasFacts(
-        question: AnswerQuestion,
-        text: String
-    ): Boolean {
+    fun hasFacts(question: AnswerQuestion, text: String): Boolean {
         val folded = fold(text = text)
 
         return question.facts.all { ways ->
@@ -50,10 +49,7 @@ object AnswerGrade {
         }
     }
 
-    fun isInLanguage(
-        question: AnswerQuestion,
-        answer: String
-    ): Boolean {
+    fun isInLanguage(question: AnswerQuestion, answer: String): Boolean {
         val words = WORD
             .findAll(input = answer.lowercase())
             .map { it.value }
@@ -71,10 +67,7 @@ object AnswerGrade {
     }
 
     /** Markdown of a note (a heading, a table, a task box) or a run of 25 words of an excerpt, copied back. */
-    fun isPasted(
-        answer: String,
-        excerpts: List<String>
-    ): Boolean {
+    fun isPasted(answer: String, excerpts: List<String>): Boolean {
         if (MARKDOWN.containsMatchIn(input = answer)) return true
 
         val words = answer.split(Regex(pattern = "\\s+")).filter { it.isNotEmpty() }

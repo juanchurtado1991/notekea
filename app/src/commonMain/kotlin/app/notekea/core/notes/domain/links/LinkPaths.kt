@@ -36,28 +36,24 @@ private const val SPACE = " "
 private val PERCENT_RUN = Regex(pattern = "(?:%[0-9A-Fa-f]{2})+")
 
 /** Decodes each run of `%XX` sequences as UTF-8 and leaves everything else, malformed sequences included, as it is. */
-fun percentDecoded(target: String): String = PERCENT_RUN
-    .replace(input = target) { run ->
-        run
-            .value
-            .chunked(size = ENCODED_BYTE_LENGTH)
-            .map {
-                it
-                    .drop(n = 1)
-                    .toInt(radix = HEX_RADIX)
-                    .toByte()
-            }
-            .toByteArray()
-            .decodeToString()
-    }
+fun percentDecoded(target: String): String = PERCENT_RUN.replace(input = target) { run ->
+    run
+        .value
+        .chunked(size = ENCODED_BYTE_LENGTH)
+        .map {
+            it
+                .drop(n = 1)
+                .toInt(radix = HEX_RADIX)
+                .toByte()
+        }
+        .toByteArray()
+        .decodeToString()
+}
 
 fun spacesEncoded(target: String): String = ENCODED
     .entries
     .fold(initial = target) { text, (plain, encoded) ->
-        text.replace(
-            oldValue = plain,
-            newValue = encoded
-        )
+        text.replace(oldValue = plain, newValue = encoded)
     }
 
 /** Whether a wiki link can be written to [target]: none of its characters ends a wiki link's target. */
@@ -90,10 +86,7 @@ fun markdownLink(
 }
 
 /** [target] read from [folder], or null when it climbs above the vault. */
-fun resolvedFrom(
-    folder: RelativePath,
-    target: String
-): RelativePath? {
+fun resolvedFrom(folder: RelativePath, target: String): RelativePath? {
     val segments = mutableListOf<String>()
     val parts = folder.value.split(RelativePath.SEPARATOR) + target.split(RelativePath.SEPARATOR)
 
@@ -112,10 +105,7 @@ fun resolvedFrom(
  * Where a wiki link's [target] points in the vault, without `.md`: from [source]'s folder when it starts with `./` or
  * `../`, otherwise from the root, a leading `/` or not; null when it climbs above the vault.
  */
-fun wikiPath(
-    target: String,
-    source: RelativePath
-): RelativePath? {
+fun wikiPath(target: String, source: RelativePath): RelativePath? {
     val written = LinkResolver.withoutMarkdownExtension(target = target.trim())
     val first = written.substringBefore(delimiter = RelativePath.SEPARATOR)
     val isRelative = first == CURRENT || first == PARENT
@@ -127,10 +117,7 @@ fun wikiPath(
 }
 
 /** How to reach [target] from [folder], with `../` for every folder to climb. */
-fun relativeTo(
-    folder: RelativePath,
-    target: RelativePath
-): String {
+fun relativeTo(folder: RelativePath, target: RelativePath): String {
     val from = folder
         .value
         .split(RelativePath.SEPARATOR)
@@ -140,9 +127,7 @@ fun relativeTo(
 
     val shared = from
         .zip(to)
-        .takeWhile { (a, b) ->
-            a == b
-        }
+        .takeWhile { (a, b) -> a == b }
         .size
 
     val climbs = List(size = from.size - shared) { PARENT }

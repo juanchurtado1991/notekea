@@ -47,10 +47,7 @@ class NoteContentOnDiskTest {
 
         assertEquals(
             expected = Outcome.Failure(error = NotesError.Unreadable(path = NOTE.value)),
-            actual = store.readText(
-                vaultPath = vaultPath,
-                path = NOTE
-            )
+            actual = store.readText(vaultPath = vaultPath, path = NOTE)
         )
     }
 
@@ -61,11 +58,7 @@ class NoteContentOnDiskTest {
         val longest = RelativePath(value = "a".repeat(n = 252) + ".md")
         Files.writeString(vault.resolve(longest.value), TEXT)
 
-        val saved = store.write(
-            vaultPath = vaultPath,
-            path = longest,
-            content = EDITED
-        )
+        val saved = store.write(vaultPath = vaultPath, path = longest, content = EDITED)
 
         assertEquals(
             expected = Outcome.Success(value = Unit) to EDITED,
@@ -85,17 +78,9 @@ class NoteContentOnDiskTest {
             Files.setPosixFilePermissions(file, permissions)
             val created = RelativePath(value = "New.md")
 
-            store.write(
-                vaultPath = vaultPath,
-                path = NOTE,
-                content = EDITED
-            )
+            store.write(vaultPath = vaultPath, path = NOTE, content = EDITED)
 
-            store.write(
-                vaultPath = vaultPath,
-                path = created,
-                content = TEXT
-            )
+            store.write(vaultPath = vaultPath, path = created, content = TEXT)
 
             assertEquals(
                 expected = permissions,

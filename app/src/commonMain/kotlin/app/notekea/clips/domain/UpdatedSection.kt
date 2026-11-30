@@ -57,10 +57,7 @@ internal class UpdatedSection(
     }
 
     /** The pages at [urls] clipped into the section as new notes, each told to [onPage] first; their paths. */
-    suspend fun add(
-        urls: List<String>,
-        onPage: suspend (url: String) -> Unit
-    ): List<RelativePath> {
+    suspend fun add(urls: List<String>, onPage: suspend (url: String) -> Unit): List<RelativePath> {
         val clips = urls.mapNotNull { url ->
             onPage(url)
             tools.clipOf(url = url)
@@ -71,39 +68,23 @@ internal class UpdatedSection(
 
     // Whether the note was rewritten with [article]; null when its page could not be read, or reads as gone. The
     // note is read again here, minutes after the update began: what the person wrote meanwhile is what is kept.
-    private suspend fun rewritten(
-        note: SourceNote,
-        article: String?
-    ): Boolean? {
+    private suspend fun rewritten(note: SourceNote, article: String?): Boolean? {
         article ?: return null
 
-        val latest = tools.read(
-            vaultPath = vaultPath,
-            path = note.path
-        ) ?: return null
+        val latest = tools.read(vaultPath = vaultPath, path = note.path) ?: return null
 
-        val isGone = WebSourceNote.looksGone(
-            text = latest,
-            article = article
-        )
+        val isGone = WebSourceNote.looksGone(text = latest, article = article)
 
         if (isGone) return null
 
-        val isSame = WebSourceNote.isSame(
-            text = latest,
-            article = article
-        )
+        val isSame = WebSourceNote.isSame(text = latest, article = article)
 
         if (isSame) return false
 
         val isWritten = tools.write(
             vaultPath = vaultPath,
             path = note.path,
-            text = WebSourceNote.updated(
-                text = latest,
-                article = article,
-                today = today
-            )
+            text = WebSourceNote.updated(text = latest, article = article, today = today)
         )
 
         if (!isWritten) return null
@@ -145,7 +126,6 @@ internal class UpdatedSection(
             // Where the link ended, once followed: a page a note already has, or one two links led to.
             val isNew = known.add(WebSourceNote.keyOf(url = clip.url))
             known += WebSourceNote.keyOf(url = url)
-
             clip.takeIf { isNew }
         }
     }
@@ -197,10 +177,7 @@ internal class UpdatedSection(
             val isWritten = tools.create(
                 vaultPath = vaultPath,
                 path = path,
-                text = WebClipNote.textOf(
-                    clip = clip,
-                    today = today
-                )
+                text = WebClipNote.textOf(clip = clip, today = today)
             )
 
             (path to name).takeIf { isWritten }
@@ -216,10 +193,7 @@ internal class UpdatedSection(
         tools.write(
             vaultPath = vaultPath,
             path = index.path,
-            text = WebSourceNote.withPages(
-                text = latest,
-                links = links
-            )
+            text = WebSourceNote.withPages(text = latest, links = links)
         )
 
         return written.map { it.first }

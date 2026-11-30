@@ -35,10 +35,7 @@ internal class EditorDisk(
         watchJob?.cancel()
 
         watchJob = host.launch {
-            observeNoteOnDisk(
-                vaultPath = vaultPath,
-                path = path
-            ).collect { change ->
+            observeNoteOnDisk(vaultPath = vaultPath, path = path).collect { change ->
                 saving.alone { onChange(change = change) }
             }
         }
@@ -50,14 +47,7 @@ internal class EditorDisk(
 
     fun moveTo(path: RelativePath) {
         if (host.state.value.notePath == null) return
-
-        host.reduce {
-            it.copy(
-                notePath = path,
-                isDeleted = false
-            )
-        }
-
+        host.reduce { it.copy(notePath = path, isDeleted = false) }
         watch(path = path)
     }
 
@@ -66,10 +56,7 @@ internal class EditorDisk(
         val path = host.state.value.notePath ?: return
         val document = saving.opened ?: return
 
-        val current = openNote(
-            vaultPath = vaultPath,
-            path = path
-        )
+        val current = openNote(vaultPath = vaultPath, path = path)
 
         if (isUnreadable(outcome = current)) return
         val expected = current.valueOrNull()?.toText()
@@ -80,10 +67,7 @@ internal class EditorDisk(
         saving.write(
             path = path,
             document = document.copy(
-                body = host
-                    .buffer
-                    .text
-                    .toString()
+                body = host.buffer.text.toString()
             ),
             expectedOnDisk = expected
         )
@@ -92,35 +76,22 @@ internal class EditorDisk(
     suspend fun loadTheirs() {
         val path = host.state.value.notePath ?: return
 
-        val outcome = openNote(
-            vaultPath = vaultPath,
-            path = path
-        )
+        val outcome = openNote(vaultPath = vaultPath, path = path)
 
         if (isUnreadable(outcome = outcome)) return
 
         when (outcome) {
-            is Outcome.Failure -> host.reduce {
-                it.copy(
-                    hasConflict = false,
-                    isDeleted = true
-                )
+            is Outcome.Failure -> {
+                host.reduce { it.copy(hasConflict = false, isDeleted = true) }
             }
 
             is Outcome.Success -> {
-                saving.show(
-                    document = outcome.value,
-                    isNewNote = false
-                )
+                saving.show(document = outcome.value, isNewNote = false)
 
                 conflictText = null
 
                 host.reduce {
-                    it.copy(
-                        hasConflict = false,
-                        saveStatus = SaveStatus.NONE,
-                        saveError = null
-                    )
+                    it.copy(hasConflict = false, saveStatus = SaveStatus.NONE, saveError = null)
                 }
             }
         }
@@ -130,16 +101,10 @@ internal class EditorDisk(
      * Notekea itself rewrote the open note at [path] from [original] (null when unknown): the editor takes the new
      * text, or keeps its own edits on top of it, so the next save is no conflict; one raised on other text stays.
      */
-    suspend fun followRewrite(
-        path: RelativePath,
-        original: String? = null
-    ) {
+    suspend fun followRewrite(path: RelativePath, original: String? = null) {
         if (host.state.value.notePath != path) return
 
-        val document = openNote(
-            vaultPath = vaultPath,
-            path = path
-        ).valueOrNull() ?: return
+        val document = openNote(vaultPath = vaultPath, path = path).valueOrNull() ?: return
 
         val isOtherConflict = host.state.value.hasConflict && conflictText != document.toText()
         // An outside change is still waiting for an answer: taking the rewrite would drop it unseen, and the
@@ -153,20 +118,17 @@ internal class EditorDisk(
 
         when {
             base != null -> {
-                val isCarried = carryRewrite(
-                    original = base,
-                    document = document
-                )
-
+                val isCarried = carryRewrite(original = base, document = document)
                 if (!isCarried) return
             }
 
-            saving.hasEdits() -> saving.rebase(document = document)
+            saving.hasEdits() -> {
+                saving.rebase(document = document)
+            }
 
-            else -> saving.show(
-                document = document,
-                isNewNote = false
-            )
+            else -> {
+                saving.show(document = document, isNewNote = false)
+            }
         }
 
         conflictText = null
@@ -177,41 +139,22 @@ internal class EditorDisk(
      * Makes the rewrite from [original] to [document] on the unsaved text too, or asks, as for an outside change,
      * when the person edited the same part: their text is never dropped and the rewrite never silently undone.
      */
-    private fun carryRewrite(
-        original: String,
-        document: NoteDocument
-    ): Boolean {
+    private fun carryRewrite(original: String, document: NoteDocument): Boolean {
         val edit = CarriedEdit.of(
             base = NoteDocument.fromText(text = original).body,
             theirs = document.body,
-            mine = host
-                .buffer
-                .text
-                .toString()
+            mine = host.buffer.text.toString()
         )
 
         if (edit == null) {
             conflictText = document.toText()
-
-            host.reduce {
-                it.copy(
-                    hasConflict = true,
-                    isDeleted = false
-                )
-            }
-
+            host.reduce { it.copy(hasConflict = true, isDeleted = false) }
             return false
         }
 
         saving.rebase(document = document)
 
-        host.buffer.edit {
-            replace(
-                start = edit.start,
-                end = edit.end,
-                text = edit.replacement
-            )
-        }
+        host.buffer.edit { replace(start = edit.start, end = edit.end, text = edit.replacement) }
 
         return true
     }
@@ -223,10 +166,7 @@ internal class EditorDisk(
         val path = host.state.value.notePath ?: return
         val document = saving.opened ?: return
 
-        val current = openNote(
-            vaultPath = vaultPath,
-            path = path
-        )
+        val current = openNote(vaultPath = vaultPath, path = path)
 
         if (isUnreadable(outcome = current)) return
         val isBack = current is Outcome.Success
@@ -238,10 +178,7 @@ internal class EditorDisk(
         saving.write(
             path = path,
             document = document.copy(
-                body = host
-                    .buffer
-                    .text
-                    .toString()
+                body = host.buffer.text.toString()
             ),
             expectedOnDisk = if (isBack) saving.onDisk else null
         )
@@ -251,9 +188,7 @@ internal class EditorDisk(
     private fun isUnreadable(outcome: Outcome<NoteDocument, NotesError>): Boolean {
         val error = outcome.errorOrNull()
         if (error == null || error is NotesError.EntryMissing) return false
-
         host.reduce { it.copy(saveError = error) }
-
         return true
     }
 
@@ -266,7 +201,6 @@ internal class EditorDisk(
         when (change) {
             NoteDiskChange.Deleted -> {
                 onDeleted()
-
                 host.reduce { it.copy(isDeleted = true) }
             }
 
@@ -281,13 +215,7 @@ internal class EditorDisk(
                     // A conflict a failed save raised has no text yet: the watcher's first look gives it one.
                     val isFirstLook = !host.state.value.hasConflict || conflictText == null
                     if (isFirstLook) conflictText = change.text
-
-                    host.reduce {
-                        it.copy(
-                            hasConflict = true,
-                            isDeleted = false
-                        )
-                    }
+                    host.reduce { it.copy(hasConflict = true, isDeleted = false) }
                 } else {
                     saving.show(
                         document = NoteDocument.fromText(text = change.text),
@@ -303,12 +231,7 @@ internal class EditorDisk(
     private suspend fun holdsLastSave(): Boolean {
         val path = host.state.value.notePath ?: return false
         if (host.state.value.isDeleted) return false
-
-        val current = openNote(
-            vaultPath = vaultPath,
-            path = path
-        ).valueOrNull()?.toText()
-
+        val current = openNote(vaultPath = vaultPath, path = path).valueOrNull()?.toText()
         return current != null && current == saving.onDisk
     }
 }

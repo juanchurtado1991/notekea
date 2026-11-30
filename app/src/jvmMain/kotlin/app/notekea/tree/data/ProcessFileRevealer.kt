@@ -30,25 +30,28 @@ class ProcessFileRevealer(
 
         if (!entry.exists()) {
             return@withContext Outcome.Failure(
-                error = missingError(
-                    vaultPath = vaultPath,
-                    path = path
-                )
+                error = missingError(vaultPath = vaultPath, path = path)
             )
         }
 
         val isRevealed = when (operatingSystem) {
-            OperatingSystem.LINUX -> revealOnLinux(entry = entry)
+            OperatingSystem.LINUX -> {
+                revealOnLinux(entry = entry)
+            }
 
-            OperatingSystem.MACOS -> runCommand(listOf(OPEN, OPEN_REVEAL, entry.toString())) ==
-                SUCCESS
+            OperatingSystem.MACOS -> {
+                runCommand(listOf(OPEN, OPEN_REVEAL, entry.toString())) ==
+                    SUCCESS
+            }
 
-            OperatingSystem.WINDOWS -> runCommand(
-                listOf(
-                    EXPLORER,
-                    EXPLORER_SELECT + entry.toString()
-                )
-            ) != null
+            OperatingSystem.WINDOWS -> {
+                runCommand(
+                    listOf(
+                        EXPLORER,
+                        EXPLORER_SELECT + entry.toString()
+                    )
+                ) != null
+            }
         }
 
         if (isRevealed) {
@@ -77,13 +80,10 @@ class ProcessFileRevealer(
             DBUS_OBJECT_PATH,
             DBUS_SHOW_ITEMS,
             // dbus-send splits array items on commas, so a comma in a file name must stay escaped.
-            DBUS_URIS_PREFIX + entry
-                .toUri()
-                .toString()
-                .replace(
-                    oldValue = COMMA,
-                    newValue = ESCAPED_COMMA
-                ),
+            DBUS_URIS_PREFIX + entry.toUri().toString().replace(
+                oldValue = COMMA,
+                newValue = ESCAPED_COMMA
+            ),
             DBUS_STARTUP_ID
         )
 

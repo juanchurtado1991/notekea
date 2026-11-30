@@ -17,11 +17,7 @@ import kotlin.test.Test
 class DocumentsRunTest {
     @Test
     fun `large documents are indexed in little time and memory`() = smokeRun(name = RUN) { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
 
         val vault = File(app.vaultPath(name = SAMPLE_VAULT))
         val notes = readableIn(vault = vault)
@@ -32,10 +28,7 @@ class DocumentsRunTest {
             timeoutMillis = INDEX_MILLIS
         )
 
-        SmokeRunReport.sample(
-            run = RUN,
-            moment = "notes-indexed"
-        )
+        SmokeRunReport.sample(run = RUN, moment = "notes-indexed")
 
         val start = System.nanoTime()
         pdf(file = File(vault, "Large manual.pdf"))
@@ -49,20 +42,13 @@ class DocumentsRunTest {
 
         println("Documents ready to search in ${(System.nanoTime() - start) / NANOS_PER_MILLI} ms")
 
-        SmokeRunReport.sample(
-            run = RUN,
-            moment = "documents-indexed"
-        )
+        SmokeRunReport.sample(run = RUN, moment = "documents-indexed")
 
         val idle = SmokeRunReport.idleSeconds
 
         if (idle > 0) {
             Thread.sleep(idle * MILLIS)
-
-            SmokeRunReport.sample(
-                run = RUN,
-                moment = "idle-${idle}s"
-            )
+            SmokeRunReport.sample(run = RUN, moment = "idle-${idle}s")
         }
     }
 

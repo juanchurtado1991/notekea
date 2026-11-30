@@ -184,9 +184,6 @@ class FilesSettingsViewModelTest : ViewModelTestBase() {
 
         advanceUntilIdle()
 
-        assertEquals(
-            expected = false,
-            actual = viewModel.state.value.hasVault
-        )
+        assertEquals(expected = false, actual = viewModel.state.value.hasVault)
     }
 }

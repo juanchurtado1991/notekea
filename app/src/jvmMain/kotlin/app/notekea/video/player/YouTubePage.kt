@@ -11,10 +11,7 @@ internal object YouTubePage {
     private val ID = Regex(pattern = "^[A-Za-z0-9_-]{6,20}$")
 
     /** The page for the video [id]; null for an id YouTube never gives, which is not written into the page. */
-    fun of(
-        id: String,
-        isMuted: Boolean = false
-    ): String? {
+    fun of(id: String, isMuted: Boolean = false): String? {
         if (!ID.matches(input = id)) return null
         val mute = if (isMuted) "&mute=1" else ""
 

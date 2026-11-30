@@ -39,18 +39,11 @@ class OkioNoteContentStoreTest {
             val text = "\uFEFF# Arepas\r\n\r\nSee [[Café con leche]].\r\n"
             writeNote(content = ORIGINAL)
 
-            val written = store().write(
-                vaultPath = VAULT,
-                path = NOTE,
-                content = text
-            )
+            val written = store().write(vaultPath = VAULT, path = NOTE, content = text)
 
             assertEquals(
                 expected = Outcome.Success(value = Unit) to text,
-                actual = written to store().read(
-                    vaultPath = VAULT,
-                    path = NOTE
-                )
+                actual = written to store().read(vaultPath = VAULT, path = NOTE)
             )
 
             assertEquals(
@@ -72,10 +65,7 @@ class OkioNoteContentStoreTest {
         assertEquals(
             expected =
             Outcome.Failure(error = NotesError.OperationFailed(path = NOTE.value)) to ORIGINAL,
-            actual = outcome to store().read(
-                vaultPath = VAULT,
-                path = NOTE
-            )
+            actual = outcome to store().read(vaultPath = VAULT, path = NOTE)
         )
 
         assertEquals(
@@ -111,10 +101,7 @@ class OkioNoteContentStoreTest {
         writeNote(content = ORIGINAL)
 
         val refusingDeletes = object : ForwardingFileSystem(delegate = refusingMoves()) {
-            override fun delete(
-                path: Path,
-                mustExist: Boolean
-            ) = throw IOException(DENIED)
+            override fun delete(path: Path, mustExist: Boolean) = throw IOException(DENIED)
         }
 
         val outcome = store(fileSystem = refusingDeletes).write(
@@ -142,10 +129,7 @@ class OkioNoteContentStoreTest {
 
             assertEquals(
                 expected = Outcome.Success(value = Unit) to TEXT,
-                actual = outcome to store().read(
-                    vaultPath = VAULT,
-                    path = NOTE
-                )
+                actual = outcome to store().read(vaultPath = VAULT, path = NOTE)
             )
 
             assertEquals(
@@ -174,24 +158,13 @@ class OkioNoteContentStoreTest {
                     onFlush = { steps += "flush" }
                 )
 
-                override fun atomicMove(
-                    source: Path,
-                    target: Path
-                ) {
+                override fun atomicMove(source: Path, target: Path) {
                     steps += "move"
-
-                    super.atomicMove(
-                        source = source,
-                        target = target
-                    )
+                    super.atomicMove(source = source, target = target)
                 }
             }
 
-            store(fileSystem = recording).write(
-                vaultPath = VAULT,
-                path = NOTE,
-                content = TEXT
-            )
+            store(fileSystem = recording).write(vaultPath = VAULT, path = NOTE, content = TEXT)
 
             assertEquals(
                 expected = listOf("flush", "move"),
@@ -200,10 +173,7 @@ class OkioNoteContentStoreTest {
 
             assertEquals(
                 expected = TEXT,
-                actual = store().read(
-                    vaultPath = VAULT,
-                    path = NOTE
-                )
+                actual = store().read(vaultPath = VAULT, path = NOTE)
             )
         }
 
@@ -217,33 +187,19 @@ class OkioNoteContentStoreTest {
                 noteAtCopy = fakeFileSystem.read(VAULT.toPath() / NOTE.value) { readUtf8() }
             }
 
-            store().write(
-                vaultPath = VAULT,
-                path = NOTE,
-                content = TEXT
-            )
+            store().write(vaultPath = VAULT, path = NOTE, content = TEXT)
 
             assertEquals(
                 expected = "$VAULT/${NOTE.value}",
-                actual = attributes
-                    .copies
-                    .single()
-                    .first
+                actual = attributes.copies.single().first
             )
 
             assertEquals(
                 expected = "$VAULT/$FOLDER",
-                actual = attributes
-                    .copies
-                    .single()
-                    .second
-                    .substringBeforeLast("/")
+                actual = attributes.copies.single().second.substringBeforeLast("/")
             )
 
-            assertEquals(
-                expected = ORIGINAL,
-                actual = noteAtCopy
-            )
+            assertEquals(expected = ORIGINAL, actual = noteAtCopy)
         }
 
     @Test
@@ -251,17 +207,9 @@ class OkioNoteContentStoreTest {
         runStoreTest {
             val longest = RelativePath(value = "$FOLDER/${"é".repeat(n = 126)}.md")
 
-            store().write(
-                vaultPath = VAULT,
-                path = NOTE,
-                content = TEXT
-            )
+            store().write(vaultPath = VAULT, path = NOTE, content = TEXT)
 
-            store().write(
-                vaultPath = VAULT,
-                path = longest,
-                content = TEXT
-            )
+            store().write(vaultPath = VAULT, path = longest, content = TEXT)
 
             assertEquals(
                 expected = listOf(TEMPORARY_NAME_BYTES, TEMPORARY_NAME_BYTES),
@@ -279,10 +227,7 @@ class OkioNoteContentStoreTest {
             assertEquals(
                 expected =
                 Outcome.Failure(error = NotesError.EntryMissing(path = "Gone.md")) to null,
-                actual = store().readText(
-                    vaultPath = VAULT,
-                    path = gone
-                ) to store().read(
+                actual = store().readText(vaultPath = VAULT, path = gone) to store().read(
                     vaultPath = VAULT,
                     path = gone
                 )
@@ -299,10 +244,7 @@ class OkioNoteContentStoreTest {
 
             assertEquals(
                 expected = Outcome.Failure(error = NotesError.Unreadable(path = NOTE.value)),
-                actual = store().readText(
-                    vaultPath = VAULT,
-                    path = NOTE
-                )
+                actual = store().readText(vaultPath = VAULT, path = NOTE)
             )
         }
 
@@ -313,19 +255,13 @@ class OkioNoteContentStoreTest {
         ) {
             private var refused = 0
 
-            override fun atomicMove(
-                source: Path,
-                target: Path
-            ) {
+            override fun atomicMove(source: Path, target: Path) {
                 if (refused < times) {
                     refused++
                     throw IOException(DENIED)
                 }
 
-                super.atomicMove(
-                    source = source,
-                    target = target
-                )
+                super.atomicMove(source = source, target = target)
             }
         }
 

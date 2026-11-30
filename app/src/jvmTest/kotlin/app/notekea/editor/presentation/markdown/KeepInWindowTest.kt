@@ -32,16 +32,10 @@ class KeepInWindowTest {
         }
 
         onNode(matcher = hasSetTextAction()).performTextInputSelection(
-            selection = TextRange(
-                start = 0,
-                end = TEXT.length
-            )
+            selection = TextRange(start = 0, end = TEXT.length)
         )
 
-        assertEquals(
-            expected = window,
-            actual = buffer.selection
-        )
+        assertEquals(expected = window, actual = buffer.selection)
     }
 
     @Test
@@ -63,10 +57,7 @@ class KeepInWindowTest {
                 actual = buffer.text.toString()
             )
 
-            assertEquals(
-                expected = TextRange(index = window.min),
-                actual = buffer.selection
-            )
+            assertEquals(expected = TextRange(index = window.min), actual = buffer.selection)
         }
 
     @Test

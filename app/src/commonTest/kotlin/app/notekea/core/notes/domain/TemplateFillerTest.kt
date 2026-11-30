@@ -12,11 +12,7 @@ class TemplateFillerTest {
     @Test
     fun `date, time and title are filled in in any case, with their own formats, and other braces stay`() {
         val moment = LocalMoment(
-            date = CalendarDate(
-                year = 2026,
-                month = 10,
-                day = 26
-            ),
+            date = CalendarDate(year = 2026, month = 10, day = 26),
             hour = 8,
             minute = 30
         )
@@ -37,11 +33,7 @@ class TemplateFillerTest {
     @Test
     fun `the time takes the template settings' format, and a variable's own format wins`() {
         val moment = LocalMoment(
-            date = CalendarDate(
-                year = 2026,
-                month = 10,
-                day = 27
-            ),
+            date = CalendarDate(year = 2026, month = 10, day = 27),
             hour = 14,
             minute = 5
         )

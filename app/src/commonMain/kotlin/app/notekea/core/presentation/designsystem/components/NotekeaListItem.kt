@@ -129,16 +129,9 @@ private fun NotekeaListItemPreview() {
                 selected = true
             )
 
-            NotekeaListItem(
-                title = PREVIEW_MEETING,
-                onClick = {},
-                supportingText = PREVIEW_FOLDER
-            )
+            NotekeaListItem(title = PREVIEW_MEETING, onClick = {}, supportingText = PREVIEW_FOLDER)
 
-            NotekeaListItem(
-                title = PREVIEW_LONG_TITLE,
-                onClick = {}
-            )
+            NotekeaListItem(title = PREVIEW_LONG_TITLE, onClick = {})
 
             NotekeaListItem(
                 title = PREVIEW_ARCHIVE,

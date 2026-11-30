@@ -58,12 +58,7 @@ class FoldedStepTest {
 
         val prompts = engine
             .generated
-            .filter {
-                it
-                    .first()
-                    .text
-                    .startsWith(prefix = CALLS)
-            }
+            .filter { it.first().text.startsWith(prefix = CALLS) }
             .map { it.last().text }
 
         assertEquals(
@@ -103,10 +98,7 @@ class FoldedStepTest {
         task = "how much is the rent a year?",
         vaultPath = VAULT,
         notes = listOf(entry(path = lease.value)),
-        context = ActionContext(
-            today = "2026-11-16",
-            notes = listOf("Home/Lease")
-        ),
+        context = ActionContext(today = "2026-11-16", notes = listOf("Home/Lease")),
         openNote = null
     ).toList()
 

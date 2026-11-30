@@ -188,21 +188,14 @@ class OkioNoteMetadataReaderTest {
     fun `a frontmatter block longer than the limit is not read`() = runReaderTest {
         val longLine = "x".repeat(n = OkioNoteMetadataReader.MAX_FRONTMATTER_CHARACTERS + 1)
         writeNote(content = "---\ntitle: Huge\nnote: $longLine\n---\n")
-
-        assertEquals(
-            expected = NoteMetadata.NONE,
-            actual = readNote()
-        )
+        assertEquals(expected = NoteMetadata.NONE, actual = readNote())
     }
 
     @Test
     fun `a note that cannot be read gives no metadata at all`() = runReaderTest {
         assertEquals(
             expected = null,
-            actual = reader.read(
-                vaultPath = VAULT,
-                path = RelativePath(value = "Gone.md")
-            )
+            actual = reader.read(vaultPath = VAULT, path = RelativePath(value = "Gone.md"))
         )
     }
 

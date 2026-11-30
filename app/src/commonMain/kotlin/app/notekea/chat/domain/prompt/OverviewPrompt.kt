@@ -22,35 +22,22 @@ object OverviewPrompt {
     private const val MAX_TAGS = 15
     private val MARKS = setOf("priority", "status", "due")
 
-    fun messages(
-        question: String,
-        notes: Collection<NoteEntry>
-    ): List<ChatMessage> = listOf(
+    fun messages(question: String, notes: Collection<NoteEntry>): List<ChatMessage> = listOf(
         ChatMessage(
             role = ChatRole.SYSTEM,
             text = "$INSTRUCTIONS\n\nVault:\n${mapOf(notes = notes)}"
         ),
-        ChatMessage(
-            role = ChatRole.USER,
-            text = question
-        )
+        ChatMessage(role = ChatRole.USER, text = question)
     )
 
     /** The vault as the model reads it: a line per folder, the root's notes, the tags. */
     fun mapOf(notes: Collection<NoteEntry>): String {
         val byFolder = notes.groupBy {
-            it
-                .file
-                .path
-                .parent
-                ?.takeUnless { folder -> folder.isRoot }
-                ?.value
+            it.file.path.parent?.takeUnless { folder -> folder.isRoot }?.value
         }
 
         val folders = byFolder
-            .filterKeys {
-                it != null
-            }
+            .filterKeys { it != null }
             .entries
             .sortedByDescending { it.value.size }
             .take(n = MAX_FOLDERS)
@@ -74,12 +61,9 @@ object OverviewPrompt {
         // What marks a note as one that matters: "which are the most important?" found nothing marked "important".
         val marked = notes
             .mapNotNull { note ->
-                val keys = note
-                    .metadata
-                    .properties
-                    .filter {
-                        it.key.lowercase() in MARKS
-                    }
+                val keys = note.metadata.properties.filter {
+                    it.key.lowercase() in MARKS
+                }
 
                 if (keys.isEmpty()) return@mapNotNull null
 
@@ -100,14 +84,9 @@ object OverviewPrompt {
     }
 
     private fun namesOf(notes: List<NoteEntry>): String {
-        val names = notes
-            .map { it.file.path.nameWithoutExtension }
-            .sorted()
-
+        val names = notes.map { it.file.path.nameWithoutExtension }.sorted()
         val more = names.size - NAMES_PER_FOLDER
-
         val rest = if (more > 0) " and $more more" else ""
-
         return names.take(n = NAMES_PER_FOLDER).joinToString() + rest
     }
 }

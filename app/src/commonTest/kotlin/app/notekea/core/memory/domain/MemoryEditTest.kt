@@ -120,10 +120,7 @@ class MemoryEditTest {
                     note = note,
                     line = "\"Laura\" is [[Laura Castro]]"
                 ),
-                MemoryEdit.forgotten(
-                    note = note,
-                    line = "Recipes go in `Cocina/`"
-                )
+                MemoryEdit.forgotten(note = note, line = "Recipes go in `Cocina/`")
             )
         )
     }

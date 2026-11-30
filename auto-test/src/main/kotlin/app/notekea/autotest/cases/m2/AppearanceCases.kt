@@ -30,10 +30,7 @@ fun SuiteBuilder.appearanceCases() {
 }
 
 private fun SuiteBuilder.systemAccent() {
-    manual(
-        id = "2.12-06",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "2.12-06", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
         title(text = "Usar el color de acento del sistema")
 
@@ -61,7 +58,6 @@ private fun SuiteBuilder.keptChoice() {
         title = "A color theme and a mode chosen in Settings are kept after a relaunch"
     ) {
         openPlayground()
-
         clickIcon(label = "Settings")
         click(text = "Appearance")
         scrollTo(text = THEME)
@@ -84,7 +80,6 @@ private fun SuiteBuilder.startingChoice() {
         title = "Before anything is chosen Notekea is in Workspace Blue, following the system"
     ) {
         openPlayground()
-
         clickIcon(label = "Settings")
         click(text = "Appearance")
         expectChosen(text = "Workspace Blue")
@@ -93,10 +88,7 @@ private fun SuiteBuilder.startingChoice() {
 }
 
 private fun SuiteBuilder.reduceMotion() {
-    manual(
-        id = "2.12-05",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.12-05", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Reducir movimiento")
 
@@ -122,10 +114,7 @@ private fun SuiteBuilder.reduceMotion() {
 }
 
 private fun SuiteBuilder.themesLook() {
-    manual(
-        id = "2.12-02",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.12-02", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Todos los temas de color en claro y oscuro")
 
@@ -151,10 +140,7 @@ private fun SuiteBuilder.themesLook() {
 }
 
 private fun SuiteBuilder.systemMode() {
-    manual(
-        id = "2.12-03",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "2.12-03", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
         title(text = "Sistema sigue el modo claro u oscuro de la computadora")
 
@@ -176,15 +162,14 @@ private fun SuiteBuilder.systemMode() {
 
 /** Waits until the card or segment showing [text] is the chosen one. */
 private fun CaseScope.expectChosen(text: String) {
-    ui
-        .waitUntil(timeoutMillis = SELECTED_MILLIS) {
-            ui
-                .onAllNodes(
-                    matcher =
-                    isSelected() and
-                        (hasText(text = text) or hasAnyDescendant(matcher = hasText(text = text)))
-                )
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-        }
+    ui.waitUntil(timeoutMillis = SELECTED_MILLIS) {
+        ui
+            .onAllNodes(
+                matcher =
+                isSelected() and
+                    (hasText(text = text) or hasAnyDescendant(matcher = hasText(text = text)))
+            )
+            .fetchSemanticsNodes()
+            .isNotEmpty()
+    }
 }

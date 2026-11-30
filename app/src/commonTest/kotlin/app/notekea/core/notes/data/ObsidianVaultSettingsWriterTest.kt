@@ -71,19 +71,13 @@ class ObsidianVaultSettingsWriterTest {
         object : ForwardingFileSystem(delegate = disk) {
             private var refused = 0
 
-            override fun atomicMove(
-                source: Path,
-                target: Path
-            ) {
+            override fun atomicMove(source: Path, target: Path) {
                 if (refused < times) {
                     refused++
                     throw IOException("File in use")
                 }
 
-                super.atomicMove(
-                    source = source,
-                    target = target
-                )
+                super.atomicMove(source = source, target = target)
             }
         }
 

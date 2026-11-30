@@ -28,23 +28,13 @@ internal class CellPlace {
         ?.rect
 
     /** For the drawn cell at [row] and [column], the one being edited: tells its place when it changes. */
-    fun watch(
-        row: Int,
-        column: Int
-    ): Modifier = Modifier.onGloballyPositioned { cell ->
+    fun watch(row: Int, column: Int): Modifier = Modifier.onGloballyPositioned { cell ->
         val rect = container
             ?.takeIf { it.isAttached }
-            ?.localBoundingBoxOf(
-                sourceCoordinates = cell,
-                clipBounds = false
-            )
+            ?.localBoundingBoxOf(sourceCoordinates = cell, clipBounds = false)
 
         if (rect != null) {
-            placed = Placed(
-                row = row,
-                column = column,
-                rect = rect
-            )
+            placed = Placed(row = row, column = column, rect = rect)
         }
     }
 

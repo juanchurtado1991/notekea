@@ -20,19 +20,13 @@ class GraphCenterTest : GraphViewModelFixture() {
             send(GraphIntent.OnNotesChange(notes = notesWith(RENAMED)))
 
             send(
-                GraphIntent.OnRenamed(
-                    from = AREPAS,
-                    to = RENAMED
-                )
+                GraphIntent.OnRenamed(from = AREPAS, to = RENAMED)
             )
 
             val afterNotes = viewModel.state.value.center
 
             send(
-                GraphIntent.OnRenamed(
-                    from = RENAMED,
-                    to = AREPAS
-                )
+                GraphIntent.OnRenamed(from = RENAMED, to = AREPAS)
             )
 
             send(GraphIntent.OnNotesChange(notes = notesWith(AREPAS)))
@@ -49,10 +43,7 @@ class GraphCenterTest : GraphViewModelFixture() {
         val effects = effectsOf(viewModel = viewModel)
 
         send(
-            GraphIntent.OnRenamed(
-                from = AREPAS,
-                to = RENAMED
-            )
+            GraphIntent.OnRenamed(from = AREPAS, to = RENAMED)
         )
 
         send(GraphIntent.OnBack)
@@ -75,9 +66,7 @@ class GraphCenterTest : GraphViewModelFixture() {
 
         assertEquals(
             expected = AREPAS to true,
-            actual = state.center to state.dots.any {
-                it.path == MENU
-            }
+            actual = state.center to state.dots.any { it.path == MENU }
         )
     }
 

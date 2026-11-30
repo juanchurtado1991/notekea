@@ -50,11 +50,7 @@ class HelpGuideFileTest {
 
         assertEquals(
             expected = emptyList<String>() to guide.topics.size,
-            actual = incomplete.map { it.title } to guide
-                .topics
-                .map { it.title }
-                .distinct()
-                .size
+            actual = incomplete.map { it.title } to guide.topics.map { it.title }.distinct().size
         )
     }
 
@@ -80,10 +76,7 @@ class HelpGuideFileTest {
         assertEquals(
             expected = asked.values.toList(),
             actual = asked.keys.map { question ->
-                guide
-                    .about(question = question)
-                    .firstOrNull()
-                    ?.title
+                guide.about(question = question).firstOrNull()?.title
             }
         )
     }

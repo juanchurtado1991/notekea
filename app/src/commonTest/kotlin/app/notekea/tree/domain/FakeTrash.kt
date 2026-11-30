@@ -21,7 +21,6 @@ class FakeTrash(
     ): Outcome<TrashLocation, NotesError> {
         gate.pass()
         trashed += path
-
         return outcome
     }
 }

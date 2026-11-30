@@ -21,60 +21,25 @@ private fun SuiteBuilder.cellsEdited() {
         id = "1.5-14",
         title = "A table is edited by cells: typing, Tab, and the bar's rows and columns"
     ) {
-        openPlaygroundNote(
-            name = LISBON,
-            shownText = LISBON_TEXT
-        )
-
-        cursorAt(
-            words = "Day trip to Sintra",
-            part = LISBON_TEXT
-        )
-
+        openPlaygroundNote(name = LISBON, shownText = LISBON_TEXT)
+        cursorAt(words = "Day trip to Sintra", part = LISBON_TEXT)
         type(text = " and Pena a|b")
-
-        expectInNote(
-            text = LAST_ROW,
-            part = LISBON_TEXT
-        )
-
+        expectInNote(text = LAST_ROW, part = LISBON_TEXT)
         press(key = Key.Tab)
-
-        expectInNote(
-            text = "$LAST_ROW\n|  |  |",
-            part = LISBON_TEXT
-        )
-
+        expectInNote(text = "$LAST_ROW\n|  |  |", part = LISBON_TEXT)
         type(text = "4")
         press(key = Key.Tab)
         type(text = "Beach")
-
-        expectInNote(
-            text = "| 4 | Beach |",
-            part = LISBON_TEXT
-        )
-
+        expectInNote(text = "| 4 | Beach |", part = LISBON_TEXT)
         clickIcon(label = "Insert column right")
-
-        expectInNote(
-            text = "| Day | Plan |  |",
-            part = LISBON_TEXT
-        )
-
+        expectInNote(text = "| Day | Plan |  |", part = LISBON_TEXT)
         clickIcon(label = "Delete row")
-
-        expectInNote(
-            text = "$LAST_ROW  |\n\n",
-            part = LISBON_TEXT
-        )
+        expectInNote(text = "$LAST_ROW  |\n\n", part = LISBON_TEXT)
     }
 }
 
 private fun SuiteBuilder.tableBarLook() {
-    manual(
-        id = "1.5-15",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.5-15", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "La celda de una tabla, su barra y su menú")
 

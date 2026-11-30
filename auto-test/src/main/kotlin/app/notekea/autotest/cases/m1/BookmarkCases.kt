@@ -48,7 +48,6 @@ private fun SuiteBuilder.starBookmarks() {
         title = "The star bookmarks the note, and a second click removes it"
     ) {
         openPlayground()
-
         clickInTree(text = WELCOME)
         clickIcon(label = "Bookmark this note")
         expectText(text = BOOKMARKS)
@@ -66,9 +65,7 @@ private fun SuiteBuilder.menuBookmarks() {
     ) {
         bookmarkFour()
         expectBookmarkOrder(names = listOf(WELCOME, "Recipes", PLATE, "Ideas"))
-
         rightClickLowest(name = "Recipes")
-
         expectText(text = "Remove bookmark")
         press(key = Key.Escape)
     }
@@ -83,10 +80,7 @@ private fun SuiteBuilder.bookmarksOpen() {
         clickIcon(label = "Collapse all folders")
         highest(name = PLATE).clickWhenStill()
 
-        expectText(
-            text = "Image · 480 × 240",
-            substring = true
-        )
+        expectText(text = "Image · 480 × 240", substring = true)
 
         expectText(text = "Weekly menu.pdf")
         highest(name = "Recipes").clickWhenStill()
@@ -94,17 +88,15 @@ private fun SuiteBuilder.bookmarksOpen() {
         // The plate shows twice in the sidebar, as a bookmark and in the tree; folded, only the tree's is left.
         click(text = BOOKMARKS)
 
-        ui
-            .waitUntil(timeoutMillis = 10_000) {
-                shownCount(name = PLATE) == 1
-            }
+        ui.waitUntil(timeoutMillis = 10_000) {
+            shownCount(name = PLATE) == 1
+        }
 
         click(text = BOOKMARKS)
 
-        ui
-            .waitUntil(timeoutMillis = 10_000) {
-                shownCount(name = PLATE) == 2
-            }
+        ui.waitUntil(timeoutMillis = 10_000) {
+            shownCount(name = PLATE) == 2
+        }
     }
 }
 
@@ -115,18 +107,11 @@ private fun SuiteBuilder.bookmarksReorder() {
     ) {
         bookmarkFour()
 
-        val welcomeTop = highest(name = WELCOME)
-            .fetchSemanticsNode()
-            .boundsInRoot
-            .top
+        val welcomeTop = highest(name = WELCOME).fetchSemanticsNode().boundsInRoot.top
 
         val ideas = highest(name = "Ideas")
 
-        val dy = welcomeTop - ideas
-            .fetchSemanticsNode()
-            .boundsInRoot
-            .center
-            .y + DRAG_MARGIN
+        val dy = welcomeTop - ideas.fetchSemanticsNode().boundsInRoot.center.y + DRAG_MARGIN
 
         ideas.performMouseInput {
             moveTo(position = center)
@@ -149,20 +134,14 @@ private fun SuiteBuilder.bookmarksReorder() {
         expectBookmarkOrder(names = listOf("Ideas", WELCOME, "Recipes", PLATE))
         leaveVault()
 
-        openVault(
-            name = "Work Obsidian",
-            shownText = "Projects"
-        )
+        openVault(name = "Work Obsidian", shownText = "Projects")
 
         expectNoText(text = BOOKMARKS)
     }
 }
 
 private fun SuiteBuilder.bookmarksFollow() {
-    automated(
-        id = "1.13-05",
-        title = "Bookmarks follow renames and go with what is deleted"
-    ) {
+    automated(id = "1.13-05", title = "Bookmarks follow renames and go with what is deleted") {
         bookmarkFour()
 
         rightClickLowest(name = "Recipes")
@@ -189,10 +168,9 @@ private fun SuiteBuilder.bookmarksFollow() {
         expectText(text = "Delete this folder?")
         clickLast(text = "Delete folder")
 
-        ui
-            .waitUntil(timeoutMillis = 10_000) {
-                shownCount(name = "Ideas") == 0
-            }
+        ui.waitUntil(timeoutMillis = 10_000) {
+            shownCount(name = "Ideas") == 0
+        }
 
         expectBookmarkOrder(names = listOf("Start here", "Cooking", PLATE))
     }
@@ -204,29 +182,18 @@ private fun SuiteBuilder.missingBookmark() {
         title = "A bookmark of a deleted note is greyed out and can be removed"
     ) {
         openPlayground()
-
         clickInTree(text = "Editor")
         clickInTree(text = "Shared note")
         clickIcon(label = "Bookmark this note")
         expectText(text = BOOKMARKS)
-
-        relaunch {
-            SmokeScenarios(
-                smokeData = folders.data,
-                scratch = folders.data
-            ).deleteNote()
-        }
-
+        relaunch { SmokeScenarios(smokeData = folders.data, scratch = folders.data).deleteNote() }
         clickIcon(label = "Remove: it is no longer in the vault")
         expectNoText(text = BOOKMARKS)
     }
 }
 
 private fun SuiteBuilder.bookmarksStayOut() {
-    automated(
-        id = "1.13-07",
-        title = "Bookmarks write nothing into the vault"
-    ) {
+    automated(id = "1.13-07", title = "Bookmarks write nothing into the vault") {
         val before = snapshot(folder = folders.data.resolve(PLAYGROUND))
         bookmarkFour()
         relaunch()
@@ -244,7 +211,6 @@ private fun SuiteBuilder.bookmarksStayOut() {
 /** Opens the Playground Vault and bookmarks Welcome, Recipes, Arepas plate.png and Ideas, as 1.13-02 does. */
 private fun CaseScope.bookmarkFour() {
     openPlayground()
-
     clickInTree(text = WELCOME)
     clickIcon(label = "Bookmark this note")
     bookmarkFromMenu(name = "Recipes")
@@ -259,7 +225,6 @@ private fun CaseScope.bookmarkFour() {
 
 private fun CaseScope.bookmarkFromMenu(name: String) {
     rightClickLowest(name = name)
-
     click(text = "Bookmark")
 }
 
@@ -291,11 +256,10 @@ private fun CaseScope.shown(name: String): List<SemanticsNodeInteraction> {
     expectText(text = name)
     var rows = emptyList<SemanticsNodeInteraction>()
 
-    ui
-        .waitUntil(timeoutMillis = 10_000) {
-            rows = shownNow(name = name)
-            rows.isNotEmpty()
-        }
+    ui.waitUntil(timeoutMillis = 10_000) {
+        rows = shownNow(name = name)
+        rows.isNotEmpty()
+    }
 
     return rows
 }
@@ -323,17 +287,16 @@ private fun CaseScope.shownNow(name: String): List<SemanticsNodeInteraction> {
 private fun CaseScope.shownCount(name: String): Int = shownNow(name = name).size
 
 private fun CaseScope.expectBookmarkOrder(names: List<String>) {
-    ui
-        .waitUntil(timeoutMillis = 10_000) {
-            // A row can leave between being found and being measured, while the sidebar is drawn anew: not yet.
-            runCatching {
-                val tops = names.map { name ->
-                    shownNow(name = name).minOfOrNull { it.top() } ?: Float.MAX_VALUE
-                }
+    ui.waitUntil(timeoutMillis = 10_000) {
+        // A row can leave between being found and being measured, while the sidebar is drawn anew: not yet.
+        runCatching {
+            val tops = names.map { name ->
+                shownNow(name = name).minOfOrNull { it.top() } ?: Float.MAX_VALUE
+            }
 
-                tops.none { it == Float.MAX_VALUE } && tops == tops.sorted()
-            }.getOrDefault(defaultValue = false)
-        }
+            tops.none { it == Float.MAX_VALUE } && tops == tops.sorted()
+        }.getOrDefault(defaultValue = false)
+    }
 }
 
 private fun SemanticsNodeInteraction.top(): Float = fetchSemanticsNode().boundsInRoot.top

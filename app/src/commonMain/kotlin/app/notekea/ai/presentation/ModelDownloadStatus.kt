@@ -28,10 +28,7 @@ private const val PREVIEW_TOTAL = 1_000L
  * or failed; nothing when no model installs. A click opens Settings → AI model ([ModelDownloadIntent.OnOpen]).
  */
 @Composable
-fun ModelDownloadStatus(
-    state: ModelDownloadState,
-    onIntent: (ModelDownloadIntent) -> Unit
-) {
+fun ModelDownloadStatus(state: ModelDownloadState, onIntent: (ModelDownloadIntent) -> Unit) {
     val session = state.session ?: return
     val fraction = state.fraction
     val percent = ((fraction ?: 0f) * PERCENT).toInt()
@@ -68,10 +65,7 @@ fun ModelDownloadStatus(
 private fun ModelDownloadStatusPreview() {
     val downloading = InstallSession(
         size = ModelSize.MEDIUM,
-        progress = InstallProgress.Downloading(
-            doneBytes = PREVIEW_DONE,
-            totalBytes = PREVIEW_TOTAL
-        )
+        progress = InstallProgress.Downloading(doneBytes = PREVIEW_DONE, totalBytes = PREVIEW_TOTAL)
     )
 
     NotekeaPreviewThemes {
@@ -82,10 +76,7 @@ private fun ModelDownloadStatusPreview() {
                 downloading.copy(progress = InstallProgress.Verifying),
                 downloading.copy(progress = InstallProgress.Failed(error = ModelError.Network))
             ).forEach {
-                ModelDownloadStatus(
-                    state = ModelDownloadState(session = it),
-                    onIntent = {}
-                )
+                ModelDownloadStatus(state = ModelDownloadState(session = it), onIntent = {})
             }
         }
     }

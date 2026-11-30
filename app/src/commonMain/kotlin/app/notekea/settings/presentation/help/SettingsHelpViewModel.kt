@@ -37,10 +37,7 @@ class SettingsHelpViewModel(
         val history = current.exchanges
 
         // Named in the question, it is shown before the reply, even with no model to write one.
-        val asked = SettingsPlaces.named(
-            text = question,
-            topic = topic
-        )
+        val asked = SettingsPlaces.named(text = question, topic = topic)
 
         reduce {
             it.copy(
@@ -59,11 +56,7 @@ class SettingsHelpViewModel(
 
         answer = launchGuarded(onError = ::failed) {
             helper
-                .answer(
-                    question = question,
-                    topic = topic,
-                    history = history
-                )
+                .answer(question = question, topic = topic, history = history)
                 .collect { step -> show(step = step) }
 
             reduce { it.copy(isAnswering = false) }
@@ -82,28 +75,16 @@ class SettingsHelpViewModel(
     private fun written(text: String) {
         reduce {
             it.copy(
-                exchanges = it.exchanges.dropLast(n = 1) + it
-                    .exchanges
-                    .last()
-                    .copy(reply = text)
+                exchanges = it.exchanges.dropLast(n = 1) + it.exchanges.last().copy(reply = text)
             )
         }
     }
 
     // Not named in the question, the setting the reply names is shown once it is written.
     private fun shownByReply(topic: SettingsTopic) {
-        val last = state
-            .value
-            .exchanges
-            .lastOrNull() ?: return
-
-        val named = SettingsPlaces.named(
-            text = last.reply,
-            topic = topic
-        ) ?: return
-
+        val last = state.value.exchanges.lastOrNull() ?: return
+        val named = SettingsPlaces.named(text = last.reply, topic = topic) ?: return
         reduce { it.copy(exchanges = it.exchanges.dropLast(n = 1) + last.copy(place = named)) }
-
         spotlight(place = named)
     }
 

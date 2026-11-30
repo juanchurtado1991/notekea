@@ -19,31 +19,16 @@ import kotlin.test.assertEquals
  */
 class NamedApartTest {
     private val budgets = listOf(
-        titled(
-            path = "Lab/Budget.md",
-            title = "Lab consumables budget 2026-27"
-        ),
-        titled(
-            path = "Travel/Budget.md",
-            title = "Travel budget 2026-27"
-        )
+        titled(path = "Lab/Budget.md", title = "Lab consumables budget 2026-27"),
+        titled(path = "Travel/Budget.md", title = "Travel budget 2026-27")
     )
 
     private val team = listOf(
-        titled(
-            path = "Admin/Budget.md",
-            title = "Team budget 2026: conferences and tools"
-        ),
-        titled(
-            path = "Hiring/Budget.md",
-            title = "Hiring budget"
-        )
+        titled(path = "Admin/Budget.md", title = "Team budget 2026: conferences and tools"),
+        titled(path = "Hiring/Budget.md", title = "Hiring budget")
     )
 
-    private fun titled(
-        path: String,
-        title: String
-    ): NoteEntry = entry(
+    private fun titled(path: String, title: String): NoteEntry = entry(
         path = path,
         metadata = NoteMetadata.NONE.copy(title = title)
     )
@@ -79,14 +64,8 @@ class NamedApartTest {
         .substringBefore(delimiter = ".")
 
     // The path of the note NamedApart tells apart in [task], if one.
-    private fun toldOf(
-        task: String,
-        notes: List<NoteEntry>
-    ): String? = NamedApart
-        .of(
-            task = task,
-            notes = notes
-        )
+    private fun toldOf(task: String, notes: List<NoteEntry>): String? = NamedApart
+        .of(task = task, notes = notes)
         ?.file
         ?.path
         ?.value
@@ -126,27 +105,15 @@ class NamedApartTest {
     @Test
     fun `a short word of a title tells no note apart, only one of a folder`() {
         val notes = listOf(
-            titled(
-                path = "Old/Plan.md",
-                title = "Plan and the rest"
-            ),
-            titled(
-                path = "New/Plan.md",
-                title = "Plan"
-            )
+            titled(path = "Old/Plan.md", title = "Plan and the rest"),
+            titled(path = "New/Plan.md", title = "Plan")
         )
 
         assertEquals(
             expected = listOf("New/Plan.md", null),
             actual = listOf(
-                toldOf(
-                    task = "add a line to the new plan",
-                    notes = notes
-                ),
-                toldOf(
-                    task = "add this and that to the plan",
-                    notes = notes
-                )
+                toldOf(task = "add a line to the new plan", notes = notes),
+                toldOf(task = "add this and that to the plan", notes = notes)
             )
         )
     }

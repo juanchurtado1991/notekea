@@ -16,11 +16,7 @@ class PersonalNotesMemoryRunTest {
         vaults = listOf(VAULT),
         prepare = { vaults -> PerformanceVaults.writeLongNote(vault = File(vaults, VAULT)) }
     ) { app ->
-        openVault(
-            app = app,
-            name = VAULT,
-            shownNote = WELCOME
-        )
+        openVault(app = app, name = VAULT, shownNote = WELCOME)
 
         measureVault(
             app = app,

@@ -23,10 +23,7 @@ class SettingsPlacesShownTest {
             "serialFor(place = SettingsPlace.${it.name})" in sources
         }
 
-        assertEquals(
-            expected = emptyList(),
-            actual = missing
-        )
+        assertEquals(expected = emptyList(), actual = missing)
     }
 
     private companion object {

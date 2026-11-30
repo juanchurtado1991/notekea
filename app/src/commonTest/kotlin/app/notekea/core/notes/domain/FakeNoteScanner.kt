@@ -40,10 +40,7 @@ class FakeNoteScanner : NoteScanner {
         return Outcome.Failure(error = error)
     }
 
-    override suspend fun stat(
-        vaultPath: String,
-        path: RelativePath
-    ): NoteFile? = files[path]
+    override suspend fun stat(vaultPath: String, path: RelativePath): NoteFile? = files[path]
 
     override suspend fun statAttachment(
         vaultPath: String,

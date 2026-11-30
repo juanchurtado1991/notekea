@@ -9,15 +9,8 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
  * each group in rank order. [newTag] is the typed text as a tag to create, when it is a valid tag the vault lacks.
  */
 class TagSearch {
-    fun search(
-        tags: List<String>,
-        query: String,
-        limit: Int
-    ): List<String> {
-        val typed = query
-            .trim()
-            .removePrefix(prefix = MarkdownSyntax.TAG_MARK)
-            .lowercase()
+    fun search(tags: List<String>, query: String, limit: Int): List<String> {
+        val typed = query.trim().removePrefix(prefix = MarkdownSyntax.TAG_MARK).lowercase()
 
         if (typed.isEmpty()) return tags.take(n = limit)
 
@@ -28,26 +21,17 @@ class TagSearch {
     }
 
     /** [query] as a new tag (spaces become `-`), or null when it is empty, not a valid tag or already in `tags`. */
-    fun newTag(
-        tags: List<String>,
-        query: String
-    ): String? {
+    fun newTag(tags: List<String>, query: String): String? {
         val name = query
             .trim()
             .removePrefix(prefix = MarkdownSyntax.TAG_MARK)
-            .replace(
-                regex = StringPatterns.WHITESPACE,
-                replacement = StringPatterns.HYPHEN
-            )
+            .replace(regex = StringPatterns.WHITESPACE, replacement = StringPatterns.HYPHEN)
 
         val isValid = MarkdownSyntax.TAG_NAME.matches(input = name)
 
         return name.takeIf {
             isValid && tags.none {
-                it.equals(
-                    other = name,
-                    ignoreCase = true
-                )
+                it.equals(other = name, ignoreCase = true)
             }
         }
     }

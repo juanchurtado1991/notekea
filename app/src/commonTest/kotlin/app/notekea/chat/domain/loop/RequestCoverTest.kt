@@ -16,13 +16,7 @@ class RequestCoverTest {
         texts: Map<RelativePath, String>,
         alike: List<RelativePath> = listOf(plants)
     ): Pair<List<String>, Boolean>? = RequestCover
-        .of(
-            task = task,
-            line = line,
-            target = plants,
-            texts = texts,
-            alike = alike
-        )
+        .of(task = task, line = line, target = plants, texts = texts, alike = alike)
         ?.let { cover ->
             cover.entries.map { it.optionFor(target = plants) } to cover.isBetter
         }

@@ -17,31 +17,18 @@ class SqliteStepMemory : StepMemory {
 
     private val driver: SqlDriver by lazy {
         JdbcSqliteDriver(url = JdbcSqliteDriver.IN_MEMORY).also {
-            it.execute(
-                identifier = null,
-                sql = CREATE,
-                parameters = 0
-            )
+            it.execute(identifier = null, sql = CREATE, parameters = 0)
         }
     }
 
-    override suspend fun keep(
-        space: String,
-        entry: Int,
-        chunks: List<String>
-    ) = lock.withLock {
+    override suspend fun keep(space: String, entry: Int, chunks: List<String>) = lock.withLock {
         chunks.forEachIndexed { index, text ->
-            driver
-                .execute(
-                    identifier = null,
-                    sql = INSERT,
-                    parameters = 4
-                ) {
-                    bindString(0, space)
-                    bindLong(1, entry.toLong())
-                    bindLong(2, index.toLong())
-                    bindString(3, text)
-                }
+            driver.execute(identifier = null, sql = INSERT, parameters = 4) {
+                bindString(0, space)
+                bindLong(1, entry.toLong())
+                bindLong(2, index.toLong())
+                bindString(3, text)
+            }
         }
     }
 
@@ -84,13 +71,7 @@ class SqliteStepMemory : StepMemory {
     }
 
     override suspend fun forget(space: String) = lock.withLock {
-        driver
-            .execute(
-                identifier = null,
-                sql = DELETE,
-                parameters = 1
-            ) { bindString(0, space) }
-
+        driver.execute(identifier = null, sql = DELETE, parameters = 1) { bindString(0, space) }
         Unit
     }
 

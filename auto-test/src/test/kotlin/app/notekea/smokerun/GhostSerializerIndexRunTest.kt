@@ -11,20 +11,8 @@ class GhostSerializerIndexRunTest {
         name = RUN,
         vaults = listOf(VAULT)
     ) { app ->
-        openVault(
-            app = app,
-            name = VAULT,
-            shownNote = FIRST_MODULE,
-            timeoutMillis = OPEN_MILLIS
-        )
-
-        measureIndexing(
-            app = app,
-            run = RUN,
-            vault = VAULT,
-            notes = NOTES,
-            search = SEARCH
-        )
+        openVault(app = app, name = VAULT, shownNote = FIRST_MODULE, timeoutMillis = OPEN_MILLIS)
+        measureIndexing(app = app, run = RUN, vault = VAULT, notes = NOTES, search = SEARCH)
     }
 
     companion object {

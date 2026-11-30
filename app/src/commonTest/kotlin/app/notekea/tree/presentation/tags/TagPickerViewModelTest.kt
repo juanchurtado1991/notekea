@@ -29,13 +29,9 @@ class TagPickerViewModelTest : ViewModelTestBase() {
                 expected =
                 TAGS.take(n = 8) to
                     listOf("recipe" to false, "recipe/drinks" to false, "rec" to true),
-                actual = suggested to viewModel
-                    .state
-                    .value
-                    .rows
-                    .map {
-                        it.name to it.isNew
-                    }
+                actual = suggested to viewModel.state.value.rows.map {
+                    it.name to it.isNew
+                }
             )
         }
 
@@ -62,10 +58,7 @@ class TagPickerViewModelTest : ViewModelTestBase() {
             actual = effects
         )
 
-        assertEquals(
-            expected = TagPickerState(),
-            actual = viewModel.state.value
-        )
+        assertEquals(expected = TagPickerState(), actual = viewModel.state.value)
     }
 
     @Test
@@ -81,20 +74,11 @@ class TagPickerViewModelTest : ViewModelTestBase() {
 
         assertEquals(
             expected = false,
-            actual = viewModel
-                .state
-                .value
-                .rows
-                .single()
-                .isNew
+            actual = viewModel.state.value.rows.single().isNew
         )
     }
 
-    private fun names(): List<String> = viewModel
-        .state
-        .value
-        .rows
-        .map { it.name }
+    private fun names(): List<String> = viewModel.state.value.rows.map { it.name }
 
     companion object {
         private val TAGS = listOf(

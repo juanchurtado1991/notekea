@@ -48,11 +48,7 @@ fun OnboardingHost(
     )
 
     if (isOpen) {
-        OnboardingSteps(
-            state = state,
-            onIntent = viewModel::onIntent,
-            welcome = welcome
-        )
+        OnboardingSteps(state = state, onIntent = viewModel::onIntent, welcome = welcome)
     }
 }
 
@@ -91,19 +87,12 @@ private fun OnboardingSteps(
 
     if (state.isWaiting) return
 
-    val recommended = modelState.models.firstOrNull {
-        it.size == modelState.recommended
-    }
+    val recommended = modelState.models.firstOrNull { it.size == modelState.recommended }
 
     val hasModel = modelState.active != null
 
-    val aiChoice = recommended?.takeIf {
-        !hasModel
-    }?.let {
-        OnboardingAiChoice(
-            name = it.name,
-            size = formatBytes(bytes = it.downloadBytes)
-        )
+    val aiChoice = recommended?.takeIf { !hasModel }?.let {
+        OnboardingAiChoice(name = it.name, size = formatBytes(bytes = it.downloadBytes))
     }
 
     val actions = OnboardingActions(
@@ -112,35 +101,16 @@ private fun OnboardingSteps(
         onFinish = { onIntent(OnboardingIntent.OnFinish) },
         onOpenFolder = { welcome.onIntent(WelcomeIntent.OnOpenFolderClick) },
         onCreateVault = {
-            createVault(
-                welcome = welcome,
-                name = suggestedName,
-                onIntent = onIntent
-            )
+            createVault(welcome = welcome, name = suggestedName, onIntent = onIntent)
         },
         onSampleVault = { welcome.onIntent(WelcomeIntent.OnSampleVaultClick) },
-        onDownload = {
-            download(
-                models = models,
-                size = recommended?.size,
-                onIntent = onIntent
-            )
-        }
+        onDownload = { download(models = models, size = recommended?.size, onIntent = onIntent) }
     )
 
     NotekeaDialog(
         onDismiss = { onIntent(OnboardingIntent.OnFinish) },
-        modifier = Modifier.size(
-            width = SHEET_WIDTH_DP.dp,
-            height = SHEET_HEIGHT_DP.dp
-        )
-    ) {
-        OnboardingSheet(
-            step = state.step,
-            actions = actions,
-            aiChoice = aiChoice
-        )
-    }
+        modifier = Modifier.size(width = SHEET_WIDTH_DP.dp, height = SHEET_HEIGHT_DP.dp)
+    ) { OnboardingSheet(step = state.step, actions = actions, aiChoice = aiChoice) }
 }
 
 // The welcome screen's new vault form takes over until the vault opens, the sheet waiting behind it.
@@ -167,10 +137,6 @@ private fun download(
 @Composable
 private fun OnboardingHostPreview() {
     NotekeaPreviewThemes {
-        OnboardingSheet(
-            step = OnboardingStep.NOTES,
-            actions = OnboardingActions(),
-            aiChoice = null
-        )
+        OnboardingSheet(step = OnboardingStep.NOTES, actions = OnboardingActions(), aiChoice = null)
     }
 }

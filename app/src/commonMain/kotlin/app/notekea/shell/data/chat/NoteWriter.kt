@@ -50,18 +50,11 @@ internal class NoteWriter(
 
         val template = step.template ?: return created
 
-        applyTemplate(
-            vaultPath = vaultPath,
-            note = path,
-            template = template
-        )
+        applyTemplate(vaultPath = vaultPath, note = path, template = template)
 
         // Undo compares with the text the template made, or a note made from one stayed after Undo (A11).
         noteContentStore
-            .read(
-                vaultPath = vaultPath,
-                path = path
-            )
+            .read(vaultPath = vaultPath, path = path)
             ?.let { journal.madeTexts[path] = it }
 
         return created
@@ -69,11 +62,7 @@ internal class NoteWriter(
 
     suspend fun createDrafts(step: ActionStep): Outcome<Unit, ActionProblem> {
         step.content.forEach { draft ->
-            val created = create(
-                path = draft.path,
-                text = draft.text
-            )
-
+            val created = create(path = draft.path, text = draft.text)
             if (created is Outcome.Failure) return created
         }
 
@@ -84,26 +73,13 @@ internal class NoteWriter(
         // A folder named "../.." would be made outside the vault.
         val outside = ActionProblem.UnknownFolder(folder.value)
         if (!folder.isInside) return Outcome.Failure(error = outside)
-
-        val isNew = !noteFileOperations.exists(
-            vaultPath = vaultPath,
-            path = folder
-        )
-
-        noteFileOperations.createFolder(
-            vaultPath = vaultPath,
-            path = folder
-        )
-
+        val isNew = !noteFileOperations.exists(vaultPath = vaultPath, path = folder)
+        noteFileOperations.createFolder(vaultPath = vaultPath, path = folder)
         if (isNew) journal.createdFolders += folder
-
         return Outcome.Success(value = Unit)
     }
 
-    private suspend fun create(
-        path: RelativePath,
-        text: String
-    ): Outcome<Unit, ActionProblem> {
+    private suspend fun create(path: RelativePath, text: String): Outcome<Unit, ActionProblem> {
         if (!path.isInside) return Outcome.Failure(error = ActionProblem.UnknownFolder(path.value))
 
         path
@@ -111,18 +87,11 @@ internal class NoteWriter(
             ?.takeUnless { it.isRoot }
             ?.let { createFolder(folder = it) }
 
-        val isTaken = noteFileOperations.exists(
-            vaultPath = vaultPath,
-            path = path
-        )
+        val isTaken = noteFileOperations.exists(vaultPath = vaultPath, path = path)
 
         if (isTaken) return Outcome.Failure(error = ActionProblem.Exists(path = path))
 
-        val written = noteContentStore.write(
-            vaultPath = vaultPath,
-            path = path,
-            content = text
-        )
+        val written = noteContentStore.write(vaultPath = vaultPath, path = path, content = text)
 
         val unwritable = ActionProblem.UnknownFolder(path.value)
         if (written is Outcome.Failure) return Outcome.Failure(unwritable)
@@ -132,17 +101,10 @@ internal class NoteWriter(
 
         // Taken back only as it was written: a note the person changed since is theirs, and stays.
         journal.undoSteps += { vault ->
-            val now = noteContentStore.read(
-                vaultPath = vault,
-                path = path
-            )
+            val now = noteContentStore.read(vaultPath = vault, path = path)
 
             if (now == journal.madeTexts[path]) {
-                val trashed = trash.moveToTrash(
-                    vaultPath = vault,
-                    path = path
-                )
-
+                val trashed = trash.moveToTrash(vaultPath = vault, path = path)
                 if (trashed is Outcome.Failure) throw UndoFailed()
             }
         }
@@ -151,10 +113,7 @@ internal class NoteWriter(
     }
 
     /** Adds [text] as a paragraph at the end of each of [notes]. */
-    suspend fun append(
-        notes: List<RelativePath>,
-        text: String
-    ): Outcome<Unit, ActionProblem> {
+    suspend fun append(notes: List<RelativePath>, text: String): Outcome<Unit, ActionProblem> {
         if (notes.isEmpty()) return Outcome.Failure(error = ActionProblem.UnknownNote(name = ""))
 
         notes.forEach { path ->
@@ -163,10 +122,7 @@ internal class NoteWriter(
                 path = path
             ) ?: return Outcome.Failure(ActionProblem.UnknownNote(path.nameWithoutExtension))
 
-            val after = AppendedText.of(
-                before = before,
-                added = text
-            )
+            val after = AppendedText.of(before = before, added = text)
 
             rewrite(
                 rewrite = NoteRewrite(
@@ -194,10 +150,7 @@ internal class NoteWriter(
         val path = VaultGuide.MEMORY
         val line = step.text.orEmpty()
 
-        val before = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = path
-        )
+        val before = noteContentStore.read(vaultPath = vaultPath, path = path)
 
         val after = if (step.kind == ActionKind.FORGET) {
             MemoryEdit.forgotten(
@@ -214,10 +167,7 @@ internal class NoteWriter(
         }
 
         if (before == null) {
-            return create(
-                path = path,
-                text = after
-            )
+            return create(path = path, text = after)
         }
 
         if (after != before) {
@@ -239,10 +189,7 @@ internal class NoteWriter(
         val path = step.notes.firstOrNull()
 
         val text = path?.let {
-            noteContentStore.read(
-                vaultPath = vaultPath,
-                path = it
-            )
+            noteContentStore.read(vaultPath = vaultPath, path = it)
         } ?: return Outcome.Failure(ActionProblem.UnknownTask(step.text.orEmpty()))
 
         val done = finder.completeTask(
@@ -254,11 +201,12 @@ internal class NoteWriter(
         return when (done) {
             is Outcome.Success -> {
                 record(rewrite = done.value)
-
                 Outcome.Success(value = Unit)
             }
 
-            is Outcome.Failure -> Outcome.Failure(error = done.error)
+            is Outcome.Failure -> {
+                Outcome.Failure(error = done.error)
+            }
         }
     }
 
@@ -268,10 +216,7 @@ internal class NoteWriter(
         val unknown = Outcome.Failure(error = ActionProblem.UnknownLine(text = step.line.orEmpty()))
         val path = step.notes.firstOrNull() ?: return unknown
 
-        val before = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = path
-        ) ?: return unknown
+        val before = noteContentStore.read(vaultPath = vaultPath, path = path) ?: return unknown
 
         val after = LineEdit.changed(
             text = before,
@@ -280,12 +225,7 @@ internal class NoteWriter(
         ) ?: return unknown
 
         rewrite(
-            rewrite = NoteRewrite(
-                path = path,
-                original = before,
-                updated = after,
-                linkCount = 0
-            )
+            rewrite = NoteRewrite(path = path, original = before, updated = after, linkCount = 0)
         )
 
         return Outcome.Success(value = Unit)
@@ -311,11 +251,7 @@ internal class NoteWriter(
     }
 
     private suspend fun rewrite(rewrite: NoteRewrite) {
-        val result = applyLinkUpdates(
-            vaultPath = vaultPath,
-            rewrites = listOf(rewrite)
-        )
-
+        val result = applyLinkUpdates(vaultPath = vaultPath, rewrites = listOf(rewrite))
         if (rewrite.path in result.updated) record(rewrite = rewrite)
     }
 

@@ -96,12 +96,10 @@ class ClipSectionDialogTest : ViewModelTestBase() {
 
     private fun kotlinx.coroutines.test.TestScope.asked(): ClipViewModel {
         val viewModel = viewModel()
-
         viewModel.onIntent(intent = ClipIntent.OnOpen)
         viewModel.onIntent(intent = ClipIntent.OnUrlChange(url = URL))
         viewModel.onIntent(intent = ClipIntent.OnClip)
         advanceUntilIdle()
-
         return viewModel
     }
 
@@ -127,10 +125,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
             asked().onIntent(intent = ClipIntent.OnClipPage)
             advanceUntilIdle()
 
-            val alone = store
-                .texts
-                .keys
-                .map { it.value }
+            val alone = store.texts.keys.map { it.value }
 
             store.texts.clear()
             files.existing.clear()
@@ -148,10 +143,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
                 ),
                 actual = listOf(
                     alone,
-                    store
-                        .texts
-                        .keys
-                        .map { it.value }
+                    store.texts.keys.map { it.value }
                 )
             )
         }
@@ -211,10 +203,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         store.onRead = { error("The disk broke") }
 
         viewModel.onIntent(
-            intent = ClipIntent.OnUpdate(
-                path = WebSourcesFolder.PATH,
-                isShown = true
-            )
+            intent = ClipIntent.OnUpdate(path = WebSourcesFolder.PATH, isShown = true)
         )
 
         advanceUntilIdle()

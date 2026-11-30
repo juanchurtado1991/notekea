@@ -23,7 +23,6 @@ import app.notekea.tree.presentation.model.VaultTreeState
 /** The folder new entries go to: the selected folder, the folder of the selected note, or the top of the vault. */
 internal fun targetFolder(state: VaultTreeState): RelativePath {
     val selected = state.selectedPath ?: return RelativePath.ROOT
-
     return if (selected in state.tree.folders) selected else selected.parent ?: RelativePath.ROOT
 }
 
@@ -44,10 +43,7 @@ internal fun restorePreferences(
     isSidebarCollapsed = preferences.isSidebarCollapsed
 )
 
-internal fun reduceTreeLoaded(
-    state: VaultTreeState,
-    tree: VaultTree
-): VaultTreeState {
+internal fun reduceTreeLoaded(state: VaultTreeState, tree: VaultTree): VaultTreeState {
     // An entry being renamed is kept even when missing: a tree scanned just before it was created may arrive first.
     // A selected note is kept too: it may be open in the editor, which shows that it is gone and offers Restore or
     // Close, so its unsaved text is never dropped behind the user's back.
@@ -59,26 +55,15 @@ internal fun reduceTreeLoaded(
             it == state.renaming?.path
     }
 
-    return state.copy(
-        isLoading = false,
-        tree = tree,
-        selectedPath = selected,
-        loadError = null
-    )
+    return state.copy(isLoading = false, tree = tree, selectedPath = selected, loadError = null)
 }
 
 internal fun reduceLoadFailed(
     state: VaultTreeState,
     error: NotesError
-): VaultTreeState = state.copy(
-    isLoading = false,
-    loadError = error
-)
+): VaultTreeState = state.copy(isLoading = false, loadError = error)
 
-internal fun reduceToggleFolder(
-    state: VaultTreeState,
-    folder: RelativePath
-): VaultTreeState {
+internal fun reduceToggleFolder(state: VaultTreeState, folder: RelativePath): VaultTreeState {
     val isExpanded = folder in state.expandedFolders
 
     val expanded = if (isExpanded) {
@@ -98,39 +83,25 @@ internal fun reduceToggleFolder(
     )
 }
 
-internal fun reduceRowClick(
-    state: VaultTreeState,
-    path: RelativePath
-): VaultTreeState {
+internal fun reduceRowClick(state: VaultTreeState, path: RelativePath): VaultTreeState {
     val selected = state.copy(selectedPath = path)
 
     return if (path in state.tree.folders) {
-        reduceToggleFolder(
-            state = selected,
-            folder = path
-        )
+        reduceToggleFolder(state = selected, folder = path)
     } else {
         selected
     }
 }
 
-internal fun reduceSelectionMove(
-    state: VaultTreeState,
-    step: Int
-): VaultTreeState {
+internal fun reduceSelectionMove(state: VaultTreeState, step: Int): VaultTreeState {
     if (state.rows.isEmpty()) return state
 
-    val current = state.rows.indexOfFirst {
-        it.path == state.selectedPath
-    }
+    val current = state.rows.indexOfFirst { it.path == state.selectedPath }
 
     val next = if (current < 0) {
         0
     } else {
-        (current + step).coerceIn(
-            minimumValue = 0,
-            maximumValue = state.rows.lastIndex
-        )
+        (current + step).coerceIn(minimumValue = 0, maximumValue = state.rows.lastIndex)
     }
 
     return state.copy(selectedPath = state.rows[next].path)
@@ -146,35 +117,25 @@ internal fun reduceExpandSelected(state: VaultTreeState): VaultTreeState {
     val firstChild = state
         .rows
         .getOrNull(state.rows.indexOf(folder) + 1)
-        ?.takeIf {
-            it.depth > folder.depth
-        }
+        ?.takeIf { it.depth > folder.depth }
 
     return firstChild?.let { state.copy(selectedPath = it.path) } ?: state
 }
 
 internal fun reduceCollapseSelected(state: VaultTreeState): VaultTreeState {
-    val row = state.rows.firstOrNull {
-        it.path == state.selectedPath
-    } ?: return state
+    val row = state.rows.firstOrNull { it.path == state.selectedPath } ?: return state
 
     if (row is TreeRow.Folder && row.isExpanded) {
         return state.copy(expandedFolders = state.expandedFolders - row.path)
     }
 
-    val parent = row
-        .path
-        .parent
-        ?.takeUnless { it.isRoot } ?: return state
+    val parent = row.path.parent?.takeUnless { it.isRoot } ?: return state
 
     return state.copy(selectedPath = parent)
 }
 
 /** Shows [path] selected, with every folder above it expanded so it is visible. */
-internal fun reduceReveal(
-    state: VaultTreeState,
-    path: RelativePath
-): VaultTreeState {
+internal fun reduceReveal(state: VaultTreeState, path: RelativePath): VaultTreeState {
     val ancestors = generateSequence(seed = path.parent) {
         it.parent
     }.filterNot { it.isRoot }.toSet()
@@ -190,10 +151,7 @@ internal fun reduceRenameStart(
     path: RelativePath
 ): VaultTreeState = state.copy(
     selectedPath = path,
-    renaming = RenameDraft(
-        path = path,
-        text = path.nameWithoutExtension
-    ),
+    renaming = RenameDraft(path = path, text = path.nameWithoutExtension),
     actionError = null
 )
 
@@ -210,18 +168,10 @@ internal fun reduceRenameOutcome(
         val to = outcome.value
 
         state.copy(
-            tree = state.tree.renamed(
-                from = from,
-                to = to
-            ),
+            tree = state.tree.renamed(from = from, to = to),
             expandedFolders = state
                 .expandedFolders
-                .map {
-                    it.rebased(
-                        from = from,
-                        to = to
-                    )
-                }
+                .map { it.rebased(from = from, to = to) }
                 .toSet(),
             selectedPath = to,
             renaming = null
@@ -261,7 +211,9 @@ internal fun reduceFollowedLink(
     state: VaultTreeState,
     outcome: Outcome<FollowedLink, NotesError>
 ): VaultTreeState = when (outcome) {
-    is Outcome.Failure -> state.copy(actionError = outcome.error)
+    is Outcome.Failure -> {
+        state.copy(actionError = outcome.error)
+    }
 
     is Outcome.Success -> {
         val followed = outcome.value
@@ -287,10 +239,7 @@ internal fun reduceDeleted(
     outcome: Outcome<TrashLocation, NotesError>
 ): VaultTreeState = when (outcome) {
     is Outcome.Failure -> {
-        state.copy(
-            pendingDelete = null,
-            actionError = outcome.error
-        )
+        state.copy(pendingDelete = null, actionError = outcome.error)
     }
 
     is Outcome.Success -> {
@@ -304,10 +253,7 @@ internal fun reduceDeleted(
                 .expandedFolders
                 .filterNot { it.isWithin(folder = path) }
                 .toSet(),
-            selectedPath = neighborOf(
-                rows = state.rows,
-                path = path
-            ),
+            selectedPath = neighborOf(rows = state.rows, path = path),
             pendingDelete = null,
             notice = notice
         )
@@ -319,10 +265,7 @@ internal fun reduceLinksUpdated(
     result: LinkUpdateResult
 ): VaultTreeState = state.copy(
     notice = TreeNotice.LinksUpdated(
-        notes = result
-            .updated
-            .map { it.nameWithoutExtension }
-            .sorted(),
+        notes = result.updated.map { it.nameWithoutExtension }.sorted(),
         skippedCount = result.skipped.size
     )
 )
@@ -334,13 +277,8 @@ internal fun unsavedNotice(intent: VaultTreeIntent.OnUnsavedKept): TreeNotice =
     )
 
 /** The row a selection moves to when [path] goes away: the next one outside it, else the one before it. */
-private fun neighborOf(
-    rows: List<TreeRow>,
-    path: RelativePath
-): RelativePath? {
-    val index = rows.indexOfFirst {
-        it.path == path
-    }
+private fun neighborOf(rows: List<TreeRow>, path: RelativePath): RelativePath? {
+    val index = rows.indexOfFirst { it.path == path }
 
     if (index < 0) return null
 
@@ -353,10 +291,6 @@ private fun neighborOf(
 
 /** A note just created, shown at once; the watcher replaces it with the real file within moments. */
 private fun placeholderNote(path: RelativePath): NoteEntry = NoteEntry(
-    file = NoteFile(
-        path = path,
-        size = null,
-        modifiedAt = null
-    ),
+    file = NoteFile(path = path, size = null, modifiedAt = null),
     metadata = NoteMetadata.NONE
 )

@@ -63,42 +63,54 @@ internal class CellKeys(
         val previous = table.cell(
             row = cell.row,
             column = cell.column - 1
-        ) ?: table
-            .rows
-            .getOrNull(index = cell.row - 1)
-            ?.last()
+        ) ?: table.rows.getOrNull(index = cell.row - 1)?.last()
 
         val next = table.cell(
             row = cell.row,
             column = cell.column + 1
-        ) ?: table
-            .rows
-            .getOrNull(index = cell.row + 1)
-            ?.first()
+        ) ?: table.rows.getOrNull(index = cell.row + 1)?.first()
 
         return when (event.key) {
-            Key.Tab -> if (isPlain) {
-                go(to = next) || edit(action = TableAction.NEXT_ROW)
-            } else {
-                go(to = previous ?: cell)
+            Key.Tab -> {
+                if (isPlain) {
+                    go(to = next) || edit(action = TableAction.NEXT_ROW)
+                } else {
+                    go(to = previous ?: cell)
+                }
             }
 
-            Key.Enter, Key.NumPadEnter -> go(to = below) || edit(action = TableAction.ROW_BELOW)
+            Key.Enter, Key.NumPadEnter -> {
+                go(to = below) || edit(action = TableAction.ROW_BELOW)
+            }
 
-            Key.DirectionUp -> isPlain && (go(to = above) || leaveUp(table = table))
+            Key.DirectionUp -> {
+                isPlain && (go(to = above) || leaveUp(table = table))
+            }
 
-            Key.DirectionDown -> isPlain && (go(to = below) || leaveDown(table = table))
+            Key.DirectionDown -> {
+                isPlain && (go(to = below) || leaveDown(table = table))
+            }
 
-            Key.DirectionLeft -> isAtStart && (go(to = previous) || leaveUp(table = table))
+            Key.DirectionLeft -> {
+                isAtStart && (go(to = previous) || leaveUp(table = table))
+            }
 
-            Key.DirectionRight -> isAtEnd && (go(offset = next?.start) || leaveDown(table = table))
+            Key.DirectionRight -> {
+                isAtEnd && (go(offset = next?.start) || leaveDown(table = table))
+            }
 
             // At the cell's edges they would delete its pipe.
-            Key.Backspace -> isAtCellStart
+            Key.Backspace -> {
+                isAtCellStart
+            }
 
-            Key.Delete -> isAtCellEnd
+            Key.Delete -> {
+                isAtCellEnd
+            }
 
-            else -> false
+            else -> {
+                false
+            }
         }
     }
 
@@ -107,24 +119,19 @@ internal class CellKeys(
     /** Whether the cursor went to [offset]: not when there is none. */
     private fun go(offset: Int?): Boolean {
         if (offset == null) return false
-
         page.buffer.edit { selection = TextRange(index = offset) }
-
         return true
     }
 
     private fun edit(action: TableAction): Boolean {
         onIntent(EditorIntent.OnTableEdit(action = action))
-
         return true
     }
 
     /** Out of the table to the line over it, if the note has one. */
     private fun leaveUp(table: TableText): Boolean {
         go(
-            offset = (table.start - 1).takeIf {
-                it >= 0
-            }
+            offset = (table.start - 1).takeIf { it >= 0 }
         )
 
         return true
@@ -132,10 +139,7 @@ internal class CellKeys(
 
     /** Out of the table to the text under it; a table that ends the note gets a line to write on. */
     private fun leaveDown(table: TableText): Boolean {
-        val nextBlock = (page.items.shown.max + 1).takeIf {
-            it <= page.buffer.text.length
-        }
-
+        val nextBlock = (page.items.shown.max + 1).takeIf { it <= page.buffer.text.length }
         return go(offset = table.afterStart ?: nextBlock) || edit(action = TableAction.AFTER)
     }
 }

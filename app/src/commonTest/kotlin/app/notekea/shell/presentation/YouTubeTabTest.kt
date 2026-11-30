@@ -21,10 +21,7 @@ class YouTubeTabTest : WorkspaceViewModelTestBase() {
 
             listOf("dQw4w9WgXcQ" to "Arepas", "9bZkp7q19f0" to "Empanadas").forEach { (id, title) ->
                 viewModel.onIntent(
-                    intent = WorkspaceIntent.OnYouTubePlay(
-                        id = id,
-                        title = title
-                    )
+                    intent = WorkspaceIntent.OnYouTubePlay(id = id, title = title)
                 )
             }
 
@@ -36,17 +33,10 @@ class YouTubeTabTest : WorkspaceViewModelTestBase() {
                     listOf(AREPAS, Workspace.YOUTUBE),
                     Workspace.YOUTUBE,
                     TabKind.YOUTUBE,
-                    PlayedVideo(
-                        id = "9bZkp7q19f0",
-                        title = "Empanadas"
-                    )
+                    PlayedVideo(id = "9bZkp7q19f0", title = "Empanadas")
                 ),
                 actual = listOf(
-                    state
-                        .workspace
-                        .panes
-                        .single()
-                        .tabs,
+                    state.workspace.panes.single().tabs,
                     state.workspace.activePath,
                     state.kindOf(path = Workspace.YOUTUBE),
                     state.video
@@ -65,13 +55,7 @@ class YouTubeTabTest : WorkspaceViewModelTestBase() {
 
             assertEquals(
                 expected = listOf(AREPAS),
-                actual = viewModel
-                    .state
-                    .value
-                    .workspace
-                    .panes
-                    .single()
-                    .tabs
+                actual = viewModel.state.value.workspace.panes.single().tabs
             )
         }
 }

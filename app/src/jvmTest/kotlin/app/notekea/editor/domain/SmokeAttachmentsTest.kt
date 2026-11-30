@@ -55,10 +55,7 @@ class SmokeAttachmentsTest {
             ),
             actual = embeds.map {
                 Triple(
-                    resolver.resolve(
-                        embed = it,
-                        note = note
-                    )?.value,
+                    resolver.resolve(embed = it, note = note)?.value,
                     it.width,
                     it.isOwnLine
                 )

@@ -8,10 +8,7 @@ import app.notekea.core.notes.domain.RelativePath
  * already is, and a folder into itself.
  */
 object TreeDrop {
-    fun folderFor(
-        dragged: RelativePath,
-        over: TreeRow?
-    ): RelativePath? {
+    fun folderFor(dragged: RelativePath, over: TreeRow?): RelativePath? {
         val folder = when (over) {
             null -> RelativePath.ROOT
             is TreeRow.Folder -> over.path

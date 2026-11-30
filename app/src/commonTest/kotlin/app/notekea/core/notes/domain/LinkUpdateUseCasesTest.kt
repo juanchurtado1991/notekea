@@ -83,10 +83,7 @@ class LinkUpdateUseCasesTest {
             to = path(RENAMED)
         )
 
-        assertEquals(
-            expected = emptyList(),
-            actual = rewrites
-        )
+        assertEquals(expected = emptyList(), actual = rewrites)
     }
 
     @Test
@@ -187,10 +184,7 @@ class LinkUpdateUseCasesTest {
         store.texts[path("B.md")] = "[[Arepas]] edited meanwhile"
         store.refused += path("C.md")
 
-        val result = applyLinkUpdates(
-            vaultPath = VAULT,
-            rewrites = rewrites
-        )
+        val result = applyLinkUpdates(vaultPath = VAULT, rewrites = rewrites)
 
         assertEquals(
             expected = LinkUpdateResult(

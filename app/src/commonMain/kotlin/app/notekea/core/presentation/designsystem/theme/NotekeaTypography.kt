@@ -37,14 +37,8 @@ private const val UI_SUBTITLE_SIZE_SP = 15
 @Composable
 fun notekeaCodeTextStyle(): TextStyle = TextStyle(
     fontFamily = FontFamily(
-        Font(
-            resource = Res.font.jetbrains_mono_regular,
-            weight = FontWeight.Normal
-        ),
-        Font(
-            resource = Res.font.jetbrains_mono_bold,
-            weight = FontWeight.Bold
-        )
+        Font(resource = Res.font.jetbrains_mono_regular, weight = FontWeight.Normal),
+        Font(resource = Res.font.jetbrains_mono_bold, weight = FontWeight.Bold)
     ),
     fontSize = CODE_SIZE_SP.sp
 )
@@ -52,22 +46,10 @@ fun notekeaCodeTextStyle(): TextStyle = TextStyle(
 @Composable
 fun notekeaTypography(): Typography {
     val inter = FontFamily(
-        Font(
-            resource = Res.font.inter_regular,
-            weight = FontWeight.Normal
-        ),
-        Font(
-            resource = Res.font.inter_medium,
-            weight = FontWeight.Medium
-        ),
-        Font(
-            resource = Res.font.inter_semibold,
-            weight = FontWeight.SemiBold
-        ),
-        Font(
-            resource = Res.font.inter_bold,
-            weight = FontWeight.Bold
-        )
+        Font(resource = Res.font.inter_regular, weight = FontWeight.Normal),
+        Font(resource = Res.font.inter_medium, weight = FontWeight.Medium),
+        Font(resource = Res.font.inter_semibold, weight = FontWeight.SemiBold),
+        Font(resource = Res.font.inter_bold, weight = FontWeight.Bold)
     )
 
     val base = Typography()
@@ -102,8 +84,4 @@ private fun TextStyle.withInter(
     inter: FontFamily,
     weight: FontWeight,
     sizeSp: Int
-): TextStyle = copy(
-    fontFamily = inter,
-    fontWeight = weight,
-    fontSize = sizeSp.sp
-)
+): TextStyle = copy(fontFamily = inter, fontWeight = weight, fontSize = sizeSp.sp)

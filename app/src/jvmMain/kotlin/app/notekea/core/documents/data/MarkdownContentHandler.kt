@@ -87,46 +87,44 @@ internal class MarkdownContentHandler(
         }
     }
 
-    override fun endElement(
-        uri: String?,
-        localName: String?,
-        qName: String?
-    ) {
+    override fun endElement(uri: String?, localName: String?, qName: String?) {
         val name = (localName ?: qName).orEmpty().lowercase()
 
         when {
-            name == HEAD -> isInHead = false
+            name == HEAD -> {
+                isInHead = false
+            }
 
             name.length == 2 &&
                 name[0] == 'h' &&
-                name[1].isDigit() -> endHeading()
+                name[1].isDigit() -> {
+                endHeading()
+            }
 
-            name == CELL || name == HEAD_CELL ->
+            name == CELL || name == HEAD_CELL -> {
                 row += line
                     .toString()
                     .trim()
-                    .replace(
-                        oldValue = "|",
-                        newValue = "\\|"
-                    )
+                    .replace(oldValue = "|", newValue = "\\|")
                     .also { line.clear() }
+            }
 
-            name == ROW -> endRow()
+            name == ROW -> {
+                endRow()
+            }
 
             name == LIST_ITEM -> {
                 flush()
                 isListItem = false
             }
 
-            name in BLOCKS -> flush()
+            name in BLOCKS -> {
+                flush()
+            }
         }
     }
 
-    override fun characters(
-        ch: CharArray,
-        start: Int,
-        length: Int
-    ) {
+    override fun characters(ch: CharArray, start: Int, length: Int) {
         if (isInHead) return
         val piece = String(ch, start, length).replace(WHITESPACE, " ")
         val isSpaceAgain = piece.isBlank() && (line.isEmpty() || line.endsWith(' '))
@@ -142,11 +140,7 @@ internal class MarkdownContentHandler(
 
     private fun start(level: Int) {
         flush()
-
-        heading = level.coerceIn(
-            minimumValue = 1,
-            maximumValue = MAX_HEADING
-        )
+        heading = level.coerceIn(minimumValue = 1, maximumValue = MAX_HEADING)
     }
 
     private fun endHeading() {
@@ -155,11 +149,7 @@ internal class MarkdownContentHandler(
 
         if (isSheetTitle) {
             isSheetTitle = false
-
-            part(
-                kind = DocumentPartKind.SHEET,
-                title = title
-            )
+            part(kind = DocumentPartKind.SHEET, title = title)
         } else if (title.isNotEmpty()) {
             // A document's own headings sit under the page or slide headings.
             val level = if (parts.isEmpty()) heading else heading + 2
@@ -195,10 +185,7 @@ internal class MarkdownContentHandler(
     }
 
     /** Starts a new page, slide or sheet: the last one ends here. */
-    private fun part(
-        kind: DocumentPartKind,
-        title: String? = null
-    ) {
+    private fun part(kind: DocumentPartKind, title: String? = null) {
         flush()
         closeLastPart()
 
@@ -241,7 +228,6 @@ internal class MarkdownContentHandler(
         val isAfterTable = rowsInTable > 0 && !text.endsWith("\n\n")
         if (isAfterTable) text.append('\n')
         rowsInTable = 0
-
         paragraph(value = if (isListItem) "- $value" else value)
     }
 

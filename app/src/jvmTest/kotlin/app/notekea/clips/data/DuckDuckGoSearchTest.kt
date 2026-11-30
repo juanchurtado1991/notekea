@@ -34,10 +34,7 @@ class DuckDuckGoSearchTest {
                 asked += url
 
                 Outcome.Success(
-                    value = FetchedPage(
-                        url = url,
-                        html = page
-                    )
+                    value = FetchedPage(url = url, html = page)
                 )
             }
 
@@ -55,10 +52,7 @@ class DuckDuckGoSearchTest {
                     listOf("https://html.duckduckgo.com/html/?q=tomato+watering&kl=co-es")
                 ),
                 actual = listOf(
-                    search.search(
-                        query = "tomato watering",
-                        country = "CO"
-                    ),
+                    search.search(query = "tomato watering", country = "CO"),
                     asked
                 )
             )
@@ -70,10 +64,7 @@ class DuckDuckGoSearchTest {
 
         val empty = DuckDuckGoSearch { url ->
             Outcome.Success(
-                value = FetchedPage(
-                    url = url,
-                    html = "<p>no</p>"
-                )
+                value = FetchedPage(url = url, html = "<p>no</p>")
             )
         }
 
@@ -83,14 +74,8 @@ class DuckDuckGoSearchTest {
                 Outcome.Failure(error = WebSearchProblem.NOTHING_FOUND)
             ),
             actual = listOf(
-                refused.search(
-                    query = "x",
-                    country = null
-                ),
-                empty.search(
-                    query = "x",
-                    country = null
-                )
+                refused.search(query = "x", country = null),
+                empty.search(query = "x", country = null)
             )
         )
     }
@@ -110,17 +95,11 @@ class DuckDuckGoSearchTest {
             val outcomes = listOf(challenge, none).map { html ->
                 val search = DuckDuckGoSearch { url ->
                     Outcome.Success(
-                        value = FetchedPage(
-                            url = url,
-                            html = html
-                        )
+                        value = FetchedPage(url = url, html = html)
                     )
                 }
 
-                search.search(
-                    query = "x",
-                    country = null
-                )
+                search.search(query = "x", country = null)
             }
 
             assertEquals(

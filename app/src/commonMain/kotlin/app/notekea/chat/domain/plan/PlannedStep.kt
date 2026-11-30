@@ -15,9 +15,7 @@ data class PlannedStep(
 
     /** The fields [kind] needs that the model left empty. */
     val missing: Set<ActionField>
-        get() = kind
-            .needs
-            .filterTo(destination = mutableSetOf()) {
-                get(field = it) == null
-            }
+        get() = kind.needs.filterTo(destination = mutableSetOf()) {
+            get(field = it) == null
+        }
 }

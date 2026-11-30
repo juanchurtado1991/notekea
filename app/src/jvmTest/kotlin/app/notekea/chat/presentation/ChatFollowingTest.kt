@@ -23,10 +23,7 @@ class ChatFollowingTest {
     @Test
     fun `the end of an answer far longer than the panel is in view as it is written`() =
         runComposeUiTest {
-            val entry = ChatPreviewData.writing.copy(
-                step = ChatStep.WRITING,
-                sources = emptyList()
-            )
+            val entry = ChatPreviewData.writing.copy(step = ChatStep.WRITING, sources = emptyList())
 
             var answer by mutableStateOf(value = "Start")
 
@@ -52,10 +49,7 @@ class ChatFollowingTest {
             answer += "\n\nThe last words."
             waitForIdle()
 
-            onNodeWithText(
-                text = "The last words.",
-                substring = true
-            ).assertIsDisplayed()
+            onNodeWithText(text = "The last words.", substring = true).assertIsDisplayed()
         }
 
     private companion object {

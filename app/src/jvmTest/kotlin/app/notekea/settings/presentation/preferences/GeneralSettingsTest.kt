@@ -20,11 +20,7 @@ class GeneralSettingsTest {
     fun `Welcome explains itself instead of repeating the last vault's hint`() = runComposeUiTest {
         setContent {
             NotekeaTheme(darkTheme = false) {
-                GeneralSettings(
-                    preferences = AppPreferences(),
-                    onIntent = {},
-                    spotlight = null
-                )
+                GeneralSettings(preferences = AppPreferences(), onIntent = {}, spotlight = null)
             }
         }
 
@@ -32,10 +28,7 @@ class GeneralSettingsTest {
             expected = listOf(1, 1),
             actual = listOf(
                 onAllNodesWithText(text = LAST_VAULT_HINT).fetchSemanticsNodes().size,
-                onAllNodesWithText(
-                    text = WELCOME_HINT,
-                    substring = true
-                ).fetchSemanticsNodes().size
+                onAllNodesWithText(text = WELCOME_HINT, substring = true).fetchSemanticsNodes().size
             )
         )
     }
@@ -128,11 +121,7 @@ class GeneralSettingsTest {
         setContent {
             NotekeaTheme(darkTheme = false) {
                 CompositionLocalProvider(LocalWindowWebSources provides WindowWebSources()) {
-                    GeneralSettings(
-                        preferences = AppPreferences(),
-                        onIntent = {},
-                        spotlight = null
-                    )
+                    GeneralSettings(preferences = AppPreferences(), onIntent = {}, spotlight = null)
                 }
             }
         }

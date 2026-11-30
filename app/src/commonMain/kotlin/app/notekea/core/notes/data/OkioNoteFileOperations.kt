@@ -25,15 +25,8 @@ class OkioNoteFileOperations(
         vaultPath: String,
         path: RelativePath
     ): Outcome<Unit, NotesError> = withContext(context = dispatchers.io) {
-        createIfFree(
-            vaultPath = vaultPath,
-            path = path
-        ) {
-            fileSystem
-                .write(
-                    file = it,
-                    mustCreate = true
-                ) {}
+        createIfFree(vaultPath = vaultPath, path = path) {
+            fileSystem.write(file = it, mustCreate = true) {}
         }
     }
 
@@ -41,10 +34,7 @@ class OkioNoteFileOperations(
         vaultPath: String,
         path: RelativePath
     ) = withContext(context = dispatchers.io) {
-        val file = resolve(
-            vaultPath = vaultPath,
-            path = path
-        )
+        val file = resolve(vaultPath = vaultPath, path = path)
 
         try {
             if (fileSystem.metadataOrNull(path = file)?.size == 0L) fileSystem.delete(path = file)
@@ -57,14 +47,8 @@ class OkioNoteFileOperations(
         vaultPath: String,
         path: RelativePath
     ): Outcome<Unit, NotesError> = withContext(context = dispatchers.io) {
-        createIfFree(
-            vaultPath = vaultPath,
-            path = path
-        ) {
-            fileSystem.createDirectory(
-                dir = it,
-                mustCreate = true
-            )
+        createIfFree(vaultPath = vaultPath, path = path) {
+            fileSystem.createDirectory(dir = it, mustCreate = true)
         }
     }
 
@@ -73,10 +57,7 @@ class OkioNoteFileOperations(
         path: RelativePath
     ): Boolean = withContext(context = dispatchers.io) {
         existsOnDisk(
-            file = resolve(
-                vaultPath = vaultPath,
-                path = path
-            )
+            file = resolve(vaultPath = vaultPath, path = path)
         )
     }
 
@@ -85,50 +66,36 @@ class OkioNoteFileOperations(
         from: RelativePath,
         to: RelativePath
     ): Outcome<Unit, NotesError> = withContext(context = dispatchers.io) {
-        val source = resolve(
-            vaultPath = vaultPath,
-            path = from
-        )
+        val source = resolve(vaultPath = vaultPath, path = from)
 
-        val target = resolve(
-            vaultPath = vaultPath,
-            path = to
-        )
+        val target = resolve(vaultPath = vaultPath, path = to)
 
-        val isCaseOnlyRename = from.value.equals(
-            other = to.value,
-            ignoreCase = true
-        )
+        val isCaseOnlyRename = from.value.equals(other = to.value, ignoreCase = true)
 
-        val isInVault = isInVault(
-            vaultPath = vaultPath,
-            file = target
-        )
+        val isInVault = isInVault(vaultPath = vaultPath, file = target)
 
         when {
-            !isInVault -> Outcome.Failure(error = NotesError.InvalidName)
+            !isInVault -> {
+                Outcome.Failure(error = NotesError.InvalidName)
+            }
 
-            !existsOnDisk(file = source) -> Outcome.Failure(
-                error = NotesError.EntryMissing(path = from.value)
-            )
+            !existsOnDisk(file = source) -> {
+                Outcome.Failure(
+                    error = NotesError.EntryMissing(path = from.value)
+                )
+            }
 
             existsOnDisk(file = target) && (!isCaseOnlyRename || isListed(file = target)) -> {
                 Outcome.Failure(error = NotesError.NameTaken(name = to.name))
             }
 
-            else -> attempt(path = from) {
-                fileSystem.atomicMove(
-                    source = source,
-                    target = target
-                )
+            else -> {
+                attempt(path = from) { fileSystem.atomicMove(source = source, target = target) }
             }
         }
     }
 
-    private fun attempt(
-        path: RelativePath,
-        change: () -> Unit
-    ): Outcome<Unit, NotesError> = try {
+    private fun attempt(path: RelativePath, change: () -> Unit): Outcome<Unit, NotesError> = try {
         change()
         Outcome.Success(value = Unit)
     } catch (_: IOException) {
@@ -140,10 +107,7 @@ class OkioNoteFileOperations(
         path: RelativePath,
         create: (Path) -> Unit
     ): Outcome<Unit, NotesError> {
-        val target = resolve(
-            vaultPath = vaultPath,
-            path = path
-        )
+        val target = resolve(vaultPath = vaultPath, path = path)
 
         val parent = path.parent ?: RelativePath.ROOT
 
@@ -167,10 +131,7 @@ class OkioNoteFileOperations(
     }
 
     /** Whether [file], once its `..` are followed (Okio takes `\\` for a separator too), is inside the vault. */
-    private fun isInVault(
-        vaultPath: String,
-        file: Path
-    ): Boolean {
+    private fun isInVault(vaultPath: String, file: Path): Boolean {
         val vault = vaultPath.toPath(normalize = true)
         val normalized = file.normalized()
 
@@ -186,9 +147,7 @@ class OkioNoteFileOperations(
         .parent
         ?.let { fileSystem.listOrNull(dir = it) }
         .orEmpty()
-        .any {
-            it.name == file.name
-        }
+        .any { it.name == file.name }
 
     private fun existsOnDisk(file: Path): Boolean = metadataOrNull(file = file) != null
 

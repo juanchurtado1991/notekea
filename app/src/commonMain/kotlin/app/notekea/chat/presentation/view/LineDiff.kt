@@ -10,18 +10,13 @@ internal object LineDiff {
         val new: IntRange
     )
 
-    fun of(
-        old: String,
-        new: String
-    ): Change {
+    fun of(old: String, new: String): Change {
         val oldWords = wordsOf(text = old)
         val newWords = wordsOf(text = new)
 
         val start = oldWords
             .zip(newWords)
-            .takeWhile { (a, b) ->
-                a.value == b.value
-            }
+            .takeWhile { (a, b) -> a.value == b.value }
             .size
 
         val most = minOf(oldWords.size, newWords.size) - start
@@ -30,24 +25,12 @@ internal object LineDiff {
             .asReversed()
             .zip(newWords.asReversed())
             .take(n = most)
-            .takeWhile { (a, b) ->
-                a.value == b.value
-            }
+            .takeWhile { (a, b) -> a.value == b.value }
             .size
 
         return Change(
-            old = rangeOf(
-                text = old,
-                words = oldWords,
-                start = start,
-                end = end
-            ),
-            new = rangeOf(
-                text = new,
-                words = newWords,
-                start = start,
-                end = end
-            )
+            old = rangeOf(text = old, words = oldWords, start = start, end = end),
+            new = rangeOf(text = new, words = newWords, start = start, end = end)
         )
     }
 
@@ -56,30 +39,16 @@ internal object LineDiff {
     private fun wordsOf(text: String): List<MatchResult> = WORD.findAll(input = text).toList()
 
     // The characters from the first changed word's start to the last one's end; empty where none changed.
-    private fun rangeOf(
-        text: String,
-        words: List<MatchResult>,
-        start: Int,
-        end: Int
-    ): IntRange {
+    private fun rangeOf(text: String, words: List<MatchResult>, start: Int, end: Int): IntRange {
         val changed = words.subList(
             fromIndex = start,
             toIndex = words.size - end
         )
 
-        val at = words
-            .getOrNull(index = start)
-            ?.range
-            ?.first ?: text.length
+        val at = words.getOrNull(index = start)?.range?.first ?: text.length
 
         if (changed.isEmpty()) return at until at
 
-        return changed
-            .first()
-            .range
-            .first..changed
-            .last()
-            .range
-            .last
+        return changed.first().range.first..changed.last().range.last
     }
 }

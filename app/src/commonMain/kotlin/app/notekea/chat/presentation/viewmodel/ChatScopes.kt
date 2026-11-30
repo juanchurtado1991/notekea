@@ -28,15 +28,16 @@ internal fun notesOf(
     val note = activeNote ?: return null
 
     return when (scope) {
-        ChatScope.VAULT -> null
+        ChatScope.VAULT -> {
+            null
+        }
 
-        ChatScope.NOTE -> setOf(note)
+        ChatScope.NOTE -> {
+            setOf(note)
+        }
 
         ChatScope.FOLDER -> {
-            val prefix = note
-                .parent
-                ?.value
-                .orEmpty() + "/"
+            val prefix = note.parent?.value.orEmpty() + "/"
 
             notes
                 .map { it.file.path }

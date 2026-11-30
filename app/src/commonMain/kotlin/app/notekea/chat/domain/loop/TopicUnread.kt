@@ -9,10 +9,7 @@ import app.notekea.chat.domain.tool.work.AnswerTool
  * back once, the model told to read them first.
  */
 internal object TopicUnread {
-    fun heldOf(
-        call: ToolCall,
-        state: TurnState
-    ): String? {
+    fun heldOf(call: ToolCall, state: TurnState): String? {
         if (call.name != AnswerTool.NAME) return null
 
         val related = state.turn.reads.related

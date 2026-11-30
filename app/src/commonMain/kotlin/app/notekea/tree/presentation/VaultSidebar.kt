@@ -103,10 +103,7 @@ internal fun VaultSidebar(
                 )
             )
 
-            SidebarMessages(
-                state = state,
-                onIntent = onIntent
-            )
+            SidebarMessages(state = state, onIntent = onIntent)
 
             BookmarksSection(
                 state = state,
@@ -123,11 +120,7 @@ internal fun VaultSidebar(
             )
 
             Box(modifier = Modifier.weight(weight = 1f).fillMaxWidth()) {
-                SidebarBody(
-                    state = state,
-                    onIntent = onIntent,
-                    untitledNote = untitledNote
-                )
+                SidebarBody(state = state, onIntent = onIntent, untitledNote = untitledNote)
             }
         }
     }
@@ -170,18 +163,12 @@ private fun SidebarBody(
             }
         )
 
-        else -> TreeList(
-            state = state,
-            onIntent = onIntent
-        )
+        else -> TreeList(state = state, onIntent = onIntent)
     }
 }
 
 @Composable
-private fun SidebarMessages(
-    state: VaultTreeState,
-    onIntent: (VaultTreeIntent) -> Unit
-) {
+private fun SidebarMessages(state: VaultTreeState, onIntent: (VaultTreeIntent) -> Unit) {
     val actionError = state.actionError
 
     val messageModifier = Modifier.padding(
@@ -192,10 +179,7 @@ private fun SidebarMessages(
 
     if (actionError != null || state.hasUnexpectedError) {
         val actionMessage = actionError?.let {
-            notesErrorMessage(
-                error = it,
-                platformConventions = state.platformConventions
-            )
+            notesErrorMessage(error = it, platformConventions = state.platformConventions)
         }
 
         ErrorBanner(
@@ -212,10 +196,7 @@ private fun SidebarMessages(
             onIntent(VaultTreeIntent.OnNoticeDismiss)
         }
 
-        Row(
-            modifier = messageModifier,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(modifier = messageModifier, verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = noticeText(notice = notice),
                 modifier = Modifier.weight(weight = 1f),
@@ -247,30 +228,32 @@ private fun namedNotes(notes: List<String>): String {
 
 @Composable
 private fun noticeText(notice: TreeNotice): String = when (notice) {
-    is TreeNotice.LinksUpdated -> listOfNotNull(
-        pluralStringResource(
-            Res.plurals.tree_links_updated,
-            notice.notes.size,
-            notice.notes.size,
-            namedNotes(notes = notice.notes)
-        ),
-        notice
-            .skippedCount
-            .takeIf {
-                it > 0
-            }
-            ?.let { pluralStringResource(Res.plurals.tree_links_skipped, it, it) }
-    ).joinToString(separator = NOTICE_SEPARATOR)
-
-    is TreeNotice.MovedToVaultTrash -> stringResource(
-        Res.string.tree_moved_to_vault_trash,
-        notice.name
-    )
-
-    is TreeNotice.UnsavedKept -> notice.copy?.let {
-        stringResource(Res.string.tree_unsaved_kept, notice.note, it)
+    is TreeNotice.LinksUpdated -> {
+        listOfNotNull(
+            pluralStringResource(
+                Res.plurals.tree_links_updated,
+                notice.notes.size,
+                notice.notes.size,
+                namedNotes(notes = notice.notes)
+            ),
+            notice
+                .skippedCount
+                .takeIf { it > 0 }
+                ?.let { pluralStringResource(Res.plurals.tree_links_skipped, it, it) }
+        ).joinToString(separator = NOTICE_SEPARATOR)
     }
-        ?: stringResource(Res.string.tree_unsaved_in_memory, notice.note)
+
+    is TreeNotice.MovedToVaultTrash -> {
+        stringResource(
+            Res.string.tree_moved_to_vault_trash,
+            notice.name
+        )
+    }
+
+    is TreeNotice.UnsavedKept -> {
+        notice.copy?.let { stringResource(Res.string.tree_unsaved_kept, notice.note, it) }
+            ?: stringResource(Res.string.tree_unsaved_in_memory, notice.note)
+    }
 }
 
 @Composable
@@ -279,10 +262,7 @@ private fun SkeletonTree() {
 
     Column(modifier = Modifier.semantics { contentDescription = loading }) {
         SKELETON_ROWS.forEach { (depth, fraction) ->
-            NotekeaSkeletonRow(
-                widthFraction = fraction,
-                depth = depth
-            )
+            NotekeaSkeletonRow(widthFraction = fraction, depth = depth)
         }
     }
 }
@@ -294,13 +274,7 @@ private fun SidebarPreviewFrame(state: VaultTreeState) {
             modifier = Modifier.width(
                 width = state.sidebarWidthDp.dp
             ).height(height = PREVIEW_HEIGHT_DP.dp)
-        ) {
-            VaultSidebar(
-                state = state,
-                vaultName = TreePreviewData.VAULT_NAME,
-                onIntent = {}
-            )
-        }
+        ) { VaultSidebar(state = state, vaultName = TreePreviewData.VAULT_NAME, onIntent = {}) }
     }
 }
 

@@ -11,29 +11,16 @@ object LineEdit {
     private val INDENT = Regex(pattern = "^\\s*")
 
     /** The marks [line] is written after, its indent first; empty when it has none. */
-    fun marksOf(line: String): String = MARKS
-        .find(input = line)
-        ?.value
-        .orEmpty()
+    fun marksOf(line: String): String = MARKS.find(input = line)?.value.orEmpty()
 
     /** [line]'s text without the marks it is written after. */
-    fun textOf(line: String): String = line
-        .removePrefix(prefix = marksOf(line = line))
-        .trim()
+    fun textOf(line: String): String = line.removePrefix(prefix = marksOf(line = line)).trim()
 
     /** [new] as written in place of [old]: after [old]'s marks when it has none of its own, else at [old]'s indent. */
-    fun written(
-        old: String,
-        new: String
-    ): String {
+    fun written(old: String, new: String): String {
         val trimmed = new.trim()
         val isBare = marksOf(line = trimmed).isBlank()
-
-        val indent = INDENT
-            .find(input = old)
-            ?.value
-            .orEmpty()
-
+        val indent = INDENT.find(input = old)?.value.orEmpty()
         return if (isBare) marksOf(line = old) + trimmed else indent + trimmed
     }
 
@@ -41,11 +28,7 @@ object LineEdit {
      * [text] with the line [old] means ([LineMatch], the frontmatter left out) written as [new]; null when no line,
      * or several alike, read like [old]. Each other line, and how the note ends its lines, stays as it was.
      */
-    fun changed(
-        text: String,
-        old: String,
-        new: String
-    ): String? {
+    fun changed(text: String, old: String, new: String): String? {
         val lines = text.split('\n')
         val start = bodyStartOf(lines = lines)
 
@@ -59,19 +42,11 @@ object LineEdit {
         val at = start + match.at
         val ending = if (lines[at].endsWith(suffix = "\r")) "\r" else ""
 
-        val line = written(
-            old = match.line,
-            new = new
-        ) + ending
+        val line = written(old = match.line, new = new) + ending
 
         return lines
             .toMutableList()
-            .apply {
-                set(
-                    index = at,
-                    element = line
-                )
-            }
+            .apply { set(index = at, element = line) }
             .joinToString(separator = "\n")
     }
 

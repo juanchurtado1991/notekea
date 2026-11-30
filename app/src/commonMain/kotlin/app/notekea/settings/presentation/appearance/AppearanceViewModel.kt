@@ -22,16 +22,20 @@ class AppearanceViewModel(
 
     override fun handleIntent(intent: AppearanceIntent) {
         when (intent) {
-            is AppearanceIntent.OnThemeChoose -> save { it.copy(theme = intent.theme) }
-
-            is AppearanceIntent.OnModeChoose -> save { it.copy(mode = intent.mode) }
-
-            AppearanceIntent.OnReduceMotionToggle -> save {
-                it.copy(reduceMotion = !it.reduceMotion)
+            is AppearanceIntent.OnThemeChoose -> {
+                save { it.copy(theme = intent.theme) }
             }
 
-            AppearanceIntent.OnSystemAccentToggle -> save {
-                it.copy(usesSystemAccent = !it.usesSystemAccent)
+            is AppearanceIntent.OnModeChoose -> {
+                save { it.copy(mode = intent.mode) }
+            }
+
+            AppearanceIntent.OnReduceMotionToggle -> {
+                save { it.copy(reduceMotion = !it.reduceMotion) }
+            }
+
+            AppearanceIntent.OnSystemAccentToggle -> {
+                save { it.copy(usesSystemAccent = !it.usesSystemAccent) }
             }
         }
     }
@@ -39,12 +43,7 @@ class AppearanceViewModel(
     private fun save(change: (Appearance) -> Appearance) {
         val appearance = change(state.value.appearance)
 
-        reduce {
-            it.copy(
-                appearance = appearance,
-                hasSaveFailed = false
-            )
-        }
+        reduce { it.copy(appearance = appearance, hasSaveFailed = false) }
 
         launchGuarded(onError = ::logUnexpectedError) {
             appearanceStore.save(appearance = appearance)

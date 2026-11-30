@@ -22,11 +22,7 @@ private const val PREVIEW_CONTENT = "What the section holds"
  * sliding open or shut with a fade when it changes, so the eye follows what moved.
  */
 @Composable
-fun NotekeaFold(
-    isOpen: Boolean,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
+fun NotekeaFold(isOpen: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val fade = motionTween<Float>(durationMillis = NotekeaDimensions.MOTION_SHORT_MILLIS)
     val fold = motionTween<IntSize>(durationMillis = NotekeaDimensions.MOTION_SHORT_MILLIS)
 

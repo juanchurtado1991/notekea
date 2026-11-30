@@ -7,10 +7,7 @@ class LocateVaultUseCase(
     private val openVault: OpenVaultUseCase,
     private val removeRecentVault: RemoveRecentVaultUseCase
 ) {
-    suspend operator fun invoke(
-        missingPath: String,
-        newPath: String
-    ): Outcome<Vault, VaultError> {
+    suspend operator fun invoke(missingPath: String, newPath: String): Outcome<Vault, VaultError> {
         val opened = openVault(path = newPath)
 
         if (opened is Outcome.Success && newPath != missingPath) {

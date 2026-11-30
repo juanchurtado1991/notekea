@@ -30,14 +30,8 @@ fun FrameWindowScope.FollowWindowBounds(
         val minimum = WindowSizes.MINIMUM
 
         window.minimumSize = Dimension(
-            minimum
-                .width
-                .value
-                .roundToInt(),
-            minimum
-                .height
-                .value
-                .roundToInt()
+            minimum.width.value.roundToInt(),
+            minimum.height.value.roundToInt()
         )
     }
 
@@ -61,31 +55,23 @@ fun windowBoundsIntent(
     size: DpSize,
     position: WindowPosition
 ): WindowBoundsIntent? = when (placement) {
-    WindowPlacement.Maximized -> WindowBoundsIntent.OnMaximized
+    WindowPlacement.Maximized -> {
+        WindowBoundsIntent.OnMaximized
+    }
 
-    WindowPlacement.Fullscreen -> null
+    WindowPlacement.Fullscreen -> {
+        null
+    }
 
-    WindowPlacement.Floating -> WindowBoundsIntent.OnFloating(
-        bounds = WindowBounds(
-            widthDp = size
-                .width
-                .value
-                .roundToInt(),
-            heightDp = size
-                .height
-                .value
-                .roundToInt(),
-            xDp = position
-                .x
-                .value
-                .takeIf { position.isSpecified }
-                ?.roundToInt(),
-            yDp = position
-                .y
-                .value
-                .takeIf { position.isSpecified }
-                ?.roundToInt(),
-            isMaximized = false
+    WindowPlacement.Floating -> {
+        WindowBoundsIntent.OnFloating(
+            bounds = WindowBounds(
+                widthDp = size.width.value.roundToInt(),
+                heightDp = size.height.value.roundToInt(),
+                xDp = position.x.value.takeIf { position.isSpecified }?.roundToInt(),
+                yDp = position.y.value.takeIf { position.isSpecified }?.roundToInt(),
+                isMaximized = false
+            )
         )
-    )
+    }
 }

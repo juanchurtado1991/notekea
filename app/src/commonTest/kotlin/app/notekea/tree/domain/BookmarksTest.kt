@@ -22,14 +22,8 @@ class BookmarksTest {
             actual = listOf(
                 bookmarks.toggled(path = path("Ideas.md")),
                 bookmarks.toggled(path = path("Recipes")),
-                bookmarks.moved(
-                    from = 3,
-                    to = 0
-                ),
-                bookmarks.moved(
-                    from = 1,
-                    to = 9
-                )
+                bookmarks.moved(from = 3, to = 0),
+                bookmarks.moved(from = 1, to = 9)
             ).map { it.paths.map(RelativePath::value) }
         )
     }
@@ -43,15 +37,9 @@ class BookmarksTest {
                 listOf("Home.md", "Recipes", "Recipes/Arepas.md", "plate.png")
             ),
             actual = listOf(
-                bookmarks.renamed(
-                    from = path("Recipes"),
-                    to = path("Cooking")
-                ),
+                bookmarks.renamed(from = path("Recipes"), to = path("Cooking")),
                 bookmarks.deleted(path = path("Recipes")),
-                bookmarks.renamed(
-                    from = path("Welcome.md"),
-                    to = path("Home.md")
-                )
+                bookmarks.renamed(from = path("Welcome.md"), to = path("Home.md"))
             ).map { it.paths.map(RelativePath::value) }
         )
     }

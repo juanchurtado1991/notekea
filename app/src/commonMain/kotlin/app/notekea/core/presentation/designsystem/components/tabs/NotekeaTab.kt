@@ -47,10 +47,7 @@ fun NotekeaTab(
         ) {
             Text(
                 text = text,
-                modifier = Modifier.weight(
-                    weight = 1f,
-                    fill = false
-                ),
+                modifier = Modifier.weight(weight = 1f, fill = false),
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -78,11 +75,7 @@ fun NotekeaTab(
 private fun NotekeaTabPreview() {
     NotekeaPreviewThemes {
         NotekeaTabRow(selectedTabIndex = 0) {
-            NotekeaTab(
-                text = PREVIEW_RELATED,
-                selected = true,
-                onClick = {}
-            )
+            NotekeaTab(text = PREVIEW_RELATED, selected = true, onClick = {})
 
             NotekeaTab(
                 text = PREVIEW_BACKLINKS,

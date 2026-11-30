@@ -11,20 +11,11 @@ import kotlin.test.assertEquals
 class FlattenTreeUseCaseTest {
     private val flattenTree = FlattenTreeUseCase(naturalNameComparator = NaturalNameComparator())
     private val tree = listOf(
-        entry(
-            path = "Welcome.md",
-            modifiedOffsetMillis = 30L
-        ),
+        entry(path = "Welcome.md", modifiedOffsetMillis = 30L),
         entry(path = "Projects/Garden/Tomato plan.md"),
         entry(path = "Projects/Roadmap.md"),
-        entry(
-            path = "Journal/2026-10-10.md",
-            modifiedOffsetMillis = 10L
-        ),
-        entry(
-            path = "Journal/2026-10-9.md",
-            modifiedOffsetMillis = 20L
-        )
+        entry(path = "Journal/2026-10-10.md", modifiedOffsetMillis = 10L),
+        entry(path = "Journal/2026-10-9.md", modifiedOffsetMillis = 20L)
     )
         .fold(initial = VaultTree.EMPTY) { tree, note -> tree.withNote(note = note) }
         .withFolder(path = RelativePath(value = "Empty"))
@@ -33,25 +24,10 @@ class FlattenTreeUseCaseTest {
     fun `collapsed folders show their recursive note count and hide their content`() {
         assertEquals(
             expected = listOf(
-                folder(
-                    path = "Empty",
-                    depth = 0,
-                    count = 0
-                ),
-                folder(
-                    path = "Journal",
-                    depth = 0,
-                    count = 2
-                ),
-                folder(
-                    path = "Projects",
-                    depth = 0,
-                    count = 2
-                ),
-                note(
-                    path = "Welcome.md",
-                    depth = 0
-                )
+                folder(path = "Empty", depth = 0, count = 0),
+                folder(path = "Journal", depth = 0, count = 2),
+                folder(path = "Projects", depth = 0, count = 2),
+                note(path = "Welcome.md", depth = 0)
             ),
             actual = flattenTree(
                 tree = tree,
@@ -68,40 +44,13 @@ class FlattenTreeUseCaseTest {
 
         assertEquals(
             expected = listOf(
-                folder(
-                    path = "Empty",
-                    depth = 0,
-                    count = 0
-                ),
-                folder(
-                    path = "Journal",
-                    depth = 0,
-                    count = 2
-                ),
-                folder(
-                    path = "Projects",
-                    depth = 0,
-                    count = 2,
-                    isExpanded = true
-                ),
-                folder(
-                    path = "Projects/Garden",
-                    depth = 1,
-                    count = 1,
-                    isExpanded = true
-                ),
-                note(
-                    path = "Projects/Garden/Tomato plan.md",
-                    depth = 2
-                ),
-                note(
-                    path = "Projects/Roadmap.md",
-                    depth = 1
-                ),
-                note(
-                    path = "Welcome.md",
-                    depth = 0
-                )
+                folder(path = "Empty", depth = 0, count = 0),
+                folder(path = "Journal", depth = 0, count = 2),
+                folder(path = "Projects", depth = 0, count = 2, isExpanded = true),
+                folder(path = "Projects/Garden", depth = 1, count = 1, isExpanded = true),
+                note(path = "Projects/Garden/Tomato plan.md", depth = 2),
+                note(path = "Projects/Roadmap.md", depth = 1),
+                note(path = "Welcome.md", depth = 0)
             ),
             actual = flattenTree(
                 tree = tree,
@@ -119,10 +68,7 @@ class FlattenTreeUseCaseTest {
             sort = TreeSort.NAME
         )
 
-        assertEquals(
-            expected = 4,
-            actual = rows.size
-        )
+        assertEquals(expected = 4, actual = rows.size)
     }
 
     @Test
@@ -130,17 +76,8 @@ class FlattenTreeUseCaseTest {
         val expanded = setOf(RelativePath(value = "Journal"))
 
         val journalNotes = { sort: TreeSort ->
-            flattenTree(
-                tree = tree,
-                expandedFolders = expanded,
-                sort = sort
-            )
-                .filter {
-                    it
-                        .path
-                        .value
-                        .startsWith(prefix = "Journal/")
-                }
+            flattenTree(tree = tree, expandedFolders = expanded, sort = sort)
+                .filter { it.path.value.startsWith(prefix = "Journal/") }
                 .map { it.path.value }
         }
 
@@ -188,22 +125,13 @@ class FlattenTreeUseCaseTest {
     fun `other files are listed with the notes by name or date, with their extension, and counted`() {
         val photos = VaultTree.EMPTY
             .withNote(
-                note = entry(
-                    path = "Recipes/Arepas.md",
-                    modifiedOffsetMillis = 10L
-                )
+                note = entry(path = "Recipes/Arepas.md", modifiedOffsetMillis = 10L)
             )
             .withAttachment(
-                file = NoteFixtures.file(
-                    path = "Recipes/Zucchini.png",
-                    modifiedOffsetMillis = 30L
-                )
+                file = NoteFixtures.file(path = "Recipes/Zucchini.png", modifiedOffsetMillis = 30L)
             )
             .withAttachment(
-                file = NoteFixtures.file(
-                    path = "Recipes/Banana.pdf",
-                    modifiedOffsetMillis = 20L
-                )
+                file = NoteFixtures.file(path = "Recipes/Banana.pdf", modifiedOffsetMillis = 20L)
             )
 
         val rows = { sort: TreeSort ->
@@ -216,16 +144,8 @@ class FlattenTreeUseCaseTest {
 
         assertEquals(
             expected = listOf(
-                folder(
-                    path = "Recipes",
-                    depth = 0,
-                    count = 3,
-                    isExpanded = true
-                ),
-                note(
-                    path = "Recipes/Arepas.md",
-                    depth = 1
-                ),
+                folder(path = "Recipes", depth = 0, count = 3, isExpanded = true),
+                note(path = "Recipes/Arepas.md", depth = 1),
                 TreeRow.File(
                     path = RelativePath(value = "Recipes/Banana.pdf"),
                     depth = 1,
@@ -266,11 +186,7 @@ class FlattenTreeUseCaseTest {
     private fun note(
         path: String,
         depth: Int
-    ): TreeRow = TreeRow.Note(
-        path = RelativePath(value = path),
-        depth = depth,
-        modifiedAt = null
-    )
+    ): TreeRow = TreeRow.Note(path = RelativePath(value = path), depth = depth, modifiedAt = null)
 
     private fun withoutDates(row: TreeRow): TreeRow = when (row) {
         is TreeRow.Note -> row.copy(modifiedAt = null)

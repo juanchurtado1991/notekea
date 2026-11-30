@@ -32,14 +32,9 @@ class BaseViewModelTest {
     @Test
     fun `cancellation is not reported as an error`() = runTest(context = testDispatcher) {
         val viewModel = CounterViewModel()
-
         viewModel.onIntent(intent = CounterIntent.Cancel)
         advanceUntilIdle()
-
-        assertEquals(
-            expected = null,
-            actual = viewModel.state.value.error
-        )
+        assertEquals(expected = null, actual = viewModel.state.value.error)
     }
 
     @Test
@@ -51,11 +46,7 @@ class BaseViewModelTest {
         viewModel.onIntent(intent = CounterIntent.Notify)
 
         viewModel.effects.test {
-            assertEquals(
-                expected = CounterEffect.Notified,
-                actual = awaitItem()
-            )
-
+            assertEquals(expected = CounterEffect.Notified, actual = awaitItem())
             expectNoEvents()
         }
     }
@@ -63,11 +54,7 @@ class BaseViewModelTest {
     @Test
     fun `initial state is exposed before any intent`() {
         val viewModel = CounterViewModel()
-
-        assertEquals(
-            expected = CounterState(count = INITIAL_COUNT),
-            actual = viewModel.state.value
-        )
+        assertEquals(expected = CounterState(count = INITIAL_COUNT), actual = viewModel.state.value)
     }
 
     @Test
@@ -88,14 +75,9 @@ class BaseViewModelTest {
         context = testDispatcher
     ) {
         val viewModel = CounterViewModel()
-
         viewModel.onIntent(intent = CounterIntent.Fail)
         advanceUntilIdle()
-
-        assertEquals(
-            expected = FAILURE_MESSAGE,
-            actual = viewModel.state.value.error
-        )
+        assertEquals(expected = FAILURE_MESSAGE, actual = viewModel.state.value.error)
     }
 
     private data class CounterState(
@@ -122,17 +104,23 @@ class BaseViewModelTest {
     ) {
         override fun handleIntent(intent: CounterIntent) {
             when (intent) {
-                CounterIntent.Cancel -> launchGuarded(onError = ::showError) {
-                    throw CancellationException(FAILURE_MESSAGE)
+                CounterIntent.Cancel -> {
+                    launchGuarded(onError = ::showError) {
+                        throw CancellationException(FAILURE_MESSAGE)
+                    }
                 }
 
-                CounterIntent.Fail -> launchGuarded(onError = ::showError) {
-                    error(FAILURE_MESSAGE)
+                CounterIntent.Fail -> {
+                    launchGuarded(onError = ::showError) { error(FAILURE_MESSAGE) }
                 }
 
-                CounterIntent.Increment -> reduce { it.copy(count = it.count + 1) }
+                CounterIntent.Increment -> {
+                    reduce { it.copy(count = it.count + 1) }
+                }
 
-                CounterIntent.Notify -> emit(effect = CounterEffect.Notified)
+                CounterIntent.Notify -> {
+                    emit(effect = CounterEffect.Notified)
+                }
             }
         }
 

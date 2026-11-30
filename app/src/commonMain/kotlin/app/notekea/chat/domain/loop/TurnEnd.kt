@@ -29,11 +29,7 @@ internal class TurnEnd(
         state: TurnState,
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
-        val isEmpty = state
-            .turn
-            .work
-            .changes
-            .isEmpty()
+        val isEmpty = state.turn.work.changes.isEmpty()
 
         val isRefused = isEmpty && state.refused.isNotEmpty()
 
@@ -47,69 +43,46 @@ internal class TurnEnd(
                 CLAIMED.containsMatchIn(input = answer)
 
         return when (tool.name) {
-            AskUserTool.NAME -> AgentStep.Asked(
-                question = call.text(name = AskUserTool.QUESTION),
-                options = AskUserTool
-                    .optionsOf(call = call)
-                    .map {
-                        optionOf(
-                            option = it,
-                            state = state
-                        )
-                    },
-                remembering = state.frame?.rememberingOf(task = state.task)
-            )
-
-            ProposeTool.NAME -> if (isEmpty) {
-                unchanged(
-                    state = state,
-                    report = report
-                )
-            } else {
-                reviewed(
-                    call = call,
-                    state = state,
-                    report = report
+            AskUserTool.NAME -> {
+                AgentStep.Asked(
+                    question = call.text(name = AskUserTool.QUESTION),
+                    options = AskUserTool
+                        .optionsOf(call = call)
+                        .map { optionOf(option = it, state = state) },
+                    remembering = state.frame?.rememberingOf(task = state.task)
                 )
             }
 
-            else -> if (isClaimed) {
-                unchanged(
-                    state = state,
-                    report = report
-                )
-            } else {
-                answered(
-                    state = state,
-                    summary = answer,
-                    report = report
-                )
+            ProposeTool.NAME -> {
+                if (isEmpty) {
+                    unchanged(state = state, report = report)
+                } else {
+                    reviewed(call = call, state = state, report = report)
+                }
+            }
+
+            else -> {
+                if (isClaimed) {
+                    unchanged(state = state, report = report)
+                } else {
+                    answered(state = state, summary = answer, report = report)
+                }
             }
         }
     }
 
     // An option that names a note shown to choose, as it was shown: the model copies the paths alone, and
     // Personal/Mantenimiento told no one it is the van's (the 12B's blind pool, seed 10, 2026-11-28).
-    private fun optionOf(
-        option: String,
-        state: TurnState
-    ): String {
+    private fun optionOf(option: String, state: TurnState): String {
         val path = state.turn.noteNamed(name = option) ?: return option
-
-        return state.labels[path] ?: state
-            .frame
-            ?.labels
-            ?.get(path) ?: option
+        return state.labels[path] ?: state.frame?.labels?.get(path) ?: option
     }
 
     /**
      * The end of a turn whose next call could not be read, or whose steps ran out: the changes it added on the card,
      * an answer from what it found, the model's failure when it found nothing because the model failed, or stopped.
      */
-    suspend fun unread(
-        state: TurnState,
-        report: suspend (AgentStep) -> Unit
-    ): AgentStep {
+    suspend fun unread(state: TurnState, report: suspend (AgentStep) -> Unit): AgentStep {
         val hasLooked = state.found.any { AgentFinalAnswer.isResult(entry = it) }
         val failure = state.failures.lastOrNull()
 
@@ -142,10 +115,7 @@ internal class TurnEnd(
 
         return AgentStep.Finished(
             summary = text,
-            tables = TurnSources.tablesOf(
-                answer = text,
-                tables = state.turn.tables
-            ),
+            tables = TurnSources.tablesOf(answer = text, tables = state.turn.tables),
             sources = TurnSources.of(
                 answer = text,
                 passages = state.turn.passages,
@@ -160,27 +130,15 @@ internal class TurnEnd(
         state: TurnState,
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
-        val isCut = review.review(
-            state = state,
-            found = fittedOf(state = state)
-        )
-
+        val isCut = review.review(state = state, found = fittedOf(state = state))
         val summary = if (isCut) "" else call.text(name = ProposeTool.SUMMARY)
-
-        return proposed(
-            state = state,
-            summary = summary,
-            report = report
-        )
+        return proposed(state = state, summary = summary, report = report)
     }
 
     // The turn's kind changes notes: its change tools are offered.
-    private fun isChanging(state: TurnState): Boolean = state
-        .tools
-        .tools
-        .any {
-            it.effect == ToolEffect.PROPOSES
-        }
+    private fun isChanging(state: TurnState): Boolean = state.tools.tools.any {
+        it.effect == ToolEffect.PROPOSES
+    }
 
     /** What the answer is written from: what was found, as far as the context goes. */
     suspend fun fittedOf(state: TurnState): List<String> = state
@@ -198,10 +156,7 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
         val grounded = GroundedSteps.of(
-            proposal = AgentProposal(
-                summary = summary,
-                steps = state.turn.work.changes
-            ),
+            proposal = AgentProposal(summary = summary, steps = state.turn.work.changes),
             read = state.turn.reads.read
         )
 

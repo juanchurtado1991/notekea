@@ -41,11 +41,7 @@ class MemoryNoteTest {
                     text = "In Spanish, short",
                     origin = null
                 ),
-                MemoryLine(
-                    section = MemorySection.OTHER,
-                    text = "Tea at five",
-                    origin = null
-                )
+                MemoryLine(section = MemorySection.OTHER, text = "Tea at five", origin = null)
             ),
             actual = MemoryNote.linesOf(text = note)
         )
@@ -74,16 +70,10 @@ class MemoryNoteTest {
         assertEquals(
             expected = listOf(
                 listOf(
-                    MemoryLine.Named(
-                        said = "Laura",
-                        note = "Laura Castro"
-                    )
+                    MemoryLine.Named(said = "Laura", note = "Laura Castro")
                 ),
                 listOf(
-                    MemoryLine.Named(
-                        said = "el presu",
-                        note = "Budget 2027 (work)"
-                    )
+                    MemoryLine.Named(said = "el presu", note = "Budget 2027 (work)")
                 ),
                 emptyList(),
                 emptyList()

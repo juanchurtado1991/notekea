@@ -40,10 +40,7 @@ class CreateTemplatesFolderUseCase(
 
         val example = folder.child(name = exampleName + RelativePath.MARKDOWN_EXTENSION)
 
-        val hasExample = noteFileOperations.exists(
-            vaultPath = vaultPath,
-            path = example
-        )
+        val hasExample = noteFileOperations.exists(vaultPath = vaultPath, path = example)
 
         if (hasExample) return Outcome.Success(value = example)
 

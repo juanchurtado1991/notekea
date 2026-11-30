@@ -18,14 +18,8 @@ class BuildNoteGraphUseCase(
     private val linkFinder: LinkFinder,
     private val dispatchers: AppDispatchers
 ) {
-    suspend operator fun invoke(
-        vaultPath: String,
-        notes: Collection<NoteEntry>
-    ): NoteGraph {
-        val texts = noteTextCache.textsOf(
-            vaultPath = vaultPath,
-            notes = notes
-        )
+    suspend operator fun invoke(vaultPath: String, notes: Collection<NoteEntry>): NoteGraph {
+        val texts = noteTextCache.textsOf(vaultPath = vaultPath, notes = notes)
 
         return withContext(context = dispatchers.default) {
             val paths = notes.map { it.file.path }
@@ -36,16 +30,10 @@ class BuildNoteGraphUseCase(
                 ensureActive()
 
                 linkFinder.find(markdown = text.body).forEach { link ->
-                    val target = resolver.closest(
-                        link = link,
-                        source = source
-                    )
+                    val target = resolver.closest(link = link, source = source)
 
                     if (target != null && target != source) {
-                        edges += GraphEdge.between(
-                            one = source,
-                            other = target
-                        )
+                        edges += GraphEdge.between(one = source, other = target)
                     }
                 }
             }

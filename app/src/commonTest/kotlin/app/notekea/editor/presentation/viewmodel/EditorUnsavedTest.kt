@@ -25,10 +25,7 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
 
             assertEquals(
                 expected = "---\ntags: [recipe]\n---\nTyped here" to
-                    EditorEffect.UnsavedKept(
-                        note = AREPAS,
-                        copy = COPY
-                    ),
+                    EditorEffect.UnsavedKept(note = AREPAS, copy = COPY),
                 actual =
                 store.texts[COPY] to effects.filterIsInstance<EditorEffect.UnsavedKept>().single()
             )
@@ -67,10 +64,7 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
             open(path = AREPAS)
 
             assertEquals(
-                expected = "Typed here" to EditorEffect.UnsavedKept(
-                    note = AREPAS,
-                    copy = null
-                ),
+                expected = "Typed here" to EditorEffect.UnsavedKept(note = AREPAS, copy = null),
                 actual = viewModel
                     .buffer
                     .text
@@ -93,10 +87,7 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
 
             assertEquals(
                 expected = "Typed here",
-                actual = viewModel
-                    .buffer
-                    .text
-                    .toString()
+                actual = viewModel.buffer.text.toString()
             )
         }
 
@@ -119,10 +110,7 @@ class EditorUnsavedTest : EditorViewModelTestBase() {
                 expected = Triple(true, "Typed here", "From another app\n"),
                 actual = Triple(
                     viewModel.state.value.hasConflict,
-                    viewModel
-                        .buffer
-                        .text
-                        .toString(),
+                    viewModel.buffer.text.toString(),
                     store.texts[AREPAS]
                 )
             )

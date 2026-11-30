@@ -17,15 +17,9 @@ import app.notekea.tree.presentation.filepreview.FilePreview
  * its app and its folder.
  */
 @Composable
-internal fun FileTab(
-    path: RelativePath,
-    context: PaneContext
-) {
+internal fun FileTab(path: RelativePath, context: PaneContext) {
     if (DocumentFormat.of(path = path) != null) {
-        return DocumentTab(
-            path = path,
-            context = context
-        )
+        return DocumentTab(path = path, context = context)
     }
 
     val state = context.state
@@ -35,16 +29,8 @@ internal fun FileTab(
 
     val details = @Composable {
         FileDetails(
-            preview = context
-                .workspaceState
-                .previews[path]
-                ?.takeIf {
-                    it.file == file
-                }
-                ?: FilePreview(
-                    file = file,
-                    kind = kind
-                ),
+            preview = context.workspaceState.previews[path]?.takeIf { it.file == file }
+                ?: FilePreview(file = file, kind = kind),
             platformConventions = state.platformConventions,
             onIntent = context.viewModels.tree::onIntent
         )
@@ -64,10 +50,7 @@ internal fun FileTab(
 private fun FileTabPreview() {
     NotekeaPreviewThemes {
         DocumentViewerContent(
-            state = DocumentViewerState(
-                name = "Report.pdf",
-                format = DocumentFormat.PDF
-            ),
+            state = DocumentViewerState(name = "Report.pdf", format = DocumentFormat.PDF),
             onIntent = {}
         )
     }

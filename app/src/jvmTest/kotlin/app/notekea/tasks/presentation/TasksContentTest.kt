@@ -47,12 +47,7 @@ class TasksContentTest {
         var state by mutableStateOf(value = TasksPreviewData.state)
 
         setContent {
-            NotekeaTheme(darkTheme = false) {
-                TasksContent(
-                    state = state,
-                    onIntent = {}
-                )
-            }
+            NotekeaTheme(darkTheme = false) { TasksContent(state = state, onIntent = {}) }
         }
 
         onNodeWithText(text = "1 open of 2 tasks").assertExists()

@@ -11,12 +11,7 @@ class MemoryCheckTest {
     private fun problemOf(
         line: String,
         said: String
-    ) = MemoryCheck.problemOf(
-        line = line,
-        said = said,
-        notes = notes,
-        folders = folders
-    )
+    ) = MemoryCheck.problemOf(line = line, said = said, notes = notes, folders = folders)
 
     @Test
     fun `a line in the person's words, naming notes and folders the vault has, is proposed`() {

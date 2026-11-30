@@ -42,10 +42,7 @@ class BookmarksOnDiskTest {
                 .map { RelativePath(value = it) }
         )
 
-        store().write(
-            vaultPath = VAULT,
-            bookmarks = bookmarks
-        )
+        store().write(vaultPath = VAULT, bookmarks = bookmarks)
 
         assertEquals(
             expected = bookmarks to listOf("settings.properties"),

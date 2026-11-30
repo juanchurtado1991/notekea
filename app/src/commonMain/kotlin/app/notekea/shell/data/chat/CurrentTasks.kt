@@ -18,13 +18,8 @@ internal object CurrentTasks {
 
         return finder.tasks(text = body).map { marker ->
             val end = body
-                .indexOf(
-                    char = StringPatterns.NEW_LINE_CHAR,
-                    startIndex = marker.stateIndex
-                )
-                .takeIf {
-                    it >= 0
-                } ?: body.length
+                .indexOf(char = StringPatterns.NEW_LINE_CHAR, startIndex = marker.stateIndex)
+                .takeIf { it >= 0 } ?: body.length
 
             NoteTask(
                 stateIndex = marker.stateIndex,

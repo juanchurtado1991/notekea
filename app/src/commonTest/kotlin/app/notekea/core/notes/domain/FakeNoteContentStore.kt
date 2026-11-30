@@ -41,10 +41,7 @@ class FakeNoteContentStore : NoteContentStore {
     override suspend fun read(
         vaultPath: String,
         path: RelativePath
-    ): String? = readText(
-        vaultPath = vaultPath,
-        path = path
-    ).valueOrNull()
+    ): String? = readText(vaultPath = vaultPath, path = path).valueOrNull()
 
     override suspend fun write(
         vaultPath: String,

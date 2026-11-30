@@ -68,10 +68,7 @@ internal fun FileDetails(
         verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
-            Text(
-                text = path.name,
-                style = MaterialTheme.typography.headlineSmall
-            )
+            Text(text = path.name, style = MaterialTheme.typography.headlineSmall)
 
             Text(
                 text = detailLine(preview = preview),
@@ -83,10 +80,7 @@ internal fun FileDetails(
         val image = preview.image
 
         if (image != null) {
-            NotekeaAttachmentImage(
-                bitmap = image,
-                contentDescription = path.name
-            )
+            NotekeaAttachmentImage(bitmap = image, contentDescription = path.name)
         } else if (preview.isUnreadable) {
             Text(text = stringResource(resource = Res.string.file_panel_unreadable))
         }
@@ -111,12 +105,7 @@ internal fun FileDetails(
 /** The folder the file is in, and the size of a picture: `attachments · Image · 480 × 240`. */
 @Composable
 private fun detailLine(preview: FilePreview): String {
-    val folder = preview
-        .file
-        .path
-        .parent
-        ?.takeUnless { it.isRoot }
-        ?.value
+    val folder = preview.file.path.parent?.takeUnless { it.isRoot }?.value
 
     val size = preview.image?.let {
         stringResource(Res.string.file_panel_image_size, it.width, it.height)

@@ -38,17 +38,11 @@ class OpenDailyNoteUseCase(
         val now = localCalendar.momentOf(instant = clock.now())
         val day = date ?: now.date
 
-        val path = dailyNotes.pathOf(
-            date = day,
-            settings = settings
-        )
+        val path = dailyNotes.pathOf(date = day, settings = settings)
 
         if (noteFileOperations.exists(vaultPath = vaultPath, path = path)) {
             return Outcome.Success(
-                value = FollowedLink(
-                    path = path,
-                    isNew = false
-                )
+                value = FollowedLink(path = path, isNew = false)
             )
         }
 
@@ -61,18 +55,17 @@ class OpenDailyNoteUseCase(
         }
 
         when (val created = noteFileOperations.createFile(vaultPath = vaultPath, path = path)) {
-            is Outcome.Failure -> return if (created.error is NotesError.NameTaken) {
-                Outcome.Success(
-                    value = FollowedLink(
-                        path = path,
-                        isNew = false
+            is Outcome.Failure -> {
+                return if (created.error is NotesError.NameTaken) {
+                    Outcome.Success(
+                        value = FollowedLink(path = path, isNew = false)
                     )
-                )
-            } else {
-                created
+                } else {
+                    created
+                }
             }
 
-            is Outcome.Success -> Unit
+            is Outcome.Success -> {}
         }
 
         val text = settings
@@ -93,20 +86,12 @@ class OpenDailyNoteUseCase(
             }
 
         if (!text.isNullOrEmpty()) {
-            val written = noteContentStore.write(
-                vaultPath = vaultPath,
-                path = path,
-                content = text
-            )
-
+            val written = noteContentStore.write(vaultPath = vaultPath, path = path, content = text)
             if (written is Outcome.Failure) return written
         }
 
         return Outcome.Success(
-            value = FollowedLink(
-                path = path,
-                isNew = true
-            )
+            value = FollowedLink(path = path, isNew = true)
         )
     }
 

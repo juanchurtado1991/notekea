@@ -16,9 +16,7 @@ class FakeNoteMetadataCache : NoteMetadataCache {
         removed: List<RelativePath>
     ) {
         updates += upserted.map { it.file.path } to removed
-
         removed.forEach { entries.remove(it) }
-
         upserted.forEach { entries[it.file.path] = it }
     }
 }

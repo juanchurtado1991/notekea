@@ -34,7 +34,9 @@ class RenameAndUpdateLinksUseCase(
                 newName = newName
             )
         ) {
-            is Outcome.Failure -> renamed
+            is Outcome.Failure -> {
+                renamed
+            }
 
             is Outcome.Success -> {
                 val links = if (renamed.value == path) {
@@ -42,24 +44,15 @@ class RenameAndUpdateLinksUseCase(
                 } else {
                     updateLinksAfterRename(
                         vaultPath = vaultPath,
-                        notesBefore = listing
-                            .files
-                            .map { it.path }
-                            .toSet(),
-                        attachmentsBefore = listing
-                            .attachments
-                            .map { it.path }
-                            .toSet(),
+                        notesBefore = listing.files.map { it.path }.toSet(),
+                        attachmentsBefore = listing.attachments.map { it.path }.toSet(),
                         from = path,
                         to = renamed.value
                     )
                 }
 
                 Outcome.Success(
-                    value = RenamedEntry(
-                        path = renamed.value,
-                        links = links
-                    )
+                    value = RenamedEntry(path = renamed.value, links = links)
                 )
             }
         }

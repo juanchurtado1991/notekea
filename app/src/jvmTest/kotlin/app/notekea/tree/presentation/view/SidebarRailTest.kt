@@ -25,10 +25,7 @@ class SidebarRailTest {
             positions = RAIL + HEADER
         )
 
-        val hidden = clicks(
-            isCollapsed = true,
-            positions = RAIL
-        )
+        val hidden = clicks(isCollapsed = true, positions = RAIL)
 
         val railIntents = listOf<Any>(
             SEARCH,
@@ -55,18 +52,11 @@ class SidebarRailTest {
         )
     }
 
-    private fun clicks(
-        isCollapsed: Boolean,
-        positions: List<Offset>
-    ): List<Any> {
+    private fun clicks(isCollapsed: Boolean, positions: List<Offset>): List<Any> {
         val intents = mutableListOf<Any>()
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     VaultTreeContent(
                         state = TreePreviewData.state().copy(isSidebarCollapsed = isCollapsed),
@@ -88,10 +78,7 @@ class SidebarRailTest {
                 scene.render(nanoTime = 0L)
 
                 positions.forEachIndexed { index, position ->
-                    scene.sendPointerEvent(
-                        eventType = PointerEventType.Press,
-                        position = position
-                    )
+                    scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
 
                     scene.sendPointerEvent(
                         eventType = PointerEventType.Release,
@@ -111,18 +98,9 @@ class SidebarRailTest {
         private const val HEIGHT = 420
         private const val WIDTH = 1000
         private val HEADER = listOf(
-            Offset(
-                x = 307f,
-                y = 26f
-            ),
-            Offset(
-                x = 335f,
-                y = 26f
-            ),
-            Offset(
-                x = 363f,
-                y = 26f
-            )
+            Offset(x = 307f, y = 26f),
+            Offset(x = 335f, y = 26f),
+            Offset(x = 363f, y = 26f)
         )
         private const val GRAPH = "graph"
         private const val QUERY = "query"
@@ -133,11 +111,6 @@ class SidebarRailTest {
         private const val TASKS = "tasks"
         private const val STUDY = "study"
         private val RAIL_ROWS = listOf(57f, 89f, 122f, 167f, 200f, 232f, 265f, 297f, 366f, 398f)
-        private val RAIL = RAIL_ROWS.map {
-            Offset(
-                x = 20f,
-                y = it
-            )
-        }
+        private val RAIL = RAIL_ROWS.map { Offset(x = 20f, y = it) }
     }
 }

@@ -39,10 +39,7 @@ class SyncEngineInterruptedTest {
             val engine = engine()
             repository.unfinished = UnfinishedSync(changedHere = listOf(PLAN))
 
-            val connected = engine.connect(
-                settings = SyncSettings(remoteUrl = URL),
-                token = null
-            )
+            val connected = engine.connect(settings = SyncSettings(remoteUrl = URL), token = null)
 
             assertEquals(
                 expected = listOf<Any?>(true, INTERRUPTED, emptyList<String>(), null),
@@ -60,18 +57,12 @@ class SyncEngineInterruptedTest {
         runTest {
             val engine = engine()
 
-            engine.connect(
-                settings = SyncSettings(remoteUrl = URL),
-                token = null
-            )
+            engine.connect(settings = SyncSettings(remoteUrl = URL), token = null)
 
             repository.unfinished = UnfinishedSync(changedHere = listOf(PLAN))
             repository.calls.clear()
 
-            engine.resolve(
-                note = PLAN,
-                choice = ConflictChoice.MINE
-            )
+            engine.resolve(note = PLAN, choice = ConflictChoice.MINE)
 
             assertEquals(
                 expected = INTERRUPTED to emptyList<String>(),
@@ -83,18 +74,12 @@ class SyncEngineInterruptedTest {
     fun `a conflict that could not be settled says why, and nothing is synced`() = runTest {
         val engine = engine()
 
-        engine.connect(
-            settings = SyncSettings(remoteUrl = URL),
-            token = null
-        )
+        engine.connect(settings = SyncSettings(remoteUrl = URL), token = null)
 
         repository.resolveError = SyncError.Failed(message = LOCKED)
         repository.calls.clear()
 
-        engine.resolve(
-            note = PLAN,
-            choice = ConflictChoice.MINE
-        )
+        engine.resolve(note = PLAN, choice = ConflictChoice.MINE)
 
         assertEquals(
             expected = SyncStatus.Failed(message = LOCKED) to listOf("resolve Plan.md MINE"),

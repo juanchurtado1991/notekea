@@ -18,10 +18,7 @@ class BuildFilesTest {
             }.map { "${file.parentFile.name}: $it" }
         }
 
-        assertEquals(
-            expected = emptyList(),
-            actual = repeated
-        )
+        assertEquals(expected = emptyList(), actual = repeated)
 
         assertEquals(
             expected = MODULES,
@@ -43,18 +40,13 @@ class BuildFilesTest {
                 .map { "${file.parentFile.name}: ${lines[it].trim()}" }
         }
 
-        assertEquals(
-            expected = emptyList(),
-            actual = uncommented
-        )
+        assertEquals(expected = emptyList(), actual = uncommented)
     }
 
     private fun moduleBuildFiles(): List<File> = File(ROOT)
         .listFiles()
         .orEmpty()
-        .filterNot {
-            it.name == BUILD_SRC
-        }
+        .filterNot { it.name == BUILD_SRC }
         .map { File(it, BUILD_FILE) }
         .filter { it.isFile }
 

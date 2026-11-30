@@ -74,22 +74,14 @@ internal fun ColumnScope.SearchIndexDetails(
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
         Text(
             text = stringResource(Res.string.search_index_title),
-            style = MaterialTheme
-                .typography
-                .titleSmall
-                .copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurface
         )
 
         state
             .progress
             ?.takeIf { state.isRunning }
-            ?.let {
-                RunProgress(
-                    state = state,
-                    progress = it
-                )
-            }
+            ?.let { RunProgress(state = state, progress = it) }
 
         state.error?.let { ErrorText(error = it) }
 
@@ -101,17 +93,11 @@ internal fun ColumnScope.SearchIndexDetails(
         )
 
         state.took?.let {
-            Fact(
-                label = stringResource(Res.string.search_index_took),
-                value = tookText(took = it)
-            )
+            Fact(label = stringResource(Res.string.search_index_took), value = tookText(took = it))
         }
 
         Skipped(
-            skipped = state
-                .progress
-                ?.skipped
-                .orEmpty()
+            skipped = state.progress?.skipped.orEmpty()
         )
 
         Row {
@@ -127,10 +113,7 @@ internal fun ColumnScope.SearchIndexDetails(
 }
 
 @Composable
-private fun RunProgress(
-    state: SearchIndexState,
-    progress: IndexProgress
-) {
+private fun RunProgress(state: SearchIndexState, progress: IndexProgress) {
     LinearProgressIndicator(
         progress = { state.fraction },
         modifier = Modifier.fillMaxWidth(),
@@ -203,10 +186,7 @@ private fun Skipped(skipped: List<SkippedNote>) {
 }
 
 @Composable
-private fun Fact(
-    label: String,
-    value: String
-) {
+private fun Fact(label: String, value: String) {
     Row {
         Text(
             text = label,

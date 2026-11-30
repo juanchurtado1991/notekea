@@ -21,24 +21,14 @@ class BuildQueryCatalogUseCaseTest {
 
         assertEquals(
             expected = listOf(
-                QueryKey(
-                    name = "status",
-                    kind = QueryValueKind.TEXT
-                )
+                QueryKey(name = "status", kind = QueryValueKind.TEXT)
             ),
             actual = BuildQueryCatalogUseCase()(notes).keys
         )
     }
 
-    private fun note(
-        path: String,
-        property: NoteProperty
-    ) = NoteEntry(
-        file = NoteFile(
-            path = RelativePath(value = path),
-            size = null,
-            modifiedAt = null
-        ),
+    private fun note(path: String, property: NoteProperty) = NoteEntry(
+        file = NoteFile(path = RelativePath(value = path), size = null, modifiedAt = null),
         metadata = NoteMetadata(
             tags = emptyList(),
             aliases = emptyList(),

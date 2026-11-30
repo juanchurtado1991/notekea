@@ -30,10 +30,7 @@ class AutomaticWebUpdateTest {
 
         override suspend fun lastDay(vaultPath: String): Long? = days[vaultPath]
 
-        override suspend fun mark(
-            vaultPath: String,
-            day: Long
-        ) {
+        override suspend fun mark(vaultPath: String, day: Long) {
             days[vaultPath] = day
         }
     }
@@ -113,22 +110,10 @@ class AutomaticWebUpdateTest {
         assertEquals(
             expected = listOf(true, false, true, false),
             actual = listOf(
-                WebUpdateEvery.DAILY.isDue(
-                    today = 100,
-                    lastDay = null
-                ),
-                WebUpdateEvery.WEEKLY.isDue(
-                    today = 106,
-                    lastDay = 100
-                ),
-                WebUpdateEvery.WEEKLY.isDue(
-                    today = 107,
-                    lastDay = 100
-                ),
-                WebUpdateEvery.NEVER.isDue(
-                    today = 500,
-                    lastDay = null
-                )
+                WebUpdateEvery.DAILY.isDue(today = 100, lastDay = null),
+                WebUpdateEvery.WEEKLY.isDue(today = 106, lastDay = 100),
+                WebUpdateEvery.WEEKLY.isDue(today = 107, lastDay = 100),
+                WebUpdateEvery.NEVER.isDue(today = 500, lastDay = null)
             )
         )
     }

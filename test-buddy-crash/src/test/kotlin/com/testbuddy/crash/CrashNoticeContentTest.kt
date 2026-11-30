@@ -34,10 +34,7 @@ class CrashNoticeContentTest {
         setContent {
             MaterialTheme {
                 CrashNoticeContent(
-                    crash = CrashReport(
-                        text = "report",
-                        path = "/reports/crash.txt"
-                    ),
+                    crash = CrashReport(text = "report", path = "/reports/crash.txt"),
                     config = config,
                     onCopy = { events += "copy" },
                     onReport = { events += "report $it" },
@@ -62,10 +59,7 @@ class CrashNoticeContentTest {
         setContent {
             MaterialTheme {
                 Box(
-                    modifier = Modifier.size(
-                        width = WIDTH_DP.dp,
-                        height = SHORT_HEIGHT_DP.dp
-                    )
+                    modifier = Modifier.size(width = WIDTH_DP.dp, height = SHORT_HEIGHT_DP.dp)
                 ) {
                     CrashNoticeContent(
                         crash = CrashReport(
@@ -98,10 +92,7 @@ class CrashNoticeContentTest {
         setContent {
             MaterialTheme {
                 CrashNoticeContent(
-                    crash = CrashReport(
-                        text = "report",
-                        path = null
-                    ),
+                    crash = CrashReport(text = "report", path = null),
                     config = config.copy(issueFormUrl = null),
                     onCopy = {},
                     onReport = {},

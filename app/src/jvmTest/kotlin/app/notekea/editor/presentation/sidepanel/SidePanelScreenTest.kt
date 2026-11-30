@@ -57,10 +57,7 @@ class SidePanelScreenTest {
                 clock.settle(scene = scene)
 
                 listOf(STEPS_ROW, NOTE_INFO_HEADER, OUTLINE_HEADER, CHAT, HIDE).forEach {
-                    click(
-                        scene = scene,
-                        position = it
-                    )
+                    click(scene = scene, position = it)
                 }
             }
         }
@@ -82,10 +79,7 @@ class SidePanelScreenTest {
         var texts = emptyList<String>()
 
         UiThread.run {
-            scene(
-                actions = mutableListOf(),
-                mode = SidePanelMode.CHAT
-            ).use { scene ->
+            scene(actions = mutableListOf(), mode = SidePanelMode.CHAT).use { scene ->
                 clock.settle(scene = scene)
                 texts = scene.texts()
             }
@@ -99,10 +93,7 @@ class SidePanelScreenTest {
 
     @Test
     fun `Related takes the room a short outline leaves, so nothing is left empty under Note info`() {
-        val (related, panel) = relatedBounds(
-            body = SHORT_BODY,
-            relatedHeight = TALL
-        )
+        val (related, panel) = relatedBounds(body = SHORT_BODY, relatedHeight = TALL)
 
         assertTrue(
             actual = panel.bottom - related.bottom < NOTE_INFO_MAX,
@@ -119,10 +110,7 @@ class SidePanelScreenTest {
     fun `a long outline takes the room a short Related leaves`() {
         val longBody = (1..LONG_OUTLINE).joinToString(separator = "\n\n") { "## Heading $it" }
 
-        val (related, panel) = relatedBounds(
-            body = longBody,
-            relatedHeight = SHORT
-        )
+        val (related, panel) = relatedBounds(body = longBody, relatedHeight = SHORT)
 
         assertEquals(
             expected = SHORT.toFloat(),
@@ -147,10 +135,7 @@ class SidePanelScreenTest {
                 actions = mutableListOf(),
                 body = longBody,
                 connections = { isOpen, onToggle ->
-                    ManyMentions(
-                        isOpen = isOpen,
-                        onToggle = onToggle
-                    )
+                    ManyMentions(isOpen = isOpen, onToggle = onToggle)
                 }
             ).use { scene ->
                 clock.settle(scene = scene)
@@ -175,10 +160,7 @@ class SidePanelScreenTest {
     }
 
     @Composable
-    private fun ColumnScope.ManyMentions(
-        isOpen: Boolean,
-        onToggle: () -> Unit
-    ) {
+    private fun ColumnScope.ManyMentions(isOpen: Boolean, onToggle: () -> Unit) {
         val mentions = (1..MANY_MENTIONS).map { index ->
             NoteMention(
                 source = RelativePath(value = "Note $index.md"),
@@ -196,10 +178,7 @@ class SidePanelScreenTest {
             onToggle = onToggle,
             related = RelatedNotesState(),
             mentions = NoteMentionsState(
-                mentions = NoteMentions(
-                    linked = mentions,
-                    unlinked = emptyList()
-                )
+                mentions = NoteMentions(linked = mentions, unlinked = emptyList())
             ),
             onRelatedIntent = {},
             onMentionsIntent = {},
@@ -216,10 +195,7 @@ class SidePanelScreenTest {
      * Where a Related section that wants [relatedHeight], weighted as the real one, lands beside an outline of [body],
      * and the panel.
      */
-    private fun relatedBounds(
-        body: String,
-        relatedHeight: Int
-    ): Pair<Rect, Rect> {
+    private fun relatedBounds(body: String, relatedHeight: Int): Pair<Rect, Rect> {
         var bounds = Rect.Zero to Rect.Zero
 
         UiThread.run {
@@ -229,10 +205,7 @@ class SidePanelScreenTest {
                 connections = { _, _ ->
                     Box(
                         modifier = Modifier
-                            .weight(
-                                weight = 1f,
-                                fill = false
-                            )
+                            .weight(weight = 1f, fill = false)
                             .fillMaxWidth()
                             .testTag(tag = RELATED)
                     ) { Box(modifier = Modifier.fillMaxWidth().height(height = relatedHeight.dp)) }
@@ -270,11 +243,7 @@ class SidePanelScreenTest {
             isOpen: Boolean,
             onToggle: () -> Unit
         ) -> Unit = { _, _ -> }
-    ) = ImageComposeScene(
-        width = WIDTH,
-        height = HEIGHT,
-        density = Density(density = 1f)
-    ) {
+    ) = ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
         NotekeaTheme(darkTheme = false) {
             SidePanel(
                 outline = OutlineFinder().headings(text = body),
@@ -295,25 +264,10 @@ class SidePanelScreenTest {
         }
     }
 
-    private fun click(
-        scene: ImageComposeScene,
-        position: Offset
-    ) {
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Move,
-            position = position
-        )
-
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Press,
-            position = position
-        )
-
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Release,
-            position = position
-        )
-
+    private fun click(scene: ImageComposeScene, position: Offset) {
+        scene.sendPointerEvent(eventType = PointerEventType.Move, position = position)
+        scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
+        scene.sendPointerEvent(eventType = PointerEventType.Release, position = position)
         clock.settle(scene = scene)
     }
 
@@ -332,25 +286,10 @@ class SidePanelScreenTest {
         private const val SHORT_BODY = "# Arepas guide\n"
         private const val TALL = 2000
         private const val WIDTH = 340
-        private val CHAT = Offset(
-            x = 137f,
-            y = 18f
-        )
-        private val HIDE = Offset(
-            x = 322f,
-            y = 18f
-        )
-        private val NOTE_INFO_HEADER = Offset(
-            x = 60f,
-            y = 270f
-        )
-        private val OUTLINE_HEADER = Offset(
-            x = 60f,
-            y = 49f
-        )
-        private val STEPS_ROW = Offset(
-            x = 80f,
-            y = 165f
-        )
+        private val CHAT = Offset(x = 137f, y = 18f)
+        private val HIDE = Offset(x = 322f, y = 18f)
+        private val NOTE_INFO_HEADER = Offset(x = 60f, y = 270f)
+        private val OUTLINE_HEADER = Offset(x = 60f, y = 49f)
+        private val STEPS_ROW = Offset(x = 80f, y = 165f)
     }
 }

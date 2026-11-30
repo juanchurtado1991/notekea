@@ -26,10 +26,7 @@ private const val RECENT_ROW_HEIGHT_DP = 52
 private const val VISIBLE_RECENTS = 5
 
 @Composable
-internal fun RecentVaultsSection(
-    state: WelcomeState,
-    onIntent: (WelcomeIntent) -> Unit
-) {
+internal fun RecentVaultsSection(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
@@ -49,10 +46,7 @@ internal fun RecentVaultsSection(
                 modifier = Modifier.heightIn(max = (VISIBLE_RECENTS * RECENT_ROW_HEIGHT_DP).dp)
             ) {
                 Column(modifier = Modifier.verticalScroll(state = scrollState)) {
-                    RecentRows(
-                        state = state,
-                        onIntent = onIntent
-                    )
+                    RecentRows(state = state, onIntent = onIntent)
                 }
             }
         }
@@ -61,10 +55,7 @@ internal fun RecentVaultsSection(
 
 /** One row per recent vault, most recent first. */
 @Composable
-private fun RecentRows(
-    state: WelcomeState,
-    onIntent: (WelcomeIntent) -> Unit
-) {
+private fun RecentRows(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
     state.recentVaults.forEach { recentVault ->
         val path = recentVault.vault.path
 

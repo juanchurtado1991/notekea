@@ -69,8 +69,6 @@ enum class SettingsSection(
 
     companion object {
         /** The section a question about [topic] opens. */
-        fun of(topic: SettingsTopic): SettingsSection = entries.first {
-            it.topic == topic
-        }
+        fun of(topic: SettingsTopic): SettingsSection = entries.first { it.topic == topic }
     }
 }

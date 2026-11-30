@@ -27,10 +27,7 @@ fun FollowRelatedNotes(
     LaunchedEffect(note, buffer) {
         snapshotFlow { buffer.text.toString() }.collect { text ->
             onIntent(
-                RelatedNotesIntent.OnNoteChange(
-                    text = text,
-                    note = note
-                )
+                RelatedNotesIntent.OnNoteChange(text = text, note = note)
             )
         }
     }

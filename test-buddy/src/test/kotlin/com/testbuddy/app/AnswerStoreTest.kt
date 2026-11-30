@@ -18,10 +18,7 @@ class AnswerStoreTest {
                 note = "a\ttab, a\nbreak and C:\\path",
                 screenshot = "2.png"
             ),
-            ManualAnswer.Failed(
-                id = "3",
-                note = "no picture"
-            ),
+            ManualAnswer.Failed(id = "3", note = "no picture"),
             ManualAnswer.NotRun(id = "4")
         )
 

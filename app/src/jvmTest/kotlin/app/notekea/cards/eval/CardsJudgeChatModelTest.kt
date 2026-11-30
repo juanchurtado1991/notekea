@@ -51,10 +51,7 @@ class CardsJudgeChatModelTest {
         dispatchers = dispatchers
     )
 
-    private val engine = ReplyCache.around(
-        engine = llama,
-        modelPath = setup.modelPath
-    )
+    private val engine = ReplyCache.around(engine = llama, modelPath = setup.modelPath)
 
     private val judge = CardsJudge(engine = engine)
     private val slots = Semaphore(permits = SLOTS)
@@ -70,9 +67,7 @@ class CardsJudgeChatModelTest {
         runBlocking {
             assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)) && judged.isFile)
 
-            val cards = judged
-                .readLines()
-                .mapNotNull { MadeCard.of(line = it) }
+            val cards = judged.readLines().mapNotNull { MadeCard.of(line = it) }
 
             val failed = coroutineScope {
                 cards
@@ -99,12 +94,7 @@ class CardsJudgeChatModelTest {
                                     vault = place.first,
                                     note = place.second,
                                     passing = made.filter { card ->
-                                        failed
-                                            .first {
-                                                it.first == card
-                                            }
-                                            .second
-                                            ?.isEmpty() == true
+                                        failed.first { it.first == card }.second?.isEmpty() == true
                                     }
                                 )
                             }
@@ -114,10 +104,7 @@ class CardsJudgeChatModelTest {
                     .filterNotNull()
             }
 
-            write(
-                failed = failed,
-                covers = covers
-            )
+            write(failed = failed, covers = covers)
         }
 
     // A note's sentences worth a card, and how many of them a passing card was made from; null when unread.
@@ -161,13 +148,8 @@ class CardsJudgeChatModelTest {
         return covered to worth.size
     }
 
-    private fun write(
-        failed: List<Pair<MadeCard, List<String>?>>,
-        covers: List<Pair<Int, Int>>
-    ) {
-        val read = failed.filter {
-            it.second != null
-        }
+    private fun write(failed: List<Pair<MadeCard, List<String>?>>, covers: List<Pair<Int, Int>>) {
+        val read = failed.filter { it.second != null }
 
         val passing = read.count { it.second!!.isEmpty() }
 
@@ -234,10 +216,7 @@ class CardsJudgeChatModelTest {
         )
     }
 
-    private fun percent(
-        part: Int,
-        whole: Int
-    ): Int = if (whole == 0) 0 else part * PERCENT / whole
+    private fun percent(part: Int, whole: Int): Int = if (whole == 0) 0 else part * PERCENT / whole
 
     private companion object {
         const val SLOTS = 4

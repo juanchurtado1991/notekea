@@ -51,23 +51,28 @@ internal fun conditionLabel(condition: QueryCondition): String = when (condition
 /** What a chip says about [filter]. */
 @Composable
 internal fun filterLabel(filter: QueryFilter): String = when (filter.condition) {
-    QueryCondition.IN_FOLDER -> stringResource(
-        resource = Res.string.query_chip_folder,
-        filter.value
-    )
+    QueryCondition.IN_FOLDER -> {
+        stringResource(
+            resource = Res.string.query_chip_folder,
+            filter.value
+        )
+    }
 
-    QueryCondition.HAS_TAG ->
+    QueryCondition.HAS_TAG -> {
         stringResource(
             resource = Res.string.query_chip_tag,
             filter.value.removePrefix(prefix = TAG_MARK)
         )
+    }
 
-    else -> stringResource(
-        resource = Res.string.query_chip_filter,
-        filter.property,
-        conditionLabel(condition = filter.condition),
-        filter.value
-    ).trim()
+    else -> {
+        stringResource(
+            resource = Res.string.query_chip_filter,
+            filter.property,
+            conditionLabel(condition = filter.condition),
+            filter.value
+        ).trim()
+    }
 }
 
 @Composable
@@ -80,25 +85,33 @@ internal fun noteCountLabel(count: Int): String = if (count == 1) {
 /** Which line of a query block cannot be read, and why. */
 @Composable
 internal fun invalidLabel(invalid: QueryParse.Invalid): String = when (invalid.problem) {
-    QueryProblem.UNKNOWN_KEY -> stringResource(
-        resource = Res.string.query_invalid_key,
-        invalid.line
-    )
+    QueryProblem.UNKNOWN_KEY -> {
+        stringResource(
+            resource = Res.string.query_invalid_key,
+            invalid.line
+        )
+    }
 
-    QueryProblem.UNKNOWN_CONDITION -> stringResource(
-        resource = Res.string.query_invalid_condition,
-        invalid.line
-    )
+    QueryProblem.UNKNOWN_CONDITION -> {
+        stringResource(
+            resource = Res.string.query_invalid_condition,
+            invalid.line
+        )
+    }
 
-    QueryProblem.UNKNOWN_ORDER -> stringResource(
-        resource = Res.string.query_invalid_order,
-        invalid.line
-    )
+    QueryProblem.UNKNOWN_ORDER -> {
+        stringResource(
+            resource = Res.string.query_invalid_order,
+            invalid.line
+        )
+    }
 
-    QueryProblem.MISSING_PART -> stringResource(
-        resource = Res.string.query_invalid_part,
-        invalid.line
-    )
+    QueryProblem.MISSING_PART -> {
+        stringResource(
+            resource = Res.string.query_invalid_part,
+            invalid.line
+        )
+    }
 }
 
 @Preview
@@ -125,10 +138,7 @@ private fun invalidLabelPreview() {
     NotekeaPreviewThemes {
         Text(
             text = invalidLabel(
-                invalid = QueryParse.Invalid(
-                    line = 2,
-                    problem = QueryProblem.MISSING_PART
-                )
+                invalid = QueryParse.Invalid(line = 2, problem = QueryProblem.MISSING_PART)
             )
         )
     }

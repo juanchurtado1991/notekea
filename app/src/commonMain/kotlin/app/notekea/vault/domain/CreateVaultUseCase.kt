@@ -12,10 +12,7 @@ class CreateVaultUseCase(
     private val validateFileName: ValidateFileNameUseCase,
     private val openVault: OpenVaultUseCase
 ) {
-    suspend operator fun invoke(
-        parentPath: String,
-        name: String
-    ): Outcome<Vault, VaultError> {
+    suspend operator fun invoke(parentPath: String, name: String): Outcome<Vault, VaultError> {
         val folderName = name.trim()
 
         if (!validateFileName(name = folderName)) {

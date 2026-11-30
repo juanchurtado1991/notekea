@@ -32,11 +32,7 @@ private const val MATCH_SCROLL_MARGIN_DP = 96
  * the keyboard. And when the cursor goes to a block out of view (a heading chosen, a mention opened), the list follows.
  */
 @Composable
-internal fun FollowScroll(
-    state: EditorState,
-    page: EditorPageState,
-    memory: ScrollMemory?
-) {
+internal fun FollowScroll(state: EditorState, page: EditorPageState, memory: ScrollMemory?) {
     val path = state.notePath
     val margin = with(LocalDensity.current) { CURSOR_MARGIN_DP.dp.toPx() }
 
@@ -53,11 +49,7 @@ internal fun FollowScroll(
         // A place just selected is the one shown, and the place remembered must not pull the list back.
         if (!state.isRevealing) {
             val place = memory?.of(path = path) ?: ScrollMemory.Place()
-
-            list.scrollToItem(
-                index = place.item,
-                scrollOffset = place.offset
-            )
+            list.scrollToItem(index = place.item, scrollOffset = place.offset)
         }
 
         launch {
@@ -67,12 +59,7 @@ internal fun FollowScroll(
         }
 
         if (memory != null) {
-            snapshotFlow { page.place() }.collect {
-                memory.keep(
-                    path = path,
-                    place = it
-                )
-            }
+            snapshotFlow { page.place() }.collect { memory.keep(path = path, place = it) }
         }
     }
 }
@@ -83,11 +70,7 @@ internal fun FollowScroll(
  * to the top at once and stays the current one while the view stays there, even when the note ends too soon.
  */
 @Composable
-internal fun FollowOutline(
-    state: EditorState,
-    page: EditorPageState,
-    tracker: OutlineTracker
-) {
+internal fun FollowOutline(state: EditorState, page: EditorPageState, tracker: OutlineTracker) {
     val margin = with(LocalDensity.current) { HEADING_MARGIN_DP.dp.toPx() }
     val currentState = rememberUpdatedState(newValue = state)
     val revealed = remember(page) { mutableStateOf<Pair<Int, ScrollMemory.Place>?>(value = null) }
@@ -101,10 +84,7 @@ internal fun FollowOutline(
                 top = page.toolbarHeight + margin
             )
 
-            revealed.value = currentState
-                .value
-                .outline
-                .indexOf(element = heading) to page.place()
+            revealed.value = currentState.value.outline.indexOf(element = heading) to page.place()
         }
     }
 
@@ -131,22 +111,14 @@ internal fun FollowOutline(
  * inside the text field, to the top of its block when the block is drawn.
  */
 @Composable
-internal fun FollowMatch(
-    page: EditorPageState,
-    find: FindState?
-) {
+internal fun FollowMatch(page: EditorPageState, find: FindState?) {
     val margin = with(LocalDensity.current) { MATCH_SCROLL_MARGIN_DP.dp.toPx() }
     val match = find?.current?.let { find.matches.getOrNull(index = it) }
     val isAnimated = !LocalReduceMotion.current
 
     LaunchedEffect(page, match) {
         if (match == null || match.first > page.buffer.text.length) return@LaunchedEffect
-
-        page.show(
-            offset = match.first,
-            top = margin,
-            isAnimated = isAnimated
-        )
+        page.show(offset = match.first, top = margin, isAnimated = isAnimated)
     }
 }
 
@@ -171,11 +143,7 @@ private fun EditorPageState.seen(top: Float = 0f): List<LazyListItemInfo> {
 }
 
 /** Scrolls so the character at [offset] of the note is [top] pixels below the top of the list. */
-private suspend fun EditorPageState.show(
-    offset: Int,
-    top: Float,
-    isAnimated: Boolean = false
-) {
+private suspend fun EditorPageState.show(offset: Int, top: Float, isAnimated: Boolean = false) {
     val item = items.itemOf(block = items.blocks.at(offset = offset))
     val index = LEADING_ITEMS + item
     val padding = listState.layoutInfo.beforeContentPadding
@@ -190,23 +158,14 @@ private suspend fun EditorPageState.show(
         )
     }
 
-    val inItem = topIn(
-        item = item,
-        offset = offset
-    )
+    val inItem = topIn(item = item, offset = offset)
 
     val scrollOffset = (inItem + padding - top).roundToInt()
 
     if (isAnimated) {
-        listState.animateScrollToItem(
-            index = index,
-            scrollOffset = scrollOffset
-        )
+        listState.animateScrollToItem(index = index, scrollOffset = scrollOffset)
     } else {
-        listState.scrollToItem(
-            index = index,
-            scrollOffset = scrollOffset
-        )
+        listState.scrollToItem(index = index, scrollOffset = scrollOffset)
     }
 }
 
@@ -245,10 +204,7 @@ private suspend fun EditorPageState.showCursor(margin: Float) {
  * at or above that line, else the first one once its block is in view, else [OutlineTracker.NONE]. A drawn block
  * counts whole, as only the text field knows where its lines are.
  */
-private fun EditorPageState.headingAt(
-    outline: List<OutlineHeading>,
-    line: Float
-): Int {
+private fun EditorPageState.headingAt(outline: List<OutlineHeading>, line: Float): Int {
     val padding = listState.layoutInfo.beforeContentPadding
     val seen = seen()
 
@@ -271,14 +227,10 @@ private fun EditorPageState.headingAt(
             items.blocks.end(index = items.blockOf(item = item)) - 1
         }
 
-        outline.indexOfLast {
-            it.offset <= limit
-        }
+        outline.indexOfLast { it.offset <= limit }
     }
 
-    return above?.takeIf {
-        it >= 0
-    }
+    return above?.takeIf { it >= 0 }
         ?: outline
             .firstOrNull()
             ?.takeIf { first ->

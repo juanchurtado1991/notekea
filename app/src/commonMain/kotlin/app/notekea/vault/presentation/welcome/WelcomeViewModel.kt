@@ -46,32 +46,20 @@ class WelcomeViewModel(
         folderPicker = folderPicker,
         state = { state.value },
         reduce = ::reduce,
-        launch = { block ->
-            launchGuarded(
-                onError = ::showUnexpectedError,
-                block = block
-            )
-        },
+        launch = { block -> launchGuarded(onError = ::showUnexpectedError, block = block) },
         open = ::openNow
     )
 
     init {
         launchGuarded(onError = ::showUnexpectedError) {
             // Settings → General can ask for the welcome screen instead of the last vault at startup.
-            val opensLast = preferencesStore
-                .observe()
-                .first()
-                .opensLastVault
+            val opensLast = preferencesStore.observe().first().opensLastVault
 
             val restored = if (opensLast) restoreLastVault() else null
             val recentVaults = getRecentVaults()
 
             reduce {
-                it.copy(
-                    isLoading = false,
-                    openedVault = restored,
-                    recentVaults = recentVaults
-                )
+                it.copy(isLoading = false, openedVault = restored, recentVaults = recentVaults)
             }
         }
     }
@@ -86,15 +74,14 @@ class WelcomeViewModel(
         if (isIgnored) return
 
         when (intent) {
-            is WelcomeIntent.OnCreateVaultClick -> startNewVault(
-                suggestedName = intent.suggestedName
-            )
-
-            WelcomeIntent.OnErrorDismiss -> reduce {
-                it.copy(
-                    error = null,
-                    hasUnexpectedError = false
+            is WelcomeIntent.OnCreateVaultClick -> {
+                startNewVault(
+                    suggestedName = intent.suggestedName
                 )
+            }
+
+            WelcomeIntent.OnErrorDismiss -> {
+                reduce { it.copy(error = null, hasUnexpectedError = false) }
             }
 
             WelcomeIntent.OnImportClick,
@@ -103,34 +90,49 @@ class WelcomeViewModel(
             WelcomeIntent.OnImportLocationClick,
             is WelcomeIntent.OnImportNameChange,
             is WelcomeIntent.OnImportTokenChange,
-            is WelcomeIntent.OnImportUrlChange -> importing.on(intent = intent)
-
-            is WelcomeIntent.OnLocateVaultClick -> locate(missingPath = intent.missingPath)
-
-            WelcomeIntent.OnNewVaultCancel -> reduce {
-                it.copy(
-                    newVaultForm = null,
-                    error = null
-                )
+            is WelcomeIntent.OnImportUrlChange -> {
+                importing.on(intent = intent)
             }
 
-            WelcomeIntent.OnNewVaultConfirm -> confirmNewVault()
-
-            WelcomeIntent.OnNewVaultLocationClick -> changeNewVaultLocation()
-
-            is WelcomeIntent.OnNewVaultNameChange -> updateNewVaultForm {
-                it.copy(name = intent.name)
+            is WelcomeIntent.OnLocateVaultClick -> {
+                locate(missingPath = intent.missingPath)
             }
 
-            WelcomeIntent.OnOpenFolderClick -> pickAndOpen()
+            WelcomeIntent.OnNewVaultCancel -> {
+                reduce { it.copy(newVaultForm = null, error = null) }
+            }
 
-            is WelcomeIntent.OnRecentVaultClick -> openWith { openVault(path = intent.path) }
+            WelcomeIntent.OnNewVaultConfirm -> {
+                confirmNewVault()
+            }
 
-            WelcomeIntent.OnSampleVaultClick -> openWith { openSample() }
+            WelcomeIntent.OnNewVaultLocationClick -> {
+                changeNewVaultLocation()
+            }
 
-            is WelcomeIntent.OnRemoveRecentVaultClick -> remove(path = intent.path)
+            is WelcomeIntent.OnNewVaultNameChange -> {
+                updateNewVaultForm { it.copy(name = intent.name) }
+            }
 
-            WelcomeIntent.OnSwitchVaultClick -> switchVault()
+            WelcomeIntent.OnOpenFolderClick -> {
+                pickAndOpen()
+            }
+
+            is WelcomeIntent.OnRecentVaultClick -> {
+                openWith { openVault(path = intent.path) }
+            }
+
+            WelcomeIntent.OnSampleVaultClick -> {
+                openWith { openSample() }
+            }
+
+            is WelcomeIntent.OnRemoveRecentVaultClick -> {
+                remove(path = intent.path)
+            }
+
+            WelcomeIntent.OnSwitchVaultClick -> {
+                switchVault()
+            }
         }
     }
 
@@ -147,45 +149,24 @@ class WelcomeViewModel(
 
     private fun confirmNewVault() {
         val form = state.value.newVaultForm ?: return
-
-        openWith {
-            createVault(
-                parentPath = form.parentPath,
-                name = form.name
-            )
-        }
+        openWith { createVault(parentPath = form.parentPath, name = form.name) }
     }
 
     private fun locate(missingPath: String) {
         launchGuarded(onError = ::showUnexpectedError) {
             val newPath = folderPicker.pickFolder(initialPath = null) ?: return@launchGuarded
-
-            openNow {
-                locateVault(
-                    missingPath = missingPath,
-                    newPath = newPath
-                )
-            }
+            openNow { locateVault(missingPath = missingPath, newPath = newPath) }
         }
     }
 
     private suspend fun openNow(open: suspend () -> Outcome<Vault, VaultError>) {
-        reduce {
-            it.copy(
-                isBusy = true,
-                error = null,
-                hasUnexpectedError = false
-            )
-        }
+        reduce { it.copy(isBusy = true, error = null, hasUnexpectedError = false) }
 
         val outcome = open()
         val recentVaults = getRecentVaults()
 
         reduce {
-            reduceOpenOutcome(
-                state = it,
-                outcome = outcome
-            ).copy(recentVaults = recentVaults)
+            reduceOpenOutcome(state = it, outcome = outcome).copy(recentVaults = recentVaults)
         }
     }
 
@@ -210,12 +191,7 @@ class WelcomeViewModel(
     private suspend fun sampleFolderIn(parent: String): String? {
         for (number in 1..MAX_SAMPLES) {
             val name = if (number == 1) SAMPLE_NAME else "$SAMPLE_NAME $number"
-
-            val created = vaultFileSystem.createFolder(
-                parentPath = parent,
-                name = name
-            )
-
+            val created = vaultFileSystem.createFolder(parentPath = parent, name = name)
             if (created is Outcome.Success) return created.value
         }
 
@@ -225,7 +201,6 @@ class WelcomeViewModel(
     private fun pickAndOpen() {
         launchGuarded(onError = ::showUnexpectedError) {
             val path = folderPicker.pickFolder(initialPath = null) ?: return@launchGuarded
-
             openNow { openVault(path = path) }
         }
     }
@@ -234,51 +209,27 @@ class WelcomeViewModel(
         launchGuarded(onError = ::showUnexpectedError) {
             removeRecentVault(path = path)
             val recentVaults = getRecentVaults()
-
             reduce { it.copy(recentVaults = recentVaults) }
         }
     }
 
     private fun showUnexpectedError(throwable: Throwable) {
         logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
-
-        reduce {
-            it.copy(
-                isLoading = false,
-                isBusy = false,
-                hasUnexpectedError = true
-            )
-        }
+        reduce { it.copy(isLoading = false, isBusy = false, hasUnexpectedError = true) }
     }
 
     private fun startNewVault(suggestedName: String) {
         launchGuarded(onError = ::showUnexpectedError) {
             val parentPath = vaultFileSystem.suggestedParentFolder()
-
-            val form = NewVaultForm(
-                name = suggestedName,
-                parentPath = parentPath
-            )
-
-            reduce {
-                it.copy(
-                    newVaultForm = form,
-                    error = null
-                )
-            }
+            val form = NewVaultForm(name = suggestedName, parentPath = parentPath)
+            reduce { it.copy(newVaultForm = form, error = null) }
         }
     }
 
     private fun switchVault() {
         launchGuarded(onError = ::showUnexpectedError) {
             val recentVaults = getRecentVaults()
-
-            reduce {
-                it.copy(
-                    openedVault = null,
-                    recentVaults = recentVaults
-                )
-            }
+            reduce { it.copy(openedVault = null, recentVaults = recentVaults) }
         }
     }
 

@@ -18,8 +18,5 @@ class WindowHost(val conventions: PlatformConventions) {
     var vaultName by mutableStateOf<String?>(value = null)
     var activeTabName by mutableStateOf<String?>(value = null)
 
-    val title: String get() = WindowTitle.of(
-        vaultName = vaultName,
-        activeTabName = activeTabName
-    )
+    val title: String get() = WindowTitle.of(vaultName = vaultName, activeTabName = activeTabName)
 }

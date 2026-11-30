@@ -19,11 +19,7 @@ class StudyCardsUseCasesTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
     private val note = RelativePath(value = "Capitals.md")
-    private val today = CalendarDate(
-        year = 2026,
-        month = 11,
-        day = 11
-    )
+    private val today = CalendarDate(year = 2026, month = 11, day = 11)
 
     @Test
     fun `the deck is the cards of the notes tagged flashcards`() = runTest {
@@ -108,10 +104,7 @@ class StudyCardsUseCasesTest {
                 reader = GhostCardsReader(),
                 noteContentStore = store,
                 noteSections = NoteSections(outlineFinder = OutlineFinder())
-            )(
-                vaultPath = VAULT,
-                note = note
-            )
+            )(vaultPath = VAULT, note = note)
 
             assertEquals(
                 expected = listOf("Capital of Peru?"),
@@ -129,10 +122,7 @@ class StudyCardsUseCasesTest {
             reader = GhostCardsReader(),
             noteContentStore = store,
             noteSections = NoteSections(outlineFinder = OutlineFinder())
-        )(
-            vaultPath = VAULT,
-            note = note
-        )
+        )(vaultPath = VAULT, note = note)
 
         assertEquals(
             expected = Outcome.Failure(error = CardsProblem.NONE_BACKED),
@@ -164,10 +154,7 @@ class StudyCardsUseCasesTest {
             reader = GhostCardsReader(),
             noteContentStore = store,
             noteSections = NoteSections(outlineFinder = OutlineFinder())
-        ).judged(
-            vaultPath = VAULT,
-            note = note
-        )
+        ).judged(vaultPath = VAULT, note = note)
 
         assertEquals(
             expected = listOf(

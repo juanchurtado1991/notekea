@@ -20,27 +20,29 @@ internal class TreeBookmarks(
 
     suspend fun load() {
         val bookmarks = bookmarkStore.read(vaultPath = vaultPath)
-
         host.reduce { it.copy(bookmarks = bookmarks) }
     }
 
     fun onIntent(intent: BookmarkIntent) {
         when (intent) {
-            is BookmarkIntent.OnToggle -> change { it.toggled(path = intent.path) }
-
-            is BookmarkIntent.OnMove -> change {
-                it.moved(
-                    from = intent.from,
-                    to = intent.to
-                )
+            is BookmarkIntent.OnToggle -> {
+                change { it.toggled(path = intent.path) }
             }
 
-            is BookmarkIntent.OnRemove -> change { it.without(path = intent.path) }
+            is BookmarkIntent.OnMove -> {
+                change { it.moved(from = intent.from, to = intent.to) }
+            }
 
-            is BookmarkIntent.OnClick -> host.reveal(path = intent.path)
+            is BookmarkIntent.OnRemove -> {
+                change { it.without(path = intent.path) }
+            }
 
-            BookmarkIntent.OnSectionToggle -> host.reduce {
-                it.copy(isBookmarksExpanded = !it.isBookmarksExpanded)
+            is BookmarkIntent.OnClick -> {
+                host.reveal(path = intent.path)
+            }
+
+            BookmarkIntent.OnSectionToggle -> {
+                host.reduce { it.copy(isBookmarksExpanded = !it.isBookmarksExpanded) }
             }
         }
     }
@@ -55,10 +57,7 @@ internal class TreeBookmarks(
 
         host.launch {
             saving.withLock {
-                bookmarkStore.write(
-                    vaultPath = vaultPath,
-                    bookmarks = host.state.value.bookmarks
-                )
+                bookmarkStore.write(vaultPath = vaultPath, bookmarks = host.state.value.bookmarks)
             }
         }
     }

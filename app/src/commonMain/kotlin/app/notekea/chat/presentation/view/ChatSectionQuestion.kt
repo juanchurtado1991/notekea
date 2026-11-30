@@ -56,15 +56,9 @@ internal fun ChatSectionQuestion(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
         if (section.isCounted) {
-            Counted(
-                section = section,
-                onChoose = onChoose
-            )
+            Counted(section = section, onChoose = onChoose)
         } else {
-            Found(
-                section = section,
-                onChoose = onChoose
-            )
+            Found(section = section, onChoose = onChoose)
         }
     }
 }
@@ -104,9 +98,7 @@ private fun Found(
             onClick = { onChoose(true, false, 1) },
             supportingText = closest,
             trailing = replyString(Res.string.chat_section_pages, section.count + 1),
-            badge = recommended.takeIf {
-                !isDeepSuggested
-            },
+            badge = recommended.takeIf { !isDeepSuggested },
             isSuggested = !isDeepSuggested
         )
 
@@ -184,10 +176,7 @@ private fun Counted(
 private fun Heading(text: String) {
     Text(
         text = text,
-        style = MaterialTheme
-            .typography
-            .bodyMedium
-            .copy(fontWeight = FontWeight.SemiBold),
+        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
         color = MaterialTheme.colorScheme.onSurface
     )
 }

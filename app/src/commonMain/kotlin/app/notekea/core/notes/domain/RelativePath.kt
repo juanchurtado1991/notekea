@@ -9,10 +9,7 @@ import kotlin.jvm.JvmInline
 @JvmInline
 value class RelativePath(val value: String) {
     val isMarkdown: Boolean
-        get() = value.endsWith(
-            suffix = MARKDOWN_EXTENSION,
-            ignoreCase = true
-        )
+        get() = value.endsWith(suffix = MARKDOWN_EXTENSION, ignoreCase = true)
 
     val isRoot: Boolean
         get() = value.isEmpty()
@@ -46,13 +43,19 @@ value class RelativePath(val value: String) {
     /** The containing folder; [ROOT] for top-level entries and null for [ROOT] itself. */
     val parent: RelativePath?
         get() = when {
-            isRoot -> null
+            isRoot -> {
+                null
+            }
 
-            SEPARATOR in value -> RelativePath(
-                value = value.substringBeforeLast(delimiter = SEPARATOR)
-            )
+            SEPARATOR in value -> {
+                RelativePath(
+                    value = value.substringBeforeLast(delimiter = SEPARATOR)
+                )
+            }
 
-            else -> ROOT
+            else -> {
+                ROOT
+            }
         }
 
     /** The path without its `.md`, as wikilinks and the chat name a note: `Projects/Plan`. */
@@ -76,10 +79,7 @@ value class RelativePath(val value: String) {
                 )
 
     /** This path after [from] was renamed or moved to [to]; paths outside [from] stay as they are. */
-    fun rebased(
-        from: RelativePath,
-        to: RelativePath
-    ): RelativePath = if (isWithin(folder = from)) {
+    fun rebased(from: RelativePath, to: RelativePath): RelativePath = if (isWithin(folder = from)) {
         RelativePath(value = to.value + value.removePrefix(prefix = from.value))
     } else {
         this

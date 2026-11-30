@@ -52,16 +52,12 @@ class NoteMentionsViewModel(
                 find(after = VAULT_DELAY)
             }
 
-            is NoteMentionsIntent.OnLink -> link(mention = intent.mention)
+            is NoteMentionsIntent.OnLink -> {
+                link(mention = intent.mention)
+            }
 
             NoteMentionsIntent.OnRetry -> {
-                reduce {
-                    it.copy(
-                        isLoading = true,
-                        searchFailed = false
-                    )
-                }
-
+                reduce { it.copy(isLoading = true, searchFailed = false) }
                 find(after = Duration.ZERO)
             }
         }
@@ -79,37 +75,21 @@ class NoteMentionsViewModel(
             val mentions = if (entry == null) {
                 NoteMentions.NONE
             } else {
-                val texts = noteTextCache.textsOf(
-                    vaultPath = vaultPath,
-                    notes = notes.values
-                )
+                val texts = noteTextCache.textsOf(vaultPath = vaultPath, notes = notes.values)
 
                 withContext(context = dispatchers.default) {
-                    findMentions(
-                        note = entry,
-                        notes = notes.keys,
-                        texts = texts
-                    )
+                    findMentions(note = entry, notes = notes.keys, texts = texts)
                 }
             }
 
-            reduce {
-                it.copy(
-                    mentions = mentions,
-                    isLoading = false,
-                    searchFailed = false
-                )
-            }
+            reduce { it.copy(mentions = mentions, isLoading = false, searchFailed = false) }
         }
     }
 
     private fun link(mention: NoteMention) {
-        val entry = state
-            .value
-            .note
-            ?.let {
-                notes[it]
-            } ?: return
+        val entry = state.value.note?.let {
+            notes[it]
+        } ?: return
 
         launchLogged(message = UNEXPECTED_ERROR_MESSAGE) {
             val isLinked = linkMention(
@@ -127,13 +107,7 @@ class NoteMentionsViewModel(
 
     private fun onSearchFailed(throwable: Throwable) {
         logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
-
-        reduce {
-            it.copy(
-                isLoading = false,
-                searchFailed = true
-            )
-        }
+        reduce { it.copy(isLoading = false, searchFailed = true) }
     }
 
     private companion object {

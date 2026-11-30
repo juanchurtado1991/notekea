@@ -38,30 +38,14 @@ internal fun AutomaticTab(
     actions: ManagerActions
 ) {
     when {
-        state.isRunning -> Running(
-            cases = cases,
-            state = state,
-            onStop = actions.onStop
-        )
-
-        state.results.isEmpty() -> Idle(
-            total = cases.size,
-            onStart = actions.onStart
-        )
-
-        else -> Finished(
-            cases = cases,
-            state = state,
-            actions = actions
-        )
+        state.isRunning -> Running(cases = cases, state = state, onStop = actions.onStop)
+        state.results.isEmpty() -> Idle(total = cases.size, onStart = actions.onStart)
+        else -> Finished(cases = cases, state = state, actions = actions)
     }
 }
 
 @Composable
-private fun Idle(
-    total: Int,
-    onStart: () -> Unit
-) = TabLayout(actions = {}) {
+private fun Idle(total: Int, onStart: () -> Unit) = TabLayout(actions = {}) {
     Text(
         text = LocalTesterTexts.current.automaticTests,
         fontSize = 16.sp,
@@ -113,19 +97,12 @@ private fun Running(
             modifier = Modifier.padding(start = 8.dp).weight(weight = 1f)
         )
 
-        Text(
-            text = clock(millis = elapsed),
-            fontSize = 12.sp,
-            color = AutoTestColors.Muted
-        )
+        Text(text = clock(millis = elapsed), fontSize = 12.sp, color = AutoTestColors.Muted)
     }
 
     LinearProgressIndicator(
         progress = {
-            done / cases
-                .size
-                .coerceAtLeast(minimumValue = 1)
-                .toFloat()
+            done / cases.size.coerceAtLeast(minimumValue = 1).toFloat()
         },
         modifier = Modifier.fillMaxWidth()
     )
@@ -145,25 +122,17 @@ private fun Running(
 
     NowCard(
         steps = state.runningSteps,
-        case = cases.firstOrNull {
-            it.id == state.runningId
-        }
+        case = cases.firstOrNull { it.id == state.runningId }
     )
 
     Recent(
         cases = cases,
-        results = state
-            .results
-            .values
-            .toList()
+        results = state.results.values.toList()
     )
 }
 
 @Composable
-private fun NowCard(
-    steps: List<String>,
-    case: AutomatedCase?
-) {
+private fun NowCard(steps: List<String>, case: AutomatedCase?) {
     Card {
         SectionLabel(text = LocalTesterTexts.current.now)
 
@@ -181,10 +150,7 @@ private fun NowCard(
 }
 
 @Composable
-private fun Recent(
-    cases: List<AutomatedCase>,
-    results: List<CaseResult>
-) {
+private fun Recent(cases: List<AutomatedCase>, results: List<CaseResult>) {
     if (results.isEmpty()) return
     SectionLabel(text = LocalTesterTexts.current.recent)
 
@@ -193,12 +159,7 @@ private fun Recent(
         .asReversed()
         .forEach { result ->
             ResultRow(
-                title = cases
-                    .firstOrNull {
-                        it.id == result.id
-                    }
-                    ?.title
-                    .orEmpty(),
+                title = cases.firstOrNull { it.id == result.id }?.title.orEmpty(),
                 result = result
             )
         }
@@ -220,29 +181,19 @@ private fun Finished(
         }) { Text(text = LocalTesterTexts.current.nextManual) }
     }
 }) {
-    val failed = state
-        .results
-        .values
-        .filterIsInstance<CaseResult.Failed>()
+    val failed = state.results.values.filterIsInstance<CaseResult.Failed>()
 
     val texts = LocalTesterTexts.current
     val title = if (failed.isEmpty()) texts.allPassed else texts.automaticDone
 
-    Text(
-        text = title,
-        fontSize = 16.sp,
-        fontWeight = FontWeight.SemiBold
-    )
+    Text(text = title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
 
     Counts(
         results = state.results.values,
         waiting = cases.size - state.results.size
     )
 
-    UnmetNote(
-        cases = cases,
-        results = state.results.values
-    )
+    UnmetNote(cases = cases, results = state.results.values)
 
     if (failed.isNotEmpty()) {
         Text(
@@ -253,12 +204,7 @@ private fun Finished(
 
         failed.take(n = SHOWN_FAILURES).forEach { result ->
             ResultRow(
-                title = cases
-                    .firstOrNull {
-                        it.id == result.id
-                    }
-                    ?.title
-                    .orEmpty(),
+                title = cases.firstOrNull { it.id == result.id }?.title.orEmpty(),
                 result = result
             )
         }
@@ -266,10 +212,7 @@ private fun Finished(
 }
 
 @Composable
-private fun Counts(
-    results: Collection<CaseResult>,
-    waiting: Int
-) {
+private fun Counts(results: Collection<CaseResult>, waiting: Int) {
     Row(horizontalArrangement = Arrangement.spacedBy(space = 8.dp)) {
         CountChip(
             text = LocalTesterTexts.current.passedCount(
@@ -299,10 +242,7 @@ private fun Counts(
 }
 
 @Composable
-private fun ResultRow(
-    title: String,
-    result: CaseResult
-) {
+private fun ResultRow(title: String, result: CaseResult) {
     val status = when (result) {
         is CaseResult.Passed -> CaseStatus.PASSED
         is CaseResult.Failed -> CaseStatus.FAILED
@@ -314,12 +254,7 @@ private fun ResultRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         StatusBadge(status = status)
-
-        Text(
-            text = "${result.id} · $title",
-            fontSize = 12.sp,
-            maxLines = 1
-        )
+        Text(text = "${result.id} · $title", fontSize = 12.sp, maxLines = 1)
     }
 }
 
@@ -340,17 +275,11 @@ private fun rememberElapsedMillis(startedAt: Long?): Long {
 
 private fun clock(millis: Long): String {
     val seconds = millis / SECOND_MILLIS
-
     return "%02d:%02d".format(seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE)
 }
 
 /** ` · about 14 minutes left`, from the time the cases so far took; nothing until a case is done. */
-private fun timeLeft(
-    done: Int,
-    total: Int,
-    elapsed: Long,
-    texts: TesterTexts
-): String {
+private fun timeLeft(done: Int, total: Int, elapsed: Long, texts: TesterTexts): String {
     if (done == 0 || done >= total) return ""
 
     val minutes =

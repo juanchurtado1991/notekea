@@ -32,46 +32,57 @@ internal fun vaultErrorMessage(
     platformConventions: PlatformConventions
 ): String {
     val shown: (String) -> String = {
-        displayPath(
-            path = it,
-            platformConventions = platformConventions
-        )
+        displayPath(path = it, platformConventions = platformConventions)
     }
 
     return when (error) {
-        is VaultError.CreationFailed -> stringResource(
-            Res.string.error_vault_creation_failed,
-            shown(error.path)
-        )
+        is VaultError.CreationFailed -> {
+            stringResource(
+                Res.string.error_vault_creation_failed,
+                shown(error.path)
+            )
+        }
 
-        is VaultError.FolderAlreadyExists -> stringResource(
-            Res.string.error_vault_folder_exists,
-            shown(error.path)
-        )
+        is VaultError.FolderAlreadyExists -> {
+            stringResource(
+                Res.string.error_vault_folder_exists,
+                shown(error.path)
+            )
+        }
 
-        is VaultError.FolderMissing -> stringResource(
-            Res.string.error_vault_folder_missing,
-            shown(error.path)
-        )
+        is VaultError.FolderMissing -> {
+            stringResource(
+                Res.string.error_vault_folder_missing,
+                shown(error.path)
+            )
+        }
 
-        VaultError.InvalidName -> stringResource(resource = Res.string.error_vault_invalid_name)
+        VaultError.InvalidName -> {
+            stringResource(resource = Res.string.error_vault_invalid_name)
+        }
 
-        is VaultError.PermissionDenied -> stringResource(
-            Res.string.error_vault_permission_denied,
-            shown(error.path)
-        )
+        is VaultError.PermissionDenied -> {
+            stringResource(
+                Res.string.error_vault_permission_denied,
+                shown(error.path)
+            )
+        }
 
-        VaultError.RepositoryBadAddress ->
+        VaultError.RepositoryBadAddress -> {
             stringResource(resource = Res.string.error_vault_repository_address)
+        }
 
-        VaultError.RepositoryRefused ->
+        VaultError.RepositoryRefused -> {
             stringResource(resource = Res.string.error_vault_repository_refused)
+        }
 
-        VaultError.RepositoryOffline ->
+        VaultError.RepositoryOffline -> {
             stringResource(resource = Res.string.error_vault_repository_offline)
+        }
 
-        is VaultError.RepositoryFailed ->
+        is VaultError.RepositoryFailed -> {
             stringResource(Res.string.error_vault_repository_failed, error.message)
+        }
     }
 }
 

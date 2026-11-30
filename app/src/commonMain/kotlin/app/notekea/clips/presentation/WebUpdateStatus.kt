@@ -16,10 +16,7 @@ import org.jetbrains.compose.resources.stringResource
  * with a ring that fills while it runs, asked for or on its own; nothing otherwise. A click shows its dialog.
  */
 @Composable
-fun WebUpdateStatus(
-    state: ClipState,
-    onIntent: (ClipIntent) -> Unit
-) {
+fun WebUpdateStatus(state: ClipState, onIntent: (ClipIntent) -> Unit) {
     val reading = state.update as? UpdateStep.Reading ?: return
     val total = reading.total.coerceAtLeast(minimumValue = 1)
 

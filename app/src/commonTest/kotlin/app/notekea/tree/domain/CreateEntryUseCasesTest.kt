@@ -21,19 +21,11 @@ class CreateEntryUseCasesTest {
 
     @Test
     fun `a note takes the base name, then the next free number`() = runTest {
-        val first = createNote(
-            vaultPath = VAULT,
-            folder = IDEAS,
-            baseName = UNTITLED
-        )
+        val first = createNote(vaultPath = VAULT, folder = IDEAS, baseName = UNTITLED)
 
         operations.existing += IDEAS.child(name = "Untitled 1.md")
 
-        val second = createNote(
-            vaultPath = VAULT,
-            folder = IDEAS,
-            baseName = UNTITLED
-        )
+        val second = createNote(vaultPath = VAULT, folder = IDEAS, baseName = UNTITLED)
 
         assertEquals(
             expected = listOf(
@@ -60,11 +52,7 @@ class CreateEntryUseCasesTest {
             )
         )
 
-        create(
-            vaultPath = VAULT,
-            folder = IDEAS,
-            baseName = UNTITLED
-        )
+        create(vaultPath = VAULT, folder = IDEAS, baseName = UNTITLED)
 
         assertEquals(
             expected = "---\ncreated: 2026-11-14\ntags: []\n---\n",
@@ -92,11 +80,7 @@ class CreateEntryUseCasesTest {
 
         assertEquals(
             expected = success(path = "Ideas/Untitled 1.md"),
-            actual = createNote(
-                vaultPath = VAULT,
-                folder = IDEAS,
-                baseName = UNTITLED
-            )
+            actual = createNote(vaultPath = VAULT, folder = IDEAS, baseName = UNTITLED)
         )
     }
 
@@ -105,11 +89,7 @@ class CreateEntryUseCasesTest {
         runTest {
             operations.failure = NotesError.EntryMissing(path = IDEAS.value)
 
-            val missingFolder = createNote(
-                vaultPath = VAULT,
-                folder = IDEAS,
-                baseName = UNTITLED
-            )
+            val missingFolder = createNote(vaultPath = VAULT, folder = IDEAS, baseName = UNTITLED)
 
             operations.failure = null
 
@@ -123,11 +103,7 @@ class CreateEntryUseCasesTest {
                 ),
                 actual = listOf(
                     missingFolder,
-                    createNote(
-                        vaultPath = VAULT,
-                        folder = IDEAS,
-                        baseName = "x"
-                    )
+                    createNote(vaultPath = VAULT, folder = IDEAS, baseName = "x")
                 )
             )
         }

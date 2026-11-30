@@ -24,35 +24,25 @@ internal object TrashLast {
         val trashed = deferred.flatMap { trashedBy(step = steps[it]) }
 
         // An entry inside a folder trashed too goes with the folder; trashing it again would fail.
-        val outermost = trashed
-            .distinct()
-            .filterNot { path ->
-                trashed.any {
-                    it != path && path.isWithin(folder = it)
-                }
+        val outermost = trashed.distinct().filterNot { path ->
+            trashed.any {
+                it != path && path.isWithin(folder = it)
             }
+        }
 
         val kept = steps.filterIndexed { index, _ ->
             index !in deferred
         }
 
-        return kept + ActionStep(
-            kind = ActionKind.TRASH,
-            notes = outermost
-        )
+        return kept + ActionStep(kind = ActionKind.TRASH, notes = outermost)
     }
 
-    private fun isNamedLater(
-        steps: List<ActionStep>,
-        index: Int
-    ): Boolean {
+    private fun isNamedLater(steps: List<ActionStep>, index: Int): Boolean {
         val trashed = trashedBy(step = steps[index])
 
         return steps
             .drop(n = index + 1)
-            .filter {
-                it.kind != ActionKind.TRASH
-            }
+            .filter { it.kind != ActionKind.TRASH }
             .flatMap { namedBy(step = it) }
             .any { named ->
                 trashed.any { it.overlaps(other = named) }
@@ -69,7 +59,6 @@ internal object TrashLast {
     private fun namedBy(step: ActionStep): List<RelativePath> {
         val drafts = step.content.map { it.path }
         val named = step.notes + drafts + listOfNotNull(step.folder, step.target, step.template)
-
         return named.filterNot { it.isRoot }
     }
 }

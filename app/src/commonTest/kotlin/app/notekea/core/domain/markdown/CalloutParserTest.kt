@@ -20,11 +20,7 @@ class CalloutParserTest {
                     title = "Hot oil",
                     fold = CalloutFold.COLLAPSED
                 ),
-                CalloutHeader(
-                    kind = CalloutKind.NOTE,
-                    title = "Note",
-                    fold = CalloutFold.EXPANDED
-                )
+                CalloutHeader(kind = CalloutKind.NOTE, title = "Note", fold = CalloutFold.EXPANDED)
             ),
             actual = listOf("[!tip] Soak the beans", "[!WARNING]- Hot oil", "[!note]+").map {
                 parser.header(line = it)

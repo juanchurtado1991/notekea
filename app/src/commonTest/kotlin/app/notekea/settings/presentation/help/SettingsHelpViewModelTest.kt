@@ -32,15 +32,9 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
                 }
             )
 
-            ask(
-                viewModel = viewModel,
-                question = "what is GitHub?"
-            )
+            ask(viewModel = viewModel, question = "what is GitHub?")
 
-            ask(
-                viewModel = viewModel,
-                question = "is it free?"
-            )
+            ask(viewModel = viewModel, question = "is it free?")
 
             assertEquals(
                 expected = listOf<Any?>(
@@ -84,22 +78,13 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
                 }
             )
 
-            ask(
-                viewModel = viewModel,
-                question = "   "
-            )
+            ask(viewModel = viewModel, question = "   ")
 
-            ask(
-                viewModel = viewModel,
-                question = "what is a token?"
-            )
+            ask(viewModel = viewModel, question = "what is a token?")
 
             assertEquals(
                 expected = listOf<Any?>(1, SettingsHelpError.NoModel, false),
-                actual = viewModel
-                    .state
-                    .value
-                    .let { listOf(calls, it.error, it.isAnswering) }
+                actual = viewModel.state.value.let { listOf(calls, it.error, it.isAnswering) }
             )
         }
 
@@ -114,10 +99,7 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
             }
         )
 
-        ask(
-            viewModel = viewModel,
-            question = "what is GitHub?"
-        )
+        ask(viewModel = viewModel, question = "what is GitHub?")
 
         val writing = viewModel.state.value.isAnswering
         viewModel.onIntent(intent = SettingsHelpIntent.OnStop)
@@ -128,12 +110,7 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
             actual = listOf(
                 writing,
                 viewModel.state.value.isAnswering,
-                viewModel
-                    .state
-                    .value
-                    .exchanges
-                    .last()
-                    .reply
+                viewModel.state.value.exchanges.last().reply
             )
         )
     }
@@ -148,17 +125,11 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
                 }
             )
 
-            ask(
-                viewModel = viewModel,
-                question = "¿dónde va la dirección del repositorio?"
-            )
+            ask(viewModel = viewModel, question = "¿dónde va la dirección del repositorio?")
 
             val byQuestion = viewModel.state.value.spotlight
 
-            ask(
-                viewModel = viewModel,
-                question = "and then?"
-            )
+            ask(viewModel = viewModel, question = "and then?")
 
             val byReply = viewModel.state.value.spotlight
             val again = SettingsHelpIntent.OnShow(place = SettingsPlace.SYNC_ADDRESS)
@@ -166,29 +137,16 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
 
             assertEquals(
                 expected = listOf<Any?>(
-                    SettingsSpotlight(
-                        place = SettingsPlace.SYNC_ADDRESS,
-                        serial = 1
-                    ),
-                    SettingsSpotlight(
-                        place = SettingsPlace.SYNC_TOKEN,
-                        serial = 2
-                    ),
-                    SettingsSpotlight(
-                        place = SettingsPlace.SYNC_ADDRESS,
-                        serial = 3
-                    ),
+                    SettingsSpotlight(place = SettingsPlace.SYNC_ADDRESS, serial = 1),
+                    SettingsSpotlight(place = SettingsPlace.SYNC_TOKEN, serial = 2),
+                    SettingsSpotlight(place = SettingsPlace.SYNC_ADDRESS, serial = 3),
                     listOf(SettingsPlace.SYNC_ADDRESS, SettingsPlace.SYNC_TOKEN)
                 ),
                 actual = listOf(
                     byQuestion,
                     byReply,
                     viewModel.state.value.spotlight,
-                    viewModel
-                        .state
-                        .value
-                        .exchanges
-                        .map { it.place }
+                    viewModel.state.value.exchanges.map { it.place }
                 )
             )
         }
@@ -201,10 +159,7 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
             }
         )
 
-        ask(
-            viewModel = viewModel,
-            question = "how do I change the theme?"
-        )
+        ask(viewModel = viewModel, question = "how do I change the theme?")
 
         assertEquals(
             expected = SettingsPlace.APPEARANCE_THEME,
@@ -212,10 +167,7 @@ class SettingsHelpViewModelTest : ViewModelTestBase() {
         )
     }
 
-    private fun TestScope.ask(
-        viewModel: SettingsHelpViewModel,
-        question: String
-    ) {
+    private fun TestScope.ask(viewModel: SettingsHelpViewModel, question: String) {
         viewModel.onIntent(intent = SettingsHelpIntent.OnDraftChange(text = question))
         viewModel.onIntent(intent = SettingsHelpIntent.OnAsk(topic = SettingsTopic.SYNC))
         runCurrent()

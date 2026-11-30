@@ -16,11 +16,7 @@ object AnswerMarkdown {
     private val WIKI_LINK = Regex(pattern = """\[\[(?:[^\]|]*\|)?([^\]]+)]]""")
     private val FENCE = Regex(pattern = """^\s*(```|~~~)""")
 
-    fun of(
-        text: String,
-        numbers: Set<Int>,
-        isWriting: Boolean
-    ): String {
+    fun of(text: String, numbers: Set<Int>, isWriting: Boolean): String {
         var isCode = false
 
         val lines = text.lines().map { line ->
@@ -30,10 +26,7 @@ object AnswerMarkdown {
             if (isCode || isFence) {
                 line
             } else {
-                shown(
-                    line = line,
-                    numbers = numbers
-                )
+                shown(line = line, numbers = numbers)
             }
         }
 
@@ -41,30 +34,23 @@ object AnswerMarkdown {
         // Inside an open block of code a caret would be read as code.
         if (!isWriting || isCode) return shown
 
-        return shown.trimEnd() + InlineLinks.of(
-            id = CARET,
-            text = "\u200B"
-        )
+        return shown.trimEnd() + InlineLinks.of(id = CARET, text = "\u200B")
     }
 
-    private fun shown(
-        line: String,
-        numbers: Set<Int>
-    ): String {
+    private fun shown(line: String, numbers: Set<Int>): String {
         val named = WIKI_LINK.replace(input = line) { "**${it.groupValues[1]}**" }
 
-        return CITED
-            .replace(input = named) { match ->
-                val number = match.groupValues[1].toInt()
+        return CITED.replace(input = named) { match ->
+            val number = match.groupValues[1].toInt()
 
-                if (number in numbers) {
-                    InlineLinks.of(
-                        id = CITATION + number,
-                        text = "\\[$number\\]"
-                    )
-                } else {
-                    match.value
-                }
+            if (number in numbers) {
+                InlineLinks.of(
+                    id = CITATION + number,
+                    text = "\\[$number\\]"
+                )
+            } else {
+                match.value
             }
+        }
     }
 }

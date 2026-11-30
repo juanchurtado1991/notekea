@@ -24,16 +24,10 @@ class TalkAboutNoteTest {
         store.texts[AREPAS] = "Mix corn flour with warm water and salt."
         engine.reply = { "I like it: it is short and clear." }
 
-        val talk = ConverseUseCase(
-            llmEngine = engine,
-            noteTextCache = cache
-        )(
+        val talk = ConverseUseCase(llmEngine = engine, noteTextCache = cache)(
             message = "what do you think of it?",
             history = listOf(
-                ChatExchange(
-                    question = "How do I make arepas?",
-                    reply = "Mix corn flour."
-                )
+                ChatExchange(question = "How do I make arepas?", reply = "Mix corn flour.")
             ),
             vaultPath = VAULT,
             note = entry(path = AREPAS.value)
@@ -41,10 +35,7 @@ class TalkAboutNoteTest {
 
         assertEquals(
             expected = listOf(AREPAS),
-            actual = talk
-                .answer
-                .sources
-                .map { it.note }
+            actual = talk.answer.sources.map { it.note }
         )
     }
 

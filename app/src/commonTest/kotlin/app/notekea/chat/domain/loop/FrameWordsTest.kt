@@ -25,22 +25,10 @@ class FrameWordsTest {
         assertEquals(
             expected = listOf(true, true, false, false),
             actual = listOf(
-                FrameWords.isSame(
-                    one = "job",
-                    other = "jobs"
-                ),
-                FrameWords.isSame(
-                    one = "mes",
-                    other = "meses"
-                ),
-                FrameWords.isSame(
-                    one = "car",
-                    other = "card"
-                ),
-                FrameWords.isSame(
-                    one = "lab",
-                    other = "label"
-                )
+                FrameWords.isSame(one = "job", other = "jobs"),
+                FrameWords.isSame(one = "mes", other = "meses"),
+                FrameWords.isSame(one = "car", other = "card"),
+                FrameWords.isSame(one = "lab", other = "label")
             )
         )
     }
@@ -51,14 +39,8 @@ class FrameWordsTest {
         assertEquals(
             expected = listOf(true, false),
             actual = listOf(
-                FrameWords.isSame(
-                    one = "1044",
-                    other = "1044"
-                ),
-                FrameWords.isSame(
-                    one = "1044",
-                    other = "104412"
-                )
+                FrameWords.isSame(one = "1044", other = "1044"),
+                FrameWords.isSame(one = "1044", other = "104412")
             )
         )
     }
@@ -69,30 +51,12 @@ class FrameWordsTest {
         assertEquals(
             expected = listOf(true, true, true, false, false, true),
             actual = listOf(
-                FrameWords.isSame(
-                    one = "cita",
-                    other = "citas"
-                ),
-                FrameWords.isSame(
-                    one = "cotizacion",
-                    other = "cotizaciones"
-                ),
-                FrameWords.isSame(
-                    one = "edit",
-                    other = "edited"
-                ),
-                FrameWords.isSame(
-                    one = "luis",
-                    other = "luisa"
-                ),
-                FrameWords.isSame(
-                    one = "plan",
-                    other = "planta"
-                ),
-                FrameWords.isAlike(
-                    one = "luis",
-                    other = "luisa"
-                )
+                FrameWords.isSame(one = "cita", other = "citas"),
+                FrameWords.isSame(one = "cotizacion", other = "cotizaciones"),
+                FrameWords.isSame(one = "edit", other = "edited"),
+                FrameWords.isSame(one = "luis", other = "luisa"),
+                FrameWords.isSame(one = "plan", other = "planta"),
+                FrameWords.isAlike(one = "luis", other = "luisa")
             )
         )
     }

@@ -32,11 +32,9 @@ class SqliteDatabaseFactory(private val appDataDirectory: String) {
             openOrRecreate(file = file)
         } catch (exception: IOException) {
             logger.w(throwable = exception) { IN_MEMORY_MESSAGE }
-
             open(url = JdbcSqliteDriver.IN_MEMORY)
         } catch (exception: SQLException) {
             logger.w(throwable = exception) { IN_MEMORY_MESSAGE }
-
             open(url = JdbcSqliteDriver.IN_MEMORY)
         }
     }
@@ -47,13 +45,7 @@ class SqliteDatabaseFactory(private val appDataDirectory: String) {
         // Only a file that is no database any more is made again: one another Notekea holds open, or a full
         // disk, would otherwise cost the cache every time (the code review of 2026-11-13).
         val isBroken = BROKEN.any {
-            exception
-                .message
-                .orEmpty()
-                .contains(
-                    other = it,
-                    ignoreCase = true
-                )
+            exception.message.orEmpty().contains(other = it, ignoreCase = true)
         }
 
         if (!isBroken) throw exception

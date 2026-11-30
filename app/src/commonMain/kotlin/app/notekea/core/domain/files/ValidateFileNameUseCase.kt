@@ -16,10 +16,7 @@ class ValidateFileNameUseCase {
 
         // Names Windows keeps for devices whatever their extension ("CON.md"), or cannot end with, and control
         // characters: a note named so on another system could not be synced there.
-        val stem = name
-            .substringBefore(delimiter = '.')
-            .trimEnd()
-            .uppercase()
+        val stem = name.substringBefore(delimiter = '.').trimEnd().uppercase()
 
         val isDevice =
             stem in WINDOWS_DEVICES ||

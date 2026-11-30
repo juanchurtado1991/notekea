@@ -40,10 +40,7 @@ class LinkMentionUseCase(
         val words = document.body.substring(range = mention.range)
 
         if (names.none {
-                it.trim().equals(
-                    other = words,
-                    ignoreCase = true
-                )
+                it.trim().equals(other = words, ignoreCase = true)
             }
         ) {
             return false
@@ -54,16 +51,10 @@ class LinkMentionUseCase(
             words = words,
             notes = notes,
             source = mention.source,
-            isInTable = isTableRow(
-                text = document.body,
-                offset = mention.range.first
-            )
+            isInTable = isTableRow(text = document.body, offset = mention.range.first)
         )
 
-        val body = document.body.replaceRange(
-            range = mention.range,
-            replacement = link
-        )
+        val body = document.body.replaceRange(range = mention.range, replacement = link)
 
         val rewrite = NoteRewrite(
             path = mention.source,
@@ -89,11 +80,7 @@ class LinkMentionUseCase(
         val wikiTarget = LinkResolver(notePaths = notes).wikiTarget(path = target)
 
         if (!isWikiLinkable(target = wikiTarget)) {
-            return markdownLink(
-                label = words,
-                target = target,
-                source = source
-            )
+            return markdownLink(label = words, target = target, source = source)
         }
 
         val bar = if (isInTable) {

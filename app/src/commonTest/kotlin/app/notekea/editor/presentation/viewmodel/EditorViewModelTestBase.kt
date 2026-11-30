@@ -40,16 +40,8 @@ abstract class EditorViewModelTestBase {
         Dispatchers.setMain(dispatcher = testDispatcher)
         // Like the real store, which switches to the IO dispatcher: a save that cancels itself is stopped there.
         store.suspendsLikeDisk = true
-
-        putOnDisk(
-            path = AREPAS,
-            text = AREPAS_TEXT
-        )
-
-        putOnDisk(
-            path = WELCOME,
-            text = "# Welcome\n"
-        )
+        putOnDisk(path = AREPAS, text = AREPAS_TEXT)
+        putOnDisk(path = WELCOME, text = "# Welcome\n")
     }
 
     @AfterTest
@@ -73,14 +65,7 @@ abstract class EditorViewModelTestBase {
 
     /** Types into the text field: replaces the body and lets the ViewModel see the change. */
     protected fun TestScope.type(text: String) {
-        viewModel.buffer.edit {
-            replace(
-                start = 0,
-                end = length,
-                text = text
-            )
-        }
-
+        viewModel.buffer.edit { replace(start = 0, end = length, text = text) }
         Snapshot.sendApplyNotifications()
         runCurrent()
     }
@@ -89,10 +74,7 @@ abstract class EditorViewModelTestBase {
         store.texts[AREPAS] = text
 
         scanner.addNote(
-            file = file(
-                path = AREPAS.value,
-                modifiedOffsetMillis = 1L
-            )
+            file = file(path = AREPAS.value, modifiedOffsetMillis = 1L)
         )
 
         advanceTimeBy(delayTimeMillis = TWO_SECONDS_MILLIS)
@@ -108,14 +90,10 @@ abstract class EditorViewModelTestBase {
 
     protected fun TestScope.collectEffects(): List<EditorEffect> {
         val effects = effectsOf(viewModel = viewModel)
-
         return effects
     }
 
-    protected fun putOnDisk(
-        path: RelativePath,
-        text: String
-    ) {
+    protected fun putOnDisk(path: RelativePath, text: String) {
         store.texts[path] = text
         scanner.addNote(file = file(path = path.value))
         operations.existing += path

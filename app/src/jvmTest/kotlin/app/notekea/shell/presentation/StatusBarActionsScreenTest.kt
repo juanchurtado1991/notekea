@@ -64,10 +64,7 @@ class StatusBarActionsScreenTest {
         var texts = emptyList<String>()
 
         UiThread.run {
-            scene(
-                zoom = zoom,
-                onReveal = {}
-            ).use { scene ->
+            scene(zoom = zoom, onReveal = {}).use { scene ->
                 scene.render(nanoTime = 0L)
                 texts = scene.texts()
             }
@@ -79,11 +76,7 @@ class StatusBarActionsScreenTest {
     private fun scene(
         zoom: UiZoomState,
         onReveal: (RelativePath) -> Unit
-    ) = ImageComposeScene(
-        width = WIDTH,
-        height = HEIGHT,
-        density = Density(density = 1f)
-    ) {
+    ) = ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
         CompositionLocalProvider(LocalUiZoom provides zoom) {
             NotekeaTheme(darkTheme = false) {
                 WorkspaceStatusBar(

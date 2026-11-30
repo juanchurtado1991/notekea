@@ -42,49 +42,47 @@ internal fun CardRewrite(
     HorizontalDivider()
 
     when {
-        rewrite != null -> Proposal(
-            rewrite = rewrite,
-            onUse = onUse,
-            onKeep = onKeep
-        )
+        rewrite != null -> {
+            Proposal(rewrite = rewrite, onUse = onUse, onKeep = onKeep)
+        }
 
-        isRewriting -> Said(text = stringResource(resource = Res.string.study_rewriting))
+        isRewriting -> {
+            Said(text = stringResource(resource = Res.string.study_rewriting))
+        }
 
-        else -> Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val said = if (isRewriteFailed) {
-                Res.string.study_rewrite_failed
-            } else {
-                Res.string.study_struggling
-            }
+        else -> {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val said = if (isRewriteFailed) {
+                    Res.string.study_rewrite_failed
+                } else {
+                    Res.string.study_struggling
+                }
 
-            Text(
-                text = stringResource(resource = said),
-                modifier = Modifier.weight(weight = 1f),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            if (!isRewriteFailed) {
-                NotekeaButton(
-                    text = stringResource(resource = Res.string.study_rewrite),
-                    onClick = onRewrite,
-                    style = NotekeaButtonStyle.SECONDARY
+                Text(
+                    text = stringResource(resource = said),
+                    modifier = Modifier.weight(weight = 1f),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+
+                if (!isRewriteFailed) {
+                    NotekeaButton(
+                        text = stringResource(resource = Res.string.study_rewrite),
+                        onClick = onRewrite,
+                        style = NotekeaButtonStyle.SECONDARY
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun Proposal(
-    rewrite: ProposedCard,
-    onUse: () -> Unit,
-    onKeep: () -> Unit
-) {
+private fun Proposal(rewrite: ProposedCard, onUse: () -> Unit, onKeep: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
         Text(
             text = stringResource(resource = Res.string.study_new_version),
@@ -92,15 +90,9 @@ private fun Proposal(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        Text(
-            text = rewrite.question,
-            style = MaterialTheme.typography.titleSmall
-        )
+        Text(text = rewrite.question, style = MaterialTheme.typography.titleSmall)
 
-        Text(
-            text = rewrite.answer,
-            style = MaterialTheme.typography.bodyMedium
-        )
+        Text(text = rewrite.answer, style = MaterialTheme.typography.bodyMedium)
 
         Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
             NotekeaButton(

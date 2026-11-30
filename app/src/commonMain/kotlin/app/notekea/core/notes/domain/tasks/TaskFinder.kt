@@ -18,10 +18,7 @@ class TaskFinder {
 
         text.forEachLineOutsideCode { start, end ->
             markerIn(
-                line = text.substring(
-                    startIndex = start,
-                    endIndex = end
-                ),
+                line = text.substring(startIndex = start, endIndex = end),
                 lineStart = start
             )?.let { tasks += it }
         }
@@ -30,10 +27,7 @@ class TaskFinder {
     }
 
     /** The task of a [line] outside fenced code that starts at [lineStart] in its text, or null when it holds none. */
-    fun markerIn(
-        line: String,
-        lineStart: Int
-    ): TaskMarker? = TASK
+    fun markerIn(line: String, lineStart: Int): TaskMarker? = TASK
         .find(input = line)
         ?.groups
         ?.get(index = 1)
@@ -45,10 +39,7 @@ class TaskFinder {
         }
 
     /** The task on the line that holds [offset] (the cursor), or null when that line is not a task. */
-    fun taskAt(
-        text: String,
-        offset: Int
-    ): TaskMarker? {
+    fun taskAt(text: String, offset: Int): TaskMarker? {
         val lineStart = text.lineStartAt(index = offset)
 
         val lineEnd = text.lineEndAt(index = offset)

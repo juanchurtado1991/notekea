@@ -9,14 +9,8 @@ internal fun sampleSuite(cases: SuiteBuilder.() -> Unit): Suite = testBuddy(
     version = "1.0"
 ) {
     launch { folders -> SampleApp(folders = folders) }
-
     data(from = sampleData())
-
-    window(
-        width = 640,
-        height = 480
-    )
-
+    window(width = 640, height = 480)
     cases()
 }
 

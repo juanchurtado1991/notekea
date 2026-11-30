@@ -96,11 +96,7 @@ class EditorTaskCheckboxTest {
             .fetchSemanticsNode()
             .boundsInRoot
 
-        assertEquals(
-            expected = text.center.y,
-            actual = box.center.y,
-            absoluteTolerance = 1.5f
-        )
+        assertEquals(expected = text.center.y, actual = box.center.y, absoluteTolerance = 1.5f)
     }
 
     @Test
@@ -164,10 +160,7 @@ class EditorTaskCheckboxTest {
                 repeat(times = SETTLE_FRAMES) { scene.render(nanoTime = it * FRAME_NANOS) }
 
                 listOf(FLOUR_CHECKBOX, FLOUR_TEXT).forEachIndexed { index, position ->
-                    scene.sendPointerEvent(
-                        eventType = PointerEventType.Press,
-                        position = position
-                    )
+                    scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
 
                     scene.sendPointerEvent(
                         eventType = PointerEventType.Release,
@@ -203,13 +196,7 @@ class EditorTaskCheckboxTest {
         private const val NOTE = "Projects/Groceries.md"
         private const val WINDOW_HEIGHT = 520
         private const val WINDOW_WIDTH = 900
-        private val FLOUR_CHECKBOX = Offset(
-            x = 62f,
-            y = 356f
-        )
-        private val FLOUR_TEXT = Offset(
-            x = 160f,
-            y = 344f
-        )
+        private val FLOUR_CHECKBOX = Offset(x = 62f, y = 356f)
+        private val FLOUR_TEXT = Offset(x = 160f, y = 344f)
     }
 }

@@ -58,10 +58,7 @@ class GetDiagnosticsUseCaseTest {
 
         assertEquals(
             expected = "(nothing logged yet)",
-            actual = text
-                .trimEnd()
-                .lines()
-                .last()
+            actual = text.trimEnd().lines().last()
         )
     }
 }

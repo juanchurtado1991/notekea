@@ -9,31 +9,16 @@ class ChatProbeLanguageTest {
     @Test
     fun `a message too short to tell is in the chat's language, and a greeting tells alone`() {
         val spanish = listOf(
-            ChatExchange(
-                question = "¿cuánta agua llevan las arepas?",
-                reply = "Dos tazas."
-            )
+            ChatExchange(question = "¿cuánta agua llevan las arepas?", reply = "Dos tazas.")
         )
 
         assertEquals(
             expected = listOf("Spanish", "Spanish", "French", null),
             actual = listOf(
-                SpokenLanguage.inChat(
-                    text = "ok!",
-                    history = spanish
-                ),
-                SpokenLanguage.inChat(
-                    text = "gracias!",
-                    history = emptyList()
-                ),
-                SpokenLanguage.inChat(
-                    text = "merci",
-                    history = spanish
-                ),
-                SpokenLanguage.inChat(
-                    text = "ok!",
-                    history = emptyList()
-                )
+                SpokenLanguage.inChat(text = "ok!", history = spanish),
+                SpokenLanguage.inChat(text = "gracias!", history = emptyList()),
+                SpokenLanguage.inChat(text = "merci", history = spanish),
+                SpokenLanguage.inChat(text = "ok!", history = emptyList())
             )
         )
     }

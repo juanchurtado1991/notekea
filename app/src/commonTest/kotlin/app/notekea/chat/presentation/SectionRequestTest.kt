@@ -8,12 +8,7 @@ import kotlin.test.assertEquals
 
 /** The four ways to clip a page's links (the developer's request of 2026-11-13), as the requests the chat acts on. */
 class SectionRequestTest {
-    private val section = SectionAsked(
-        url = URL,
-        prefix = URL,
-        count = 23,
-        more = 0
-    )
+    private val section = SectionAsked(url = URL, prefix = URL, count = 23, more = 0)
 
     private fun requestOf(
         asked: SectionAsked,
@@ -28,37 +23,14 @@ class SectionRequestTest {
 
     @Test
     fun `a deep choice and the whole documentation are counted first, and clipped once confirmed`() {
-        val counted = section.copy(
-            depth = ClipWords.FULL_DEPTH,
-            isCounted = true
-        )
+        val counted = section.copy(depth = ClipWords.FULL_DEPTH, isCounted = true)
 
         val requests = listOf(
-            requestOf(
-                asked = section,
-                isWhole = false,
-                depth = 1
-            ),
-            requestOf(
-                asked = section,
-                isWhole = true,
-                depth = 1
-            ),
-            requestOf(
-                asked = section,
-                isWhole = true,
-                depth = 2
-            ),
-            requestOf(
-                asked = section,
-                isWhole = true,
-                depth = ClipWords.FULL_DEPTH
-            ),
-            requestOf(
-                asked = counted,
-                isWhole = true,
-                depth = ClipWords.FULL_DEPTH
-            )
+            requestOf(asked = section, isWhole = false, depth = 1),
+            requestOf(asked = section, isWhole = true, depth = 1),
+            requestOf(asked = section, isWhole = true, depth = 2),
+            requestOf(asked = section, isWhole = true, depth = ClipWords.FULL_DEPTH),
+            requestOf(asked = counted, isWhole = true, depth = ClipWords.FULL_DEPTH)
         )
 
         assertEquals(

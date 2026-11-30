@@ -70,10 +70,7 @@ fun MentionList(
 
     NotekeaLazyScrollArea(state = listState) {
         LazyColumn(state = listState) {
-            item(
-                key = STATUS_ITEM,
-                contentType = STATUS_ITEM
-            ) {
+            item(key = STATUS_ITEM, contentType = STATUS_ITEM) {
                 MentionsStatus(
                     state = state,
                     isLinked = isLinked,
@@ -117,15 +114,16 @@ private fun MentionsStatus(
             }
 
         when {
-            state.searchFailed -> MentionsFailed(onRetry = { onIntent(NoteMentionsIntent.OnRetry) })
+            state.searchFailed -> {
+                MentionsFailed(onRetry = { onIntent(NoteMentionsIntent.OnRetry) })
+            }
 
-            isEmpty && state.isLoading -> ConnectionsSkeleton()
+            isEmpty && state.isLoading -> {
+                ConnectionsSkeleton()
+            }
 
             isEmpty -> {
-                val name = state
-                    .note
-                    ?.nameWithoutExtension
-                    .orEmpty()
+                val name = state.note?.nameWithoutExtension.orEmpty()
 
                 val emptyText = if (isLinked) {
                     stringResource(resource = Res.string.mentions_linked_empty)
@@ -171,10 +169,7 @@ private fun MentionRow(
     val beside = stringResource(Res.string.related_open_beside)
 
     val rowAction = if (isLinked) {
-        connectionAction(
-            label = beside,
-            onAction = onBeside
-        )
+        connectionAction(label = beside, onAction = onBeside)
     } else {
         connectionAction(
             label = stringResource(resource = Res.string.mentions_link),
@@ -182,10 +177,7 @@ private fun MentionRow(
         )
     }
 
-    ConnectionMenu(
-        onOpen = onReveal,
-        onOpenBeside = onBeside
-    ) {
+    ConnectionMenu(onOpen = onReveal, onOpenBeside = onBeside) {
         NotekeaPassageRow(
             title = source.nameWithoutExtension,
             subtitle = subtitleOf(mention = mention),
@@ -198,11 +190,7 @@ private fun MentionRow(
             accessibilityActions = listOf(rowAction)
         ) {
             if (isLinked) {
-                NotekeaIconButton(
-                    icon = NotekeaIcons.SidePanel,
-                    label = beside,
-                    onClick = onBeside
-                )
+                NotekeaIconButton(icon = NotekeaIcons.SidePanel, label = beside, onClick = onBeside)
             } else {
                 LinkButton(onClick = onLink)
             }
@@ -233,15 +221,9 @@ private fun LinkButton(onClick: () -> Unit) {
         modifier = Modifier
             .height(height = PILL_HEIGHT_DP.dp)
             .clip(shape = shape)
-            .focusBorder(
-                color = colors.onPrimary,
-                shape = shape
-            )
+            .focusBorder(color = colors.onPrimary, shape = shape)
             .background(color = colors.primary)
-            .clickable(
-                role = Role.Button,
-                onClick = onClick
-            )
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {

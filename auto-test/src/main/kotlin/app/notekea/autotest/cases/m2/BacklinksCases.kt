@@ -33,29 +33,13 @@ private fun SuiteBuilder.linkedMentions() {
         id = "2.5-01",
         title = "Linked lists the notes that link to the open one, embeds and headings too"
     ) {
-        openVault(
-            name = SAMPLE,
-            shownText = "Recipes"
-        )
-
-        openNote(
-            name = AREPAS,
-            shownText = AREPAS_TEXT
-        )
-
+        openVault(name = SAMPLE, shownText = "Recipes")
+        openNote(name = AREPAS, shownText = AREPAS_TEXT)
         openConnections(tab = "Linked")
         // Weekly menu links to Arepas and embeds its ^dough block; Embeds embeds its Ingredients heading.
         expectText(text = "Recipes · 2 mentions")
-
-        expectText(
-            text = "Arepas#Ingredients",
-            substring = true
-        )
-
-        expectText(
-            text = "Best next to Arepas",
-            substring = true
-        )
+        expectText(text = "Arepas#Ingredients", substring = true)
+        expectText(text = "Best next to Arepas", substring = true)
     }
 }
 
@@ -64,22 +48,13 @@ private fun SuiteBuilder.linkUnlinked() {
         id = "2.5-02",
         title = "Link turns a plain mention into a link, and it moves to Linked"
     ) {
-        openVault(
-            name = SAMPLE,
-            shownText = "Recipes"
-        )
+        openVault(name = SAMPLE, shownText = "Recipes")
 
-        openNote(
-            name = AREPAS,
-            shownText = AREPAS_TEXT
-        )
+        openNote(name = AREPAS, shownText = AREPAS_TEXT)
 
         openConnections(tab = "Unlinked")
 
-        expectText(
-            text = TASKS_LINE,
-            substring = true
-        )
+        expectText(text = TASKS_LINE, substring = true)
 
         click(text = "Link")
 
@@ -90,10 +65,7 @@ private fun SuiteBuilder.linkUnlinked() {
 
         openConnections(tab = "Linked")
 
-        expectText(
-            text = "Buy flour for the arepas",
-            substring = true
-        )
+        expectText(text = "Buy flour for the arepas", substring = true)
     }
 }
 
@@ -109,10 +81,7 @@ private fun CaseScope.openConnections(tab: String) {
         click(text = tab)
 
         val isOpen = runCatching {
-            ui.waitUntilAtLeastOneExists(
-                matcher = selected,
-                timeoutMillis = TAB_MILLIS
-            )
+            ui.waitUntilAtLeastOneExists(matcher = selected, timeoutMillis = TAB_MILLIS)
         }.isSuccess
 
         if (isOpen) return
@@ -122,10 +91,7 @@ private fun CaseScope.openConnections(tab: String) {
 }
 
 private fun SuiteBuilder.rightClickMenus() {
-    manual(
-        id = "2.5-04",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.5-04", reason = ManualReason.EYES) {
         prepare(SAMPLE)
 
         title(
@@ -152,10 +118,7 @@ private fun SuiteBuilder.rightClickMenus() {
 }
 
 private fun SuiteBuilder.connectionsLook() {
-    manual(
-        id = "2.5-03",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.5-03", reason = ManualReason.EYES) {
         prepare(SAMPLE)
         title(text = "Conexiones se lee bien, y una mención se abre donde está")
 

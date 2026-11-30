@@ -16,11 +16,7 @@ object MemoryCheck {
     ): String? {
         val text = line.trim()
 
-        val missing = missingOf(
-            text = text,
-            notes = notes,
-            folders = folders
-        )
+        val missing = missingOf(text = text, notes = notes, folders = folders)
 
         return when {
             text.isEmpty() -> "a memory line cannot be empty"
@@ -39,20 +35,11 @@ object MemoryCheck {
      * Whether the words of [line] are the person's: every word of it, but what it links or names in backticks, is in
      * what they [said] (layer 1). A line made of a page's or a note's text is not.
      */
-    fun isFromPerson(
-        line: String,
-        said: String
-    ): Boolean {
-        val spoken = MemoryLines
-            .wordsOf(text = said)
-            .toSet()
+    fun isFromPerson(line: String, said: String): Boolean {
+        val spoken = MemoryLines.wordsOf(text = said).toSet()
 
         val own = MemoryLines.wordsOf(
-            text = line
-                .replace(
-                    regex = NAMED,
-                    replacement = " "
-                )
+            text = line.replace(regex = NAMED, replacement = " ")
         )
 
         return own
@@ -76,12 +63,7 @@ object MemoryCheck {
 
         val note = LINK
             .findAll(input = text)
-            .map {
-                it
-                    .groupValues[1]
-                    .trim()
-                    .removeSuffix(suffix = ".md")
-            }
+            .map { it.groupValues[1].trim().removeSuffix(suffix = ".md") }
             .firstOrNull { link ->
                 val wanted = link.lowercase()
                 if ('/' in wanted) wanted !in paths else wanted !in titles
@@ -91,12 +73,7 @@ object MemoryCheck {
 
         val folder = FOLDER
             .findAll(input = text)
-            .map {
-                it
-                    .groupValues[1]
-                    .trim()
-                    .trim('/')
-            }
+            .map { it.groupValues[1].trim().trim('/') }
             .firstOrNull {
                 it.lowercase() !in known
             }

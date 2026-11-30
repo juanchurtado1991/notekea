@@ -30,23 +30,13 @@ class FindRelatedNotesUseCase(
         text: String,
         notes: Collection<RelativePath>
     ): Outcome<RelatedNotes, IndexRunError> {
-        val linked = linkedNotes(
-            note = note,
-            text = text,
-            notes = notes
-        )
+        val linked = linkedNotes(note = note, text = text, notes = notes)
 
-        val chunks = chunkNote(
-            note = note,
-            text = text
-        )
+        val chunks = chunkNote(note = note, text = text)
 
         if (chunks.isEmpty()) {
             return Outcome.Success(
-                value = RelatedNotes(
-                    related = emptyList(),
-                    linked = linked
-                )
+                value = RelatedNotes(related = emptyList(), linked = linked)
             )
         }
 
@@ -60,11 +50,7 @@ class FindRelatedNotesUseCase(
             )
         ) {
             is Outcome.Success -> embedded.value.map { (_, vector) -> vector }
-
-            is Outcome.Failure -> return refused(
-                error = embedded.error,
-                linked = linked
-            )
+            is Outcome.Failure -> return refused(error = embedded.error, linked = linked)
         }
 
         val best = closest(
@@ -80,18 +66,11 @@ class FindRelatedNotesUseCase(
             .toSet()
 
         val related = best.take(n = LIMIT).mapNotNull {
-            relatedOf(
-                vaultPath = vaultPath,
-                hit = it,
-                words = words
-            )
+            relatedOf(vaultPath = vaultPath, hit = it, words = words)
         }
 
         return Outcome.Success(
-            value = RelatedNotes(
-                related = related,
-                linked = linked
-            )
+            value = RelatedNotes(related = related, linked = linked)
         )
     }
 
@@ -101,11 +80,7 @@ class FindRelatedNotesUseCase(
         linked: List<RelativePath>
     ): Outcome<RelatedNotes, IndexRunError> = if (error is EmbeddingError.TextTooLong) {
         Outcome.Success(
-            value = RelatedNotes(
-                related = emptyList(),
-                linked = linked,
-                isTooLong = true
-            )
+            value = RelatedNotes(related = emptyList(), linked = linked, isTooLong = true)
         )
     } else {
         Outcome.Failure(error = IndexRunError.Model)
@@ -150,15 +125,8 @@ class FindRelatedNotesUseCase(
 
         return linkFinder
             .find(markdown = text)
-            .mapNotNull {
-                resolver.closest(
-                    link = it,
-                    source = note
-                )
-            }
-            .filter {
-                it != note
-            }
+            .mapNotNull { resolver.closest(link = it, source = note) }
+            .filter { it != note }
             .distinct()
     }
 
@@ -168,10 +136,7 @@ class FindRelatedNotesUseCase(
         hit: SearchHit,
         words: Set<String>
     ): RelatedNote? {
-        val stored = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = hit.note
-        ) ?: return null
+        val stored = noteContentStore.read(vaultPath = vaultPath, path = hit.note) ?: return null
 
         val body = NoteDocument.fromText(text = stored).body
         if (hit.range.last >= body.length) return null
@@ -182,11 +147,7 @@ class FindRelatedNotesUseCase(
             plain = ::plainLine
         )
 
-        return RelatedNote(
-            path = hit.note,
-            score = hit.score,
-            snippet = snippet
-        )
+        return RelatedNote(path = hit.note, score = hit.score, snippet = snippet)
     }
 
     /** [line] as a reader sees it, without its Markdown marks. */

@@ -36,27 +36,11 @@ class EditorAttachmentsScreenTest {
     @Test
     fun `in edit mode the chip of a file away from the cursor opens it, mod+v pastes and more picks a file`() {
         val intents = render { scene ->
-            click(
-                scene = scene,
-                position = EDIT_CHIP
-            )
-
-            click(
-                scene = scene,
-                position = TEXT_LINE
-            )
-
+            click(scene = scene, position = EDIT_CHIP)
+            click(scene = scene, position = TEXT_LINE)
             scene.sendKeyEvent(event = ctrlV())
-
-            click(
-                scene = scene,
-                position = MORE_BUTTON
-            )
-
-            click(
-                scene = scene,
-                position = ATTACH_ITEM
-            )
+            click(scene = scene, position = MORE_BUTTON)
+            click(scene = scene, position = ATTACH_ITEM)
         }
 
         assertEquals(
@@ -65,24 +49,15 @@ class EditorAttachmentsScreenTest {
                 EditorIntent.OnPaste,
                 EditorIntent.OnAttachmentPick
             ),
-            actual = intents.filterNot {
-                it == EditorIntent.OnFocusLost
-            }
+            actual = intents.filterNot { it == EditorIntent.OnFocusLost }
         )
     }
 
     @Test
     fun `in preview the chip opens the file and a missing one offers locate`() {
         val intents = render { scene ->
-            click(
-                scene = scene,
-                position = READ_CHIP
-            )
-
-            click(
-                scene = scene,
-                position = READ_LOCATE
-            )
+            click(scene = scene, position = READ_CHIP)
+            click(scene = scene, position = READ_LOCATE)
         }
 
         assertEquals(
@@ -105,10 +80,7 @@ class EditorAttachmentsScreenTest {
             ) {
                 NotekeaTheme(darkTheme = false) {
                     EditorContent(
-                        state = EditorState(
-                            notePath = NOTE,
-                            attachments = views()
-                        ),
+                        state = EditorState(notePath = NOTE, attachments = views()),
                         buffer = TextFieldState(
                             initialText = TEXT,
                             initialSelection = TextRange(index = 0)
@@ -129,17 +101,9 @@ class EditorAttachmentsScreenTest {
     private fun views(): List<AttachmentView> {
         val embeds = EmbedFinder().embeds(text = TEXT)
 
-        val picture = ImageBitmap(
-            width = IMAGE_WIDTH,
-            height = IMAGE_HEIGHT
-        ).also {
+        val picture = ImageBitmap(width = IMAGE_WIDTH, height = IMAGE_HEIGHT).also {
             Canvas(image = it).drawRect(
-                rect = Rect(
-                    left = 0f,
-                    top = 0f,
-                    right = 600f,
-                    bottom = 300f
-                ),
+                rect = Rect(left = 0f, top = 0f, right = 600f, bottom = 300f),
                 paint = Paint()
             )
         }
@@ -164,25 +128,10 @@ class EditorAttachmentsScreenTest {
         )
     }
 
-    private fun click(
-        scene: ImageComposeScene,
-        position: Offset
-    ) {
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Move,
-            position = position
-        )
-
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Press,
-            position = position
-        )
-
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Release,
-            position = position
-        )
-
+    private fun click(scene: ImageComposeScene, position: Offset) {
+        scene.sendPointerEvent(eventType = PointerEventType.Move, position = position)
+        scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
+        scene.sendPointerEvent(eventType = PointerEventType.Release, position = position)
         settle(scene = scene)
     }
 
@@ -215,31 +164,13 @@ class EditorAttachmentsScreenTest {
             "# Arepas\n\nThe plate:\n![[plate.png|300]]\nThe menu:\n![[menu.pdf]]\n![[gone.png]]\nEnd.\n"
         private const val WINDOW_HEIGHT = 900
         private const val WINDOW_WIDTH = 1200
-        private val ATTACH_ITEM = Offset(
-            x = 729f,
-            y = 513f
-        )
-        private val MORE_BUTTON = Offset(
-            x = 539f,
-            y = 186f
-        )
-        private val EDIT_CHIP = Offset(
-            x = 255f,
-            y = 731f
-        )
+        private val ATTACH_ITEM = Offset(x = 729f, y = 513f)
+        private val MORE_BUTTON = Offset(x = 539f, y = 186f)
+        private val EDIT_CHIP = Offset(x = 255f, y = 731f)
         private val MENU = RelativePath(value = "Recipes/menu.pdf")
         private val NOTE = RelativePath(value = "Recipes/Arepas.md")
-        private val READ_CHIP = Offset(
-            x = 255f,
-            y = 725f
-        )
-        private val READ_LOCATE = Offset(
-            x = 1040f,
-            y = 817f
-        )
-        private val TEXT_LINE = Offset(
-            x = 300f,
-            y = 360f
-        )
+        private val READ_CHIP = Offset(x = 255f, y = 725f)
+        private val READ_LOCATE = Offset(x = 1040f, y = 817f)
+        private val TEXT_LINE = Offset(x = 300f, y = 360f)
     }
 }

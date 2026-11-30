@@ -15,35 +15,23 @@ internal object MentionPassage {
     private const val MAX_LENGTH = 180
     private val stripper = MarkdownLineStripper()
 
-    fun of(
-        body: String,
-        range: IntRange
-    ): Pair<String, IntRange> {
+    fun of(body: String, range: IntRange): Pair<String, IntRange> {
         val lineStart = body.lineStartAt(index = range.first)
 
         val lineEnd = body.lineEndAt(index = range.last)
 
         val plain = stripper.strip(
-            line = body.substring(
-                startIndex = lineStart,
-                endIndex = lineEnd
-            ),
+            line = body.substring(startIndex = lineStart, endIndex = lineEnd),
             ranges = listOf(range.first - lineStart..range.last - lineStart)
         )
 
         val highlight = plain.ranges.firstOrNull() ?: IntRange.EMPTY
 
-        return shortened(
-            text = plain.text,
-            highlight = highlight
-        )
+        return shortened(text = plain.text, highlight = highlight)
     }
 
     /** [text] cut to [MAX_LENGTH] around [highlight], at spaces, with the highlight moved along. */
-    private fun shortened(
-        text: String,
-        highlight: IntRange
-    ): Pair<String, IntRange> {
+    private fun shortened(text: String, highlight: IntRange): Pair<String, IntRange> {
         if (text.length <= MAX_LENGTH) {
             return text.trim() to highlight.shifted(by = -(text.length - text.trimStart().length))
         }
@@ -53,10 +41,7 @@ internal object MentionPassage {
         val start = if (wanted == 0) {
             0
         } else {
-            text.indexOf(
-                char = ' ',
-                startIndex = wanted
-            ).let {
+            text.indexOf(char = ' ', startIndex = wanted).let {
                 if (it in wanted..highlight.first) {
                     it + 1
                 } else {
@@ -69,12 +54,7 @@ internal object MentionPassage {
             if (limit == text.length) {
                 limit
             } else {
-                text.lastIndexOf(
-                    char = ' ',
-                    startIndex = limit
-                ).takeIf {
-                    it > highlight.last
-                }
+                text.lastIndexOf(char = ' ', startIndex = limit).takeIf { it > highlight.last }
                     ?: limit
             }
         }
@@ -82,10 +62,7 @@ internal object MentionPassage {
         val prefix = if (start > 0) ELLIPSIS else ""
         val suffix = if (end < text.length) ELLIPSIS else ""
 
-        return prefix + text.substring(
-            startIndex = start,
-            endIndex = end
-        ).trim() + suffix to
+        return prefix + text.substring(startIndex = start, endIndex = end).trim() + suffix to
             highlight.shifted(by = prefix.length - start)
     }
 

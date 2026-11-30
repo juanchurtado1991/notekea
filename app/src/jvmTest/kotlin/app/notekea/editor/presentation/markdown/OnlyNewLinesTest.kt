@@ -17,12 +17,7 @@ class OnlyNewLinesTest {
         runComposeUiTest {
             val buffer = TextFieldState(initialText = "Start\n")
 
-            setContent {
-                BasicTextField(
-                    state = buffer,
-                    inputTransformation = OnlyNewLines
-                )
-            }
+            setContent { BasicTextField(state = buffer, inputTransformation = OnlyNewLines) }
 
             onNode(matcher = hasSetTextAction()).performTextInput(text = "one\r\ntwo\r\n")
 

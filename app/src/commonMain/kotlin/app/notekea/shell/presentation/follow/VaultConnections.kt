@@ -35,11 +35,7 @@ internal fun connectionsSidePanel(
     editors: PaneEditors,
     notes: () -> Set<RelativePath>
 ): SidePanelHost {
-    val actions = connectionActions(
-        workspace = workspace,
-        editors = editors,
-        notes = notes
-    )
+    val actions = connectionActions(workspace = workspace, editors = editors, notes = notes)
 
     return SidePanelHost(
         send = { workspace.onIntent(intent = workspaceIntentOf(intent = it)) },
@@ -62,12 +58,7 @@ internal fun connectionsSidePanel(
                 actions = actions
             )
         },
-        chat = { inputFocus ->
-            VaultChatPanel(
-                chat = chat,
-                inputFocus = inputFocus
-            )
-        }
+        chat = { inputFocus -> VaultChatPanel(chat = chat, inputFocus = inputFocus) }
     )
 }
 
@@ -77,19 +68,12 @@ internal fun connectionActions(
     editors: PaneEditors,
     notes: () -> Set<RelativePath>
 ): ConnectionActions {
-    fun reveal(
-        path: RelativePath,
-        range: IntRange,
-        isShownOnly: Boolean = false
-    ) {
+    fun reveal(path: RelativePath, range: IntRange, isShownOnly: Boolean = false) {
         workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = path))
 
         // A document opens in its own tab at the passage, not in a note's editor.
         if (DocumentFormat.of(path = path) != null) {
-            return editors.documents.reveal(
-                path = path,
-                range = range
-            )
+            return editors.documents.reveal(path = path, range = range)
         }
 
         editors.of(path = path).onIntent(
@@ -153,17 +137,27 @@ fun FollowConnections(
 
 /** The side panel's requests from the editor's toolbar and outline, as the tabs' intents. */
 internal fun workspaceIntentOf(intent: EditorIntent): WorkspaceIntent = when (intent) {
-    is EditorIntent.OnSidePanelResize -> WorkspaceIntent.OnSidePanelResize(widthDp = intent.widthDp)
+    is EditorIntent.OnSidePanelResize -> {
+        WorkspaceIntent.OnSidePanelResize(widthDp = intent.widthDp)
+    }
 
-    is EditorIntent.OnSidePanelSectionToggle -> WorkspaceIntent.OnSidePanelSectionToggle(
-        section = intent.section
-    )
+    is EditorIntent.OnSidePanelSectionToggle -> {
+        WorkspaceIntent.OnSidePanelSectionToggle(
+            section = intent.section
+        )
+    }
 
-    is EditorIntent.OnSidePanelModeSelect -> WorkspaceIntent.OnSidePanelModeSelect(
-        mode = intent.mode
-    )
+    is EditorIntent.OnSidePanelModeSelect -> {
+        WorkspaceIntent.OnSidePanelModeSelect(
+            mode = intent.mode
+        )
+    }
 
-    EditorIntent.OnOutlineFocusRequest -> WorkspaceIntent.OnOutlineFocusRequest
+    EditorIntent.OnOutlineFocusRequest -> {
+        WorkspaceIntent.OnOutlineFocusRequest
+    }
 
-    else -> WorkspaceIntent.OnSidePanelToggle
+    else -> {
+        WorkspaceIntent.OnSidePanelToggle
+    }
 }

@@ -9,18 +9,12 @@ class MomentFormat {
     // Daily notes read every note name with the same pattern: its tokens and regular expression are built once.
     private val readers = mutableMapOf<String, Pair<List<Token>, Regex>>()
 
-    fun format(
-        moment: LocalMoment,
-        pattern: String
-    ): String = tokensOf(pattern = pattern)
+    fun format(moment: LocalMoment, pattern: String): String = tokensOf(pattern = pattern)
         .joinToString(separator = "") { token ->
             if (token.isLiteral) {
                 token.text
             } else {
-                write(
-                    token = token.text,
-                    moment = moment
-                )
+                write(token = token.text, moment = moment)
             }
         }
 
@@ -28,10 +22,7 @@ class MomentFormat {
      * The date [text] names in [pattern], or null when it does not name one: a real day whose name, written again
      * with [pattern], is exactly [text] (so `2026-10-5` is not `YYYY-MM-DD`, and a wrong weekday does not match).
      */
-    fun parseDate(
-        text: String,
-        pattern: String
-    ): CalendarDate? {
+    fun parseDate(text: String, pattern: String): CalendarDate? {
         val (tokens, regex) = readers.getOrPut(key = pattern) { readerOf(pattern = pattern) }
 
         val values = regex
@@ -58,20 +49,15 @@ class MomentFormat {
         val tokens = tokensOf(pattern = pattern)
 
         val regex = Regex(
-            pattern = tokens
-                .joinToString(
-                    separator = "",
-                    prefix = "^",
-                    postfix = "$"
-                ) { token ->
-                    if (token.isLiteral) {
-                        Regex.escape(
-                            literal = token.text
-                        )
-                    } else {
-                        readPatternOf(token = token.text)
-                    }
+            pattern = tokens.joinToString(separator = "", prefix = "^", postfix = "$") { token ->
+                if (token.isLiteral) {
+                    Regex.escape(
+                        literal = token.text
+                    )
+                } else {
+                    readPatternOf(token = token.text)
                 }
+            }
         )
 
         return tokens to regex
@@ -97,37 +83,26 @@ class MomentFormat {
         val day = (fields[DAY_PADDED] ?: fields[DAY] ?: fields[DAY_ORDINAL])?.toIntOrNull()
 
         return when {
-            month != null && day != null -> CalendarDate(
-                year = year,
-                month = month,
-                day = day
-            )
+            month != null && day != null -> {
+                CalendarDate(year = year, month = month, day = day)
+            }
 
-            dayOfYear != null -> CalendarDate(
-                year = year,
-                month = 1,
-                day = 1
-            ).plusDays(days = dayOfYear - 1L)
+            dayOfYear != null -> {
+                CalendarDate(year = year, month = 1, day = 1).plusDays(days = dayOfYear - 1L)
+            }
 
-            else -> null
+            else -> {
+                null
+            }
         }
     }
 
-    private fun write(
-        token: String,
-        moment: LocalMoment
-    ): String {
+    private fun write(token: String, moment: LocalMoment): String {
         val date = moment.date
 
         return when (token) {
             YEAR ->
-                date
-                    .year
-                    .toString()
-                    .padStart(
-                        length = YEAR_DIGITS,
-                        padChar = ZERO
-                    )
+                date.year.toString().padStart(length = YEAR_DIGITS, padChar = ZERO)
 
             SHORT_YEAR -> two(value = date.year.mod(other = CENTURY))
 
@@ -142,13 +117,7 @@ class MomentFormat {
             MONTH -> date.month.toString()
 
             DAY_OF_YEAR_PADDED ->
-                date
-                    .dayOfYear
-                    .toString()
-                    .padStart(
-                        length = DAY_OF_YEAR_DIGITS,
-                        padChar = ZERO
-                    )
+                date.dayOfYear.toString().padStart(length = DAY_OF_YEAR_DIGITS, padChar = ZERO)
 
             DAY_OF_YEAR -> date.dayOfYear.toString()
 
@@ -158,17 +127,11 @@ class MomentFormat {
 
             DAY -> date.day.toString()
 
-            else -> writeWeekOrTime(
-                token = token,
-                moment = moment
-            )
+            else -> writeWeekOrTime(token = token, moment = moment)
         }
     }
 
-    private fun writeWeekOrTime(
-        token: String,
-        moment: LocalMoment
-    ): String {
+    private fun writeWeekOrTime(token: String, moment: LocalMoment): String {
         val (weekYear, week) = moment.date.isoWeek
         val weekday = DAY_NAMES[moment.date.dayOfWeek - 1]
         val twelveHour = (moment.hour + HOURS_IN_HALF_DAY - 1) % HOURS_IN_HALF_DAY + 1
@@ -196,33 +159,45 @@ class MomentFormat {
 
     /** What a token reads: a captured group for the fields that name the date, a non-capturing one for the rest. */
     private fun readPatternOf(token: String): String = when (token) {
-        YEAR -> "(\\d{4})"
+        YEAR -> {
+            "(\\d{4})"
+        }
 
-        SHORT_YEAR, MONTH_PADDED, DAY_PADDED -> "(\\d{2})"
+        SHORT_YEAR, MONTH_PADDED, DAY_PADDED -> {
+            "(\\d{2})"
+        }
 
-        MONTH, DAY -> "(\\d{1,2})"
+        MONTH, DAY -> {
+            "(\\d{1,2})"
+        }
 
-        MONTH_NAME -> MONTH_NAMES.joinToString(
-            separator = "|",
-            prefix = "(",
-            postfix = ")"
-        )
+        MONTH_NAME -> {
+            MONTH_NAMES.joinToString(separator = "|", prefix = "(", postfix = ")")
+        }
 
-        MONTH_SHORT_NAME ->
-            MONTH_NAMES
-                .joinToString(
-                    separator = "|",
-                    prefix = "(",
-                    postfix = ")"
-                ) { it.take(n = SHORT_NAME_LENGTH) }
+        MONTH_SHORT_NAME -> {
+            MONTH_NAMES.joinToString(
+                separator = "|",
+                prefix = "(",
+                postfix = ")"
+            ) { it.take(n = SHORT_NAME_LENGTH) }
+        }
 
-        DAY_ORDINAL -> "(\\d{1,2})(?:st|nd|rd|th)"
+        DAY_ORDINAL -> {
+            "(\\d{1,2})(?:st|nd|rd|th)"
+        }
 
-        DAY_OF_YEAR_PADDED -> "(\\d{3})"
+        DAY_OF_YEAR_PADDED -> {
+            "(\\d{3})"
+        }
 
-        DAY_OF_YEAR -> "(\\d{1,3})"
+        DAY_OF_YEAR -> {
+            "(\\d{1,3})"
+        }
 
-        else -> "$NON_CAPTURING.+?)"
+        else -> {
+            "$NON_CAPTURING.+?)"
+        }
     }
 
     private fun ordinalSuffix(day: Int): String = when {
@@ -233,10 +208,7 @@ class MomentFormat {
         else -> TH
     }
 
-    private fun two(value: Int): String = value.toString().padStart(
-        length = 2,
-        padChar = ZERO
-    )
+    private fun two(value: Int): String = value.toString().padStart(length = 2, padChar = ZERO)
 
     /** [pattern] cut into tokens and literal text, the longest token first where several start alike. */
     private fun tokensOf(pattern: String): List<Token> {
@@ -248,9 +220,7 @@ class MomentFormat {
                 val end = pattern.indexOf(
                     char = ESCAPE_CLOSE,
                     startIndex = index
-                ).takeIf {
-                    it > 0
-                } ?: pattern.length
+                ).takeIf { it > 0 } ?: pattern.length
 
                 tokens += Token(
                     text = pattern.substring(
@@ -264,12 +234,7 @@ class MomentFormat {
                 continue
             }
 
-            val token = TOKENS.firstOrNull {
-                pattern.startsWith(
-                    prefix = it,
-                    startIndex = index
-                )
-            }
+            val token = TOKENS.firstOrNull { pattern.startsWith(prefix = it, startIndex = index) }
 
             tokens += Token(
                 text = token ?: pattern[index].toString(),

@@ -37,22 +37,11 @@ internal class EntryMoves(
                 is Outcome.Failure -> return Outcome.Failure(ActionProblem.UnknownNote(from.value))
             }
 
-        updateLinks(
-            vaultPath = vaultPath,
-            before = before,
-            from = from,
-            to = renamed
-        )
+        updateLinks(vaultPath = vaultPath, before = before, from = from, to = renamed)
 
         journal.moved += from to renamed
 
-        journal.undoSteps += { path ->
-            movedBack(
-                vaultPath = path,
-                from = renamed,
-                to = from
-            )
-        }
+        journal.undoSteps += { path -> movedBack(vaultPath = path, from = renamed, to = from) }
 
         return Outcome.Success(value = Unit)
     }
@@ -67,10 +56,7 @@ internal class EntryMoves(
         // "Move it to .." would take the note out of the vault.
         if (!folder.isInside) return Outcome.Failure(ActionProblem.UnknownFolder(folder.value))
 
-        noteFileOperations.createFolder(
-            vaultPath = vaultPath,
-            path = folder
-        )
+        noteFileOperations.createFolder(vaultPath = vaultPath, path = folder)
 
         listOfNotNull(step.folder).ifEmpty { step.notes }.forEach { from ->
             val moved = moved(
@@ -94,66 +80,23 @@ internal class EntryMoves(
         journal: ActionJournal
     ): Outcome<Unit, ActionProblem> {
         if (from == to) return Outcome.Success(value = Unit)
-
-        val isTaken = noteFileOperations.exists(
-            vaultPath = vaultPath,
-            path = to
-        )
-
+        val isTaken = noteFileOperations.exists(vaultPath = vaultPath, path = to)
         if (isTaken) return Outcome.Failure(error = ActionProblem.Exists(path = to))
-
         val before = listingOf(vaultPath = vaultPath)
-
-        val moved = noteFileOperations.move(
-            vaultPath = vaultPath,
-            from = from,
-            to = to
-        )
-
+        val moved = noteFileOperations.move(vaultPath = vaultPath, from = from, to = to)
         if (moved is Outcome.Failure) return Outcome.Failure(ActionProblem.UnknownNote(from.value))
-
-        updateLinks(
-            vaultPath = vaultPath,
-            before = before,
-            from = from,
-            to = to
-        )
-
+        updateLinks(vaultPath = vaultPath, before = before, from = from, to = to)
         journal.moved += from to to
-
-        journal.undoSteps += { path ->
-            movedBack(
-                vaultPath = path,
-                from = to,
-                to = from
-            )
-        }
-
+        journal.undoSteps += { path -> movedBack(vaultPath = path, from = to, to = from) }
         return Outcome.Success(value = Unit)
     }
 
     // A move back that fails is a step of Undo not done, and counted as one.
-    private suspend fun movedBack(
-        vaultPath: String,
-        from: RelativePath,
-        to: RelativePath
-    ) {
+    private suspend fun movedBack(vaultPath: String, from: RelativePath, to: RelativePath) {
         val before = listingOf(vaultPath = vaultPath)
-
-        val moved = noteFileOperations.move(
-            vaultPath = vaultPath,
-            from = from,
-            to = to
-        )
-
+        val moved = noteFileOperations.move(vaultPath = vaultPath, from = from, to = to)
         if (moved is Outcome.Failure) throw UndoFailed()
-
-        updateLinks(
-            vaultPath = vaultPath,
-            before = before,
-            from = from,
-            to = to
-        )
+        updateLinks(vaultPath = vaultPath, before = before, from = from, to = to)
     }
 
     // A note the trash refuses fails the plan, as it was said trashed (A11). The trash cannot be taken back, so
@@ -166,24 +109,16 @@ internal class EntryMoves(
         val paths = listOfNotNull(step.folder).ifEmpty { step.notes }
 
         val missing = paths.firstOrNull { path ->
-            !noteFileOperations.exists(
-                vaultPath = vaultPath,
-                path = path
-            )
+            !noteFileOperations.exists(vaultPath = vaultPath, path = path)
         }
 
         val unknown = missing?.let { ActionProblem.UnknownNote(name = it.value) }
         if (unknown != null) return Outcome.Failure(error = unknown)
 
         paths.forEach { path ->
-            val moved = trash.moveToTrash(
-                vaultPath = vaultPath,
-                path = path
-            )
-
+            val moved = trash.moveToTrash(vaultPath = vaultPath, path = path)
             val refused = ActionProblem.UnknownNote(name = path.value)
             if (moved is Outcome.Failure) return Outcome.Failure(error = refused)
-
             journal.trashed += path
         }
 
@@ -210,10 +145,6 @@ internal class EntryMoves(
     private suspend fun listingOf(vaultPath: String): VaultListing =
         when (val listing = noteScanner.scan(vaultPath = vaultPath)) {
             is Outcome.Success -> listing.value
-
-            is Outcome.Failure -> VaultListing(
-                folders = emptySet(),
-                files = emptyList()
-            )
+            is Outcome.Failure -> VaultListing(folders = emptySet(), files = emptyList())
         }
 }

@@ -13,10 +13,7 @@ import kotlin.test.Test
 class GhostSerializerMemoryRunTest {
     @Test
     fun `memory of the Ghost Serializer vault comes back after its notes and the vault close`() =
-        smokeRun(
-            name = RUN,
-            vaults = listOf(VAULT)
-        ) { app ->
+        smokeRun(name = RUN, vaults = listOf(VAULT)) { app ->
             openVault(
                 app = app,
                 name = VAULT,
@@ -40,9 +37,7 @@ class GhostSerializerMemoryRunTest {
     /** The note's opening sentence, under its title: a line only the note's own text shows. */
     private fun firstLineOf(note: String): String = File(VAULT_FOLDER)
         .walkTopDown()
-        .first {
-            it.name == "$note.md"
-        }
+        .first { it.name == "$note.md" }
         .readLines()
         .dropWhile {
             !it.startsWith(prefix = TITLE)

@@ -9,10 +9,7 @@ class EvalTasksTest {
 
     @Test
     fun `with neither words nor a list every task is held`() {
-        val all = EvalTasks(
-            words = emptyList(),
-            listed = null
-        )
+        val all = EvalTasks(words = emptyList(), listed = null)
 
         assertEquals(
             expected = tasks,

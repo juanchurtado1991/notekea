@@ -34,26 +34,15 @@ class SearchIndexScreenTest {
     fun `the status says how far a run is, how many notes are ready, or that search is unavailable`() {
         val running = SearchIndexState(
             isRunning = true,
-            progress = IndexProgress(
-                total = 1204,
-                done = 337
-            )
+            progress = IndexProgress(total = 1204, done = 337)
         )
 
         val ready = SearchIndexState(readyNotes = 1204)
 
-        val failed = SearchIndexState(
-            readyNotes = 3,
-            error = IndexRunError.Model
-        )
+        val failed = SearchIndexState(readyNotes = 3, error = IndexRunError.Model)
 
         val shown = listOf(running, ready, failed).map { state ->
-            render {
-                SearchIndexStatus(
-                    state = state,
-                    onIntent = {}
-                )
-            }.texts
+            render { SearchIndexStatus(state = state, onIntent = {}) }.texts
         }
 
         assertEquals(
@@ -81,24 +70,15 @@ class SearchIndexScreenTest {
         )
 
         val opened = render(clicks = listOf(STATUS)) {
-            DetailsHost(
-                start = start,
-                intents = intents
-            )
+            DetailsHost(start = start, intents = intents)
         }.texts
 
         val closed = render(clicks = listOf(STATUS, STATUS)) {
-            DetailsHost(
-                start = start,
-                intents = intents
-            )
+            DetailsHost(start = start, intents = intents)
         }.texts
 
         render(clicks = listOf(STATUS, "Rebuild index")) {
-            DetailsHost(
-                start = start,
-                intents = intents
-            )
+            DetailsHost(start = start, intents = intents)
         }
 
         assertTrue(
@@ -124,23 +104,26 @@ class SearchIndexScreenTest {
 
     /** The status with its details opening and closing as the ViewModel does on its intents. */
     @Composable
-    private fun DetailsHost(
-        start: SearchIndexState,
-        intents: MutableList<SearchIndexIntent>
-    ) {
+    private fun DetailsHost(start: SearchIndexState, intents: MutableList<SearchIndexIntent>) {
         var state by remember { mutableStateOf(value = start) }
 
         SearchIndexStatus(state = state) { intent ->
             intents += intent
 
             state = when (intent) {
-                SearchIndexIntent.OnDetailsToggle -> state.copy(
-                    isDetailsOpen = !state.isDetailsOpen
-                )
+                SearchIndexIntent.OnDetailsToggle -> {
+                    state.copy(
+                        isDetailsOpen = !state.isDetailsOpen
+                    )
+                }
 
-                SearchIndexIntent.OnDetailsDismiss -> state.copy(isDetailsOpen = false)
+                SearchIndexIntent.OnDetailsDismiss -> {
+                    state.copy(isDetailsOpen = false)
+                }
 
-                else -> state
+                else -> {
+                    state
+                }
             }
         }
     }
@@ -170,11 +153,7 @@ class SearchIndexScreenTest {
         var texts = emptyList<String>()
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) { content() }
             }.use { scene ->
                 clock.settle(scene = scene)

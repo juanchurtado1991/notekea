@@ -40,7 +40,9 @@ internal object NoteEntries {
         val sections = lines
             .zip(other = fenced)
             .runningFold(initial = Section()) { section, (line, isFenced) ->
-                if (!isFenced && HEADING.containsMatchIn(input = line)) {
+                val isHeading = !isFenced && HEADING.containsMatchIn(input = line)
+
+                if (isHeading) {
                     Section(
                         heading = line,
                         number = section.number + 1
@@ -75,7 +77,6 @@ internal object NoteEntries {
     // A list item, a task, a numbered item or a table row that is not the table's rule.
     private fun isEntry(line: String): Boolean {
         val isRow = line.startsWith(prefix = ROW) && !isRule(line = line)
-
         return isRow || ITEM.containsMatchIn(input = line)
     }
 

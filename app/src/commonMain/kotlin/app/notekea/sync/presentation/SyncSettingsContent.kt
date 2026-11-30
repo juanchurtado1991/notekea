@@ -88,11 +88,7 @@ fun SyncSettingsContent(
         modifier = modifier
     ) {
         if (state.hasVault) {
-            Form(
-                state = state,
-                onIntent = onIntent,
-                spotlight = spotlight
-            )
+            Form(state = state, onIntent = onIntent, spotlight = spotlight)
         } else {
             NotekeaMutedText(
                 text = stringResource(resource = Res.string.sync_no_vault),
@@ -133,12 +129,7 @@ private fun Form(
             {
                 NotekeaSpotlight(
                     shownAt = spotlight?.serialFor(place = SettingsPlace.SYNC_TOKEN)
-                ) {
-                    Token(
-                        state = state,
-                        onIntent = onIntent
-                    )
-                }
+                ) { Token(state = state, onIntent = onIntent) }
             }
         ),
         footnote = stringResource(resource = Res.string.sync_intro)
@@ -159,31 +150,18 @@ private fun Form(
             {
                 NotekeaSpotlight(
                     shownAt = spotlight?.serialFor(place = SettingsPlace.SYNC_INTERVAL)
-                ) {
-                    Interval(
-                        state = state,
-                        onIntent = onIntent
-                    )
-                }
+                ) { Interval(state = state, onIntent = onIntent) }
             }
         )
     )
 
     NotekeaSpotlight(
         shownAt = spotlight?.serialFor(place = SettingsPlace.SYNC_CONNECT)
-    ) {
-        Actions(
-            state = state,
-            onIntent = onIntent
-        )
-    }
+    ) { Actions(state = state, onIntent = onIntent) }
 }
 
 @Composable
-private fun Token(
-    state: SyncSettingsState,
-    onIntent: (SyncSettingsIntent) -> Unit
-) {
+private fun Token(state: SyncSettingsState, onIntent: (SyncSettingsIntent) -> Unit) {
     val saved = stringResource(resource = Res.string.sync_token_saved).takeIf { state.hasToken }
 
     NotekeaSettingsRow(
@@ -221,10 +199,7 @@ private fun TooLarge(bytes: Long) {
 }
 
 @Composable
-private fun AutoSync(
-    isAuto: Boolean,
-    onToggle: () -> Unit
-) {
+private fun AutoSync(isAuto: Boolean, onToggle: () -> Unit) {
     val label = stringResource(resource = Res.string.sync_auto)
 
     NotekeaSettingsSwitchRow(
@@ -236,10 +211,7 @@ private fun AutoSync(
 }
 
 @Composable
-private fun Interval(
-    state: SyncSettingsState,
-    onIntent: (SyncSettingsIntent) -> Unit
-) {
+private fun Interval(state: SyncSettingsState, onIntent: (SyncSettingsIntent) -> Unit) {
     val label = stringResource(resource = Res.string.sync_interval)
 
     NotekeaSettingsChoiceRow(
@@ -260,10 +232,7 @@ private fun Interval(
 }
 
 @Composable
-private fun Actions(
-    state: SyncSettingsState,
-    onIntent: (SyncSettingsIntent) -> Unit
-) {
+private fun Actions(state: SyncSettingsState, onIntent: (SyncSettingsIntent) -> Unit) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically

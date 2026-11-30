@@ -35,16 +35,17 @@ internal class SwingCrashNotice(private val config: CrashConfig) {
             )
 
             when (options.getOrNull(choice)) {
-                texts.copy -> CrashActions.copy(text = crash.text)
-
-                texts.report -> config.issueFormUrl?.let {
-                    CrashActions.report(
-                        text = crash.text,
-                        url = it
-                    )
+                texts.copy -> {
+                    CrashActions.copy(text = crash.text)
                 }
 
-                else -> return
+                texts.report -> {
+                    config.issueFormUrl?.let { CrashActions.report(text = crash.text, url = it) }
+                }
+
+                else -> {
+                    return
+                }
             }
         }
     }

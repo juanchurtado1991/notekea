@@ -24,9 +24,7 @@ class FakeVectorIndex : VectorIndex {
         vectors: List<FloatArray>
     ): Outcome<Unit, IndexError> = change {
         puts += note
-
-        notes
-            .getOrPut(key = vaultPath) { mutableMapOf() }[note] = chunks.zip(other = vectors)
+        notes.getOrPut(key = vaultPath) { mutableMapOf() }[note] = chunks.zip(other = vectors)
     }
 
     override suspend fun remove(
@@ -43,13 +41,9 @@ class FakeVectorIndex : VectorIndex {
         vector: FloatArray,
         limit: Int
     ): Outcome<List<SearchHit>, IndexError> {
-        val scored = notes[vaultPath]
-            .orEmpty()
-            .values
-            .flatten()
-            .map { (chunk, v) ->
-                chunk to dot(v, vector)
-            }
+        val scored = notes[vaultPath].orEmpty().values.flatten().map { (chunk, v) ->
+            chunk to dot(v, vector)
+        }
 
         val best = scored.sortedByDescending { it.second }.take(n = limit)
 
@@ -97,9 +91,7 @@ class FakeVectorIndex : VectorIndex {
             value = hits.take(n = limit).map { (chunk, score) ->
                 val closeness = (
                     1f + dot(
-                        chunks.first {
-                            it.first == chunk
-                        }.second,
+                        chunks.first { it.first == chunk }.second,
                         vector
                     )
                     ) / 2f
@@ -108,10 +100,7 @@ class FakeVectorIndex : VectorIndex {
                     it in chunk.text.lowercase()
                 }
 
-                hitOf(chunk, score).copy(
-                    hasWords = hasEvery,
-                    closeness = closeness
-                )
+                hitOf(chunk, score).copy(hasWords = hasEvery, closeness = closeness)
             }
         )
     }
@@ -119,15 +108,9 @@ class FakeVectorIndex : VectorIndex {
     private fun dot(
         first: FloatArray,
         second: FloatArray
-    ): Float = first
-        .indices
-        .sumOf { (first[it] * second[it]).toDouble() }
-        .toFloat()
+    ): Float = first.indices.sumOf { (first[it] * second[it]).toDouble() }.toFloat()
 
-    private fun hitOf(
-        chunk: NoteChunk,
-        score: Float
-    ) = SearchHit(
+    private fun hitOf(chunk: NoteChunk, score: Float) = SearchHit(
         note = chunk.note,
         index = chunk.index,
         headingPath = chunk.headingPath,
@@ -138,7 +121,6 @@ class FakeVectorIndex : VectorIndex {
     private fun change(block: () -> Unit): Outcome<Unit, IndexError> {
         if (isBusy) return Outcome.Failure(error = IndexError.Busy)
         block()
-
         return Outcome.Success(value = Unit)
     }
 }

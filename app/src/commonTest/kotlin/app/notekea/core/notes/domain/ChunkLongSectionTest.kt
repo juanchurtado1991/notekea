@@ -20,10 +20,7 @@ class ChunkLongSectionTest {
 
         val text = "# Long\n" + paragraphs.joinToString(separator = "\n\n")
 
-        val chunks = chunkNote(
-            note = NOTE,
-            text = text
-        )
+        val chunks = chunkNote(note = NOTE, text = text)
 
         assertTrue(
             actual = chunks.size > 1,
@@ -37,10 +34,7 @@ class ChunkLongSectionTest {
         )
 
         chunks.zipWithNext().forEach { (previous, next) ->
-            val lastSentence = previous
-                .text
-                .substringAfterLast(delimiter = ". ")
-                .trim()
+            val lastSentence = previous.text.substringAfterLast(delimiter = ". ").trim()
 
             assertTrue(
                 actual = next.text.startsWith(prefix = lastSentence),
@@ -55,15 +49,10 @@ class ChunkLongSectionTest {
         val row = "| " + List(size = 201) { "a" }.joinToString(separator = " ")
         val text = "# Wide\n\n$row\n$row\n"
 
-        val chunks = chunkNote(
-            note = NOTE,
-            text = text
-        )
+        val chunks = chunkNote(note = NOTE, text = text)
 
         assertTrue(
-            actual = chunks.all {
-                it.tokens <= ChunkSize.MAX
-            },
+            actual = chunks.all { it.tokens <= ChunkSize.MAX },
             message = chunks.map { it.tokens }.toString()
         )
 
@@ -76,15 +65,10 @@ class ChunkLongSectionTest {
     fun `a long line of short words is cut into pieces that all fit the maximum`() {
         val text = "# Wide\n" + List(size = 1_000) { "a" }.joinToString(separator = " ")
 
-        val chunks = chunkNote(
-            note = NOTE,
-            text = text
-        )
+        val chunks = chunkNote(note = NOTE, text = text)
 
         assertTrue(
-            actual = chunks.all {
-                it.tokens <= ChunkSize.MAX
-            },
+            actual = chunks.all { it.tokens <= ChunkSize.MAX },
             message = chunks.map { it.tokens }.toString()
         )
     }
@@ -98,20 +82,12 @@ class ChunkLongSectionTest {
 
         val text = "# Long\n${paragraph(number = 1)}\n\n$nearlyFull"
 
-        val chunks = chunkNote(
-            note = NOTE,
-            text = text
-        )
+        val chunks = chunkNote(note = NOTE, text = text)
 
-        assertEquals(
-            expected = 2,
-            actual = chunks.size
-        )
+        assertEquals(expected = 2, actual = chunks.size)
 
         assertTrue(
-            actual = chunks.all {
-                it.tokens <= ChunkSize.MAX
-            },
+            actual = chunks.all { it.tokens <= ChunkSize.MAX },
             message = chunks.map { it.tokens }.toString()
         )
     }
@@ -124,10 +100,7 @@ class ChunkLongSectionTest {
 
         val text = "# Code\n${paragraph(number = 1)}\n\n$code\n\n${paragraph(number = 2)}"
 
-        val chunks = chunkNote(
-            note = NOTE,
-            text = text
-        )
+        val chunks = chunkNote(note = NOTE, text = text)
 
         assertEquals(
             expected = 1,
@@ -144,25 +117,17 @@ class ChunkLongSectionTest {
             "```\n" + List(size = 400) { "line $it of the code" }.joinToString(separator = "\n") +
                 "\n```"
 
-        val chunks = chunkNote(
-            note = NOTE,
-            text = "# Code\n$code"
-        )
+        val chunks = chunkNote(note = NOTE, text = "# Code\n$code")
 
         assertTrue(actual = chunks.size > 1)
 
         assertTrue(
-            actual = chunks.all {
-                it.tokens <= ChunkSize.MAX
-            }
+            actual = chunks.all { it.tokens <= ChunkSize.MAX }
         )
 
         assertTrue(
             actual = chunks.all { chunk ->
-                chunk
-                    .text
-                    .lines()
-                    .all { it.matches(regex = CODE_LINE) }
+                chunk.text.lines().all { it.matches(regex = CODE_LINE) }
             }
         )
     }
@@ -171,17 +136,12 @@ class ChunkLongSectionTest {
     fun `a sentence without an end larger than the maximum is cut at spaces`() {
         val text = "# Run-on\n" + List(size = 900) { "word" }.joinToString(separator = " ")
 
-        val chunks = chunkNote(
-            note = NOTE,
-            text = text
-        )
+        val chunks = chunkNote(note = NOTE, text = text)
 
         assertTrue(actual = chunks.size > 1)
 
         assertTrue(
-            actual = chunks.all {
-                it.tokens <= ChunkSize.MAX
-            }
+            actual = chunks.all { it.tokens <= ChunkSize.MAX }
         )
 
         assertTrue(
@@ -203,9 +163,8 @@ class ChunkLongSectionTest {
         val CODE_LINE = Regex(pattern = "```|# Code|line \\d+ of the code")
 
         /** A paragraph of about 130 tokens: ten sentences numbered after [number]. */
-        fun paragraph(number: Int): String = (1..10)
-            .joinToString(separator = " ") {
-                "Paragraph $number sentence $it has some words in it."
-            }
+        fun paragraph(number: Int): String = (1..10).joinToString(separator = " ") {
+            "Paragraph $number sentence $it has some words in it."
+        }
     }
 }

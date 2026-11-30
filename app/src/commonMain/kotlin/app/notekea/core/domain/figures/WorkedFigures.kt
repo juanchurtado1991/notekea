@@ -21,21 +21,12 @@ internal object WorkedFigures {
                 .mapNotNull { it.getOrNull(index = column) }
                 .filter { isAmong(it, held) }
 
-            cells
-                .takeIf {
-                    it.size > 1
-                }
-                ?.sum()
+            cells.takeIf { it.size > 1 }?.sum()
         }
     }
 
     /** Whether [value] is a sum of [text]'s columns, or the sum or the difference of two of the [held] of its line. */
-    fun isWorked(
-        value: Double,
-        line: String,
-        text: String,
-        held: List<Double>
-    ): Boolean {
+    fun isWorked(value: Double, line: String, text: String, held: List<Double>): Boolean {
         val own = FigureValues
             .allIn(text = line)
             .filter { isAmong(it, held) }
@@ -49,10 +40,7 @@ internal object WorkedFigures {
         return isAmong(value, pairs + sumsIn(text, held))
     }
 
-    fun isAmong(
-        value: Double,
-        values: List<Double>
-    ): Boolean = values.any {
+    fun isAmong(value: Double, values: List<Double>): Boolean = values.any {
         kotlin.math.abs(it - value) < CENT
     }
 
@@ -67,9 +55,7 @@ internal object WorkedFigures {
             }
         }
 
-        return blocks.filter {
-            it.size > 1
-        }
+        return blocks.filter { it.size > 1 }
     }
 
     private fun rowOf(line: String): List<Double?> {

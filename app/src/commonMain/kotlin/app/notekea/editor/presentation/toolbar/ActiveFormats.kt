@@ -13,31 +13,17 @@ class ActiveFormats {
     private val highlighter = MarkdownHighlighter()
 
     /** The formats at [cursor] in [text]: the ones of the words it is in or beside, and its line's list or heading. */
-    fun at(
-        text: CharSequence,
-        cursor: Int
-    ): Set<ToolbarFormat> {
-        val position = cursor.coerceIn(
-            minimumValue = 0,
-            maximumValue = text.length
-        )
+    fun at(text: CharSequence, cursor: Int): Set<ToolbarFormat> {
+        val position = cursor.coerceIn(minimumValue = 0, maximumValue = text.length)
 
         val lineStart = text.lineStartAt(index = position)
 
         val lineEnd = text
-            .indexOf(
-                char = NEW_LINE_CHAR,
-                startIndex = position
-            )
-            .takeIf {
-                it >= 0
-            }
+            .indexOf(char = NEW_LINE_CHAR, startIndex = position)
+            .takeIf { it >= 0 }
             ?: text.length
 
-        val line = text.substring(
-            startIndex = lineStart,
-            endIndex = lineEnd
-        )
+        val line = text.substring(startIndex = lineStart, endIndex = lineEnd)
 
         val column = position - lineStart
 

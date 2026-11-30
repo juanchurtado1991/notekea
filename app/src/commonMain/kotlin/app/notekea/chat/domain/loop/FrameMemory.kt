@@ -20,12 +20,7 @@ internal object FrameMemory {
             .flatMap { it.names }
             .filter { named -> wordsOf(named.said).containsMatchIn(input = said) }
             .flatMap { named ->
-                group.filter {
-                    isNamed(
-                        candidate = it,
-                        note = named.note
-                    )
-                }
+                group.filter { isNamed(candidate = it, note = named.note) }
             }
             .distinct()
 
@@ -35,30 +30,17 @@ internal object FrameMemory {
     // The memory's words as whole words of the task, accented letters too: "José" in "José's phone", not "Joséfina".
     private fun wordsOf(said: String): Regex {
         val words = Regex.escape(literal = TextFolder.fold(text = said))
-
         return Regex(pattern = "(?<!\\p{L})$words(?!\\p{L})")
     }
 
     // A wikilink names a note by its title or by its path: [[Laura Castro]], [[Work/Budget 2026]].
-    private fun isNamed(
-        candidate: FrameCandidates.Candidate,
-        note: String
-    ): Boolean {
-        val isTitle = candidate
-            .path
-            .nameWithoutExtension
-            .equals(
-                other = note,
-                ignoreCase = true
-            )
+    private fun isNamed(candidate: FrameCandidates.Candidate, note: String): Boolean {
+        val isTitle = candidate.path.nameWithoutExtension.equals(other = note, ignoreCase = true)
 
-        val isPath = candidate
-            .path
-            .bare()
-            .equals(
-                other = note.removeSuffix(suffix = ".md"),
-                ignoreCase = true
-            )
+        val isPath = candidate.path.bare().equals(
+            other = note.removeSuffix(suffix = ".md"),
+            ignoreCase = true
+        )
 
         return isTitle || isPath
     }

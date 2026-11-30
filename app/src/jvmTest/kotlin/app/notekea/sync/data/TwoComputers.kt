@@ -19,10 +19,7 @@ abstract class TwoComputers(name: String) {
     protected val desktop = File(root, "Desktop")
     protected val url: String = remote.toURI().toString()
 
-    protected val git = JGitRepository(
-        dispatchers = JvmAppDispatchers(),
-        clock = Clock.System
-    )
+    protected val git = JGitRepository(dispatchers = JvmAppDispatchers(), clock = Clock.System)
 
     init {
         Git

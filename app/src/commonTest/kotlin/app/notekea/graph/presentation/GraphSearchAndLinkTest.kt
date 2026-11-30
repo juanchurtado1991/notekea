@@ -25,14 +25,8 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
         // Each starts from the text the one before left, so an editor with unsaved edits can make it too.
         assertEquals(
             expected = listOf<GraphEffect>(
-                GraphEffect.NoteRewritten(
-                    path = AREPAS,
-                    original = text
-                ),
-                GraphEffect.NoteRewritten(
-                    path = AREPAS,
-                    original = "$text\n\n[[Tasks]]\n"
-                )
+                GraphEffect.NoteRewritten(path = AREPAS, original = text),
+                GraphEffect.NoteRewritten(path = AREPAS, original = "$text\n\n[[Tasks]]\n")
             ),
             actual = effects
         )
@@ -59,11 +53,7 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
         send(GraphIntent.OnSearchOpen)
         send(GraphIntent.OnQueryChange(query = "a"))
 
-        val first = viewModel
-            .state
-            .value
-            .matches
-            .first()
+        val first = viewModel.state.value.matches.first()
 
         send(GraphIntent.OnMatchStep(isForward = true))
         val found = viewModel.state.value
@@ -82,10 +72,7 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
             actual = Triple(state.isSearching, state.query, state.reveals)
         )
 
-        assertEquals(
-            expected = emptyList(),
-            actual = state.matches
-        )
+        assertEquals(expected = emptyList(), actual = state.matches)
     }
 
     @Test
@@ -93,10 +80,7 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
         send(GraphIntent.OnOpen(note = null))
         send(GraphIntent.OnQueryChange(query = "tasks"))
 
-        assertEquals(
-            expected = listOf(TASKS),
-            actual = viewModel.state.value.matches
-        )
+        assertEquals(expected = listOf(TASKS), actual = viewModel.state.value.matches)
 
         send(GraphIntent.OnMatchStep(isForward = true))
 
@@ -113,27 +97,17 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
     fun `Enter on a single match moves the map to it every time`() = runGraphTest {
         send(GraphIntent.OnOpen(note = AREPAS))
         send(GraphIntent.OnQueryChange(query = "tasks"))
-
         send(GraphIntent.OnMatchStep(isForward = true))
         send(GraphIntent.OnMatchStep(isForward = true))
-
-        assertEquals(
-            expected = 2,
-            actual = viewModel.state.value.reveals
-        )
+        assertEquals(expected = 2, actual = viewModel.state.value.reveals)
     }
 
     @Test
     fun `a search with nothing found goes nowhere`() = runGraphTest {
         send(GraphIntent.OnOpen(note = AREPAS))
         send(GraphIntent.OnQueryChange(query = "zzz"))
-
         send(GraphIntent.OnMatchStep(isForward = true))
-
-        assertEquals(
-            expected = AREPAS,
-            actual = viewModel.state.value.center
-        )
+        assertEquals(expected = AREPAS, actual = viewModel.state.value.center)
     }
 
     @Test
@@ -148,20 +122,11 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
             actual = store.texts[AREPAS]
         )
 
-        assertEquals(
-            expected = TASKS,
-            actual = viewModel.state.value.linked
-        )
+        assertEquals(expected = TASKS, actual = viewModel.state.value.linked)
 
         assertEquals(
             expected = true,
-            actual = viewModel
-                .state
-                .value
-                .dots
-                .any {
-                    it.path == TASKS
-                }
+            actual = viewModel.state.value.dots.any { it.path == TASKS }
         )
 
         send(GraphIntent.OnLinkUndo)
@@ -173,13 +138,7 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
 
         assertEquals(
             expected = false,
-            actual = viewModel
-                .state
-                .value
-                .dots
-                .any {
-                    it.path == TASKS
-                }
+            actual = viewModel.state.value.dots.any { it.path == TASKS }
         )
     }
 
@@ -196,10 +155,7 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
             actual = store.texts[AREPAS]
         )
 
-        assertEquals(
-            expected = true,
-            actual = viewModel.state.value.linkFailed
-        )
+        assertEquals(expected = true, actual = viewModel.state.value.linkFailed)
     }
 
     @Test
@@ -212,13 +168,8 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
     ) {
         indexed(paths = listOf(TASKS, LONE, MENU))
         send(GraphIntent.OnScopeSelect(scope = GraphScope.WHOLE_VAULT))
-
         send(GraphIntent.OnNoteSelect(path = TASKS))
-
-        assertEquals(
-            expected = listOf(LONE),
-            actual = viewModel.state.value.preview?.suggested
-        )
+        assertEquals(expected = listOf(LONE), actual = viewModel.state.value.preview?.suggested)
     }
 
     // Review: a note of a folder left out of the graph was offered, and Link joined it out of sight.
@@ -232,12 +183,7 @@ class GraphSearchAndLinkTest : GraphViewModelFixture() {
         indexed(paths = listOf(TASKS, MENU))
         send(GraphIntent.OnScopeSelect(scope = GraphScope.WHOLE_VAULT))
         send(GraphIntent.OnFolderToggle(folder = "Recipes"))
-
         send(GraphIntent.OnNoteSelect(path = TASKS))
-
-        assertEquals(
-            expected = emptyList(),
-            actual = viewModel.state.value.preview?.suggested
-        )
+        assertEquals(expected = emptyList(), actual = viewModel.state.value.preview?.suggested)
     }
 }

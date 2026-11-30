@@ -4,10 +4,7 @@ import app.notekea.vault.domain.VaultError
 
 /** The field of the import panel a problem is about, so it is said under that field and not in a banner. */
 internal enum class ImportProblemPlace {
-    ADDRESS,
-    TOKEN,
-    NAME,
-    LOCATION;
+    ADDRESS, TOKEN, NAME, LOCATION;
 
     companion object {
         fun of(error: VaultError?): ImportProblemPlace? = when (error) {

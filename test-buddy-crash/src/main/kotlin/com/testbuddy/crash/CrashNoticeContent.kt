@@ -62,15 +62,9 @@ internal fun CrashNoticeContent(
                     color = MaterialTheme.colorScheme.error
                 )
 
-                Text(
-                    text = texts.message,
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                Text(text = texts.message, style = MaterialTheme.typography.bodyMedium)
 
-                ReportLocation(
-                    texts = texts,
-                    path = crash.path
-                )
+                ReportLocation(texts = texts, path = crash.path)
             }
 
             Row(
@@ -97,10 +91,7 @@ internal fun CrashNoticeContent(
             }
 
             if (isCopied) {
-                Text(
-                    text = texts.copied,
-                    style = MaterialTheme.typography.labelSmall
-                )
+                Text(text = texts.copied, style = MaterialTheme.typography.labelSmall)
             }
         }
     }
@@ -108,36 +99,21 @@ internal fun CrashNoticeContent(
 
 /** Where the report was saved, selectable, or that it could not be (it can still be copied). */
 @Composable
-private fun ReportLocation(
-    texts: CrashTexts,
-    path: String?
-) {
+private fun ReportLocation(texts: CrashTexts, path: String?) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
 
     if (path == null) {
-        Text(
-            text = texts.notSaved,
-            style = MaterialTheme.typography.bodySmall,
-            color = muted
-        )
-
+        Text(text = texts.notSaved, style = MaterialTheme.typography.bodySmall, color = muted)
         return
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(space = 4.dp)) {
-        Text(
-            text = texts.saved,
-            style = MaterialTheme.typography.bodySmall,
-            color = muted
-        )
+        Text(text = texts.saved, style = MaterialTheme.typography.bodySmall, color = muted)
 
         SelectionContainer {
             Text(
                 text = path,
-                style = MaterialTheme
-                    .typography
-                    .bodySmall
-                    .copy(fontFamily = FontFamily.Monospace),
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                 color = muted
             )
         }

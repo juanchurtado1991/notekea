@@ -26,11 +26,7 @@ class AnswerMarkdownTest {
 
     @Test
     fun `the caret follows the text being written, and never inside a block of code still open`() {
-        val written = AnswerMarkdown.of(
-            text = "Rest it ",
-            numbers = emptySet(),
-            isWriting = true
-        )
+        val written = AnswerMarkdown.of(text = "Rest it ", numbers = emptySet(), isWriting = true)
 
         val code = AnswerMarkdown.of(
             text = "```kotlin\nval a",

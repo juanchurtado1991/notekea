@@ -31,29 +31,13 @@ class OkioNoteFileOperationsTest {
     fun `nothing is created or moved out of the vault`() = runOperationsTest {
         val note = path(value = "$IDEAS/Note.md")
 
-        operations().createFile(
-            vaultPath = VAULT,
-            path = note
-        )
+        operations().createFile(vaultPath = VAULT, path = note)
 
         val outcomes = listOf(
-            operations().createFile(
-                vaultPath = VAULT,
-                path = path(value = "..\\..\\evil.md")
-            ),
-            operations().createFile(
-                vaultPath = VAULT,
-                path = path(value = "../evil.md")
-            ),
-            operations().createFolder(
-                vaultPath = VAULT,
-                path = path(value = "$IDEAS/../../evil")
-            ),
-            operations().move(
-                vaultPath = VAULT,
-                from = note,
-                to = path(value = "../evil.md")
-            )
+            operations().createFile(vaultPath = VAULT, path = path(value = "..\\..\\evil.md")),
+            operations().createFile(vaultPath = VAULT, path = path(value = "../evil.md")),
+            operations().createFolder(vaultPath = VAULT, path = path(value = "$IDEAS/../../evil")),
+            operations().move(vaultPath = VAULT, from = note, to = path(value = "../evil.md"))
         )
 
         assertEquals(
@@ -75,10 +59,7 @@ class OkioNoteFileOperationsTest {
                     vaultPath = VAULT,
                     path = path(value = "$IDEAS/New note.md")
                 ),
-                operations().createFolder(
-                    vaultPath = VAULT,
-                    path = path(value = "Drafts")
-                )
+                operations().createFolder(vaultPath = VAULT, path = path(value = "Drafts"))
             )
 
             assertEquals(
@@ -110,18 +91,9 @@ class OkioNoteFileOperationsTest {
                 Outcome.Failure(error = NotesError.EntryMissing(path = "Gone"))
             ),
             actual = listOf(
-                operations().createFile(
-                    vaultPath = VAULT,
-                    path = path(value = "$IDEAS/Taken.md")
-                ),
-                operations().createFolder(
-                    vaultPath = VAULT,
-                    path = path(value = IDEAS)
-                ),
-                operations().createFile(
-                    vaultPath = VAULT,
-                    path = path(value = "Gone/New note.md")
-                )
+                operations().createFile(vaultPath = VAULT, path = path(value = "$IDEAS/Taken.md")),
+                operations().createFolder(vaultPath = VAULT, path = path(value = IDEAS)),
+                operations().createFile(vaultPath = VAULT, path = path(value = "Gone/New note.md"))
             )
         )
 
@@ -141,14 +113,8 @@ class OkioNoteFileOperationsTest {
                 Outcome.Failure(error = NotesError.OperationFailed(path = "Drafts"))
             ),
             actual = listOf(
-                operations.createFile(
-                    vaultPath = VAULT,
-                    path = path(value = "New note.md")
-                ),
-                operations.createFolder(
-                    vaultPath = VAULT,
-                    path = path(value = "Drafts")
-                )
+                operations.createFile(vaultPath = VAULT, path = path(value = "New note.md")),
+                operations.createFolder(vaultPath = VAULT, path = path(value = "Drafts"))
             )
         )
     }
@@ -241,15 +207,9 @@ class OkioNoteFileOperationsTest {
 
         fakeFileSystem.write(file = vaultPath(path = "$IDEAS/Empty.md")) {}
 
-        operations().deleteEmptyFile(
-            vaultPath = VAULT,
-            path = path(value = "$IDEAS/Full.md")
-        )
+        operations().deleteEmptyFile(vaultPath = VAULT, path = path(value = "$IDEAS/Full.md"))
 
-        operations().deleteEmptyFile(
-            vaultPath = VAULT,
-            path = path(value = "$IDEAS/Empty.md")
-        )
+        operations().deleteEmptyFile(vaultPath = VAULT, path = path(value = "$IDEAS/Empty.md"))
 
         assertEquals(
             expected = true to false,
@@ -265,10 +225,7 @@ class OkioNoteFileOperationsTest {
         assertEquals(
             expected = listOf(true, true, true, false),
             actual = listOf(".obsidian/app.json", IDEAS, "", "Gone.md").map {
-                operations().exists(
-                    vaultPath = VAULT,
-                    path = path(value = it)
-                )
+                operations().exists(vaultPath = VAULT, path = path(value = it))
             }
         )
     }
@@ -282,20 +239,11 @@ class OkioNoteFileOperationsTest {
     private fun path(value: String): RelativePath = RelativePath(value = value)
 
     private fun refusing(): FileSystem = object : ForwardingFileSystem(delegate = fakeFileSystem) {
-        override fun atomicMove(
-            source: Path,
-            target: Path
-        ) = throw IOException(DENIED)
+        override fun atomicMove(source: Path, target: Path) = throw IOException(DENIED)
 
-        override fun createDirectory(
-            dir: Path,
-            mustCreate: Boolean
-        ) = throw IOException(DENIED)
+        override fun createDirectory(dir: Path, mustCreate: Boolean) = throw IOException(DENIED)
 
-        override fun sink(
-            file: Path,
-            mustCreate: Boolean
-        ): Sink = throw IOException(DENIED)
+        override fun sink(file: Path, mustCreate: Boolean): Sink = throw IOException(DENIED)
     }
 
     private fun runOperationsTest(block: suspend TestScope.() -> Unit) = runTest(
@@ -306,7 +254,6 @@ class OkioNoteFileOperationsTest {
 
     private fun writeNote(path: String) {
         val file = vaultPath(path = path)
-
         file.parent?.let { fakeFileSystem.createDirectories(dir = it) }
         fakeFileSystem.write(file = file) { writeUtf8(string = CONTENT) }
     }

@@ -70,10 +70,7 @@ internal fun ImportVaultPanel(
     val place = ImportProblemPlace.of(error = error)
 
     val message = error?.let {
-        vaultErrorMessage(
-            error = it,
-            platformConventions = platformConventions
-        )
+        vaultErrorMessage(error = it, platformConventions = platformConventions)
     }
 
     LaunchedEffect(key1 = Unit) { addressFocus.requestFocus() }
@@ -94,12 +91,8 @@ internal fun ImportVaultPanel(
                 onValueChange = { onIntent(WelcomeIntent.OnImportUrlChange(url = it)) },
                 modifier = Modifier.focusRequester(focusRequester = addressFocus),
                 placeholder = stringResource(Res.string.welcome_import_address_placeholder),
-                errorText = message.takeIf {
-                    place == ImportProblemPlace.ADDRESS
-                },
-                onSubmit = onConfirm.takeIf {
-                    !isBusy
-                }
+                errorText = message.takeIf { place == ImportProblemPlace.ADDRESS },
+                onSubmit = onConfirm.takeIf { !isBusy }
             )
 
             ImportField(
@@ -107,25 +100,17 @@ internal fun ImportVaultPanel(
                 value = form.token,
                 onValueChange = { onIntent(WelcomeIntent.OnImportTokenChange(token = it)) },
                 placeholder = stringResource(resource = Res.string.welcome_import_token_hint),
-                errorText = message.takeIf {
-                    place == ImportProblemPlace.TOKEN
-                },
+                errorText = message.takeIf { place == ImportProblemPlace.TOKEN },
                 isSecret = true,
-                onSubmit = onConfirm.takeIf {
-                    !isBusy
-                }
+                onSubmit = onConfirm.takeIf { !isBusy }
             )
 
             ImportField(
                 label = stringResource(resource = Res.string.welcome_import_name_label),
                 value = form.name,
                 onValueChange = { onIntent(WelcomeIntent.OnImportNameChange(name = it)) },
-                errorText = message.takeIf {
-                    place == ImportProblemPlace.NAME
-                },
-                onSubmit = onConfirm.takeIf {
-                    !isBusy
-                }
+                errorText = message.takeIf { place == ImportProblemPlace.NAME },
+                onSubmit = onConfirm.takeIf { !isBusy }
             )
 
             ImportLocation(
@@ -133,9 +118,7 @@ internal fun ImportVaultPanel(
                 platformConventions = platformConventions,
                 onChangeLocation = { onIntent(WelcomeIntent.OnImportLocationClick) },
                 isBusy = isBusy,
-                errorText = message.takeIf {
-                    place == ImportProblemPlace.LOCATION
-                }
+                errorText = message.takeIf { place == ImportProblemPlace.LOCATION }
             )
 
             ImportButtons(

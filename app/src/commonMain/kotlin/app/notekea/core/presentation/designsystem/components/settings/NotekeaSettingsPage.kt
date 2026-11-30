@@ -32,10 +32,7 @@ fun NotekeaSettingsPage(
 ) {
     val scrollState = rememberScrollState()
 
-    NotekeaScrollArea(
-        state = scrollState,
-        modifier = modifier
-    ) {
+    NotekeaScrollArea(state = scrollState, modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -46,10 +43,7 @@ fun NotekeaSettingsPage(
             Text(
                 text = title,
                 modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme
-                    .typography
-                    .titleMedium
-                    .copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center
             )
@@ -62,7 +56,5 @@ fun NotekeaSettingsPage(
 @Preview
 @Composable
 private fun NotekeaSettingsPagePreview() {
-    NotekeaPreviewThemes {
-        NotekeaSettingsPage(title = PREVIEW_TITLE) {}
-    }
+    NotekeaPreviewThemes { NotekeaSettingsPage(title = PREVIEW_TITLE) {} }
 }

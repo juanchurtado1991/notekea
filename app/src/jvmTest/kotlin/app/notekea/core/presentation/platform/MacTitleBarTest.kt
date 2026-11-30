@@ -30,20 +30,14 @@ class MacTitleBarTest {
         var zooms = 0
 
         UiThread.run {
-            ImageComposeScene(
-                width = SIZE,
-                height = SIZE,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = SIZE, height = SIZE, density = Density(density = 1f)) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .pointerInput(Unit) {
-                            awaitEachGesture {
-                                awaitFirstDown()
-                                drags++
-                            }
-                        },
+                    modifier = Modifier.fillMaxSize().pointerInput(Unit) {
+                        awaitEachGesture {
+                            awaitFirstDown()
+                            drags++
+                        }
+                    },
                     propagateMinConstraints = true
                 ) {
                     MacTitleBar.TitleBarZoom(onZoom = {
@@ -60,20 +54,14 @@ class MacTitleBarTest {
                         eventType = PointerEventType.Press,
                         position = POINT,
                         timeMillis = time,
-                        nativeEvent = mouseEvent(
-                            id = MouseEvent.MOUSE_PRESSED,
-                            clicks = clicks
-                        )
+                        nativeEvent = mouseEvent(id = MouseEvent.MOUSE_PRESSED, clicks = clicks)
                     )
 
                     scene.sendPointerEvent(
                         eventType = PointerEventType.Release,
                         position = POINT,
                         timeMillis = time + 1,
-                        nativeEvent = mouseEvent(
-                            id = MouseEvent.MOUSE_RELEASED,
-                            clicks = clicks
-                        )
+                        nativeEvent = mouseEvent(id = MouseEvent.MOUSE_RELEASED, clicks = clicks)
                     )
 
                     scene.render(nanoTime = (index + 1) * FRAME_NANOS)
@@ -87,10 +75,7 @@ class MacTitleBarTest {
         )
     }
 
-    private fun mouseEvent(
-        id: Int,
-        clicks: Int
-    ): MouseEvent = MouseEvent(
+    private fun mouseEvent(id: Int, clicks: Int): MouseEvent = MouseEvent(
         Canvas(),
         id,
         0L,
@@ -106,9 +91,6 @@ class MacTitleBarTest {
         const val CLICK_GAP_MILLIS = 100L
         const val FRAME_NANOS = 16_000_000L
         const val SIZE = 200
-        val POINT = Offset(
-            x = 50f,
-            y = 10f
-        )
+        val POINT = Offset(x = 50f, y = 10f)
     }
 }

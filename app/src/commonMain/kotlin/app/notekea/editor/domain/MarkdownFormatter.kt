@@ -63,12 +63,7 @@ class MarkdownFormatter {
             )
         }
 
-        return inline(
-            text = text,
-            start = start,
-            end = end,
-            action = action
-        )
+        return inline(text = text, start = start, end = end, action = action)
     }
 
     /** The line style a line action applies, with its placeholder; null for other actions. */
@@ -87,44 +82,41 @@ class MarkdownFormatter {
         end: Int,
         action: FormatAction
     ): TextEdit = when (action) {
-        is FormatAction.Bold -> wrap(
-            text = text,
-            start = start,
-            end = end,
-            mark = MarkdownSyntax.BOLD,
-            placeholder = action.placeholder
-        )
+        is FormatAction.Bold -> {
+            wrap(
+                text = text,
+                start = start,
+                end = end,
+                mark = MarkdownSyntax.BOLD,
+                placeholder = action.placeholder
+            )
+        }
 
-        is FormatAction.Italic -> wrap(
-            text = text,
-            start = start,
-            end = end,
-            mark = MarkdownSyntax.ITALIC,
-            placeholder = action.placeholder
-        )
+        is FormatAction.Italic -> {
+            wrap(
+                text = text,
+                start = start,
+                end = end,
+                mark = MarkdownSyntax.ITALIC,
+                placeholder = action.placeholder
+            )
+        }
 
-        is FormatAction.NoteLink -> noteLink(
-            text = text,
-            start = start,
-            end = end,
-            action = action
-        )
+        is FormatAction.NoteLink -> {
+            noteLink(text = text, start = start, end = end, action = action)
+        }
 
-        is FormatAction.WebLink -> webLink(
-            text = text,
-            start = start,
-            end = end,
-            placeholder = action.placeholder
-        )
+        is FormatAction.WebLink -> {
+            webLink(text = text, start = start, end = end, placeholder = action.placeholder)
+        }
 
-        is FormatAction.Tag -> tag(
-            text = text,
-            start = start,
-            end = end,
-            action = action
-        )
+        is FormatAction.Tag -> {
+            tag(text = text, start = start, end = end, action = action)
+        }
 
-        else -> error(NOT_INLINE_MESSAGE + action)
+        else -> {
+            error(NOT_INLINE_MESSAGE + action)
+        }
     }
 
     /**
@@ -139,10 +131,7 @@ class MarkdownFormatter {
         placeholder: String
     ): TextEdit {
         val word = if (start == end) {
-            wordAround(
-                text = text,
-                offset = start
-            )
+            wordAround(text = text, offset = start)
         } else {
             start until end
         }
@@ -160,10 +149,7 @@ class MarkdownFormatter {
         val from = word.first
         val to = word.last + 1
 
-        val selected = text.substring(
-            startIndex = from,
-            endIndex = to
-        )
+        val selected = text.substring(startIndex = from, endIndex = to)
 
         if (isMarkedInside(selected = selected, mark = mark)) {
             val inner = selected.substring(
@@ -171,11 +157,7 @@ class MarkdownFormatter {
                 endIndex = selected.length - mark.length
             )
 
-            return insert(
-                start = from,
-                end = to,
-                selected = inner
-            )
+            return insert(start = from, end = to, selected = inner)
         }
 
         if (isMarkedAround(text = text, start = from, end = to, mark = mark)) {
@@ -186,20 +168,11 @@ class MarkdownFormatter {
             )
         }
 
-        return insert(
-            start = from,
-            end = to,
-            before = mark,
-            selected = selected,
-            after = mark
-        )
+        return insert(start = from, end = to, before = mark, selected = selected, after = mark)
     }
 
     /** The word [offset] is inside (letters or digits on both sides), or null between words. */
-    private fun wordAround(
-        text: String,
-        offset: Int
-    ): IntRange? {
+    private fun wordAround(text: String, offset: Int): IntRange? {
         val isWord = { char: Char ->
             char.isLetterOrDigit() || char == StringPatterns.UNDERSCORE_CHAR
         }
@@ -221,10 +194,7 @@ class MarkdownFormatter {
     }
 
     /** Whether the selection itself starts and ends with [mark] (`**corn**` selected whole), italic not taking bold. */
-    private fun isMarkedInside(
-        selected: String,
-        mark: String
-    ): Boolean {
+    private fun isMarkedInside(selected: String, mark: String): Boolean {
         val isMarked =
             selected.length > 2 * mark.length &&
                 selected.startsWith(prefix = mark) &&
@@ -244,11 +214,7 @@ class MarkdownFormatter {
         end: Int,
         mark: String
     ): Boolean = if (mark == MarkdownSyntax.ITALIC) {
-        isItalicAround(
-            text = text,
-            start = start,
-            end = end
-        )
+        isItalicAround(text = text, start = start, end = end)
     } else {
         text.regionMatches(
             thisOffset = start - mark.length,
@@ -265,11 +231,7 @@ class MarkdownFormatter {
     }
 
     /** Whether the same stars stand on both sides and hold an italic: one, or three with bold; two are bold alone. */
-    private fun isItalicAround(
-        text: String,
-        start: Int,
-        end: Int
-    ): Boolean {
+    private fun isItalicAround(text: String, start: Int, end: Int): Boolean {
         val before = (start - 1 downTo 0).takeWhile {
             text[it] == MarkdownSyntax.ITALIC_CHAR
         }.size
@@ -298,19 +260,13 @@ class MarkdownFormatter {
 
         val lineEnd = text.lineEndAt(index = lastLineEnd)
 
-        val lines = text.substring(
-            startIndex = lineStart,
-            endIndex = lineEnd
-        ).split(NEW_LINE_CHAR)
+        val lines = text.substring(startIndex = lineStart, endIndex = lineEnd).split(NEW_LINE_CHAR)
 
         if (start == end && lines.single().isBlank()) {
             return insert(
                 start = lineStart,
                 end = lineEnd,
-                before = style.add(
-                    line = StringPatterns.EMPTY,
-                    number = 1
-                ),
+                before = style.add(line = StringPatterns.EMPTY, number = 1),
                 selected = placeholder
             )
         }
@@ -322,14 +278,20 @@ class MarkdownFormatter {
 
         val styled = lines.map { line ->
             when {
-                line.isBlank() -> line
+                line.isBlank() -> {
+                    line
+                }
 
-                isOn -> style.remove(line = line)
+                isOn -> {
+                    style.remove(line = line)
+                }
 
-                else -> style.add(
-                    line = line,
-                    number = ++number
-                )
+                else -> {
+                    style.add(
+                        line = line,
+                        number = ++number
+                    )
+                }
             }
         }
 
@@ -366,10 +328,7 @@ class MarkdownFormatter {
     ): TextEdit {
         val target = action.target
 
-        val selected = text.substring(
-            startIndex = start,
-            endIndex = end
-        )
+        val selected = text.substring(startIndex = start, endIndex = end)
 
         // `[[C# notes]]` would point to a heading of "C": such a name is reached by a Markdown link instead.
         val markdownSource = action.source?.takeUnless { isWikiLinkable(target = target) }
@@ -399,16 +358,8 @@ class MarkdownFormatter {
     }
 
     /** `[text](https://)`: the selection or [placeholder] as the text, the address selected when there is text. */
-    private fun webLink(
-        text: String,
-        start: Int,
-        end: Int,
-        placeholder: String
-    ): TextEdit {
-        val selected = text.substring(
-            startIndex = start,
-            endIndex = end
-        )
+    private fun webLink(text: String, start: Int, end: Int, placeholder: String): TextEdit {
+        val selected = text.substring(startIndex = start, endIndex = end)
 
         val target = MarkdownSyntax.LINK_TEXT_CLOSE + MarkdownSyntax.LINK_TARGET_OPEN +
             MarkdownSyntax.WEB_ADDRESS +
@@ -439,16 +390,10 @@ class MarkdownFormatter {
     }
 
     /** The tag in place of the selection, with a space before it when needed and one after it to keep typing. */
-    private fun tag(
-        text: String,
-        start: Int,
-        end: Int,
-        action: FormatAction.Tag
-    ): TextEdit {
+    private fun tag(text: String, start: Int, end: Int, action: FormatAction.Tag): TextEdit {
         val isAfterText = start > 0 && !text[start - 1].isWhitespace()
         val space = if (isAfterText) StringPatterns.SPACE else StringPatterns.EMPTY
         val tag = space + MarkdownSyntax.TAG_MARK + action.name + StringPatterns.SPACE
-
         return TextEdit(start, end, tag, start + tag.length, start + tag.length)
     }
 

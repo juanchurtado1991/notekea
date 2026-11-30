@@ -27,11 +27,7 @@ import org.jetbrains.compose.resources.stringResource
  * which open it with its app.
  */
 @Composable
-internal fun VideoTab(
-    path: RelativePath,
-    location: String,
-    details: @Composable () -> Unit
-) {
+internal fun VideoTab(path: RelativePath, location: String, details: @Composable () -> Unit) {
     val player = LocalVideoPlayer.current
     var cannotPlay by remember(location) { mutableStateOf(value = false) }
 

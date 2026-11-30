@@ -19,11 +19,7 @@ internal class CaseFiles(
             require(it.startsWith(folders.data)) { "\"$path\" is outside the case's data folder" }
         }
 
-    fun expectFile(
-        path: String,
-        content: String?,
-        containing: String?
-    ) {
+    fun expectFile(path: String, content: String?, containing: String?) {
         val file = resolve(path = path)
 
         val holds = waitFor {
@@ -33,15 +29,21 @@ internal class CaseFiles(
         if (holds) return
 
         val failure = when {
-            !Files.isRegularFile(file) -> "expected the file \"$path\", it does not exist"
+            !Files.isRegularFile(file) -> {
+                "expected the file \"$path\", it does not exist"
+            }
 
-            content != null -> "expected \"$path\" to read \"$content\", it reads \"${read(
-                file = file
-            )}\""
+            content != null -> {
+                "expected \"$path\" to read \"$content\", it reads \"${read(
+                    file = file
+                )}\""
+            }
 
-            else -> "expected \"$path\" to contain \"$containing\", it reads \"${read(
-                file = file
-            )}\""
+            else -> {
+                "expected \"$path\" to contain \"$containing\", it reads \"${read(
+                    file = file
+                )}\""
+            }
         }
 
         throw CaseFailure(message = failure)
@@ -58,11 +60,7 @@ internal class CaseFiles(
         }
     }
 
-    private fun matches(
-        text: String,
-        content: String?,
-        containing: String?
-    ): Boolean =
+    private fun matches(text: String, content: String?, containing: String?): Boolean =
         (content == null || text == content) && (containing == null || text.contains(containing))
 
     private fun read(file: Path): String = runCatching { Files.readString(file) }.getOrDefault("")

@@ -59,10 +59,7 @@ fun SettingsDialog(
     initialSection: SettingsSection = SettingsSection.GENERAL,
     viewModels: SettingsViewModels = SettingsViewModels.fromKoin(vaultPath = vaultPath)
 ) {
-    val help by viewModels
-        .help
-        .state
-        .collectAsState()
+    val help by viewModels.help.state.collectAsState()
 
     var section by remember { mutableStateOf(value = initialSection) }
     val spotlight = help.spotlight
@@ -74,10 +71,7 @@ fun SettingsDialog(
 
     NotekeaDialog(
         onDismiss = onDismiss,
-        modifier = Modifier.size(
-            width = DIALOG_WIDTH_DP.dp,
-            height = DIALOG_HEIGHT_DP.dp
-        ),
+        modifier = Modifier.size(width = DIALOG_WIDTH_DP.dp, height = DIALOG_HEIGHT_DP.dp),
         side = {
             SettingsHelpBar(
                 state = help,
@@ -139,63 +133,45 @@ private fun SectionContent(
 
     when (section) {
         SettingsSection.GENERAL -> {
-            val preferences by viewModels
-                .preferences
-                .state
-                .collectAsState()
-
+            val preferences by viewModels.preferences.state.collectAsState()
             GeneralSettings(preferences, viewModels.preferences::onIntent, spotlight, fill)
         }
 
         SettingsSection.APPEARANCE -> {
-            val appearance by viewModels
-                .appearance
-                .state
-                .collectAsState()
-
+            val appearance by viewModels.appearance.state.collectAsState()
             AppearanceSettings(appearance, viewModels.appearance::onIntent, fill, spotlight)
         }
 
         SettingsSection.EDITOR -> {
-            val preferences by viewModels
-                .preferences
-                .state
-                .collectAsState()
-
+            val preferences by viewModels.preferences.state.collectAsState()
             EditorSettings(preferences, viewModels.preferences::onIntent, spotlight, fill)
         }
 
         SettingsSection.FILES -> {
-            val files by viewModels
-                .files
-                .state
-                .collectAsState()
-
+            val files by viewModels.files.state.collectAsState()
             FilesSettings(files, viewModels.files::onIntent, spotlight, fill)
         }
 
-        SettingsSection.AI_MODEL -> aiModelSection(fill, spotlight)
+        SettingsSection.AI_MODEL -> {
+            aiModelSection(fill, spotlight)
+        }
 
         SettingsSection.CHAT_MEMORY -> {
-            val memory by viewModels
-                .memory
-                .state
-                .collectAsState()
-
+            val memory by viewModels.memory.state.collectAsState()
             val order = platformConventions.dialogButtonOrder
             MemorySettings(memory, viewModels.memory::onIntent, order, spotlight, fill)
         }
 
-        SettingsSection.SYNC -> syncSection(fill, spotlight)
+        SettingsSection.SYNC -> {
+            syncSection(fill, spotlight)
+        }
 
-        SettingsSection.SHORTCUTS -> ShortcutsSettings(platformConventions, spotlight, fill)
+        SettingsSection.SHORTCUTS -> {
+            ShortcutsSettings(platformConventions, spotlight, fill)
+        }
 
         SettingsSection.ABOUT -> {
-            val about by viewModels
-                .about
-                .state
-                .collectAsState()
-
+            val about by viewModels.about.state.collectAsState()
             AboutSettings(about, viewModels.about::onIntent, spotlight, fill)
         }
     }
@@ -205,9 +181,6 @@ private fun SectionContent(
 @Composable
 private fun SettingsDialogPreview() {
     NotekeaPreviewThemes {
-        SettingsSidebar(
-            section = SettingsSection.GENERAL,
-            onSectionChoose = {}
-        )
+        SettingsSidebar(section = SettingsSection.GENERAL, onSectionChoose = {})
     }
 }

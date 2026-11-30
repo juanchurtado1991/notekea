@@ -14,10 +14,7 @@ internal object Placeholders {
             pattern = "[(\\[]\\s*($FILL)\\b[^)\\]]{0,80}[)\\]]",
             option = RegexOption.IGNORE_CASE
         ),
-        Regex(
-            pattern = "lorem ipsum",
-            option = RegexOption.IGNORE_CASE
-        ),
+        Regex(pattern = "lorem ipsum", option = RegexOption.IGNORE_CASE),
         Regex(
             pattern = "reemplaza[r]? (los|estos|cada) (ejemplos?|fila)|replace (the|these|each) (examples?|row)",
             option = RegexOption.IGNORE_CASE

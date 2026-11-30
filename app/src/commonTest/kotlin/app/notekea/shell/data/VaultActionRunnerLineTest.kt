@@ -19,12 +19,7 @@ class VaultActionRunnerLineTest {
     private fun changed(
         text: String,
         line: String
-    ) = ActionStep(
-        kind = ActionKind.CHANGE_LINE,
-        notes = listOf(DAY),
-        line = line,
-        text = text
-    )
+    ) = ActionStep(kind = ActionKind.CHANGE_LINE, notes = listOf(DAY), line = line, text = text)
 
     @Test
     fun `the line is changed in place, and Undo writes it back`() = runTest {
@@ -33,10 +28,7 @@ class VaultActionRunnerLineTest {
 
         val done = fixture.run(
             notes,
-            changed(
-                line = "- 10:00 Interview with Ana",
-                text = "- 16:00 Interview with Ana"
-            )
+            changed(line = "- 10:00 Interview with Ana", text = "- 16:00 Interview with Ana")
         )
 
         val after = store.texts[DAY]
@@ -55,10 +47,7 @@ class VaultActionRunnerLineTest {
 
         val done = fixture.run(
             notes,
-            changed(
-                line = "- 10:00 Interview with Ana",
-                text = "- 16:00 Interview with Ana"
-            )
+            changed(line = "- 10:00 Interview with Ana", text = "- 16:00 Interview with Ana")
         )
 
         assertEquals(

@@ -58,17 +58,11 @@ class WorkspacePicturesViewModelTest : WorkspaceViewModelTestBase() {
             viewModel.onIntent(intent = WorkspaceIntent.OnSplitRight)
 
             viewModel.onIntent(
-                intent = WorkspaceIntent.OnCoverRequest(
-                    path = AREPAS,
-                    size = COVER_SIZE
-                )
+                intent = WorkspaceIntent.OnCoverRequest(path = AREPAS, size = COVER_SIZE)
             )
 
             viewModel.onIntent(
-                intent = WorkspaceIntent.OnCoverRequest(
-                    path = WELCOME,
-                    size = COVER_SIZE
-                )
+                intent = WorkspaceIntent.OnCoverRequest(path = WELCOME, size = COVER_SIZE)
             )
 
             advanceUntilIdle()
@@ -81,12 +75,7 @@ class WorkspacePicturesViewModelTest : WorkspaceViewModelTestBase() {
                     state.previews[BROKEN]?.image?.width,
                     state.covers[AREPAS]?.width,
                     state.covers[WELCOME]
-                ) to listOf(PLATE, BROKEN).map {
-                    state
-                        .previews
-                        .getValue(it)
-                        .isUnreadable
-                }
+                ) to listOf(PLATE, BROKEN).map { state.previews.getValue(it).isUnreadable }
             )
         }
 
@@ -98,10 +87,7 @@ class WorkspacePicturesViewModelTest : WorkspaceViewModelTestBase() {
 
         paths.forEach {
             viewModel.onIntent(
-                intent = WorkspaceIntent.OnCoverRequest(
-                    path = it,
-                    size = COVER_SIZE
-                )
+                intent = WorkspaceIntent.OnCoverRequest(path = it, size = COVER_SIZE)
             )
         }
 

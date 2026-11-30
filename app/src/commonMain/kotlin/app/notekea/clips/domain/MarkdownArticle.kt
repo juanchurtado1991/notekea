@@ -9,10 +9,7 @@ internal object MarkdownArticle {
     private const val TITLE_CHARS = 100
 
     // Node.js's docs keep their history in comments: "<!-- YAML added: v9.9.0 … -->".
-    private val COMMENT = Regex(
-        pattern = "<!--.*?-->",
-        option = RegexOption.DOT_MATCHES_ALL
-    )
+    private val COMMENT = Regex(pattern = "<!--.*?-->", option = RegexOption.DOT_MATCHES_ALL)
 
     private val FRONTMATTER = Regex(
         pattern = "\\A---\\n.*?\\n---\\n",
@@ -47,18 +44,13 @@ internal object MarkdownArticle {
             ?.first()
             ?.take(n = TITLE_CHARS)
 
-        val paragraphs = blocks.filterNot {
-            it == heading
-        }
+        val paragraphs = blocks.filterNot { it == heading }
 
         val words = paragraphs.sumOf { it.split(Regex(pattern = "\\s+")).size }
 
         if (title == null || words < MIN_WORDS) return null
 
-        return Article(
-            title = title,
-            paragraphs = paragraphs
-        )
+        return Article(title = title, paragraphs = paragraphs)
     }
 
     // Blocks split at blank lines, a fenced code block kept as one.

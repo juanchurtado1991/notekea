@@ -24,15 +24,13 @@ suspend fun embedChunks(
 
     while (true) {
         val texts = kept.map {
-            embeddingText(
-                title = title,
-                chunk = it,
-                maxTokens = textEmbedder.maxTokens
-            )
+            embeddingText(title = title, chunk = it, maxTokens = textEmbedder.maxTokens)
         }
 
         when (val embedded = textEmbedder.embed(texts = texts)) {
-            is Outcome.Success -> return Outcome.Success(value = kept.zip(other = embedded.value))
+            is Outcome.Success -> {
+                return Outcome.Success(value = kept.zip(other = embedded.value))
+            }
 
             is Outcome.Failure -> {
                 val error = embedded.error
@@ -41,20 +39,14 @@ suspend fun embedChunks(
                     return Outcome.Failure(error = error)
                 }
 
-                kept = kept.filterIndexed { index, _ ->
-                    index != error.index
-                }
+                kept = kept.filterIndexed { index, _ -> index != error.index }
             }
         }
     }
 }
 
 /** [chunk] after its [title] and headings, those cut to what [maxTokens] leaves: a character is at most a token. */
-private fun embeddingText(
-    title: String,
-    chunk: NoteChunk,
-    maxTokens: Int
-): String {
+private fun embeddingText(title: String, chunk: NoteChunk, maxTokens: Int): String {
     val heading = (listOf(title) + chunk.headingPath).joinToString(separator = HEADING_JOIN)
     val room = maxTokens - chunk.tokens - 1
 

@@ -59,10 +59,7 @@ internal class ChatAgent(
             openNote = openNote
         ).copy(
             history = history,
-            language = SpokenLanguage.inChat(
-                text = task,
-                history = history
-            )
+            language = SpokenLanguage.inChat(text = task, history = history)
         )
 
         // With the memory turned off, a question back offers no Remember.
@@ -73,33 +70,27 @@ internal class ChatAgent(
 
         val replies = mutableListOf<ChatReply>()
 
-        steps
-            .collect { step ->
-                // The window acts outside the state's update, which may run more than once.
-                if (step is AgentStep.Shown) {
-                    step.steps.forEach { host.emit(ChatEffect.Show(step = it)) }
-                }
-
-                if (step is AgentStep.Replied) {
-                    replies += replyOf(
-                        kind = step.kind,
-                        task = task,
-                        scope = scope
-                    )
-                }
-
-                // A failing model ends the turn as a failing answer does: on the question and on the chat.
-                if (step is AgentStep.Failed) {
-                    val failed = AnswerStep.Failed(error = ChatError.Model(error = step.error))
-
-                    return@collect host.follow(id, failed)
-                }
-
-                val isForgetful = step is AgentStep.Asked && !isRemembering
-                val shown = if (isForgetful) step.copy(remembering = null) else step
-
-                host.update(id) { entry -> entry.after(step = shown) }
+        steps.collect { step ->
+            // The window acts outside the state's update, which may run more than once.
+            if (step is AgentStep.Shown) {
+                step.steps.forEach { host.emit(ChatEffect.Show(step = it)) }
             }
+
+            if (step is AgentStep.Replied) {
+                replies += replyOf(kind = step.kind, task = task, scope = scope)
+            }
+
+            // A failing model ends the turn as a failing answer does: on the question and on the chat.
+            if (step is AgentStep.Failed) {
+                val failed = AnswerStep.Failed(error = ChatError.Model(error = step.error))
+                return@collect host.follow(id, failed)
+            }
+
+            val isForgetful = step is AgentStep.Asked && !isRemembering
+            val shown = if (isForgetful) step.copy(remembering = null) else step
+
+            host.update(id) { entry -> entry.after(step = shown) }
+        }
 
         return replies.firstOrNull()
     }

@@ -18,26 +18,11 @@ class DisplayPathsTest {
         assertEquals(
             expected = listOf("~/Notes", "~", "/home/anabel/Notes", "/srv/Notes", "~/Work"),
             actual = listOf(
-                displayPath(
-                    path = "/home/ana/Notes",
-                    platformConventions = linux
-                ),
-                displayPath(
-                    path = "/home/ana",
-                    platformConventions = linux
-                ),
-                displayPath(
-                    path = "/home/anabel/Notes",
-                    platformConventions = linux
-                ),
-                displayPath(
-                    path = "/srv/Notes",
-                    platformConventions = linux
-                ),
-                displayPath(
-                    path = "/home/ana/Work",
-                    platformConventions = macos
-                )
+                displayPath(path = "/home/ana/Notes", platformConventions = linux),
+                displayPath(path = "/home/ana", platformConventions = linux),
+                displayPath(path = "/home/anabel/Notes", platformConventions = linux),
+                displayPath(path = "/srv/Notes", platformConventions = linux),
+                displayPath(path = "/home/ana/Work", platformConventions = macos)
             )
         )
     }
@@ -52,10 +37,7 @@ class DisplayPathsTest {
         assertEquals(
             expected = listOf("C:\\Users\\ana\\Notes", "/home/ana/Notes"),
             actual = listOf(
-                displayPath(
-                    path = "C:\\Users\\ana\\Notes",
-                    platformConventions = windows
-                ),
+                displayPath(path = "C:\\Users\\ana\\Notes", platformConventions = windows),
                 displayPath(
                     path = "/home/ana/Notes",
                     platformConventions = linux.copy(homeDirectory = "")

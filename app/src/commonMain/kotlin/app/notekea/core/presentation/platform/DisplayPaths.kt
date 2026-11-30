@@ -11,24 +11,28 @@ import app.notekea.core.platform.domain.PlatformConventions
 private const val HOME_SYMBOL = "~"
 private const val UNIX_SEPARATOR = "/"
 
-fun displayPath(
-    path: String,
-    platformConventions: PlatformConventions
-): String {
+fun displayPath(path: String, platformConventions: PlatformConventions): String {
     val home = platformConventions.homeDirectory.removeSuffix(suffix = UNIX_SEPARATOR)
 
     val usesHomeSymbol =
         platformConventions.operatingSystem != OperatingSystem.WINDOWS && home.isNotEmpty()
 
     return when {
-        !usesHomeSymbol -> path
+        !usesHomeSymbol -> {
+            path
+        }
 
-        path == home -> HOME_SYMBOL
+        path == home -> {
+            HOME_SYMBOL
+        }
 
-        path.startsWith(prefix = home + UNIX_SEPARATOR) ->
+        path.startsWith(prefix = home + UNIX_SEPARATOR) -> {
             HOME_SYMBOL +
                 path.removePrefix(prefix = home)
+        }
 
-        else -> path
+        else -> {
+            path
+        }
     }
 }

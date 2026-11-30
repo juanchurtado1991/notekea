@@ -56,15 +56,9 @@ class KtorPageFetcher(private val dispatchers: AppDispatchers) : PageFetcher {
                         .prepareGet(urlString = current) {
                             header(HttpHeaders.UserAgent, USER_AGENT)
                         }
-                        .execute {
-                            stepOf(
-                                response = it,
-                                url = current
-                            )
-                        }
+                        .execute { stepOf(response = it, url = current) }
                 } catch (exception: Exception) {
                     if (exception is kotlinx.coroutines.CancellationException) throw exception
-
                     return@withContext Outcome.Failure(error = errorOf(exception = exception))
                 }
 
@@ -77,19 +71,14 @@ class KtorPageFetcher(private val dispatchers: AppDispatchers) : PageFetcher {
             Outcome.Failure(error = ClipError.Refused(status = TOO_MANY_REDIRECTS))
         }
 
-    private suspend fun stepOf(
-        response: HttpResponse,
-        url: String
-    ): Step {
+    private suspend fun stepOf(response: HttpResponse, url: String): Step {
         val status = response.status.value
         val refusal = Outcome.Failure(error = ClipError.Refused(status = status))
         val refused = Step.Done(outcome = refusal)
 
-        val location = response
-            .headers[HttpHeaders.Location]
-            ?.takeIf {
-                status in REDIRECTS
-            }
+        val location = response.headers[HttpHeaders.Location]?.takeIf {
+            status in REDIRECTS
+        }
 
         if (location != null) {
             // A Location no address can be made of ("/docs/my page") is a page that cannot be read.
@@ -113,10 +102,7 @@ class KtorPageFetcher(private val dispatchers: AppDispatchers) : PageFetcher {
 
         val outcome = html?.let {
             Outcome.Success(
-                value = FetchedPage(
-                    url = url,
-                    html = it
-                )
+                value = FetchedPage(url = url, html = it)
             )
         } ?: Outcome.Failure(error = ClipError.TooLarge)
 

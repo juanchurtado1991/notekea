@@ -71,12 +71,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
 
             assertEquals(
                 listOf(AREPAS),
-                viewModel
-                    .state
-                    .value
-                    .workspace
-                    .panes
-                    .flatMap { it.tabs }
+                viewModel.state.value.workspace.panes.flatMap { it.tabs }
             )
 
             assertEquals(onDisk, workspaces.workspaces[VAULT])
@@ -100,10 +95,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
             val split = viewModel.state.value.workspace
 
             viewModel.onIntent(
-                intent = WorkspaceIntent.OnTabClose(
-                    pane = 1,
-                    tab = 0
-                )
+                intent = WorkspaceIntent.OnTabClose(pane = 1, tab = 0)
             )
 
             advanceUntilIdle()
@@ -137,40 +129,26 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
             workspaces.workspaces[VAULT] = Workspace.EMPTY.open(path = AREPAS).open(path = GONE)
             val viewModel = started(isLoaded = false)
 
-            val gone = NoteEntry(
-                file = file(path = GONE.value),
-                metadata = NoteMetadata.NONE
-            )
+            val gone = NoteEntry(file = file(path = GONE.value), metadata = NoteMetadata.NONE)
 
             val cached = tree.withNote(note = gone).copy(isFromCache = true)
 
             viewModel.onIntent(
-                intent = WorkspaceIntent.OnTreeChange(
-                    tree = cached,
-                    isLoaded = true
-                )
+                intent = WorkspaceIntent.OnTreeChange(tree = cached, isLoaded = true)
             )
 
             advanceUntilIdle()
             val fromCache = viewModel.state.value.isRestored
 
             viewModel.onIntent(
-                intent = WorkspaceIntent.OnTreeChange(
-                    tree = tree,
-                    isLoaded = true
-                )
+                intent = WorkspaceIntent.OnTreeChange(tree = tree, isLoaded = true)
             )
 
             advanceUntilIdle()
 
             assertEquals(
                 expected = false to listOf(listOf(AREPAS)),
-                actual = fromCache to viewModel
-                    .state
-                    .value
-                    .workspace
-                    .panes
-                    .map { it.tabs }
+                actual = fromCache to viewModel.state.value.workspace.panes.map { it.tabs }
             )
         }
 
@@ -187,10 +165,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
             val beforeLoad = viewModel.state.value.workspace
 
             viewModel.onIntent(
-                intent = WorkspaceIntent.OnTreeChange(
-                    tree = tree,
-                    isLoaded = true
-                )
+                intent = WorkspaceIntent.OnTreeChange(tree = tree, isLoaded = true)
             )
 
             advanceUntilIdle()
@@ -203,12 +178,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
                 ),
                 actual = Triple(
                     beforeLoad,
-                    viewModel
-                        .state
-                        .value
-                        .workspace
-                        .panes
-                        .map { it.tabs },
+                    viewModel.state.value.workspace.panes.map { it.tabs },
                     viewModel.state.value.isRestored
                 )
             )
@@ -240,13 +210,7 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
                 expected =
                 RelativePath(value = "Food/Arepas.md") to
                     listOf(RelativePath(value = "Food/Arepas.md")),
-                actual = cycled to viewModel
-                    .state
-                    .value
-                    .workspace
-                    .panes
-                    .single()
-                    .tabs
+                actual = cycled to viewModel.state.value.workspace.panes.single().tabs
             )
         }
 
@@ -267,18 +231,9 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
 
             assertEquals(
                 expected = listOf(
-                    SidePanelPreferences(
-                        widthDp = 340,
-                        isVisible = true
-                    ),
-                    SidePanelPreferences(
-                        widthDp = 560,
-                        isVisible = false
-                    ),
-                    SidePanelPreferences(
-                        widthDp = 560,
-                        isVisible = true
-                    )
+                    SidePanelPreferences(widthDp = 340, isVisible = true),
+                    SidePanelPreferences(widthDp = 560, isVisible = false),
+                    SidePanelPreferences(widthDp = 560, isVisible = true)
                 ) to listOf<WorkspaceEffect>(WorkspaceEffect.FocusOutline),
                 actual = listOf(first, hidden, preferences.sidePanel) to effects.toList()
             )
@@ -356,16 +311,11 @@ class WorkspaceViewModelTest : WorkspaceViewModelTestBase() {
     fun `a slow save of the panel never lands after a newer one`() = runWorkspaceTest {
         val viewModel = started()
         preferences.sidePanelSaveMillis += listOf(SLOW_SAVE_MILLIS, 0L)
-
         viewModel.onIntent(intent = WorkspaceIntent.OnSidePanelResize(widthDp = 300))
         runCurrent()
         viewModel.onIntent(intent = WorkspaceIntent.OnSidePanelResize(widthDp = 360))
         advanceUntilIdle()
-
-        assertEquals(
-            expected = 360,
-            actual = preferences.sidePanel.widthDp
-        )
+        assertEquals(expected = 360, actual = preferences.sidePanel.widthDp)
     }
 
     @Test

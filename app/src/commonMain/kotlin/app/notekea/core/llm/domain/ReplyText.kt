@@ -9,10 +9,7 @@ object ReplyText {
         options: GenerationOptions = GenerationOptions()
     ): String = buildString {
         llmEngine
-            .generate(
-                messages = messages,
-                options = options
-            )
+            .generate(messages = messages, options = options)
             .collect { append(it) }
     }
 }

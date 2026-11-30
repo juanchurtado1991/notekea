@@ -60,19 +60,13 @@ class GroundedWorkTest {
 
         engine.reply = { messages ->
             val asked = messages.first().text
-
             if (asked.startsWith("You write the body")) bodies.removeFirst() else "NOT_FOUND"
         }
     }
 
     private fun bodyPrompts(): List<String> = engine
         .generated
-        .filter {
-            it
-                .first()
-                .text
-                .startsWith(prefix = "You write the body")
-        }
+        .filter { it.first().text.startsWith(prefix = "You write the body") }
         .map { messages ->
             messages.joinToString(separator = "\n") { it.text }
         }
@@ -97,11 +91,7 @@ class GroundedWorkTest {
             assertEquals(
                 expected = listOf(true, Outcome.Failure(error = ActionProblem.NotBacked)),
                 actual = listOf(
-                    TABLE in (first as Outcome.Success)
-                        .value
-                        .content
-                        .single()
-                        .text,
+                    TABLE in (first as Outcome.Success).value.content.single().text,
                     second
                 )
             )
@@ -155,15 +145,9 @@ class GroundedWorkTest {
             .dropLast(n = 1)
             .sumOf { it.maxTokens }
 
-        val written = engine
-            .options
-            .last()
-            .maxTokens
+        val written = engine.options.last().maxTokens
 
-        val read = engine
-            .generated
-            .last()
-            .sumOf { it.text.length } / 3
+        val read = engine.generated.last().sumOf { it.text.length } / 3
 
         assertEquals(
             expected = listOf(30, true, true),
@@ -191,10 +175,7 @@ class GroundedWorkTest {
             val narrow = engine.generated.size
 
             engine.readiness = Outcome.Success(
-                value = LlmModelInfo(
-                    isSmall = false,
-                    contextTokens = 16_384
-                )
+                value = LlmModelInfo(isSmall = false, contextTokens = 16_384)
             )
 
             compose(step, "summarize it", VAULT, listOf(entry(path = long.value)))
@@ -204,17 +185,9 @@ class GroundedWorkTest {
                 actual = listOf(
                     narrow,
                     engine.generated.size - narrow,
-                    engine
-                        .generated
-                        .last()
-                        .last()
-                        .text
-                        .contains(
-                            other = store
-                                .texts
-                                .getValue(long)
-                                .trim()
-                        )
+                    engine.generated.last().last().text.contains(
+                        other = store.texts.getValue(long).trim()
+                    )
                 )
             )
         }

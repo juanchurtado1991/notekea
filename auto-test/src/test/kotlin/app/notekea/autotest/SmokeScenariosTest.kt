@@ -19,25 +19,11 @@ class SmokeScenariosTest {
     fun `prepare builds what smoke sh prepare builds`() {
         if (isWindows) return
         val scratchName = "scratch-autotest"
-
-        val script = runScript(
-            scratchName = scratchName,
-            command = "prepare"
-        )
-
+        val script = runScript(scratchName = scratchName, command = "prepare")
         val kotlin = Files.createTempDirectory("scenarios").resolve("scratch")
-
-        SmokeScenarios(
-            smokeData = smokeData,
-            scratch = kotlin
-        ).prepare()
-
+        SmokeScenarios(smokeData = smokeData, scratch = kotlin).prepare()
         assertEquals(tree(root = script), tree(root = kotlin))
-
-        runScript(
-            scratchName = scratchName,
-            command = "clean"
-        )
+        runScript(scratchName = scratchName, command = "clean")
     }
 
     @Test
@@ -45,42 +31,27 @@ class SmokeScenariosTest {
         if (isWindows) return
         val scratchName = "scratch-autotestout"
 
-        runScript(
-            scratchName = scratchName,
-            command = "prepare"
-        )
+        runScript(scratchName = scratchName, command = "prepare")
 
-        val script = runScript(
-            scratchName = scratchName,
-            command = "outside"
-        )
+        val script = runScript(scratchName = scratchName, command = "outside")
 
         val kotlin = Files.createTempDirectory("scenarios").resolve("scratch")
 
-        SmokeScenarios(
-            smokeData = smokeData,
-            scratch = kotlin
-        ).apply {
+        SmokeScenarios(smokeData = smokeData, scratch = kotlin).apply {
             prepare()
             outside()
         }
 
         assertEquals(tree(root = script), tree(root = kotlin))
 
-        runScript(
-            scratchName = scratchName,
-            command = "clean"
-        )
+        runScript(scratchName = scratchName, command = "clean")
     }
 
     @Test
     fun `move, edit and delete change the scratch as another app would`() {
         val scratch = Files.createTempDirectory("scenarios").resolve("scratch")
 
-        val scenarios = SmokeScenarios(
-            smokeData = smokeData,
-            scratch = scratch
-        ).apply { prepare() }
+        val scenarios = SmokeScenarios(smokeData = smokeData, scratch = scratch).apply { prepare() }
 
         scenarios.editNote(time = "10:00:00")
         val shared = scratch.resolve("Playground Vault/Editor/Shared note.md")
@@ -100,10 +71,7 @@ class SmokeScenariosTest {
         )
     }
 
-    private fun runScript(
-        scratchName: String,
-        command: String
-    ): Path {
+    private fun runScript(scratchName: String, command: String): Path {
         val process = ProcessBuilder("bash", smokeData.resolve("smoke.sh").toString(), command)
             .apply { environment()["SMOKE_SCRATCH"] = scratchName }
             .redirectErrorStream(true)
@@ -133,10 +101,7 @@ class SmokeScenariosTest {
                 val content = if (Files.isDirectory(path)) {
                     "<folder>"
                 } else {
-                    path
-                        .readBytes()
-                        .contentHashCode()
-                        .toString()
+                    path.readBytes().contentHashCode().toString()
                 }
 
                 val date = if (isDated) {

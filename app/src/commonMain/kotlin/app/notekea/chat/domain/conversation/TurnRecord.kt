@@ -21,9 +21,7 @@ object TurnRecord {
         val isEmpty = calls.isEmpty() && proposal == null
         if (isEmpty) return null
 
-        val read = calls
-            .map { "${it.name} ${it.target}" }
-            .distinct()
+        val read = calls.map { "${it.name} ${it.target}" }.distinct()
 
         val looked =
             if (read.isEmpty()) "I looked nothing up." else "I looked up: ${read.joinToString()}."

@@ -155,10 +155,7 @@ private fun EntryItem(
 
     fun click() {
         onIntent(
-            VaultTreeIntent.OnRowClick(
-                path = row.path,
-                inBackground = pressed.isModPressed
-            )
+            VaultTreeIntent.OnRowClick(path = row.path, inBackground = pressed.isModPressed)
         )
 
         onFocusTree()
@@ -172,10 +169,7 @@ private fun EntryItem(
         onClick = { click() },
         modifier = pressed.tracking().onMiddleClick {
             onIntent(
-                VaultTreeIntent.OnRowClick(
-                    path = row.path,
-                    inBackground = true
-                )
+                VaultTreeIntent.OnRowClick(path = row.path, inBackground = true)
             )
         },
         selected = isSelected,
@@ -184,20 +178,10 @@ private fun EntryItem(
         onToggleExpanded = folder?.let {
             { onIntent(VaultTreeIntent.OnChevronClick(path = it.path)) }
         },
-        trailingText = folder
-            ?.fileCount
-            ?.takeIf {
-                it > 0
-            }
-            ?.toString(),
+        trailingText = folder?.fileCount?.takeIf { it > 0 }?.toString(),
         onClickLabel = stringResource(resource = clickLabelResource),
         labelContent = draft?.let {
-            {
-                RenameField(
-                    draft = it,
-                    onIntent = onIntent
-                )
-            }
+            { RenameField(draft = it, onIntent = onIntent) }
         },
         badge = badge
     )
@@ -224,10 +208,7 @@ private fun iconOf(row: TreeRow): ImageVector = when (row) {
 }
 
 @Composable
-private fun RenameField(
-    draft: RenameDraft,
-    onIntent: (VaultTreeIntent) -> Unit
-) {
+private fun RenameField(draft: RenameDraft, onIntent: (VaultTreeIntent) -> Unit) {
     NotekeaInlineTextField(
         value = draft.text,
         onValueChange = { onIntent(VaultTreeIntent.OnRenameTextChange(text = it)) },
@@ -265,9 +246,7 @@ private fun TreeEntryRowPreview() {
                     onMenuShown = {},
                     onIntent = {},
                     onFocusTree = {},
-                    draft = state.renaming?.takeIf {
-                        it.path == row.path
-                    }
+                    draft = state.renaming?.takeIf { it.path == row.path }
                 )
             }
         }

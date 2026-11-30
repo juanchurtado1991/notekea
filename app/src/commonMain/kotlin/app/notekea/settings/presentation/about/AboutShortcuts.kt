@@ -115,18 +115,9 @@ object AboutShortcuts {
                     label = Res.string.about_shortcut_source,
                     shortcut = toggleSourceShortcut
                 ),
-                AboutShortcut(
-                    label = Res.string.about_shortcut_find,
-                    shortcut = findShortcut
-                ),
-                AboutShortcut(
-                    label = Res.string.about_shortcut_bold,
-                    shortcut = boldShortcut
-                ),
-                AboutShortcut(
-                    label = Res.string.about_shortcut_italic,
-                    shortcut = italicShortcut
-                ),
+                AboutShortcut(label = Res.string.about_shortcut_find, shortcut = findShortcut),
+                AboutShortcut(label = Res.string.about_shortcut_bold, shortcut = boldShortcut),
+                AboutShortcut(label = Res.string.about_shortcut_italic, shortcut = italicShortcut),
                 AboutShortcut(
                     label = Res.string.about_shortcut_note_link,
                     shortcut = noteLinkShortcut
@@ -139,10 +130,7 @@ object AboutShortcuts {
                     label = Res.string.about_shortcut_task,
                     shortcut = toggleTaskShortcut
                 ),
-                AboutShortcut(
-                    label = Res.string.about_shortcut_save,
-                    shortcut = saveShortcut
-                )
+                AboutShortcut(label = Res.string.about_shortcut_save, shortcut = saveShortcut)
             )
         )
     }
@@ -163,10 +151,7 @@ object AboutShortcuts {
                     label = Res.string.about_shortcut_outline,
                     shortcut = outlineShortcut
                 ),
-                AboutShortcut(
-                    label = Res.string.about_shortcut_chat,
-                    shortcut = chatShortcut
-                ),
+                AboutShortcut(label = Res.string.about_shortcut_chat, shortcut = chatShortcut),
                 AboutShortcut(
                     label = Res.string.about_shortcut_close_tab,
                     shortcut = closeTabShortcut
@@ -175,10 +160,7 @@ object AboutShortcuts {
                     label = Res.string.about_shortcut_close_window,
                     shortcut = closeWindowShortcut
                 ),
-                AboutShortcut(
-                    label = Res.string.about_shortcut_quit,
-                    shortcut = quitShortcut
-                ),
+                AboutShortcut(label = Res.string.about_shortcut_quit, shortcut = quitShortcut),
                 AboutShortcut(
                     label = Res.string.about_shortcut_next_tab,
                     shortcut = nextTabShortcut
@@ -195,10 +177,7 @@ object AboutShortcuts {
                     label = Res.string.about_shortcut_settings,
                     shortcut = settingsShortcut
                 ),
-                AboutShortcut(
-                    label = Res.string.about_shortcut_zoom_in,
-                    shortcut = zoomInShortcut
-                ),
+                AboutShortcut(label = Res.string.about_shortcut_zoom_in, shortcut = zoomInShortcut),
                 AboutShortcut(
                     label = Res.string.about_shortcut_zoom_out,
                     shortcut = zoomOutShortcut

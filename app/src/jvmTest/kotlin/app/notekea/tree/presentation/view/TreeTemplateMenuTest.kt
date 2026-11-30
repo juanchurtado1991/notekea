@@ -21,11 +21,7 @@ class TreeTemplateMenuTest {
         val intents = mutableListOf<VaultTreeIntent>()
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     VaultTreeContent(
                         state = TreePreviewData.state(),
@@ -45,10 +41,7 @@ class TreeTemplateMenuTest {
 
                 settle()
 
-                scene.sendPointerEvent(
-                    eventType = PointerEventType.Move,
-                    position = ROW
-                )
+                scene.sendPointerEvent(eventType = PointerEventType.Move, position = ROW)
 
                 settle()
 
@@ -59,10 +52,7 @@ class TreeTemplateMenuTest {
                     settle = settle
                 )
 
-                scene.sendPointerEvent(
-                    eventType = PointerEventType.Move,
-                    position = MENU_ITEM
-                )
+                scene.sendPointerEvent(eventType = PointerEventType.Move, position = MENU_ITEM)
 
                 click(
                     scene = scene,
@@ -108,13 +98,7 @@ class TreeTemplateMenuTest {
         private const val HEIGHT = 420
         private const val SETTLE_FRAMES = 10
         private const val WIDTH = 1000
-        private val MENU_ITEM = Offset(
-            x = 260f,
-            y = 121f
-        )
-        private val ROW = Offset(
-            x = 150f,
-            y = 75f
-        )
+        private val MENU_ITEM = Offset(x = 260f, y = 121f)
+        private val ROW = Offset(x = 150f, y = 75f)
     }
 }

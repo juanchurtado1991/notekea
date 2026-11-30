@@ -8,11 +8,7 @@ import androidx.compose.foundation.gestures.BringIntoViewSpec
  * taking the keyboard on a click, whose line is already in view, so it scrolls nothing.
  */
 object EditorBringIntoViewSpec : BringIntoViewSpec {
-    override fun calculateScrollDistance(
-        offset: Float,
-        size: Float,
-        containerSize: Float
-    ): Float {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
         val end = offset + size
 
         return when {

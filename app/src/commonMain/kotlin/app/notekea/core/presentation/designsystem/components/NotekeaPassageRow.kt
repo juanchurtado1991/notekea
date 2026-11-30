@@ -100,10 +100,7 @@ fun NotekeaPassageRow(
             .padding(horizontal = NotekeaDimensions.SpacingXs)
             .onFocusChanged { hasFocus = it.hasFocus }
             .clip(shape = shape)
-            .focusBorder(
-                color = colors.primary,
-                shape = shape
-            )
+            .focusBorder(color = colors.primary, shape = shape)
             .background(color = hoverColor)
             .semantics { customActions = accessibilityActions }
             .clickable(
@@ -112,10 +109,7 @@ fun NotekeaPassageRow(
                 role = Role.Button,
                 onClick = onClick
             )
-            .padding(
-                horizontal = NotekeaDimensions.SpacingS,
-                vertical = ROW_VERTICAL_DP.dp
-            )
+            .padding(horizontal = NotekeaDimensions.SpacingS, vertical = ROW_VERTICAL_DP.dp)
     ) {
         TitleRow(
             title = title,
@@ -128,10 +122,7 @@ fun NotekeaPassageRow(
             accent = accent
         )
 
-        Passage(
-            text = text,
-            highlights = highlights
-        )
+        Passage(text = text, highlights = highlights)
     }
 }
 
@@ -166,24 +157,15 @@ private fun TitleRow(
         ) {
             Text(
                 text = title,
-                modifier = Modifier.weight(
-                    weight = 1f,
-                    fill = false
-                ),
-                style = MaterialTheme
-                    .typography
-                    .bodyMedium
-                    .copy(fontWeight = FontWeight.SemiBold),
+                modifier = Modifier.weight(weight = 1f, fill = false),
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = colors.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
 
             if (subtitle.isNotEmpty()) {
-                Subtitle(
-                    text = subtitle,
-                    accent = accent
-                )
+                Subtitle(text = subtitle, accent = accent)
             }
         }
 
@@ -193,10 +175,7 @@ private fun TitleRow(
 
 /** The muted [text] after the title; with an [accent], a chip in that color. */
 @Composable
-private fun Subtitle(
-    text: String,
-    accent: Color?
-) {
+private fun Subtitle(text: String, accent: Color?) {
     val chip = if (accent == null) {
         Modifier
     } else {
@@ -222,18 +201,11 @@ private fun Subtitle(
 }
 
 @Composable
-private fun Passage(
-    text: String,
-    highlights: List<IntRange>
-) {
+private fun Passage(text: String, highlights: List<IntRange>) {
     val colors = MaterialTheme.colorScheme
 
     Text(
-        text = marked(
-            text = text,
-            ranges = highlights,
-            ink = colors.primary
-        ),
+        text = marked(text = text, ranges = highlights, ink = colors.primary),
         color = colors.onSurfaceVariant,
         maxLines = TEXT_LINES,
         overflow = TextOverflow.Ellipsis

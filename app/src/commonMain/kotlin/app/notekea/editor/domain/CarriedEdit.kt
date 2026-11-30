@@ -8,11 +8,7 @@ object CarriedEdit {
      * The change from [base] to [theirs], made again on [mine] ([base] with the person's own edits): the edit to
      * apply to [mine], or null when both reach the same part of [base], which only the person can settle.
      */
-    fun of(
-        base: String,
-        theirs: String,
-        mine: String
-    ): TextEdit? {
+    fun of(base: String, theirs: String, mine: String): TextEdit? {
         // A rewrite of the properties alone leaves nothing to carry, however the text was edited.
         if (base == theirs) {
             return TextEdit(
@@ -24,15 +20,9 @@ object CarriedEdit {
             )
         }
 
-        val change = changeOf(
-            before = base,
-            after = theirs
-        )
+        val change = changeOf(before = base, after = theirs)
 
-        val edit = changeOf(
-            before = base,
-            after = mine
-        )
+        val edit = changeOf(before = base, after = mine)
 
         // Changes that only touch are a clash too: a word typed right after a rewritten link would join the new link.
         val shift = when {
@@ -60,10 +50,7 @@ object CarriedEdit {
         val replacement: String
     )
 
-    private fun changeOf(
-        before: String,
-        after: String
-    ): Change {
+    private fun changeOf(before: String, after: String): Change {
         val prefix = before.commonPrefixWith(other = after).length
 
         val suffix = before

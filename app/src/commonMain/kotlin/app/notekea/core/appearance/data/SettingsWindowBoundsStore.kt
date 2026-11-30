@@ -21,51 +21,23 @@ class SettingsWindowBoundsStore(
             heightDp = height,
             xDp = settings.getIntOrNull(key = X_KEY),
             yDp = settings.getIntOrNull(key = Y_KEY),
-            isMaximized = settings.getBoolean(
-                key = MAXIMIZED_KEY,
-                defaultValue = false
-            )
+            isMaximized = settings.getBoolean(key = MAXIMIZED_KEY, defaultValue = false)
         )
     }
 
     override suspend fun save(bounds: WindowBounds) = withContext(context = dispatchers.io) {
-        settings.putInt(
-            key = WIDTH_KEY,
-            value = bounds.widthDp
-        )
-
-        settings.putInt(
-            key = HEIGHT_KEY,
-            value = bounds.heightDp
-        )
-
-        putOrRemove(
-            key = X_KEY,
-            value = bounds.xDp
-        )
-
-        putOrRemove(
-            key = Y_KEY,
-            value = bounds.yDp
-        )
-
-        settings.putBoolean(
-            key = MAXIMIZED_KEY,
-            value = bounds.isMaximized
-        )
+        settings.putInt(key = WIDTH_KEY, value = bounds.widthDp)
+        settings.putInt(key = HEIGHT_KEY, value = bounds.heightDp)
+        putOrRemove(key = X_KEY, value = bounds.xDp)
+        putOrRemove(key = Y_KEY, value = bounds.yDp)
+        settings.putBoolean(key = MAXIMIZED_KEY, value = bounds.isMaximized)
     }
 
-    private fun putOrRemove(
-        key: String,
-        value: Int?
-    ) {
+    private fun putOrRemove(key: String, value: Int?) {
         if (value == null) {
             settings.remove(key = key)
         } else {
-            settings.putInt(
-                key = key,
-                value = value
-            )
+            settings.putInt(key = key, value = value)
         }
     }
 

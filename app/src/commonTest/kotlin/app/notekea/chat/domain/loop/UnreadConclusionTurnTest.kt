@@ -128,10 +128,7 @@ class UnreadConclusionTurnTest {
         .filterIsInstance<AgentStep.Moving>()
         .map { it.move }
 
-    private suspend fun stepsOf(
-        task: String,
-        called: List<String>
-    ): List<AgentStep> {
+    private suspend fun stepsOf(task: String, called: List<String>): List<AgentStep> {
         engine.scoreOf = { _, _ -> 4f }
 
         var calls = 0

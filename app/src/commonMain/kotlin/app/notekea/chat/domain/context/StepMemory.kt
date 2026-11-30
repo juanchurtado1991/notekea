@@ -6,19 +6,10 @@ package app.notekea.chat.domain.context
  */
 interface StepMemory {
     /** Keeps the [chunks] of the [entry]th result of the turn [space]. */
-    suspend fun keep(
-        space: String,
-        entry: Int,
-        chunks: List<String>
-    )
+    suspend fun keep(space: String, entry: Int, chunks: List<String>)
 
     /** The parts of [space]'s results among [entries] that match [need], the best first, [most] at most. */
-    suspend fun ranked(
-        space: String,
-        need: String,
-        entries: Set<Int>,
-        most: Int
-    ): List<StepChunk>
+    suspend fun ranked(space: String, need: String, entries: Set<Int>, most: Int): List<StepChunk>
 
     /** Forgets everything [space] kept, at the turn's end. */
     suspend fun forget(space: String)

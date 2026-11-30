@@ -30,10 +30,7 @@ class SmokeVaultTreeTest {
     ) {
         val tree = loadTree()
 
-        assertEquals(
-            expected = 12,
-            actual = tree.notes.size
-        )
+        assertEquals(expected = 12, actual = tree.notes.size)
 
         assertEquals(
             expected = listOf(
@@ -43,11 +40,7 @@ class SmokeVaultTreeTest {
                 emptyList()
             ),
             actual = listOf(AREPAS, LISBON, ROADMAP_THOUGHTS, CAFE).map {
-                tree
-                    .notes
-                    .getValue(RelativePath(value = it))
-                    .metadata
-                    .tags
+                tree.notes.getValue(RelativePath(value = it)).metadata.tags
             }
         )
 

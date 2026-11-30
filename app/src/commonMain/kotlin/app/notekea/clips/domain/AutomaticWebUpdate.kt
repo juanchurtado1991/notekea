@@ -24,14 +24,10 @@ class AutomaticWebUpdate(
     /** Emits each time an update of the vault at [vaultPath] is due, for as long as it is collected. */
     fun turns(vaultPath: String): Flow<Unit> = flow {
         while (true) {
-            val isDue = preferences
-                .observe()
-                .first()
-                .webUpdate
-                .isDue(
-                    today = today(),
-                    lastDay = log.lastDay(vaultPath = vaultPath)
-                )
+            val isDue = preferences.observe().first().webUpdate.isDue(
+                today = today(),
+                lastDay = log.lastDay(vaultPath = vaultPath)
+            )
 
             if (isDue) emit(value = Unit)
             delay(duration = pause)
@@ -39,10 +35,7 @@ class AutomaticWebUpdate(
     }
 
     /** The update of the vault at [vaultPath] read its pages today: its next turn counts from here. */
-    suspend fun done(vaultPath: String) = log.mark(
-        vaultPath = vaultPath,
-        day = today()
-    )
+    suspend fun done(vaultPath: String) = log.mark(vaultPath = vaultPath, day = today())
 
     /** How many days ago the vault at [vaultPath]'s web sources were last updated: 0 for today, null for never. */
     suspend fun daysSinceLast(vaultPath: String): Int? = log

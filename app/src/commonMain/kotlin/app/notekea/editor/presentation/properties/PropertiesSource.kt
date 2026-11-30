@@ -53,18 +53,12 @@ internal fun PropertiesSource(
                 source = state.propertiesSource,
                 onEdit = {
                     onIntent(
-                        PropertyIntent.OnSourceEdit(
-                            path = path,
-                            yaml = it
-                        )
+                        PropertyIntent.OnSourceEdit(path = path, yaml = it)
                     )
                 },
                 onCommit = {
                     onIntent(
-                        PropertyIntent.OnSourceCommit(
-                            path = path,
-                            yaml = it
-                        )
+                        PropertyIntent.OnSourceCommit(path = path, yaml = it)
                     )
                 },
                 onFocusChange = onEditingChange

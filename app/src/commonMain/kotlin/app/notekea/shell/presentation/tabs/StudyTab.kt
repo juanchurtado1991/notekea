@@ -21,23 +21,12 @@ import app.notekea.tree.presentation.model.VaultTreeState
  * only then. Open the note opens the card's note; a card scheduled in a note reaches the editor that has it open.
  */
 @Composable
-internal fun FollowStudy(
-    viewModels: WorkspaceViewModels,
-    state: VaultTreeState
-) {
+internal fun FollowStudy(viewModels: WorkspaceViewModels, state: VaultTreeState) {
     val study = viewModels.study
 
-    val tabs by viewModels
-        .workspace
-        .state
-        .collectAsState()
+    val tabs by viewModels.workspace.state.collectAsState()
 
-    val isShown = tabs
-        .workspace
-        .panes
-        .any {
-            it.activePath == Workspace.STUDY
-        }
+    val isShown = tabs.workspace.panes.any { it.activePath == Workspace.STUDY }
 
     LaunchedEffect(study, state.tree.notes) {
         study.onIntent(intent = StudyIntent.OnNotesChange(notes = state.tree.notes.values))
@@ -50,18 +39,19 @@ internal fun FollowStudy(
     LaunchedEffect(study) {
         study.effects.collect { effect ->
             when (effect) {
-                is StudyEffect.OpenNote -> open(
-                    viewModels = viewModels,
-                    path = effect.path
-                )
+                is StudyEffect.OpenNote -> {
+                    open(viewModels = viewModels, path = effect.path)
+                }
 
-                is StudyEffect.NoteRewritten -> viewModels.editors.forEach { editor ->
-                    editor.onIntent(
-                        intent = EditorIntent.OnNoteRewritten(
-                            path = effect.path,
-                            original = effect.original
+                is StudyEffect.NoteRewritten -> {
+                    viewModels.editors.forEach { editor ->
+                        editor.onIntent(
+                            intent = EditorIntent.OnNoteRewritten(
+                                path = effect.path,
+                                original = effect.original
+                            )
                         )
-                    )
+                    }
                 }
             }
         }
@@ -76,10 +66,5 @@ private fun open(
 @Preview
 @Composable
 private fun FollowStudyPreview() {
-    NotekeaPreviewThemes {
-        StudyContent(
-            state = StudyState(isLoading = false),
-            onIntent = {}
-        )
-    }
+    NotekeaPreviewThemes { StudyContent(state = StudyState(isLoading = false), onIntent = {}) }
 }

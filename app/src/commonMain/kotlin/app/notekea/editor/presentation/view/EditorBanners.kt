@@ -79,10 +79,7 @@ internal fun EditorBanners(
             ErrorBanner(
                 message = stringResource(
                     Res.string.editor_save_failed,
-                    notesErrorMessage(
-                        error = error,
-                        platformConventions = platformConventions
-                    )
+                    notesErrorMessage(error = error, platformConventions = platformConventions)
                 )
             )
         }
@@ -124,10 +121,7 @@ internal fun EditorBanners(
 
 // A video over GitHub's 100 MB being made smaller, or FFmpeg downloaded for it the first time, with Cancel.
 @Composable
-private fun CompressionBanner(
-    compression: VideoCompression,
-    onCancel: () -> Unit
-) {
+private fun CompressionBanner(compression: VideoCompression, onCancel: () -> Unit) {
     val label = if (compression.isDownloading) {
         stringResource(resource = Res.string.video_compress_downloading)
     } else {
@@ -189,10 +183,7 @@ private fun DeletedBanner(onIntent: (EditorIntent) -> Unit) {
 }
 
 @Composable
-private fun BannerAction(
-    text: String,
-    onClick: () -> Unit
-) {
+private fun BannerAction(text: String, onClick: () -> Unit) {
     NotekeaButton(
         text = text,
         onClick = onClick,

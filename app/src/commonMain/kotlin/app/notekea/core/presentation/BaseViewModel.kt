@@ -30,11 +30,7 @@ abstract class BaseViewModel<S, I, E>(initialState: S) : ViewModel() {
     val state: StateFlow<S> = mutableState.asStateFlow()
 
     fun onIntent(intent: I) {
-        IntentTrail.record(
-            owner = this,
-            intent = intent
-        )
-
+        IntentTrail.record(owner = this, intent = intent)
         handleIntent(intent = intent)
     }
 
@@ -65,12 +61,7 @@ abstract class BaseViewModel<S, I, E>(initialState: S) : ViewModel() {
         block: suspend () -> Unit
     ): Job = launchGuarded(
         onError = {
-            logger.log(
-                severity = severity,
-                tag = logger.tag,
-                throwable = it,
-                message = message
-            )
+            logger.log(severity = severity, tag = logger.tag, throwable = it, message = message)
         },
         block = block
     )

@@ -49,10 +49,7 @@ class RawChatModel(
                 .addObject()
                 .put(
                     "role",
-                    it
-                        .role
-                        .name
-                        .lowercase()
+                    it.role.name.lowercase()
                 )
                 .put("content", it.text)
         }
@@ -92,10 +89,7 @@ class RawChatModel(
         val call = message.at("/tool_calls/0/function")
 
         return RawReply(
-            text = message
-                .path("content")
-                .asText()
-                .trim(),
+            text = message.path("content").asText().trim(),
             tool = call
                 .path("name")
                 .asText()

@@ -35,12 +35,7 @@ class ToolCountChatModelTest {
                 val tools = EvalTools.ALL.take(n = count)
 
                 listOf(ToolArm.ours(tools = tools), ToolArm.native(tools = tools)).forEach { arm ->
-                    val run = ArmRun.of(
-                        arm = arm,
-                        model = model,
-                        requests = requests
-                    )
-
+                    val run = ArmRun.of(arm = arm, model = model, requests = requests)
                     report.append(run.line(label = "$count, ${arm.name}"))
                     File(REPORTS, "tool-count.md").writeText(text = report.toString())
                 }

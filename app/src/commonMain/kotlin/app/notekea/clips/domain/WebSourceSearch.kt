@@ -71,10 +71,7 @@ class WebSourceSearch(
 
     // The sections clipped with their pages, the largest first: a page clipped alone has no site to look in.
     private suspend fun sectionsOf(vaultPath: String): List<SourceSection> = update
-        .sectionsOf(
-            vaultPath = vaultPath,
-            target = WebSourcesFolder.PATH
-        )
+        .sectionsOf(vaultPath = vaultPath, target = WebSourcesFolder.PATH)
         .filter { section ->
             val index = section.index
             index != null && (section.notes.size > 1 || WebSourceNote.hasPages(text = index.text))
@@ -85,10 +82,7 @@ class WebSourceSearch(
     private suspend fun unclipped(section: SourceSection): List<FoundSourcePage> {
         val index = section.index ?: return emptyList()
 
-        val known = section
-            .notes
-            .map { WebSourceNote.keyOf(url = it.source) }
-            .toSet()
+        val known = section.notes.map { WebSourceNote.keyOf(url = it.source) }.toSet()
 
         val levels = WebSourceNote.levelsOf(text = index.text) + 1
 
@@ -121,12 +115,7 @@ class WebSourceSearch(
         val vectors = textEmbedder.embed(texts = texts).valueOrNull()
 
         val scores = if (vectors == null) {
-            candidates.map {
-                shared(
-                    question = question,
-                    about = it.about
-                )
-            }
+            candidates.map { shared(question = question, about = it.about) }
         } else {
             val asked = vectors.first()
 
@@ -149,16 +138,11 @@ class WebSourceSearch(
             .map { it.first }
     }
 
-    private fun shared(
-        question: String,
-        about: String
-    ): Double {
+    private fun shared(question: String, about: String): Double {
         val words = about
             .lowercase()
             .split(WORD)
-            .filter {
-                it.length > SHORT_WORD
-            }
+            .filter { it.length > SHORT_WORD }
             .toSet()
 
         return question

@@ -41,50 +41,36 @@ class DocumentViewerViewModel(
 
     override fun handleIntent(intent: DocumentViewerIntent) {
         when (intent) {
-            is DocumentViewerIntent.OnReveal -> launchLogged(
-                message = FAILED_MESSAGE,
-                severity = Severity.Warn
-            ) {
-                reveal(
-                    range = intent.range,
-                    count = intent.count
-                )
+            is DocumentViewerIntent.OnReveal -> {
+                launchLogged(
+                    message = FAILED_MESSAGE,
+                    severity = Severity.Warn
+                ) { reveal(range = intent.range, count = intent.count) }
             }
 
-            is DocumentViewerIntent.OnPageShown -> draw(page = intent.page)
+            is DocumentViewerIntent.OnPageShown -> {
+                draw(page = intent.page)
+            }
 
             DocumentViewerIntent.OnHidden -> {
                 reduce { it.copy(pages = emptyMap()) }
-
-                pdfPages.release(
-                    vaultPath = vaultPath,
-                    path = path
-                )
+                pdfPages.release(vaultPath = vaultPath, path = path)
             }
 
-            DocumentViewerIntent.OnOpenInApp -> launchLogged(
-                message = FAILED_MESSAGE,
-                severity = Severity.Warn
-            ) {
-                fileOpener.open(
-                    vaultPath = vaultPath,
-                    path = path
-                )
+            DocumentViewerIntent.OnOpenInApp -> {
+                launchLogged(
+                    message = FAILED_MESSAGE,
+                    severity = Severity.Warn
+                ) { fileOpener.open(vaultPath = vaultPath, path = path) }
             }
         }
     }
 
     private suspend fun load() {
-        val read = reader.read(
-            vaultPath = vaultPath,
-            path = path
-        )
+        val read = reader.read(vaultPath = vaultPath, path = path)
 
         val pageCount = if (state.value.format?.isPaged == true) {
-            pdfPages.count(
-                vaultPath = vaultPath,
-                path = path
-            ).valueOrNull() ?: 0
+            pdfPages.count(vaultPath = vaultPath, path = path).valueOrNull() ?: 0
         } else {
             0
         }
@@ -103,30 +89,15 @@ class DocumentViewerViewModel(
             }
 
             // A scanned PDF has no text, yet its pages can still be looked at.
-            is Outcome.Failure -> reduce {
-                it.copy(
-                    isLoading = false,
-                    error = read.error,
-                    pageCount = pageCount
-                )
+            is Outcome.Failure -> {
+                reduce { it.copy(isLoading = false, error = read.error, pageCount = pageCount) }
             }
         }
 
-        state
-            .value
-            .shown
-            ?.let {
-                reveal(
-                    range = it.range,
-                    count = it.count
-                )
-            }
+        state.value.shown?.let { reveal(range = it.range, count = it.count) }
     }
 
-    private suspend fun reveal(
-        range: IntRange,
-        count: Int
-    ) {
+    private suspend fun reveal(range: IntRange, count: Int) {
         val read = text
 
         if (read == null || !state.value.isPaged) {
@@ -153,22 +124,12 @@ class DocumentViewerViewModel(
         )
 
         val marks = page?.let {
-            pdfPages.marks(
-                vaultPath = vaultPath,
-                path = path,
-                page = it,
-                passage = passage
-            )
+            pdfPages.marks(vaultPath = vaultPath, path = path, page = it, passage = passage)
         }.orEmpty()
 
         reduce {
             it.copy(
-                shown = ShownPassage(
-                    range = range,
-                    page = page,
-                    marks = marks,
-                    count = count
-                )
+                shown = ShownPassage(range = range, page = page, marks = marks, count = count)
             )
         }
     }
@@ -177,10 +138,7 @@ class DocumentViewerViewModel(
         val isDrawn = page in state.value.pages || !drawing.add(page)
         if (isDrawn) return
 
-        launchLogged(
-            message = FAILED_MESSAGE,
-            severity = Severity.Warn
-        ) {
+        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
             // The code review of 2026-11-22: a page whose drawing threw stayed in [drawing], never drawn again.
             try {
                 render(page = page)
@@ -198,12 +156,7 @@ class DocumentViewerViewModel(
             scale = PAGE_SCALE
         )
 
-        val image = png.valueOrNull()?.let {
-            decodedImage(
-                bytes = it,
-                dispatcher = dispatchers.io
-            )
-        }
+        val image = png.valueOrNull()?.let { decodedImage(bytes = it, dispatcher = dispatchers.io) }
 
         reduce { current ->
             // Only the pages near the one read stay drawn, so a long PDF does not fill the memory.
@@ -233,11 +186,7 @@ class DocumentViewerViewModel(
 
     override fun onCleared() {
         // A large PDF is not kept in memory once its tab is closed.
-        pdfPages.release(
-            vaultPath = vaultPath,
-            path = path
-        )
-
+        pdfPages.release(vaultPath = vaultPath, path = path)
         super.onCleared()
     }
 

@@ -15,16 +15,17 @@ class CardsForChat(private val makeCards: MakeCardsUseCase) : CardMaker {
         note: RelativePath
     ): Outcome<String, ActionProblem> =
         when (val made = makeCards(vaultPath = vaultPath, note = note)) {
-            is Outcome.Success -> Outcome.Success(
-                value = CardFormat.blockOf(cards = made.value)
-            )
-
-            is Outcome.Failure -> Outcome.Failure(
-                error = problemOf(
-                    problem = made.error,
-                    note = note
+            is Outcome.Success -> {
+                Outcome.Success(
+                    value = CardFormat.blockOf(cards = made.value)
                 )
-            )
+            }
+
+            is Outcome.Failure -> {
+                Outcome.Failure(
+                    error = problemOf(problem = made.error, note = note)
+                )
+            }
         }
 
     private fun problemOf(

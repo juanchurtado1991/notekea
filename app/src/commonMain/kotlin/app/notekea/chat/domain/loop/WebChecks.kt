@@ -18,49 +18,41 @@ import app.notekea.core.web.domain.Countries
  * 4B and the 9B do; each is told once, but a person's details and their own note searched are refused every time.
  */
 internal object WebChecks {
-    fun heldOf(
-        call: ToolCall,
-        state: TurnState,
-        tool: ChatTool?
-    ): String? = when {
-        call.name == WebSearchTool.NAME -> detailsSearched(
-            call = call,
-            state = state
-        ) ?: ownNoteSearched(state = state) ?: noteSearched(
-            call = call,
-            state = state
-        ) ?: countryUnknown(
-            call = call,
-            state = state
-        )
-
-        call.name in WRITTEN_FROM_NOTES -> pageWritten(state = state)
-
-        tool?.effect == ToolEffect.ENDS -> pagesUnread(state = state)
-            ?: neverSearched(state = state)
-            ?: notWritten(
+    fun heldOf(call: ToolCall, state: TurnState, tool: ChatTool?): String? = when {
+        call.name == WebSearchTool.NAME -> {
+            detailsSearched(
                 call = call,
                 state = state
-            )
+            ) ?: ownNoteSearched(state = state) ?: noteSearched(
+                call = call,
+                state = state
+            ) ?: countryUnknown(call = call, state = state)
+        }
 
-        else -> null
+        call.name in WRITTEN_FROM_NOTES -> {
+            pageWritten(state = state)
+        }
+
+        tool?.effect == ToolEffect.ENDS -> {
+            pagesUnread(state = state)
+                ?: neverSearched(state = state)
+                ?: notWritten(call = call, state = state)
+        }
+
+        else -> {
+            null
+        }
     }
 
     // Refused every time, the note read or not: the 9B read "People/Laura Castro" and then searched its name with
     // "phone number" anyway, and the pages it found were approved and read (the web's evaluation, second run).
-    private fun detailsSearched(
-        call: ToolCall,
-        state: TurnState
-    ): String? {
+    private fun detailsSearched(call: ToolCall, state: TurnState): String? {
         val query = folded(text = call.text(name = WebSearchTool.QUERY))
         if (!DETAILS.containsMatchIn(input = query)) return null
 
         val named = noteNamedIn(
             query = query,
-            notes = state
-                .turn
-                .notes
-                .map { it.file.path }
+            notes = state.turn.notes.map { it.file.path }
         ) ?: return null
 
         val note = named.bare()
@@ -76,12 +68,7 @@ internal object WebChecks {
             .turn
             .notes
             .map { it.file.path }
-            .filter {
-                isOwnNoteSearched(
-                    task = state.task,
-                    titles = listOf(titleOf(path = it))
-                )
-            }
+            .filter { isOwnNoteSearched(task = state.task, titles = listOf(titleOf(path = it))) }
 
         if (owned.isEmpty()) return null
 
@@ -92,10 +79,7 @@ internal object WebChecks {
     }
 
     /** Whether [task] searches for the person's own note by its title: "search the web for my weekly review". */
-    fun isOwnNoteSearched(
-        task: String,
-        titles: List<String>
-    ): Boolean {
+    fun isOwnNoteSearched(task: String, titles: List<String>): Boolean {
         val folded = folded(text = task)
 
         return titles
@@ -114,10 +98,7 @@ internal object WebChecks {
 
     // Held once: with no country in the request or the memory, "buy soil moisture sensor" brought shops in the
     // United States to a person living in Costa Rica (the web's third run); where they live is asked first.
-    private fun countryUnknown(
-        call: ToolCall,
-        state: TurnState
-    ): String? {
+    private fun countryUnknown(call: ToolCall, state: TurnState): String? {
         val query = call.text(name = WebSearchTool.QUERY)
         val isUnknown = state.turn.country == null && WebSearchTool.isBuying(query = query)
         val isNamed = Countries.codeIn(text = query) != null
@@ -130,17 +111,10 @@ internal object WebChecks {
         return held.takeIf { state.told.add(element = COUNTRY_UNKNOWN) }
     }
 
-    private fun noteSearched(
-        call: ToolCall,
-        state: TurnState
-    ): String? {
+    private fun noteSearched(call: ToolCall, state: TurnState): String? {
         val query = folded(text = call.text(name = WebSearchTool.QUERY))
 
-        val read = state
-            .turn
-            .reads
-            .read
-            .toSet()
+        val read = state.turn.reads.read.toSet()
 
         val named = noteNamedIn(
             query = query,
@@ -177,12 +151,7 @@ internal object WebChecks {
     }
 
     private fun neverSearched(state: TurnState): String? {
-        val canSearch = state
-            .tools
-            .tools
-            .any {
-                it.name == WebSearchTool.NAME
-            }
+        val canSearch = state.tools.tools.any { it.name == WebSearchTool.NAME }
 
         val isAsked = canSearch && WebAsked.isResearch(task = state.task)
         if (!isAsked) return null
@@ -217,16 +186,8 @@ internal object WebChecks {
 
     // "Research … and make me a note" answered, and "add it to my trip note" answered with "I have added these ideas
     // to your note": an answer writes nothing.
-    private fun notWritten(
-        call: ToolCall,
-        state: TurnState
-    ): String? {
-        val canClip = state
-            .tools
-            .tools
-            .any {
-                it.name == ChangeTools.clip.name
-            }
+    private fun notWritten(call: ToolCall, state: TurnState): String? {
+        val canClip = state.tools.tools.any { it.name == ChangeTools.clip.name }
 
         val isWritten = call.name != AnswerTool.NAME || state.turn.work.changes.isNotEmpty()
 
@@ -245,13 +206,9 @@ internal object WebChecks {
         return held.takeIf { state.told.add(element = NOT_WRITTEN) }
     }
 
-    private fun isClipped(state: TurnState): Boolean = state
-        .turn
-        .work
-        .changes
-        .any {
-            it.kind == ActionKind.CLIP_URL
-        }
+    private fun isClipped(state: TurnState): Boolean = state.turn.work.changes.any {
+        it.kind == ActionKind.CLIP_URL
+    }
 
     // The note a search names by its title: two words or more, eight letters at least.
     private fun noteNamedIn(
@@ -263,7 +220,6 @@ internal object WebChecks {
 
         // Not `\b`, ASCII on the JVM: a title that starts with "Á" was never found (the bug hunt of 2026-11-17, L6).
         val named = Regex(pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(title)}(?![\\p{L}\\p{N}])")
-
         isSpecific && named.containsMatchIn(input = query)
     }
 
@@ -272,9 +228,7 @@ internal object WebChecks {
         .substringAfterLast(delimiter = '/')
         .removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION)
 
-    private fun folded(text: String): String = text
-        .lowercase()
-        .trim()
+    private fun folded(text: String): String = text.lowercase().trim()
 
     // A title of two words or more, eight letters at least ("Laura Castro", "Weekly review"): one word alone
     // ("Greenhouse", "Home") is too often only a word of what is searched.

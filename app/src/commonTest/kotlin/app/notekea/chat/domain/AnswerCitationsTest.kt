@@ -37,10 +37,7 @@ class AnswerCitationsTest {
 
     @Test
     fun `a citation of an excerpt that was not given is dropped, with the space before it`() {
-        val answer = AnswerCitations.of(
-            text = "Mix flour [7], then water [1].",
-            read = read
-        )
+        val answer = AnswerCitations.of(text = "Mix flour [7], then water [1].", read = read)
 
         assertEquals(
             expected = "Mix flour, then water [1]." to 1,

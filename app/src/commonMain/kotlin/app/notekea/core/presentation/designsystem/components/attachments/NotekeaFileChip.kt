@@ -30,32 +30,17 @@ private const val PREVIEW_NAME = "Menu for the week.pdf"
  * [name] and, smaller, what a click does ([hint]); clicking opens the file with the system's app ([onOpen]).
  */
 @Composable
-fun NotekeaFileChip(
-    name: String,
-    hint: String,
-    onOpen: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun NotekeaFileChip(name: String, hint: String, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
 
     Surface(
         modifier = modifier
-            .focusBorder(
-                color = colors.primary,
-                shape = MaterialTheme.shapes.small
-            )
+            .focusBorder(color = colors.primary, shape = MaterialTheme.shapes.small)
             .clip(shape = MaterialTheme.shapes.small)
-            .clickable(
-                onClickLabel = hint,
-                role = Role.Button,
-                onClick = onOpen
-            ),
+            .clickable(onClickLabel = hint, role = Role.Button, onClick = onOpen),
         shape = MaterialTheme.shapes.small,
         color = colors.surface,
-        border = BorderStroke(
-            width = NotekeaDimensions.BorderWidth,
-            color = colors.outline
-        )
+        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline)
     ) {
         Row(
             modifier = Modifier.padding(
@@ -93,11 +78,5 @@ fun NotekeaFileChip(
 @Preview
 @Composable
 private fun NotekeaFileChipPreview() {
-    NotekeaPreviewThemes {
-        NotekeaFileChip(
-            name = PREVIEW_NAME,
-            hint = PREVIEW_HINT,
-            onOpen = {}
-        )
-    }
+    NotekeaPreviewThemes { NotekeaFileChip(name = PREVIEW_NAME, hint = PREVIEW_HINT, onOpen = {}) }
 }

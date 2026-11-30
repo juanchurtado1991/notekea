@@ -90,10 +90,7 @@ class VaultActionRunnerTest {
             runQuery = RunQueryUseCase(),
             queryYaml = QueryYaml(),
             listTasks = ListTasksUseCase(),
-            setTaskDone = SetTaskDoneUseCase(
-                noteContentStore = store,
-                applyLinkUpdates = apply
-            ),
+            setTaskDone = SetTaskDoneUseCase(noteContentStore = store, applyLinkUpdates = apply),
             setPropertyUseCase = SetPropertyUseCase(
                 noteContentStore = store,
                 applyLinkUpdates = apply
@@ -124,10 +121,7 @@ class VaultActionRunnerTest {
                 ActionStep(
                     kind = ActionKind.WRITE_FROM_NOTES,
                     content = listOf(
-                        NoteDraft(
-                            path = SUMMARY,
-                            text = "# Summary\n\n- Desert [[Dune]]\n"
-                        )
+                        NoteDraft(path = SUMMARY, text = "# Summary\n\n- Desert [[Dune]]\n")
                     )
                 ),
                 ActionStep(
@@ -145,10 +139,7 @@ class VaultActionRunnerTest {
 
             val written = listOf(store.texts[SUMMARY], store.texts[HOME], store.texts[DUNE])
 
-            runner.undo(
-                vaultPath = VAULT,
-                done = done
-            )
+            runner.undo(vaultPath = VAULT, done = done)
 
             assertEquals(
                 expected = listOf(
@@ -207,10 +198,7 @@ class VaultActionRunnerTest {
                 expected = listOf(true, false),
                 actual = listOf(
                     afterOldest.orEmpty().contains(other = "Line 1\n"),
-                    store
-                        .texts[HOME]
-                        .orEmpty()
-                        .contains(other = "Line 21")
+                    store.texts[HOME].orEmpty().contains(other = "Line 21")
                 )
             )
         }
@@ -227,10 +215,7 @@ class VaultActionRunnerTest {
                     kind = ActionKind.CREATE_NOTE,
                     title = "Summary",
                     content = listOf(
-                        NoteDraft(
-                            path = SUMMARY,
-                            text = "Theirs"
-                        )
+                        NoteDraft(path = SUMMARY, text = "Theirs")
                     )
                 )
             ),
@@ -244,10 +229,7 @@ class VaultActionRunnerTest {
             actual = Triple(
                 failed is Outcome.Failure && isKnown,
                 store.texts[SUMMARY],
-                appearance
-                    .observe()
-                    .first()
-                    .theme
+                appearance.observe().first().theme
             )
         )
     }
@@ -264,10 +246,7 @@ class VaultActionRunnerTest {
                         kind = ActionKind.CREATE_NOTE,
                         title = "Summary",
                         content = listOf(
-                            NoteDraft(
-                                path = SUMMARY,
-                                text = "Theirs"
-                            )
+                            NoteDraft(path = SUMMARY, text = "Theirs")
                         )
                     )
                 ),
@@ -276,10 +255,7 @@ class VaultActionRunnerTest {
 
             store.texts[SUMMARY] = "Theirs, and mine since"
 
-            runner.undo(
-                vaultPath = VAULT,
-                done = made.value
-            )
+            runner.undo(vaultPath = VAULT, done = made.value)
 
             val outside = runner.run(
                 vaultPath = VAULT,
@@ -309,19 +285,12 @@ class VaultActionRunnerTest {
             val halfway = runner.run(
                 vaultPath = VAULT,
                 steps = listOf(
-                    ActionStep(
-                        kind = ActionKind.APPEND_TEXT,
-                        notes = listOf(HOME),
-                        text = "Added"
-                    ),
+                    ActionStep(kind = ActionKind.APPEND_TEXT, notes = listOf(HOME), text = "Added"),
                     ActionStep(
                         kind = ActionKind.CREATE_NOTE,
                         title = "Summary",
                         content = listOf(
-                            NoteDraft(
-                                path = SUMMARY,
-                                text = "Theirs"
-                            )
+                            NoteDraft(path = SUMMARY, text = "Theirs")
                         )
                     )
                 ),

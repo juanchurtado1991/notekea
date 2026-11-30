@@ -27,8 +27,5 @@ interface ActionRunner {
     suspend fun setTheme(theme: String): Boolean
 
     /** Takes back what [done] changed, newest first; a note edited since is left as it is. */
-    suspend fun undo(
-        vaultPath: String,
-        done: DonePlan
-    ): Outcome<Unit, ActionProblem>
+    suspend fun undo(vaultPath: String, done: DonePlan): Outcome<Unit, ActionProblem>
 }

@@ -58,19 +58,12 @@ class JvmHardwareProbe(
             .listDirectoryEntries(glob = CARD_GLOB)
             .map { it.resolve(AMD_VRAM_FILE) }
             .filter { Files.isRegularFile(it) }
-            .mapNotNull {
-                Files
-                    .readString(it)
-                    .trim()
-                    .toLongOrNull()
-            }
+            .mapNotNull { Files.readString(it).trim().toLongOrNull() }
             .maxOrNull()
     }
         .getOrNull()
         ?.let { roundedGb(bytes = it) }
-        ?.takeIf {
-            it > 0
-        }
+        ?.takeIf { it > 0 }
 
     private fun roundedGb(bytes: Long): Int = Math.round(bytes.toDouble() / GIBIBYTE).toInt()
 
@@ -87,10 +80,7 @@ class JvmHardwareProbe(
         /** The usual RAM size at or above [visibleBytes], or the gibibytes rounded up past the largest one. */
         fun installedGb(visibleBytes: Long): Int {
             val visible = ceil(visibleBytes / GIBIBYTE).toInt()
-
-            return USUAL_SIZES_GB.firstOrNull {
-                it >= visible
-            } ?: visible
+            return USUAL_SIZES_GB.firstOrNull { it >= visible } ?: visible
         }
     }
 }

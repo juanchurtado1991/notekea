@@ -33,11 +33,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
                 viewModel.onIntent(intent = BookmarkIntent.OnToggle(path = path(it)))
             }
 
-            rename(
-                viewModel = viewModel,
-                from = PROJECTS,
-                to = "Plans"
-            )
+            rename(viewModel = viewModel, from = PROJECTS, to = "Plans")
 
             viewModel.onIntent(
                 intent = VaultTreeIntent.OnEntryRenamed(
@@ -56,10 +52,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
                 expected =
                 listOf("Start here.md", "Plans/Roadmap.md").map(::path) to
                     listOf(path("Start here.md")),
-                actual = renamed to bookmarkStore
-                    .saved
-                    .getValue(VAULT)
-                    .paths
+                actual = renamed to bookmarkStore.saved.getValue(VAULT).paths
             )
         }
 
@@ -238,11 +231,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
             assertEquals(
                 expected = listOf(
                     DayNeighbors(
-                        date = CalendarDate(
-                            year = 2026,
-                            month = 10,
-                            day = 22
-                        ),
+                        date = CalendarDate(year = 2026, month = 10, day = 22),
                         previous = path("Journal/2026-10-20.md"),
                         next = path(TODAY)
                     ),
@@ -292,19 +281,13 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
     @Test
     fun `templates are in the folder of the vault's Obsidian settings, or in Templates without them`() =
         runTreeTest {
-            val byDefault = startedViewModel()
-                .state
-                .value
-                .templatesFolder
+            val byDefault = startedViewModel().state.value.templatesFolder
 
             vaultSettings.templates = TemplateSettings.DEFAULT.copy(folder = "Work/Blueprints")
 
             assertEquals(
                 expected = "Templates" to "Work/Blueprints",
-                actual = byDefault to startedViewModel()
-                    .state
-                    .value
-                    .templatesFolder
+                actual = byDefault to startedViewModel().state.value.templatesFolder
             )
         }
 

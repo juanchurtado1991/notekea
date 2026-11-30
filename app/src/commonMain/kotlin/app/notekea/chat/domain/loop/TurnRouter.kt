@@ -17,10 +17,7 @@ class TurnRouter(
     private val llmEngine: LlmEngine,
     private val modelJson: ModelJson
 ) {
-    suspend fun route(
-        task: String,
-        skills: List<Skill>
-    ): TurnRoute {
+    suspend fun route(task: String, skills: List<Skill>): TurnRoute {
         // Room for the longest skill name as well: one longer than the reply's room was cut, and the reply unread.
         val longest = skills
             .map { modelJson.quoted(text = it.name) }
@@ -32,10 +29,7 @@ class TurnRouter(
         val json = try {
             ReplyText.of(
                 llmEngine = llmEngine,
-                messages = messagesOf(
-                    task = task,
-                    skills = skills
-                ),
+                messages = messagesOf(task = task, skills = skills),
                 options = GenerationOptions(
                     maxTokens = tokens,
                     temperature = 0f,
@@ -61,10 +55,7 @@ class TurnRouter(
         )
     }
 
-    private fun messagesOf(
-        task: String,
-        skills: List<Skill>
-    ): List<ChatMessage> {
+    private fun messagesOf(task: String, skills: List<Skill>): List<ChatMessage> {
         val kinds =
             WorkKind.entries.joinToString(separator = "\n") { "- ${it.written}: ${it.description}" }
 
@@ -82,10 +73,7 @@ class TurnRouter(
                     "a property or a link to a note is organize, never write.\n\n" +
                     "work, one of:\n$kinds\n\nskill, a way of doing it, or $NO_SKILL when no one fits:\n$ways"
             ),
-            ChatMessage(
-                role = ChatRole.USER,
-                text = "Request: $task"
-            )
+            ChatMessage(role = ChatRole.USER, text = "Request: $task")
         )
     }
 
@@ -107,9 +95,6 @@ class TurnRouter(
         const val NO_SKILL = "none"
         const val ROUTE_TOKENS = 40
 
-        val NONE = TurnRoute(
-            kind = WorkKind.ASK,
-            skill = null
-        )
+        val NONE = TurnRoute(kind = WorkKind.ASK, skill = null)
     }
 }

@@ -36,26 +36,16 @@ class IndexVaultUseCase(
     ): Flow<IndexProgress> = flow {
         val held = indexStateStore.read(vaultPath = vaultPath)
 
-        val plan = planIndex(
-            notes = notes,
-            indexed = held,
-            version = version
-        )
+        val plan = planIndex(notes = notes, indexed = held, version = version)
 
         plan.remove.forEach { path ->
             if (vectorIndex.remove(vaultPath = vaultPath, note = path) is Outcome.Failure) {
                 return@flow emit(
-                    value = IndexProgress(
-                        total = notes.size,
-                        error = IndexRunError.Index
-                    )
+                    value = IndexProgress(total = notes.size, error = IndexRunError.Index)
                 )
             }
 
-            indexStateStore.delete(
-                vaultPath = vaultPath,
-                path = path
-            )
+            indexStateStore.delete(vaultPath = vaultPath, path = path)
         }
 
         val hashes = held.associate { note ->
@@ -80,10 +70,7 @@ class IndexVaultUseCase(
                 heldHash = hashes[file.path]
             )
 
-            progress = progress.after(
-                step = step,
-                path = file.path
-            )
+            progress = progress.after(step = step, path = file.path)
 
             emit(value = progress)
             if (progress.error != null) return@flow
@@ -98,26 +85,15 @@ class IndexVaultUseCase(
         file: NoteFile,
         heldHash: String?
     ): NoteStep = try {
-        indexNote(
-            vaultPath = vaultPath,
-            file = file,
-            heldHash = heldHash
-        )
+        indexNote(vaultPath = vaultPath, file = file, heldHash = heldHash)
     } catch (cancellation: CancellationException) {
         throw cancellation
     } catch (exception: Exception) {
-        NoteStep.Skipped(
-            reason = SkipReason.FAILED,
-            cause = exception
-        )
+        NoteStep.Skipped(reason = SkipReason.FAILED, cause = exception)
     }
 
     /** What indexing [file] did: indexed it again, found its text as indexed ([heldHash]), skipped it, or failed. */
-    private suspend fun indexNote(
-        vaultPath: String,
-        file: NoteFile,
-        heldHash: String?
-    ): NoteStep {
+    private suspend fun indexNote(vaultPath: String, file: NoteFile, heldHash: String?): NoteStep {
         if ((file.size ?: 0) > MAX_NOTE_BYTES) {
             return leftOut(
                 vaultPath = vaultPath,
@@ -127,10 +103,7 @@ class IndexVaultUseCase(
             )
         }
 
-        val text = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = file.path
-        )
+        val text = noteContentStore.read(vaultPath = vaultPath, path = file.path)
             ?: return NoteStep.Skipped(reason = SkipReason.UNREADABLE)
 
         val hash = ContentHash.of(text = text)
@@ -139,21 +112,13 @@ class IndexVaultUseCase(
         val step = if (isUnchanged) {
             NoteStep.Unchanged
         } else {
-            embedAndPut(
-                vaultPath = vaultPath,
-                file = file,
-                text = text
-            )
+            embedAndPut(vaultPath = vaultPath, file = file, text = text)
         }
 
         if (step is NoteStep.Indexed || step is NoteStep.Unchanged) {
             indexStateStore.save(
                 vaultPath = vaultPath,
-                note = IndexedNote(
-                    file = file,
-                    contentHash = hash,
-                    version = version
-                )
+                note = IndexedNote(file = file, contentHash = hash, version = version)
             )
         }
 
@@ -186,15 +151,8 @@ class IndexVaultUseCase(
         return NoteStep.Skipped(reason = reason)
     }
 
-    private suspend fun embedAndPut(
-        vaultPath: String,
-        file: NoteFile,
-        text: String
-    ): NoteStep {
-        val chunks = chunkNote(
-            note = file.path,
-            text = text
-        )
+    private suspend fun embedAndPut(vaultPath: String, file: NoteFile, text: String): NoteStep {
+        val chunks = chunkNote(note = file.path, text = text)
 
         val title = file.path.nameWithoutExtension
 
@@ -240,11 +198,7 @@ class IndexVaultUseCase(
 
         is NoteStep.Skipped -> copy(
             done = done + 1,
-            skipped = skipped + SkippedNote(
-                path = path,
-                reason = step.reason,
-                cause = step.cause
-            )
+            skipped = skipped + SkippedNote(path = path, reason = step.reason, cause = step.cause)
         )
 
         is NoteStep.Failed -> copy(error = step.error)

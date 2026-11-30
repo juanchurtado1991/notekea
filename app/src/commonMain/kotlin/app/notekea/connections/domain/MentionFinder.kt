@@ -5,8 +5,5 @@ package app.notekea.connections.domain
  * letter case, never inside code, a link, a web address or a `#tag`. Ranges are in order and never overlap.
  */
 interface MentionFinder {
-    fun find(
-        markdown: String,
-        names: List<String>
-    ): List<IntRange>
+    fun find(markdown: String, names: List<String>): List<IntRange>
 }

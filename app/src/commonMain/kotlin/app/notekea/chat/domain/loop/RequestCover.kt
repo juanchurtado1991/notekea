@@ -38,48 +38,28 @@ internal object RequestCover {
     ): Cover? {
         val asked = FrameWords.of(text = task) + FrameWords.codesOf(text = task)
 
-        val all = texts.flatMap { (note, text) ->
-            writtenOf(
-                note = note,
-                text = text
-            )
-        }
+        val all = texts.flatMap { (note, text) -> writtenOf(note = note, text = text) }
 
         val chosen = chosenOf(
             line = line.trim(),
-            entries = all.filter {
-                it.note == target
-            }
+            entries = all.filter { it.note == target }
         ) ?: return null
 
         val names = FrameWords
             .namesOf(text = chosen.entry.line)
-            .filter {
-                isIn(
-                    word = it,
-                    words = asked
-                )
-            }
+            .filter { isIn(word = it, words = asked) }
 
         val covers = all
             .filter { written ->
                 written == chosen || names.all {
-                    isIn(
-                        word = it,
-                        words = written.words
-                    )
+                    isIn(word = it, words = written.words)
                 }
             }
             .distinctBy {
                 it.note to it.entry.line
             }
             .associateWith { written ->
-                asked.count {
-                    isIn(
-                        word = it,
-                        words = written.words
-                    )
-                }
+                asked.count { isIn(word = it, words = written.words) }
             }
 
         val cover = covers.getValue(key = chosen)
@@ -89,9 +69,7 @@ internal object RequestCover {
         if (best > cover) {
             return Cover(
                 entries = covers
-                    .filterValues {
-                        it == best
-                    }
+                    .filterValues { it == best }
                     .keys
                     .take(n = MOST),
                 isBetter = true
@@ -121,13 +99,8 @@ internal object RequestCover {
     }
 
     // The entry [line] is, else the first it is a part of: "Call" is the task Call, not "Call Ana" above it.
-    private fun chosenOf(
-        line: String,
-        entries: List<Written>
-    ): Written? {
-        val whole = entries.firstOrNull {
-            it.entry.line == line
-        }
+    private fun chosenOf(line: String, entries: List<Written>): Written? {
+        val whole = entries.firstOrNull { it.entry.line == line }
 
         return whole ?: entries.firstOrNull {
             line in it.entry.line
@@ -135,11 +108,7 @@ internal object RequestCover {
     }
 
     // Those of its section and its kind, the nearest ones when they are more than [most]: [chosen] among them.
-    private fun besideOf(
-        chosen: Written,
-        entries: Collection<Written>,
-        most: Int
-    ): List<Written> {
+    private fun besideOf(chosen: Written, entries: Collection<Written>, most: Int): List<Written> {
         val own = entries.filter {
             it.note == chosen.note &&
                 it.entry.section == chosen.entry.section &&
@@ -155,10 +124,7 @@ internal object RequestCover {
             .take(n = most)
     }
 
-    private fun writtenOf(
-        note: RelativePath,
-        text: String
-    ): List<Written> = NoteEntries
+    private fun writtenOf(note: RelativePath, text: String): List<Written> = NoteEntries
         .of(text = text)
         .map { entry ->
             val whole = "${entry.line} ${entry.heading} ${note.nameWithoutExtension}"
@@ -170,14 +136,8 @@ internal object RequestCover {
             )
         }
 
-    private fun isIn(
-        word: String,
-        words: Set<String>
-    ): Boolean = words.any {
-        FrameWords.isSame(
-            one = it,
-            other = word
-        )
+    private fun isIn(word: String, words: Set<String>): Boolean = words.any {
+        FrameWords.isSame(one = it, other = word)
     }
 
     private const val MOST = 12

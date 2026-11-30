@@ -26,18 +26,12 @@ class SyncStatusViewModel(
     init {
         engine.start()
 
-        launchLogged(
-            message = FAILED_MESSAGE,
-            severity = Severity.Warn
-        ) {
+        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
             engine.status.collect { status ->
                 reduce {
                     it.copy(
                         status = status,
-                        conflicts = conflictsAfter(
-                            status = status,
-                            before = it.conflicts
-                        ),
+                        conflicts = conflictsAfter(status = status, before = it.conflicts),
                         unfinished = (status as? SyncStatus.Interrupted)?.changedHere,
                         isRepairShown = it.isRepairShown && status is SyncStatus.Interrupted
                     )
@@ -45,10 +39,7 @@ class SyncStatusViewModel(
             }
         }
 
-        launchLogged(
-            message = FAILED_MESSAGE,
-            severity = Severity.Warn
-        ) {
+        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
             engine.leftOut.collect { files ->
                 reduce { it.copy(leftOut = files) }
             }
@@ -57,24 +48,40 @@ class SyncStatusViewModel(
 
     override fun handleIntent(intent: SyncStatusIntent) {
         when (intent) {
-            SyncStatusIntent.OnOpenSettings -> emit(effect = SyncStatusEffect.OpenSettings)
+            SyncStatusIntent.OnOpenSettings -> {
+                emit(effect = SyncStatusEffect.OpenSettings)
+            }
 
-            is SyncStatusIntent.OnReview -> review(note = intent.note)
+            is SyncStatusIntent.OnReview -> {
+                review(note = intent.note)
+            }
 
-            is SyncStatusIntent.OnChoose -> choose(choice = intent.choice)
+            is SyncStatusIntent.OnChoose -> {
+                choose(choice = intent.choice)
+            }
 
-            SyncStatusIntent.OnReviewDismiss -> reduce { it.copy(review = null) }
+            SyncStatusIntent.OnReviewDismiss -> {
+                reduce { it.copy(review = null) }
+            }
 
-            SyncStatusIntent.OnRepairShow -> reduce { it.copy(isRepairShown = true) }
+            SyncStatusIntent.OnRepairShow -> {
+                reduce { it.copy(isRepairShown = true) }
+            }
 
-            SyncStatusIntent.OnRepairDismiss -> reduce { it.copy(isRepairShown = false) }
+            SyncStatusIntent.OnRepairDismiss -> {
+                reduce { it.copy(isRepairShown = false) }
+            }
 
-            is SyncStatusIntent.OnRepair -> repair(choice = intent.choice)
+            is SyncStatusIntent.OnRepair -> {
+                repair(choice = intent.choice)
+            }
 
-            SyncStatusIntent.OnLeftOutDismiss -> launchLogged(
-                message = FAILED_MESSAGE,
-                severity = Severity.Warn
-            ) { engine.acknowledgeLeftOut() }
+            SyncStatusIntent.OnLeftOutDismiss -> {
+                launchLogged(
+                    message = FAILED_MESSAGE,
+                    severity = Severity.Warn
+                ) { engine.acknowledgeLeftOut() }
+            }
         }
     }
 
@@ -84,14 +91,8 @@ class SyncStatusViewModel(
     }
 
     private fun review(note: RelativePath) {
-        launchLogged(
-            message = FAILED_MESSAGE,
-            severity = Severity.Warn
-        ) {
-            val theirs = noteContentStore.read(
-                vaultPath = vaultPath,
-                path = note
-            ).orEmpty()
+        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+            val theirs = noteContentStore.read(vaultPath = vaultPath, path = note).orEmpty()
 
             val mine = noteContentStore
                 .read(
@@ -102,11 +103,7 @@ class SyncStatusViewModel(
 
             reduce {
                 it.copy(
-                    review = ConflictReview(
-                        note = note,
-                        mine = mine,
-                        theirs = theirs
-                    )
+                    review = ConflictReview(note = note, mine = mine, theirs = theirs)
                 )
             }
         }
@@ -116,14 +113,8 @@ class SyncStatusViewModel(
         val note = state.value.review?.note ?: return
         reduce { it.copy(review = null) }
 
-        launchLogged(
-            message = FAILED_MESSAGE,
-            severity = Severity.Warn
-        ) {
-            engine.resolve(
-                note = note,
-                choice = choice
-            )
+        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+            engine.resolve(note = note, choice = choice)
         }
     }
 

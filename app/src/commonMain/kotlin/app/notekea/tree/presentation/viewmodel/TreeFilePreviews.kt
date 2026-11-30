@@ -18,23 +18,12 @@ class TreeFilePreviews(
         val kind = AttachmentKind.of(name = file.path.name)
 
         if (kind != AttachmentKind.IMAGE) {
-            return FilePreview(
-                file = file,
-                kind = kind
-            )
+            return FilePreview(file = file, kind = kind)
         }
 
-        val bytes = attachmentStore.read(
-            vaultPath = vaultPath,
-            path = file.path
-        ).valueOrNull()
+        val bytes = attachmentStore.read(vaultPath = vaultPath, path = file.path).valueOrNull()
 
-        val image = bytes?.let {
-            decodedImage(
-                bytes = it,
-                dispatcher = dispatchers.default
-            )
-        }
+        val image = bytes?.let { decodedImage(bytes = it, dispatcher = dispatchers.default) }
 
         return FilePreview(
             file = file,

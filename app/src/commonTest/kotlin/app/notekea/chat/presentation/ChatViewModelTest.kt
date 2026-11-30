@@ -57,16 +57,9 @@ class ChatViewModelTest : ViewModelTestBase() {
         runTest(
             testDispatcher
         ) {
-            indexed(
-                path = AREPAS,
-                body = AREPAS_BODY
-            )
+            indexed(path = AREPAS, body = AREPAS_BODY)
 
-            looked(
-                query = "dough",
-                note = "Arepas",
-                answer = DOUGH
-            )
+            looked(query = "dough", note = "Arepas", answer = DOUGH)
 
             val viewModel = started()
 
@@ -74,32 +67,21 @@ class ChatViewModelTest : ViewModelTestBase() {
             viewModel.onIntent(intent = ChatIntent.OnSend)
             advanceUntilIdle()
 
-            val entry = viewModel
-                .state
-                .value
-                .entries
-                .single()
+            val entry = viewModel.state.value.entries.single()
 
             assertEquals(
                 expected = listOf(TurnOutcome.ANSWERED, DOUGH, AREPAS, ""),
                 actual = listOf(
                     entry.outcome,
                     entry.answer,
-                    entry
-                        .sources
-                        .single()
-                        .note,
+                    entry.sources.single().note,
                     viewModel.state.value.question
                 )
             )
 
             assertEquals(
                 expected = "What goes in the dough?",
-                actual = history
-                    .turns
-                    .getValue(VAULT)
-                    .single()
-                    .question
+                actual = history.turns.getValue(VAULT).single().question
             )
         }
 
@@ -108,16 +90,9 @@ class ChatViewModelTest : ViewModelTestBase() {
         runTest(
             testDispatcher
         ) {
-            indexed(
-                path = AREPAS,
-                body = AREPAS_BODY
-            )
+            indexed(path = AREPAS, body = AREPAS_BODY)
 
-            looked(
-                query = "dough",
-                note = "Arepas",
-                answer = DOUGH
-            )
+            looked(query = "dough", note = "Arepas", answer = DOUGH)
 
             val viewModel = started()
 
@@ -173,15 +148,9 @@ class ChatViewModelTest : ViewModelTestBase() {
     @Test
     fun `This note asks only the open note, and a citation opens its passage`() =
         runTest(testDispatcher) {
-            indexed(
-                path = AREPAS,
-                body = AREPAS_BODY
-            )
+            indexed(path = AREPAS, body = AREPAS_BODY)
 
-            indexed(
-                path = BEANS,
-                body = BEANS_BODY
-            )
+            indexed(path = BEANS, body = BEANS_BODY)
 
             looked(
                 query = "flour",
@@ -197,11 +166,7 @@ class ChatViewModelTest : ViewModelTestBase() {
             viewModel.onIntent(intent = ChatIntent.OnSend)
             advanceUntilIdle()
 
-            val entry = viewModel
-                .state
-                .value
-                .entries
-                .single()
+            val entry = viewModel.state.value.entries.single()
 
             assertEquals(
                 expected = listOf(BEANS) to "Black beans",
@@ -220,10 +185,7 @@ class ChatViewModelTest : ViewModelTestBase() {
             viewModel.onIntent(intent = ChatIntent.OnSourceClick(source = entry.sources.single()))
 
             assertEquals(
-                expected = ChatEffect.Reveal(
-                    note = BEANS,
-                    range = BEANS_BODY.indices
-                ),
+                expected = ChatEffect.Reveal(note = BEANS, range = BEANS_BODY.indices),
                 actual = viewModel.effects.first()
             )
         }
@@ -231,10 +193,7 @@ class ChatViewModelTest : ViewModelTestBase() {
     @Test
     fun `a failing model shows on the question and on the chat, and Retry asks again`() =
         runTest(testDispatcher) {
-            indexed(
-                path = AREPAS,
-                body = AREPAS_BODY
-            )
+            indexed(path = AREPAS, body = AREPAS_BODY)
 
             val viewModel = started()
             engine.failure = LlmError.EngineFailed
@@ -243,11 +202,7 @@ class ChatViewModelTest : ViewModelTestBase() {
             viewModel.onIntent(intent = ChatIntent.OnSend)
             advanceUntilIdle()
 
-            val failed = viewModel
-                .state
-                .value
-                .entries
-                .single()
+            val failed = viewModel.state.value.entries.single()
 
             assertEquals(
                 expected = TurnOutcome.FAILED to ModelStatus.FAILED,
@@ -257,11 +212,7 @@ class ChatViewModelTest : ViewModelTestBase() {
             engine.failure = null
 
             engine.reply = { messages ->
-                val isRoute = messages
-                    .first()
-                    .text
-                    .startsWith(prefix = ROUTER)
-
+                val isRoute = messages.first().text.startsWith(prefix = ROUTER)
                 if (isRoute) TALK else "Corn flour [1]."
             }
 
@@ -270,11 +221,7 @@ class ChatViewModelTest : ViewModelTestBase() {
 
             assertEquals(
                 expected = listOf(TurnOutcome.ANSWERED),
-                actual = viewModel
-                    .state
-                    .value
-                    .entries
-                    .map { it.outcome }
+                actual = viewModel.state.value.entries.map { it.outcome }
             )
         }
 
@@ -296,11 +243,7 @@ class ChatViewModelTest : ViewModelTestBase() {
 
             assertEquals(
                 expected = listOf("Old question"),
-                actual = viewModel
-                    .state
-                    .value
-                    .entries
-                    .map { it.question }
+                actual = viewModel.state.value.entries.map { it.question }
             )
 
             viewModel.onIntent(intent = ChatIntent.OnClearHistory)
@@ -332,27 +275,14 @@ class ChatViewModelTest : ViewModelTestBase() {
             viewModel.onIntent(intent = ChatIntent.OnSend)
             advanceUntilIdle()
 
-            val proposed = viewModel
-                .state
-                .value
-                .entries
-                .last()
+            val proposed = viewModel.state.value.entries.last()
 
-            val step = proposed
-                .action
-                ?.steps
-                ?.single()
+            val step = proposed.action?.steps?.single()
 
             viewModel.onIntent(intent = ChatIntent.OnActionConfirm(id = proposed.id))
             advanceUntilIdle()
 
-            val done = viewModel
-                .state
-                .value
-                .entries
-                .last()
-                .action
-                ?.status
+            val done = viewModel.state.value.entries.last().action?.status
 
             viewModel.onIntent(intent = ChatIntent.OnActionUndo(id = proposed.id))
             advanceUntilIdle()
@@ -369,13 +299,7 @@ class ChatViewModelTest : ViewModelTestBase() {
                     proposed.action?.status,
                     step?.title,
                     done,
-                    viewModel
-                        .state
-                        .value
-                        .entries
-                        .last()
-                        .action
-                        ?.status,
+                    viewModel.state.value.entries.last().action?.status,
                     runner.undone.size
                 )
             )
@@ -383,11 +307,7 @@ class ChatViewModelTest : ViewModelTestBase() {
 
     // The loop of a question: routed as one, a search for [query], the [note] it found read, then the [answer],
     // which is also the one written.
-    private fun looked(
-        query: String,
-        note: String,
-        answer: String
-    ) {
+    private fun looked(query: String, note: String, answer: String) {
         val calls = ArrayDeque(
             elements = listOf(
                 """{"tool":"search","query":"$query"}""",
@@ -425,10 +345,7 @@ class ChatViewModelTest : ViewModelTestBase() {
         return viewModel
     }
 
-    private suspend fun indexed(
-        path: RelativePath,
-        body: String
-    ) {
+    private suspend fun indexed(path: RelativePath, body: String) {
         store.texts[path] = body
         notes += entry(path = path.value)
         val chunk = NoteChunk(path, 0, emptyList(), body.indices, body, tokens = 8)

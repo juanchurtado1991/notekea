@@ -33,53 +33,26 @@ data class DateFormatChoice(
                 val sample = if (today.day > MONTHS) today else today.copy(day = SAMPLE_DAY)
 
                 val example = if (isKnown) {
-                    written(
-                        format = format,
-                        date = sample
-                    )
+                    written(format = format, date = sample)
                 } else {
                     format
                 }
 
-                DateFormatChoice(
-                    format = format,
-                    example = example
-                )
+                DateFormatChoice(format = format, example = example)
             }
 
-        private fun written(
-            format: String,
-            date: CalendarDate
-        ): String = format
+        private fun written(format: String, date: CalendarDate): String = format
             .replace(
                 oldValue = "YYYY",
-                newValue = date
-                    .year
-                    .toString()
-                    .padStart(
-                        length = FOUR,
-                        padChar = '0'
-                    )
+                newValue = date.year.toString().padStart(length = FOUR, padChar = '0')
             )
             .replace(
                 oldValue = "MM",
-                newValue = date
-                    .month
-                    .toString()
-                    .padStart(
-                        length = TWO,
-                        padChar = '0'
-                    )
+                newValue = date.month.toString().padStart(length = TWO, padChar = '0')
             )
             .replace(
                 oldValue = "DD",
-                newValue = date
-                    .day
-                    .toString()
-                    .padStart(
-                        length = TWO,
-                        padChar = '0'
-                    )
+                newValue = date.day.toString().padStart(length = TWO, padChar = '0')
             )
     }
 }

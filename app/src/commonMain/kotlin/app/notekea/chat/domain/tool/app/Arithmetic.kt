@@ -27,26 +27,11 @@ internal object Arithmetic {
     fun valueOf(expression: String): Double? {
         val written = expression
             .lowercase()
-            .replace(
-                regex = THOUSANDS,
-                replacement = ""
-            )
-            .replace(
-                regex = PERCENT_OF,
-                replacement = "($1/100)*"
-            )
-            .replace(
-                regex = PERCENT,
-                replacement = "($1/100)"
-            )
-            .replace(
-                regex = TIMES,
-                replacement = "*"
-            )
-            .replace(
-                oldValue = "÷",
-                newValue = "/"
-            )
+            .replace(regex = THOUSANDS, replacement = "")
+            .replace(regex = PERCENT_OF, replacement = "($1/100)*")
+            .replace(regex = PERCENT, replacement = "($1/100)")
+            .replace(regex = TIMES, replacement = "*")
+            .replace(oldValue = "÷", newValue = "/")
             .filterNot { it.isWhitespace() }
 
         val tokens = TOKEN
@@ -71,10 +56,7 @@ internal object Arithmetic {
 
         val decimals = (scaled % DECIMALS)
             .toString()
-            .padStart(
-                length = DECIMAL_PLACES,
-                padChar = '0'
-            )
+            .padStart(length = DECIMAL_PLACES, padChar = '0')
             .trimEnd('0')
 
         val sign = if (value < 0 && scaled > 0) "-" else ""
@@ -98,9 +80,13 @@ internal object Arithmetic {
             val operator = if (isUnaryMinus) NEGATE else token
 
             when {
-                operator.first().isDigit() -> output += operator
+                operator.first().isDigit() -> {
+                    output += operator
+                }
 
-                operator == "(" -> waiting.addLast(element = operator)
+                operator == "(" -> {
+                    waiting.addLast(element = operator)
+                }
 
                 operator == ")" -> {
                     while (waiting.lastOrNull() in PRECEDENCE) output += waiting.removeLast()
@@ -108,7 +94,9 @@ internal object Arithmetic {
                 }
 
                 // A minus before a number waits for what follows it: it takes nothing off the stack.
-                operator == NEGATE -> waiting.addLast(element = operator)
+                operator == NEGATE -> {
+                    waiting.addLast(element = operator)
+                }
 
                 else -> {
                     while (bindsBefore(operator = operator, waiting = waiting.lastOrNull())) {
@@ -127,13 +115,9 @@ internal object Arithmetic {
         return output + waiting.reversed()
     }
 
-    private fun bindsBefore(
-        operator: String,
-        waiting: String?
-    ): Boolean {
+    private fun bindsBefore(operator: String, waiting: String?): Boolean {
         val held = PRECEDENCE[waiting] ?: return false
         val coming = PRECEDENCE.getValue(key = operator)
-
         return held > coming || (held == coming && operator !in RIGHT)
     }
 
@@ -144,7 +128,9 @@ internal object Arithmetic {
             val number = token.toDoubleOrNull()
 
             when {
-                number != null -> values.addLast(element = number)
+                number != null -> {
+                    values.addLast(element = number)
+                }
 
                 token == NEGATE -> {
                     val value = values.removeLastOrNull() ?: return null

@@ -28,12 +28,8 @@ class FakeVaultSync : VaultSync {
         calls += "sync"
     }
 
-    override suspend fun connect(
-        settings: SyncSettings,
-        token: String?
-    ): Outcome<Unit, SyncError> {
+    override suspend fun connect(settings: SyncSettings, token: String?): Outcome<Unit, SyncError> {
         calls += "connect ${settings.remoteUrl} $token"
-
         return connectFailure?.let { Outcome.Failure(error = it) } ?: Outcome.Success(value = Unit)
     }
 
@@ -45,10 +41,7 @@ class FakeVaultSync : VaultSync {
         calls += "change"
     }
 
-    override suspend fun resolve(
-        note: RelativePath,
-        choice: ConflictChoice
-    ) {
+    override suspend fun resolve(note: RelativePath, choice: ConflictChoice) {
         calls += "resolve ${note.value} $choice"
     }
 

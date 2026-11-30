@@ -80,18 +80,10 @@ class WebChecksTest {
         )
     )
 
-    private val runTurn = loopTurn(
-        engine = engine,
-        cache = cache,
-        toolsets = toolsets
-    )
+    private val runTurn = loopTurn(engine = engine, cache = cache, toolsets = toolsets)
 
     // The model makes [first] until it is told [told]; then [then]; then it answers.
-    private fun script(
-        first: String,
-        told: String,
-        then: String
-    ) {
+    private fun script(first: String, told: String, then: String) {
         engine.reply = { messages ->
             val asked = messages.first().text
 
@@ -189,12 +181,7 @@ class WebChecksTest {
             actual = listOf(
                 "search the web for my weekly review",
                 "look up things to do and add them to my weekly review"
-            ).map {
-                WebChecks.isOwnNoteSearched(
-                    task = it,
-                    titles = listOf("Weekly review")
-                )
-            }
+            ).map { WebChecks.isOwnNoteSearched(task = it, titles = listOf("Weekly review")) }
         )
     }
 
@@ -216,13 +203,11 @@ class WebChecksTest {
 
             val steps = run(task = "where can I buy a soil moisture sensor?")
 
-            val told = engine
-                .generated
-                .any { prompt ->
-                    prompt.any {
-                        "where the person lives is not known" in it.text
-                    }
+            val told = engine.generated.any { prompt ->
+                prompt.any {
+                    "where the person lives is not known" in it.text
                 }
+            }
 
             assertEquals(
                 expected = listOf(true, true, listOf("buy soil moisture sensor")),
@@ -276,9 +261,7 @@ class WebChecksTest {
         // The clip then reads the page, which this test's fetcher has not: only the moves made are asked for.
         assertEquals(
             expected = listOf("clip"),
-            actual = steps
-                .filterIsInstance<AgentStep.Moving>()
-                .map { it.move }
+            actual = steps.filterIsInstance<AgentStep.Moving>().map { it.move }
         )
     }
 
@@ -313,11 +296,9 @@ class WebChecksTest {
 
         assertEquals(
             expected = listOf(listOf(ActionKind.APPEND_TEXT)),
-            actual = steps
-                .filterIsInstance<AgentStep.Proposed>()
-                .map { proposed ->
-                    proposed.steps.map { it.kind }
-                }
+            actual = steps.filterIsInstance<AgentStep.Proposed>().map { proposed ->
+                proposed.steps.map { it.kind }
+            }
         )
     }
 
@@ -376,10 +357,7 @@ class WebChecksTest {
     @Test
     fun `a note written from the web is given the web's tools, and one written from the notes is not`() {
         fun namesOf(task: String) = toolsets
-            .of(
-                kind = WorkKind.WRITE,
-                task = task
-            )
+            .of(kind = WorkKind.WRITE, task = task)
             .tools
             .map { it.name }
 

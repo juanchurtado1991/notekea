@@ -67,26 +67,15 @@ fun NotekeaMenuButton(
 private fun NotekeaMenuButtonPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             NotekeaMenuButton(
                 icon = NotekeaIcons.SortByName,
                 label = PREVIEW_SORT,
                 sections = listOf(
                     listOf(
-                        NotekeaMenuItem(
-                            label = PREVIEW_NAME,
-                            onClick = {},
-                            isChecked = true
-                        ),
-                        NotekeaMenuItem(
-                            label = PREVIEW_MODIFIED,
-                            onClick = {},
-                            isChecked = false
-                        )
+                        NotekeaMenuItem(label = PREVIEW_NAME, onClick = {}, isChecked = true),
+                        NotekeaMenuItem(label = PREVIEW_MODIFIED, onClick = {}, isChecked = false)
                     )
                 )
             )

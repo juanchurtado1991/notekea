@@ -37,10 +37,7 @@ class ChatPanelTest {
     ) = setContent {
         NotekeaTheme(darkTheme = false) {
             Box(
-                modifier = Modifier.size(
-                    width = WIDTH_DP.dp,
-                    height = HEIGHT_DP.dp
-                )
+                modifier = Modifier.size(width = WIDTH_DP.dp, height = HEIGHT_DP.dp)
             ) {
                 ChatPanel(
                     state = state,
@@ -58,10 +55,7 @@ class ChatPanelTest {
         runComposeUiTest {
             val intents = mutableListOf<ChatIntent>()
 
-            show(
-                state = ChatState(model = ModelStatus.NO_MODEL),
-                intents = intents
-            )
+            show(state = ChatState(model = ModelStatus.NO_MODEL), intents = intents)
 
             onNodeWithText(text = NO_MODEL_TITLE).assertExists()
             onNodeWithText(text = MODEL_ACTION).performClick()
@@ -97,10 +91,7 @@ class ChatPanelTest {
         val intents = mutableListOf<ChatIntent>()
 
         show(
-            state = ChatPreviewData.state.copy(
-                entries = emptyList(),
-                question = QUESTION
-            ),
+            state = ChatPreviewData.state.copy(entries = emptyList(), question = QUESTION),
             intents = intents
         )
 
@@ -123,9 +114,7 @@ class ChatPanelTest {
 
         assertEquals(
             expected = 1,
-            actual = intents.count {
-                it == ChatIntent.OnSend
-            }
+            actual = intents.count { it == ChatIntent.OnSend }
         )
     }
 
@@ -138,9 +127,7 @@ class ChatPanelTest {
 
         assertEquals(
             expected = 1,
-            actual = onAllNodesWithText(text = "Medium")
-                .fetchSemanticsNodes()
-                .size
+            actual = onAllNodesWithText(text = "Medium").fetchSemanticsNodes().size
         )
     }
 

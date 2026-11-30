@@ -6,32 +6,19 @@ package app.notekea.core.notes.domain
  * letters at the start of a word and letters together score higher, skipped characters lower.
  */
 class FuzzyMatcher {
-    fun match(
-        query: String,
-        text: String
-    ): FuzzyMatch? {
+    fun match(query: String, text: String): FuzzyMatch? {
         val pattern = TextFolder.fold(text = query).filterNot { it.isWhitespace() }
-
         if (pattern.isEmpty()) return FuzzyMatch.EVERYTHING
         val target = TextFolder.fold(text = text)
         if (!isSubsequence(pattern = pattern, target = target)) return null
-
-        return bestMatch(
-            pattern = pattern,
-            target = target,
-            text = text
-        )
+        return bestMatch(pattern = pattern, target = target, text = text)
     }
 
     /**
      * Scores every place each letter of the pattern can match, keeping the best way to reach it (dynamic programming
      * in `pattern × text` steps): `scores[i][j]` is the best score with letter `i` matched at character `j`.
      */
-    private fun bestMatch(
-        pattern: String,
-        target: String,
-        text: String
-    ): FuzzyMatch {
+    private fun bestMatch(pattern: String, target: String, text: String): FuzzyMatch {
         val scores = Array(size = pattern.length) {
             IntArray(size = target.length) { NO_MATCH }
         }
@@ -121,21 +108,14 @@ class FuzzyMatcher {
 
             if (target[j] != pattern[row]) continue
 
-            val adjacent = before[j - 1].takeIf {
-                it != NO_MATCH
-            }?.plus(CONSECUTIVE)
+            val adjacent = before[j - 1].takeIf { it != NO_MATCH }?.plus(CONSECUTIVE)
 
-            val gapped = bestGapped.takeIf {
-                it != NO_MATCH
-            }?.minus((j - 1) * GAP)
+            val gapped = bestGapped.takeIf { it != NO_MATCH }?.minus((j - 1) * GAP)
 
             val best = maxOf(adjacent ?: NO_MATCH, gapped ?: NO_MATCH)
             if (best == NO_MATCH) continue
 
-            scores[row][j] = best + MATCH + bonusAt(
-                text = text,
-                index = j
-            )
+            scores[row][j] = best + MATCH + bonusAt(text = text, index = j)
 
             previous[row][j] =
                 if (adjacent != null && adjacent >= (gapped ?: NO_MATCH)) j - 1 else bestGappedAt
@@ -143,10 +123,7 @@ class FuzzyMatcher {
     }
 
     /** Extra points for a letter that starts the text, a word (after a space, `-`, `/`…) or a camelCase hump. */
-    private fun bonusAt(
-        text: String,
-        index: Int
-    ): Int {
+    private fun bonusAt(text: String, index: Int): Int {
         if (index == 0) return START
         val before = text[index - 1]
         val current = text[index]
@@ -158,10 +135,7 @@ class FuzzyMatcher {
         }
     }
 
-    private fun isSubsequence(
-        pattern: String,
-        target: String
-    ): Boolean {
+    private fun isSubsequence(pattern: String, target: String): Boolean {
         var next = 0
 
         for (char in target) {

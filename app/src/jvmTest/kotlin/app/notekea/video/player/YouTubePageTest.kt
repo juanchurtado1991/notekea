@@ -33,12 +33,7 @@ class YouTubePageTest {
 
         assertEquals(
             expected = listOf<Any>(
-                PlayerPlace(
-                    left = 400.0,
-                    top = 50.0,
-                    width = 800.0,
-                    height = 450.0
-                ),
+                PlayerPlace(left = 400.0, top = 50.0, width = 800.0, height = 450.0),
                 300.0,
                 50.0
             ),

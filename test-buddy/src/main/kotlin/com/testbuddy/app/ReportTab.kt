@@ -23,10 +23,7 @@ import androidx.compose.ui.unit.sp
  * the screenshots, the app's output and a copy of the report.
  */
 @Composable
-internal fun ReportTab(
-    state: ManagerState,
-    actions: ManagerActions
-) {
+internal fun ReportTab(state: ManagerState, actions: ManagerActions) {
     var isCopied by remember(state.report) { mutableStateOf(value = false) }
     val texts = LocalTesterTexts.current
 
@@ -51,17 +48,9 @@ internal fun ReportTab(
 private fun ColumnScope.Report(report: String) {
     val texts = LocalTesterTexts.current
 
-    Text(
-        text = texts.sendReport,
-        fontSize = 16.sp,
-        fontWeight = FontWeight.SemiBold
-    )
+    Text(text = texts.sendReport, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
 
-    Text(
-        text = texts.sendReportHint,
-        fontSize = 12.sp,
-        color = AutoTestColors.Muted
-    )
+    Text(text = texts.sendReportHint, fontSize = 12.sp, color = AutoTestColors.Muted)
 
     Card {
         Text(

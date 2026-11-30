@@ -16,10 +16,7 @@ class BlockItemsTest {
             window = 1..3
         )
 
-        assertEquals(
-            expected = 3,
-            actual = items.count
-        )
+        assertEquals(expected = 3, actual = items.count)
 
         assertTrue(actual = items.isWindow(item = 1))
 
@@ -43,10 +40,7 @@ class BlockItemsTest {
 
         assertEquals(
             expected = "two\n\nthree\n",
-            actual = text.substring(
-                startIndex = items.shown.min,
-                endIndex = items.shown.max
-            )
+            actual = text.substring(startIndex = items.shown.min, endIndex = items.shown.max)
         )
     }
 
@@ -59,18 +53,12 @@ class BlockItemsTest {
 
         assertEquals(
             expected = "one\n",
-            actual = items.textOf(
-                text = text,
-                block = 0
-            )
+            actual = items.textOf(text = text, block = 0)
         )
 
         assertEquals(
             expected = "five",
-            actual = items.textOf(
-                text = text,
-                block = 4
-            )
+            actual = items.textOf(text = text, block = 4)
         )
     }
 }

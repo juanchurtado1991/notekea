@@ -7,8 +7,5 @@ import app.notekea.core.domain.Outcome
  * the person, and at most the [country] (an ISO code, "CO") besides, never the notes' text.
  */
 fun interface WebSearchProvider {
-    suspend fun search(
-        query: String,
-        country: String?
-    ): Outcome<List<WebResult>, WebSearchProblem>
+    suspend fun search(query: String, country: String?): Outcome<List<WebResult>, WebSearchProblem>
 }

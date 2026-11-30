@@ -43,10 +43,7 @@ internal class JGitRepair(private val git: Git) {
         val changed = JGitPending.namesOf(
             git = git,
             branch = branch
-        ) + git
-            .status()
-            .call()
-            .conflicting
+        ) + git.status().call().conflicting
 
         return UnfinishedSync(changedHere = changed.sorted().map { RelativePath(value = it) })
     }
@@ -71,10 +68,7 @@ internal class JGitRepair(private val git: Git) {
         val aside = Files.createTempDirectory(ASIDE)
 
         if (clashing.isNotEmpty()) {
-            trashed(
-                paths = clashing,
-                trash = freeTrashFolder()
-            )
+            trashed(paths = clashing, trash = freeTrashFolder())
         }
 
         try {
@@ -129,24 +123,13 @@ internal class JGitRepair(private val git: Git) {
 
     // The files at [paths] copied, as they are now, to [trash]. A path already there with other content is kept
     // too, beside it: the hand-merged note and the version committed here are both the person's.
-    private fun trashed(
-        paths: Collection<String>,
-        trash: File
-    ) {
+    private fun trashed(paths: Collection<String>, trash: File) {
         paths
             .filter { File(vault, it).isFile }
-            .forEach {
-                keep(
-                    path = it,
-                    trash = trash
-                )
-            }
+            .forEach { keep(path = it, trash = trash) }
     }
 
-    private fun keep(
-        path: String,
-        trash: File
-    ) {
+    private fun keep(path: String, trash: File) {
         val file = File(vault, path)
         val wanted = File(trash, path)
         val isKept = wanted.isFile && wanted.readBytes().contentEquals(file.readBytes())
@@ -164,7 +147,6 @@ internal class JGitRepair(private val git: Git) {
     }
         .map { number ->
             val suffix = if (number == 1) "" else " $number"
-
             File(vault, "$TRASH/$REPAIR_FOLDER$suffix")
         }
         .first {
@@ -174,10 +156,7 @@ internal class JGitRepair(private val git: Git) {
     // Back to the last commit made here, out of the merge or the rebase.
     private fun undo() {
         if (repository.repositoryState.isRebasing) {
-            git
-                .rebase()
-                .setOperation(RebaseCommand.Operation.ABORT)
-                .call()
+            git.rebase().setOperation(RebaseCommand.Operation.ABORT).call()
         }
 
         if (repository.resolve(Constants.HEAD) == null) return
@@ -189,10 +168,7 @@ internal class JGitRepair(private val git: Git) {
             .call()
     }
 
-    private fun copy(
-        from: File,
-        to: File
-    ) {
+    private fun copy(from: File, to: File) {
         to.parentFile.mkdirs()
         Files.copy(from.toPath(), to.toPath(), StandardCopyOption.REPLACE_EXISTING)
     }

@@ -22,10 +22,7 @@ import kotlin.test.assertTrue
 class EditorBlockClickTest {
     @Test
     fun `a click on a line of a drawn list puts the cursor on that line`() = runComposeUiTest {
-        val buffer = TextFieldState(
-            initialText = BODY,
-            initialSelection = TextRange(index = 0)
-        )
+        val buffer = TextFieldState(initialText = BODY, initialSelection = TextRange(index = 0))
 
         setContent {
             NotekeaTheme(darkTheme = false) {

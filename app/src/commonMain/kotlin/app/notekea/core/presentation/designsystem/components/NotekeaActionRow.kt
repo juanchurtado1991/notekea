@@ -51,15 +51,9 @@ fun NotekeaActionRow(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = ROW_HEIGHT_DP.dp)
-            .focusBorder(
-                color = MaterialTheme.colorScheme.primary,
-                shape = shape
-            )
+            .focusBorder(color = MaterialTheme.colorScheme.primary, shape = shape)
             .clip(shape = shape)
-            .clickable(
-                role = Role.Button,
-                onClick = onClick
-            )
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = NotekeaDimensions.SpacingS),
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
         verticalAlignment = Alignment.CenterVertically

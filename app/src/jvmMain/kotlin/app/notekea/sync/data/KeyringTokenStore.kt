@@ -15,10 +15,7 @@ class KeyringTokenStore(private val dispatchers: AppDispatchers) : TokenStore {
         it.getPassword(SERVICE, remoteUrl)
     }
 
-    override suspend fun save(
-        remoteUrl: String,
-        token: String
-    ) {
+    override suspend fun save(remoteUrl: String, token: String) {
         withKeyring { it.setPassword(SERVICE, remoteUrl, token) }
     }
 

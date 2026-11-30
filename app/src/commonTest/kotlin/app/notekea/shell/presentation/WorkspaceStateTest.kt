@@ -13,10 +13,7 @@ class WorkspaceStateTest {
     fun `the note being read may be the one beside the active tab`() {
         val workspace = Workspace(
             panes = listOf(
-                EditorPane(
-                    tabs = listOf(Workspace.GRAPH),
-                    active = 0
-                ),
+                EditorPane(tabs = listOf(Workspace.GRAPH), active = 0),
                 EditorPane(listOf(NOTE), active = 0)
             )
         )
@@ -31,10 +28,7 @@ class WorkspaceStateTest {
     fun `with only the graph open no note is being read`() {
         val workspace = Workspace(
             panes = listOf(
-                EditorPane(
-                    tabs = listOf(Workspace.GRAPH),
-                    active = 0
-                )
+                EditorPane(tabs = listOf(Workspace.GRAPH), active = 0)
             )
         )
 

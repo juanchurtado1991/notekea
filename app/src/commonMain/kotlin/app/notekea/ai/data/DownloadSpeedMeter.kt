@@ -19,7 +19,6 @@ class DownloadSpeedMeter(private val clock: Clock) {
         if (start == null || doneBytes < windowBytes) {
             windowStart = now
             windowBytes = doneBytes
-
             return speed
         }
 

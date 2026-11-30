@@ -11,10 +11,7 @@ import kotlin.test.assertEquals
 class TrashLastTest {
     @Test
     fun `trash steps go last in one step, a note inside a trashed folder going with the folder`() {
-        val append = ActionStep(
-            kind = ActionKind.APPEND_TEXT,
-            notes = listOf(HOME)
-        )
+        val append = ActionStep(kind = ActionKind.APPEND_TEXT, notes = listOf(HOME))
 
         val ordered = TrashLast.ordered(
             steps = listOf(
@@ -37,10 +34,7 @@ class TrashLastTest {
     fun `a trash a later step names stays where it was written`() {
         val steps = listOf(
             trash(path = IDEAS),
-            ActionStep(
-                kind = ActionKind.CREATE_FOLDER,
-                folder = IDEAS
-            )
+            ActionStep(kind = ActionKind.CREATE_FOLDER, folder = IDEAS)
         )
 
         assertEquals(

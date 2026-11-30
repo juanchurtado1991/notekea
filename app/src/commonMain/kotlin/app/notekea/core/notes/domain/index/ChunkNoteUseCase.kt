@@ -11,10 +11,7 @@ import app.notekea.core.notes.domain.RelativePath
  * longer one is split between its blocks ([ChunkBlocks]) and packed to [ChunkSize.TARGET] ([ChunkPacker]).
  */
 class ChunkNoteUseCase(private val noteSections: NoteSections) {
-    operator fun invoke(
-        note: RelativePath,
-        text: String
-    ): List<NoteChunk> {
+    operator fun invoke(note: RelativePath, text: String): List<NoteChunk> {
         val body = NoteDocument.fromText(text = text).body
 
         return groups(
@@ -22,10 +19,7 @@ class ChunkNoteUseCase(private val noteSections: NoteSections) {
             sections = noteSections.of(body = body)
         )
             .flatMap { group ->
-                rangesOf(
-                    body = body,
-                    group = group
-                ).map {
+                rangesOf(body = body, group = group).map {
                     group.headingPath to it
                 }
             }
@@ -44,10 +38,7 @@ class ChunkNoteUseCase(private val noteSections: NoteSections) {
     }
 
     /** [sections] with the short ones joined to the ones after them. */
-    private fun groups(
-        body: String,
-        sections: List<NoteSection>
-    ): List<NoteSection> {
+    private fun groups(body: String, sections: List<NoteSection>): List<NoteSection> {
         val groups = mutableListOf<NoteSection>()
 
         sections.forEach { section ->
@@ -70,15 +61,8 @@ class ChunkNoteUseCase(private val noteSections: NoteSections) {
     }
 
     /** Whether [next] joins [group]: the group is short, they fit together, and [next] stays under its parent. */
-    private fun joins(
-        body: String,
-        group: NoteSection,
-        next: NoteSection
-    ): Boolean {
-        val shared = sharedPath(
-            first = group.headingPath,
-            second = next.headingPath
-        ).size
+    private fun joins(body: String, group: NoteSection, next: NoteSection): Boolean {
+        val shared = sharedPath(first = group.headingPath, second = next.headingPath).size
 
         return ChunkSize.of(body = body, range = group.range) < ChunkSize.MIN &&
             ChunkSize.of(
@@ -89,39 +73,22 @@ class ChunkNoteUseCase(private val noteSections: NoteSections) {
     }
 
     /** The headings [first] and [second] both start with. */
-    private fun sharedPath(
-        first: List<String>,
-        second: List<String>
-    ): List<String> = first
+    private fun sharedPath(first: List<String>, second: List<String>): List<String> = first
         .zip(other = second)
-        .takeWhile { (one, other) ->
-            one == other
-        }
+        .takeWhile { (one, other) -> one == other }
         .map { it.first }
 
     /** The chunks' ranges of [group]: the whole of it when it fits, otherwise its blocks packed and overlapped. */
-    private fun rangesOf(
-        body: String,
-        group: NoteSection
-    ): List<IntRange> {
-        val whole = ChunkBlocks.trimmed(
-            body = body,
-            range = group.range
-        )
+    private fun rangesOf(body: String, group: NoteSection): List<IntRange> {
+        val whole = ChunkBlocks.trimmed(body = body, range = group.range)
 
         if (ChunkSize.of(body = body, range = whole) <= ChunkSize.MAX) return listOf(whole)
 
         val packed = ChunkPacker.pack(
             body = body,
-            ranges = ChunkBlocks.of(
-                body = body,
-                range = group.range
-            )
+            ranges = ChunkBlocks.of(body = body, range = group.range)
         )
 
-        return ChunkPacker.overlapped(
-            body = body,
-            chunks = packed
-        )
+        return ChunkPacker.overlapped(body = body, chunks = packed)
     }
 }

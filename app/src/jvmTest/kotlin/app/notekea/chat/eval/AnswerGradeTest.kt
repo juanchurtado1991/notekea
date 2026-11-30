@@ -11,10 +11,7 @@ class AnswerGradeTest {
         facts = listOf(listOf("2½", "dos tazas y media", "2.5"))
     )
 
-    private val trap = water.copy(
-        question = "When is the dentist?",
-        facts = emptyList()
-    )
+    private val trap = water.copy(question = "When is the dentist?", facts = emptyList())
 
     @Test
     fun `a right answer holds every fact in the question's language, and a trap is right when declined`() {

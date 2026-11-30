@@ -34,28 +34,16 @@ fun NotekeaTheme(
         large = RoundedCornerShape(size = NotekeaDimensions.CardRadius)
     )
 
-    val themeScheme = ColorThemeSchemes.of(
-        theme = theme,
-        darkTheme = darkTheme
-    )
+    val themeScheme = ColorThemeSchemes.of(theme = theme, darkTheme = darkTheme)
 
     // The system's accent in place of the theme's, when Appearance asks for it and the system has one (4B).
     val accent = LocalSystemAccent.current.takeIf { LocalAppearance.current.usesSystemAccent }
 
     val colorScheme = remember(themeScheme, accent, darkTheme) {
-        accent?.let {
-            themeScheme.withAccent(
-                accent = it,
-                darkTheme = darkTheme
-            )
-        } ?: themeScheme
+        accent?.let { themeScheme.withAccent(accent = it, darkTheme = darkTheme) } ?: themeScheme
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = notekeaTypography(),
-        shapes = shapes
-    ) {
+    MaterialTheme(colorScheme = colorScheme, typography = notekeaTypography(), shapes = shapes) {
         CompositionLocalProvider(
             // A text with no style of its own is interface text, 13 as on macOS (3A); a note's text names bodyLarge.
             LocalTextStyle provides MaterialTheme.typography.bodyMedium,

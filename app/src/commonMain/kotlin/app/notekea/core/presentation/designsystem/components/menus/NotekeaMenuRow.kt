@@ -51,11 +51,7 @@ private const val SHORTCUT_MIN_WIDTH_DP = 48
 
 /** One row of a [NotekeaContextMenuArea]'s menu, with the panel its item opens beside it, driven by [submenu]. */
 @Composable
-internal fun NotekeaMenuRow(
-    item: NotekeaMenuItem,
-    onChosen: () -> Unit,
-    submenu: SubmenuControl
-) {
+internal fun NotekeaMenuRow(item: NotekeaMenuItem, onChosen: () -> Unit, submenu: SubmenuControl) {
     val colors = MaterialTheme.colorScheme
     val color = if (item.isDestructive) colors.error else colors.onSurface
 
@@ -69,12 +65,7 @@ internal fun NotekeaMenuRow(
 
     Box {
         DropdownMenuItem(
-            text = {
-                MenuRowText(
-                    item = item,
-                    color = color
-                )
-            },
+            text = { MenuRowText(item = item, color = color) },
             onClick = {
                 if (item.opensSubmenu) {
                     submenu.onHover()
@@ -90,10 +81,7 @@ internal fun NotekeaMenuRow(
                         if (it) submenu.onEnter()
                     }
                 },
-            leadingIcon = leadingIconOf(
-                item = item,
-                color = color
-            ),
+            leadingIcon = leadingIconOf(item = item, color = color),
             trailingIcon = trailingOf(item = item),
             enabled = item.enabled,
             interactionSource = interactionSource
@@ -127,27 +115,16 @@ private fun submenuOf(
             if (index > 0) NotekeaMenuDivider()
 
             items.forEach { item ->
-                NotekeaMenuRow(
-                    item = item,
-                    onChosen = onChosen,
-                    submenu = SubmenuControl.NONE
-                )
+                NotekeaMenuRow(item = item, onChosen = onChosen, submenu = SubmenuControl.NONE)
             }
         }
     }
 }
 
 @Composable
-private fun MenuRowText(
-    item: NotekeaMenuItem,
-    color: Color
-) {
+private fun MenuRowText(item: NotekeaMenuItem, color: Color) {
     Column {
-        Text(
-            text = item.label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = color
-        )
+        Text(text = item.label, style = MaterialTheme.typography.bodyMedium, color = color)
 
         item.supportingText?.let {
             Text(
@@ -193,7 +170,9 @@ private fun trailingOf(item: NotekeaMenuItem): (@Composable () -> Unit)? = when 
         }
     }
 
-    else -> null
+    else -> {
+        null
+    }
 }
 
 /**
@@ -226,11 +205,7 @@ private fun Submenu(
 
         Surface(
             modifier = Modifier.onPreviewKeyEvent { event ->
-                handleSubmenuKey(
-                    event = event,
-                    focusManager = focusManager,
-                    onLeave = onLeave
-                )
+                handleSubmenuKey(event = event, focusManager = focusManager, onLeave = onLeave)
             },
             shape = MaterialTheme.shapes.small,
             color = MaterialTheme.colorScheme.surface,
@@ -264,10 +239,7 @@ private fun handleSubmenuKey(
 }
 
 /** The item's icon, or for a choice its check mark (an empty slot of the same size when it is not chosen). */
-private fun leadingIconOf(
-    item: NotekeaMenuItem,
-    color: Color
-): (@Composable () -> Unit)? {
+private fun leadingIconOf(item: NotekeaMenuItem, color: Color): (@Composable () -> Unit)? {
     val icon = if (item.isChecked != null) {
         NotekeaIcons.Checked.takeIf { item.isChecked }
     } else {
@@ -310,10 +282,7 @@ private fun NotekeaMenuRowPreview() {
     NotekeaPreviewThemes {
         Column(modifier = Modifier.width(intrinsicSize = IntrinsicSize.Max)) {
             NotekeaMenuRow(
-                item = NotekeaMenuItem(
-                    label = PREVIEW_ROW,
-                    onClick = {}
-                ),
+                item = NotekeaMenuItem(label = PREVIEW_ROW, onClick = {}),
                 onChosen = {},
                 submenu = SubmenuControl.NONE
             )

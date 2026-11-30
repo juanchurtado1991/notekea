@@ -11,10 +11,7 @@ class ScrollMemory {
 
     fun of(path: RelativePath): Place = places[path] ?: Place()
 
-    fun keep(
-        path: RelativePath,
-        place: Place
-    ) {
+    fun keep(path: RelativePath, place: Place) {
         places[path] = place
     }
 

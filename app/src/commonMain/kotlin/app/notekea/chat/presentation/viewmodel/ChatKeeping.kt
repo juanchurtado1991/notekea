@@ -32,31 +32,16 @@ internal class ChatKeeping(
     /** The chat of an earlier session as entries, numbered by [nextId]; its next question compacts it first. */
     suspend fun load(nextId: () -> Long): List<ChatEntry> {
         val kept = historyStore.load(vaultPath = vaultPath)
-
-        val entries = kept.turns.map {
-            ChatEntry.of(
-                turn = it,
-                id = nextId()
-            )
-        }
-
+        val entries = kept.turns.map { ChatEntry.of(turn = it, id = nextId()) }
         summary = kept.summary
         compactedThrough = entries.getOrNull(index = kept.compacted - 1)?.id ?: NONE
         if (entries.isNotEmpty()) lastAsked = Instant.DISTANT_PAST
-
         return entries
     }
 
     /** What the question asked as entry [id] is given of the chat before it. */
     fun historyBefore(id: Long): List<ChatExchange> {
-        val before = host
-            .state
-            .value
-            .entries
-            .filter {
-                it.id < id
-            }
-
+        val before = host.state.value.entries.filter { it.id < id }
         return memory.historyOf(conversation = conversationOf(entries = before))
     }
 
@@ -64,10 +49,8 @@ internal class ChatKeeping(
     fun remember(isAsked: Boolean = false) {
         val usage = usage()
         host.reduce { it.copy(contextUsage = usage) }
-
         val isDue = (isAsked || usage >= 1f) && compaction?.isActive != true
         if (!isDue) return
-
         compaction = host.launch { compacted() }
     }
 
@@ -94,12 +77,7 @@ internal class ChatKeeping(
         val conversation =
             conversationOf(entries = host.state.value.entries).last(count = MAX_TURNS)
 
-        host.launch {
-            historyStore.save(
-                vaultPath = vaultPath,
-                conversation = conversation
-            )
-        }
+        host.launch { historyStore.save(vaultPath = vaultPath, conversation = conversation) }
     }
 
     /** Nothing kept: the memory and the vault's history emptied. */
@@ -121,9 +99,7 @@ internal class ChatKeeping(
         return Conversation(
             turns = kept.map { it.toTurn() },
             summary = summary,
-            compacted = kept.count {
-                it.id <= compactedThrough
-            }
+            compacted = kept.count { it.id <= compactedThrough }
         )
     }
 
@@ -133,24 +109,13 @@ internal class ChatKeeping(
         host.reduce { it.copy(isCompacting = true) }
 
         try {
-            val kept = host
-                .state
-                .value
-                .entries
-                .filter { it.isKept }
-
+            val kept = host.state.value.entries.filter { it.isKept }
             val after = memory.compact(conversation = conversationOf(entries = kept))
             summary = after.summary
             compactedThrough = kept.getOrNull(index = after.compacted - 1)?.id ?: NONE
         } finally {
             val usage = usage()
-
-            host.reduce {
-                it.copy(
-                    isCompacting = false,
-                    contextUsage = usage
-                )
-            }
+            host.reduce { it.copy(isCompacting = false, contextUsage = usage) }
         }
     }
 

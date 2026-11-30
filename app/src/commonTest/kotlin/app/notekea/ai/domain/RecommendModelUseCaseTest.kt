@@ -12,10 +12,7 @@ class RecommendModelUseCaseTest {
         val sizes = listOf(8, 16, 32, 64).map {
             recommend(
                 catalog = ModelCatalogs.catalog,
-                hardware = Hardware(
-                    memoryGb = it,
-                    videoMemoryGb = null
-                )
+                hardware = Hardware(memoryGb = it, videoMemoryGb = null)
             ).size
         }
 
@@ -27,21 +24,12 @@ class RecommendModelUseCaseTest {
 
     @Test
     fun `a GPU that holds a larger model moves the choice up, if the memory carries the rest`() {
-        val sixteenWithGpu = Hardware(
-            memoryGb = 16,
-            videoMemoryGb = 8
-        )
+        val sixteenWithGpu = Hardware(memoryGb = 16, videoMemoryGb = 8)
 
-        val eightWithGpu = Hardware(
-            memoryGb = 8,
-            videoMemoryGb = 12
-        )
+        val eightWithGpu = Hardware(memoryGb = 8, videoMemoryGb = 12)
 
         val sizes = listOf(sixteenWithGpu, eightWithGpu).map {
-            recommend(
-                catalog = ModelCatalogs.catalog,
-                hardware = it
-            ).size
+            recommend(catalog = ModelCatalogs.catalog, hardware = it).size
         }
 
         assertEquals(
@@ -54,37 +42,19 @@ class RecommendModelUseCaseTest {
     fun `a computer below every minimum still gets the smallest model`() {
         val size = recommend(
             catalog = ModelCatalogs.catalog,
-            hardware = Hardware(
-                memoryGb = 4,
-                videoMemoryGb = null
-            )
+            hardware = Hardware(memoryGb = 4, videoMemoryGb = null)
         ).size
 
-        assertEquals(
-            expected = ModelSize.SMALL,
-            actual = size
-        )
+        assertEquals(expected = ModelSize.SMALL, actual = size)
     }
 
     @Test
     fun `a model fits on the CPU or on the GPU, never on a GPU without the memory for the rest`() {
         val fits = listOf(
-            Hardware(
-                memoryGb = 32,
-                videoMemoryGb = null
-            ),
-            Hardware(
-                memoryGb = 16,
-                videoMemoryGb = 8
-            ),
-            Hardware(
-                memoryGb = 8,
-                videoMemoryGb = 24
-            ),
-            Hardware(
-                memoryGb = 24,
-                videoMemoryGb = 6
-            )
+            Hardware(memoryGb = 32, videoMemoryGb = null),
+            Hardware(memoryGb = 16, videoMemoryGb = 8),
+            Hardware(memoryGb = 8, videoMemoryGb = 24),
+            Hardware(memoryGb = 24, videoMemoryGb = 6)
         ).map { ModelCatalogs.large.fits(hardware = it) }
 
         assertEquals(

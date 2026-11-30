@@ -29,10 +29,7 @@ class SettingsBookmarkStoreTest {
                 ).map(::RelativePath)
             )
 
-            store.write(
-                vaultPath = NOTES,
-                bookmarks = notes
-            )
+            store.write(vaultPath = NOTES, bookmarks = notes)
 
             store.write(
                 vaultPath = WORK,
@@ -60,15 +57,9 @@ class SettingsBookmarkStoreTest {
             bookmarks = Bookmarks(paths = listOf(RelativePath(value = "Welcome.md")))
         )
 
-        store.write(
-            vaultPath = NOTES,
-            bookmarks = Bookmarks()
-        )
+        store.write(vaultPath = NOTES, bookmarks = Bookmarks())
 
-        assertEquals(
-            expected = emptySet(),
-            actual = settings.keys
-        )
+        assertEquals(expected = emptySet(), actual = settings.keys)
     }
 
     companion object {

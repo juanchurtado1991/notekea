@@ -46,20 +46,12 @@ class DirectoryWatcherFileWatcherTest {
         vault.resolve(IDEAS).createDirectories()
 
         awaitChange(changes = changes) {
-            it == VaultChange.Created(
-                path = RelativePath(value = IDEAS),
-                isFolder = true
-            )
+            it == VaultChange.Created(path = RelativePath(value = IDEAS), isFolder = true)
         }
 
         vault.resolve(NEW_NOTE).writeText(text = CONTENT)
 
-        awaitChange(changes = changes) {
-            isCreatedOrModified(
-                change = it,
-                path = NEW_NOTE
-            )
-        }
+        awaitChange(changes = changes) { isCreatedOrModified(change = it, path = NEW_NOTE) }
 
         vault.resolve(NEW_NOTE).writeText(text = CONTENT + CONTENT)
 
@@ -85,10 +77,7 @@ class DirectoryWatcherFileWatcherTest {
         val beforeSentinel = mutableListOf<VaultChange>()
 
         awaitChange(changes = changes) { change ->
-            isCreatedOrModified(
-                change = change,
-                path = SENTINEL
-            ).also {
+            isCreatedOrModified(change = change, path = SENTINEL).also {
                 if (!it) beforeSentinel += change
             }
         }
@@ -96,12 +85,7 @@ class DirectoryWatcherFileWatcherTest {
         assertEquals(
             expected = setOf(RelativePath(value = "image.png")),
             actual = beforeSentinel
-                .filterNot {
-                    isCreatedOrModified(
-                        change = it,
-                        path = PROBE
-                    )
-                }
+                .filterNot { isCreatedOrModified(change = it, path = PROBE) }
                 .mapNotNull {
                     (it as? VaultChange.Created)?.path ?: (it as? VaultChange.Modified)?.path
                 }
@@ -114,9 +98,7 @@ class DirectoryWatcherFileWatcherTest {
         vault.moveTo(target = vault.resolveSibling(vault.fileName.toString() + MOVED_SUFFIX))
 
         try {
-            awaitChange(changes = changes) {
-                it == VaultChange.Overflow
-            }
+            awaitChange(changes = changes) { it == VaultChange.Overflow }
         } finally {
             vault.resolveSibling(vault.fileName.toString() + MOVED_SUFFIX).moveTo(target = vault)
         }
@@ -158,10 +140,7 @@ class DirectoryWatcherFileWatcherTest {
         }
     }
 
-    private fun isCreatedOrModified(
-        change: VaultChange,
-        path: String
-    ): Boolean =
+    private fun isCreatedOrModified(change: VaultChange, path: String): Boolean =
         change == VaultChange.Created(path = RelativePath(value = path), isFolder = false) ||
             change == VaultChange.Modified(path = RelativePath(value = path))
 
@@ -175,12 +154,7 @@ class DirectoryWatcherFileWatcherTest {
 
             val probe = startProbe()
 
-            awaitChange(changes = changes) {
-                isCreatedOrModified(
-                    change = it,
-                    path = PROBE
-                )
-            }
+            awaitChange(changes = changes) { isCreatedOrModified(change = it, path = PROBE) }
 
             probe.cancel()
             block(changes)

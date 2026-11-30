@@ -13,7 +13,6 @@ data class VaultQuery(
     val properties: List<String>
         get() {
             val tested = filters.map { it.property }.filter { it.isNotEmpty() }
-
             return (tested + listOfNotNull(sort?.property) + columns.orEmpty()).distinct()
         }
 

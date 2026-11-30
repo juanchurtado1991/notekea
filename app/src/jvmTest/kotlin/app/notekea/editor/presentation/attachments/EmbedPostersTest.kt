@@ -57,17 +57,11 @@ class EmbedPostersTest {
             val note = RelativePath(value = "Menu.md")
             val text = "![[menu.pdf]]\n![[trip.mp4]]\n![[bag.zip]]\n"
 
-            val before = attachments.viewsOf(
-                note = note,
-                text = text
-            )
+            val before = attachments.viewsOf(note = note, text = text)
 
             val made = attachments.makePosters(views = before)
 
-            val after = attachments.viewsOf(
-                note = note,
-                text = text
-            )
+            val after = attachments.viewsOf(note = note, text = text)
 
             val again = attachments.makePosters(views = after)
 
@@ -80,13 +74,9 @@ class EmbedPostersTest {
                     listOf("menu.pdf", "trip.mp4")
                 ),
                 actual = listOf(
-                    before.map {
-                        it.image != null
-                    },
+                    before.map { it.image != null },
                     made,
-                    after.map {
-                        it.image != null
-                    },
+                    after.map { it.image != null },
                     again,
                     asked
                 )

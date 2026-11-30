@@ -12,11 +12,7 @@ internal class ChatAnswering(
     private val replies: ChatReplies,
     private val host: ChatHost
 ) {
-    suspend fun answer(
-        id: Long,
-        question: String,
-        scope: ChatScope
-    ) {
+    suspend fun answer(id: Long, question: String, scope: ChatScope) {
         val history = keeping.historyBefore(id = id)
 
         val reply = agent.takeOver(
@@ -29,12 +25,7 @@ internal class ChatAnswering(
         ) ?: return
 
         replies
-            .stepsFor(
-                reply = reply,
-                message = question,
-                history = history,
-                notes = host.notes
-            )
+            .stepsFor(reply = reply, message = question, history = history, notes = host.notes)
             .collect { step -> host.follow(id, step) }
     }
 }

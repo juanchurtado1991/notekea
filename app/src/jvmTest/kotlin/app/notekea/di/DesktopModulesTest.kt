@@ -68,12 +68,7 @@ class DesktopModulesTest {
         val koin = koinApplication.koin
         val first = koin.get<PlatformConventions>()
         val second = koin.get<PlatformConventions>()
-
-        assertSame(
-            expected = first,
-            actual = second
-        )
-
+        assertSame(expected = first, actual = second)
         assertTrue(actual = first.appDataDirectory.isNotBlank())
     }
 
@@ -96,7 +91,6 @@ class DesktopModulesTest {
     @Test
     fun `the chat resolves with the web sources it looks further in and the page clipper`() {
         val koin = koinApplication.koin
-
         assertNotNull(actual = koin.get<SourceSites>())
         assertNotNull(actual = koin.get<WebPageClipper>())
         assertNotNull(actual = koin.get<ChatViewModel> { parametersOf(VAULT_PATH) })

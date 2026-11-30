@@ -12,10 +12,7 @@ import org.koin.dsl.module
 /** The graph tab: its data from the vault's links and one view model per vault. */
 val graphModule = module {
     single<GraphPreferencesStore> {
-        SettingsGraphPreferencesStore(
-            settings = get(),
-            dispatchers = get()
-        )
+        SettingsGraphPreferencesStore(settings = get(), dispatchers = get())
     }
 
     factoryOf(::BuildNoteGraphUseCase)

@@ -20,10 +20,7 @@ private const val PREVIEW_WIDTH_DP = 520
  * loads. The tool rail brings a hidden sidebar back, so nothing here covers the tabs.
  */
 @Composable
-internal fun NoteDetailsPanel(
-    state: VaultTreeState,
-    content: @Composable () -> Unit
-) {
+internal fun NoteDetailsPanel(state: VaultTreeState, content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize()) {
         if (!state.isLoading) content()
     }

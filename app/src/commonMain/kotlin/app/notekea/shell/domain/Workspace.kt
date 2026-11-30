@@ -24,9 +24,7 @@ data class Workspace(
             it
                 .tabs
                 .indexOf(element = path)
-                .takeIf { tab ->
-                    tab >= 0
-                }
+                .takeIf { tab -> tab >= 0 }
                 ?.let { tab ->
                     pane to tab
                 }
@@ -40,50 +38,30 @@ data class Workspace(
      * tab opened [inBackground] (a link clicked with `Mod`, or the middle button) is added without leaving the current
      * one.
      */
-    fun open(
-        path: RelativePath,
-        inBackground: Boolean = false
-    ): Workspace {
+    fun open(path: RelativePath, inBackground: Boolean = false): Workspace {
         find(path = path)?.let { (pane, tab) ->
             return if (inBackground) {
                 this
             } else {
-                select(
-                    pane = pane,
-                    tab = tab
-                )
+                select(pane = pane, tab = tab)
             }
         }
 
         val pane = panes[activePane]
         val index = pane.active + 1
 
-        val tabs = pane
-            .tabs
-            .toMutableList()
-            .apply {
-                add(
-                    index = index,
-                    element = path
-                )
-            }
+        val tabs = pane.tabs.toMutableList().apply { add(index = index, element = path) }
 
         val isActiveKept = inBackground && pane.active != EditorPane.NONE
         val active = if (isActiveKept) pane.active else index
 
         return withPane(
             index = activePane,
-            pane = EditorPane(
-                tabs = tabs,
-                active = active
-            )
+            pane = EditorPane(tabs = tabs, active = active)
         )
     }
 
-    fun select(
-        pane: Int,
-        tab: Int
-    ): Workspace {
+    fun select(pane: Int, tab: Int): Workspace {
         val target = panes.getOrNull(index = pane) ?: return this
         if (tab !in target.tabs.indices) return this
 
@@ -108,24 +86,15 @@ data class Workspace(
     fun jump(number: Int): Workspace {
         val pane = panes[activePane]
         val tab = if (number >= LAST_TAB_NUMBER) pane.tabs.lastIndex else number - 1
-
-        return select(
-            pane = activePane,
-            tab = tab
-        )
+        return select(pane = activePane, tab = tab)
     }
 
     /** Closes a tab; the one to its right becomes active (or the one to its left, at the end), as in browsers. */
-    fun close(
-        pane: Int,
-        tab: Int
-    ): Workspace {
+    fun close(pane: Int, tab: Int): Workspace {
         val target = panes.getOrNull(index = pane) ?: return this
         if (tab !in target.tabs.indices) return this
 
-        val tabs = target.tabs.filterIndexed { index, _ ->
-            index != tab
-        }
+        val tabs = target.tabs.filterIndexed { index, _ -> index != tab }
 
         val active = when {
             tabs.isEmpty() -> EditorPane.NONE
@@ -136,18 +105,12 @@ data class Workspace(
 
         return withPane(
             index = pane,
-            pane = EditorPane(
-                tabs = tabs,
-                active = active
-            )
+            pane = EditorPane(tabs = tabs, active = active)
         ).withoutEmptyPanes()
     }
 
     /** Closes every tab of [pane] but [tab]. */
-    fun closeOthers(
-        pane: Int,
-        tab: Int
-    ): Workspace {
+    fun closeOthers(pane: Int, tab: Int): Workspace {
         val path = panes
             .getOrNull(index = pane)
             ?.tabs
@@ -155,10 +118,7 @@ data class Workspace(
 
         return withPane(
             index = pane,
-            pane = EditorPane(
-                tabs = listOf(path),
-                active = 0
-            )
+            pane = EditorPane(tabs = listOf(path), active = 0)
         ).copy(activePane = pane)
     }
 
@@ -169,10 +129,7 @@ data class Workspace(
      */
     fun openBeside(path: RelativePath): Workspace {
         find(path = path)?.let { (pane, tab) ->
-            return select(
-                pane = pane,
-                tab = tab
-            )
+            return select(pane = pane, tab = tab)
         }
 
         val other = if (isSplit) MAX_PANES - 1 - activePane else 1
@@ -180,22 +137,11 @@ data class Workspace(
         val target = split.panes[other]
         val index = target.active + 1
 
-        val tabs = target
-            .tabs
-            .toMutableList()
-            .apply {
-                add(
-                    index = index,
-                    element = path
-                )
-            }
+        val tabs = target.tabs.toMutableList().apply { add(index = index, element = path) }
 
         return split.withPane(
             index = other,
-            pane = EditorPane(
-                tabs = tabs,
-                active = index
-            )
+            pane = EditorPane(tabs = tabs, active = index)
         ).copy(activePane = other)
     }
 
@@ -206,32 +152,21 @@ data class Workspace(
     fun splitRight(): Workspace {
         val path = activePath ?: return this
         if (isSplit) return this
-
-        return move(
-            path = path,
-            toPane = 1,
-            toIndex = 0
-        )
+        return move(path = path, toPane = 1, toIndex = 0)
     }
 
     /**
      * Moves the tab of [path] to [toPane] at [toIndex] (a tab dragged within its pane or to the other one, or Split
      * right, which may create the second pane), where it becomes active.
      */
-    fun move(
-        path: RelativePath,
-        toPane: Int,
-        toIndex: Int
-    ): Workspace {
+    fun move(path: RelativePath, toPane: Int, toIndex: Int): Workspace {
         val (fromPane, fromTab) = find(path = path) ?: return this
         if (toPane >= MAX_PANES) return this
 
         val withoutTab = withPane(
             index = fromPane,
             pane = panes[fromPane].let { pane ->
-                val tabs = pane.tabs.filterIndexed { index, _ ->
-                    index != fromTab
-                }
+                val tabs = pane.tabs.filterIndexed { index, _ -> index != fromTab }
 
                 val active = if (pane.active > fromTab) pane.active - 1 else pane.active
 
@@ -250,31 +185,14 @@ data class Workspace(
 
         val target = panesBefore[toPane]
 
-        val index = toIndex.coerceIn(
-            minimumValue = 0,
-            maximumValue = target.tabs.size
-        )
+        val index = toIndex.coerceIn(minimumValue = 0, maximumValue = target.tabs.size)
 
-        val tabs = target
-            .tabs
-            .toMutableList()
-            .apply {
-                add(
-                    index = index,
-                    element = path
-                )
-            }
+        val tabs = target.tabs.toMutableList().apply { add(index = index, element = path) }
 
-        val moved = Workspace(
-            panes = panesBefore,
-            activePane = activePane
-        )
+        val moved = Workspace(panes = panesBefore, activePane = activePane)
             .withPane(
                 index = toPane,
-                pane = EditorPane(
-                    tabs = tabs,
-                    active = index
-                )
+                pane = EditorPane(tabs = tabs, active = index)
             )
             .copy(activePane = toPane)
 
@@ -285,18 +203,12 @@ data class Workspace(
     fun focus(pane: Int): Workspace = if (pane in panes.indices) copy(activePane = pane) else this
 
     /** Follows a rename or a move: the tabs of [from], or of anything inside it when it is a folder, now show [to]. */
-    fun renamed(
-        from: RelativePath,
-        to: RelativePath
-    ): Workspace = copy(
+    fun renamed(from: RelativePath, to: RelativePath): Workspace = copy(
         panes = panes.map { pane ->
             pane.copy(
                 tabs = pane.tabs.map {
                     if (it.isWithin(folder = from)) {
-                        it.rebased(
-                            from = from,
-                            to = to
-                        )
+                        it.rebased(from = from, to = to)
                     } else {
                         it
                     }
@@ -317,32 +229,21 @@ data class Workspace(
         var workspace = this
 
         while (true) {
-            val (pane, tab) = workspace
-                .panes
-                .withIndex()
-                .firstNotNullOfOrNull { (pane, it) ->
-                    it
-                        .tabs
-                        .indexOfFirst(predicate)
-                        .takeIf { tab ->
-                            tab >= 0
-                        }
-                        ?.let { tab ->
-                            pane to tab
-                        }
-                } ?: return workspace
+            val (pane, tab) = workspace.panes.withIndex().firstNotNullOfOrNull { (pane, it) ->
+                it
+                    .tabs
+                    .indexOfFirst(predicate)
+                    .takeIf { tab -> tab >= 0 }
+                    ?.let { tab ->
+                        pane to tab
+                    }
+            } ?: return workspace
 
-            workspace = workspace.close(
-                pane = pane,
-                tab = tab
-            )
+            workspace = workspace.close(pane = pane, tab = tab)
         }
     }
 
-    private fun withPane(
-        index: Int,
-        pane: EditorPane
-    ): Workspace = copy(
+    private fun withPane(index: Int, pane: EditorPane): Workspace = copy(
         panes = panes.mapIndexed { i, it ->
             if (i == index) pane else it
         }
@@ -355,19 +256,10 @@ data class Workspace(
 
         val kept = panes
             .withIndex()
-            .filter {
-                it
-                    .value
-                    .tabs
-                    .isNotEmpty()
-            }
+            .filter { it.value.tabs.isNotEmpty() }
             .ifEmpty { listOf(panes.withIndex().first()) }
 
-        val active = kept.indexOfFirst {
-            it.index == activePane
-        }.takeIf {
-            it >= 0
-        } ?: 0
+        val active = kept.indexOfFirst { it.index == activePane }.takeIf { it >= 0 } ?: 0
 
         return Workspace(
             panes = kept.map { it.value },

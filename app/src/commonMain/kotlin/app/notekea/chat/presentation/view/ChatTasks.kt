@@ -78,19 +78,13 @@ internal fun ChatTasks(
         }
 
         if (isGoing) {
-            TaskLine(
-                text = textOf(step = entry.step),
-                isDone = false
-            )
+            TaskLine(text = textOf(step = entry.step), isDone = false)
         }
     }
 }
 
 @Composable
-private fun TaskLine(
-    text: String,
-    isDone: Boolean = true
-) {
+private fun TaskLine(text: String, isDone: Boolean = true) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
@@ -154,14 +148,8 @@ private fun ChatTasksPreview() {
                 step = ChatStep.WORKING,
                 passed = listOf(ChatStep.PLANNING),
                 moves = listOf(
-                    AgentMoveLine(
-                        move = SearchTool.NAME,
-                        target = "sleep"
-                    ),
-                    AgentMoveLine(
-                        move = ReadTool.NAME,
-                        target = "Atomic Habits"
-                    )
+                    AgentMoveLine(move = SearchTool.NAME, target = "sleep"),
+                    AgentMoveLine(move = ReadTool.NAME, target = "Atomic Habits")
                 )
             )
         )

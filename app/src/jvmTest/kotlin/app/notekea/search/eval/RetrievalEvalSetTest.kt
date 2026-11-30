@@ -23,25 +23,14 @@ class RetrievalEvalSetTest {
     @Test
     fun `every question is different, and every expected note exists`() {
         val missing = questions.flatMap { question ->
-            question.notes.filterNot {
-                noteOf(
-                    question = question,
-                    path = it
-                ).isFile
-            }
+            question.notes.filterNot { noteOf(question = question, path = it).isFile }
         }
 
-        assertEquals(
-            expected = emptyList(),
-            actual = missing
-        )
+        assertEquals(expected = emptyList(), actual = missing)
 
         assertEquals(
             expected = questions.size,
-            actual = questions
-                .map { it.question }
-                .distinct()
-                .size
+            actual = questions.map { it.question }.distinct().size
         )
     }
 
@@ -51,21 +40,12 @@ class RetrievalEvalSetTest {
             val heading = question.heading
 
             heading != null && question.notes.none { path ->
-                val text = noteOf(
-                    question = question,
-                    path = path
-                ).readText()
-
-                OutlineFinder().headings(text = text).any {
-                    it.text == heading
-                }
+                val text = noteOf(question = question, path = path).readText()
+                OutlineFinder().headings(text = text).any { it.text == heading }
             }
         }
 
-        assertEquals(
-            expected = emptyList(),
-            actual = missing
-        )
+        assertEquals(expected = emptyList(), actual = missing)
     }
 
     private fun noteOf(

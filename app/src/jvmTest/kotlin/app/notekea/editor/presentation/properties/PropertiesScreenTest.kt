@@ -48,10 +48,7 @@ class PropertiesScreenTest {
                     click(scene, it)
                 }
 
-                type(
-                    scene = scene,
-                    text = TYPED
-                )
+                type(scene = scene, text = TYPED)
 
                 scene.sendKeyEvent(event = keyDown(key = Key.Enter))
                 clock.settle(scene = scene)
@@ -104,17 +101,9 @@ class PropertiesScreenTest {
 
         assertEquals(
             expected = listOf(
-                CalendarDate(
-                    year = 2026,
-                    month = 10,
-                    day = 14
-                ),
+                CalendarDate(year = 2026, month = 10, day = 14),
                 COOKED_TODAY,
-                CalendarDate(
-                    year = 2026,
-                    month = 11,
-                    day = 2
-                )
+                CalendarDate(year = 2026, month = 11, day = 2)
             ).map {
                 PropertyIntent.OnValueChange(
                     key = "cooked",
@@ -136,26 +125,11 @@ class PropertiesScreenTest {
         )
 
         UiThread.run {
-            scene(
-                intents = intents,
-                state = state
-            ).use { scene ->
+            scene(intents = intents, state = state).use { scene ->
                 clock.settle(scene = scene)
-
-                click(
-                    scene = scene,
-                    position = BROKEN_SOURCE_END
-                )
-
-                type(
-                    scene = scene,
-                    text = TYPED
-                )
-
-                click(
-                    scene = scene,
-                    position = BODY_TEXT
-                )
+                click(scene = scene, position = BROKEN_SOURCE_END)
+                type(scene = scene, text = TYPED)
+                click(scene = scene, position = BODY_TEXT)
             }
         }
 
@@ -181,11 +155,7 @@ class PropertiesScreenTest {
             properties = FrontmatterReader().read(header = HEADER_TEXT),
             today = COOKED_TODAY
         )
-    ) = ImageComposeScene(
-        width = WIDTH,
-        height = HEIGHT,
-        density = Density(density = 1f)
-    ) {
+    ) = ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
         NotekeaTheme(darkTheme = false) {
             EditorContent(
                 state = state,
@@ -196,33 +166,15 @@ class PropertiesScreenTest {
         }
     }
 
-    private fun click(
-        scene: ImageComposeScene,
-        position: Offset
-    ) {
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Move,
-            position = position
-        )
-
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Press,
-            position = position
-        )
-
-        scene.sendPointerEvent(
-            eventType = PointerEventType.Release,
-            position = position
-        )
-
+    private fun click(scene: ImageComposeScene, position: Offset) {
+        scene.sendPointerEvent(eventType = PointerEventType.Move, position = position)
+        scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
+        scene.sendPointerEvent(eventType = PointerEventType.Release, position = position)
         clock.settle(scene = scene)
     }
 
     @OptIn(InternalComposeUiApi::class)
-    private fun type(
-        scene: ImageComposeScene,
-        text: String
-    ) {
+    private fun type(scene: ImageComposeScene, text: String) {
         text.forEach { char ->
             val typed =
                 AwtKeyEvent(JPanel(), AwtKeyEvent.KEY_TYPED, 0L, 0, AwtKeyEvent.VK_UNDEFINED, char)
@@ -241,10 +193,7 @@ class PropertiesScreenTest {
     }
 
     @OptIn(InternalComposeUiApi::class)
-    private fun keyDown(key: Key): KeyEvent = KeyEvent(
-        key = key,
-        type = KeyEventType.KeyDown
-    )
+    private fun keyDown(key: Key): KeyEvent = KeyEvent(key = key, type = KeyEventType.KeyDown)
 
     companion object {
         private const val BODY = "# Arepas\n\nMix the flour.\n"
@@ -256,62 +205,19 @@ class PropertiesScreenTest {
         private const val NOTE = "Recipes/Arepas.md"
         private const val TYPED = "!"
         private const val WIDTH = 900
-        private val BODY_TEXT = Offset(
-            x = 200f,
-            y = 362f
-        )
-        private val BROKEN_SOURCE_END = Offset(
-            x = 600f,
-            y = 206f
-        )
-        private val CALENDAR = Offset(
-            x = 406f,
-            y = 264f
-        )
-        private val COOKED_TODAY = CalendarDate(
-            year = 2026,
-            month = 10,
-            day = 27
-        )
-        private val NEXT_MONTH = Offset(
-            x = 482f,
-            y = 25f
-        )
-        private val NOVEMBER_2 = Offset(
-            x = 287f,
-            y = 131f
-        )
-        private val OCTOBER_14 = Offset(
-            x = 351f,
-            y = 167f
-        )
-        private val TODAY = Offset(
-            x = 304f,
-            y = 292f
-        )
-        private val FAVORITE_BOX = Offset(
-            x = 268f,
-            y = 232f
-        )
-        private val HEADER = Offset(
-            x = 150f,
-            y = 105f
-        )
-        private val RECIPE_REMOVE = Offset(
-            x = 328f,
-            y = 136f
-        )
-        private val SOURCE_TOGGLE = Offset(
-            x = 780f,
-            y = 105f
-        )
-        private val STATUS_FIELD_END = Offset(
-            x = 600f,
-            y = 168f
-        )
-        private val STATUS_REMOVE = Offset(
-            x = 776f,
-            y = 168f
-        )
+        private val BODY_TEXT = Offset(x = 200f, y = 362f)
+        private val BROKEN_SOURCE_END = Offset(x = 600f, y = 206f)
+        private val CALENDAR = Offset(x = 406f, y = 264f)
+        private val COOKED_TODAY = CalendarDate(year = 2026, month = 10, day = 27)
+        private val NEXT_MONTH = Offset(x = 482f, y = 25f)
+        private val NOVEMBER_2 = Offset(x = 287f, y = 131f)
+        private val OCTOBER_14 = Offset(x = 351f, y = 167f)
+        private val TODAY = Offset(x = 304f, y = 292f)
+        private val FAVORITE_BOX = Offset(x = 268f, y = 232f)
+        private val HEADER = Offset(x = 150f, y = 105f)
+        private val RECIPE_REMOVE = Offset(x = 328f, y = 136f)
+        private val SOURCE_TOGGLE = Offset(x = 780f, y = 105f)
+        private val STATUS_FIELD_END = Offset(x = 600f, y = 168f)
+        private val STATUS_REMOVE = Offset(x = 776f, y = 168f)
     }
 }

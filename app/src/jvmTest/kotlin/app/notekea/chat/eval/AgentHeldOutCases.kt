@@ -267,10 +267,7 @@ internal object AgentHeldOutCases {
             task = "what goes in bed 2 of the garden plan?",
             words = listOf("peppers", "basil")
         ),
-        AgentEvalCases.says(
-            task = "Who set up the release builds?",
-            words = listOf("Luis")
-        ),
+        AgentEvalCases.says(task = "Who set up the release builds?", words = listOf("Luis")),
         AgentEvalCases.says(
             task = "which week number is the weekly menu for?",
             words = listOf("44")

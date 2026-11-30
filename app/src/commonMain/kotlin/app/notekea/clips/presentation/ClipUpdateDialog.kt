@@ -41,10 +41,7 @@ private const val DIALOG_WIDTH_DP = 520
  * what it did, how many notes it updated, added and left as they were; Cancel stops it, what is written stays.
  */
 @Composable
-fun ClipUpdateDialog(
-    state: ClipState,
-    onIntent: (ClipIntent) -> Unit
-) {
+fun ClipUpdateDialog(state: ClipState, onIntent: (ClipIntent) -> Unit) {
     if (!state.isUpdateShown) return
     val dismiss = { onIntent(ClipIntent.OnUpdateDismiss) }
     val done = state.update as? UpdateStep.Done
@@ -69,12 +66,7 @@ fun ClipUpdateDialog(
             val isOver = done != null || state.hasUpdateFailed
             val close = if (isOver) Res.string.clip_update_close else Res.string.clip_cancel
             val style = if (isOver) NotekeaButtonStyle.PRIMARY else NotekeaButtonStyle.TEXT
-
-            NotekeaButton(
-                text = stringResource(resource = close),
-                onClick = dismiss,
-                style = style
-            )
+            NotekeaButton(text = stringResource(resource = close), onClick = dismiss, style = style)
         }
     }
 }
@@ -135,10 +127,7 @@ private fun Summary(done: UpdateStep.Done) {
         )
     }
 
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium
-    )
+    Text(text = text, style = MaterialTheme.typography.bodyMedium)
 
     if (done.failed > 0) {
         Text(

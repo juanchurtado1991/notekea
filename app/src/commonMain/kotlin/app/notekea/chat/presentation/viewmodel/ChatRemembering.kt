@@ -22,15 +22,9 @@ internal class ChatRemembering(
 ) {
     fun on(intent: ChatIntent.MemoryIntent) {
         when (intent) {
-            is ChatIntent.OnRemember -> write(
-                kind = ActionKind.REMEMBER,
-                line = intent.line
-            )
+            is ChatIntent.OnRemember -> write(kind = ActionKind.REMEMBER, line = intent.line)
 
-            is ChatIntent.OnMemoryForget -> write(
-                kind = ActionKind.FORGET,
-                line = intent.line
-            )
+            is ChatIntent.OnMemoryForget -> write(kind = ActionKind.FORGET, line = intent.line)
 
             is ChatIntent.OnSourceTrust -> write(
                 kind = ActionKind.REMEMBER,
@@ -58,22 +52,12 @@ internal class ChatRemembering(
         )
 
         host.launch {
-            actionRunner.run(
-                vaultPath = vaultPath,
-                steps = listOf(step),
-                notes = host.notes
-            )
+            actionRunner.run(vaultPath = vaultPath, steps = listOf(step), notes = host.notes)
         }
     }
 
     private fun read(id: Long) {
-        val entry = host
-            .state
-            .value
-            .entries
-            .firstOrNull {
-                it.id == id
-            } ?: return
+        val entry = host.state.value.entries.firstOrNull { it.id == id } ?: return
 
         val picked = entry.foundSources.filter {
             it.result.url in entry.pickedSources
@@ -86,7 +70,6 @@ internal class ChatRemembering(
 
     private fun ChatEntry.toggled(url: String): ChatEntry {
         val isPicked = url in pickedSources
-
         return copy(pickedSources = if (isPicked) pickedSources - url else pickedSources + url)
     }
 }

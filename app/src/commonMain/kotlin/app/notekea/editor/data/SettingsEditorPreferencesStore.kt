@@ -25,33 +25,21 @@ class SettingsEditorPreferencesStore(
                 key = SIDE_PANEL_WIDTH_KEY,
                 defaultValue = SidePanelPreferences.DEFAULT_WIDTH_DP
             ),
-            isVisible = settings.getBoolean(
-                key = SIDE_PANEL_VISIBLE_KEY,
-                defaultValue = true
-            ),
+            isVisible = settings.getBoolean(key = SIDE_PANEL_VISIBLE_KEY, defaultValue = true),
             mode = settings.getStringOrNull(key = SIDE_PANEL_MODE_KEY)
                 .let { name ->
-                    SidePanelMode.entries.firstOrNull {
-                        it.name == name
-                    }
+                    SidePanelMode.entries.firstOrNull { it.name == name }
                 } ?: SidePanelMode.INSPECTOR,
             foldedSections = settings
-                .getString(
-                    key = SIDE_PANEL_FOLDED_KEY,
-                    defaultValue = StringPatterns.EMPTY
-                )
+                .getString(key = SIDE_PANEL_FOLDED_KEY, defaultValue = StringPatterns.EMPTY)
                 .split(SECTION_SEPARATOR)
                 .mapNotNull { name ->
-                    SidePanelSection.entries.firstOrNull {
-                        it.name == name
-                    }
+                    SidePanelSection.entries.firstOrNull { it.name == name }
                 }
                 .toSet(),
             connections = settings.getStringOrNull(key = SIDE_PANEL_CONNECTIONS_KEY)
                 .let { name ->
-                    ConnectionsTab.entries.firstOrNull {
-                        it.name == name
-                    }
+                    ConnectionsTab.entries.firstOrNull { it.name == name }
                 } ?: ConnectionsTab.RELATED
         )
     }
@@ -59,25 +47,13 @@ class SettingsEditorPreferencesStore(
     override suspend fun setSidePanel(preferences: SidePanelPreferences) = withContext(
         context = dispatchers.io
     ) {
-        settings.putInt(
-            key = SIDE_PANEL_WIDTH_KEY,
-            value = preferences.widthDp
-        )
+        settings.putInt(key = SIDE_PANEL_WIDTH_KEY, value = preferences.widthDp)
 
-        settings.putBoolean(
-            key = SIDE_PANEL_VISIBLE_KEY,
-            value = preferences.isVisible
-        )
+        settings.putBoolean(key = SIDE_PANEL_VISIBLE_KEY, value = preferences.isVisible)
 
-        settings.putString(
-            key = SIDE_PANEL_MODE_KEY,
-            value = preferences.mode.name
-        )
+        settings.putString(key = SIDE_PANEL_MODE_KEY, value = preferences.mode.name)
 
-        settings.putString(
-            key = SIDE_PANEL_CONNECTIONS_KEY,
-            value = preferences.connections.name
-        )
+        settings.putString(key = SIDE_PANEL_CONNECTIONS_KEY, value = preferences.connections.name)
 
         settings.putString(
             key = SIDE_PANEL_FOLDED_KEY,
@@ -88,20 +64,12 @@ class SettingsEditorPreferencesStore(
     }
 
     override suspend fun isPropertiesExpanded(): Boolean = withContext(context = dispatchers.io) {
-        settings.getBoolean(
-            key = PROPERTIES_EXPANDED_KEY,
-            defaultValue = true
-        )
+        settings.getBoolean(key = PROPERTIES_EXPANDED_KEY, defaultValue = true)
     }
 
     override suspend fun setPropertiesExpanded(isExpanded: Boolean) = withContext(
         context = dispatchers.io
-    ) {
-        settings.putBoolean(
-            key = PROPERTIES_EXPANDED_KEY,
-            value = isExpanded
-        )
-    }
+    ) { settings.putBoolean(key = PROPERTIES_EXPANDED_KEY, value = isExpanded) }
 
     companion object {
         private const val PROPERTIES_EXPANDED_KEY = "editor.properties_expanded"

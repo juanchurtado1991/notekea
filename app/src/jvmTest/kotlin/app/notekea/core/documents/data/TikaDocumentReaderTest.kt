@@ -25,10 +25,7 @@ class TikaDocumentReaderTest {
     }
 
     private fun read(name: String) = runBlocking {
-        reader.read(
-            vaultPath = vault.path,
-            path = RelativePath(value = name)
-        )
+        reader.read(vaultPath = vault.path, path = RelativePath(value = name))
     }
 
     private fun text(name: String): DocumentText = (read(name = name) as Outcome.Success).value

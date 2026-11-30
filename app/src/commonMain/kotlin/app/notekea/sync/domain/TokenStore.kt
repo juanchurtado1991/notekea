@@ -4,10 +4,7 @@ package app.notekea.sync.domain
 interface TokenStore {
     suspend fun read(remoteUrl: String): String?
 
-    suspend fun save(
-        remoteUrl: String,
-        token: String
-    )
+    suspend fun save(remoteUrl: String, token: String)
 
     suspend fun delete(remoteUrl: String)
 }

@@ -32,22 +32,12 @@ internal fun SuiteBuilder.largeFileCases() {
         // The commit comes ten seconds after this edit: the note reaching the repository says it was made.
         Files.writeString(file(path = "$PLAYGROUND/Next.md"), "# Next\n\nWritten beside the film.\n")
 
-        expectInRemote(
-            remote = remote,
-            path = "Next.md"
-        ) {
-            it != null
-        }
+        expectInRemote(remote = remote, path = "Next.md") { it != null }
 
         expectText(text = "Files too large to sync")
         expectText(text = FILM)
 
-        expectInRemote(
-            remote = remote,
-            path = FILM
-        ) {
-            it == null
-        }
+        expectInRemote(remote = remote, path = FILM) { it == null }
 
         click(text = "OK")
         expectNoText(text = "Files too large to sync")

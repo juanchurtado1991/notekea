@@ -26,10 +26,7 @@ class SqliteStepMemoryTest {
 
             assertEquals(
                 expected = listOf(
-                    StepChunk(
-                        entry = 0,
-                        chunk = 1
-                    )
+                    StepChunk(entry = 0, chunk = 1)
                 ),
                 actual = memory.ranked(
                     space = "turn",
@@ -55,12 +52,7 @@ class SqliteStepMemoryTest {
                 chunks = listOf("compost", "Compost in a bin.")
             )
 
-            val asked = memory.ranked(
-                space = "a",
-                need = "compost",
-                entries = setOf(1),
-                most = 5
-            )
+            val asked = memory.ranked(space = "a", need = "compost", entries = setOf(1), most = 5)
 
             memory.forget(space = "a")
 
@@ -71,12 +63,7 @@ class SqliteStepMemoryTest {
                 most = 5
             )
 
-            val other = memory.ranked(
-                space = "b",
-                need = "compost",
-                entries = setOf(0),
-                most = 5
-            )
+            val other = memory.ranked(space = "b", need = "compost", entries = setOf(0), most = 5)
 
             assertEquals(
                 expected = listOf(

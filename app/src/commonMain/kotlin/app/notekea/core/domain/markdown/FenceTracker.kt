@@ -19,20 +19,12 @@ class FenceTracker {
      * Reads the next line, the part of [text] from [start] until [end], and tells whether it belongs to a code block,
      * its fence lines included. Most lines hold no fence character and are not matched against a fence.
      */
-    fun read(
-        text: CharSequence,
-        start: Int = 0,
-        end: Int = text.length
-    ): Boolean {
+    fun read(text: CharSequence, start: Int = 0, end: Int = text.length): Boolean {
         val open = fence
 
         // A fence inside a quote (`> ````) or indented under a list item is code too: its sample tasks and tags
         // counted as the note's own (bug hunt K5). The quote marks and the indentation are read before the fence.
-        val quoteEnd = quoteEndOf(
-            text = text,
-            start = start,
-            end = end
-        )
+        val quoteEnd = quoteEndOf(text = text, start = start, end = end)
 
         val contentStart = (quoteEnd until end).firstOrNull {
             !text[it].isWhitespace()
@@ -53,10 +45,7 @@ class FenceTracker {
 
         if (!hasFence) return open != null
 
-        val line = text.subSequence(
-            startIndex = contentStart,
-            endIndex = end
-        )
+        val line = text.subSequence(startIndex = contentStart, endIndex = end)
 
         val indent = contentStart - quoteEnd
 
@@ -72,13 +61,7 @@ class FenceTracker {
             fence = mark?.takeIf { isOpening }
             fenceIndent = indent
         } else if (mark != null) {
-            val isClosing = closes(
-                line = line,
-                mark = mark,
-                open = open,
-                indent = indent
-            )
-
+            val isClosing = closes(line = line, mark = mark, open = open, indent = indent)
             if (isClosing) fence = null
         }
 
@@ -86,19 +69,11 @@ class FenceTracker {
     }
 
     // A list item's marker sets where its text starts; a line with less indent than that ends the item.
-    private fun followList(
-        text: CharSequence,
-        at: Int,
-        end: Int,
-        indent: Int
-    ) {
+    private fun followList(text: CharSequence, at: Int, end: Int, indent: Int) {
         if (at >= end) return
 
         val marker = LIST_MARKER.find(
-            input = text.subSequence(
-                startIndex = at,
-                endIndex = end
-            )
+            input = text.subSequence(startIndex = at, endIndex = end)
         )
 
         listContent = when {
@@ -109,11 +84,7 @@ class FenceTracker {
     }
 
     /** Where the `>` marks that open the line end: after the last of them, or [start] when it has none. */
-    private fun quoteEndOf(
-        text: CharSequence,
-        start: Int,
-        end: Int
-    ): Int {
+    private fun quoteEndOf(text: CharSequence, start: Int, end: Int): Int {
         var quoteEnd = start
         var index = start
 
@@ -132,12 +103,7 @@ class FenceTracker {
     }
 
     // A closing fence may be indented up to three spaces more than its opening one; deeper, it is the block's text.
-    private fun closes(
-        line: CharSequence,
-        mark: String,
-        open: String,
-        indent: Int
-    ): Boolean =
+    private fun closes(line: CharSequence, mark: String, open: String, indent: Int): Boolean =
         mark.first() == open.first() &&
             mark.length >= open.length &&
             indent <= fenceIndent + MAX_CLOSING_INDENT &&

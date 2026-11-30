@@ -86,18 +86,18 @@ fun StudyContent(
             val current = state.current
 
             when {
-                state.isLoading -> Unit
+                state.isLoading -> {}
 
-                current != null -> StudyCardView(
-                    state = state,
-                    card = current,
-                    onIntent = onIntent
-                )
+                current != null -> {
+                    StudyCardView(state = state, card = current, onIntent = onIntent)
+                }
 
-                else -> NotekeaMutedText(
-                    text = emptyText(state = state),
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                else -> {
+                    NotekeaMutedText(
+                        text = emptyText(state = state),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
             }
         }
     }
@@ -108,44 +108,55 @@ private fun emptyText(state: StudyState): String {
     val next = state.nextDate
 
     return when {
-        state.total == 0 -> stringResource(resource = Res.string.study_empty)
+        state.total == 0 -> {
+            stringResource(resource = Res.string.study_empty)
+        }
 
         // A date as people read it, not the date's code form (bug hunt, 2026-11-11).
-        next != null -> stringResource(
-            Res.string.study_next,
-            state.reviewed,
-            readableDate(date = next)
-        )
+        next != null -> {
+            stringResource(
+                Res.string.study_next,
+                state.reviewed,
+                readableDate(date = next)
+            )
+        }
 
-        else -> stringResource(resource = Res.string.study_done, state.reviewed)
+        else -> {
+            stringResource(resource = Res.string.study_done, state.reviewed)
+        }
     }
 }
 
-private fun keyOf(
-    key: Key,
-    state: StudyState,
-    onIntent: (StudyIntent) -> Unit
-): Boolean {
+private fun keyOf(key: Key, state: StudyState, onIntent: (StudyIntent) -> Unit): Boolean {
     val intent = when {
-        state.current == null -> null
-
-        state.chosen != null -> StudyIntent.OnNext.takeIf {
-            key in NEXT_KEYS
+        state.current == null -> {
+            null
         }
 
-        state.choices != null ->
+        state.chosen != null -> {
+            StudyIntent.OnNext.takeIf {
+                key in NEXT_KEYS
+            }
+        }
+
+        state.choices != null -> {
             CHOICE_KEYS
                 .indexOf(element = key)
-                .takeIf {
-                    it >= 0
-                }
+                .takeIf { it >= 0 }
                 ?.let { StudyIntent.OnChoose(index = it) }
+        }
 
-        state.isShown -> ANSWER_KEYS[key]?.let { StudyIntent.OnAnswer(answer = it) }
+        state.isShown -> {
+            ANSWER_KEYS[key]?.let { StudyIntent.OnAnswer(answer = it) }
+        }
 
-        key == Key.Spacebar -> StudyIntent.OnReveal
+        key == Key.Spacebar -> {
+            StudyIntent.OnReveal
+        }
 
-        else -> null
+        else -> {
+            null
+        }
     } ?: return false
 
     onIntent(intent)

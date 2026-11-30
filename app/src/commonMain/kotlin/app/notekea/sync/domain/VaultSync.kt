@@ -25,20 +25,14 @@ interface VaultSync {
     suspend fun syncNow()
 
     /** Connects the vault to the remote of [settings], keeping [token] in the keychain, and starts syncing. */
-    suspend fun connect(
-        settings: SyncSettings,
-        token: String?
-    ): Outcome<Unit, SyncError>
+    suspend fun connect(settings: SyncSettings, token: String?): Outcome<Unit, SyncError>
 
     /** Stops syncing: the settings and the token go; the folder and its history stay as they are. */
     suspend fun disconnect()
 
     suspend fun change(settings: SyncSettings)
 
-    suspend fun resolve(
-        note: RelativePath,
-        choice: ConflictChoice
-    )
+    suspend fun resolve(note: RelativePath, choice: ConflictChoice)
 
     /** Repairs a vault left in the middle of a merge as [choice] says, then syncs. */
     suspend fun repair(choice: RepairChoice)

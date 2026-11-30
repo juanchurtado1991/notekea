@@ -29,10 +29,7 @@ private const val PREVIEW_TOTAL = 4
  * first scan. A click opens its details ([SearchIndexDetails]) above it.
  */
 @Composable
-fun SearchIndexStatus(
-    state: SearchIndexState,
-    onIntent: (SearchIndexIntent) -> Unit
-) {
+fun SearchIndexStatus(state: SearchIndexState, onIntent: (SearchIndexIntent) -> Unit) {
     val tooltip = stringResource(Res.string.search_index_tooltip)
 
     val toggle = { onIntent(SearchIndexIntent.OnDetailsToggle) }
@@ -41,43 +38,48 @@ fun SearchIndexStatus(
 
     Box {
         when {
-            state.isRunning && state.progress != null -> NotekeaStatusLabel(
-                text = stringResource(
-                    Res.string.search_index_indexing,
-                    (state.fraction * PERCENT).toInt()
-                ),
-                tooltip = tooltip,
-                onClick = toggle,
-                leading = { NotekeaStatusRing(fraction = state.fraction) }
-            )
+            state.isRunning && state.progress != null -> {
+                NotekeaStatusLabel(
+                    text = stringResource(
+                        Res.string.search_index_indexing,
+                        (state.fraction * PERCENT).toInt()
+                    ),
+                    tooltip = tooltip,
+                    onClick = toggle,
+                    leading = { NotekeaStatusRing(fraction = state.fraction) }
+                )
+            }
 
-            state.error == IndexRunError.Model -> NotekeaStatusLabel(
-                text = stringResource(Res.string.search_index_unavailable),
-                icon = NotekeaIcons.FeatureAi,
-                tooltip = tooltip,
-                onClick = toggle
-            )
+            state.error == IndexRunError.Model -> {
+                NotekeaStatusLabel(
+                    text = stringResource(Res.string.search_index_unavailable),
+                    icon = NotekeaIcons.FeatureAi,
+                    tooltip = tooltip,
+                    onClick = toggle
+                )
+            }
 
-            ready != null -> NotekeaStatusLabel(
-                text = pluralStringResource(
-                    Res.plurals.search_index_ready,
-                    ready,
-                    grouped(count = ready)
-                ),
-                icon = NotekeaIcons.FeatureAi,
-                tooltip = tooltip,
-                onClick = toggle
-            )
+            ready != null -> {
+                NotekeaStatusLabel(
+                    text = pluralStringResource(
+                        Res.plurals.search_index_ready,
+                        ready,
+                        grouped(count = ready)
+                    ),
+                    icon = NotekeaIcons.FeatureAi,
+                    tooltip = tooltip,
+                    onClick = toggle
+                )
+            }
 
-            else -> return@Box
+            else -> {
+                return@Box
+            }
         }
 
         if (state.isDetailsOpen) {
             NotekeaPopover(onDismiss = { onIntent(SearchIndexIntent.OnDetailsDismiss) }) {
-                SearchIndexDetails(
-                    state = state,
-                    onIntent = onIntent
-                )
+                SearchIndexDetails(state = state, onIntent = onIntent)
             }
         }
     }
@@ -88,23 +90,13 @@ fun SearchIndexStatus(
 private fun SearchIndexStatusPreview() {
     val running = SearchIndexState(
         isRunning = true,
-        progress = IndexProgress(
-            total = PREVIEW_TOTAL,
-            done = 1
-        )
+        progress = IndexProgress(total = PREVIEW_TOTAL, done = 1)
     )
 
     NotekeaPreviewThemes {
         Column {
-            SearchIndexStatus(
-                state = running,
-                onIntent = {}
-            )
-
-            SearchIndexStatus(
-                state = SearchIndexState(readyNotes = PREVIEW_READY),
-                onIntent = {}
-            )
+            SearchIndexStatus(state = running, onIntent = {})
+            SearchIndexStatus(state = SearchIndexState(readyNotes = PREVIEW_READY), onIntent = {})
         }
     }
 }

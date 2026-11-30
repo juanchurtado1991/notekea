@@ -24,10 +24,7 @@ class LinkNotesUseCase(
         target: RelativePath,
         notes: Collection<RelativePath>
     ): NoteRewrite? {
-        val original = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = source
-        ) ?: return null
+        val original = noteContentStore.read(vaultPath = vaultPath, path = source) ?: return null
 
         val document = NoteDocument.fromText(text = original)
         val wikiTarget = LinkResolver(notePaths = notes).wikiTarget(path = target)
@@ -36,11 +33,7 @@ class LinkNotesUseCase(
         val written = if (isWikiLinkable(target = wikiTarget)) {
             "[[$wikiTarget]]"
         } else {
-            markdownLink(
-                label = target.nameWithoutExtension,
-                target = target,
-                source = source
-            )
+            markdownLink(label = target.nameWithoutExtension, target = target, source = source)
         }
 
         val link = "$written\n"

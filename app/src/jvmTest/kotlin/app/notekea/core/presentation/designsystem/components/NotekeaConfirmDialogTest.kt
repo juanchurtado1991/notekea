@@ -39,10 +39,7 @@ class NotekeaConfirmDialogTest {
         onNodeWithText(text = CANCEL).performKeyInput { pressKey(key = Key.Enter) }
         waitForIdle()
 
-        assertEquals(
-            expected = listOf(CANCEL),
-            actual = answers
-        )
+        assertEquals(expected = listOf(CANCEL), actual = answers)
     }
 
     private companion object {

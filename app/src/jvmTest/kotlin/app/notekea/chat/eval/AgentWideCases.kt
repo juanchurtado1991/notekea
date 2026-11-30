@@ -29,12 +29,7 @@ class AgentWideCase(
             else -> ""
         }.let { FairText.plain(text = it) }
 
-        val missing = (holds + computed).filterNot {
-            FairText.isHeld(
-                wanted = it,
-                answer = text
-            )
-        }
+        val missing = (holds + computed).filterNot { FairText.isHeld(wanted = it, answer = text) }
 
         val unwanted = lacks.filter {
             FairText.plain(text = it) in text

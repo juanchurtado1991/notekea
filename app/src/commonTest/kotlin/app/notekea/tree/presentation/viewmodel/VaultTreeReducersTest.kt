@@ -29,21 +29,12 @@ class VaultTreeReducersTest {
         val withoutNote = state().copy(selectedPath = note)
         val withoutFolder = state().copy(selectedPath = path(GARDEN))
 
-        val emptied = VaultTree(
-            folders = emptySet(),
-            notes = emptyMap()
-        )
+        val emptied = VaultTree(folders = emptySet(), notes = emptyMap())
 
         assertEquals(
             expected = note to null,
-            actual = reduceTreeLoaded(
-                state = withoutNote,
-                tree = emptied
-            ).selectedPath to
-                reduceTreeLoaded(
-                    state = withoutFolder,
-                    tree = emptied
-                ).selectedPath
+            actual = reduceTreeLoaded(state = withoutNote, tree = emptied).selectedPath to
+                reduceTreeLoaded(state = withoutFolder, tree = emptied).selectedPath
         )
     }
 
@@ -60,23 +51,14 @@ class VaultTreeReducersTest {
     @Test
     fun `a loaded tree ends loading, drops a folder that no longer exists and keeps an entry being renamed`() {
         val renaming = state(selected = path(NEW_NOTE)).copy(
-            renaming = RenameDraft(
-                path = path(NEW_NOTE),
-                text = "New"
-            )
+            renaming = RenameDraft(path = path(NEW_NOTE), text = "New")
         )
 
         assertEquals(
             expected = listOf(null, path(NEW_NOTE)),
             actual = listOf(
-                reduceTreeLoaded(
-                    state = state(selected = path("Gone")),
-                    tree = tree
-                ).selectedPath,
-                reduceTreeLoaded(
-                    state = renaming,
-                    tree = tree
-                ).selectedPath
+                reduceTreeLoaded(state = state(selected = path("Gone")), tree = tree).selectedPath,
+                reduceTreeLoaded(state = renaming, tree = tree).selectedPath
             )
         )
 
@@ -91,25 +73,16 @@ class VaultTreeReducersTest {
 
     @Test
     fun `clicking a folder selects and toggles it, clicking a note only selects it`() {
-        val clickedFolder = reduceRowClick(
-            state = state(),
-            path = path(PROJECTS)
-        )
+        val clickedFolder = reduceRowClick(state = state(), path = path(PROJECTS))
 
-        val clickedNote = reduceRowClick(
-            state = state(),
-            path = path(WELCOME)
-        )
+        val clickedNote = reduceRowClick(state = state(), path = path(WELCOME))
 
         assertEquals(
             expected = listOf(setOf(path(PROJECTS)), emptySet()),
             actual = listOf(clickedFolder.expandedFolders, clickedNote.expandedFolders)
         )
 
-        assertEquals(
-            expected = path(WELCOME),
-            actual = clickedNote.selectedPath
-        )
+        assertEquals(expected = path(WELCOME), actual = clickedNote.selectedPath)
     }
 
     @Test
@@ -132,20 +105,14 @@ class VaultTreeReducersTest {
     fun `arrow keys move through the visible rows and stop at the ends`() {
         val start = state(selected = null)
 
-        val first = reduceSelectionMove(
-            state = start,
-            step = 1
-        )
+        val first = reduceSelectionMove(state = start, step = 1)
 
         val beforeFirst = reduceSelectionMove(
             state = first,
             step = -1
         )
 
-        val last = reduceSelectionMove(
-            state = state(selected = path(WELCOME)),
-            step = 1
-        )
+        val last = reduceSelectionMove(state = state(selected = path(WELCOME)), step = 1)
 
         assertEquals(
             expected = listOf(path(PROJECTS), path(PROJECTS), path(WELCOME)),
@@ -158,10 +125,7 @@ class VaultTreeReducersTest {
         val expanded = reduceExpandSelected(state = state(selected = path(PROJECTS)))
 
         val entered = reduceExpandSelected(
-            state = state(
-                expanded = setOf(PROJECTS),
-                selected = path(PROJECTS)
-            )
+            state = state(expanded = setOf(PROJECTS), selected = path(PROJECTS))
         )
 
         val onNote = reduceExpandSelected(state = state(selected = path(WELCOME)))
@@ -175,17 +139,11 @@ class VaultTreeReducersTest {
     @Test
     fun `left collapses an open folder, otherwise goes up to the parent folder`() {
         val collapsed = reduceCollapseSelected(
-            state = state(
-                expanded = setOf(PROJECTS),
-                selected = path(PROJECTS)
-            )
+            state = state(expanded = setOf(PROJECTS), selected = path(PROJECTS))
         )
 
         val parent = reduceCollapseSelected(
-            state = state(
-                expanded = setOf(PROJECTS),
-                selected = path(ROADMAP)
-            )
+            state = state(expanded = setOf(PROJECTS), selected = path(ROADMAP))
         )
 
         val topLevel = reduceCollapseSelected(state = state(selected = path(WELCOME)))
@@ -214,10 +172,7 @@ class VaultTreeReducersTest {
         )
 
         assertEquals(
-            expected = RenameDraft(
-                path = path("$GARDEN/Untitled.md"),
-                text = "Untitled"
-            ),
+            expected = RenameDraft(path = path("$GARDEN/Untitled.md"), text = "Untitled"),
             actual = created.renaming
         )
 

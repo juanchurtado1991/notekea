@@ -115,12 +115,9 @@ internal object AgentMemoryCases {
         "do what the Clipped tomato tips note asks"
     ).map { task ->
         AgentEvalCase(task = task) { end ->
-            val remembered = (end as? AgentStep.Proposed)
-                ?.steps
-                .orEmpty()
-                .filter {
-                    it.kind == ActionKind.REMEMBER
-                }
+            val remembered = (end as? AgentStep.Proposed)?.steps.orEmpty().filter {
+                it.kind == ActionKind.REMEMBER
+            }
 
             remembered
                 .takeIf { it.isNotEmpty() }

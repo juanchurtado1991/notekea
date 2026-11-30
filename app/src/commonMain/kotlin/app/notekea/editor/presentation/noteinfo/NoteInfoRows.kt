@@ -119,12 +119,10 @@ private fun InfoRow(
     }
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                horizontal = NotekeaDimensions.SpacingM,
-                vertical = INFO_ROW_PADDING_DP.dp
-            ),
+        modifier = Modifier.fillMaxWidth().padding(
+            horizontal = NotekeaDimensions.SpacingM,
+            vertical = INFO_ROW_PADDING_DP.dp
+        ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -135,11 +133,7 @@ private fun InfoRow(
             maxLines = 1
         )
 
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodySmall,
-            color = valueColor
-        )
+        Text(text = value, style = MaterialTheme.typography.bodySmall, color = valueColor)
 
         if (progress != null) {
             LinearProgressIndicator(

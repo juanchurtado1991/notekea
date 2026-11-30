@@ -77,10 +77,7 @@ class LlamaLlmEngineChatModelTest {
                 ) as Outcome.Success
                 ).value
 
-            assertEquals(
-                expected = 3,
-                actual = scores.size
-            )
+            assertEquals(expected = 3, actual = scores.size)
 
             assertTrue(
                 actual = scores[1] > scores[0] &&
@@ -159,10 +156,7 @@ class LlamaLlmEngineChatModelTest {
                 missing.generate(messages = question(text = "Hola")).toList()
             }
 
-            assertEquals(
-                expected = LlmError.EngineFailed,
-                actual = error.error
-            )
+            assertEquals(expected = LlmError.EngineFailed, actual = error.error)
         }
 
     private fun engine(
@@ -194,10 +188,7 @@ class LlamaLlmEngineChatModelTest {
     }
 
     private fun question(text: String): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.USER,
-            text = text
-        )
+        ChatMessage(role = ChatRole.USER, text = text)
     )
 
     private companion object {

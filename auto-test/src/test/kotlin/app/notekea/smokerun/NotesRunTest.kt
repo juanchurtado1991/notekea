@@ -22,16 +22,9 @@ class NotesRunTest {
     fun `a search inside the notes finds the ones that mention a word`() = smokeRun(
         name = "search"
     ) { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
 
-        pressShortcut(
-            key = Key.F,
-            withShift = true
-        )
+        pressShortcut(key = Key.F, withShift = true)
 
         waitForText(text = SEARCH_PLACEHOLDER)
 
@@ -47,17 +40,8 @@ class NotesRunTest {
     fun `pictures, files and a missing file show in the note`() = smokeRun(
         name = "attachments"
     ) { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
-
-        openNote(
-            name = IMAGES_AND_FILES,
-            shownText = MENU_PDF
-        )
-
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+        openNote(name = IMAGES_AND_FILES, shownText = MENU_PDF)
         scrollToText(text = MISSING_FILE)
     }
 
@@ -65,11 +49,7 @@ class NotesRunTest {
     fun `today makes today's daily note in the vault's daily notes folder`() = smokeRun(
         name = "daily-notes"
     ) { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
 
         onNode(matcher = hasContentDescription(value = TODAY)).performClick()
 
@@ -83,17 +63,8 @@ class NotesRunTest {
 
     @Test
     fun `the template picker lists the vault's templates`() = smokeRun(name = "templates") { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
-
-        openNote(
-            name = PANCAKES,
-            shownText = PANCAKES_TEXT
-        )
-
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+        openNote(name = PANCAKES, shownText = PANCAKES_TEXT)
         pressShortcut(key = Key.T)
         waitForText(text = TEMPLATE_PLACEHOLDER)
         waitForText(text = MEETING)
@@ -101,34 +72,16 @@ class NotesRunTest {
 
     @Test
     fun `properties of every type show under the title`() = smokeRun(name = "properties") { app ->
-        openVault(
-            app = app,
-            name = SAMPLE_VAULT,
-            shownNote = HOME
-        )
-
-        openNote(
-            name = PROPERTIES,
-            shownText = PROPERTIES_TEXT
-        )
-
+        openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+        openNote(name = PROPERTIES, shownText = PROPERTIES_TEXT)
         listOf(STATUS, COUNT, DUE).forEach { waitForText(text = it) }
     }
 
     @Test
     fun `embeds nest, stop where they come back around and say when a note is missing`() =
         smokeRun(name = "embeds") { app ->
-            openVault(
-                app = app,
-                name = SAMPLE_VAULT,
-                shownNote = HOME
-            )
-
-            openNote(
-                name = EMBEDS,
-                shownText = SECTION
-            )
-
+            openVault(app = app, name = SAMPLE_VAULT, shownNote = HOME)
+            openNote(name = EMBEDS, shownText = SECTION)
             scrollToText(text = CIRCULAR)
             scrollToText(text = MISSING_NOTE)
         }

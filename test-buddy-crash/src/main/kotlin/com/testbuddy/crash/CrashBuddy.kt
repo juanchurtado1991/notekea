@@ -20,11 +20,7 @@ public class CrashBuddy(
     public val config: CrashConfig,
     private val onError: (Throwable) -> Unit = {},
     private val record: (Throwable, String) -> CrashReport = { error, thread ->
-        CrashReports.record(
-            config = config,
-            error = error,
-            threadName = thread
-        )
+        CrashReports.record(config = config, error = error, threadName = thread)
     },
     private val fallback: (
         CrashReport
@@ -43,10 +39,7 @@ public class CrashBuddy(
     /** Keeps an error of any thread as a report. */
     public fun installThreadHandler() {
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            keep(
-                error = error,
-                threadName = thread.name
-            )
+            keep(error = error, threadName = thread.name)
         }
     }
 
@@ -72,12 +65,7 @@ public class CrashBuddy(
     ) {
         if (failedWindow.compareAndSet(null, window)) {
             closeFailedWindow.set(closeWindow)
-
-            mutableCrash.value = keep(
-                error = error,
-                threadName = threadName
-            )
-
+            mutableCrash.value = keep(error = error, threadName = threadName)
             return
         }
 
@@ -89,10 +77,7 @@ public class CrashBuddy(
 
         if (isHandled) return
 
-        val crash = mutableCrash.value ?: keep(
-            error = error,
-            threadName = threadName
-        )
+        val crash = mutableCrash.value ?: keep(error = error, threadName = threadName)
 
         later {
             fallback(crash)
@@ -110,10 +95,7 @@ public class CrashBuddy(
         closeFailedWindow.getAndSet(null)?.invoke()
     }
 
-    private fun keep(
-        error: Throwable,
-        threadName: String
-    ): CrashReport {
+    private fun keep(error: Throwable, threadName: String): CrashReport {
         onError(error)
 
         return try {

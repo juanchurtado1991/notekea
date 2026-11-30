@@ -27,27 +27,26 @@ class RelatedNotesViewModel(
 
     override fun handleIntent(intent: RelatedNotesIntent) {
         when (intent) {
-            is RelatedNotesIntent.OnNoteChange -> onNoteChange(
-                text = intent.text,
-                note = intent.note
-            )
+            is RelatedNotesIntent.OnNoteChange -> {
+                onNoteChange(text = intent.text, note = intent.note)
+            }
 
-            is RelatedNotesIntent.OnNotesChange -> notes = intent.notes
+            is RelatedNotesIntent.OnNotesChange -> {
+                notes = intent.notes
+            }
 
             is RelatedNotesIntent.OnIndexChange -> {
                 reduce { it.copy(isIndexReady = intent.isReady) }
-
                 if (intent.isReady) find(after = NOTE_DELAY)
             }
 
-            RelatedNotesIntent.OnLinkedToggle -> reduce { it.copy(isLinkedOpen = !it.isLinkedOpen) }
+            RelatedNotesIntent.OnLinkedToggle -> {
+                reduce { it.copy(isLinkedOpen = !it.isLinkedOpen) }
+            }
         }
     }
 
-    private fun onNoteChange(
-        text: String,
-        note: RelativePath?
-    ) {
+    private fun onNoteChange(text: String, note: RelativePath?) {
         val isOtherNote = note != state.value.note
         if (!isOtherNote && text == this.text) return
         this.text = text
@@ -86,18 +85,19 @@ class RelatedNotesViewModel(
 
             reduce {
                 when (outcome) {
-                    is Outcome.Success -> it.copy(
-                        related = outcome.value.related,
-                        linked = outcome.value.linked,
-                        isTooLong = outcome.value.isTooLong,
-                        isLoading = false,
-                        error = null
-                    )
+                    is Outcome.Success -> {
+                        it.copy(
+                            related = outcome.value.related,
+                            linked = outcome.value.linked,
+                            isTooLong = outcome.value.isTooLong,
+                            isLoading = false,
+                            error = null
+                        )
+                    }
 
-                    is Outcome.Failure -> it.copy(
-                        isLoading = false,
-                        error = outcome.error
-                    )
+                    is Outcome.Failure -> {
+                        it.copy(isLoading = false, error = outcome.error)
+                    }
                 }
             }
         }
@@ -105,13 +105,7 @@ class RelatedNotesViewModel(
 
     private fun logUnexpectedError(throwable: Throwable) {
         logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
-
-        reduce {
-            it.copy(
-                isLoading = false,
-                error = IndexRunError.Index
-            )
-        }
+        reduce { it.copy(isLoading = false, error = IndexRunError.Index) }
     }
 
     private companion object {

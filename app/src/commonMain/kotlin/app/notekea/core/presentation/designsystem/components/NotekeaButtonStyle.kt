@@ -5,8 +5,5 @@ package app.notekea.core.presentation.designsystem.components
  * [TEXT] for low-emphasis actions that sit inside content, such as removing a row.
  */
 enum class NotekeaButtonStyle {
-    DESTRUCTIVE,
-    PRIMARY,
-    SECONDARY,
-    TEXT
+    DESTRUCTIVE, PRIMARY, SECONDARY, TEXT
 }

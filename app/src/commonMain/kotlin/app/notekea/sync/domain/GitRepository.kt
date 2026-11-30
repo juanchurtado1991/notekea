@@ -17,20 +17,11 @@ interface GitRepository {
     ): Outcome<PullResult, SyncError>
 
     /** Commits every change of the vault but the files too large to sync; false when there was nothing to commit. */
-    suspend fun commitAll(
-        vaultPath: String,
-        message: String
-    ): Outcome<Boolean, SyncError>
+    suspend fun commitAll(vaultPath: String, message: String): Outcome<Boolean, SyncError>
 
-    suspend fun pull(
-        vaultPath: String,
-        token: String?
-    ): Outcome<PullResult, SyncError>
+    suspend fun pull(vaultPath: String, token: String?): Outcome<PullResult, SyncError>
 
-    suspend fun push(
-        vaultPath: String,
-        token: String?
-    ): Outcome<Unit, SyncError>
+    suspend fun push(vaultPath: String, token: String?): Outcome<Unit, SyncError>
 
     /**
      * The files any commit left out of the repository for their size (over 100 MB, which no Git host takes) that the
@@ -39,10 +30,7 @@ interface GitRepository {
     suspend fun leftOut(vaultPath: String): List<RelativePath>
 
     /** The person read that [files] were left out: they are no longer in [leftOut]. */
-    suspend fun acknowledgeLeftOut(
-        vaultPath: String,
-        files: List<RelativePath>
-    )
+    suspend fun acknowledgeLeftOut(vaultPath: String, files: List<RelativePath>)
 
     /** The files changed here and not on the remote: uncommitted, or in commits not pushed. */
     suspend fun pendingChanges(vaultPath: String): Int
@@ -51,10 +39,7 @@ interface GitRepository {
     suspend fun unfinished(vaultPath: String): UnfinishedSync?
 
     /** Ends the merge or the rebase cut short as [choice] says; a vault that is in none is left as it is. */
-    suspend fun repair(
-        vaultPath: String,
-        choice: RepairChoice
-    ): Outcome<Unit, SyncError>
+    suspend fun repair(vaultPath: String, choice: RepairChoice): Outcome<Unit, SyncError>
 
     /** The notes whose conflict copy waits beside them ([ConflictCopies]). */
     suspend fun conflicts(vaultPath: String): List<RelativePath>

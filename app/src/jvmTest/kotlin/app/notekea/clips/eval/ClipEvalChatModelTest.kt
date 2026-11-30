@@ -57,9 +57,7 @@ class ClipEvalChatModelTest {
         val pages = File(PAGES)
             .listFiles()
             .orEmpty()
-            .filter {
-                it.extension == "html"
-            }
+            .filter { it.extension == "html" }
             .sortedBy { it.name }
 
         val report =
@@ -76,9 +74,7 @@ class ClipEvalChatModelTest {
         val sentences = results.sumOf { it.sentences }
         val backed = results.sumOf { it.backed }
 
-        val withNotes = results.count {
-            it.sentences > 0
-        }
+        val withNotes = results.count { it.sentences > 0 }
 
         val clean = results.count { it.isClean }
         val share = if (sentences == 0) 0 else backed * PERCENT / sentences
@@ -121,11 +117,7 @@ class ClipEvalChatModelTest {
                 notes = ""
             )
 
-        val article = done
-            .clip
-            .article
-            .text
-            .lowercase()
+        val article = done.clip.article.text.lowercase()
 
         val notes = done
             .clip
@@ -144,12 +136,7 @@ class ClipEvalChatModelTest {
             .drop(n = 1)
             .toList()
 
-        val unbacked = kept.filterNot {
-            isBacked(
-                sentence = it,
-                article = article
-            )
-        }
+        val unbacked = kept.filterNot { isBacked(sentence = it, article = article) }
 
         return PageResult(
             name = file.name,
@@ -173,16 +160,11 @@ class ClipEvalChatModelTest {
     )
 
     // Backed by its words: most of the sentence's longer words are in the article (a check apart from the reranker).
-    private fun isBacked(
-        sentence: String,
-        article: String
-    ): Boolean {
+    private fun isBacked(sentence: String, article: String): Boolean {
         val words = WORD
             .findAll(input = sentence.lowercase())
             .map { it.value }
-            .filter {
-                it.length > SHORT_WORD
-            }
+            .filter { it.length > SHORT_WORD }
             .toList()
 
         if (words.isEmpty()) return true

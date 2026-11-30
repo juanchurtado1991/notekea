@@ -15,10 +15,7 @@ class TableText private constructor(
     val rows: List<List<TableCell>>,
     val afterStart: Int?
 ) {
-    fun cell(
-        row: Int,
-        column: Int
-    ): TableCell? = rows
+    fun cell(row: Int, column: Int): TableCell? = rows
         .getOrNull(index = row)
         ?.getOrNull(index = column)
 
@@ -39,10 +36,7 @@ class TableText private constructor(
          * The table that [text] is, a block as the editor shows it, [offset] into the note; null unless every line is
          * a row between pipes with the header's number of cells. An alias pipe in a link (`[[a|b]]`) is not a cell's.
          */
-        fun of(
-            text: CharSequence,
-            offset: Int = 0
-        ): TableText? {
+        fun of(text: CharSequence, offset: Int = 0): TableText? {
             if (!text.startsWith(prefix = MarkdownSyntax.TABLE_COLUMN)) return null
 
             val content = text.trimEnd()
@@ -68,11 +62,7 @@ class TableText private constructor(
 
             val rows = (raw.take(n = 1) + raw.drop(n = 2)).mapIndexed { row, cells ->
                 cells.mapIndexed { column, range ->
-                    cellOf(
-                        text = text,
-                        raw = range,
-                        offset = offset
-                    ).copy(
+                    cellOf(text = text, raw = range, offset = offset).copy(
                         row = row,
                         column = column
                     )
@@ -96,10 +86,7 @@ class TableText private constructor(
             this[end - 1] == NEW_LINE && this[end - 2] == NEW_LINE
 
         /** What is between the pipes of [line], which starts [lineStart] into the text; null if it is not a row. */
-        private fun rawCells(
-            line: String,
-            lineStart: Int
-        ): List<IntRange>? {
+        private fun rawCells(line: String, lineStart: Int): List<IntRange>? {
             val row = line.trimEnd()
 
             val pipes = row.indices.filter {
@@ -125,11 +112,7 @@ class TableText private constructor(
         }
 
         /** The cell of the [raw] text between two pipes: its text starts after the spaces, and ends before one. */
-        private fun cellOf(
-            text: CharSequence,
-            raw: IntRange,
-            offset: Int
-        ): TableCell {
+        private fun cellOf(text: CharSequence, raw: IntRange, offset: Int): TableCell {
             val rawEnd = raw.last + 1
             val hasPadding = rawEnd > raw.first && text[rawEnd - 1] == PADDING
             val end = if (hasPadding) rawEnd - 1 else rawEnd

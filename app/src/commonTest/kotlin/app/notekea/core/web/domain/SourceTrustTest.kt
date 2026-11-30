@@ -52,13 +52,7 @@ class SourceTrustTest {
             "https://evil.com\\.fao.org",
             "https://www.fao.org@evil.com/page",
             "https://user:pass@www.FAO.org:443/tomato"
-        ).map {
-            WebResult(
-                title = "",
-                url = it,
-                snippet = ""
-            ).domain
-        }
+        ).map { WebResult(title = "", url = it, snippet = "").domain }
 
         assertEquals(
             expected = listOf<Any>(

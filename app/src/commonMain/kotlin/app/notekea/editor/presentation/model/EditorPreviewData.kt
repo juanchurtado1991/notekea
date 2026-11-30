@@ -49,11 +49,7 @@ internal object EditorPreviewData {
             NoteProperty(
                 key = "cooked",
                 value = PropertyValue.Date(
-                    date = CalendarDate(
-                        year = 2026,
-                        month = 10,
-                        day = 27
-                    )
+                    date = CalendarDate(year = 2026, month = 10, day = 27)
                 )
             )
         )
@@ -66,35 +62,18 @@ internal object EditorPreviewData {
 
     /** Note info for the sample note. */
     val info = NoteInfo(
-        stats = NoteStats(
-            words = 412,
-            links = 3,
-            tags = 2,
-            tasks = 5,
-            doneTasks = 2
-        ),
+        stats = NoteStats(words = 412, links = 3, tags = 2, tasks = 5, doneTasks = 2),
         createdAt = LocalMoment(
-            date = CalendarDate(
-                year = 2026,
-                month = 10,
-                day = 12
-            ),
+            date = CalendarDate(year = 2026, month = 10, day = 12),
             hour = 9,
             minute = 30
         ),
         modifiedAt = LocalMoment(
-            date = CalendarDate(
-                year = 2026,
-                month = 10,
-                day = 27
-            ),
+            date = CalendarDate(year = 2026, month = 10, day = 27),
             hour = 10,
             minute = 42
         )
     )
 
-    fun state(): EditorState = EditorState(
-        notePath = path,
-        outline = outline
-    )
+    fun state(): EditorState = EditorState(notePath = path, outline = outline)
 }

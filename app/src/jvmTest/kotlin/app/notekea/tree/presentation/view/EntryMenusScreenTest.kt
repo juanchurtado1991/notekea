@@ -51,10 +51,7 @@ class EntryMenusScreenTest {
                 folder = RelativePath(value = FOLDER),
                 fileCount = 1,
                 cards = listOf(
-                    FolderCard(
-                        path = CARD,
-                        kind = FolderCard.Kind.NOTE
-                    )
+                    FolderCard(path = CARD, kind = FolderCard.Kind.NOTE)
                 ),
                 covers = emptyMap(),
                 onOpen = {},
@@ -107,10 +104,7 @@ class EntryMenusScreenTest {
             scene.clickText(text = "Go to heading") { clock.settle(scene = scene) }
         }
 
-        assertEquals(
-            expected = listOf(1),
-            actual = chosen
-        )
+        assertEquals(expected = listOf(1), actual = chosen)
     }
 
     @Test
@@ -118,31 +112,19 @@ class EntryMenusScreenTest {
         val sent = mutableListOf<String>()
         var locate = emptyList<String>()
 
-        scene(content = {
-            RecentRow(
-                isMissing = false,
-                sent = sent
-            )
-        }) { scene ->
+        scene(content = { RecentRow(isMissing = false, sent = sent) }) { scene ->
             scene.rightClickText(text = VAULT) { clock.settle(scene = scene) }
 
-            scene
-                .clickText(text = "Remove") {
-                    repeat(times = MENU_CLOSE_SETTLES) { clock.settle(scene = scene) }
-                }
+            scene.clickText(text = "Remove") {
+                repeat(times = MENU_CLOSE_SETTLES) { clock.settle(scene = scene) }
+            }
 
             scene.rightClickText(text = VAULT) { clock.settle(scene = scene) }
             scene.clickText(text = "Open vault") { clock.settle(scene = scene) }
         }
 
-        scene(content = {
-            RecentRow(
-                isMissing = true,
-                sent = mutableListOf()
-            )
-        }) { scene ->
+        scene(content = { RecentRow(isMissing = true, sent = mutableListOf()) }) { scene ->
             scene.rightClickText(text = VAULT) { clock.settle(scene = scene) }
-
             locate = scene.texts()
         }
 
@@ -152,18 +134,13 @@ class EntryMenusScreenTest {
         )
 
         assertTrue(
-            actual = locate.count {
-                it == "Locate…"
-            } == 2,
+            actual = locate.count { it == "Locate…" } == 2,
             message = locate.toString()
         )
     }
 
     @Composable
-    private fun RecentRow(
-        isMissing: Boolean,
-        sent: MutableList<String>
-    ) {
+    private fun RecentRow(isMissing: Boolean, sent: MutableList<String>) {
         RecentVaultRow(
             recentVault = RecentVaultStatus(
                 vault = Vault.fromPath(path = "/home/ana/$VAULT"),
@@ -177,16 +154,9 @@ class EntryMenusScreenTest {
         )
     }
 
-    private fun scene(
-        content: @Composable () -> Unit,
-        drive: (ImageComposeScene) -> Unit
-    ) {
+    private fun scene(content: @Composable () -> Unit, drive: (ImageComposeScene) -> Unit) {
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     Box(modifier = Modifier.fillMaxSize()) { content() }
                 }

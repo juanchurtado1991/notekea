@@ -82,11 +82,7 @@ class GhostFrontmatterParserTest {
             """.trimIndent()
 
         assertEquals(
-            expected = NoteMetadata(
-                tags = listOf("garden"),
-                aliases = emptyList(),
-                title = "2026"
-            ),
+            expected = NoteMetadata(tags = listOf("garden"), aliases = emptyList(), title = "2026"),
             actual = parser.parse(yaml = yaml)
         )
     }

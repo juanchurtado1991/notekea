@@ -9,10 +9,7 @@ import com.testbuddy.SuiteBuilder
  * 2026-11-14). By hand: the state is made with Git in a terminal, outside the app.
  */
 internal fun SuiteBuilder.repairCases() {
-    manual(
-        id = "4.2-07",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "4.2-07", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND)
         title(text = "Una bóveda que quedó a medio fusionar se avisa y se repara eligiendo cómo")
 

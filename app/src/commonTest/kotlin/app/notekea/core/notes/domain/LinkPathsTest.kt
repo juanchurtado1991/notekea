@@ -42,12 +42,7 @@ class LinkPathsTest {
                 "../Roadmap.md",
                 "./../../Recipes/Arepas.md",
                 "../../../Outside.md"
-            ).map {
-                resolvedFrom(
-                    folder = garden,
-                    target = it
-                )?.value
-            }
+            ).map { resolvedFrom(folder = garden, target = it)?.value }
         )
     }
 
@@ -67,14 +62,8 @@ class LinkPathsTest {
                     folder = garden,
                     target = RelativePath(value = "Projects/Garden/Seeds.md")
                 ),
-                relativeTo(
-                    folder = garden,
-                    target = RelativePath(value = "Projects/Roadmap.md")
-                ),
-                relativeTo(
-                    folder = garden,
-                    target = RelativePath(value = "Recipes/Arepas.md")
-                ),
+                relativeTo(folder = garden, target = RelativePath(value = "Projects/Roadmap.md")),
+                relativeTo(folder = garden, target = RelativePath(value = "Recipes/Arepas.md")),
                 relativeTo(
                     folder = RelativePath.ROOT,
                     target = RelativePath(value = "Recipes/Arepas.md")

@@ -98,21 +98,13 @@ fun NotekeaFindBar(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            FindButtons(
-                onNext = onNext,
-                onPrevious = onPrevious,
-                onClose = onClose
-            )
+            FindButtons(onNext = onNext, onPrevious = onPrevious, onClose = onClose)
         }
     }
 }
 
 @Composable
-private fun FindButtons(
-    onNext: () -> Unit,
-    onPrevious: () -> Unit,
-    onClose: () -> Unit
-) {
+private fun FindButtons(onNext: () -> Unit, onPrevious: () -> Unit, onClose: () -> Unit) {
     NotekeaIconButton(
         icon = NotekeaIcons.FindPrevious,
         label = stringResource(resource = Res.string.find_bar_previous),
@@ -148,10 +140,7 @@ private fun FindField(
             contentDescription =
                 placeholder
         },
-        textStyle = MaterialTheme
-            .typography
-            .bodyMedium
-            .copy(color = colors.onSurface),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
         singleLine = true,
         cursorBrush = SolidColor(value = colors.primary),
         decorationBox = { field ->

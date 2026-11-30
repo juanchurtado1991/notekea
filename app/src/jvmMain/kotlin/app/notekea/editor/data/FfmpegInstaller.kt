@@ -52,11 +52,7 @@ internal class FfmpegInstaller(
 
         // A poster and a compression asking at once would both download it and unpack over each other.
         return installing.withLock {
-            installedNow(
-                tool = tool,
-                program = program,
-                onDownload = onDownload
-            )
+            installedNow(tool = tool, program = program, onDownload = onDownload)
         }
     }
 
@@ -68,16 +64,8 @@ internal class FfmpegInstaller(
         if (Files.isRegularFile(installed.resolve(DONE))) return program.toString()
 
         return try {
-            val jar = download(
-                tool = tool,
-                onDownload = onDownload
-            ) ?: return null
-
-            unpack(
-                tool = tool,
-                jar = jar
-            )
-
+            val jar = download(tool = tool, onDownload = onDownload) ?: return null
+            unpack(tool = tool, jar = jar)
             Files.deleteIfExists(jar)
             File(program.toString()).setExecutable(true)
             Files.writeString(installed.resolve(DONE), tool.sha256)
@@ -90,10 +78,7 @@ internal class FfmpegInstaller(
         }
     }
 
-    private suspend fun download(
-        tool: FfmpegTool,
-        onDownload: suspend (Float) -> Unit
-    ): Path? {
+    private suspend fun download(tool: FfmpegTool, onDownload: suspend (Float) -> Unit): Path? {
         Files.createDirectories(folder)
         val jar = folder.resolve("${tool.jarName}$PART")
         val digest = MessageDigest.getInstance(SHA_256)
@@ -136,10 +121,7 @@ internal class FfmpegInstaller(
     }
 
     // The program and its libraries, from the jar's folder for this system, without Java's own bindings.
-    private fun unpack(
-        tool: FfmpegTool,
-        jar: Path
-    ) {
+    private fun unpack(tool: FfmpegTool, jar: Path) {
         Files.createDirectories(installed)
         val prefix = "$JAR_ROOT/${tool.folder}/"
 

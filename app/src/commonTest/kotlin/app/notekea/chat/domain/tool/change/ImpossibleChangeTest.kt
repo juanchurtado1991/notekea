@@ -19,12 +19,7 @@ class ImpossibleChangeTest {
         path = "Home.md",
         metadata = NoteMetadata.NONE.copy(
             tasks = listOf("Call mom", "Call dentist", "Pay rent").map {
-                NoteTask(
-                    stateIndex = 0,
-                    endIndex = 0,
-                    text = it,
-                    isDone = false
-                )
+                NoteTask(stateIndex = 0, endIndex = 0, text = it, isDone = false)
             }
         )
     )
@@ -42,10 +37,7 @@ class ImpossibleChangeTest {
         arguments: Map<String, String>
     ): String = tool
         .run(
-            call = ToolCall(
-                name = tool.name,
-                arguments = arguments
-            ),
+            call = ToolCall(name = tool.name, arguments = arguments),
             context = contextOf(task = task)
         )
         .forModel
@@ -75,10 +67,7 @@ class ImpossibleChangeTest {
         val answer = ChangeTools
             .completeTask
             .run(
-                call = ToolCall(
-                    name = "complete_task",
-                    arguments = task(text = "Go to the gym")
-                ),
+                call = ToolCall(name = "complete_task", arguments = task(text = "Go to the gym")),
                 context = contextOf(task = "mark go to the gym as done")
             )
             .forModel

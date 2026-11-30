@@ -11,20 +11,14 @@ import app.notekea.core.notes.domain.VaultTree
 class Templates {
     private val comparator = NaturalNameComparator()
 
-    fun listing(
-        tree: VaultTree,
-        settings: TemplateSettings
-    ): TemplateListing {
+    fun listing(tree: VaultTree, settings: TemplateSettings): TemplateListing {
         val folder = RelativePath(value = settings.folder)
         val isFolderMissing = !folder.isRoot && folder !in tree.folders
         if (isFolderMissing) return TemplateListing.NoFolder
 
-        val templates = tree
-            .notes
-            .keys
-            .filter {
-                it.isWithin(folder = folder) && it != folder
-            }
+        val templates = tree.notes.keys.filter {
+            it.isWithin(folder = folder) && it != folder
+        }
 
         return TemplateListing.Found(
             templates = templates.sortedWith { a, b -> comparator.compare(a.value, b.value) }
@@ -32,10 +26,7 @@ class Templates {
     }
 
     /** How [template] is named in the picker: `Meeting notes`, or `Work/Weekly review` in a subfolder. */
-    fun nameOf(
-        template: RelativePath,
-        settings: TemplateSettings
-    ): String {
+    fun nameOf(template: RelativePath, settings: TemplateSettings): String {
         val inside = if (settings.folder.isEmpty()) {
             template.value
         } else {

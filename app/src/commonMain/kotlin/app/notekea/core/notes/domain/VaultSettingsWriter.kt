@@ -8,10 +8,7 @@ import app.notekea.core.domain.Outcome
  */
 interface VaultSettingsWriter {
     /** The `attachmentFolderPath` of `.obsidian/app.json`. */
-    suspend fun setAttachmentFolder(
-        vaultPath: String,
-        folder: String
-    ): Outcome<Unit, NotesError>
+    suspend fun setAttachmentFolder(vaultPath: String, folder: String): Outcome<Unit, NotesError>
 
     /** The `folder` and `format` of `.obsidian/daily-notes.json`. */
     suspend fun setDailyNotes(
@@ -21,8 +18,5 @@ interface VaultSettingsWriter {
     ): Outcome<Unit, NotesError>
 
     /** The `folder` of `.obsidian/templates.json`. */
-    suspend fun setTemplatesFolder(
-        vaultPath: String,
-        folder: String
-    ): Outcome<Unit, NotesError>
+    suspend fun setTemplatesFolder(vaultPath: String, folder: String): Outcome<Unit, NotesError>
 }

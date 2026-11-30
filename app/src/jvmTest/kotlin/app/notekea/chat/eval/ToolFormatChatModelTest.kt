@@ -22,12 +22,7 @@ class ToolFormatChatModelTest {
 
         RawChatModel(contextTokens = CONTEXT_TOKENS).use { model ->
             ARMS.forEachIndexed { index, arm ->
-                val run = ArmRun.of(
-                    arm = arm,
-                    model = model,
-                    requests = requests
-                )
-
+                val run = ArmRun.of(arm = arm, model = model, requests = requests)
                 report.append(run.line())
                 run.written(file = File(REPORTS, "tool-format-${index + 1}.tsv"))
                 File(REPORTS, "tool-format.md").writeText(text = report.toString())

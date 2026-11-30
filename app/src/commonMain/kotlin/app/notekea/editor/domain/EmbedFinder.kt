@@ -14,18 +14,12 @@ import app.notekea.core.notes.domain.links.percentDecoded
  * only when asked for, marked [Embed.isNote]; anything in code is left out.
  */
 class EmbedFinder {
-    fun embeds(
-        text: String,
-        includeNotes: Boolean = false
-    ): List<Embed> {
+    fun embeds(text: String, includeNotes: Boolean = false): List<Embed> {
         val embeds = mutableListOf<Embed>()
 
         text.forEachLineOutsideCode { start, end ->
             embeds += embedsOf(
-                line = text.substring(
-                    startIndex = start,
-                    endIndex = end
-                ),
+                line = text.substring(startIndex = start, endIndex = end),
                 offset = start
             )
         }
@@ -36,28 +30,17 @@ class EmbedFinder {
         }
     }
 
-    private fun embedsOf(
-        line: String,
-        offset: Int
-    ): List<Embed> {
+    private fun embedsOf(line: String, offset: Int): List<Embed> {
         val code = INLINE_CODE
             .findAll(input = line)
             .map { it.range }
             .toList()
 
         val found = WIKI_EMBED.findAll(input = line).map {
-            wikiEmbed(
-                match = it,
-                line = line,
-                offset = offset
-            )
+            wikiEmbed(match = it, line = line, offset = offset)
         } +
             MARKDOWN_EMBED.findAll(input = line).map {
-                markdownEmbed(
-                    match = it,
-                    line = line,
-                    offset = offset
-                )
+                markdownEmbed(match = it, line = line, offset = offset)
             }
 
         return found
@@ -70,19 +53,12 @@ class EmbedFinder {
             .toList()
     }
 
-    private fun wikiEmbed(
-        match: MatchResult,
-        line: String,
-        offset: Int
-    ): Embed {
+    private fun wikiEmbed(match: MatchResult, line: String, offset: Int): Embed {
         val option = match.groupValues[2].takeIf {
             match.groups[2] != null
         }
 
-        val target = match
-            .groupValues[1]
-            .removeSuffix(suffix = TABLE_ESCAPE)
-            .trim()
+        val target = match.groupValues[1].removeSuffix(suffix = TABLE_ESCAPE).trim()
 
         return Embed(
             range = match.range.first + offset..match.range.last + offset,
@@ -104,11 +80,7 @@ class EmbedFinder {
         )
     }
 
-    private fun markdownEmbed(
-        match: MatchResult,
-        line: String,
-        offset: Int
-    ): Embed {
+    private fun markdownEmbed(match: MatchResult, line: String, offset: Int): Embed {
         val alt = match.groupValues[1]
         val width = WIDTH_AFTER_ALT.find(input = alt)
         val written = match.groupValues[2].trim()
@@ -136,10 +108,7 @@ class EmbedFinder {
             kind = EmbedKind.MARKDOWN,
             isOwnLine = line.trim() == match.value,
             label = label,
-            width = width
-                ?.groupValues
-                ?.get(index = 1)
-                ?.toInt()
+            width = width?.groupValues?.get(index = 1)?.toInt()
         )
     }
 

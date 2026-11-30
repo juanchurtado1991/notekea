@@ -19,10 +19,7 @@ internal fun SuiteBuilder.attachmentManualCases() {
 }
 
 private fun SuiteBuilder.pictureSizes() {
-    manual(
-        id = "1.8-01",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.8-01", reason = ManualReason.EYES) {
         prepare(PLAYGROUND, "Outside files", PERSONAL_NOTES)
         title(text = "Imágenes al tamaño correcto, archivos como fichas")
         steps(text = "$OPEN_IMAGES\n3. Desplázate por la nota sin hacer clic en su texto.")
@@ -40,10 +37,7 @@ private fun SuiteBuilder.pictureSizes() {
 }
 
 private fun SuiteBuilder.dropFiles() {
-    manual(
-        id = "1.8-06",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.8-06", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND, "Outside files", PERSONAL_NOTES)
         title(text = "Soltar imágenes desde el administrador de archivos")
 
@@ -65,10 +59,7 @@ private fun SuiteBuilder.dropFiles() {
 }
 
 private fun SuiteBuilder.pasteScreenshot() {
-    manual(
-        id = "1.8-07",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.8-07", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND, "Outside files", PERSONAL_NOTES)
         title(text = "Pegar una captura de pantalla")
 
@@ -91,10 +82,7 @@ private fun SuiteBuilder.pasteScreenshot() {
 }
 
 private fun SuiteBuilder.obsidianAttachmentFolder() {
-    manual(
-        id = "1.8-08",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.8-08", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND, "Outside files", PERSONAL_NOTES)
         title(text = "Las imágenes pegadas siguen el ajuste de adjuntos de Obsidian")
 
@@ -117,10 +105,7 @@ private fun SuiteBuilder.obsidianAttachmentFolder() {
 }
 
 private fun SuiteBuilder.sameInObsidian() {
-    manual(
-        id = "1.8-09",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.8-09", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND, "Outside files", PERSONAL_NOTES)
         title(text = "Las mismas imágenes en Obsidian")
 
@@ -140,10 +125,7 @@ private fun SuiteBuilder.sameInObsidian() {
 }
 
 private fun SuiteBuilder.pictureInTable() {
-    manual(
-        id = "1.8-10",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.8-10", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND, "Outside files", PERSONAL_NOTES)
         title(text = "Una imagen dentro de una tabla")
 
@@ -166,10 +148,7 @@ private fun SuiteBuilder.pictureInTable() {
 }
 
 private fun SuiteBuilder.waylandClipboard() {
-    manual(
-        id = "1.8-11",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.8-11", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND, "Outside files", PERSONAL_NOTES)
         title(text = "Pegar imágenes en Linux con Wayland")
 
@@ -192,10 +171,7 @@ private fun SuiteBuilder.waylandClipboard() {
 }
 
 private fun SuiteBuilder.dropNote() {
-    manual(
-        id = "1.8-14",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.8-14", reason = ManualReason.SYSTEM) {
         prepare(PLAYGROUND, "Outside files", PERSONAL_NOTES)
         title(text = "Soltar una nota desde el administrador de archivos")
 

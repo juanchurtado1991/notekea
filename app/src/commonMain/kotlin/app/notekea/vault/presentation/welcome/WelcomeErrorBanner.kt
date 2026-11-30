@@ -30,10 +30,7 @@ internal fun WelcomeErrorBanner(
 ) {
     ErrorBanner(
         message = error?.let {
-            vaultErrorMessage(
-                error = it,
-                platformConventions = platformConventions
-            )
+            vaultErrorMessage(error = it, platformConventions = platformConventions)
         }
             ?: stringResource(resource = Res.string.error_unexpected),
         modifier = modifier,

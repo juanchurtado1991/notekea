@@ -19,39 +19,17 @@ import kotlin.time.Clock
  */
 class JGitMergeGuardsTest : TwoComputers(name = "notekea-merge-guards") {
     private suspend fun bothConnected() {
-        laptop.write(
-            path = "Plan.md",
-            text = "# Plan\n"
-        )
+        laptop.write(path = "Plan.md", text = "# Plan\n")
 
         listOf(laptop, desktop).forEach {
-            git.connect(
-                vaultPath = it.path,
-                remoteUrl = url,
-                token = null
-            )
+            git.connect(vaultPath = it.path, remoteUrl = url, token = null)
         }
     }
 
-    private suspend fun commitAndPush(
-        vault: File,
-        path: String,
-        text: String
-    ) {
-        vault.write(
-            path = path,
-            text = text
-        )
-
-        git.commitAll(
-            vaultPath = vault.path,
-            message = "work"
-        )
-
-        git.push(
-            vaultPath = vault.path,
-            token = null
-        )
+    private suspend fun commitAndPush(vault: File, path: String, text: String) {
+        vault.write(path = path, text = text)
+        git.commitAll(vaultPath = vault.path, message = "work")
+        git.push(vaultPath = vault.path, token = null)
     }
 
     private fun messageOf(outcome: Outcome<*, SyncError>): String? =
@@ -68,26 +46,14 @@ class JGitMergeGuardsTest : TwoComputers(name = "notekea-merge-guards") {
                 text = "# Plan\n\nThe laptop's draft.\n"
             )
 
-            desktop.write(
-                path = "Ideas.md",
-                text = "# Ideas\n"
-            )
+            desktop.write(path = "Ideas.md", text = "# Ideas\n")
 
-            git.commitAll(
-                vaultPath = desktop.path,
-                message = "work"
-            )
+            git.commitAll(vaultPath = desktop.path, message = "work")
 
             // Written after the commit and before the pull, as a save that lands between the two.
-            desktop.write(
-                path = "Plan.md",
-                text = WRITTEN_MEANWHILE
-            )
+            desktop.write(path = "Plan.md", text = WRITTEN_MEANWHILE)
 
-            val pulled = git.pull(
-                vaultPath = desktop.path,
-                token = null
-            )
+            val pulled = git.pull(vaultPath = desktop.path, token = null)
 
             assertEquals(
                 expected = listOf<Any?>(true, WRITTEN_MEANWHILE, RepositoryState.SAFE),
@@ -104,26 +70,13 @@ class JGitMergeGuardsTest : TwoComputers(name = "notekea-merge-guards") {
         runBlocking {
             bothConnected()
 
-            commitAndPush(
-                vault = laptop,
-                path = "Projects/Idea.md",
-                text = IDEA
-            )
+            commitAndPush(vault = laptop, path = "Projects/Idea.md", text = IDEA)
 
-            desktop.write(
-                path = "Projects",
-                text = NOTE
-            )
+            desktop.write(path = "Projects", text = NOTE)
 
-            git.commitAll(
-                vaultPath = desktop.path,
-                message = "work"
-            )
+            git.commitAll(vaultPath = desktop.path, message = "work")
 
-            val pulled = git.pull(
-                vaultPath = desktop.path,
-                token = null
-            )
+            val pulled = git.pull(vaultPath = desktop.path, token = null)
 
             assertEquals(
                 expected = listOf<Any?>(true, NOTE, RepositoryState.SAFE),

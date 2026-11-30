@@ -46,10 +46,7 @@ class FrameTurnTest {
     )
 
     // The model's first call is [first]; once the loop has told it anything, its next one is [then].
-    private fun script(
-        first: String,
-        then: String
-    ) {
+    private fun script(first: String, then: String) {
         engine.reply = { messages ->
             val asked = messages.first().text
 
@@ -73,10 +70,7 @@ class FrameTurnTest {
         openNote = null
     ).toList()
 
-    private fun frameOf(
-        count: FrameCount,
-        notes: List<RelativePath>
-    ) = TaskFrame(
+    private fun frameOf(count: FrameCount, notes: List<RelativePath>) = TaskFrame(
         targets = notes.map { FrameTarget(note = it) },
         count = count,
         candidates = listOf(home, work)
@@ -85,10 +79,7 @@ class FrameTurnTest {
     @Test
     fun `an answer where the frame is open is held, and the person is asked with its notes as the options`() =
         runTest {
-            script(
-                first = ANSWER,
-                then = ASK
-            )
+            script(first = ANSWER, then = ASK)
 
             val end = run(frame = frameOf(FrameCount.ONE, listOf(home, work))).last()
 
@@ -101,10 +92,7 @@ class FrameTurnTest {
     @Test
     fun `a question where the frame says which note is held once, and the turn answers`() =
         runTest {
-            script(
-                first = ASK,
-                then = ANSWER
-            )
+            script(first = ASK, then = ANSWER)
 
             val end = run(frame = frameOf(FrameCount.ONE, listOf(work))).last()
 
@@ -118,10 +106,7 @@ class FrameTurnTest {
     @Test
     fun `a question nothing left open is never asked back, and ask_user is no longer offered`() =
         runTest {
-            script(
-                first = ASK,
-                then = ASK
-            )
+            script(first = ASK, then = ASK)
 
             val end = run(frame = frameOf(FrameCount.ONE, listOf(work))).last()
 
@@ -147,10 +132,7 @@ class FrameTurnTest {
     @Test
     fun `an answer about several notes with one unread is held, and the loop is told which`() =
         runTest {
-            script(
-                first = ANSWER,
-                then = ANSWER
-            )
+            script(first = ANSWER, then = ANSWER)
 
             run(frame = frameOf(FrameCount.SEVERAL, listOf(home, work)))
 

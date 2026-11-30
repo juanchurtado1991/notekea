@@ -6,10 +6,7 @@ package app.notekea.chat.domain.plan
  * an address and asks nothing else of the vault is a clip of it.
  */
 internal object UrlsNamed {
-    private val URL = Regex(
-        pattern = "https?://[^\\s<>\"']+",
-        option = RegexOption.IGNORE_CASE
-    )
+    private val URL = Regex(pattern = "https?://[^\\s<>\"']+", option = RegexOption.IGNORE_CASE)
     private const val TRAILING = ".,;:!?)]}…"
 
     /** The web addresses [text] writes, without the punctuation that ends its sentence. */
@@ -18,15 +15,10 @@ internal object UrlsNamed {
         .map { it.value.trimEnd(*TRAILING.toCharArray()) }
         .toList()
 
-    fun shaped(
-        steps: List<PlannedStep>,
-        request: String
-    ): List<PlannedStep> {
+    fun shaped(steps: List<PlannedStep>, request: String): List<PlannedStep> {
         val written = writtenIn(text = request)
 
-        val isClip = steps.any {
-            it.kind == ActionKind.CLIP_URL
-        }
+        val isClip = steps.any { it.kind == ActionKind.CLIP_URL }
 
         val isQuestion = steps.none { it.kind.isConfirmed }
 
@@ -49,9 +41,7 @@ internal object UrlsNamed {
         val isFileClipped = written.isEmpty() && steps.any { it.kind != ActionKind.CLIP_URL }
 
         val kept = if (isFileClipped) {
-            steps.filter {
-                it.kind != ActionKind.CLIP_URL
-            }
+            steps.filter { it.kind != ActionKind.CLIP_URL }
         } else {
             steps
         }
