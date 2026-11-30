@@ -1,0 +1,71 @@
+# The loop, maintainable and robust (branch `refactor/loop-frame`)
+
+The frame (`docs/agent-frame.md`: `TaskFramer`, `FrameCandidates`, `FrameGroups`, `EntryRivals`, `ToldEntries`,
+`FrameWords`, `NoteEntries`) grew rule by rule while the loop was tuned for Gemma (`docs/gemma-plan.md` §9). Each
+rule changes what the next ones receive, the order they run in is spread over five files, and their interactions
+were only seen in the pool, two hours a measure: a rule that won a task often broke another, and nobody knew which
+rules still earned their place. The developer's goal (2026-11-30): the loop must be easy to understand and robust.
+No behavior change is the goal of steps 1 to 3; step 4 changes behavior only where a rule earns nothing.
+
+## 1. A safety net: the frame's decisions, replayed in seconds
+
+- `TurnFrames` splits into the search (the notes found for the task, the memory's and the open note) and the
+  frame proper, which takes them as inputs and is deterministic but for the model's replies.
+- A recording test (`FrameSnapshotChatModelTest`, with the 12B and its reply cache) writes, for every task of the
+  development exams and the unsealed blind pool (never the sealed exams), the frame's inputs, the model's replies to
+  the frame's questions (by the hash of the prompt) and the decision: how many things, which notes and entries, and
+  what settled it. One file per vault under `app/src/jvmTest/resources/frame-snapshots/`.
+- A replay test (`FrameSnapshotTest`, in `check`, no model) rebuilds each frame from the vault in `smoke-data`, the
+  inputs and the recorded replies, and fails listing every decision that changed, or every question asked that has
+  no recorded reply (the frame asks something new). It judges no decision right or wrong: it shows what a change
+  moves, in seconds. Accepting a change re-records.
+
+## 2. Invariants the exams do not cover
+
+Tests that a frame does not change when the task starts with a capital, is written without accents, or the note
+gains frontmatter, a tag line or a code block; that a note of many entries still shows the one the task names.
+
+## 3. One explicit pipeline
+
+The frame becomes an ordered list of named steps in one file, each a small class that takes the candidates (or
+entries) and returns a decision or nothing; `TaskFramer` runs the list, and the frame's report names the step that
+decided. Word matching goes through `FrameWords` only (`isSame` strict, `isAlike` loose for the tools).
+
+## 4. Prune
+
+With the net of step 1, each step is taken out in turn: a step that changes no decision, or only makes them worse
+by the exams' expectations, is deleted. What is deleted is measured once on the pool at the end.
+
+## 5. Names and comments
+
+Names say what a function returns; comments state the rule and one example, the history stays in
+`docs/gemma-plan.md`.
+
+## 6. The rest of the loop, the same way
+
+The developer wants the whole loop ordered (2026-11-30), not only the frame: `RunTurnUseCase`, the checks that hold
+a step back (`TurnChecks` and its holds), the end of a turn (`TurnEnd`, `ProposalReview`), the prompts and the tools'
+wiring.
+
+- **A net for the whole turn first.** A recording test keeps, for each task of the development exams and the
+  unsealed pool, every reply of the model by the hash of what was asked (as the frame's), and the turn's outcome:
+  its steps, its end and what it proposed or answered. A replay test runs each turn again with those replies and the
+  bundled embedding model (in `modelTest`, which the nightly runs and a laptop can), and lists every turn that ends
+  otherwise. With no prompt changed, the loop must end every turn as it did.
+- **Then order it by stage**, one folder each, read top to bottom: `route/` (what kind of work), `frame/` (what the
+  task is about), `steps/` (the model's calls and the tools), `checks/` (what holds a step or an answer back),
+  `end/` (how a turn ends). `RunTurnUseCase` becomes the short list of those stages; each check is a named class in
+  one list, as the frame's steps are.
+- **Web research too** (`docs/agent-web.md`): the web tools (`WebSearchTool`, `FetchTool`, `TurnWeb`) and the
+  checks of a web answer (`WebChecks`, `WebAsked`). Its net is the web evaluation's 50 tasks
+  (`WebEvalChatModelTest`) on the pages it keeps (`-PwebPages`, read back with `-PwebReplay=true`) and the model's
+  replies kept: with no prompt changed, every web turn must end as it did. The tools go to `steps/web/`, each check of
+  `WebChecks` becomes a named check of `checks/`, and the web evaluation is run once more at the end, its report
+  compared with the one before.
+- **Then prune and rename** as for the frame: a check or a hold that changes no turn is deleted; names say what they
+  return, comments the rule.
+
+## Rules for every later change to the loop
+
+The replay tests (the frame's in `check`, the turn's in `modelTest`) run first and show exactly which tasks move;
+only then the pool is measured. A change that moves tasks on purpose records them again in the same commit.
