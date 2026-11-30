@@ -194,19 +194,13 @@ class ChatProbeChatModelTest {
                 ?.trim()
                 ?.toInt() ?: 0
 
-            val chat = chatOf(
-                vault = vault,
-                earlier = earlier
-            )
+            val chat = chatOf(vault = vault, earlier = earlier)
 
             val started = System.currentTimeMillis()
             val start = System.nanoTime()
 
             lines.filterNot { it.startsWith(HISTORY) }.forEach { line ->
-                play(
-                    chat = chat,
-                    line = line
-                )
+                play(chat = chat, line = line)
             }
 
             val seconds = (System.nanoTime() - start) / NANOS_PER_SECOND
@@ -217,21 +211,14 @@ class ChatProbeChatModelTest {
             report.append("\n\n<!-- probe ${index + 1}, $seconds s -->\n")
 
             report.append(
-                chat
-                    .third
-                    .copied
-                    .lastOrNull()
-                    .orEmpty()
+                chat.third.copied.lastOrNull().orEmpty()
             )
 
             report.append("\n<!-- ${ProbeMemory.of(chat = chat.second)} -->")
             plans.forEach { report.append("\n<!-- plan: $it -->") }
 
             report.append(
-                CommittedVault.writtenSince(
-                    vault = vault,
-                    started = started
-                )
+                CommittedVault.writtenSince(vault = vault, started = started)
             )
 
             vault.deleteRecursively()
@@ -243,20 +230,14 @@ class ChatProbeChatModelTest {
         }
     }
 
-    private suspend fun play(
-        chat: Triple<File, ChatViewModel, FakeTextClipboard>,
-        line: String
-    ) {
+    private suspend fun play(chat: Triple<File, ChatViewModel, FakeTextClipboard>, line: String) {
         val viewModel = chat.second
 
         when {
             line.startsWith(MODE) -> viewModel.onIntent(
                 intent = ChatIntent.OnModeChoose(
                     mode = ChatMode.valueOf(
-                        line
-                            .removePrefix(MODE)
-                            .trim()
-                            .uppercase()
+                        line.removePrefix(MODE).trim().uppercase()
                     )
                 )
             )
@@ -299,10 +280,7 @@ class ChatProbeChatModelTest {
         val texts = DocumentAwareContentStore(store, TikaDocumentReader(dispatchers = dispatchers))
         val cache = NoteTextCache(contentStore = texts)
 
-        val notes = notesOf(
-            vault = vault,
-            scanner = scanner
-        )
+        val notes = notesOf(vault = vault, scanner = scanner)
 
         val indexFolder = Files.createTempDirectory("notekea-probe-index").toString()
         val index = LuceneVectorIndex(indexFolder, dispatchers)
@@ -335,10 +313,7 @@ class ChatProbeChatModelTest {
             answer = AnswerFromNotesUseCase(embedder, index, cache, engine),
             cache = cache,
             clipboard = clipboard,
-            history = CommittedVault.earlierChat(
-                vault = vault,
-                earlier = earlier
-            )
+            history = CommittedVault.earlierChat(vault = vault, earlier = earlier)
         )
 
         viewModel.onIntent(intent = ChatIntent.OnShown)
@@ -403,10 +378,7 @@ class ChatProbeChatModelTest {
         )
     }
 
-    private suspend fun notesOf(
-        vault: File,
-        scanner: OkioNoteScanner
-    ): List<NoteEntry> {
+    private suspend fun notesOf(vault: File, scanner: OkioNoteScanner): List<NoteEntry> {
         val listing = (scanner.scan(vaultPath = vault.path) as Outcome.Success).value
         val reader = OkioNoteMetadataReader(fileSystem, dispatchers, GhostFrontmatterParser())
 

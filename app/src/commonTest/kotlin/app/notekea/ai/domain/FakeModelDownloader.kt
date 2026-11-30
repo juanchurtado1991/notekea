@@ -18,10 +18,7 @@ class FakeModelDownloader(
     val failing = mutableSetOf<String>()
     val held = mutableSetOf<String>()
 
-    override fun download(
-        file: ModelFile,
-        fromByte: Long
-    ): Flow<DownloadStep> = flow {
+    override fun download(file: ModelFile, fromByte: Long): Flow<DownloadStep> = flow {
         calls += file.fileName to fromByte
         val step = (file.sizeBytes - fromByte) / chunks
         var onDisk = fromByte

@@ -26,20 +26,14 @@ class OkioNoteContentStore(
         vaultPath: String,
         path: RelativePath
     ): Outcome<String, NotesError> = withContext(context = dispatchers.io) {
-        val file = fileOf(
-            vaultPath = vaultPath,
-            path = path
-        )
+        val file = fileOf(vaultPath = vaultPath, path = path)
 
         try {
             val bytes = fileSystem.read(file = file) { readByteArray() }
             Outcome.Success(value = bytes.decodeToString(throwOnInvalidSequence = true))
         } catch (_: IOException) {
             Outcome.Failure(
-                error = fileSystem.readFailureOf(
-                    file = file,
-                    path = path
-                )
+                error = fileSystem.readFailureOf(file = file, path = path)
             )
         } catch (_: CharacterCodingException) {
             Outcome.Failure(error = NotesError.Unreadable(path = path.value))
@@ -49,20 +43,14 @@ class OkioNoteContentStore(
     override suspend fun read(
         vaultPath: String,
         path: RelativePath
-    ): String? = readText(
-        vaultPath = vaultPath,
-        path = path
-    ).valueOrNull()
+    ): String? = readText(vaultPath = vaultPath, path = path).valueOrNull()
 
     override suspend fun write(
         vaultPath: String,
         path: RelativePath,
         content: String
     ): Outcome<Unit, NotesError> = withContext(context = dispatchers.io) {
-        val file = fileOf(
-            vaultPath = vaultPath,
-            path = path
-        )
+        val file = fileOf(vaultPath = vaultPath, path = path)
 
         try {
             fileSystem.writeWhole(

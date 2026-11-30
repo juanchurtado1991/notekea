@@ -31,11 +31,7 @@ class SidebarOverlayScreenTest {
         var contentWidth = 0
 
         UiThread.run {
-            ImageComposeScene(
-                width = width,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = width, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     VaultTreeContent(
                         state = TreePreviewData.state(),

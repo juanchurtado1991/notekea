@@ -37,22 +37,12 @@ class SearchNoteContentUseCase(
     ): List<ContentSearchResult> {
         val terms = termsOf(query = query) ?: return emptyList()
 
-        val texts = noteTextCache.textsOf(
-            vaultPath = vaultPath,
-            notes = notes
-        )
+        val texts = noteTextCache.textsOf(vaultPath = vaultPath, notes = notes)
 
         return withContext(context = dispatchers.default) {
             notes.mapNotNull { note ->
                 ensureActive()
-
-                texts[note.file.path]?.let {
-                    matchOf(
-                        note = note,
-                        text = it,
-                        terms = terms
-                    )
-                }
+                texts[note.file.path]?.let { matchOf(note = note, text = it, terms = terms) }
             }.firstSorted(
                 n = limit,
                 comparator = compareByDescending<ContentSearchResult> { it.matchCount }
@@ -81,66 +71,37 @@ class SearchNoteContentUseCase(
         )
     }
 
-    private fun matchOf(
-        note: NoteEntry,
-        text: NoteText,
-        terms: Terms
-    ): ContentSearchResult? {
-        val wordHits = terms.words.map { word ->
-            occurrences(
-                text = text.folded,
-                word = word
-            )
-        }
+    private fun matchOf(note: NoteEntry, text: NoteText, terms: Terms): ContentSearchResult? {
+        val wordHits = terms.words.map { word -> occurrences(text = text.folded, word = word) }
 
         if (wordHits.any { it.isEmpty() }) return null
         val inlineTags = if (terms.tags.isEmpty()) emptyList() else inlineTagsOf(body = text.body)
 
-        val frontmatterTags = note
-            .metadata
-            .tags
-            .map { TextFolder.fold(text = it) }
+        val frontmatterTags = note.metadata.tags.map { TextFolder.fold(text = it) }
 
         val tagHits = terms.tags.map { tag ->
-            inlineTags.filter {
-                isTag(
-                    name = it.name,
-                    tag = tag
-                )
-            }.map { it.range }
+            inlineTags.filter { isTag(name = it.name, tag = tag) }.map { it.range }
         }
 
-        val hasEveryTag = terms
-            .tags
-            .indices
-            .all { i ->
-                tagHits[i].isNotEmpty() || frontmatterTags.any {
-                    isTag(
-                        name = it,
-                        tag = terms.tags[i]
-                    )
-                }
+        val hasEveryTag = terms.tags.indices.all { i ->
+            tagHits[i].isNotEmpty() || frontmatterTags.any {
+                isTag(
+                    name = it,
+                    tag = terms.tags[i]
+                )
             }
+        }
 
         if (!hasEveryTag) return null
         val hits = (wordHits.flatten() + tagHits.flatten()).sortedBy { it.first }
 
-        val line = bestLine(
-            body = text.body,
-            hits = hits
-        )
+        val line = bestLine(body = text.body, hits = hits)
 
         val first = hits.firstOrNull {
             line != null && it.first in line
         }
 
-        val snippet = first?.let {
-            snippetAround(
-                body = text.body,
-                hits = hits,
-                first = it.first
-            )
-        }
+        val snippet = first?.let { snippetAround(body = text.body, hits = hits, first = it.first) }
 
         return ContentSearchResult(
             note = note,
@@ -152,10 +113,7 @@ class SearchNoteContentUseCase(
     }
 
     /** The line of [body] with the most [hits], the first of them on a tie: a word as short as `a` hits everywhere. */
-    private fun bestLine(
-        body: String,
-        hits: List<IntRange>
-    ): IntRange? {
+    private fun bestLine(body: String, hits: List<IntRange>): IntRange? {
         var best: IntRange? = null
         var bestCount = 0
         var next = 0
@@ -180,17 +138,9 @@ class SearchNoteContentUseCase(
         return best
     }
 
-    private fun lineAround(
-        body: String,
-        offset: Int
-    ): IntRange {
-        val start = body.lastIndexOf(
-            char = NEW_LINE_CHAR,
-            startIndex = offset
-        ) + 1
-
+    private fun lineAround(body: String, offset: Int): IntRange {
+        val start = body.lastIndexOf(char = NEW_LINE_CHAR, startIndex = offset) + 1
         val end = body.lineEndAt(index = offset)
-
         return start until end
     }
 
@@ -201,13 +151,9 @@ class SearchNoteContentUseCase(
         text.indexOf(
             string = word,
             startIndex = previous + word.length
-        ).takeIf {
-            it >= 0
-        }
+        ).takeIf { it >= 0 }
     }
-        .takeWhile {
-            it >= 0
-        }
+        .takeWhile { it >= 0 }
         .map {
             it until it + word.length
         }
@@ -218,10 +164,7 @@ class SearchNoteContentUseCase(
         val tags = mutableListOf<InlineTag>()
 
         body.forEachLineOutsideCode { start, end ->
-            val line = body.substring(
-                startIndex = start,
-                endIndex = end
-            )
+            val line = body.substring(startIndex = start, endIndex = end)
 
             textTagFinder.tagsIn(line = line).forEach { match ->
                 tags += InlineTag(
@@ -253,10 +196,7 @@ class SearchNoteContentUseCase(
         val lineEnd = body.lineEndAt(index = first)
 
         val plain = markdownLineStripper.strip(
-            line = body.substring(
-                startIndex = lineStart,
-                endIndex = lineEnd
-            ),
+            line = body.substring(startIndex = lineStart, endIndex = lineEnd),
             ranges = hits.filter {
                 it.first >= lineStart && it.last < lineEnd
             }.map {
@@ -264,10 +204,7 @@ class SearchNoteContentUseCase(
             }
         )
 
-        val firstInLine = plain
-            .ranges
-            .firstOrNull()
-            ?.first ?: 0
+        val firstInLine = plain.ranges.firstOrNull()?.first ?: 0
 
         val start = maxOf(0, firstInLine - CONTEXT_BEFORE)
         val end = minOf(plain.text.length, start + MAX_SNIPPET_LENGTH)
@@ -284,10 +221,7 @@ class SearchNoteContentUseCase(
                 it.first - shift..it.last - shift
             }
 
-        return prefix + plain.text.substring(
-            startIndex = start,
-            endIndex = end
-        ) + suffix to ranges
+        return prefix + plain.text.substring(startIndex = start, endIndex = end) + suffix to ranges
     }
 
     /** The search split into plain [words] and [tags] (without `#`), both folded. */

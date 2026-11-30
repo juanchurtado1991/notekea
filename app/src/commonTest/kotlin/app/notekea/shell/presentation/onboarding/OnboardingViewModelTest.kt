@@ -34,10 +34,7 @@ class OnboardingViewModelTest : ViewModelTestBase() {
                     OnboardingState(isShown = true),
                     OnboardingStep.NOTES,
                     true,
-                    OnboardingState(
-                        isShown = true,
-                        step = OnboardingStep.AI
-                    ),
+                    OnboardingState(isShown = true, step = OnboardingStep.AI),
                     false,
                     true
                 ),
@@ -62,10 +59,7 @@ class OnboardingViewModelTest : ViewModelTestBase() {
             send(viewModel, OnboardingIntent.OnWaitEnd)
 
             assertEquals(
-                expected = OnboardingState(
-                    isShown = true,
-                    step = OnboardingStep.NOTES
-                ),
+                expected = OnboardingState(isShown = true, step = OnboardingStep.NOTES),
                 actual = viewModel.state.value
             )
         }
@@ -74,19 +68,11 @@ class OnboardingViewModelTest : ViewModelTestBase() {
     fun `once seen it does not show`() = runTest(testDispatcher) {
         val seen = AppPreferences(hasSeenWelcome = true)
         val viewModel = OnboardingViewModel(store = FakeAppPreferencesStore(initial = seen))
-
         advanceUntilIdle()
-
-        assertEquals(
-            expected = false,
-            actual = viewModel.state.value.isShown
-        )
+        assertEquals(expected = false, actual = viewModel.state.value.isShown)
     }
 
-    private fun TestScope.send(
-        viewModel: OnboardingViewModel,
-        intent: OnboardingIntent
-    ) {
+    private fun TestScope.send(viewModel: OnboardingViewModel, intent: OnboardingIntent) {
         viewModel.onIntent(intent = intent)
         advanceUntilIdle()
     }

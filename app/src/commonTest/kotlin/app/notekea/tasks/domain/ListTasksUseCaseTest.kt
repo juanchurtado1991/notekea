@@ -62,10 +62,7 @@ class ListTasksUseCaseTest {
     @Test
     fun `by date splits overdue, today, this week, later and no date, with the done ones last`() {
         val result = list(
-            TaskView(
-                grouping = TaskGrouping.DATE,
-                showsDone = true
-            ),
+            TaskView(grouping = TaskGrouping.DATE, showsDone = true),
             NOTES,
             TODAY
         )
@@ -110,10 +107,7 @@ class ListTasksUseCaseTest {
             actual = inFolder.folders
         )
 
-        assertEquals(
-            expected = listOf("work"),
-            actual = inFolder.tags
-        )
+        assertEquals(expected = listOf("work"), actual = inFolder.tags)
     }
 
     @Test
@@ -126,34 +120,19 @@ class ListTasksUseCaseTest {
 
         val result = list(TaskView(tag = "work"), listOf(nested), TODAY)
 
-        assertEquals(
-            expected = 1,
-            actual = result.total
-        )
+        assertEquals(expected = 1, actual = result.total)
     }
 
     @Test
     fun `no note with tasks is no group`() {
         val result = list(TaskView(), listOf(note(path = "Empty.md")), TODAY)
-
-        assertEquals(
-            expected = TaskList(),
-            actual = result
-        )
+        assertEquals(expected = TaskList(), actual = result)
     }
 
     private companion object {
-        val TODAY = CalendarDate(
-            year = 2026,
-            month = 11,
-            day = 6
-        )
+        val TODAY = CalendarDate(year = 2026, month = 11, day = 6)
 
-        fun task(
-            text: String,
-            days: Long? = null,
-            isDone: Boolean = false
-        ) = NoteTask(
+        fun task(text: String, days: Long? = null, isDone: Boolean = false) = NoteTask(
             stateIndex = text.length,
             endIndex = text.length + 1,
             text = text,
@@ -166,22 +145,12 @@ class ListTasksUseCaseTest {
             tasks: List<NoteTask> = emptyList(),
             tags: List<String> = emptyList()
         ) = NoteEntry(
-            file = NoteFile(
-                path = RelativePath(value = path),
-                size = null,
-                modifiedAt = null
-            ),
-            metadata = NoteMetadata.NONE.copy(
-                tags = tags,
-                tasks = tasks
-            )
+            file = NoteFile(path = RelativePath(value = path), size = null, modifiedAt = null),
+            metadata = NoteMetadata.NONE.copy(tags = tags, tasks = tasks)
         )
 
         val NOTES = listOf(
-            note(
-                path = "Travel/Trip.md",
-                tasks = listOf(task(text = "Book"))
-            ),
+            note(path = "Travel/Trip.md", tasks = listOf(task(text = "Book"))),
             note(
                 path = "Projects/Launch.md",
                 tags = listOf("work"),
@@ -190,18 +159,9 @@ class ListTasksUseCaseTest {
                         text = "Old",
                         days = -1
                     ),
-                    task(
-                        text = "Now",
-                        days = 0
-                    ),
-                    task(
-                        text = "Soon",
-                        days = 7
-                    ),
-                    task(
-                        text = "Far",
-                        days = 8
-                    ),
+                    task(text = "Now", days = 0),
+                    task(text = "Soon", days = 7),
+                    task(text = "Far", days = 8),
                     task(text = "Whenever"),
                     task(
                         text = "Finished",

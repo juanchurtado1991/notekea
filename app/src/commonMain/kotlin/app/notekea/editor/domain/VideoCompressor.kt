@@ -9,16 +9,10 @@ import kotlinx.coroutines.flow.Flow
  */
 interface VideoCompressor {
     /** Whether the video file at [source] is over [maxBytes], and so is compressed before it is attached. */
-    suspend fun isOverLimit(
-        source: String,
-        maxBytes: Long
-    ): Boolean
+    suspend fun isOverLimit(source: String, maxBytes: Long): Boolean
 
     /** A copy of the video at [source] under [maxBytes], as an `.mp4` of the same name in a folder of its own. */
-    fun compress(
-        source: String,
-        maxBytes: Long
-    ): Flow<CompressStep>
+    fun compress(source: String, maxBytes: Long): Flow<CompressStep>
 
     /** Throws away a compressed copy once it is attached. */
     suspend fun discard(path: String)

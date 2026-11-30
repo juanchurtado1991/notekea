@@ -31,9 +31,7 @@ internal object ChatHistoryMappers {
 
             ChatTurn(
                 question = turn.question,
-                scope = ChatScope.entries.firstOrNull {
-                    it.name == turn.scope
-                } ?: ChatScope.VAULT,
+                scope = ChatScope.entries.firstOrNull { it.name == turn.scope } ?: ChatScope.VAULT,
                 outcome = TurnOutcome.entries.firstOrNull {
                     it.name == turn.outcome
                 } ?: TurnOutcome.ANSWERED,

@@ -40,11 +40,7 @@ class GhostActionPlanReader : ActionPlanReader {
 
     override fun readMove(json: String): AgentMove? = try {
         Ghost.deserialize<AgentMoveDto>(json).let {
-            AgentMove(
-                move = it.move,
-                query = it.query,
-                note = it.note
-            )
+            AgentMove(move = it.move, query = it.query, note = it.note)
         }
     } catch (_: GhostJsonException) {
         null

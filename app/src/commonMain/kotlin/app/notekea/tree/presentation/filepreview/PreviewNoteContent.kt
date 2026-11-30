@@ -29,17 +29,10 @@ internal fun PreviewNoteContent(path: RelativePath?) {
 @Composable
 private fun PreviewNoteContentPreview() {
     Box(
-        modifier = Modifier.size(
-            width = PREVIEW_WIDTH_DP.dp,
-            height = PREVIEW_HEIGHT_DP.dp
-        )
+        modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
     ) {
         PreviewNoteContent(
-            path = TreePreviewData
-                .tree
-                .notes
-                .keys
-                .firstOrNull()
+            path = TreePreviewData.tree.notes.keys.firstOrNull()
         )
     }
 }

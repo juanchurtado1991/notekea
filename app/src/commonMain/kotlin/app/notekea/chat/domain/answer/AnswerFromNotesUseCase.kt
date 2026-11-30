@@ -72,18 +72,9 @@ class AnswerFromNotesUseCase(
         if (read.isEmpty()) return@flow emit(value = AnswerStep.NotFound)
 
         val answer = if (drafts > 1) {
-            voted(
-                question = question,
-                read = read,
-                drafts = drafts,
-                language = language
-            )
+            voted(question = question, read = read, drafts = drafts, language = language)
         } else {
-            written(
-                question = question,
-                read = read,
-                language = language
-            )
+            written(question = question, read = read, language = language)
         }
 
         emitAll(flow = answer)
@@ -105,10 +96,7 @@ class AnswerFromNotesUseCase(
                             question = question,
                             excerpts = read.map { it.text }
                         )
-                        .inLanguage(
-                            language = language,
-                            kept = AnswerPrompt.NOT_FOUND
-                        ),
+                        .inLanguage(language = language, kept = AnswerPrompt.NOT_FOUND),
                     options = GenerationOptions(maxTokens = MAX_TOKENS)
                 )
                 .collect { piece ->
@@ -134,10 +122,7 @@ class AnswerFromNotesUseCase(
 
         emit(
             value = AnswerStep.Done(
-                answer = AnswerCitations.of(
-                    text = text,
-                    read = read
-                )
+                answer = AnswerCitations.of(text = text, read = read)
             )
         )
     }
@@ -195,10 +180,7 @@ class AnswerFromNotesUseCase(
                 question = question,
                 excerpts = read.map { it.text }
             )
-            .inLanguage(
-                language = language,
-                kept = AnswerPrompt.NOT_FOUND
-            ),
+            .inLanguage(language = language, kept = AnswerPrompt.NOT_FOUND),
         options = GenerationOptions(
             maxTokens = MAX_TOKENS,
             temperature = DRAFT_TEMPERATURE,
@@ -223,10 +205,7 @@ class AnswerFromNotesUseCase(
         return if (found.isEmpty()) {
             Outcome.Success(value = emptyList())
         } else {
-            best(
-                question = query,
-                passages = found
-            )
+            best(question = query, passages = found)
         }
     }
 
@@ -237,10 +216,7 @@ class AnswerFromNotesUseCase(
         question: String,
         only: Set<RelativePath>?
     ): Outcome<List<AnswerSource>, ChatError> {
-        val vector = textEmbedder
-            .embed(texts = listOf(question))
-            .valueOrNull()
-            ?.single()
+        val vector = textEmbedder.embed(texts = listOf(question)).valueOrNull()?.single()
             ?: return Outcome.Failure(error = ChatError.Search)
 
         val hits = vectorIndex.search(
@@ -272,10 +248,7 @@ class AnswerFromNotesUseCase(
         return Outcome.Success(value = passages + PropertyPassages.of(question, notes, only))
     }
 
-    private fun sourceOf(
-        hit: SearchHit,
-        body: String?
-    ): AnswerSource? {
+    private fun sourceOf(hit: SearchHit, body: String?): AnswerSource? {
         val isInBody = body != null && hit.range.last < body.length
         if (!isInBody) return null
 
@@ -302,11 +275,15 @@ class AnswerFromNotesUseCase(
         val scores = when (
             val reranked = llmEngine.rerank(query = question, texts = passages.map { it.text })
         ) {
-            is Outcome.Success -> reranked.value
+            is Outcome.Success -> {
+                reranked.value
+            }
 
-            is Outcome.Failure -> return Outcome.Failure(
-                error = ChatError.Model(error = reranked.error)
-            )
+            is Outcome.Failure -> {
+                return Outcome.Failure(
+                    error = ChatError.Model(error = reranked.error)
+                )
+            }
         }
 
         val ranked = passages

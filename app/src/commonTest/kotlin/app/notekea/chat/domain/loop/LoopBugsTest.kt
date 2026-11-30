@@ -53,10 +53,7 @@ class LoopBugsTest {
         )
     )
 
-    private suspend fun steps(
-        task: String,
-        calls: (Int) -> String
-    ): List<AgentStep> {
+    private suspend fun steps(task: String, calls: (Int) -> String): List<AgentStep> {
         var made = 0
 
         engine.reply = { messages ->
@@ -139,19 +136,8 @@ class LoopBugsTest {
             val offered = engine
                 .generated
                 .indices
-                .filter {
-                    engine
-                        .generated[it]
-                        .first()
-                        .text
-                        .startsWith(prefix = CALLS)
-                }
-                .map {
-                    engine
-                        .options[it]
-                        .jsonSchema
-                        .orEmpty()
-                }
+                .filter { engine.generated[it].first().text.startsWith(prefix = CALLS) }
+                .map { engine.options[it].jsonSchema.orEmpty() }
 
             assertEquals(
                 expected = true,

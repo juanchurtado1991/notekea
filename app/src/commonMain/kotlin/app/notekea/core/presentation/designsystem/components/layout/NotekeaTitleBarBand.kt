@@ -15,7 +15,6 @@ import app.notekea.core.presentation.platform.LocalTitleBarSpace
 @Composable
 fun NotekeaTitleBarBand(modifier: Modifier = Modifier) {
     val titleBar = LocalTitleBarSpace.current ?: return
-
     titleBar.dragArea(modifier.height(height = titleBar.height))
 }
 

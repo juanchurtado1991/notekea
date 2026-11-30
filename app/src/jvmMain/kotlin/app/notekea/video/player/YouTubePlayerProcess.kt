@@ -14,10 +14,7 @@ import java.nio.file.Path
 class YouTubePlayerProcess {
     private var running: Process? = null
 
-    fun play(
-        id: String,
-        title: String
-    ) {
+    fun play(id: String, title: String) {
         running?.destroy()
 
         running = ProcessBuilder(command())
@@ -51,11 +48,7 @@ class YouTubePlayerProcess {
 
         if (!isDevelopment) {
             return listOf(
-                ProcessHandle
-                    .current()
-                    .info()
-                    .command()
-                    .orElseThrow()
+                ProcessHandle.current().info().command().orElseThrow()
             )
         }
 

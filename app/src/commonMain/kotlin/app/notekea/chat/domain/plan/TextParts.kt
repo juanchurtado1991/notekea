@@ -9,10 +9,7 @@ internal object TextParts {
     const val PART_CHARS = 5_000
     private val PARAGRAPH = Regex(pattern = "\\n\\s*\\n")
 
-    fun of(
-        text: String,
-        partChars: Int = PART_CHARS
-    ): List<String> {
+    fun of(text: String, partChars: Int = PART_CHARS): List<String> {
         val paragraphs = text.split(PARAGRAPH).flatMap { paragraph ->
             if (paragraph.length <= partChars) {
                 listOf(paragraph)

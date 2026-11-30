@@ -12,15 +12,9 @@ import kotlin.test.assertEquals
  * lines stay drawn as the note reads, their Markdown marks hidden, until the person selects something else.
  */
 class ShownPassageTest {
-    private fun shownText(
-        selection: TextRange,
-        passage: IntRange?
-    ): String {
+    private fun shownText(selection: TextRange, passage: IntRange?): String {
         val page = EditorPageState(
-            buffer = TextFieldState(
-                initialText = BODY,
-                initialSelection = selection
-            ),
+            buffer = TextFieldState(initialText = BODY, initialSelection = selection),
             listState = LazyListState(),
             focusRequester = FocusRequester(),
             isSource = { false },
@@ -34,10 +28,7 @@ class ShownPassageTest {
 
     @Test
     fun `the passage shown keeps its marks hidden, and any other selection edits its lines as before`() {
-        val passage = TextRange(
-            start = 2,
-            end = 10
-        )
+        val passage = TextRange(start = 2, end = 10)
 
         assertEquals(
             expected = listOf(READ, BODY, BODY),
@@ -46,10 +37,7 @@ class ShownPassageTest {
                     selection = passage,
                     passage = 2..9
                 ),
-                shownText(
-                    selection = passage,
-                    passage = null
-                ),
+                shownText(selection = passage, passage = null),
                 shownText(
                     selection = TextRange(index = 4),
                     passage = 2..9

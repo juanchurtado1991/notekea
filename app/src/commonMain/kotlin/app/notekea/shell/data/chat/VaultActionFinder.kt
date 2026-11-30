@@ -56,28 +56,32 @@ class VaultActionFinder(
         notes: Collection<NoteEntry>
     ): Outcome<FoundNotes, ActionProblem> {
         return when (step.kind) {
-            ActionKind.FIND_NOTES -> query(
-                request = step.request ?: step.text.orEmpty(),
-                notes = notes
-            )
-
-            ActionKind.SHOW_TASKS -> Outcome.Success(
-                value = tasks(
-                    step = step,
+            ActionKind.FIND_NOTES -> {
+                query(
+                    request = step.request ?: step.text.orEmpty(),
                     notes = notes
                 )
-            )
+            }
 
-            ActionKind.LIST_UNTAGGED -> Outcome.Success(value = untagged(notes = notes))
-
-            ActionKind.LIST_BROKEN_LINKS -> Outcome.Success(
-                value = brokenLinks(
-                    vaultPath = vaultPath,
-                    notes = notes
+            ActionKind.SHOW_TASKS -> {
+                Outcome.Success(
+                    value = tasks(step = step, notes = notes)
                 )
-            )
+            }
 
-            else -> Outcome.Success(value = FoundNotes())
+            ActionKind.LIST_UNTAGGED -> {
+                Outcome.Success(value = untagged(notes = notes))
+            }
+
+            ActionKind.LIST_BROKEN_LINKS -> {
+                Outcome.Success(
+                    value = brokenLinks(vaultPath = vaultPath, notes = notes)
+                )
+            }
+
+            else -> {
+                Outcome.Success(value = FoundNotes())
+            }
         }
     }
 
@@ -91,14 +95,19 @@ class VaultActionFinder(
             val translated =
                 translateQuery(request = request, catalog = catalog, today = today().iso)
         ) {
-            is QueryTranslation.Query -> translated.query
+            is QueryTranslation.Query -> {
+                translated.query
+            }
 
-            is QueryTranslation.UnknownProperty -> return Outcome.Failure(
-                error = ActionProblem.UnknownQuery(property = translated.property)
-            )
+            is QueryTranslation.UnknownProperty -> {
+                return Outcome.Failure(
+                    error = ActionProblem.UnknownQuery(property = translated.property)
+                )
+            }
 
-            QueryTranslation.Failed ->
+            QueryTranslation.Failed -> {
                 return Outcome.Failure(error = ActionProblem.UnknownQuery(property = null))
+            }
         }
 
         // No filter and no order chooses nothing: every note came back as if it matched ("projects with open
@@ -107,10 +116,7 @@ class VaultActionFinder(
             return Outcome.Failure(error = ActionProblem.UnknownQuery(property = null))
         }
 
-        val result = runQuery(
-            query = query,
-            notes = notes
-        )
+        val result = runQuery(query = query, notes = notes)
 
         return Outcome.Success(
             value = FoundNotes(
@@ -126,17 +132,11 @@ class VaultActionFinder(
         )
     }
 
-    private fun tasks(
-        step: ActionStep,
-        notes: Collection<NoteEntry>
-    ): FoundNotes {
+    private fun tasks(step: ActionStep, notes: Collection<NoteEntry>): FoundNotes {
         // A period of no name here is no period: its tasks were every open task, shown under that name (T14).
-        val named = step
-            .period
-            ?.lowercase()
-            ?.takeIf {
-                it in PERIODS
-            }
+        val named = step.period?.lowercase()?.takeIf {
+            it in PERIODS
+        }
 
         val period = PERIODS[named]
 
@@ -169,14 +169,7 @@ class VaultActionFinder(
                     cells = listOf(it.task.text),
                     line = it.task.stateIndex,
                     date = it.task.date,
-                    due = it
-                        .due
-                        .name
-                        .lowercase()
-                        .replace(
-                            oldChar = '_',
-                            newChar = ' '
-                        )
+                    due = it.due.name.lowercase().replace(oldChar = '_', newChar = ' ')
                 )
             }
         )
@@ -187,26 +180,14 @@ class VaultActionFinder(
             .filter {
                 it.metadata.tags.isEmpty() && it.metadata.textTags.isEmpty()
             }
-            .sortedBy {
-                it
-                    .file
-                    .path
-                    .value
-                    .lowercase()
-            }
+            .sortedBy { it.file.path.value.lowercase() }
             .map { FoundRow(note = it.file.path) }
     )
 
-    private suspend fun brokenLinks(
-        vaultPath: String,
-        notes: Collection<NoteEntry>
-    ): FoundNotes {
+    private suspend fun brokenLinks(vaultPath: String, notes: Collection<NoteEntry>): FoundNotes {
         val resolver = LinkResolver(notePaths = notes.map { it.file.path })
 
-        val texts = noteTextCache.textsOf(
-            vaultPath = vaultPath,
-            notes = notes
-        )
+        val texts = noteTextCache.textsOf(vaultPath = vaultPath, notes = notes)
 
         val rows = notes.flatMap { note ->
             val text = texts[note.file.path]?.body.orEmpty()
@@ -214,17 +195,9 @@ class VaultActionFinder(
             linkFinder
                 .find(markdown = text)
                 .filter {
-                    resolver.resolve(
-                        link = it,
-                        source = note.file.path
-                    ) == null
+                    resolver.resolve(link = it, source = note.file.path) == null
                 }
-                .map {
-                    FoundRow(
-                        note = note.file.path,
-                        cells = listOf(it.target)
-                    )
-                }
+                .map { FoundRow(note = note.file.path, cells = listOf(it.target)) }
         }
 
         return FoundNotes(rows = rows)
@@ -250,11 +223,7 @@ class VaultActionFinder(
             value = valueOf(text = step.value.orEmpty())
         )
 
-        return setPropertyUseCase(
-            vaultPath = vaultPath,
-            path = path,
-            property = property
-        )
+        return setPropertyUseCase(vaultPath = vaultPath, path = path, property = property)
     }
 
     /**
@@ -278,11 +247,7 @@ class VaultActionFinder(
 
         val done = setTaskDone(
             vaultPath = vaultPath,
-            row = TaskRow(
-                path = path,
-                task = match.task,
-                due = TaskWhen.NO_DATE
-            )
+            row = TaskRow(path = path, task = match.task, due = TaskWhen.NO_DATE)
         )
 
         return done?.let { Outcome.Success(value = it) } ?: unknown

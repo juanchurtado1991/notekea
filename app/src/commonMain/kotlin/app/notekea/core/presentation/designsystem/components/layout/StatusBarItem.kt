@@ -43,10 +43,7 @@ fun StatusBarItem(
                 color = MaterialTheme.colorScheme.primary,
                 shape = MaterialTheme.shapes.small
             )
-            .clickable(
-                role = Role.Button,
-                onClick = onClick
-            )
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -75,22 +72,9 @@ fun StatusBarItem(
 private fun StatusBarItemPreview() {
     NotekeaPreviewThemes {
         Row {
-            StatusBarItem(
-                label = PREVIEW_INDEXED,
-                onClick = {},
-                indicator = StatusIndicator.ACTIVE
-            )
-
-            StatusBarItem(
-                label = PREVIEW_MODEL,
-                onClick = {}
-            )
-
-            StatusBarItem(
-                label = PREVIEW_SYNC,
-                onClick = {},
-                indicator = StatusIndicator.ERROR
-            )
+            StatusBarItem(label = PREVIEW_INDEXED, onClick = {}, indicator = StatusIndicator.ACTIVE)
+            StatusBarItem(label = PREVIEW_MODEL, onClick = {})
+            StatusBarItem(label = PREVIEW_SYNC, onClick = {}, indicator = StatusIndicator.ERROR)
         }
     }
 }

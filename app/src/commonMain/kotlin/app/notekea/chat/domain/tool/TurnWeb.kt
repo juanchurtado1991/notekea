@@ -19,14 +19,10 @@ class TurnWeb {
     }
 
     /** Whether a source waits for the person: one found that is neither trusted nor left out. */
-    val isWaiting: Boolean get() = waiting.any {
-        it.trust == SourceTrust.Trust.NEW
-    }
+    val isWaiting: Boolean get() = waiting.any { it.trust == SourceTrust.Trust.NEW }
 
     /** How many sources were left out as not trusted, said under the list. */
-    val omitted: Int get() = waiting.count {
-        it.trust == SourceTrust.Trust.NOT_TRUSTED
-    }
+    val omitted: Int get() = waiting.count { it.trust == SourceTrust.Trust.NOT_TRUSTED }
 
     // The searches and the pages read this turn: three and eight at most (#144).
     private val searches = mutableListOf<String>()

@@ -39,10 +39,7 @@ internal class ManagerSession(
     private val resultStore = ResultStore(file = folders.work.resolve(RESULTS))
     private val answerStore = AnswerStore(file = folders.work.resolve(ANSWERS))
     private val position = PositionStore(file = folders.work.resolve(POSITION))
-    private val manualData = ManualData(
-        sources = suite.dataSources,
-        target = folders.data
-    )
+    private val manualData = ManualData(sources = suite.dataSources, target = folders.data)
     private val mutableState = MutableStateFlow(value = restoredState())
     private var run: AutomaticRun? = null
 
@@ -79,10 +76,7 @@ internal class ManagerSession(
         if (tab == ManagerTab.REPORT) writeReport()
 
         if (tab == ManagerTab.MANUAL) {
-            showManual(
-                index = mutableState.value.manualIndex,
-                step = mutableState.value.manualStep
-            )
+            showManual(index = mutableState.value.manualIndex, step = mutableState.value.manualStep)
         }
 
         mutableState.update { it.copy(tab = tab) }
@@ -96,18 +90,10 @@ internal class ManagerSession(
 
     fun pass() = answer(answer = ManualAnswer.Passed(id = currentManual().id))
 
-    fun fail(
-        note: String,
-        screenshot: Path?
-    ) {
+    fun fail(note: String, screenshot: Path?) {
         val id = currentManual().id
 
-        val name = screenshot?.let {
-            copyIntoReport(
-                file = it,
-                name = "$id.${it.extension}"
-            )
-        }
+        val name = screenshot?.let { copyIntoReport(file = it, name = "$id.${it.extension}") }
 
         answer(
             answer = ManualAnswer.Failed(
@@ -138,15 +124,14 @@ internal class ManagerSession(
 
     private fun onEvent(event: RunnerEvent) {
         when (event) {
-            is RunnerEvent.Started -> mutableState.update {
-                it.copy(
-                    runningId = event.id,
-                    runningSteps = emptyList()
-                )
+            is RunnerEvent.Started -> {
+                mutableState.update { it.copy(runningId = event.id, runningSteps = emptyList()) }
             }
 
-            is RunnerEvent.Step -> mutableState.update {
-                it.copy(runningSteps = (it.runningSteps + event.text).takeLast(n = SHOWN_STEPS))
+            is RunnerEvent.Step -> {
+                mutableState.update {
+                    it.copy(runningSteps = (it.runningSteps + event.text).takeLast(n = SHOWN_STEPS))
+                }
             }
 
             is RunnerEvent.Ended -> {
@@ -160,7 +145,9 @@ internal class ManagerSession(
                 resultStore.save(results = mutableState.value.results.values)
             }
 
-            RunnerEvent.Done -> sawDone = true
+            RunnerEvent.Done -> {
+                sawDone = true
+            }
         }
     }
 
@@ -168,13 +155,7 @@ internal class ManagerSession(
     private fun onEnd(exitCode: Int) {
         val hasDied = !isStopping && (!sawDone || exitCode != 0)
         if (hasDied) failStoppedCase(exitCode = exitCode)
-
-        mutableState.update {
-            it.copy(
-                isRunning = false,
-                runningId = null
-            )
-        }
+        mutableState.update { it.copy(isRunning = false, runningId = null) }
     }
 
     /** The case the dead process was in, or the next one when it died between two: the rest are left skipped. */
@@ -209,10 +190,7 @@ internal class ManagerSession(
 
         mutableState.update {
             it.copy(
-                manualStep = (it.manualStep + by).coerceIn(
-                    minimumValue = 0,
-                    maximumValue = steps
-                )
+                manualStep = (it.manualStep + by).coerceIn(minimumValue = 0, maximumValue = steps)
             )
         }
 
@@ -226,29 +204,16 @@ internal class ManagerSession(
         val next = mutableState.value.manualIndex + 1
 
         if (next < suite.manual.size) {
-            showManual(
-                index = next,
-                step = 0
-            )
+            showManual(index = next, step = 0)
         } else {
             select(tab = ManagerTab.REPORT)
         }
     }
 
-    private fun showManual(
-        index: Int,
-        step: Int
-    ) {
+    private fun showManual(index: Int, step: Int) {
         val case = suite.manual.getOrNull(index) ?: return
         manualData.prepare(folders = case.data)
-
-        mutableState.update {
-            it.copy(
-                manualIndex = index,
-                manualStep = step
-            )
-        }
-
+        mutableState.update { it.copy(manualIndex = index, manualStep = step) }
         savePosition()
     }
 
@@ -285,21 +250,13 @@ internal class ManagerSession(
         mutableState.update { it.copy(report = report) }
     }
 
-    private fun copyIntoReport(
-        file: Path,
-        name: String
-    ): String {
+    private fun copyIntoReport(file: Path, name: String): String {
         Files.copy(file, folders.report.resolve(name), StandardCopyOption.REPLACE_EXISTING)
-
         return name
     }
 
     private fun savePosition() = mutableState.value.let {
-        position.save(
-            tab = it.tab,
-            index = it.manualIndex,
-            step = it.manualStep
-        )
+        position.save(tab = it.tab, index = it.manualIndex, step = it.manualStep)
     }
 
     private fun restoredState(): ManagerState {

@@ -22,11 +22,7 @@ internal class ChatAnswering(
     private val replies: ChatReplies,
     private val host: ChatHost
 ) {
-    suspend fun answer(
-        id: Long,
-        question: String,
-        scope: ChatScope
-    ) {
+    suspend fun answer(id: Long, question: String, scope: ChatScope) {
         val history = keeping.historyBefore(id = id)
 
         val current = host.state.value
@@ -64,19 +60,12 @@ internal class ChatAnswering(
         // The agent ends on a card or with what it found, never in an answer of 3.2.
         if (reply is ChatReply.Agent) {
             agent.takeOver(id, question, host.notes, history, host.activeNote, reply.planned)
-
             return
         }
 
         if (reply == ChatReply.Acted) return
 
-        written(
-            id = id,
-            question = question,
-            scope = scope,
-            reply = reply,
-            history = history
-        )
+        written(id = id, question = question, scope = scope, reply = reply, history = history)
 
         // Auto does what it can: a question the notes' passages did not answer is worked on by the agent.
         val isAgentNext =
@@ -94,20 +83,16 @@ internal class ChatAnswering(
         reply: ChatReply,
         history: List<ChatExchange>
     ) {
-        val isDeep = host
-            .state
-            .value
-            .isDeepFor(reply = reply)
+        val isDeep = host.state.value.isDeepFor(reply = reply)
 
         // Tables found are answered in words while the turn is still answering: its end was the action's
         // (the chat probe, 2026-11-11: the reply was cut at its first words).
-        host
-            .update(id) {
-                it.copy(
-                    answeredWith = if (isDeep) ChatMode.DEEP else ChatMode.FAST,
-                    outcome = if (reply is ChatReply.FromFound) null else it.outcome
-                )
-            }
+        host.update(id) {
+            it.copy(
+                answeredWith = if (isDeep) ChatMode.DEEP else ChatMode.FAST,
+                outcome = if (reply is ChatReply.FromFound) null else it.outcome
+            )
+        }
 
         replies
             .stepsFor(

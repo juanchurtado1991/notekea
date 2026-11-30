@@ -54,9 +54,7 @@ private fun SuiteBuilder.spanishFollowUp() {
         ask(question = WATER_ES)
         ask(question = REST_FOLLOW_UP)
         ask(question = REMINDER)
-
         val chat = copiedChat()
-
         expectInChat(replyTo(chat, WATER_ES), *TWO_AND_A_HALF)
         expectInChat(replyTo(chat, REST_FOLLOW_UP), *FIVE_MINUTES)
         expectInChat(replyTo(chat, REMINDER), "no puede", "no puedo")
@@ -79,9 +77,7 @@ private fun SuiteBuilder.memoryRing() {
         }
 
         expect(
-            filled.zipWithNext().all { (before, after) ->
-                after > before
-            }
+            filled.zipWithNext().all { (before, after) -> after > before }
         ) { "expected the ring to fill with each reply, it read $filled" }
 
         ui.onNode(matcher = hasContentDescription(value = MORE)).performClick()
@@ -103,10 +99,9 @@ private fun SuiteBuilder.memoryRing() {
 /** The ring's share, as it says it to a screen reader ("Chat memory 42 % · …"), once a compaction under way ends. */
 private fun CaseScope.ringPercent(): Int {
     runCatching {
-        ui
-            .waitUntil(timeoutMillis = COMPACT_MILLIS) {
-                saidOnScreen().any { it.startsWith(prefix = RING) }
-            }
+        ui.waitUntil(timeoutMillis = COMPACT_MILLIS) {
+            saidOnScreen().any { it.startsWith(prefix = RING) }
+        }
     }
 
     val said = saidOnScreen()
@@ -130,9 +125,6 @@ private fun CaseScope.saidOnScreen(): List<String> = ui
         it.config[SemanticsProperties.ContentDescription]
     }
 
-private fun expect(
-    holds: Boolean,
-    message: () -> String
-) {
+private fun expect(holds: Boolean, message: () -> String) {
     if (!holds) throw CaseFailure(message = message())
 }

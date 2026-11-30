@@ -40,10 +40,7 @@ class SettingsActiveModelStoreTest {
         store().save(size = null)
         val cleared = store().observe().first()
 
-        settings.putString(
-            key = "models.active",
-            value = "huge"
-        )
+        settings.putString(key = "models.active", value = "huge")
 
         assertEquals(
             expected = listOf(null, null),

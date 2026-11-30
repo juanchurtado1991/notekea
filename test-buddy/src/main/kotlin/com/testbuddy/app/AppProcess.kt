@@ -61,11 +61,7 @@ internal object AppProcess {
         }
 
         return listOf(
-            ProcessHandle
-                .current()
-                .info()
-                .command()
-                .orElseThrow()
+            ProcessHandle.current().info().command().orElseThrow()
         )
     }
 

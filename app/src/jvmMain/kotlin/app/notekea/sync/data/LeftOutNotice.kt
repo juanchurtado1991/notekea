@@ -11,10 +11,7 @@ internal object LeftOutNotice {
     private const val NEW_LINE = "\n"
 
     @Synchronized
-    fun add(
-        gitDir: File,
-        paths: List<String>
-    ) = write(
+    fun add(gitDir: File, paths: List<String>) = write(
         gitDir = gitDir,
         paths = waiting(gitDir = gitDir) + paths
     )
@@ -30,30 +27,19 @@ internal object LeftOutNotice {
 
     /** The person read [paths]: they wait no longer. */
     @Synchronized
-    fun told(
-        gitDir: File,
-        paths: List<String>
-    ) = write(
+    fun told(gitDir: File, paths: List<String>) = write(
         gitDir = gitDir,
         paths = waiting(gitDir = gitDir) - paths.toSet()
     )
 
-    private fun write(
-        gitDir: File,
-        paths: List<String>
-    ) {
+    private fun write(gitDir: File, paths: List<String>) {
         val file = File(gitDir, NAME)
 
         if (paths.isEmpty()) {
             file.delete()
         } else {
             file.writeText(
-                paths
-                    .distinct()
-                    .joinToString(
-                        separator = NEW_LINE,
-                        postfix = NEW_LINE
-                    )
+                paths.distinct().joinToString(separator = NEW_LINE, postfix = NEW_LINE)
             )
         }
     }

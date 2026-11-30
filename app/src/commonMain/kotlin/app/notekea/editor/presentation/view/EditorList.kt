@@ -71,12 +71,10 @@ internal const val TOOLBAR_KEY = "toolbar"
  */
 private fun Modifier.readableWidth(lineWidth: LineWidth): Modifier =
     layout { measurable, constraints ->
-        val wide = (constraints.maxWidth * PAGE_SHARE)
-            .roundToInt()
-            .coerceIn(
-                minimumValue = PAGE_MIN_WIDTH_DP.dp.roundToPx(),
-                maximumValue = PAGE_MAX_WIDTH_DP.dp.roundToPx()
-            )
+        val wide = (constraints.maxWidth * PAGE_SHARE).roundToInt().coerceIn(
+            minimumValue = PAGE_MIN_WIDTH_DP.dp.roundToPx(),
+            maximumValue = PAGE_MAX_WIDTH_DP.dp.roundToPx()
+        )
 
         val chosen = when (lineWidth) {
             LineWidth.WIDE -> wide
@@ -87,21 +85,10 @@ private fun Modifier.readableWidth(lineWidth: LineWidth): Modifier =
         val width = chosen.coerceAtMost(maximumValue = constraints.maxWidth)
 
         val placeable = measurable.measure(
-            constraints = constraints.copy(
-                minWidth = width,
-                maxWidth = width
-            )
+            constraints = constraints.copy(minWidth = width, maxWidth = width)
         )
 
-        layout(
-            width = placeable.width,
-            height = placeable.height
-        ) {
-            placeable.place(
-                x = 0,
-                y = 0
-            )
-        }
+        layout(width = placeable.width, height = placeable.height) { placeable.place(x = 0, y = 0) }
     }
 
 /**
@@ -115,17 +102,10 @@ private fun rememberFindMarks(find: FindState?): TextMarks? {
     val search = remember { NoteSearch() }
 
     val marks = remember(color) {
-        TextMarks(color = color) {
-            search.matches(
-                text = it,
-                query = query.value
-            )
-        }
+        TextMarks(color = color) { search.matches(text = it, query = query.value) }
     }
 
-    return marks.takeIf {
-        find != null
-    }
+    return marks.takeIf { find != null }
 }
 
 /**
@@ -155,10 +135,7 @@ internal fun EditorList(
                 .onPlaced { page.listPlace = it }
                 .selectAcrossBlocks(page = page)
         ) {
-            item(
-                key = HEADER_KEY,
-                contentType = HEADER_KEY
-            ) {
+            item(key = HEADER_KEY, contentType = HEADER_KEY) {
                 PageItem(bringIntoView = defaultBringIntoView) {
                     EditorHeader(
                         state = state,
@@ -171,10 +148,7 @@ internal fun EditorList(
                 }
             }
 
-            stickyHeader(
-                key = TOOLBAR_KEY,
-                contentType = TOOLBAR_KEY
-            ) {
+            stickyHeader(key = TOOLBAR_KEY, contentType = TOOLBAR_KEY) {
                 PageItem(bringIntoView = defaultBringIntoView) {
                     if (state.notePath != null) {
                         EditorToolbar(
@@ -191,10 +165,7 @@ internal fun EditorList(
             }
 
             if (state.isLoading) {
-                item(
-                    key = SKELETON_KEY,
-                    contentType = SKELETON_KEY
-                ) {
+                item(key = SKELETON_KEY, contentType = SKELETON_KEY) {
                     PageItem(bringIntoView = defaultBringIntoView) { EditorSkeleton() }
                 }
             } else if (state.loadError == null) {
@@ -249,10 +220,7 @@ private fun LazyListScope.blocks(
                 )
             } else {
                 EditorBlock(
-                    text = items.textOf(
-                        text = page.buffer.text,
-                        block = block
-                    ),
+                    text = items.textOf(text = page.buffer.text, block = block),
                     textStart = items.blocks.start(index = block),
                     attachments = state.attachments,
                     onIntent = onIntent,
@@ -265,12 +233,7 @@ private fun LazyListScope.blocks(
                         )
                     },
                     onCellClick = { row, column, x ->
-                        page.clickCell(
-                            block = block,
-                            row = row,
-                            column = column,
-                            x = x
-                        )
+                        page.clickCell(block = block, row = row, column = column, x = x)
                     },
                     marks = marks
                 )
@@ -279,10 +242,7 @@ private fun LazyListScope.blocks(
     }
 
     if (state.isEditable) {
-        item(
-            key = END_KEY,
-            contentType = END_KEY
-        ) {
+        item(key = END_KEY, contentType = END_KEY) {
             Spacer(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -349,10 +309,7 @@ private fun EditorListPreview() {
 
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             EditorList(
                 state = EditorPreviewData.state(),

@@ -46,10 +46,7 @@ internal fun CaseScope.openChat(withArepas: Boolean = true) {
     notekea().useChatModel()
 
     if (withArepas) {
-        openPlaygroundNote(
-            name = "Arepas",
-            shownText = AREPAS_FLOUR
-        )
+        openPlaygroundNote(name = "Arepas", shownText = AREPAS_FLOUR)
     } else {
         openPlayground()
     }
@@ -98,13 +95,9 @@ internal fun CaseScope.awaitStep(text: String) {
     step(description = "Wait for the step “$text”")
 
     try {
-        ui
-            .waitUntil(timeoutMillis = REPLY_MILLIS) {
-                ui
-                    .onAllNodes(hasText(text = text))
-                    .fetchSemanticsNodes()
-                    .isNotEmpty()
-            }
+        ui.waitUntil(timeoutMillis = REPLY_MILLIS) {
+            ui.onAllNodes(hasText(text = text)).fetchSemanticsNodes().isNotEmpty()
+        }
     } catch (exception: ComposeTimeoutException) {
         throw CaseFailure(message = "expected the step “$text”, it never came").apply {
             initCause(exception)
@@ -123,10 +116,9 @@ internal fun CaseScope.awaitReply(running: String = STOP) {
     runCatching { awaitReplyStart(running = running) }
 
     try {
-        ui
-            .waitUntil(timeoutMillis = REPLY_MILLIS) {
-                !isRunning(running = running)
-            }
+        ui.waitUntil(timeoutMillis = REPLY_MILLIS) {
+            !isRunning(running = running)
+        }
     } catch (exception: ComposeTimeoutException) {
         throw CaseFailure(message = "expected the reply to end, it was still being written").apply {
             initCause(exception)
@@ -144,12 +136,7 @@ internal fun CaseScope.chatMenu() {
     val chats = List(size = more.fetchSemanticsNodes().size) {
         more[it]
     }
-        .maxByOrNull {
-            it
-                .fetchSemanticsNode()
-                .boundsInRoot
-                .left
-        }
+        .maxByOrNull { it.fetchSemanticsNode().boundsInRoot.left }
         ?: throw CaseFailure(message = "expected the chat's More button, it did not appear")
 
     chats.clickWhenStill()
@@ -168,10 +155,7 @@ internal fun CaseScope.copiedChat(): String {
     click(text = COPY_CHAT)
 
     try {
-        ui
-            .waitUntil(timeoutMillis = START_MILLIS) {
-                clipboard.copies > before
-            }
+        ui.waitUntil(timeoutMillis = START_MILLIS) { clipboard.copies > before }
     } catch (exception: ComposeTimeoutException) {
         throw CaseFailure(message = "expected Copy chat to copy the chat, it did not").apply {
             initCause(exception)
@@ -182,16 +166,8 @@ internal fun CaseScope.copiedChat(): String {
 }
 
 /** Fails unless [chat] (a [copiedChat]) holds one of [texts], in any case: the words a model picks vary. */
-internal fun expectInChat(
-    chat: String,
-    vararg texts: String
-) {
-    val holds = texts.any {
-        chat.contains(
-            other = it,
-            ignoreCase = true
-        )
-    }
+internal fun expectInChat(chat: String, vararg texts: String) {
+    val holds = texts.any { chat.contains(other = it, ignoreCase = true) }
 
     if (!holds) {
         throw CaseFailure(
@@ -217,10 +193,7 @@ internal fun languageOf(reply: String): String? {
 }
 
 /** Fails unless [reply] is written in [language] ("Spanish"). */
-internal fun expectLanguage(
-    reply: String,
-    language: String
-) {
+internal fun expectLanguage(reply: String, language: String) {
     val written = languageOf(reply = reply)
 
     if (written != language) {
@@ -229,10 +202,7 @@ internal fun expectLanguage(
 }
 
 /** The reply to [question] in [chat] (a [copiedChat]): its part of the transcript, up to the next question. */
-internal fun replyTo(
-    chat: String,
-    question: String
-): String {
+internal fun replyTo(chat: String, question: String): String {
     val start = chat.indexOf(string = "## $question")
     if (start < 0) throw CaseFailure(message = "expected the chat to hold \"$question\", it did not:\n$chat")
 
@@ -245,13 +215,8 @@ internal fun replyTo(
 }
 
 /** Fails unless every source of [reply] (a [replyTo]) is a note of [folder] (`"Recipes/"`). */
-internal fun expectOnlyFrom(
-    reply: String,
-    folder: String
-) {
-    val sources = reply
-        .lines()
-        .filter { SOURCE_LINE.matches(input = it) }
+internal fun expectOnlyFrom(reply: String, folder: String) {
+    val sources = reply.lines().filter { SOURCE_LINE.matches(input = it) }
 
     if (sources.isEmpty()) throw CaseFailure(message = "expected the reply to cite its notes, it cited none:\n$reply")
 
@@ -275,11 +240,7 @@ internal fun CaseScope.expectAnyText(vararg texts: String) {
     val isShown = texts.any { text ->
         ui
             .onAllNodes(
-                matcher = hasText(
-                    text = text,
-                    substring = true,
-                    ignoreCase = true
-                )
+                matcher = hasText(text = text, substring = true, ignoreCase = true)
             )
             .fetchSemanticsNodes()
             .isNotEmpty()

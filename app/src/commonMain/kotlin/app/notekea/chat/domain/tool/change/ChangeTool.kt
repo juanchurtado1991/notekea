@@ -40,10 +40,7 @@ class ChangeTool(
 
     override val effect = ToolEffect.PROPOSES
 
-    override fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = fields
+    override fun targetOf(call: ToolCall, context: ToolContext): String = fields
         .map {
             val isList = it == ActionField.NOTES
             val items = call.list(name = it.written).joinToString()
@@ -52,25 +49,16 @@ class ChangeTool(
         .filter { it.isNotEmpty() }
         .joinToString(separator = ", ")
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val called = calledOf(call = call)
 
         val empty = emptyOf(call = call)
         if (empty != null) return ToolResult(forModel = "$name: not added. $empty")
 
-        val step = asWritten(
-            step = called,
-            task = context.task
-        )
+        val step = asWritten(step = called, task = context.task)
 
         // A change put right replaces the one it corrects, so it is checked in that one's place.
-        val earlier = ChangeChecks.corrected(
-            step = step,
-            changes = context.work.changes
-        )
+        val earlier = ChangeChecks.corrected(step = step, changes = context.work.changes)
 
         val refused = notAddedOf(
             call = call,
@@ -81,33 +69,18 @@ class ChangeTool(
 
         if (refused != null) return ToolResult(forModel = refused)
 
-        val held = heldOf(
-            step = step,
-            context = context
-        )
+        val held = heldOf(step = step, context = context)
 
         if (held != null) return ToolResult(forModel = held)
 
-        return added(
-            step = step,
-            called = called,
-            earlier = earlier,
-            context = context
-        )
+        return added(step = step, called = called, earlier = earlier, context = context)
     }
 
     private fun calledOf(call: ToolCall): PlannedStep = PlannedStep(
         kind = kind,
         fields = fields
-            .filter {
-                it != ActionField.NOTES
-            }
-            .associateWith {
-                writtenOf(
-                    call = call,
-                    field = it
-                )
-            }
+            .filter { it != ActionField.NOTES }
+            .associateWith { writtenOf(call = call, field = it) }
             .filterValues {
                 it.isNotEmpty() && it.lowercase() !in NONE
             },
@@ -129,10 +102,7 @@ class ChangeTool(
         )
 
         if (checked is Outcome.Failure) {
-            val said = ChangeChecks.said(
-                problem = checked.error,
-                call = call
-            )
+            val said = ChangeChecks.said(problem = checked.error, call = call)
 
             return "$name: not added, $said. Correct it and call $name again, or ask_user when the task does " +
                 "not say."
@@ -140,10 +110,7 @@ class ChangeTool(
 
         val found = (checked as Outcome.Success).value
 
-        val refused = refusedOf(
-            step = step,
-            context = context
-        ) ?: ChangeChecks.impossible(
+        val refused = refusedOf(step = step, context = context) ?: ChangeChecks.impossible(
             checked = found.last(),
             before = found.dropLast(n = 1),
             context = context
@@ -153,21 +120,12 @@ class ChangeTool(
     }
 
     // A step held once for a question: several notes for one, a name notes share, a word the task does not write.
-    private fun heldOf(
-        step: PlannedStep,
-        context: ToolContext
-    ): String? {
-        val many = manyOf(
-            step = step,
-            context = context
-        )
+    private fun heldOf(step: PlannedStep, context: ToolContext): String? {
+        val many = manyOf(step = step, context = context)
 
         if (many != null) return many
 
-        val shared = sharedOf(
-            step = step,
-            context = context
-        )
+        val shared = sharedOf(step = step, context = context)
 
         // A task its frame says means several ("tag both of my Goals 2027 notes") means each: nothing to ask.
         val isSeveral = context.frame?.isSeveral == true
@@ -182,10 +140,7 @@ class ChangeTool(
                 "say which, ask_user with them as the options; if it does, call $name again."
         }
 
-        return unwrittenOf(
-            step = step,
-            context = context
-        )
+        return unwrittenOf(step = step, context = context)
     }
 
     private fun added(
@@ -196,11 +151,7 @@ class ChangeTool(
     ): ToolResult {
         val replaced = earlier
             ?.let {
-                context.work.replace(
-                    earlier = it,
-                    step = step
-                )
-
+                context.work.replace(earlier = it, step = step)
                 " It replaces the earlier ${describedOf(step = it)}."
             }
             .orEmpty()
@@ -213,9 +164,7 @@ class ChangeTool(
             .joinToString(separator = "\n") { "- ${describedOf(step = it)}" }
 
         val kept = step[ActionField.TAG]
-            ?.takeIf {
-                step != called
-            }
+            ?.takeIf { step != called }
             ?.let { " The tag is \"$it\", as the task writes it." }
             .orEmpty()
 
@@ -228,13 +177,8 @@ class ChangeTool(
     // Several notes named where the task's frame says it means one, told once. A new note's notes are what it is
     // written from, not what it changes: "the garden" may take two (the loop's fifth run asked which garden note for
     // "a note Garden budget").
-    private fun manyOf(
-        step: PlannedStep,
-        context: ToolContext
-    ): String? {
-        val frame = context.frame?.takeIf {
-            it.count == FrameCount.ONE
-        } ?: return null
+    private fun manyOf(step: PlannedStep, context: ToolContext): String? {
+        val frame = context.frame?.takeIf { it.count == FrameCount.ONE } ?: return null
 
         val isMany = step.notes.size > 1 && kind != ActionKind.WRITE_FROM_NOTES
         val isWarned = isMany && context.work.warn(about = name)
@@ -249,21 +193,16 @@ class ChangeTool(
             "If the task means one of them and does not say which, ask_user with them as the options; " +
                 "if it means them all, call $name again."
 
-        val next = frame
-            .meant
-            ?.let {
-                "The task means ${it.bare()}: call " +
-                    "$name again with only that note."
-            } ?: open
+        val next = frame.meant?.let {
+            "The task means ${it.bare()}: call " +
+                "$name again with only that note."
+        } ?: open
 
         return "$name: not added yet. The task says $one, and this names ${step.notes.size} notes. $next"
     }
 
     // A note named by a name other notes share (Home/Budget 2026, Work/Budget 2026), its folder not in the task.
-    private fun sharedOf(
-        step: PlannedStep,
-        context: ToolContext
-    ): List<String> {
+    private fun sharedOf(step: PlannedStep, context: ToolContext): List<String> {
         val frame = context.frame
 
         return (step.notes + listOfNotNull(step[ActionField.NOTE])).mapNotNull { named ->
@@ -274,12 +213,7 @@ class ChangeTool(
             val paths = context
                 .notes
                 .map { it.file.path }
-                .filter {
-                    it.nameWithoutExtension.equals(
-                        other = name,
-                        ignoreCase = true
-                    )
-                }
+                .filter { it.nameWithoutExtension.equals(other = name, ignoreCase = true) }
 
             // Said when the frame names one of them as meant; with no frame, nothing is held back for it.
             val isSaid = frame == null || frame.notes.count { it in paths } == 1
@@ -294,18 +228,10 @@ class ChangeTool(
     }
 
     // A change the task does not ask, every time; a call another tool is for, once.
-    private fun refusedOf(
-        step: PlannedStep,
-        context: ToolContext
-    ): String? {
+    private fun refusedOf(step: PlannedStep, context: ToolContext): String? {
         val template = ChangeChecks
-            .notTemplate(
-                step = step,
-                context = context
-            )
-            ?.takeIf {
-                kind == ActionKind.CREATE_NOTE
-            }
+            .notTemplate(step = step, context = context)
+            ?.takeIf { kind == ActionKind.CREATE_NOTE }
 
         return template ?: unasked(context.task, step) ?: misuse(context.task, step)?.takeIf {
             context.work.warn(about = "$name misuse")
@@ -314,15 +240,10 @@ class ChangeTool(
 
     // The tag the task writes in place of another the model wrote for it: "travel" for "con viaje", "latina" for
     // "with latin". Changed here and said, as told to change it the models wrote the same tag again.
-    private fun asWritten(
-        step: PlannedStep,
-        task: String
-    ): PlannedStep {
+    private fun asWritten(step: PlannedStep, task: String): PlannedStep {
         val tag = step[ActionField.TAG]?.trim('#')
 
-        val named = ChangeMisuse.tagNamed(task = task).takeIf {
-            kind == ActionKind.ADD_TAG
-        }
+        val named = ChangeMisuse.tagNamed(task = task).takeIf { kind == ActionKind.ADD_TAG }
 
         val isOther =
             tag != null &&
@@ -335,10 +256,7 @@ class ChangeTool(
     }
 
     // A tag or a property name the task does not write, told once: the task may leave the word to the model.
-    private fun unwrittenOf(
-        step: PlannedStep,
-        context: ToolContext
-    ): String? {
+    private fun unwrittenOf(step: PlannedStep, context: ToolContext): String? {
         val words = context.task.lowercase()
 
         val unwritten = listOf(ActionField.TAG, ActionField.PROPERTY)
@@ -354,12 +272,8 @@ class ChangeTool(
     }
 
     // A tag, a property or a value as written, without the braces and quotes of a call that broke: "{2}", "}".
-    private fun writtenOf(
-        call: ToolCall,
-        field: ActionField
-    ): String {
+    private fun writtenOf(call: ToolCall, field: ActionField): String {
         val text = call.text(name = field.written)
-
         return if (field in BARE) ChangeChecks.writtenOf(text = text) else text
     }
 

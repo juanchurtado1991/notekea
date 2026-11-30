@@ -58,38 +58,37 @@ internal class ChatActions(
             request = request,
             vaultPath = vaultPath,
             notes = notes,
-            context = contextOf(
-                request = request,
-                notes = notes,
-                openNote = openNote
-            ).copy(
+            context = contextOf(request = request, notes = notes, openNote = openNote).copy(
                 history = history,
-                language = SpokenLanguage.inChat(
-                    text = request,
-                    history = history
-                )
+                language = SpokenLanguage.inChat(text = request, history = history)
             ),
             openNote = openNote,
             agentUse = agentUse
         ).collect { step ->
             when (step) {
-                is ActionTurnStep.Answer -> reply = ChatReply.Question(question = step.question)
+                is ActionTurnStep.Answer -> {
+                    reply = ChatReply.Question(question = step.question)
+                }
 
-                is ActionTurnStep.Chat -> reply = ChatReply.Talk(note = step.note)
+                is ActionTurnStep.Chat -> {
+                    reply = ChatReply.Talk(note = step.note)
+                }
 
-                is ActionTurnStep.Help -> reply = ChatReply.Help(request = step.request)
+                is ActionTurnStep.Help -> {
+                    reply = ChatReply.Help(request = step.request)
+                }
 
-                ActionTurnStep.Overview -> reply = ChatReply.Overview
+                ActionTurnStep.Overview -> {
+                    reply = ChatReply.Overview
+                }
 
-                is ActionTurnStep.ToAgent -> reply = ChatReply.Agent(planned = step.planned)
+                is ActionTurnStep.ToAgent -> {
+                    reply = ChatReply.Agent(planned = step.planned)
+                }
 
                 else -> {
                     if (step is ActionTurnStep.Found) found += step.found
-
-                    follow(
-                        id = id,
-                        step = step
-                    )
+                    follow(id = id, step = step)
                 }
             }
         }
@@ -101,87 +100,81 @@ internal class ChatActions(
                 AskedWords.asksAbout(request)
 
         return if (isAskedOfTables) {
-            ChatReply.FromFound(
-                question = request,
-                tables = found
-            )
+            ChatReply.FromFound(question = request, tables = found)
         } else {
             reply
         }
     }
 
-    private fun follow(
-        id: Long,
-        step: ActionTurnStep
-    ) {
+    private fun follow(id: Long, step: ActionTurnStep) {
         // The window acts outside the state's update, which may run more than once.
         if (step is ActionTurnStep.Shown) {
             step.steps.forEach { host.emit(ChatEffect.Show(step = it)) }
         }
 
-        host
-            .update(id) { entry ->
-                val action = entry.action ?: ChatAction(status = ActionStatus.FINISHED)
+        host.update(id) { entry ->
+            val action = entry.action ?: ChatAction(status = ActionStatus.FINISHED)
 
-                when (step) {
-                    ActionTurnStep.Planning,
-                    is ActionTurnStep.Answer,
-                    is ActionTurnStep.Chat,
-                    is ActionTurnStep.Help,
-                    is ActionTurnStep.ToAgent,
-                    ActionTurnStep.Overview -> entry.copy(step = ChatStep.PLANNING)
+            when (step) {
+                ActionTurnStep.Planning,
+                is ActionTurnStep.Answer,
+                is ActionTurnStep.Chat,
+                is ActionTurnStep.Help,
+                is ActionTurnStep.ToAgent,
+                ActionTurnStep.Overview -> {
+                    entry.copy(step = ChatStep.PLANNING)
+                }
 
-                    is ActionTurnStep.Progress -> entry.copy(progress = step.progress)
+                is ActionTurnStep.Progress -> {
+                    entry.copy(progress = step.progress)
+                }
 
-                    ActionTurnStep.Writing -> entry.copy(
-                        step = ChatStep.COMPOSING,
-                        action = action
-                    )
+                ActionTurnStep.Writing -> {
+                    entry.copy(step = ChatStep.COMPOSING, action = action)
+                }
 
-                    is ActionTurnStep.Found ->
-                        entry.copy(action = action.copy(found = action.found + step.found))
+                is ActionTurnStep.Found -> {
+                    entry.copy(action = action.copy(found = action.found + step.found))
+                }
 
-                    is ActionTurnStep.Shown ->
-                        entry.copy(action = action.copy(shown = action.shown + step.steps))
+                is ActionTurnStep.Shown -> {
+                    entry.copy(action = action.copy(shown = action.shown + step.steps))
+                }
 
-                    is ActionTurnStep.Proposed -> acted(
+                is ActionTurnStep.Proposed -> {
+                    acted(
                         entry,
-                        action.copy(
-                            status = ActionStatus.PROPOSED,
-                            steps = step.steps
-                        )
+                        action.copy(status = ActionStatus.PROPOSED, steps = step.steps)
                     )
+                }
 
-                    // The question takes the turn's place: an action card there was drawn instead.
-                    is ActionTurnStep.Problem ->
-                        (step.problem as? ActionProblem.SectionAsked)?.let {
-                            entry.copy(
-                                step = ChatStep.DONE,
-                                outcome = TurnOutcome.ANSWERED,
-                                action = null,
-                                progress = null,
-                                sectionAsked = it.section
-                            )
-                        } ?: acted(
-                            entry,
-                            action.copy(
-                                status = ActionStatus.FAILED,
-                                problem = step.problem
-                            )
+                // The question takes the turn's place: an action card there was drawn instead.
+                is ActionTurnStep.Problem -> {
+                    (step.problem as? ActionProblem.SectionAsked)?.let {
+                        entry.copy(
+                            step = ChatStep.DONE,
+                            outcome = TurnOutcome.ANSWERED,
+                            action = null,
+                            progress = null,
+                            sectionAsked = it.section
                         )
+                    } ?: acted(
+                        entry,
+                        action.copy(status = ActionStatus.FAILED, problem = step.problem)
+                    )
+                }
 
-                    ActionTurnStep.Finished -> acted(
+                ActionTurnStep.Finished -> {
+                    acted(
                         entry,
                         action.copy(status = ActionStatus.FINISHED)
                     )
                 }
             }
+        }
     }
 
-    private fun acted(
-        entry: ChatEntry,
-        action: ChatAction
-    ): ChatEntry = entry.copy(
+    private fun acted(entry: ChatEntry, action: ChatAction): ChatEntry = entry.copy(
         step = ChatStep.DONE,
         outcome = TurnOutcome.ACTED,
         action = action,
@@ -189,13 +182,8 @@ internal class ChatActions(
     )
 
     /** Do it: the card's steps are carried out; the first note made opens. */
-    suspend fun confirm(
-        entry: ChatEntry,
-        notes: Collection<NoteEntry>
-    ) {
-        val action = entry.action?.takeIf {
-            it.status == ActionStatus.PROPOSED
-        } ?: return
+    suspend fun confirm(entry: ChatEntry, notes: Collection<NoteEntry>) {
+        val action = entry.action?.takeIf { it.status == ActionStatus.PROPOSED } ?: return
 
         host.update(entry.id) { it.copy(action = action.copy(status = ActionStatus.RUNNING)) }
 
@@ -203,20 +191,13 @@ internal class ChatActions(
             val done = actionRunner.run(vaultPath = vaultPath, steps = action.steps, notes = notes)
         ) {
             is Outcome.Success -> {
-                host
-                    .update(entry.id) {
-                        it.copy(
-                            action = action.copy(
-                                status = ActionStatus.DONE,
-                                done = done.value
-                            )
-                        )
-                    }
+                host.update(entry.id) {
+                    it.copy(
+                        action = action.copy(status = ActionStatus.DONE, done = done.value)
+                    )
+                }
 
-                done
-                    .value
-                    .opened
-                    ?.let { host.emit(ChatEffect.Open(note = it)) }
+                done.value.opened?.let { host.emit(ChatEffect.Open(note = it)) }
 
                 action
                     .steps
@@ -226,16 +207,13 @@ internal class ChatActions(
                     .forEach { host.emit(ChatEffect.Show(step = it)) }
             }
 
-            is Outcome.Failure ->
-                host
-                    .update(entry.id) {
-                        it.copy(
-                            action = action.copy(
-                                status = ActionStatus.FAILED,
-                                problem = done.error
-                            )
-                        )
-                    }
+            is Outcome.Failure -> {
+                host.update(entry.id) {
+                    it.copy(
+                        action = action.copy(status = ActionStatus.FAILED, problem = done.error)
+                    )
+                }
+            }
         }
     }
 
@@ -243,18 +221,13 @@ internal class ChatActions(
     fun place(intent: ChatIntent.OnActionPlace) {
         val entry = entryOf(id = intent.id)
 
-        val action = entry?.action?.takeIf {
-            it.status == ActionStatus.PROPOSED
-        } ?: return
+        val action = entry?.action?.takeIf { it.status == ActionStatus.PROPOSED } ?: return
 
         val placed = action.steps.mapIndexed { index, planned ->
             val isPlaced = index == intent.step && NewNotePlace.isChosenFor(step = planned)
 
             if (isPlaced) {
-                NewNotePlace.placed(
-                    step = planned,
-                    folder = intent.folder
-                )
+                NewNotePlace.placed(step = planned, folder = intent.folder)
             } else {
                 planned
             }
@@ -266,15 +239,11 @@ internal class ChatActions(
     /** The vault now holds [notes]: the state lists the folders a new note can go to; returns them as given. */
     fun holding(notes: Collection<NoteEntry>): Collection<NoteEntry> {
         host.reduce { it.holding(notes) }
-
         return notes
     }
 
     fun cancel(entry: ChatEntry) {
-        val action = entry.action?.takeIf {
-            it.status == ActionStatus.PROPOSED
-        } ?: return
-
+        val action = entry.action?.takeIf { it.status == ActionStatus.PROPOSED } ?: return
         host.update(entry.id) { it.copy(action = action.copy(status = ActionStatus.CANCELLED)) }
     }
 
@@ -283,17 +252,12 @@ internal class ChatActions(
     suspend fun undo(entry: ChatEntry) {
         val action = entryOf(id = entry.id)?.action ?: return
 
-        val done = action.done?.takeIf {
-            action.status == ActionStatus.DONE
-        } ?: return
+        val done = action.done?.takeIf { action.status == ActionStatus.DONE } ?: return
 
         if (!undoing.add(element = entry.id)) return
 
         val undone = try {
-            actionRunner.undo(
-                vaultPath = vaultPath,
-                done = done
-            )
+            actionRunner.undo(vaultPath = vaultPath, done = done)
         } finally {
             undoing -= entry.id
         }
@@ -301,52 +265,27 @@ internal class ChatActions(
         // Only what was taken back is said to be: an undo that could not run says so, on the card.
         val after = when (undone) {
             is Outcome.Success -> action.copy(status = ActionStatus.UNDONE)
-
-            is Outcome.Failure -> action.copy(
-                status = ActionStatus.FAILED,
-                problem = undone.error
-            )
+            is Outcome.Failure -> action.copy(status = ActionStatus.FAILED, problem = undone.error)
         }
 
         host.update(entry.id) { it.copy(action = after) }
     }
 
-    private fun entryOf(id: Long): ChatEntry? = host
-        .state
-        .value
-        .entries
-        .firstOrNull {
-            it.id == id
-        }
+    private fun entryOf(id: Long): ChatEntry? = host.state.value.entries.firstOrNull { it.id == id }
 
     /** Today's date as the model reads it, YYYY-MM-DD. */
-    fun today(): String = CalendarDate.today(
-        localCalendar = localCalendar,
-        clock = clock
-    ).iso
+    fun today(): String = CalendarDate.today(localCalendar = localCalendar, clock = clock).iso
 
     /** Today for the talk, with what changed in [notes]: "2026-11-11. Notes changed today: none. Last changed: …". */
     fun todayIn(notes: Collection<NoteEntry>): String {
-        val context = contextOf(
-            request = "",
-            notes = notes,
-            openNote = null
-        )
+        val context = contextOf(request = "", notes = notes, openNote = null)
 
-        val changed = context
-            .changedToday
-            .joinToString()
-            .ifEmpty { "none" }
+        val changed = context.changedToday.joinToString().ifEmpty { "none" }
 
         val lastAt = notes
             .mapNotNull { it.file.modifiedAt }
             .maxOrNull()
-            ?.let {
-                localCalendar
-                    .momentOf(instant = it)
-                    .date
-                    .iso
-            }
+            ?.let { localCalendar.momentOf(instant = it).date.iso }
 
         val last = context
             .latestNote
@@ -359,9 +298,7 @@ internal class ChatActions(
     /** The note changed last in [notes] and those changed today, by their paths without the extension. */
     private fun changesIn(notes: Collection<NoteEntry>): Pair<String?, List<String>> {
         val latest = notes
-            .filter {
-                it.file.modifiedAt != null
-            }
+            .filter { it.file.modifiedAt != null }
             .maxByOrNull {
                 it.file.modifiedAt!!
             }
@@ -369,26 +306,15 @@ internal class ChatActions(
             ?.path
             ?.bare()
 
-        val day = CalendarDate.today(
-            localCalendar = localCalendar,
-            clock = clock
-        )
+        val day = CalendarDate.today(localCalendar = localCalendar, clock = clock)
 
         val changedToday = notes
             .filter { note ->
-                note
-                    .file
-                    .modifiedAt
-                    ?.let {
-                        localCalendar.momentOf(instant = it).date == day
-                    } == true
+                note.file.modifiedAt?.let {
+                    localCalendar.momentOf(instant = it).date == day
+                } == true
             }
-            .map {
-                it
-                    .file
-                    .path
-                    .bare()
-            }
+            .map { it.file.path.bare() }
 
         return latest to changedToday
     }
@@ -402,9 +328,7 @@ internal class ChatActions(
         val words = request
             .lowercase()
             .split(WORD_BREAK)
-            .filter {
-                it.length > 2
-            }
+            .filter { it.length > 2 }
             .toSet()
 
         val paths = notes.map { it.file.path }
@@ -429,10 +353,7 @@ internal class ChatActions(
             notes = names,
             properties = notes
                 .flatMap { note ->
-                    note
-                        .metadata
-                        .properties
-                        .map { it.key }
+                    note.metadata.properties.map { it.key }
                 }
                 .distinct()
                 .sorted(),
@@ -443,10 +364,7 @@ internal class ChatActions(
                 .distinct()
                 .sorted(),
             themes = ColorTheme.entries.map {
-                it.id.replace(
-                    oldChar = '_',
-                    newChar = ' '
-                )
+                it.id.replace(oldChar = '_', newChar = ' ')
             } + MODE_THEMES
         )
     }

@@ -48,18 +48,14 @@ class RetrievalEvalRealModelTest {
         val questions = RetrievalEvalSet.read().questions
 
         val measured = questions.groupBy { it.vault }.map { (vault, asked) ->
-            measure(
-                vault = vault,
-                asked = asked
-            )
+            measure(vault = vault, asked = asked)
         }
 
         File(REPORT).run {
             parentFile.mkdirs()
 
             writeText(
-                text = measured
-                    .joinToString(separator = "\n\n") { it.report() } + "\n"
+                text = measured.joinToString(separator = "\n\n") { it.report() } + "\n"
             )
         }
 
@@ -75,15 +71,8 @@ class RetrievalEvalRealModelTest {
         }
     }
 
-    private suspend fun measure(
-        vault: String,
-        asked: List<RetrievalQuestion>
-    ): RetrievalMeasure {
-        val indexed = EvalVault.of(
-            vault = vault,
-            embedder = embedder,
-            dispatchers = dispatchers
-        )
+    private suspend fun measure(vault: String, asked: List<RetrievalQuestion>): RetrievalMeasure {
+        val indexed = EvalVault.of(vault = vault, embedder = embedder, dispatchers = dispatchers)
 
         val cache = NoteTextCache(
             contentStore = indexed.store
@@ -113,11 +102,7 @@ class RetrievalEvalRealModelTest {
             }
         }
 
-        return RetrievalMeasure(
-            vault = vault,
-            asked = asked.size,
-            missed = missed
-        )
+        return RetrievalMeasure(vault = vault, asked = asked.size, missed = missed)
     }
 
     private companion object {

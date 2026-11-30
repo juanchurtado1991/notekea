@@ -45,10 +45,7 @@ fun NotekeaMissingFile(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.small,
         color = colors.surfaceVariant,
-        border = BorderStroke(
-            width = NotekeaDimensions.BorderWidth,
-            color = colors.outline
-        )
+        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline)
     ) {
         Row(
             modifier = Modifier.padding(all = NotekeaDimensions.SpacingM),

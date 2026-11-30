@@ -8,12 +8,7 @@ import app.notekea.chat.domain.plan.SectionAsked
  * [ClipWords] reads: a deep choice is counted first, and clipped once the person confirms the count.
  */
 internal object SectionRequest {
-    fun of(
-        section: SectionAsked,
-        isWhole: Boolean,
-        isEvery: Boolean,
-        depth: Int
-    ): String {
+    fun of(section: SectionAsked, isWhole: Boolean, isEvery: Boolean, depth: Int): String {
         val url = section.url
         val isFull = depth >= ClipWords.FULL_DEPTH
         // Counted already: this is the yes to it.

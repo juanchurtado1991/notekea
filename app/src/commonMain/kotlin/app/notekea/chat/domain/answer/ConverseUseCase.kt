@@ -35,13 +35,7 @@ class ConverseUseCase(
     ): Flow<AnswerStep> = flow {
         // With the documents it attaches: talk about a note that holds a pasted PDF is about the PDF's text.
         val body = note
-            ?.let {
-                attachedTexts.of(
-                    vaultPath = vaultPath,
-                    note = it,
-                    notes = notes
-                ).text
-            }
+            ?.let { attachedTexts.of(vaultPath = vaultPath, note = it, notes = notes).text }
             .orEmpty()
 
         val source = note?.let {
@@ -71,10 +65,7 @@ class ConverseUseCase(
                             working = working
                         )
                         .inLanguage(language = language),
-                    options = GenerationOptions(
-                        maxTokens = MAX_TOKENS,
-                        temperature = TEMPERATURE
-                    )
+                    options = GenerationOptions(maxTokens = MAX_TOKENS, temperature = TEMPERATURE)
                 )
                 .collect { piece ->
                     written.append(piece)

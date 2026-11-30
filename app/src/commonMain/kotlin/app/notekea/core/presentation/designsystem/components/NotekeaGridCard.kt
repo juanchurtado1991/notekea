@@ -69,14 +69,8 @@ fun NotekeaGridCard(
                 color = colors.outlineVariant,
                 shape = shape
             )
-            .focusBorder(
-                color = colors.primary,
-                shape = shape
-            )
-            .clickable(
-                role = Role.Button,
-                onClick = onClick
-            )
+            .focusBorder(color = colors.primary, shape = shape)
+            .clickable(role = Role.Button, onClick = onClick)
             .background(color = colors.surfaceVariant)
     ) {
         if (image != null) {
@@ -115,11 +109,7 @@ fun NotekeaGridCard(
 }
 
 @Composable
-private fun BoxScope.CardLabel(
-    label: String,
-    icon: ImageVector,
-    isOnImage: Boolean
-) {
+private fun BoxScope.CardLabel(label: String, icon: ImageVector, isOnImage: Boolean) {
     val color = if (isOnImage) NotekeaColors.onImage else MaterialTheme.colorScheme.onSurface
 
     Row(
@@ -155,11 +145,7 @@ private fun BoxScope.CardLabel(
 private fun NotekeaGridCardPreview() {
     NotekeaPreviewThemes {
         Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
-            NotekeaGridCard(
-                label = PREVIEW_NOTE,
-                icon = NotekeaIcons.Note,
-                onClick = {}
-            )
+            NotekeaGridCard(label = PREVIEW_NOTE, icon = NotekeaIcons.Note, onClick = {})
         }
     }
 }

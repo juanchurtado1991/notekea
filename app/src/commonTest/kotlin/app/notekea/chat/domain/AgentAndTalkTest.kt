@@ -40,21 +40,14 @@ class AgentAndTalkTest {
     @Test
     fun `when the first search finds nothing, the agent searches other words and answers with a citation`() =
         runTest {
-            indexed(
-                path = AREPAS,
-                body = AREPAS_BODY
-            )
+            indexed(path = AREPAS, body = AREPAS_BODY)
 
             engine.scoreOf = { query, text ->
                 if ("corn" in query && "corn" in text) 4f else -10f
             }
 
             engine.reply = { messages ->
-                val isMove = messages
-                    .first()
-                    .text
-                    .startsWith(prefix = "A first search")
-
+                val isMove = messages.first().text.startsWith(prefix = "A first search")
                 if (isMove) moves.removeFirst() else "Use corn flour [1]."
             }
 
@@ -72,30 +65,21 @@ class AgentAndTalkTest {
 
             assertEquals(
                 expected = AnswerStep.NotFound to listOf(AREPAS),
-                actual = first to (second as AnswerStep.Done)
-                    .answer
-                    .sources
-                    .map { it.note }
+                actual = first to (second as AnswerStep.Done).answer.sources.map { it.note }
             )
         }
 
     @Test
     fun `talk about a note reads it and shows it as the source, and a follow-up is searched alone`() =
         runTest {
-            indexed(
-                path = AREPAS,
-                body = AREPAS_BODY
-            )
+            indexed(path = AREPAS, body = AREPAS_BODY)
 
             engine.reply = { "I like it: it is short and clear." }
 
             val talk = ConverseUseCase(engine, cache)(
                 message = "what do you think of it?",
                 history = listOf(
-                    ChatExchange(
-                        question = "How do I make arepas?",
-                        reply = "Mix corn flour."
-                    )
+                    ChatExchange(question = "How do I make arepas?", reply = "Mix corn flour.")
                 ),
                 vaultPath = VAULT,
                 note = notes.single()
@@ -134,10 +118,7 @@ class AgentAndTalkTest {
         )
     }
 
-    private suspend fun indexed(
-        path: RelativePath,
-        body: String
-    ) {
+    private suspend fun indexed(path: RelativePath, body: String) {
         store.texts[path] = body
         notes += entry(path = path.value)
         val chunk = NoteChunk(path, 0, emptyList(), body.indices, body, tokens = 8)

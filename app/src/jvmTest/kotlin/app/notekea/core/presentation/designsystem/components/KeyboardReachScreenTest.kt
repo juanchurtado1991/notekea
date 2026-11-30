@@ -41,11 +41,7 @@ class KeyboardReachScreenTest {
                 repeat(times = STOPS.size) {
                     scene.sendKeyEvent(event = keyDown(key = Key.Tab))
                     clock.settle(scene = scene)
-
-                    reached += scene
-                        .nodes()
-                        .firstOrNull { it.isFocused() }
-                        ?.name()
+                    reached += scene.nodes().firstOrNull { it.isFocused() }?.name()
                 }
             }
         }
@@ -61,11 +57,7 @@ class KeyboardReachScreenTest {
         var folds = 0
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     NotekeaSectionHeader(
                         title = HEADER,
@@ -84,10 +76,7 @@ class KeyboardReachScreenTest {
             }
         }
 
-        assertEquals(
-            expected = 1,
-            actual = folds
-        )
+        assertEquals(expected = 1, actual = folds)
     }
 
     private fun scene() = ImageComposeScene(
@@ -99,34 +88,20 @@ class KeyboardReachScreenTest {
             Row {
                 NotekeaToolRail(
                     items = listOf(
-                        NotekeaToolRailItem(
-                            icon = NotekeaIcons.Find,
-                            label = DAILY,
-                            onClick = {}
-                        )
+                        NotekeaToolRailItem(icon = NotekeaIcons.Find, label = DAILY, onClick = {})
                     ),
                     label = RAIL,
                     bottomItems = listOf(
-                        NotekeaToolRailItem(
-                            icon = NotekeaIcons.Find,
-                            label = BOTTOM,
-                            onClick = {}
-                        )
+                        NotekeaToolRailItem(icon = NotekeaIcons.Find, label = BOTTOM, onClick = {})
                     )
                 )
 
                 Column {
-                    NotekeaSectionHeader(
-                        title = HEADER,
-                        onToggle = {}
-                    )
+                    NotekeaSectionHeader(title = HEADER, onToggle = {})
 
                     NotekeaSegmentedControl(
                         segments = listOf(
-                            NotekeaSegment(
-                                icon = NotekeaIcons.Chat,
-                                label = SEGMENT
-                            )
+                            NotekeaSegment(icon = NotekeaIcons.Chat, label = SEGMENT)
                         ),
                         selectedIndex = 0,
                         onSelect = {}
@@ -140,12 +115,7 @@ class KeyboardReachScreenTest {
                         takesFocus = true
                     )
 
-                    NotekeaTreeItem(
-                        label = TREE_ROW,
-                        depth = 1,
-                        onClick = {},
-                        icon = null
-                    )
+                    NotekeaTreeItem(label = TREE_ROW, depth = 1, onClick = {}, icon = null)
                 }
             }
         }
@@ -157,10 +127,7 @@ class KeyboardReachScreenTest {
     /** What the node says, from itself or the text it holds. */
     private fun SemanticsNode.name(): String? {
         val own = config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()
-            ?: config
-                .getOrNull(SemanticsProperties.Text)
-                ?.firstOrNull()
-                ?.text
+            ?: config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text
 
         return own ?: children.firstNotNullOfOrNull { it.name() }
     }

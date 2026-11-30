@@ -35,19 +35,13 @@ public class ManualCaseBuilder internal constructor(
     }
 
     /** The words of the two answers when Passed and Failed do not fit: "Nothing odd" and "I found something". */
-    public fun answers(
-        passed: String,
-        failed: String
-    ) {
+    public fun answers(passed: String, failed: String) {
         passLabel = passed
         failLabel = failed
     }
 
     /** A variable the "Open <app>" button sets for this case only: `launchWith("NOTES_CRASH_TEST", "1")`. */
-    public fun launchWith(
-        name: String,
-        value: String
-    ) {
+    public fun launchWith(name: String, value: String) {
         launchEnvironment[name] = value
     }
 

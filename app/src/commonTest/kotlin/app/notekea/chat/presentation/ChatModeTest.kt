@@ -11,10 +11,7 @@ import kotlin.test.assertEquals
 class ChatModeTest {
     private val reasoning = ChatReply.Question(question = "compare Deep Work and Atomic Habits")
     private val oneFact = ChatReply.Question(question = "how many servings do the arepas make?")
-    private val medium = ChatState(
-        isDeepOffered = true,
-        isAgentOffered = true
-    )
+    private val medium = ChatState(isDeepOffered = true, isAgentOffered = true)
 
     @Test
     fun `auto thinks deeply only about a question that asks to reason, and only where the model offers it`() {

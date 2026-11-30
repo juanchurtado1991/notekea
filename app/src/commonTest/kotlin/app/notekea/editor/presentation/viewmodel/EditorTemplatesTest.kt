@@ -29,15 +29,9 @@ class EditorTemplatesTest : ViewModelTestBase() {
 
     @BeforeTest
     fun setUp() {
-        putOnDisk(
-            path = AREPAS,
-            text = AREPAS_TEXT
-        )
+        putOnDisk(path = AREPAS, text = AREPAS_TEXT)
 
-        putOnDisk(
-            path = EMPTY,
-            text = ""
-        )
+        putOnDisk(path = EMPTY, text = "")
 
         putOnDisk(
             path = TEMPLATE,
@@ -70,10 +64,7 @@ class EditorTemplatesTest : ViewModelTestBase() {
                 listOf(EditorEffect.RequestTemplate, EditorEffect.FocusText)
             ),
             actual = listOf(
-                viewModel
-                    .buffer
-                    .text
-                    .toString(),
+                viewModel.buffer.text.toString(),
                 viewModel.buffer.selection,
                 fixture.store.texts[AREPAS],
                 effects.toList()
@@ -91,10 +82,7 @@ class EditorTemplatesTest : ViewModelTestBase() {
         assertEquals(
             expected = "## Notes for Meeting, 2026-10-26\n" to
                 "---\ntags: [meal]\nsource: Grandma\n---\n## Notes for Meeting, 2026-10-26\n",
-            actual = viewModel
-                .buffer
-                .text
-                .toString() to fixture.store.texts[EMPTY]
+            actual = viewModel.buffer.text.toString() to fixture.store.texts[EMPTY]
         )
     }
 
@@ -108,10 +96,7 @@ class EditorTemplatesTest : ViewModelTestBase() {
 
         assertEquals(
             expected = NotesError.EntryMissing(path = missing.value) to AREPAS_BODY,
-            actual = viewModel.state.value.actionError to viewModel
-                .buffer
-                .text
-                .toString()
+            actual = viewModel.state.value.actionError to viewModel.buffer.text.toString()
         )
     }
 
@@ -128,10 +113,7 @@ class EditorTemplatesTest : ViewModelTestBase() {
         runCurrent()
     }
 
-    private fun putOnDisk(
-        path: RelativePath,
-        text: String
-    ) {
+    private fun putOnDisk(path: RelativePath, text: String) {
         fixture.store.texts[path] = text
         fixture.scanner.addNote(file = file(path = path.value))
         fixture.operations.existing += path

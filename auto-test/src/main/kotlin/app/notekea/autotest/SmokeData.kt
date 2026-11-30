@@ -21,10 +21,7 @@ object SmokeData {
         val bundle = BundledSmokeData.extract(target = root.resolve("bundle"))
         val data = root.resolve("data")
 
-        SmokeScenarios(
-            smokeData = bundle,
-            scratch = data
-        ).prepare()
+        SmokeScenarios(smokeData = bundle, scratch = data).prepare()
 
         Files.list(bundle.resolve("vaults")).use { vaults ->
             vaults.forEach {

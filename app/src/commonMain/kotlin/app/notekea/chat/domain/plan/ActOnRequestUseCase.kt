@@ -58,24 +58,21 @@ class ActOnRequestUseCase(
         checked.filter {
             it.kind in FINDING
         }.forEach { step ->
-            val found = actionRunner.find(
-                vaultPath = vaultPath,
-                step = step,
-                notes = notes
-            )
+            val found = actionRunner.find(vaultPath = vaultPath, step = step, notes = notes)
 
             val asked = ActionTurnStep.Answer(question = request)
             if (isAskedInstead(step, checked, found)) return@flow emit(value = asked)
 
             when (found) {
-                is Outcome.Success -> emit(
-                    value = ActionTurnStep.Found(
-                        step = step,
-                        found = found.value
+                is Outcome.Success -> {
+                    emit(
+                        value = ActionTurnStep.Found(step = step, found = found.value)
                     )
-                )
+                }
 
-                is Outcome.Failure -> return@flow problem(problem = found.error)
+                is Outcome.Failure -> {
+                    return@flow problem(problem = found.error)
+                }
             }
         }
 
@@ -87,9 +84,7 @@ class ActOnRequestUseCase(
 
         // With a card, what only shows something waits for its Do it too: Cancel must leave everything as it was.
         if (confirmed.isEmpty()) {
-            shown.filter {
-                it.kind == ActionKind.SET_THEME
-            }.forEach { step ->
+            shown.filter { it.kind == ActionKind.SET_THEME }.forEach { step ->
                 val isKnown = actionRunner.setTheme(theme = step.theme.orEmpty())
                 val unknown = ActionProblem.Missing(step.kind, ActionField.THEME)
                 if (!isKnown) return@flow problem(problem = unknown)
@@ -151,10 +146,7 @@ class ActOnRequestUseCase(
         }
 
         return ActionTurnStep.Chat(
-            note = named
-                ?.valueOrNull()
-                ?.notes
-                ?.firstOrNull()
+            note = named?.valueOrNull()?.notes?.firstOrNull()
         )
     }
 
@@ -168,20 +160,13 @@ class ActOnRequestUseCase(
         val isForAgent = isWork && agentUse == AgentUse.FOR_WORK
 
         // Only a plan of changes is handed on: a question's plan proposes nothing.
-        val changes = planned.takeIf {
-            reply == null
-        }.orEmpty()
-
+        val changes = planned.takeIf { reply == null }.orEmpty()
         return if (isForAgent) ActionTurnStep.ToAgent(planned = changes) else reply
     }
 
     // A plan that names what the vault does not hold goes to the agent where Auto allows it, else says so.
-    private fun failed(
-        problem: ActionProblem,
-        agentUse: AgentUse
-    ): ActionTurnStep {
+    private fun failed(problem: ActionProblem, agentUse: AgentUse): ActionTurnStep {
         val isStuck = agentUse.isStuckOn(problem = problem)
-
         return if (isStuck) ActionTurnStep.ToAgent() else ActionTurnStep.Problem(problem = problem)
     }
 
@@ -193,9 +178,7 @@ class ActOnRequestUseCase(
         vaultPath: String,
         notes: Collection<NoteEntry>
     ): Outcome<List<ActionStep>, ActionProblem> {
-        val isOfSeveral = steps.count {
-            it.kind == ActionKind.MAKE_CARDS
-        } > 1
+        val isOfSeveral = steps.count { it.kind == ActionKind.MAKE_CARDS } > 1
 
         val composed = mutableListOf<ActionStep>()
 

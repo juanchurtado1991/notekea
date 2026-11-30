@@ -62,10 +62,7 @@ internal fun chatViewModel(
     return ChatViewModel(
         vaultPath = VAULT,
         answerFromNotes = answer,
-        converse = ConverseUseCase(
-            llmEngine = engine,
-            noteTextCache = cache
-        ),
+        converse = ConverseUseCase(llmEngine = engine, noteTextCache = cache),
         agentAnswer = AgentAnswerUseCase(
             answerFromNotes = answer,
             noteTextCache = cache,

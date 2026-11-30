@@ -58,26 +58,15 @@ internal object DatePhrases {
      * The day [phrase] names, counted from [today]; null when it names none this reads. A day written whole
      * (2026-12-06) is read with no [today].
      */
-    fun of(
-        phrase: String,
-        today: CalendarDate?
-    ): CalendarDate? {
+    fun of(phrase: String, today: CalendarDate?): CalendarDate? {
         val said = TextFolder.fold(text = phrase)
 
         return offset(said = said)
             ?: written(said = said)
-            ?: today?.let {
-                counted(
-                    said = said,
-                    today = it
-                )
-            }
+            ?: today?.let { counted(said = said, today = it) }
     }
 
-    private fun counted(
-        said: String,
-        today: CalendarDate
-    ): CalendarDate? {
+    private fun counted(said: String, today: CalendarDate): CalendarDate? {
         val fixed = FIXED.firstOrNull { (words, _) ->
             words.any {
                 it in said
@@ -90,10 +79,7 @@ internal object DatePhrases {
             }
         }
 
-        val day = named(
-            said = said,
-            today = today
-        )
+        val day = named(said = said, today = today)
 
         return day
             ?: inWeek(
@@ -101,18 +87,10 @@ internal object DatePhrases {
                 weekday = weekday + 1,
                 today = today
             )
-            ?: ended(
-                said = said,
-                today = today
-            )
-            ?: moved(
-                said = said,
-                today = today
-            )
+            ?: ended(said = said, today = today)
+            ?: moved(said = said, today = today)
             ?: fixed?.let { today.plusDays(days = it.second) }
-            ?: weekday.takeIf {
-                it >= 0
-            }?.let {
+            ?: weekday.takeIf { it >= 0 }?.let {
                 coming(
                     weekday = it + 1,
                     today = today
@@ -148,10 +126,7 @@ internal object DatePhrases {
 
     // A day and a month's name, in this year when none is written: the date tool could not say "el 15 de noviembre"
     // (the loop's fifth run, both models).
-    private fun named(
-        said: String,
-        today: CalendarDate
-    ): CalendarDate? {
+    private fun named(said: String, today: CalendarDate): CalendarDate? {
         val dayFirst = DAY_MONTH
             .findAll(input = said)
             .map { it.groupValues }
@@ -178,10 +153,7 @@ internal object DatePhrases {
     }
 
     // "in 3 weeks", "hace 2 meses", "next month".
-    private fun moved(
-        said: String,
-        today: CalendarDate
-    ): CalendarDate? {
+    private fun moved(said: String, today: CalendarDate): CalendarDate? {
         val ahead = AHEAD.find(input = said)?.groupValues
 
         val back = BACK
@@ -200,65 +172,67 @@ internal object DatePhrases {
                 "ano que viene" in said
 
         return when {
-            ahead != null -> shifted(
-                today = today,
-                count = ahead[1].toLong(),
-                unit = ahead[2]
-            )
+            ahead != null -> {
+                shifted(
+                    today = today,
+                    count = ahead[1].toLong(),
+                    unit = ahead[2]
+                )
+            }
 
-            back != null -> shifted(
-                today = today,
-                count = -back[1].toLong(),
-                unit = back[2]
-            )
+            back != null -> {
+                shifted(
+                    today = today,
+                    count = -back[1].toLong(),
+                    unit = back[2]
+                )
+            }
 
-            isNextMonth -> plusMonths(
-                date = today,
-                months = 1
-            )
+            isNextMonth -> {
+                plusMonths(date = today, months = 1)
+            }
 
-            isNextYear -> plusMonths(
-                date = today,
-                months = CalendarDate.MONTHS.toLong()
-            )
+            isNextYear -> {
+                plusMonths(
+                    date = today,
+                    months = CalendarDate.MONTHS.toLong()
+                )
+            }
 
-            else -> null
+            else -> {
+                null
+            }
         }
     }
 
-    private fun shifted(
-        today: CalendarDate,
-        count: Long,
-        unit: String
-    ): CalendarDate? = when {
-        unit.startsWith(prefix = "day") || unit.startsWith(prefix = "dia") ->
+    private fun shifted(today: CalendarDate, count: Long, unit: String): CalendarDate? = when {
+        unit.startsWith(prefix = "day") || unit.startsWith(prefix = "dia") -> {
             today.plusDays(days = count)
+        }
 
-        unit.startsWith(prefix = "week") || unit.startsWith(prefix = "semana") ->
+        unit.startsWith(prefix = "week") || unit.startsWith(prefix = "semana") -> {
             today.plusDays(days = count * CalendarDate.DAYS_IN_WEEK)
+        }
 
-        unit.startsWith(prefix = "month") || unit.startsWith(prefix = "mes") ->
-            plusMonths(
-                date = today,
-                months = count
-            )
+        unit.startsWith(prefix = "month") || unit.startsWith(prefix = "mes") -> {
+            plusMonths(date = today, months = count)
+        }
 
-        unit.startsWith(prefix = "year") || unit.startsWith(prefix = "ano") ->
+        unit.startsWith(prefix = "year") || unit.startsWith(prefix = "ano") -> {
             plusMonths(
                 date = today,
                 months = count * CalendarDate.MONTHS
             )
+        }
 
-        else -> null
+        else -> {
+            null
+        }
     }
 
     // A weekday of next week, or the last one gone: "friday next week" was the day a week on, and "last friday"
     // the coming one (T11). [weekday] is 1 for Monday, 0 for none.
-    private fun inWeek(
-        said: String,
-        weekday: Int,
-        today: CalendarDate
-    ): CalendarDate? {
+    private fun inWeek(said: String, weekday: Int, today: CalendarDate): CalendarDate? {
         if (weekday < 1) return null
 
         val isNextWeek = NEXT_WEEK.any {
@@ -270,25 +244,22 @@ internal object DatePhrases {
         return when {
             isNextWeek -> {
                 val monday = today.plusDays(days = 1L - today.dayOfWeek + WEEK)
-
                 monday.plusDays(days = weekday - 1L)
             }
 
             isLast -> {
                 val back = (today.dayOfWeek - weekday).mod(other = CalendarDate.DAYS_IN_WEEK)
-
                 today.plusDays(days = -(if (back == 0) WEEK else back.toLong()))
             }
 
-            else -> null
+            else -> {
+                null
+            }
         }
     }
 
     // "end of next month" is the last day of next month, not this day of it (T11).
-    private fun ended(
-        said: String,
-        today: CalendarDate
-    ): CalendarDate? {
+    private fun ended(said: String, today: CalendarDate): CalendarDate? {
         val isEnd =
             "end of" in said ||
                 "fin de" in said ||
@@ -304,55 +275,43 @@ internal object DatePhrases {
             else -> 1L
         }
 
-        val base = plusMonths(
-            date = today,
-            months = ahead
-        )
+        val base = plusMonths(date = today, months = ahead)
 
         return when {
-            !isEnd -> null
+            !isEnd -> {
+                null
+            }
 
-            isYear -> base.copy(
-                month = CalendarDate.MONTHS,
-                day = LAST_DAY_OF_YEAR
-            )
+            isYear -> {
+                base.copy(month = CalendarDate.MONTHS, day = LAST_DAY_OF_YEAR)
+            }
 
-            isMonth -> base.copy(
-                day = CalendarDate.lengthOfMonth(
-                    year = base.year,
-                    month = base.month
+            isMonth -> {
+                base.copy(
+                    day = CalendarDate.lengthOfMonth(year = base.year, month = base.month)
                 )
-            )
+            }
 
-            else -> null
+            else -> {
+                null
+            }
         }
     }
 
     // The next day that is [weekday] (1 for Monday), never today itself.
-    private fun coming(
-        weekday: Int,
-        today: CalendarDate
-    ): CalendarDate {
+    private fun coming(weekday: Int, today: CalendarDate): CalendarDate {
         val ahead = (weekday - today.dayOfWeek).mod(other = CalendarDate.DAYS_IN_WEEK)
-
         val days = if (ahead == 0) WEEK else ahead.toLong()
-
         return today.plusDays(days = days)
     }
 
     // The same day [months] later, or the month's last day when it has no such day (31 January, a month on).
-    private fun plusMonths(
-        date: CalendarDate,
-        months: Long
-    ): CalendarDate {
+    private fun plusMonths(date: CalendarDate, months: Long): CalendarDate {
         val index = date.year * CalendarDate.MONTHS + (date.month - 1) + months
         val year = index.floorDiv(other = CalendarDate.MONTHS).toInt()
         val month = index.mod(other = CalendarDate.MONTHS) + 1
 
-        val length = CalendarDate.lengthOfMonth(
-            year = year,
-            month = month
-        )
+        val length = CalendarDate.lengthOfMonth(year = year, month = month)
 
         return CalendarDate(
             year = year,

@@ -22,19 +22,13 @@ class MakeCardsUseCase(
         vaultPath: String,
         note: RelativePath
     ): Outcome<List<ProposedCard>, CardsProblem> {
-        val text = noteContentStore.read(
-            vaultPath = vaultPath,
-            path = note
-        )
+        val text = noteContentStore.read(vaultPath = vaultPath, path = note)
             ?: return Outcome.Failure(error = CardsProblem.NOTE_UNREADABLE)
 
         val json = try {
             ReplyText.of(
                 llmEngine = llmEngine,
-                messages = CardsPrompt.messages(
-                    title = note.nameWithoutExtension,
-                    text = text
-                ),
+                messages = CardsPrompt.messages(title = note.nameWithoutExtension, text = text),
                 options = GenerationOptions(
                     maxTokens = MAX_TOKENS,
                     temperature = 0f,
@@ -48,10 +42,7 @@ class MakeCardsUseCase(
         val proposed = reader.read(json = json) ?: return failed(CardsProblem.MODEL_FAILED)
 
         val known = CardFormat
-            .cardsOf(
-                note = note,
-                text = text
-            )
+            .cardsOf(note = note, text = text)
             .map { it.question.lowercase() }
             .toSet()
 
@@ -61,12 +52,7 @@ class MakeCardsUseCase(
                     it.answer.isNotBlank() &&
                     it.question.lowercase() !in known
             }
-            .filter {
-                isBacked(
-                    card = it,
-                    text = text
-                )
-            }
+            .filter { isBacked(card = it, text = text) }
             .distinctBy { it.question.lowercase() }
             .take(n = CardsPrompt.MAX_CARDS)
 
@@ -75,10 +61,7 @@ class MakeCardsUseCase(
         return Outcome.Success(value = kept)
     }
 
-    private suspend fun isBacked(
-        card: ProposedCard,
-        text: String
-    ): Boolean {
+    private suspend fun isBacked(card: ProposedCard, text: String): Boolean {
         val isQuoted = plain(text = card.sentence).let {
             it.length >= MIN_SENTENCE && it in plain(text = text)
         }

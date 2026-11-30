@@ -84,19 +84,9 @@ private fun RowScope.CountTab(
         modifier = Modifier
             .weight(weight = 1f)
             .fillMaxHeight()
-            .segmentThumb(
-                isSelected = isSelected,
-                colors = colors
-            )
-            .focusBorder(
-                color = colors.primary,
-                shape = segmentShape
-            )
-            .selectable(
-                selected = isSelected,
-                role = Role.Tab,
-                onClick = onClick
-            ),
+            .segmentThumb(isSelected = isSelected, colors = colors)
+            .focusBorder(color = colors.primary, shape = segmentShape)
+            .selectable(selected = isSelected, role = Role.Tab, onClick = onClick),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -112,21 +102,14 @@ private fun RowScope.CountTab(
 
         if (count != null) {
             Spacer(modifier = Modifier.width(width = COUNT_GAP_DP.dp))
-
-            TabCount(
-                count = count,
-                isSelected = isSelected
-            )
+            TabCount(count = count, isSelected = isSelected)
         }
     }
 }
 
 /** How many a tab holds: a pill in the theme's color on the selected tab, fainter when it holds none. */
 @Composable
-private fun TabCount(
-    count: Int,
-    isSelected: Boolean
-) {
+private fun TabCount(count: Int, isSelected: Boolean) {
     val colors = MaterialTheme.colorScheme
     val isPill = isSelected && count > 0
 

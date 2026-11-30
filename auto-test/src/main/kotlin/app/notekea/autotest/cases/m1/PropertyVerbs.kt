@@ -24,15 +24,11 @@ internal fun CaseScope.field(text: String): SemanticsNodeInteraction = firstShow
 )
 
 /** Replaces the text of the field showing [current] with [text] and presses Enter, as a person editing it. */
-internal fun CaseScope.editField(
-    current: String,
-    text: String
-) {
+internal fun CaseScope.editField(current: String, text: String) {
     field(text = current).clickWhenStill()
     // A field can show its value another way while it is edited (a date as 2026-11-02), so the focused one is used.
     val focused = ui.onNode(matcher = isFocused() and hasSetTextAction())
     focused.performTextReplacement(text = text)
-
     focused.performKeyInput { pressKey(key = Key.Enter) }
 }
 
@@ -69,14 +65,8 @@ internal fun CaseScope.onRowOf(
 }
 
 /** Clicks the button labeled [label] on the row of [rowText]. */
-internal fun CaseScope.clickOnRowOf(
-    rowText: String,
-    label: String
-) {
-    onRowOf(
-        rowText = rowText,
-        matcher = hasContentDescription(value = label)
-    ).clickWhenStill()
+internal fun CaseScope.clickOnRowOf(rowText: String, label: String) {
+    onRowOf(rowText = rowText, matcher = hasContentDescription(value = label)).clickWhenStill()
 }
 
 private fun CaseScope.firstShownOf(
@@ -86,17 +76,16 @@ private fun CaseScope.firstShownOf(
     var found: SemanticsNodeInteraction? = null
 
     runCatching {
-        ui
-            .waitUntil(timeoutMillis = WAIT_MILLIS) {
-                val nodes = ui.onAllNodes(matcher = matcher)
-                val count = nodes.fetchSemanticsNodes().size
+        ui.waitUntil(timeoutMillis = WAIT_MILLIS) {
+            val nodes = ui.onAllNodes(matcher = matcher)
+            val count = nodes.fetchSemanticsNodes().size
 
-                found = (0 until count).map {
-                    nodes[it]
-                }.firstOrNull { it.isShown() }
+            found = (0 until count).map {
+                nodes[it]
+            }.firstOrNull { it.isShown() }
 
-                found != null
-            }
+            found != null
+        }
     }
 
     return found ?: throw CaseFailure(message = "expected $what, it did not appear")

@@ -34,14 +34,9 @@ internal object CardsNamed {
     ): List<PlannedStep> {
         if (!isAsked(request = request)) return steps
 
-        val planned = steps.filter {
-            it.kind == ActionKind.MAKE_CARDS
-        }
+        val planned = steps.filter { it.kind == ActionKind.MAKE_CARDS }
 
-        val names = context
-            .notes
-            .map { it.lowercase() }
-            .toSet()
+        val names = context.notes.map { it.lowercase() }.toSet()
 
         // A note the model named that the vault has, or the open one: that is the request.
         val isNamed = planned.isNotEmpty() && planned.all { step ->
@@ -54,10 +49,7 @@ internal object CardsNamed {
 
         if (isNamed) return planned
 
-        val about = notesAbout(
-            request = request,
-            context = context
-        )
+        val about = notesAbout(request = request, context = context)
 
         if (about.isEmpty()) return planned.ifEmpty { steps }
 
@@ -70,15 +62,9 @@ internal object CardsNamed {
     }
 
     // The notes whose name holds a word of the request's subject, the ones named after it first.
-    private fun notesAbout(
-        request: String,
-        context: ActionContext
-    ): List<String> {
+    private fun notesAbout(request: String, context: ActionContext): List<String> {
         val subject = CARDS
-            .replace(
-                input = request,
-                replacement = " "
-            )
+            .replace(input = request, replacement = " ")
             .lowercase()
             .split(WORD)
             .filter {
@@ -103,9 +89,7 @@ internal object CardsNamed {
 
                 note to inTitle * IN_TITLE + inPath
             }
-            .filter { (_, score) ->
-                score > 0
-            }
+            .filter { (_, score) -> score > 0 }
             .sortedWith(CLOSEST)
             .take(n = MAX_NOTES)
             .map { it.first }

@@ -17,22 +17,13 @@ class CheckPlanUseCaseTest {
     private val check = CheckPlanUseCase()
 
     private val notes = listOf(
-        entry(
-            path = "Recipes/Arepas.md",
-            metadata = tags("food")
-        ),
+        entry(path = "Recipes/Arepas.md", metadata = tags("food")),
         entry(path = "Recipes/Pancakes.md"),
-        entry(
-            path = "Books/Dune.md",
-            metadata = tags("book")
-        ),
+        entry(path = "Books/Dune.md", metadata = tags("book")),
         entry(path = "Home.md")
     )
 
-    private fun checked(
-        vararg steps: PlannedStep,
-        open: String? = null
-    ) = check(
+    private fun checked(vararg steps: PlannedStep, open: String? = null) = check(
         steps = steps.toList(),
         notes = notes,
         openNote = open?.let { RelativePath(value = it) }
@@ -91,10 +82,7 @@ class CheckPlanUseCaseTest {
 
         assertEquals(
             expected = listOf("Recipes/Budget.md"),
-            actual = result
-                .value[1]
-                .notes
-                .map { it.value }
+            actual = result.value[1].notes.map { it.value }
         )
     }
 

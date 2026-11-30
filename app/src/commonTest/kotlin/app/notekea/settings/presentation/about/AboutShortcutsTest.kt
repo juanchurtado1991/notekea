@@ -21,11 +21,7 @@ class AboutShortcutsTest {
             ),
             actual = Triple(
                 groups.map { it.shortcuts.size },
-                groups
-                    .first()
-                    .shortcuts
-                    .first()
-                    .shortcut,
+                groups.first().shortcuts.first().shortcut,
                 shortcuts.distinct().size
             )
         )

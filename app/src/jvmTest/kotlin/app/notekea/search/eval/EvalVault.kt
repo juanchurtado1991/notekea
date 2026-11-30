@@ -49,7 +49,6 @@ class EvalVault(
                     val text = git("show", "HEAD:$file")
                     store.texts[path] = text
                     val file = NoteFile(path, text.length.toLong(), modifiedAt = null)
-
                     NoteEntry(file, NoteMetadata.NONE)
                 }
 
@@ -72,12 +71,7 @@ class EvalVault(
                 notes = notes.map { it.file }
             ).last()
 
-            return EvalVault(
-                path = path,
-                notes = notes,
-                store = store,
-                index = index
-            )
+            return EvalVault(path = path, notes = notes, store = store, index = index)
         }
 
         /** The output of `git [arguments]`, run at the repository's root (the tests run in `app`). */
@@ -87,10 +81,7 @@ class EvalVault(
                 .redirectErrorStream(false)
                 .start()
 
-            val output = process
-                .inputStream
-                .readBytes()
-                .decodeToString()
+            val output = process.inputStream.readBytes().decodeToString()
 
             check(process.waitFor() == 0) { "git ${arguments.first()} failed" }
 

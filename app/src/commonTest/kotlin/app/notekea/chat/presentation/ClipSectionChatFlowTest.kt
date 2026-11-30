@@ -30,10 +30,7 @@ import kotlin.test.assertEquals
 class ClipSectionChatFlowTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine().apply {
         reply = { messages ->
-            val request = messages
-                .last()
-                .text
-                .substringAfterLast(delimiter = "Request: ")
+            val request = messages.last().text.substringAfterLast(delimiter = "Request: ")
 
             if (messages.first().text.startsWith("You turn a request")) {
                 "{\"steps\":[{\"action\":\"clip_url\",\"url\":\"$URL\"}]}".takeIf {
@@ -52,16 +49,8 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
     private val clipper = object : WebPageClipper {
         override suspend fun clip(url: String) = Outcome.Success(value = draft(name = "Overview"))
 
-        override suspend fun sectionOf(
-            url: String,
-            language: String?
-        ) = Outcome.Success(
-            value = SectionAsked(
-                url = url,
-                prefix = "https://x.com/docs/",
-                count = 2,
-                more = 0
-            )
+        override suspend fun sectionOf(url: String, language: String?) = Outcome.Success(
+            value = SectionAsked(url = url, prefix = "https://x.com/docs/", count = 2, more = 0)
         )
 
         // A deep choice is counted first: the links are followed, the person told how many, nothing clipped yet.
@@ -96,11 +85,7 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             progressShown()
 
             onProgress(
-                PageProgress(
-                    done = 1,
-                    total = FOUND,
-                    url = "https://x.com/docs/axiom"
-                )
+                PageProgress(done = 1, total = FOUND, url = "https://x.com/docs/axiom")
             )
 
             return clips()
@@ -132,26 +117,15 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             viewModel.onIntent(intent = ChatIntent.OnSend)
             advanceUntilIdle()
 
-            val asked = viewModel
-                .state
-                .value
-                .entries
-                .last()
+            val asked = viewModel.state.value.entries.last()
 
             viewModel.onIntent(
-                intent = ChatIntent.OnSectionChoose(
-                    id = asked.id,
-                    isWhole = true
-                )
+                intent = ChatIntent.OnSectionChoose(id = asked.id, isWhole = true)
             )
 
             advanceUntilIdle()
 
-            val chosen = viewModel
-                .state
-                .value
-                .entries
-                .last()
+            val chosen = viewModel.state.value.entries.last()
 
             assertEquals(
                 // No action card on the asking turn: it was drawn in place of the question, which never showed.
@@ -160,12 +134,7 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
                     asked.sectionAsked?.count,
                     asked.action,
                     chosen.question,
-                    chosen
-                        .action
-                        ?.steps
-                        ?.single()
-                        ?.content
-                        ?.size
+                    chosen.action?.steps?.single()?.content?.size
                 )
             )
         }
@@ -211,21 +180,12 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
                     chosen.question,
                     depths,
                     shown,
-                    chosen
-                        .action
-                        ?.steps
-                        ?.single()
-                        ?.content
-                        ?.size
+                    chosen.action?.steps?.single()?.content?.size
                 )
             )
         }
 
-    private fun last(viewModel: ChatViewModel) = viewModel
-        .state
-        .value
-        .entries
-        .last()
+    private fun last(viewModel: ChatViewModel) = viewModel.state.value.entries.last()
 
     // "Go deeper" on the question the chat shows last.
     private fun TestScope.choose(viewModel: ChatViewModel) {

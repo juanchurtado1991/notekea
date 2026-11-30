@@ -74,17 +74,12 @@ internal fun QueryHeader(
                     onClick = onSortChange?.let { change ->
                         {
                             change(
-                                nextSort(
-                                    column = column,
-                                    sort = sort
-                                )
+                                nextSort(column = column, sort = sort)
                             )
                         }
                     },
                     startPadding = CELL_INSET_DP.dp,
-                    order = sort?.takeIf {
-                        it.property == column
-                    }
+                    order = sort?.takeIf { it.property == column }
                 )
             }
         }
@@ -93,10 +88,7 @@ internal fun QueryHeader(
     }
 }
 
-private fun nextSort(
-    column: String,
-    sort: QuerySort?
-): QuerySort? = when {
+private fun nextSort(column: String, sort: QuerySort?): QuerySort? = when {
     sort?.property != column -> QuerySort(property = column)
     sort.isDescending -> null
     else -> sort.copy(isDescending = true)
@@ -139,10 +131,7 @@ private fun RowScope.HeaderText(
     ) {
         Text(
             text = text,
-            modifier = Modifier.weight(
-                weight = 1f,
-                fill = false
-            ),
+            modifier = Modifier.weight(weight = 1f, fill = false),
             style = MaterialTheme.typography.labelMedium,
             color = color,
             maxLines = 1,
@@ -171,10 +160,7 @@ internal fun QueryTableRow(
     columns: List<String>,
     onIntent: (QueryIntent) -> Unit
 ) {
-    val stripe = MaterialTheme
-        .colorScheme
-        .surfaceVariant
-        .copy(alpha = STRIPE_ALPHA)
+    val stripe = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = STRIPE_ALPHA)
 
     Row(
         modifier = Modifier
@@ -199,10 +185,7 @@ internal fun QueryTableRow(
                     column = name,
                     onChange = {
                         onIntent(
-                            QueryIntent.OnCellChange(
-                                path = row.path,
-                                property = it
-                            )
+                            QueryIntent.OnCellChange(path = row.path, property = it)
                         )
                     },
                     property = row.cells.getOrNull(index = column)
@@ -213,11 +196,7 @@ internal fun QueryTableRow(
 }
 
 @Composable
-private fun NoteName(
-    row: QueryRow,
-    onIntent: (QueryIntent) -> Unit,
-    modifier: Modifier
-) {
+private fun NoteName(row: QueryRow, onIntent: (QueryIntent) -> Unit, modifier: Modifier) {
     Row(
         modifier = modifier
             .pointerHoverIcon(icon = PointerIcon.Hand)
@@ -243,11 +222,7 @@ private fun NoteName(
 
 /** The property, or an empty field whose text, typed as a note's property would be, adds it to the note. */
 @Composable
-private fun QueryCell(
-    column: String,
-    onChange: (NoteProperty) -> Unit,
-    property: NoteProperty?
-) {
+private fun QueryCell(column: String, onChange: (NoteProperty) -> Unit, property: NoteProperty?) {
     if (property == null) {
         val reader = remember { FrontmatterReader() }
 
@@ -279,12 +254,7 @@ private fun QueryCell(
 private fun QueryHeaderPreview() {
     NotekeaPreviewThemes {
         val state = QueryPreviewData.state
-
-        QueryHeader(
-            columns = state.result.columns,
-            sort = state.query.sort,
-            onSortChange = {}
-        )
+        QueryHeader(columns = state.result.columns, sort = state.query.sort, onSortChange = {})
     }
 }
 
@@ -295,12 +265,7 @@ private fun QueryTableRowPreview() {
         val result = QueryPreviewData.state.result
 
         result.rows.forEachIndexed { index, row ->
-            QueryTableRow(
-                row = row,
-                index = index,
-                columns = result.columns,
-                onIntent = {}
-            )
+            QueryTableRow(row = row, index = index, columns = result.columns, onIntent = {})
         }
     }
 }

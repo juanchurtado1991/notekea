@@ -51,11 +51,7 @@ internal fun SidebarRail(
             actions = actions,
             isSidePanelVisible = isSidePanelVisible
         ),
-        toolItems = toolItems(
-            state = state,
-            onIntent = onIntent,
-            actions = actions
-        ),
+        toolItems = toolItems(state = state, onIntent = onIntent, actions = actions),
         label = stringResource(resource = Res.string.rail_label),
         modifier = modifier,
         bottomItems = bottomItems(actions = actions),

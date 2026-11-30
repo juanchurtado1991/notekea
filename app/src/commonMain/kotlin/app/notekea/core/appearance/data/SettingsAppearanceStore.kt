@@ -24,49 +24,24 @@ class SettingsAppearanceStore(
     private val settings: Settings,
     private val dispatchers: AppDispatchers
 ) : AppearanceStore {
-    private val held = HeldSetting(
-        dispatchers = dispatchers,
-        read = ::read,
-        write = ::write
-    )
+    private val held = HeldSetting(dispatchers = dispatchers, read = ::read, write = ::write)
 
     override fun observe(): Flow<Appearance> = held.observe()
 
     override suspend fun save(appearance: Appearance) = held.save(value = appearance)
 
     private fun write(appearance: Appearance) {
-        settings.putString(
-            key = THEME_KEY,
-            value = appearance.theme.id
-        )
-
-        settings.putString(
-            key = MODE_KEY,
-            value = appearance.mode.id
-        )
-
-        settings.putBoolean(
-            key = REDUCE_MOTION_KEY,
-            value = appearance.reduceMotion
-        )
-
-        settings.putBoolean(
-            key = SYSTEM_ACCENT_KEY,
-            value = appearance.usesSystemAccent
-        )
+        settings.putString(key = THEME_KEY, value = appearance.theme.id)
+        settings.putString(key = MODE_KEY, value = appearance.mode.id)
+        settings.putBoolean(key = REDUCE_MOTION_KEY, value = appearance.reduceMotion)
+        settings.putBoolean(key = SYSTEM_ACCENT_KEY, value = appearance.usesSystemAccent)
     }
 
     private fun read(): Appearance = Appearance(
         theme = ColorTheme.fromId(id = settings.getStringOrNull(key = THEME_KEY)),
         mode = ThemeMode.fromId(id = settings.getStringOrNull(key = MODE_KEY)),
-        reduceMotion = settings.getBoolean(
-            key = REDUCE_MOTION_KEY,
-            defaultValue = false
-        ),
-        usesSystemAccent = settings.getBoolean(
-            key = SYSTEM_ACCENT_KEY,
-            defaultValue = false
-        )
+        reduceMotion = settings.getBoolean(key = REDUCE_MOTION_KEY, defaultValue = false),
+        usesSystemAccent = settings.getBoolean(key = SYSTEM_ACCENT_KEY, defaultValue = false)
     )
 
     private companion object {

@@ -86,10 +86,7 @@ class AgentTaskTest {
         }
     }
 
-    private suspend fun run(
-        task: String,
-        openNote: RelativePath? = null
-    ) = agent(
+    private suspend fun run(task: String, openNote: RelativePath? = null) = agent(
         task = task,
         vaultPath = VAULT,
         notes = notes,
@@ -116,11 +113,7 @@ class AgentTaskTest {
 
             assertEquals(
                 expected = listOf<Any?>(
-                    AgentStep.Moving(
-                        number = 1,
-                        move = "read",
-                        target = "Books/Dune"
-                    ),
+                    AgentStep.Moving(number = 1, move = "read", target = "Books/Dune"),
                     listOf(ActionKind.ADD_TAG to listOf("Books/Dune.md")),
                     "Tagged it.",
                     emptyList<List<ActionStep>>(),
@@ -133,10 +126,7 @@ class AgentTaskTest {
                     },
                     proposed.summary,
                     runner.ran,
-                    "author: Frank Herbert\nDune is a novel" in engine
-                        .generated[1]
-                        .last()
-                        .text
+                    "author: Frank Herbert\nDune is a novel" in engine.generated[1].last().text
                 )
             )
         }
@@ -149,17 +139,11 @@ class AgentTaskTest {
             "{\"move\":\"finish\",\"summary\":\"It is a PDF.\"}"
         )
 
-        run(
-            task = "summarize this note",
-            openNote = RelativePath(value = "Books/menu.pdf")
-        )
+        run(task = "summarize this note", openNote = RelativePath(value = "Books/menu.pdf"))
 
         assertEquals(
             expected = true,
-            actual = "read \"this note\": no note of that name." in engine
-                .generated[1]
-                .last()
-                .text
+            actual = "read \"this note\": no note of that name." in engine.generated[1].last().text
         )
     }
 
@@ -177,10 +161,7 @@ class AgentTaskTest {
 
         assertEquals(
             expected = true,
-            actual = "read \"Dune\" (11 words):" in engine
-                .generated[1]
-                .last()
-                .text
+            actual = "read \"Dune\" (11 words):" in engine.generated[1].last().text
         )
     }
 
@@ -306,10 +287,7 @@ class AgentTaskTest {
         return schemas == ends && "propose the changes or finish now" in promptOf(move = 3)
     }
 
-    private fun promptOf(move: Int): String = engine
-        .generated[move - 1]
-        .last()
-        .text
+    private fun promptOf(move: Int): String = engine.generated[move - 1].last().text
 
     private companion object {
         const val WRITTEN = "Written from what was found."

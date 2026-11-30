@@ -42,15 +42,8 @@ Examples: "libros con más de 3" -> {"filters":[{"property":"","condition":"in f
 {"property":"status","condition":"is","value":""},{"property":"priority","condition":"is empty","value":""}]}
 "notes by price", with no property for a price -> {"filters":[],"sort":"price"}"""
 
-    fun messages(
-        request: String,
-        catalog: QueryCatalog,
-        today: String
-    ): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = INSTRUCTIONS
-        ),
+    fun messages(request: String, catalog: QueryCatalog, today: String): List<ChatMessage> = listOf(
+        ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
         ChatMessage(
             role = ChatRole.USER,
             text = "Today: $today\nProperties: " +

@@ -59,10 +59,7 @@ fun EditorScreen(
     val textFocusRequester = remember { FocusRequester() }
 
     val onIntent = remember(viewModel, sidePanel) {
-        routerOf(
-            viewModel = viewModel,
-            sidePanel = sidePanel
-        )
+        routerOf(viewModel = viewModel, sidePanel = sidePanel)
     }
 
     LaunchedEffect(notePath) {
@@ -88,16 +85,10 @@ fun EditorScreen(
     }
 
     if (isActive) {
-        EditorShortcuts(
-            platformConventions = platformConventions,
-            onIntent = onIntent
-        )
+        EditorShortcuts(platformConventions = platformConventions, onIntent = onIntent)
     }
 
-    FlushBeforeWindowClose(
-        viewModel = viewModel,
-        flushed = flushed
-    )
+    FlushBeforeWindowClose(viewModel = viewModel, flushed = flushed)
 
     EditorContent(
         state = state,
@@ -127,10 +118,7 @@ private fun routerOf(
 
 /** Saves the note before the window closes, waiting for that save ([flushed]) rather than one asked for earlier. */
 @Composable
-private fun FlushBeforeWindowClose(
-    viewModel: EditorViewModel,
-    flushed: Channel<Unit>
-) {
+private fun FlushBeforeWindowClose(viewModel: EditorViewModel, flushed: Channel<Unit>) {
     BeforeWindowClose {
         while (flushed.tryReceive().isSuccess) {
             // A flush from an earlier save is not this one: wait for the save asked for now.
@@ -222,10 +210,7 @@ private fun EditorShortcuts(
 private fun EditorScreenPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             EditorContent(
                 state = EditorPreviewData.state(),

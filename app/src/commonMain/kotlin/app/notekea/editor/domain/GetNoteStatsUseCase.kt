@@ -14,10 +14,7 @@ class GetNoteStatsUseCase(private val linkFinder: LinkFinder) {
     private val textTagFinder = TextTagFinder()
     private val taskFinder = TaskFinder()
 
-    operator fun invoke(
-        body: String,
-        propertyTags: List<String>
-    ): NoteStats {
+    operator fun invoke(body: String, propertyTags: List<String>): NoteStats {
         val tasks = taskFinder.tasks(text = body)
         val tags = textTagFinder.tags(lines = body.lineSequence()) + propertyTags
 
@@ -26,10 +23,7 @@ class GetNoteStatsUseCase(private val linkFinder: LinkFinder) {
                 word !in CHECKED_TASK_MARKS && word.any { it.isLetterOrDigit() }
             },
             links = linkFinder.find(markdown = body).size,
-            tags = tags
-                .map { it.lowercase() }
-                .distinct()
-                .size,
+            tags = tags.map { it.lowercase() }.distinct().size,
             tasks = tasks.size,
             doneTasks = tasks.count { it.isDone }
         )

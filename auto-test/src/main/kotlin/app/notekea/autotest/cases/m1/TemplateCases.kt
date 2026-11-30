@@ -53,10 +53,7 @@ fun SuiteBuilder.templateCases() {
 }
 
 private fun SuiteBuilder.firstTemplate() {
-    automated(
-        id = "1.12-01",
-        title = "Without templates, Create makes an example and inserts it"
-    ) {
+    automated(id = "1.12-01", title = "Without templates, Create makes an example and inserts it") {
         openPlayground()
 
         clickInTree(text = WELCOME)
@@ -74,16 +71,10 @@ private fun SuiteBuilder.firstTemplate() {
         click(text = "Meeting notes")
         val welcome = "$PLAYGROUND/Welcome.md"
 
-        expectFile(
-            path = welcome,
-            containing = "Date: ${LocalDate.now()} at "
-        )
+        expectFile(path = welcome, containing = "Date: ${LocalDate.now()} at ")
 
         listOf("## Attendees", "## Action items", "tags: meeting").forEach {
-            expectFile(
-                path = welcome,
-                containing = it
-            )
+            expectFile(path = welcome, containing = it)
         }
     }
 }
@@ -93,15 +84,9 @@ private fun SuiteBuilder.templatesFromSettings() {
         id = "1.12-02",
         title = "Obsidian's template settings decide the folder and the formats"
     ) {
-        openVault(
-            name = TEMPLATES_VAULT,
-            shownText = "Projects"
-        )
+        openVault(name = TEMPLATES_VAULT, shownText = "Projects")
 
-        openNote(
-            name = KICKOFF,
-            shownText = KICKOFF_TEXT
-        )
+        openNote(name = KICKOFF, shownText = KICKOFF_TEXT)
 
         cursorAtEnd(part = KICKOFF_TEXT)
         press(shortcut = Mod + Key.T)
@@ -119,10 +104,7 @@ private fun SuiteBuilder.templatesFromSettings() {
         val date = today.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) + " (" +
             today.format(DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH)) + ")"
 
-        expectFile(
-            path = KICKOFF_FILE,
-            containing = "Date: $date at "
-        )
+        expectFile(path = KICKOFF_FILE, containing = "Date: $date at ")
 
         val text = Files.readString(file(path = KICKOFF_FILE))
         val isTwelveHour = Regex(pattern = """at \d{1,2}:\d{2} (AM|PM)""").containsMatchIn(text)
@@ -142,20 +124,11 @@ private fun SuiteBuilder.emptyNoteBecomesTemplate() {
     automated(
         id = "1.12-03",
         title = "Insert template in the toolbar fills an empty note with the template",
-        window = WindowSize(
-            width = WIDE_WIDTH,
-            height = WIDE_HEIGHT
-        )
+        window = WindowSize(width = WIDE_WIDTH, height = WIDE_HEIGHT)
     ) {
-        openVault(
-            name = TEMPLATES_VAULT,
-            shownText = "Projects"
-        )
+        openVault(name = TEMPLATES_VAULT, shownText = "Projects")
 
-        openNote(
-            name = "Empty note",
-            shownText = "Empty note"
-        )
+        openNote(name = "Empty note", shownText = "Empty note")
 
         clickIcon(label = "Insert template")
         waitForResult(name = "Meeting")
@@ -163,23 +136,14 @@ private fun SuiteBuilder.emptyNoteBecomesTemplate() {
         val note = "$TEMPLATES_VAULT/Projects/Empty note.md"
 
         listOf("meeting", "type: meeting", "# Empty note", "## Attendees").forEach {
-            expectFile(
-                path = note,
-                containing = it
-            )
+            expectFile(path = note, containing = it)
         }
     }
 }
 
 private fun SuiteBuilder.newNoteFromTemplate() {
-    automated(
-        id = "1.12-04",
-        title = "New note from template makes a named note from it"
-    ) {
-        openVault(
-            name = TEMPLATES_VAULT,
-            shownText = "Projects"
-        )
+    automated(id = "1.12-04", title = "New note from template makes a named note from it") {
+        openVault(name = TEMPLATES_VAULT, shownText = "Projects")
 
         rightClickInTree(text = "Projects")
         click(text = "New note from template")
@@ -193,10 +157,7 @@ private fun SuiteBuilder.newNoteFromTemplate() {
         press(key = Key.Enter)
         val note = "$TEMPLATES_VAULT/Projects/Team sync.md"
 
-        expectFile(
-            path = note,
-            containing = "# Team sync"
-        )
+        expectFile(path = note, containing = "# Team sync")
 
         expectFile(
             path = note,
@@ -206,15 +167,8 @@ private fun SuiteBuilder.newNoteFromTemplate() {
 }
 
 private fun SuiteBuilder.templateForFolder() {
-    automated(
-        id = "1.12-05",
-        title = "Mod+T on a folder makes a new note there from a template"
-    ) {
-        openVault(
-            name = TEMPLATES_VAULT,
-            shownText = "Projects"
-        )
-
+    automated(id = "1.12-05", title = "Mod+T on a folder makes a new note there from a template") {
+        openVault(name = TEMPLATES_VAULT, shownText = "Projects")
         clickInTree(text = "Projects")
         pressInWindow(shortcut = Mod + Key.T)
         type(text = "weekly")
@@ -223,16 +177,8 @@ private fun SuiteBuilder.templateForFolder() {
         waitForNameField(name = "Untitled")
         press(key = Key.Escape)
         val week = LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM d", Locale.ENGLISH))
-
-        expectFile(
-            path = "$TEMPLATES_VAULT/Projects/Untitled.md",
-            containing = "## Week of $week"
-        )
-
-        expectFile(
-            path = "$TEMPLATES_VAULT/Projects/Untitled.md",
-            containing = "- Next:"
-        )
+        expectFile(path = "$TEMPLATES_VAULT/Projects/Untitled.md", containing = "## Week of $week")
+        expectFile(path = "$TEMPLATES_VAULT/Projects/Untitled.md", containing = "- Next:")
     }
 }
 
@@ -241,15 +187,9 @@ private fun SuiteBuilder.templateReplacesSelection() {
         id = "1.12-06",
         title = "A template replaces the selection, and one undo takes it back"
     ) {
-        openVault(
-            name = TEMPLATES_VAULT,
-            shownText = "Projects"
-        )
+        openVault(name = TEMPLATES_VAULT, shownText = "Projects")
 
-        openNote(
-            name = KICKOFF,
-            shownText = KICKOFF_TEXT
-        )
+        openNote(name = KICKOFF, shownText = KICKOFF_TEXT)
 
         pressInWindow(shortcut = Mod + Key.T)
         expectText(text = "Find a template to insert")
@@ -274,30 +214,18 @@ private fun SuiteBuilder.templateReplacesSelection() {
         waitForResult(name = "Work/Weekly review")
         press(key = Key.Enter)
 
-        expectFile(
-            path = KICKOFF_FILE,
-            containing = "- Next:"
-        )
+        expectFile(path = KICKOFF_FILE, containing = "- Next:")
 
-        expectNoText(
-            text = "Goals for",
-            substring = true
-        )
+        expectNoText(text = "Goals for", substring = true)
 
         press(shortcut = Mod + Key.Z)
 
-        expectFile(
-            path = KICKOFF_FILE,
-            containing = KICKOFF_TEXT
-        )
+        expectFile(path = KICKOFF_FILE, containing = KICKOFF_TEXT)
     }
 }
 
 private fun SuiteBuilder.templatesInObsidian() {
-    manual(
-        id = "1.12-07",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "1.12-07", reason = ManualReason.SYSTEM) {
         prepare(TEMPLATES_VAULT)
         title(text = "Obsidian muestra las mismas plantillas")
 
@@ -322,11 +250,7 @@ private fun SuiteBuilder.panelsFirstWidth() {
         id = "1.12-08",
         title = "On a first launch the sidebar and the side panel are as wide"
     ) {
-        openPlaygroundNote(
-            name = "Outline practice",
-            shownText = "Arepas guide"
-        )
-
+        openPlaygroundNote(name = "Outline practice", shownText = "Arepas guide")
         expectSameWidths()
         relaunch()
         expectSameWidths()
@@ -335,23 +259,19 @@ private fun SuiteBuilder.panelsFirstWidth() {
 
 /** Waits until the tree's name field of a new entry, showing [name], has the keyboard. */
 private fun CaseScope.waitForNameField(name: String) {
-    ui
-        .waitUntil(timeoutMillis = 10_000) {
-            ui
-                .onAllNodes(matcher = isFocused() and hasSetTextAction() and hasText(text = name))
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-        }
+    ui.waitUntil(timeoutMillis = 10_000) {
+        ui
+            .onAllNodes(matcher = isFocused() and hasSetTextAction() and hasText(text = name))
+            .fetchSemanticsNodes()
+            .isNotEmpty()
+    }
 }
 
 // Both panels open 340 dp wide on a first launch: a row of the tree and a row of the outline span their panel.
 private fun CaseScope.expectSameWidths() {
     expectInOutline(heading = "Ingredients")
 
-    val tree = treeRow(text = WELCOME)
-        .fetchSemanticsNode()
-        .boundsInRoot
-        .width
+    val tree = treeRow(text = WELCOME).fetchSemanticsNode().boundsInRoot.width
 
     val outline = treeRowOf(text = "Ingredients")
 
@@ -364,17 +284,10 @@ private fun CaseScope.treeRowOf(text: String): Float {
     val nodes = ui.onAllNodes(matcher = inOutline(heading = text))
     val count = nodes.fetchSemanticsNodes().size
 
-    return (0 until count).maxOf {
-        nodes[it]
-            .fetchSemanticsNode()
-            .boundsInRoot
-            .left
-    }.let { left ->
+    return (0 until count).maxOf { nodes[it].fetchSemanticsNode().boundsInRoot.left }.let { left ->
         (0 until count)
             .map { nodes[it].fetchSemanticsNode().boundsInRoot }
-            .first {
-                it.left == left
-            }
+            .first { it.left == left }
             .width
     }
 }

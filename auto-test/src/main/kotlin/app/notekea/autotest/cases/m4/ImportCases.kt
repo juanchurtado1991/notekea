@@ -71,10 +71,7 @@ private fun CaseScope.seededRemote(): File {
         .use { git ->
             File(seed, "$NOTE_NAME.md").writeText("# $NOTE_NAME\n\nWritten on another computer.\n")
 
-            git
-                .add()
-                .addFilepattern(".")
-                .call()
+            git.add().addFilepattern(".").call()
 
             git
                 .commit()

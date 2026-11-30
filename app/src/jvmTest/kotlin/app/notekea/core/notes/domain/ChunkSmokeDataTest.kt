@@ -32,32 +32,19 @@ class ChunkSmokeDataTest {
             ).map { "${file.path}: $it" }
         }
 
-        assertEquals(
-            expected = emptyList(),
-            actual = problems
-        )
+        assertEquals(expected = emptyList(), actual = problems)
     }
 
     @Test
     fun `the Ghost Serializer vault is chunked in well under a second`() {
         val notes = notes(folder = GHOST_VAULT).map { it.readText() }
 
-        notes.forEach {
-            chunkNote(
-                note = NOTE,
-                text = it
-            )
-        }
+        notes.forEach { chunkNote(note = NOTE, text = it) }
 
         // The best of a few runs: another process on a busy machine is not the chunker being slow.
         val time = List(size = TIMED_RUNS) {
             measureTime {
-                notes.forEach {
-                    chunkNote(
-                        note = NOTE,
-                        text = it
-                    )
-                }
+                notes.forEach { chunkNote(note = NOTE, text = it) }
             }
         }.min()
 
@@ -71,10 +58,7 @@ class ChunkSmokeDataTest {
         body: String,
         chunks: List<NoteChunk>
     ): List<String> = chunks.mapNotNull { chunk ->
-        val hasOutlineHeadings = hasOutlineHeadings(
-            body = body,
-            chunk = chunk
-        )
+        val hasOutlineHeadings = hasOutlineHeadings(body = body, chunk = chunk)
 
         when {
             body.substring(range = chunk.range) != chunk.text -> "chunk ${chunk.index} is not its range"
@@ -82,10 +66,7 @@ class ChunkSmokeDataTest {
             !hasOutlineHeadings -> "chunk ${chunk.index} has other headings"
             else -> null
         }
-    } + outOfOrder(chunks = chunks) + lostText(
-        body = body,
-        chunks = chunks
-    )
+    } + outOfOrder(chunks = chunks) + lostText(body = body, chunks = chunks)
 
     /** Whether [chunk]'s headings are those of the outline's section it starts in, or the first of them. */
     private fun hasOutlineHeadings(
@@ -103,10 +84,7 @@ class ChunkSmokeDataTest {
         }
         .map { (_, second) -> "chunk ${second.index} is out of order" }
 
-    private fun lostText(
-        body: String,
-        chunks: List<NoteChunk>
-    ): List<String> = body
+    private fun lostText(body: String, chunks: List<NoteChunk>): List<String> = body
         .indices
         .firstOrNull { index ->
             !body[index].isWhitespace() && chunks.none { index in it.range }

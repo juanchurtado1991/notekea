@@ -22,18 +22,9 @@ class ReadingMarkdownTest {
         assertEquals(
             expected = listOf("val servings = 6\nprintln(servings)", "> kept\ncode", "no quotes"),
             actual = listOf(
-                reading.unquoted(
-                    code = "> val servings = 6\n> println(servings)",
-                    depth = 1
-                ),
-                reading.unquoted(
-                    code = "> > > kept\n> > code",
-                    depth = 2
-                ),
-                reading.unquoted(
-                    code = "no quotes",
-                    depth = 0
-                )
+                reading.unquoted(code = "> val servings = 6\n> println(servings)", depth = 1),
+                reading.unquoted(code = "> > > kept\n> > code", depth = 2),
+                reading.unquoted(code = "no quotes", depth = 0)
             )
         )
     }

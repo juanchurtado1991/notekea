@@ -44,9 +44,7 @@ fun NotekeaSegmentedControl(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier
-            .selectableGroup()
-            .segmentTrack(colors = MaterialTheme.colorScheme),
+        modifier = modifier.selectableGroup().segmentTrack(colors = MaterialTheme.colorScheme),
         horizontalArrangement = Arrangement.spacedBy(space = SEGMENT_GAP_DP.dp)
     ) {
         segments.forEachIndexed { index, segment ->
@@ -60,27 +58,14 @@ fun NotekeaSegmentedControl(
 }
 
 @Composable
-private fun Segment(
-    segment: NotekeaSegment,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
+private fun Segment(segment: NotekeaSegment, isSelected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
 
     Row(
         modifier = Modifier
-            .segmentThumb(
-                isSelected = isSelected,
-                colors = colors
-            )
-            .focusBorder(
-                color = colors.primary,
-                shape = segmentShape
-            )
-            .clickable(
-                role = Role.Tab,
-                onClick = onClick
-            )
+            .segmentThumb(isSelected = isSelected, colors = colors)
+            .focusBorder(color = colors.primary, shape = segmentShape)
+            .clickable(role = Role.Tab, onClick = onClick)
             .semantics { selected = isSelected }
             .padding(
                 horizontal = NotekeaDimensions.SpacingS,
@@ -115,14 +100,8 @@ private fun NotekeaSegmentedControlPreview() {
     NotekeaPreviewThemes {
         NotekeaSegmentedControl(
             segments = listOf(
-                NotekeaSegment(
-                    icon = NotekeaIcons.Inspector,
-                    label = PREVIEW_INSPECTOR
-                ),
-                NotekeaSegment(
-                    icon = NotekeaIcons.Chat,
-                    label = PREVIEW_CHAT
-                )
+                NotekeaSegment(icon = NotekeaIcons.Inspector, label = PREVIEW_INSPECTOR),
+                NotekeaSegment(icon = NotekeaIcons.Chat, label = PREVIEW_CHAT)
             ),
             selectedIndex = 0,
             onSelect = {}

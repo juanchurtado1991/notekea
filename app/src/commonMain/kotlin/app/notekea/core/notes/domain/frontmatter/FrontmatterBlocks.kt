@@ -16,14 +16,11 @@ data class FrontmatterBlocks(
     fun toHeader(): String {
         val lines = listOf(DELIMITER) + blocks.flatMap { it.lines } + DELIMITER
         val end = if (endsWithLineBreak) lineBreak else StringPatterns.EMPTY
-
         return prefix + lines.joinToString(separator = lineBreak) + end
     }
 
     /** The block of [key], or null. */
-    fun blockOf(key: String): Block? = blocks.firstOrNull {
-        it.key == key
-    }
+    fun blockOf(key: String): Block? = blocks.firstOrNull { it.key == key }
 
     /** One top-level property ([key] as written), or the lines before the first one (null key). */
     data class Block(
@@ -34,10 +31,7 @@ data class FrontmatterBlocks(
         val inlineValue: String
             get() = lines
                 .first()
-                .substringAfter(
-                    delimiter = KEY_SEPARATOR,
-                    missingDelimiterValue = ""
-                )
+                .substringAfter(delimiter = KEY_SEPARATOR, missingDelimiterValue = "")
                 .trim()
                 .let { YamlValues.withoutComment(text = it) }
 
@@ -88,10 +82,7 @@ data class FrontmatterBlocks(
 
             return FrontmatterBlocks(
                 blocks = blocksOf(
-                    lines = lines.subList(
-                        fromIndex = 1,
-                        toIndex = lines.lastIndex
-                    )
+                    lines = lines.subList(fromIndex = 1, toIndex = lines.lastIndex)
                 ),
                 prefix = prefix,
                 lineBreak = lineBreak,
@@ -116,10 +107,7 @@ data class FrontmatterBlocks(
                 if (key == null && last != null) {
                     blocks[blocks.lastIndex] = last.copy(lines = last.lines + line)
                 } else {
-                    blocks += Block(
-                        lines = listOf(line),
-                        key = key
-                    )
+                    blocks += Block(lines = listOf(line), key = key)
                 }
             }
 

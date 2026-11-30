@@ -21,20 +21,11 @@ class CardFormatTest {
                 listOf(2, 7)
             ),
             actual = listOf(
-                CardFormat.cardsOf(
-                    note = note,
-                    text = "Capital of Peru::Lima"
-                ),
-                CardFormat.cardsOf(
-                    note = note,
-                    text = text
-                ).map {
+                CardFormat.cardsOf(note = note, text = "Capital of Peru::Lima"),
+                CardFormat.cardsOf(note = note, text = text).map {
                     it.question to it.answer
                 },
-                CardFormat.cardsOf(
-                    note = note,
-                    text = text
-                ).map { it.line }
+                CardFormat.cardsOf(note = note, text = text).map { it.line }
             )
         )
     }
@@ -44,28 +35,17 @@ class CardFormatTest {
         val text =
             "#flashcards\nA::1 <!--SR:!2026-11-20,3,250-->\nB::2\n<!--SR:!2026-12-01,10,230-->\nC::3"
 
-        val cards = CardFormat.cardsOf(
-            note = note,
-            text = text
-        )
+        val cards = CardFormat.cardsOf(note = note, text = text)
 
         assertEquals(
             expected = listOf(
                 Triple(
-                    CalendarDate(
-                        year = 2026,
-                        month = 11,
-                        day = 20
-                    ),
+                    CalendarDate(year = 2026, month = 11, day = 20),
                     3,
                     250
                 ),
                 Triple(
-                    CalendarDate(
-                        year = 2026,
-                        month = 12,
-                        day = 1
-                    ),
+                    CalendarDate(year = 2026, month = 12, day = 1),
                     10,
                     230
                 ),
@@ -80,28 +60,16 @@ class CardFormatTest {
         val text =
             "#flashcards\nA::1 <!--SR:!2026-11-20,3,250-->\nB::2\n<!--SR:!2026-12-01,10,230-->\nC::3"
 
-        val cards = CardFormat.cardsOf(
-            note = note,
-            text = text
-        )
+        val cards = CardFormat.cardsOf(note = note, text = text)
 
-        val due = CalendarDate(
-            year = 2027,
-            month = 1,
-            day = 5
-        )
+        val due = CalendarDate(year = 2027, month = 1, day = 5)
 
-        val written = cards
-            .fold(initial = text) { current, card ->
-                CardFormat.scheduled(
-                    text = current,
-                    card = card.copy(
-                        due = due,
-                        interval = 7,
-                        ease = 270
-                    )
-                )
-            }
+        val written = cards.fold(initial = text) { current, card ->
+            CardFormat.scheduled(
+                text = current,
+                card = card.copy(due = due, interval = 7, ease = 270)
+            )
+        }
 
         assertEquals(
             expected = "#flashcards\nA::1 <!--SR:!2027-01-05,7,270-->\nB::2\n<!--SR:!2027-01-05,7,270-->\n" +
@@ -130,12 +98,7 @@ class CardFormatTest {
 
         assertEquals(
             expected = listOf(1, 1, 1, 0),
-            actual = texts.map {
-                CardFormat.cardsOf(
-                    note = note,
-                    text = it
-                ).size
-            }
+            actual = texts.map { CardFormat.cardsOf(note = note, text = it).size }
         )
     }
 }

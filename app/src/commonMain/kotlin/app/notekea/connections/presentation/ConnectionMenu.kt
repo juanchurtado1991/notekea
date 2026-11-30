@@ -16,22 +16,14 @@ private const val PREVIEW_ROW = "Right-click here"
 
 /** A note's row in Connections, with its menu: Open ([onOpen]) and Open to the side ([onOpenBeside]). */
 @Composable
-fun ConnectionMenu(
-    onOpen: () -> Unit,
-    onOpenBeside: () -> Unit,
-    content: @Composable () -> Unit
-) {
+fun ConnectionMenu(onOpen: () -> Unit, onOpenBeside: () -> Unit, content: @Composable () -> Unit) {
     val open = stringResource(resource = Res.string.connections_open)
     val beside = stringResource(resource = Res.string.related_open_beside)
 
     NotekeaContextMenuArea(
         sections = listOf(
             listOf(
-                NotekeaMenuItem(
-                    label = open,
-                    onClick = onOpen,
-                    icon = NotekeaIcons.Note
-                ),
+                NotekeaMenuItem(label = open, onClick = onOpen, icon = NotekeaIcons.Note),
                 NotekeaMenuItem(
                     label = beside,
                     onClick = onOpenBeside,
@@ -47,9 +39,6 @@ fun ConnectionMenu(
 @Composable
 private fun ConnectionMenuPreview() {
     NotekeaPreviewThemes {
-        ConnectionMenu(
-            onOpen = {},
-            onOpenBeside = {}
-        ) { Text(text = PREVIEW_ROW) }
+        ConnectionMenu(onOpen = {}, onOpenBeside = {}) { Text(text = PREVIEW_ROW) }
     }
 }

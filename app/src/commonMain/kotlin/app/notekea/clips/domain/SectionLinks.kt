@@ -83,10 +83,7 @@ data class SectionLinks(
         )
 
         // A copy of a page for machines: the same page, by another name.
-        private val COPY = Regex(
-            pattern = "\\.(md|txt|html?)$",
-            option = RegexOption.IGNORE_CASE
-        )
+        private val COPY = Regex(pattern = "\\.(md|txt|html?)$", option = RegexOption.IGNORE_CASE)
 
         // "/2026/11/11/eeuu/": a news site's day, whose pages are other stories, not a section (CNN, 2026-11-11).
         private val DATED = Regex(pattern = "/\\d{4}/\\d{1,2}/")
@@ -111,9 +108,7 @@ data class SectionLinks(
             val folders = prefix
                 .substringAfter(delimiter = "://")
                 .trim('/')
-                .count {
-                    it == '/'
-                }
+                .count { it == '/' }
 
             return if (folders <= 1) MOST_BESIDE_TOP else MOST_BESIDE
         }
@@ -130,40 +125,20 @@ data class SectionLinks(
          * The pages [page] links under [prefix] that are not among [known] yet: what one more level of a section adds
          * (the developer's request of 2026-11-13, a documentation's pages link the pages under them).
          */
-        fun newUnder(
-            prefix: String,
-            page: FetchedPage,
-            known: Collection<String>
-        ): List<String> {
+        fun newUnder(prefix: String, page: FetchedPage, known: Collection<String>): List<String> {
             val (origin, _) = partsOf(url = prefix) ?: return emptyList()
             val folder = prefix.removePrefix(prefix = origin)
 
-            val knownKeys = known
-                .map {
-                    keyOf(
-                        url = it,
-                        origin = origin
-                    )
-                }
-                .toSet()
+            val knownKeys = known.map { keyOf(url = it, origin = origin) }.toSet()
 
             return linksIn(page = page)
                 .map { it.substringBefore(delimiter = '?').substringBefore(delimiter = '#') }
                 .filter {
                     it.startsWith(prefix = origin) && isPage(url = it)
                 }
-                .distinctBy {
-                    keyOf(
-                        url = it,
-                        origin = origin
-                    )
-                }
+                .distinctBy { keyOf(url = it, origin = origin) }
                 .filter {
-                    val key = keyOf(
-                        url = it,
-                        origin = origin
-                    )
-
+                    val key = keyOf(url = it, origin = origin)
                     key.startsWith(prefix = folder) && key !in knownKeys
                 }
         }
@@ -182,13 +157,7 @@ data class SectionLinks(
                         .firstOrNull { it.isNotEmpty() }
                         ?.trim()
                 }
-                .mapNotNull {
-                    resolved(
-                        href = it,
-                        origin = origin,
-                        path = path
-                    )
-                }
+                .mapNotNull { resolved(href = it, origin = origin, path = path) }
                 .toList()
         }
 
@@ -210,27 +179,14 @@ data class SectionLinks(
                 .filter {
                     it.startsWith(prefix = origin) && isPage(url = it)
                 }
-                .distinctBy {
-                    keyOf(
-                        url = it,
-                        origin = origin
-                    )
-                }
+                .distinctBy { keyOf(url = it, origin = origin) }
                 .filter {
-                    keyOf(
-                        url = it,
-                        origin = origin
-                    ) != self
+                    keyOf(url = it, origin = origin) != self
                 }
 
             // The page as a folder first ("/develop" holds "/develop/ui"), else the folder it is in
             // ("/integrations/introduction" beside "/integrations/axiom").
-            val keys = pages.map {
-                keyOf(
-                    url = it,
-                    origin = origin
-                )
-            }
+            val keys = pages.map { keyOf(url = it, origin = origin) }
 
             val own = "$self/"
             val parent = self.substringBeforeLast(delimiter = '/') + "/"
@@ -243,12 +199,7 @@ data class SectionLinks(
 
             val isBeside = folder != own
 
-            val linkedKeys = linked?.map {
-                keyOf(
-                    url = it,
-                    origin = origin
-                )
-            }?.toSet()
+            val linkedKeys = linked?.map { keyOf(url = it, origin = origin) }?.toSet()
 
             val under = pages.filterIndexed { index, _ ->
                 val key = keys[index]
@@ -279,10 +230,7 @@ data class SectionLinks(
         }
 
         /** Where a site may keep a file [name] about the page at [url]: its folder and each above it, deepest first. */
-        fun placesAbove(
-            url: String,
-            name: String
-        ): List<String> {
+        fun placesAbove(url: String, name: String): List<String> {
             val (origin, path) = partsOf(url = url) ?: return emptyList()
 
             val folders = path
@@ -326,10 +274,7 @@ data class SectionLinks(
 
         // A page's path as one name, however it is written: "/docs/a/", "/docs/a.md", "/docs/_llms/a.txt".
         private fun normalized(path: String): String = path
-            .replace(
-                oldValue = "/_llms/",
-                newValue = "/"
-            )
+            .replace(oldValue = "/_llms/", newValue = "/")
             .replace(COPY, replacement = "")
             .removeSuffix(suffix = "/index")
             .trimEnd('/')
@@ -342,11 +287,7 @@ data class SectionLinks(
 
         // An address as the browser reads it from the page at [origin][path]: whole, from the root, or beside it,
         // its "." and ".." walked; null for what is no address of a page (a script, a mail, text left by a template).
-        private fun resolved(
-            href: String,
-            origin: String,
-            path: String
-        ): String? {
+        private fun resolved(href: String, origin: String, path: String): String? {
             val isWhole =
                 href.startsWith(prefix = "http://") || href.startsWith(prefix = "https://")
 

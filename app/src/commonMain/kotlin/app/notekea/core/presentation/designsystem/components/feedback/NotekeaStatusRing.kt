@@ -19,10 +19,7 @@ private const val PREVIEW_FRACTION = 0.28f
  * length (syncing with Git), so the status bar always shows that something is going on.
  */
 @Composable
-fun NotekeaStatusRing(
-    fraction: Float?,
-    modifier: Modifier = Modifier
-) {
+fun NotekeaStatusRing(fraction: Float?, modifier: Modifier = Modifier) {
     val ring = modifier.size(size = RING_DP.dp)
     val colors = MaterialTheme.colorScheme
 
@@ -36,12 +33,7 @@ fun NotekeaStatusRing(
     }
 
     CircularProgressIndicator(
-        progress = {
-            fraction.coerceIn(
-                minimumValue = 0f,
-                maximumValue = 1f
-            )
-        },
+        progress = { fraction.coerceIn(minimumValue = 0f, maximumValue = 1f) },
         modifier = ring,
         color = colors.primary,
         strokeWidth = STROKE_DP.dp,

@@ -30,11 +30,7 @@ class EditorToolbarFitScreenTest {
         var buttons = emptyList<String>()
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     Box(modifier = Modifier.width(width = TOOLBAR_WIDTH_DP.dp)) {
                         EditorToolbar(

@@ -44,16 +44,9 @@ class WorkRecordTest {
         scopeName = null,
         outcome = TurnOutcome.ACTED,
         error = null,
-        action = ChatAction(
-            status = status,
-            steps = listOf(step),
-            problem = problem
-        ),
+        action = ChatAction(status = status, steps = listOf(step), problem = problem),
         moves = listOf(
-            AgentMoveLine(
-                move = "read",
-                target = "Contract/contract"
-            )
+            AgentMoveLine(move = "read", target = "Contract/contract")
         )
     )
 
@@ -95,10 +88,7 @@ class WorkRecordTest {
     fun `a note written from the request alone is remembered as the model's own example`() {
         val reply = remembered(
             entry = acted(
-                step = ActionStep(
-                    kind = ActionKind.CREATE_NOTE,
-                    title = "Pros and cons"
-                )
+                step = ActionStep(kind = ActionKind.CREATE_NOTE, title = "Pros and cons")
             )
         )
 
@@ -112,10 +102,7 @@ class WorkRecordTest {
     @Test
     fun `a proposal with a summary of its own is remembered with what was read and written too`() {
         val entry = acted(
-            step = ActionStep(
-                kind = ActionKind.CREATE_NOTE,
-                title = "Pros and cons"
-            )
+            step = ActionStep(kind = ActionKind.CREATE_NOTE, title = "Pros and cons")
         ).copy(answer = "I made the table.")
 
         val reply = remembered(entry = entry)
@@ -134,10 +121,7 @@ class WorkRecordTest {
     fun `work that failed is remembered as having written nothing`() {
         val reply = remembered(
             entry = acted(
-                step = ActionStep(
-                    kind = ActionKind.CREATE_NOTE,
-                    title = "Pros and cons"
-                ),
+                step = ActionStep(kind = ActionKind.CREATE_NOTE, title = "Pros and cons"),
                 status = ActionStatus.FAILED,
                 problem = ActionProblem.NothingToRead(names = listOf("contract"))
             )

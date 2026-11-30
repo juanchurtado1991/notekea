@@ -19,10 +19,7 @@ internal object TaskPeriods {
     private const val OVERDUE = "overdue"
     private val LATE = Regex(pattern = "\\b(late|behind|retrasad\\w*)\\b")
 
-    fun asked(
-        step: PlannedStep,
-        request: String
-    ): PlannedStep {
+    fun asked(step: PlannedStep, request: String): PlannedStep {
         if (step.kind != ActionKind.SHOW_TASKS) return step
 
         val asked = request.lowercase()

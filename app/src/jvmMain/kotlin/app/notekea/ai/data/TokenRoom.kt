@@ -19,10 +19,7 @@ class TokenRoom(
     fun fits(tokens: Int): Boolean = tokens <= total
 
     /** Runs [block] once [tokens] have room beside the calls running, and gives the room back when it ends. */
-    suspend fun <T> withRoom(
-        tokens: Int,
-        block: suspend () -> T
-    ): T {
+    suspend fun <T> withRoom(tokens: Int, block: suspend () -> T): T {
         take(tokens = tokens)
 
         try {
@@ -34,13 +31,7 @@ class TokenRoom(
 
     private suspend fun take(tokens: Int) {
         while (true) {
-            val now = used.first {
-                hasRoom(
-                    used = it,
-                    tokens = tokens
-                )
-            }
-
+            val now = used.first { hasRoom(used = it, tokens = tokens) }
             if (used.compareAndSet(expect = now, update = now.with(tokens = tokens))) return
         }
     }

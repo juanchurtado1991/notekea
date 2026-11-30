@@ -31,30 +31,15 @@ private fun SuiteBuilder.howTo() {
         ask(question = HOW_TO_NOTE)
         ask(question = WHAT_CAN)
         val chat = copiedChat()
-
-        val howTo = replyTo(
-            chat = chat,
-            question = HOW_TO_NOTE
-        )
-
+        val howTo = replyTo(chat = chat, question = HOW_TO_NOTE)
         expectInChat(howTo, "Ctrl+N", "⌘N")
         expectInChat(howTo, "Outcome: answered")
         expectNoAction(reply = howTo)
-
-        val whatCan = replyTo(
-            chat = chat,
-            question = WHAT_CAN
-        )
-
+        val whatCan = replyTo(chat = chat, question = WHAT_CAN)
         expectInChat(whatCan, "card", "Undo", "cite", "notes")
         expectNoAction(reply = whatCan)
-
         click(text = "Hazlo por mí")
-
-        expectText(
-            text = "create a note called",
-            substring = true
-        )
+        expectText(text = "create a note called", substring = true)
     }
 }
 
@@ -67,12 +52,7 @@ private fun SuiteBuilder.overview() {
     ) {
         openChat(withArepas = false)
         ask(question = WHAT_IS_IN)
-
-        val reply = replyTo(
-            chat = copiedChat(),
-            question = WHAT_IS_IN
-        )
-
+        val reply = replyTo(chat = copiedChat(), question = WHAT_IS_IN)
         expectInChat(reply, "Outcome: answered")
         expectInChat(reply, "Recipes", "Recetas", "recetas")
         expectInChat(reply, "Travel", "Viaje", "viaje")
@@ -91,12 +71,7 @@ private fun SuiteBuilder.sayAgain() {
         openChat(withArepas = false)
         ask(question = IN_ENGLISH)
         ask(question = IN_SPANISH)
-
-        val reply = replyTo(
-            chat = copiedChat(),
-            question = IN_SPANISH
-        )
-
+        val reply = replyTo(chat = copiedChat(), question = IN_SPANISH)
         expectInChat(reply, "Outcome: answered")
         expectInChat(reply, " las ", " tus ", " notas")
         expectInChat(reply, "Recipes", "Recetas", "recetas", "Travel", "viaje")

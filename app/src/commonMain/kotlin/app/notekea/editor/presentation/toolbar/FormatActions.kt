@@ -30,19 +30,13 @@ data class FormatActions(
     )
 
     /** A table of [columns] (up to [TABLE_MAX_COLUMNS]) and [rows] rows of sample text to type over. */
-    fun table(
-        columns: Int,
-        rows: Int
-    ): FormatAction.Table = FormatAction.Table(
+    fun table(columns: Int, rows: Int): FormatAction.Table = FormatAction.Table(
         columnNames = tableColumnNames.take(n = columns),
         rows = rows,
         cellText = tableCellText
     )
 
-    fun callout(
-        kind: CalloutKind,
-        isFolded: Boolean
-    ): FormatAction.Callout = FormatAction.Callout(
+    fun callout(kind: CalloutKind, isFolded: Boolean): FormatAction.Callout = FormatAction.Callout(
         type = kind.name.lowercase(),
         title = calloutTitles.getValue(kind),
         placeholder = calloutPlaceholder,

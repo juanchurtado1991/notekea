@@ -91,10 +91,7 @@ fun NotekeaPromptField(
 
     val frame = modifier
         .fillMaxWidth()
-        .background(
-            color = colors.surface,
-            shape = MaterialTheme.shapes.medium
-        )
+        .background(color = colors.surface, shape = MaterialTheme.shapes.medium)
         .border(
             width = NotekeaDimensions.BorderWidth,
             color = border,
@@ -131,10 +128,7 @@ fun NotekeaPromptField(
     }
 
     if (isCompact) {
-        Row(
-            modifier = frame,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(modifier = frame, verticalAlignment = Alignment.CenterVertically) {
             text(Modifier.weight(weight = 1f))
             Box(modifier = Modifier.width(width = NotekeaDimensions.SpacingS))
             button()
@@ -144,9 +138,7 @@ fun NotekeaPromptField(
             text(Modifier.fillMaxWidth())
 
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = NotekeaDimensions.SpacingS),
+                modifier = Modifier.fillMaxWidth().padding(top = NotekeaDimensions.SpacingS),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(modifier = Modifier.weight(weight = 1f)) { bottom() }
@@ -185,10 +177,7 @@ private fun PromptText(
                 .fillMaxWidth()
                 .semantics { contentDescription = placeholder }
                 .onPreviewKeyEvent(onPreviewKeyEvent = onKey),
-            textStyle = MaterialTheme
-                .typography
-                .bodyMedium
-                .copy(color = colors.onSurface),
+            textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
             cursorBrush = SolidColor(value = colors.primary),
             maxLines = MAX_LINES,
             interactionSource = interaction
@@ -225,12 +214,7 @@ private fun isPromptKey(
 
 /** Send, filled in the theme's color when there is something to send, turning into Stop while a reply runs. */
 @Composable
-private fun PromptButton(
-    isRunning: Boolean,
-    canSend: Boolean,
-    label: String,
-    onClick: () -> Unit
-) {
+private fun PromptButton(isRunning: Boolean, canSend: Boolean, label: String, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val isEnabled = isRunning || canSend
     val background = if (isEnabled) colors.primary else colors.primary.copy(alpha = DISABLED_ALPHA)
@@ -241,10 +225,7 @@ private fun PromptButton(
         Box(
             modifier = Modifier
                 .size(size = BUTTON_DP.dp)
-                .background(
-                    color = background,
-                    shape = CircleShape
-                )
+                .background(color = background, shape = CircleShape)
                 .focusProperties { canFocus = false }
                 .pointerHoverIcon(icon = hoverIcon)
                 .clickable(
@@ -260,7 +241,6 @@ private fun PromptButton(
                 transitionSpec = {
                     val enter = fadeIn(animationSpec = fade) + scaleIn(animationSpec = fade)
                     val exit = fadeOut(animationSpec = fade) + scaleOut(animationSpec = fade)
-
                     enter.togetherWith(exit)
                 }
             ) { running ->

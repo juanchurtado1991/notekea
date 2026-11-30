@@ -30,10 +30,7 @@ class ChatComparisonTest {
     // The comparison with Claude's own answers, 2026-11-11.
     @Test
     fun `the last note, what Notekea is and a late project are planned from the request's words`() {
-        val context = ActionContext(
-            today = "2026-11-11",
-            latestNote = "Journal/Daily/2026-10-25"
-        )
+        val context = ActionContext(today = "2026-11-11", latestNote = "Journal/Daily/2026-10-25")
 
         val answer = listOf(PlannedStep(kind = ActionKind.ANSWER))
 
@@ -42,15 +39,7 @@ class ChatComparisonTest {
             "no entiendo, explicame de nuevo que es Notekea",
             "quiero que me digas cuál de mis proyectos está más atrasado",
             "move the late notes to Archive"
-        ).map {
-            PlanWords
-                .shaped(
-                    steps = answer,
-                    request = it,
-                    context = context
-                )
-                .single()
-        }
+        ).map { PlanWords.shaped(steps = answer, request = it, context = context).single() }
 
         assertEquals(
             expected = listOf<Any?>(
@@ -76,104 +65,75 @@ class ChatComparisonTest {
                 "quiero que me digas cuál de mis proyectos está más atrasado",
                 "what tasks are due later?"
             ).map {
-                TaskPeriods.asked(
-                    step = tasks,
-                    request = it
-                )[ActionField.PERIOD]
+                TaskPeriods.asked(step = tasks, request = it)[ActionField.PERIOD]
             }
         )
     }
 
     @Test
     fun `the tables' answer says the tasks are overdue and never writes the tables again`() =
-        kotlinx
-            .coroutines
-            .test
-            .runTest {
-                val engine = app
-                    .notekea
-                    .core
-                    .llm
-                    .domain
-                    .FakeLlmEngine()
+        kotlinx.coroutines.test.runTest {
+            val engine = app.notekea.core.llm.domain.FakeLlmEngine()
 
-                engine.reply = { "Notekea launch is late: Write the announcement.\n| note | task |\n|---|---|\n| A | B |" }
+            engine.reply = { "Notekea launch is late: Write the announcement.\n| note | task |\n|---|---|\n| A | B |" }
 
-                val steps = AnswerFromFoundUseCase(llmEngine = engine)(
-                    question = "which project is late?",
-                    tables = listOf(
-                        FoundNotes(
-                            isTasks = true,
-                            period = "overdue",
-                            rows = listOf(
-                                FoundRow(
-                                    note = app
-                                        .notekea
-                                        .core
-                                        .notes
-                                        .domain
-                                        .RelativePath(value = "Projects/Notekea launch.md"),
-                                    cells = listOf("Write the announcement 2026-10-30"),
-                                    due = "overdue"
-                                )
+            val steps = AnswerFromFoundUseCase(llmEngine = engine)(
+                question = "which project is late?",
+                tables = listOf(
+                    FoundNotes(
+                        isTasks = true,
+                        period = "overdue",
+                        rows = listOf(
+                            FoundRow(
+                                note = app
+                                    .notekea
+                                    .core
+                                    .notes
+                                    .domain
+                                    .RelativePath(value = "Projects/Notekea launch.md"),
+                                cells = listOf("Write the announcement 2026-10-30"),
+                                due = "overdue"
                             )
                         )
-                    ),
-                    today = "2026-11-11"
-                ).toList()
-
-                val said = engine.generated.last()
-
-                assertEquals(
-                    expected = listOf(true, true, "Notekea launch is late: Write the announcement."),
-                    actual = listOf(
-                        "(1 tasks overdue, every one of them): note | task" in said.last().text &&
-                            "Write the announcement 2026-10-30 (overdue)" in said.last().text,
-                        said
-                            .first()
-                            .text
-                            .endsWith("Today is 2026-11-11: a task dated before it is overdue."),
-                        (steps.last() as AnswerStep.Done).answer.text
                     )
+                ),
+                today = "2026-11-11"
+            ).toList()
+
+            val said = engine.generated.last()
+
+            assertEquals(
+                expected = listOf(true, true, "Notekea launch is late: Write the announcement."),
+                actual = listOf(
+                    "(1 tasks overdue, every one of them): note | task" in said.last().text &&
+                        "Write the announcement 2026-10-30 (overdue)" in said.last().text,
+                    said
+                        .first()
+                        .text
+                        .endsWith("Today is 2026-11-11: a task dated before it is overdue."),
+                    (steps.last() as AnswerStep.Done).answer.text
                 )
-            }
+            )
+        }
 
     @Test
     fun `books asked in Spanish give the books' properties to answer from`() {
-        val dune = app
-            .notekea
-            .core
-            .notes
-            .domain
-            .NoteFixtures
-            .entry(
-                path = "Books/Dune.md",
-                metadata = app
-                    .notekea
-                    .core
-                    .notes
-                    .domain
-                    .NoteMetadata
-                    .NONE
-                    .copy(
-                        properties = listOf(
-                            NoteProperty(
-                                key = "finished",
-                                value = PropertyValue
-                                    .Checkbox(isChecked = true)
-                            )
-                        )
+        val dune = app.notekea.core.notes.domain.NoteFixtures.entry(
+            path = "Books/Dune.md",
+            metadata = app.notekea.core.notes.domain.NoteMetadata.NONE.copy(
+                properties = listOf(
+                    NoteProperty(
+                        key = "finished",
+                        value = PropertyValue.Checkbox(isChecked = true)
                     )
+                )
             )
+        )
 
         assertEquals(
             expected = listOf("Dune — finished: true"),
             actual = PropertyPassages
-                .of(
-                    question = "cuantos libros terminé?",
-                    notes = listOf(dune),
-                    only = null
-                )
+                .of(question = "cuantos libros terminé?", notes = listOf(dune), only = null)
                 .map { it.text }
         )
     }
@@ -194,10 +154,7 @@ class ChatComparisonTest {
         )
 
         val named = listOf(
-            PlannedStep(
-                kind = ActionKind.MOVE,
-                notes = recipes
-            )
+            PlannedStep(kind = ActionKind.MOVE, notes = recipes)
         )
 
         val context = ActionContext(today = "2026-11-11")
@@ -205,10 +162,7 @@ class ChatComparisonTest {
         assertEquals(
             expected = listOf("Archive" to recipes, "Cocina" to recipes),
             actual = listOf(
-                PlanWords.targetsNamed(
-                    steps = made,
-                    context = context
-                ).last(),
+                PlanWords.targetsNamed(steps = made, context = context).last(),
                 PlanWords.targetsNamed(
                     steps = named,
                     context = context,
@@ -239,10 +193,7 @@ class ChatComparisonTest {
                     step = task,
                     request = "add those as tasks here"
                 )[ActionField.DUE],
-                PlanWords.dueAsked(
-                    step = task,
-                    request = "add it for today"
-                )[ActionField.DUE],
+                PlanWords.dueAsked(step = task, request = "add it for today")[ActionField.DUE],
                 "Notes changed today: Projects/Notekea launch" in context.described()
             )
         )
@@ -250,31 +201,17 @@ class ChatComparisonTest {
 
     @Test
     fun `the most important notes are the vault's overview, which names the notes marked with a priority`() {
-        val launch = app
-            .notekea
-            .core
-            .notes
-            .domain
-            .NoteFixtures
-            .entry(
-                path = "Projects/Notekea launch.md",
-                metadata = app
-                    .notekea
-                    .core
-                    .notes
-                    .domain
-                    .NoteMetadata
-                    .NONE
-                    .copy(
-                        properties = listOf(
-                            NoteProperty(
-                                key = "priority",
-                                value = PropertyValue
-                                    .Number(text = "1")
-                            )
-                        )
+        val launch = app.notekea.core.notes.domain.NoteFixtures.entry(
+            path = "Projects/Notekea launch.md",
+            metadata = app.notekea.core.notes.domain.NoteMetadata.NONE.copy(
+                properties = listOf(
+                    NoteProperty(
+                        key = "priority",
+                        value = PropertyValue.Number(text = "1")
                     )
+                )
             )
+        )
 
         assertEquals(
             expected = listOf(ActionKind.OVERVIEW, ActionKind.OVERVIEW, true),
@@ -305,18 +242,9 @@ class ChatComparisonTest {
         assertEquals(
             expected = listOf<Any?>(ActionKind.FIND_NOTES, ActionKind.ANSWER, "Spanish"),
             actual = listOf(
+                PlanWords.shaped(steps = answer, request = "cuántos libros terminé?").single().kind,
                 PlanWords
-                    .shaped(
-                        steps = answer,
-                        request = "cuántos libros terminé?"
-                    )
-                    .single()
-                    .kind,
-                PlanWords
-                    .shaped(
-                        steps = answer,
-                        request = "how many servings do the black beans make?"
-                    )
+                    .shaped(steps = answer, request = "how many servings do the black beans make?")
                     .single()
                     .kind,
                 SpokenLanguage.of(text = "cuántos libros terminé?")

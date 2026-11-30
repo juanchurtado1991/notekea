@@ -57,17 +57,13 @@ class SyncSettingsViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(intent = SyncSettingsIntent.OnConnect)
         advanceTimeBy(delayTime = 1.seconds)
         runCurrent()
-
         return viewModel.state.value
     }
 
     @Test
     fun `an https or a local address connects, anything else is refused before trying`() =
         runTest(testDispatcher) {
-            val refused = connect(
-                viewModel = viewModel(),
-                url = "git@github.com:ana/notes.git"
-            )
+            val refused = connect(viewModel = viewModel(), url = "git@github.com:ana/notes.git")
 
             val https = connect(
                 viewModel = viewModel(),
@@ -75,10 +71,7 @@ class SyncSettingsViewModelTest : ViewModelTestBase() {
                 token = "secret"
             )
 
-            val local = connect(
-                viewModel = viewModel(),
-                url = "file:/home/ana/remote.git"
-            )
+            val local = connect(viewModel = viewModel(), url = "file:/home/ana/remote.git")
 
             assertEquals(
                 expected = listOf<Any?>(
@@ -110,19 +103,11 @@ class SyncSettingsViewModelTest : ViewModelTestBase() {
             repository.connectError = SyncError.AuthFailed
             val viewModel = viewModel()
 
-            val refused = connect(
-                viewModel = viewModel,
-                url = URL,
-                token = "wrong"
-            )
+            val refused = connect(viewModel = viewModel, url = URL, token = "wrong")
 
             repository.connectError = null
 
-            connect(
-                viewModel = viewModel,
-                url = URL,
-                token = "right"
-            )
+            connect(viewModel = viewModel, url = URL, token = "right")
 
             viewModel.onIntent(intent = SyncSettingsIntent.OnDisconnect)
             advanceTimeBy(delayTime = 1.seconds)
@@ -203,11 +188,7 @@ class SyncSettingsViewModelTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = viewModel()
 
-            connect(
-                viewModel = viewModel,
-                url = "https://example.com/notes.git",
-                token = "secret"
-            )
+            connect(viewModel = viewModel, url = "https://example.com/notes.git", token = "secret")
 
             viewModel.onIntent(intent = SyncSettingsIntent.OnUrlChange(url = "https://example.com/other.git"))
             viewModel.onIntent(intent = SyncSettingsIntent.OnAutoToggle)

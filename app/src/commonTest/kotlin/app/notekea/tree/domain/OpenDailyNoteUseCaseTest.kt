@@ -40,16 +40,10 @@ class OpenDailyNoteUseCaseTest {
             assertEquals(
                 expected = Triple(
                     Outcome.Success(
-                        value = FollowedLink(
-                            path = TODAY,
-                            isNew = true
-                        )
+                        value = FollowedLink(path = TODAY, isNew = true)
                     ),
                     Outcome.Success(
-                        value = FollowedLink(
-                            path = TODAY,
-                            isNew = false
-                        )
+                        value = FollowedLink(path = TODAY, isNew = false)
                     ),
                     setOf(RelativePath(value = "Journal"), TODAY)
                 ),
@@ -89,11 +83,7 @@ class OpenDailyNoteUseCaseTest {
 
             val opened = openDailyNote(
                 vaultPath = VAULT,
-                date = CalendarDate(
-                    year = 2026,
-                    month = 10,
-                    day = 20
-                )
+                date = CalendarDate(year = 2026, month = 10, day = 20)
             )
 
             val path = RelativePath(value = "Diary/2026/October/Tuesday 20.md")
@@ -101,20 +91,14 @@ class OpenDailyNoteUseCaseTest {
             assertEquals(
                 expected = Triple(
                     Outcome.Success(
-                        value = FollowedLink(
-                            path = path,
-                            isNew = true
-                        )
+                        value = FollowedLink(path = path, isNew = true)
                     ),
                     setOf("Diary", "Diary/2026", "Diary/2026/October", path.value),
                     "# Tuesday 20\nWritten at 23:30 on 2026-10-20\n"
                 ),
                 actual = Triple(
                     opened,
-                    operations
-                        .existing
-                        .map { it.value }
-                        .toSet(),
+                    operations.existing.map { it.value }.toSet(),
                     store.texts[path]
                 )
             )
@@ -134,11 +118,7 @@ class OpenDailyNoteUseCaseTest {
 
             val refused = openDailyNote(
                 vaultPath = VAULT,
-                date = CalendarDate(
-                    year = 2026,
-                    month = 10,
-                    day = 27
-                )
+                date = CalendarDate(year = 2026, month = 10, day = 27)
             )
 
             assertEquals(

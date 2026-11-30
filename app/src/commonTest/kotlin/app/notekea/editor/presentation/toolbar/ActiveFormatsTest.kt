@@ -10,10 +10,7 @@ class ActiveFormatsTest {
     fun `plain text has no format`() {
         assertEquals(
             expected = emptySet(),
-            actual = at(
-                text = "Mix the flour.",
-                words = "flour"
-            )
+            actual = at(text = "Mix the flour.", words = "flour")
         )
     }
 
@@ -30,10 +27,7 @@ class ActiveFormatsTest {
                 emptySet()
             ),
             actual = listOf("flour", "arm", "asa", "ecipe", "water").map {
-                at(
-                    text = text,
-                    words = it
-                )
+                at(text = text, words = it)
             }
         )
     }
@@ -51,10 +45,7 @@ class ActiveFormatsTest {
                 emptySet()
             ),
             actual = listOf("ough", "orn", "flour", "warm", "plain").map {
-                at(
-                    text = text,
-                    words = it
-                )
+                at(text = text, words = it)
             }
         )
     }
@@ -63,18 +54,12 @@ class ActiveFormatsTest {
     fun `only the cursor's line is read`() {
         assertEquals(
             expected = emptySet(),
-            actual = at(
-                text = "**bold**\nplain\n- list",
-                words = "plain"
-            )
+            actual = at(text = "**bold**\nplain\n- list", words = "plain")
         )
     }
 
     /** The formats with the cursor at the start of [words]. */
-    private fun at(
-        text: String,
-        words: String
-    ): Set<ToolbarFormat> = formats.at(
+    private fun at(text: String, words: String): Set<ToolbarFormat> = formats.at(
         text = text,
         cursor = text.indexOf(string = words)
     )

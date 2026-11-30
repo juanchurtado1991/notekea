@@ -17,20 +17,14 @@ internal object OutputCapture {
 
         System.setOut(
             PrintStream(
-                Both(
-                    first = System.out,
-                    second = copy
-                ),
+                Both(first = System.out, second = copy),
                 true
             )
         )
 
         System.setErr(
             PrintStream(
-                Both(
-                    first = System.err,
-                    second = copy
-                ),
+                Both(first = System.err, second = copy),
                 true
             )
         )
@@ -45,11 +39,7 @@ internal object OutputCapture {
             second.write(byte)
         }
 
-        override fun write(
-            bytes: ByteArray,
-            offset: Int,
-            length: Int
-        ) {
+        override fun write(bytes: ByteArray, offset: Int, length: Int) {
             first.write(bytes, offset, length)
             second.write(bytes, offset, length)
         }

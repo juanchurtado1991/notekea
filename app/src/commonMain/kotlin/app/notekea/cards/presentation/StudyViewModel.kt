@@ -53,46 +53,39 @@ class StudyViewModel(
                 if (isShown) load()
             }
 
-            StudyIntent.OnReveal -> reduce {
-                it.copy(isShown = it.current != null && it.choices == null)
+            StudyIntent.OnReveal -> {
+                reduce { it.copy(isShown = it.current != null && it.choices == null) }
             }
 
-            is StudyIntent.OnAnswer -> answer(answer = intent.answer)
+            is StudyIntent.OnAnswer -> {
+                answer(answer = intent.answer)
+            }
 
-            is StudyIntent.OnChoose -> choose(index = intent.index)
+            is StudyIntent.OnChoose -> {
+                choose(index = intent.index)
+            }
 
-            StudyIntent.OnNext -> next()
+            StudyIntent.OnNext -> {
+                next()
+            }
 
-            StudyIntent.OnOpenNote ->
-                state
-                    .value
-                    .current
-                    ?.let {
-                        emit(
-                            effect = StudyEffect.OpenNote(
-                                path = it.note,
-                                line = it.line
-                            )
-                        )
-                    }
+            StudyIntent.OnOpenNote -> {
+                state.value.current?.let {
+                    emit(
+                        effect = StudyEffect.OpenNote(path = it.note, line = it.line)
+                    )
+                }
+            }
         }
     }
 
     private fun load() {
-        launchLogged(
-            message = FAILED_MESSAGE,
-            severity = Severity.Warn
-        ) {
+        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
             val today = today()
 
             // After an answer being written, never beside it: read a moment before, the deck still had the card
             // as due and it came back to be answered again (the code review of 2026-11-13).
-            val cards = writing.withLock {
-                readDeck(
-                    vaultPath = vaultPath,
-                    notes = notes
-                )
-            }
+            val cards = writing.withLock { readDeck(vaultPath = vaultPath, notes = notes) }
 
             val due = cards.filter {
                 it.isDue(today = today)
@@ -112,9 +105,7 @@ class StudyViewModel(
                     total = cards.size,
                     nextDate = cards
                         .mapNotNull { card -> card.due }
-                        .filter { date ->
-                            date > today
-                        }
+                        .filter { date -> date > today }
                         .minOrNull()
                 )
             }
@@ -131,10 +122,7 @@ class StudyViewModel(
 
         reduce { it.copy(isMakingChoices = true) }
 
-        launchLogged(
-            message = FAILED_MESSAGE,
-            severity = Severity.Warn
-        ) {
+        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
             val choices = try {
                 choicesOf(card = card).await()
             } catch (cancellation: CancellationException) {
@@ -179,10 +167,7 @@ class StudyViewModel(
             ) {
                 it
             } else {
-                it.copy(
-                    chosen = index,
-                    isShown = true
-                )
+                it.copy(chosen = index, isShown = true)
             }
         }
     }
@@ -191,7 +176,6 @@ class StudyViewModel(
         val current = state.value
         val chosen = current.chosen ?: return
         val isCorrect = current.choices?.isCorrect(chosen = chosen) == true
-
         answer(answer = if (isCorrect) CardAnswer.GOOD else CardAnswer.HARD)
     }
 
@@ -214,17 +198,9 @@ class StudyViewModel(
 
         askCurrent()
 
-        launchLogged(
-            message = FAILED_MESSAGE,
-            severity = Severity.Warn
-        ) {
+        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
             val answered = writing.withLock {
-                answerCard(
-                    vaultPath = vaultPath,
-                    card = card,
-                    answer = answer,
-                    today = today()
-                )
+                answerCard(vaultPath = vaultPath, card = card, answer = answer, today = today())
             }
 
             // The code review of 2026-11-22: without the text before, unsaved edits took the schedule out again.

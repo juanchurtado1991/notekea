@@ -154,12 +154,7 @@ class ActionRunChatModelTest {
 
         ActionRunCases.all.forEach { case ->
             val before = snapshot()
-
-            val outcome = runCase(
-                case = case,
-                report = report
-            )
-
+            val outcome = runCase(case = case, report = report)
             if (outcome != null) failures += "${case.request.lines().first()}: $outcome"
             if (snapshot() != before) failures += "${case.request.lines().first()}: Undo left the vault changed"
         }
@@ -174,26 +169,18 @@ class ActionRunChatModelTest {
     }
 
     /** Plans, writes, does and undoes [case]; the failure found, or null. */
-    private suspend fun runCase(
-        case: ActionRunCase,
-        report: StringBuilder
-    ): String? {
+    private suspend fun runCase(case: ActionRunCase, report: StringBuilder): String? {
         val notes = notes()
 
         val open = case.open?.let { name ->
-            notes.map { it.file.path }.first {
-                it.nameWithoutExtension == name
-            }
+            notes.map { it.file.path }.first { it.nameWithoutExtension == name }
         }
 
         val steps = act(
             request = case.request,
             vaultPath = vault.path,
             notes = notes,
-            context = contextOf(
-                notes = notes,
-                open = open
-            ),
+            context = contextOf(notes = notes, open = open),
             openNote = open
         ).toList()
 
@@ -216,10 +203,7 @@ class ActionRunChatModelTest {
 
         val problem = case.check(vault)
 
-        runner.undo(
-            vaultPath = vault.path,
-            done = done
-        )
+        runner.undo(vaultPath = vault.path, done = done)
 
         return problem
     }
@@ -233,24 +217,13 @@ class ActionRunChatModelTest {
         }
     }
 
-    private fun contextOf(
-        notes: List<NoteEntry>,
-        open: RelativePath?
-    ) = ActionContext(
+    private fun contextOf(notes: List<NoteEntry>, open: RelativePath?) = ActionContext(
         today = "2026-11-10",
         openNote = open?.bare(),
         folders = ActionContext.foldersOf(paths = notes.map { it.file.path }),
-        notes = notes.map {
-            it
-                .file
-                .path
-                .bare()
-        },
+        notes = notes.map { it.file.path.bare() },
         properties = notes.flatMap { note ->
-            note
-                .metadata
-                .properties
-                .map { it.key }
+            note.metadata.properties.map { it.key }
         }.distinct(),
         tags = notes.flatMap { it.metadata.tags }.distinct()
     )

@@ -65,11 +65,7 @@ fun TagPickerContent(
         if (state.rows.isEmpty()) {
             NoTags(query = state.query)
         } else {
-            Rows(
-                rows = state.rows,
-                selectedIndex = state.selectedIndex,
-                onIntent = onIntent
-            )
+            Rows(rows = state.rows, selectedIndex = state.selectedIndex, onIntent = onIntent)
         }
     }
 }
@@ -84,14 +80,11 @@ private fun Rows(
     val listState = rememberLazyListState()
 
     LaunchedEffect(selectedIndex, rows) {
-        val isVisible = listState
-            .layoutInfo
-            .visibleItemsInfo
-            .any { item ->
-                item.index == selectedIndex &&
-                    item.offset >= 0 &&
-                    item.offset + item.size <= listState.layoutInfo.viewportEndOffset
-            }
+        val isVisible = listState.layoutInfo.visibleItemsInfo.any { item ->
+            item.index == selectedIndex &&
+                item.offset >= 0 &&
+                item.offset + item.size <= listState.layoutInfo.viewportEndOffset
+        }
 
         if (!isVisible) listState.scrollToItem(index = selectedIndex)
     }
@@ -143,16 +136,8 @@ private fun NoTags(query: String) {
 private fun TagPickerPreviewFrame(state: TagPickerState) {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
-        ) {
-            TagPickerContent(
-                state = state,
-                onIntent = {}
-            )
-        }
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+        ) { TagPickerContent(state = state, onIntent = {}) }
     }
 }
 
@@ -166,10 +151,7 @@ private fun TagPickerContentPreview() {
             rows = listOf(
                 TagPickerRow(name = "recipe"),
                 TagPickerRow(name = "recipe/drinks"),
-                TagPickerRow(
-                    name = "rec",
-                    isNew = true
-                )
+                TagPickerRow(name = "rec", isNew = true)
             )
         )
     )

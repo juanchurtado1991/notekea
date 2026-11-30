@@ -20,11 +20,7 @@ internal object LargeFiles {
      * Leaves out of [git] the files among [changed], new or already in it, that are over [maxBytes]; their paths. One
      * the remote already holds that large stays: its host takes it, and leaving it out would delete it everywhere.
      */
-    fun leaveOut(
-        git: Git,
-        changed: Set<String>,
-        maxBytes: Long = MAX_BYTES
-    ): List<String> {
+    fun leaveOut(git: Git, changed: Set<String>, maxBytes: Long = MAX_BYTES): List<String> {
         val workTree = git.repository.workTree
 
         val over = changed.filter {
@@ -33,29 +29,16 @@ internal object LargeFiles {
 
         if (over.isEmpty()) return emptyList()
 
-        val taken = takenByRemote(
-            git = git,
-            paths = over,
-            maxBytes = maxBytes
-        )
+        val taken = takenByRemote(git = git, paths = over, maxBytes = maxBytes)
 
         val large = over - taken
         if (large.isEmpty()) return emptyList()
 
-        untrack(
-            git = git,
-            paths = large
-        )
+        untrack(git = git, paths = large)
 
-        JGitExclude.add(
-            git = git,
-            paths = large
-        )
+        JGitExclude.add(git = git, paths = large)
 
-        LeftOutNotice.add(
-            gitDir = git.repository.directory,
-            paths = large
-        )
+        LeftOutNotice.add(gitDir = git.repository.directory, paths = large)
 
         logger.w { "Left out of sync, over the size a Git host takes: ${large.size} file(s)" }
 
@@ -64,10 +47,7 @@ internal object LargeFiles {
 
     // An exclude never untracks a file: one the repository already holds leaves its index, so this commit drops it
     // there and the other devices stop getting it.
-    private fun untrack(
-        git: Git,
-        paths: List<String>
-    ) {
+    private fun untrack(git: Git, paths: List<String>) {
         val index = git.repository.readDirCache()
 
         val tracked = paths.filter {
@@ -84,25 +64,20 @@ internal object LargeFiles {
     }
 
     // The paths the remote's branch, as last fetched, holds over the limit: a host that took them takes them again.
-    private fun takenByRemote(
-        git: Git,
-        paths: List<String>,
-        maxBytes: Long
-    ): Set<String> {
+    private fun takenByRemote(git: Git, paths: List<String>, maxBytes: Long): Set<String> {
         val repository = git.repository
 
         val tree =
             repository.resolve("$REMOTE_REFS${repository.branch}^{tree}") ?: return emptySet()
 
         return repository.newObjectReader().use { reader ->
-            paths
-                .filterTo(destination = mutableSetOf()) { path ->
-                    TreeWalk
-                        .forPath(reader, path, tree)
-                        ?.use {
-                            reader.getObjectSize(it.getObjectId(0), Constants.OBJ_BLOB) > maxBytes
-                        } == true
-                }
+            paths.filterTo(destination = mutableSetOf()) { path ->
+                TreeWalk
+                    .forPath(reader, path, tree)
+                    ?.use {
+                        reader.getObjectSize(it.getObjectId(0), Constants.OBJ_BLOB) > maxBytes
+                    } == true
+            }
         }
     }
 }

@@ -25,12 +25,7 @@ class AnswerLinksTest {
                 "The total is **9,600 USD**, in [Budget 2026](https://example.com/budget-2026).",
                 "Rosa's phone is **8855-2310** [read \"Rosa Quesada\"](https://example.com/notes/Rosa%20Quesada).",
                 "Lisbon has 545,000 people [Wikipedia](https://en.wikipedia.org/wiki/Lisbon)."
-            ).map {
-                AnswerLinks.kept(
-                    answer = it,
-                    known = known
-                )
-            }
+            ).map { AnswerLinks.kept(answer = it, known = known) }
         )
     }
 
@@ -55,13 +50,7 @@ class AnswerLinksTest {
             "read \"Greenhouse\": status active",
             "fetch https://en.wikipedia.org/wiki/Lisbon: 545,000"
         ).map { found ->
-            AgentTaskPrompt
-                .answer(
-                    task = "what is it?",
-                    found = listOf(found)
-                )
-                .first()
-                .text
+            AgentTaskPrompt.answer(task = "what is it?", found = listOf(found)).first().text
         }
 
         assertEquals(

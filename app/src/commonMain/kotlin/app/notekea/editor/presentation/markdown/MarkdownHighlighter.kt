@@ -16,17 +16,11 @@ class MarkdownHighlighter {
         var lineStart = 0
 
         while (lineStart <= text.length) {
-            val newline = text.indexOf(
-                char = NEW_LINE_CHAR,
-                startIndex = lineStart
-            )
+            val newline = text.indexOf(char = NEW_LINE_CHAR, startIndex = lineStart)
 
             val lineEnd = if (newline < 0) text.length else newline
 
-            val line = text.substring(
-                startIndex = lineStart,
-                endIndex = lineEnd
-            )
+            val line = text.substring(startIndex = lineStart, endIndex = lineEnd)
 
             if (fences.read(text = line)) {
                 // Spaces ending a code line keep the text's font: in another, the cursor does not move past them.
@@ -36,20 +30,14 @@ class MarkdownHighlighter {
                     end = lineStart + line.trimEnd().length
                 )
             } else {
-                highlightLine(
-                    line = line,
-                    offset = lineStart,
-                    spans = spans
-                )
+                highlightLine(line = line, offset = lineStart, spans = spans)
             }
 
             if (newline < 0) break
             lineStart = newline + 1
         }
 
-        return spans.filter {
-            it.end > it.start
-        }
+        return spans.filter { it.end > it.start }
     }
 
     /** The fenced code blocks of [text], each from its opening fence to its closing one (or the end of the text). */
@@ -60,20 +48,10 @@ class MarkdownHighlighter {
         var lineStart = 0
 
         while (lineStart <= text.length) {
-            val newline = text.indexOf(
-                char = NEW_LINE_CHAR,
-                startIndex = lineStart
-            )
-
+            val newline = text.indexOf(char = NEW_LINE_CHAR, startIndex = lineStart)
             val lineEnd = if (newline < 0) text.length else newline
             val wasOpen = fences.isOpen
-
-            fences.read(
-                text = text,
-                start = lineStart,
-                end = lineEnd
-            )
-
+            fences.read(text = text, start = lineStart, end = lineEnd)
             if (wasOpen && !fences.isOpen) blocks += blockStart until lineEnd
             if (!wasOpen && fences.isOpen) blockStart = lineStart
             if (newline < 0) break
@@ -85,11 +63,7 @@ class MarkdownHighlighter {
         return blocks
     }
 
-    private fun highlightLine(
-        line: String,
-        offset: Int,
-        spans: MutableList<HighlightSpan>
-    ) {
+    private fun highlightLine(line: String, offset: Int, spans: MutableList<HighlightSpan>) {
         val heading = HEADING.find(input = line)
 
         val contentStart = if (heading != null) {
@@ -140,27 +114,13 @@ class MarkdownHighlighter {
         private val protected = mutableListOf<IntRange>()
 
         fun highlight(from: Int) {
-            matches(
-                regex = INLINE_CODE,
-                from = from
-            ).forEach { match ->
-                wrapped(
-                    match = match,
-                    kind = HighlightKind.CODE_INLINE
-                )
-
+            matches(regex = INLINE_CODE, from = from).forEach { match ->
+                wrapped(match = match, kind = HighlightKind.CODE_INLINE)
                 protected += match.range
             }
 
-            matches(
-                regex = WIKI_LINK,
-                from = from
-            ).forEach { match ->
-                wrapped(
-                    match = match,
-                    kind = HighlightKind.WIKI_LINK
-                )
-
+            matches(regex = WIKI_LINK, from = from).forEach { match ->
+                wrapped(match = match, kind = HighlightKind.WIKI_LINK)
                 protected += match.range
             }
 
@@ -169,66 +129,30 @@ class MarkdownHighlighter {
                 from = from
             ).forEach { match -> markdownLink(match = match) }
 
-            matches(
-                regex = BOLD,
-                from = from
-            ).forEach { match ->
-                wrapped(
-                    match = match,
-                    kind = HighlightKind.BOLD
-                )
+            matches(regex = BOLD, from = from).forEach { match ->
+                wrapped(match = match, kind = HighlightKind.BOLD)
             }
 
-            matches(
-                regex = ITALIC,
-                from = from
-            ).forEach { match ->
-                wrapped(
-                    match = match,
-                    kind = HighlightKind.ITALIC
-                )
+            matches(regex = ITALIC, from = from).forEach { match ->
+                wrapped(match = match, kind = HighlightKind.ITALIC)
             }
 
-            matches(
-                regex = STRIKETHROUGH,
-                from = from
-            ).forEach { match ->
-                wrapped(
-                    match = match,
-                    kind = HighlightKind.STRIKETHROUGH
-                )
+            matches(regex = STRIKETHROUGH, from = from).forEach { match ->
+                wrapped(match = match, kind = HighlightKind.STRIKETHROUGH)
             }
 
-            matches(
-                regex = HIGHLIGHT,
-                from = from
-            ).forEach { match ->
-                wrapped(
-                    match = match,
-                    kind = HighlightKind.HIGHLIGHT
-                )
+            matches(regex = HIGHLIGHT, from = from).forEach { match ->
+                wrapped(match = match, kind = HighlightKind.HIGHLIGHT)
             }
 
-            matches(
-                regex = MarkdownSyntax.TAG,
-                from = from
-            ).forEach { match ->
-                spans += span(
-                    kind = HighlightKind.TAG,
-                    range = match.range
-                )
+            matches(regex = MarkdownSyntax.TAG, from = from).forEach { match ->
+                spans += span(kind = HighlightKind.TAG, range = match.range)
             }
         }
 
         /** Matches from [from] that do not touch a protected range. */
-        private fun matches(
-            regex: Regex,
-            from: Int
-        ): List<MatchResult> = regex
-            .findAll(
-                input = line,
-                startIndex = from
-            )
+        private fun matches(regex: Regex, from: Int): List<MatchResult> = regex
+            .findAll(input = line, startIndex = from)
             .filter { match ->
                 protected.none {
                     it.first <= match.range.last && match.range.first <= it.last
@@ -237,10 +161,7 @@ class MarkdownHighlighter {
             .toList()
 
         /** Group 1 is the opening syntax, group 2 the content and group 3 the closing syntax. */
-        private fun wrapped(
-            match: MatchResult,
-            kind: HighlightKind
-        ) {
+        private fun wrapped(match: MatchResult, kind: HighlightKind) {
             spans += span(
                 kind = HighlightKind.SYNTAX,
                 range = match.groups[1]!!.range
@@ -267,26 +188,17 @@ class MarkdownHighlighter {
             )
 
             if (!text.isEmpty()) {
-                spans += span(
-                    kind = HighlightKind.LINK,
-                    range = text
-                )
+                spans += span(kind = HighlightKind.LINK, range = text)
             }
 
             val target = text.last + 1..match.range.last
 
-            spans += span(
-                kind = HighlightKind.SYNTAX,
-                range = target
-            )
+            spans += span(kind = HighlightKind.SYNTAX, range = target)
 
             protected += target
         }
 
-        private fun span(
-            kind: HighlightKind,
-            range: IntRange
-        ): HighlightSpan = HighlightSpan(
+        private fun span(kind: HighlightKind, range: IntRange): HighlightSpan = HighlightSpan(
             kind = kind,
             start = offset + range.first,
             end = offset + range.last + 1
@@ -319,10 +231,6 @@ class MarkdownHighlighter {
         private fun syntax(
             start: Int,
             end: Int
-        ): HighlightSpan = HighlightSpan(
-            kind = HighlightKind.SYNTAX,
-            start = start,
-            end = end
-        )
+        ): HighlightSpan = HighlightSpan(kind = HighlightKind.SYNTAX, start = start, end = end)
     }
 }

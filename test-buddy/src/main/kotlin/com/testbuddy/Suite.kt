@@ -17,10 +17,7 @@ public class Suite internal constructor(
     internal val openDataHint: String?
 ) {
     /** The same suite with other cases: a part of it, or the cases of one feature. */
-    internal fun withCases(
-        automated: List<AutomatedCase>,
-        manual: List<ManualCase>
-    ): Suite = Suite(
+    internal fun withCases(automated: List<AutomatedCase>, manual: List<ManualCase>): Suite = Suite(
         appName = appName,
         version = version,
         language = language,

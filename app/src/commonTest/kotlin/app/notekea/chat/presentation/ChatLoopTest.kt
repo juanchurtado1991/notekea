@@ -63,10 +63,7 @@ class ChatLoopTest : ViewModelTestBase() {
     @BeforeTest
     fun setUp() {
         engine.readiness = Outcome.Success(
-            value = LlmModelInfo(
-                isSmall = false,
-                hasAgent = true
-            )
+            value = LlmModelInfo(isSmall = false, hasAgent = true)
         )
 
         engine.reply = { messages ->
@@ -141,11 +138,7 @@ class ChatLoopTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = asked(isOn = true)
 
-            val asked = viewModel
-                .state
-                .value
-                .entries
-                .last()
+            val asked = viewModel.state.value.entries.last()
 
             viewModel.onIntent(intent = ChatIntent.OnFollowUp(text = asked.options.first()))
             advanceUntilIdle()
@@ -155,12 +148,7 @@ class ChatLoopTest : ViewModelTestBase() {
                 actual = listOf(
                     asked.answer,
                     asked.options,
-                    viewModel
-                        .state
-                        .value
-                        .entries
-                        .last()
-                        .question
+                    viewModel.state.value.entries.last().question
                 )
             )
         }
@@ -172,12 +160,7 @@ class ChatLoopTest : ViewModelTestBase() {
 
             assertEquals(
                 expected = emptyList(),
-                actual = viewModel
-                    .state
-                    .value
-                    .entries
-                    .last()
-                    .options
+                actual = viewModel.state.value.entries.last().options
             )
         }
 
@@ -186,22 +169,14 @@ class ChatLoopTest : ViewModelTestBase() {
     fun `turned on with the small model, agent mode is still today's agent`() =
         runTest(testDispatcher) {
             engine.readiness = Outcome.Success(
-                value = LlmModelInfo(
-                    isSmall = true,
-                    hasAgent = true
-                )
+                value = LlmModelInfo(isSmall = true, hasAgent = true)
             )
 
             val viewModel = asked(isOn = true)
 
             assertEquals(
                 expected = emptyList(),
-                actual = viewModel
-                    .state
-                    .value
-                    .entries
-                    .last()
-                    .options
+                actual = viewModel.state.value.entries.last().options
             )
         }
 
@@ -210,17 +185,9 @@ class ChatLoopTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             route = """{"work":"talk","skill":"none"}"""
 
-            val viewModel = asked(
-                isOn = true,
-                request = "hello there",
-                mode = ChatMode.AUTO
-            )
+            val viewModel = asked(isOn = true, request = "hello there", mode = ChatMode.AUTO)
 
-            val entry = viewModel
-                .state
-                .value
-                .entries
-                .last()
+            val entry = viewModel.state.value.entries.last()
 
             assertEquals(
                 expected = listOf<Any?>("Hello.", emptyList<Any>(), TurnOutcome.ANSWERED),
@@ -234,10 +201,7 @@ class ChatLoopTest : ViewModelTestBase() {
             route = """{"work":"app","skill":"none"}"""
             call = """{"tool":"open_note","note":"Home/Budget 2026"}"""
 
-            val viewModel = asked(
-                isOn = true,
-                mode = ChatMode.AUTO
-            )
+            val viewModel = asked(isOn = true, mode = ChatMode.AUTO)
 
             val shown = viewModel.effects.first() as ChatEffect.Show
 
@@ -249,17 +213,8 @@ class ChatLoopTest : ViewModelTestBase() {
                 ),
                 actual = listOf(
                     shown.step.kind,
-                    shown
-                        .step
-                        .notes
-                        .map { it.value },
-                    viewModel
-                        .state
-                        .value
-                        .entries
-                        .last()
-                        .action
-                        ?.status
+                    shown.step.notes.map { it.value },
+                    viewModel.state.value.entries.last().action?.status
                 )
             )
         }

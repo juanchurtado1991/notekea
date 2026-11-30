@@ -32,13 +32,7 @@ class SourceSitesForChat(
             question = question,
             onFound = { onProgress(PageProgress(found = it)) }
         )
-        .map {
-            SourcePage(
-                url = it.url,
-                about = it.about,
-                section = it.section.value
-            )
-        }
+        .map { SourcePage(url = it.url, about = it.about, section = it.section.value) }
 
     override suspend fun clip(
         vaultPath: String,
@@ -49,11 +43,7 @@ class SourceSitesForChat(
 
         suspend fun told(url: String) {
             onProgress(
-                PageProgress(
-                    done = done,
-                    total = pages.size,
-                    url = url
-                )
+                PageProgress(done = done, total = pages.size, url = url)
             )
 
             done++
@@ -74,16 +64,8 @@ class SourceSitesForChat(
 
         return written.mapNotNull { path ->
             noteContentStore
-                .read(
-                    vaultPath = vaultPath,
-                    path = path
-                )
-                ?.let {
-                    ClippedPage(
-                        path = path,
-                        text = it
-                    )
-                }
+                .read(vaultPath = vaultPath, path = path)
+                ?.let { ClippedPage(path = path, text = it) }
         }
     }
 

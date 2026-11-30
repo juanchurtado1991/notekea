@@ -24,10 +24,7 @@ class CreateVaultUseCaseTest {
 
         assertEquals(
             expected = listOf(expectedPath),
-            actual = fixture
-                .store
-                .recentVaults
-                .map { it.path }
+            actual = fixture.store.recentVaults.map { it.path }
         )
     }
 
@@ -45,10 +42,7 @@ class CreateVaultUseCaseTest {
                 )
             }
 
-            assertEquals(
-                expected = emptyMap(),
-                actual = fixture.fileSystem.folders
-            )
+            assertEquals(expected = emptyMap(), actual = fixture.fileSystem.folders)
         }
 
     @Test

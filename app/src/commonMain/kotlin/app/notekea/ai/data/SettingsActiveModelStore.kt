@@ -24,9 +24,7 @@ class SettingsActiveModelStore(
         write = ::write
     )
 
-    override fun observe(): Flow<ModelSize?> = held
-        .observe()
-        .map { it.size }
+    override fun observe(): Flow<ModelSize?> = held.observe().map { it.size }
 
     override suspend fun save(size: ModelSize?) = held.save(value = Kept(size = size))
 
@@ -34,10 +32,7 @@ class SettingsActiveModelStore(
         if (kept.size == null) {
             settings.remove(key = ACTIVE_KEY)
         } else {
-            settings.putString(
-                key = ACTIVE_KEY,
-                value = kept.size.id
-            )
+            settings.putString(key = ACTIVE_KEY, value = kept.size.id)
         }
     }
 

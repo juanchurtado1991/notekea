@@ -82,11 +82,7 @@ class NoteDocumentTest {
     @Test
     fun `frontmatter without a body or a final line break is all header`() {
         assertEquals(
-            expected = NoteDocument(
-                header = "---\na: 1\n---",
-                body = "",
-                usesCrLf = false
-            ),
+            expected = NoteDocument(header = "---\na: 1\n---", body = "", usesCrLf = false),
             actual = NoteDocument.fromText(text = "---\na: 1\n---")
         )
     }
@@ -106,10 +102,7 @@ class NoteDocumentTest {
                 .copy(body = "hello")
                 .toText()
 
-            assertEquals(
-                expected = expected,
-                actual = saved
-            )
+            assertEquals(expected = expected, actual = saved)
 
             assertEquals(
                 expected = "hello",

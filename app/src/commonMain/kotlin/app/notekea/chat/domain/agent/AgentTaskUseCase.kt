@@ -52,10 +52,7 @@ class AgentTaskUseCase(
 ) {
     private val finalAnswer = AgentFinalAnswer(llmEngine = llmEngine)
 
-    private val proposal = ProposalCheck(
-        checkPlan = checkPlan,
-        composeNotes = composeNotes
-    )
+    private val proposal = ProposalCheck(checkPlan = checkPlan, composeNotes = composeNotes)
 
     // The look-ups a move may be, as tools (`docs/agent-loop.md`, step 1); the prompt still lists them by hand.
     private val lookUps = ToolRegistry(
@@ -88,10 +85,7 @@ class AgentTaskUseCase(
             openNote = openNote
         )
 
-        val budget = budgetOf(
-            task = task,
-            context = context
-        )
+        val budget = budgetOf(task = task, context = context)
 
         var dropped = 0
 
@@ -112,39 +106,33 @@ class AgentTaskUseCase(
                 ?: return@flow emit(unread(task, seen))
 
             when (move.move) {
-                AgentTaskPrompt.FINISH -> return@flow finished(
-                    move = move,
-                    task = task,
-                    found = seen,
-                    asked = GroundedSteps.asked(
-                        planned = planned,
-                        read = tools.reads.read
-                    ),
-                    vault = VaultAt(vaultPath, notes, openNote)
-                )
-
-                AgentTaskPrompt.PROPOSE -> return@flow proposed(
-                    move = GroundedSteps.of(
+                AgentTaskPrompt.FINISH -> {
+                    return@flow finished(
                         move = move,
-                        read = tools.reads.read
-                    ),
-                    unreadable = tools.reads.blind,
-                    task = task,
-                    vaultPath = vaultPath,
-                    notes = notes,
-                    openNote = openNote
-                )
+                        task = task,
+                        found = seen,
+                        asked = GroundedSteps.asked(planned = planned, read = tools.reads.read),
+                        vault = VaultAt(vaultPath, notes, openNote)
+                    )
+                }
+
+                AgentTaskPrompt.PROPOSE -> {
+                    return@flow proposed(
+                        move = GroundedSteps.of(move = move, read = tools.reads.read),
+                        unreadable = tools.reads.blind,
+                        task = task,
+                        vaultPath = vaultPath,
+                        notes = notes,
+                        openNote = openNote
+                    )
+                }
 
                 else -> {
                     val call = move.asCall()
                     val target = lookUps[call.name]?.targetOf(call, tools).orEmpty()
 
                     emit(
-                        value = AgentStep.Moving(
-                            number = number,
-                            move = move.move,
-                            target = target
-                        )
+                        value = AgentStep.Moving(number = number, move = move.move, target = target)
                     )
 
                     val isNew = made.add(lookUps.keyOf(call, tools))
@@ -207,10 +195,7 @@ class AgentTaskUseCase(
     ): ContextBudget = ContextBudget(
         llmEngine = llmEngine,
         tokens = ModelProfile.of(llmEngine = llmEngine).loopTokens,
-        fixed = AgentTaskPrompt.fixedOf(
-            task = task,
-            context = context
-        ),
+        fixed = AgentTaskPrompt.fixedOf(task = task, context = context),
         replyTokens = RETRY_TOKENS
     )
 
@@ -262,20 +247,10 @@ class AgentTaskUseCase(
     }
 
     // No move could be read, twice: what it found is still worth an answer; with nothing found, it stopped.
-    private suspend fun unread(
-        task: String,
-        found: List<String>
-    ): AgentStep {
+    private suspend fun unread(task: String, found: List<String>): AgentStep {
         val hasLooked = found.any { AgentFinalAnswer.isResult(entry = it) }
-
         if (!hasLooked) return AgentStep.Stopped(problem = null)
-
-        val answer = finalAnswer.written(
-            task = task,
-            found = found,
-            summary = ""
-        )
-
+        val answer = finalAnswer.written(task = task, found = found, summary = "")
         return AgentStep.Finished(summary = answer)
     }
 
@@ -293,11 +268,7 @@ class AgentTaskUseCase(
                 move = move,
                 unreadable = unreadable,
                 task = task,
-                vault = ProposalVault(
-                    path = vaultPath,
-                    notes = notes,
-                    openNote = openNote
-                )
+                vault = ProposalVault(path = vaultPath, notes = notes, openNote = openNote)
             )
         )
     }

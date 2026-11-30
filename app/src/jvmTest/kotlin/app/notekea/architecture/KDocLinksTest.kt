@@ -9,10 +9,7 @@ class KDocLinksTest : ArchitectureTestBase() {
     private val sources = allCodeScope.files.map {
         Source(
             path = it.path,
-            packageName = it
-                .packagee
-                ?.name
-                .orEmpty(),
+            packageName = it.packagee?.name.orEmpty(),
             text = it.text
         )
     }
@@ -20,12 +17,11 @@ class KDocLinksTest : ArchitectureTestBase() {
     private val declaredByPackage = sources
         .groupBy { it.packageName }
         .mapValues { (_, files) ->
-            files
-                .flatMapTo(destination = mutableSetOf()) { file ->
-                    DECLARATION.findAll(input = file.code).map {
-                        it.groupValues[1]
-                    }
+            files.flatMapTo(destination = mutableSetOf()) { file ->
+                DECLARATION.findAll(input = file.code).map {
+                    it.groupValues[1]
                 }
+            }
         }
 
     @Test
@@ -90,10 +86,7 @@ class KDocLinksTest : ArchitectureTestBase() {
         val packageName: String,
         val text: String
     ) {
-        val code = text.replace(
-            regex = COMMENT,
-            replacement = ""
-        )
+        val code = text.replace(regex = COMMENT, replacement = "")
         private val docs = KDOC
             .findAll(input = text)
             .map { it.value }
@@ -102,10 +95,7 @@ class KDocLinksTest : ArchitectureTestBase() {
         /** The names in `[Name]` links, those of code written in backticks and of Markdown links left out. */
         fun links(): List<String> = docs.flatMap { doc ->
             LINK.findAll(
-                input = doc.replace(
-                    regex = CODE_SPAN,
-                    replacement = ""
-                )
+                input = doc.replace(regex = CODE_SPAN, replacement = "")
             ).map {
                 it.groupValues[1]
             }
@@ -122,16 +112,10 @@ class KDocLinksTest : ArchitectureTestBase() {
     private companion object {
         const val ROOT = ".."
         val CODE_SPAN = Regex(pattern = "`[^`\\n]*`")
-        val COMMENT = Regex(
-            pattern = "/\\*.*?\\*/|//[^\\n]*",
-            option = RegexOption.DOT_MATCHES_ALL
-        )
+        val COMMENT = Regex(pattern = "/\\*.*?\\*/|//[^\\n]*", option = RegexOption.DOT_MATCHES_ALL)
         val DECLARATION =
             Regex(pattern = "\\b(?:class|interface|object|fun|val|var|typealias)\\s+(?:<[^>]+>\\s*)?(?:[\\w.<>?, ]+\\.)?(\\w+)")
-        val KDOC = Regex(
-            pattern = "/\\*\\*.*?\\*/",
-            option = RegexOption.DOT_MATCHES_ALL
-        )
+        val KDOC = Regex(pattern = "/\\*\\*.*?\\*/", option = RegexOption.DOT_MATCHES_ALL)
         val KOTLIN_NAMES =
             setOf("String", "Int", "Long", "Boolean", "List", "Set", "Map", "Unit", "Pair", "Throwable")
         val LINK = Regex(pattern = "(?<!\\])\\[([A-Za-z_][\\w.]*)\\](?![(\\[])")

@@ -53,10 +53,7 @@ internal fun workContextOf(
     }
 
     if (settings != null) {
-        return WorkContext(
-            place = WorkPlace.SETTINGS,
-            name = settings
-        )
+        return WorkContext(place = WorkPlace.SETTINGS, name = settings)
     }
 
     val place = kind?.let {
@@ -69,16 +66,10 @@ internal fun workContextOf(
     val name = if (isView) {
         ""
     } else {
-        path
-            ?.bare()
-            .orEmpty()
+        path?.bare().orEmpty()
     }
 
-    val heading = outline
-        .lastOrNull {
-            it.offset <= cursor
-        }
-        ?.text
+    val heading = outline.lastOrNull { it.offset <= cursor }?.text
 
     // The note's own title as its first heading says nothing more than its name.
     val section = heading?.takeIf {
@@ -113,11 +104,7 @@ internal fun FollowWork(
         snapshotFlow {
             val selection = editor.buffer.selection
 
-            val selected = editor
-                .buffer
-                .text
-                .subSequence(selection.min, selection.max)
-                .toString()
+            val selected = editor.buffer.text.subSequence(selection.min, selection.max).toString()
 
             workContextOf(
                 outline = outline,

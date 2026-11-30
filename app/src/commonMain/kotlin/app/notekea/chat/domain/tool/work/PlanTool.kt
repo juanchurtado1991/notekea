@@ -19,10 +19,7 @@ class PlanTool : ChatTool {
             "again as you go."
 
     override val arguments = listOf(
-        ToolArgument(
-            name = STEPS,
-            isList = true
-        )
+        ToolArgument(name = STEPS, isList = true)
     )
 
     override val effect = ToolEffect.READS
@@ -32,25 +29,18 @@ class PlanTool : ChatTool {
         context: ToolContext
     ): String = stepsOf(call = call).joinToString(separator = "; ") { it.text }
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val steps = stepsOf(call = call)
         if (steps.isEmpty()) return ToolResult(forModel = "plan: write its steps.")
 
         context.work.plan(steps = steps)
         val done = steps.count { it.isDone }
 
-        val next = steps.firstOrNull {
-            !it.isDone
-        }?.text
+        val next = steps.firstOrNull { !it.isDone }?.text
 
         return ToolResult(
             forModel = "plan kept, $done of ${steps.size} done." +
-                next
-                    ?.let { " Next: $it" }
-                    .orEmpty()
+                next?.let { " Next: $it" }.orEmpty()
         )
     }
 
@@ -58,18 +48,10 @@ class PlanTool : ChatTool {
         .list(name = STEPS)
         .take(n = MAX_STEPS)
         .map { line ->
-            val text = DONE.replace(
-                input = line,
-                replacement = ""
-            )
+            val text = DONE.replace(input = line, replacement = "")
 
             PlanStep(
-                text = OPEN
-                    .replace(
-                        input = text,
-                        replacement = ""
-                    )
-                    .trim(),
+                text = OPEN.replace(input = text, replacement = "").trim(),
                 isDone = text != line
             )
         }

@@ -13,19 +13,13 @@ class SearchNotesUseCaseTest {
         naturalNameComparator = NaturalNameComparator()
     )
     private val notes = listOf(
-        entry(
-            path = AREPAS,
-            modifiedOffsetMillis = 3
-        ),
+        entry(path = AREPAS, modifiedOffsetMillis = 3),
         entry(
             path = CAFE,
             modifiedOffsetMillis = 1,
             metadata = NoteMetadata.NONE.copy(aliases = listOf("Morning coffee"))
         ),
-        entry(
-            path = PREPARE,
-            modifiedOffsetMillis = 2
-        ),
+        entry(path = PREPARE, modifiedOffsetMillis = 2),
         entry(
             path = WELCOME,
             metadata = NoteMetadata.NONE.copy(title = "Start here")
@@ -38,10 +32,7 @@ class SearchNotesUseCaseTest {
         assertEquals(
             expected = listOf(AREPAS, CAFE, PREPARE, WELCOME),
             actual = paths(
-                results = search(
-                    notes = notes,
-                    query = "are"
-                )
+                results = search(notes = notes, query = "are")
             )
         )
     }
@@ -63,12 +54,7 @@ class SearchNotesUseCaseTest {
                     ranges = listOf(0..4)
                 )
             ),
-            actual = listOf("morning", "start").map {
-                search(
-                    notes = notes,
-                    query = it
-                ).single()
-            }
+            actual = listOf("morning", "start").map { search(notes = notes, query = it).single() }
         )
     }
 
@@ -81,10 +67,7 @@ class SearchNotesUseCaseTest {
 
         assertEquals(
             expected = NoteMatchField.NAME,
-            actual = search(
-                notes = listOf(note),
-                query = "arepas"
-            ).single().field
+            actual = search(notes = listOf(note), query = "arepas").single().field
         )
     }
 
@@ -93,10 +76,7 @@ class SearchNotesUseCaseTest {
         assertEquals(
             expected = listOf(listOf(NoteMatchField.PATH), emptyList()),
             actual = listOf("rec/are", "recare").map { query ->
-                search(
-                    notes = notes,
-                    query = query
-                ).filter {
+                search(notes = notes, query = query).filter {
                     it.note == notes[0]
                 }.map { it.field }
             }
@@ -105,11 +85,7 @@ class SearchNotesUseCaseTest {
 
     @Test
     fun `an empty search lists the most recently modified notes, up to the limit`() {
-        val results = search(
-            notes = notes,
-            query = " ",
-            limit = 3
-        )
+        val results = search(notes = notes, query = " ", limit = 3)
 
         assertEquals(
             expected = listOf(AREPAS, PREPARE, CAFE),

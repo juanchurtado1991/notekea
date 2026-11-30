@@ -14,22 +14,26 @@ class AttachmentFolder(private val setting: String?) {
         val noteFolder = note.parent ?: RelativePath.ROOT
 
         return when {
-            written.isNullOrEmpty() -> RelativePath(value = DEFAULT_FOLDER)
+            written.isNullOrEmpty() -> {
+                RelativePath(value = DEFAULT_FOLDER)
+            }
 
-            written == VAULT_ROOT -> RelativePath.ROOT
+            written == VAULT_ROOT -> {
+                RelativePath.ROOT
+            }
 
-            written == NOTE_FOLDER || written == NOTE_FOLDER_SHORT -> noteFolder
+            written == NOTE_FOLDER || written == NOTE_FOLDER_SHORT -> {
+                noteFolder
+            }
 
-            written.startsWith(prefix = NOTE_FOLDER) -> resolvedFrom(
-                folder = noteFolder,
-                target = written
-            )
-                ?: noteFolder
+            written.startsWith(prefix = NOTE_FOLDER) -> {
+                resolvedFrom(folder = noteFolder, target = written)
+                    ?: noteFolder
+            }
 
-            else -> resolvedFrom(
-                folder = RelativePath.ROOT,
-                target = written
-            ) ?: RelativePath.ROOT
+            else -> {
+                resolvedFrom(folder = RelativePath.ROOT, target = written) ?: RelativePath.ROOT
+            }
         }
     }
 

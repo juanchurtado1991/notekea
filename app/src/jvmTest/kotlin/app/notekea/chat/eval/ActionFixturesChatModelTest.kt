@@ -53,10 +53,7 @@ class ActionFixturesChatModelTest {
                 val reply = StringBuilder()
 
                 engine
-                    .generate(
-                        messages = messages,
-                        options = options
-                    )
+                    .generate(messages = messages, options = options)
                     .collect {
                         reply.append(it)
                         emit(value = it)
@@ -70,10 +67,7 @@ class ActionFixturesChatModelTest {
             replies.clear()
 
             val isRight = runBlocking {
-                ActionFixtures.isRight(
-                    request = request,
-                    engine = recording
-                )
+                ActionFixtures.isRight(request = request, engine = recording)
             }
 
             ActionFixtures.fixture(

@@ -57,10 +57,7 @@ class EditorViewModels(
     val videos = FakeVideoCompressor()
     val opener = FakeFileOpener()
     val times = FakeNoteTimesReader()
-    private val dispatchers = FakeAppDispatchers(
-        dispatcher = dispatcher,
-        io = io
-    )
+    private val dispatchers = FakeAppDispatchers(dispatcher = dispatcher, io = io)
 
     fun create(): EditorViewModel = EditorViewModel(
         vaultPath = VAULT,

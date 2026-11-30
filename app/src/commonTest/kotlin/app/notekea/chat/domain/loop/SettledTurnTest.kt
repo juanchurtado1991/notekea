@@ -238,22 +238,12 @@ class SettledTurnTest {
             notes = notes,
             context = ActionContext(
                 today = "2026-11-16",
-                notes = notes.map {
-                    it
-                        .file
-                        .path
-                        .bare()
-                }
+                notes = notes.map { it.file.path.bare() }
             ),
             openNote = null
         ).toList()
 
-        return engine.generated.filter {
-            it
-                .first()
-                .text
-                .startsWith(prefix = CALLS)
-        }
+        return engine.generated.filter { it.first().text.startsWith(prefix = CALLS) }
     }
 
     private companion object {

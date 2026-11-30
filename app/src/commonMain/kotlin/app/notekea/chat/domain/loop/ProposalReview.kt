@@ -14,19 +14,15 @@ import app.notekea.core.notes.domain.RelativePath
  */
 internal object ProposalReview {
     /** What the model is told when [call] proposes changes to several notes for the first time, else null. */
-    fun heldOf(
-        call: ToolCall,
-        state: TurnState
-    ): String? {
+    fun heldOf(call: ToolCall, state: TurnState): String? {
         val notes = notesOf(state = state)
         val isFirst = call.name == ProposeTool.NAME && notes.size >= MANY
 
         if (!isFirst || !state.told.add(REVIEWED)) return null
 
-        val listed = notes
-            .joinToString(separator = "\n") { name ->
-                "- $name: ${heldBy(name = name, state = state)}"
-            }
+        val listed = notes.joinToString(separator = "\n") { name ->
+            "- $name: ${heldBy(name = name, state = state)}"
+        }
 
         return "(Not proposed yet. The changes act on these notes; check each against the task by what it " +
             "holds:\n$listed\nA note that lists or links the others (a reading list, a menu, a home page) is " +
@@ -35,10 +31,7 @@ internal object ProposalReview {
     }
 
     /** The notes [call] drops taken out of the turn's changes, by their names or paths. */
-    fun dropped(
-        call: ToolCall,
-        state: TurnState
-    ) {
+    fun dropped(call: ToolCall, state: TurnState) {
         val dropped = call
             .list(name = ProposeTool.DROP)
             .mapNotNull { state.turn.noteNamed(name = it) }
@@ -46,12 +39,9 @@ internal object ProposalReview {
 
         if (dropped.isEmpty()) return
 
-        state
-            .turn
-            .work
-            .drop {
-                state.turn.noteNamed(name = it) in dropped
-            }
+        state.turn.work.drop {
+            state.turn.noteNamed(name = it) in dropped
+        }
 
         // A change taken out may be asked for again: its call is no longer one already made (the loop's eighth run
         // answered "is in the proposal" for a change the drop had removed, and the turn ended with nothing).
@@ -66,9 +56,7 @@ internal object ProposalReview {
         .turn
         .work
         .changes
-        .filter {
-            it.kind != ActionKind.WRITE_FROM_NOTES
-        }
+        .filter { it.kind != ActionKind.WRITE_FROM_NOTES }
         .flatMap {
             it.notes + listOfNotNull(it[ActionField.NOTE])
         }
@@ -77,27 +65,16 @@ internal object ProposalReview {
         }
 
     // Its properties, tags and open tasks: what a condition of the task is checked on.
-    private fun heldBy(
-        name: String,
-        state: TurnState
-    ): String {
+    private fun heldBy(name: String, state: TurnState): String {
         val path: RelativePath? = state.turn.noteNamed(name = name)
 
-        val note = state
-            .turn
-            .notes
-            .firstOrNull {
-                it.file.path == path
-            } ?: return "not in the vault"
+        val note = state.turn.notes.firstOrNull {
+            it.file.path == path
+        } ?: return "not in the vault"
 
         val properties = NoteProperties.of(note = note)
 
-        val open = note
-            .metadata
-            .tasks
-            .count {
-                !it.isDone
-            }
+        val open = note.metadata.tasks.count { !it.isDone }
 
         val tasks = if (open > 0) listOf("$open open tasks") else emptyList()
 

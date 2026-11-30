@@ -46,11 +46,7 @@ fun WithSidePanel(
     content: @Composable () -> Unit
 ) {
     val actions = remember(sidePanel, onHeadingClick, onLeave) {
-        actionsOf(
-            sidePanel = sidePanel,
-            onHeadingClick = onHeadingClick,
-            onLeave = onLeave
-        )
+        actionsOf(sidePanel = sidePanel, onHeadingClick = onHeadingClick, onLeave = onLeave)
     }
 
     BoxWithConstraints(modifier = modifier) {
@@ -128,16 +124,11 @@ private fun actionsOf(
 private fun WithSidePanelPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             WithSidePanel(
                 preferences = SidePanelPreferences.DEFAULT,
-                sidePanel = remember {
-                    SidePanelHost(send = {})
-                },
+                sidePanel = remember { SidePanelHost(send = {}) },
                 outline = EditorPreviewData.outline,
                 current = { 0 },
                 platformConventions = EditorPreviewData.platformConventions,

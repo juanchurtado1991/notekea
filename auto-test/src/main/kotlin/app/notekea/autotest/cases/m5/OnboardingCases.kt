@@ -30,22 +30,14 @@ private fun SuiteBuilder.welcomeWithSample() {
         expectText(text = "Get the AI")
         click(text = "Not now")
         expectNoText(text = "Get the AI")
-
-        expectText(
-            text = "Notekea Sample Vault",
-            substring = true
-        )
-
+        expectText(text = "Notekea Sample Vault", substring = true)
         relaunch()
         expectNoText(text = WELCOME_TITLE)
     }
 }
 
 private fun SuiteBuilder.welcomeLook() {
-    manual(
-        id = "5.1-02",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "5.1-02", reason = ManualReason.EYES) {
         title(
             text =
             "La bienvenida del primer inicio se ve como la de Apple, y Descargar y empezar " +

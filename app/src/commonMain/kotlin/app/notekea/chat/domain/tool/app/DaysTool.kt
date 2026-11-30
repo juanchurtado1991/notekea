@@ -31,34 +31,21 @@ class DaysTool : ChatTool {
         context: ToolContext
     ): String = "${call.text(name = FROM)} to ${call.text(name = TO)}"
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val today =
             context.today ?: return ToolResult(forModel = "days: today's date is not known here.")
 
         val from = call.text(name = FROM)
         val to = call.text(name = TO)
 
-        val start = DatePhrases.of(
-            phrase = from,
-            today = today
-        )
+        val start = DatePhrases.of(phrase = from, today = today)
 
-        val end = DatePhrases.of(
-            phrase = to,
-            today = today
-        )
+        val end = DatePhrases.of(phrase = to, today = today)
 
         if (start == null || end == null) {
             val unread = listOfNotNull(
-                from.takeIf {
-                    start == null
-                },
-                to.takeIf {
-                    end == null
-                }
+                from.takeIf { start == null },
+                to.takeIf { end == null }
             ).joinToString()
 
             return ToolResult(forModel = "days: I cannot tell which day $unread is. Write it as 2026-12-06.")

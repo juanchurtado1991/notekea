@@ -33,14 +33,8 @@ class FrameGroupsTest {
                 listOf(listOf(home, work))
             ),
             actual = listOf(
-                FrameGroups.of(
-                    task = "what is Laura's phone?",
-                    candidates = shown
-                ),
-                FrameGroups.of(
-                    task = "what is the total of the budget?",
-                    candidates = shown
-                )
+                FrameGroups.of(task = "what is Laura's phone?", candidates = shown),
+                FrameGroups.of(task = "what is the total of the budget?", candidates = shown)
             )
         )
     }
@@ -134,10 +128,7 @@ class FrameGroupsTest {
         assertEquals(
             expected = listOf(sprints[1], null),
             actual = listOf(
-                FrameGroups.settledOf(
-                    task = "rename sprint 47 to Sprint 47 beta",
-                    group = sprints
-                ),
+                FrameGroups.settledOf(task = "rename sprint 47 to Sprint 47 beta", group = sprints),
                 FrameGroups.settledOf(
                     task = "add a task to the sprint for 470 users",
                     group = sprints

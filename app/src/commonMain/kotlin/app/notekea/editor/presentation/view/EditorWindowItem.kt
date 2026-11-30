@@ -85,41 +85,36 @@ internal fun EditorWindowItem(
 
             Column {
                 when {
-                    table != null && cell != null -> WindowTable(
-                        page = page,
-                        table = table,
-                        cell = cell,
-                        place = place,
-                        attachments = attachments,
-                        onIntent = onIntent
-                    )
+                    table != null && cell != null -> {
+                        WindowTable(
+                            page = page,
+                            table = table,
+                            cell = cell,
+                            place = place,
+                            attachments = attachments,
+                            onIntent = onIntent
+                        )
+                    }
 
-                    underStart != null -> WindowBlock(
-                        page = page,
-                        underStart = underStart,
-                        attachments = attachments,
-                        onIntent = onIntent,
-                        marks = marks
-                    )
+                    underStart != null -> {
+                        WindowBlock(
+                            page = page,
+                            underStart = underStart,
+                            attachments = attachments,
+                            onIntent = onIntent,
+                            marks = marks
+                        )
+                    }
 
                     // Source is the note as written: no pictures nor query tables under it.
-                    !isSource -> WindowEmbeds(
-                        page = page,
-                        attachments = attachments,
-                        onIntent = onIntent
-                    )
+                    !isSource -> {
+                        WindowEmbeds(page = page, attachments = attachments, onIntent = onIntent)
+                    }
                 }
             }
         },
-        modifier = modifier
-            .fillMaxWidth()
-            .clipToBounds()
-            .onPlaced { place.container = it },
-        measurePolicy = windowPolicy(
-            isBlockDrawn = page.isBlockDrawn,
-            place = place,
-            cell = cell
-        )
+        modifier = modifier.fillMaxWidth().clipToBounds().onPlaced { place.container = it },
+        measurePolicy = windowPolicy(isBlockDrawn = page.isBlockDrawn, place = place, cell = cell)
     )
 }
 
@@ -132,10 +127,7 @@ private fun windowPolicy(
     place: CellPlace,
     cell: TableCell?
 ) = MeasurePolicy { measurables, constraints ->
-    val loose = constraints.copy(
-        minWidth = 0,
-        minHeight = 0
-    )
+    val loose = constraints.copy(minWidth = 0, minHeight = 0)
 
     val rest = measurables[1].measure(constraints = loose)
     val rect = cell?.let { place.of(cell = it) }
@@ -168,10 +160,7 @@ private fun windowPolicy(
     // Until the table says where the cell is, the field is not shown: it would cover the table.
     val fieldAlpha = if (cell != null && rect == null) 0f else 1f
 
-    layout(
-        width = constraints.maxWidth,
-        height = height
-    ) {
+    layout(width = constraints.maxWidth, height = height) {
         rest.place(
             x = 0,
             y = if (isBlockDrawn) 0 else field.height
@@ -199,19 +188,13 @@ private fun WindowBlock(
 ) {
     val block = page.items.window.first
 
-    val start = page
-        .items
-        .blocks
-        .start(index = block)
+    val start = page.items.blocks.start(index = block)
 
     EditorBlock(
-        text = page
-            .buffer
-            .text
-            .substring(
-                startIndex = start,
-                endIndex = underStart - 1
-            ),
+        text = page.buffer.text.substring(
+            startIndex = start,
+            endIndex = underStart - 1
+        ),
         textStart = start,
         attachments = attachments,
         onIntent = onIntent,
@@ -224,12 +207,7 @@ private fun WindowBlock(
             )
         },
         onCellClick = { row, column, x ->
-            page.clickCell(
-                block = block,
-                row = row,
-                column = column,
-                x = x
-            )
+            page.clickCell(block = block, row = row, column = column, x = x)
         },
         marks = marks
     )
@@ -247,24 +225,15 @@ private fun WindowTable(
 ) {
     val block = page.items.window.first
 
-    val text = page.items.textOf(
-        text = page.buffer.text,
-        block = block
-    )
+    val text = page.items.textOf(text = page.buffer.text, block = block)
 
     // Under the cell's field every blank line that ends the block keeps its height.
-    val blankLines = text.count {
-        it == NEW_LINE_CHAR
-    } - text.trimEnd().count {
+    val blankLines = text.count { it == NEW_LINE_CHAR } - text.trimEnd().count {
         it == NEW_LINE_CHAR
     }
 
     val lineHeight = with(LocalDensity.current) {
-        MaterialTheme
-            .typography
-            .bodyLarge
-            .lineHeight
-            .toDp()
+        MaterialTheme.typography.bodyLarge.lineHeight.toDp()
     }
 
     TableMenuArea(onIntent = onIntent) {
@@ -276,22 +245,13 @@ private fun WindowTable(
             cells = { row, column ->
                 val isEdited = cell.row == row && cell.column == column
 
-                val press = Modifier
-                    .cellPress(isMenuKept = true) { x ->
-                        page.clickCell(
-                            block = block,
-                            row = row,
-                            column = column,
-                            x = x
-                        )
-                    }
+                val press = Modifier.cellPress(isMenuKept = true) { x ->
+                    page.clickCell(block = block, row = row, column = column, x = x)
+                }
 
                 if (isEdited) {
                     press.then(
-                        other = place.watch(
-                            row = row,
-                            column = column
-                        )
+                        other = place.watch(row = row, column = column)
                     )
                 } else {
                     press

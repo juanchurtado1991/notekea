@@ -27,11 +27,7 @@ class AnswerMarkdownTest {
 
     @Test
     fun `the caret follows the text being written, and never inside a block of code still open`() {
-        val written = AnswerMarkdown.of(
-            text = "Rest it ",
-            numbers = emptySet(),
-            isWriting = true
-        )
+        val written = AnswerMarkdown.of(text = "Rest it ", numbers = emptySet(), isWriting = true)
 
         val code = AnswerMarkdown.of(
             text = "```kotlin\nval a",
@@ -47,37 +43,20 @@ class AnswerMarkdownTest {
 
     @Test
     fun `an answer remembers each step it left, once, and none after it is done`() {
-        val asked = ChatPreviewData.writing.copy(
-            step = ChatStep.PLANNING,
-            readNotes = 0
-        )
+        val asked = ChatPreviewData.writing.copy(step = ChatStep.PLANNING, readNotes = 0)
 
         val entry = asked
             .changedBy { it.copy(step = ChatStep.SEARCHING) }
             .changedBy { it.copy(answer = "same step") }
-            .changedBy {
-                it.copy(
-                    step = ChatStep.READING,
-                    readNotes = 6
-                )
-            }
+            .changedBy { it.copy(step = ChatStep.READING, readNotes = 6) }
             .changedBy { it.copy(step = ChatStep.DONE) }
             .changedBy { it.copy(step = ChatStep.WRITING) }
 
         assertEquals(
             expected = listOf(
-                PassedStep(
-                    step = ChatStep.PLANNING,
-                    readNotes = 0
-                ),
-                PassedStep(
-                    step = ChatStep.SEARCHING,
-                    readNotes = 0
-                ),
-                PassedStep(
-                    step = ChatStep.READING,
-                    readNotes = 6
-                )
+                PassedStep(step = ChatStep.PLANNING, readNotes = 0),
+                PassedStep(step = ChatStep.SEARCHING, readNotes = 0),
+                PassedStep(step = ChatStep.READING, readNotes = 6)
             ),
             actual = entry.passed
         )

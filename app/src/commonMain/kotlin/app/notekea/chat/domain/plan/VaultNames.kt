@@ -42,19 +42,11 @@ internal class VaultNames(
                     kind == ActionKind.CREATE_NOTE && !it.isRoot
                 },
                 template = step[ActionField.TEMPLATE]?.let { noteOf(name = it) }
-            ).also {
-                created(
-                    step = step,
-                    folder = it.folder
-                )
-            }
+            ).also { created(step = step, folder = it.folder) }
 
             ActionKind.CREATE_FOLDER -> StepTargets(folder = newFolder(name = folderName.orEmpty()))
 
-            ActionKind.WRITE_FROM_NOTES -> writtenFrom(
-                step = step,
-                folderName = folderName
-            )
+            ActionKind.WRITE_FROM_NOTES -> writtenFrom(step = step, folderName = folderName)
 
             ActionKind.APPEND_TEXT, ActionKind.ADD_TASK -> StepTargets(
                 notes = listOfNotNull(named?.let { noteOf(name = it) })
@@ -66,26 +58,15 @@ internal class VaultNames(
             )
 
             ActionKind.MOVE -> StepTargets(
-                notes = selected(
-                    step = step,
-                    isOpenByDefault = true
-                ),
+                notes = selected(step = step, isOpenByDefault = true),
                 folder = folderName?.let { folderOf(name = it) },
                 target = movedTo(name = step[ActionField.TARGET].orEmpty())
             ).also { moved(targets = it) }
 
             ActionKind.RENAME, ActionKind.BOOKMARK, ActionKind.TRASH -> StepTargets(
-                notes = notesUnlessFolder(
-                    step = step,
-                    folderName = folderName
-                ),
+                notes = notesUnlessFolder(step = step, folderName = folderName),
                 folder = folderName?.let { folderOf(name = it) }
-            ).also {
-                renamed(
-                    step = step,
-                    targets = it
-                )
-            }
+            ).also { renamed(step = step, targets = it) }
 
             ActionKind.SHOW_TASKS -> StepTargets(folder = folderName?.let { folderOf(name = it) })
 
@@ -93,34 +74,21 @@ internal class VaultNames(
             ActionKind.REMEMBER, ActionKind.FORGET -> StepTargets(notes = listOf(VaultGuide.MEMORY))
 
             else -> StepTargets(
-                notes = selected(
-                    step = step,
-                    isOpenByDefault = kind.isWriting
-                )
+                notes = selected(step = step, isOpenByDefault = kind.isWriting)
             )
         }
     }
 
     /** A note written from notes, registered where the writer puts it: the folder asked for, else beside them. */
-    private fun writtenFrom(
-        step: PlannedStep,
-        folderName: String?
-    ): StepTargets {
+    private fun writtenFrom(step: PlannedStep, folderName: String?): StepTargets {
         val targets = StepTargets(
-            notes = selected(
-                step = step,
-                isOpenByDefault = true
-            ),
+            notes = selected(step = step, isOpenByDefault = true),
             folder = folderName?.let { folderOf(name = it) }
         )
 
         written(
             step = step,
-            folder = targets.folder ?: targets
-                .notes
-                .map { it.parent }
-                .distinct()
-                .singleOrNull()
+            folder = targets.folder ?: targets.notes.map { it.parent }.distinct().singleOrNull()
         )
 
         return targets
@@ -137,10 +105,7 @@ internal class VaultNames(
 
     /** The notes a step acts on: those named, a folder's or a tag's, or the open one when it names none. */
 
-    private fun selected(
-        step: PlannedStep,
-        isOpenByDefault: Boolean
-    ): List<RelativePath> {
+    private fun selected(step: PlannedStep, isOpenByDefault: Boolean): List<RelativePath> {
         val named = (listOfNotNull(step[ActionField.NOTE]) + step.notes).map { noteOf(name = it) }
         val folder = step[ActionField.FOLDER]?.let { folderOf(name = it) }
 
@@ -149,22 +114,12 @@ internal class VaultNames(
         }.orEmpty()
 
         val tagged = step[ActionField.TAG]
-            ?.takeIf {
-                step.kind != ActionKind.ADD_TAG
-            }
+            ?.takeIf { step.kind != ActionKind.ADD_TAG }
             ?.let { tag ->
                 val wanted = CheckPlanUseCase.tagOf(written = tag)
 
                 notes.filter { note ->
-                    note
-                        .metadata
-                        .tags
-                        .any {
-                            it.equals(
-                                other = wanted,
-                                ignoreCase = true
-                            )
-                        }
+                    note.metadata.tags.any { it.equals(other = wanted, ignoreCase = true) }
                 }.map { it.file.path }
             }
             .orEmpty()
@@ -179,19 +134,12 @@ internal class VaultNames(
         val wanted = name
             .trim()
             .removeSuffix(suffix = MARKDOWN)
-            .removeSurrounding(
-                prefix = "[[",
-                suffix = "]]"
-            )
+            .removeSurrounding(prefix = "[[", suffix = "]]")
 
         val isOpen = wanted.lowercase() in THIS_NOTE
         if (isOpen) return openNote ?: throw ProblemFound(ActionProblem.UnknownNote(name = name))
 
-        return paths.firstOrNull {
-            it
-                .bare()
-                .equals(wanted, ignoreCase = true)
-        }
+        return paths.firstOrNull { it.bare().equals(wanted, ignoreCase = true) }
             ?: paths.firstOrNull { it.nameWithoutExtension.equals(wanted, ignoreCase = true) }
             ?: throw ProblemFound(problem = ActionProblem.UnknownNote(name = name))
     }
@@ -229,10 +177,7 @@ internal class VaultNames(
         if (existing != null) return existing
 
         // "Recipes/Desserts" lands in the vault's Recipes, as the person sees it, whatever its case.
-        val parent = wanted.substringBeforeLast(
-            delimiter = '/',
-            missingDelimiterValue = ""
-        )
+        val parent = wanted.substringBeforeLast(delimiter = '/', missingDelimiterValue = "")
 
         val base = if (parent.isEmpty()) RelativePath.ROOT else folderOf(name = parent)
         val created = base.child(name = wanted.substringAfterLast(delimiter = '/'))
@@ -243,27 +188,16 @@ internal class VaultNames(
     }
 
     /** The note a new-note step makes, so a later step may name it: "create Budget, status todo". */
-    private fun created(
-        step: PlannedStep,
-        folder: RelativePath?
-    ) {
+    private fun created(step: PlannedStep, folder: RelativePath?) {
         if (step.kind == ActionKind.CREATE_NOTE) {
-            written(
-                step = step,
-                folder = folder
-            )
+            written(step = step, folder = folder)
         }
     }
 
     // Registered under the file's name the writer gives it, not the raw title: "Ideas?" is written `Ideas.md`.
-    private fun written(
-        step: PlannedStep,
-        folder: RelativePath?
-    ) {
+    private fun written(step: PlannedStep, folder: RelativePath?) {
         val title = step[ActionField.TITLE] ?: return
-
         val name = NoteFileName.of(title = title) + MARKDOWN
-
         paths += (folder ?: RelativePath.ROOT).child(name = name)
     }
 
@@ -289,10 +223,7 @@ internal class VaultNames(
         }
     }
 
-    private fun renamed(
-        step: PlannedStep,
-        targets: StepTargets
-    ) {
+    private fun renamed(step: PlannedStep, targets: StepTargets) {
         val title = step[ActionField.TITLE]?.trim()
         val isRenamed = step.kind == ActionKind.RENAME && !title.isNullOrEmpty()
         if (!isRenamed) return
@@ -307,19 +238,9 @@ internal class VaultNames(
     }
 
     // [from], a note or a folder, and everything in it, now under [to].
-    private fun rebased(
-        from: RelativePath,
-        to: RelativePath
-    ) {
+    private fun rebased(from: RelativePath, to: RelativePath) {
         if (from.isRoot) return
-
-        val moved = paths.map {
-            it.rebased(
-                from = from,
-                to = to
-            )
-        }
-
+        val moved = paths.map { it.rebased(from = from, to = to) }
         paths.clear()
         paths += moved
         folders += moved.flatMap { ancestorsOf(path = it) }

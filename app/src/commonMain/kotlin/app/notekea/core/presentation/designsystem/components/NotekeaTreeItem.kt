@@ -86,10 +86,7 @@ fun NotekeaTreeItem(
                 onToggleExpanded = onToggleExpanded
             ),
         shape = shape,
-        color = rowColor(
-            selected = selected,
-            focused = focused
-        ),
+        color = rowColor(selected = selected, focused = focused),
         contentColor = if (selected && focused) colors.onPrimary else colors.onSurface
     ) {
         // On the filled selection the muted parts take the row's own color, as macOS's source list does.
@@ -97,26 +94,15 @@ fun NotekeaTreeItem(
 
         Row(
             modifier = Modifier
-                .focusBorder(
-                    color = colors.primary,
-                    shape = shape
-                )
-                .rowClick(
-                    onClick = onClick,
-                    onClickLabel = onClickLabel,
-                    takesFocus = takesFocus
-                )
+                .focusBorder(color = colors.primary, shape = shape)
+                .rowClick(onClick = onClick, onClickLabel = onClickLabel, takesFocus = takesFocus)
                 .padding(
                     start = NotekeaDimensions.SpacingXs + NotekeaDimensions.TreeIndent * depth,
                     end = NotekeaDimensions.SpacingS
                 ),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Chevron(
-                color = muted,
-                isExpanded = isExpanded,
-                onToggleExpanded = onToggleExpanded
-            )
+            Chevron(color = muted, isExpanded = isExpanded, onToggleExpanded = onToggleExpanded)
 
             icon?.let {
                 RowIcon(
@@ -132,12 +118,7 @@ fun NotekeaTreeItem(
 
             badge?.invoke()
 
-            trailingText?.let {
-                TreeCount(
-                    text = it,
-                    color = muted
-                )
-            }
+            trailingText?.let { TreeCount(text = it, color = muted) }
         }
     }
 }
@@ -148,11 +129,7 @@ private fun Modifier.focusRing(
     color: Color,
     shape: Shape
 ): Modifier = if (isShown) {
-    border(
-        width = NotekeaDimensions.FocusRingWidth,
-        color = color,
-        shape = shape
-    )
+    border(width = NotekeaDimensions.FocusRingWidth, color = color, shape = shape)
 } else {
     this
 }
@@ -162,11 +139,7 @@ private fun Modifier.focusRing(
  * color) or muted, then a gap before the label.
  */
 @Composable
-private fun RowIcon(
-    icon: ImageVector,
-    selected: Boolean,
-    tint: Color?
-) {
+private fun RowIcon(icon: ImageVector, selected: Boolean, tint: Color?) {
     val iconColor = when {
         selected -> LocalContentColor.current
         else -> tint ?: MaterialTheme.colorScheme.onSurfaceVariant
@@ -184,27 +157,17 @@ private fun RowIcon(
 
 /** The theme's color while the tree has the keyboard, a grey for a selection without it, else nothing. */
 @Composable
-private fun rowColor(
-    selected: Boolean,
-    focused: Boolean
-): Color = when {
+private fun rowColor(selected: Boolean, focused: Boolean): Color = when {
     selected && focused -> MaterialTheme.colorScheme.primary
     selected -> MaterialTheme.colorScheme.outline
     else -> Color.Transparent
 }
 
 @Composable
-private fun Chevron(
-    color: Color,
-    isExpanded: Boolean?,
-    onToggleExpanded: (() -> Unit)?
-) {
+private fun Chevron(color: Color, isExpanded: Boolean?, onToggleExpanded: (() -> Unit)?) {
     val toggle = Modifier.focusProperties { canFocus = false }.let { base ->
         if (onToggleExpanded != null) {
-            base.clickable(
-                role = Role.Button,
-                onClick = onToggleExpanded
-            )
+            base.clickable(role = Role.Button, onClick = onToggleExpanded)
         } else {
             base
         }
@@ -243,11 +206,7 @@ private fun Modifier.rowClick(
     takesFocus: Boolean,
     onClickLabel: String?
 ): Modifier = focusProperties { canFocus = takesFocus }
-    .clickable(
-        onClickLabel = onClickLabel,
-        role = Role.Button,
-        onClick = onClick
-    )
+    .clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
 
 private fun Modifier.treeSemantics(
     selected: Boolean,
@@ -300,12 +259,7 @@ private fun NotekeaTreeItemPreview() {
                 focused = true
             )
 
-            NotekeaTreeItem(
-                label = PREVIEW_LONG,
-                icon = NotekeaIcons.Note,
-                depth = 1,
-                onClick = {}
-            )
+            NotekeaTreeItem(label = PREVIEW_LONG, icon = NotekeaIcons.Note, depth = 1, onClick = {})
         }
     }
 }

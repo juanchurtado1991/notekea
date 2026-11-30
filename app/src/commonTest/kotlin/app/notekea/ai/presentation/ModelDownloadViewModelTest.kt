@@ -31,10 +31,7 @@ class ModelDownloadViewModelTest : ViewModelTestBase() {
 
         installer.current.value = InstallSession(
             size = ModelSize.MEDIUM,
-            progress = InstallProgress.Downloading(
-                doneBytes = 250,
-                totalBytes = 1_000
-            )
+            progress = InstallProgress.Downloading(doneBytes = 250, totalBytes = 1_000)
         )
 
         advanceUntilIdle()

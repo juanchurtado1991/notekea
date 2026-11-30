@@ -26,24 +26,14 @@ import java.awt.Window
  * a native view would otherwise cover. It leaves the window with this composable.
  */
 @Composable
-fun MacYouTubeView(
-    id: String,
-    isCovered: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val session = remember(id) {
-        MacYouTubeSession(
-            id = id,
-            windowTitle = ::notekeaWindowTitle
-        )
-    }
+fun MacYouTubeView(id: String, isCovered: Boolean, modifier: Modifier = Modifier) {
+    val session = remember(id) { MacYouTubeSession(id = id, windowTitle = ::notekeaWindowTitle) }
 
     var bounds by remember { mutableStateOf<Rect?>(value = null) }
     val contentHeight = LocalWindowInfo.current.containerSize.height
 
     DisposableEffect(session) {
         session.open()
-
         onDispose { session.close() }
     }
 
@@ -90,9 +80,6 @@ private fun screenScale(): Double {
     val windows = Window.getWindows().filter { it.isShowing }
     val window = windows.firstOrNull { it.isActive } ?: windows.firstOrNull()
 
-    return window
-        ?.graphicsConfiguration
-        ?.defaultTransform
-        ?.scaleX
+    return window?.graphicsConfiguration?.defaultTransform?.scaleX
         ?: 1.0
 }

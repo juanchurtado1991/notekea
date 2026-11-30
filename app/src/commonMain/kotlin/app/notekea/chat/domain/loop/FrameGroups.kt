@@ -49,19 +49,12 @@ internal object FrameGroups {
 
         val named = group.filter { candidate ->
             val others = group
-                .filter {
-                    it != candidate
-                }
+                .filter { it != candidate }
                 .flatMap { titleOf(candidate = it) }
                 .toSet()
 
             (titleOf(candidate = candidate) - others).any { own ->
-                words.any {
-                    FrameWords.isSame(
-                        one = it,
-                        other = own
-                    )
-                }
+                words.any { FrameWords.isSame(one = it, other = own) }
             }
         }
 
@@ -72,12 +65,7 @@ internal object FrameGroups {
             val own = FrameWords.of(text = name) + FrameWords.numbersOf(text = name)
 
             own.isNotEmpty() && own.all { word ->
-                words.any {
-                    FrameWords.isSame(
-                        one = it,
-                        other = word
-                    )
-                }
+                words.any { FrameWords.isSame(one = it, other = word) }
             }
         }
 
@@ -96,32 +84,21 @@ internal object FrameGroups {
         // What the task quotes is what it writes, not what it is about: "add 'get a first-aid certificate' to my
         // 2027 goals" was told apart by the Goals 2027 that writes certificate (the loop, 2026-11-18).
         val words = FrameWords.of(
-            text = task.replace(
-                regex = QUOTED,
-                replacement = " "
-            )
+            text = task.replace(regex = QUOTED, replacement = " ")
         )
 
         return group.filter { candidate ->
             val others = group
-                .filter {
-                    it != candidate
-                }
+                .filter { it != candidate }
                 .flatMap { wordsOf(candidate = it) }
 
             words.any { word ->
                 val isOwn = wordsOf(candidate = candidate).any {
-                    FrameWords.isSame(
-                        one = it,
-                        other = word
-                    )
+                    FrameWords.isSame(one = it, other = word)
                 }
 
                 isOwn && others.none {
-                    FrameWords.isSame(
-                        one = it,
-                        other = word
-                    )
+                    FrameWords.isSame(one = it, other = word)
                 }
             }
         }
@@ -130,12 +107,7 @@ internal object FrameGroups {
     private fun isNamed(
         candidate: FrameCandidates.Candidate,
         word: String
-    ): Boolean = nameOf(candidate = candidate).any {
-        FrameWords.isSame(
-            one = it,
-            other = word
-        )
-    }
+    ): Boolean = nameOf(candidate = candidate).any { FrameWords.isSame(one = it, other = word) }
 
     // Every word a note writes, with those of its path.
     private fun wordsOf(candidate: FrameCandidates.Candidate): Set<String> =
@@ -148,10 +120,7 @@ internal object FrameGroups {
 
     // The words and numbers of a note's path: its name and its folders, which tell Home/Budget from Work/Budget.
     private fun titleOf(candidate: FrameCandidates.Candidate): Set<String> {
-        val title = candidate
-            .path
-            .bare()
-
+        val title = candidate.path.bare()
         return FrameWords.of(text = title) + FrameWords.numbersOf(text = title)
     }
 

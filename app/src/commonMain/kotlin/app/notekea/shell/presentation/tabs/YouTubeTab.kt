@@ -27,9 +27,7 @@ internal fun YouTubeTab(video: PlayedVideo?) {
     val isCovered = LocalWindowCovers.current.isCovered || LocalWindowDialogs.current.shown != null
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(color = MaterialTheme.colorScheme.scrim)
+        modifier = Modifier.fillMaxSize().background(color = MaterialTheme.colorScheme.scrim)
     ) {
         if (view != null && video != null) {
             // Another video in the tab starts a player of its own.
@@ -68,10 +66,7 @@ private fun WithYouTubeTabPreview() {
 private fun YouTubeTabPreview() {
     NotekeaPreviewThemes {
         YouTubeTab(
-            video = PlayedVideo(
-                id = "dQw4w9WgXcQ",
-                title = "Cómo hacer arepas"
-            )
+            video = PlayedVideo(id = "dQw4w9WgXcQ", title = "Cómo hacer arepas")
         )
     }
 }

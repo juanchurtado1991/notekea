@@ -72,10 +72,7 @@ class LinkMentionUseCaseTest {
     fun `in a table the bar before the words is escaped`() = runTest {
         assertEquals(
             expected = true to "| We ate [[Arepas\\|arepas]]. | x |",
-            actual = link(
-                text = "| We ate arepas. | x |",
-                words = "arepas"
-            )
+            actual = link(text = "| We ate arepas. | x |", words = "arepas")
         )
     }
 
@@ -96,10 +93,7 @@ class LinkMentionUseCaseTest {
         )
     }
 
-    private suspend fun link(
-        text: String,
-        words: String
-    ): Pair<Boolean, String> {
+    private suspend fun link(text: String, words: String): Pair<Boolean, String> {
         store.texts[LISBON] = text
         val body = NoteDocument.fromText(text = text).body
         val start = body.indexOf(string = words)

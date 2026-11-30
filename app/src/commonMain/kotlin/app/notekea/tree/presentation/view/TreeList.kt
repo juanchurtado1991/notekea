@@ -94,10 +94,7 @@ internal fun TreeList(
 
     var menuRequest by remember { mutableStateOf<RelativePath?>(value = null) }
 
-    FollowSelection(
-        listState = listState,
-        state = state
-    )
+    FollowSelection(listState = listState, state = state)
 
     LaunchedEffect(key1 = state.renaming == null) {
         if (state.renaming == null) focusRequester.requestFocus()
@@ -111,10 +108,7 @@ internal fun TreeList(
         { currentState.value }
     }
 
-    val createItems = rememberCreateItems(
-        state = currentState,
-        onIntent = onIntent
-    )
+    val createItems = rememberCreateItems(state = currentState, onIntent = onIntent)
 
     val input = Modifier
         .fillMaxSize()
@@ -132,11 +126,7 @@ internal fun TreeList(
             state = listState,
             modifier = Modifier.fillMaxSize().testTag(tag = TestTags.TREE)
         ) {
-            LazyColumn(
-                modifier = input,
-                state = listState,
-                contentPadding = TREE_PADDING
-            ) {
+            LazyColumn(modifier = input, state = listState, contentPadding = TREE_PADDING) {
                 items(
                     items = state.rows,
                     key = { it.path.value },
@@ -191,33 +181,19 @@ private fun Modifier.dragged(
     drag = drag,
     onDrop = { path, folder ->
         onIntent(
-            VaultTreeIntent.OnMoveInto(
-                path = path,
-                folder = folder
-            )
+            VaultTreeIntent.OnMoveInto(path = path, folder = folder)
         )
     }
 )
 
 // The folder a dragged row would drop into is tinted, and the row dragged fades while it is held.
 @Composable
-private fun Modifier.dropLook(
-    isTarget: Boolean,
-    isDragged: Boolean
-): Modifier {
-    val tint = MaterialTheme
-        .colorScheme
-        .primary
-        .copy(alpha = DROP_TINT_ALPHA)
+private fun Modifier.dropLook(isTarget: Boolean, isDragged: Boolean): Modifier {
+    val tint = MaterialTheme.colorScheme.primary.copy(alpha = DROP_TINT_ALPHA)
 
     return when {
-        isTarget -> background(
-            color = tint,
-            shape = MaterialTheme.shapes.small
-        )
-
+        isTarget -> background(color = tint, shape = MaterialTheme.shapes.small)
         isDragged -> alpha(alpha = DRAGGED_ALPHA)
-
         else -> this
     }
 }
@@ -228,12 +204,7 @@ private fun rememberCreateItems(
     state: State<VaultTreeState>,
     onIntent: (VaultTreeIntent) -> Unit
 ) = remember<@Composable () -> List<NotekeaMenuItem>>(onIntent) {
-    {
-        createMenuItems(
-            state = state.value,
-            onIntent = onIntent
-        )
-    }
+    { createMenuItems(state = state.value, onIntent = onIntent) }
 }
 
 /** One row of the list, given only what concerns it, so a change to another row leaves it alone. */
@@ -260,9 +231,7 @@ private fun ListedEntry(
         onMenuShown = onMenuShown,
         onIntent = onIntent,
         onFocusTree = onFocusTree,
-        draft = state.renaming?.takeIf {
-            it.path == row.path
-        }
+        draft = state.renaming?.takeIf { it.path == row.path }
     )
 }
 
@@ -281,12 +250,7 @@ private fun Modifier.treeInput(
     .onFocusChanged { onFocusChange(it.hasFocus) }
     .focusable()
     .onKeyEvent {
-        handleTreeKey(
-            event = it,
-            state = state,
-            onIntent = onIntent,
-            onMenuRequest = onMenuRequest
-        )
+        handleTreeKey(event = it, state = state, onIntent = onIntent, onMenuRequest = onMenuRequest)
     }
     .pointerInput(onIntent, focusRequester) {
         detectTapGestures {
@@ -330,13 +294,8 @@ private fun createMenuItems(
 }
 
 @Composable
-private fun FollowSelection(
-    listState: LazyListState,
-    state: VaultTreeState
-) {
-    val index = state.rows.indexOfFirst {
-        it.path == state.selectedPath
-    }
+private fun FollowSelection(listState: LazyListState, state: VaultTreeState) {
+    val index = state.rows.indexOfFirst { it.path == state.selectedPath }
 
     val reduceMotion = LocalReduceMotion.current
 
@@ -348,10 +307,7 @@ private fun FollowSelection(
         }
 
         if (index >= 0 && !isVisible) {
-            listState.followItem(
-                index = index,
-                reduceMotion = reduceMotion
-            )
+            listState.followItem(index = index, reduceMotion = reduceMotion)
         }
     }
 }
@@ -364,23 +320,14 @@ private fun handleTreeKey(
     onMenuRequest: () -> Unit
 ): Boolean {
     if (event.type != KeyEventType.KeyDown || state.renaming != null) return false
-
-    val intent = treeIntentFor(
-        event = event,
-        state = state
-    )
-
+    val intent = treeIntentFor(event = event, state = state)
     val isMenuKey = event.isContextMenuKey
     if (isMenuKey && state.selectedPath != null) onMenuRequest()
     intent?.let(onIntent)
-
     return intent != null || isMenuKey
 }
 
-private fun treeIntentFor(
-    event: KeyEvent,
-    state: VaultTreeState
-): VaultTreeIntent? {
+private fun treeIntentFor(event: KeyEvent, state: VaultTreeState): VaultTreeIntent? {
     val conventions = state.platformConventions
 
     return when {

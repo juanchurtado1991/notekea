@@ -63,9 +63,7 @@ class NioModelStorage(
                 Outcome.Success(value = Unit)
             }
         } catch (exception: IOException) {
-            logger
-                .w(throwable = exception) { "Could not install ${file.fileName}" }
-
+            logger.w(throwable = exception) { "Could not install ${file.fileName}" }
             Outcome.Failure(error = ModelError.Storage)
         }
     }
@@ -90,9 +88,7 @@ class NioModelStorage(
             }
         }
 
-        return digest
-            .digest()
-            .joinToString(separator = "") { HEX_FORMAT.format(it) }
+        return digest.digest().joinToString(separator = "") { HEX_FORMAT.format(it) }
     }
 
     private companion object {

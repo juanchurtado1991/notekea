@@ -51,10 +51,7 @@ internal fun TabLayout(
 
 /** A small rounded count in a color: `✓ 31 passed`. */
 @Composable
-internal fun CountChip(
-    text: String,
-    color: Color
-) {
+internal fun CountChip(text: String, color: Color) {
     Text(
         text = text,
         fontSize = 11.sp,
@@ -64,23 +61,14 @@ internal fun CountChip(
                 color = color.copy(alpha = 0.1f),
                 shape = RoundedCornerShape(size = 10.dp)
             )
-            .padding(
-                horizontal = 8.dp,
-                vertical = 3.dp
-            )
+            .padding(horizontal = 8.dp, vertical = 3.dp)
     )
 }
 
 /** Under the counts, what this machine lacks for the cases it skipped: "3 skipped: they need a chat model…". */
 @Composable
-internal fun UnmetNote(
-    cases: List<AutomatedCase>,
-    results: Collection<CaseResult>
-) {
-    val skipped = results
-        .filterIsInstance<CaseResult.Skipped>()
-        .map { it.id }
-        .toSet()
+internal fun UnmetNote(cases: List<AutomatedCase>, results: Collection<CaseResult>) {
+    val skipped = results.filterIsInstance<CaseResult.Skipped>().map { it.id }.toSet()
 
     cases
         .filter {
@@ -117,33 +105,13 @@ internal fun StepTimeline(
     current: String?,
     pending: List<String> = emptyList()
 ) {
-    done.forEach {
-        StepRow(
-            text = it,
-            status = CaseStatus.PASSED
-        )
-    }
-
-    current?.let {
-        StepRow(
-            text = it,
-            status = CaseStatus.RUNNING
-        )
-    }
-
-    pending.forEach {
-        StepRow(
-            text = it,
-            status = CaseStatus.WAITING
-        )
-    }
+    done.forEach { StepRow(text = it, status = CaseStatus.PASSED) }
+    current?.let { StepRow(text = it, status = CaseStatus.RUNNING) }
+    pending.forEach { StepRow(text = it, status = CaseStatus.WAITING) }
 }
 
 @Composable
-private fun StepRow(
-    text: String,
-    status: CaseStatus
-) {
+private fun StepRow(text: String, status: CaseStatus) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(space = 8.dp),
         verticalAlignment = Alignment.Top

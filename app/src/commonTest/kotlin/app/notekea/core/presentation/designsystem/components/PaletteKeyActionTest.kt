@@ -24,13 +24,7 @@ class PaletteKeyActionTest {
                 Key.NumPadEnter,
                 Key.Escape,
                 Key.A
-            ).map {
-                PaletteKeyAction.of(
-                    key = it,
-                    isShiftPressed = false,
-                    canSwitch = true
-                )
-            }
+            ).map { PaletteKeyAction.of(key = it, isShiftPressed = false, canSwitch = true) }
         )
     }
 

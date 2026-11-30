@@ -31,11 +31,7 @@ class PropertyPassagesTest {
             ),
             actual = listOf("how did I rate the cafe?", "what about lodz?").map { question ->
                 PropertyPassages
-                    .of(
-                        question = question,
-                        notes = listOf(cafe),
-                        only = null
-                    )
+                    .of(question = question, notes = listOf(cafe), only = null)
                     .map { it.text }
             }
         )

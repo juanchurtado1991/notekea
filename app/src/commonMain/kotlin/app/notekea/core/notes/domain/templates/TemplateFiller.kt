@@ -17,24 +17,29 @@ class TemplateFiller {
         title: String,
         dateFormat: String,
         timeFormat: String = MomentFormat.SHORT_TIME
-    ): String = VARIABLE
-        .replace(input = template) { match ->
-            val format = match.groups[FORMAT_GROUP]?.value
+    ): String = VARIABLE.replace(input = template) { match ->
+        val format = match.groups[FORMAT_GROUP]?.value
 
-            when (match.groupValues[NAME_GROUP].lowercase()) {
-                TITLE -> title
+        when (match.groupValues[NAME_GROUP].lowercase()) {
+            TITLE -> {
+                title
+            }
 
-                TIME -> momentFormat.format(
+            TIME -> {
+                momentFormat.format(
                     moment = moment,
                     pattern = format ?: timeFormat
                 )
+            }
 
-                else -> momentFormat.format(
+            else -> {
+                momentFormat.format(
                     moment = moment,
                     pattern = format ?: dateFormat
                 )
             }
         }
+    }
 
     companion object {
         private const val FORMAT_GROUP = 2

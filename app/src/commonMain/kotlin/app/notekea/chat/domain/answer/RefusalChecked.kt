@@ -21,12 +21,8 @@ internal object RefusalChecked {
     )
 
     /** Whether [steps] refuse a request that names nothing Notekea cannot do. */
-    fun isUnfounded(
-        steps: List<PlannedStep>,
-        request: String
-    ): Boolean {
+    fun isUnfounded(steps: List<PlannedStep>, request: String): Boolean {
         val isRefused = steps.isNotEmpty() && steps.all { it.kind == ActionKind.REFUSE }
-
         return isRefused && !CANNOT.containsMatchIn(input = request)
     }
 

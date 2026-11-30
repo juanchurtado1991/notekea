@@ -21,10 +21,7 @@ internal object FrameWords {
         .map { it.value }
         .toSet()
 
-    fun isSame(
-        one: String,
-        other: String
-    ): Boolean {
+    fun isSame(one: String, other: String): Boolean {
         if (one == other) return true
 
         val (shorter, longer) = if (one.length <= other.length) one to other else other to one

@@ -40,10 +40,7 @@ class AgentAnswerUseCase(
         val gathered = mutableListOf<AnswerSource>()
         val tried = mutableSetOf<String>()
 
-        val names = namesFor(
-            question = question,
-            notes = notes
-        )
+        val names = namesFor(question = question, notes = notes)
 
         try {
             for (turn in 1..MAX_MOVES) {
@@ -76,20 +73,12 @@ class AgentAnswerUseCase(
 
                     AgentPrompt.READ -> {
                         val note = notes.firstOrNull {
-                            it
-                                .file
-                                .path
-                                .nameWithoutExtension
-                                .equals(move.note, ignoreCase = true)
+                            it.file.path.nameWithoutExtension.equals(move.note, ignoreCase = true)
                         }
 
                         if (note != null) {
                             emit(value = AnswerStep.Reading(notes = 1))
-
-                            gathered += read(
-                                vaultPath = vaultPath,
-                                note = note
-                            )
+                            gathered += read(vaultPath = vaultPath, note = note)
                         }
                     }
                 }
@@ -108,25 +97,16 @@ class AgentAnswerUseCase(
         if (read.isEmpty()) return@flow emit(value = AnswerStep.NotFound)
 
         emitAll(
-            answered(
-                question = question,
-                read = read,
-                language = language
-            )
+            answered(question = question, read = read, language = language)
         )
     }
 
     /** The names that share the question's words first, so in a large vault the agent sees the ones it may read. */
-    private fun namesFor(
-        question: String,
-        notes: Collection<NoteEntry>
-    ): List<String> {
+    private fun namesFor(question: String, notes: Collection<NoteEntry>): List<String> {
         val words = WORD
             .findAll(input = question.lowercase())
             .map { it.value }
-            .filter {
-                it.length > 2
-            }
+            .filter { it.length > 2 }
             .toSet()
 
         return notes
@@ -173,10 +153,7 @@ class AgentAnswerUseCase(
         is Outcome.Failure -> emptyList()
     }
 
-    private suspend fun read(
-        vaultPath: String,
-        note: NoteEntry
-    ): List<AnswerSource> {
+    private suspend fun read(vaultPath: String, note: NoteEntry): List<AnswerSource> {
         val body = noteTextCache.textsOf(
             vaultPath = vaultPath,
             notes = listOf(note)
@@ -210,10 +187,7 @@ class AgentAnswerUseCase(
                         question = question,
                         excerpts = read.map { it.text }
                     )
-                    .inLanguage(
-                        language = language,
-                        kept = AnswerPrompt.NOT_FOUND
-                    ),
+                    .inLanguage(language = language, kept = AnswerPrompt.NOT_FOUND),
                 options = GenerationOptions(maxTokens = ANSWER_TOKENS)
             )
         } catch (exception: LlmException) {
@@ -226,10 +200,7 @@ class AgentAnswerUseCase(
 
         emit(
             value = AnswerStep.Done(
-                answer = AnswerCitations.of(
-                    text = text,
-                    read = read
-                )
+                answer = AnswerCitations.of(text = text, read = read)
             )
         )
     }

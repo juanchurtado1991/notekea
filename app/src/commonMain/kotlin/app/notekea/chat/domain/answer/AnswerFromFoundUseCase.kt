@@ -36,15 +36,14 @@ class AnswerFromFoundUseCase(private val llmEngine: LlmEngine) {
                 text = "${described(tables = tables, notes = notes)}\n\nQuestion: $question"
             )
         ).inLanguage(language = language),
-        options = GenerationOptions(
-            maxTokens = MAX_TOKENS,
-            temperature = 0f
-        )
+        options = GenerationOptions(maxTokens = MAX_TOKENS, temperature = 0f)
     ).map { withoutTables(step = it) }
 
     // Large wrote the tables again under its answer, though told not to (the comparison with Claude, 2026-11-11).
     private fun withoutTables(step: AnswerStep): AnswerStep = when (step) {
-        is AnswerStep.Writing -> step.copy(text = withoutTables(text = step.text))
+        is AnswerStep.Writing -> {
+            step.copy(text = withoutTables(text = step.text))
+        }
 
         is AnswerStep.Done -> {
             val text = withoutTables(text = step.answer.text)
@@ -57,7 +56,9 @@ class AnswerFromFoundUseCase(private val llmEngine: LlmEngine) {
             }
         }
 
-        else -> step
+        else -> {
+            step
+        }
     }
 
     // The text before a table written again, as "Table 1 (…)" or as Markdown rows.
@@ -72,10 +73,7 @@ class AnswerFromFoundUseCase(private val llmEngine: LlmEngine) {
 
     // Each row with all its note's properties, not only the table's columns: "and which one did I like most?" asked
     // of a table of finished books reads their rating (the chat probe, 2026-11-11).
-    private fun described(
-        tables: List<FoundNotes>,
-        notes: Collection<NoteEntry>
-    ): String = tables
+    private fun described(tables: List<FoundNotes>, notes: Collection<NoteEntry>): String = tables
         .mapIndexed { index, table ->
             val kind = when {
                 !table.isTasks -> "notes"
@@ -83,8 +81,11 @@ class AnswerFromFoundUseCase(private val llmEngine: LlmEngine) {
                 else -> "open tasks"
             }
 
-            val columns =
-                if (table.isTasks) " | task" else table.columns.joinToString(separator = "") { " | $it" }
+            val columns = if (table.isTasks) {
+                " | task"
+            } else {
+                table.columns.joinToString(separator = "") { " | $it" }
+            }
 
             val header = "Table ${index + 1} (${table.rows.size} $kind): note$columns"
 
@@ -94,25 +95,15 @@ class AnswerFromFoundUseCase(private val llmEngine: LlmEngine) {
             val rows = table
                 .rows
                 .take(n = MAX_ROWS)
-                .joinToString(separator = "\n") {
-                    rowOf(
-                        row = it,
-                        notes = described
-                    )
-                }
+                .joinToString(separator = "\n") { rowOf(row = it, notes = described) }
 
             "$header\n${rows.ifEmpty { "(no notes)" }}"
         }
         .joinToString(separator = "\n\n")
 
-    private fun rowOf(
-        row: FoundRow,
-        notes: Collection<NoteEntry>
-    ): String {
+    private fun rowOf(row: FoundRow, notes: Collection<NoteEntry>): String {
         val properties = notes
-            .firstOrNull {
-                it.file.path == row.note
-            }
+            .firstOrNull { it.file.path == row.note }
             ?.let { NoteProperties.of(note = it) }
             .orEmpty()
 
@@ -121,10 +112,7 @@ class AnswerFromFoundUseCase(private val llmEngine: LlmEngine) {
         val more =
             if (properties.isEmpty()) "" else " (${properties.joinToString(separator = "; ")})"
 
-        val due = row
-            .due
-            ?.let { " ($it)" }
-            .orEmpty()
+        val due = row.due?.let { " ($it)" }.orEmpty()
 
         return "- ${row.note.nameWithoutExtension}$cells$due$more"
     }

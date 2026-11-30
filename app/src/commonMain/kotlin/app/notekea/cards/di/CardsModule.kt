@@ -19,12 +19,7 @@ val cardsModule = module {
     factory<ChoicesReader> { GhostChoicesReader() }
     factoryOf(::MakeCardsUseCase)
 
-    factory {
-        MakeChoicesUseCase(
-            llmEngine = get(),
-            reader = get()
-        )
-    }
+    factory { MakeChoicesUseCase(llmEngine = get(), reader = get()) }
 
     factoryOf(::ReadDeckUseCase)
     factoryOf(::AnswerCardUseCase)

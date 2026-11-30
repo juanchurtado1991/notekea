@@ -24,16 +24,8 @@ internal class CellInput(private val isInCell: () -> Boolean) : InputTransformat
 
         for (change in 0 until changes.changeCount) {
             val range = changes.getRange(changeIndex = change)
-
-            start = min(
-                a = start,
-                b = range.min
-            )
-
-            end = max(
-                a = end,
-                b = range.max
-            )
+            start = min(a = start, b = range.min)
+            end = max(a = end, b = range.max)
         }
 
         var cursor = selection.end
@@ -62,11 +54,7 @@ internal class CellInput(private val isInCell: () -> Boolean) : InputTransformat
         val isAtPipe = cursor < length && charAt(index = cursor) == PIPE
 
         if (isAtPipe) {
-            replace(
-                start = cursor,
-                end = cursor,
-                text = SPACE
-            )
+            replace(start = cursor, end = cursor, text = SPACE)
         }
 
         selection = TextRange(index = cursor)

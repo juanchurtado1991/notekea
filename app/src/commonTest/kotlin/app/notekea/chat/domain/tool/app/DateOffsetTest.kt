@@ -9,17 +9,10 @@ import kotlin.test.assertEquals
  * 2026-04-03 itself, so the task to change euros a week before leaving was dated the day of the trip.
  */
 class DateOffsetTest {
-    private val today = CalendarDate(
-        year = 2026,
-        month = 11,
-        day = 17
-    )
+    private val today = CalendarDate(year = 2026, month = 11, day = 17)
 
     private fun dayOf(phrase: String): String? = DatePhrases
-        .of(
-            phrase = phrase,
-            today = today
-        )
+        .of(phrase = phrase, today = today)
         ?.let { DatePhrases.written(date = it) }
 
     @Test

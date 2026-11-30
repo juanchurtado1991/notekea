@@ -9,12 +9,8 @@ import app.notekea.tree.domain.FileRevealer
 class RecordingFileRevealer : FileRevealer {
     val revealed = mutableListOf<RelativePath>()
 
-    override suspend fun reveal(
-        vaultPath: String,
-        path: RelativePath
-    ): Outcome<Unit, NotesError> {
+    override suspend fun reveal(vaultPath: String, path: RelativePath): Outcome<Unit, NotesError> {
         revealed += path
-
         return Outcome.Success(value = Unit)
     }
 }

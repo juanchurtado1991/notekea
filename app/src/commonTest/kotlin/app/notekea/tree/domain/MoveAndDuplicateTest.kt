@@ -33,11 +33,7 @@ class MoveAndDuplicateTest {
 
     @Test
     fun `an entry dropped on a folder moves into it under its own name`() = runTest {
-        val moved = move(
-            vaultPath = VAULT,
-            path = note,
-            folder = recipes
-        )
+        val moved = move(vaultPath = VAULT, path = note, folder = recipes)
 
         val target = RelativePath(value = "Recipes/Welcome.md")
 
@@ -94,11 +90,7 @@ class MoveAndDuplicateTest {
             noteContentStore = contents
         )
 
-        val copy = duplicate(
-            vaultPath = VAULT,
-            note = arepas,
-            suffix = "copy"
-        )
+        val copy = duplicate(vaultPath = VAULT, note = arepas, suffix = "copy")
 
         val path = RelativePath(value = "Recipes/Arepas copy 1.md")
 

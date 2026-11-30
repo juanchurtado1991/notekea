@@ -33,12 +33,7 @@ internal class EditorFocus(
         if (path != pending) pending = null
         if (path != revealed?.first) revealed = null
         textEdits.releasePickerSelection(isCancelled = false)
-
-        host
-            .state
-            .value
-            .notePath
-            ?.let { selections[it] = host.buffer.selection }
+        host.state.value.notePath?.let { selections[it] = host.buffer.selection }
     }
 
     /** [path] is open: its cursor comes back, and its text takes the keyboard when that was asked for. */
@@ -59,55 +54,34 @@ internal class EditorFocus(
     fun onShown(path: RelativePath) {
         revealed?.takeIf {
             it.first == path
-        }?.let { (_, range) ->
-            select(
-                range = range,
-                isShownOnly = isRevealedShownOnly
-            )
-        }
+        }?.let { (_, range) -> select(range = range, isShownOnly = isRevealedShownOnly) }
 
         if (pending == path) focusText()
     }
 
     /** [range] of [path]'s body is selected, so the text scrolls to it, now if the note is open or once it opens. */
-    fun reveal(
-        path: RelativePath,
-        range: IntRange,
-        isShownOnly: Boolean = false
-    ) {
+    fun reveal(path: RelativePath, range: IntRange, isShownOnly: Boolean = false) {
         textEdits.releasePickerSelection(isCancelled = false)
 
-        val isOpen = host
-            .state
-            .value
-            .let {
-                it.notePath == path &&
-                    !it.isLoading &&
-                    it.loadError == null
-            }
+        val isOpen = host.state.value.let {
+            it.notePath == path &&
+                !it.isLoading &&
+                it.loadError == null
+        }
 
         if (isOpen) {
-            select(
-                range = range,
-                isShownOnly = isShownOnly
-            )
-
+            select(range = range, isShownOnly = isShownOnly)
             if (!isShownOnly) focusText()
         } else {
             revealed = path to range
             isRevealedShownOnly = isShownOnly
 
             // A passage only shown leaves the keyboard where it is: in the chat, to go on asking.
-            pending = path.takeIf {
-                !isShownOnly
-            }
+            pending = path.takeIf { !isShownOnly }
         }
     }
 
-    private fun select(
-        range: IntRange,
-        isShownOnly: Boolean
-    ) {
+    private fun select(range: IntRange, isShownOnly: Boolean) {
         revealed = null
 
         val length = host.buffer.text.length
@@ -121,12 +95,7 @@ internal class EditorFocus(
             )
         }
 
-        host.buffer.edit {
-            selection = TextRange(
-                start = start,
-                end = end
-            )
-        }
+        host.buffer.edit { selection = TextRange(start = start, end = end) }
     }
 
     /** The text of [path] (the open note when null) takes the keyboard now if it is open, or once it opens. */
@@ -134,14 +103,11 @@ internal class EditorFocus(
         textEdits.releasePickerSelection(isCancelled = path == null)
         val target = path ?: host.state.value.notePath ?: return
 
-        val isOpen = host
-            .state
-            .value
-            .let {
-                it.notePath == target &&
-                    !it.isLoading &&
-                    it.loadError == null
-            }
+        val isOpen = host.state.value.let {
+            it.notePath == target &&
+                !it.isLoading &&
+                it.loadError == null
+        }
 
         if (isOpen) focusText() else pending = target
     }
@@ -151,11 +117,7 @@ internal class EditorFocus(
      * and takes the keyboard, so typing goes on there.
      */
     fun revealHeading(index: Int) {
-        val heading = host
-            .state
-            .value
-            .outline
-            .getOrNull(index = index) ?: return
+        val heading = host.state.value.outline.getOrNull(index = index) ?: return
 
         val text = host.buffer.text
         if (heading.offset > text.length) return
@@ -163,7 +125,6 @@ internal class EditorFocus(
 
         if (isEditable) {
             val lineEnd = text.lineEndAt(index = heading.offset)
-
             host.buffer.edit { selection = TextRange(index = lineEnd) }
         }
 

@@ -23,10 +23,7 @@ class NotekeaContextMenuState {
         position = null
     }
 
-    fun open(
-        at: Offset = Offset.Zero,
-        byKeyboard: Boolean = false
-    ) {
+    fun open(at: Offset = Offset.Zero, byKeyboard: Boolean = false) {
         position = at
         isByKeyboard = byKeyboard
     }

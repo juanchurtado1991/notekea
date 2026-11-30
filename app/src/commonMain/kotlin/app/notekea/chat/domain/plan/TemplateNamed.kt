@@ -6,21 +6,14 @@ package app.notekea.chat.domain.plan
  */
 internal object TemplateNamed {
     private val SAID = listOf(
-        Regex(
-            pattern = "from the (.+?) template",
-            option = RegexOption.IGNORE_CASE
-        ),
+        Regex(pattern = "from the (.+?) template", option = RegexOption.IGNORE_CASE),
         Regex(
             pattern = "(?:con|desde) la plantilla (?:de )?([^,.]+)",
             option = RegexOption.IGNORE_CASE
         )
     )
 
-    fun asked(
-        step: PlannedStep,
-        request: String,
-        context: ActionContext
-    ): PlannedStep {
+    fun asked(step: PlannedStep, request: String, context: ActionContext): PlannedStep {
         val isLost = step.kind == ActionKind.CREATE_NOTE && step[ActionField.TEMPLATE] == null
         if (!isLost) return step
 
@@ -38,9 +31,7 @@ internal object TemplateNamed {
             .firstOrNull { note ->
                 val folder = note.substringBeforeLast(delimiter = '/')
                 val title = note.substringAfterLast(delimiter = '/')
-
                 val isTemplates = folder.contains(TEMPLATES, ignoreCase = true)
-
                 isTemplates && title.equals(name, ignoreCase = true)
             }
             ?.substringAfterLast(delimiter = '/')

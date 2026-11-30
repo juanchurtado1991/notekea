@@ -87,10 +87,7 @@ fun NotekeaAppLocals(
     }
 
     val systemAccent by produceState<Color?>(initialValue = null, environment) {
-        value = environment
-            .systemAccent
-            .read()
-            ?.let { Color(color = it) }
+        value = environment.systemAccent.read()?.let { Color(color = it) }
     }
 
     remember(preferences.language) { AppLocale.apply(language = preferences.language) }
@@ -149,11 +146,7 @@ private fun youTubeView(): (@Composable (String, Boolean, Modifier) -> Unit)? {
     if (!Platform.isMac()) return null
 
     return { id, isCovered, modifier ->
-        MacYouTubeView(
-            id = id,
-            isCovered = isCovered,
-            modifier = modifier
-        )
+        MacYouTubeView(id = id, isCovered = isCovered, modifier = modifier)
     }
 }
 
@@ -163,20 +156,13 @@ private fun youTubeView(): (@Composable (String, Boolean, Modifier) -> Unit)? {
  * vault's workspace, and the window's dialogs over them.
  */
 @Composable
-fun NotekeaRoot(
-    host: WindowHost,
-    onClose: () -> Unit
-) {
+fun NotekeaRoot(host: WindowHost, onClose: () -> Unit) {
     CompositionLocalProvider(
         LocalShortcutDispatcher provides host.shortcuts,
         LocalWindowCloseGuard provides host.closeGuard,
         LocalWindowDialogs provides host.dialogs
     ) {
-        WindowCloseShortcuts(
-            platformConventions = host.conventions,
-            onClose = onClose
-        )
-
+        WindowCloseShortcuts(platformConventions = host.conventions, onClose = onClose)
         UiZoom(platformConventions = host.conventions) { WindowContent(host = host) }
     }
 }
@@ -214,10 +200,7 @@ private fun WindowContent(host: WindowHost) {
             dialogs = host.dialogs,
             vaultPath = openVault,
             aiModelSection = { modifier, spotlight ->
-                ModelManagerScreen(
-                    modifier = modifier,
-                    spotlight = spotlight
-                )
+                ModelManagerScreen(modifier = modifier, spotlight = spotlight)
             },
             syncSection = { modifier, spotlight ->
                 SyncSettingsScreen(

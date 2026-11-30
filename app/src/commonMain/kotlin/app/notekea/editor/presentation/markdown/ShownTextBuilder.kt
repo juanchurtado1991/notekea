@@ -15,15 +15,8 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
     private var last: ShownText? = null
 
     /** [revealed] is the part of [note] whose lines show their marks, in the note's offsets; null hides them all. */
-    fun of(
-        note: CharSequence,
-        window: TextRange,
-        revealed: TextRange?
-    ): ShownText {
-        val source = note.substring(
-            startIndex = window.min,
-            endIndex = window.max
-        )
+    fun of(note: CharSequence, window: TextRange, revealed: TextRange?): ShownText {
+        val source = note.substring(startIndex = window.min, endIndex = window.max)
 
         val lines = revealed?.let {
             linesOf(
@@ -47,18 +40,10 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
         if (!isSameText) lastSpans = highlighter.highlight(text = source)
         lastLines = lines
 
-        return build(
-            source = source,
-            window = window,
-            lines = lines
-        ).also { last = it }
+        return build(source = source, window = window, lines = lines).also { last = it }
     }
 
-    private fun build(
-        source: String,
-        window: TextRange,
-        lines: IntRange?
-    ): ShownText {
+    private fun build(source: String, window: TextRange, lines: IntRange?): ShownText {
         val hidden = mutableListOf<IntRange>()
         val bullets = mutableListOf<Int>()
         val styled = mutableListOf<HighlightSpan>()
@@ -74,18 +59,26 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
                 embeds.any { span.start in it }
 
             when {
-                isRevealed -> styled += span
+                isRevealed -> {
+                    styled += span
+                }
 
-                span.kind == HighlightKind.SYNTAX -> hidden += span.start until span.end
+                span.kind == HighlightKind.SYNTAX -> {
+                    hidden += span.start until span.end
+                }
 
-                span.kind == HighlightKind.MARKER -> styled += marker(
-                    source = source,
-                    span = span,
-                    hidden = hidden,
-                    bullets = bullets
-                )
+                span.kind == HighlightKind.MARKER -> {
+                    styled += marker(
+                        source = source,
+                        span = span,
+                        hidden = hidden,
+                        bullets = bullets
+                    )
+                }
 
-                else -> styled += span
+                else -> {
+                    styled += span
+                }
             }
         }
 
@@ -120,10 +113,7 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
         if (source[mark] !in LIST_MARKS) return emptyList()
 
         val box = source
-            .indexOf(
-                char = TASK_BOX_START,
-                startIndex = mark
-            )
+            .indexOf(char = TASK_BOX_START, startIndex = mark)
             .takeIf {
                 it in mark until span.end
             }
@@ -151,31 +141,16 @@ class ShownTextBuilder(private val highlighter: MarkdownHighlighter = MarkdownHi
     }
 
     /** The whole lines of [text] that hold the characters [from] to [to]. */
-    private fun linesOf(
-        text: String,
-        from: Int,
-        to: Int
-    ): IntRange {
-        val first = from.coerceIn(
-            minimumValue = 0,
-            maximumValue = text.length
-        )
+    private fun linesOf(text: String, from: Int, to: Int): IntRange {
+        val first = from.coerceIn(minimumValue = 0, maximumValue = text.length)
 
-        val last = to.coerceIn(
-            minimumValue = first,
-            maximumValue = text.length
-        )
+        val last = to.coerceIn(minimumValue = first, maximumValue = text.length)
 
         val start = text.lineStartAt(index = first)
 
         val end = text
-            .indexOf(
-                char = NEW_LINE_CHAR,
-                startIndex = last
-            )
-            .takeIf {
-                it >= 0
-            }
+            .indexOf(char = NEW_LINE_CHAR, startIndex = last)
+            .takeIf { it >= 0 }
             ?: text.length
 
         return start..end

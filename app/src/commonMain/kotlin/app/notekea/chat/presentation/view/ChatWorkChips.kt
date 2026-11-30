@@ -68,9 +68,7 @@ internal fun ChatWorkChips(
         )
 
         if (selected != null) {
-            val line = selected
-                .lineSequence()
-                .first()
+            val line = selected.lineSequence().first()
 
             val start = if (line.length > SELECTED_CHARS) {
                 line.take(n = SELECTED_CHARS).trimEnd() + ELLIPSIS

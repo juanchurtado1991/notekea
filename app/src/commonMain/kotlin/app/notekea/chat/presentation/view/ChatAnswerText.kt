@@ -51,11 +51,7 @@ internal fun ChatAnswerText(
     }
 
     val shown = remember(text, byNumber, isWriting) {
-        AnswerMarkdown.of(
-            text = text,
-            numbers = byNumber.keys,
-            isWriting = isWriting
-        )
+        AnswerMarkdown.of(text = text, numbers = byNumber.keys, isWriting = isWriting)
     }
 
     val inline = byNumber.map { (number, source) ->
@@ -74,12 +70,7 @@ internal fun ChatAnswerText(
         }
     }.toMap() + (AnswerMarkdown.CARET to caretContent())
 
-    NotekeaMarkdown(
-        content = shown,
-        modifier = modifier,
-        inlineContent = inline,
-        isCompact = true
-    )
+    NotekeaMarkdown(content = shown, modifier = modifier, inlineContent = inline, isCompact = true)
 }
 
 /** The caret of an answer being written: a thin bar in the theme's color, blinking unless motion is reduced. */
@@ -98,10 +89,7 @@ private fun caretContent(): InlineTextContent = InlineTextContent(
         initialValue = 1f,
         targetValue = if (reduceMotion) 1f else 0f,
         animationSpec = infiniteRepeatable(
-            animation = tween(
-                durationMillis = CARET_BLINK_MILLIS,
-                easing = LinearEasing
-            ),
+            animation = tween(durationMillis = CARET_BLINK_MILLIS, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         )
     )

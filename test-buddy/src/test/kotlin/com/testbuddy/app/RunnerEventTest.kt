@@ -18,10 +18,7 @@ class RunnerEventTest {
             RunnerEvent.Started(id = "1.6-03"),
             RunnerEvent.Step(text = "Type “a\tb”"),
             RunnerEvent.Ended(
-                result = CaseResult.Passed(
-                    id = "1.6-03",
-                    duration = 1_200.milliseconds
-                )
+                result = CaseResult.Passed(id = "1.6-03", duration = 1_200.milliseconds)
             ),
             RunnerEvent.Ended(result = CaseResult.Skipped(id = "1.6-04")),
             RunnerEvent.Ended(
@@ -51,26 +48,15 @@ class RunnerEventTest {
 
         assertEquals(
             listOf<RunnerEvent?>(event),
-            event
-                .line()
-                .reader()
-                .readLines()
-                .map { RunnerEvent.parse(line = it) }
+            event.line().reader().readLines().map { RunnerEvent.parse(line = it) }
         )
     }
 
     @Test
     fun `the run in its own process tells each start, step and end, then that it is done`() {
         val suite = sampleSuite {
-            automated(
-                id = "1.1-01",
-                title = "Shows the button"
-            ) { expectText(text = "Save later") }
-
-            automated(
-                id = "1.1-02",
-                title = "Shows a ghost"
-            ) { expectText(text = "Ghost") }
+            automated(id = "1.1-01", title = "Shows the button") { expectText(text = "Save later") }
+            automated(id = "1.1-02", title = "Shows a ghost") { expectText(text = "Ghost") }
         }
 
         val out = ByteArrayOutputStream()
@@ -81,10 +67,7 @@ class RunnerEventTest {
             out = PrintStream(out, true)
         )
 
-        val events = out
-            .toString()
-            .lines()
-            .mapNotNull { RunnerEvent.parse(line = it) }
+        val events = out.toString().lines().mapNotNull { RunnerEvent.parse(line = it) }
 
         assertEquals(RunnerEvent.Started(id = "1.1-01"), events.first())
         assertEquals(RunnerEvent.Step(text = "Expect “Save later”"), events[1])

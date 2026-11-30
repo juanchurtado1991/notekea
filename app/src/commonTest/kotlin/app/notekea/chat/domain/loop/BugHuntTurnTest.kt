@@ -68,11 +68,7 @@ class BugHuntTurnTest {
         frames = FrameSource { _, _, _, _, _, _ -> frames.lastOrNull() }
     )
 
-    private fun frameOf(
-        count: FrameCount,
-        meant: List<String>,
-        shown: List<String>
-    ) = TaskFrame(
+    private fun frameOf(count: FrameCount, meant: List<String>, shown: List<String>) = TaskFrame(
         targets = meant.map { FrameTarget(note = RelativePath(value = it)) },
         count = count,
         candidates = shown.map { RelativePath(value = it) }
@@ -110,12 +106,7 @@ class BugHuntTurnTest {
 
     private fun callPrompts(): List<String> = engine
         .generated
-        .filter {
-            it
-                .first()
-                .text
-                .startsWith(prefix = CALLS)
-        }
+        .filter { it.first().text.startsWith(prefix = CALLS) }
         .map { it.last().text }
 
     private fun callSchemas(): List<String> = engine
@@ -174,11 +165,7 @@ class BugHuntTurnTest {
         runTest {
             val lauras = listOf("People/Laura Castro.md", "People/Laura Méndez.md")
 
-            frames += frameOf(
-                FrameCount.ONE,
-                meant = lauras,
-                shown = lauras
-            )
+            frames += frameOf(FrameCount.ONE, meant = lauras, shown = lauras)
 
             val steps = run(
                 task = "what is the phone of Laura?",
@@ -234,10 +221,7 @@ class BugHuntTurnTest {
                 calls = listOf(append, """{"tool":"answer","text":"$it"}""")
             )
 
-            engine
-                .generated
-                .last()
-                .joinToString(separator = "\n") { message -> message.text }
+            engine.generated.last().joinToString(separator = "\n") { message -> message.text }
         }
 
         assertEquals(

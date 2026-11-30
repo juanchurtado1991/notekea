@@ -20,10 +20,7 @@ private const val STROKE_DP = 2
  * such as counting the notes of a large vault. [label] is what a screen reader announces.
  */
 @Composable
-fun NotekeaProgressIndicator(
-    label: String,
-    modifier: Modifier = Modifier
-) {
+fun NotekeaProgressIndicator(label: String, modifier: Modifier = Modifier) {
     CircularProgressIndicator(
         modifier = modifier
             .size(size = SIZE_DP.dp)

@@ -22,16 +22,10 @@ sealed interface TaskMatch {
         private val MARKS = Regex(pattern = "\\*\\*|__|~~|==|[*`]")
         private val SPACES = Regex(pattern = "\\s+")
 
-        fun of(
-            tasks: List<NoteTask>,
-            wanted: String
-        ): TaskMatch {
+        fun of(tasks: List<NoteTask>, wanted: String): TaskMatch {
             val open = tasks.filterNot { it.isDone }
 
-            val tier = closest(
-                items = open,
-                wanted = wanted
-            ) { it.text }
+            val tier = closest(items = open, wanted = wanted) { it.text }
 
             val texts = tier
                 .map { it.text.trim() }
@@ -48,11 +42,7 @@ sealed interface TaskMatch {
          * The [items] whose text ([textOf]) [wanted] means: those of its words, else those that hold them, else the
          * longest they hold; none when it has no words. Shared with [LineMatch].
          */
-        fun <T> closest(
-            items: List<T>,
-            wanted: String,
-            textOf: (T) -> String
-        ): List<T> {
+        fun <T> closest(items: List<T>, wanted: String, textOf: (T) -> String): List<T> {
             val words = plain(text = wanted)
             if (words.isEmpty()) return emptyList()
 
@@ -62,9 +52,7 @@ sealed interface TaskMatch {
                 }
                 .filter { (_, text) -> text.isNotEmpty() }
 
-            val same = plains.filter { (_, text) ->
-                text == words
-            }
+            val same = plains.filter { (_, text) -> text == words }
 
             val holding = plains.filter { (_, text) ->
                 words in text
@@ -79,39 +67,19 @@ sealed interface TaskMatch {
             return same
                 .ifEmpty { holding }
                 .ifEmpty {
-                    held.filter { (_, text) ->
-                        text.length == longest
-                    }
+                    held.filter { (_, text) -> text.length == longest }
                 }
                 .map { (item, _) -> item }
         }
 
         /** [text] as its words alone: no Markdown marks, no link targets, no task dates, lower case. */
         fun plain(text: String): String = text
-            .replace(
-                regex = DATE,
-                replacement = ""
-            )
-            .replace(
-                regex = BLOCK_ID,
-                replacement = ""
-            )
-            .replace(
-                regex = WIKI,
-                replacement = "\$1"
-            )
-            .replace(
-                regex = LINK,
-                replacement = "\$1"
-            )
-            .replace(
-                regex = MARKS,
-                replacement = ""
-            )
-            .replace(
-                regex = SPACES,
-                replacement = " "
-            )
+            .replace(regex = DATE, replacement = "")
+            .replace(regex = BLOCK_ID, replacement = "")
+            .replace(regex = WIKI, replacement = "\$1")
+            .replace(regex = LINK, replacement = "\$1")
+            .replace(regex = MARKS, replacement = "")
+            .replace(regex = SPACES, replacement = " ")
             .trim()
             .lowercase()
     }

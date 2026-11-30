@@ -8,14 +8,8 @@ import app.notekea.core.notes.domain.YouTubeLinks
  */
 object PageVideos {
     private const val MAX_VIDEOS = 10
-    private val IFRAME = Regex(
-        pattern = "<iframe\\b[^>]*>",
-        option = RegexOption.IGNORE_CASE
-    )
-    private val LITE = Regex(
-        pattern = "<lite-youtube\\b[^>]*>",
-        option = RegexOption.IGNORE_CASE
-    )
+    private val IFRAME = Regex(pattern = "<iframe\\b[^>]*>", option = RegexOption.IGNORE_CASE)
+    private val LITE = Regex(pattern = "<lite-youtube\\b[^>]*>", option = RegexOption.IGNORE_CASE)
 
     private fun attribute(name: String) = Regex(
         pattern = "\\b$name\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')",
@@ -29,34 +23,22 @@ object PageVideos {
 
     fun of(html: String): List<PageVideo> {
         val players = IFRAME.findAll(input = html).mapNotNull { tag ->
-            val source = valueOf(
-                tag = tag.value,
-                attribute = SOURCE
-            ) ?: return@mapNotNull null
+            val source = valueOf(tag = tag.value, attribute = SOURCE) ?: return@mapNotNull null
 
             val id = YouTubeLinks.idOf(url = addressOf(source = source)) ?: return@mapNotNull null
 
             PageVideo(
                 id = id,
-                title = valueOf(
-                    tag = tag.value,
-                    attribute = TITLE
-                )
+                title = valueOf(tag = tag.value, attribute = TITLE)
             )
         }
 
         val lite = LITE.findAll(input = html).mapNotNull { tag ->
-            val id = valueOf(
-                tag = tag.value,
-                attribute = VIDEO_ID
-            ) ?: return@mapNotNull null
+            val id = valueOf(tag = tag.value, attribute = VIDEO_ID) ?: return@mapNotNull null
 
             PageVideo(
                 id = id,
-                title = valueOf(
-                    tag = tag.value,
-                    attribute = PLAY_LABEL
-                )
+                title = valueOf(tag = tag.value, attribute = PLAY_LABEL)
             )
         }
 
@@ -70,10 +52,7 @@ object PageVideos {
     private fun addressOf(source: String): String =
         if (source.startsWith(prefix = "//")) "https:$source" else source
 
-    private fun valueOf(
-        tag: String,
-        attribute: Regex
-    ): String? = attribute
+    private fun valueOf(tag: String, attribute: Regex): String? = attribute
         .find(input = tag)
         ?.groupValues
         ?.drop(n = 1)

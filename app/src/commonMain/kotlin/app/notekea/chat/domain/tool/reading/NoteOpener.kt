@@ -12,15 +12,10 @@ internal class NoteOpener(noteTextCache: NoteTextCache) {
     private val attachedTexts = AttachedTexts(noteTextCache = noteTextCache)
 
     /** The note [name] names, noted as read; null when the vault has none or the name is a folder or a view. */
-    suspend fun open(
-        name: String,
-        context: ToolContext
-    ): OpenedNote? {
+    suspend fun open(name: String, context: ToolContext): OpenedNote? {
         val path = context.noteNamed(name = name) ?: return null
 
-        val note = context.notes.firstOrNull {
-            it.file.path == path
-        } ?: return null
+        val note = context.notes.firstOrNull { it.file.path == path } ?: return null
 
         val read = attachedTexts.of(
             vaultPath = context.vaultPath,
@@ -32,10 +27,6 @@ internal class NoteOpener(noteTextCache: NoteTextCache) {
         val reads = context.reads
         if (read.text.isBlank()) reads.addEmpty(name = shown) else reads.add(note = path)
 
-        return OpenedNote(
-            path = path,
-            shown = shown,
-            read = read
-        )
+        return OpenedNote(path = path, shown = shown, read = read)
     }
 }

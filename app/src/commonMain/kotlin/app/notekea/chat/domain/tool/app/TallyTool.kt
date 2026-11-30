@@ -26,15 +26,8 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
 
     override val arguments = listOf(
         ToolArgument(name = HOW),
-        ToolArgument(
-            name = ITEMS,
-            isList = true
-        ),
-        ToolArgument(
-            name = LEFT_OUT,
-            isRequired = false,
-            isList = true
-        )
+        ToolArgument(name = ITEMS, isList = true),
+        ToolArgument(name = LEFT_OUT, isRequired = false, isList = true)
     )
 
     override val effect = ToolEffect.READS
@@ -46,16 +39,10 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
 
     // Two sums of three lines are two calls: a tally refused, then made again with its figures put right, was told
     // "its result is above" and never worked out.
-    override fun sameAs(
-        call: ToolCall,
-        context: ToolContext
-    ): String =
+    override fun sameAs(call: ToolCall, context: ToolContext): String =
         "${call.text(name = HOW)} of ${call.list(name = ITEMS).joinToString(separator = SEPARATOR)}"
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val how = Tally.entries.firstOrNull {
             it.written == call.text(name = HOW).lowercase()
         }
@@ -68,17 +55,9 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
 
         val used = mutableSetOf<Int>()
 
-        val checked = items.map {
-            checkedOf(
-                item = it,
-                lines = lines,
-                used = used
-            )
-        }
+        val checked = items.map { checkedOf(item = it, lines = lines, used = used) }
 
-        val refused = checked.filter {
-            it.value == null
-        }
+        val refused = checked.filter { it.value == null }
 
         if (refused.isNotEmpty()) {
             return ToolResult(
@@ -90,19 +69,15 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         val values = checked.mapNotNull { it.value }
         val result = how.of(values = values)
 
-        val counted = checked
-            .joinToString(separator = "\n") {
-                "- ${Arithmetic.written(value = it.value ?: 0.0)}: ${it.line}"
-            }
+        val counted = checked.joinToString(separator = "\n") {
+            "- ${Arithmetic.written(value = it.value ?: 0.0)}: ${it.line}"
+        }
 
         val left = call
             .list(name = LEFT_OUT)
             .filter { it.isNotBlank() }
             .takeIf { it.isNotEmpty() }
-            ?.joinToString(
-                separator = "\n",
-                prefix = "\nLeft out:\n"
-            ) { "- $it" }
+            ?.joinToString(separator = "\n", prefix = "\nLeft out:\n") { "- $it" }
             .orEmpty()
 
         return ToolResult(
@@ -113,22 +88,14 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
 
     // The lines of every note the turn read; with none read yet, of every note, as a figure may come from a search.
     private suspend fun linesOf(context: ToolContext): List<String> {
-        val read = context
-            .reads
-            .read
-            .toSet()
+        val read = context.reads.read.toSet()
 
-        val notes = context
-            .notes
-            .filter {
-                it.file.path.isMarkdown && (read.isEmpty() || it.file.path in read)
-            }
+        val notes = context.notes.filter {
+            it.file.path.isMarkdown && (read.isEmpty() || it.file.path in read)
+        }
 
         return noteTextCache
-            .textsOf(
-                vaultPath = context.vaultPath,
-                notes = notes
-            )
+            .textsOf(vaultPath = context.vaultPath, notes = notes)
             .values
             .flatMap { it.body.lines() }
             .map { it.trim() }
@@ -144,24 +111,13 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
     // The item's figure, on the line of the notes that writes it and shares the most words with the item's line; a
     // line already counted only when no other is as close. The first line sharing "2026" was the Counted lines once,
     // the paid sessions shown for the unpaid ones, and the 4B summed again (the loop's dev run, 2026-11-19).
-    private fun checkedOf(
-        item: String,
-        lines: List<String>,
-        used: MutableSet<Int>
-    ): Checked {
+    private fun checkedOf(item: String, lines: List<String>, used: MutableSet<Int>): Checked {
         val figure = item.substringBefore(delimiter = SEPARATOR)
 
-        val said = item.substringAfter(
-            delimiter = SEPARATOR,
-            missingDelimiterValue = ""
-        )
+        val said = item.substringAfter(delimiter = SEPARATOR, missingDelimiterValue = "")
 
         val value = FigureValues.firstIn(text = figure) ?: FigureValues.firstIn(text = item)
-            ?: return Checked(
-                value = null,
-                line = item,
-                problem = "\"$item\" holds no figure."
-            )
+            ?: return Checked(value = null, line = item, problem = "\"$item\" holds no figure.")
 
         val words = FrameWords.of(text = said)
 
@@ -209,16 +165,10 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         line: String,
         value: Double
     ): Boolean = FigureValues.allIn(text = line).any {
-        FigureValues.isSame(
-            one = it,
-            other = value
-        )
+        FigureValues.isSame(one = it, other = value)
     }
 
-    private fun sharedOf(
-        words: Set<String>,
-        line: String
-    ): Int {
+    private fun sharedOf(words: Set<String>, line: String): Int {
         val lineWords = FrameWords.of(text = line)
 
         return words.count { word ->
@@ -236,23 +186,35 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         DIFFERENCE("difference");
 
         fun of(values: List<Double>): Double = when (this) {
-            SUM -> values.sum()
+            SUM -> {
+                values.sum()
+            }
 
-            AVERAGE -> values.average()
+            AVERAGE -> {
+                values.average()
+            }
 
-            COUNT -> values.size.toDouble()
+            COUNT -> {
+                values.size.toDouble()
+            }
 
-            PRODUCT ->
-                values
-                    .fold(initial = 1.0) { product, value ->
-                        product * value
-                    }
+            PRODUCT -> {
+                values.fold(initial = 1.0) { product, value ->
+                    product * value
+                }
+            }
 
-            MIN -> values.min()
+            MIN -> {
+                values.min()
+            }
 
-            MAX -> values.max()
+            MAX -> {
+                values.max()
+            }
 
-            DIFFERENCE -> values.first() - values.drop(n = 1).sum()
+            DIFFERENCE -> {
+                values.first() - values.drop(n = 1).sum()
+            }
         }
     }
 

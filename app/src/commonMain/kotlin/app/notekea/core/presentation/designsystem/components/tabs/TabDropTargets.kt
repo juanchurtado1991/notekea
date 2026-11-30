@@ -17,9 +17,7 @@ internal class TabDropTargets {
     var drag by mutableStateOf<TabDrag?>(value = null)
 
     /** The drag that still moves the tabs of [keys]: none once they took the new order it asked for. */
-    fun dragOf(keys: List<Any>): TabDrag? = drag?.takeIf {
-        it.keys == keys
-    }
+    fun dragOf(keys: List<Any>): TabDrag? = drag?.takeIf { it.keys == keys }
 
     /** The place among the [TabDrag.keys] the dragged tab takes if let go now (its own when off the row) or took. */
     fun slotOf(drag: TabDrag): Int {
@@ -34,16 +32,11 @@ internal class TabDropTargets {
                 it != drag.index && it < drag.keys.size
             }
             .values
-            .count {
-                it.center.x < drag.pointer.x
-            }
+            .count { it.center.x < drag.pointer.x }
     }
 
     /** How far sideways the tab at [index] moves to open the dragged tab's place: by the dragged tab's width. */
-    fun shiftOf(
-        index: Int,
-        drag: TabDrag
-    ): Float {
+    fun shiftOf(index: Int, drag: TabDrag): Float {
         val slot = slotOf(drag = drag)
         val width = places[drag.index]?.width ?: 0f
 
@@ -60,21 +53,13 @@ internal class TabDropTargets {
      */
     fun offsetOf(drag: TabDrag): Offset = when {
         drag.landing != null || !row.contains(offset = drag.pointer) -> drag.travel
-
-        else -> Offset(
-            x = drag.travel.x,
-            y = 0f
-        )
+        else -> Offset(x = drag.travel.x, y = 0f)
     }
 
     /** How far sideways the dragged tab goes to sit in [slot], from where it was laid out. */
-    fun glideTo(
-        slot: Int,
-        drag: TabDrag
-    ): Float {
+    fun glideTo(slot: Int, drag: TabDrag): Float {
         val from = places[drag.index] ?: return 0f
         val to = places[slot] ?: return 0f
-
         return if (slot > drag.index) to.right - from.right else to.left - from.left
     }
 }

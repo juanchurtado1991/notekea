@@ -27,19 +27,12 @@ class LinksTool(
     override val arguments = listOf(ToolArgument(name = NOTE))
     override val effect = ToolEffect.READS
 
-    override fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String {
+    override fun targetOf(call: ToolCall, context: ToolContext): String {
         val named = call.text(name = NOTE)
-
         return context.pathOf(name = named) ?: named
     }
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val name = call.text(name = NOTE)
 
         val path = context.noteNamed(name = name)
@@ -49,25 +42,15 @@ class LinksTool(
         val resolver = LinkResolver(notePaths = notes.map { it.file.path })
 
         val linked = noteTextCache
-            .textsOf(
-                vaultPath = context.vaultPath,
-                notes = notes
-            )
+            .textsOf(vaultPath = context.vaultPath, notes = notes)
             .mapValues { (source, text) ->
                 linkFinder
                     .find(markdown = text.body)
-                    .mapNotNull {
-                        resolver.closest(
-                            link = it,
-                            source = source
-                        )
-                    }
+                    .mapNotNull { resolver.closest(link = it, source = source) }
                     .distinct()
             }
 
-        val to = linked[path].orEmpty().filter {
-            it != path
-        }
+        val to = linked[path].orEmpty().filter { it != path }
 
         val from = linked
             .filter { (source, targets) ->

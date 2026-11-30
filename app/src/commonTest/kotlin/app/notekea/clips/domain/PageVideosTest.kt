@@ -16,14 +16,8 @@ class PageVideosTest {
 
         assertEquals(
             expected = listOf(
-                PageVideo(
-                    id = ID,
-                    title = "How to make arepas"
-                ),
-                PageVideo(
-                    id = OTHER,
-                    title = "Masa al punto"
-                )
+                PageVideo(id = ID, title = "How to make arepas"),
+                PageVideo(id = OTHER, title = "Masa al punto")
             ),
             actual = PageVideos.of(html = html)
         )
@@ -35,26 +29,14 @@ class PageVideosTest {
             url = "https://example.com/arepas",
             title = "Arepas",
             notes = "",
-            article = Article(
-                title = "Arepas",
-                paragraphs = listOf("Mix the flour.")
-            ),
+            article = Article(title = "Arepas", paragraphs = listOf("Mix the flour.")),
             videos = listOf(
-                PageVideo(
-                    id = ID,
-                    title = "How [to] make arepas"
-                ),
-                PageVideo(
-                    id = OTHER,
-                    title = null
-                )
+                PageVideo(id = ID, title = "How [to] make arepas"),
+                PageVideo(id = OTHER, title = null)
             )
         )
 
-        val text = WebClipNote.textOf(
-            clip = clip,
-            today = "2026-11-11"
-        )
+        val text = WebClipNote.textOf(clip = clip, today = "2026-11-11")
 
         assertEquals(
             expected = "## Videos\n\n![How  to  make arepas](https://www.youtube.com/watch?v=$ID)\n\n" +

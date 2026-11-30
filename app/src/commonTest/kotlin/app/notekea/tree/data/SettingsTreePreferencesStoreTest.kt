@@ -27,10 +27,7 @@ class SettingsTreePreferencesStoreTest {
             sort = TreeSort.MODIFIED
         )
 
-        store.write(
-            vaultPath = NOTES,
-            preferences = notes
-        )
+        store.write(vaultPath = NOTES, preferences = notes)
 
         store.write(
             vaultPath = WORK,
@@ -43,10 +40,7 @@ class SettingsTreePreferencesStoreTest {
         assertEquals(
             expected = listOf(
                 notes,
-                TreePreferences(
-                    expandedFolders = setOf(path("Clients")),
-                    sort = TreeSort.MODIFIED
-                )
+                TreePreferences(expandedFolders = setOf(path("Clients")), sort = TreeSort.MODIFIED)
             ),
             actual = listOf(store.read(vaultPath = NOTES), store.read(vaultPath = WORK))
         )
@@ -74,15 +68,9 @@ class SettingsTreePreferencesStoreTest {
             )
         )
 
-        store.write(
-            vaultPath = NOTES,
-            preferences = TreePreferences.DEFAULT
-        )
+        store.write(vaultPath = NOTES, preferences = TreePreferences.DEFAULT)
 
-        settings.putString(
-            key = "tree.sort",
-            value = "SIZE"
-        )
+        settings.putString(key = "tree.sort", value = "SIZE")
 
         assertEquals(
             expected = setOf("tree.sort", "tree.sidebar.width", "tree.sidebar.collapsed"),
@@ -99,10 +87,7 @@ class SettingsTreePreferencesStoreTest {
     fun `the vault key is a stable FNV-1a hash of its path`() = runTest(context = testDispatcher) {
         store.write(
             vaultPath = "a",
-            preferences = TreePreferences(
-                expandedFolders = setOf(path("x")),
-                sort = TreeSort.NAME
-            )
+            preferences = TreePreferences(expandedFolders = setOf(path("x")), sort = TreeSort.NAME)
         )
 
         assertEquals(
@@ -131,10 +116,7 @@ class SettingsTreePreferencesStoreTest {
 
             val kept = store.read(vaultPath = WORK)
 
-            settings.putInt(
-                key = "tree.sidebar.width",
-                value = 5_000
-            )
+            settings.putInt(key = "tree.sidebar.width", value = 5_000)
 
             assertEquals(
                 expected = listOf(320 to true, TreePreferences.MAX_SIDEBAR_WIDTH_DP to true),

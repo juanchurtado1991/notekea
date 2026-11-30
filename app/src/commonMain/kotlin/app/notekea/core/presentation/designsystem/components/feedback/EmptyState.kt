@@ -57,12 +57,7 @@ private fun EmptyStatePreview() {
         EmptyState(
             title = PREVIEW_TITLE,
             message = PREVIEW_MESSAGE,
-            action = {
-                NotekeaButton(
-                    text = PREVIEW_ACTION,
-                    onClick = {}
-                )
-            }
+            action = { NotekeaButton(text = PREVIEW_ACTION, onClick = {}) }
         )
     }
 }
@@ -70,10 +65,5 @@ private fun EmptyStatePreview() {
 @Preview
 @Composable
 private fun EmptyStateWithoutActionPreview() {
-    NotekeaPreviewThemes {
-        EmptyState(
-            title = PREVIEW_TITLE,
-            message = PREVIEW_MESSAGE
-        )
-    }
+    NotekeaPreviewThemes { EmptyState(title = PREVIEW_TITLE, message = PREVIEW_MESSAGE) }
 }

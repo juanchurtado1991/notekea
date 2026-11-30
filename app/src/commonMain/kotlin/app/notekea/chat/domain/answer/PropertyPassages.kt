@@ -41,10 +41,7 @@ internal object PropertyPassages {
 
         // A vault named in English asked in Spanish: "cuántos libros terminé" names Books and finished.
         val asked = words + words.mapNotNull { word ->
-            ENGLISH
-                .entries
-                .firstOrNull { word.startsWith(prefix = it.key) }
-                ?.value
+            ENGLISH.entries.firstOrNull { word.startsWith(prefix = it.key) }?.value
         }
 
         if (asked.isEmpty()) return emptyList()
@@ -58,10 +55,7 @@ internal object PropertyPassages {
                 if (properties.isEmpty()) return@mapNotNull null
 
                 val named = wordsOf(
-                    text = note
-                        .file
-                        .path
-                        .bare() + " " + properties.joinToString(" ")
+                    text = note.file.path.bare() + " " + properties.joinToString(" ")
                 )
 
                 val score = asked.count { word ->
@@ -70,9 +64,7 @@ internal object PropertyPassages {
                     }
                 }
 
-                (note to properties).takeIf {
-                    score > 0
-                }?.let {
+                (note to properties).takeIf { score > 0 }?.let {
                     it to score
                 }
             }
@@ -101,7 +93,5 @@ internal object PropertyPassages {
     private fun wordsOf(text: String): List<String> = TextFolder
         .fold(text = text)
         .split(NOT_A_LETTER)
-        .filter {
-            it.length >= MIN_WORD
-        }
+        .filter { it.length >= MIN_WORD }
 }

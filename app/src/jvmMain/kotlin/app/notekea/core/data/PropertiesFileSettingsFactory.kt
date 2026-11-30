@@ -29,12 +29,7 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
 
         return PropertiesSettings(
             delegate = loaded,
-            onModify = {
-                save(
-                    properties = it,
-                    file = file
-                )
-            }
+            onModify = { save(properties = it, file = file) }
         )
     }
 
@@ -53,10 +48,7 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
         return properties
     }
 
-    private fun moveIntoPlace(
-        source: Path,
-        target: Path
-    ) {
+    private fun moveIntoPlace(source: Path, target: Path) {
         try {
             Files.move(
                 source,
@@ -69,10 +61,7 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
         }
     }
 
-    private fun save(
-        properties: Properties,
-        file: Path
-    ) = synchronized(lock = SAVING) {
+    private fun save(properties: Properties, file: Path) = synchronized(lock = SAVING) {
         Files.createDirectories(file.parent)
         val temporaryFile = Files.createTempFile(file.parent, SETTINGS_FILE_NAME, TEMPORARY_SUFFIX)
 
@@ -97,11 +86,7 @@ class PropertiesFileSettingsFactory(private val appDataDirectory: String) {
 
         try {
             Files.newOutputStream(temporaryFile).use { merged.store(it, null) }
-
-            moveIntoPlace(
-                source = temporaryFile,
-                target = file
-            )
+            moveIntoPlace(source = temporaryFile, target = file)
 
             // Only once it is on disk: taken as written before, a save that failed was never tried again, and the
             // setting went back at the next start (the code review of 2026-11-22).

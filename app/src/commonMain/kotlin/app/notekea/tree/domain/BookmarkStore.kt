@@ -8,8 +8,5 @@ interface BookmarkStore {
     /** The vault's bookmarks, none when it has none saved. */
     suspend fun read(vaultPath: String): Bookmarks
 
-    suspend fun write(
-        vaultPath: String,
-        bookmarks: Bookmarks
-    )
+    suspend fun write(vaultPath: String, bookmarks: Bookmarks)
 }

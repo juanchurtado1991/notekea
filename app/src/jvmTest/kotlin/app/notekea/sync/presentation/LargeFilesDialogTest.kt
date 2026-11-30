@@ -29,10 +29,7 @@ class LargeFilesDialogTest {
         }
 
         val named = listOf("Videos/Film.mp4", "Backup.zip", "over 100 MB").sumOf {
-            onAllNodesWithText(
-                text = it,
-                substring = true
-            ).fetchSemanticsNodes().size
+            onAllNodesWithText(text = it, substring = true).fetchSemanticsNodes().size
         }
 
         onNodeWithText(text = "OK").performClick()

@@ -36,10 +36,7 @@ class EmbeddedNoteTextTest {
                 "### Resting\n\nTen minutes."
             ),
             actual = listOf("Arepas", "Arepas#dough", "Arepas#Resting").map {
-                embeddedNoteText.of(
-                    text = note,
-                    target = it
-                )
+                embeddedNoteText.of(text = note, target = it)
             }
         )
     }
@@ -49,10 +46,7 @@ class EmbeddedNoteTextTest {
         assertEquals(
             expected = listOf(null, null, null),
             actual = listOf("Arepas#Sauce", "Arepas#^abc123", "Arepas#^").map {
-                embeddedNoteText.of(
-                    text = note,
-                    target = it
-                )
+                embeddedNoteText.of(text = note, target = it)
             }
         )
     }
@@ -69,10 +63,7 @@ class EmbeddedNoteTextTest {
                 "| A | B |\n|---|---|\n| 1 | 2 |"
             ),
             actual = listOf("Note#^para", "Note#^item", "Note#^table").map {
-                embeddedNoteText.of(
-                    text = text,
-                    target = it
-                )
+                embeddedNoteText.of(text = text, target = it)
             }
         )
     }
@@ -90,10 +81,7 @@ class EmbeddedNoteTextTest {
                 null
             ),
             actual = listOf("Note#^table", "Note#^quote", "Note#^far").map {
-                embeddedNoteText.of(
-                    text = text,
-                    target = it
-                )
+                embeddedNoteText.of(text = text, target = it)
             }
         )
     }
@@ -105,10 +93,7 @@ class EmbeddedNoteTextTest {
 
         assertEquals(
             expected = "# Setup\n\n```bash\n# comment\nrun\n```\n\nAfter.",
-            actual = embeddedNoteText.of(
-                text = text,
-                target = "Note#Setup"
-            )
+            actual = embeddedNoteText.of(text = text, target = "Note#Setup")
         )
     }
 
@@ -121,12 +106,7 @@ class EmbeddedNoteTextTest {
                 "---\nfoo\n---bar\nBody",
                 "\uFEFF---\ntags: a\n---\nBody",
                 "\uFEFFBody"
-            ).map {
-                embeddedNoteText.of(
-                    text = it,
-                    target = "Note"
-                )
-            }
+            ).map { embeddedNoteText.of(text = it, target = "Note") }
         )
     }
 
@@ -149,10 +129,7 @@ class EmbeddedNoteTextTest {
         assertEquals(
             expected = listOf("### Child\nRight.", "## Child\nWrong.", null, null),
             actual = listOf("Parent#Child", "Child", "Parent#Grandchild", "Parent#Other#Nope").map {
-                embeddedNoteText.of(
-                    text = text,
-                    target = "Note#$it"
-                )
+                embeddedNoteText.of(text = text, target = "Note#$it")
             }
         )
     }
@@ -170,10 +147,7 @@ class EmbeddedNoteTextTest {
                 null
             ),
             actual = listOf("Foo Bar", "foo:   bar", "a b c", "Well-known", "Well known").map {
-                embeddedNoteText.of(
-                    text = text,
-                    target = "Note#$it"
-                )
+                embeddedNoteText.of(text = text, target = "Note#$it")
             }
         )
     }

@@ -34,12 +34,8 @@ fun SuiteBuilder.queryCases() {
 }
 
 private fun SuiteBuilder.queryTab() {
-    automated(
-        id = "2.10-01",
-        title = "The Query tab lists the vault's notes"
-    ) {
+    automated(id = "2.10-01", title = "The Query tab lists the vault's notes") {
         openSample()
-
         clickIcon(label = "Query")
         expectText(text = "Add filter")
         expectText(text = "40 of 40 notes")
@@ -52,16 +48,9 @@ private fun SuiteBuilder.booksByRating() {
         title = "Books by rating list the right notes, in order, and the query stays"
     ) {
         openSample()
-
         clickIcon(label = QUERY)
         addFolderRule(folder = "Books")
-
-        addRule(
-            property = "rating",
-            condition = "more than",
-            value = "4"
-        )
-
+        addRule(property = "rating", condition = "more than", value = "4")
         expectText(text = "Deep Work")
         expectText(text = "Dune")
         expectNoText(text = "Sapiens")
@@ -101,11 +90,7 @@ private fun SuiteBuilder.projectsAndMeetings() {
         clickIcon(label = "Remove filter")
         addFolderRule(folder = "Meetings")
 
-        addRule(
-            property = "date",
-            condition = "after",
-            value = "2026-10-22"
-        )
+        addRule(property = "date", condition = "after", value = "2026-10-22")
 
         sortBy(property = "date")
 
@@ -115,11 +100,7 @@ private fun SuiteBuilder.projectsAndMeetings() {
 
         expectNoText(text = "Vendor call")
 
-        addRule(
-            property = "rating",
-            condition = "more than",
-            value = "high"
-        )
+        addRule(property = "rating", condition = "more than", value = "high")
 
         expectText(text = "Retro October")
         expectNoText(text = "No notes match these filters")
@@ -127,10 +108,7 @@ private fun SuiteBuilder.projectsAndMeetings() {
 }
 
 private fun SuiteBuilder.cellsEditNotes() {
-    manual(
-        id = "2.10-04",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "2.10-04", reason = ManualReason.EYES) {
         prepare(SAMPLE)
         title(text = "Una celda edita su nota, y una edición en la nota llega a la tabla")
 
@@ -157,24 +135,14 @@ private fun SuiteBuilder.savedInANote() {
         title = "A query saved in a note is a table in the note and YAML in its file"
     ) {
         openSample()
-
-        openNote(
-            name = "Reading list",
-            shownText = "Deep Work"
-        )
-
+        openNote(name = "Reading list", shownText = "Deep Work")
         clickIcon(label = QUERY)
         addFolderRule(folder = "Books")
         click(text = "Save in Reading list")
         expectText(text = "Saved in Reading list.")
         click(text = "Save in Reading list")
         expectText(text = "Reading list already holds this query.")
-
-        expectFile(
-            path = "$SAMPLE/Books/Reading list.md",
-            containing = "    value: Books\n```"
-        )
-
+        expectFile(path = "$SAMPLE/Books/Reading list.md", containing = "    value: Books\n```")
         click(text = "Reading list")
         cursorToNoteStart()
         expectText(text = "Folder is Books")
@@ -187,17 +155,8 @@ private fun SuiteBuilder.queryStates() {
         title = "A broken block, an unknown property and no match each say so"
     ) {
         openSample()
-
-        openNote(
-            name = "Reading list",
-            shownText = "Deep Work"
-        )
-
-        typeAtEnd(
-            part = "Deep Work",
-            text = STATE_BLOCKS
-        )
-
+        openNote(name = "Reading list", shownText = "Deep Work")
+        typeAtEnd(part = "Deep Work", text = STATE_BLOCKS)
         cursorToNoteStart()
         expectText(text = "This query can't be read")
         expectText(text = "Line 1: a query holds only filters, sort and columns.")
@@ -209,10 +168,7 @@ private fun SuiteBuilder.queryStates() {
 }
 
 private fun SuiteBuilder.queryInObsidian() {
-    manual(
-        id = "2.10-07",
-        reason = ManualReason.SYSTEM
-    ) {
+    manual(id = "2.10-07", reason = ManualReason.SYSTEM) {
         prepare(SAMPLE)
         title(text = "Una nota con un bloque de consulta se abre sin cambios en Obsidian")
 
@@ -243,11 +199,7 @@ private fun CaseScope.addFolderRule(folder: String) {
 }
 
 /** Adds the rule [property] [condition] [value] after the last one, typing the value. */
-private fun CaseScope.addRule(
-    property: String,
-    condition: String,
-    value: String
-) {
+private fun CaseScope.addRule(property: String, condition: String, value: String) {
     clickIcon(label = "Add filter")
     clickLast(text = "Folder")
     clickLast(text = property)

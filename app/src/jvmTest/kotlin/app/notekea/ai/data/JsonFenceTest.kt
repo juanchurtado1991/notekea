@@ -56,7 +56,6 @@ class JsonFenceTest {
 
     private fun read(pieces: List<String>): String {
         val fence = JsonFence()
-
         return pieces.joinToString(separator = "") { fence.taken(piece = it) } + fence.ended()
     }
 

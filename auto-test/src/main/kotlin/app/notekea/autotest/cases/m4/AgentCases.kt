@@ -43,20 +43,16 @@ private fun SuiteBuilder.agentWorks() {
         ask(question = TASK)
 
         // Its steps vary (a search, notes listed, the recipe read): one of them is listed before the card.
-        ui
-            .waitUntil(timeoutMillis = STEP_MILLIS) {
-                STEPS.any { step ->
-                    ui
-                        .onAllNodes(
-                            matcher = hasText(
-                                text = step,
-                                substring = true
-                            )
-                        )
-                        .fetchSemanticsNodes()
-                        .isNotEmpty()
-                }
+        ui.waitUntil(timeoutMillis = STEP_MILLIS) {
+            STEPS.any { step ->
+                ui
+                    .onAllNodes(
+                        matcher = hasText(text = step, substring = true)
+                    )
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
             }
+        }
 
         expectText(text = "Do it")
 
@@ -67,10 +63,7 @@ private fun SuiteBuilder.agentWorks() {
 
         click(text = "Do it")
 
-        expectFile(
-            path = AREPAS,
-            containing = "latin"
-        )
+        expectFile(path = AREPAS, containing = "latin")
     }
 }
 
@@ -85,22 +78,14 @@ private fun SuiteBuilder.overviewInAgentMode() {
         openChat(withArepas = false)
         chooseMode(mode = "Agent")
         ask(question = NOTES_ABOUT)
-
-        val reply = replyTo(
-            chat = copiedChat(),
-            question = NOTES_ABOUT
-        )
-
+        val reply = replyTo(chat = copiedChat(), question = NOTES_ABOUT)
         expectInChat(reply, "Answered with: fast")
         expectInChat(reply, "Recipes", "Recetas", "recetas")
     }
 }
 
 private fun SuiteBuilder.notOnSmall() {
-    manual(
-        id = "4.7-02",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "4.7-02", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
 
         title(
@@ -124,10 +109,7 @@ private fun SuiteBuilder.notOnSmall() {
 }
 
 private fun SuiteBuilder.autoPicks() {
-    manual(
-        id = "4.7-04",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "4.7-04", reason = ManualReason.COSTLY) {
         prepare(SAMPLE)
 
         title(

@@ -10,9 +10,7 @@ class AgentWideCasesTest {
 
     private val vault = File("../smoke-data/vaults/${AgentWideCases.VAULT}")
         .walkTopDown()
-        .filter {
-            it.extension == "md"
-        }
+        .filter { it.extension == "md" }
         .joinToString(separator = "\n") { "${it.path}\n${it.readText()}" }
 
     // GUIDELINES §8: every expected value of an evaluation is checked against the data it runs on.
@@ -40,9 +38,7 @@ class AgentWideCasesTest {
 
         assertEquals(
             expected = AgentWideCase.Kind.entries.toSet(),
-            actual = everyCase
-                .map { it.kind }
-                .toSet()
+            actual = everyCase.map { it.kind }.toSet()
         )
     }
 }

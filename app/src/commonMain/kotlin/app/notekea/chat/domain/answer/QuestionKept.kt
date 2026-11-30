@@ -24,10 +24,7 @@ internal object QuestionKept {
         option = RegexOption.IGNORE_CASE
     )
 
-    fun shaped(
-        steps: List<PlannedStep>,
-        request: String
-    ): List<PlannedStep> {
+    fun shaped(steps: List<PlannedStep>, request: String): List<PlannedStep> {
         // A plan may answer beside the action ("open_note, answer"): the answer does not keep the action.
         val kinds = steps.map { it.kind }.toSet() - ActionKind.ANSWER
 

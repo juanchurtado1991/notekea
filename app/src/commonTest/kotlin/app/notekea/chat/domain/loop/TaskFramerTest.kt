@@ -14,10 +14,7 @@ import kotlin.test.assertEquals
 class TaskFramerTest {
     private val engine = FakeLlmEngine()
 
-    private val framer = TaskFramer(
-        llmEngine = engine,
-        modelJson = GhostModelJson()
-    )
+    private val framer = TaskFramer(llmEngine = engine, modelJson = GhostModelJson())
 
     private val home = candidate(path = "Home/Budget.md")
     private val work = candidate(path = "Work/Budget.md")
@@ -28,14 +25,8 @@ class TaskFramerTest {
     )
 
     // Two budgets whose notes each write a word of the task the other does not: only the model can tell.
-    private val kitchen = candidate(
-        path = "Home/Budget.md",
-        words = setOf("kitchen")
-    )
-    private val servers = candidate(
-        path = "Work/Budget.md",
-        words = setOf("servers")
-    )
+    private val kitchen = candidate(path = "Home/Budget.md", words = setOf("kitchen"))
+    private val servers = candidate(path = "Work/Budget.md", words = setOf("servers"))
     private val worded = "the budget for the kitchen servers"
     private val wordedOne = """{"count":"one","words":"$worded","thing":"note"}"""
 
@@ -151,10 +142,7 @@ class TaskFramerTest {
             )
         )
 
-        assertEquals(
-            expected = null,
-            actual = frame
-        )
+        assertEquals(expected = null, actual = frame)
     }
 
     @Test
@@ -209,11 +197,7 @@ class TaskFramerTest {
         assertEquals(
             expected = listOf(false, listOf(FramePrompts.COUNT, FramePrompts.PICK)),
             actual = listOf(
-                "Health/Dentist" in engine
-                    .generated
-                    .first()
-                    .last()
-                    .text,
+                "Health/Dentist" in engine.generated.first().last().text,
                 asked
             )
         )

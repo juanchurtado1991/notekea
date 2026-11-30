@@ -13,10 +13,7 @@ import kotlin.math.sqrt
  */
 class GraphLayout {
     /** [depths] as rings around (0, 0), folders side by side, the same way every time. */
-    fun rings(
-        graph: NoteGraph,
-        depths: Map<RelativePath, Int>
-    ): Map<RelativePath, GraphPoint> {
+    fun rings(graph: NoteGraph, depths: Map<RelativePath, Int>): Map<RelativePath, GraphPoint> {
         val points = HashMap<RelativePath, GraphPoint>()
 
         // Each ring sits past the one inside it: a crowded inner ring measured alone would land outside a sparse
@@ -47,10 +44,7 @@ class GraphLayout {
                     points[node.path] = if (depth == 0) {
                         ORIGIN
                     } else {
-                        pointAt(
-                            angle = angle,
-                            radius = radius
-                        )
+                        pointAt(angle = angle, radius = radius)
                     }
                 }
             }
@@ -64,12 +58,9 @@ class GraphLayout {
         rounds: Int = ROUNDS,
         onRound: suspend () -> Unit = {}
     ): Map<RelativePath, GraphPoint> {
-        val index = graph
-            .nodes
-            .withIndex()
-            .associate { (i, node) ->
-                node.path to i
-            }
+        val index = graph.nodes.withIndex().associate { (i, node) ->
+            node.path to i
+        }
 
         val x = FloatArray(size = graph.nodes.size) { spiral(index = it).x }
 
@@ -86,20 +77,9 @@ class GraphLayout {
             val pushX = FloatArray(size = x.size)
             val pushY = FloatArray(size = y.size)
 
-            repel(
-                x = x,
-                y = y,
-                pushX = pushX,
-                pushY = pushY
-            )
+            repel(x = x, y = y, pushX = pushX, pushY = pushY)
 
-            attract(
-                pairs = pairs,
-                x = x,
-                y = y,
-                pushX = pushX,
-                pushY = pushY
-            )
+            attract(pairs = pairs, x = x, y = y, pushX = pushX, pushY = pushY)
 
             val heat = 1f - round.toFloat() / rounds
 
@@ -116,33 +96,24 @@ class GraphLayout {
             }
         }
 
-        return graph
-            .nodes
-            .indices
-            .associate {
-                graph.nodes[it].path to GraphPoint(
-                    x = x[it],
-                    y = y[it]
-                )
-            }
+        return graph.nodes.indices.associate {
+            graph.nodes[it].path to GraphPoint(
+                x = x[it],
+                y = y[it]
+            )
+        }
     }
 
-    private fun repel(
-        x: FloatArray,
-        y: FloatArray,
-        pushX: FloatArray,
-        pushY: FloatArray
-    ) {
+    private fun repel(x: FloatArray, y: FloatArray, pushX: FloatArray, pushY: FloatArray) {
         val cells = HashMap<Long, MutableList<Int>>()
 
         for (i in x.indices) {
-            cells
-                .getOrPut(
-                    key = cellOf(
-                        x = x[i],
-                        y = y[i]
-                    )
-                ) { mutableListOf() } += i
+            cells.getOrPut(
+                key = cellOf(
+                    x = x[i],
+                    y = y[i]
+                )
+            ) { mutableListOf() } += i
         }
 
         for (i in x.indices) {
@@ -152,20 +123,10 @@ class GraphLayout {
             for (c in column - 1..column + 1) {
                 for (r in row - 1..row + 1) {
                     cells[
-                        keyOf(
-                            column = c,
-                            row = r
-                        )
+                        keyOf(column = c, row = r)
                     ]?.forEach { other ->
                         if (other != i) {
-                            push(
-                                i = i,
-                                other = other,
-                                x = x,
-                                y = y,
-                                pushX = pushX,
-                                pushY = pushY
-                            )
+                            push(i = i, other = other, x = x, y = y, pushX = pushX, pushY = pushY)
                         }
                     }
                 }
@@ -206,18 +167,12 @@ class GraphLayout {
         }
     }
 
-    private fun limited(
-        value: Float,
-        heat: Float
-    ): Float = value.coerceIn(
+    private fun limited(value: Float, heat: Float): Float = value.coerceIn(
         minimumValue = -MAX_STEP * heat,
         maximumValue = MAX_STEP * heat
     )
 
-    private fun cellOf(
-        x: Float,
-        y: Float
-    ): Long = keyOf(
+    private fun cellOf(x: Float, y: Float): Long = keyOf(
         column = (x / CELL).toInt(),
         row = (y / CELL).toInt()
     )
@@ -233,19 +188,13 @@ class GraphLayout {
         radius = SPIRAL_STEP * sqrt(index.toFloat())
     )
 
-    private fun pointAt(
-        angle: Float,
-        radius: Float
-    ): GraphPoint = GraphPoint(
+    private fun pointAt(angle: Float, radius: Float): GraphPoint = GraphPoint(
         x = cos(angle) * radius,
         y = sin(angle) * radius
     )
 
     private companion object {
-        val ORIGIN = GraphPoint(
-            x = 0f,
-            y = 0f
-        )
+        val ORIGIN = GraphPoint(x = 0f, y = 0f)
         const val TURN = (2 * PI).toFloat()
         const val START_ANGLE = (-PI / 2).toFloat()
         const val RING_TWIST = 0.4f

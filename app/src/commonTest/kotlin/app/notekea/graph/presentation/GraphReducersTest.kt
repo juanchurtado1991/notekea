@@ -21,29 +21,15 @@ class GraphReducersTest {
 
         val dots = dotsOf(
             graph = NoteGraph(
-                nodes = paths.map {
-                    GraphNode(
-                        path = it,
-                        links = 4
-                    )
-                },
+                nodes = paths.map { GraphNode(path = it, links = 4) },
                 edges = emptyList()
             ),
-            points = paths.associateWith {
-                GraphPoint(
-                    x = 0f,
-                    y = 0f
-                )
-            },
+            points = paths.associateWith { GraphPoint(x = 0f, y = 0f) },
             depths = mapOf(NEAR to 1, FAR to 2)
         )
 
         assertTrue(
-            actual = dots.first {
-                it.path == FAR
-            }.radius < dots.first {
-                it.path == NEAR
-            }.radius
+            actual = dots.first { it.path == FAR }.radius < dots.first { it.path == NEAR }.radius
         )
     }
 
@@ -53,29 +39,17 @@ class GraphReducersTest {
 
         assertEquals(
             expected = listOf(NEAR),
-            actual = matchesOf(
-                query = "are",
-                paths = paths,
-                matcher = matcher
-            )
+            actual = matchesOf(query = "are", paths = paths, matcher = matcher)
         )
 
         assertEquals(
             expected = listOf(CAFE),
-            actual = matchesOf(
-                query = "cafe",
-                paths = paths,
-                matcher = matcher
-            )
+            actual = matchesOf(query = "cafe", paths = paths, matcher = matcher)
         )
 
         assertEquals(
             expected = emptyList(),
-            actual = matchesOf(
-                query = " ",
-                paths = paths,
-                matcher = matcher
-            )
+            actual = matchesOf(query = " ", paths = paths, matcher = matcher)
         )
     }
 

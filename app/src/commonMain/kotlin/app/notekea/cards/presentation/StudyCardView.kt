@@ -58,11 +58,7 @@ private val PREVIEW_CARD = StudyCard(
  * over a progress bar, its question, then its options, or its answer on request when it has none.
  */
 @Composable
-internal fun StudyCardView(
-    state: StudyState,
-    card: StudyCard,
-    onIntent: (StudyIntent) -> Unit
-) {
+internal fun StudyCardView(state: StudyState, card: StudyCard, onIntent: (StudyIntent) -> Unit) {
     Header(
         deck = card.note.nameWithoutExtension,
         position = state.position,
@@ -84,13 +80,17 @@ internal fun StudyCardView(
             val choices = state.choices
 
             when {
-                choices != null -> Options(
-                    choices = choices,
-                    chosen = state.chosen,
-                    onChoose = { onIntent(StudyIntent.OnChoose(index = it)) }
-                )
+                choices != null -> {
+                    Options(
+                        choices = choices,
+                        chosen = state.chosen,
+                        onChoose = { onIntent(StudyIntent.OnChoose(index = it)) }
+                    )
+                }
 
-                state.isMakingChoices && !state.isShown -> Making()
+                state.isMakingChoices && !state.isShown -> {
+                    Making()
+                }
 
                 state.isShown -> {
                     HorizontalDivider()
@@ -105,18 +105,11 @@ internal fun StudyCardView(
         }
     }
 
-    Buttons(
-        state = state,
-        onIntent = onIntent
-    )
+    Buttons(state = state, onIntent = onIntent)
 }
 
 @Composable
-private fun Header(
-    deck: String,
-    position: Int,
-    sitting: Int
-) {
+private fun Header(deck: String, position: Int, sitting: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Text(
@@ -142,21 +135,13 @@ private fun Header(
 }
 
 @Composable
-private fun Options(
-    choices: CardChoices,
-    chosen: Int?,
-    onChoose: (Int) -> Unit
-) {
+private fun Options(choices: CardChoices, chosen: Int?, onChoose: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
         choices.options.forEachIndexed { index, option ->
             NotekeaChoiceRow(
                 letter = "${'A' + index}",
                 text = option,
-                state = ChoiceState.of(
-                    index = index,
-                    correct = choices.correct,
-                    chosen = chosen
-                ),
+                state = ChoiceState.of(index = index, correct = choices.correct, chosen = chosen),
                 onClick = { onChoose(index) }
             )
         }
@@ -199,10 +184,7 @@ private fun Making() {
 }
 
 @Composable
-private fun Buttons(
-    state: StudyState,
-    onIntent: (StudyIntent) -> Unit
-) {
+private fun Buttons(state: StudyState, onIntent: (StudyIntent) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(
@@ -211,21 +193,27 @@ private fun Buttons(
         )
     ) {
         when {
-            state.chosen != null -> NotekeaButton(
-                text = stringResource(resource = Res.string.study_continue),
-                onClick = { onIntent(StudyIntent.OnNext) },
-                shortcutHint = "Enter"
-            )
+            state.chosen != null -> {
+                NotekeaButton(
+                    text = stringResource(resource = Res.string.study_continue),
+                    onClick = { onIntent(StudyIntent.OnNext) },
+                    shortcutHint = "Enter"
+                )
+            }
 
-            state.choices != null -> Unit
+            state.choices != null -> {}
 
-            state.isShown -> Grades(onIntent = onIntent)
+            state.isShown -> {
+                Grades(onIntent = onIntent)
+            }
 
-            else -> NotekeaButton(
-                text = stringResource(resource = Res.string.study_show),
-                onClick = { onIntent(StudyIntent.OnReveal) },
-                shortcutHint = "Space"
-            )
+            else -> {
+                NotekeaButton(
+                    text = stringResource(resource = Res.string.study_show),
+                    onClick = { onIntent(StudyIntent.OnReveal) },
+                    shortcutHint = "Space"
+                )
+            }
         }
 
         NotekeaButton(

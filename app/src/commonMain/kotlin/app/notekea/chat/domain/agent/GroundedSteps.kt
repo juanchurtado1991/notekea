@@ -16,10 +16,7 @@ internal object GroundedSteps {
     /** The steps whose text the model writes. */
     val WRITTEN = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES)
 
-    fun of(
-        move: AgentTaskMove,
-        read: List<RelativePath>
-    ): AgentTaskMove {
+    fun of(move: AgentTaskMove, read: List<RelativePath>): AgentTaskMove {
         if (read.isEmpty()) return move
 
         val names = read.map { it.bare() }
@@ -35,15 +32,21 @@ internal object GroundedSteps {
                 val isUnnamed = step.kind == ActionKind.WRITE_FROM_NOTES && step.notes.isEmpty()
 
                 when {
-                    isFree -> step.copy(
-                        kind = ActionKind.WRITE_FROM_NOTES,
-                        fields = step.fields + (ActionField.TEXT to whatOf(step = step)),
-                        notes = names
-                    )
+                    isFree -> {
+                        step.copy(
+                            kind = ActionKind.WRITE_FROM_NOTES,
+                            fields = step.fields + (ActionField.TEXT to whatOf(step = step)),
+                            notes = names
+                        )
+                    }
 
-                    isUnnamed -> step.copy(notes = names)
+                    isUnnamed -> {
+                        step.copy(notes = names)
+                    }
 
-                    else -> step
+                    else -> {
+                        step
+                    }
                 }
             }
         )
@@ -53,10 +56,7 @@ internal object GroundedSteps {
      * The proposal a task ends on when the model ends without one: the [planned] steps that write a note, written
      * from what was [read]; null when the plan wrote none or nothing was read.
      */
-    fun asked(
-        planned: List<PlannedStep>,
-        read: List<RelativePath>
-    ): AgentTaskMove? {
+    fun asked(planned: List<PlannedStep>, read: List<RelativePath>): AgentTaskMove? {
         val isWriting =
             planned.isNotEmpty() &&
                 planned.all { it.kind.isConfirmed } &&
@@ -65,10 +65,7 @@ internal object GroundedSteps {
         if (!isWriting || read.isEmpty()) return null
 
         return of(
-            move = AgentTaskMove(
-                move = AgentTaskPrompt.PROPOSE,
-                steps = planned
-            ),
+            move = AgentTaskMove(move = AgentTaskPrompt.PROPOSE, steps = planned),
             read = read
         )
     }
@@ -77,10 +74,9 @@ internal object GroundedSteps {
     private fun whatOf(step: PlannedStep): String {
         val title = step[ActionField.TITLE].orEmpty()
 
-        return step[ActionField.TEXT]
-            ?.takeIf {
-                !Placeholders.isIn(text = it) && it.length <= MAX_WHAT
-            }
+        return step[ActionField.TEXT]?.takeIf {
+            !Placeholders.isIn(text = it) && it.length <= MAX_WHAT
+        }
             ?: title
     }
 

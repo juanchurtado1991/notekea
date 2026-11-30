@@ -42,25 +42,17 @@ class SampleVaultTest {
         val unresolved = notes.flatMap { (path, text) ->
             finder
                 .find(markdown = text)
-                .filter {
-                    it.kind == LinkKind.WIKI
-                }
+                .filter { it.kind == LinkKind.WIKI }
                 .map { it.target.substringBefore(delimiter = ANCHOR) }
                 .filter {
                     it.isNotEmpty() && !it.contains(other = FILE_DOT)
                 }
                 .filter {
-                    resolver.closestWiki(
-                        target = it,
-                        source = path
-                    ) == null
+                    resolver.closestWiki(target = it, source = path) == null
                 }
         }.toSet()
 
-        assertEquals(
-            expected = setOf("Shopping list"),
-            actual = unresolved
-        )
+        assertEquals(expected = setOf("Shopping list"), actual = unresolved)
     }
 
     @Test

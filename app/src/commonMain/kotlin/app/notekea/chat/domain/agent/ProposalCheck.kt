@@ -60,9 +60,6 @@ class ProposalCheck(
             }
         }
 
-        return AgentStep.Proposed(
-            steps = composed,
-            summary = summary
-        )
+        return AgentStep.Proposed(steps = composed, summary = summary)
     }
 }

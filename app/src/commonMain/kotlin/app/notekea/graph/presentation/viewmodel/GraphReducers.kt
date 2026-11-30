@@ -76,9 +76,7 @@ internal fun noteTowards(
     dots: List<GraphDot>,
     lines: List<GraphLine>
 ): RelativePath? {
-    val from = dots.firstOrNull {
-        it.path == selected
-    } ?: return null
+    val from = dots.firstOrNull { it.path == selected } ?: return null
 
     val joined = lines.mapNotNull {
         when (selected) {
@@ -99,9 +97,7 @@ internal fun noteTowards(
                 dy = dot.y - from.y
             )
         }
-        .filter { (_, score) ->
-            score != null
-        }
+        .filter { (_, score) -> score != null }
         .minByOrNull { (_, score) ->
             score ?: Float.MAX_VALUE
         }
@@ -113,9 +109,7 @@ internal fun noteTowards(
 internal fun connectedTo(
     path: RelativePath,
     lines: List<GraphLine>
-): List<RelativePath> = lines.filter {
-    !it.isRelated
-}.mapNotNull {
+): List<RelativePath> = lines.filter { !it.isRelated }.mapNotNull {
     when (path) {
         it.first -> it.second
         it.second -> it.first
@@ -124,14 +118,9 @@ internal fun connectedTo(
 }
 
 // Lower is better; null when the note lies the other way. Being off to the side counts more than being far.
-private fun scoreOf(
-    direction: GraphDirection,
-    dx: Float,
-    dy: Float
-): Float? {
+private fun scoreOf(direction: GraphDirection, dx: Float, dy: Float): Float? {
     val ahead = dx * direction.dx + dy * direction.dy
     if (ahead <= 0f) return null
     val side = abs(dx * direction.dy) + abs(dy * direction.dx)
-
     return ahead + side * SIDE_WEIGHT
 }

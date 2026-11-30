@@ -19,9 +19,7 @@ class OkioVaultSizes(
     private fun sizeOf(folder: Path): Long = fileSystem
         .listOrNull(dir = folder)
         .orEmpty()
-        .filterNot {
-            it.name == GIT_FOLDER
-        }
+        .filterNot { it.name == GIT_FOLDER }
         .sumOf { path ->
             val metadata = fileSystem.metadataOrNull(path = path)
 

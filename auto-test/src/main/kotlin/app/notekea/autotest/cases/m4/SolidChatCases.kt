@@ -7,10 +7,7 @@ import com.testbuddy.SuiteBuilder
 // The developer's smoke of 2026-11-14: a crash on a click over a citation, a note made up from a pasted contract
 // the chat never read, a note created at the root without a word, and the look of the chat and the tree.
 internal fun SuiteBuilder.solidChatCases() {
-    manual(
-        id = "1.4-15",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.4-15", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Una nota se arrastra a una carpeta dentro del árbol")
 
@@ -30,10 +27,7 @@ internal fun SuiteBuilder.solidChatCases() {
         )
     }
 
-    manual(
-        id = "1.4-16",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "1.4-16", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
         title(text = "Duplicar una nota, y las propiedades de una nota nueva")
 
@@ -51,10 +45,7 @@ internal fun SuiteBuilder.solidChatCases() {
         )
     }
 
-    manual(
-        id = "1.2-08",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.2-08", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "La X que cierra un diálogo es roja")
         steps(text = "1. Abre Ajustes.\n2. Abre Acerca de.")
@@ -65,10 +56,7 @@ internal fun SuiteBuilder.solidChatCases() {
 }
 
 private fun SuiteBuilder.solidChatManualCases() {
-    manual(
-        id = "3.3-13",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "3.3-13", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
         title(text = "La pregunta va en una burbuja a la derecha y un clic sobre la respuesta no cierra la app")
 
@@ -87,10 +75,7 @@ private fun SuiteBuilder.solidChatManualCases() {
         )
     }
 
-    manual(
-        id = "3.9-08",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "3.9-08", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
         title(text = "La tarjeta dice dónde se crea la nota y deja cambiarlo")
 
@@ -108,10 +93,7 @@ private fun SuiteBuilder.solidChatManualCases() {
         )
     }
 
-    manual(
-        id = "4.7-07",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "4.7-07", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
         title(text = "Una nota escrita desde un documento pegado sale de lo que el documento dice")
 
@@ -137,10 +119,7 @@ private fun SuiteBuilder.solidChatManualCases() {
 }
 
 private fun SuiteBuilder.citedSourceCases() {
-    manual(
-        id = "3.3-14",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "3.3-14", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
         title(text = "Una fuente citada se muestra seleccionada, sin poner sus líneas en edición")
 
@@ -158,10 +137,7 @@ private fun SuiteBuilder.citedSourceCases() {
         )
     }
 
-    manual(
-        id = "4.4-08",
-        reason = ManualReason.COSTLY
-    ) {
+    manual(id = "4.4-08", reason = ManualReason.COSTLY) {
         prepare(PLAYGROUND)
         title(text = "Una página recortada se cita desde su texto original, no desde el resumen")
 

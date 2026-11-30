@@ -37,19 +37,10 @@ val jvmModelsModule = module {
         HttpClient(engineFactory = OkHttp) { expectSuccess = false }
     } onClose { it?.close() }
 
-    single<ModelStorage> {
-        NioModelStorage(
-            modelFolder = get(),
-            dispatchers = get()
-        )
-    }
+    single<ModelStorage> { NioModelStorage(modelFolder = get(), dispatchers = get()) }
 
     single<ModelDownloader> {
-        KtorModelDownloader(
-            client = get(),
-            folder = get(),
-            dispatchers = get()
-        )
+        KtorModelDownloader(client = get(), folder = get(), dispatchers = get())
     }
 
     single<HardwareProbe> {

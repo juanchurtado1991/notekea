@@ -19,10 +19,7 @@ internal class FrameQuestions(
     private val modelJson: ModelJson
 ) {
     /** How many things [task] means, its own words for them, and whether the thing is an item inside a note. */
-    suspend fun countOf(
-        task: String,
-        memory: List<MemoryLine>
-    ): FrameCountReply? {
+    suspend fun countOf(task: String, memory: List<MemoryLine>): FrameCountReply? {
         val counts = FrameCount.entries.joinToString(separator = ",") { "\"${it.written}\"" }
         val things = "\"${FramePrompts.NOTE}\",\"${FramePrompts.ITEM}\""
 
@@ -73,10 +70,7 @@ internal class FrameQuestions(
         system = FramePrompts.PICK,
         task = task,
         memory = memory,
-        shown = FrameShown(
-            notes = candidates,
-            extra = listOf(FramePrompts.NOT_SAID)
-        )
+        shown = FrameShown(notes = candidates, extra = listOf(FramePrompts.NOT_SAID))
     )?.let { (shown, fields) -> shown.noteOf(fields = fields) }
 
     /** The entries of [note] [task] could be about, each marked yes or no; null when the reply cannot be read. */
@@ -102,10 +96,7 @@ internal class FrameQuestions(
         candidates: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>
     ): List<FrameCandidates.Candidate>? {
-        val shown = FrameShown(
-            notes = candidates,
-            extra = emptyList()
-        )
+        val shown = FrameShown(notes = candidates, extra = emptyList())
 
         val fields = asked(
             system = FramePrompts.SEVERAL,
@@ -152,14 +143,8 @@ internal class FrameQuestions(
             ReplyText.of(
                 llmEngine = llmEngine,
                 messages = listOf(
-                    ChatMessage(
-                        role = ChatRole.SYSTEM,
-                        text = system
-                    ),
-                    ChatMessage(
-                        role = ChatRole.USER,
-                        text = user
-                    )
+                    ChatMessage(role = ChatRole.SYSTEM, text = system),
+                    ChatMessage(role = ChatRole.USER, text = user)
                 ),
                 options = GenerationOptions(
                     maxTokens = tokens,

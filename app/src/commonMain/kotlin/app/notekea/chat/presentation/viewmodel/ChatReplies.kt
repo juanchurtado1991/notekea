@@ -52,10 +52,7 @@ internal class ChatReplies(
         isDeep = isDeep,
         onStep = onStep,
         only = only,
-        language = SpokenLanguage.inChat(
-            text = message,
-            history = history
-        )
+        language = SpokenLanguage.inChat(text = message, history = history)
     )
 
     private fun repliedIn(
@@ -68,51 +65,57 @@ internal class ChatReplies(
         only: Set<RelativePath>?,
         language: String?
     ): Flow<AnswerStep> = when (reply) {
-        is ChatReply.Talk -> converse(
-            message = message,
-            history = history,
-            vaultPath = vaultPath,
-            note = notes.firstOrNull {
-                it.file.path == reply.note
-            },
-            language = language,
-            today = todayIn(notes),
-            working = working()?.described(),
-            notes = notes
-        )
+        is ChatReply.Talk -> {
+            converse(
+                message = message,
+                history = history,
+                vaultPath = vaultPath,
+                note = notes.firstOrNull { it.file.path == reply.note },
+                language = language,
+                today = todayIn(notes),
+                working = working()?.described(),
+                notes = notes
+            )
+        }
 
-        is ChatReply.Question -> answered(
-            question = reply.question,
-            notes = notes,
-            only = only,
-            isDeep = isDeep,
-            onStep = onStep,
-            language = language
-        )
+        is ChatReply.Question -> {
+            answered(
+                question = reply.question,
+                notes = notes,
+                only = only,
+                isDeep = isDeep,
+                onStep = onStep,
+                language = language
+            )
+        }
 
-        is ChatReply.Help -> answerHelp(
-            question = message,
-            request = reply.request,
-            history = history,
-            shortcuts = shortcuts,
-            language = language
-        )
+        is ChatReply.Help -> {
+            answerHelp(
+                question = message,
+                request = reply.request,
+                history = history,
+                shortcuts = shortcuts,
+                language = language
+            )
+        }
 
-        ChatReply.Overview -> describeVault(
-            question = message,
-            notes = notes,
-            language = language
-        )
+        ChatReply.Overview -> {
+            describeVault(question = message, notes = notes, language = language)
+        }
 
-        is ChatReply.FromFound -> answerFromFound(
-            question = reply.question,
-            tables = reply.tables,
-            notes = notes,
-            language = language,
-            today = today()
-        )
+        is ChatReply.FromFound -> {
+            answerFromFound(
+                question = reply.question,
+                tables = reply.tables,
+                notes = notes,
+                language = language,
+                today = today()
+            )
+        }
 
-        ChatReply.Acted, is ChatReply.Agent -> flow { }
+        ChatReply.Acted, is ChatReply.Agent -> {
+            flow { }
+        }
     }
 
     private fun answered(

@@ -38,9 +38,7 @@ data class TaskFrame(
     val meant: RelativePath? = notes.singleOrNull()?.takeIf { isOne }
 
     /** The one entry of [meant] the task means, when it is about one entry and fits that one alone. */
-    val entry: String? = entries.singleOrNull()?.takeIf {
-        meant != null
-    }
+    val entry: String? = entries.singleOrNull()?.takeIf { meant != null }
 
     /** Whether the task means more than one thing: those it names, or every one a condition picks out. */
     val isSeveral: Boolean = count == FrameCount.SEVERAL || count == FrameCount.EVERY
@@ -58,20 +56,13 @@ data class TaskFrame(
      * the task's own [words] that meant them, when the task writes them. Never for entries, which are no names.
      */
     fun rememberingOf(task: String): Remembering? {
-        val said = words
-            ?.trim()
-            ?.takeIf {
-                it.isNotEmpty() && task.contains(other = it, ignoreCase = true)
-            }
+        val said = words?.trim()?.takeIf {
+            it.isNotEmpty() && task.contains(other = it, ignoreCase = true)
+        }
 
         return said
             ?.takeIf { openNotes.isNotEmpty() }
-            ?.let {
-                Remembering(
-                    said = it,
-                    notes = openNotes
-                )
-            }
+            ?.let { Remembering(said = it, notes = openNotes) }
     }
 
     /** The frame as the loop's prompt tells it, so the model works on what was settled. */

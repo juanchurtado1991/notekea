@@ -29,12 +29,8 @@ class TurnWork {
     }
 
     /** [earlier] in the proposal put right by [step], in its place: a change corrected is not added beside it. */
-    fun replace(
-        earlier: PlannedStep,
-        step: PlannedStep
-    ) {
+    fun replace(earlier: PlannedStep, step: PlannedStep) {
         val at = proposed.indexOf(element = earlier)
-
         if (at < 0) proposed += step else proposed[at] = step
     }
 

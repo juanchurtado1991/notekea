@@ -31,10 +31,7 @@ Never read the same note twice or search the same words twice."""
         notes: List<String>,
         found: List<String>
     ): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = INSTRUCTIONS
-        ),
+        ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
         ChatMessage(
             role = ChatRole.USER,
             text = "Notes: ${notes.joinToString()}\n\nFound so far:\n" +

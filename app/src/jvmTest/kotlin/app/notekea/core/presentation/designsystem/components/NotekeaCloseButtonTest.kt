@@ -16,12 +16,7 @@ class NotekeaCloseButtonTest {
             height = SIZE,
             density = Density(density = 2f)
         ) {
-            NotekeaTheme(darkTheme = isDark) {
-                NotekeaCloseButton(
-                    label = "Close",
-                    onClick = {}
-                )
-            }
+            NotekeaTheme(darkTheme = isDark) { NotekeaCloseButton(label = "Close", onClick = {}) }
         }
 
         val bitmap = Bitmap.makeFromImage(image = scene.render())
@@ -29,10 +24,7 @@ class NotekeaCloseButtonTest {
 
         return (0 until SIZE).any { x ->
             (0 until SIZE).any { y ->
-                val color = bitmap.getColor(
-                    x = x,
-                    y = y
-                )
+                val color = bitmap.getColor(x = x, y = y)
 
                 Color.getA(color = color) > OPAQUE &&
                     Color.getR(color = color) > Color.getG(color = color) + REDDER &&

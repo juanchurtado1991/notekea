@@ -81,10 +81,7 @@ class GroundedWorkTest {
         )
     )
 
-    private fun script(
-        vararg moves: String,
-        written: List<String> = listOf(TABLE)
-    ) {
+    private fun script(vararg moves: String, written: List<String> = listOf(TABLE)) {
         val left = ArrayDeque(elements = moves.toList())
         val bodies = ArrayDeque(elements = written)
 
@@ -103,22 +100,14 @@ class GroundedWorkTest {
         task = "make a note with a table of the pros and cons of the contract I pasted",
         vaultPath = VAULT,
         notes = notes,
-        context = ActionContext(
-            today = "2026-11-14",
-            notes = listOf("Contract/contract")
-        ),
+        context = ActionContext(today = "2026-11-14", notes = listOf("Contract/contract")),
         openNote = note,
         planned = planned
     ).toList()
 
     private fun bodyPrompts(): List<String> = engine
         .generated
-        .filter {
-            it
-                .first()
-                .text
-                .startsWith(prefix = "You write the body")
-        }
+        .filter { it.first().text.startsWith(prefix = "You write the body") }
         .map { messages ->
             messages.joinToString(separator = "\n") { it.text }
         }
@@ -137,10 +126,7 @@ class GroundedWorkTest {
 
         assertEquals(
             expected = true,
-            actual = TERMS in engine
-                .generated[1]
-                .last()
-                .text
+            actual = TERMS in engine.generated[1].last().text
         )
     }
 
@@ -161,14 +147,8 @@ class GroundedWorkTest {
             assertEquals(
                 expected = listOf(ActionKind.WRITE_FROM_NOTES, listOf(note), true, true),
                 actual = listOf(
-                    proposed
-                        .steps
-                        .single()
-                        .kind,
-                    proposed
-                        .steps
-                        .single()
-                        .notes,
+                    proposed.steps.single().kind,
+                    proposed.steps.single().notes,
                     TERMS in bodyPrompts().single(),
                     "(Insert pros)" !in bodyPrompts().single()
                 )
@@ -191,10 +171,7 @@ class GroundedWorkTest {
             assertEquals(
                 expected = listOf<Any>(ActionKind.CREATE_NOTE, emptyList<String>()),
                 actual = listOf<Any>(
-                    proposed
-                        .steps
-                        .single()
-                        .kind,
+                    proposed.steps.single().kind,
                     bodyPrompts()
                 )
             )
@@ -215,20 +192,9 @@ class GroundedWorkTest {
 
             assertEquals(
                 expected = "Contract/Pros and cons.md" to true,
-                actual = proposed
-                    .steps
-                    .single()
-                    .content
-                    .single()
-                    .path
-                    .value to
+                actual = proposed.steps.single().content.single().path.value to
                     (
-                        TABLE in proposed
-                            .steps
-                            .single()
-                            .content
-                            .single()
-                            .text
+                        TABLE in proposed.steps.single().content.single().text
                         )
             )
         }
@@ -248,10 +214,7 @@ class GroundedWorkTest {
 
             run()
 
-            val read = engine
-                .generated[1]
-                .last()
-                .text
+            val read = engine.generated[1].last().text
 
             assertEquals(
                 expected = listOf(true, false, false, false, true),
@@ -301,11 +264,7 @@ class GroundedWorkTest {
             assertEquals(
                 expected = listOf(true, Outcome.Failure(error = ActionProblem.NotBacked)),
                 actual = listOf(
-                    TABLE in (first as Outcome.Success)
-                        .value
-                        .content
-                        .single()
-                        .text,
+                    TABLE in (first as Outcome.Success).value.content.single().text,
                     second
                 )
             )
@@ -359,15 +318,9 @@ class GroundedWorkTest {
             .dropLast(n = 1)
             .sumOf { it.maxTokens }
 
-        val written = engine
-            .options
-            .last()
-            .maxTokens
+        val written = engine.options.last().maxTokens
 
-        val read = engine
-            .generated
-            .last()
-            .sumOf { it.text.length } / 3
+        val read = engine.generated.last().sumOf { it.text.length } / 3
 
         assertEquals(
             expected = listOf(30, true, true),
@@ -395,10 +348,7 @@ class GroundedWorkTest {
             val narrow = engine.generated.size
 
             engine.readiness = Outcome.Success(
-                value = LlmModelInfo(
-                    isSmall = false,
-                    contextTokens = 16_384
-                )
+                value = LlmModelInfo(isSmall = false, contextTokens = 16_384)
             )
 
             compose(step, "summarize it", VAULT, listOf(entry(path = long.value)))
@@ -408,17 +358,9 @@ class GroundedWorkTest {
                 actual = listOf(
                     narrow,
                     engine.generated.size - narrow,
-                    engine
-                        .generated
-                        .last()
-                        .last()
-                        .text
-                        .contains(
-                            other = store
-                                .texts
-                                .getValue(long)
-                                .trim()
-                        )
+                    engine.generated.last().last().text.contains(
+                        other = store.texts.getValue(long).trim()
+                    )
                 )
             )
         }

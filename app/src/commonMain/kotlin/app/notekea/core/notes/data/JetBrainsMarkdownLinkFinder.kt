@@ -24,20 +24,13 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
         }
     )
 
-    private fun linksIn(
-        markdown: String,
-        isWanted: (String) -> Boolean
-    ): List<NoteLink> {
+    private fun linksIn(markdown: String, isWanted: (String) -> Boolean): List<NoteLink> {
         val markdownLinks = matches(
             markdown = markdown,
             pattern = MARKDOWN_ANGLE_LINK,
             kind = LinkKind.MARKDOWN_ANGLE
         ) +
-            matches(
-                markdown = markdown,
-                pattern = MARKDOWN_LINK,
-                kind = LinkKind.MARKDOWN_ENCODED
-            )
+            matches(markdown = markdown, pattern = MARKDOWN_LINK, kind = LinkKind.MARKDOWN_ENCODED)
 
         // Every Markdown kind is filtered: a web page in angle brackets is no more a note than one without them.
         val links = matches(
@@ -72,11 +65,7 @@ class JetBrainsMarkdownLinkFinder : LinkFinder {
 
     private fun hasScheme(target: String): Boolean = SCHEME.containsMatchIn(input = target)
 
-    private fun matches(
-        markdown: String,
-        pattern: Regex,
-        kind: LinkKind
-    ): List<NoteLink> = pattern
+    private fun matches(markdown: String, pattern: Regex, kind: LinkKind): List<NoteLink> = pattern
         .findAll(input = markdown)
         .mapNotNull { match ->
             val target = match.groups[TARGET_GROUP] ?: return@mapNotNull null

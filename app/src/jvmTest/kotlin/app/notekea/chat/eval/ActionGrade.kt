@@ -6,18 +6,12 @@ import com.fasterxml.jackson.databind.JsonNode
 
 /** Whether a plan is the one `smoke-data/eval/actions.json` expects: its actions, in order, with their fields. */
 internal object ActionGrade {
-    fun isRight(
-        steps: List<PlannedStep>,
-        expected: List<JsonNode>
-    ): Boolean {
+    fun isRight(steps: List<PlannedStep>, expected: List<JsonNode>): Boolean {
         val merged = merged(steps = steps)
 
         return merged.size == expected.size &&
             merged.zip(expected).all { (step, wanted) ->
-                matches(
-                    step = step,
-                    wanted = wanted
-                )
+                matches(step = step, wanted = wanted)
             }
     }
 
@@ -44,19 +38,14 @@ internal object ActionGrade {
             }
         }
 
-    private fun matches(
-        step: PlannedStep,
-        wanted: JsonNode
-    ): Boolean {
+    private fun matches(step: PlannedStep, wanted: JsonNode): Boolean {
         if (step.kind.written != wanted.get("action").asText()) return false
 
         return wanted
             .get("fields")
             .properties()
             .all { (name, value) ->
-                val field = ActionField.entries.first {
-                    it.written == name
-                }
+                val field = ActionField.entries.first { it.written == name }
 
                 val listed = if (field == ActionField.NOTE) step.notes else emptyList()
                 val planned = listOfNotNull(step[field]) + listed

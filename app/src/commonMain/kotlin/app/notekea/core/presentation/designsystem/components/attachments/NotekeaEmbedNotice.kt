@@ -55,10 +55,7 @@ fun NotekeaEmbedNotice(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.small,
         color = colors.surface,
-        border = BorderStroke(
-            width = NotekeaDimensions.BorderWidth,
-            color = colors.outline
-        )
+        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline)
     ) {
         // The bar is drawn behind the content, as on an embedded note.
         val bar = if (isWarning) NotekeaColors.warning else colors.onSurfaceVariant
@@ -134,11 +131,7 @@ private fun NotekeaEmbedNoticePreview() {
                 actionLabel = PREVIEW_ACTION
             )
 
-            NotekeaEmbedNotice(
-                title = PREVIEW_PLAN,
-                message = PREVIEW_CIRCULAR,
-                isWarning = true
-            )
+            NotekeaEmbedNotice(title = PREVIEW_PLAN, message = PREVIEW_CIRCULAR, isWarning = true)
         }
     }
 }

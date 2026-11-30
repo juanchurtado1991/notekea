@@ -87,10 +87,7 @@ object AnswerPrompt {
     /** Whether [text] asks for something written from the notes, a poem, a story or a joke, rather than a fact. */
     fun isCreative(text: String): Boolean = CREATIVE.containsMatchIn(input = text)
 
-    fun messages(
-        question: String,
-        excerpts: List<String>
-    ): List<ChatMessage> {
+    fun messages(question: String, excerpts: List<String>): List<ChatMessage> {
         val numbered = excerpts
             .mapIndexed { index, text -> "[${index + 1}] $text" }
             .joinToString(separator = "\n\n")
@@ -102,10 +99,7 @@ object AnswerPrompt {
                 role = ChatRole.SYSTEM,
                 text = if (isCreative) CREATIVE_INSTRUCTIONS else INSTRUCTIONS
             ),
-            ChatMessage(
-                role = ChatRole.USER,
-                text = "Excerpts:\n$numbered\n\nQuestion: $question"
-            )
+            ChatMessage(role = ChatRole.USER, text = "Excerpts:\n$numbered\n\nQuestion: $question")
         )
     }
 }

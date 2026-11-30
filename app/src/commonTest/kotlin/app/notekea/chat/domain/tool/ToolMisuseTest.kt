@@ -43,10 +43,7 @@ class ToolMisuseTest {
             arguments = arguments.toMap()
         )
 
-        return tool.run(
-            call = call,
-            context = context
-        ).forModel
+        return tool.run(call = call, context = context).forModel
     }
 
     @Test
@@ -109,24 +106,13 @@ class ToolMisuseTest {
                 rows = listOf(
                     row(
                         text = "book the moving truck",
-                        date = CalendarDate(
-                            year = 2027,
-                            month = 1,
-                            day = 15
-                        )
+                        date = CalendarDate(year = 2027, month = 1, day = 15)
                     ),
                     row(
                         text = "renew the passport",
-                        date = CalendarDate(
-                            year = 2027,
-                            month = 2,
-                            day = 3
-                        )
+                        date = CalendarDate(year = 2027, month = 2, day = 3)
                     ),
-                    row(
-                        text = "call the plumber",
-                        date = null
-                    )
+                    row(text = "call the plumber", date = null)
                 )
             )
 
@@ -152,10 +138,7 @@ class ToolMisuseTest {
             )
         }
 
-    private fun row(
-        text: String,
-        date: CalendarDate?
-    ) = FoundRow(
+    private fun row(text: String, date: CalendarDate?) = FoundRow(
         note = RelativePath(value = "Projects/Move.md"),
         cells = listOf(text),
         due = "later",

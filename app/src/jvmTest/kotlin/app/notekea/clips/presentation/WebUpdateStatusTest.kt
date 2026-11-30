@@ -22,11 +22,7 @@ class WebUpdateStatusTest {
 
             var state by mutableStateOf(
                 value = ClipState(
-                    update = UpdateStep.Reading(
-                        done = 11,
-                        total = 45,
-                        url = "https://x.com/docs"
-                    )
+                    update = UpdateStep.Reading(done = 11, total = 45, url = "https://x.com/docs")
                 )
             )
 
@@ -43,14 +39,8 @@ class WebUpdateStatusTest {
             state = state.copy(update = UpdateStep.Done())
             waitForIdle()
 
-            onNodeWithText(
-                text = "Web sources",
-                substring = true
-            ).assertDoesNotExist()
+            onNodeWithText(text = "Web sources", substring = true).assertDoesNotExist()
 
-            assertEquals(
-                expected = listOf<ClipIntent>(ClipIntent.OnUpdateShow),
-                actual = intents
-            )
+            assertEquals(expected = listOf<ClipIntent>(ClipIntent.OnUpdateShow), actual = intents)
         }
 }

@@ -50,10 +50,7 @@ class ClipSectionTest {
         val html = (1..34).joinToString(separator = "\n") { "<a href=\"/docs/a/page-$it\">$it</a>" }
 
         val links = SectionLinks.of(
-            page = FetchedPage(
-                url = "https://x.com/docs/a/intro",
-                html = html
-            )
+            page = FetchedPage(url = "https://x.com/docs/a/intro", html = html)
         )
 
         assertEquals(
@@ -68,25 +65,26 @@ class ClipSectionTest {
             val clip = ClipWebPageUseCase(
                 fetcher = { url ->
                     Outcome.Success(
-                        value = FetchedPage(
-                            url = url,
-                            html = "<html>$url</html>"
-                        )
+                        value = FetchedPage(url = url, html = "<html>$url</html>")
                     )
                 },
                 extractor = { page ->
                     when {
-                        page.url.endsWith(suffix = "/empty") -> NOT_ARTICLE
+                        page.url.endsWith(suffix = "/empty") -> {
+                            NOT_ARTICLE
+                        }
 
-                        else -> Outcome.Success(
-                            value = Article(
-                                title = page
-                                    .url
-                                    .substringAfterLast(delimiter = '/')
-                                    .replaceFirstChar { it.uppercase() },
-                                paragraphs = listOf("About ${page.url}.")
+                        else -> {
+                            Outcome.Success(
+                                value = Article(
+                                    title = page
+                                        .url
+                                        .substringAfterLast(delimiter = '/')
+                                        .replaceFirstChar { it.uppercase() },
+                                    paragraphs = listOf("About ${page.url}.")
+                                )
                             )
-                        )
+                        }
                     }
                 },
                 llmEngine = engine,
@@ -106,10 +104,7 @@ class ClipSectionTest {
 
             val done = steps.last() as SectionStep.Done
 
-            val notes = WebClipSection.notesOf(
-                done = done,
-                today = "2026-11-11"
-            )
+            val notes = WebClipSection.notesOf(done = done, today = "2026-11-11")
 
             assertEquals(
                 expected = listOf<Any?>(

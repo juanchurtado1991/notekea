@@ -34,38 +34,23 @@ class KtorModelDownloader(
 ) : ModelDownloader {
     private val logger = Logger.withTag(tag = LOG_TAG)
 
-    override fun download(
-        file: ModelFile,
-        fromByte: Long
-    ): Flow<DownloadStep> = flow {
+    override fun download(file: ModelFile, fromByte: Long): Flow<DownloadStep> = flow {
         val outcome = try {
             client
                 .prepareGet(urlString = file.url) {
                     if (fromByte > 0) {
-                        header(
-                            key = HttpHeaders.Range,
-                            value = "bytes=$fromByte-"
-                        )
+                        header(key = HttpHeaders.Range, value = "bytes=$fromByte-")
                     }
                 }
-                .execute { response ->
-                    save(
-                        response = response,
-                        file = file,
-                        fromByte = fromByte
-                    )
-                }
+                .execute { response -> save(response = response, file = file, fromByte = fromByte) }
         } catch (exception: DiskWriteFailure) {
-            logger
-                .w(throwable = exception.cause) {
-                    "Download of ${file.fileName} could not be written"
-                }
+            logger.w(throwable = exception.cause) {
+                "Download of ${file.fileName} could not be written"
+            }
 
             Outcome.Failure(error = ModelError.Storage)
         } catch (exception: IOException) {
-            logger
-                .w(throwable = exception) { "Download of ${file.fileName} stopped" }
-
+            logger.w(throwable = exception) { "Download of ${file.fileName} stopped" }
             Outcome.Failure(error = ModelError.Network)
         }
 
@@ -86,7 +71,6 @@ class KtorModelDownloader(
 
         if (isRefused) {
             logger.w { "Download of ${file.fileName} answered ${response.status.value}" }
-
             return Outcome.Failure(error = ModelError.Network)
         }
 

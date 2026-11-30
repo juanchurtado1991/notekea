@@ -48,16 +48,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val DAY_CELL_DP = 32
 private const val DAY_INSET_DP = 2
 private const val MONTH_YEAR_SEPARATOR = " "
-private val PREVIEW_SELECTED = CalendarDate(
-    year = 2026,
-    month = 10,
-    day = 14
-)
-private val PREVIEW_TODAY = CalendarDate(
-    year = 2026,
-    month = 10,
-    day = 27
-)
+private val PREVIEW_SELECTED = CalendarDate(year = 2026, month = 10, day = 14)
+private val PREVIEW_TODAY = CalendarDate(year = 2026, month = 10, day = 27)
 
 /**
  * A compact month calendar for picking a day, weeks starting on Monday: the month and year with arrows that move it,
@@ -110,10 +102,7 @@ fun NotekeaCalendar(
 
 /** The month and year, with the arrows that show the previous and the next month. */
 @Composable
-private fun MonthHeader(
-    month: CalendarDate,
-    onMove: (CalendarDate) -> Unit
-) {
+private fun MonthHeader(month: CalendarDate, onMove: (CalendarDate) -> Unit) {
     val name = stringArrayResource(resource = Res.array.calendar_months)[month.month - 1]
 
     Row(
@@ -123,10 +112,7 @@ private fun MonthHeader(
         Text(
             text = name + MONTH_YEAR_SEPARATOR + month.year,
             modifier = Modifier.weight(weight = 1f).padding(start = NotekeaDimensions.SpacingXs),
-            style = MaterialTheme
-                .typography
-                .titleSmall
-                .copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurface
         )
 
@@ -149,10 +135,7 @@ private fun MonthHeader(
             label = stringResource(resource = Res.string.calendar_next_month),
             onClick = {
                 onMove(
-                    shifted(
-                        month = month,
-                        by = 1
-                    )
+                    shifted(month = month, by = 1)
                 )
             },
             takesFocus = false
@@ -216,12 +199,9 @@ private fun DayCell(
 
             Text(
                 text = date.day.toString(),
-                style = MaterialTheme
-                    .typography
-                    .bodySmall
-                    .copy(
-                        fontWeight = fontWeight
-                    ),
+                style = MaterialTheme.typography.bodySmall.copy(
+                    fontWeight = fontWeight
+                ),
                 color = textColor
             )
         }
@@ -252,10 +232,7 @@ private fun weeksOf(month: CalendarDate): List<List<CalendarDate?>> {
 
     val days = List(size = leading) { null } +
         (
-            1..CalendarDate.lengthOfMonth(
-                year = month.year,
-                month = month.month
-            )
+            1..CalendarDate.lengthOfMonth(year = month.year, month = month.month)
             ).map { month.copy(day = it) }
 
     return days.chunked(size = CalendarDate.DAYS_IN_WEEK).map { week ->
@@ -264,10 +241,7 @@ private fun weeksOf(month: CalendarDate): List<List<CalendarDate?>> {
 }
 
 /** The first day of the month [by] months after [month]. */
-private fun shifted(
-    month: CalendarDate,
-    by: Int
-): CalendarDate {
+private fun shifted(month: CalendarDate, by: Int): CalendarDate {
     val index = month.year * CalendarDate.MONTHS + month.month - 1 + by
 
     return CalendarDate(
@@ -281,10 +255,6 @@ private fun shifted(
 @Composable
 private fun NotekeaCalendarPreview() {
     NotekeaPreviewThemes {
-        NotekeaCalendar(
-            selected = PREVIEW_SELECTED,
-            onPick = {},
-            today = PREVIEW_TODAY
-        )
+        NotekeaCalendar(selected = PREVIEW_SELECTED, onPick = {}, today = PREVIEW_TODAY)
     }
 }

@@ -22,14 +22,8 @@ class ListTool : ChatTool {
             "With neither, the notes changed last."
 
     override val arguments = listOf(
-        ToolArgument(
-            name = FOLDER,
-            isRequired = false
-        ),
-        ToolArgument(
-            name = TAG,
-            isRequired = false
-        )
+        ToolArgument(name = FOLDER, isRequired = false),
+        ToolArgument(name = TAG, isRequired = false)
     )
 
     override val effect = ToolEffect.READS
@@ -39,10 +33,7 @@ class ListTool : ChatTool {
         context: ToolContext
     ): String = call.text(name = FOLDER).ifEmpty { call.text(name = TAG) }
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val notes = context.notes.filter { it.file.path.isMarkdown }
         val asked = call.text(name = FOLDER).trim('/')
 
@@ -50,12 +41,7 @@ class ListTool : ChatTool {
         val named = asked.removePrefix(prefix = "#").substringAfter(delimiter = "Tags/")
         val isTagged = notes.any { it.hasTag(tag = named) }
 
-        val isFolder = notes.any {
-            isIn(
-                note = it.file.path,
-                folder = asked
-            )
-        }
+        val isFolder = notes.any { isIn(note = it.file.path, folder = asked) }
 
         val isTag =
             asked.isNotEmpty() &&
@@ -67,16 +53,17 @@ class ListTool : ChatTool {
         val isRecent = folder.isEmpty() && tag.isEmpty()
 
         val (where, found) = when {
-            folder.isNotEmpty() -> "in \"$folder\"" to notes.filter {
-                isIn(
-                    note = it.file.path,
-                    folder = folder
-                )
+            folder.isNotEmpty() -> {
+                "in \"$folder\"" to notes.filter { isIn(note = it.file.path, folder = folder) }
             }
 
-            tag.isNotEmpty() -> "tagged $tag" to notes.filter { it.hasTag(tag = tag) }
+            tag.isNotEmpty() -> {
+                "tagged $tag" to notes.filter { it.hasTag(tag = tag) }
+            }
 
-            else -> "changed last" to recent(notes = notes)
+            else -> {
+                "changed last" to recent(notes = notes)
+            }
         }
 
         if (found.isEmpty()) return ToolResult(forModel = "list: no note $where.")
@@ -88,9 +75,7 @@ class ListTool : ChatTool {
             .map { nameOf(note = it) }
 
         val more = (names.size - MAX_NAMES)
-            .takeIf {
-                it > 0
-            }
+            .takeIf { it > 0 }
             ?.let { "\n(and $it more)" }
             .orEmpty()
 
@@ -103,25 +88,15 @@ class ListTool : ChatTool {
     // A note's name with its properties' names, its tags and its open tasks, so a task about the notes "with a
     // status", "tagged idea" or "with open tasks" is seen in the list, not read note by note.
     private fun nameOf(note: NoteEntry): String {
-        val name = note
-            .file
-            .path
-            .bare()
+        val name = note.file.path.bare()
 
         val keys = note
             .metadata
             .properties
             .map { it.key }
-            .filter {
-                it != TAGS
-            }
+            .filter { it != TAGS }
 
-        val open = note
-            .metadata
-            .tasks
-            .count {
-                !it.isDone
-            }
+        val open = note.metadata.tasks.count { !it.isDone }
 
         val held = listOfNotNull(
             keys.takeIf { it.isNotEmpty() }?.joinToString(),
@@ -129,32 +104,22 @@ class ListTool : ChatTool {
                 .allTags
                 .takeIf { it.isNotEmpty() }
                 ?.joinToString(separator = " ") { "#$it" },
-            "$open open tasks".takeIf {
-                open > 0
-            }
+            "$open open tasks".takeIf { open > 0 }
         )
 
         return if (held.isEmpty()) name else "$name (${held.joinToString(separator = "; ")})"
     }
 
     private fun recent(notes: List<NoteEntry>): List<NoteEntry> = notes
-        .filter {
-            it.file.modifiedAt != null
-        }
+        .filter { it.file.modifiedAt != null }
         .sortedByDescending { it.file.modifiedAt }
         .take(n = RECENT)
 
     // A folder is named by its path or by its last name alone, whatever its case.
-    private fun isIn(
-        note: RelativePath,
-        folder: String
-    ): Boolean {
+    private fun isIn(note: RelativePath, folder: String): Boolean {
         val parent = note
             .value
-            .substringBeforeLast(
-                delimiter = '/',
-                missingDelimiterValue = ""
-            )
+            .substringBeforeLast(delimiter = '/', missingDelimiterValue = "")
             .lowercase()
 
         val wanted = folder.lowercase()

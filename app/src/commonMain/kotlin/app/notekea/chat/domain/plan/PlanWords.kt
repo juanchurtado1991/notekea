@@ -34,12 +34,8 @@ internal object PlanWords {
     )
 
     /** [step] without a due date the request never gave. */
-    fun dueAsked(
-        step: PlannedStep,
-        request: String
-    ): PlannedStep {
+    fun dueAsked(step: PlannedStep, request: String): PlannedStep {
         val isUnasked = step[ActionField.DUE] != null && !DATED.containsMatchIn(input = request)
-
         return if (isUnasked) step.copy(fields = step.fields - ActionField.DUE) else step
     }
 
@@ -96,10 +92,7 @@ internal object PlanWords {
 
         val isAsked = steps.none { it.kind.isConfirmed }
 
-        worded(
-            request = request,
-            context = context
-        )?.takeIf { isAsked }?.let {
+        worded(request = request, context = context)?.takeIf { isAsked }?.let {
             return it
         }
 
@@ -119,9 +112,7 @@ internal object PlanWords {
 
         val bookmarked = BOOKMARKING
             .find(input = request)
-            ?.takeIf {
-                single.kind == ActionKind.SHOW_PANEL
-            }
+            ?.takeIf { single.kind == ActionKind.SHOW_PANEL }
 
         if (bookmarked != null) {
             val (_, _, _, folder, name) = bookmarked.groupValues
@@ -137,9 +128,7 @@ internal object PlanWords {
 
         val topic = TOPIC
             .find(input = request)
-            ?.takeIf {
-                single.kind == ActionKind.FIND_NOTES
-            }
+            ?.takeIf { single.kind == ActionKind.FIND_NOTES }
             ?: return steps
 
         return listOf(
@@ -151,27 +140,19 @@ internal object PlanWords {
     }
 
     /** [step] with a folder it names as its note put in its folder field, when no note has that name. */
-    fun folderNamed(
-        step: PlannedStep,
-        context: ActionContext
-    ): PlannedStep {
+    fun folderNamed(step: PlannedStep, context: ActionContext): PlannedStep {
         val named = step[ActionField.NOTE] ?: return step
         val isOrganizing = step.kind.isOrganizing || step.kind in TAGGING
 
-        val folder = context
-            .folders
-            .firstOrNull {
-                it.equals(
-                    other = named.trim('/'),
-                    ignoreCase = true
-                )
-            }
-
-        val isNote = context.notes.any {
-            it.substringAfterLast(delimiter = '/').equals(
-                other = named,
+        val folder = context.folders.firstOrNull {
+            it.equals(
+                other = named.trim('/'),
                 ignoreCase = true
             )
+        }
+
+        val isNote = context.notes.any {
+            it.substringAfterLast(delimiter = '/').equals(other = named, ignoreCase = true)
         }
 
         if (!isOrganizing ||
@@ -186,10 +167,7 @@ internal object PlanWords {
     }
 
     /** The plan a request's own words call for: the note changed last, the guide on Notekea, the overdue tasks. */
-    private fun worded(
-        request: String,
-        context: ActionContext
-    ): List<PlannedStep>? {
+    private fun worded(request: String, context: ActionContext): List<PlannedStep>? {
         val latest = context.latestNote?.takeIf { LATEST.containsMatchIn(input = request) }
 
         if (latest != null) {
@@ -240,30 +218,21 @@ internal object PlanWords {
         request: String = ""
     ): List<PlannedStep> {
         val created = steps.mapNotNull {
-            it[ActionField.FOLDER].takeIf { _ ->
-                it.kind == ActionKind.CREATE_FOLDER
-            }
+            it[ActionField.FOLDER].takeIf { _ -> it.kind == ActionKind.CREATE_FOLDER }
         }
 
         val folders = (created + context.folders).associateBy { it.lowercase() }
 
         // The folder the request moves them to ("to Archive", "a Cocina"), when the plan lost it.
-        val said = MOVED_TO
-            .findAll(input = request)
-            .lastOrNull()
-            ?.groupValues
-            ?.last()
+        val said = MOVED_TO.findAll(input = request).lastOrNull()?.groupValues?.last()
 
         return steps.map { step ->
             val isUntargeted = step.kind == ActionKind.MOVE && step[ActionField.TARGET] == null
             if (!isUntargeted) return@map step
 
-            val listed = step
-                .notes
-                .lastOrNull()
-                ?.let {
-                    folders[it.trim('/').lowercase()]
-                }
+            val listed = step.notes.lastOrNull()?.let {
+                folders[it.trim('/').lowercase()]
+            }
 
             val target = listed ?: created.singleOrNull() ?: said ?: return@map step
 

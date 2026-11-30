@@ -45,18 +45,11 @@ internal fun QueryPopup(
     val shape = MaterialTheme.shapes.small
     val colors = MaterialTheme.colorScheme
 
-    NotekeaContextMenuArea(
-        sections = sections,
-        modifier = modifier,
-        state = menu
-    ) {
+    NotekeaContextMenuArea(sections = sections, modifier = modifier, state = menu) {
         Row(
             modifier = Modifier
                 .heightIn(min = NotekeaDimensions.CompactControlSize)
-                .focusBorder(
-                    color = colors.primary,
-                    shape = shape
-                )
+                .focusBorder(color = colors.primary, shape = shape)
                 .clip(shape = shape)
                 .background(color = colors.surfaceVariant)
                 .pointerHoverIcon(icon = PointerIcon.Hand)
@@ -94,10 +87,5 @@ private fun belowControl(): Offset = with(LocalDensity.current) {
 @Preview
 @Composable
 private fun QueryPopupPreview() {
-    NotekeaPreviewThemes {
-        QueryPopup(
-            text = PREVIEW_TEXT,
-            sections = emptyList()
-        )
-    }
+    NotekeaPreviewThemes { QueryPopup(text = PREVIEW_TEXT, sections = emptyList()) }
 }

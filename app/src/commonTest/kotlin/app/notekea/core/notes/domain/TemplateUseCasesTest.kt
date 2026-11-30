@@ -70,11 +70,7 @@ class TemplateUseCasesTest {
         runTest {
             store.texts[meeting] = "---\ntags: meeting\n---\n# {{title}}\n{{date}} at {{time}}\n"
 
-            val defaults = fillTemplate(
-                vaultPath = VAULT,
-                template = meeting,
-                title = "Team sync"
-            )
+            val defaults = fillTemplate(vaultPath = VAULT, template = meeting, title = "Team sync")
 
             settings.templates = TemplateSettings(
                 folder = "Templates",
@@ -82,11 +78,7 @@ class TemplateUseCasesTest {
                 timeFormat = "h:mm A"
             )
 
-            val vaults = fillTemplate(
-                vaultPath = VAULT,
-                template = meeting,
-                title = "Team sync"
-            )
+            val vaults = fillTemplate(vaultPath = VAULT, template = meeting, title = "Team sync")
 
             assertEquals(
                 expected = listOf(
@@ -106,10 +98,7 @@ class TemplateUseCasesTest {
         val note = RelativePath(value = "Untitled.md")
         store.texts[note] = ""
 
-        val applied = ApplyTemplateUseCase(
-            fillTemplate = fillTemplate,
-            noteContentStore = store
-        )(
+        val applied = ApplyTemplateUseCase(fillTemplate = fillTemplate, noteContentStore = store)(
             vaultPath = VAULT,
             note = note,
             template = meeting
@@ -131,11 +120,7 @@ class TemplateUseCasesTest {
             val applied = ApplyTemplateUseCase(
                 fillTemplate = fillTemplate,
                 noteContentStore = store
-            )(
-                vaultPath = VAULT,
-                note = note,
-                template = meeting
-            )
+            )(vaultPath = VAULT, note = note, template = meeting)
 
             assertEquals(
                 expected = Outcome.Success(value = Unit) to "---\ntags: meeting\n---\n# Kickoff\n",

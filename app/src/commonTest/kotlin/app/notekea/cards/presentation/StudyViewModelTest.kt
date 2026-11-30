@@ -72,10 +72,7 @@ class StudyViewModelTest : ViewModelTestBase() {
 
             assertEquals(
                 expected = listOf<StudyEffect>(
-                    StudyEffect.NoteRewritten(
-                        path = note,
-                        original = DECK
-                    )
+                    StudyEffect.NoteRewritten(path = note, original = DECK)
                 ),
                 actual = effects
             )
@@ -100,12 +97,7 @@ class StudyViewModelTest : ViewModelTestBase() {
             val chile = viewModel.state.value
             val chileChoices = chile.choices!!
 
-            val wrong = chileChoices
-                .options
-                .indices
-                .first {
-                    it != chileChoices.correct
-                }
+            val wrong = chileChoices.options.indices.first { it != chileChoices.correct }
 
             viewModel.onIntent(intent = StudyIntent.OnChoose(index = wrong))
             viewModel.onIntent(intent = StudyIntent.OnNext)
@@ -140,10 +132,7 @@ class StudyViewModelTest : ViewModelTestBase() {
             vaultPath = VAULT,
             readDeck = ReadDeckUseCase(noteContentStore = store),
             answerCard = AnswerCardUseCase(noteContentStore = store),
-            makeChoices = MakeChoicesUseCase(
-                llmEngine = engine,
-                reader = GhostChoicesReader()
-            ),
+            makeChoices = MakeChoicesUseCase(llmEngine = engine, reader = GhostChoicesReader()),
             localCalendar = FakeLocalCalendar(),
             clock = Clock.System
         )

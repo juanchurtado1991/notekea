@@ -26,7 +26,6 @@ class NoteBlocks private constructor(
 
         while (low < high) {
             val middle = (low + high + 1) / 2
-
             if (starts[middle] <= offset) low = middle else high = middle - 1
         }
 
@@ -69,10 +68,7 @@ class NoteBlocks private constructor(
 
             while (lineStart < text.length) {
                 val lineEnd = text
-                    .indexOf(
-                        char = NEW_LINE_CHAR,
-                        startIndex = lineStart
-                    ).takeIf {
+                    .indexOf(char = NEW_LINE_CHAR, startIndex = lineStart).takeIf {
                         it >= 0
                     } ?: text.length
 
@@ -81,11 +77,7 @@ class NoteBlocks private constructor(
                 }
 
                 // An indented line after a blank one goes on with the list item or the code above it.
-                val isHeading = isHeading(
-                    text = text,
-                    start = lineStart,
-                    end = lineEnd
-                )
+                val isHeading = isHeading(text = text, start = lineStart, end = lineEnd)
 
                 val opensBlock =
                     textStart == lineStart &&
@@ -97,11 +89,7 @@ class NoteBlocks private constructor(
 
                 if (textStart != null) hasContent = true
 
-                fences.read(
-                    text = text,
-                    start = lineStart,
-                    end = lineEnd
-                )
+                fences.read(text = text, start = lineStart, end = lineEnd)
 
                 isAfterBlank = textStart == null
                 lineStart = lineEnd + 1
@@ -114,11 +102,7 @@ class NoteBlocks private constructor(
         }
 
         /** A line of one to six `#` and a space, as the outline reads headings: it opens a block with no blank line. */
-        private fun isHeading(
-            text: CharSequence,
-            start: Int,
-            end: Int
-        ): Boolean {
+        private fun isHeading(text: CharSequence, start: Int, end: Int): Boolean {
             val marks = (start until end).takeWhile {
                 text[it] == HEADING_MARK
             }.size

@@ -59,8 +59,5 @@ private fun fileTintOfPreview() {
 
 private fun extensionOf(path: RelativePath): String = path
     .name
-    .substringAfterLast(
-        delimiter = EXTENSION_MARK,
-        missingDelimiterValue = ""
-    )
+    .substringAfterLast(delimiter = EXTENSION_MARK, missingDelimiterValue = "")
     .lowercase()

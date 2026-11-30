@@ -17,10 +17,7 @@ internal fun streamedReply(
     val written = StringBuilder()
 
     try {
-        llmEngine.generate(
-            messages = messages,
-            options = options
-        ).collect { piece ->
+        llmEngine.generate(messages = messages, options = options).collect { piece ->
             written.append(piece)
 
             emit(

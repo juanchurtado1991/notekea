@@ -24,15 +24,9 @@ class NoteTool : ChatTool {
 
     override val effect = ToolEffect.READS
 
-    override fun targetOf(
-        call: ToolCall,
-        context: ToolContext
-    ): String = call.text(name = FACT)
+    override fun targetOf(call: ToolCall, context: ToolContext): String = call.text(name = FACT)
 
-    override suspend fun run(
-        call: ToolCall,
-        context: ToolContext
-    ): ToolResult {
+    override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val fact = call.text(name = FACT)
         val passage = call.text(name = PASSAGE)
         val isMissing = fact.isEmpty() || passage.isEmpty()

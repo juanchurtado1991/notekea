@@ -58,10 +58,7 @@ class ChatAgentTest : ViewModelTestBase() {
 
     private fun TestScope.started(hasAgent: Boolean): ChatViewModel {
         engine.readiness = Outcome.Success(
-            value = LlmModelInfo(
-                isSmall = false,
-                hasAgent = hasAgent
-            )
+            value = LlmModelInfo(isSmall = false, hasAgent = hasAgent)
         )
 
         val viewModel = chatViewModel(
@@ -90,12 +87,7 @@ class ChatAgentTest : ViewModelTestBase() {
         viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = request))
         viewModel.onIntent(intent = ChatIntent.OnSend)
         advanceUntilIdle()
-
-        return viewModel
-            .state
-            .value
-            .entries
-            .last()
+        return viewModel.state.value.entries.last()
     }
 
     @Test
@@ -111,10 +103,7 @@ class ChatAgentTest : ViewModelTestBase() {
             assertEquals(
                 expected = listOf<Any?>(
                     listOf(
-                        AgentMoveLine(
-                            move = "read",
-                            target = "Books/Dune"
-                        )
+                        AgentMoveLine(move = "read", target = "Books/Dune")
                     ),
                     ActionStatus.PROPOSED,
                     "Tag Dune.",
@@ -171,15 +160,9 @@ class ChatAgentTest : ViewModelTestBase() {
             moves += "{\"move\":\"search\",\"query\":\"desert novel\"}"
             moves += "{\"move\":\"finish\",\"summary\":\"Dune.\"}"
 
-            val withAgent = asked(
-                viewModel = started(hasAgent = true),
-                mode = ChatMode.AUTO
-            )
+            val withAgent = asked(viewModel = started(hasAgent = true), mode = ChatMode.AUTO)
 
-            val without = asked(
-                viewModel = started(hasAgent = false),
-                mode = ChatMode.AUTO
-            )
+            val without = asked(viewModel = started(hasAgent = false), mode = ChatMode.AUTO)
 
             assertEquals(
                 expected = listOf<Any?>(ChatMode.AGENT, 1, ActionStatus.FAILED, null),

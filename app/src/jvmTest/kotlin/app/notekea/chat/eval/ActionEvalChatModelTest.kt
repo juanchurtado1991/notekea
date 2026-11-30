@@ -48,10 +48,7 @@ class ActionEvalChatModelTest {
         dispatchers = JvmAppDispatchers()
     )
 
-    private val plan = PlanRequestUseCase(
-        llmEngine = engine,
-        planReader = GhostActionPlanReader()
-    )
+    private val plan = PlanRequestUseCase(llmEngine = engine, planReader = GhostActionPlanReader())
 
     @AfterTest
     fun tearDown() {
@@ -117,23 +114,13 @@ class ActionEvalChatModelTest {
         val millis = (System.nanoTime() - start) / NANOS_PER_MILLI
         val expected = request.get("steps").toList()
 
-        val isRight = ActionGrade.isRight(
-            steps = steps,
-            expected = expected
-        )
+        val isRight = ActionGrade.isRight(steps = steps, expected = expected)
 
-        val written = steps
-            .joinToString(separator = " | ") { step ->
-                step.kind.written + step
-                    .fields
-                    .entries
-                    .joinToString(
-                        prefix = "(",
-                        postfix = ")"
-                    ) {
-                        "${it.key.written}=${it.value}"
-                    } + if (step.notes.isEmpty()) "" else step.notes.toString()
-            }
+        val written = steps.joinToString(separator = " | ") { step ->
+            step.kind.written + step.fields.entries.joinToString(prefix = "(", postfix = ")") {
+                "${it.key.written}=${it.value}"
+            } + if (step.notes.isEmpty()) "" else step.notes.toString()
+        }
 
         return Triple(isRight, "$isRight\t${asked.lines().first().take(n = 80)}\t$written", millis)
     }
@@ -169,10 +156,7 @@ internal object SampleVaultNames {
 
     private val folders = files
         .mapNotNull {
-            it.substringBeforeLast(
-                delimiter = '/',
-                missingDelimiterValue = ""
-            ).ifEmpty { null }
+            it.substringBeforeLast(delimiter = '/', missingDelimiterValue = "").ifEmpty { null }
         }
         .distinct()
 
@@ -193,9 +177,7 @@ internal object SampleVaultNames {
                 }
                 .toList()
         }
-        .filter {
-            it != "tags"
-        }
+        .filter { it != "tags" }
         .distinct()
 
     private val tags = frontmatter
@@ -225,20 +207,14 @@ internal object SampleVaultNames {
         themes = listOf("workspace blue", "graphite", "sage", "lagoon", "iris", "rose", "clay", "honey")
     )
 
-    private val PROPERTY get() = Regex(
-        pattern = "^([A-Za-z_]+):",
-        option = RegexOption.MULTILINE
-    )
+    private val PROPERTY get() = Regex(pattern = "^([A-Za-z_]+):", option = RegexOption.MULTILINE)
     private val TAGS get() = Regex(pattern = "tags: \\[([^]]*)]")
 
     private fun git(vararg arguments: String): String {
         val process =
             ProcessBuilder(listOf("git") + arguments).directory(File("..").canonicalFile).start()
 
-        val output = process
-            .inputStream
-            .readBytes()
-            .decodeToString()
+        val output = process.inputStream.readBytes().decodeToString()
 
         check(process.waitFor() == 0) { "git ${arguments.first()} failed" }
 

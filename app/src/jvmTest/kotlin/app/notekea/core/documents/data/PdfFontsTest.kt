@@ -40,10 +40,7 @@ class PdfFontsTest {
                 expected = listOf<Any?>(true, emptyList<String>()),
                 actual = listOf(
                     read is Outcome.Success,
-                    cacheFolder
-                        .list()
-                        .orEmpty()
-                        .toList()
+                    cacheFolder.list().orEmpty().toList()
                 )
             )
         }

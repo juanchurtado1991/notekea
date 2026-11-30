@@ -48,20 +48,11 @@ internal fun GeneralSettings(
         title = stringResource(resource = Res.string.settings_section_general),
         modifier = modifier
     ) {
-        WebUpdateSetting(
-            preferences = preferences,
-            onIntent = onIntent
-        )
+        WebUpdateSetting(preferences = preferences, onIntent = onIntent)
 
         NotekeaSettingsGroup(
             rows = listOf(
-                {
-                    Language(
-                        preferences = preferences,
-                        onIntent = onIntent,
-                        spotlight = spotlight
-                    )
-                },
+                { Language(preferences = preferences, onIntent = onIntent, spotlight = spotlight) },
                 {
                     OpenLastVault(
                         preferences = preferences,
@@ -74,22 +65,12 @@ internal fun GeneralSettings(
         )
 
         NotekeaSettingsGroup(
-            rows = listOf({
-                ChatLoop(
-                    preferences = preferences,
-                    onIntent = onIntent
-                )
-            }),
+            rows = listOf({ ChatLoop(preferences = preferences, onIntent = onIntent) }),
             footnote = stringResource(resource = Res.string.settings_chat_loop_hint)
         )
 
         NotekeaSettingsGroup(
-            rows = listOf({
-                ShowWelcome(
-                    onIntent = onIntent,
-                    spotlight = spotlight
-                )
-            }),
+            rows = listOf({ ShowWelcome(onIntent = onIntent, spotlight = spotlight) }),
             footnote = stringResource(resource = Res.string.settings_show_welcome_hint)
         )
     }
@@ -136,10 +117,7 @@ private fun OpenLastVault(
 
 // Agent mode with the one loop: a preview, beside today's agent, until the loop replaces it (`docs/agent-loop.md`).
 @Composable
-private fun ChatLoop(
-    preferences: AppPreferences,
-    onIntent: (PreferencesIntent) -> Unit
-) {
+private fun ChatLoop(preferences: AppPreferences, onIntent: (PreferencesIntent) -> Unit) {
     val label = stringResource(resource = Res.string.settings_chat_loop)
 
     NotekeaSettingsSwitchRow(
@@ -150,10 +128,7 @@ private fun ChatLoop(
 }
 
 @Composable
-private fun ShowWelcome(
-    onIntent: (PreferencesIntent) -> Unit,
-    spotlight: SettingsSpotlight?
-) {
+private fun ShowWelcome(onIntent: (PreferencesIntent) -> Unit, spotlight: SettingsSpotlight?) {
     NotekeaSpotlight(
         shownAt = spotlight?.serialFor(place = SettingsPlace.GENERAL_SHOW_WELCOME)
     ) {
@@ -177,10 +152,6 @@ private fun nameOf(language: AppLanguage): StringResource = when (language) {
 @Composable
 private fun GeneralSettingsPreview() {
     NotekeaPreviewThemes {
-        GeneralSettings(
-            preferences = AppPreferences(),
-            onIntent = {},
-            spotlight = null
-        )
+        GeneralSettings(preferences = AppPreferences(), onIntent = {}, spotlight = null)
     }
 }

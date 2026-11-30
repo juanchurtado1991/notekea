@@ -18,10 +18,7 @@ class PlanPathsTest {
 
     private val notes = listOf(
         entry(path = "Retro.md"),
-        entry(
-            path = "Trips/Lisbon.md",
-            metadata = tags("Road-Trip")
-        )
+        entry(path = "Trips/Lisbon.md", metadata = tags("Road-Trip"))
     )
 
     private fun pathsOf(vararg steps: PlannedStep): List<List<String>> = (
@@ -94,16 +91,8 @@ class PlanPathsTest {
         assertEquals(
             expected = listOf("road-trip", "Trips/Lisbon.md"),
             actual = listOf(
-                checked
-                    .value
-                    .first()
-                    .tag,
-                checked
-                    .value
-                    .last()
-                    .notes
-                    .single()
-                    .value
+                checked.value.first().tag,
+                checked.value.last().notes.single().value
             )
         )
     }
@@ -114,12 +103,7 @@ class PlanPathsTest {
             listOf("Call mom", "Call dentist", "Water plants", "Water plants", "Pay **rent**")
 
         val tasks = written.map {
-            NoteTask(
-                stateIndex = 0,
-                endIndex = 0,
-                text = it,
-                isDone = false
-            )
+            NoteTask(stateIndex = 0, endIndex = 0, text = it, isDone = false)
         }
 
         assertEquals(
@@ -130,10 +114,7 @@ class PlanPathsTest {
                 TaskMatch.None
             ),
             actual = listOf("call", "water plants", "Pay rent 📅 2027-01-05", "gym").map {
-                TaskMatch.of(
-                    tasks = tasks,
-                    wanted = it
-                )
+                TaskMatch.of(tasks = tasks, wanted = it)
             }
         )
     }

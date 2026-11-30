@@ -11,10 +11,7 @@ class ShownTextBuilderTest {
 
     @Test
     fun `the marks of the lines away from the cursor are hidden`() {
-        val shown = shown(
-            note = NOTE,
-            cursor = null
-        )
+        val shown = shown(note = NOTE, cursor = null)
 
         assertEquals(
             expected = "Title\nSome bold and soft text, code, Arepas and a site.\n• one\n1. two\n> said",
@@ -35,10 +32,7 @@ class ShownTextBuilderTest {
                 .spans
                 .sortedBy { it.start }
                 .map {
-                    shown.text.substring(
-                        startIndex = it.start,
-                        endIndex = it.end
-                    ) to it.kind
+                    shown.text.substring(startIndex = it.start, endIndex = it.end) to it.kind
                 }
         )
     }
@@ -49,10 +43,7 @@ class ShownTextBuilderTest {
 
         assertEquals(
             expected = "See the recipe\n![[plate.png|400]]\n![a plate](plate.png)",
-            actual = shown(
-                note = note,
-                cursor = null
-            ).text
+            actual = shown(note = note, cursor = null).text
         )
     }
 
@@ -63,10 +54,7 @@ class ShownTextBuilderTest {
             cursor = NOTE.indexOf(string = "bold")
         )
 
-        assertEquals(
-            expected = "Title\n$PROSE\n• one\n1. two\n> said",
-            actual = shown.text
-        )
+        assertEquals(expected = "Title\n$PROSE\n• one\n1. two\n> said", actual = shown.text)
 
         val list = shown(
             note = NOTE,
@@ -83,20 +71,14 @@ class ShownTextBuilderTest {
     fun `a selection shows the marks of every line it touches`() {
         val shown = builder.of(
             note = NOTE,
-            window = TextRange(
-                start = 0,
-                end = NOTE.length
-            ),
+            window = TextRange(start = 0, end = NOTE.length),
             revealed = TextRange(
                 start = 2,
                 end = NOTE.indexOf(string = "bold")
             )
         )
 
-        assertEquals(
-            expected = "# Title\n$PROSE\n• one\n1. two\n> said",
-            actual = shown.text
-        )
+        assertEquals(expected = "# Title\n$PROSE\n• one\n1. two\n> said", actual = shown.text)
     }
 
     @Test
@@ -105,10 +87,7 @@ class ShownTextBuilderTest {
 
         assertEquals(
             expected = "[ ] buy\n  [x] done\n• plain",
-            actual = shown(
-                note = note,
-                cursor = null
-            ).text
+            actual = shown(note = note, cursor = null).text
         )
     }
 
@@ -118,10 +97,7 @@ class ShownTextBuilderTest {
 
         assertEquals(
             expected = note,
-            actual = shown(
-                note = note,
-                cursor = null
-            ).text
+            actual = shown(note = note, cursor = null).text
         )
     }
 
@@ -132,17 +108,11 @@ class ShownTextBuilderTest {
 
         val shown = builder.of(
             note = note,
-            window = TextRange(
-                start = start,
-                end = note.length
-            ),
+            window = TextRange(start = start, end = note.length),
             revealed = null
         )
 
-        assertEquals(
-            expected = "Title\nbold end",
-            actual = shown.text
-        )
+        assertEquals(expected = "Title\nbold end", actual = shown.text)
 
         assertEquals(
             expected = 0,
@@ -207,22 +177,13 @@ class ShownTextBuilderTest {
 
         assertNotSame(
             illegal = first,
-            actual = shown(
-                note = NOTE,
-                cursor = 1
-            )
+            actual = shown(note = NOTE, cursor = 1)
         )
     }
 
-    private fun shown(
-        note: String,
-        cursor: Int?
-    ): ShownText = builder.of(
+    private fun shown(note: String, cursor: Int?): ShownText = builder.of(
         note = note,
-        window = TextRange(
-            start = 0,
-            end = note.length
-        ),
+        window = TextRange(start = 0, end = note.length),
         revealed = cursor?.let { TextRange(index = it) }
     )
 

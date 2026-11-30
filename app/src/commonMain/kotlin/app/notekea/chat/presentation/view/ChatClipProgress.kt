@@ -28,10 +28,7 @@ private const val PREVIEW_WIDTH_DP = 320
  * given so far, then "Clipping page 12 of 45" with the page's address and a bar.
  */
 @Composable
-internal fun ChatClipProgress(
-    progress: PageProgress,
-    modifier: Modifier = Modifier
-) {
+internal fun ChatClipProgress(progress: PageProgress, modifier: Modifier = Modifier) {
     val found = progress.found
 
     val text = if (found != null) {

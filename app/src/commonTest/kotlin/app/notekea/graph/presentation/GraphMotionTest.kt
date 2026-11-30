@@ -18,10 +18,7 @@ class GraphMotionTest {
         )
 
         assertEquals(
-            expected = Offset(
-                x = 40f,
-                y = 0f
-            ),
+            expected = Offset(x = 40f, y = 0f),
             actual = motion.placeOf(dot = dotAt(A, x = 40f))
         )
     }
@@ -36,25 +33,15 @@ class GraphMotionTest {
 
         val dots = listOf(dotAt(A, x = 0f), dotAt(C, x = 170f))
 
-        val around = GraphMotion.after(
-            dots = dots,
-            previous = vault,
-            center = A
-        )
+        val around = GraphMotion.after(dots = dots, previous = vault, center = A)
 
         assertEquals(
-            expected = Offset(
-                x = 300f,
-                y = 0f
-            ),
+            expected = Offset(x = 300f, y = 0f),
             actual = around.placeOf(dot = dotAt(A, x = 0f))
         )
 
         assertEquals(
-            expected = Offset(
-                x = 300f,
-                y = 0f
-            ),
+            expected = Offset(x = 300f, y = 0f),
             actual = around.placeOf(dot = dotAt(C, x = 170f))
         )
 
@@ -66,11 +53,7 @@ class GraphMotionTest {
 
     @Test
     fun `notes come out of the middle when nothing was on the map`() {
-        val empty = GraphMotion.after(
-            dots = emptyList(),
-            previous = null,
-            center = null
-        )
+        val empty = GraphMotion.after(dots = emptyList(), previous = null, center = null)
 
         val around = GraphMotion.after(
             dots = listOf(dotAt(C, x = 170f)),
@@ -84,10 +67,7 @@ class GraphMotionTest {
         )
     }
 
-    private fun dotAt(
-        path: RelativePath,
-        x: Float
-    ) = GraphDot(
+    private fun dotAt(path: RelativePath, x: Float) = GraphDot(
         path,
         name = path.nameWithoutExtension,
         folder = "",

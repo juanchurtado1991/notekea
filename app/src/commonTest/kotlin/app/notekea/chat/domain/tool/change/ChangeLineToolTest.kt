@@ -38,10 +38,7 @@ class ChangeLineToolTest {
         frame = entry?.let {
             TaskFrame(
                 targets = listOf(
-                    FrameTarget(
-                        note = day,
-                        entries = listOf(it)
-                    )
+                    FrameTarget(note = day, entries = listOf(it))
                 ),
                 count = FrameCount.ONE,
                 candidates = listOf(day)
@@ -49,11 +46,7 @@ class ChangeLineToolTest {
         }
     )
 
-    private suspend fun said(
-        context: ToolContext,
-        line: String,
-        text: String
-    ): String = tool
+    private suspend fun said(context: ToolContext, line: String, text: String): String = tool
         .run(
             call = ToolCall(
                 name = tool.name,
@@ -67,21 +60,10 @@ class ChangeLineToolTest {
         )
         .forModel
 
-    private suspend fun proposed(
-        context: ToolContext,
-        line: String,
-        text: String
-    ): List<String?> {
-        val said = said(
-            context = context,
-            line = line,
-            text = text
-        )
+    private suspend fun proposed(context: ToolContext, line: String, text: String): List<String?> {
+        val said = said(context = context, line = line, text = text)
 
-        val step = context
-            .work
-            .changes
-            .singleOrNull()
+        val step = context.work.changes.singleOrNull()
 
         return listOf(
             said.substringBefore(delimiter = " The proposal"),
@@ -154,21 +136,9 @@ class ChangeLineToolTest {
         val context = contextOf()
 
         val saids = listOf(
-            said(
-                context = context,
-                line = "Interview with Ana",
-                text = "16:00 Interview with Ana"
-            ),
-            said(
-                context = context,
-                line = "Call with",
-                text = "16:00 Call with"
-            ),
-            said(
-                context = context,
-                line = "10:00 Call with Ana",
-                text = "- 10:00 Call with Ana"
-            )
+            said(context = context, line = "Interview with Ana", text = "16:00 Interview with Ana"),
+            said(context = context, line = "Call with", text = "16:00 Call with"),
+            said(context = context, line = "10:00 Call with Ana", text = "- 10:00 Call with Ana")
         )
 
         assertEquals(
@@ -186,10 +156,7 @@ class ChangeLineToolTest {
             }
         )
 
-        assertEquals(
-            expected = emptyList(),
-            actual = context.work.changes
-        )
+        assertEquals(expected = emptyList(), actual = context.work.changes)
     }
 
     // The loop's tuned run, 2026-11-19: "baja a 3 el rating" called change_line on "rating: 4" until the steps ran

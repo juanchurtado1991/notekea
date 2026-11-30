@@ -41,10 +41,7 @@ class VaultErrorMessageTest {
         assertEquals(
             expected = listOf(1, 1, 1, 1),
             actual = listOf("HTTPS address", "refused the token", "could not be reached", "not a repository").map {
-                onAllNodesWithText(
-                    text = it,
-                    substring = true
-                ).fetchSemanticsNodes().size
+                onAllNodesWithText(text = it, substring = true).fetchSemanticsNodes().size
             }
         )
     }

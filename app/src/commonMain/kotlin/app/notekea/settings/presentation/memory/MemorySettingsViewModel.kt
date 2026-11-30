@@ -44,61 +44,52 @@ class MemorySettingsViewModel(
 
     override fun handleIntent(intent: MemorySettingsIntent) {
         when (intent) {
-            MemorySettingsIntent.OnShown -> launchGuarded(onError = ::logError) { load() }
-
-            MemorySettingsIntent.OnToggle -> launchGuarded(onError = ::logError) {
-                val preferences = preferencesStore
-                    .observe()
-                    .first()
-
-                val toggled = preferences.copy(chatMemory = !preferences.chatMemory)
-                preferencesStore.save(preferences = toggled)
-                reduce { it.copy(isOn = !preferences.chatMemory) }
+            MemorySettingsIntent.OnShown -> {
+                launchGuarded(onError = ::logError) { load() }
             }
 
-            is MemorySettingsIntent.OnFieldChange -> changeField(
-                field = intent.field,
-                value = intent.value
-            )
-
-            is MemorySettingsIntent.OnForget -> edit {
-                MemoryEdit.forgotten(
-                    note = it,
-                    line = intent.text
-                )
+            MemorySettingsIntent.OnToggle -> {
+                launchGuarded(onError = ::logError) {
+                    val preferences = preferencesStore.observe().first()
+                    val toggled = preferences.copy(chatMemory = !preferences.chatMemory)
+                    preferencesStore.save(preferences = toggled)
+                    reduce { it.copy(isOn = !preferences.chatMemory) }
+                }
             }
 
-            MemorySettingsIntent.OnForgetAll -> reduce { it.copy(isForgetting = true) }
+            is MemorySettingsIntent.OnFieldChange -> {
+                changeField(field = intent.field, value = intent.value)
+            }
 
-            MemorySettingsIntent.OnForgetAllCancel -> reduce { it.copy(isForgetting = false) }
+            is MemorySettingsIntent.OnForget -> {
+                edit { MemoryEdit.forgotten(note = it, line = intent.text) }
+            }
 
-            MemorySettingsIntent.OnForgetAllConfirm -> launchGuarded(onError = ::logError) {
-                forgetAll()
+            MemorySettingsIntent.OnForgetAll -> {
+                reduce { it.copy(isForgetting = true) }
+            }
+
+            MemorySettingsIntent.OnForgetAllCancel -> {
+                reduce { it.copy(isForgetting = false) }
+            }
+
+            MemorySettingsIntent.OnForgetAllConfirm -> {
+                launchGuarded(onError = ::logError) { forgetAll() }
             }
         }
     }
 
     private suspend fun load() {
-        val isOn = preferencesStore
-            .observe()
-            .first()
-            .chatMemory
+        val isOn = preferencesStore.observe().first().chatMemory
 
         val vault = vaultPath ?: return reduce { it.copy(isOn = isOn) }
 
-        val note = noteContentStore.read(
-            vaultPath = vault,
-            path = MemoryNote.PATH
-        ).orEmpty()
+        val note = noteContentStore.read(vaultPath = vault, path = MemoryNote.PATH).orEmpty()
 
         val folders = attachmentStore.folders(vaultPath = vault)
 
         val fields = MemoryField.entries.associateWith {
-            MemoryEdit.fieldOf(
-                note = note,
-                section = it.section,
-                prefix = it.prefix
-            )
+            MemoryEdit.fieldOf(note = note, section = it.section, prefix = it.prefix)
         }
 
         val learnt = MemoryNote.linesOf(text = note).filterNot { line ->
@@ -120,10 +111,7 @@ class MemorySettingsViewModel(
         }
     }
 
-    private fun changeField(
-        field: MemoryField,
-        value: String
-    ) {
+    private fun changeField(field: MemoryField, value: String) {
         reduce {
             it.copy(
                 fields = it.fields + (field to value),
@@ -159,19 +147,13 @@ class MemorySettingsViewModel(
     private suspend fun write(change: (String) -> String) {
         val vault = vaultPath ?: return
 
-        val before = noteContentStore.read(
-            vaultPath = vault,
-            path = MemoryNote.PATH
-        )
+        val before = noteContentStore.read(vaultPath = vault, path = MemoryNote.PATH)
 
         val after = change(before.orEmpty())
         if (after == before.orEmpty()) return
 
         if (before == null) {
-            noteFileOperations.createFolder(
-                vaultPath = vault,
-                path = FOLDER
-            )
+            noteFileOperations.createFolder(vaultPath = vault, path = FOLDER)
         }
 
         val written = noteContentStore.write(

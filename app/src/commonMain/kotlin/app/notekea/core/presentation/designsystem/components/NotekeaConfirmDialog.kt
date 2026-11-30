@@ -77,25 +77,14 @@ fun NotekeaConfirmDialog(
         },
         icon = alertIcon,
         modifier = modifier.border(
-            border = BorderStroke(
-                width = NotekeaDimensions.BorderWidth,
-                color = colors.outline
-            ),
+            border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline),
             shape = MaterialTheme.shapes.medium
         ),
         title = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = align
-            )
+            Text(text = title, style = MaterialTheme.typography.titleMedium, textAlign = align)
         },
         text = {
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = align
-            )
+            Text(text = message, style = MaterialTheme.typography.bodyMedium, textAlign = align)
         },
         shape = MaterialTheme.shapes.medium,
         containerColor = colors.surface,

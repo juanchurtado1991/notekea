@@ -31,23 +31,14 @@ class SettingsWorkspaceStoreTest {
                         ).map(::RelativePath),
                         active = 1
                     ),
-                    EditorPane(
-                        tabs = listOf(RelativePath(value = "Projects")),
-                        active = 0
-                    )
+                    EditorPane(tabs = listOf(RelativePath(value = "Projects")), active = 0)
                 ),
                 activePane = 1
             )
 
-            store.write(
-                vaultPath = "/home/ana/Notes",
-                workspace = split
-            )
+            store.write(vaultPath = "/home/ana/Notes", workspace = split)
 
-            store.write(
-                vaultPath = "/home/ana/Work",
-                workspace = Workspace.EMPTY
-            )
+            store.write(vaultPath = "/home/ana/Work", workspace = Workspace.EMPTY)
 
             assertEquals(
                 expected = listOf(split, Workspace.EMPTY, null),
@@ -69,11 +60,7 @@ class SettingsWorkspaceStoreTest {
         assertEquals(
             expected = broken.map { null },
             actual = broken.map { text ->
-                settings.putString(
-                    key = key,
-                    value = text
-                )
-
+                settings.putString(key = key, value = text)
                 store.read(vaultPath = "/v")
             }
         )

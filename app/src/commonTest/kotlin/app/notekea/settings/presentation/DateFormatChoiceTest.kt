@@ -10,11 +10,7 @@ class DateFormatChoiceTest {
     @Test
     fun `day first and month first are told apart whatever today is`() {
         val early = DateFormatChoice.choicesOf(
-            today = CalendarDate(
-                year = 2026,
-                month = 4,
-                day = 3
-            ),
+            today = CalendarDate(year = 2026, month = 4, day = 3),
             current = ""
         )
 

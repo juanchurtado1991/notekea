@@ -17,38 +17,40 @@ import app.notekea.tree.presentation.model.VaultTreeIntent
  * Does in the window what a chat step only shows (3.9), as the person would with the rail, the tabs and the side panel:
  * open a note or today's, search, show a panel or a tool, split, close the other tabs, or the note as written.
  */
-internal fun showStep(
-    step: ActionStep,
-    viewModels: WorkspaceViewModels,
-    editors: PaneEditors
-) {
+internal fun showStep(step: ActionStep, viewModels: WorkspaceViewModels, editors: PaneEditors) {
     val workspace = viewModels.workspace
 
     when (step.kind) {
-        ActionKind.OPEN_NOTE ->
+        ActionKind.OPEN_NOTE -> {
             step
                 .notes
                 .firstOrNull()
                 ?.let { workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = it)) }
+        }
 
-        ActionKind.OPEN_TODAY -> viewModels.tree.onIntent(intent = VaultTreeIntent.OnTodayClick)
+        ActionKind.OPEN_TODAY -> {
+            viewModels.tree.onIntent(intent = VaultTreeIntent.OnTodayClick)
+        }
 
-        ActionKind.SEARCH -> viewModels.onSwitcher(
-            QuickSwitcherIntent.OnOpen(
-                mode = QuickSwitcherMode.CONTENT,
-                query = step.text.orEmpty()
+        ActionKind.SEARCH -> {
+            viewModels.onSwitcher(
+                QuickSwitcherIntent.OnOpen(
+                    mode = QuickSwitcherMode.CONTENT,
+                    query = step.text.orEmpty()
+                )
             )
-        )
+        }
 
-        ActionKind.SHOW_PANEL -> showPanel(
-            panel = step
-                .panel
-                .orEmpty()
-                .lowercase(),
-            viewModels = viewModels
-        )
+        ActionKind.SHOW_PANEL -> {
+            showPanel(
+                panel = step.panel.orEmpty().lowercase(),
+                viewModels = viewModels
+            )
+        }
 
-        ActionKind.SPLIT_PANE -> workspace.onIntent(intent = WorkspaceIntent.OnSplitRight)
+        ActionKind.SPLIT_PANE -> {
+            workspace.onIntent(intent = WorkspaceIntent.OnSplitRight)
+        }
 
         ActionKind.CLOSE_OTHER_TABS -> {
             val tabs = workspace.state.value.workspace
@@ -58,46 +60,53 @@ internal fun showStep(
                 .panes
                 .getOrNull(index = pane)
                 ?.active
-                ?.takeIf {
-                    it >= 0
-                } ?: return
+                ?.takeIf { it >= 0 } ?: return
 
             workspace.onIntent(
-                intent = WorkspaceIntent.OnCloseOthers(
-                    pane = pane,
-                    tab = tab
-                )
+                intent = WorkspaceIntent.OnCloseOthers(pane = pane, tab = tab)
             )
         }
 
-        ActionKind.TOGGLE_SOURCE ->
+        ActionKind.TOGGLE_SOURCE -> {
             editors.active.onIntent(intent = EditorIntent.OnSourceModeToggle)
+        }
 
-        else -> Unit
+        else -> {}
     }
 }
 
-private fun showPanel(
-    panel: String,
-    viewModels: WorkspaceViewModels
-) {
+private fun showPanel(panel: String, viewModels: WorkspaceViewModels) {
     val workspace = viewModels.workspace
 
     when (panel) {
-        "files", "bookmarks" -> viewModels.tree.onIntent(intent = VaultTreeIntent.OnSidebarToggle)
+        "files", "bookmarks" -> {
+            viewModels.tree.onIntent(intent = VaultTreeIntent.OnSidebarToggle)
+        }
 
-        "outline" -> workspace.onIntent(intent = WorkspaceIntent.OnOutlineFocusRequest)
+        "outline" -> {
+            workspace.onIntent(intent = WorkspaceIntent.OnOutlineFocusRequest)
+        }
 
-        "chat" -> workspace.onIntent(intent = WorkspaceIntent.OnChatFocusRequest)
+        "chat" -> {
+            workspace.onIntent(intent = WorkspaceIntent.OnChatFocusRequest)
+        }
 
-        "graph" -> openGraph(viewModels = viewModels)
+        "graph" -> {
+            openGraph(viewModels = viewModels)
+        }
 
-        "tasks" -> workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.TASKS))
+        "tasks" -> {
+            workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.TASKS))
+        }
 
-        "query" -> workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.QUERY))
+        "query" -> {
+            workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.QUERY))
+        }
 
-        else -> workspace.onIntent(
-            intent = WorkspaceIntent.OnSidePanelModeSelect(mode = SidePanelMode.INSPECTOR)
-        )
+        else -> {
+            workspace.onIntent(
+                intent = WorkspaceIntent.OnSidePanelModeSelect(mode = SidePanelMode.INSPECTOR)
+            )
+        }
     }
 }

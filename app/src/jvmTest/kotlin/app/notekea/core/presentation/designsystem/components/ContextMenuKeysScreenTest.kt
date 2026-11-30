@@ -40,10 +40,7 @@ class ContextMenuKeysScreenTest {
     fun `the Menu key and Shift+F10 open the menu of what has the keyboard`() {
         val shown = listOf(
             keyDown(key = Key.Menu),
-            keyDown(
-                key = Key.F10,
-                isShiftPressed = true
-            )
+            keyDown(key = Key.F10, isShiftPressed = true)
         ).map { key ->
             var isShown = false
 
@@ -73,18 +70,11 @@ class ContextMenuKeysScreenTest {
         var chosen = 0
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     NotekeaTabStrip(
                         tabs = listOf(
-                            NotekeaTabStripItem(
-                                key = TAB,
-                                label = TAB
-                            )
+                            NotekeaTabStripItem(key = TAB, label = TAB)
                         ),
                         selectedIndex = 0,
                         isActive = true,
@@ -114,16 +104,8 @@ class ContextMenuKeysScreenTest {
                 scene.sendKeyEvent(event = keyDown(key = Key.Menu))
                 clock.settle(scene = scene)
                 isShown = PARENT in scene.texts()
-
-                press(
-                    scene = scene,
-                    key = Key.DirectionDown
-                )
-
-                press(
-                    scene = scene,
-                    key = Key.Enter
-                )
+                press(scene = scene, key = Key.DirectionDown)
+                press(scene = scene, key = Key.Enter)
             }
         }
 
@@ -147,35 +129,13 @@ class ContextMenuKeysScreenTest {
                 }
             ).use { scene ->
                 clock.settle(scene = scene)
-
-                press(
-                    scene = scene,
-                    key = Key.DirectionDown
-                )
-
-                press(
-                    scene = scene,
-                    key = Key.DirectionRight
-                )
-
+                press(scene = scene, key = Key.DirectionDown)
+                press(scene = scene, key = Key.DirectionRight)
                 inside = CHILD in scene.texts()
-
-                press(
-                    scene = scene,
-                    key = Key.DirectionLeft
-                )
-
+                press(scene = scene, key = Key.DirectionLeft)
                 afterLeft = CHILD in scene.texts()
-
-                press(
-                    scene = scene,
-                    key = Key.DirectionRight
-                )
-
-                press(
-                    scene = scene,
-                    key = Key.Enter
-                )
+                press(scene = scene, key = Key.DirectionRight)
+                press(scene = scene, key = Key.Enter)
             }
         }
 
@@ -191,10 +151,7 @@ class ContextMenuKeysScreenTest {
         var moved = true
 
         UiThread.run {
-            menuScene(
-                isOpen = true,
-                onChild = {}
-            ).use { scene ->
+            menuScene(isOpen = true, onChild = {}).use { scene ->
                 clock.settle(scene = scene)
                 val rows = scene.textCenters()
 
@@ -231,9 +188,7 @@ class ContextMenuKeysScreenTest {
                 node
                     .config
                     .getOrNull(SemanticsProperties.Text)
-                    ?.any {
-                        it.text == text
-                    } == true
+                    ?.any { it.text == text } == true
             }
             .boundsInRoot
             .center
@@ -242,11 +197,7 @@ class ContextMenuKeysScreenTest {
     private fun menuScene(
         isOpen: Boolean = false,
         onChild: () -> Unit = {}
-    ) = ImageComposeScene(
-        width = WIDTH,
-        height = HEIGHT,
-        density = Density(density = 1f)
-    ) {
+    ) = ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
         NotekeaTheme(darkTheme = false) {
             val state = remember {
                 NotekeaContextMenuState().apply {
@@ -262,17 +213,11 @@ class ContextMenuKeysScreenTest {
                             onClick = {},
                             items = listOf(
                                 listOf(
-                                    NotekeaMenuItem(
-                                        label = CHILD,
-                                        onClick = onChild
-                                    )
+                                    NotekeaMenuItem(label = CHILD, onClick = onChild)
                                 )
                             )
                         ),
-                        NotekeaMenuItem(
-                            label = SIBLING,
-                            onClick = {}
-                        )
+                        NotekeaMenuItem(label = SIBLING, onClick = {})
                     )
                 ),
                 state = state
@@ -280,10 +225,7 @@ class ContextMenuKeysScreenTest {
         }
     }
 
-    private fun press(
-        scene: ImageComposeScene,
-        key: Key
-    ) {
+    private fun press(scene: ImageComposeScene, key: Key) {
         scene.sendKeyEvent(event = keyDown(key = key))
         scene.sendKeyEvent(event = keyUp(key = key))
         clock.settle(scene = scene)

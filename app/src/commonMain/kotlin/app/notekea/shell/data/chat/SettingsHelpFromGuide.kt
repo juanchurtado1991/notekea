@@ -29,22 +29,14 @@ class SettingsHelpFromGuide(
         topic: SettingsTopic,
         history: List<SettingsHelpExchange>
     ): Flow<SettingsHelpStep> {
-        val earlier = history.map {
-            ChatExchange(
-                question = it.question,
-                reply = it.reply
-            )
-        }
+        val earlier = history.map { ChatExchange(question = it.question, reply = it.reply) }
 
         return answerHelp(
             question = question,
             request = wordsOf(topic = topic),
             history = earlier,
             shortcuts = HelpShortcuts.of(conventions = conventions),
-            language = SpokenLanguage.inChat(
-                text = question,
-                history = earlier
-            )
+            language = SpokenLanguage.inChat(text = question, history = earlier)
         ).mapNotNull { step -> stepOf(step = step) }
     }
 

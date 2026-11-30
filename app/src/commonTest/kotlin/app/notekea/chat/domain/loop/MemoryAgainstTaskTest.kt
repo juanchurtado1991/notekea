@@ -56,10 +56,7 @@ class MemoryAgainstTaskTest {
             memory = listOf("\"my sister\" is [[Rosa Quesada]]")
         )
 
-        val asked = engine
-            .generated
-            .single()
-            .joinToString(separator = "\n") { it.text }
+        val asked = engine.generated.single().joinToString(separator = "\n") { it.text }
 
         assertEquals(
             expected = true,

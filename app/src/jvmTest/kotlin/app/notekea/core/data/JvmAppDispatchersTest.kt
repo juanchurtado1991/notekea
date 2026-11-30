@@ -9,22 +9,12 @@ class JvmAppDispatchersTest {
 
     @Test
     fun `background dispatchers map to the coroutine defaults`() {
-        assertSame(
-            expected = Dispatchers.Default,
-            actual = dispatchers.default
-        )
-
-        assertSame(
-            expected = Dispatchers.IO,
-            actual = dispatchers.io
-        )
+        assertSame(expected = Dispatchers.Default, actual = dispatchers.default)
+        assertSame(expected = Dispatchers.IO, actual = dispatchers.io)
     }
 
     @Test
     fun `main dispatcher is the desktop main dispatcher`() {
-        assertSame(
-            expected = Dispatchers.Main,
-            actual = dispatchers.main
-        )
+        assertSame(expected = Dispatchers.Main, actual = dispatchers.main)
     }
 }

@@ -26,14 +26,8 @@ fun NotekeaSettingsSwitchRow(
     detail: String? = null,
     spotlitAt: Int? = null
 ) {
-    NotekeaSpotlight(
-        shownAt = spotlitAt,
-        modifier = modifier
-    ) {
-        NotekeaSettingsRow(
-            label = label,
-            detail = detail
-        ) {
+    NotekeaSpotlight(shownAt = spotlitAt, modifier = modifier) {
+        NotekeaSettingsRow(label = label, detail = detail) {
             NotekeaSwitch(
                 isOn = isOn,
                 onToggle = { onToggle() },

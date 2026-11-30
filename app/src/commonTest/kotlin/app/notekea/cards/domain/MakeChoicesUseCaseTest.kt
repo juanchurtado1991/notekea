@@ -20,10 +20,7 @@ class MakeChoicesUseCaseTest {
         answer = "Lima"
     )
 
-    private val makeChoices = MakeChoicesUseCase(
-        llmEngine = engine,
-        reader = GhostChoicesReader()
-    )
+    private val makeChoices = MakeChoicesUseCase(llmEngine = engine, reader = GhostChoicesReader())
 
     @Test
     fun `too few wrong answers, a reply that is not JSON, a failure or no model give no choices`() =

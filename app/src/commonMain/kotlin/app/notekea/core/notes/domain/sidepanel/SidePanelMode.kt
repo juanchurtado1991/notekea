@@ -5,6 +5,5 @@ package app.notekea.core.notes.domain.sidepanel
  * notes, which says it is coming until it is built.
  */
 enum class SidePanelMode {
-    INSPECTOR,
-    CHAT
+    INSPECTOR, CHAT
 }

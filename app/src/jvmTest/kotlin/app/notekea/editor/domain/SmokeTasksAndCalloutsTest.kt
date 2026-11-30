@@ -51,12 +51,7 @@ class SmokeTasksAndCalloutsTest {
 
         val headers = note
             .split('\n')
-            .map {
-                it.replace(
-                    regex = QUOTE_MARKS,
-                    replacement = ""
-                )
-            }
+            .map { it.replace(regex = QUOTE_MARKS, replacement = "") }
             .mapNotNull { parser.header(line = it) }
             .map { Triple(it.kind, it.title, it.fold) }
 
@@ -93,17 +88,9 @@ class SmokeTasksAndCalloutsTest {
     }
 
     private fun lineOf(index: Int): String {
-        val start = note.lastIndexOf(
-            char = '\n',
-            startIndex = index
-        ) + 1
-
+        val start = note.lastIndexOf(char = '\n', startIndex = index) + 1
         val end = note.lineEndAt(index = index)
-
-        return note.substring(
-            startIndex = start,
-            endIndex = end
-        )
+        return note.substring(startIndex = start, endIndex = end)
     }
 
     companion object {

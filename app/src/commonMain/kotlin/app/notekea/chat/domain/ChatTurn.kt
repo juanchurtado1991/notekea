@@ -26,10 +26,7 @@ data class ChatTurn(
         question = question,
         scope = scope,
         outcome = outcome,
-        items = saidOf(
-            answer = answer,
-            sources = sources
-        ),
+        items = saidOf(answer = answer, sources = sources),
         scopeName = scopeName
     )
 
@@ -42,24 +39,14 @@ data class ChatTurn(
     val calls: List<TurnItem.Call> get() = items.filterIsInstance<TurnItem.Call>()
 
     val proposal: TurnItem.Proposal?
-        get() = items
-            .filterIsInstance<TurnItem.Proposal>()
-            .lastOrNull()
+        get() = items.filterIsInstance<TurnItem.Proposal>().lastOrNull()
 
     companion object {
         /** What a turn said as its items: none when it said nothing. */
-        fun saidOf(
-            answer: String,
-            sources: List<AnswerSource>
-        ): List<TurnItem> {
+        fun saidOf(answer: String, sources: List<AnswerSource>): List<TurnItem> {
             val isSilent = answer.isBlank() && sources.isEmpty()
             if (isSilent) return emptyList()
-
-            val text = TurnItem.Text(
-                text = answer,
-                sources = sources
-            )
-
+            val text = TurnItem.Text(text = answer, sources = sources)
             return listOf(text)
         }
     }

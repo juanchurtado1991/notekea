@@ -42,14 +42,8 @@ object ConversePrompt {
     ): List<ChatMessage> {
         val earlier = history.flatMap {
             listOf(
-                ChatMessage(
-                    role = ChatRole.USER,
-                    text = it.question
-                ),
-                ChatMessage(
-                    role = ChatRole.ASSISTANT,
-                    text = it.reply
-                )
+                ChatMessage(role = ChatRole.USER, text = it.question),
+                ChatMessage(role = ChatRole.ASSISTANT, text = it.reply)
             )
         }
 

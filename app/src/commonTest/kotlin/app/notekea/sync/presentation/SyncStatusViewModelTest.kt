@@ -47,11 +47,7 @@ class SyncStatusViewModelTest : ViewModelTestBase() {
             assertEquals(
                 expected = listOf<Any?>(
                     listOf(PLAN),
-                    ConflictReview(
-                        note = PLAN,
-                        mine = "mine",
-                        theirs = "theirs"
-                    ),
+                    ConflictReview(note = PLAN, mine = "mine", theirs = "theirs"),
                     emptyList<RelativePath>(),
                     null,
                     listOf("start", "resolve Plan.md MINE")

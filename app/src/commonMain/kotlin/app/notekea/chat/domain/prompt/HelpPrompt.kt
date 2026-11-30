@@ -28,27 +28,15 @@ object HelpPrompt {
 
         val earlier = history.flatMap {
             listOf(
-                ChatMessage(
-                    role = ChatRole.USER,
-                    text = it.question
-                ),
-                ChatMessage(
-                    role = ChatRole.ASSISTANT,
-                    text = it.reply
-                )
+                ChatMessage(role = ChatRole.USER, text = it.question),
+                ChatMessage(role = ChatRole.ASSISTANT, text = it.reply)
             )
         }
 
         return listOf(
-            ChatMessage(
-                role = ChatRole.SYSTEM,
-                text = "$INSTRUCTIONS\n\nGuide:\n$guide"
-            )
+            ChatMessage(role = ChatRole.SYSTEM, text = "$INSTRUCTIONS\n\nGuide:\n$guide")
         ) +
             earlier +
-            ChatMessage(
-                role = ChatRole.USER,
-                text = question
-            )
+            ChatMessage(role = ChatRole.USER, text = question)
     }
 }

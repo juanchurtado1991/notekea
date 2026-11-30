@@ -26,11 +26,7 @@ private val PREVIEW_ROWS = listOf(0 to 0.55f, 1 to 0.7f, 1 to 0.45f, 0 to 0.6f)
  * static on purpose: no shimmer to flash on screen, nothing to switch off for reduced motion.
  */
 @Composable
-fun NotekeaSkeletonRow(
-    widthFraction: Float,
-    modifier: Modifier = Modifier,
-    depth: Int = 0
-) {
+fun NotekeaSkeletonRow(widthFraction: Float, modifier: Modifier = Modifier, depth: Int = 0) {
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -59,10 +55,7 @@ private fun NotekeaSkeletonRowPreview() {
     NotekeaPreviewThemes {
         Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
             PREVIEW_ROWS.forEach { (depth, fraction) ->
-                NotekeaSkeletonRow(
-                    widthFraction = fraction,
-                    depth = depth
-                )
+                NotekeaSkeletonRow(widthFraction = fraction, depth = depth)
             }
         }
     }

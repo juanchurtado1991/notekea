@@ -12,17 +12,13 @@ internal class JsonFence {
     /** What [piece] adds to the reply once the fence is off: nothing while it may still be the fence's own text. */
     fun taken(piece: String): String {
         held.append(piece)
-
         val isSettled = isOpen || opened()
-
         if (!isSettled) return ""
 
         // A fence's end is backticks and blanks: the reply's tail of them waits until it is known not to be one.
         val kept = held.takeLastWhile { it.isFenceEnd() }.length
         val sent = held.substring(0, held.length - kept)
-
         held.delete(0, held.length - kept)
-
         return sent
     }
 
@@ -33,10 +29,7 @@ internal class JsonFence {
         held.clear()
 
         return if (isOpen) {
-            left
-                .trimEnd()
-                .removeSuffix(suffix = FENCE)
-                .trimEnd()
+            left.trimEnd().removeSuffix(suffix = FENCE).trimEnd()
         } else {
             left.trim()
         }
@@ -49,13 +42,10 @@ internal class JsonFence {
         val line = start.indexOf(char = '\n')
         val isFirstLineCut = isFenced && line < 0
         val isUnsettled = FENCE.startsWith(prefix = start) || isFirstLineCut
-
         if (isUnsettled) return false
-
         held.clear()
         held.append(if (isFenced) start.substring(startIndex = line + 1) else start)
         isOpen = true
-
         return true
     }
 

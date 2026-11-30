@@ -49,17 +49,8 @@ class EmbeddedNoteScreenTest {
                 }
             }.use { scene ->
                 scene.render(nanoTime = 0L)
-
-                scene.sendPointerEvent(
-                    eventType = PointerEventType.Press,
-                    position = TITLE
-                )
-
-                scene.sendPointerEvent(
-                    eventType = PointerEventType.Release,
-                    position = TITLE
-                )
-
+                scene.sendPointerEvent(eventType = PointerEventType.Press, position = TITLE)
+                scene.sendPointerEvent(eventType = PointerEventType.Release, position = TITLE)
                 scene.render(nanoTime = FRAME_NANOS)
             }
         }
@@ -67,10 +58,7 @@ class EmbeddedNoteScreenTest {
         assertEquals(
             expected = listOf<EditorIntent>(
                 EditorIntent.OnLinkClick(
-                    link = ReadLink.Note(
-                        target = "Editor/Shopping basics",
-                        kind = LinkKind.WIKI
-                    )
+                    link = ReadLink.Note(target = "Editor/Shopping basics", kind = LinkKind.WIKI)
                 )
             ),
             actual = intents
@@ -85,9 +73,6 @@ class EmbeddedNoteScreenTest {
         private const val WINDOW_HEIGHT = 300
         private const val WINDOW_WIDTH = 600
         private val PATH = RelativePath(value = "Editor/Shopping basics.md")
-        private val TITLE = Offset(
-            x = 60f,
-            y = 21f
-        )
+        private val TITLE = Offset(x = 60f, y = 21f)
     }
 }

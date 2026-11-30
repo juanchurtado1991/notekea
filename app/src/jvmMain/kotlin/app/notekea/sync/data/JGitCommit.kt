@@ -17,10 +17,7 @@ internal object JGitCommit {
     private const val AUTHOR_EMAIL = "notekea@localhost"
 
     /** False when there was nothing to commit. */
-    fun all(
-        git: Git,
-        message: String
-    ): Boolean {
+    fun all(git: Git, message: String): Boolean {
         val status = git.status().call()
         if (status.isClean) return false
 
@@ -29,15 +26,9 @@ internal object JGitCommit {
             changed = status.untracked + status.modified + status.changed + status.added
         )
 
-        NestedRepositories.leaveOut(
-            git = git,
-            untracked = status.untracked
-        )
+        NestedRepositories.leaveOut(git = git, untracked = status.untracked)
 
-        git
-            .add()
-            .addFilepattern(ALL)
-            .call()
+        git.add().addFilepattern(ALL).call()
 
         git
             .add()
@@ -45,16 +36,10 @@ internal object JGitCommit {
             .addFilepattern(ALL)
             .call()
 
-        return commit(
-            git = git,
-            message = message
-        )
+        return commit(git = git, message = message)
     }
 
-    private fun commit(
-        git: Git,
-        message: String
-    ): Boolean {
+    private fun commit(git: Git, message: String): Boolean {
         val config = git.repository.config
         val name = config.getString(USER, null, NAME) ?: AUTHOR
         val email = config.getString(USER, null, EMAIL) ?: AUTHOR_EMAIL

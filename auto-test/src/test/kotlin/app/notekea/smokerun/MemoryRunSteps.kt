@@ -50,49 +50,24 @@ internal fun ComposeUiTest.measureVault(
     openMillis: Long,
     longNote: Pair<String, String>?
 ) {
-    SmokeRunReport.sample(
-        run = run,
-        moment = "opened"
-    )
+    SmokeRunReport.sample(run = run, moment = "opened")
 
     notes.forEach { (name, text) ->
-        openNote(
-            name = name,
-            shownText = text,
-            timeoutMillis = openMillis
-        )
+        openNote(name = name, shownText = text, timeoutMillis = openMillis)
     }
 
-    SmokeRunReport.sample(
-        run = run,
-        moment = "${notes.size}-notes-open"
-    )
+    SmokeRunReport.sample(run = run, moment = "${notes.size}-notes-open")
 
     closeAllTabs(app = app)
 
-    SmokeRunReport.sample(
-        run = run,
-        moment = "notes-closed"
-    )
+    SmokeRunReport.sample(run = run, moment = "notes-closed")
 
-    searchText(
-        app = app,
-        word = search.first,
-        result = search.second
-    )
+    searchText(app = app, word = search.first, result = search.second)
 
-    SmokeRunReport.sample(
-        run = run,
-        moment = "text-searched"
-    )
+    SmokeRunReport.sample(run = run, moment = "text-searched")
 
     longNote?.let { (name, text) ->
-        scrollLongNote(
-            run = run,
-            name = name,
-            end = text
-        )
-
+        scrollLongNote(run = run, name = name, end = text)
         closeAllTabs(app = app)
     }
 
@@ -100,10 +75,7 @@ internal fun ComposeUiTest.measureVault(
     leaveVault()
     waitForText(text = RECENT)
 
-    SmokeRunReport.sample(
-        run = run,
-        moment = "vault-closed"
-    )
+    SmokeRunReport.sample(run = run, moment = "vault-closed")
 
     onNode(matcher = hasText(text = vault)).performClick()
     waitForIdle()
@@ -114,10 +86,7 @@ internal fun ComposeUiTest.measureVault(
         ).fetchSemanticsNodes().isNotEmpty()
     }
 
-    SmokeRunReport.sample(
-        run = run,
-        moment = "reopened"
-    )
+    SmokeRunReport.sample(run = run, moment = "reopened")
 }
 
 /** Gives the focus back to the window once nothing holds it, as a window keeps getting keys in the app. */
@@ -126,25 +95,14 @@ private fun ComposeUiTest.focusWindow(app: SmokeRunApp) = runOnIdle {
 }
 
 /** Searches the text of the notes for [word] (`Mod+Shift+F`) until [result] shows, then closes the search. */
-internal fun ComposeUiTest.searchText(
-    app: SmokeRunApp,
-    word: String,
-    result: String
-) {
-    pressShortcut(
-        key = Key.F,
-        withShift = true
-    )
+internal fun ComposeUiTest.searchText(app: SmokeRunApp, word: String, result: String) {
+    pressShortcut(key = Key.F, withShift = true)
 
     waitForText(text = SEARCH_PLACEHOLDER)
     val field = onNode(matcher = hasSetTextAction() and hasText(text = SEARCH_PLACEHOLDER))
     field.performTextInput(text = word)
 
-    waitForText(
-        text = result,
-        substring = true,
-        timeoutMillis = SEARCH_MILLIS
-    )
+    waitForText(text = result, substring = true, timeoutMillis = SEARCH_MILLIS)
 
     onNode(matcher = hasSetTextAction() and hasText(text = word)).performKeyInput {
         pressKey(key = Key.Escape)
@@ -155,32 +113,15 @@ internal fun ComposeUiTest.searchText(
 }
 
 /** Opens [name], scrolls it to [end] as it reads, then as written in Source (`Mod+E`), with a sample after each. */
-private fun ComposeUiTest.scrollLongNote(
-    run: String,
-    name: String,
-    end: String
-) {
-    openNote(
-        name = name,
-        shownText = name
-    )
-
+private fun ComposeUiTest.scrollLongNote(run: String, name: String, end: String) {
+    openNote(name = name, shownText = name)
     scrollDownTo(end = end)
-
-    SmokeRunReport.sample(
-        run = run,
-        moment = "long-note"
-    )
-
+    SmokeRunReport.sample(run = run, moment = "long-note")
     pressShortcut(key = Key.E)
     waitForIdle()
     // Source draws no block to say where its end is: the one text field is scrolled a fixed way down.
     repeat(times = SOURCE_SCROLL_STEPS) { scrollDown() }
-
-    SmokeRunReport.sample(
-        run = run,
-        moment = "long-note-source"
-    )
+    SmokeRunReport.sample(run = run, moment = "long-note-source")
 }
 
 /**
@@ -197,14 +138,10 @@ private fun ComposeUiTest.scrollDownTo(end: String) {
 
     repeat(times = SCROLL_STEPS) {
         if (onAllNodes(matcher = drawn).fetchSemanticsNodes().isNotEmpty()) return
-
         scrollDown()
     }
 
-    waitUntilAtLeastOneExists(
-        matcher = drawn,
-        timeoutMillis = END_MILLIS
-    )
+    waitUntilAtLeastOneExists(matcher = drawn, timeoutMillis = END_MILLIS)
 }
 
 /** One turn of the mouse wheel over the middle of the window, where the note is. */
@@ -230,7 +167,6 @@ internal fun ComposeUiTest.closeAllTabs(app: SmokeRunApp) {
     repeat(times = MAX_TABS) {
         if (closeButtons().fetchSemanticsNodes().isEmpty()) {
             focusWindow(app = app)
-
             return
         }
 
@@ -247,17 +183,10 @@ internal fun idle(run: String) {
     if (idle <= 0) return
     Thread.sleep(minOf(idle, MINUTE) * MILLIS)
 
-    SmokeRunReport.sample(
-        run = run,
-        moment = "idle-1min"
-    )
+    SmokeRunReport.sample(run = run, moment = "idle-1min")
 
     if (idle > MINUTE) {
         Thread.sleep((idle - MINUTE) * MILLIS)
-
-        SmokeRunReport.sample(
-            run = run,
-            moment = "idle-${idle}s"
-        )
+        SmokeRunReport.sample(run = run, moment = "idle-${idle}s")
     }
 }

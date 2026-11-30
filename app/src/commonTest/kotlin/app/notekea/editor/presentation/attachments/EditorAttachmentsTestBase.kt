@@ -58,14 +58,7 @@ abstract class EditorAttachmentsTestBase {
 
     /** Types [text] over the body, then lets the attachments be read again. */
     protected fun TestScope.type(text: String) {
-        viewModel.buffer.edit {
-            replace(
-                start = 0,
-                end = length,
-                text = text
-            )
-        }
-
+        viewModel.buffer.edit { replace(start = 0, end = length, text = text) }
         Snapshot.sendApplyNotifications()
         advanceTimeBy(delayTimeMillis = SETTLE_MILLIS)
         runCurrent()

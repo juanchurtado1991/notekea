@@ -93,10 +93,7 @@ fun ChatPanel(
 
     Column(modifier = modifier.fillMaxSize()) {
         if (isReady) {
-            ChatHeader(
-                state = state,
-                onIntent = onIntent
-            )
+            ChatHeader(state = state, onIntent = onIntent)
         }
 
         Box(modifier = Modifier.weight(weight = 1f).fillMaxWidth()) {
@@ -117,27 +114,18 @@ fun ChatPanel(
         }
 
         if (isReady) {
-            ChatInput(
-                state = state,
-                onIntent = onIntent,
-                inputFocus = inputFocus
-            )
+            ChatInput(state = state, onIntent = onIntent, inputFocus = inputFocus)
         }
     }
 }
 
 @Composable
-private fun ChatHeader(
-    state: ChatState,
-    onIntent: (ChatIntent) -> Unit
-) {
+private fun ChatHeader(state: ChatState, onIntent: (ChatIntent) -> Unit) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                horizontal = NotekeaDimensions.SpacingM,
-                vertical = NotekeaDimensions.SpacingXs
-            ),
+        modifier = Modifier.fillMaxWidth().padding(
+            horizontal = NotekeaDimensions.SpacingM,
+            vertical = NotekeaDimensions.SpacingXs
+        ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ScopePicker(
@@ -209,9 +197,7 @@ private fun ScopePicker(
         }
     )
 
-    val shown = choices.firstOrNull {
-        it.first == state.scope
-    }?.second ?: vault
+    val shown = choices.firstOrNull { it.first == state.scope }?.second ?: vault
 
     NotekeaContextMenuArea(
         sections = listOf(
@@ -317,9 +303,7 @@ private fun ChatInput(
             )
 
             Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .width(width = RING_SLOT_DP.dp),
+                modifier = Modifier.fillMaxHeight().width(width = RING_SLOT_DP.dp),
                 contentAlignment = Alignment.Center
             ) {
                 // The mode's own inner padding to the left: centered on what is seen, not on its box.
@@ -338,10 +322,7 @@ private fun ChatInput(
 private fun ChatPanelPreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             ChatPanel(
                 state = ChatPreviewData.state,

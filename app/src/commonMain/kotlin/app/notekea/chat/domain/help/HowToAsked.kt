@@ -17,16 +17,11 @@ internal object HowToAsked {
         option = RegexOption.IGNORE_CASE
     )
 
-    fun shaped(
-        steps: List<PlannedStep>,
-        request: String
-    ): List<PlannedStep> {
+    fun shaped(steps: List<PlannedStep>, request: String): List<PlannedStep> {
         val isAsked = HOW_TO.containsMatchIn(input = request.trim())
 
         // Done, or talked about: either way a how-to is explained from the guide.
-        val isHelped = steps.any {
-            it.kind == ActionKind.HELP
-        }
+        val isHelped = steps.any { it.kind == ActionKind.HELP }
 
         val isNotHelp = steps.any { it.kind != ActionKind.ANSWER } && !isHelped
 

@@ -13,10 +13,7 @@ class TaskFramer(
     llmEngine: LlmEngine,
     modelJson: ModelJson
 ) {
-    private val asking = FrameQuestions(
-        llmEngine = llmEngine,
-        modelJson = modelJson
-    )
+    private val asking = FrameQuestions(llmEngine = llmEngine, modelJson = modelJson)
 
     internal suspend fun frameOf(
         task: String,
@@ -26,10 +23,7 @@ class TaskFramer(
     ): TaskFrame? {
         if (candidates.isEmpty()) return null
 
-        val reply = asking.countOf(
-            task = task,
-            memory = memory
-        ) ?: return null
+        val reply = asking.countOf(task = task, memory = memory) ?: return null
 
         val (targets, reason) = when (reply.count) {
             FrameCount.ONE -> {
@@ -37,11 +31,15 @@ class TaskFramer(
                 oneOf(task, asked, candidates, memory)
             }
 
-            FrameCount.SEVERAL -> asking.severalOf(task, candidates, memory)?.let { several ->
-                targetsOf(several) to FrameReason.NONE
+            FrameCount.SEVERAL -> {
+                asking.severalOf(task, candidates, memory)?.let { several ->
+                    targetsOf(several) to FrameReason.NONE
+                }
             }
 
-            else -> emptyList<FrameTarget>() to FrameReason.NONE
+            else -> {
+                emptyList<FrameTarget>() to FrameReason.NONE
+            }
         } ?: return null
 
         return TaskFrame(
@@ -65,17 +63,11 @@ class TaskFramer(
         // the garden plan", budget names the property, not the note (the loop's run of 2026-11-17).
         val words = reply.words.ifBlank { task }
 
-        val group = FrameGroups
-            .of(
-                task = words,
-                candidates = candidates
-            )
-            .firstOrNull()
+        val group = FrameGroups.of(task = words, candidates = candidates).firstOrNull()
 
-        val (fits, reason) = group
-            ?.let {
-                fitsOf(task, words, it, memory) ?: return null
-            }
+        val (fits, reason) = group?.let {
+            fitsOf(task, words, it, memory) ?: return null
+        }
             ?: (emptyList<FrameCandidates.Candidate>() to FrameReason.PICK)
 
         // None marked is no answer either: the 4B marks every one "no" when it cannot tell them apart (the frame
@@ -89,19 +81,15 @@ class TaskFramer(
         // The note picked has namesakes the task's words did not find, in another language ("el presupuesto" for two
         // Budget 2026): the same question, which of them the task could mean.
         val namesakes = candidates.filter {
-            it
-                .path
-                .nameWithoutExtension
-                .equals(
-                    other = picked.path.nameWithoutExtension,
-                    ignoreCase = true
-                )
+            it.path.nameWithoutExtension.equals(
+                other = picked.path.nameWithoutExtension,
+                ignoreCase = true
+            )
         }
 
         val (meant, by) = if (group == null && namesakes.size > 1) {
             val (fitting, said) = fitsOf(task, words, namesakes, memory) ?: return null
             if (fitting.size != 1) return targetsOf(fitting.ifEmpty { namesakes }) to said
-
             fitting.single() to said
         } else {
             picked to if (fits.isEmpty()) FrameReason.PICK else reason
@@ -128,10 +116,7 @@ class TaskFramer(
             emptyList()
         }
 
-        val target = FrameTarget(
-            note = meant.path,
-            entries = entries
-        )
+        val target = FrameTarget(note = meant.path, entries = entries)
 
         return listOf(target) to if (entries.isEmpty()) reason else FrameReason.ENTRY
     }

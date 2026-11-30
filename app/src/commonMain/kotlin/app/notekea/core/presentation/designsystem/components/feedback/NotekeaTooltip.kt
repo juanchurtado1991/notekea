@@ -55,10 +55,7 @@ fun NotekeaTooltip(
 @Composable
 private fun NotekeaTooltipPreview() {
     NotekeaPreviewThemes {
-        NotekeaTooltip(
-            label = PREVIEW_LABEL,
-            shortcutHint = PREVIEW_SHORTCUT
-        ) {
+        NotekeaTooltip(label = PREVIEW_LABEL, shortcutHint = PREVIEW_SHORTCUT) {
             Box(modifier = Modifier.padding(all = NotekeaDimensions.SpacingS)) {
                 Text(text = PREVIEW_LABEL)
             }

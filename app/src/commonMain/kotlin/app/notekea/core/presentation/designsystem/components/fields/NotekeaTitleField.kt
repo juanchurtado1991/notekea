@@ -90,10 +90,7 @@ fun NotekeaTitleField(
                 }
             )
             .titleUnderline(
-                color = underlineColor(
-                    isFocused = isFocused,
-                    isError = isError
-                )
+                color = underlineColor(isFocused = isFocused, isError = isError)
             ),
         // The note's H1, on the note's own scale (NotekeaTypography), not the interface's.
         textStyle = MaterialTheme
@@ -106,10 +103,7 @@ fun NotekeaTitleField(
 }
 
 @Composable
-private fun underlineColor(
-    isFocused: Boolean,
-    isError: Boolean
-): Color = when {
+private fun underlineColor(isFocused: Boolean, isError: Boolean): Color = when {
     isError -> MaterialTheme.colorScheme.error
     isFocused -> MaterialTheme.colorScheme.primary
     else -> Color.Transparent
@@ -121,14 +115,8 @@ private fun Modifier.titleUnderline(color: Color): Modifier = drawBehind {
 
     drawLine(
         color = color,
-        start = Offset(
-            x = 0f,
-            y = y
-        ),
-        end = Offset(
-            x = size.width,
-            y = y
-        ),
+        start = Offset(x = 0f, y = y),
+        end = Offset(x = size.width, y = y),
         strokeWidth = width
     )
 }
@@ -138,11 +126,7 @@ private fun Modifier.titleUnderline(color: Color): Modifier = drawBehind {
 private fun NotekeaTitleFieldPreview() {
     NotekeaPreviewThemes {
         Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
-            NotekeaTitleField(
-                value = PREVIEW_TITLE,
-                onCommit = {},
-                label = PREVIEW_TITLE
-            )
+            NotekeaTitleField(value = PREVIEW_TITLE, onCommit = {}, label = PREVIEW_TITLE)
 
             Box(modifier = Modifier.height(height = NotekeaDimensions.SpacingM))
 

@@ -40,15 +40,9 @@ class AnswerFromNotesUseCaseTest {
     @Test
     fun `the best passages are read, the answer streams in and ends with its sources renumbered`() =
         runTest {
-            indexed(
-                path = AREPAS,
-                body = AREPAS_BODY
-            )
+            indexed(path = AREPAS, body = AREPAS_BODY)
 
-            indexed(
-                path = BEANS,
-                body = BEANS_BODY
-            )
+            indexed(path = BEANS, body = BEANS_BODY)
 
             engine.scoreOf = { _, text ->
                 if ("corn" in text) 4f else -2f
@@ -85,10 +79,7 @@ class AnswerFromNotesUseCaseTest {
     @Test
     fun `nothing close enough is answered without the model, and the model's NOT_FOUND is never shown`() =
         runTest {
-            indexed(
-                path = AREPAS,
-                body = AREPAS_BODY
-            )
+            indexed(path = AREPAS, body = AREPAS_BODY)
 
             engine.scoreOf = { _, _ ->
                 -9f
@@ -123,10 +114,7 @@ class AnswerFromNotesUseCaseTest {
             actual = steps(question = "Anything?").last()
         )
 
-        indexed(
-            path = AREPAS,
-            body = AREPAS_BODY
-        )
+        indexed(path = AREPAS, body = AREPAS_BODY)
 
         engine.failure = LlmError.NoModel
 
@@ -145,39 +133,24 @@ class AnswerFromNotesUseCaseTest {
 
     @Test
     fun `only the notes asked for are searched`() = runTest {
-        indexed(
-            path = AREPAS,
-            body = AREPAS_BODY
-        )
+        indexed(path = AREPAS, body = AREPAS_BODY)
 
-        indexed(
-            path = BEANS,
-            body = BEANS_BODY
-        )
+        indexed(path = BEANS, body = BEANS_BODY)
 
         engine.reply = { "Soak them [1]." }
 
-        val done = steps(
-            question = "flour beans",
-            only = setOf(BEANS)
-        ).last() as AnswerStep.Done
+        val done = steps(question = "flour beans", only = setOf(BEANS)).last() as AnswerStep.Done
 
         assertEquals(
             expected = listOf(BEANS),
-            actual = done
-                .answer
-                .read
-                .map { it.note }
+            actual = done.answer.read.map { it.note }
         )
     }
 
     @Test
     fun `Deep answer writes three drafts with their own seeds and shows only the one voted for`() =
         runTest {
-            indexed(
-                path = AREPAS,
-                body = AREPAS_BODY
-            )
+            indexed(path = AREPAS, body = AREPAS_BODY)
 
             val drafts = ArrayDeque(
                 elements = listOf(
@@ -189,10 +162,7 @@ class AnswerFromNotesUseCaseTest {
 
             engine.reply = { drafts.removeFirst() }
 
-            val steps = steps(
-                question = "What goes in the arepa dough?",
-                drafts = 3
-            )
+            val steps = steps(question = "What goes in the arepa dough?", drafts = 3)
 
             assertEquals(
                 expected = Triple(
@@ -262,10 +232,7 @@ class AnswerFromNotesUseCaseTest {
             )
         }
 
-    private suspend fun indexed(
-        path: RelativePath,
-        body: String
-    ) {
+    private suspend fun indexed(path: RelativePath, body: String) {
         store.texts[path] = body
         notes += entry(path = path.value)
 

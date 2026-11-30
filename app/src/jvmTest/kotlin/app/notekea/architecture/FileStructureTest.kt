@@ -50,10 +50,7 @@ class FileStructureTest : ArchitectureTestBase() {
             .assertFalse(
                 additionalMessage = "GUIDELINES.md §2: move utilities to their own file"
             ) { file ->
-                file.functions(
-                    includeNested = false,
-                    includeLocal = false
-                ).any {
+                file.functions(includeNested = false, includeLocal = false).any {
                     !it.hasPrivateModifier
                 }
             }
@@ -61,13 +58,11 @@ class FileStructureTest : ArchitectureTestBase() {
 
     @Test
     fun `each file declares at most one top-level type`() {
-        productionScope
-            .files
-            .assertTrue(
-                additionalMessage = "GUIDELINES.md §2: one class, interface or object per file"
-            ) {
-                topLevelTypeCount(file = it) <= 1
-            }
+        productionScope.files.assertTrue(
+            additionalMessage = "GUIDELINES.md §2: one class, interface or object per file"
+        ) {
+            topLevelTypeCount(file = it) <= 1
+        }
     }
 
     @Test

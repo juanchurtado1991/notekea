@@ -79,19 +79,21 @@ fun TemplatePickerContent(
         modifier = modifier
     ) {
         when {
-            !state.hasFolder -> NoFolder(
-                state = state,
-                platformConventions = platformConventions,
-                onIntent = onIntent
-            )
+            !state.hasFolder -> {
+                NoFolder(
+                    state = state,
+                    platformConventions = platformConventions,
+                    onIntent = onIntent
+                )
+            }
 
-            state.rows.isEmpty() -> NoTemplates(state = state)
+            state.rows.isEmpty() -> {
+                NoTemplates(state = state)
+            }
 
-            else -> Rows(
-                rows = state.rows,
-                selectedIndex = state.selectedIndex,
-                onIntent = onIntent
-            )
+            else -> {
+                Rows(rows = state.rows, selectedIndex = state.selectedIndex, onIntent = onIntent)
+            }
         }
     }
 }
@@ -106,14 +108,11 @@ private fun Rows(
     val listState = rememberLazyListState()
 
     LaunchedEffect(selectedIndex, rows) {
-        val isVisible = listState
-            .layoutInfo
-            .visibleItemsInfo
-            .any { item ->
-                item.index == selectedIndex &&
-                    item.offset >= 0 &&
-                    item.offset + item.size <= listState.layoutInfo.viewportEndOffset
-            }
+        val isVisible = listState.layoutInfo.visibleItemsInfo.any { item ->
+            item.index == selectedIndex &&
+                item.offset >= 0 &&
+                item.offset + item.size <= listState.layoutInfo.viewportEndOffset
+        }
 
         if (!isVisible) listState.scrollToItem(index = selectedIndex)
     }
@@ -149,10 +148,7 @@ private fun NoFolder(
     EmptyState(
         title = stringResource(resource = Res.string.template_picker_no_folder_title),
         message = state.error?.let {
-            notesErrorMessage(
-                error = it,
-                platformConventions = platformConventions
-            )
+            notesErrorMessage(error = it, platformConventions = platformConventions)
         }
             ?: stringResource(Res.string.template_picker_no_folder_message, state.folder),
         modifier = Modifier.fillMaxWidth(),
@@ -199,10 +195,7 @@ private fun NoTemplates(state: TemplatePickerState) {
 private fun TemplatePickerPreviewFrame(state: TemplatePickerState) {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             TemplatePickerContent(
                 state = state,
@@ -220,10 +213,7 @@ private fun TemplatePickerContentPreview() {
         state = TemplatePickerState(
             isOpen = true,
             rows = listOf("Meeting notes", "Weekly review", "Work/Project kickoff").map {
-                TemplatePickerRow(
-                    path = RelativePath(value = "Templates/$it.md"),
-                    name = it
-                )
+                TemplatePickerRow(path = RelativePath(value = "Templates/$it.md"), name = it)
             },
             hasTemplates = true
         )
@@ -234,10 +224,7 @@ private fun TemplatePickerContentPreview() {
 @Composable
 private fun TemplatePickerNoFolderPreview() {
     TemplatePickerPreviewFrame(
-        state = TemplatePickerState(
-            isOpen = true,
-            hasFolder = false
-        )
+        state = TemplatePickerState(isOpen = true, hasFolder = false)
     )
 }
 

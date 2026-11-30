@@ -91,16 +91,9 @@ class ChatSiteSearchTest : ViewModelTestBase() {
         }
     }
 
-    private fun last(viewModel: ChatViewModel): ChatEntry = viewModel
-        .state
-        .value
-        .entries
-        .last()
+    private fun last(viewModel: ChatViewModel): ChatEntry = viewModel.state.value.entries.last()
 
-    private fun TestScope.send(
-        viewModel: ChatViewModel,
-        intent: ChatIntent
-    ) {
+    private fun TestScope.send(viewModel: ChatViewModel, intent: ChatIntent) {
         viewModel.onIntent(intent = intent)
         advanceUntilIdle()
     }
@@ -192,21 +185,15 @@ class ChatSiteSearchTest : ViewModelTestBase() {
     fun `a clip of an older turn clicked while a turn is answering clips nothing`() =
         runTest(testDispatcher) {
             val viewModel = withSites()
-
             send(viewModel, ChatIntent.OnQuestionChange(text = "how do I open a store?"))
             send(viewModel, ChatIntent.OnSend)
             val older = last(viewModel).id
             send(viewModel, ChatIntent.OnSiteSearch(id = older))
-
             send(viewModel, ChatIntent.OnQuestionChange(text = "how do I take payments?"))
             viewModel.onIntent(intent = ChatIntent.OnSend)
             viewModel.onIntent(intent = ChatIntent.OnSiteClip(id = older))
             advanceUntilIdle()
-
-            assertEquals(
-                expected = emptyList<String>(),
-                actual = clipped
-            )
+            assertEquals(expected = emptyList<String>(), actual = clipped)
         }
 
     // The code review of 2026-11-22: a clip answer stopped was written as ended again when its work was cancelled.

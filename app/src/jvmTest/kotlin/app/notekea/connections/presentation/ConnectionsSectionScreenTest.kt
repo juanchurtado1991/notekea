@@ -47,10 +47,7 @@ class ConnectionsSectionScreenTest {
         val states = listOf(
             RelatedNotesState(),
             RelatedNotesState(isIndexReady = true),
-            RelatedNotesState(
-                isIndexReady = true,
-                error = IndexRunError.Model
-            )
+            RelatedNotesState(isIndexReady = true, error = IndexRunError.Model)
         )
 
         val said = states.map {
@@ -87,10 +84,7 @@ class ConnectionsSectionScreenTest {
             message = shown.toString()
         )
 
-        assertEquals(
-            expected = listOf(ConnectionsTab.UNLINKED),
-            actual = chosen
-        )
+        assertEquals(expected = listOf(ConnectionsTab.UNLINKED), actual = chosen)
     }
 
     @Test
@@ -122,10 +116,7 @@ class ConnectionsSectionScreenTest {
             message = shown.toString()
         )
 
-        assertEquals(
-            expected = listOf("reveal $MENU 8..17"),
-            actual = sent
-        )
+        assertEquals(expected = listOf("reveal $MENU 8..17"), actual = sent)
     }
 
     @Test
@@ -158,11 +149,7 @@ class ConnectionsSectionScreenTest {
 
     @Test
     fun `a row's menu opens its note, or opens it to the side`() {
-        render(
-            tab = ConnectionsTab.LINKED,
-            mentions = MENTIONS,
-            onScene = ::openThenOpenBeside
-        )
+        render(tab = ConnectionsTab.LINKED, mentions = MENTIONS, onScene = ::openThenOpenBeside)
 
         render(
             related = RELATED.copy(
@@ -180,10 +167,7 @@ class ConnectionsSectionScreenTest {
 
     @Test
     fun `an unlinked row shows Link without the pointer on it`() {
-        val shown = render(
-            tab = ConnectionsTab.UNLINKED,
-            mentions = MENTIONS
-        )
+        val shown = render(tab = ConnectionsTab.UNLINKED, mentions = MENTIONS)
 
         assertTrue(
             actual = "Link" in shown,
@@ -224,10 +208,7 @@ class ConnectionsSectionScreenTest {
 
         val shown = render(
             tab = ConnectionsTab.LINKED,
-            mentions = NoteMentionsState(
-                note = RelativePath(value = AREPAS),
-                searchFailed = true
-            ),
+            mentions = NoteMentionsState(note = RelativePath(value = AREPAS), searchFailed = true),
             onMentionsIntent = { intents += it },
             textClicks = listOf("Try again")
         )
@@ -244,25 +225,13 @@ class ConnectionsSectionScreenTest {
 
     @Test
     fun `bars stand in for the rows the first time they are found, in Linked and in Related`() {
-        val mentions = NoteMentionsState(
-            note = RelativePath(value = AREPAS),
-            isLoading = true
-        )
+        val mentions = NoteMentionsState(note = RelativePath(value = AREPAS), isLoading = true)
 
-        val related = RelatedNotesState(
-            isIndexReady = true,
-            isLoading = true
-        )
+        val related = RelatedNotesState(isIndexReady = true, isLoading = true)
 
         val loading = listOf(
-            isLoadingShown(
-                tab = ConnectionsTab.LINKED,
-                mentions = mentions
-            ),
-            isLoadingShown(
-                tab = ConnectionsTab.RELATED,
-                related = related
-            ),
+            isLoadingShown(tab = ConnectionsTab.LINKED, mentions = mentions),
+            isLoadingShown(tab = ConnectionsTab.RELATED, related = related),
             isLoadingShown(
                 tab = ConnectionsTab.LINKED,
                 mentions = MENTIONS.copy(isLoading = true)
@@ -300,10 +269,9 @@ class ConnectionsSectionScreenTest {
     private fun openThenOpenBeside(scene: ImageComposeScene) {
         scene.rightClickText(text = "Weekly menu") { clock.settle(scene = scene) }
 
-        scene
-            .clickText(text = "Open") {
-                repeat(times = MENU_CLOSE_SETTLES) { clock.settle(scene = scene) }
-            }
+        scene.clickText(text = "Open") {
+            repeat(times = MENU_CLOSE_SETTLES) { clock.settle(scene = scene) }
+        }
 
         openBeside(scene = scene)
     }
@@ -327,11 +295,7 @@ class ConnectionsSectionScreenTest {
         var texts = emptyList<String>()
 
         UiThread.run {
-            ImageComposeScene(
-                width = WIDTH,
-                height = HEIGHT,
-                density = Density(density = 1f)
-            ) {
+            ImageComposeScene(width = WIDTH, height = HEIGHT, density = Density(density = 1f)) {
                 NotekeaTheme(darkTheme = false) {
                     Column {
                         ConnectionsSection(
@@ -350,12 +314,7 @@ class ConnectionsSectionScreenTest {
             }.use { scene ->
                 clock.settle(scene = scene)
 
-                hoverText?.let {
-                    hover(
-                        scene = scene,
-                        text = it
-                    )
-                }
+                hoverText?.let { hover(scene = scene, text = it) }
 
                 texts = scene.texts()
                 onScene(scene)
@@ -373,17 +332,12 @@ class ConnectionsSectionScreenTest {
         return texts
     }
 
-    private fun hover(
-        scene: ImageComposeScene,
-        text: String
-    ) {
+    private fun hover(scene: ImageComposeScene, text: String) {
         val node = scene.nodes().first {
             it
                 .config
                 .getOrNull(SemanticsProperties.Text)
-                ?.any { t ->
-                    t.text == text
-                } == true
+                ?.any { t -> t.text == text } == true
         }
 
         scene.sendPointerEvent(
@@ -407,10 +361,7 @@ class ConnectionsSectionScreenTest {
                 RelatedNote(
                     path = RelativePath(value = SOUP),
                     score = 1f,
-                    snippet = PassageSnippet(
-                        text = PASSAGE,
-                        highlight = PASSAGE.indices
-                    )
+                    snippet = PassageSnippet(text = PASSAGE, highlight = PASSAGE.indices)
                 )
             ),
             isIndexReady = true

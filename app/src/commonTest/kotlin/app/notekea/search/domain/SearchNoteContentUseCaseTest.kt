@@ -148,10 +148,7 @@ class SearchNoteContentUseCaseTest {
 
         val changed = notes[1].copy(
             file = notes[1].file.copy(
-                modifiedAt = notes[1]
-                    .file
-                    .modifiedAt
-                    ?.plus(1.seconds)
+                modifiedAt = notes[1].file.modifiedAt?.plus(1.seconds)
             )
         )
 
@@ -221,12 +218,7 @@ class SearchNoteContentUseCaseTest {
 
         assertEquals(
             expected = listOf("#corn"),
-            actual = result.ranges.map {
-                result
-                    .snippet
-                    .orEmpty()
-                    .substring(range = it)
-            }
+            actual = result.ranges.map { result.snippet.orEmpty().substring(range = it) }
         )
     }
 

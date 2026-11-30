@@ -41,9 +41,7 @@ class SqlDelightIndexStateStore(
                         ),
                         contentHash = row.content_hash,
                         version = row.version,
-                        skipReason = SkipReason.entries.find {
-                            it.name == row.skip_reason
-                        }
+                        skipReason = SkipReason.entries.find { it.name == row.skip_reason }
                     )
                 }
         }
@@ -59,10 +57,7 @@ class SqlDelightIndexStateStore(
                 path = note.file.path.value,
                 content_hash = note.contentHash,
                 size = note.file.size,
-                modified_at = note
-                    .file
-                    .modifiedAt
-                    ?.toEpochMilliseconds(),
+                modified_at = note.file.modifiedAt?.toEpochMilliseconds(),
                 version = note.version,
                 skip_reason = note.skipReason?.name
             )
@@ -73,12 +68,7 @@ class SqlDelightIndexStateStore(
         vaultPath: String,
         path: RelativePath
     ) = withContext(context = dispatchers.io) {
-        guarded<Unit>(fallback = Unit) {
-            queries.deleteState(
-                vault = vaultPath,
-                path = path.value
-            )
-        }
+        guarded<Unit>(fallback = Unit) { queries.deleteState(vault = vaultPath, path = path.value) }
     }
 
     override suspend fun clear(vaultPath: String): Boolean = withContext(context = dispatchers.io) {
@@ -88,10 +78,7 @@ class SqlDelightIndexStateStore(
         }
     }
 
-    private fun <T> guarded(
-        fallback: T,
-        block: () -> T
-    ): T = try {
+    private fun <T> guarded(fallback: T, block: () -> T): T = try {
         block()
     } catch (exception: Exception) {
         if (!isDatabaseFailure(exception = exception)) throw exception

@@ -26,10 +26,7 @@ class PlanRequestUseCase(
         request: String,
         context: ActionContext
     ): Outcome<List<PlannedStep>, ChatError> {
-        val first = planned(
-            request = request,
-            context = context
-        )
+        val first = planned(request = request, context = context)
 
         val isUnfounded =
             first is Outcome.Success && RefusalChecked.isUnfounded(first.value, request)
@@ -37,11 +34,7 @@ class PlanRequestUseCase(
         if (!isUnfounded) return first
 
         // A refusal of what Notekea can do is planned once more, then answered as a question if refused again.
-        val again = planned(
-            request = request,
-            context = context,
-            isRetried = true
-        )
+        val again = planned(request = request, context = context, isRetried = true)
 
         val isRefusedAgain =
             again is Outcome.Success && RefusalChecked.isUnfounded(again.value, request)
@@ -79,11 +72,7 @@ class PlanRequestUseCase(
             ?.take(n = ActionPrompt.MAX_STEPS)
             .orEmpty()
 
-        val reworded = worded(
-            steps = steps,
-            request = request,
-            context = context
-        )
+        val reworded = worded(steps = steps, request = request, context = context)
 
         val shaped = PlanWords.targetsNamed(
             steps = trimmed(steps = reworded),
@@ -91,10 +80,7 @@ class PlanRequestUseCase(
             request = request
         ).map {
             val named = foldersNamed(
-                step = PlanWords.folderNamed(
-                    step = rescued(step = it),
-                    context = context
-                ),
+                step = PlanWords.folderNamed(step = rescued(step = it), context = context),
                 context = context,
                 request = request
             )
@@ -107,10 +93,7 @@ class PlanRequestUseCase(
 
             ThemeWords.shaped(
                 step = TaskPeriods.asked(
-                    step = PlanWords.dueAsked(
-                        step = withTemplate,
-                        request = request
-                    ),
+                    step = PlanWords.dueAsked(step = withTemplate, request = request),
                     request = request
                 ),
                 request = request
@@ -124,11 +107,7 @@ class PlanRequestUseCase(
         )
 
         return Outcome.Success(
-            value = CardsNamed.shaped(
-                steps = withProperties,
-                request = request,
-                context = context
-            )
+            value = CardsNamed.shaped(steps = withProperties, request = request, context = context)
         )
     }
 
@@ -140,11 +119,7 @@ class PlanRequestUseCase(
     ): List<PlannedStep> {
         val asked = HowToAsked.shaped(
             steps = UrlsNamed.shaped(
-                steps = PlanWords.shaped(
-                    steps = steps,
-                    request = request,
-                    context = context
-                ),
+                steps = PlanWords.shaped(steps = steps, request = request, context = context),
                 request = request
             ),
             request = request
@@ -152,10 +127,7 @@ class PlanRequestUseCase(
 
         return OverviewAsked.shaped(
             steps = ReplyReworded.shaped(
-                steps = QuestionKept.shaped(
-                    steps = asked,
-                    request = request
-                ),
+                steps = QuestionKept.shaped(steps = asked, request = request),
                 request = request,
                 history = context.history
             ),
@@ -215,14 +187,9 @@ class PlanRequestUseCase(
 
         // "create a note Groceries in Recipes with a shopping list": the folder and the content the request names,
         // when the plan left them out; a word of the title is no content ("Call with Ana").
-        val untitled = step[ActionField.TITLE]
-            ?.lowercase()
-            ?.let {
-                asked.replace(
-                    oldValue = it,
-                    newValue = ""
-                )
-            }
+        val untitled = step[ActionField.TITLE]?.lowercase()?.let {
+            asked.replace(oldValue = it, newValue = "")
+        }
             ?: asked
 
         val described =
@@ -241,10 +208,7 @@ class PlanRequestUseCase(
 
         if (described) return step.copy(fields = filled)
 
-        val single = step
-            .notes
-            .singleOrNull()
-            ?.lowercase()
+        val single = step.notes.singleOrNull()?.lowercase()
 
         val isTemplate =
             step.kind == ActionKind.CREATE_NOTE &&
@@ -252,10 +216,7 @@ class PlanRequestUseCase(
                 single?.startsWith(prefix = TEMPLATES) == true
 
         if (isTemplate) {
-            val template = step
-                .notes
-                .single()
-                .substringAfter(delimiter = '/')
+            val template = step.notes.single().substringAfter(delimiter = '/')
 
             return step.copy(
                 fields = step.fields + (ActionField.TEMPLATE to template),
@@ -288,24 +249,18 @@ class PlanRequestUseCase(
      */
     private fun trimmed(steps: List<PlannedStep>): List<PlannedStep> {
         // How to do something is explained, never done: "how do I create a note?" planned with create_note too.
-        steps.firstOrNull {
-            it.kind == ActionKind.HELP
-        }?.let {
+        steps.firstOrNull { it.kind == ActionKind.HELP }?.let {
             return listOf(it)
         }
 
-        val overview = steps.firstOrNull {
-            it.kind == ActionKind.OVERVIEW
-        }
+        val overview = steps.firstOrNull { it.kind == ActionKind.OVERVIEW }
 
         val isOverview = overview != null && steps.none { it.kind.isConfirmed }
         if (isOverview) return listOfNotNull(overview)
 
         // A plan that also acts is an action, its answer step left out: "move Retro October" with an answer
         // must say the note is not there, not that the notes do not answer.
-        val isQuestion = steps.all {
-            it.kind == ActionKind.ANSWER
-        }
+        val isQuestion = steps.all { it.kind == ActionKind.ANSWER }
 
         if (isQuestion) return listOf(steps.firstOrNull() ?: PlannedStep(kind = ActionKind.ANSWER))
 
@@ -316,9 +271,7 @@ class PlanRequestUseCase(
 
         if (acts.isEmpty()) {
             return listOf(
-                steps.first {
-                    it.kind == ActionKind.CHAT
-                }
+                steps.first { it.kind == ActionKind.CHAT }
             )
         }
 

@@ -14,32 +14,34 @@ import app.notekea.core.notes.domain.TextEdit
 class MarkdownBlocks {
     /** How a block action builds its text from the selection; null for other actions. */
     fun of(action: FormatAction): ((String?) -> Pair<String, IntRange>)? = when (action) {
-        is FormatAction.Callout -> { selected ->
-            callout(
-                action = action,
-                selected = selected
-            )
+        is FormatAction.Callout -> {
+            { selected -> callout(action = action, selected = selected) }
         }
 
-        is FormatAction.Table -> { _ -> table(action = action) }
-
-        is FormatAction.CodeBlock -> { selected ->
-            code(
-                action = action,
-                selected = selected
-            )
+        is FormatAction.Table -> {
+            { _ -> table(action = action) }
         }
 
-        is FormatAction.Embed -> { _ ->
-            action.markdown to (action.markdown.length until action.markdown.length)
+        is FormatAction.CodeBlock -> {
+            { selected -> code(action = action, selected = selected) }
         }
 
-        FormatAction.Divider -> { _ ->
-            MarkdownSyntax.DIVIDER to
-                (MarkdownSyntax.DIVIDER.length until MarkdownSyntax.DIVIDER.length)
+        is FormatAction.Embed -> {
+            { _ ->
+                action.markdown to (action.markdown.length until action.markdown.length)
+            }
         }
 
-        else -> null
+        FormatAction.Divider -> {
+            { _ ->
+                MarkdownSyntax.DIVIDER to
+                    (MarkdownSyntax.DIVIDER.length until MarkdownSyntax.DIVIDER.length)
+            }
+        }
+
+        else -> {
+            null
+        }
     }
 
     /**
@@ -53,10 +55,7 @@ class MarkdownBlocks {
         isCursorUnder: Boolean,
         build: (String?) -> Pair<String, IntRange>
     ): TextEdit {
-        val selected = text.substring(
-            startIndex = start,
-            endIndex = end
-        ).takeIf { it.isNotEmpty() }
+        val selected = text.substring(startIndex = start, endIndex = end).takeIf { it.isNotEmpty() }
 
         val before = when {
             start == 0 -> StringPatterns.EMPTY
@@ -89,10 +88,7 @@ class MarkdownBlocks {
         )
     }
 
-    private fun callout(
-        action: FormatAction.Callout,
-        selected: String?
-    ): Pair<String, IntRange> {
+    private fun callout(action: FormatAction.Callout, selected: String?): Pair<String, IntRange> {
         val fold = if (action.isFolded) MarkdownSyntax.CALLOUT_FOLDED else StringPatterns.EMPTY
 
         val header = MarkdownSyntax.QUOTE + MarkdownSyntax.CALLOUT_OPEN + action.type +
@@ -125,19 +121,13 @@ class MarkdownBlocks {
         val lines = listOf(line(action.columnNames), divider) + List(size = action.rows) { row }
         val headerStart = MarkdownSyntax.TABLE_ROW_START.length
 
-        val firstHeader = action
-            .columnNames
-            .firstOrNull()
-            .orEmpty()
+        val firstHeader = action.columnNames.firstOrNull().orEmpty()
 
         return lines.joinToString(separator = NEW_LINE) to
             (headerStart until headerStart + firstHeader.length)
     }
 
-    private fun code(
-        action: FormatAction.CodeBlock,
-        selected: String?
-    ): Pair<String, IntRange> {
+    private fun code(action: FormatAction.CodeBlock, selected: String?): Pair<String, IntRange> {
         val body = selected ?: action.placeholder
         val opening = MarkdownSyntax.FENCE + action.language
         val start = opening.length + NEW_LINE.length

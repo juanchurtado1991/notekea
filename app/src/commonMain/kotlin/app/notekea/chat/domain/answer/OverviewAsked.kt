@@ -18,10 +18,7 @@ internal object OverviewAsked {
         option = RegexOption.IGNORE_CASE
     )
 
-    fun shaped(
-        steps: List<PlannedStep>,
-        request: String
-    ): List<PlannedStep> {
+    fun shaped(steps: List<PlannedStep>, request: String): List<PlannedStep> {
         val isWhole = steps.none { it.kind.isConfirmed } &&
             WHOLE.containsMatchIn(input = request)
 

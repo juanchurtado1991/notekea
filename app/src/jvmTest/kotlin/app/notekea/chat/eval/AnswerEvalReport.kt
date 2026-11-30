@@ -22,17 +22,11 @@ class AnswerEvalReport(
     )
 
     fun text(): String {
-        val written = answerable.filter {
-            it.answer != null
-        }
+        val written = answerable.filter { it.answer != null }
 
-        val sample = answerable.filter {
-            it.question.vault == SAMPLE_VAULT
-        }
+        val sample = answerable.filter { it.question.vault == SAMPLE_VAULT }
 
-        val ghost = answerable.filter {
-            it.question.vault != SAMPLE_VAULT
-        }
+        val ghost = answerable.filter { it.question.vault != SAMPLE_VAULT }
 
         val spanish = answerable.filter { it.question.isSpanish }
         val firsts = answered.mapNotNull { it.firstMillis }.sorted()
@@ -58,10 +52,7 @@ class AnswerEvalReport(
         of = asked.size
     )
 
-    private fun share(
-        part: Int,
-        of: Int
-    ): Double = if (of == 0) 0.0 else part.toDouble() / of
+    private fun share(part: Int, of: Int): Double = if (of == 0) 0.0 else part.toDouble() / of
 
     private fun pct(value: Double): String = "${(value * PERCENT).roundToInt()} %"
 

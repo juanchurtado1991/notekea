@@ -46,12 +46,7 @@ class GhostActionPlanReaderTest {
 
         assertEquals(
             expected = listOf("Groceries"),
-            actual = steps?.map {
-                it
-                    .fields
-                    .values
-                    .single()
-            }
+            actual = steps?.map { it.fields.values.single() }
         )
     }
 }

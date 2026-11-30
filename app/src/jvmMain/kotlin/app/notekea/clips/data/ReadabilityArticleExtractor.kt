@@ -36,12 +36,7 @@ class ReadabilityArticleExtractor : ArticleExtractor {
         val main = Jsoup
             .parse(page.html, page.url)
             .selectFirst(MAIN)
-            ?.let {
-                blocksOf(
-                    root = it,
-                    title = parsed.title
-                )
-            }
+            ?.let { blocksOf(root = it, title = parsed.title) }
             .orEmpty()
 
         val isMainBetter =
@@ -58,24 +53,16 @@ class ReadabilityArticleExtractor : ArticleExtractor {
             ?.takeIf { it.isNotEmpty() } ?: paragraphs.first().take(n = TITLE_CHARS)
 
         return Outcome.Success(
-            value = Article(
-                title = title,
-                paragraphs = paragraphs
-            )
+            value = Article(title = title, paragraphs = paragraphs)
         )
     }
 
     // The article as Markdown blocks, without what the page draws around it nor its title said again.
-    private fun blocksOf(
-        root: Element,
-        title: String?
-    ): List<String> {
+    private fun blocksOf(root: Element, title: String?): List<String> {
         root.select(CHROME).remove()
         val named = title.orEmpty().trim()
 
-        val blocks = HtmlMarkdown
-            .blocksOf(root = root)
-            .distinct()
+        val blocks = HtmlMarkdown.blocksOf(root = root).distinct()
 
         return ArticleBlocks
             .cleaned(blocks = blocks)
@@ -94,9 +81,7 @@ class ReadabilityArticleExtractor : ArticleExtractor {
     // The words in sentences, not in menu entries of a word or two.
     private fun proseOf(paragraphs: List<String>): Int = paragraphs
         .map { it.split(' ').size }
-        .filter {
-            it >= PROSE_WORDS
-        }
+        .filter { it >= PROSE_WORDS }
         .sum()
 
     private companion object {

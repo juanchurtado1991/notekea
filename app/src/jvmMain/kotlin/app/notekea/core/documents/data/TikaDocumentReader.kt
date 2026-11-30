@@ -38,15 +38,9 @@ class TikaDocumentReader(private val dispatchers: AppDispatchers) : DocumentRead
 
         when {
             !file.isFile -> Outcome.Failure(error = DocumentError.Missing)
-
             format == null -> unreadable(message = NOT_A_DOCUMENT)
-
             file.length() > MAX_BYTES -> unreadable(message = TOO_LARGE)
-
-            else -> cached(
-                file = file,
-                format = format
-            )
+            else -> cached(file = file, format = format)
         }
     }
 
@@ -63,13 +57,9 @@ class TikaDocumentReader(private val dispatchers: AppDispatchers) : DocumentRead
         }
 
         val read = try {
-            parsed(
-                file = file,
-                format = format
-            )
+            parsed(file = file, format = format)
         } catch (exception: Exception) {
             if (exception is kotlinx.coroutines.CancellationException) throw exception
-
             return unreadable(message = exception.message ?: exception.toString())
         }
 
@@ -85,35 +75,22 @@ class TikaDocumentReader(private val dispatchers: AppDispatchers) : DocumentRead
 
     // A scan has pages and no words: only the headings of its pages.
     private fun hasWords(read: DocumentText): Boolean {
-        val headings = read
-            .parts
-            .map { it.range.first }
-            .toSet()
+        val headings = read.parts.map { it.range.first }.toSet()
 
         var offset = 0
 
-        return read
-            .text
-            .lines()
-            .any { line ->
-                val isHeading = offset in headings
-                offset += line.length + 1
-
-                !isHeading && line.isNotBlank()
-            }
+        return read.text.lines().any { line ->
+            val isHeading = offset in headings
+            offset += line.length + 1
+            !isHeading && line.isNotBlank()
+        }
     }
 
-    private fun parsed(
-        file: File,
-        format: DocumentFormat
-    ): DocumentText {
+    private fun parsed(file: File, format: DocumentFormat): DocumentText {
         val isPlain = format == DocumentFormat.TEXT
         if (isPlain) return DocumentText(text = plainText(file = file))
 
-        val handler = MarkdownContentHandler(
-            format = format,
-            maxChars = MAX_CHARS
-        )
+        val handler = MarkdownContentHandler(format = format, maxChars = MAX_CHARS)
 
         val metadata = Metadata()
 

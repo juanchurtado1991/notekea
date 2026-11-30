@@ -15,22 +15,16 @@ internal object PropertiesNamed {
         request: String,
         context: ActionContext
     ): List<PlannedStep> {
-        val created = steps.singleOrNull {
-            it.kind == ActionKind.CREATE_NOTE
-        }
+        val created = steps.singleOrNull { it.kind == ActionKind.CREATE_NOTE }
 
         val title = created?.get(ActionField.TITLE) ?: return steps
 
-        val (key, value) = TRAILING
-            .find(input = request)
-            ?.destructured
+        val (key, value) = TRAILING.find(input = request)?.destructured
             ?: return steps
 
         val property = context.properties.firstOrNull { it.equals(key, ignoreCase = true) }
 
-        val isSet = steps.any {
-            it.kind == ActionKind.SET_PROPERTY
-        }
+        val isSet = steps.any { it.kind == ActionKind.SET_PROPERTY }
 
         val isMissing =
             property != null &&

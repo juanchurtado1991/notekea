@@ -83,24 +83,14 @@ internal fun ChatTasks(
         }
 
         if (isGoing) {
-            val going = PassedStep(
-                step = entry.step,
-                readNotes = entry.readNotes
-            )
-
-            TaskLine(
-                text = textOf(passed = going),
-                isDone = false
-            )
+            val going = PassedStep(step = entry.step, readNotes = entry.readNotes)
+            TaskLine(text = textOf(passed = going), isDone = false)
         }
     }
 }
 
 @Composable
-private fun TaskLine(
-    text: String,
-    isDone: Boolean = true
-) {
+private fun TaskLine(text: String, isDone: Boolean = true) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
@@ -177,20 +167,11 @@ private fun ChatTasksPreview() {
             entry = ChatPreviewData.writing.copy(
                 step = ChatStep.WORKING,
                 passed = listOf(
-                    PassedStep(
-                        step = ChatStep.PLANNING,
-                        readNotes = 0
-                    )
+                    PassedStep(step = ChatStep.PLANNING, readNotes = 0)
                 ),
                 moves = listOf(
-                    AgentMoveLine(
-                        move = AgentTaskPrompt.SEARCH,
-                        target = "sleep"
-                    ),
-                    AgentMoveLine(
-                        move = AgentTaskPrompt.READ,
-                        target = "Atomic Habits"
-                    )
+                    AgentMoveLine(move = AgentTaskPrompt.SEARCH, target = "sleep"),
+                    AgentMoveLine(move = AgentTaskPrompt.READ, target = "Atomic Habits")
                 )
             )
         )

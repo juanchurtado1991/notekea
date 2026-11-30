@@ -145,14 +145,8 @@ internal fun MoreMenu(
                 ) { format(actions.numberedList) }
             ),
             listOf(
-                calloutItem(
-                    actions = actions,
-                    format = format
-                ),
-                codeBlockItem(
-                    actions = actions,
-                    format = format
-                ),
+                calloutItem(actions = actions, format = format),
+                codeBlockItem(actions = actions, format = format),
                 NotekeaMenuItem(
                     label = stringResource(resource = Res.string.format_attach),
                     onClick = { onIntent(EditorIntent.OnAttachmentPick) },
@@ -170,10 +164,7 @@ internal fun MoreMenu(
                     icon = NotekeaIcons.Divider,
                     label = Res.string.format_divider
                 ) { format(FormatAction.Divider) },
-                tableItem(
-                    actions = actions,
-                    format = format
-                )
+                tableItem(actions = actions, format = format)
             )
         ),
         takesFocus = false
@@ -199,10 +190,7 @@ private fun addPropertyItem(onIntent: (EditorIntent) -> Unit): NotekeaMenuItem =
 
 /** Callout: its types with their icons beside the menu, "Start folded" first, explained, so it is in view. */
 @Composable
-private fun calloutItem(
-    actions: FormatActions,
-    format: (FormatAction) -> Unit
-): NotekeaMenuItem {
+private fun calloutItem(actions: FormatActions, format: (FormatAction) -> Unit): NotekeaMenuItem {
     // Read when an item is clicked, never captured: the open menu may still hold the items of an earlier composition.
     val isFolded = remember { mutableStateOf(value = false) }
 
@@ -211,10 +199,7 @@ private fun calloutItem(
             label = actions.calloutTitles.getValue(kind),
             onClick = {
                 format(
-                    actions.callout(
-                        kind = kind,
-                        isFolded = isFolded.value
-                    )
+                    actions.callout(kind = kind, isFolded = isFolded.value)
                 )
             },
             icon = calloutIcon(kind = kind)
@@ -240,10 +225,7 @@ private fun calloutItem(
 
 /** Code block: plain text, then the most used languages, which Preview colors, beside the menu. */
 @Composable
-private fun codeBlockItem(
-    actions: FormatActions,
-    format: (FormatAction) -> Unit
-): NotekeaMenuItem {
+private fun codeBlockItem(actions: FormatActions, format: (FormatAction) -> Unit): NotekeaMenuItem {
     val plain = NotekeaMenuItem(
         label = stringResource(resource = Res.string.format_code_plain),
         onClick = { format(actions.codeBlock(language = "")) }
@@ -274,17 +256,11 @@ private fun tableItem(
     onClick = {},
     icon = NotekeaIcons.Table,
     submenu = { onChosen ->
-        fun pick(
-            columns: Int,
-            rows: Int
-        ) {
+        fun pick(columns: Int, rows: Int) {
             onChosen()
 
             format(
-                actions.table(
-                    columns = columns,
-                    rows = rows
-                )
+                actions.table(columns = columns, rows = rows)
             )
         }
 

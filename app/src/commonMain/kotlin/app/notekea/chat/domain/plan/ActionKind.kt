@@ -23,42 +23,23 @@ enum class ActionKind(
 
     // What the vault holds as a whole ("what is in my notes?"), from its folders and names.
     OVERVIEW(written = "overview"),
-    FIND_NOTES(
-        written = "find_notes",
-        needs = setOf(ActionField.REQUEST)
-    ),
+    FIND_NOTES(written = "find_notes", needs = setOf(ActionField.REQUEST)),
     SHOW_TASKS(written = "show_tasks"),
     LIST_UNTAGGED(written = "list_untagged"),
     LIST_BROKEN_LINKS(written = "list_broken_links"),
 
     // Shown at once: nothing changes in the notes.
-    OPEN_NOTE(
-        written = "open_note",
-        needs = setOf(ActionField.NOTE)
-    ),
+    OPEN_NOTE(written = "open_note", needs = setOf(ActionField.NOTE)),
     OPEN_TODAY(written = "open_today"),
-    SEARCH(
-        written = "search",
-        needs = setOf(ActionField.TEXT)
-    ),
-    SHOW_PANEL(
-        written = "show_panel",
-        needs = setOf(ActionField.PANEL)
-    ),
+    SEARCH(written = "search", needs = setOf(ActionField.TEXT)),
+    SHOW_PANEL(written = "show_panel", needs = setOf(ActionField.PANEL)),
     SPLIT_PANE(written = "split_pane"),
     CLOSE_OTHER_TABS(written = "close_other_tabs"),
     TOGGLE_SOURCE(written = "toggle_source"),
-    SET_THEME(
-        written = "set_theme",
-        needs = setOf(ActionField.THEME)
-    ),
+    SET_THEME(written = "set_theme", needs = setOf(ActionField.THEME)),
 
     // Written into the notes, confirmed first.
-    CREATE_NOTE(
-        written = "create_note",
-        needs = setOf(ActionField.TITLE),
-        isWriting = true
-    ),
+    CREATE_NOTE(written = "create_note", needs = setOf(ActionField.TITLE), isWriting = true),
     WRITE_FROM_NOTES(
         written = "write_from_notes",
         needs = setOf(ActionField.TITLE, ActionField.TEXT),
@@ -66,17 +47,10 @@ enum class ActionKind(
     ),
 
     // Study cards made from a note and added to it (4.6); the open note when none is named.
-    MAKE_CARDS(
-        written = "make_cards",
-        isWriting = true
-    ),
+    MAKE_CARDS(written = "make_cards", isWriting = true),
 
     // A web page the request names, clipped into Web sources with notes about it (4.4).
-    CLIP_URL(
-        written = "clip_url",
-        needs = setOf(ActionField.URL),
-        isWriting = true
-    ),
+    CLIP_URL(written = "clip_url", needs = setOf(ActionField.URL), isWriting = true),
 
     // A long text pasted with the request becomes a folder of linked notes, with an index note (decided 2026-11-10).
     NOTES_FROM_TEXT(
@@ -84,26 +58,14 @@ enum class ActionKind(
         needs = setOf(ActionField.FOLDER),
         isWriting = true
     ),
-    APPEND_TEXT(
-        written = "append_text",
-        needs = setOf(ActionField.TEXT),
-        isWriting = true
-    ),
+    APPEND_TEXT(written = "append_text", needs = setOf(ActionField.TEXT), isWriting = true),
     SET_PROPERTY(
         written = "set_property",
         needs = setOf(ActionField.PROPERTY, ActionField.VALUE),
         isWriting = true
     ),
-    ADD_TAG(
-        written = "add_tag",
-        needs = setOf(ActionField.TAG),
-        isWriting = true
-    ),
-    ADD_TASK(
-        written = "add_task",
-        needs = setOf(ActionField.TEXT),
-        isWriting = true
-    ),
+    ADD_TAG(written = "add_tag", needs = setOf(ActionField.TAG), isWriting = true),
+    ADD_TASK(written = "add_task", needs = setOf(ActionField.TEXT), isWriting = true),
     COMPLETE_TASK(
         written = "complete_task",
         needs = setOf(ActionField.NOTE, ActionField.TEXT),
@@ -119,10 +81,7 @@ enum class ActionKind(
         needs = setOf(ActionField.NOTE, ActionField.TARGET),
         isWriting = true
     ),
-    BOOKMARK(
-        written = "bookmark",
-        isWriting = true
-    ),
+    BOOKMARK(written = "bookmark", isWriting = true),
 
     // Organizing, confirmed first with every note listed.
     CREATE_FOLDER(
@@ -130,20 +89,9 @@ enum class ActionKind(
         needs = setOf(ActionField.FOLDER),
         isOrganizing = true
     ),
-    RENAME(
-        written = "rename",
-        needs = setOf(ActionField.TITLE),
-        isOrganizing = true
-    ),
-    MOVE(
-        written = "move",
-        needs = setOf(ActionField.TARGET),
-        isOrganizing = true
-    ),
-    TRASH(
-        written = "trash",
-        isOrganizing = true
-    ),
+    RENAME(written = "rename", needs = setOf(ActionField.TITLE), isOrganizing = true),
+    MOVE(written = "move", needs = setOf(ActionField.TARGET), isOrganizing = true),
+    TRASH(written = "trash", isOrganizing = true),
 
     // Asked for something the chat never does (deleting for good, Settings, outside the vault, code).
     REFUSE(written = "refuse"),
@@ -166,8 +114,6 @@ enum class ActionKind(
     val isConfirmed: Boolean get() = isWriting || isOrganizing
 
     companion object {
-        fun of(written: String): ActionKind? = entries.firstOrNull {
-            it.written == written
-        }
+        fun of(written: String): ActionKind? = entries.firstOrNull { it.written == written }
     }
 }

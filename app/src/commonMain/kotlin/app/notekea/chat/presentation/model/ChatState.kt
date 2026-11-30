@@ -52,14 +52,19 @@ data class ChatState(
 
     /** Whether [reply] is answered with Deep thinking: chosen, or picked by Auto for a question that asks to reason. */
     internal fun isDeepFor(reply: ChatReply): Boolean = when (mode) {
-        ChatMode.DEEP -> isDeepOffered
+        ChatMode.DEEP -> {
+            isDeepOffered
+        }
 
-        ChatMode.AUTO ->
+        ChatMode.AUTO -> {
             isDeepOffered &&
                 reply is ChatReply.Question &&
                 DeepQuestion.isAsked(reply.question)
+        }
 
-        else -> false
+        else -> {
+            false
+        }
     }
 
     /** What the model is told of where the person is: [working] without the chips removed. */
@@ -67,7 +72,6 @@ data class ChatState(
         get() {
             val context = working ?: return null
             if (isPlaceHidden) return null
-
             return if (isSelectedHidden) context.copy(selected = null) else context
         }
 

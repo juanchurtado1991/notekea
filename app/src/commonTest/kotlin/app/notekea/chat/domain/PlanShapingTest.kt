@@ -17,10 +17,7 @@ import kotlin.test.assertEquals
 class PlanShapingTest {
     private val engine = FakeLlmEngine()
 
-    private suspend fun planned(
-        request: String,
-        plan: String
-    ): List<PlannedStep> {
+    private suspend fun planned(request: String, plan: String): List<PlannedStep> {
         engine.reply = { plan }
 
         val result = PlanRequestUseCase(engine, GhostActionPlanReader())(

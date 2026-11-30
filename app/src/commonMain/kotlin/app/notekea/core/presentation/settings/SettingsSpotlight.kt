@@ -8,7 +8,5 @@ data class SettingsSpotlight(
     val serial: Int
 ) {
     /** The [serial] when [place] is this one's, else null: what `NotekeaSpotlight` blinks on. */
-    fun serialFor(place: SettingsPlace): Int? = serial.takeIf {
-        this.place == place
-    }
+    fun serialFor(place: SettingsPlace): Int? = serial.takeIf { this.place == place }
 }

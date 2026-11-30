@@ -122,11 +122,7 @@ private fun SourceRow(
         Initial(domain = source.result.domain)
 
         Column(modifier = Modifier.weight(weight = 1f)) {
-            NotekeaCheckbox(
-                checked = isPicked,
-                onClick = onToggle,
-                label = source.result.title
-            )
+            NotekeaCheckbox(checked = isPicked, onClick = onToggle, label = source.result.title)
 
             val site = if (isTrusted) {
                 source.result.domain

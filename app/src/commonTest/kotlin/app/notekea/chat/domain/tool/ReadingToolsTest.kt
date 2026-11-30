@@ -43,20 +43,11 @@ class ReadingToolsTest {
                 modifiedOffsetMillis = 3_000,
                 metadata = NoteMetadata.NONE.copy(
                     tasks = listOf(true, false, false).map {
-                        NoteTask(
-                            stateIndex = 0,
-                            endIndex = 0,
-                            text = "Call Ana",
-                            isDone = it
-                        )
+                        NoteTask(stateIndex = 0, endIndex = 0, text = "Call Ana", isDone = it)
                     }
                 )
             ),
-            entry(
-                path = arepas.value,
-                modifiedOffsetMillis = 2_000,
-                metadata = tags("latin")
-            ),
+            entry(path = arepas.value, modifiedOffsetMillis = 2_000, metadata = tags("latin")),
             entry(
                 path = soup.value,
                 modifiedOffsetMillis = 1_000,
@@ -179,10 +170,7 @@ class ReadingToolsTest {
         store.texts[arepas] = "Corn flour."
         store.texts[soup] = "Goes with [[Lease]]? No: with [[Arepas]]."
 
-        val links = LinksTool(
-            noteTextCache = cache,
-            linkFinder = JetBrainsMarkdownLinkFinder()
-        )
+        val links = LinksTool(noteTextCache = cache, linkFinder = JetBrainsMarkdownLinkFinder())
 
         assertEquals(
             expected = listOf(
@@ -208,10 +196,7 @@ class ReadingToolsTest {
             engine.reply = { "It can be ended with 60 days of notice." }
 
             val digest = said(
-                DigestTool(
-                    llmEngine = engine,
-                    noteTextCache = cache
-                ),
+                DigestTool(llmEngine = engine, noteTextCache = cache),
                 "notes" to "Lease\nTacos",
                 "question" to "how is it ended?"
             )
@@ -235,10 +220,7 @@ class ReadingToolsTest {
     // The code review of 2026-11-22: the same notes asked another question had the same key, and were not read.
     @Test
     fun `a digest of the same notes with another question is another call`() {
-        val digest = DigestTool(
-            llmEngine = engine,
-            noteTextCache = cache
-        )
+        val digest = DigestTool(llmEngine = engine, noteTextCache = cache)
 
         val registry = ToolRegistry(tools = listOf(digest))
 

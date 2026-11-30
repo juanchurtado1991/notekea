@@ -22,10 +22,7 @@ object CardFormat {
     private val SCHEDULE = Regex(pattern = "<!--SR:!(\\d{4})-(\\d{2})-(\\d{2}),(\\d+),(\\d+)-->")
 
     /** The cards of the note at [note] with [text]; none in a note without the deck's tag ([TAG]). */
-    fun cardsOf(
-        note: RelativePath,
-        text: String
-    ): List<StudyCard> {
+    fun cardsOf(note: RelativePath, text: String): List<StudyCard> {
         if (!DECK.containsMatchIn(input = text)) return emptyList()
 
         val lines = text.lines()
@@ -45,10 +42,7 @@ object CardFormat {
     }
 
     /** [text] with [card]'s schedule written on its line, in place of the one it had. */
-    fun scheduled(
-        text: String,
-        card: StudyCard
-    ): String {
+    fun scheduled(text: String, card: StudyCard): String {
         val lines = text.lines().toMutableList()
         val due = card.due ?: return text
         val comment = "<!--SR:!${due.iso},${card.interval},${card.ease}-->"
@@ -78,20 +72,12 @@ object CardFormat {
         }
     }
 
-    private fun cardOf(
-        note: RelativePath,
-        index: Int,
-        line: String,
-        below: String?
-    ): StudyCard? {
+    private fun cardOf(note: RelativePath, index: Int, line: String, below: String?): StudyCard? {
         val schedule = SCHEDULE.find(input = line) ?: below?.trim()?.let {
             SCHEDULE.matchEntire(input = it)
         }
 
-        val content = SCHEDULE.replace(
-            input = line,
-            replacement = ""
-        ).trim()
+        val content = SCHEDULE.replace(input = line, replacement = "").trim()
 
         val question = content
             .substringBefore(delimiter = SEPARATOR)

@@ -28,10 +28,7 @@ private const val ISSUE_FORM =
     "https://github.com/juanchurtado1991/notekea/issues/new?template=crash_report.yml"
 
 /** Notekea's crash reports: in the app data folder's `crashes`, with Notekea's texts and its GitHub form. */
-internal fun crashBuddyOf(
-    koin: Koin,
-    appName: String
-): CrashBuddy {
+internal fun crashBuddyOf(koin: Koin, appName: String): CrashBuddy {
     val conventions = koin.get<PlatformConventions>()
     val logger = Logger.withTag(tag = CRASH_LOG_TAG)
 

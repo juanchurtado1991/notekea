@@ -38,14 +38,8 @@ class SettingsBookmarkStore(
         if (bookmarks.paths.isEmpty()) {
             settings.remove(key = key)
         } else {
-            val text = bookmarks
-                .paths
-                .joinToString(separator = LINE_SEPARATOR) { it.value }
-
-            settings.putString(
-                key = key,
-                value = text
-            )
+            val text = bookmarks.paths.joinToString(separator = LINE_SEPARATOR) { it.value }
+            settings.putString(key = key, value = text)
         }
     }
 

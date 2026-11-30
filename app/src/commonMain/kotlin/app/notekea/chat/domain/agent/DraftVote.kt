@@ -22,9 +22,7 @@ object DraftVote {
             .maxBy { index ->
                 words
                     .indices
-                    .filter {
-                        it != index
-                    }
+                    .filter { it != index }
                     .sumOf { other ->
                         overlap(
                             first = words[index],
@@ -48,13 +46,9 @@ object DraftVote {
         .toSet()
 
     /** The share of words two drafts have in common (Jaccard). */
-    private fun overlap(
-        first: Set<String>,
-        second: Set<String>
-    ): Double {
+    private fun overlap(first: Set<String>, second: Set<String>): Double {
         val union = (first + second).size
         if (union == 0) return 0.0
-
         return (first intersect second).size.toDouble() / union
     }
 }

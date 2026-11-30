@@ -53,20 +53,14 @@ class SqlDelightIndexStateStoreTest {
     fun `a saved note comes back as saved, replaced by a later save, per vault`() = runTest(
         context = testDispatcher
     ) {
-        store.save(
-            vaultPath = NOTES,
-            note = AREPAS
-        )
+        store.save(vaultPath = NOTES, note = AREPAS)
 
         store.save(
             vaultPath = NOTES,
             note = AREPAS.copy(contentHash = "new")
         )
 
-        store.save(
-            vaultPath = WORK,
-            note = UNKNOWN
-        )
+        store.save(vaultPath = WORK, note = UNKNOWN)
 
         assertEquals(
             expected = listOf(listOf(AREPAS.copy(contentHash = "new")), listOf(UNKNOWN)),
@@ -78,10 +72,7 @@ class SqlDelightIndexStateStoreTest {
     fun `a note left out comes back with its reason`() = runTest(context = testDispatcher) {
         val leftOut = AREPAS.copy(skipReason = SkipReason.TOO_LONG)
 
-        store.save(
-            vaultPath = NOTES,
-            note = leftOut
-        )
+        store.save(vaultPath = NOTES, note = leftOut)
 
         assertEquals(
             expected = listOf(leftOut),
@@ -93,25 +84,13 @@ class SqlDelightIndexStateStoreTest {
     fun `a deleted note is forgotten, and clearing forgets the vault's notes only`() = runTest(
         context = testDispatcher
     ) {
-        store.save(
-            vaultPath = NOTES,
-            note = AREPAS
-        )
+        store.save(vaultPath = NOTES, note = AREPAS)
 
-        store.save(
-            vaultPath = NOTES,
-            note = UNKNOWN
-        )
+        store.save(vaultPath = NOTES, note = UNKNOWN)
 
-        store.save(
-            vaultPath = WORK,
-            note = AREPAS
-        )
+        store.save(vaultPath = WORK, note = AREPAS)
 
-        store.delete(
-            vaultPath = NOTES,
-            path = AREPAS.file.path
-        )
+        store.delete(vaultPath = NOTES, path = AREPAS.file.path)
 
         val afterDelete = store.read(vaultPath = NOTES)
         store.clear(vaultPath = NOTES)

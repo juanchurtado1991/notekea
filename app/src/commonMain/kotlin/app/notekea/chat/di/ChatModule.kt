@@ -106,10 +106,7 @@ val chatModule = module {
             historyStore = get(),
             clipboard = get(),
             llmEngine = get(),
-            sources = ChatSources(
-                answerFromPages = get(),
-                sourceSites = getOrNull()
-            ),
+            sources = ChatSources(answerFromPages = get(), sourceSites = getOrNull()),
             loop = get()
         )
     }

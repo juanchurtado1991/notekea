@@ -48,10 +48,7 @@ class StudyContentTest {
             intents += intent
 
             if (intent is StudyIntent.OnChoose) {
-                state = state.copy(
-                    chosen = intent.index,
-                    isShown = true
-                )
+                state = state.copy(chosen = intent.index, isShown = true)
             }
         }
 

@@ -9,10 +9,7 @@ import app.notekea.core.embedding.domain.TextEmbedder
  */
 class SectionRanker(private val textEmbedder: TextEmbedder) {
     /** [links]' addresses, the closest to [page] first; null when the model cannot say. */
-    suspend fun ranked(
-        page: FetchedPage,
-        links: SectionLinks
-    ): List<String>? {
+    suspend fun ranked(page: FetchedPage, links: SectionLinks): List<String>? {
         val query = "${titleOf(page = page)} ${SectionLinks.wordsOf(url = page.url)}".trim()
         val texts = links.urls.map { links.aboutOf(url = it) }
 
@@ -38,9 +35,6 @@ class SectionRanker(private val textEmbedder: TextEmbedder) {
         .orEmpty()
 
     private companion object {
-        val TITLE = Regex(
-            pattern = "<title[^>]*>([^<]*)</title>",
-            option = RegexOption.IGNORE_CASE
-        )
+        val TITLE = Regex(pattern = "<title[^>]*>([^<]*)</title>", option = RegexOption.IGNORE_CASE)
     }
 }

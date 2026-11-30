@@ -16,59 +16,38 @@ internal object WrittenFigures {
         val words = word
             .lowercase()
             .split(NOT_WORD)
-            .filter {
-                it.length >= MIN_WORD
-            }
+            .filter { it.length >= MIN_WORD }
 
         if (words.isEmpty()) return null
 
         val lines = texts.flatMap { (note, text) ->
-            linesOf(
-                note = note,
-                text = text,
-                words = words
-            )
+            linesOf(note = note, text = text, words = words)
         }
 
         if (lines.isEmpty()) return null
 
-        val figures = lines.filter {
-            it.figure != null
-        }
+        val figures = lines.filter { it.figure != null }
 
         val shown = figures.ifEmpty { lines }.take(n = MOST_LINES)
 
-        val listed = shown
-            .joinToString(separator = "\n") { line ->
-                val under = line
-                    .heading
-                    ?.let { ", under \"$it\"" }
-                    .orEmpty()
-
-                "- ${line.note}$under: ${line.text}"
-            }
+        val listed = shown.joinToString(separator = "\n") { line ->
+            val under = line.heading?.let { ", under \"$it\"" }.orEmpty()
+            "- ${line.note}$under: ${line.text}"
+        }
 
         val more = (figures.ifEmpty { lines }.size - shown.size)
-            .takeIf {
-                it > 0
-            }
+            .takeIf { it > 0 }
             ?.let { "\n(and $it more)" }
             .orEmpty()
 
         val total = figures
-            .takeIf {
-                it.size > 1
-            }
+            .takeIf { it.size > 1 }
             ?.let { found ->
                 "\nThese ${found.size} figures add up to ${written(number = found.sumOf { it.figure ?: 0.0 })}."
             }
             .orEmpty()
 
-        val part = partOf(
-            figures = figures,
-            task = task,
-            words = words
-        )
+        val part = partOf(figures = figures, task = task, words = words)
 
         return "count: \"$word\" is written on ${figures.ifEmpty { lines }.size} lines in $place:\n" +
             listed + more + total + part
@@ -76,11 +55,7 @@ internal object WrittenFigures {
 
     // The lines a word of the task picks out, added apart: "how much did I spend in Kyoto" was answered with every
     // day's spending (T5, 211.5 for 210). The first word of the task some figure lines write and some do not.
-    private fun partOf(
-        figures: List<Line>,
-        task: String,
-        words: List<String>
-    ): String {
+    private fun partOf(figures: List<Line>, task: String, words: List<String>): String {
         val asked = task
             .lowercase()
             .split(NOT_WORD)
@@ -94,11 +69,7 @@ internal object WrittenFigures {
             .asSequence()
             .map { candidate ->
                 candidate to figures.filter {
-                    val under = it
-                        .heading
-                        ?.lowercase()
-                        .orEmpty()
-
+                    val under = it.heading?.lowercase().orEmpty()
                     candidate in it.text.lowercase() || candidate in under
                 }
             }
@@ -113,11 +84,7 @@ internal object WrittenFigures {
             "${written(number = rest.sumOf { it.figure ?: 0.0 })}: count only those the task asks for."
     }
 
-    private fun linesOf(
-        note: String,
-        text: String,
-        words: List<String>
-    ): List<Line> {
+    private fun linesOf(note: String, text: String, words: List<String>): List<Line> {
         val headings = text
             .lines()
             .runningFold(initial = null as String?) { heading, line ->
@@ -125,37 +92,32 @@ internal object WrittenFigures {
             }
             .drop(n = 1)
 
-        return text
-            .lines()
-            .mapIndexedNotNull { index, line ->
-                val folded = line.lowercase()
+        return text.lines().mapIndexedNotNull { index, line ->
+            val folded = line.lowercase()
 
-                val isWritten = !line.startsWith(prefix = HEADING) && words.all {
-                    it in folded
-                }
-
-                if (isWritten) {
-                    Line(
-                        note = note,
-                        heading = headings[index],
-                        text = line.trim().take(n = LINE_CHARS),
-                        figure = figureOf(
-                            line = folded,
-                            word = words.last()
-                        )
-                    )
-                } else {
-                    null
-                }
+            val isWritten = !line.startsWith(prefix = HEADING) && words.all {
+                it in folded
             }
+
+            if (isWritten) {
+                Line(
+                    note = note,
+                    heading = headings[index],
+                    text = line.trim().take(n = LINE_CHARS),
+                    figure = figureOf(
+                        line = folded,
+                        word = words.last()
+                    )
+                )
+            } else {
+                null
+            }
+        }
     }
 
     // The figure right before the word ("10 points"), else right after it ("Spent: 6,400 yen", "points: 10"):
     // "Homework 1 (10 points), 27 August" read 27, the number after the word, for its 10 (T6).
-    private fun figureOf(
-        line: String,
-        word: String
-    ): Double? {
+    private fun figureOf(line: String, word: String): Double? {
         val after = Regex(pattern = "${Regex.escape(word)}\\w*[^\\p{L}\\p{N}]{1,4}($NUMBER)")
         val before = Regex(pattern = "($NUMBER)\\s+${Regex.escape(word)}")
 
@@ -178,10 +140,7 @@ internal object WrittenFigures {
         val plain = if (isThousands) {
             written.filter { it.isDigit() }
         } else {
-            written.replace(
-                oldChar = ',',
-                newChar = '.'
-            )
+            written.replace(oldChar = ',', newChar = '.')
         }
 
         return plain.toDoubleOrNull()

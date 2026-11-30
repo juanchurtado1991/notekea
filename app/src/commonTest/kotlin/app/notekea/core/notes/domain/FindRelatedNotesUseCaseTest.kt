@@ -57,17 +57,11 @@ class FindRelatedNotesUseCaseTest {
                 ) as Outcome.Success
                 ).value
 
-            assertEquals(
-                expected = listOf(MENU),
-                actual = result.linked
-            )
+            assertEquals(expected = listOf(MENU), actual = result.linked)
 
             assertEquals(
                 expected = SOUP,
-                actual = result
-                    .related
-                    .first()
-                    .path
+                actual = result.related.first().path
             )
 
             assertEquals(
@@ -79,12 +73,7 @@ class FindRelatedNotesUseCaseTest {
 
             assertEquals(
                 expected = true,
-                actual = "tomatoes" in result
-                    .related
-                    .first()
-                    .snippet
-                    .text
-                    .lowercase()
+                actual = "tomatoes" in result.related.first().snippet.text.lowercase()
             )
         }
 
@@ -111,10 +100,7 @@ class FindRelatedNotesUseCaseTest {
     @Test
     fun `a note too long for the model is told apart from a failing model, its links still shown`() =
         runTest {
-            embedder.failure = EmbeddingError.TextTooLong(
-                index = 0,
-                tokens = 600
-            )
+            embedder.failure = EmbeddingError.TextTooLong(index = 0, tokens = 600)
 
             val result = findRelated(
                 vaultPath = VAULT,
@@ -161,12 +147,7 @@ class FindRelatedNotesUseCaseTest {
         indexed(SOUP to "Tomatoes.")
         embedder.failure = EmbeddingError.EngineFailed
 
-        val model = findRelated(
-            vaultPath = VAULT,
-            note = GARDEN,
-            text = "Tomatoes.",
-            notes = ALL
-        )
+        val model = findRelated(vaultPath = VAULT, note = GARDEN, text = "Tomatoes.", notes = ALL)
 
         assertEquals(
             expected = Outcome.Failure(error = IndexRunError.Model),
@@ -193,10 +174,7 @@ class FindRelatedNotesUseCaseTest {
             textEmbedder = embedder,
             vectorIndex = index,
             indexStateStore = FakeIndexStateStore()
-        )(
-            vaultPath = VAULT,
-            notes = files
-        ).last()
+        )(vaultPath = VAULT, notes = files).last()
     }
 
     private companion object {

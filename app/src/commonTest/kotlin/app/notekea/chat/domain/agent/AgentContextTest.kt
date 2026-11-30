@@ -64,11 +64,7 @@ class AgentContextTest {
             )
 
             engine.reply = { messages ->
-                val isMove = messages
-                    .first()
-                    .text
-                    .startsWith(prefix = "You work on a task")
-
+                val isMove = messages.first().text.startsWith(prefix = "You work on a task")
                 if (isMove) moves.removeFirst() else "Done."
             }
 
@@ -84,10 +80,7 @@ class AgentContextTest {
             ).toList()
 
             val prompts = engine.generated.filter {
-                it
-                    .first()
-                    .text
-                    .startsWith(prefix = "You work on a task")
+                it.first().text.startsWith(prefix = "You work on a task")
             }
 
             val longest = prompts.maxOf { messages ->
@@ -100,10 +93,7 @@ class AgentContextTest {
                     prompts.size,
                     longest + REPLY_TOKENS <= CONTEXT_TOKENS,
                     ContextBudget.droppedLine(count = 1).substringAfter(delimiter = "earliest") in
-                        prompts
-                            .last()
-                            .last()
-                            .text
+                        prompts.last().last().text
                 )
             )
         }

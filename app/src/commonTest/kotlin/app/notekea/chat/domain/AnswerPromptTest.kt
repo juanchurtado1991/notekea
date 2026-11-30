@@ -51,16 +51,10 @@ class AnswerPromptTest {
             val last = AnswerFromFoundUseCase(llmEngine = engine)(
                 question = "When is my dentist appointment?",
                 tables = listOf(
-                    FoundNotes(
-                        isTasks = true,
-                        rows = emptyList()
-                    )
+                    FoundNotes(isTasks = true, rows = emptyList())
                 )
             ).last()
 
-            assertEquals(
-                expected = AnswerStep.NotFound,
-                actual = last
-            )
+            assertEquals(expected = AnswerStep.NotFound, actual = last)
         }
 }

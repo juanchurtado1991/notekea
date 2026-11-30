@@ -10,10 +10,7 @@ internal object ThemeWords {
         "light" to listOf("light", "claro", "clara", "día", "dia")
     )
 
-    fun shaped(
-        step: PlannedStep,
-        request: String
-    ): PlannedStep {
+    fun shaped(step: PlannedStep, request: String): PlannedStep {
         val isMissing = step.kind == ActionKind.SET_THEME && step[ActionField.THEME] == null
         if (!isMissing) return step
 

@@ -39,49 +39,46 @@ class TranslateQueryUseCase(
 
         val written = reader.read(json = json) ?: return QueryTranslation.Failed
 
-        return checked(
-            query = written,
-            catalog = catalog
-        )
+        return checked(query = written, catalog = catalog)
     }
 
     /** [query] with the catalog's spelling of every name, or the first property it does not know. */
-    private fun checked(
-        query: VaultQuery,
-        catalog: QueryCatalog
-    ): QueryTranslation {
+    private fun checked(query: VaultQuery, catalog: QueryCatalog): QueryTranslation {
         val names = catalog.keys.associateBy { it.name.lowercase() }
 
         val filters = query.filters.map { filter ->
             when (filter.condition) {
-                QueryCondition.IN_FOLDER -> filter.copy(
-                    property = "",
-                    value = folderOf(
-                        named = filter.value.trim('/'),
-                        folders = catalog.folders
-                    )
-                        ?: return unknown(
-                            name = filter.value,
-                            among = catalog.folders
+                QueryCondition.IN_FOLDER -> {
+                    filter.copy(
+                        property = "",
+                        value = folderOf(
+                            named = filter.value.trim('/'),
+                            folders = catalog.folders
                         )
-                )
+                            ?: return unknown(name = filter.value, among = catalog.folders)
+                    )
+                }
 
-                QueryCondition.HAS_TAG -> filter.copy(
-                    property = "",
-                    value = filter.value.removePrefix(prefix = "#")
-                )
+                QueryCondition.HAS_TAG -> {
+                    filter.copy(
+                        property = "",
+                        value = filter.value.removePrefix(prefix = "#")
+                    )
+                }
 
                 // A property no note has is empty in every note: "no priority" with no priority written yet.
-                else -> filter.copy(
-                    property = names[filter.property.lowercase()]?.name
-                        ?: filter.property.takeIf {
-                            filter.condition == QueryCondition.IS_EMPTY
-                        }
-                        ?: return unknown(
-                            name = filter.property,
-                            among = catalog.keys.map { it.name }
-                        )
-                )
+                else -> {
+                    filter.copy(
+                        property = names[filter.property.lowercase()]?.name
+                            ?: filter.property.takeIf {
+                                filter.condition == QueryCondition.IS_EMPTY
+                            }
+                            ?: return unknown(
+                                name = filter.property,
+                                among = catalog.keys.map { it.name }
+                            )
+                    )
+                }
             }
         }
 
@@ -97,10 +94,7 @@ class TranslateQueryUseCase(
         }
 
         return QueryTranslation.Query(
-            query = VaultQuery(
-                filters = filters,
-                sort = sort
-            )
+            query = VaultQuery(filters = filters, sort = sort)
         )
     }
 
@@ -131,12 +125,8 @@ class TranslateQueryUseCase(
     )
 
     /** How far apart two names are: shared start counts most, then length. */
-    private fun closeness(
-        first: String,
-        second: String
-    ): Int {
+    private fun closeness(first: String, second: String): Int {
         val shared = first.commonPrefixWith(other = second).length
-
         return kotlin.math.abs(first.length - second.length) - shared * PREFIX_WEIGHT
     }
 

@@ -22,10 +22,7 @@ import org.koin.dsl.module
  */
 val editorModule = module {
     single<EditorPreferencesStore> {
-        SettingsEditorPreferencesStore(
-            settings = get(),
-            dispatchers = get()
-        )
+        SettingsEditorPreferencesStore(settings = get(), dispatchers = get())
     }
 
     factoryOf(::KeepUnsavedTextUseCase)

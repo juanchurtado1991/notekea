@@ -15,10 +15,7 @@ object DeepQuestion {
     )
 
     fun isAsked(question: String): Boolean {
-        val words = " " + question
-            .lowercase()
-            .replace(NOT_A_LETTER, " ")
-            .trim() + " "
+        val words = " " + question.lowercase().replace(NOT_A_LETTER, " ").trim() + " "
 
         return REASONING.any {
             " $it " in words

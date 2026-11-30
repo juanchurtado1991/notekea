@@ -92,20 +92,26 @@ fun SidePanel(
                 animationSpec = motionTween(durationMillis = NotekeaDimensions.MOTION_SHORT_MILLIS)
             ) { mode ->
                 when {
-                    mode == SidePanelMode.CHAT -> chat()
+                    mode == SidePanelMode.CHAT -> {
+                        chat()
+                    }
 
-                    inspector != null -> inspector()
+                    inspector != null -> {
+                        inspector()
+                    }
 
-                    else -> InspectorSections(
-                        outline = outline,
-                        current = current,
-                        foldedSections = preferences.foldedSections,
-                        platformConventions = platformConventions,
-                        actions = actions,
-                        outlineFocus = outlineFocus,
-                        info = info,
-                        connections = connections
-                    )
+                    else -> {
+                        InspectorSections(
+                            outline = outline,
+                            current = current,
+                            foldedSections = preferences.foldedSections,
+                            platformConventions = platformConventions,
+                            actions = actions,
+                            outlineFocus = outlineFocus,
+                            info = info,
+                            connections = connections
+                        )
+                    }
                 }
             }
         }
@@ -120,13 +126,11 @@ private fun PanelHeader(
     actions: SidePanelActions
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                start = NotekeaDimensions.SpacingS,
-                end = NotekeaDimensions.SpacingXs,
-                bottom = NotekeaDimensions.SpacingXs
-            ),
+        modifier = Modifier.fillMaxWidth().padding(
+            start = NotekeaDimensions.SpacingS,
+            end = NotekeaDimensions.SpacingXs,
+            bottom = NotekeaDimensions.SpacingXs
+        ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         NotekeaSegmentedControl(
@@ -146,10 +150,7 @@ private fun PanelHeader(
 
         Spacer(modifier = Modifier.weight(weight = 1f))
 
-        MinimizeButton(
-            platformConventions = platformConventions,
-            onMinimize = actions.onHide
-        )
+        MinimizeButton(platformConventions = platformConventions, onMinimize = actions.onHide)
     }
 }
 
@@ -219,10 +220,7 @@ private fun OutlinePart(
 
         NotekeaFold(
             isOpen = isOpen,
-            modifier = Modifier.weight(
-                weight = 1f,
-                fill = false
-            )
+            modifier = Modifier.weight(weight = 1f, fill = false)
         ) {
             OutlineSection(
                 outline = outline,
@@ -258,19 +256,10 @@ private val InspectorMeasurePolicy = MeasurePolicy { measurables, constraints ->
 
     val top = outline.measure(constraints = loose.copy(maxHeight = free - (middle?.height ?: 0)))
 
-    layout(
-        width = constraints.maxWidth,
-        height = constraints.maxHeight
-    ) {
-        top.placeRelative(
-            x = 0,
-            y = 0
-        )
+    layout(width = constraints.maxWidth, height = constraints.maxHeight) {
+        top.placeRelative(x = 0, y = 0)
 
-        middle?.placeRelative(
-            x = 0,
-            y = top.height
-        )
+        middle?.placeRelative(x = 0, y = top.height)
 
         info?.placeRelative(
             x = 0,
@@ -280,10 +269,7 @@ private val InspectorMeasurePolicy = MeasurePolicy { measurables, constraints ->
 }
 
 @Composable
-private fun MinimizeButton(
-    platformConventions: PlatformConventions,
-    onMinimize: () -> Unit
-) {
+private fun MinimizeButton(platformConventions: PlatformConventions, onMinimize: () -> Unit) {
     NotekeaIconButton(
         icon = NotekeaIcons.Minimize,
         label = stringResource(resource = Res.string.side_panel_minimize),
@@ -297,18 +283,11 @@ private fun MinimizeButton(
 
 /** A hairline between sections, then Note info: its rows while it is open. */
 @Composable
-private fun NoteInfoSection(
-    info: NoteInfo,
-    isOpen: Boolean,
-    actions: SidePanelActions
-) {
+private fun NoteInfoSection(info: NoteInfo, isOpen: Boolean, actions: SidePanelActions) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(
-                horizontal = NotekeaDimensions.SpacingM,
-                vertical = NotekeaDimensions.SpacingS
-            )
+            .padding(horizontal = NotekeaDimensions.SpacingM, vertical = NotekeaDimensions.SpacingS)
             .height(height = NotekeaDimensions.BorderWidth)
             .background(color = MaterialTheme.colorScheme.outline)
     )
@@ -331,18 +310,12 @@ private fun SidePanelPreviewFrame(
 ) {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             SidePanel(
                 outline = outline,
                 current = current,
-                preferences = SidePanelPreferences(
-                    mode = mode,
-                    foldedSections = foldedSections
-                ),
+                preferences = SidePanelPreferences(mode = mode, foldedSections = foldedSections),
                 platformConventions = EditorPreviewData.platformConventions,
                 actions = SidePanelActions(
                     onHeadingClick = {},

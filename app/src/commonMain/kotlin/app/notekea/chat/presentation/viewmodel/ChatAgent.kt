@@ -47,14 +47,7 @@ internal class ChatAgent(
         openNote: RelativePath?,
         planned: List<PlannedStep> = emptyList()
     ): ChatReply? {
-        host
-            .update(id) {
-                it.copy(
-                    answeredWith = ChatMode.AGENT,
-                    outcome = null
-                )
-            }
-
+        host.update(id) { it.copy(answeredWith = ChatMode.AGENT, outcome = null) }
         return work(id, task, notes, history, planned, openNote)
     }
 
@@ -68,16 +61,9 @@ internal class ChatAgent(
     ): ChatReply? {
         host.update(id) { it.copy(step = ChatStep.WORKING) }
 
-        val context = actions.contextOf(
-            request = task,
-            notes = notes,
-            openNote = openNote
-        ).copy(
+        val context = actions.contextOf(request = task, notes = notes, openNote = openNote).copy(
             history = history,
-            language = SpokenLanguage.inChat(
-                text = task,
-                history = history
-            )
+            language = SpokenLanguage.inChat(text = task, history = history)
         )
 
         val chosen = loop?.takeIf { it.isOn() }
@@ -93,113 +79,107 @@ internal class ChatAgent(
 
         val replies = mutableListOf<ChatReply>()
 
-        steps
-            .collect { step ->
-                // The window acts outside the state's update, which may run more than once.
-                if (step is AgentStep.Shown) {
-                    step.steps.forEach { host.emit(ChatEffect.Show(step = it)) }
-                }
-
-                if (step is AgentStep.Replied) {
-                    replies += replyOf(
-                        kind = step.kind,
-                        task = task
-                    )
-                }
-
-                val isForgetful = step is AgentStep.Asked && !isRemembering
-                val shown = if (isForgetful) step.copy(remembering = null) else step
-
-                host.update(id) { entry -> entry.after(step = shown) }
+        steps.collect { step ->
+            // The window acts outside the state's update, which may run more than once.
+            if (step is AgentStep.Shown) {
+                step.steps.forEach { host.emit(ChatEffect.Show(step = it)) }
             }
+
+            if (step is AgentStep.Replied) {
+                replies += replyOf(kind = step.kind, task = task)
+            }
+
+            val isForgetful = step is AgentStep.Asked && !isRemembering
+            val shown = if (isForgetful) step.copy(remembering = null) else step
+
+            host.update(id) { entry -> entry.after(step = shown) }
+        }
 
         return replies.firstOrNull()
     }
 
-    private fun replyOf(
-        kind: WorkKind,
-        task: String
-    ): ChatReply = when (kind) {
+    private fun replyOf(kind: WorkKind, task: String): ChatReply = when (kind) {
         WorkKind.HELP -> ChatReply.Help(request = task)
         WorkKind.OVERVIEW -> ChatReply.Overview
         else -> ChatReply.Talk(note = null)
     }
 
     private fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
-        is AgentStep.Moving -> copy(
-            moves = moves + AgentMoveLine(
-                move = step.move,
-                target = step.target
-            )
-        )
-
-        is AgentStep.Proposed -> copy(
-            step = ChatStep.DONE,
-            answer = step.summary,
-            outcome = TurnOutcome.ACTED,
-            action = ChatAction(
-                status = ActionStatus.PROPOSED,
-                steps = step.steps
-            )
-        )
-
-        // "No dentist appointment was found in your notes or tasks." is the not found reply (Auto-Test 3.3-05).
-        is AgentStep.Finished -> if (AnswerPrompt.isNotFound(text = step.summary)) {
+        is AgentStep.Moving -> {
             copy(
-                step = ChatStep.DONE,
-                answer = "",
-                outcome = TurnOutcome.NOT_FOUND,
-                canSearchWeb = true
-            )
-        } else {
-            copy(
-                step = ChatStep.DONE,
-                answer = step.summary,
-                outcome = TurnOutcome.ANSWERED
+                moves = moves + AgentMoveLine(move = step.move, target = step.target)
             )
         }
 
-        is AgentStep.Asked -> copy(
-            step = ChatStep.DONE,
-            answer = step.question,
-            outcome = TurnOutcome.ANSWERED,
-            options = step.options,
-            remembering = step.remembering
-        )
-
-        is AgentStep.Shown -> copy(
-            step = ChatStep.DONE,
-            outcome = TurnOutcome.ACTED,
-            action = ChatAction(
-                status = ActionStatus.FINISHED,
-                shown = step.steps
+        is AgentStep.Proposed -> {
+            copy(
+                step = ChatStep.DONE,
+                answer = step.summary,
+                outcome = TurnOutcome.ACTED,
+                action = ChatAction(status = ActionStatus.PROPOSED, steps = step.steps)
             )
-        )
+        }
 
-        is AgentStep.SourcesFound -> copy(
-            step = ChatStep.DONE,
-            outcome = TurnOutcome.ANSWERED,
-            foundSources = step.sources,
-            omittedSources = step.omitted,
-            pickedSources = step
-                .sources
-                .filter {
-                    it.trust == SourceTrust.Trust.TRUSTED
-                }
-                .map { it.result.url }
-                .toSet()
-        )
+        // "No dentist appointment was found in your notes or tasks." is the not found reply (Auto-Test 3.3-05).
+        is AgentStep.Finished -> {
+            if (AnswerPrompt.isNotFound(text = step.summary)) {
+                copy(
+                    step = ChatStep.DONE,
+                    answer = "",
+                    outcome = TurnOutcome.NOT_FOUND,
+                    canSearchWeb = true
+                )
+            } else {
+                copy(step = ChatStep.DONE, answer = step.summary, outcome = TurnOutcome.ANSWERED)
+            }
+        }
+
+        is AgentStep.Asked -> {
+            copy(
+                step = ChatStep.DONE,
+                answer = step.question,
+                outcome = TurnOutcome.ANSWERED,
+                options = step.options,
+                remembering = step.remembering
+            )
+        }
+
+        is AgentStep.Shown -> {
+            copy(
+                step = ChatStep.DONE,
+                outcome = TurnOutcome.ACTED,
+                action = ChatAction(status = ActionStatus.FINISHED, shown = step.steps)
+            )
+        }
+
+        is AgentStep.SourcesFound -> {
+            copy(
+                step = ChatStep.DONE,
+                outcome = TurnOutcome.ANSWERED,
+                foundSources = step.sources,
+                omittedSources = step.omitted,
+                pickedSources = step
+                    .sources
+                    .filter { it.trust == SourceTrust.Trust.TRUSTED }
+                    .map { it.result.url }
+                    .toSet()
+            )
+        }
 
         // The chat's own reply is written next, as a turn of the old path is.
-        is AgentStep.Replied -> this
+        is AgentStep.Replied -> {
+            this
+        }
 
-        is AgentStep.Stopped -> copy(
-            step = ChatStep.DONE,
-            outcome = TurnOutcome.ACTED,
-            action = ChatAction(
-                status = ActionStatus.FAILED,
-                problem = step.problem ?: ActionProblem.AgentStopped
+        is AgentStep.Stopped -> {
+            copy(
+                step = ChatStep.DONE,
+                outcome = TurnOutcome.ACTED,
+                action = ChatAction(
+                    status = ActionStatus.FAILED,
+                    problem = step.problem ?: ActionProblem.AgentStopped
+                )
             )
-        )
+        }
     }
 }

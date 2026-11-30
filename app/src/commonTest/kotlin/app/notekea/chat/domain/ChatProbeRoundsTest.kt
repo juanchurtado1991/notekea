@@ -33,20 +33,14 @@ class ChatProbeRoundsTest {
     @Test
     fun `not found is kept in any language, and its paraphrase is not found too`() {
         val messages = listOf(
-            ChatMessage(
-                role = ChatRole.USER,
-                text = "Q"
-            )
+            ChatMessage(role = ChatRole.USER, text = "Q")
         )
 
         assertEquals(
             expected = listOf(true, true, true, true, true, false, false),
             actual = listOf(
                 messages
-                    .inLanguage(
-                        language = "Spanish",
-                        kept = AnswerPrompt.NOT_FOUND
-                    )
+                    .inLanguage(language = "Spanish", kept = AnswerPrompt.NOT_FOUND)
                     .last()
                     .text
                     .endsWith("When your reply is NOT_FOUND, write NOT_FOUND as it is."),
@@ -73,14 +67,8 @@ class ChatProbeRoundsTest {
                     steps = answer,
                     request = "me podes contar de que tratan las notas?"
                 ),
-                OverviewAsked.shaped(
-                    steps = answer,
-                    request = "summarize everything in one line"
-                ),
-                OverviewAsked.shaped(
-                    steps = answer,
-                    request = "summarize my October meetings"
-                )
+                OverviewAsked.shaped(steps = answer, request = "summarize everything in one line"),
+                OverviewAsked.shaped(steps = answer, request = "summarize my October meetings")
             ).map { it.single().kind }
         )
     }
@@ -97,14 +85,8 @@ class ChatProbeRoundsTest {
         assertEquals(
             expected = listOf(ActionKind.ANSWER, ActionKind.SEARCH),
             actual = listOf(
-                QuestionKept.shaped(
-                    steps = searched,
-                    request = "what did I cook on October 22?"
-                ),
-                QuestionKept.shaped(
-                    steps = searched,
-                    request = "which notes link to Weekly menu?"
-                )
+                QuestionKept.shaped(steps = searched, request = "what did I cook on October 22?"),
+                QuestionKept.shaped(steps = searched, request = "which notes link to Weekly menu?")
             ).map { it.single().kind }
         )
     }
@@ -185,42 +167,28 @@ class ChatProbeRoundsTest {
             ),
             actual = listOf(
                 PlanWords
-                    .shaped(
-                        steps = panel,
-                        request = "bookmark Home"
-                    )
+                    .shaped(steps = panel, request = "bookmark Home")
                     .single()
                     .fields
                     .entries
                     .single(),
                 PlanWords
-                    .shaped(
-                        steps = panel,
-                        request = "añade a marcadores la carpeta Projects"
-                    )
+                    .shaped(steps = panel, request = "añade a marcadores la carpeta Projects")
                     .single()
                     .fields
                     .entries
                     .single(),
                 PlanWords
-                    .shaped(
-                        steps = found,
-                        request = "find my notes on habits"
-                    )
+                    .shaped(steps = found, request = "find my notes on habits")
                     .single()
                     .fields
                     .entries
                     .single(),
                 PlanWords
-                    .folderNamed(
-                        step = moved,
-                        context = context
-                    )
+                    .folderNamed(step = moved, context = context)
                     .fields
                     .entries
-                    .first {
-                        it.value == "Guides"
-                    }
+                    .first { it.value == "Guides" }
             ).map {
                 it.key to it.value
             }
@@ -232,48 +200,26 @@ class ChatProbeRoundsTest {
         .coroutines
         .test
         .runTest {
-            val engine = app
-                .notekea
-                .core
-                .llm
-                .domain
-                .FakeLlmEngine()
+            val engine = app.notekea.core.llm.domain.FakeLlmEngine()
 
-            val dune = app
-                .notekea
-                .core
-                .notes
-                .domain
-                .NoteFixtures
-                .entry(
-                    path = "Books/Dune.md",
-                    metadata = app
-                        .notekea
-                        .core
-                        .notes
-                        .domain
-                        .NoteMetadata
-                        .NONE
-                        .copy(
-                            properties = listOf(
-                                NoteProperty(
-                                    key = "rating",
-                                    value = PropertyValue
-                                        .Number(text = "5")
-                                )
-                            )
+            val dune = app.notekea.core.notes.domain.NoteFixtures.entry(
+                path = "Books/Dune.md",
+                metadata = app.notekea.core.notes.domain.NoteMetadata.NONE.copy(
+                    properties = listOf(
+                        NoteProperty(
+                            key = "rating",
+                            value = PropertyValue.Number(text = "5")
                         )
+                    )
                 )
+            )
 
             AnswerFromFoundUseCase(llmEngine = engine)(
                 question = "which finished book did I like most?",
                 tables = listOf(
                     FoundNotes(
                         rows = listOf(
-                            FoundRow(
-                                note = dune.file.path,
-                                cells = listOf("true")
-                            )
+                            FoundRow(note = dune.file.path, cells = listOf("true"))
                         )
                     )
                 ),
@@ -282,12 +228,7 @@ class ChatProbeRoundsTest {
 
             assertEquals(
                 expected = true,
-                actual = engine
-                    .generated
-                    .last()
-                    .last()
-                    .text
-                    .contains("- Dune | true (rating: 5)")
+                actual = engine.generated.last().last().text.contains("- Dune | true (rating: 5)")
             )
         }
 
@@ -308,22 +249,13 @@ class ChatProbeRoundsTest {
         )
 
         val moved = PlanWords
-            .targetsNamed(
-                steps = planned,
-                context = ActionContext(today = "2026-11-11")
-            )
+            .targetsNamed(steps = planned, context = ActionContext(today = "2026-11-11"))
             .last()
 
         assertEquals(
             expected = listOf<Any?>(ActionKind.CHAT, "Archive", listOf("Arepas", "Pancakes")),
             actual = listOf(
-                PlanWords
-                    .shaped(
-                        steps = today,
-                        request = "?"
-                    )
-                    .single()
-                    .kind,
+                PlanWords.shaped(steps = today, request = "?").single().kind,
                 moved[ActionField.TARGET],
                 moved.notes
             )
@@ -377,14 +309,8 @@ class ChatProbeRoundsTest {
                     steps = help,
                     request = "Notekea es una porquería, no sirve para nada"
                 ),
-                PlanWords.shaped(
-                    steps = help,
-                    request = "this app is useless"
-                ),
-                PlanWords.shaped(
-                    steps = trash,
-                    request = "this note is garbage, delete Pancakes"
-                )
+                PlanWords.shaped(steps = help, request = "this app is useless"),
+                PlanWords.shaped(steps = trash, request = "this note is garbage, delete Pancakes")
             ).map { it.single().kind }
         )
     }

@@ -80,26 +80,17 @@ Tools:
             .orEmpty() +
         memory
             .takeIf { it.isNotEmpty() }
-            ?.joinToString(
-                separator = "\n",
-                prefix = "\n\n$MEMORY_HEADING\n"
-            ) { "- ${it.text}" }
+            ?.joinToString(separator = "\n", prefix = "\n\n$MEMORY_HEADING\n") { "- ${it.text}" }
             .orEmpty() +
         frame
             ?.described()
             ?.takeIf { it.isNotEmpty() }
             ?.let { "\n\n$FRAME_HEADING\n$it" }
             .orEmpty() +
-        skill
-            ?.let { "\n\nFor this kind of work (${it.name}):\n${it.instructions}" }
-            .orEmpty()
+        skill?.let { "\n\nFor this kind of work (${it.name}):\n${it.instructions}" }.orEmpty()
 
     /** What every step's prompt holds whatever was found, at its longest: what the budget counts as fixed. */
-    fun fixedOf(
-        system: String,
-        task: String,
-        context: ActionContext
-    ): String =
+    fun fixedOf(system: String, task: String, context: ActionContext): String =
         "$system\n${head(task = task, context = context)}\n\n\n${tail(left = 0, isEnding = true)}"
 
     fun messages(
@@ -115,30 +106,18 @@ Tools:
         val working = if (work.isEmpty()) "" else "$work\n\n"
 
         return listOf(
-            ChatMessage(
-                role = ChatRole.SYSTEM,
-                text = system
-            ),
+            ChatMessage(role = ChatRole.SYSTEM, text = system),
             ChatMessage(
                 role = ChatRole.USER,
                 text = "${head(task = task, context = context)}\n\n${working}Results so far:\n$seen\n\n" +
-                    tail(
-                        left = left,
-                        isEnding = isEnding
-                    )
+                    tail(left = left, isEnding = isEnding)
             )
         )
     }
 
-    private fun head(
-        task: String,
-        context: ActionContext
-    ): String =
+    private fun head(task: String, context: ActionContext): String =
         context.copy(notes = context.notes.take(n = MAX_NAMES)).described() + "\n\nTask: $task"
 
-    private fun tail(
-        left: Int,
-        isEnding: Boolean
-    ): String = "Steps left: $left. " +
+    private fun tail(left: Int, isEnding: Boolean): String = "Steps left: $left. " +
         if (isEnding) MUST_END else "Your next call:"
 }

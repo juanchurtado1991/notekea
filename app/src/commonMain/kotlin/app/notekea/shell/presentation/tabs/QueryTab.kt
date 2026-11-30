@@ -28,20 +28,11 @@ internal fun FollowTools(
     searchIndex: SearchIndexViewModel,
     sidePanel: SidePanelHost
 ) {
-    FollowQuery(
-        viewModels = viewModels,
-        state = state
-    )
+    FollowQuery(viewModels = viewModels, state = state)
 
-    FollowTasks(
-        viewModels = viewModels,
-        state = state
-    )
+    FollowTasks(viewModels = viewModels, state = state)
 
-    FollowStudy(
-        viewModels = viewModels,
-        state = state
-    )
+    FollowStudy(viewModels = viewModels, state = state)
 
     FollowGraph(
         viewModels = viewModels,
@@ -57,23 +48,12 @@ internal fun FollowTools(
  * it open.
  */
 @Composable
-private fun FollowQuery(
-    viewModels: WorkspaceViewModels,
-    state: VaultTreeState
-) {
+private fun FollowQuery(viewModels: WorkspaceViewModels, state: VaultTreeState) {
     val query = viewModels.query
 
-    val tabs by viewModels
-        .workspace
-        .state
-        .collectAsState()
+    val tabs by viewModels.workspace.state.collectAsState()
 
-    val isShown = tabs
-        .workspace
-        .panes
-        .any {
-            it.activePath == Workspace.QUERY
-        }
+    val isShown = tabs.workspace.panes.any { it.activePath == Workspace.QUERY }
 
     LaunchedEffect(query, state.tree.notes) {
         query.onIntent(intent = QueryIntent.OnNotesChange(notes = state.tree.notes.values))
@@ -103,13 +83,15 @@ private fun FollowQuery(
                     )
                 }
 
-                is QueryEffect.NoteRewritten -> viewModels.editors.forEach { editor ->
-                    editor.onIntent(
-                        intent = EditorIntent.OnNoteRewritten(
-                            path = effect.path,
-                            original = effect.original
+                is QueryEffect.NoteRewritten -> {
+                    viewModels.editors.forEach { editor ->
+                        editor.onIntent(
+                            intent = EditorIntent.OnNoteRewritten(
+                                path = effect.path,
+                                original = effect.original
+                            )
                         )
-                    )
+                    }
                 }
             }
         }
@@ -118,10 +100,7 @@ private fun FollowQuery(
 
 /** What the notes' query blocks follow, for [content]: each runs against the notes [query] knows. */
 @Composable
-internal fun FollowQueryBlocks(
-    query: QueryViewModel,
-    content: @Composable () -> Unit
-) {
+internal fun FollowQueryBlocks(query: QueryViewModel, content: @Composable () -> Unit) {
     val block: @Composable (String, String) -> Unit = remember(query) {
         { text, source ->
             val queryState by query.state.collectAsState()

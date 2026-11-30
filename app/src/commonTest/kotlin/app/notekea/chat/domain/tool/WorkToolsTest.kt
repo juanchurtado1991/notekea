@@ -47,18 +47,9 @@ class WorkToolsTest {
                 expected = listOf(
                     "plan kept, 1 of 3 done. Next: Read the second",
                     listOf(
-                        PlanStep(
-                            text = "Read the first lease",
-                            isDone = true
-                        ),
-                        PlanStep(
-                            text = "Read the second",
-                            isDone = false
-                        ),
-                        PlanStep(
-                            text = "Write the table",
-                            isDone = false
-                        )
+                        PlanStep(text = "Read the first lease", isDone = true),
+                        PlanStep(text = "Read the second", isDone = false),
+                        PlanStep(text = "Write the table", isDone = false)
                     ),
                     "Your plan:\n- [x] Read the first lease\n- [ ] Read the second\n- [ ] Write the table"
                 ),
@@ -104,10 +95,7 @@ class WorkToolsTest {
                 actual = listOf(
                     ask.effect,
                     AskUserTool.optionsOf(call = call),
-                    ask.run(
-                        call = call,
-                        context = context
-                    ).forModel
+                    ask.run(call = call, context = context).forModel
                 )
             )
         }

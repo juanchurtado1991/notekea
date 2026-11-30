@@ -43,9 +43,6 @@ class ActionFixturesTest {
             actual = changed.map { it.get(ActionFixtures.REQUEST).asText() }
         )
 
-        assertEquals(
-            expected = requests.size,
-            actual = recorded.size
-        )
+        assertEquals(expected = requests.size, actual = recorded.size)
     }
 }

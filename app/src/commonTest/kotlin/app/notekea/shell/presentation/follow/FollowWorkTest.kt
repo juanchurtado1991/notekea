@@ -12,24 +12,9 @@ import kotlin.test.assertEquals
 /** Where the person is, as the chat is told: the tab, the heading over the cursor, the selection, or Settings. */
 class FollowWorkTest {
     private val outline = listOf(
-        OutlineHeading(
-            level = 1,
-            text = "Arepas",
-            offset = 0,
-            depth = 0
-        ),
-        OutlineHeading(
-            level = 2,
-            text = "Ingredients",
-            offset = 10,
-            depth = 1
-        ),
-        OutlineHeading(
-            level = 2,
-            text = "Steps",
-            offset = 80,
-            depth = 1
-        )
+        OutlineHeading(level = 1, text = "Arepas", offset = 0, depth = 0),
+        OutlineHeading(level = 2, text = "Ingredients", offset = 10, depth = 1),
+        OutlineHeading(level = 2, text = "Steps", offset = 80, depth = 1)
     )
 
     @Test
@@ -44,41 +29,21 @@ class FollowWorkTest {
                     section = "Ingredients",
                     selected = "salt"
                 ),
-                WorkContext(
-                    place = WorkPlace.FOLDER,
-                    name = "Recipes"
-                ),
+                WorkContext(place = WorkPlace.FOLDER, name = "Recipes"),
                 WorkContext(place = WorkPlace.GRAPH),
-                WorkContext(
-                    place = WorkPlace.SETTINGS,
-                    name = "Sync"
-                ),
+                WorkContext(place = WorkPlace.SETTINGS, name = "Sync"),
                 null
             ),
             actual = listOf(
-                workOf(
-                    kind = TabKind.NOTE,
-                    path = arepas,
-                    selected = "salt"
-                ),
+                workOf(kind = TabKind.NOTE, path = arepas, selected = "salt"),
                 workOf(
                     kind = TabKind.FOLDER,
                     path = RelativePath(value = "Recipes"),
                     selected = "salt"
                 ),
-                workOf(
-                    kind = TabKind.GRAPH,
-                    path = null
-                ),
-                workOf(
-                    kind = TabKind.NOTE,
-                    path = arepas,
-                    dialog = WindowDialog.SYNC
-                ),
-                workOf(
-                    kind = null,
-                    path = null
-                )
+                workOf(kind = TabKind.GRAPH, path = null),
+                workOf(kind = TabKind.NOTE, path = arepas, dialog = WindowDialog.SYNC),
+                workOf(kind = null, path = null)
             )
         )
     }

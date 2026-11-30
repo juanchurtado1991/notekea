@@ -15,8 +15,4 @@ fun Modifier.focusBorder(
     color: Color,
     shape: Shape,
     width: Dp = NotekeaDimensions.FocusRingWidth
-): Modifier = this then FocusBorderElement(
-    color = color,
-    shape = shape,
-    width = width
-)
+): Modifier = this then FocusBorderElement(color = color, shape = shape, width = width)

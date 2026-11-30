@@ -23,10 +23,7 @@ import kotlin.time.Duration.Companion.minutes
  */
 class JGitCommitTest {
     private val vault = Files.createTempDirectory("notekea-commit").toFile()
-    private val git = JGitRepository(
-        dispatchers = JvmAppDispatchers(),
-        clock = Clock.System
-    )
+    private val git = JGitRepository(dispatchers = JvmAppDispatchers(), clock = Clock.System)
 
     @AfterTest
     fun tearDown() {
@@ -41,10 +38,7 @@ class JGitCommitTest {
     private fun head() = Git.open(vault).use { it.repository.resolve(Constants.HEAD) }
 
     private fun committed(path: String): Boolean = Git.open(vault).use {
-        val tree = it
-            .repository
-            .parseCommit(it.repository.resolve(Constants.HEAD))
-            .tree
+        val tree = it.repository.parseCommit(it.repository.resolve(Constants.HEAD)).tree
 
         TreeWalk
             .forPath(it.repository, path, tree)
@@ -57,17 +51,8 @@ class JGitCommitTest {
     )
 
     private suspend fun started() {
-        write(
-            path = "Plan.md",
-            text = "# Plan\n"
-        )
-
-        Git
-            .init()
-            .setDirectory(vault)
-            .call()
-            .close()
-
+        write(path = "Plan.md", text = "# Plan\n")
+        Git.init().setDirectory(vault).call().close()
         commit()
     }
 
@@ -79,20 +64,9 @@ class JGitCommitTest {
                 .setDirectory(File(vault, "Code"))
                 .call()
                 .use { nested ->
-                    write(
-                        path = "Code/README.md",
-                        text = "# Code\n"
-                    )
-
-                    nested
-                        .add()
-                        .addFilepattern(".")
-                        .call()
-
-                    nested
-                        .commit()
-                        .setMessage("code")
-                        .call()
+                    write(path = "Code/README.md", text = "# Code\n")
+                    nested.add().addFilepattern(".").call()
+                    nested.commit().setMessage("code").call()
                 }
 
             started()
@@ -131,10 +105,7 @@ class JGitCommitTest {
             started()
             val film = File(vault, "Film.mp4")
 
-            write(
-                path = "Film.mp4",
-                text = "A short cut."
-            )
+            write(path = "Film.mp4", text = "A short cut.")
 
             commit()
             val wasCommitted = committed(path = "Film.mp4")
@@ -167,17 +138,11 @@ class JGitCommitTest {
 
             commit()
 
-            val reopened = JGitRepository(
-                dispatchers = JvmAppDispatchers(),
-                clock = Clock.System
-            )
+            val reopened = JGitRepository(dispatchers = JvmAppDispatchers(), clock = Clock.System)
 
             val waiting = reopened.leftOut(vaultPath = vault.path)
 
-            reopened.acknowledgeLeftOut(
-                vaultPath = vault.path,
-                files = waiting
-            )
+            reopened.acknowledgeLeftOut(vaultPath = vault.path, files = waiting)
 
             assertEquals(
                 expected = listOf(listOf(RelativePath(value = "Film.mp4")), emptyList()),
@@ -192,10 +157,7 @@ class JGitCommitTest {
 
         lock.writeText("")
 
-        write(
-            path = "Plan.md",
-            text = "# Plan\n\nWhile a sync holds the lock.\n"
-        )
+        write(path = "Plan.md", text = "# Plan\n\nWhile a sync holds the lock.\n")
 
         val whileHeld = commit() is Outcome.Failure
         lock.setLastModified(System.currentTimeMillis() - 10.minutes.inWholeMilliseconds)

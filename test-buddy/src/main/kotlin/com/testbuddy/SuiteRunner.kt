@@ -26,15 +26,11 @@ public class SuiteRunner(
         // not by the case's timeout: it is raised to the longest case's before the first case runs.
         if (System.getProperty(TEST_TIMEOUT_PROPERTY) == null) {
             val longest = suite.automated.maxOfOrNull { it.timeout }
-
             if (longest != null) System.setProperty(TEST_TIMEOUT_PROPERTY, longest.toString())
         }
     }
 
-    private val workspace = CaseWorkspace(
-        workFolder = workFolder,
-        dataSources = suite.dataSources
-    )
+    private val workspace = CaseWorkspace(workFolder = workFolder, dataSources = suite.dataSources)
 
     /**
      * Runs [cases] in order, telling [onStart] when each starts, [onStep] each of its steps and [onResult] how it
@@ -51,20 +47,13 @@ public class SuiteRunner(
             CaseResult.Skipped(id = case.id)
         } else {
             onStart(case)
-
-            run(
-                case = case,
-                onStep = onStep
-            )
+            run(case = case, onStep = onStep)
         }
 
         result.also(onResult)
     }
 
-    public fun run(
-        case: AutomatedCase,
-        onStep: (String) -> Unit = {}
-    ): CaseResult {
+    public fun run(case: AutomatedCase, onStep: (String) -> Unit = {}): CaseResult {
         if (!case.canRun()) return CaseResult.Skipped(id = case.id)
         val steps = ArrayDeque<String>()
 
@@ -77,20 +66,13 @@ public class SuiteRunner(
         val folders = workspace.prepare(caseId = case.id)
         val started = TimeSource.Monotonic.markNow()
 
-        val (failure, screenshot) = runInApp(
-            case = case,
-            folders = folders,
-            onStep = keepStep
-        )
+        val (failure, screenshot) = runInApp(case = case, folders = folders, onStep = keepStep)
 
         workspace.clean(caseId = case.id)
         val duration = started.elapsedNow()
 
         return if (failure == null) {
-            CaseResult.Passed(
-                id = case.id,
-                duration = duration
-            )
+            CaseResult.Passed(id = case.id, duration = duration)
         } else {
             CaseResult.Failed(
                 id = case.id,
@@ -139,11 +121,7 @@ public class SuiteRunner(
     }
 
     private fun ComposeUiTest.capture(caseId: String): Path? = runCatching {
-        val image = onAllNodes(matcher = isRoot())
-            .onFirst()
-            .captureToImage()
-            .toAwtImage()
-
+        val image = onAllNodes(matcher = isRoot()).onFirst().captureToImage().toAwtImage()
         workspace.screenshotFile(caseId = caseId).also { ImageIO.write(image, PNG, it.toFile()) }
     }.getOrNull()
 

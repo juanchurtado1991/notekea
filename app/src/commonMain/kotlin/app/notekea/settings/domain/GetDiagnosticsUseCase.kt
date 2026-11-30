@@ -25,10 +25,7 @@ class GetDiagnosticsUseCase(
 
         val log = logStore.recentLines(count = LOG_LINES).ifEmpty { listOf(NO_LOG) }
 
-        return (header + LOG_TITLE + log).joinToString(
-            separator = NEW_LINE,
-            postfix = NEW_LINE
-        )
+        return (header + LOG_TITLE + log).joinToString(separator = NEW_LINE, postfix = NEW_LINE)
     }
 
     companion object {

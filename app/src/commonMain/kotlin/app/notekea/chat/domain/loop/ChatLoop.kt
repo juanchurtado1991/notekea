@@ -17,27 +17,17 @@ class ChatLoop(
     private val llmEngine: LlmEngine
 ) {
     suspend fun isOn(): Boolean {
-        val isChosen = preferencesStore
-            .observe()
-            .first()
-            .chatLoop
-
+        val isChosen = preferencesStore.observe().first().chatLoop
         return isChosen && !isSmall()
     }
 
     /** Whether the chat remembers between conversations: Settings → Chat memory (`docs/agent-memory.md`). */
-    suspend fun isRemembering(): Boolean = preferencesStore
-        .observe()
-        .first()
-        .chatMemory
+    suspend fun isRemembering(): Boolean = preferencesStore.observe().first().chatMemory
 
     /** [notes] as a turn sees them: without the memory's note when the memory is turned off. */
     suspend fun notesFor(notes: Collection<NoteEntry>): Collection<NoteEntry> {
         if (isRemembering()) return notes
-
-        return notes.filter {
-            it.file.path != MemoryNote.PATH
-        }
+        return notes.filter { it.file.path != MemoryNote.PATH }
     }
 
     // The 2B repeats a refused call until the turn ends (`docs/agent-loop.md`, item 7): it keeps today's path.

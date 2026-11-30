@@ -32,12 +32,7 @@ internal object HtmlTable {
 
         val lines = rows.map { cells ->
             val padded = cells + List(size = width - cells.size) { "" }
-
-            padded.joinToString(
-                separator = " | ",
-                prefix = "| ",
-                postfix = " |"
-            )
+            padded.joinToString(separator = " | ", prefix = "| ", postfix = " |")
         }
 
         val rule = List(size = width) { "---" }.joinToString(
@@ -51,8 +46,5 @@ internal object HtmlTable {
 
     private fun cellOf(cell: Element): String = HtmlInline
         .of(node = cell)
-        .replace(
-            oldValue = "|",
-            newValue = "\\|"
-        )
+        .replace(oldValue = "|", newValue = "\\|")
 }

@@ -22,9 +22,7 @@ object ActionPrompt {
 
     private val FIELDS = ActionField
         .entries
-        .filter {
-            it != ActionField.NOTES
-        }
+        .filter { it != ActionField.NOTES }
         .joinToString(separator = ",") { "\"${it.written}\":{\"type\":\"string\"}" }
 
     private val ACTIONS = ActionKind
@@ -167,10 +165,7 @@ Examples:
         context: ActionContext,
         isRetried: Boolean = false
     ): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = INSTRUCTIONS
-        ),
+        ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
         ChatMessage(
             role = ChatRole.USER,
             text = listOfNotNull(
@@ -188,11 +183,8 @@ Examples:
      */
     private fun shortened(request: String): String {
         if (request.length <= LONG_REQUEST) return request
-
         val words = request.split(Regex(pattern = "\\s+")).size
-
         val rest = " … [the pasted text goes on, $words words in all]"
-
         return request.take(n = REQUEST_START) + rest
     }
 }

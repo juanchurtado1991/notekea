@@ -66,10 +66,7 @@ internal fun QueryRules(
                 catalog = catalog,
                 onWhole = {
                     onIntent(
-                        QueryIntent.OnFilterChange(
-                            index = index,
-                            filter = it
-                        )
+                        QueryIntent.OnFilterChange(index = index, filter = it)
                     )
                 },
                 onRemove = { onIntent(QueryIntent.OnFilterRemove(index = index)) },
@@ -108,20 +105,14 @@ private fun QueryRule(
 ) {
     var draft by remember(filter) { mutableStateOf(value = filter ?: newRule(catalog = catalog)) }
 
-    val kind = kindOf(
-        filter = draft,
-        catalog = catalog
-    )
+    val kind = kindOf(filter = draft, catalog = catalog)
 
     val change = { changed: QueryFilter ->
         draft = changed
 
         val isReady = isWhole(
             filter = changed,
-            kind = kindOf(
-                filter = changed,
-                catalog = catalog
-            )
+            kind = kindOf(filter = changed, catalog = catalog)
         )
 
         if (changed != filter && isReady) onWhole(changed)
@@ -137,48 +128,29 @@ private fun QueryRule(
     ) {
         QueryPopup(
             text = fieldLabel(filter = draft),
-            sections = fieldSections(
-                catalog = catalog,
-                draft = draft,
-                onChange = change
-            ),
+            sections = fieldSections(catalog = catalog, draft = draft, onChange = change),
             modifier = Modifier.width(width = POPUP_WIDTH_DP.dp)
         )
 
         QueryPopup(
             text = conditionLabel(condition = draft.condition),
             sections = listOf(
-                conditionItems(
-                    draft = draft,
-                    kind = kind,
-                    onChange = change
-                )
+                conditionItems(draft = draft, kind = kind, onChange = change)
             ),
             modifier = Modifier.width(width = POPUP_WIDTH_DP.dp)
         )
 
         Box(modifier = Modifier.weight(weight = 1f)) {
-            RuleValue(
-                draft = draft,
-                kind = kind,
-                catalog = catalog,
-                onChange = change
-            )
+            RuleValue(draft = draft, kind = kind, catalog = catalog, onChange = change)
         }
 
-        RuleActions(
-            onRemove = onRemove,
-            onAdd = onAdd
-        )
+        RuleActions(onRemove = onRemove, onAdd = onAdd)
     }
 }
 
 /** The − of a rule and, after the last one, the + that adds another. */
 @Composable
-private fun RuleActions(
-    onRemove: () -> Unit,
-    onAdd: (() -> Unit)?
-) {
+private fun RuleActions(onRemove: () -> Unit, onAdd: (() -> Unit)?) {
     NotekeaIconButton(
         icon = NotekeaIcons.RemoveRow,
         label = stringResource(resource = Res.string.query_remove_filter),
@@ -241,10 +213,7 @@ private fun fieldSections(
             onClick = {
                 choose(
                     QueryFilter(
-                        condition = key
-                            .kind
-                            .conditions
-                            .first(),
+                        condition = key.kind.conditions.first(),
                         property = key.name
                     )
                 )
@@ -267,16 +236,10 @@ private fun conditionItems(
 
     return conditions.map { condition ->
         fun choose() {
-            val value = draft
-                .value
-                .takeIf { condition.needsValue }
-                .orEmpty()
+            val value = draft.value.takeIf { condition.needsValue }.orEmpty()
 
             onChange(
-                draft.copy(
-                    condition = condition,
-                    value = value
-                )
+                draft.copy(condition = condition, value = value)
             )
         }
 
@@ -301,32 +264,33 @@ private fun RuleValue(
     val choice = draft.value.ifEmpty { stringResource(resource = Res.string.query_choose) }
 
     when {
-        !draft.condition.needsValue -> Unit
+        !draft.condition.needsValue -> {}
 
-        draft.condition == QueryCondition.IN_FOLDER -> ChoiceValue(
-            choice,
-            catalog.folders,
-            draft.value,
-            choose
-        )
+        draft.condition == QueryCondition.IN_FOLDER -> {
+            ChoiceValue(
+                choice,
+                catalog.folders,
+                draft.value,
+                choose
+            )
+        }
 
-        draft.condition == QueryCondition.HAS_TAG -> ChoiceValue(
-            choice,
-            catalog.tags,
-            draft.value,
-            choose
-        )
+        draft.condition == QueryCondition.HAS_TAG -> {
+            ChoiceValue(
+                choice,
+                catalog.tags,
+                draft.value,
+                choose
+            )
+        }
 
-        kind == QueryValueKind.CHECKBOX -> CheckboxValue(
-            value = draft.value,
-            onChoose = choose
-        )
+        kind == QueryValueKind.CHECKBOX -> {
+            CheckboxValue(value = draft.value, onChoose = choose)
+        }
 
-        else -> TypedValue(
-            value = draft.value,
-            kind = kind,
-            onCommit = choose
-        )
+        else -> {
+            TypedValue(value = draft.value, kind = kind, onCommit = choose)
+        }
     }
 }
 
@@ -353,10 +317,7 @@ private fun ChoiceValue(
 }
 
 @Composable
-private fun CheckboxValue(
-    value: String,
-    onChoose: (String) -> Unit
-) {
+private fun CheckboxValue(value: String, onChoose: (String) -> Unit) {
     val yes = stringResource(resource = Res.string.query_yes)
     val no = stringResource(resource = Res.string.query_no)
 
@@ -387,11 +348,7 @@ private fun CheckboxValue(
 }
 
 @Composable
-private fun TypedValue(
-    value: String,
-    kind: QueryValueKind,
-    onCommit: (String) -> Unit
-) {
+private fun TypedValue(value: String, kind: QueryValueKind, onCommit: (String) -> Unit) {
     NotekeaFieldFrame {
         NotekeaPropertyField(
             value = value,
@@ -409,30 +366,30 @@ private fun newRule(catalog: QueryCatalog): QueryFilter {
     val key = catalog.keys.firstOrNull()
 
     return when {
-        catalog.folders.isNotEmpty() -> NEW_RULE
+        catalog.folders.isNotEmpty() -> {
+            NEW_RULE
+        }
 
-        catalog.tags.isNotEmpty() -> TAG_RULE
+        catalog.tags.isNotEmpty() -> {
+            TAG_RULE
+        }
 
-        key != null -> QueryFilter(
-            condition = key
-                .kind
-                .conditions
-                .first(),
-            property = key.name
-        )
+        key != null -> {
+            QueryFilter(
+                condition = key.kind.conditions.first(),
+                property = key.name
+            )
+        }
 
-        else -> NEW_RULE
+        else -> {
+            NEW_RULE
+        }
     }
 }
 
-private fun kindOf(
-    filter: QueryFilter,
-    catalog: QueryCatalog
-): QueryValueKind = catalog
+private fun kindOf(filter: QueryFilter, catalog: QueryCatalog): QueryValueKind = catalog
     .keys
-    .firstOrNull {
-        it.name == filter.property
-    }
+    .firstOrNull { it.name == filter.property }
     ?.kind ?: QueryValueKind.TEXT
 
 private fun isWhole(
@@ -441,20 +398,22 @@ private fun isWhole(
 ): Boolean = !filter.condition.needsValue ||
     (filter.value.isNotBlank() && fits(text = filter.value, kind = kind))
 
-private fun fits(
-    text: String,
-    kind: QueryValueKind
-): Boolean = when (kind) {
-    QueryValueKind.NUMBER -> text.toDoubleOrNull() != null
+private fun fits(text: String, kind: QueryValueKind): Boolean = when (kind) {
+    QueryValueKind.NUMBER -> {
+        text.toDoubleOrNull() != null
+    }
 
-    QueryValueKind.DATE -> MomentFormat().parseDate(
-        text = text,
-        pattern = MomentFormat.ISO_DATE
-    ) != null
+    QueryValueKind.DATE -> {
+        MomentFormat().parseDate(text = text, pattern = MomentFormat.ISO_DATE) != null
+    }
 
-    QueryValueKind.CHECKBOX -> text == TRUE || text == FALSE
+    QueryValueKind.CHECKBOX -> {
+        text == TRUE || text == FALSE
+    }
 
-    QueryValueKind.TEXT -> true
+    QueryValueKind.TEXT -> {
+        true
+    }
 }
 
 @Preview

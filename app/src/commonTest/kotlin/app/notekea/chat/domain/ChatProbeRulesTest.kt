@@ -30,10 +30,7 @@ import kotlin.test.assertEquals
  */
 class ChatProbeRulesTest {
     private val history = listOf(
-        ChatExchange(
-            question = "What is Arepas about?",
-            reply = "A recipe."
-        )
+        ChatExchange(question = "What is Arepas about?", reply = "A recipe.")
     )
 
     @Test
@@ -54,27 +51,15 @@ class ChatProbeRulesTest {
     @Test
     fun `the person's language is said at the end of the last message, and nothing when unknown`() {
         val messages = listOf(
-            ChatMessage(
-                role = ChatRole.SYSTEM,
-                text = "Answer."
-            ),
-            ChatMessage(
-                role = ChatRole.USER,
-                text = "Who is Ana?"
-            )
+            ChatMessage(role = ChatRole.SYSTEM, text = "Answer."),
+            ChatMessage(role = ChatRole.USER, text = "Who is Ana?")
         )
 
         assertEquals(
             expected = listOf("Who is Ana?\n\nWrite your reply in Spanish, every word of it.", "Who is Ana?"),
             actual = listOf(
-                messages
-                    .inLanguage(language = "Spanish")
-                    .last()
-                    .text,
-                messages
-                    .inLanguage(language = null)
-                    .last()
-                    .text
+                messages.inLanguage(language = "Spanish").last().text,
+                messages.inLanguage(language = null).last().text
             )
         )
     }
@@ -82,10 +67,7 @@ class ChatProbeRulesTest {
     @Test
     fun `a question planned as a new note or as opening a note is answered, unless writing is asked`() {
         val note = listOf(
-            PlannedStep(
-                kind = ActionKind.WRITE_FROM_NOTES,
-                notes = listOf("Deep Work")
-            )
+            PlannedStep(kind = ActionKind.WRITE_FROM_NOTES, notes = listOf("Deep Work"))
         )
 
         val opened = listOf(
@@ -103,18 +85,12 @@ class ChatProbeRulesTest {
                 ActionKind.OPEN_NOTE
             ),
             actual = listOf(
-                QuestionKept.shaped(
-                    steps = note,
-                    request = "compare Deep Work and Atomic Habits"
-                ),
+                QuestionKept.shaped(steps = note, request = "compare Deep Work and Atomic Habits"),
                 QuestionKept.shaped(
                     steps = note,
                     request = "write a note comparing Deep Work and Atomic Habits"
                 ),
-                QuestionKept.shaped(
-                    steps = opened,
-                    request = "what did I write on October 22?"
-                ),
+                QuestionKept.shaped(steps = opened, request = "what did I write on October 22?"),
                 QuestionKept.shaped(
                     steps = opened,
                     request = "can you open the note of October 22?"
@@ -164,10 +140,7 @@ class ChatProbeRulesTest {
                     step = theme,
                     request = "switch to light mode"
                 )[ActionField.THEME],
-                ThemeWords.shaped(
-                    step = theme,
-                    request = "change the theme"
-                )[ActionField.THEME]
+                ThemeWords.shaped(step = theme, request = "change the theme")[ActionField.THEME]
             )
         )
     }
@@ -292,11 +265,7 @@ class ChatProbeRulesTest {
                     notes = notes,
                     only = null
                 ),
-                PropertyPassages.of(
-                    question = "how do I make arepas?",
-                    notes = notes,
-                    only = null
-                )
+                PropertyPassages.of(question = "how do I make arepas?", notes = notes, only = null)
             ).map { passages ->
                 passages.map { it.text }
             }
@@ -318,11 +287,7 @@ class ChatProbeRulesTest {
 
         assertEquals(
             expected = "Desayunos",
-            actual = moved
-                .value
-                .single()
-                .target
-                ?.value
+            actual = moved.value.single().target?.value
         )
     }
 
@@ -333,18 +298,12 @@ class ChatProbeRulesTest {
             excerpts = listOf("Arepas")
         )
 
-        val asked = AnswerPrompt.messages(
-            question = "how much water?",
-            excerpts = listOf("Arepas")
-        )
+        val asked = AnswerPrompt.messages(question = "how much water?", excerpts = listOf("Arepas"))
 
         assertEquals(
             expected = listOf(true, false),
             actual = listOf(poem, asked).map {
-                it
-                    .first()
-                    .text
-                    .startsWith("Write what the person asks for")
+                it.first().text.startsWith("Write what the person asks for")
             }
         )
     }
@@ -360,10 +319,7 @@ class ChatProbeRulesTest {
 
         assertEquals(
             expected = true,
-            actual = talk
-                .first()
-                .text
-                .endsWith("Today is 2026-11-11.")
+            actual = talk.first().text.endsWith("Today is 2026-11-11.")
         )
     }
 }

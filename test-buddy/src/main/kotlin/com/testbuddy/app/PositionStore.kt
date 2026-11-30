@@ -31,11 +31,7 @@ internal class PositionStore(private val file: Path) {
         )
     }
 
-    fun save(
-        tab: ManagerTab,
-        index: Int,
-        step: Int
-    ) {
+    fun save(tab: ManagerTab, index: Int, step: Int) {
         Files.createDirectories(file.parent)
         Files.writeString(file, "${tab.name}\t$index\t$step")
     }

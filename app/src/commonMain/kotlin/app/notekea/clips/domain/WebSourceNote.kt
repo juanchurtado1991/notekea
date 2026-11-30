@@ -10,15 +10,9 @@ object WebSourceNote {
         option = RegexOption.MULTILINE
     )
 
-    private val LEVELS = Regex(
-        pattern = "^levels:\\s*(\\d)\\s*$",
-        option = RegexOption.MULTILINE
-    )
+    private val LEVELS = Regex(pattern = "^levels:\\s*(\\d)\\s*$", option = RegexOption.MULTILINE)
 
-    private val CLIPPED = Regex(
-        pattern = "^clipped:.*$",
-        option = RegexOption.MULTILINE
-    )
+    private val CLIPPED = Regex(pattern = "^clipped:.*$", option = RegexOption.MULTILINE)
 
     // The heading alone on its line: "### Original text" or "## Original text of the law" are the person's own.
     private val ORIGINAL = Regex(
@@ -31,10 +25,7 @@ object WebSourceNote {
         option = RegexOption.MULTILINE
     )
 
-    private val COPY = Regex(
-        pattern = "\\.(md|txt|html?)$",
-        option = RegexOption.IGNORE_CASE
-    )
+    private val COPY = Regex(pattern = "\\.(md|txt|html?)$", option = RegexOption.IGNORE_CASE)
 
     private const val FRONTMATTER = "---"
     private const val LINK = "- [["
@@ -50,10 +41,7 @@ object WebSourceNote {
         .find(input = frontmatterOf(text = text))
         ?.groupValues
         ?.get(index = 1)
-        ?.replace(
-            oldValue = "%22",
-            newValue = "\""
-        )
+        ?.replace(oldValue = "%22", newValue = "\"")
 
     /** The levels of links its section was clipped to, 1 when the note does not say. */
     fun levelsOf(text: String): Int = LEVELS
@@ -69,29 +57,19 @@ object WebSourceNote {
 
         return text
             .substring(startIndex = heading.range.last + 1)
-            .replace(
-                oldValue = CRLF,
-                newValue = LF
-            )
+            .replace(oldValue = CRLF, newValue = LF)
             .trim()
     }
 
     /** Whether [article], read again, says what the note at [text] already keeps. */
-    fun isSame(
-        text: String,
-        article: String
-    ): Boolean = originalOf(text = text) == article.trim()
+    fun isSame(text: String, article: String): Boolean = originalOf(text = text) == article.trim()
 
     /**
      * Whether [article] looks like the page went away (a cookie wall, a "not found" that answers as a page): far
      * shorter than the real article the note at [text] keeps, which is then left as it is.
      */
-    fun looksGone(
-        text: String,
-        article: String
-    ): Boolean {
+    fun looksGone(text: String, article: String): Boolean {
         val kept = originalOf(text = text).length
-
         return kept >= REAL_ARTICLE && article.trim().length * GONE_SHARE < kept
     }
 
@@ -102,11 +80,7 @@ object WebSourceNote {
      * [text] with [article] as its original text and [today] as the day it was clipped: what the person or the model
      * wrote above it stays as it is, and the note keeps its own line endings.
      */
-    fun updated(
-        text: String,
-        article: String,
-        today: String
-    ): String {
+    fun updated(text: String, article: String, today: String): String {
         val ending = if (CRLF in text) CRLF else LF
 
         val head = headOf(text = text).replaceFirst(
@@ -114,12 +88,7 @@ object WebSourceNote {
             replacement = WebClipNote.CLIPPED + today
         )
 
-        val body = article
-            .trim()
-            .replace(
-                oldValue = LF,
-                newValue = ending
-            )
+        val body = article.trim().replace(oldValue = LF, newValue = ending)
 
         return head + WebClipNote.ORIGINAL + ending + ending + body + ending
     }
@@ -128,10 +97,7 @@ object WebSourceNote {
      * The index [text] with [links] ("Folder/Page|Page") added at the end of its list of pages, which is above its
      * original text: a list inside the article is the page's own and never touched.
      */
-    fun withPages(
-        text: String,
-        links: List<String>
-    ): String {
+    fun withPages(text: String, links: List<String>): String {
         if (links.isEmpty()) return text
         val head = headOf(text = text)
         val rest = text.removePrefix(prefix = head)
@@ -176,26 +142,16 @@ object WebSourceNote {
         .substringBefore(delimiter = '?')
         .substringAfter(delimiter = "://")
         .removePrefix(prefix = "www.")
-        .replace(
-            oldValue = "/_llms/",
-            newValue = "/"
-        )
+        .replace(oldValue = "/_llms/", newValue = "/")
         .trimEnd('/')
-        .replace(
-            regex = COPY,
-            replacement = ""
-        )
+        .replace(regex = COPY, replacement = "")
         .removeSuffix(suffix = "/index")
         .lowercase()
 
     // What is above the "Original text" heading; the whole note when it has none.
     private fun headOf(text: String): String {
         val heading = ORIGINAL.find(input = text) ?: return text
-
-        return text.substring(
-            startIndex = 0,
-            endIndex = heading.range.first
-        )
+        return text.substring(startIndex = 0, endIndex = heading.range.first)
     }
 
     private fun frontmatterOf(text: String): String {

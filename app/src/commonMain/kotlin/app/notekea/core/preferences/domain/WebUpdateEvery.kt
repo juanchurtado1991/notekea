@@ -8,36 +8,18 @@ enum class WebUpdateEvery(
     val id: String,
     val days: Int?
 ) {
-    NEVER(
-        id = "never",
-        days = null
-    ),
-    DAILY(
-        id = "daily",
-        days = 1
-    ),
-    WEEKLY(
-        id = "weekly",
-        days = 7
-    ),
-    MONTHLY(
-        id = "monthly",
-        days = 30
-    );
+    NEVER(id = "never", days = null),
+    DAILY(id = "daily", days = 1),
+    WEEKLY(id = "weekly", days = 7),
+    MONTHLY(id = "monthly", days = 30);
 
     /** Whether an update is due on [today] (a day's number) when the last one was on [lastDay], null for never. */
-    fun isDue(
-        today: Long,
-        lastDay: Long?
-    ): Boolean {
+    fun isDue(today: Long, lastDay: Long?): Boolean {
         val every = days ?: return false
-
         return lastDay == null || today - lastDay >= every
     }
 
     companion object {
-        fun fromId(id: String?): WebUpdateEvery = entries.firstOrNull {
-            it.id == id
-        } ?: NEVER
+        fun fromId(id: String?): WebUpdateEvery = entries.firstOrNull { it.id == id } ?: NEVER
     }
 }

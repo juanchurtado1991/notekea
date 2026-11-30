@@ -14,10 +14,7 @@ class PreferencesViewModel(
 ) : BaseViewModel<AppPreferences, PreferencesIntent, Nothing>(initialState = AppPreferences()) {
 
     init {
-        launchLogged(
-            message = FAILED_MESSAGE,
-            severity = Severity.Warn
-        ) {
+        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
             store.observe().collect { saved ->
                 reduce { saved }
             }
@@ -26,21 +23,33 @@ class PreferencesViewModel(
 
     override fun handleIntent(intent: PreferencesIntent) {
         when (intent) {
-            is PreferencesIntent.OnLanguageChoose -> save { it.copy(language = intent.language) }
-
-            PreferencesIntent.OnOpenLastVaultToggle -> save {
-                it.copy(opensLastVault = !it.opensLastVault)
+            is PreferencesIntent.OnLanguageChoose -> {
+                save { it.copy(language = intent.language) }
             }
 
-            PreferencesIntent.OnShowWelcomeAgain -> save { it.copy(hasSeenWelcome = false) }
+            PreferencesIntent.OnOpenLastVaultToggle -> {
+                save { it.copy(opensLastVault = !it.opensLastVault) }
+            }
 
-            is PreferencesIntent.OnWebUpdateChoose -> save { it.copy(webUpdate = intent.every) }
+            PreferencesIntent.OnShowWelcomeAgain -> {
+                save { it.copy(hasSeenWelcome = false) }
+            }
 
-            PreferencesIntent.OnChatLoopToggle -> save { it.copy(chatLoop = !it.chatLoop) }
+            is PreferencesIntent.OnWebUpdateChoose -> {
+                save { it.copy(webUpdate = intent.every) }
+            }
 
-            is PreferencesIntent.OnTextSizeChoose -> save { it.copy(textSize = intent.size) }
+            PreferencesIntent.OnChatLoopToggle -> {
+                save { it.copy(chatLoop = !it.chatLoop) }
+            }
 
-            is PreferencesIntent.OnLineWidthChoose -> save { it.copy(lineWidth = intent.width) }
+            is PreferencesIntent.OnTextSizeChoose -> {
+                save { it.copy(textSize = intent.size) }
+            }
+
+            is PreferencesIntent.OnLineWidthChoose -> {
+                save { it.copy(lineWidth = intent.width) }
+            }
         }
     }
 

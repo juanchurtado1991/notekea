@@ -119,10 +119,7 @@ private fun Scrim(onDismiss: () -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .background(
-                color = MaterialTheme
-                    .colorScheme
-                    .scrim
-                    .copy(alpha = SCRIM_ALPHA)
+                color = MaterialTheme.colorScheme.scrim.copy(alpha = SCRIM_ALPHA)
             )
             .clickable(
                 interactionSource = interactionSource,
@@ -133,10 +130,7 @@ private fun Scrim(onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun PaletteCard(
-    modifier: Modifier,
-    content: @Composable ColumnScope.() -> Unit
-) {
+private fun PaletteCard(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
     val colors = MaterialTheme.colorScheme
 
     Surface(
@@ -149,10 +143,7 @@ private fun PaletteCard(
             .width(width = PALETTE_WIDTH_DP.dp),
         shape = MaterialTheme.shapes.medium,
         color = colors.surface,
-        border = BorderStroke(
-            width = NotekeaDimensions.BorderWidth,
-            color = colors.outline
-        ),
+        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline),
         shadowElevation = SHADOW_DP.dp
     ) {
         Column(
@@ -178,18 +169,12 @@ private fun PaletteField(
 
     var field by remember {
         mutableStateOf(
-            value = TextFieldValue(
-                text = query,
-                selection = TextRange(index = query.length)
-            )
+            value = TextFieldValue(text = query, selection = TextRange(index = query.length))
         )
     }
 
     if (field.text != query) {
-        field = TextFieldValue(
-            text = query,
-            selection = TextRange(index = query.length)
-        )
+        field = TextFieldValue(text = query, selection = TextRange(index = query.length))
     }
 
     LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
@@ -206,10 +191,7 @@ private fun PaletteField(
             .fillMaxWidth()
             .focusRequester(focusRequester = focusRequester)
             .semantics { contentDescription = placeholder },
-        textStyle = MaterialTheme
-            .typography
-            .bodyLarge
-            .copy(color = colors.onSurface),
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
         singleLine = true,
         cursorBrush = SolidColor(value = colors.primary),
         decorationBox = { field ->
@@ -268,10 +250,7 @@ private fun handlePaletteKey(
 private fun NotekeaPalettePreview() {
     NotekeaPreviewThemes {
         Box(
-            modifier = Modifier.size(
-                width = PREVIEW_WIDTH_DP.dp,
-                height = PREVIEW_HEIGHT_DP.dp
-            )
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
         ) {
             NotekeaPalette(
                 query = PREVIEW_QUERY,

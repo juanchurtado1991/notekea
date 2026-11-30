@@ -22,12 +22,7 @@ data class PassageSnippet(
             words: Set<String>,
             normalized: (String) -> String = String::lowercase,
             plain: (String) -> String = { it },
-            scores: (String) -> Int = {
-                sharedWords(
-                    sentence = normalized(it),
-                    words = words
-                )
-            }
+            scores: (String) -> Int = { sharedWords(sentence = normalized(it), words = words) }
         ): PassageSnippet {
             val text = withoutHeadings(lines = passage.lines())
                 .map(transform = plain)
@@ -53,22 +48,12 @@ data class PassageSnippet(
         /** [lines] without the headings among them; a `# comment` in a code block is no heading (bug hunt S8). */
         private fun withoutHeadings(lines: List<String>): List<String> {
             val fences = FenceTracker()
-
-            return lines.filterNot {
-                isHeading(
-                    line = it,
-                    fences = fences
-                )
-            }
+            return lines.filterNot { isHeading(line = it, fences = fences) }
         }
 
         // Every line goes through the fences, in order, so they know where code starts and ends.
-        private fun isHeading(
-            line: String,
-            fences: FenceTracker
-        ): Boolean {
+        private fun isHeading(line: String, fences: FenceTracker): Boolean {
             val isCode = fences.read(text = line)
-
             return !isCode && HEADING.matches(input = line)
         }
 

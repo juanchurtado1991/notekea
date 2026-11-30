@@ -30,23 +30,14 @@ internal object FrameCandidates {
         Candidate(
             path = path,
             gist = gistOf(text = text),
-            entries = entriesOf(
-                task = task,
-                text = text
-            ),
-            lines = linesOf(
-                task = task,
-                text = text
-            ),
+            entries = entriesOf(task = task, text = text),
+            lines = linesOf(task = task, text = text),
             words = FrameWords.of(text = text)
         )
     }
 
     // The lines of [text] that write a word of [task], headings left out: what tells a note apart from its namesake.
-    private fun linesOf(
-        task: String,
-        text: String
-    ): List<String> {
+    private fun linesOf(task: String, text: String): List<String> {
         val words = FrameWords.of(text = task)
 
         return text
@@ -76,12 +67,7 @@ internal object FrameCandidates {
             val title = path.bare()
 
             FrameWords.of(text = title).any { word ->
-                words.any {
-                    FrameWords.isSame(
-                        one = it,
-                        other = word
-                    )
-                }
+                words.any { FrameWords.isSame(one = it, other = word) }
             }
         }
 
@@ -104,9 +90,7 @@ internal object FrameCandidates {
         }
 
         // A namesake goes right after its note: the choice between them is the one the frame must see.
-        return (picked + namesakes)
-            .distinct()
-            .take(n = MOST + NAMESAKES)
+        return (picked + namesakes).distinct().take(n = MOST + NAMESAKES)
     }
 
     private fun gistOf(text: String): String = text
@@ -125,30 +109,20 @@ internal object FrameCandidates {
      * by the heading of the section they are in ("## Appointments" holds the appointments whatever they say); every
      * entry when fewer than two are touched.
      */
-    fun entriesOf(
-        task: String,
-        text: String
-    ): List<String> {
+    fun entriesOf(task: String, text: String): List<String> {
         val words = FrameWords.of(text = task)
         if (words.isEmpty()) return emptyList()
 
         // Each line with whether the heading above it touches the task: the section it is in.
-        val lines = text
-            .lineSequence()
-            .map { it.trim() }
-            .toList()
+        val lines = text.lineSequence().map { it.trim() }.toList()
 
-        val sections = lines
-            .runningFold(initial = false) { isTouched, line ->
-                if (line.startsWith(prefix = "#")) {
-                    touches(
-                        line = line,
-                        words = words
-                    )
-                } else {
-                    isTouched
-                }
+        val sections = lines.runningFold(initial = false) { isTouched, line ->
+            if (line.startsWith(prefix = "#")) {
+                touches(line = line, words = words)
+            } else {
+                isTouched
             }
+        }
 
         val entries = lines
             .zip(other = sections.drop(n = 1))
@@ -162,9 +136,7 @@ internal object FrameCandidates {
         // entry that says physio, and the other sessions of the note were never asked about (the frame alone,
         // 2026-11-18).
         return touched
-            .takeIf {
-                it.size > 1
-            }
+            .takeIf { it.size > 1 }
             .orEmpty()
             .ifEmpty { entries }
             .map { (line, _) -> line.take(n = ENTRY) }
@@ -176,18 +148,12 @@ internal object FrameCandidates {
         line: String,
         words: Set<String>
     ): Boolean = FrameWords.of(text = line).any { word ->
-        words.any {
-            FrameWords.isSame(
-                one = it,
-                other = word
-            )
-        }
+        words.any { FrameWords.isSame(one = it, other = word) }
     }
 
     // A list item, a task, a numbered item or a table row that is not the table's rule.
     private fun isEntry(line: String): Boolean {
         val isRule = line.startsWith(prefix = "|") && line.all { it in RULE }
-
         return ITEM.containsMatchIn(input = line) || (line.startsWith(prefix = "|") && !isRule)
     }
 

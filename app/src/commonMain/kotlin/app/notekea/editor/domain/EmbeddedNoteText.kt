@@ -14,10 +14,7 @@ import app.notekea.core.notes.domain.OutlineHeading
 class EmbeddedNoteText {
     private val outlineFinder = OutlineFinder()
 
-    fun of(
-        text: String,
-        target: String
-    ): String? {
+    fun of(text: String, target: String): String? {
         val body = NoteDocument.fromText(text = text).body
 
         val anchor = target.substringAfter(
@@ -46,10 +43,7 @@ class EmbeddedNoteText {
      * The block marked `^id`, without its marker; null when no line carries it. An id alone on its line names the
      * block above it, across one blank line at most, as Obsidian writes it under a table or a quote.
      */
-    private fun block(
-        body: String,
-        id: String
-    ): String? {
+    private fun block(body: String, id: String): String? {
         val marker = blockMarker(id = id)
 
         val lines = body.split(StringPatterns.NEW_LINE_CHAR).map { it.trimEnd() }
@@ -79,10 +73,7 @@ class EmbeddedNoteText {
                 toIndex = end + 1
             )
             .joinToString(separator = StringPatterns.NEW_LINE)
-            .replace(
-                regex = marker,
-                replacement = StringPatterns.EMPTY
-            )
+            .replace(regex = marker, replacement = StringPatterns.EMPTY)
             .trim()
     }
 
@@ -92,39 +83,25 @@ class EmbeddedNoteText {
         "(^|\\s)\\^" + Regex.escape(literal = id) + "\\s*$"
     )
 
-    private fun section(
-        body: String,
-        path: List<String>
-    ): String? {
+    private fun section(body: String, path: List<String>): String? {
         val headings = outlineFinder.headings(text = body)
 
         val parts = path.map { normalized(heading = it) }.filter { it.isNotEmpty() }
 
-        val index = indexOf(
-            headings = headings,
-            path = parts
-        ) ?: return null
+        val index = indexOf(headings = headings, path = parts) ?: return null
 
         val start = headings[index]
 
         val end = headings
             .drop(n = index + 1)
-            .firstOrNull {
-                it.level <= start.level
-            }
+            .firstOrNull { it.level <= start.level }
             ?.offset ?: body.length
 
-        return body.substring(
-            startIndex = start.offset,
-            endIndex = end
-        ).trim()
+        return body.substring(startIndex = start.offset, endIndex = end).trim()
     }
 
     /** Where [path] leads, each part a heading under the one before; leaving a parent's section starts over. */
-    private fun indexOf(
-        headings: List<OutlineHeading>,
-        path: List<String>
-    ): Int? {
+    private fun indexOf(headings: List<OutlineHeading>, path: List<String>): Int? {
         if (path.isEmpty()) return null
         var part = 0
         var level = 0
@@ -147,10 +124,7 @@ class EmbeddedNoteText {
 
     /** [heading] as links compare it: lowercase, with punctuation and runs of spaces as one space. */
     private fun normalized(heading: String): String = NOT_IN_ANCHOR
-        .replace(
-            input = heading,
-            replacement = StringPatterns.SPACE
-        )
+        .replace(input = heading, replacement = StringPatterns.SPACE)
         .trim()
         .lowercase()
 

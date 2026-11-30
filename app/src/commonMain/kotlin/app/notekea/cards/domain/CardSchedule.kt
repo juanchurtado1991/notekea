@@ -16,11 +16,7 @@ object CardSchedule {
     private const val PERCENT = 100.0
     private val FIRST = mapOf(CardAnswer.HARD to 1, CardAnswer.GOOD to 3, CardAnswer.EASY to 4)
 
-    fun after(
-        card: StudyCard,
-        answer: CardAnswer,
-        today: CalendarDate
-    ): StudyCard {
+    fun after(card: StudyCard, answer: CardAnswer, today: CalendarDate): StudyCard {
         val ease = when (answer) {
             CardAnswer.HARD -> (card.ease - EASE_STEP).coerceAtLeast(minimumValue = MIN_EASE)
             CardAnswer.GOOD -> card.ease

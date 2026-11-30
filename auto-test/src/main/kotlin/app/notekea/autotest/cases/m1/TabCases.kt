@@ -65,7 +65,6 @@ private fun SuiteBuilder.sidebarHeader() {
         title = "Expand all and Collapse all, and the open folders after a relaunch"
     ) {
         openPlayground()
-
         clickIcon(label = "Expand all folders")
         expectText(text = NESTED_NOTE)
         clickIcon(label = "Collapse all folders")
@@ -106,7 +105,6 @@ private fun SuiteBuilder.tabsBehind() {
         title = "Mod+click and the middle button open tabs behind the shown one"
     ) {
         openPlayground()
-
         clickInTree(text = WELCOME)
         expandInTree(name = "Recipes")
         clickInTree(text = WELCOME)
@@ -115,16 +113,8 @@ private fun SuiteBuilder.tabsBehind() {
         middleClick(node = treeRow(text = "Café con leche"))
         tab(name = "Café con leche")
         expectShown(text = WELCOME_TEXT)
-
-        expectNoText(
-            text = PASTA_TEXT,
-            substring = true
-        )
-
-        expectNoText(
-            text = CAFE_TEXT,
-            substring = true
-        )
+        expectNoText(text = PASTA_TEXT, substring = true)
+        expectNoText(text = CAFE_TEXT, substring = true)
     }
 }
 
@@ -161,10 +151,7 @@ private fun SuiteBuilder.closingTabs() {
 }
 
 private fun SuiteBuilder.tabShortcuts() {
-    automated(
-        id = "1.11-06",
-        title = "Ctrl+Tab and Mod+1…9 move between tabs, also while typing"
-    ) {
+    automated(id = "1.11-06", title = "Ctrl+Tab and Mod+1…9 move between tabs, also while typing") {
         openPlayground()
 
         expandInTree(name = "Recipes")
@@ -188,28 +175,23 @@ private fun SuiteBuilder.tabShortcuts() {
 }
 
 private fun CaseScope.expectIcon(label: String) {
-    ui
-        .waitUntil(timeoutMillis = 10_000) {
-            ui
-                .onAllNodes(matcher = hasContentDescription(value = label))
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-        }
+    ui.waitUntil(timeoutMillis = 10_000) {
+        ui
+            .onAllNodes(matcher = hasContentDescription(value = label))
+            .fetchSemanticsNodes()
+            .isNotEmpty()
+    }
 }
 
 /** Waits until the open note shows [text]: the note's field holds it and is on screen. */
 internal fun CaseScope.expectShown(text: String) {
-    ui
-        .waitUntil(timeoutMillis = 10_000) {
-            val nodes = ui.onAllNodes(
-                matcher = hasSetTextAction() and hasText(
-                    text = text,
-                    substring = true
-                )
-            )
+    ui.waitUntil(timeoutMillis = 10_000) {
+        val nodes = ui.onAllNodes(
+            matcher = hasSetTextAction() and hasText(text = text, substring = true)
+        )
 
-            val count = nodes.fetchSemanticsNodes().size
+        val count = nodes.fetchSemanticsNodes().size
 
-            (0 until count).any { nodes[it].isShown() }
-        }
+        (0 until count).any { nodes[it].isShown() }
+    }
 }

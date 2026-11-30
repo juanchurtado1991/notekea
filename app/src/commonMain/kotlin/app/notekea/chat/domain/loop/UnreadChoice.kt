@@ -10,10 +10,7 @@ import app.notekea.core.notes.domain.RelativePath
  */
 internal object UnreadChoice {
     /** What the model is told when [call] asks the person to choose among notes [state] has not read, else null. */
-    fun of(
-        call: ToolCall,
-        state: TurnState
-    ): String? {
+    fun of(call: ToolCall, state: TurnState): String? {
         // Notes the frame says the task cannot tell apart are not told apart by reading them.
         val isChoice = call.name == AskUserTool.NAME && state.frame?.isOpen != true
         if (!isChoice) return null
@@ -22,19 +19,10 @@ internal object UnreadChoice {
 
         if (isOneName(options = options, state = state)) return null
 
-        val read = state
-            .turn
-            .reads
-            .read
-            .toSet()
+        val read = state.turn.reads.read.toSet()
 
         val unread = options
-            .mapNotNull {
-                noteOf(
-                    option = it,
-                    state = state
-                )
-            }
+            .mapNotNull { noteOf(option = it, state = state) }
             .filter {
                 it !in read
             }
@@ -53,16 +41,9 @@ internal object UnreadChoice {
     // The paths of one bare name several notes share: the question `SharedNames` itself told the model to ask
     // ("2 notes are named Goals 2027 … ask_user with them as the options"), held back as unread (the bug hunt of
     // 2026-11-17, L4).
-    private fun isOneName(
-        options: List<String>,
-        state: TurnState
-    ): Boolean {
-        val names = options
-            .map { titleOf(option = it) }
-            .distinct()
-
+    private fun isOneName(options: List<String>, state: TurnState): Boolean {
+        val names = options.map { titleOf(option = it) }.distinct()
         val name = names.singleOrNull() ?: return false
-
         return options.size > 1 && state.turn.sharing(name = name).size > 1
     }
 
@@ -73,10 +54,7 @@ internal object UnreadChoice {
         .lowercase()
 
     // The note an answer names, by its path or its name, whatever its case.
-    private fun noteOf(
-        option: String,
-        state: TurnState
-    ): RelativePath? {
+    private fun noteOf(option: String, state: TurnState): RelativePath? {
         val wanted = option
             .trim()
             .removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION)
@@ -87,10 +65,7 @@ internal object UnreadChoice {
             .notes
             .map { it.file.path }
             .firstOrNull {
-                val path = it
-                    .bare()
-                    .lowercase()
-
+                val path = it.bare().lowercase()
                 path == wanted || path.substringAfterLast(delimiter = '/') == wanted
             }
     }

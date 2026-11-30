@@ -16,10 +16,7 @@ import org.jetbrains.compose.resources.stringResource
  * and writing goes on meanwhile; Dismiss hides it for this run.
  */
 @Composable
-fun SearchIndexNotice(
-    onIntent: (SearchIndexIntent) -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun SearchIndexNotice(onIntent: (SearchIndexIntent) -> Unit, modifier: Modifier = Modifier) {
     NotekeaNotice(
         message = stringResource(Res.string.search_index_notice),
         icon = NotekeaIcons.FeatureAi,
@@ -32,7 +29,5 @@ fun SearchIndexNotice(
 @Preview
 @Composable
 private fun SearchIndexNoticePreview() {
-    NotekeaPreviewThemes {
-        SearchIndexNotice(onIntent = {})
-    }
+    NotekeaPreviewThemes { SearchIndexNotice(onIntent = {}) }
 }

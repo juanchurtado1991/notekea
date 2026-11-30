@@ -15,24 +15,14 @@ import androidx.compose.ui.unit.dp
 
 /** A white card with a thin border, the manager's one container. */
 @Composable
-internal fun Card(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit
-) {
+internal fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(size = 10.dp)
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(
-                color = Color.White,
-                shape = shape
-            )
-            .border(
-                width = 1.dp,
-                color = AutoTestColors.Border,
-                shape = shape
-            )
+            .background(color = Color.White, shape = shape)
+            .border(width = 1.dp, color = AutoTestColors.Border, shape = shape)
             .padding(all = 12.dp),
         verticalArrangement = Arrangement.spacedBy(space = 6.dp),
         content = content

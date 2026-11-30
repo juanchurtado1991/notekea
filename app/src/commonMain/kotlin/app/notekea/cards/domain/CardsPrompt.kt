@@ -23,14 +23,8 @@ object CardsPrompt {
             "Write the questions and answers in the note's language. Make up to $MAX_CARDS cards, fewer for a " +
             "short note, and none about facts the note does not state."
 
-    fun messages(
-        title: String,
-        text: String
-    ): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = INSTRUCTIONS
-        ),
+    fun messages(title: String, text: String): List<ChatMessage> = listOf(
+        ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
         ChatMessage(
             role = ChatRole.USER,
             text = "Note \"$title\":\n${text.take(n = MAX_NOTE_CHARS)}"

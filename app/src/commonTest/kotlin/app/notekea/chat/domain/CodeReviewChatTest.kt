@@ -49,7 +49,6 @@ class CodeReviewChatTest {
     private val clipper = object : WebPageClipper {
         override suspend fun clip(url: String): Outcome<NoteDraft, PageProblem> {
             clipped += url
-
             return Outcome.Failure(error = PageProblem.REFUSED)
         }
 
@@ -62,10 +61,7 @@ class CodeReviewChatTest {
             url: String,
             depth: Int,
             onProgress: suspend (PageProgress) -> Unit
-        ): Outcome<SectionAsked, PageProblem> = sectionOf(
-            url = url,
-            language = null
-        )
+        ): Outcome<SectionAsked, PageProblem> = sectionOf(url = url, language = null)
 
         override suspend fun clipSection(
             url: String,
@@ -74,7 +70,6 @@ class CodeReviewChatTest {
             onProgress: suspend (PageProgress) -> Unit
         ): Outcome<List<NoteDraft>, PageProblem> {
             clipped += url
-
             return Outcome.Failure(error = PageProblem.REFUSED)
         }
     }
@@ -156,10 +151,7 @@ class CodeReviewChatTest {
             actual = listOf(
                 parts.size > 1,
                 parts.sumOf { it.length } >= text.length - parts.size * 2 - 80,
-                AnswerCitations.of(
-                    text = "See [202311081234].",
-                    read = emptyList()
-                ).text
+                AnswerCitations.of(text = "See [202311081234].", read = emptyList()).text
             )
         )
     }

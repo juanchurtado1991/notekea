@@ -43,10 +43,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
                     found = saidOf(memory = memory) + looked,
                     conclusion = summary
                 ),
-                options = GenerationOptions(
-                    maxTokens = ANSWER_TOKENS,
-                    temperature = 0f
-                )
+                options = GenerationOptions(maxTokens = ANSWER_TOKENS, temperature = 0f)
             )
         } catch (_: LlmException) {
             return summary
@@ -82,7 +79,6 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         /** Whether [entry] of what a turn found is something it looked up, not a line of the loop's own. */
         fun isResult(entry: String): Boolean {
             val isKept = KEPT.any { entry.startsWith(prefix = it) }
-
             return isKept || !entry.startsWith(prefix = AGAIN)
         }
 

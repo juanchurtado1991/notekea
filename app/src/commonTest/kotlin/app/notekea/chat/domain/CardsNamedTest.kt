@@ -32,11 +32,7 @@ class CardsNamedTest {
     private fun shaped(
         request: String,
         steps: List<PlannedStep> = emptyList()
-    ) = CardsNamed.shaped(
-        steps = steps,
-        request = request,
-        context = context
-    )
+    ) = CardsNamed.shaped(steps = steps, request = request, context = context)
 
     @Test
     fun `cards of a subject are cards of the notes named after it, and a note the model named is kept`() {
@@ -54,22 +50,13 @@ class CardsNamedTest {
                 question
             ),
             actual = listOf(
-                shaped(
-                    request = "crea tarjetas de estudio de wordpress",
-                    steps = question
-                ),
+                shaped(request = "crea tarjetas de estudio de wordpress", steps = question),
                 shaped(
                     request = "hazme tarjetas de estudio de Sapiens",
                     steps = listOf(cards(note = "Sapiens"))
                 ),
-                shaped(
-                    request = "make study cards about quantum physics",
-                    steps = question
-                ),
-                shaped(
-                    request = "what is in my notes about wordpress?",
-                    steps = question
-                )
+                shaped(request = "make study cards about quantum physics", steps = question),
+                shaped(request = "what is in my notes about wordpress?", steps = question)
             )
         )
     }

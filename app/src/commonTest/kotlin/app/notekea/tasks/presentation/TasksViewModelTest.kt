@@ -69,12 +69,7 @@ class TasksViewModelTest : ViewModelTestBase() {
         advanceUntilIdle()
     }
 
-    private fun rows(): List<TaskRow> = viewModel
-        .state
-        .value
-        .list
-        .groups
-        .flatMap { it.rows }
+    private fun rows(): List<TaskRow> = viewModel.state.value.list.groups.flatMap { it.rows }
 
     @Test
     fun `nothing runs until the tab shows`() = test {
@@ -98,12 +93,7 @@ class TasksViewModelTest : ViewModelTestBase() {
         viewModel.onIntent(intent = TasksIntent.OnGroupingChange(grouping = TaskGrouping.DATE))
         advanceUntilIdle()
 
-        val first = viewModel
-            .state
-            .value
-            .list
-            .groups
-            .first()
+        val first = viewModel.state.value.list.groups.first()
 
         assertEquals(
             expected = TaskWhen.OVERDUE,
@@ -165,10 +155,7 @@ class TasksViewModelTest : ViewModelTestBase() {
             )
 
             assertEquals(
-                expected = TasksEffect.NoteRewritten(
-                    path = PATH,
-                    original = TEXT
-                ),
+                expected = TasksEffect.NoteRewritten(path = PATH, original = TEXT),
                 actual = effect
             )
 
@@ -193,10 +180,7 @@ class TasksViewModelTest : ViewModelTestBase() {
             actual = store.texts[PATH]
         )
 
-        assertEquals(
-            expected = false,
-            actual = viewModel.state.value.isWriteFailed
-        )
+        assertEquals(expected = false, actual = viewModel.state.value.isWriteFailed)
     }
 
     @Test
@@ -243,13 +227,7 @@ class TasksViewModelTest : ViewModelTestBase() {
     }
 
     private fun firstGroupOf(model: TasksViewModel): TaskWhen {
-        val first = model
-            .state
-            .value
-            .list
-            .groups
-            .first()
-
+        val first = model.state.value.list.groups.first()
         return (first as TaskGroup.OfDate).date
     }
 
@@ -267,17 +245,9 @@ class TasksViewModelTest : ViewModelTestBase() {
         const val SECONDS_IN_DAY = 86_400L
         const val LATE_EVENING = 23 * 60 * 60L
         val PATH = RelativePath(value = "Plan.md")
-        val TODAY = CalendarDate(
-            year = 2026,
-            month = 11,
-            day = 6
-        )
+        val TODAY = CalendarDate(year = 2026, month = 11, day = 6)
         val NOTE = NoteEntry(
-            file = NoteFile(
-                path = PATH,
-                size = null,
-                modifiedAt = null
-            ),
+            file = NoteFile(path = PATH, size = null, modifiedAt = null),
             metadata = NoteMetadata.NONE.copy(
                 tasks = listOf(
                     NoteTask(
@@ -287,12 +257,7 @@ class TasksViewModelTest : ViewModelTestBase() {
                         isDone = false,
                         date = TODAY.plusDays(-1)
                     ),
-                    NoteTask(
-                        stateIndex = 15,
-                        endIndex = 22,
-                        text = "Ship",
-                        isDone = false
-                    )
+                    NoteTask(stateIndex = 15, endIndex = 22, text = "Ship", isDone = false)
                 )
             )
         )

@@ -53,7 +53,6 @@ class InstallModelUseCase(
 
             if (failure != null) {
                 emit(value = InstallProgress.Failed(error = failure))
-
                 return@flow
             }
 
@@ -80,19 +79,20 @@ class InstallModelUseCase(
         var failure: ModelError? = null
 
         if (fromByte < file.sizeBytes) {
-            downloader.download(
-                file = file,
-                fromByte = fromByte
-            ).collect { step ->
+            downloader.download(file = file, fromByte = fromByte).collect { step ->
                 when (step) {
-                    is DownloadStep.Received -> emit(
-                        value = InstallProgress.Downloading(
-                            doneBytes = doneBefore + step.bytesOnDisk,
-                            totalBytes = totalBytes
+                    is DownloadStep.Received -> {
+                        emit(
+                            value = InstallProgress.Downloading(
+                                doneBytes = doneBefore + step.bytesOnDisk,
+                                totalBytes = totalBytes
+                            )
                         )
-                    )
+                    }
 
-                    is DownloadStep.Finished -> failure = step.outcome.errorOrNull()
+                    is DownloadStep.Finished -> {
+                        failure = step.outcome.errorOrNull()
+                    }
                 }
             }
         }

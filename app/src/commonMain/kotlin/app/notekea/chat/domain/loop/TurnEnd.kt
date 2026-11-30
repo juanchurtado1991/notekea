@@ -21,16 +21,8 @@ internal class TurnEnd(
     private val finalAnswer: AgentFinalAnswer,
     private val proposal: ProposalCheck
 ) {
-    suspend fun stepOf(
-        call: ToolCall,
-        tool: ChatTool,
-        state: TurnState
-    ): AgentStep {
-        val isEmpty = state
-            .turn
-            .work
-            .changes
-            .isEmpty()
+    suspend fun stepOf(call: ToolCall, tool: ChatTool, state: TurnState): AgentStep {
+        val isEmpty = state.turn.work.changes.isEmpty()
 
         val isRefused = isEmpty && state.refused.isNotEmpty()
 
@@ -44,43 +36,46 @@ internal class TurnEnd(
                 CLAIMED.containsMatchIn(input = answer)
 
         return when (tool.name) {
-            AskUserTool.NAME -> AgentStep.Asked(
-                question = call.text(name = AskUserTool.QUESTION),
-                options = AskUserTool.optionsOf(call = call),
-                remembering = state.frame?.rememberingOf(task = state.task)
-            )
-
-            ProposeTool.NAME -> if (isEmpty) {
-                unchanged(state = state)
-            } else {
-                proposed(
-                    state = state,
-                    summary = call.text(name = ProposeTool.SUMMARY)
+            AskUserTool.NAME -> {
+                AgentStep.Asked(
+                    question = call.text(name = AskUserTool.QUESTION),
+                    options = AskUserTool.optionsOf(call = call),
+                    remembering = state.frame?.rememberingOf(task = state.task)
                 )
             }
 
-            else -> if (isClaimed) {
-                unchanged(state = state)
-            } else {
-                AgentStep.Finished(
-                    summary = finalAnswer.written(
-                        task = state.task,
-                        found = fittedOf(state = state),
-                        summary = answer,
-                        memory = state.memory.map { it.text }
+            ProposeTool.NAME -> {
+                if (isEmpty) {
+                    unchanged(state = state)
+                } else {
+                    proposed(
+                        state = state,
+                        summary = call.text(name = ProposeTool.SUMMARY)
                     )
-                )
+                }
+            }
+
+            else -> {
+                if (isClaimed) {
+                    unchanged(state = state)
+                } else {
+                    AgentStep.Finished(
+                        summary = finalAnswer.written(
+                            task = state.task,
+                            found = fittedOf(state = state),
+                            summary = answer,
+                            memory = state.memory.map { it.text }
+                        )
+                    )
+                }
             }
         }
     }
 
     // The turn's kind changes notes: its change tools are offered.
-    private fun isChanging(state: TurnState): Boolean = state
-        .tools
-        .tools
-        .any {
-            it.effect == ToolEffect.PROPOSES
-        }
+    private fun isChanging(state: TurnState): Boolean = state.tools.tools.any {
+        it.effect == ToolEffect.PROPOSES
+    }
 
     /** What the answer is written from: what was found, as far as the context goes. */
     suspend fun fittedOf(state: TurnState): List<String> = state
@@ -92,10 +87,7 @@ internal class TurnEnd(
      * The changes the turn added, checked against the vault and written out for the card; the notes it read are
      * what a note it writes is written from.
      */
-    suspend fun proposed(
-        state: TurnState,
-        summary: String
-    ): AgentStep {
+    suspend fun proposed(state: TurnState, summary: String): AgentStep {
         val move = GroundedSteps.of(
             move = AgentTaskMove(
                 move = ProposeTool.NAME,

@@ -28,31 +28,16 @@ class ChatProbeLanguageTest {
     @Test
     fun `a message too short to tell is in the chat's language, and a greeting tells alone`() {
         val spanish = listOf(
-            ChatExchange(
-                question = "¿cuánta agua llevan las arepas?",
-                reply = "Dos tazas."
-            )
+            ChatExchange(question = "¿cuánta agua llevan las arepas?", reply = "Dos tazas.")
         )
 
         assertEquals(
             expected = listOf("Spanish", "Spanish", "French", null),
             actual = listOf(
-                SpokenLanguage.inChat(
-                    text = "ok!",
-                    history = spanish
-                ),
-                SpokenLanguage.inChat(
-                    text = "gracias!",
-                    history = emptyList()
-                ),
-                SpokenLanguage.inChat(
-                    text = "merci",
-                    history = spanish
-                ),
-                SpokenLanguage.inChat(
-                    text = "ok!",
-                    history = emptyList()
-                )
+                SpokenLanguage.inChat(text = "ok!", history = spanish),
+                SpokenLanguage.inChat(text = "gracias!", history = emptyList()),
+                SpokenLanguage.inChat(text = "merci", history = spanish),
+                SpokenLanguage.inChat(text = "ok!", history = emptyList())
             )
         )
     }
@@ -62,10 +47,7 @@ class ChatProbeLanguageTest {
         val asked = ActionPrompt
             .messages(
                 request = "and the water?",
-                context = ActionContext(
-                    today = "2026-11-11",
-                    language = "Spanish"
-                ),
+                context = ActionContext(today = "2026-11-11", language = "Spanish"),
                 isRetried = true
             )
             .last()
@@ -84,10 +66,7 @@ class ChatProbeLanguageTest {
     @Test
     fun `only a language asked says the last reply again, a question in a language is answered`() {
         val history = listOf(
-            ChatExchange(
-                question = "How long does the dough rest?",
-                reply = "Five minutes."
-            )
+            ChatExchange(question = "How long does the dough rest?", reply = "Five minutes.")
         )
 
         val talk = listOf(
@@ -102,18 +81,10 @@ class ChatProbeLanguageTest {
         assertEquals(
             expected = listOf<Any?>(null, ActionKind.CHAT, ActionKind.ANSWER),
             actual = listOf(
-                ReplyReworded.shaped(
-                    steps = talk,
-                    request = "in spanish please",
-                    history = history
-                )
+                ReplyReworded.shaped(steps = talk, request = "in spanish please", history = history)
                     .single()[ActionField.NOTE],
                 ReplyReworded
-                    .shaped(
-                        steps = answer,
-                        request = "en inglés",
-                        history = history
-                    )
+                    .shaped(steps = answer, request = "en inglés", history = history)
                     .single()
                     .kind,
                 ReplyReworded

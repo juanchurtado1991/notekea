@@ -23,10 +23,7 @@ class EditorRewriteCarryTest : EditorViewModelTestBase() {
 
             assertEquals(
                 expected = "# Arepas, mine\n\nSee [[Dinner]].\n",
-                actual = viewModel
-                    .buffer
-                    .text
-                    .toString()
+                actual = viewModel.buffer.text.toString()
             )
 
             advanceTimeBy(delayTimeMillis = SECOND_MILLIS + 1)
@@ -53,10 +50,7 @@ class EditorRewriteCarryTest : EditorViewModelTestBase() {
                 expected = Triple(true, "# Arepas\n\nSee [[Menus]].\n", REWRITTEN),
                 actual = Triple(
                     viewModel.state.value.hasConflict,
-                    viewModel
-                        .buffer
-                        .text
-                        .toString(),
+                    viewModel.buffer.text.toString(),
                     store.texts[AREPAS]
                 )
             )
@@ -66,10 +60,7 @@ class EditorRewriteCarryTest : EditorViewModelTestBase() {
         store.texts[AREPAS] = REWRITTEN
 
         viewModel.onIntent(
-            intent = EditorIntent.OnNoteRewritten(
-                path = AREPAS,
-                original = ORIGINAL
-            )
+            intent = EditorIntent.OnNoteRewritten(path = AREPAS, original = ORIGINAL)
         )
 
         runCurrent()

@@ -50,9 +50,7 @@ object ActionRunCases {
         ActionRunCase(request = "write a note Focus vs habits comparing Deep Work and Atomic Habits in a table") { vault ->
             val text = vault
                 .walkTopDown()
-                .firstOrNull {
-                    it.name == "Focus vs habits.md"
-                }
+                .firstOrNull { it.name == "Focus vs habits.md" }
                 ?.readText()
 
             if (text == null) {
@@ -74,7 +72,11 @@ object ActionRunCases {
             if (untagged.isEmpty()) null else "not tagged: ${untagged.map { it.name }}"
         },
         ActionRunCase(request = "set the rating of Sapiens to 4") { vault ->
-            if ("rating: 4" in File(vault, "Books/Sapiens.md").readText()) null else "Sapiens has no rating 4"
+            if ("rating: 4" in File(vault, "Books/Sapiens.md").readText()) {
+                null
+            } else {
+                "Sapiens has no rating 4"
+            }
         },
         ActionRunCase(request = "add a task to buy tomato seeds in Garden plan due $DUE") { vault ->
             val text = File(vault, "Projects/Garden plan.md").readText()
@@ -92,22 +94,42 @@ object ActionRunCases {
             if (found) null else "today's note does not say it"
         },
         ActionRunCase(request = "mark the task '$FLOUR' in Tasks as done") { vault ->
-            if ("- [x] $FLOUR" in File(vault, "Guides/Tasks.md").readText()) null else "the task is still open"
+            if ("- [x] $FLOUR" in File(vault, "Guides/Tasks.md").readText()) {
+                null
+            } else {
+                "the task is still open"
+            }
         },
         ActionRunCase(request = "rename Pancakes to Banana pancakes") { vault ->
-            if (File(vault, "Recipes/Banana pancakes.md").isFile) null else "Pancakes was not renamed"
+            if (File(vault, "Recipes/Banana pancakes.md").isFile) {
+                null
+            } else {
+                "Pancakes was not renamed"
+            }
         },
         ActionRunCase(request = "create a folder Archive and move Retro October into it") { vault ->
-            if (File(vault, "Archive/Retro October.md").isFile) null else "Retro October is not in Archive"
+            if (File(vault, "Archive/Retro October.md").isFile) {
+                null
+            } else {
+                "Retro October is not in Archive"
+            }
         },
         ActionRunCase(request = "link Arepas to Weekly menu") { vault ->
-            if ("[[Weekly menu]]" in File(vault, "Recipes/Arepas.md").readText()) null else "Arepas does not link it"
+            if ("[[Weekly menu]]" in File(vault, "Recipes/Arepas.md").readText()) {
+                null
+            } else {
+                "Arepas does not link it"
+            }
         },
         ActionRunCase(
             request = "make a new note Lisbon summary that summarizes this note",
             open = "Trip to Lisbon"
         ) {
-            if (it.walkTopDown().any { file -> file.name == "Lisbon summary.md" }) null else "no summary note"
+            if (it.walkTopDown().any { file -> file.name == "Lisbon summary.md" }) {
+                null
+            } else {
+                "no summary note"
+            }
         },
         ActionRunCase(request = BREAD) { vault ->
             val folder = vault.walkTopDown().firstOrNull {

@@ -30,19 +30,13 @@ internal object ActionFixtures {
     fun recorded(): List<JsonNode> = json.readTree(file).toList()
 
     /** Whether [request] planned through [engine] gives the plan it expects. */
-    suspend fun isRight(
-        request: JsonNode,
-        engine: LlmEngine
-    ): Boolean {
+    suspend fun isRight(request: JsonNode, engine: LlmEngine): Boolean {
         val open = request
             .get("open")
             ?.takeUnless { it.isNull }
             ?.asText()
 
-        val plan = PlanRequestUseCase(
-            llmEngine = engine,
-            planReader = GhostActionPlanReader()
-        )
+        val plan = PlanRequestUseCase(llmEngine = engine, planReader = GhostActionPlanReader())
 
         val steps = plan(
             request = request.get(REQUEST).asText(),
@@ -70,17 +64,11 @@ internal object ActionFixtures {
     }
 
     /** A fixture: what was asked, every reply the model gave for it, in order, and whether the plan was right. */
-    fun fixture(
-        request: JsonNode,
-        replies: List<String>,
-        isRight: Boolean
-    ): JsonNode {
+    fun fixture(request: JsonNode, replies: List<String>, isRight: Boolean): JsonNode {
         val fixture = json.createObjectNode()
-
         fixture.put(REQUEST, request.get(REQUEST).asText())
         replies.forEach { fixture.withArray(REPLIES).add(it) }
         fixture.put(RIGHT, isRight)
-
         return fixture
     }
 }

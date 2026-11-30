@@ -8,23 +8,14 @@ import app.notekea.core.domain.StringPatterns
  * characters: sorting a large vault compares names thousands of times, so no comparison allocates.
  */
 class NaturalNameComparator : Comparator<String> {
-    override fun compare(
-        a: String,
-        b: String
-    ): Int {
+    override fun compare(a: String, b: String): Int {
         var startA = 0
         var startB = 0
 
         while (startA < a.length && startB < b.length) {
-            val endA = chunkEnd(
-                name = a,
-                start = startA
-            )
+            val endA = chunkEnd(name = a, start = startA)
 
-            val endB = chunkEnd(
-                name = b,
-                start = startB
-            )
+            val endB = chunkEnd(name = b, start = startB)
 
             val result = compareChunks(
                 a = a,
@@ -47,10 +38,7 @@ class NaturalNameComparator : Comparator<String> {
     }
 
     /** Where the run of digits, or of other characters, that starts at [start] ends. */
-    private fun chunkEnd(
-        name: String,
-        start: Int
-    ): Int {
+    private fun chunkEnd(name: String, start: Int): Int {
         val isDigits = isAsciiDigit(char = name[start])
         var end = start + 1
 
@@ -111,16 +99,10 @@ class NaturalNameComparator : Comparator<String> {
             (startB until endB).all { b[it].code < ASCII_END }
 
         if (!isAscii) {
-            val textA = a.substring(
-                startIndex = startA,
-                endIndex = endA
-            ).lowercase()
+            val textA = a.substring(startIndex = startA, endIndex = endA).lowercase()
 
             return textA.compareTo(
-                other = b.substring(
-                    startIndex = startB,
-                    endIndex = endB
-                ).lowercase()
+                other = b.substring(startIndex = startB, endIndex = endB).lowercase()
             )
         }
 

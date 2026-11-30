@@ -17,10 +17,6 @@ data class NoteMetadata(
     val tasks: List<NoteTask> = emptyList()
 ) {
     companion object {
-        val NONE = NoteMetadata(
-            tags = emptyList(),
-            aliases = emptyList(),
-            title = null
-        )
+        val NONE = NoteMetadata(tags = emptyList(), aliases = emptyList(), title = null)
     }
 }

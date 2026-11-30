@@ -61,11 +61,7 @@ private val DEEPER = listOf(2, 3)
  * against the article), and why it failed in plain words; Cancel stops it.
  */
 @Composable
-fun ClipDialog(
-    state: ClipState,
-    buttonOrder: DialogButtonOrder,
-    onIntent: (ClipIntent) -> Unit
-) {
+fun ClipDialog(state: ClipState, buttonOrder: DialogButtonOrder, onIntent: (ClipIntent) -> Unit) {
     if (!state.isOpen) return
 
     val clip: @Composable () -> Unit = {
@@ -108,11 +104,7 @@ fun ClipDialog(
             .section
             ?.takeIf { state.isAsking }
             ?.let {
-                SectionQuestion(
-                    links = it,
-                    summary = state.sectionSummary,
-                    onIntent = onIntent
-                )
+                SectionQuestion(links = it, summary = state.sectionSummary, onIntent = onIntent)
             }
 
         NotekeaDialogButtons(
@@ -125,9 +117,7 @@ fun ClipDialog(
                         style = NotekeaButtonStyle.SECONDARY
                     )
                 },
-                clip.takeIf {
-                    !state.isAsking
-                }
+                clip.takeIf { !state.isAsking }
             ),
             modifier = Modifier.fillMaxWidth()
         )
@@ -136,11 +126,7 @@ fun ClipDialog(
 
 /** "This page links 30 more pages under …/integrations/": only it, or them too. */
 @Composable
-private fun SectionQuestion(
-    links: SectionLinks,
-    summary: String?,
-    onIntent: (ClipIntent) -> Unit
-) {
+private fun SectionQuestion(links: SectionLinks, summary: String?, onIntent: (ClipIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
         summary?.let {
             Text(

@@ -64,11 +64,7 @@ object NotekeaBrand {
     }
 
     /** The logo with its [note], [mark] and folded corner ([fold]) in these colors. */
-    fun logoOf(
-        note: Color,
-        mark: Color,
-        fold: Color
-    ): ImageVector {
+    fun logoOf(note: Color, mark: Color, fold: Color): ImageVector {
         val markFill = SolidColor(value = mark)
 
         return ImageVector
@@ -84,27 +80,12 @@ object NotekeaBrand {
                 fill = SolidColor(value = note)
             )
             .addGroup(clipPathData = addPathNodes(pathStr = MARK_CLIP_PATH))
-            .addPath(
-                pathData = addPathNodes(pathStr = MARK_TOP_PATH),
-                fill = markFill
-            )
-            .addPath(
-                pathData = addPathNodes(pathStr = MARK_PATH),
-                fill = markFill
-            )
-            .addPath(
-                pathData = addPathNodes(pathStr = EYE_PATH),
-                fill = markFill
-            )
-            .addPath(
-                pathData = addPathNodes(pathStr = MARK_DOT_PATH),
-                fill = markFill
-            )
+            .addPath(pathData = addPathNodes(pathStr = MARK_TOP_PATH), fill = markFill)
+            .addPath(pathData = addPathNodes(pathStr = MARK_PATH), fill = markFill)
+            .addPath(pathData = addPathNodes(pathStr = EYE_PATH), fill = markFill)
+            .addPath(pathData = addPathNodes(pathStr = MARK_DOT_PATH), fill = markFill)
             .clearGroup()
-            .addPath(
-                pathData = addPathNodes(pathStr = FOLD_PATH),
-                fill = SolidColor(value = fold)
-            )
+            .addPath(pathData = addPathNodes(pathStr = FOLD_PATH), fill = SolidColor(value = fold))
             .build()
     }
 }

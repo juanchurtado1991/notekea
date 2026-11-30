@@ -12,10 +12,7 @@ import kotlin.test.assertEquals
 class ClipWebPageUseCaseTest {
     private val engine = FakeLlmEngine()
     private var fetched: Outcome<FetchedPage, ClipError> = Outcome.Success(
-        value = FetchedPage(
-            url = URL,
-            html = "<p/>"
-        )
+        value = FetchedPage(url = URL, html = "<p/>")
     )
 
     private val clip = ClipWebPageUseCase(

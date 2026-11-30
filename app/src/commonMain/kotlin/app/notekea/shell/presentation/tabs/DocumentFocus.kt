@@ -15,10 +15,7 @@ internal class DocumentFocus {
     var request by mutableStateOf<DocumentReveal?>(value = null)
         private set
 
-    fun reveal(
-        path: RelativePath,
-        range: IntRange
-    ) {
+    fun reveal(path: RelativePath, range: IntRange) {
         request = DocumentReveal(
             path = path,
             range = range,

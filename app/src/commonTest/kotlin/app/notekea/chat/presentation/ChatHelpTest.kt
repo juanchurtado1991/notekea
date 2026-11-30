@@ -60,19 +60,11 @@ class ChatHelpTest : ViewModelTestBase() {
     private fun List<ChatMessage>.isPrompt(start: String): Boolean =
         first().text.startsWith(prefix = start)
 
-    private fun TestScope.asked(
-        viewModel: ChatViewModel,
-        question: String
-    ): ChatEntry {
+    private fun TestScope.asked(viewModel: ChatViewModel, question: String): ChatEntry {
         viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = question))
         viewModel.onIntent(intent = ChatIntent.OnSend)
         advanceUntilIdle()
-
-        return viewModel
-            .state
-            .value
-            .entries
-            .last()
+        return viewModel.state.value.entries.last()
     }
 
     private fun TestScope.started(): ChatViewModel {
@@ -108,16 +100,9 @@ class ChatHelpTest : ViewModelTestBase() {
             plan = "{\"steps\":[{\"action\":\"help\",\"request\":\"how do I create a note?\"}," +
                 "{\"action\":\"create_note\",\"title\":\"How do I create a new note?\"}]}"
 
-            val entry = asked(
-                viewModel = viewModel,
-                question = "¿cómo creo una nota nueva?"
-            )
+            val entry = asked(viewModel = viewModel, question = "¿cómo creo una nota nueva?")
 
-            val helpPrompt = engine
-                .generated
-                .last()
-                .first()
-                .text
+            val helpPrompt = engine.generated.last().first().text
 
             viewModel.onIntent(intent = ChatIntent.OnOfferedClick(id = entry.id))
 
@@ -139,16 +124,9 @@ class ChatHelpTest : ViewModelTestBase() {
             val viewModel = started()
             plan = "{\"steps\":[{\"action\":\"overview\"}]}"
 
-            val entry = asked(
-                viewModel = viewModel,
-                question = "explicame que hay en las notas"
-            )
+            val entry = asked(viewModel = viewModel, question = "explicame que hay en las notas")
 
-            val vault = engine
-                .generated
-                .last()
-                .first()
-                .text
+            val vault = engine.generated.last().first().text
 
             assertEquals(
                 expected = listOf<Any?>("Recetas y viajes.", true, true),
@@ -161,17 +139,11 @@ class ChatHelpTest : ViewModelTestBase() {
         val viewModel = started()
         plan = "{\"steps\":[{\"action\":\"overview\"}]}"
 
-        asked(
-            viewModel = viewModel,
-            question = "what is in my notes?"
-        )
+        asked(viewModel = viewModel, question = "what is in my notes?")
 
         plan = "{\"steps\":[{\"action\":\"chat\"}]}"
 
-        val again = asked(
-            viewModel = viewModel,
-            question = "en español"
-        )
+        val again = asked(viewModel = viewModel, question = "en español")
 
         val talk = engine.generated.last()
 

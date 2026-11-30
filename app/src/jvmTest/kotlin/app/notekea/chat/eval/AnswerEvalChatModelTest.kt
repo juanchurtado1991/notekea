@@ -73,22 +73,19 @@ class AnswerEvalChatModelTest {
         val answered = AnswerEvalSet
             .read()
             .groupBy { it.vault }
-            .flatMap { (vault, asked) ->
-                answerAll(
-                    vault = vault,
-                    asked = asked
-                )
-            }
+            .flatMap { (vault, asked) -> answerAll(vault = vault, asked = asked) }
 
         val label = "${size.id} on the ${if (onGpu) "GPU" else "CPU"}, $drafts draft(s)"
 
-        val report = AnswerEvalReport(
-            label = label,
-            answered = answered
-        )
+        val report = AnswerEvalReport(label = label, answered = answered)
 
-        val name =
-            "answer-eval-${size.id}" + (if (drafts > 1) "-drafts$drafts" else "") + if (isAgent) "-agent" else ""
+        val name = "answer-eval-${size.id}" + (
+            if (drafts > 1) {
+                "-drafts$drafts"
+            } else {
+                ""
+            }
+            ) + if (isAgent) "-agent" else ""
 
         File(REPORTS, "$name.txt").run {
             parentFile.mkdirs()
@@ -96,12 +93,10 @@ class AnswerEvalChatModelTest {
         }
 
         File(REPORTS, "$name.tsv").writeText(
-            text = answered
-                .joinToString(separator = "\n") {
-                    val answer = it.answer ?: NOT_FOUND
-
-                    listOf(it.isRight, it.question.question, answer).joinToString(separator = "\t")
-                } + "\n"
+            text = answered.joinToString(separator = "\n") {
+                val answer = it.answer ?: NOT_FOUND
+                listOf(it.isRight, it.question.question, answer).joinToString(separator = "\t")
+            } + "\n"
         )
 
         println(report.text())
@@ -116,11 +111,7 @@ class AnswerEvalChatModelTest {
         vault: String,
         asked: List<AnswerQuestion>
     ): List<AnsweredQuestion> {
-        val indexed = EvalVault.of(
-            vault = vault,
-            embedder = embedder,
-            dispatchers = dispatchers
-        )
+        val indexed = EvalVault.of(vault = vault, embedder = embedder, dispatchers = dispatchers)
 
         val answer = AnswerFromNotesUseCase(
             textEmbedder = embedder,
@@ -135,11 +126,7 @@ class AnswerEvalChatModelTest {
             asked.map { question ->
                 async {
                     slots.withPermit {
-                        answerOne(
-                            answer = answer,
-                            indexed = indexed,
-                            question = question
-                        )
+                        answerOne(answer = answer, indexed = indexed, question = question)
                     }
                 }
             }.awaitAll()
@@ -170,10 +157,7 @@ class AnswerEvalChatModelTest {
         }
 
         // The agent's second try, as the chat makes it when the first search answers nothing.
-        val agent = agentOf(
-            answer = answer,
-            indexed = indexed
-        )
+        val agent = agentOf(answer = answer, indexed = indexed)
 
         if (agent != null && last == AnswerStep.NotFound) {
             agent(

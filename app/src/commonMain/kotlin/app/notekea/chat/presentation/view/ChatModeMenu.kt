@@ -76,11 +76,7 @@ internal fun ChatModeMenu(
         )
     }
 
-    NotekeaContextMenuArea(
-        sections = listOf(items),
-        modifier = modifier,
-        state = menuState
-    ) {
+    NotekeaContextMenuArea(sections = listOf(items), modifier = modifier, state = menuState) {
         Row(
             modifier = Modifier
                 .clip(shape = MaterialTheme.shapes.small)

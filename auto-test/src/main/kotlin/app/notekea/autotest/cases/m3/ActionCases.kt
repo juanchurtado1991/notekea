@@ -46,18 +46,12 @@ private fun SuiteBuilder.deepAnswer() {
         expectInChat(chat, "Mode: deep")
 
         expectInChat(
-            replyTo(
-                chat = chat,
-                question = WATER
-            ),
+            replyTo(chat = chat, question = WATER),
             *TWO_AND_A_HALF
         )
 
         expectInChat(
-            replyTo(
-                chat = chat,
-                question = WATER
-            ),
+            replyTo(chat = chat, question = WATER),
             "] Recipes/Arepas"
         )
 
@@ -97,10 +91,7 @@ private fun SuiteBuilder.describeQuery() {
         press(key = Key.Enter)
         awaitReply(running = "Filling the rules…")
 
-        expectText(
-            text = "No note has a property “price”",
-            substring = true
-        )
+        expectText(text = "No note has a property “price”", substring = true)
     }
 }
 
@@ -113,27 +104,12 @@ private fun SuiteBuilder.chatLists() {
     ) {
         openChat(withArepas = false)
         ask(question = TASKS)
-
-        val tasks = replyTo(
-            chat = copiedChat(),
-            question = TASKS
-        )
-
+        val tasks = replyTo(chat = copiedChat(), question = TASKS)
         expectInChat(tasks, "Packing checklist")
         expectInChat(tasks, "Reading list")
-
-        expectText(
-            text = " tasks",
-            substring = true
-        )
-
+        expectText(text = " tasks", substring = true)
         click(text = "Packing checklist")
-
-        expectText(
-            text = "Rain jacket",
-            substring = true
-        )
-
+        expectText(text = "Rain jacket", substring = true)
         ask(question = WEEK_TASKS)
         expectText(text = "Ninguna tarea pendiente coincide.")
     }
@@ -156,22 +132,14 @@ private fun SuiteBuilder.noteFromTemplate() {
         expectNoFile(path = CALL_NOTE)
         ask(question = CALL)
         click(text = "Do it")
-
-        expectFile(
-            path = CALL_NOTE,
-            containing = "status: draft"
-        )
-
+        expectFile(path = CALL_NOTE, containing = "status: draft")
         click(text = "Undo")
         expectNoFile(path = CALL_NOTE)
     }
 }
 
 private fun SuiteBuilder.summaryOfNotes() {
-    manual(
-        id = "3.9-02",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "3.9-02", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Un resumen de varias notas es útil y a su medida")
 
@@ -193,10 +161,7 @@ private fun SuiteBuilder.summaryOfNotes() {
 }
 
 private fun SuiteBuilder.notesFromText() {
-    manual(
-        id = "3.9-03",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "3.9-03", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Un texto pegado se convierte en una carpeta de notas enlazadas")
 

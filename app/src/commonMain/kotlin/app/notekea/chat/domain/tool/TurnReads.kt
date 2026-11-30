@@ -15,10 +15,7 @@ class TurnReads {
     val read: List<RelativePath> get() = held.distinct()
 
     /** The notes read that held no text, when none read held any: what a note would be written blind from. */
-    val blind: List<String> get() = empty
-        .distinct()
-        .takeIf { held.isEmpty() }
-        .orEmpty()
+    val blind: List<String> get() = empty.distinct().takeIf { held.isEmpty() }.orEmpty()
 
     /** The notes about the topic of the ones read, not read yet. */
     val related: List<RelativePath> get() = topic.distinct().filterNot {

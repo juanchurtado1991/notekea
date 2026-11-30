@@ -14,10 +14,7 @@ internal fun SuiteBuilder.workspaceLookManualCases() {
 }
 
 private fun SuiteBuilder.toolRail() {
-    manual(
-        id = "1.14-10",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.14-10", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "La barra de herramientas lateral y Ajustes se ven bien")
 
@@ -49,10 +46,7 @@ private fun SuiteBuilder.toolRail() {
 }
 
 private fun SuiteBuilder.scrollbars() {
-    manual(
-        id = "1.14-11",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.14-11", reason = ManualReason.EYES) {
         prepare(
             PLAYGROUND,
             "Personal Notes",
@@ -86,10 +80,7 @@ private fun SuiteBuilder.scrollbars() {
 }
 
 private fun SuiteBuilder.workspaceLook() {
-    manual(
-        id = "1.14-13",
-        reason = ManualReason.EYES
-    ) {
+    manual(id = "1.14-13", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "Las pestañas, la selección del árbol y la barra de estado se ven bien")
 

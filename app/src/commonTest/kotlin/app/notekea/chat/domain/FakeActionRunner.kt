@@ -32,22 +32,16 @@ class FakeActionRunner : ActionRunner {
         notes: Collection<NoteEntry>
     ): Outcome<DonePlan, ActionProblem> {
         ran += steps
-
         return Outcome.Success(value = done)
     }
 
     override suspend fun setTheme(theme: String): Boolean {
         themes += theme
-
         return true
     }
 
-    override suspend fun undo(
-        vaultPath: String,
-        done: DonePlan
-    ): Outcome<Unit, ActionProblem> {
+    override suspend fun undo(vaultPath: String, done: DonePlan): Outcome<Unit, ActionProblem> {
         undone += done
-
         return Outcome.Success(value = Unit)
     }
 }

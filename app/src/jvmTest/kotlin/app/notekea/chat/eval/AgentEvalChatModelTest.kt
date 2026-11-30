@@ -176,9 +176,7 @@ class AgentEvalChatModelTest {
         val vault = AgentWideCases.VAULT
         val settling = AgentMemoryCases.SETTLING
 
-        val clear = AgentUnseenCases.all.filter {
-            it.ends != AgentWideCase.End.ASK
-        }
+        val clear = AgentUnseenCases.all.filter { it.ends != AgentWideCase.End.ASK }
 
         val all = (AgentMemoryCases.settled + clear + AgentMemoryCases.uses).map { it.forLoop() }
 
@@ -215,14 +213,7 @@ class AgentEvalChatModelTest {
     @Test
     fun `the one loop is measured on the tasks of agent mode`() = runBlocking {
         assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
-
-        measured(
-            vault = VAULT,
-            all = AgentEvalCases.all,
-            name = "loop-eval",
-            isLoop = true
-        )
-
+        measured(vault = VAULT, all = AgentEvalCases.all, name = "loop-eval", isLoop = true)
         Unit
     }
 
@@ -272,10 +263,7 @@ class AgentEvalChatModelTest {
     fun `blind pool, ten exams the loop was never tuned on`() = runBlocking {
         assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
 
-        val seed = System
-            .getProperty("notekea.chat.poolSeed")
-            .orEmpty()
-            .toLongOrNull() ?: 1
+        val seed = System.getProperty("notekea.chat.poolSeed").orEmpty().toLongOrNull() ?: 1
 
         val exams = when (System.getProperty("notekea.chat.pool")) {
             "sealed" -> BlindPool.sealed
@@ -296,11 +284,7 @@ class AgentEvalChatModelTest {
         isLoop: Boolean = false,
         written: Map<String, String> = emptyMap()
     ): Pair<Double, String> {
-        val indexed = EvalVault.of(
-            vault = vault,
-            embedder = embedder,
-            dispatchers = dispatchers
-        )
+        val indexed = EvalVault.of(vault = vault, embedder = embedder, dispatchers = dispatchers)
 
         // -PchatTasks="budget,reading challenge" runs only the tasks that hold one of those words.
         val picked = System
@@ -361,14 +345,9 @@ class AgentEvalChatModelTest {
                 .awaitAll()
         }
 
-        val right = results.count {
-            it.problem == null
-        }
+        val right = results.count { it.problem == null }
 
-        val report = AgentEvalReport(
-            trace = trace,
-            size = size
-        ).of(
+        val report = AgentEvalReport(trace = trace, size = size).of(
             vault = vault,
             results = results,
             right = right

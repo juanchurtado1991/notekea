@@ -19,10 +19,7 @@ class FrontmatterMergeTest {
             expected =
             "---\nstatus: draft\ntags:\n  - work\n  - idea\n  - meeting\naliases:\n  - Plan\n" +
                 "type: meeting\n---\n",
-            actual = merge.merge(
-                noteHeader = note,
-                templateHeader = template
-            )
+            actual = merge.merge(noteHeader = note, templateHeader = template)
         )
     }
 
@@ -33,18 +30,9 @@ class FrontmatterMergeTest {
         assertEquals(
             expected = listOf(properties, properties, ""),
             actual = listOf(
-                merge.merge(
-                    noteHeader = "",
-                    templateHeader = properties
-                ),
-                merge.merge(
-                    noteHeader = properties,
-                    templateHeader = ""
-                ),
-                merge.merge(
-                    noteHeader = "",
-                    templateHeader = ""
-                )
+                merge.merge(noteHeader = "", templateHeader = properties),
+                merge.merge(noteHeader = properties, templateHeader = ""),
+                merge.merge(noteHeader = "", templateHeader = "")
             )
         )
     }
@@ -56,10 +44,7 @@ class FrontmatterMergeTest {
 
         assertEquals(
             expected = "\uFEFF---\r\n# kept\r\nauthor:\r\n  name: Ana\r\nproject: Notekea\r\n---\r\n",
-            actual = merge.merge(
-                noteHeader = note,
-                templateHeader = template
-            )
+            actual = merge.merge(noteHeader = note, templateHeader = template)
         )
     }
 
@@ -70,10 +55,7 @@ class FrontmatterMergeTest {
 
         assertEquals(
             expected = "---\ntags:\n  - \"Foo: bar\"\n  - \"#a\"\n  - 'old'\n  - \"New: one\"\n  - \"#b\"\n---\n",
-            actual = merge.merge(
-                noteHeader = note,
-                templateHeader = template
-            )
+            actual = merge.merge(noteHeader = note, templateHeader = template)
         )
     }
 
@@ -89,14 +71,8 @@ class FrontmatterMergeTest {
                 "---\naliases: |\n  first\n  second\ntags:\n  - meeting\n---\n"
             ),
             actual = listOf(
-                merge.merge(
-                    noteHeader = nested,
-                    templateHeader = template
-                ),
-                merge.merge(
-                    noteHeader = text,
-                    templateHeader = template
-                )
+                merge.merge(noteHeader = nested, templateHeader = template),
+                merge.merge(noteHeader = text, templateHeader = template)
             )
         )
     }

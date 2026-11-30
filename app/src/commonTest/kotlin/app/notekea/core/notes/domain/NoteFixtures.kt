@@ -26,10 +26,7 @@ object NoteFixtures {
         modifiedOffsetMillis: Long = 0L,
         metadata: NoteMetadata = NoteMetadata.NONE
     ): NoteEntry = NoteEntry(
-        file = file(
-            path = path,
-            modifiedOffsetMillis = modifiedOffsetMillis
-        ),
+        file = file(path = path, modifiedOffsetMillis = modifiedOffsetMillis),
         metadata = metadata
     )
 

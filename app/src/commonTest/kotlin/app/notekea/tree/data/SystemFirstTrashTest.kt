@@ -18,10 +18,7 @@ class SystemFirstTrashTest {
 
     @Test
     fun `the system trash is used when it takes the entry`() = runTest(context = testDispatcher) {
-        val outcome = trash(systemTrashAccepts = true).moveToTrash(
-            vaultPath = VAULT,
-            path = NOTE
-        )
+        val outcome = trash(systemTrashAccepts = true).moveToTrash(vaultPath = VAULT, path = NOTE)
 
         assertEquals(
             expected = Outcome.Success(value = TrashLocation.SYSTEM_TRASH),
@@ -40,20 +37,14 @@ class SystemFirstTrashTest {
     ) {
         vaultTrash.outcome = Outcome.Failure(error = NotesError.EntryMissing(path = NOTE.value))
 
-        val outcome = trash(systemTrashAccepts = false).moveToTrash(
-            vaultPath = VAULT,
-            path = NOTE
-        )
+        val outcome = trash(systemTrashAccepts = false).moveToTrash(vaultPath = VAULT, path = NOTE)
 
         assertEquals(
             expected = Outcome.Failure(error = NotesError.EntryMissing(path = NOTE.value)),
             actual = outcome
         )
 
-        assertEquals(
-            expected = listOf(NOTE),
-            actual = vaultTrash.trashed
-        )
+        assertEquals(expected = listOf(NOTE), actual = vaultTrash.trashed)
     }
 
     private fun trash(systemTrashAccepts: Boolean): SystemFirstTrash = SystemFirstTrash(

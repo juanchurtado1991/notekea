@@ -19,10 +19,7 @@ object ColorThemeSchemes {
             .entries
             .flatMap { theme ->
                 listOf(true, false).map { dark ->
-                    (theme to dark) to build(
-                        theme = theme,
-                        darkTheme = dark
-                    )
+                    (theme to dark) to build(theme = theme, darkTheme = dark)
                 }
             }
             .toMap()
@@ -33,25 +30,28 @@ object ColorThemeSchemes {
         darkTheme: Boolean
     ): ColorScheme = schemes.getValue(key = theme to darkTheme)
 
-    private fun build(
-        theme: ColorTheme,
-        darkTheme: Boolean
-    ): ColorScheme = when {
-        theme == ColorTheme.WORKSPACE_BLUE -> WorkspaceBlueSchemes.forTheme(darkTheme = darkTheme)
+    private fun build(theme: ColorTheme, darkTheme: Boolean): ColorScheme = when {
+        theme == ColorTheme.WORKSPACE_BLUE -> {
+            WorkspaceBlueSchemes.forTheme(darkTheme = darkTheme)
+        }
 
-        darkTheme -> schemeOf(
-            base = darkColorScheme(),
-            colors = ThemeColorSets.dark.getValue(key = theme),
-            error = WorkspaceBluePalette.ErrorDark,
-            onError = WorkspaceBluePalette.OnColorDark
-        )
+        darkTheme -> {
+            schemeOf(
+                base = darkColorScheme(),
+                colors = ThemeColorSets.dark.getValue(key = theme),
+                error = WorkspaceBluePalette.ErrorDark,
+                onError = WorkspaceBluePalette.OnColorDark
+            )
+        }
 
-        else -> schemeOf(
-            base = lightColorScheme(),
-            colors = ThemeColorSets.light.getValue(key = theme),
-            error = WorkspaceBluePalette.ErrorLight,
-            onError = WorkspaceBluePalette.OnColorLight
-        )
+        else -> {
+            schemeOf(
+                base = lightColorScheme(),
+                colors = ThemeColorSets.light.getValue(key = theme),
+                error = WorkspaceBluePalette.ErrorLight,
+                onError = WorkspaceBluePalette.OnColorLight
+            )
+        }
     }
 
     private fun schemeOf(

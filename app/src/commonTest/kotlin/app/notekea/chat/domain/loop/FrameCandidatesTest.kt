@@ -81,14 +81,8 @@ class FrameCandidatesTest {
                 listOf("| Date | Paid |", "| 2026-10-02 | 40 |", "- insurance card renewed")
             ),
             actual = listOf(
-                FrameCandidates.entriesOf(
-                    task = "change the appointment to 11:00",
-                    text = text
-                ),
-                FrameCandidates.entriesOf(
-                    task = "which bills did I pay?",
-                    text = text
-                )
+                FrameCandidates.entriesOf(task = "change the appointment to 11:00", text = text),
+                FrameCandidates.entriesOf(task = "which bills did I pay?", text = text)
             )
         )
     }

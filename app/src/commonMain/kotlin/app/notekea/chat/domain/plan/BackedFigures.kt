@@ -9,10 +9,7 @@ internal object BackedFigures {
     private val FIGURE = Regex(pattern = "\\d+(?:[.,]\\d+)?")
     private const val MIN_DIGITS = 2
 
-    fun missingIn(
-        text: String,
-        sources: List<String>
-    ): List<String> {
+    fun missingIn(text: String, sources: List<String>): List<String> {
         val held = sources
             .flatMap { source ->
                 FIGURE.findAll(input = source).map { normal(figure = it.value) }
@@ -34,11 +31,7 @@ internal object BackedFigures {
 
     // "2,60" and "2.60" and "2.6" are one figure.
     private fun normal(figure: String): String {
-        val dotted = figure.replace(
-            oldChar = ',',
-            newChar = '.'
-        )
-
+        val dotted = figure.replace(oldChar = ',', newChar = '.')
         return if ('.' in dotted) dotted.trimEnd('0').trimEnd('.') else dotted
     }
 }

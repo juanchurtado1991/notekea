@@ -11,10 +11,7 @@ import kotlinx.coroutines.flow.flow
  * text and nothing else, since the notes' index has not read them yet.
  */
 class AnswerFromPagesUseCase(private val llmEngine: LlmEngine) {
-    operator fun invoke(
-        question: String,
-        pages: List<ClippedPage>
-    ): Flow<String> = flow {
+    operator fun invoke(question: String, pages: List<ClippedPage>): Flow<String> = flow {
         val found =
             pages.map { "Note ${it.path.nameWithoutExtension}:\n${it.text.take(n = PAGE_CHARS)}" }
 
@@ -22,14 +19,8 @@ class AnswerFromPagesUseCase(private val llmEngine: LlmEngine) {
 
         llmEngine
             .generate(
-                messages = AgentTaskPrompt.answer(
-                    task = question,
-                    found = found
-                ),
-                options = GenerationOptions(
-                    maxTokens = ANSWER_TOKENS,
-                    temperature = 0f
-                )
+                messages = AgentTaskPrompt.answer(task = question, found = found),
+                options = GenerationOptions(maxTokens = ANSWER_TOKENS, temperature = 0f)
             )
             .collect {
                 text.append(it)

@@ -26,19 +26,12 @@ class TurnStartTest {
 
             engine.reply = { "{\"work\":\"write\",\"skill\":$written}" }
 
-            val router = TurnRouter(
-                llmEngine = engine,
-                modelJson = GhostModelJson()
-            )
+            val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
 
             val route = router.route(
                 task = "write a note about soil",
                 skills = listOf(
-                    Skill(
-                        name = name,
-                        description = "A way.",
-                        instructions = ""
-                    )
+                    Skill(name = name, description = "A way.", instructions = "")
                 )
             )
 

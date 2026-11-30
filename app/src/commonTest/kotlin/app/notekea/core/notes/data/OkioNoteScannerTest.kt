@@ -160,12 +160,7 @@ class OkioNoteScannerTest {
                 "attachments/shopping.txt",
                 "Folder.md",
                 "Gone.md"
-            ).map {
-                scanner().stat(
-                    vaultPath = VAULT,
-                    path = RelativePath(value = it)
-                )
-            }
+            ).map { scanner().stat(vaultPath = VAULT, path = RelativePath(value = it)) }
         )
     }
 
@@ -193,10 +188,7 @@ class OkioNoteScannerTest {
                     "Photos.png",
                     "Gone.png"
                 ).map {
-                    scanner().statAttachment(
-                        vaultPath = VAULT,
-                        path = RelativePath(value = it)
-                    )
+                    scanner().statAttachment(vaultPath = VAULT, path = RelativePath(value = it))
                 }
             )
         }
@@ -252,7 +244,6 @@ class OkioNoteScannerTest {
 
     private fun writeNote(path: String) {
         val file = vaultPath(path = path)
-
         file.parent?.let { fakeFileSystem.createDirectories(dir = it) }
         fakeFileSystem.write(file = file) { writeUtf8(string = CONTENT) }
     }

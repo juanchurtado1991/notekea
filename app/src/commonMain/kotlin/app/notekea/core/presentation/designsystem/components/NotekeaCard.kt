@@ -20,10 +20,7 @@ private const val PREVIEW_WIDTH_DP = 320
 
 /** Surface with the 10 dp card radius and a hairline outline, for grouping related content on the background. */
 @Composable
-fun NotekeaCard(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit
-) {
+fun NotekeaCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val colors = MaterialTheme.colorScheme
 
     Surface(
@@ -31,10 +28,7 @@ fun NotekeaCard(
         shape = MaterialTheme.shapes.medium,
         color = colors.surface,
         contentColor = colors.onSurface,
-        border = BorderStroke(
-            width = NotekeaDimensions.BorderWidth,
-            color = colors.outline
-        )
+        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline)
     ) {
         Column(
             modifier = Modifier.padding(all = NotekeaDimensions.SpacingXs),

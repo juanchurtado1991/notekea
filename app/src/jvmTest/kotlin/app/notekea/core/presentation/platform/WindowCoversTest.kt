@@ -49,28 +49,36 @@ class WindowCoversTest {
     @androidx.compose.runtime.Composable
     private fun Cover(shown: Int) {
         when (shown) {
-            1 -> NotekeaDialog(onDismiss = {}) { Text(text = "Dialog") }
+            1 -> {
+                NotekeaDialog(onDismiss = {}) { Text(text = "Dialog") }
+            }
 
-            2 -> NotekeaConfirmDialog(
-                title = "Open another vault?",
-                message = "This one closes.",
-                confirmLabel = "Open",
-                cancelLabel = "Cancel",
-                buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
-                onConfirm = {},
-                onDismiss = {}
-            )
+            2 -> {
+                NotekeaConfirmDialog(
+                    title = "Open another vault?",
+                    message = "This one closes.",
+                    confirmLabel = "Open",
+                    cancelLabel = "Cancel",
+                    buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
+                    onConfirm = {},
+                    onDismiss = {}
+                )
+            }
 
-            3 -> NotekeaPopover(onDismiss = {}) { Text(text = "Popover") }
+            3 -> {
+                NotekeaPopover(onDismiss = {}) { Text(text = "Popover") }
+            }
 
-            COVERS -> NotekeaPalette(
-                query = "",
-                onQueryChange = {},
-                placeholder = "Search",
-                onMove = {},
-                onConfirm = {},
-                onDismiss = {}
-            ) {}
+            COVERS -> {
+                NotekeaPalette(
+                    query = "",
+                    onQueryChange = {},
+                    placeholder = "Search",
+                    onMove = {},
+                    onConfirm = {},
+                    onDismiss = {}
+                ) {}
+            }
         }
     }
 

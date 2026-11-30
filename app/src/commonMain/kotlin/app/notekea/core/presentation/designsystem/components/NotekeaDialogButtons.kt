@@ -54,12 +54,7 @@ private fun NotekeaDialogButtonsPreview() {
                         style = NotekeaButtonStyle.SECONDARY
                     )
                 },
-                {
-                    NotekeaButton(
-                        text = PREVIEW_CLIP,
-                        onClick = {}
-                    )
-                }
+                { NotekeaButton(text = PREVIEW_CLIP, onClick = {}) }
             )
         )
     }

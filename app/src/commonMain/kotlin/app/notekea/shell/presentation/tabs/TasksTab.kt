@@ -17,23 +17,12 @@ import app.notekea.tree.presentation.model.VaultTreeState
  * chosen opens its note with the task selected, and a note a task wrote reaches the editor that has it open.
  */
 @Composable
-internal fun FollowTasks(
-    viewModels: WorkspaceViewModels,
-    state: VaultTreeState
-) {
+internal fun FollowTasks(viewModels: WorkspaceViewModels, state: VaultTreeState) {
     val tasks = viewModels.tasks
 
-    val tabs by viewModels
-        .workspace
-        .state
-        .collectAsState()
+    val tabs by viewModels.workspace.state.collectAsState()
 
-    val isShown = tabs
-        .workspace
-        .panes
-        .any {
-            it.activePath == Workspace.TASKS
-        }
+    val isShown = tabs.workspace.panes.any { it.activePath == Workspace.TASKS }
 
     LaunchedEffect(tasks, state.tree.notes) {
         tasks.onIntent(intent = TasksIntent.OnNotesChange(notes = state.tree.notes.values))
@@ -66,13 +55,15 @@ internal fun FollowTasks(
                     )
                 }
 
-                is TasksEffect.NoteRewritten -> viewModels.editors.forEach { editor ->
-                    editor.onIntent(
-                        intent = EditorIntent.OnNoteRewritten(
-                            path = effect.path,
-                            original = effect.original
+                is TasksEffect.NoteRewritten -> {
+                    viewModels.editors.forEach { editor ->
+                        editor.onIntent(
+                            intent = EditorIntent.OnNoteRewritten(
+                                path = effect.path,
+                                original = effect.original
+                            )
                         )
-                    )
+                    }
                 }
             }
         }
