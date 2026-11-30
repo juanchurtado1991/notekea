@@ -108,3 +108,19 @@ new.
 
 The replay tests (the frame's in `check`, the turn's in `modelTest`) run first and show exactly which tasks move;
 only then the pool is measured. A change that moves tasks on purpose records them again in the same commit.
+
+## Where it stands (2026-11-30, evening)
+
+- Frame: step 1 done (`FrameInputs`; 2,132 frames recorded with the 12B; `FrameSnapshotTest` replays them all in
+  check). Next: invariants, the frontmatter the frame never sees (`VaultGuide.textsOf` gives it the body only, so
+  `FrameCandidates.properties` is always empty in the app), the pipeline in one list, pruning.
+- Cards: `CardLimits` (UNLIMITED) in; the judge's `names_subject` agrees with the developer's review on 34 of 40
+  (`CardsJudgeChatModelTest`, the review in `jvmTest/resources/cards`). Next: the maker names the subject, then
+  cover, then a new review sheet for the developer.
+- Web exams: 9 of 50 written and checked blind (`WebExams`, `WebExamsTest`), in lots of about 8 per five-hour
+  window, about 6 % of a window each with its check. Next: lots 2 to 5 (the last 10 sealed, never read); the runner
+  and its grader (figures compared by value, not as text: "1,90€" is "€1.90"); the pages recorded once.
+- Two GPUs: the 12B on this Linux machine; the E4B and the E2B on the developer's MacBook M2 Pro over SSH
+  (`juan@192.168.0.14`, repository `~/Documents/notekea`, models `~/notekea-models`, runs `~/notekea-runs`, a no-op
+  `flock` in `~/notekea-runs/bin` as macOS has none). Each model is measured on one machine only; the Mac's first
+  E4B and E2B runs are their new baselines.
