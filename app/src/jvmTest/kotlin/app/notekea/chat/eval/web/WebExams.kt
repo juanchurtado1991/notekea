@@ -1,0 +1,13 @@
+package app.notekea.chat.eval.web
+
+/** The web exams (`docs/eval-web-blind.md`), each written and checked blind. */
+internal object WebExams {
+    val all = listOf(
+        WebExamNurseTriathlon.exam,
+        WebExamHomebuyerAustin.exam
+    )
+
+    val unsealed: List<WebExam> get() = all.filterNot { it.isSealed }
+
+    val sealed: List<WebExam> get() = all.filter { it.isSealed }
+}
