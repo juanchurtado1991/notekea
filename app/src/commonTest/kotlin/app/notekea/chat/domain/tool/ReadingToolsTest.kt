@@ -150,16 +150,16 @@ class ReadingToolsTest {
     }
 
     @Test
-    fun `a folder or a tag is listed by name with its properties and values, and with neither the last changed first`() =
+    fun `a folder or a tag is listed by name with its properties, and with neither the last changed first`() =
         runTest {
             val list = ListTool(actionRunner = FakeActionRunner())
 
             assertEquals(
                 expected = listOf(
-                    "list, 2 notes in \"recipes\":\nRecipes/Arepas (#latin)\nRecipes/Soup (serves: 4)",
+                    "list, 2 notes in \"recipes\":\nRecipes/Arepas (#latin)\nRecipes/Soup (serves)",
                     "list, 1 notes tagged latin:\nRecipes/Arepas (#latin)",
                     "list, 3 notes changed last:\nHome/Lease (2 open tasks)\nRecipes/Arepas (#latin)\n" +
-                        "Recipes/Soup (serves: 4)",
+                        "Recipes/Soup (serves)",
                     "list: no note in \"Trips\".",
                     // A tag asked as a folder, as the 9B listed "Tags/idea" three times (the loop's fifth run).
                     "list, 1 notes tagged latin:\nRecipes/Arepas (#latin)"
