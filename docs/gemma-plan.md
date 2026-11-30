@@ -761,3 +761,7 @@ unread investor note). The endings are taken out and the rest measured again.
 Kept: the other seven (`e604e396`, the endings taken out): no task moved on 12B seeds 10 to 14, E4B seed 11 or E2B
 seed 10. The three won with them were the endings' too. A word the same only as its endings (Luis is no Luisa) is
 right, but waits for `TopicNotes` to be weighed with it.
+Kept: a word the same only by its endings in the frame, the tools (`TopicNotes`, `TallyTool`, `NamedApart`) keeping
+the looser match (`53673e47`): 12B seed 12 +1 ("marca como hecha la traducción jurada"), E4B seed 11 +1 ("change
+Priya's pickup time to 12:00"), none lost. On `53673e47`: 12B seeds 10 to 14 91.12, 91.03, 89.75, 88.51, 89.04 %
+(mean 89.89 %); E4B seed 11 82.07 %; E2B seed 10 68.34 %.
