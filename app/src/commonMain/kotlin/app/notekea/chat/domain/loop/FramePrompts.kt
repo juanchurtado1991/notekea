@@ -26,8 +26,9 @@ are not shown the notes: judge by the request's words. Reply with JSON:
   Tomás, the one from the chess club, say about the hall" -> "the one from the chess club". Never what is asked about
   it: "what's Laura's phone" -> "".
 - thing: "new" when the request adds to a note something not yet written in it: a task, a reminder, a line, a row,
-  an entry ("add a task to my recipe", "add Ana to Contactos", "log today's run", "add 45 for bags to the budget").
-  "item" when it changes or asks about one line already written inside a note (an appointment moved, an order
+  an entry ("add a task to my recipe", "add Ana to Contactos", "log today's run", "add 45 for bags to the budget"),
+  also when it says the part of the note it goes in or gives the new line's values ("add to the rules, under the
+  saw: …", "add a row: 2026-11-12, 3 h"). "item" when it changes or asks about one line already written inside a note (an appointment moved, an order
   cancelled, a row or a payment marked, a task done). "note" when it is a whole note, a person or a document, and
   always when the request tags, links, renames or moves the note or sets a property of it ("tag my sleep log",
   "link the trip with its budget")."""
