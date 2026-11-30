@@ -101,7 +101,8 @@ new.
   - A test checks the cases on every build, as `BlindExamsTest` does: every kind of task and every end in each exam,
     every `holds` written in a recorded page, the vault or the task.
   - Measured like the pool: ten unsealed exams picked by a seed, all forty, or the ten sealed once at the end.
-- **Targets** are set by the developer once the first numbers are in.
+- **Targets** (the developer, 2026-11-30), the chat's: E2B 65 %, E4B 80 %, 12B 90 %, on the sealed exams, for the
+  web's share of tasks passed and for the reliability report, of the chat and of the web alike.
 
 ## Rules for every later change to the loop
 
