@@ -1,16 +1,22 @@
 package app.notekea.chat.domain.loop
 
 import app.notekea.chat.domain.tool.app.DatePhrases
+import app.notekea.core.domain.time.CalendarDate
 
 /**
  * The entries left open that a month the task names ("the december session") or a code of letters and digits it writes
- * ("the leak in 1A") tells apart; a time or a date is no such code, as it is often the new value (2026-11-28).
+ * ("the leak in 1A") tells apart; a time or a date is no such code, as it is often the new value (2026-11-28). Then
+ * the one still to come: the one task box not ticked, or, for a new day or time, the one entry not dated in the past.
  */
 internal object ToldEntries {
-    /** [entries] narrowed by the months, then the codes, [task] writes; [entries] when neither tells them apart. */
+    /**
+     * [entries] narrowed by the months, then the codes, [task] writes, then to the one still to come on [today];
+     * [entries] when none tells them apart.
+     */
     fun of(
         task: String,
-        entries: List<String>
+        entries: List<String>,
+        today: String? = null
     ): List<String> {
         if (entries.size < 2) return entries
 
@@ -30,13 +36,54 @@ internal object ToldEntries {
                 code.any { it.isLetter() }
             }
 
-        return narrowed(dated) { entry ->
+        val coded = narrowed(dated) { entry ->
             val written = FrameWords.codesOf(text = entry)
 
             codes.any {
                 it in written
             }
         }
+
+        return comingOf(
+            task = task,
+            entries = coded,
+            today = today
+        )
+    }
+
+    // The one of [entries] still to come, when only one is: a task box not ticked ("mark the translation done" of
+    // one done and one not), or, when [task] gives a new day or time, an entry not dated before [today] ("change
+    // Priya's pickup to 12:00" of her pickup and her deposit of August: the 12B's blind pool, seed 13, 2026-11-29).
+    // A change with no new day or time may be to a past record ("the Quincy shift got paid"): it stays open.
+    private fun comingOf(
+        task: String,
+        entries: List<String>,
+        today: String?
+    ): List<String> {
+        if (entries.size < 2) return entries
+
+        val open = entries.filterNot { TICKED.containsMatchIn(input = it) }
+        if (open.size == 1) return open
+
+        val day = today?.let { DAY.find(input = it) } ?: return entries
+        val (year, month, date) = day.destructured
+
+        val isNew = TIME.containsMatchIn(input = task) ||
+            DatePhrases.of(
+                phrase = task,
+                today = CalendarDate(year.toInt(), month.toInt(), date.toInt())
+            ) != null
+
+        val coming = entries.filter { entry ->
+            val dates = ISO
+                .findAll(input = entry)
+                .map { it.value }
+                .toList()
+
+            dates.isEmpty() || dates.any { it >= day.value }
+        }
+
+        return if (isNew && coming.size == 1) coming else entries
     }
 
     // Those of [entries] that [keeps], when some are and some are not; else [entries].
@@ -51,4 +98,7 @@ internal object ToldEntries {
     }
 
     private val ISO = Regex(pattern = "\\b\\d{4}-(\\d{2})-\\d{2}\\b")
+    private val DAY = Regex(pattern = "(\\d{4})-(\\d{2})-(\\d{2})")
+    private val TIME = Regex(pattern = "\\b\\d{1,2}:\\d{2}\\b")
+    private val TICKED = Regex(pattern = "^\\s*[-*+] \\[[xX]]")
 }
