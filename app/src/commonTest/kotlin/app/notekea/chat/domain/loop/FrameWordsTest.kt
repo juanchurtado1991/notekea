@@ -62,4 +62,38 @@ class FrameWordsTest {
             )
         )
     }
+
+    // The code review of 2026-11-30: Luis was Luisa in the frame; the tools keep the looser match.
+    @Test
+    fun `a word is the same only as its endings, and alike as any it starts`() {
+        assertEquals(
+            expected = listOf(true, true, true, false, false, true),
+            actual = listOf(
+                FrameWords.isSame(
+                    one = "cita",
+                    other = "citas"
+                ),
+                FrameWords.isSame(
+                    one = "cotizacion",
+                    other = "cotizaciones"
+                ),
+                FrameWords.isSame(
+                    one = "edit",
+                    other = "edited"
+                ),
+                FrameWords.isSame(
+                    one = "luis",
+                    other = "luisa"
+                ),
+                FrameWords.isSame(
+                    one = "plan",
+                    other = "planta"
+                ),
+                FrameWords.isAlike(
+                    one = "luis",
+                    other = "luisa"
+                )
+            )
+        )
+    }
 }

@@ -28,7 +28,7 @@ internal object NamedApart {
                     }
                     .any { word ->
                         said.any {
-                            FrameWords.isSame(
+                            FrameWords.isAlike(
                                 one = it,
                                 other = word
                             )
