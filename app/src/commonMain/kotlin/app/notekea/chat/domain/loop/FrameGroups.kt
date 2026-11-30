@@ -217,55 +217,6 @@ internal object FrameGroups {
     }
 
     /**
-     * The notes of another kind that link to one of [owners] and whose folder or name writes a word of [words] not
-     * of the owners' names: "the jonas design" is the Designs note that links to a Jonas, not the Jonas (the 12B's
-     * blind pool, seed 10, 2026-11-29).
-     */
-    fun ownedOf(
-        words: String,
-        owners: List<FrameCandidates.Candidate>,
-        candidates: List<FrameCandidates.Candidate>
-    ): List<FrameCandidates.Candidate> {
-        val names = owners.map {
-            it
-                .path
-                .nameWithoutExtension
-                .lowercase()
-        }
-
-        val named = owners.flatMap { FrameWords.of(text = it.path.nameWithoutExtension) }
-
-        val thing = FrameWords.of(text = words).filterNot { word ->
-            named.any {
-                FrameWords.isSame(
-                    one = it,
-                    other = word
-                )
-            }
-        }
-
-        val isNone = names.isEmpty() || thing.isEmpty()
-        if (isNone) return emptyList()
-
-        return candidates.filter { candidate ->
-            val path = FrameWords.of(text = candidate.path.bare())
-
-            val isThing = thing.any { word ->
-                path.any {
-                    FrameWords.isSame(
-                        one = it,
-                        other = word
-                    )
-                }
-            }
-
-            candidate !in owners &&
-                isThing &&
-                names.any { it in candidate.links }
-        }
-    }
-
-    /**
      * The notes of [group] another of it is a rival of: two things of one kind, which a vault keeps in one folder or
      * gives one name. A meeting with Marco and the person Marco are no rivals, nor an experiment and a paper.
      */
