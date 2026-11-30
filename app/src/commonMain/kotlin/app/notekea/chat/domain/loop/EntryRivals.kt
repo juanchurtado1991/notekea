@@ -11,17 +11,31 @@ internal object EntryRivals {
         task: String,
         note: String,
         marked: String,
-        entries: List<String>
+        entries: List<String>,
+        headings: Map<String, String> = emptyMap()
     ): List<String> {
         val words = wordsOf(
             task = task,
             note = note
         )
 
-        val own = writtenOf(
+        // An entry that writes no task word is told by the heading of its section, of [headings]: "marca el pedido
+        // pendiente" marked one of four orders under "## Pendientes de envío" (the 12B's blind pool, seed 14). One
+        // that writes one is not: "en lo de la tupí" is no rule of the section Tupí (seed 10, `3f454eff`).
+        val lined = writtenOf(
             words = words,
             entry = marked
         )
+
+        val sections = if (lined.isEmpty()) headings else emptyMap()
+
+        val own = lined.ifEmpty {
+            writtenOf(
+                words = words,
+                entry = marked,
+                heading = sections[marked].orEmpty()
+            )
+        }
 
         // With no word of its own, records of one kind, each dated, are as meant as it: "pasa la cita al miércoles"
         // of three citas, "cancel the study day" of two (the 12B's blind pool, seed 10, 2026-11-29). Lines of
@@ -34,7 +48,19 @@ internal object EntryRivals {
         }
 
         val rivals = entries.filter { entry ->
-            entry != marked && writtenOf(words = words, entry = entry).containsAll(elements = own)
+            val written = writtenOf(
+                words = words,
+                entry = entry,
+                heading = sections[entry].orEmpty()
+            )
+
+            // Told by a heading, a rival is a record of the marked one's kind, led by its word: under "## Speedlight
+            // #2 (flash)", "Problem: …" is a field of the repair "Dropped off …" is (seed 14, `1d1d4e0e`).
+            val isKind = sections.isEmpty() || leadOf(line = entry) == leadOf(line = marked)
+
+            entry != marked &&
+                isKind &&
+                written.containsAll(elements = own)
         }
 
         return listOf(marked) + rivals
@@ -105,6 +131,20 @@ internal object EntryRivals {
 
     private val DATE = Regex(pattern = "\\b\\d{4}-\\d{2}-\\d{2}\\b")
 
+    // The first word of [line], past its list mark and task box, folded.
+    private fun leadOf(line: String): String? = LEAD
+        .find(
+            input = line.replaceFirst(
+                regex = MARK,
+                replacement = ""
+            )
+        )
+        ?.value
+        ?.lowercase()
+
+    private val MARK = Regex(pattern = "^\\s*([-*+]\\s(\\[.]\\s)?|\\d+[.)]\\s|\\|\\s*)")
+    private val LEAD = Regex(pattern = "\\p{L}+")
+
     // The task's words, initials too ("the GP appointment"), less those of the note's own name, which every entry is
     // about: "el contrato de maíz" tells none of its entries apart (the blind pool, 2026-11-28 and 29).
     private fun wordsOf(
@@ -130,12 +170,13 @@ internal object EntryRivals {
         FrameWords.initialsOf(text = text) +
         FrameWords.compoundsOf(text = text)
 
-    // The task words [entry] writes.
+    // The task words [entry] writes, with those of its [heading].
     private fun writtenOf(
         words: Set<String>,
-        entry: String
+        entry: String,
+        heading: String = ""
     ): Set<String> {
-        val written = allWordsOf(text = entry)
+        val written = allWordsOf(text = entry) + FrameWords.of(text = heading)
 
         return words
             .filterTo(destination = mutableSetOf()) { word ->
