@@ -62,6 +62,49 @@ class CardsJudgeChatModelTest {
         llama.close()
     }
 
+    // The developer's review of 40 cards (2026-11-27): the judge's names_subject must agree with it before the judge
+    // measures the cards.
+    @Test
+    fun `the judge's subject rule is measured against the developer's review`() = runBlocking {
+        assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
+
+        val reviewed = File("src/jvmTest/resources/cards/review-2026-11-27.tsv")
+            .readLines()
+            .drop(n = 1)
+            .map { it.split('\t') }
+
+        val rows = reviewed.map { (number, question, answer, sentence, names) ->
+            val card = MadeCard(
+                vault = "",
+                note = "",
+                sentence = sentence,
+                question = question,
+                answer = answer
+            )
+
+            val failed = judge.failedOf(card = card).orEmpty()
+            val judgedNames = if ("names_subject" in failed) "no" else "yes"
+            val mark = if (judgedNames == names) "agrees" else "DISAGREES"
+
+            "$number. $mark: developer $names, judge $judgedNames, fails ${failed.ifEmpty { listOf("none") }}: $question"
+        }
+
+        val agreed = rows.count {
+            "agrees" in it
+        }
+
+        File("build/reports/cards-review-${size.id}.md").run {
+            parentFile.mkdirs()
+
+            writeText(
+                text = "# The judge's subject rule against the review\n\n$agreed of ${rows.size} agree\n\n" +
+                    rows.joinToString(separator = "\n")
+            )
+        }
+
+        println("cards review: $agreed of ${rows.size} agree")
+    }
+
     @Test
     fun `the cards a cards run kept are judged by their rules, and the notes by their sentences worth a card`() =
         runBlocking {
