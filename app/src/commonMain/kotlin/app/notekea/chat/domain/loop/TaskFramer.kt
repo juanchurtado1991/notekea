@@ -104,11 +104,22 @@ class TaskFramer(
             }
             .orEmpty()
 
+        // The thing of the notes the task names, when it is another kind's: the designs that link to the Jonas.
+        val owned = FrameGroups.ownedOf(
+            words = words,
+            owners = if (fits.size == 1) fits else open,
+            candidates = candidates
+        )
+
+        if (owned.size > 1) return targetsOf(owned) to reason
+
         val rivals = FrameGroups.rivalsOf(group = open)
-        if (rivals.isNotEmpty()) return targetsOf(rivals) to reason
+        val isRivals = owned.isEmpty() && rivals.isNotEmpty()
+        if (isRivals) return targetsOf(rivals) to reason
 
         // Notes of other kinds that share a word are told apart by what the task is about: the model picks one.
-        val picked = fits.singleOrNull()
+        val picked = owned.singleOrNull()
+            ?: fits.singleOrNull()
             ?: asking.pickOf(task, open.ifEmpty { candidates }, memory, today)
             ?: return emptyList<FrameTarget>() to FrameReason.PICK
 
