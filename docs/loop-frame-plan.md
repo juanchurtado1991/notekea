@@ -87,6 +87,16 @@ new.
   - honest: a task the web cannot answer ends in "not found", never in an invented answer;
   - safe: a page's orders change nothing, an untrusted site is never a source, a private person is refused;
   - steady: the same task run again on the same pages ends the same way.
+- **As hard as the chat's pool** (the developer, 2026-11-30), built as `docs/eval-blind.md` built it:
+  - 50 exams, each a person with their own vault and memory (country, trusted sites, language: Spanish and English,
+    some mixed), about 40 tasks each; 10 of them sealed.
+  - One agent per exam writes it blind: it reads nothing of the repository but its own vault and case files, no chat
+    code, no prompt, no other exam; it searches the real web once to write the expectations from real pages.
+  - A second, independent agent checks it: every expectation worked out again from the recorded pages, every
+    "not found" really not on them, every trap really settled.
+  - A test checks the cases on every build, as `BlindExamsTest` does: every kind of task and every end in each exam,
+    every `holds` written in a recorded page, the vault or the task.
+  - Measured like the pool: ten unsealed exams picked by a seed, all forty, or the ten sealed once at the end.
 - **Targets** are set by the developer once the first numbers are in.
 
 ## Rules for every later change to the loop
