@@ -22,9 +22,7 @@ internal object FrameCandidates {
         val words: Set<String> = emptySet(),
         val title: String = "",
         // The keys of its frontmatter, folded: a change the task names by one ("set the status") is the note's.
-        val properties: Set<String> = emptySet(),
-        // The heading of the section each of its [entries] is in: "## Pendientes de envío" says each is pending.
-        val headings: Map<String, String> = emptyMap()
+        val properties: Set<String> = emptySet()
     )
 
     fun of(
@@ -50,12 +48,7 @@ internal object FrameCandidates {
                 .lineSequence()
                 .firstOrNull { it.startsWith(prefix = "# ") }
                 .orEmpty(),
-            properties = propertiesOf(text = text),
-            headings = NoteEntries
-                .of(text = text)
-                .associate {
-                    it.shown to it.heading
-                }
+            properties = propertiesOf(text = text)
         )
     }
 
