@@ -37,11 +37,12 @@ class StatementSpacingRuleTest {
     }
 
     @Test
-    fun `blank line goes before a return`() {
+    fun `a block of statements of one line has no blank lines`() {
         val code =
             """
             fun plan(): Int {
                 val held = load()
+
                 return held.size
             }
             """.trimIndent()
@@ -49,7 +50,6 @@ class StatementSpacingRuleTest {
             """
             fun plan(): Int {
                 val held = load()
-
                 return held.size
             }
             """.trimIndent()
@@ -58,26 +58,18 @@ class StatementSpacingRuleTest {
     }
 
     @Test
-    fun `blank line goes before the comment written above the statement`() {
+    fun `a comment between statements of one line keeps them as they are`() {
         val code =
             """
             fun plan(): Int {
                 val held = load() // every note
-                // Only the open ones
-                return held.size
-            }
-            """.trimIndent()
-        val formattedCode =
-            """
-            fun plan(): Int {
-                val held = load() // every note
 
                 // Only the open ones
                 return held.size
             }
             """.trimIndent()
 
-        assertThatCode(code).isFormattedAs(formattedCode)
+        assertThatCode(code).hasNoLintViolations()
     }
 
     @Test

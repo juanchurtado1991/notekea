@@ -60,18 +60,18 @@ class LambdaBodyLineRuleTest {
     }
 
     @Test
-    fun `lambda that compares, decides or holds two statements goes on several lines`() {
+    fun `lambda that decides or holds two statements goes on several lines, a plain test on one`() {
         val code =
             """
             val reason = SkipReason.entries.find { it.name == row.skipReason }
+            val open = notes.count { !it.isDone }
             val shown = notes.map { if (it.isOpen) it.name else null }
             val saved = notes.onEach { save(it); close(it) }
             """.trimIndent()
         val formattedCode =
             """
-            val reason = SkipReason.entries.find {
-                it.name == row.skipReason
-            }
+            val reason = SkipReason.entries.find { it.name == row.skipReason }
+            val open = notes.count { !it.isDone }
             val shown = notes.map {
                 if (it.isOpen) it.name else null
             }
@@ -90,12 +90,6 @@ class LambdaBodyLineRuleTest {
             val stale = sources.filter { (path, source) ->
                 sourceOf(path = path) != source
             }
-            val copies = notes.map {
-                it.copy(name = name, path = path)
-            }
-            val names = notes.map {
-                it.file.path.name.trim()
-            }
             val rows = notes.map {
                 row(it) { it.name }
             }
@@ -106,6 +100,26 @@ class LambdaBodyLineRuleTest {
             """.trimIndent()
 
         assertThatCode(code).hasNoLintViolations()
+    }
+
+    @Test
+    fun `lambda of a call with simple named arguments or a chain of one call goes on one line`() {
+        val code =
+            """
+            val copies = notes.map {
+                it.copy(name = name, path = path)
+            }
+            val names = notes.map {
+                it.file.path.name.trim()
+            }
+            """.trimIndent()
+        val formattedCode =
+            """
+            val copies = notes.map { it.copy(name = name, path = path) }
+            val names = notes.map { it.file.path.name.trim() }
+            """.trimIndent()
+
+        assertThatCode(code).isFormattedAs(formattedCode)
     }
 
     @Test

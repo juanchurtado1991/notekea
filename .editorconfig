@@ -31,18 +31,26 @@ ktlint_standard_function-signature = disabled
 ktlint_standard_class-signature = disabled
 ktlint_standard_multiline-expression-wrapping = disabled
 ktlint_standard_function-expression-body = disabled
+# An enum's plain entries go on one line (notekea:enum-entries-line), which the standard rule would undo.
+ktlint_standard_enum-wrapping = disabled
 # Custom rules from :ktlint-rules (disable with ktlint_notekea_<rule-id> = disabled); `GUIDELINES.md` section 6
 # shows each one with an example:
-# - chain-per-line: a chain of three or more `.` puts the receiver and each segment on its own line.
+# - chain-per-line: a chain with at most one call that takes arguments goes on one line when it fits; any other
+#   chain of three or more `.` puts the receiver and each segment on its own line.
 # - lambda-body-line: a lambda of one short statement (a property path, a call or an assignment) goes on one
 #   line when it fits; any other body goes on its own lines.
 # - callback-lambda: a callback (`onClick = { … }`) of several statements is a named function (lint only).
 # - local-function-reference: a function declared inside another one is called from a lambda, never passed as
 #   `::name`, which Compose takes for the one it already has (lint only).
-# - named-arguments-per-line: a call with two or more named arguments puts one on each line.
-# - parameters-layout: one parameter stays on the signature's line, three or more go one per line.
+# - named-arguments-per-line: two or more named arguments go on the call's line when they fit and are simple,
+#   else one on each line.
+# - parameters-layout: a function's parameters stay on the signature's line when they fit, else one per line; a
+#   class's properties, two or more, go one per line.
 # - logical-operands-per-line: `&&` and `||` with three or more operands put one on each line.
-# - statement-spacing: a blank line before `return` and around a statement of several lines.
+# - statement-spacing: a blank line around a statement of several lines, none in a block of one-line statements.
+# - when-branch-braces: a `when` with a branch of several lines puts every branch in braces.
+# - if-else-braces: an `if … else` that does not fit on one line puts its branches in braces.
+# - enum-entries-line: an enum's plain entries go on one line when they fit.
 # - expression-on-assignment-line: keeps the expression on the same line as `=` when it fits.
 # - no-same-package-import: no import of a declaration of the file's own package.
 # - name-compound-expression: a condition of several calls, and an `if` or `when` passed as an argument, get a
