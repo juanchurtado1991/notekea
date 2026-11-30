@@ -101,6 +101,16 @@ Composables are stateless: they receive `state` and `onIntent` and never talk to
 
 ## 6. Granular, self-descriptive functions
 
+- **Readable and maintainable code comes first** (the developer, 2026-11-30): code is written for the next person
+  who reads it, not to work once. A change that makes the code harder to follow needs a reason a reviewer accepts;
+  a measured gain alone is not one.
+  - A flow reads top to bottom in one place: the order of its steps lives in one function or one list, never
+    spread over several files.
+  - Names say what a function returns or does (`upcomingEntryOf`, not `comingOf`); no abbreviations.
+  - A comment states the rule and one example; the history (runs, seeds, pull requests) goes to `docs/`.
+  - A heuristic or a special case is a named, tested unit with its reason, never one more `if` in shared code; one
+    that stops earning its place is deleted.
+  - A refactor that must not change behavior is checked by a test that pins the behavior before and after it.
 - A function does one thing, and its name says what that thing is. If a function needs a comment to explain
   what it does, rename it or split it.
 - **Files may not exceed 350 lines of code** (aim for 300), production code and tests alike: imports, KDoc and
