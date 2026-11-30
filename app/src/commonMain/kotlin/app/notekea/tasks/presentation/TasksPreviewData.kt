@@ -20,11 +20,7 @@ internal object TasksPreviewData {
             text = "Write the announcement",
             isDone = false,
             heading = "Launch plan",
-            date = CalendarDate(
-                year = 2026,
-                month = 10,
-                day = 30
-            )
+            date = CalendarDate(year = 2026, month = 10, day = 30)
         ),
         due = TaskWhen.OVERDUE
     )
@@ -32,12 +28,7 @@ internal object TasksPreviewData {
     val state = TasksState(
         list = TaskList(
             groups = listOf(
-                TaskGroup.OfNote(
-                    path = LAUNCH,
-                    rows = listOf(row),
-                    done = 1,
-                    total = 2
-                )
+                TaskGroup.OfNote(path = LAUNCH, rows = listOf(row), done = 1, total = 2)
             ),
             open = 1,
             total = 2,

@@ -17,34 +17,20 @@ class ListTasksUseCase {
         notes: Collection<NoteEntry>,
         today: CalendarDate
     ): TaskList {
-        val withTasks = notes.filter {
-            it
-                .metadata
-                .tasks
-                .isNotEmpty()
-        }
+        val withTasks = notes.filter { it.metadata.tasks.isNotEmpty() }
 
-        val inView = withTasks.filter {
-            isInView(
-                note = it,
-                view = view
-            )
-        }.sortedWith(compareBy(names) { it.file.path.nameWithoutExtension })
+        val inView = withTasks.filter { isInView(note = it, view = view) }.sortedWith(
+            comparator = compareBy(names) { it.file.path.nameWithoutExtension }
+        )
 
         val all = inView.flatMap { note ->
-            note
-                .metadata
-                .tasks
-                .map {
-                    TaskRow(
-                        path = note.file.path,
-                        task = it,
-                        due = whenOf(
-                            task = it,
-                            today = today
-                        )
-                    )
-                }
+            note.metadata.tasks.map {
+                TaskRow(
+                    path = note.file.path,
+                    task = it,
+                    due = whenOf(task = it, today = today)
+                )
+            }
         }
 
         val shown = all.filter {
@@ -52,19 +38,14 @@ class ListTasksUseCase {
         }
 
         val groups = if (view.grouping == TaskGrouping.NOTE) {
-            byNote(
-                rows = shown,
-                all = all
-            )
+            byNote(rows = shown, all = all)
         } else {
             byDate(rows = shown)
         }
 
         return TaskList(
             groups = groups,
-            open = all.count {
-                !it.task.isDone
-            },
+            open = all.count { !it.task.isDone },
             total = all.size,
             folders = withTasks
                 .flatMapTo(destination = HashSet()) { it.folders }
@@ -75,17 +56,12 @@ class ListTasksUseCase {
         )
     }
 
-    private fun isInView(
-        note: NoteEntry,
-        view: TaskView
-    ): Boolean = (view.folder == null || view.folder in note.folders) &&
-        (view.tag?.let(note::hasTag) ?: true)
+    private fun isInView(note: NoteEntry, view: TaskView): Boolean =
+        (view.folder == null || view.folder in note.folders) &&
+            (view.tag?.let(note::hasTag) ?: true)
 
     /** The [rows] shown under their notes, each with how many of [all] its tasks are done. */
-    private fun byNote(
-        rows: List<TaskRow>,
-        all: List<TaskRow>
-    ): List<TaskGroup> {
+    private fun byNote(rows: List<TaskRow>, all: List<TaskRow>): List<TaskGroup> {
         val ofNote = all.groupBy { it.path }
 
         return rows.groupBy { it.path }.map { (path, found) ->
@@ -113,10 +89,7 @@ class ListTasksUseCase {
         }
     }
 
-    private fun whenOf(
-        task: NoteTask,
-        today: CalendarDate
-    ): TaskWhen {
+    private fun whenOf(task: NoteTask, today: CalendarDate): TaskWhen {
         val date = task.date
 
         return when {

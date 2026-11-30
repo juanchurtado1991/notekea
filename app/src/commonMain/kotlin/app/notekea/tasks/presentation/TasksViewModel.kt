@@ -47,24 +47,41 @@ class TasksViewModel(
                 refresh()
             }
 
-            is TasksIntent.OnGroupingChange -> change { it.copy(grouping = intent.grouping) }
+            is TasksIntent.OnGroupingChange -> {
+                change { it.copy(grouping = intent.grouping) }
+            }
 
-            is TasksIntent.OnFolderChange -> change { it.copy(folder = intent.folder) }
+            is TasksIntent.OnFolderChange -> {
+                change { it.copy(folder = intent.folder) }
+            }
 
-            is TasksIntent.OnTagChange -> change { it.copy(tag = intent.tag) }
+            is TasksIntent.OnTagChange -> {
+                change { it.copy(tag = intent.tag) }
+            }
 
-            TasksIntent.OnShowDoneToggle -> change { it.copy(showsDone = !it.showsDone) }
+            TasksIntent.OnShowDoneToggle -> {
+                change { it.copy(showsDone = !it.showsDone) }
+            }
 
-            is TasksIntent.OnTaskToggle -> toggle(row = intent.row)
+            is TasksIntent.OnTaskToggle -> {
+                toggle(row = intent.row)
+            }
 
-            is TasksIntent.OnTaskOpen -> emit(effect = openEffectOf(row = intent.row))
+            is TasksIntent.OnTaskOpen -> {
+                emit(effect = openEffectOf(row = intent.row))
+            }
 
-            TasksIntent.OnNoticeDismiss -> reduce { it.copy(isWriteFailed = false) }
+            TasksIntent.OnNoticeDismiss -> {
+                reduce { it.copy(isWriteFailed = false) }
+            }
         }
     }
 
     private fun openEffectOf(row: TaskRow): TasksEffect {
-        val textStart = minOf(row.task.stateIndex + BOX_END, row.task.endIndex)
+        val textStart = minOf(
+            a = row.task.stateIndex + BOX_END,
+            b = row.task.endIndex
+        )
 
         return TasksEffect.OpenNote(
             path = row.path,
@@ -74,14 +91,12 @@ class TasksViewModel(
 
     private fun change(update: (TaskView) -> TaskView) {
         reduce { it.copy(view = update(it.view)) }
-
         refresh()
     }
 
     private fun refresh() {
         if (!isShown) {
             midnightJob?.cancel()
-
             return
         }
 
@@ -92,20 +107,11 @@ class TasksViewModel(
         val today = moment.date
         refreshJob?.cancel()
 
-        followMidnight(
-            now = now,
-            moment = moment
-        )
+        followMidnight(now = now, moment = moment)
 
         refreshJob = launchLogged(message = UNEXPECTED_ERROR) {
             val list = withContext(context = dispatchers.default) { listTasks(view, shown, today) }
-
-            reduce {
-                it.copy(
-                    list = list,
-                    isLoading = false
-                )
-            }
+            reduce { it.copy(list = list, isLoading = false) }
         }
     }
 
@@ -114,10 +120,7 @@ class TasksViewModel(
      * go stale while the tab stays open overnight (bug hunt K7). A clock that has not moved since (a fixed one) lists
      * none.
      */
-    private fun followMidnight(
-        now: Instant,
-        moment: LocalMoment
-    ) {
+    private fun followMidnight(now: Instant, moment: LocalMoment) {
         midnightJob?.cancel()
 
         val secondOfDay = moment.hour * SECONDS_IN_HOUR +
@@ -126,7 +129,6 @@ class TasksViewModel(
 
         midnightJob = launchLogged(message = UNEXPECTED_ERROR) {
             delay(timeMillis = (SECONDS_IN_DAY - secondOfDay) * MILLIS_IN_SECOND)
-
             if (clock.now() > now) refresh()
         }
     }
@@ -134,29 +136,18 @@ class TasksViewModel(
     private fun toggle(row: TaskRow) {
         launchGuarded(onError = ::showFailure) {
             // In turn: a second click on the same note must read what the first one wrote.
-            val rewrite = writes.withLock {
-                setTaskDone(
-                    vaultPath = vaultPath,
-                    row = row
-                )
-            }
+            val rewrite = writes.withLock { setTaskDone(vaultPath = vaultPath, row = row) }
 
             if (rewrite == null) {
                 reduce { it.copy(isWriteFailed = true) }
             } else {
                 emit(
-                    effect = TasksEffect.NoteRewritten(
-                        path = row.path,
-                        original = rewrite.original
-                    )
+                    effect = TasksEffect.NoteRewritten(path = row.path, original = rewrite.original)
                 )
 
                 notes = notes.map {
                     if (it.file.path == row.path) {
-                        toggled(
-                            entry = it,
-                            row = row
-                        )
+                        toggled(entry = it, row = row)
                     } else {
                         it
                     }
@@ -167,27 +158,20 @@ class TasksViewModel(
         }
     }
 
-    private fun toggled(
-        entry: NoteEntry,
-        row: TaskRow
-    ): NoteEntry {
-        val tasks = entry
-            .metadata
-            .tasks
-            .map { task ->
-                if (task.stateIndex == row.task.stateIndex) {
-                    task.copy(isDone = !row.task.isDone)
-                } else {
-                    task
-                }
+    private fun toggled(entry: NoteEntry, row: TaskRow): NoteEntry {
+        val tasks = entry.metadata.tasks.map { task ->
+            if (task.stateIndex == row.task.stateIndex) {
+                task.copy(isDone = !row.task.isDone)
+            } else {
+                task
             }
+        }
 
         return entry.copy(metadata = entry.metadata.copy(tasks = tasks))
     }
 
     private fun showFailure(throwable: Throwable) {
         logger.e(throwable = throwable) { UNEXPECTED_ERROR }
-
         reduce { it.copy(isWriteFailed = true) }
     }
 
