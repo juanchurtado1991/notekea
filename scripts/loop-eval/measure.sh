@@ -68,7 +68,7 @@ cd "$worktree" || exit 1
 for f in $files; do rm -f app/build/reports/$f; done
 start=$(date +%s)
 ./gradlew :app:chatModelTest --rerun --console=plain --tests "$filter" \
-  "-PchatModels=$models" "-PchatSize=$size" "${extra[@]}" "${replies[@]}" > "$out/gradle-$what-$size.log" 2>&1
+  "-PchatModels=$models" "-PchatSize=$size" ${extra[@]+"${extra[@]}"} ${replies[@]+"${replies[@]}"} > "$out/gradle-$what-$size.log" 2>&1
 echo "$what $size exit=$? minutes=$(( ($(date +%s) - start) / 60 ))" | tee -a "$out/status.txt"
 [ -n "$kept" ] && tail -n 1 "$kept/rounds.txt" | tee -a "$out/status.txt"
 for f in $files; do cp app/build/reports/$f "$out/" 2>/dev/null; done
