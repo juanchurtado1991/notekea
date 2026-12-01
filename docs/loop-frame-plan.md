@@ -149,3 +149,20 @@ only then the pool is measured. A change that moves tasks on purpose records the
   keys). A third machine, the homelab mini PC (`ssh homelab`, 16 cores, no GPU), builds and tests: JDK 21 in `~/jdk`,
   the Android SDK's platform 36 in `~/android-sdk`, the repository in `~/notekea`; the session's
   `homelab-check.sh` copies the worktree there (git excluded) and runs `check koverVerify`, so the GPUs never wait.
+- The web fixes (2026-12-01, `fix/web-turn`), from the first full web run (the 12B 45.75 % on seed 1): research
+  stopped 30 times on a question about a source's linked pages, now asked only of the one page a request pastes to
+  clip; 33 questions of the notes never reached the web, as ask and write turns had no web tools: they get search and
+  fetch (write also clip) when the web is asked for; whether a request needs the web is asked apart from its work
+  (beside it, the E2B took a yes for the web's work: −12 on seed 10). The 12B's pool on seeds 11-14 is unchanged
+  (391, 394, 396, 387, as with the review's fixes).
+- Measuring faster: replies kept for every unsealed run (`NOTEKEA_REPLIES`, web runs too); each turn's steps ranked
+  in a table of their own (`SqliteStepMemory`: BM25 weighed a word by the four turns running side by side, so the
+  same commit scored 358-363); six web tasks in flight for four slots, as a task waiting on a page left the GPU
+  idle; a text longer than the reranker's context scored by its start (`RerankText`), not left unread.
+- Frame step 3 done: the one note meant reads as six named stages (`TaskFramer.oneOf`); words compared through
+  `FrameWords` only. Step 4, pruning: each rule taken out in turn changes the 12B's recorded frames (1 to 562), but
+  the memory's (`FrameMemory`), which changes none, as no recorded frame has memory lines: a gap of the net, not a
+  rule to delete. Nothing deleted.
+- Section 6 begun: the loop's files in one folder per stage (`loop/route`, `frame`, `steps`, `checks`, `end`,
+  `web`), the turn's own files (`RunTurnUseCase`, `TurnSetup`, `TurnState`, `ChatLoop`) at the top; no code changed
+  (2,135 tests), checked by a seed rerun with replies kept that must ask nothing new.
