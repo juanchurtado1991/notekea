@@ -18,6 +18,12 @@ class TurnRouter(
     private val modelJson: ModelJson
 ) {
     suspend fun route(task: String, skills: List<Skill>): TurnRoute {
+        val route = workOf(task = task, skills = skills)
+        if (route.kind !in WEB_WORKS) return route
+        return route.copy(isWeb = needsWeb(task = task))
+    }
+
+    private suspend fun workOf(task: String, skills: List<Skill>): TurnRoute {
         // Room for the longest skill name as well: one longer than the reply's room was cut, and the reply unread.
         val longest = skills
             .map { modelJson.quoted(text = it.name) }
@@ -46,16 +52,45 @@ class TurnRouter(
             it.written == fields[WORK]
         } ?: WorkKind.ASK
 
-        val isWeb = kind == WorkKind.WEB || fields[WEB] == YES
-
         return TurnRoute(
             kind = kind,
             skill = skills.firstOrNull {
                 it.name == fields[SKILL]
-            },
-            isWeb = isWeb
+            }
         )
     }
+
+    // Asked apart from the work: beside it, the small model took a yes for a vote for the web's work, and 33 of
+    // its blind pool's questions of the notes went to the web (the E2B, 2026-12-01).
+    private suspend fun needsWeb(task: String): Boolean {
+        val json = try {
+            ReplyText.of(
+                llmEngine = llmEngine,
+                messages = webMessagesOf(task = task),
+                options = GenerationOptions(
+                    maxTokens = WEB_TOKENS,
+                    temperature = 0f,
+                    jsonSchema = WEB_SCHEMA
+                )
+            )
+        } catch (_: LlmException) {
+            return false
+        }
+
+        return modelJson.fields(json = json)?.get(WEB) == YES
+    }
+
+    private fun webMessagesOf(task: String): List<ChatMessage> = listOf(
+        ChatMessage(
+            role = ChatRole.SYSTEM,
+            text = "You say whether a request to a notes app needs the web. Reply with JSON. web: $YES when it " +
+                "asks for anything from the web (to research, look something up online, where to buy, or a page " +
+                "whose address it writes) or needs a fact of the world that a person's own notes would not hold " +
+                "(a result, a record, a launch, a law, a measure of nature); $NO when the person's notes answer " +
+                "it: what they did, own, owe, plan or wrote down."
+        ),
+        ChatMessage(role = ChatRole.USER, text = "Request: $task")
+    )
 
     private fun messagesOf(task: String, skills: List<Skill>): List<ChatMessage> {
         val kinds =
@@ -73,11 +108,7 @@ class TurnRouter(
                     "them. A request that names anything in the notes is never talk. A request with a note to write (in a " +
                     "note X, make a note) is write, even when it compares or summarizes. Adding a task, a tag, " +
                     "a property or a link to a note is organize, never write.\n\n" +
-                    "work, one of:\n$kinds\n\nskill, a way of doing it, or $NO_SKILL when no one fits:\n$ways" +
-                    "\n\nweb, $YES when the request asks for anything from the web (to research or look something " +
-                    "up online, or a page whose address it writes) or needs a fact of the world that a person's " +
-                    "own notes would not hold (a result, a record, a launch, a law, a measure of nature), " +
-                    "whatever its work; else $NO. What the person did, owns, owes or plans is in their notes: $NO."
+                    "work, one of:\n$kinds\n\nskill, a way of doing it, or $NO_SKILL when no one fits:\n$ways"
             ),
             ChatMessage(role = ChatRole.USER, text = "Request: $task")
         )
@@ -92,8 +123,7 @@ class TurnRouter(
             .joinToString(separator = ",") { modelJson.quoted(text = it) }
 
         return "{\"type\":\"object\",\"properties\":{\"$WORK\":{\"enum\":[$kinds]}," +
-            "\"$SKILL\":{\"enum\":[$names]},\"$WEB\":{\"enum\":[\"$YES\",\"$NO\"]}}," +
-            "\"required\":[\"$WORK\",\"$SKILL\",\"$WEB\"]}"
+            "\"$SKILL\":{\"enum\":[$names]}},\"required\":[\"$WORK\",\"$SKILL\"]}"
     }
 
     private companion object {
@@ -104,6 +134,14 @@ class TurnRouter(
         const val YES = "yes"
         const val NO = "no"
         const val ROUTE_TOKENS = 40
+        const val WEB_TOKENS = 12
+
+        // The works that can use the web: only they are asked whether the request needs it.
+        val WEB_WORKS = setOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.WEB)
+
+        val WEB_SCHEMA =
+            "{\"type\":\"object\",\"properties\":{\"$WEB\":{\"enum\":[\"$YES\",\"$NO\"]}}," +
+                "\"required\":[\"$WEB\"]}"
 
         val NONE = TurnRoute(kind = WorkKind.ASK, skill = null)
     }

@@ -35,7 +35,7 @@ class TurnStartTest {
                 )
             )
 
-            val options = engine.options.single()
+            val options = engine.options.first()
 
             assertEquals(
                 expected = listOf(true, true, name),
@@ -61,24 +61,36 @@ class TurnStartTest {
         )
     }
 
+    // Asked beside the work, the E2B took a yes for the web's work: the web is a question of its own (2026-12-01).
     @Test
-    fun `the router says whether a request asks for the web, as the web's own work always does`() =
+    fun `whether a request needs the web is asked apart from its work, and only of a work that can use it`() =
         runTest {
             val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
 
-            val routes =
-                listOf("write" to "yes", "write" to "no", "web" to "no").map { (work, web) ->
-                    engine.reply = { """{"work":"$work","skill":"none","web":"$web"}""" }
-
-                    router.route(
-                        task = "research compost and write a note",
-                        skills = emptyList()
-                    ).isWeb
+            val routes = listOf(
+                "write" to "yes",
+                "ask" to "yes",
+                "web" to "no",
+                "organize" to "yes"
+            ).map { (work, web) ->
+                engine.reply = { messages ->
+                    val isWorkAsked = "work, one of" in messages.first().text
+                    val routed = """{"work":"$work","skill":"none"}"""
+                    if (isWorkAsked) routed else """{"web":"$web"}"""
                 }
 
+                router.route(task = "research compost", skills = emptyList()).isWeb
+            }
+
+            // The work's schema has no web field: "web" is one of its works only.
+            val isAskedTogether = engine.options.any {
+                val schema = it.jsonSchema.orEmpty()
+                "\"work\"" in schema && "\"web\":{" in schema
+            }
+
             assertEquals(
-                expected = listOf(true, false, true, true),
-                actual = routes + ("\"web\"" in engine.options.first().jsonSchema.orEmpty())
+                expected = listOf(listOf(true, true, false, false), false, 7),
+                actual = listOf(routes, isAskedTogether, engine.options.size)
             )
         }
 
