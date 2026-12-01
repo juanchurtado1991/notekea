@@ -10,7 +10,10 @@ enum class ReplyLanguage {
     companion object {
         private const val SPANISH_NAME = "Spanish"
 
-        fun of(text: String): ReplyLanguage =
-            if (SpokenLanguage.of(text = text) == SPANISH_NAME) SPANISH else ENGLISH
+        fun of(text: String): ReplyLanguage = named(language = SpokenLanguage.of(text = text))
+
+        /** The app's lines for a reply in [language], a language [SpokenLanguage] named, or null. */
+        fun named(language: String?): ReplyLanguage =
+            if (language == SPANISH_NAME) SPANISH else ENGLISH
     }
 }

@@ -58,7 +58,10 @@ data class ChatEntry(
     val proposal: TurnItem.Proposal? = null,
     // The note a question of the open note or its folder was asked around, which stays its own when another note
     // opens; null for the whole vault, and for a turn of an earlier session.
-    val place: RelativePath? = null
+    val place: RelativePath? = null,
+    // The language the chat replies to it in: the question's, or the chat's before it when the question is too short
+    // to tell ("ok"), as the reply the model writes.
+    val language: ReplyLanguage = ReplyLanguage.of(text = question)
 ) {
     /**
      * Whether the conversation keeps it, from the moment it is asked: a turn the app was closed on is shown again
@@ -68,9 +71,6 @@ data class ChatEntry(
     val isKept: Boolean get() = sectionAsked == null
 
     fun toTurn(): ChatTurn = EntryTurns.turnOf(entry = this)
-
-    /** The language the chat replies to it in: the question's. */
-    val language: ReplyLanguage by lazy { ReplyLanguage.of(text = question) }
 
     val isAnswering: Boolean get() = outcome == null
 

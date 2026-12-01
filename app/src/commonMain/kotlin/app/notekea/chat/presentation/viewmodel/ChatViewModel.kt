@@ -395,7 +395,8 @@ class ChatViewModel(
             scopeName = scopeName,
             outcome = null,
             error = null,
-            place = place
+            place = place,
+            language = keeping.languageOf(message = message, id = id)
         )
 
         reduce { it.copy(entries = it.entries + entry) }
