@@ -7,6 +7,7 @@ import app.notekea.chat.domain.prompt.FoundAnswerPrompt
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
+import kotlinx.coroutines.flow.toList
 
 /**
  * The answer agent mode ends a question with, written from what its moves found and nothing else (the developer's
@@ -36,6 +37,12 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
         if (isEmptyHanded) return ""
 
+        // Whether anything found answers it is asked as a yes or no, never read from how the answer is worded: a
+        // "Lo siento, no encuentro…" of the model's own was taken for an answer, and the web never offered (the web
+        // exams' first run, 2026-12-01).
+        val found = saidOf(memory = memory) + looked
+        if (!isAnswered(task = task, found = found)) return ""
+
         // Shown as it is written, as an answer from the notes always was.
         val written = StringBuilder()
 
@@ -44,7 +51,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
                 .generate(
                     messages = FoundAnswerPrompt.answer(
                         task = task,
-                        found = saidOf(memory = memory) + looked,
+                        found = found,
                         conclusion = summary
                     ),
                     options = GenerationOptions(maxTokens = ANSWER_TOKENS, temperature = 0f)
@@ -68,6 +75,25 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
                 known = (looked + task).joinToString(separator = "\n")
             )
             .ifEmpty { summary }
+    }
+
+    // A failed or unreadable reply leaves it to the answer, as before the question was asked.
+    private suspend fun isAnswered(task: String, found: List<String>): Boolean = try {
+        val reply = llmEngine
+            .generate(
+                messages = FoundAnswerPrompt.answers(task = task, found = found),
+                options = GenerationOptions(
+                    maxTokens = ANSWERS_TOKENS,
+                    temperature = 0f,
+                    jsonSchema = FoundAnswerPrompt.ANSWERS_SCHEMA
+                )
+            )
+            .toList()
+            .joinToString(separator = "")
+
+        !NOT_ANSWERED.containsMatchIn(input = reply)
+    } catch (_: LlmException) {
+        true
     }
 
     private fun saidOf(memory: List<String>): List<String> = if (memory.isEmpty()) {
@@ -97,5 +123,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
         private const val NOTHING = "nothing found"
         private const val ANSWER_TOKENS = 700
+        private const val ANSWERS_TOKENS = 16
+        private val NOT_ANSWERED = Regex(pattern = "\"answers\"\\s*:\\s*false")
     }
 }

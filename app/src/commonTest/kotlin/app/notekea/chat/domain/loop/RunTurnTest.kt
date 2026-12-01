@@ -7,6 +7,7 @@ import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.CheckPlanUseCase
 import app.notekea.chat.domain.plan.ComposeNotesUseCase
+import app.notekea.chat.domain.prompt.FoundAnswerPrompt
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tool.app.CalculateTool
 import app.notekea.chat.domain.tool.change.ChangeTools
@@ -166,7 +167,11 @@ class RunTurnTest {
             script(read, read, read, """{"tool":"answer","text":"950 euros a month."}""")
             val steps = run()
 
-            val last = engine.options.filter { it.jsonSchema != null }.last().jsonSchema.orEmpty()
+            // The loop's last call: the question of whether what was found answers comes after it.
+            val last = engine
+                .options
+                .mapNotNull { it.jsonSchema }
+                .last { it != FoundAnswerPrompt.ANSWERS_SCHEMA }
 
             assertEquals(
                 expected = listOf(true, true, false, true),
