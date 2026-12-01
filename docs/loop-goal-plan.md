@@ -517,9 +517,9 @@ shows it wins more than it loses: a check like this can also make the turn longe
 
 ### Step 6. The router's word list
 
-`RouteWords` is still a word list, and the developer's rule is that it goes. Move the kind of work into the count
-question's reply, measure on level 2 and on the tuned sets, and remove `RouteWords`. This is for the rule, not for
-the score: do it after step 4, or earlier if `buckets.py` shows cause 7 growing.
+Done in the code review of 2026-12-01 (`docs/code-review-2026-12-01.md`, finding 11): `RouteWords` is removed and
+the router's choice stands; the router also says whether a request asks for the web. Measured with the review's
+other loop changes on the pool.
 
 ### Step 7. The final number
 

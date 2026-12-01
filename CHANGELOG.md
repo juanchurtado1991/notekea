@@ -169,6 +169,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chat's code review of 2026-12-01 (`docs/code-review-2026-12-01.md`), each fix with a test that failed before
+  it. Changes to notes: marking one new note "no" on a card no longer drops the new notes marked "yes"; Do it ticks
+  or rewrites only the line the card showed, never another that holds its words, and tells a done task from an open
+  one with the same words; a part titled as its folder no longer stops the notes being written; text in brackets
+  the notes write ("Launch date (TBD)") is no placeholder; two notes of one name are never remembered as one. The
+  chat: Stop and Clear end a clip of an older answer too; a clip that reaches no page says so with Retry; Retry and
+  the requests that follow an answer keep the note it was asked of; a choice keeps your words and language; any
+  failure after an answer no longer hides the chat as if the model had failed; an "ok" in a Spanish chat gets its
+  buttons in Spanish. Its tools: "cat" no longer finds "location", "1,234.56" is read, "el viernes por la mañana"
+  is Friday, and a count of tasks says how many are open and done. The list follows the answer again after you
+  scroll, and Forget shows by keyboard, touch and screen reader.
 - A synced file that grows past 100 MB leaves the repository and stays in the vault, and a dialog names it: only
   new files were measured, so one already synced that grew was committed and every later push was refused. Files
   too large to sync says they are over the limit no Git host takes, stay on this computer and are no longer synced,

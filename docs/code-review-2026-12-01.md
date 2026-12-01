@@ -120,3 +120,38 @@ PR's own review, the same day, is fixed in `28a594d3`.
 48. Lower: `ChatMessages.kt:120-127` rises again after scrolling back; leaves take `onIntent` (`ChatActionView.kt:75`,
     `ChatNotFound.kt:43`, `ChatMessages.kt:117, 172, 214`), compose-ui rule 1; unused imports in `ChatMessages.kt`,
     `ChatActionCard.kt`, `ChatActionView.kt`, `ChatFoundSources.kt` (AGENTS.md, no dead code).
+
+## Where each stands
+
+All fixed the same day, each with a test that failed before it, except where said. Marked *loop*: it changes what
+the model is shown or what the loop decides, measured on the pool with the others (`docs/loop-frame-plan.md`).
+
+| # | Commit | Note |
+|---|---|---|
+| 1 | `bcda351d` | *loop* |
+| 2, 3 | `2a23d2bf` | *loop*: the card now shows the note's own open task, so Do it needs no fallback |
+| 4, 12, 14 (failures) | `b937c92e` | *loop*: the `CLAIMED` verb list is gone |
+| 5 | `8d71e580` | |
+| 6 | `a9452e63`, `f3c0534c` | *loop*: no word lists; the stop words of `PropertyPassages` (`COMMON`) stay |
+| 7 | `9ecf1f77` | |
+| 8, 9, 10, 11 | `9b878bd5` | *loop*: the router says whether a request asks for the web; `RouteWords` and `WebAsked.RESEARCH` are gone |
+| 13 | `9ac28c40` | a timing test, 2,000 notes |
+| 14 (tools) | `2c464ea2` | |
+| 14 (figures) | `aa23c0e5` | refactor |
+| 15–22 | `d9121078` … `5b2fac44` | *loop*; one frame snapshot line changed: the two Toms are open, as their exam expects |
+| 23 | `97d3fea0` | |
+| 24 | `eba4a84a` | *loop*; partly: a task the request adds word for word is added; the other change words stay for other calls |
+| 25, 26, 28 | `2bc865a3`, `4f34e573` | *loop* |
+| 27 | `275facaa` | *loop* |
+| 29, 30 | `69bc3175`, `265fa350` | *loop*; "¿me lo dices en inglés?" is still answered in Spanish |
+| 31 | `02203eea`, `d2a31a0c`, `088e5f86` | |
+| 32 | `967003a1` | |
+| 33 | `a9452e63` | *loop* |
+| 34 | `793e5a42` | *loop*: now also on the loop's written answer |
+| 35 | `cfb43e6f` | |
+| 36, 40 | `0cba244e`, `b1133367` | |
+| 37, 38, 39, 41 | `c7bbac99` | *loop* (37–39) |
+| 42 | `5517d43d` | |
+| 43, 44, 46, 47 | `6f1197e4`, `84d79f96`, `0c028924`, `f55b9aa7` | |
+| 45 | `e7de6a54` | no test: the header and field take only their own state |
+| 48 | `8bf47c8e` | "leaves take `onIntent`" was wrong: `AGENTS.md` decides leaves take it |

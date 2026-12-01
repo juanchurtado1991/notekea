@@ -93,8 +93,8 @@ These checks are gone, with the tests that described their word lists: `Ambiguou
 The checks that are about the loop's own calls, not the task's words, stay: `UnreadChoice`, `SameNoteQuestion`, the
 one-option question and `SharedNames`' message.
 
-`RouteWords`, which corrects the router's kind of work by words, is still a word list. It is a separate step and is
-open.
+`RouteWords`, which corrected the router's kind of work by words, is gone (the code review of 2026-12-01): the
+router's choice stands, and the router itself says whether a request asks for the web (`TurnRoute.isWeb`).
 
 ## Cost
 
