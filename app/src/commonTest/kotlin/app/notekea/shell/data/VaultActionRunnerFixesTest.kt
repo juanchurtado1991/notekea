@@ -187,6 +187,20 @@ class VaultActionRunnerFixesTest {
         )
     }
 
+    // The code review of 2026-12-01: the task on the card ticked by hand meanwhile, Do it ticked a shorter one.
+    @Test
+    fun `a task the card names, no longer open, ticks no other its words hold`() = runTest {
+        val before = "# Home\n\n- [x] Pay rent and utilities\n- [ ] Pay rent\n"
+        store.texts[HOME] = before
+
+        val ticked = fixture.run(notes, done(text = "Pay rent and utilities"))
+
+        assertEquals(
+            expected = listOf<Any?>(true, before),
+            actual = listOf(ticked is Outcome.Failure, store.texts[HOME])
+        )
+    }
+
     private fun task(
         text: String,
         due: String? = null

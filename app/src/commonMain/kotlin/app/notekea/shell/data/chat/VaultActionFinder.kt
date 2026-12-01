@@ -257,7 +257,7 @@ class VaultActionFinder(
     }
 
     /**
-     * Checks the open task of [tasks], the note's as it is now, that the step's words mean ([TaskMatch]), and returns
+     * Checks the open task of [tasks], the note's as it is now, that the card's words mean ([TaskMatch]), and returns
      * what was written. Several that read alike are no choice of the app's: the first of them was ticked (A7).
      */
     suspend fun completeTask(
@@ -270,7 +270,8 @@ class VaultActionFinder(
 
         val match = TaskMatch.of(
             tasks = tasks,
-            wanted = step.text.orEmpty()
+            wanted = step.text.orEmpty(),
+            isShown = true
         )
 
         if (path == null || match !is TaskMatch.One) return unknown

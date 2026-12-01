@@ -11,7 +11,6 @@ import app.notekea.chat.domain.plan.TaskMatch
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.tasks.NoteTask
 
 /**
  * What a change tool checks of a call beyond the plan's own check (the bug hunt of 2026-11-17): a value as written,
@@ -129,23 +128,7 @@ internal object ChangeChecks {
     ): String? {
         val note = step.notes.firstOrNull() ?: return null
 
-        val indexed = context.notes.firstOrNull { it.file.path == note }?.metadata?.tasks.orEmpty()
-
-        // A task this proposal adds first may be ticked after it.
-        val added = before
-            .filter {
-                it.kind == ActionKind.ADD_TASK && note in it.notes
-            }
-            .map {
-                NoteTask(
-                    stateIndex = -1,
-                    endIndex = -1,
-                    text = it.text.orEmpty(),
-                    isDone = false
-                )
-            }
-
-        val tasks = indexed + added
+        val tasks = TaskMatch.tasksOf(note = note, notes = context.notes, before = before)
         val wanted = step.text.orEmpty()
 
         val open = tasks
