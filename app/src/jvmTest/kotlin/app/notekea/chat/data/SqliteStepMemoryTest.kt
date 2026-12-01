@@ -74,4 +74,31 @@ class SqliteStepMemoryTest {
                 actual = listOf(asked, forgotten, other.sortedBy { it.chunk })
             )
         }
+
+    // The evaluation runs four turns at once: one turn's parts weighed the words of another's (2026-12-01).
+    @Test
+    fun `a turn's parts rank the same whatever another turn running beside it keeps`() = runTest {
+        val own = listOf("beta stone", "gamma stone")
+        keptIn(space = "a", chunks = own)
+        val alone = rankedOfA()
+
+        val other = List(size = 20) { "beta $it" }
+        keptIn(space = "b", chunks = other)
+        val beside = rankedOfA()
+
+        assertEquals(
+            expected = listOf(StepChunk(0, 0), StepChunk(0, 1)),
+            actual = beside.takeIf { it == alone }
+        )
+    }
+
+    private suspend fun keptIn(space: String, chunks: List<String>) =
+        memory.keep(space = space, entry = 0, chunks = chunks)
+
+    private suspend fun rankedOfA() = memory.ranked(
+        space = "a",
+        need = "beta gamma",
+        entries = setOf(0),
+        most = 5
+    )
 }

@@ -10,24 +10,23 @@ import kotlinx.coroutines.sync.withLock
 
 /**
  * The turn's steps kept in SQLite (`docs/agent-step-memory.md`): a full-text table in memory, never in a file, as it
- * only holds what a turn found while it runs; ranked by BM25 against what the task needs.
+ * only holds what a turn found while it runs; ranked by BM25 against what the task needs, in a table of its own.
  */
 class SqliteStepMemory : StepMemory {
     private val lock = Mutex()
 
-    private val driver: SqlDriver by lazy {
-        JdbcSqliteDriver(url = JdbcSqliteDriver.IN_MEMORY).also {
-            it.execute(identifier = null, sql = CREATE, parameters = 0)
-        }
-    }
+    // A table a turn: BM25 weighs a word by its whole table, so turns side by side (the evaluation's four at once)
+    // ranked each other's parts differently from one run to the next (2026-12-01).
+    private val tables = mutableMapOf<String, SqlDriver>()
 
     override suspend fun keep(space: String, entry: Int, chunks: List<String>) = lock.withLock {
+        val driver = tables.getOrPut(key = space) { newTable() }
+
         chunks.forEachIndexed { index, text ->
-            driver.execute(identifier = null, sql = INSERT, parameters = 4) {
-                bindString(0, space)
-                bindLong(1, entry.toLong())
-                bindLong(2, index.toLong())
-                bindString(3, text)
+            driver.execute(identifier = null, sql = INSERT, parameters = 3) {
+                bindLong(0, entry.toLong())
+                bindLong(1, index.toLong())
+                bindString(2, text)
             }
         }
     }
@@ -39,6 +38,7 @@ class SqliteStepMemory : StepMemory {
         most: Int
     ): List<StepChunk> = lock.withLock {
         val match = matchOf(need = need) ?: return@withLock emptyList()
+        val driver = tables[space] ?: return@withLock emptyList()
 
         val found = driver
             .executeQuery(
@@ -56,11 +56,8 @@ class SqliteStepMemory : StepMemory {
 
                     QueryResult.Value(value = rows)
                 },
-                parameters = 2
-            ) {
-                bindString(0, match)
-                bindString(1, space)
-            }
+                parameters = 1
+            ) { bindString(0, match) }
             .value
 
         found
@@ -71,8 +68,12 @@ class SqliteStepMemory : StepMemory {
     }
 
     override suspend fun forget(space: String) = lock.withLock {
-        driver.execute(identifier = null, sql = DELETE, parameters = 1) { bindString(0, space) }
+        tables.remove(key = space)?.close()
         Unit
+    }
+
+    private fun newTable(): SqlDriver = JdbcSqliteDriver(url = JdbcSqliteDriver.IN_MEMORY).also {
+        it.execute(identifier = null, sql = CREATE, parameters = 0)
     }
 
     // The need's words, any of them, a long one by its start: "memorizar" also matches "memorizing" and "memorize".
@@ -102,14 +103,13 @@ class SqliteStepMemory : StepMemory {
         )
 
         const val CREATE =
-            "CREATE VIRTUAL TABLE step_chunk USING fts5(space UNINDEXED, entry UNINDEXED, chunk UNINDEXED, text, " +
+            "CREATE VIRTUAL TABLE step_chunk USING fts5(entry UNINDEXED, chunk UNINDEXED, text, " +
                 "tokenize = 'unicode61 remove_diacritics 2')"
 
-        const val INSERT = "INSERT INTO step_chunk (space, entry, chunk, text) VALUES (?, ?, ?, ?)"
+        const val INSERT = "INSERT INTO step_chunk (entry, chunk, text) VALUES (?, ?, ?)"
 
+        // Parts that rank alike come in the order they were kept.
         const val RANKED =
-            "SELECT entry, chunk FROM step_chunk WHERE step_chunk MATCH ? AND space = ? ORDER BY bm25(step_chunk)"
-
-        const val DELETE = "DELETE FROM step_chunk WHERE space = ?"
+            "SELECT entry, chunk FROM step_chunk WHERE step_chunk MATCH ? ORDER BY bm25(step_chunk), entry, chunk"
     }
 }
