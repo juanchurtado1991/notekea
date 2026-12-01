@@ -143,8 +143,11 @@ class ChatViewModel(
 
     private var notes: Collection<NoteEntry> = emptyList()
     private var activeNote: RelativePath? = null
-    private var answer: Job? = null
     private var nextId = 0L
+
+    // The work of the turns, answers and clips alike, which Stop and Clear end: a clip of an older turn runs beside
+    // a new question (the code review of 2026-12-01).
+    private val turns = mutableListOf<Job>()
 
     init {
         launchLogged(message = UNEXPECTED_ERROR_MESSAGE) {
@@ -288,7 +291,7 @@ class ChatViewModel(
             is ChatIntent.OnSiteSearch,
             is ChatIntent.OnSitePageToggle,
             is ChatIntent.OnSiteClip -> {
-                siteSearch.on(intent = intent)?.let { answer = it }
+                siteSearch.on(intent = intent)?.let { track(turn = it) }
             }
 
             is ChatIntent.OnOfferedClick -> {
@@ -310,7 +313,7 @@ class ChatViewModel(
     private fun entryOf(id: Long): ChatEntry? = state.value.entries.firstOrNull { it.id == id }
 
     override fun onCleared() {
-        answer?.cancel()
+        endTurns()
         super.onCleared()
     }
 
@@ -329,10 +332,16 @@ class ChatViewModel(
         reduce { it.copy(question = "") }
     }
 
+    // A clip that reached no page clips its pages again; any other failed turn is asked again in its place.
     private fun retry(id: Long) {
-        val failed = state.value.entries.firstOrNull { it.id == id } ?: return
+        val failed = entryOf(id = id) ?: return
 
         if (state.value.isAnswering) return
+
+        if (failed.error == ChatError.Clip) {
+            siteSearch.clip(id = id)?.let { track(turn = it) }
+            return
+        }
 
         reduce { current ->
             current.copy(
@@ -361,12 +370,24 @@ class ChatViewModel(
         reduce { it.copy(entries = it.entries + entry) }
         keeping.keep()
 
-        answer = launchGuarded(onError = { failed(id = id, throwable = it) }) {
+        val turn = launchGuarded(onError = { failed(id = id, throwable = it) }) {
             keeping.compactIfIdle()
             answering.answer(id = id, question = question, scope = scope)
             siteSearch.offer(id = id)
             keeping.save()
         }
+
+        track(turn = turn)
+    }
+
+    private fun track(turn: Job) {
+        turns.removeAll { it.isCompleted }
+        turns += turn
+    }
+
+    private fun endTurns() {
+        turns.forEach { it.cancel() }
+        turns.clear()
     }
 
     // The turn is written to the history once, when its work ends.
@@ -375,16 +396,21 @@ class ChatViewModel(
         if (step is AnswerStep.Failed) noteModelOf(error = step.error)
     }
 
-    /** Stops the answer being written; its text so far stays, with the citations it already holds. */
+    /** Stops the answers being written; their text so far stays, with the citations they already hold. */
     private fun stop() {
-        val entry = state.value.entries.lastOrNull()?.takeIf { it.isAnswering } ?: return
-        answer?.cancel()
-        update(id = entry.id) { it.stopped() }
+        val answering = state.value.entries.filter { it.isAnswering }
+        if (answering.isEmpty()) return
+        endTurns()
+
+        answering.forEach { entry ->
+            update(id = entry.id) { it.stopped() }
+        }
+
         keeping.save()
     }
 
     private fun clear() {
-        if (state.value.isAnswering) answer?.cancel()
+        endTurns()
         keeping.clear()
         reduce { it.copy(entries = emptyList(), contextUsage = 0f) }
     }
