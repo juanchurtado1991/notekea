@@ -57,7 +57,8 @@ class MemoryAgainstTaskTest {
             onText = {}
         )
 
-        val asked = engine.generated.single().joinToString(separator = "\n") { it.text }
+        // The answer's call, the last: the question of whether what was found answers comes first.
+        val asked = engine.generated.last().joinToString(separator = "\n") { it.text }
 
         assertEquals(
             expected = true,

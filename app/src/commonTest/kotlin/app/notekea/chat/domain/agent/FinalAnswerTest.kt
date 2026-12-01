@@ -39,6 +39,31 @@ class FinalAnswerTest {
             )
         }
 
+    @Test
+    fun `an answer from what does not answer the task is the not found one, however the model would word it`() =
+        runTest {
+            // Asked whether it answers, the model says no; asked for the answer, it would apologize in its own words.
+            engine.reply = { messages ->
+                val isQuestion = messages.first().text.startsWith(prefix = "Say whether")
+
+                if (isQuestion) {
+                    "{\"answers\": false}"
+                } else {
+                    "Lo siento, pero no encuentro información en tus notas."
+                }
+            }
+
+            val answer = finalAnswer.written(
+                task = "¿En qué Juegos Olímpicos debutó el triatlón?",
+                found = listOf("read Carrera/Mi primer triatlón:\nNadé 750 m en 16 minutos."),
+                summary = SUMMARY,
+                memory = emptyList(),
+                onText = {}
+            )
+
+            assertEquals(expected = "", actual = answer)
+        }
+
     private companion object {
         const val SUMMARY = "The summary."
     }
