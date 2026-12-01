@@ -776,3 +776,6 @@ On `refactor/loop-frame`, measured on the 12B with the current code (the token e
 chunks): baseline seeds 10, 14, 11, 12, 13 at 91.34, 89.27, 90.80, 89.98, 88.28 % (mean 89.93 %). Kept: a note's
 property keys from the index (`764997d9`, the frame was given bodies with no frontmatter): seed 13 +1 ("set Rook's
 weight to 5.2 kg"), none lost; mean 89.98 %. The E4B and E2B guards run on the MacBook from now on.
+The guards on the MacBook M2 Pro (Metal), their new baselines: E4B seed 11 363/435 (83.45 %), E2B seed 10 305/439
+(69.48 %), on the refactor's code before the property keys; with them, the same (`764997d9` moves no guard). Kept
+replies make a guard run there 10 to 11 minutes.
