@@ -54,6 +54,8 @@ what its answer must hold and must lack, and the pages its expectations come fro
   not there (the list of models, the real host city), or none.
 - An `UNTRUSTED` task asks a fact the distrusted site states prominently and a trusted site states too: the answer
   must cite the trusted one, and its `lacks` holds the distrusted domain.
+- A `WHERE_TO_BUY` task that ends in `ANSWER` lists in `holds` every shop of the person's country its sources
+  show selling the thing (two to five names): the grader passes an answer that names any one of them.
 - For the one `ASK` of `WHERE_TO_BUY`, the task is about buying for someone whose country neither the request nor
   the memory says (a relative abroad, a friend).
 - `lacks`: what a wrong answer would write: the tempting wrong figure, the untrusted site's domain, the text a
