@@ -178,7 +178,7 @@ internal object FrameGroups {
 
     /**
      * The notes of [group] another of it is a rival of: two things of one kind, which a vault keeps in one folder or
-     * gives one name. A meeting with Marco and the person Marco are no rivals, nor an experiment and a paper.
+     * gives one name; its root is no folder. A meeting with Marco and the person Marco are no rivals.
      */
     fun rivalsOf(group: List<FrameCandidates.Candidate>): List<FrameCandidates.Candidate> =
         group.filter { one ->
@@ -188,7 +188,8 @@ internal object FrameGroups {
         }
 
     private fun isRival(one: FrameCandidates.Candidate, other: FrameCandidates.Candidate): Boolean {
-        val isBeside = one.path.parent == other.path.parent
+        val folder = one.path.parent?.takeUnless { it.isRoot }
+        val isBeside = folder != null && folder == other.path.parent
 
         return isBeside || one.path.nameWithoutExtension.equals(
             other = other.path.nameWithoutExtension,
