@@ -182,7 +182,8 @@ one part of two):
   - *research and deep notes had no web:* "research … and write a note" and "make a note of <address>" go to the
     writing work, which had no search, page or clip; the 9B wrote compost and statistics notes from unrelated notes
     with made-up citations, and four empty notes. The writing work now gets them when the request asks for the web
-    (`WebAsked`, `Toolsets.of(kind, task)`), and an end that never searched research is held once (`WebChecks`);
+    (the router's `"web"` answer, `TurnRoute.isWeb`, since the code review of 2026-12-01 replaced the words of
+    `WebAsked`), and an end that never searched research is held once (`WebChecks`);
   - *approved pages left unread:* the 4B wrote its tomato note citing Greenhouse while the three pages the person
     ticked were never read; an end with the request's or the approved pages unread is held once;
   - *a note searched on the web:* "the phone number of Laura Castro" was searched on people-finder sites by all
