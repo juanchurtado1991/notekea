@@ -28,15 +28,10 @@ class TurnFrames(
         today: String?
     ): TaskFrame? {
         val inputs = inputsOf(task, vaultPath, notes, memory, isChange, openNote, today)
-        val byPath = notes.associateBy { it.file.path }
 
-        val shown = FrameInputs.pathsOf(inputs = inputs, notes = notes).mapNotNull {
-            byPath[it]
+        return FrameInputs.frameOf(framer = framer, inputs = inputs, notes = notes) { shown ->
+            vaultGuide.textsOf(vaultPath, shown)
         }
-
-        val texts = vaultGuide.textsOf(vaultPath, shown)
-
-        return FrameInputs.frameOf(framer = framer, inputs = inputs, notes = notes, texts = texts)
     }
 
     /** What the frame of [task] is built from: the notes the search finds, the memory's and the open note. */

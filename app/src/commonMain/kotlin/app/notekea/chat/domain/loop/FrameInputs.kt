@@ -22,21 +22,28 @@ data class FrameInputs(
         fun pathsOf(inputs: FrameInputs, notes: Collection<NoteEntry>): List<RelativePath> =
             FrameCandidates.pathsOf(inputs.task, notes, inputs.found, inputs.first)
 
-        /** The frame of [inputs], the notes' [texts] read. */
+        /** The frame of [inputs], the texts of the notes shown read by [textsOf]. */
         suspend fun frameOf(
             framer: TaskFramer,
             inputs: FrameInputs,
             notes: Collection<NoteEntry>,
-            texts: Map<RelativePath, String>
+            textsOf: suspend (shown: List<NoteEntry>) -> Map<RelativePath, String>
         ): TaskFrame? {
-            val keys = notes.associate { note ->
+            val paths = pathsOf(inputs = inputs, notes = notes)
+            val byPath = notes.associateBy { it.file.path }
+
+            val shown = paths.mapNotNull {
+                byPath[it]
+            }
+
+            val keys = shown.associate { note ->
                 note.file.path to note.metadata.properties.map { it.key }
             }
 
             val candidates = FrameCandidates.of(
                 task = inputs.task,
-                paths = pathsOf(inputs = inputs, notes = notes),
-                texts = texts,
+                paths = paths,
+                texts = textsOf(shown),
                 keys = keys
             )
 
