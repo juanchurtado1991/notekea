@@ -370,7 +370,7 @@ found	Meetings/2026-11-10 Joint advisors.md
 found	Travel/Packing list.md
 reply	5817ad33db0da1497c5495b8	{\n  "count": "one",\n  "words": "Tom's note",\n  "which": "",\n  "thing": "new"\n}
 reply	cb0125efe499199287fe8581	{\n  "pick": "N1"\n}
-decision	ONE by PICK: People/Tom Ellery.md
+decision	ONE by WORDS: People/Tom Ellery.md ; People/Tom Kessler.md
 end
 task	put a 90 for Jordan on lab report 3
 change	true
