@@ -66,12 +66,13 @@ internal object GroundedSteps {
         return of(proposal = AgentProposal(steps = planned), read = read)
     }
 
-    // What to write, in the model's words; the note itself written there as placeholders says only its title.
+    // What to write, in the model's words; the note itself written there as placeholders, before anything was read
+    // to write it from, says only its title.
     private fun whatOf(step: PlannedStep): String {
         val title = step[ActionField.TITLE].orEmpty()
 
         return step[ActionField.TEXT]?.takeIf {
-            !Placeholders.isIn(text = it) && it.length <= MAX_WHAT
+            !Placeholders.isIn(text = it, sources = emptyList()) && it.length <= MAX_WHAT
         }
             ?: title
     }

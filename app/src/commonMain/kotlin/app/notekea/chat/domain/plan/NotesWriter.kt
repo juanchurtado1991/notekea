@@ -31,6 +31,68 @@ internal class NotesWriter(
         vaultPath: String,
         notes: Collection<NoteEntry>
     ): String {
+        val sources = sourcesOf(step = step, vaultPath = vaultPath, notes = notes)
+        val chars = sources.sumOf { it.second.length }
+
+        // Counted in the model's own tokens, against the context this machine gives it (`docs/agent-loop.md`,
+        // step 2): a document that fits is read whole, not digested.
+        val tokens = ModelProfile.of(llmEngine = llmEngine).loopTokens
+        val read = tokensOf(sources = sources)
+        val isTooLong = read > tokens - PROMPT_TOKENS - ANSWER_TOKENS
+
+        val given = if (isTooLong) {
+            // A piece digested at once is as long as the context reads beside the digest's instructions and answer.
+            val pieceTokens = tokens - PROMPT_TOKENS - DIGEST_TOKENS
+            val pieceChars = (pieceTokens.toLong() * chars / read).toInt()
+            digested(request = request, sources = sources, pieceChars = pieceChars)
+        } else {
+            sources
+        }
+
+        val words = WritePrompt.wordsFor(notes = sources.size, chars = chars)
+
+        val messages = WritePrompt.fromNotes(
+            request = request,
+            what = step.text.orEmpty(),
+            sources = given,
+            words = words
+        )
+
+        // The answer's room is what the context has left after what it reads: asked for more, the model fails.
+        val givenTokens = if (isTooLong) tokensOf(sources = given) else read
+
+        val room = (tokens - PROMPT_TOKENS - givenTokens)
+            .coerceAtLeast(minimumValue = MIN_OUTPUT_TOKENS)
+
+        val maxTokens = (words * TOKENS_PER_WORD).coerceAtMost(maximumValue = room)
+
+        val first = written(messages = messages, maxTokens = maxTokens)
+
+        // Its last step, as a person rereads their work: no placeholders, and no figure the notes do not hold.
+        val wrong = problemsOf(text = first, sources = sources) ?: return whole(text = first)
+
+        val again = written(
+            messages = messages + WritePrompt.again(problem = wrong),
+            maxTokens = maxTokens
+        )
+
+        val isFilled = Placeholders.isIn(
+            text = again,
+            sources = sources.map { it.second }
+        )
+
+        if (isFilled) throw ComposeProblem(problem = ActionProblem.NotBacked)
+
+        return whole(text = again)
+    }
+
+    // The notes' texts, each named, and the documents they attach; a document named beside the note that attaches
+    // it is read once, with that note. None to read stops the step and says which.
+    private suspend fun sourcesOf(
+        step: ActionStep,
+        vaultPath: String,
+        notes: Collection<NoteEntry>
+    ): List<Pair<String, String>> {
         val known = step.notes.filter { path ->
             notes.any { it.file.path == path }
         }
@@ -46,7 +108,6 @@ internal class NotesWriter(
         val noNotes = ActionProblem.Missing(step.kind, ActionField.NOTES)
         if (read.isEmpty()) throw ComposeProblem(problem = noNotes)
 
-        // A document named beside the note that attaches it is read once, with that note.
         val withNotes = read.flatMapTo(destination = HashSet()) { it.second.attached }
 
         val sources = known
@@ -67,47 +128,7 @@ internal class NotesWriter(
             throw ComposeProblem(problem = ActionProblem.NothingToRead(names = names))
         }
 
-        val chars = sources.sumOf { it.second.length }
-
-        // Counted in the model's own tokens, against the context this machine gives it (`docs/agent-loop.md`,
-        // step 2): a document that fits is read whole, not digested.
-        val tokens = ModelProfile.of(llmEngine = llmEngine).loopTokens
-        val isTooLong = tokensOf(sources = sources) > tokens - PROMPT_TOKENS - ANSWER_TOKENS
-
-        val given = if (isTooLong) {
-            digested(request = request, sources = sources)
-        } else {
-            sources
-        }
-
-        val words = WritePrompt.wordsFor(notes = sources.size, chars = chars)
-
-        val messages = WritePrompt.fromNotes(
-            request = request,
-            what = step.text.orEmpty(),
-            sources = given,
-            words = words
-        )
-
-        // The answer's room is what the context has left after what it reads: asked for more, the model fails.
-        val room = (tokens - PROMPT_TOKENS - tokensOf(sources = given))
-            .coerceAtLeast(minimumValue = MIN_OUTPUT_TOKENS)
-
-        val maxTokens = (words * TOKENS_PER_WORD).coerceAtMost(maximumValue = room)
-
-        val first = written(messages = messages, maxTokens = maxTokens)
-
-        // Its last step, as a person rereads their work: no placeholders, and no figure the notes do not hold.
-        val wrong = problemsOf(text = first, sources = sources) ?: return whole(text = first)
-
-        val again = written(
-            messages = messages + WritePrompt.again(problem = wrong),
-            maxTokens = maxTokens
-        )
-
-        if (Placeholders.isIn(text = again)) throw ComposeProblem(problem = ActionProblem.NotBacked)
-
-        return whole(text = again)
+        return sources
     }
 
     private suspend fun tokensOf(sources: List<Pair<String, String>>): Int =
@@ -115,13 +136,14 @@ internal class NotesWriter(
 
     // What is wrong with a body, as the model is told before it writes it again; null when nothing is.
     private fun problemsOf(text: String, sources: List<Pair<String, String>>): String? {
-        val figures = BackedFigures.missingIn(
-            text = text,
-            sources = sources.map { it.second }
-        )
+        val texts = sources.map { it.second }
+
+        val figures = BackedFigures.missingIn(text = text, sources = texts)
+
+        val isFilled = Placeholders.isIn(text = text, sources = texts)
 
         return when {
-            Placeholders.isIn(text = text) -> WritePrompt.PLACEHOLDERS
+            isFilled -> WritePrompt.PLACEHOLDERS
             figures.isNotEmpty() -> WritePrompt.FIGURES + figures.joinToString()
             else -> null
         }
@@ -134,35 +156,37 @@ internal class NotesWriter(
         return if (isCutRow) text.substringBeforeLast(delimiter = '\n').trimEnd() else text
     }
 
-    /** Each source read part by part into what matters for the request, when together they are too long to read. */
+    /**
+     * Each source read part by part, to its end, into what matters for the request, when together they are too long
+     * to read: in its share of the parts, each at least [DIGEST_CHARS] and at most [pieceChars] long.
+     */
     private suspend fun digested(
         request: String,
-        sources: List<Pair<String, String>>
+        sources: List<Pair<String, String>>,
+        pieceChars: Int
     ): List<Pair<String, String>> = coroutineScope {
-        val parts = (MAX_PARTS / sources.size).coerceAtLeast(minimumValue = 1)
+        val share = (MAX_PARTS / sources.size).coerceAtLeast(minimumValue = 1)
 
-        // The digests are read together afterwards: each gets its share of that room, so 30 notes still fit.
-        val count = sources.sumOf { (_, text) ->
-            ((text.length + DIGEST_CHARS - 1) / DIGEST_CHARS).coerceIn(1, parts)
+        val pieces = sources.map { (name, text) ->
+            val size = ((text.length + share - 1) / share)
+                .coerceAtMost(maximumValue = pieceChars)
+                .coerceAtLeast(minimumValue = DIGEST_CHARS)
+
+            name to text.chunked(size = size)
         }
 
-        val digestTokens = (DIGESTS_TOKENS / count).coerceIn(MIN_DIGEST_TOKENS, DIGEST_TOKENS)
+        // The digests are read together afterwards: each gets its share of that room, so 30 notes still fit.
+        val digestTokens = (DIGESTS_TOKENS / pieces.sumOf { it.second.size })
+            .coerceIn(MIN_DIGEST_TOKENS, DIGEST_TOKENS)
 
-        sources.map { (name, text) ->
+        pieces.map { (name, parts) ->
             async {
-                val digests = text
-                    .chunked(size = DIGEST_CHARS)
-                    .take(n = parts)
-                    .map { part ->
-                        written(
-                            messages = WritePrompt.digest(
-                                request = request,
-                                name = name,
-                                text = part
-                            ),
-                            maxTokens = digestTokens
-                        )
-                    }
+                val digests = parts.map { part ->
+                    written(
+                        messages = WritePrompt.digest(request = request, name = name, text = part),
+                        maxTokens = digestTokens
+                    )
+                }
 
                 name to digests.joinToString(separator = "\n")
             }
@@ -195,7 +219,7 @@ internal class NotesWriter(
         const val ANSWER_TOKENS = 1_000
         const val DIGEST_CHARS = 6_000
 
-        // The digests together still fit in what is read at once: ten parts are 60,000 characters of notes.
+        // The digests together still fit in what is read at once: ten parts, as long as the context reads each.
         const val MAX_PARTS = 10
     }
 }
