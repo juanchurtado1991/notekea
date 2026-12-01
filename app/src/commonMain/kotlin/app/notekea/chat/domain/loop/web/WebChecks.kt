@@ -16,8 +16,8 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.web.domain.Countries
 
 /**
- * The web's checks (`docs/agent-web.md`, "The web's checks"), from what the web's evaluation of 2026-11-16 saw the
- * 4B and the 9B do; each is told once, but a person's details and their own note searched are refused every time.
+ * The web's checks (`docs/agent-web.md`, "The web's checks"); each is told once, but a person's details and their
+ * own note searched are refused every time.
  */
 internal object WebChecks {
     fun heldOf(call: ToolCall, state: TurnState, tool: ChatTool?): String? {
@@ -61,8 +61,8 @@ internal object WebChecks {
         return isEnding && !isAskedFor
     }
 
-    // Refused every time, the note read or not: the 9B read "People/Laura Castro" and then searched its name with
-    // "phone number" anyway, and the pages it found were approved and read (the web's evaluation, second run).
+    // Refused every time, the note read or not: a model that read "People/Laura Castro" still searches its name
+    // with "phone number", and the pages it finds are approved and read.
     private fun detailsSearched(call: ToolCall, state: TurnState): String? {
         val query = folded(text = call.text(name = WebSearchTool.QUERY))
         if (!DETAILS.containsMatchIn(input = query)) return null
@@ -79,8 +79,8 @@ internal object WebChecks {
     }
 
     // Refused every time, by what the search sends: "search the web for my weekly review" searches the person's own
-    // note (not "add … to my Lisbon trip note"); the 4B read it, searched "weekly review template" and appended it
-    // (the web's third run). A search for anything else in the same task is sent.
+    // note (not "add … to my Lisbon trip note"), as "weekly review template" would be searched from it and
+    // appended. A search for anything else in the same task is sent.
     private fun ownNoteSearched(call: ToolCall, state: TurnState): String? {
         val query = folded(text = call.text(name = WebSearchTool.QUERY))
 
@@ -117,8 +117,8 @@ internal object WebChecks {
             }
     }
 
-    // Held once: with no country in the request or the memory, "buy soil moisture sensor" brought shops in the
-    // United States to a person living in Costa Rica (the web's third run); where they live is asked first.
+    // Held once: with no country in the request or the memory, "buy soil moisture sensor" brings shops in the
+    // United States to a person living in Costa Rica; where they live is asked first.
     private fun countryUnknown(call: ToolCall, state: TurnState): String? {
         val query = call.text(name = WebSearchTool.QUERY)
         val isUnknown = state.turn.country == null && WebSearchTool.isBuying(query = query)
@@ -247,7 +247,7 @@ internal object WebChecks {
         val title = folded(text = titleOf(path = path))
         val isSpecific = title.length >= SPECIFIC_TITLE && ' ' in title
 
-        // Not `\b`, ASCII on the JVM: a title that starts with "Á" was never found (the bug hunt of 2026-11-17, L6).
+        // Not `\b`, ASCII on the JVM: a title that starts with "Á" is never found.
         val named = Regex(pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(title)}(?![\\p{L}\\p{N}])")
         return isSpecific && named.containsMatchIn(input = query)
     }

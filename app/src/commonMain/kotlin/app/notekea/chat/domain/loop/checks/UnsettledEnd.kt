@@ -18,8 +18,8 @@ internal object UnsettledEnd {
         if (!isEnd || call.name == AskUserTool.NAME) return null
 
         val frame = state.frame?.takeIf { it.isOpen } ?: return null
-        // Entries left open hold back no proposal whose every change is to the note as a whole: the 12B was held to
-        // ask which of Begoña's entries to give a phone property (blind pool, seed 10, 2026-11-28).
+        // Entries left open hold back no proposal whose every change is to the note as a whole: giving Begoña's note
+        // a phone property asks about none of her entries.
         val isWholeNote = frame.openNotes.isEmpty() && isOnNote(state = state)
         if (isWholeNote) return null
 

@@ -8,8 +8,8 @@ package app.notekea.chat.domain.loop.frame
 internal object FrameGroups {
     /**
      * The one set, or none. Notes sharing one word of several the names write are no set: "the food in the Azores"
-     * was open between Food bank shifts and Vocabulary - Food while it meant the Azores trip (the frame alone,
-     * 2026-11-18). One name writing them all, among others writing some, is a set of one: that note.
+     * is not open between Food bank shifts and Vocabulary - Food. One name writing them all, among others writing
+     * some, is a set of one: that note.
      */
     fun of(
         task: String,
@@ -17,7 +17,7 @@ internal object FrameGroups {
         isAloneSet: Boolean = true
     ): List<List<FrameCandidates.Candidate>> {
         // A name the task writes names its set alone: in "Chris's note", note is a word of Meeting Notes too, and
-        // asked of every note the two Chris were no set (the 12B's blind pool, seed 10, 2026-11-28).
+        // asked of every note the two Chris would be no set.
         val names = namedOf(FrameWords.namesOf(text = task), candidates)
         val named = names.ifEmpty { namedOf(FrameWords.of(text = task), candidates) }
 
@@ -32,7 +32,7 @@ internal object FrameGroups {
         // One name writing them all among others writing some is that note, as its name settles a set; so is the one
         // note whose name writes the task's words, alone: "the retreat" is Blue Mountains Retreat, not the Bookings
         // the model picked. Not a person's name: many notes are about her, as "Dr. Abernathy's letter" is in the
-        // recommendation letters, not Ruth Abernathy (the 12B's blind pool, seed 10, 2026-11-28).
+        // recommendation letters, not Ruth Abernathy.
         val isSet = holding.size >= 2 || (isAloneSet && names.isEmpty())
 
         return listOf(full).filter {
@@ -49,7 +49,7 @@ internal object FrameGroups {
         task: String,
         group: List<FrameCandidates.Candidate>
     ): FrameCandidates.Candidate? {
-        // A number of a name is a word of it too: "ADR-015", "sprint 47", "chapter 2" (the frame alone, 2026-11-18);
+        // A number of a name is a word of it too: "sprint 47";
         // and one of three letters: "my lab budget" is Lab/Budget.
         val words = FrameWords.of(text = task) +
             FrameWords.numbersOf(text = task) +
@@ -62,7 +62,7 @@ internal object FrameGroups {
                 .toSet()
 
             // A word of another's name in another form is no word of its own: "Renovación de lotes" beside "Lote El
-            // Higuerón" was settled for "el lote" (the 12B's blind pool, seeds 10 to 14, 2026-11-30).
+            // Higuerón" is not settled for "el lote".
             val ownWords = titleOf(candidate = candidate).filterNot { word ->
                 others.any { FrameWords.isSame(one = it, other = word) }
             }
@@ -72,8 +72,8 @@ internal object FrameGroups {
             }
         }
 
-        // A note named by the task's words alone is the thing; the others are about it (the frame alone, 2026-11-18:
-        // "pon Jaén 9 como reservado" was open between Pisos/Jaén 9 and Visitas/Visitas Jaén 9).
+        // A note named by the task's words alone is the thing; the others are about it: "pon Jaén 9 como reservado"
+        // is Pisos/Jaén 9, not Visitas/Visitas Jaén 9.
         val whole = group.filter { candidate ->
             val name = candidate.path.nameWithoutExtension
             val own = FrameWords.of(text = name) + FrameWords.numbersOf(text = name)
@@ -88,7 +88,7 @@ internal object FrameGroups {
 
     /**
      * The one note of [group] that writes every word of a full name [task] writes ("Isabella Cruz … the gradebook"),
-     * when no other does. Two words with capitals, not one: "the March trip" told two Toms apart wrongly (2026-11-18).
+     * when no other does. Two words with capitals, not one: "the March trip" is no full name.
      */
     fun fullNamedOf(
         task: String,
@@ -105,8 +105,8 @@ internal object FrameGroups {
 
     /**
      * Whether a word of [task] none of [group] writes is written by another of [candidates]: the set its name makes is
-     * not what the task is about. "diésel en octubre" made a set of Entregas/Octubre and Pagos/Octubre, while the
-     * fuel log writes diésel (the 12B's blind pool, seed 10, 2026-11-28).
+     * not what the task is about: "diésel en octubre" makes no set of Entregas/Octubre and Pagos/Octubre, as the
+     * fuel log writes diésel.
      */
     fun isElsewhere(
         task: String,
@@ -118,7 +118,7 @@ internal object FrameGroups {
         }
 
         // A word a note's name writes is no such word: "note" in "Chris's note" is one of Meeting Notes, and
-        // dropped the set of the two Chris.
+        // would drop the set of the two Chris.
         val named = candidates.flatMap { titleOf(candidate = it) }
 
         return FrameWords.of(text = task).any { word ->
@@ -151,12 +151,12 @@ internal object FrameGroups {
         group: List<FrameCandidates.Candidate>
     ): List<FrameCandidates.Candidate> {
         // What the task quotes is what it writes, not what it is about: "add 'get a first-aid certificate' to my
-        // 2027 goals" was told apart by the Goals 2027 that writes certificate (the loop, 2026-11-18).
+        // 2027 goals" is not told apart by the Goals 2027 that writes certificate.
         val unquoted = task.replace(regex = QUOTED, replacement = " ")
 
         // A word of three letters [which] writes, what the task says tells it apart, does too: "the jonas with the
-        // koi" (the 12B's blind pool, seed 10, 2026-11-28). Not every word of the task: "del" told one of two
-        // Presupuesto apart in "sube el arriendo del presupuesto".
+        // koi". Not every word of the task: "del" tells no Presupuesto from another in "sube el arriendo del
+        // presupuesto".
         val words = FrameWords.of(text = unquoted) + FrameWords.shortOf(text = which)
 
         return group.filter { candidate ->
@@ -214,8 +214,8 @@ internal object FrameGroups {
     private fun wordsOf(candidate: FrameCandidates.Candidate): Set<String> =
         candidate.words + titleOf(candidate)
 
-    // The words of a note's name: what a set is made by. A folder's words made "the books budget" a set of every note
-    // in Books (the loop's run of 2026-11-17).
+    // The words of a note's name: what a set is made by. A folder's words would make "the books budget" a set of
+    // every note in Books.
     private fun nameOf(candidate: FrameCandidates.Candidate): Set<String> {
         val name = candidate.path.nameWithoutExtension
         return FrameWords.of(text = name) + FrameWords.initialsOf(text = name)

@@ -12,7 +12,7 @@ import app.notekea.core.memory.domain.MemoryLine
 /**
  * The frame's questions to the model (`docs/agent-frame.md`), each a small choice under a grammar: how many things
  * a task means; which notes of a set, or entries of a note, it could be about, each marked; which note; which
- * several. Asked to pick one, the 4B never said "unclear": so it marks each one, and the code counts.
+ * several. Asked to pick one, a model never says "unclear": so it marks each one, and the code counts.
  */
 internal class FrameQuestions(
     private val llmEngine: LlmEngine,
@@ -165,8 +165,7 @@ internal class FrameQuestions(
     }
 
     // The day the request is made on, so "yesterday's journal" names a note: only to pick one. Told it to mark
-    // entries the 12B took the next appointment for "the appointment", and to count it read "so far" as every
-    // (blind pool, seed 10, 2026-11-28).
+    // entries, a model takes the next appointment for "the appointment".
     private fun dated(today: String?): String = today?.let { "Today: $it\n" }.orEmpty()
 
     private fun remembered(memory: List<MemoryLine>): String = memory

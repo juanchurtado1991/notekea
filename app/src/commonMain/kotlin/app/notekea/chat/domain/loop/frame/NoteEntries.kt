@@ -19,7 +19,7 @@ internal object NoteEntries {
     }
 
     fun of(text: String): List<Entry> {
-        // The frontmatter's lists are no entries: "tags:" then "- book" in a block (the code review of 2026-11-30).
+        // The frontmatter's lists are no entries: "tags:" then "- book" in a block.
         val lines = NoteDocument
             .fromText(text = text)
             .body
@@ -27,7 +27,7 @@ internal object NoteEntries {
             .map { it.trim() }
             .toList()
 
-        // A line inside a fenced block of code is neither a heading nor an entry (the code review of 2026-11-30).
+        // A line inside a fenced block of code is neither a heading nor an entry.
         val fenced = lines
             .runningFold(initial = false) { isIn, line ->
                 if (line.startsWith(prefix = FENCE)) !isIn else isIn
@@ -53,8 +53,8 @@ internal object NoteEntries {
             }
             .drop(n = 1)
 
-        // The Gemma E4B marked "| Bill | Amount | Due | Paid |" as the water bill to mark paid (the frame alone,
-        // 2026-11-24).
+        // A table's header, ruled by the line under it, is no entry: "| Bill | Amount | Due | Paid |" is no bill to
+        // mark paid.
         return lines
             .zip(other = sections)
             .filterIndexed { index, (line, _) ->
@@ -102,7 +102,7 @@ internal object NoteEntries {
     private val TASK = Regex(pattern = "^[-*+]\\s\\[.]\\s")
     private val ITEM = Regex(pattern = "^([-*+]\\s|\\d+[.)]\\s)")
 
-    // A heading is "#" to "######" then a space: "#pedidos" is a tag (the code review of 2026-11-30).
+    // A heading is "#" to "######" then a space: "#pedidos" is a tag.
     private val HEADING = Regex(pattern = "^#{1,6}\\s")
     private const val FENCE = "```"
     private const val ROW = "|"

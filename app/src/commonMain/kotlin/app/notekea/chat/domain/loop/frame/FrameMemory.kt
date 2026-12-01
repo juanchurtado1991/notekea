@@ -13,7 +13,7 @@ internal object FrameMemory {
         group: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>
     ): FrameCandidates.Candidate? {
-        // Accents folded on both sides, as the frame's words are: "Jose" is "José" (the code review of 2026-11-30).
+        // Accents folded on both sides, as the frame's words are: "Jose" is "José".
         val said = TextFolder.fold(text = task)
 
         val meant = memory

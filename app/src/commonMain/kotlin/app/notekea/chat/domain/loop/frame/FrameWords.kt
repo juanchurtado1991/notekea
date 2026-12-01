@@ -100,8 +100,8 @@ internal object FrameWords {
         .toSet()
 
     /**
-     * Whether [one] and [other] are the same word: [isAlike], by an ending of number, tense or doer only. "Luis" is no
-     * "Luisa", "plan" no "planta" (the code review of 2026-11-30).
+     * Whether [one] and [other] are the same word: [isAlike], by an ending of number, tense or doer only. "plan" is
+     * no "planta".
      */
     fun isSame(one: String, other: String): Boolean {
         if (!isAlike(one = one, other = other)) return false
@@ -122,11 +122,10 @@ internal object FrameWords {
 
         val (shorter, longer) = if (one.length <= other.length) one to other else other to one
 
-        // An inflection, not another word: "call" is no "callouts", "note" no "Notekea" (the run of 2026-11-17).
+        // An inflection, not another word: "call" is no "callouts".
         val isInflection = longer.length - shorter.length <= INFLECTION
 
-        // A word of three letters is the same only as its plural: "the Fraser job" is in Jobs (the 12B's blind pool,
-        // seed 10, 2026-11-28), and "car" no "card".
+        // A word of three letters is the same only as its plural: "the Fraser job" is in Jobs, and "car" no "card".
         val isPlural = longer == "${shorter}s" || longer == "${shorter}es"
 
         val isLong =

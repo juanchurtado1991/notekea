@@ -5,7 +5,7 @@ import app.notekea.core.domain.time.CalendarDate
 
 /**
  * The entries left open that a month the task names ("the december session") or a code of letters and digits it writes
- * ("the leak in 1A") tells apart; a time or a date is no such code, as it is often the new value (2026-11-28). Then
+ * ("the leak in 1A") tells apart; a time or a date is no such code, as it is often the new value. Then
  * the one still to come: the one task box not ticked, or, for a new day or time, the one entry not dated in the past.
  */
 internal object ToldEntries {
@@ -29,7 +29,7 @@ internal object ToldEntries {
     }
 
     // Whether an entry is dated in a month the task names. The month of a day the task writes by its word is the new
-    // value's: "push the training back to Dec 3" (the code review of 2026-11-30). Not of one written in digits:
+    // value's: "push the training back to Dec 3". Not of one written in digits:
     // "december session to 2026-12-12".
     private fun monthOf(task: String): (String) -> Boolean {
         val new = DatePhrases
@@ -65,7 +65,7 @@ internal object ToldEntries {
 
     // The one of [entries] still to come, when only one is: a task box not ticked ("mark the translation done" of
     // one done and one not), or, when [task] gives a new day or time, an entry not dated before [today] ("change
-    // Priya's pickup to 12:00" of her pickup and her deposit of August: the 12B's blind pool, seed 13, 2026-11-29).
+    // Priya's pickup to 12:00" of her pickup and her deposit of August).
     // A change with no new day or time may be to a past record ("the Quincy shift got paid"): it stays open, as does
     // one whose entries the model marked are all ticked ("untick the sworn translation").
     private fun comingOf(

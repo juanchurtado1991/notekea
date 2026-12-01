@@ -63,8 +63,8 @@ internal object TurnChecks {
 
     // A question asked when the frame says the task leaves nothing open (my two budgets, the Venezuelan recipes,
     // "Ana Torres"): held back once, the model told to do it; asked again, it is asked, as it may lack something no
-    // tool finds. With no frame, nothing says it is needless. Of a question, it is held every time: the Gemma E4B
-    // asked back 33 times on dev and the pool and was right none (2026-11-25).
+    // tool finds. With no frame, nothing says it is needless. Of a question, it is held every time: asking back
+    // what the frame settles is never right.
     private fun needlessQuestionOf(call: ToolCall, state: TurnState): String? {
         val isOpen = state.frame?.isOpen ?: true
 
@@ -82,8 +82,8 @@ internal object TurnChecks {
         return if (isHeld) NOT_ASKED else null
     }
 
-    // A question with one note as its only answer: the 4B found the one recipe of two servings, then asked "which
-    // recipe? Options: Pancakes" (the loop's fifth run). Held back twice, as it asks again right away.
+    // A question with one note as its only answer: "which recipe? Options: Pancakes". Held back twice, as it asks
+    // again right away.
     private fun oneOptionOf(call: ToolCall, state: TurnState): String? {
         val isAsking = call.name == AskUserTool.NAME && !isAskedFor(state = state)
         if (!isAsking) return null
@@ -101,8 +101,8 @@ internal object TurnChecks {
     }
 
     // A question the loop itself told the model to ask: where the person lives, which of the notes the task left
-    // open, or a change tool's "ask_user when the task does not say". Holding it back left the model nothing to do
-    // (the bug hunt of 2026-11-17, L12).
+    // open, or a change tool's "ask_user when the task does not say". Holding it back leaves the model nothing to
+    // do.
     fun isAskedFor(state: TurnState): Boolean {
         val isTold = state.told.any {
             it in ASKED_FOR

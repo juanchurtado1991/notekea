@@ -103,15 +103,15 @@ class TaskFramer(
     }
 
     // What the task says of its thing. Its own words make the set, not every word it writes: in "a property budget
-    // on the garden plan", budget names the property, not the note (the loop's run of 2026-11-17). What tells it
-    // from another of its kind is no word of its name: "Rita, the one from the book club".
+    // on the garden plan", budget names the property, not the note. What tells it from another of its kind is no
+    // word of its name: "Rita, the one from the book club".
     private fun saidOf(task: String, reply: FrameCountReply): Said {
         val words = reply.words.ifBlank { task }
         val told = "$words ${reply.which}"
 
         // A thing to add is told apart by the names its request writes, never by what is added, which no note writes
-        // yet: "add a task to chase Lars about his unpaid invoice" picked the Lars whose note writes invoice (the 12B's
-        // blind pool, seed 11, 2026-11-29). With their capitals, so "Tom from IBM" tells one Tom from another.
+        // yet: "add a task to chase Lars about his unpaid invoice" does not pick the Lars whose note writes invoice.
+        // With their capitals, so "Tom from IBM" tells one Tom from another.
         val telling = if (reply.isNew) {
             FrameWords.writtenNamesOf(text = told).joinToString(separator = " ")
         } else {
@@ -123,8 +123,8 @@ class TaskFramer(
         return Said(words = words, told = told, telling = telling, apart = apart)
     }
 
-    // The notes of the set still open: none marked is no answer either, as the 4B marks every one "no" when it
-    // cannot tell them apart (the frame alone, 2026-11-18), so the set stays open, as when several are marked.
+    // The notes of the set still open: none marked is no answer either, as a model marks every one "no" when it
+    // cannot tell them apart, so the set stays open, as when several are marked.
     private fun openOf(
         fits: List<FrameCandidates.Candidate>,
         group: List<FrameCandidates.Candidate>?
@@ -158,7 +158,7 @@ class TaskFramer(
     }
 
     // The entries of the note meant a change could be about, when its thing is an item and the note has several
-    // (a question about "the budget" sums its rows: marking them asked on 26 of 319 tasks, the frame alone):
+    // (a question about "the budget" sums its rows, and marking them only makes it ask):
     // one fits, that entry; several, open between them; none, the whole note.
     private suspend fun entriesOf(
         task: String,
@@ -168,10 +168,9 @@ class TaskFramer(
         reason: FrameReason,
         today: String?
     ): Pair<List<FrameTarget>, FrameReason>? {
-        // None marked is the whole note: leaving them open made the 4B ask on 99 of 319 tasks that need no
-        // question (the frame alone, 2026-11-18), as it marks every entry "no" for a question about the note. A change
-        // to an item of a note of dated records, though, names none of them: they stay open ("move the pickup to
-        // Friday", the 12B's blind pool, seed 11, 2026-11-29); an item is only ever a change's.
+        // None marked is the whole note: left open, they make a model ask where no question is needed, as it marks
+        // every entry "no" for a question about the note. A change to an item of a note of dated records, though,
+        // names none of them: they stay open ("move the pickup to Friday"); an item is only ever a change's.
         val isProperty = isPropertyOf(task = task, meant = meant)
 
         val isEntries =
@@ -203,9 +202,9 @@ class TaskFramer(
     }
 
     // A property the note has, named by the task, is a change to the note, none of its entries: "set the status
-    // of T-1052" opened two of its tasks (the 12B's blind pool, seed 13, 2026-11-29). Unless another of its words is
-    // written by some entries and not all: "change the date of the dentist appointment" in a note with a date key is
-    // its dentist line's (the code review of 2026-11-30); "supplier" of every entry of T-1052 tells none apart.
+    // of T-1052" opens none of its tasks. Unless another of its words is written by some entries and not all:
+    // "change the date of the dentist appointment" in a note with a date key is its dentist line's; "supplier" of
+    // every entry of T-1052 tells none apart.
     private fun isPropertyOf(task: String, meant: FrameCandidates.Candidate): Boolean {
         val said = FrameWords.of(text = task)
 
@@ -225,10 +224,10 @@ class TaskFramer(
     }
 
     // The set the task's words for its thing make, else the one what tells it apart makes; none when neither does.
-    // Words that make no set leave it to what tells the thing apart: "add a task to give Anna back her ladder" gave
-    // the task as its words and Anna as which (the 12B's blind pool, seed 10, 2026-11-28). A set its words make is
-    // dropped when they name another note's thing (the fuel log's diésel). A thing to add is named by what is added
-    // ("a task"), which names no note: the one note whose name writes it, Secretary tasks, is no set.
+    // Words that make no set leave it to what tells the thing apart: "add a task to give Anna back her ladder" gives
+    // the task as its words and Anna as which. A set its words make is dropped when they name another note's thing
+    // (the fuel log's diésel). A thing to add is named by what is added ("a task"), which names no note: the one
+    // note whose name writes it, Secretary tasks, is no set.
     private fun groupOf(
         words: String,
         told: String,
@@ -252,8 +251,8 @@ class TaskFramer(
         }
     }
 
-    // The set of notes a name the task writes names: "add to Callum's note that he came to office hours" gave office
-    // hours as its words, and the one Callum picked was settled of two (the 12B's blind pool, seed 12, 2026-11-29).
+    // The set of notes a name the task writes names: "add to Callum's note that he came to office hours" gives
+    // office hours as its words, yet the set is the two notes named Callum.
     // Only for a note picked in it: "Jayden Price's DBQ" is in a lesson's note, not his. Two notes or more.
     private fun namedGroupOf(
         task: String,
@@ -290,9 +289,9 @@ class TaskFramer(
         }
 
         // Then the words only one note writes, by the code; none is nothing to tell them apart by. Only when
-        // several notes write words of their own is the model asked: the 4B marked one note of two Lauras "yes"
-        // with nothing to tell them apart (the frame alone, 2026-11-18). Only the task's words for its thing tell
-        // them apart: "call him about the March trip" told one of two Toms by a note that writes March.
+        // several notes write words of their own is the model asked: with nothing to tell two Lauras apart, a model
+        // still marks one "yes". Only the task's words for its thing tell them apart: "call him about the March
+        // trip" tells one of two Toms by a note that writes March.
         val told = FrameGroups.toldOf(words, which, group)
         if (told.size < 2) return told.ifEmpty { group } to FrameReason.WORDS
 
