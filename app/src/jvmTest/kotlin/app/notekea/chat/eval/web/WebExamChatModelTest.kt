@@ -127,14 +127,14 @@ class WebExamChatModelTest {
             trace = trace
         )
 
-        val slots = Semaphore(permits = SLOTS)
+        val tasksAtOnce = Semaphore(permits = TASKS_AT_ONCE)
 
         val results = coroutineScope {
             exam
                 .cases
                 .map { case ->
                     async {
-                        slots.withPermit {
+                        tasksAtOnce.withPermit {
                             val start = System.nanoTime()
 
                             val turns = WebPerson.turnsOf(task = case.task) { asked ->
@@ -198,6 +198,11 @@ class WebExamChatModelTest {
 
         // Four tasks at a time, as the pool: the pages are read from disk once they are kept.
         const val SLOTS = 4
+
+        // Two tasks more than the slots: while one waits on a page, another's call keeps the GPU
+        // busy, and the engine queues the calls beyond its slots (2026-12-01: four at once kept
+        // the GPU at 42 %, idle a third of the time).
+        const val TASKS_AT_ONCE = SLOTS + 2
         const val NANOS_PER_SECOND = 1_000_000_000L
     }
 }
