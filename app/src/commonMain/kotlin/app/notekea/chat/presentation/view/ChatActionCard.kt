@@ -77,7 +77,6 @@ import app.notekea.resources.chat_action_undone
 import app.notekea.resources.chat_action_will
 import app.notekea.resources.chat_action_write_from_notes
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 
 private const val PREVIEW_LINES = 4
 private const val ARROW = " → "

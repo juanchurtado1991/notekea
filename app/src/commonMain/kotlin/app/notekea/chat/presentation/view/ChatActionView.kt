@@ -63,7 +63,6 @@ import app.notekea.resources.chat_shown_search
 import app.notekea.resources.chat_shown_source
 import app.notekea.resources.chat_shown_split
 import app.notekea.resources.chat_shown_theme
-import org.jetbrains.compose.resources.stringResource
 
 private const val CELL_SEPARATOR = " · "
 
