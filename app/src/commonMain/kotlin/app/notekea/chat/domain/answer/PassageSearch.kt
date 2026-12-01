@@ -74,8 +74,15 @@ class PassageSearch(
             )
         }
 
-        // The frontmatter is not in the index: the properties of the notes the question names compete beside it.
-        return Outcome.Success(value = passages + PropertyPassages.of(question, notes))
+        // The frontmatter is not in the index: the properties of the notes the question names, or the index found,
+        // compete beside it.
+        val properties = PropertyPassages.of(
+            question = question,
+            notes = notes,
+            found = hits.mapTo(destination = HashSet()) { it.note }
+        )
+
+        return Outcome.Success(value = passages + properties)
     }
 
     private fun sourceOf(hit: SearchHit, body: String?): AnswerSource? {

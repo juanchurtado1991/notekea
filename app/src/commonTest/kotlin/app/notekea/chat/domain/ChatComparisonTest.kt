@@ -27,10 +27,15 @@ class ChatComparisonTest {
             )
         )
 
+        // The index's passages found Dune for the question, whatever language it asks in.
         assertEquals(
             expected = listOf("Dune — finished: true"),
             actual = PropertyPassages
-                .of(question = "cuantos libros terminé?", notes = listOf(dune))
+                .of(
+                    question = "cuantos libros terminé?",
+                    notes = listOf(dune),
+                    found = setOf(dune.file.path)
+                )
                 .map { it.text }
         )
     }

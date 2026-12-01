@@ -134,11 +134,13 @@ class ChatProbeRulesTest {
                 emptyList()
             ),
             actual = listOf(
-                PropertyPassages.of(question = "who owns the Notekea launch?", notes = notes),
-                PropertyPassages.of(question = "which books did I rate 5?", notes = notes),
-                PropertyPassages.of(question = "how do I make arepas?", notes = notes)
-            ).map { passages ->
-                passages.map { it.text }
+                "who owns the Notekea launch?",
+                "which books did I rate 5?",
+                "how do I make arepas?"
+            ).map { question ->
+                PropertyPassages
+                    .of(question = question, notes = notes, found = emptySet())
+                    .map { it.text }
             }
         )
     }

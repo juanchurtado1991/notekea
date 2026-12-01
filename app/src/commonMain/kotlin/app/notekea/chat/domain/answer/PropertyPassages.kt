@@ -2,22 +2,18 @@ package app.notekea.chat.domain.answer
 
 import app.notekea.chat.domain.plan.NoteProperties
 import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
 /**
  * The properties of the notes a question names, as passages to answer from beside the index's: the index reads a
- * note's text, not its frontmatter, so "who owns the Notekea launch?" or "which books did I rate 5?" found nothing
- * (the chat probe of 2026-11-11). A note is named by a word of its name, its folder or its properties.
+ * note's text, not its frontmatter, so "which books did I rate 5?" found nothing. A note is named by a word of its
+ * name, its folder or its properties, or [found] by the index for the question, in whatever language it asks.
  */
 internal object PropertyPassages {
     private const val MAX_PASSAGES = 8
     private const val MIN_WORD = 3
     private const val STEM = 4
-    private val ENGLISH = mapOf(
-        "libr" to "books", "recet" to "recipes", "proyect" to "projects", "reuni" to "meetings",
-        "diari" to "journal", "termin" to "finished", "calific" to "rating", "presupuest" to "budget",
-        "duen" to "owner", "vence" to "due", "porcion" to "servings"
-    )
     private val NOT_A_LETTER = Regex(pattern = "[^\\p{L}\\p{N}]+")
 
     // Words are compared without accents, so "cafe" names "Café" and "dueño" is the "duen" above.
@@ -29,17 +25,17 @@ internal object PropertyPassages {
         "cuanto", "quién", "quien", "cuándo", "dónde", "mis", "una", "uno", "este", "esta", "nota", "notas", "tengo"
     )
 
-    fun of(question: String, notes: Collection<NoteEntry>): List<AnswerSource> {
-        val words = wordsOf(text = question).filter {
+    fun of(
+        question: String,
+        notes: Collection<NoteEntry>,
+        found: Set<RelativePath>
+    ): List<AnswerSource> {
+        val asked = wordsOf(text = question).filter {
             it !in COMMON
         }
 
-        // A vault named in English asked in Spanish: "cuántos libros terminé" names Books and finished.
-        val asked = words + words.mapNotNull { word ->
-            ENGLISH.entries.firstOrNull { word.startsWith(prefix = it.key) }?.value
-        }
-
-        if (asked.isEmpty()) return emptyList()
+        val isNamed = asked.isNotEmpty() || found.isNotEmpty()
+        if (!isNamed) return emptyList()
 
         return notes
             .mapNotNull { note ->
@@ -50,11 +46,13 @@ internal object PropertyPassages {
                     text = note.file.path.bare() + " " + properties.joinToString(" ")
                 )
 
-                val score = asked.count { word ->
+                val naming = asked.count { word ->
                     named.any {
                         it.take(n = STEM) == word.take(n = STEM)
                     }
                 }
+
+                val score = if (note.file.path in found) naming + 1 else naming
 
                 (note to properties).takeIf { score > 0 }?.let {
                     it to score
