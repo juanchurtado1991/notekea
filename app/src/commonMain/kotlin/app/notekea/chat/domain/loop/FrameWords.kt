@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.loop
 
+import app.notekea.core.notes.domain.TextFolder
+
 /**
  * The words the frame's candidates are matched by (`FrameCandidates`): letters and digits, accents folded, of four
  * letters or more, or of three when written with a capital (a name: Ana, Leo). Two words are the same word when one
@@ -12,7 +14,7 @@ internal object FrameWords {
         .filter {
             it.length >= LONG || (it.length >= NAME && it.first().isUpperCase())
         }
-        .map { folded(text = it) }
+        .map { TextFolder.fold(text = it) }
         .toSet()
 
     /** The words of three letters [text] writes in any case: one names a note only as a word of its path, "lab". */
@@ -20,13 +22,13 @@ internal object FrameWords {
         .findAll(input = text)
         .map { it.value }
         .filter { it.length == NAME }
-        .map { folded(text = it) }
+        .map { TextFolder.fold(text = it) }
         .toSet()
 
     /** The words [text] joins with hyphens, whole and folded: "e-bike" is no "bike". */
     fun compoundsOf(text: String): Set<String> = CODE
         .findAll(input = text)
-        .map { folded(text = it.value) }
+        .map { TextFolder.fold(text = it.value) }
         .filter { word ->
             '-' in word && word.all { it.isLetter() || it == '-' }
         }
@@ -38,7 +40,7 @@ internal object FrameWords {
         .map { name ->
             WORD
                 .findAll(input = name.value)
-                .map { folded(text = it.value) }
+                .map { TextFolder.fold(text = it.value) }
                 .toList()
         }
         .toList()
@@ -50,7 +52,7 @@ internal object FrameWords {
         .filter {
             it.length >= NAME && it.first().isUpperCase()
         }
-        .map { folded(text = it) }
+        .map { TextFolder.fold(text = it) }
         .toSet() + codesOf(text = text) + initialsOf(text = text)
 
     /** The initials [text] writes, two capitals: "JM" names Bed 3 JM and Bed 7 JM, a word of no other length. */
@@ -60,13 +62,13 @@ internal object FrameWords {
         .filter { word ->
             word.length == INITIALS && word.all { it.isUpperCase() }
         }
-        .map { folded(text = it) }
+        .map { TextFolder.fold(text = it) }
         .toSet()
 
     /** The numbers and codes [text] writes, each whole: "11:00" is not "09:00", nor "2026-038" another of 2026. */
     fun codesOf(text: String): Set<String> = CODE
         .findAll(input = text)
-        .map { folded(text = it.value) }
+        .map { TextFolder.fold(text = it.value) }
         .filter { code ->
             code.any { it.isDigit() }
         }
@@ -116,13 +118,6 @@ internal object FrameWords {
         return isLong || (shorter.length >= NAME && isPlural)
     }
 
-    private fun folded(text: String): String = text
-        .lowercase()
-        .map {
-            ACCENTS[it] ?: it
-        }
-        .joinToString(separator = "")
-
     private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
     private val FULL_NAME = Regex(pattern = "\\p{Lu}\\p{L}{2,}(?:\\s+\\p{Lu}\\p{L}{2,})+")
     private val CODE = Regex(pattern = "[\\p{L}\\p{N}]+(?:[-:./,][\\p{L}\\p{N}]+)*")
@@ -133,10 +128,4 @@ internal object FrameWords {
     private const val INITIALS = 2
     private const val INFLECTION = 2
     private val ENDINGS = setOf("s", "es", "d", "ed", "r", "er")
-
-    private val ACCENTS = mapOf(
-        'á' to 'a', 'é' to 'e', 'í' to 'i', 'ó' to 'o', 'ú' to 'u', 'ü' to 'u', 'ñ' to 'n',
-        'à' to 'a', 'è' to 'e', 'ç' to 'c', 'ã' to 'a', 'õ' to 'o', 'â' to 'a', 'ê' to 'e',
-        'ô' to 'o'
-    )
 }
