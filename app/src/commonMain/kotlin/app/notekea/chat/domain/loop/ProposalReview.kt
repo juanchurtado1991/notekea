@@ -38,10 +38,10 @@ internal class ProposalReview(
         val saysNothing = unasked.isEmpty() || unasked.size == notes.size
         if (saysNothing) return false
 
-        val dropped = unasked.map { state.turn.noteNamed(name = it) }.toSet()
+        val dropped = unasked.map { noteOf(name = it, state = state) }.toSet()
 
         state.turn.work.drop {
-            state.turn.noteNamed(name = it) in dropped
+            noteOf(name = it, state = state) in dropped
         }
 
         return true
@@ -95,9 +95,11 @@ internal class ProposalReview(
         .flatMap {
             it.notes + listOfNotNull(it[ActionField.NOTE])
         }
-        .distinctBy {
-            state.turn.noteNamed(name = it) ?: it
-        }
+        .distinctBy { noteOf(name = it, state = state) }
+
+    // The note [name] names, by its path; a new note, not in the vault yet, by its name.
+    private fun noteOf(name: String, state: TurnState): String =
+        state.turn.noteNamed(name = name)?.value ?: name
 
     // Its properties, tags and open tasks, then what it says: what a condition of the task is checked on.
     private fun heldBy(name: String, state: TurnState): String {
