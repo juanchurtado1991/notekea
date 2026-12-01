@@ -368,15 +368,10 @@ class ChatViewModel(
         }
     }
 
+    // The turn is written to the history once, when its work ends.
     private fun follow(id: Long, step: AnswerStep) {
         update(id = id) { it.after(step = step) }
-
         if (step is AnswerStep.Failed) noteModelOf(error = step.error)
-
-        val isEnd = step is AnswerStep.Done ||
-            step is AnswerStep.Failed
-
-        if (isEnd) keeping.save()
     }
 
     /** Stops the answer being written; its text so far stays, with the citations it already holds. */
@@ -449,6 +444,8 @@ class ChatViewModel(
             id = id,
             step = AnswerStep.Failed(error = ChatError.Model(error = LlmError.EngineFailed))
         )
+
+        keeping.save()
     }
 
     private companion object {
