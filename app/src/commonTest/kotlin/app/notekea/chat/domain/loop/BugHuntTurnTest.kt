@@ -207,30 +207,31 @@ class BugHuntTurnTest {
 
     // L14: a web turn's refused append, then the right answer, ended as "No change was added".
     @Test
-    fun `an answer after a refused change is kept, unless it says a change was made`() = runTest {
-        val append = """{"tool":"append","note":"Recipes/Nowhere","text":"Corn flour."}"""
+    fun `an answer after a refused change is kept as the conclusion, the answer told nothing changed`() =
+        runTest {
+            val append = """{"tool":"append","note":"Recipes/Nowhere","text":"Corn flour."}"""
 
-        val answers = listOf("Arepas are made of corn flour.", "I added corn flour to the note.")
+            val answers = listOf("They are made of corn flour.", "I added corn flour to the note.")
 
-        val written = answers.map {
-            engine.generated.clear()
+            val written = answers.map {
+                engine.generated.clear()
 
-            run(
-                task = "what are arepas made of?",
-                paths = listOf("Recipes/Arepas.md"),
-                calls = listOf(append, """{"tool":"answer","text":"$it"}""")
-            )
+                run(
+                    task = "what are arepas made of?",
+                    paths = listOf("Recipes/Arepas.md"),
+                    calls = listOf(append, """{"tool":"answer","text":"$it"}""")
+                )
 
-            engine.generated.last().joinToString(separator = "\n") { message -> message.text }
-        }
-
-        assertEquals(
-            expected = listOf(false, true),
-            actual = written.map {
-                TurnEnd.NOTHING_CHANGED in it
+                engine.generated.last().joinToString(separator = "\n") { message -> message.text }
             }
-        )
-    }
+
+            assertEquals(
+                expected = listOf(true, true),
+                actual = written.zip(answers).map { (prompt, answer) ->
+                    answer in prompt && TurnEnd.NOTHING_CHANGED in prompt
+                }
+            )
+        }
 
     // E3: at temperature 0 the 4B made one refused call four times running.
     @Test

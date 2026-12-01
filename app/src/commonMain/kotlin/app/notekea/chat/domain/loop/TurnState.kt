@@ -35,7 +35,7 @@ internal class TurnState(
     val hidden = mutableSetOf<Int>()
     val foundAt = mutableMapOf<String, Int>()
 
-    // What the model failed with when a call could not be asked of it.
+    // What the model failed with since it last replied, when a call could not be asked of it.
     val failures = mutableListOf<LlmError>()
 
     // The changes refused, so one refused again as it was counts as made again.

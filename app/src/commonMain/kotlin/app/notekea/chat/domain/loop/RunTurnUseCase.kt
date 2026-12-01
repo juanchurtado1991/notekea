@@ -350,11 +350,12 @@ class RunTurnUseCase(
         state: TurnState
     ) = emit(value = turnEnd.stepOf(call, tool, state) { emit(value = it) })
 
-    // The next call, asked again once with more room when it cannot be read; null when it cannot twice.
+    // The next call, asked again once with more room when it cannot be read or the model failed; null when it
+    // cannot twice. The model is told its call could not be read only when it replied.
     private suspend fun callOf(state: TurnState, left: Int, isEnding: Boolean): ToolCall? {
         val first = asked(state = state, left = left, isEnding = isEnding, tokens = CALL_TOKENS)
         if (first != null) return first
-        state.found += LoopPrompt.UNREAD
+        if (state.failures.isEmpty()) state.found += LoopPrompt.UNREAD
         return asked(state = state, left = left, isEnding = isEnding, tokens = RETRY_TOKENS)
     }
 
@@ -389,6 +390,9 @@ class RunTurnUseCase(
             state.failures += failed.error
             return null
         }
+
+        // A reply came: an earlier failure no longer says why the turn ends.
+        state.failures.clear()
 
         return modelJson
             .fields(json = json)
