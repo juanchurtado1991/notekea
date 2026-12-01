@@ -4,9 +4,13 @@ import app.notekea.chat.domain.agent.AgentStep
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionStep
 
-/** A task for [AgentEvalChatModelTest]: what is asked and what its end must hold; the problem found, or null. */
+/**
+ * A task for [AgentEvalChatModelTest]: what is asked and what its end must hold, the problem found or null, and
+ * what it tells the reliability report.
+ */
 class AgentEvalCase(
     val task: String,
+    val traits: Reliability.Traits = Reliability.Traits(),
     val check: (end: AgentStep) -> String?
 )
 

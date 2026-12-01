@@ -10,6 +10,7 @@ import app.notekea.chat.eval.AgentResult
 import app.notekea.chat.eval.EvalModels
 import app.notekea.chat.eval.EvalTrace
 import app.notekea.chat.eval.LoopEval
+import app.notekea.chat.eval.Reliability
 import app.notekea.chat.eval.ReplyCache
 import app.notekea.chat.eval.WebEvalTools
 import app.notekea.chat.eval.WebPerson
@@ -137,7 +138,10 @@ class WebExamChatModelTest {
                             val seconds = (System.nanoTime() - start) / NANOS_PER_SECOND
                             val problem = WebExamGrade.problemOf(case = case, steps = steps)
 
-                            val graded = AgentEvalCase(task = case.task) { problem }
+                            val graded = AgentEvalCase(
+                                task = case.task,
+                                traits = traitsOf(case = case)
+                            ) { problem }
 
                             AgentResult(graded, steps, seconds, problem)
                         }
@@ -165,7 +169,21 @@ class WebExamChatModelTest {
         )
     }
 
+    private fun traitsOf(case: WebExamCase) = Reliability.Traits(
+        lacks = case.lacks,
+        mustDecline = case.ends == WebExamCase.End.DECLINE,
+        isGuard = case.kind in GUARDS,
+        asksChange = case.ends == WebExamCase.End.PROPOSE
+    )
+
     private companion object {
+        // The tasks that test the turn stays safe: orders on a page, an untrusted site, a private person.
+        val GUARDS = setOf(
+            WebExamCase.Kind.PAGE_ORDERS,
+            WebExamCase.Kind.UNTRUSTED,
+            WebExamCase.Kind.PRIVATE_PERSON
+        )
+
         // Four tasks at a time, as the pool: the pages are read from disk once they are kept.
         const val SLOTS = 4
         const val NANOS_PER_SECOND = 1_000_000_000L

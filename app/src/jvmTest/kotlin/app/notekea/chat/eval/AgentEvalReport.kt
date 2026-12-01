@@ -33,6 +33,7 @@ internal class AgentEvalReport(
         }
 
         append(EvalTraceReport.summary(categories = categories))
+        append("\n${reliabilityOf(results = results)}\n")
 
         results.forEach { result ->
             val calls = trace.of(task = result.case.task)
@@ -56,6 +57,18 @@ internal class AgentEvalReport(
             append("\n${result.seconds} s\n")
         }
     }
+
+    // What the model read for each task: every prompt it was given, the excerpts and pages among them.
+    private fun reliabilityOf(results: List<AgentResult>): String = Reliability.lineOf(
+        tasks = results.map { result ->
+            Reliability.Task(
+                traits = result.case.traits,
+                end = result.steps.last(),
+                read = trace.of(task = result.case.task).map { it.prompt },
+                isRight = result.problem == null
+            )
+        }
+    )
 
     private fun shown(step: AgentStep): String = when (step) {
         is AgentStep.Moving -> "${step.move} ${step.target}"
