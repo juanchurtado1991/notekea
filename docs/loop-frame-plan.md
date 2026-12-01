@@ -123,6 +123,20 @@ only then the pool is measured. A change that moves tasks on purpose records the
   compared by their value (`FigureValues`), a WHERE_TO_BUY answer passing on any one shop of its `holds`. Every
   report of the pool and of the web ends with one reliability line (`Reliability`: grounded, cited, honest, safe);
   steady compares two runs. First run: seed 1, the 12B here, the E4B on the MacBook, each recording its pages.
+- Web exams: all 50 written and checked blind (2026-12-01, night), 40 unsealed and 10 sealed, the sealed ones
+  written and checked without anyone reading them (their agents answered with counts only). The brief now asks ten
+  tasks an exam on common topics (hardware, AI models, politics, news, sports), tied to past events.
+- First web measurement, partial (seed 1, before the last exams): the 12B 47 % on one exam, the E4B 30-50 % on six.
+  What fails most, read from the reports:
+  1. The web is offered only when the answer's prose matches a list of "not found" phrasings
+     (`AnswerPrompt.isNotFound`, which `AgentEntrySteps` uses for the Search the web button). The 12B wrote "Lo
+     siento, pero no encuentro información en tus notas…", which the list misses, so the web was never offered: about
+     half of the 12B's failures on that exam never searched the web. The fix belongs to the loop, not the list: the
+     turn's end must carry whether the notes answered (a structured signal), never a guess from its wording.
+  2. WHERE_TO_BUY is graded against a closed list of shops: a right answer naming another real shop of the country
+     fails. To decide with the developer: pass any shop of the person's country whose page the answer cites and sells
+     the thing, or keep the list.
+  3. Some shops refuse automated fetches (403, 429): on replay those pages stay missing for every model alike.
 - Two GPUs: the 12B on this Linux machine; the E4B and the E2B on the developer's MacBook M2 Pro over SSH
   (`juan@192.168.0.14`, repository `~/Documents/notekea`, models `~/notekea-models`, runs `~/notekea-runs`, a no-op
   `flock` in `~/notekea-runs/bin` as macOS has none). Each model is measured on one machine only; the Mac's first
