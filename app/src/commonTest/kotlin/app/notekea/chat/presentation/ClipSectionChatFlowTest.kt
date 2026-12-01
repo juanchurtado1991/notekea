@@ -2,6 +2,7 @@ package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.FakeChatHistoryStore
+import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.plan.NoteDraft
 import app.notekea.chat.domain.plan.PageProblem
 import app.notekea.chat.domain.plan.PageProgress
@@ -134,11 +135,12 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
 
             assertEquals(
                 // No action card on the asking turn: it was drawn in place of the question, which never showed.
-                expected = listOf<Any?>(2, null, "clip $URL with its linked pages", 3),
+                expected = listOf<Any?>(2, null, "clip $URL", true, 3),
                 actual = listOf(
                     asked.sectionAsked?.count,
                     asked.action,
                     chosen.question,
+                    isAsked(request = "clip $URL with its linked pages"),
                     chosen.action?.steps?.single()?.content?.size
                 )
             )
@@ -166,11 +168,11 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
 
             assertEquals(
                 expected = listOf<Any?>(
-                    "clip $URL with its linked pages, 2 levels deep, count first",
+                    "clip $URL",
                     FOUND to true,
                     emptyList<Int>(),
                     listOf(2),
-                    "clip $URL with its linked pages, 2 levels deep",
+                    "clip $URL",
                     listOf(2),
                     PageProgress(found = FOUND),
                     3
@@ -190,6 +192,41 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             )
         }
 
+    // The code review of 2026-12-01: the request a button words in English became the person's message, and set the
+    // turn's language, in a Spanish chat.
+    @Test
+    fun `a choice in a Spanish chat keeps the person's words and language, and the loop acts on its request`() =
+        runTest(testDispatcher) {
+            val question = "recorta esta página para mis notas: $URL"
+            val viewModel = asked(question = question)
+
+            viewModel.onIntent(
+                intent = ChatIntent.OnSectionChoose(
+                    id = last(viewModel).id,
+                    isWhole = false
+                )
+            )
+
+            advanceUntilIdle()
+            val chosen = last(viewModel)
+
+            assertEquals(
+                expected = listOf<Any?>(question, ReplyLanguage.SPANISH, true),
+                actual = listOf(
+                    chosen.question,
+                    chosen.language,
+                    isAsked(request = "clip only $URL")
+                )
+            )
+        }
+
+    // Whether the loop was given [request] to work on.
+    private fun isAsked(request: String): Boolean = engine.generated.any { messages ->
+        messages.any {
+            request in it.text
+        }
+    }
+
     private fun last(viewModel: ChatViewModel) = viewModel.state.value.entries.last()
 
     // "Go deeper" on the question the chat shows last.
@@ -206,7 +243,7 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
     }
 
     // A chat that was asked to clip the page, and asks back about its links.
-    private fun TestScope.asked(): ChatViewModel {
+    private fun TestScope.asked(question: String = "clip $URL"): ChatViewModel {
         val viewModel = chatViewModel(
             engine = engine,
             store = FakeNoteContentStore(),
@@ -221,7 +258,7 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
         viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = listOf(entry(path = "Home.md"))))
         viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
         advanceUntilIdle()
-        viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "clip $URL"))
+        viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = question))
         viewModel.onIntent(intent = ChatIntent.OnSend)
         advanceUntilIdle()
 

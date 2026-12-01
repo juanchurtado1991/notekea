@@ -11,14 +11,14 @@ import app.notekea.core.memory.domain.MemorySection
 /**
  * The chat's memory and the sources found on the web, as the chat acts on them (`docs/agent-memory.md`,
  * `docs/agent-web.md`): a line kept or forgotten at once, the click its approval; a source ticked, trusted or not;
- * the ticked ones read by asking the request again with their addresses ([onAsk]).
+ * the ticked ones read by asking the request again with their addresses ([onAsk]), as a turn that follows its own.
  */
 internal class ChatRemembering(
     private val vaultPath: String,
     private val actionRunner: ActionRunner,
     private val today: () -> String,
     private val host: ChatHost,
-    private val onAsk: (String) -> Unit
+    private val onAsk: (from: ChatEntry, request: String) -> Unit
 ) {
     fun on(intent: ChatIntent.MemoryIntent) {
         when (intent) {
@@ -65,7 +65,8 @@ internal class ChatRemembering(
 
         if (picked.isEmpty()) return
 
-        onAsk("${entry.question}\n\n${picked.joinToString(separator = "\n") { it.result.url }}")
+        val addresses = picked.joinToString(separator = "\n") { it.result.url }
+        onAsk(entry, "${entry.question}\n\n$addresses")
     }
 
     private fun ChatEntry.toggled(url: String): ChatEntry {

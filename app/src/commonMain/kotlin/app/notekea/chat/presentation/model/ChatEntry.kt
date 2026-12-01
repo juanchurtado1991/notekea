@@ -11,6 +11,7 @@ import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.plan.PageProgress
 import app.notekea.chat.domain.plan.SectionAsked
 import app.notekea.chat.domain.sources.SourcePage
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.web.domain.FoundSource
 
 /**
@@ -54,7 +55,10 @@ data class ChatEntry(
     val omittedSources: Int = 0,
     val pickedSources: Set<String> = emptySet(),
     // A turn of an earlier session: what it proposed then and how that ended, said in a line in the card's place.
-    val proposal: TurnItem.Proposal? = null
+    val proposal: TurnItem.Proposal? = null,
+    // The note a question of the open note or its folder was asked around, which stays its own when another note
+    // opens; null for the whole vault, and for a turn of an earlier session.
+    val place: RelativePath? = null
 ) {
     /**
      * Whether the conversation keeps it, from the moment it is asked: a turn the app was closed on is shown again

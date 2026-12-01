@@ -3,7 +3,6 @@ package app.notekea.chat.presentation.viewmodel
 import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.ChatHistoryStore
 import app.notekea.chat.domain.ChatScope
-import app.notekea.chat.domain.ChatTurn
 import app.notekea.chat.domain.CompactChatUseCase
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.answer.AnswerSource
@@ -15,7 +14,6 @@ import app.notekea.chat.domain.conversation.ConversationMemory
 import app.notekea.chat.domain.help.AnswerHelpUseCase
 import app.notekea.chat.domain.loop.ChatLoop
 import app.notekea.chat.domain.plan.ActionRunner
-import app.notekea.chat.domain.plan.FoundRow
 import app.notekea.chat.presentation.model.ChatEffect
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
@@ -36,10 +34,6 @@ import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.ViewModelHost
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.flow
 import kotlin.time.Clock
 
 /**
@@ -116,7 +110,7 @@ class ChatViewModel(
         actionRunner = actionRunner,
         today = { actions.today() },
         host = host,
-        onAsk = ::offered
+        onAsk = ::askAfter
     )
 
     private val keeping = ChatKeeping(
@@ -268,20 +262,12 @@ class ChatViewModel(
             }
 
             is ChatIntent.OnSectionChoose -> {
-                entryOf(id = intent.id)?.sectionAsked?.let {
-                    offered(
-                        request = SectionRequest.of(
-                            section = it,
-                            isWhole = intent.isWhole,
-                            isEvery = intent.isEvery,
-                            depth = intent.depth
-                        )
-                    )
-                }
+                chooseSection(intent = intent)
             }
 
+            // Under the newest answer: the follow-ups, and the answers to choose of a question back.
             is ChatIntent.OnFollowUp -> {
-                offered(request = intent.text)
+                state.value.entries.lastOrNull()?.let { askAfter(from = it, request = intent.text) }
             }
 
             is ChatIntent.MemoryIntent -> {
@@ -295,19 +281,41 @@ class ChatViewModel(
             }
 
             is ChatIntent.OnOfferedClick -> {
-                entryOf(id = intent.id)?.offered?.let { offered(request = it) }
+                entryOf(id = intent.id)?.let { offeredBy(entry = it) }
             }
 
             else -> {}
         }
     }
 
-    /** A request offered by a help answer: asked of the whole vault, or left in the field to finish its "…". */
-    private fun offered(request: String) {
-        // A button of an older turn clicked while one is answering starts no second turn beside it.
+    /** The request a help answer offers ([entry]): asked, or left in the field to finish its "…". */
+    private fun offeredBy(entry: ChatEntry) {
+        val request = entry.offered ?: return
         if (state.value.isAnswering) return
         if (UNFINISHED in request) return reduce { it.copy(question = request) }
-        ask(question = request, scope = ChatScope.VAULT, scopeName = null)
+        askAfter(from = entry, request = request)
+    }
+
+    // The person's words stay their message, in their language; the request the button words is the loop's task.
+    private fun chooseSection(intent: ChatIntent.OnSectionChoose) {
+        val entry = entryOf(id = intent.id) ?: return
+        val section = entry.sectionAsked ?: return
+
+        val request = SectionRequest.of(
+            section = section,
+            isWhole = intent.isWhole,
+            isEvery = intent.isEvery,
+            depth = intent.depth
+        )
+
+        askAfter(from = entry, request = request, message = entry.question)
+    }
+
+    /** [request] asked as a turn that follows [from], of what it was asked of; [message] is what it shows. */
+    private fun askAfter(from: ChatEntry, request: String, message: String = request) {
+        // A button of an older turn clicked while one is answering starts no second turn beside it.
+        if (state.value.isAnswering) return
+        askAgainOf(entry = from, task = request, message = message)
     }
 
     private fun entryOf(id: Long): ChatEntry? = state.value.entries.firstOrNull { it.id == id }
@@ -324,9 +332,10 @@ class ChatViewModel(
         val scope = current.askedScope()
 
         ask(
-            question = current.question.trim(),
+            message = current.question.trim(),
             scope = scope,
-            scopeName = current.nameOf(scope = scope)
+            scopeName = current.nameOf(scope = scope),
+            place = activeNote.takeIf { scope != ChatScope.VAULT }
         )
 
         reduce { it.copy(question = "") }
@@ -349,22 +358,44 @@ class ChatViewModel(
             )
         }
 
-        ask(question = failed.question, scope = failed.scope, scopeName = failed.scopeName)
+        askAgainOf(entry = failed, task = failed.question)
     }
 
-    private fun ask(question: String, scope: ChatScope, scopeName: String?) {
+    // [task] asked of the note or folder [entry] was asked of, though another note is open now (the code review of
+    // 2026-12-01); a turn of an earlier session no longer knows its note, and is asked of the whole vault.
+    private fun askAgainOf(entry: ChatEntry, task: String, message: String = task) {
+        val isPlaceKnown = entry.scope == ChatScope.VAULT || entry.place != null
+
+        ask(
+            message = message,
+            scope = if (isPlaceKnown) entry.scope else ChatScope.VAULT,
+            scopeName = entry.scopeName.takeIf { isPlaceKnown },
+            place = entry.place,
+            task = task
+        )
+    }
+
+    // [message] is what the person said, [task] what the loop works on: the same, unless a button words it.
+    private fun ask(
+        message: String,
+        scope: ChatScope,
+        scopeName: String?,
+        place: RelativePath?,
+        task: String = message
+    ) {
         val id = nextId++
 
         val entry = ChatEntry(
             id = id,
-            question = question,
+            question = message,
             scope = scope,
             step = ChatStep.PLANNING,
             answer = "",
             sources = emptyList(),
             scopeName = scopeName,
             outcome = null,
-            error = null
+            error = null,
+            place = place
         )
 
         reduce { it.copy(entries = it.entries + entry) }
@@ -372,7 +403,7 @@ class ChatViewModel(
 
         val turn = launchGuarded(onError = { failed(id = id, throwable = it) }) {
             keeping.compactIfIdle()
-            answering.answer(id = id, question = question, scope = scope)
+            answering.answer(entry = entry, task = task)
             siteSearch.offer(id = id)
             keeping.save()
         }
