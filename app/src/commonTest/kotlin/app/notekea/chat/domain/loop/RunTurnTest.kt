@@ -98,6 +98,13 @@ class RunTurnTest {
         openNote = null
     ).toList()
 
+    // The loop's first call, after the router's.
+    private fun firstCall(): String = engine
+        .generated
+        .first { it.first().text.startsWith(prefix = CALLS) }
+        .first()
+        .text
+
     private fun callPrompts(): List<String> = engine
         .generated
         .filter { it.first().text.startsWith(prefix = CALLS) }
@@ -130,7 +137,7 @@ class RunTurnTest {
                     steps.last(),
                     "950 euros a month" in callPrompts()[1],
                     "calculate: 950 * 12 = 11400" in callPrompts()[2],
-                    "Answer in one sentence." in engine.generated[1].first().text
+                    "Answer in one sentence." in firstCall()
                 )
             )
         }

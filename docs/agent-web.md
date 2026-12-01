@@ -186,7 +186,8 @@ one part of two):
     writing work, which had no search, page or clip; the 9B wrote compost and statistics notes from unrelated notes
     with made-up citations, and four empty notes. The writing work now gets them when the request asks for the web
     (the router's `"web"` answer, `TurnRoute.isWeb`, since the code review of 2026-12-01 replaced the words of
-    `WebAsked`), and an end that never searched research is held once (`WebChecks`);
+    `WebAsked`; a question of its own after the work is chosen, asked only of ask, write and web: beside the work,
+    the E2B took a yes for the web's work), and an end that never searched research is held once (`WebChecks`);
   - *approved pages left unread:* the 4B wrote its tomato note citing Greenhouse while the three pages the person
     ticked were never read; an end with the request's or the approved pages unread is held once;
   - *a note searched on the web:* "the phone number of Laura Castro" was searched on people-finder sites by all

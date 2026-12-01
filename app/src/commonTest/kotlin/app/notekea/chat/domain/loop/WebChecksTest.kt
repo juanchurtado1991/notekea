@@ -98,6 +98,8 @@ class WebChecksTest {
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
 
+                asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
+
                 asked.startsWith(prefix = CALLS) &&
                     isTold &&
                     isDone -> """{"tool":"answer","text":"$DONE"}"""
@@ -156,6 +158,7 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 !asked.startsWith(prefix = CALLS) -> DONE
                 messages.any { "the person's own note" in it.text } -> """{"tool":"answer","text":"$DONE"}"""
                 messages.any { "Done: 4." in it.text } -> """{"tool":"web_search","query":"weekly review template"}"""
@@ -196,6 +199,7 @@ class WebChecksTest {
 
                 when {
                     asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                    asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                     !asked.startsWith(prefix = CALLS) -> DONE
                     else -> buy
                 }
@@ -224,6 +228,7 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 !asked.startsWith(prefix = CALLS) -> DONE
                 messages.any { "is never looked up" in it.text } -> """{"tool":"answer","text":"$DONE"}"""
                 messages.any { "8701-9032" in it.text } -> """{"tool":"web_search","query":"Laura Castro phone"}"""
@@ -249,6 +254,7 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 !asked.startsWith(prefix = CALLS) -> DONE
                 messages.any { "clip: added" in it.text } -> """{"tool":"propose","summary":"$DONE"}"""
                 messages.any { "is a web page, not a note" in it.text } -> """{"tool":"clip","url":"$PAGE"}"""
@@ -274,6 +280,8 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+
+                asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
 
                 !asked.startsWith(prefix = CALLS) -> DONE
 
