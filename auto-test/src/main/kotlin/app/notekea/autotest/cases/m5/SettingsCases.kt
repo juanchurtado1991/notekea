@@ -10,12 +10,13 @@ import app.notekea.autotest.cases.m1.openPlayground
 import app.notekea.autotest.clickLast
 import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
+import app.notekea.core.domain.time.CalendarDate
+import app.notekea.settings.presentation.files.DateFormatChoice
 import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.SuiteBuilder
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 private const val LANGUAGE = "Language"
 private const val OPEN_LAST = "Open the last vault at startup"
@@ -131,10 +132,13 @@ private fun SuiteBuilder.filesInObsidian() {
         pressInWindow(shortcut = Mod + Key.Comma)
         // The tree's section header says Files too: Settings' section is drawn over it, last.
         clickLast(text = "Files")
-        // Each format shows as today written in it (the developer's request of 2026-11-13), never as its letters.
+        // Each format shows as a day written in it (the developer's request of 2026-11-13), never as its letters:
+        // today, or a day over 12 on the first twelve of the month, as the app picks it.
         val today = LocalDate.now()
-        click(text = today.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")))
-        click(text = today.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")))
+        val date = CalendarDate(year = today.year, month = today.monthValue, day = today.dayOfMonth)
+        val choices = DateFormatChoice.choicesOf(today = date, current = "")
+        click(text = choices.first { it.format == "YYYY-MM-DD" }.example)
+        click(text = choices.first { it.format == "DD-MM-YYYY" }.example)
 
         expectFile(
             path = "$PLAYGROUND/.obsidian/daily-notes.json",
