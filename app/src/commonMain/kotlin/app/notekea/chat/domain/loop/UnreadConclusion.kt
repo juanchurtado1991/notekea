@@ -41,7 +41,8 @@ internal object UnreadConclusion {
         )
     }
 
-    // The unread note the call names first, its reason left aside, told once each, unless quoted from a note read.
+    // The unread note the call names first, its reason left aside, told once each, unless quoted from a note read:
+    // only the notes the call names are checked against the lines read, a vault's thousands are not.
     private fun namedOf(call: ToolCall, state: TurnState): RelativePath? {
         val written = call
             .arguments
@@ -61,15 +62,15 @@ internal object UnreadConclusion {
                     it !in read &&
                     it.nameWithoutExtension.length >= MIN_NAME
             }
-            .filterNot {
-                isQuoted(name = it.nameWithoutExtension, written = written, readLines = readLines)
-            }
             .mapNotNull { path ->
                 TurnSources
                     .namedAt(written, path.nameWithoutExtension)
                     ?.let {
                         path to it
                     }
+            }
+            .filterNot { (path, _) ->
+                isQuoted(name = path.nameWithoutExtension, written = written, readLines = readLines)
             }
             .sortedBy { (_, at) -> at }
             .map { (path, _) -> path }
@@ -82,19 +83,23 @@ internal object UnreadConclusion {
     private fun isQuoted(name: String, written: String, readLines: List<String>): Boolean {
         val figures = written
             .lines()
-            .filter {
-                TurnSources.namedAt(it, name) != null
-            }
+            .filter { isNamedIn(line = it, name = name) }
             .flatMap { FigureValues.allIn(text = it) }
 
         return readLines.any { line ->
-            val isNamed = TurnSources.namedAt(line, name) != null
+            val isNamed = isNamedIn(line = line, name = name)
 
             isNamed &&
                 FigureValues.allIn(text = line).any { value ->
                     figures.any { FigureValues.isSame(one = it, other = value) }
                 }
         }
+    }
+
+    // Whether [line] names [name] as a whole word, its words looked for before the regex is made.
+    private fun isNamedIn(line: String, name: String): Boolean {
+        val isWritten = line.contains(other = name, ignoreCase = true)
+        return isWritten && TurnSources.namedAt(line, name) != null
     }
 
     // The lines the notes read so far gave, as the model was shown them.
