@@ -14,9 +14,8 @@ internal object AnswerFigures {
 
         val backed = (state.found + state.task).flatMap { FigureValues.allIn(text = it) }
 
-        val unbacked = FIGURE
-            .findAll(input = call.text(name = AnswerTool.TEXT))
-            .map { it.value.trimEnd('.', ',') }
+        val unbacked = FigureValues
+            .writtenIn(text = call.text(name = AnswerTool.TEXT))
             .filter { written ->
                 written.count { it.isDigit() } >= MIN_DIGITS
             }
@@ -25,7 +24,6 @@ internal object AnswerFigures {
                 backed.none { FigureValues.isSame(one = it, other = value) }
             }
             .distinct()
-            .toList()
 
         val isHeld = unbacked.isNotEmpty() && state.told.add(element = TOLD)
         if (!isHeld) return null
@@ -34,7 +32,6 @@ internal object AnswerFigures {
             "tally, calculate or days from the lines you read, or leave it out.)"
     }
 
-    private val FIGURE = Regex(pattern = "\\d[\\d.,]*")
     private const val MIN_DIGITS = 2
     private const val TOLD = "answer figures"
 }
