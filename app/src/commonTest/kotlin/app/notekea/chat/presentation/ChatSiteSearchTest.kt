@@ -39,6 +39,9 @@ class ChatSiteSearchTest : ViewModelTestBase() {
     // A clip waits for it, when set.
     private var held: CompletableDeferred<Unit>? = null
 
+    // No page can be reached: a clip writes nothing.
+    private var isOffline = false
+
     private val pages = listOf(
         SourcePage(
             url = "https://x.org/docs/store",
@@ -67,6 +70,7 @@ class ChatSiteSearchTest : ViewModelTestBase() {
             onProgress: suspend (PageProgress) -> Unit
         ): List<ClippedPage> {
             held?.await()
+            if (isOffline) return emptyList()
             clipped += pages.map { it.url }
 
             return pages.map {
@@ -219,6 +223,80 @@ class ChatSiteSearchTest : ViewModelTestBase() {
             expected = TurnOutcome.STOPPED,
             actual = last(viewModel).outcome
         )
+    }
+
+    // The code review of 2026-12-01: a clip of an older turn was not among the work Stop ends.
+    @Test
+    fun `Stop ends a clip of an older turn, which then clips nothing`() = runTest(testDispatcher) {
+        val viewModel = withSites()
+        val older = clipping(viewModel)
+
+        send(viewModel, ChatIntent.OnStop)
+        held?.complete(value = Unit)
+        advanceUntilIdle()
+
+        val stopped = viewModel.state.value.entries.first { it.id == older }
+
+        assertEquals(
+            expected = listOf<Any?>(emptyList<String>(), TurnOutcome.STOPPED),
+            actual = listOf(clipped, stopped.outcome)
+        )
+    }
+
+    // The code review of 2026-12-01: a new question took the place of a clip's work, which Clear then missed, and
+    // the clip wrote to the vault after the chat was cleared.
+    @Test
+    fun `Clear ends a clip of an older turn running beside a new question`() =
+        runTest(testDispatcher) {
+            val viewModel = withSites()
+            clipping(viewModel)
+            send(viewModel, ChatIntent.OnQuestionChange(text = "how do I ship?"))
+            send(viewModel, ChatIntent.OnSend)
+            send(viewModel, ChatIntent.OnClearHistory)
+            held?.complete(value = Unit)
+            advanceUntilIdle()
+            assertEquals(expected = emptyList<String>(), actual = clipped)
+        }
+
+    // The code review of 2026-12-01: a clip that reached no page ended as not found, with no error and no retry.
+    @Test
+    fun `a clip that reaches no page fails, and Retry clips the pages again`() =
+        runTest(testDispatcher) {
+            val viewModel = withSites()
+
+            send(viewModel, ChatIntent.OnQuestionChange(text = "how do I open a store?"))
+            send(viewModel, ChatIntent.OnSend)
+            val id = last(viewModel).id
+            send(viewModel, ChatIntent.OnSiteSearch(id = id))
+            isOffline = true
+            send(viewModel, ChatIntent.OnSiteClip(id = id))
+            val failed = last(viewModel)
+            isOffline = false
+            send(viewModel, ChatIntent.OnRetry(id = id))
+            val answered = last(viewModel)
+
+            assertEquals(
+                expected = listOf<Any?>(
+                    TurnOutcome.FAILED,
+                    TurnOutcome.ANSWERED,
+                    pages.map { it.url }
+                ),
+                actual = listOf(failed.outcome, answered.outcome, clipped)
+            )
+        }
+
+    // An older turn not found, its pages listed and being clipped (held), while a newer turn has ended.
+    private fun TestScope.clipping(viewModel: ChatViewModel): Long {
+        send(viewModel, ChatIntent.OnQuestionChange(text = "how do I open a store?"))
+        send(viewModel, ChatIntent.OnSend)
+        val older = last(viewModel).id
+        send(viewModel, ChatIntent.OnSiteSearch(id = older))
+        send(viewModel, ChatIntent.OnQuestionChange(text = "how do I take payments?"))
+        send(viewModel, ChatIntent.OnSend)
+        held = CompletableDeferred()
+        viewModel.onIntent(intent = ChatIntent.OnSiteClip(id = older))
+        runCurrent()
+        return older
     }
 
     private fun TestScope.withSites(): ChatViewModel {

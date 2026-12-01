@@ -9,4 +9,7 @@ sealed interface ChatError {
 
     /** The notes could not be searched: the index or its embedding model failed. */
     data object Search : ChatError
+
+    /** None of the pages ticked could be clipped: the computer is offline, or their site did not answer. */
+    data object Clip : ChatError
 }
