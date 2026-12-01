@@ -16,8 +16,17 @@ internal object ToldEntries {
     fun of(task: String, entries: List<String>, today: String? = null): List<String> {
         if (entries.size < 2) return entries
 
-        // The month of a day the task writes by its word is the new value's: "push the training back to Dec 3" (the
-        // code review of 2026-11-30). Not of one written in digits: "december session to 2026-12-12".
+        // In order, each keeps the entries it tells apart, or all of them: the month, then the code, the task writes.
+        val told = listOf(monthOf(task = task), codeOf(task = task))
+            .fold(initial = entries) { left, keeps -> narrowed(entries = left, keeps = keeps) }
+
+        return comingOf(task = task, entries = told, today = today)
+    }
+
+    // Whether an entry is dated in a month the task names. The month of a day the task writes by its word is the new
+    // value's: "push the training back to Dec 3" (the code review of 2026-11-30). Not of one written in digits:
+    // "december session to 2026-12-12".
+    private fun monthOf(task: String): (String) -> Boolean {
         val new = DatePhrases
             .of(phrase = task, today = null)
             ?.takeUnless { ISO.containsMatchIn(input = task) }
@@ -25,29 +34,26 @@ internal object ToldEntries {
 
         val months = DatePhrases.monthsOf(text = task) - setOfNotNull(new)
 
-        val dated = narrowed(entries) { entry ->
-            ISO
-                .findAll(input = entry)
-                .any {
-                    it.groupValues[1].toInt() in months
-                }
+        return { entry ->
+            ISO.findAll(input = entry).any {
+                it.groupValues[1].toInt() in months
+            }
+        }
+    }
+
+    // Whether an entry writes a code of letters and digits the task writes: "the leak in 1A".
+    private fun codeOf(task: String): (String) -> Boolean {
+        val codes = FrameWords.codesOf(text = task).filter { code ->
+            code.any { it.isLetter() }
         }
 
-        val codes = FrameWords
-            .codesOf(text = task)
-            .filter { code ->
-                code.any { it.isLetter() }
-            }
-
-        val coded = narrowed(dated) { entry ->
+        return { entry ->
             val written = FrameWords.codesOf(text = entry)
 
             codes.any {
                 it in written
             }
         }
-
-        return comingOf(task = task, entries = coded, today = today)
     }
 
     // The one of [entries] still to come, when only one is: a task box not ticked ("mark the translation done" of
