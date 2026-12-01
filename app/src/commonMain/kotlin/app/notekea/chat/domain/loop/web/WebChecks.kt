@@ -20,31 +20,38 @@ import app.notekea.core.web.domain.Countries
  * 4B and the 9B do; each is told once, but a person's details and their own note searched are refused every time.
  */
 internal object WebChecks {
-    fun heldOf(call: ToolCall, state: TurnState, tool: ChatTool?): String? = when {
-        call.name == WebSearchTool.NAME -> {
-            detailsSearched(
-                call = call,
-                state = state
-            ) ?: ownNoteSearched(call = call, state = state) ?: noteSearched(
-                call = call,
-                state = state
-            ) ?: countryUnknown(call = call, state = state)
+    fun heldOf(call: ToolCall, state: TurnState, tool: ChatTool?): String? {
+        val checks = when {
+            call.name == WebSearchTool.NAME -> SEARCH
+            call.name in WRITTEN_FROM_NOTES -> WRITE
+            isEnded(call = call, state = state, tool = tool) -> END
+            else -> emptyList()
         }
 
-        call.name in WRITTEN_FROM_NOTES -> {
-            pageWritten(state = state)
-        }
-
-        isEnded(call = call, state = state, tool = tool) -> {
-            pagesUnread(state = state)
-                ?: neverSearched(state = state)
-                ?: notWritten(call = call, state = state)
-        }
-
-        else -> {
-            null
-        }
+        return checks.firstNotNullOfOrNull { check -> check(call, state) }
     }
+
+    // A search, in order: for a person's details, for the person's own note, for a note of the vault unread, for
+    // shops with no country known.
+    private val SEARCH: List<(ToolCall, TurnState) -> String?> = listOf(
+        { call, state -> detailsSearched(call, state) },
+        { call, state -> ownNoteSearched(call, state) },
+        { call, state -> noteSearched(call, state) },
+        { call, state -> countryUnknown(call, state) }
+    )
+
+    // A note written from the notes where the task gives a page to keep.
+    private val WRITE: List<(ToolCall, TurnState) -> String?> = listOf(
+        { _, state -> pageWritten(state) }
+    )
+
+    // An end, in order: with the pages the task gives unread, with the web asked for and never searched, with an
+    // answer where the task asks for a note.
+    private val END: List<(ToolCall, TurnState) -> String?> = listOf(
+        { _, state -> pagesUnread(state) },
+        { _, state -> neverSearched(state) },
+        { call, state -> notWritten(call, state) }
+    )
 
     // An end that concludes: a question the loop itself asked for (where the person lives, before a search for
     // shops) concludes nothing, and holding it for the web left the search to run with no country.
