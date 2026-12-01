@@ -105,6 +105,14 @@ class ClipSectionChatTest {
             )
         }
 
+    // The web exams of 2026-12-01: research stopped 30 times out of 400 on a question about a source's linked pages.
+    @Test
+    fun `a page among the sources of research is clipped alone, never asked about`() = runTest {
+        val research = "Investiga la varroa con fuentes\n\n$URL\nhttps://y.org/varroa"
+        val clip = clipped(request = research) as Outcome.Success
+        assertEquals(expected = 1, actual = clip.value.content.size)
+    }
+
     @Test
     fun `all of them is asked in English or Spanish, the closest thirty otherwise`() {
         assertEquals(
