@@ -99,7 +99,8 @@ class ComposeNotesUseCase(
     }
 
     /** A web page clipped as it is written (4.4): its note is the page's, never cleaned like the model's notes. */
-    // The page alone, or with the pages it links under its path when the request says so; asked when it says neither.
+    // The page alone, or with the pages it links under its path when the request says so; asked when it says neither
+    // of the one page it pastes.
     private suspend fun clipped(
         step: ActionStep,
         request: String,
@@ -139,7 +140,7 @@ class ComposeNotesUseCase(
             }
         }
 
-        if (!ClipWords.isOnly(request)) {
+        if (isSectionAsked(url = url, request = request)) {
             val section = clipping.sectionOf(
                 url = url,
                 language = SpokenLanguage.of(text = request)
@@ -153,6 +154,14 @@ class ComposeNotesUseCase(
             is Outcome.Success -> Outcome.Success(value = step.copy(content = listOf(clip.value)))
             is Outcome.Failure -> problem(problem = ActionProblem.PageFailed(reason = clip.error))
         }
+    }
+
+    // Whether the person is asked if [url]'s linked pages come too: only for the one page their [request] pastes to
+    // clip. A page among the sources of research, or one the model found, is clipped alone: the question would stop
+    // the research for a choice it never offered.
+    private fun isSectionAsked(url: String, request: String): Boolean {
+        val isPastedAlone = UrlsNamed.writtenIn(text = request) == listOf(url)
+        return isPastedAlone && !ClipWords.isOnly(request)
     }
 
     private suspend fun newNote(step: ActionStep, request: String): List<NoteDraft> {
