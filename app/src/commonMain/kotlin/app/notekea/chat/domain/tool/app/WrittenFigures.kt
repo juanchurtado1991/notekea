@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.tool.app
 
+import app.notekea.core.domain.figures.FigureValues
+
 /**
  * Every line that writes a word, with the figure it is written with, and what those figures add up to: asked what
  * the fourteen "Spent" of a journal add up to, the 4B read the note, added the first four and answered with that
@@ -42,9 +44,7 @@ internal object WrittenFigures {
 
         val total = figures
             .takeIf { it.size > 1 }
-            ?.let { found ->
-                "\nThese ${found.size} figures add up to ${written(number = found.sumOf { it.figure ?: 0.0 })}."
-            }
+            ?.let { "\nThese ${it.size} figures add up to ${sumOf(lines = it)}." }
             .orEmpty()
 
         val part = partOf(figures = figures, task = task, words = words)
@@ -80,8 +80,17 @@ internal object WrittenFigures {
         val rest = figures - picked.toSet()
 
         return "\nOf them, the ${picked.size} that write \"$word\" add up to " +
-            "${written(number = picked.sumOf { it.figure ?: 0.0 })}, and the other ${rest.size} to " +
-            "${written(number = rest.sumOf { it.figure ?: 0.0 })}: count only those the task asks for."
+            "${sumOf(lines = picked)}, and the other ${rest.size} to ${sumOf(lines = rest)}: count only those " +
+            "the task asks for."
+    }
+
+    // What the figures of [lines] add up to, as a person writes it: 10.1 and 20.2 are 30.3.
+    private fun sumOf(lines: List<Line>): String {
+        val total = lines.sumOf {
+            it.figure ?: 0.0
+        }
+
+        return Arithmetic.written(value = total)
     }
 
     private fun linesOf(note: String, text: String, words: List<String>): List<Line> {
@@ -130,24 +139,8 @@ internal object WrittenFigures {
                 ?.groupValues
                 ?.get(1)
 
-        return written?.let { numberOf(written = it) }
+        return written?.let { FigureValues.valueOf(written = it) }
     }
-
-    // "6,400" and "6.400" are thousands; "12.5" and "12,5" a decimal.
-    private fun numberOf(written: String): Double? {
-        val isThousands = THOUSANDS.matches(input = written)
-
-        val plain = if (isThousands) {
-            written.filter { it.isDigit() }
-        } else {
-            written.replace(oldChar = ',', newChar = '.')
-        }
-
-        return plain.toDoubleOrNull()
-    }
-
-    private fun written(number: Double): String =
-        if (number % 1.0 == 0.0) number.toLong().toString() else number.toString()
 
     private class Line(
         val note: String,
@@ -173,5 +166,4 @@ internal object WrittenFigures {
         "nota", "notas", "todo", "todos", "todas", "gasté", "gaste", "tengo", "para", "desde",
         "hasta", "sobre", "entre"
     )
-    private val THOUSANDS = Regex(pattern = "\\d{1,3}([.,]\\d{3})+")
 }

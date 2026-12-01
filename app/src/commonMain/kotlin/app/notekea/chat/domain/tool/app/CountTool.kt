@@ -7,9 +7,11 @@ import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolResult
 import app.notekea.chat.domain.tool.reading.TextOutline
+import app.notekea.core.domain.figures.FigureValues
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
+import app.notekea.core.notes.domain.tasks.NoteTask
 
 /**
  * Notes, words or tasks counted by the app, in the vault, a folder, a tag or one note: asked how many, the model
@@ -38,6 +40,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val what = call.text(name = WHAT).lowercase()
         val where = call.text(name = WHERE)
+        val place = where.ifEmpty { "the vault" }
 
         val notes = notesIn(
             where = where,
@@ -59,14 +62,15 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
             "done" in asked -> tasks.count { it.isDone }
 
-            "task" in asked -> tasks.size
+            // "completed tasks" were all of them: every count of tasks says how many are open and how many done.
+            "task" in asked -> return ToolResult(forModel = tasksOf(tasks = tasks, place = place))
 
             "note" in asked -> notes.size
 
             else -> return ToolResult(
                 forModel = summed(property = what, notes = notes) ?: WrittenFigures.of(
                     word = what,
-                    place = where.ifEmpty { "the vault" },
+                    place = place,
                     texts = noteTextCache
                         .textsOf(vaultPath = context.vaultPath, notes = notes)
                         .map {
@@ -78,9 +82,12 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
             )
         }
 
-        val place = where.ifEmpty { "the vault" }
-
         return ToolResult(forModel = "count: $count $what in $place.")
+    }
+
+    private fun tasksOf(tasks: List<NoteTask>, place: String): String {
+        val open = tasks.count { !it.isDone }
+        return "count: ${tasks.size} tasks in $place: $open open, ${tasks.size - open} done."
     }
 
     // The notes [where] names: a tag's, one note, a folder's; all of them when it names nothing; null when unknown.
@@ -125,20 +132,17 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         if (values.isEmpty()) return null
 
-        val total = values.sumOf { it.second }
-        val each = values.joinToString { "${it.first} ${written(number = it.second)}" }
+        val total = Arithmetic.written(value = values.sumOf { it.second })
+        val each = values.joinToString { "${it.first} ${Arithmetic.written(value = it.second)}" }
 
-        return "count: $property sums ${written(number = total)} over ${values.size} notes ($each)."
+        return "count: $property sums $total over ${values.size} notes ($each)."
     }
 
     private fun numberOf(value: PropertyValue): Double? = when (value) {
         is PropertyValue.Number -> value.text
         is PropertyValue.Text -> value.text
         else -> null
-    }?.trim()?.toDoubleOrNull()
-
-    private fun written(number: Double): String =
-        if (number % 1.0 == 0.0) number.toLong().toString() else number.toString()
+    }?.trim()?.let { FigureValues.valueOf(written = it) }
 
     private suspend fun wordsIn(notes: List<NoteEntry>, context: ToolContext): Int = noteTextCache
         .textsOf(vaultPath = context.vaultPath, notes = notes)
