@@ -31,7 +31,32 @@ class PropertyPassagesTest {
             ),
             actual = listOf("how did I rate the cafe?", "what about lodz?").map { question ->
                 PropertyPassages
-                    .of(question = question, notes = listOf(cafe))
+                    .of(question = question, notes = listOf(cafe), found = emptySet())
+                    .map { it.text }
+            }
+        )
+    }
+
+    // The code review of 2026-12-01: a question in another language than the vault's found the notes by a word list.
+    @Test
+    fun `the notes the index found for a question give their properties, the notes it names by no word too`() {
+        val dune = entry(
+            path = "Books/Dune.md",
+            metadata = NoteMetadata.NONE.copy(
+                properties = listOf(
+                    NoteProperty(
+                        key = "finished",
+                        value = PropertyValue.Checkbox(isChecked = true)
+                    )
+                )
+            )
+        )
+
+        assertEquals(
+            expected = listOf(listOf("Dune — finished: true"), emptyList()),
+            actual = listOf(setOf(dune.file.path), emptySet()).map { found ->
+                PropertyPassages
+                    .of(question = "¿cuántas novelas acabé?", notes = listOf(dune), found = found)
                     .map { it.text }
             }
         )
