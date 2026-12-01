@@ -92,7 +92,7 @@ class FrameCandidatesTest {
             expected = "| B-05 | Menu freezes on resume | medium |",
             actual = FrameCandidates.entriesOf(
                 task = "change B-05 severity to high",
-                text = tracker
+                entries = NoteEntries.of(text = tracker)
             ).first()
         )
     }
@@ -141,6 +141,37 @@ class FrameCandidatesTest {
     }
 
     @Test
+    fun `of the notes named, those a name of the task names come first, each order kept as the vault's`() {
+        val paths = listOf(
+            "Teaching/Office hours.md",
+            "People/Callum Baird.md",
+            "Recipes/Arepas.md",
+            "Archive/Callum Baird.md",
+            "Health/Dentist.md"
+        )
+
+        val shown = FrameCandidates
+            .pathsOf(
+                task = "add to Callum's note about office hours",
+                notes = paths.map { entry(path = it) },
+                found = listOf(RelativePath(value = "Recipes/Arepas.md")),
+                first = listOf(RelativePath(value = "Health/Dentist.md"))
+            )
+            .map { it.value }
+
+        assertEquals(
+            expected = listOf(
+                "Health/Dentist.md",
+                "People/Callum Baird.md",
+                "Archive/Callum Baird.md",
+                "Teaching/Office hours.md",
+                "Recipes/Arepas.md"
+            ),
+            actual = shown
+        )
+    }
+
+    @Test
     fun `entries are the list lines a task word touches, or every line under a heading it touches`() {
         val text = """
             # Dentist
@@ -163,8 +194,14 @@ class FrameCandidatesTest {
                 listOf("| 2026-10-02 | 40 |", "- insurance card renewed")
             ),
             actual = listOf(
-                FrameCandidates.entriesOf(task = "change the appointment to 11:00", text = text),
-                FrameCandidates.entriesOf(task = "which bills did I pay?", text = text)
+                FrameCandidates.entriesOf(
+                    task = "change the appointment to 11:00",
+                    entries = NoteEntries.of(text = text)
+                ),
+                FrameCandidates.entriesOf(
+                    task = "which bills did I pay?",
+                    entries = NoteEntries.of(text = text)
+                )
             )
         )
     }
@@ -183,7 +220,7 @@ class FrameCandidatesTest {
             expected = listOf("- 2026-11-13 07:30 strength progression", "- 2026-11-20 07:30 physio review"),
             actual = FrameCandidates.entriesOf(
                 task = "move my physio appointment to 8:00",
-                text = text
+                entries = NoteEntries.of(text = text)
             )
         )
     }
@@ -200,7 +237,10 @@ class FrameCandidatesTest {
 
         assertEquals(
             expected = listOf("| Water bill | 30 | no |", "| Power bill | 50 | no |"),
-            actual = FrameCandidates.entriesOf(task = "mark the bill as paid", text = text)
+            actual = FrameCandidates.entriesOf(
+                task = "mark the bill as paid",
+                entries = NoteEntries.of(text = text)
+            )
         )
     }
 
@@ -214,7 +254,7 @@ class FrameCandidatesTest {
             expected = true,
             actual = "- B-05 — crash on save — low" in FrameCandidates.entriesOf(
                 task = "change B-05 severity to high",
-                text = text
+                entries = NoteEntries.of(text = text)
             )
         )
     }

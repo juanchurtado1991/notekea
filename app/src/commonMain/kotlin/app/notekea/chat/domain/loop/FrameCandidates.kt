@@ -36,22 +36,21 @@ internal object FrameCandidates {
         keys: Map<RelativePath, List<String>> = emptyMap()
     ): List<Candidate> = paths.map { path ->
         val text = texts[path].orEmpty()
+        val entries = NoteEntries.of(text = text)
 
         Candidate(
             path = path,
             gist = gistOf(text = text),
-            entries = entriesOf(task = task, text = text),
+            entries = entriesOf(task = task, entries = entries),
             lines = linesOf(task = task, text = text),
             words = FrameWords.of(text = text) + FrameWords.shortOf(text = text),
             title = text.lineSequence().firstOrNull { it.startsWith(prefix = "# ") }.orEmpty(),
             properties = keys[path].orEmpty().flatMapTo(destination = mutableSetOf()) {
                 FrameWords.of(text = it) + FrameWords.shortOf(text = it)
             },
-            headings = NoteEntries
-                .of(text = text)
-                .associate {
-                    it.shown to it.heading
-                }
+            headings = entries.associate {
+                it.shown to it.heading
+            }
         )
     }
 
@@ -97,7 +96,11 @@ internal object FrameCandidates {
         first: List<RelativePath>
     ): List<RelativePath> {
         val words = FrameWords.of(text = task)
-        val markdown = notes.map { it.file.path }.filter { it.isMarkdown }
+
+        val markdown = notes
+            .map { it.file.path }
+            .filter { it.isMarkdown }
+            .toSet()
 
         val named = markdown.filter { path ->
             val title = path.bare()
@@ -115,13 +118,13 @@ internal object FrameCandidates {
                 name.any { it.isLetter() }
             }
 
-        val byName = named.sortedByDescending { path ->
+        val (byName, byWord) = named.partition { path ->
             FrameWords.of(text = path.nameWithoutExtension).any { word ->
                 names.any { FrameWords.isSame(one = it, other = word) }
             }
         }
 
-        val picked = (first + byName + found)
+        val picked = (first + byName + byWord + found)
             .filter {
                 it in markdown
             }
@@ -139,7 +142,8 @@ internal object FrameCandidates {
             }
         }
 
-        // A namesake goes right after its note: the choice between them is the one the frame must see.
+        // The namesakes come after the notes picked, past their limit: the choice between them is the one the frame
+        // must see.
         return (picked + namesakes).distinct().take(n = MOST + NAMESAKES)
     }
 
@@ -155,15 +159,13 @@ internal object FrameCandidates {
         .take(n = GIST)
 
     /**
-     * The lines of a list, a task list or a table in [text] that the task's words touch: by a word of their own, or
-     * by the heading of the section they are in ("## Appointments" holds the appointments whatever they say); every
+     * The [entries] of a note, its lists, task lists and tables, that the task's words touch: by a word of their own,
+     * or by the heading of the section they are in ("## Appointments" holds the appointments whatever they say); every
      * entry when fewer than two are touched.
      */
-    fun entriesOf(task: String, text: String): List<String> {
+    fun entriesOf(task: String, entries: List<NoteEntries.Entry>): List<String> {
         val words = FrameWords.of(text = task)
         if (words.isEmpty()) return emptyList()
-
-        val entries = NoteEntries.of(text = text)
 
         // An entry that writes a code of the task, letters with digits, is touched first: "change B-05 severity to
         // high" showed B-01 and B-07, which write high, and never B-05 (the 12B's blind pool, seed 13, 2026-11-29).
