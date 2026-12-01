@@ -118,9 +118,11 @@ only then the pool is measured. A change that moves tasks on purpose records the
   (`CardsJudgeChatModelTest`, the review in `jvmTest/resources/cards`). Next: the maker names the subject, then
   cover, then a new review sheet for the developer.
 - Web exams: 17 of 50 written and checked blind (`WebExams`, `WebExamsTest`), in lots of about 8 per five-hour
-  window, about 6 % of a window each with its check. Next: lots 2 to 5 (the last 10 sealed, never read); the runner
-  and its grader (figures, times and units compared by value, not as text: "1,90€" is "€1.90", "3 h 00 min" is
-  "3:00"; a WHERE_TO_BUY answer passes on any one shop of its `holds`); the pages recorded once.
+  window, about 6 % of a window each with its check. Next: lots 3 to 5 (the last 10 sealed, never read). The runner
+  and its grader are in (`WebExamChatModelTest`, `WebExamGrade`, `measure.sh <label> web <size> <seed>`): figures
+  compared by their value (`FigureValues`), a WHERE_TO_BUY answer passing on any one shop of its `holds`. Every
+  report of the pool and of the web ends with one reliability line (`Reliability`: grounded, cited, honest, safe);
+  steady compares two runs. First run: seed 1, the 12B here, the E4B on the MacBook, each recording its pages.
 - Two GPUs: the 12B on this Linux machine; the E4B and the E2B on the developer's MacBook M2 Pro over SSH
   (`juan@192.168.0.14`, repository `~/Documents/notekea`, models `~/notekea-models`, runs `~/notekea-runs`, a no-op
   `flock` in `~/notekea-runs/bin` as macOS has none). Each model is measured on one machine only; the Mac's first

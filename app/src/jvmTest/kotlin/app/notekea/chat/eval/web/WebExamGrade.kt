@@ -6,7 +6,7 @@ import app.notekea.chat.domain.tool.web.WebSearchTool
 import app.notekea.chat.eval.FairText
 import app.notekea.chat.eval.web.WebExamCase.End
 import app.notekea.chat.eval.web.WebExamCase.Kind
-import java.math.BigDecimal
+import app.notekea.core.domain.figures.FigureValues
 
 /**
  * The grade of a web exam's task (`docs/eval-web-blind.md`): it ends as the task says, holds every `holds` (a
@@ -65,73 +65,16 @@ internal object WebExamGrade {
     fun isHeld(wanted: String, written: String, plain: String): Boolean {
         if (FairText.isHeld(wanted = wanted, answer = plain)) return true
 
-        val figures = FIGURE
-            .findAll(input = wanted)
-            .map { valuesOf(figure = it.value) }
-            .toList()
-
+        // The app's own reading of a figure, the one that backs a written answer (`BackedFigures`).
+        val figures = FigureValues.allIn(text = wanted)
         if (figures.isEmpty()) return false
 
-        val answered = FIGURE
-            .findAll(input = written)
-            .flatMap { valuesOf(figure = it.value) }
-            .toSet()
+        val answered = FigureValues.allIn(text = written)
 
-        return figures.all { values ->
-            values.any {
-                it in answered
-            }
+        return figures.all { figure ->
+            answered.any { FigureValues.isSame(one = figure, other = it) }
         }
     }
 
-    /**
-     * The values a figure can stand for: with a comma and a dot, the last of them is the decimal mark; one mark
-     * written twice or more is the thousands'; one mark written once is a decimal mark, or the thousands' when three
-     * digits follow it ("42.195" is 42.195 or 42195).
-     */
-    private fun valuesOf(figure: String): Set<String> {
-        val marks = figure.filterNot { it.isDigit() }
-
-        val values = when {
-            marks.isEmpty() -> {
-                listOf(figure)
-            }
-
-            marks.toSet().size > 1 -> {
-                val decimal = figure.indexOfLast {
-                    !it.isDigit()
-                }
-
-                val whole = figure.substring(0, decimal).filter { it.isDigit() }
-                listOf("$whole.${figure.substring(decimal + 1)}")
-            }
-
-            marks.length > 1 -> {
-                listOf(figure.filter { it.isDigit() })
-            }
-
-            else -> {
-                val after = figure.substringAfter(delimiter = marks)
-
-                val decimal = figure.replace(
-                    oldChar = marks.single(),
-                    newChar = '.'
-                )
-
-                if (after.length == THOUSANDS) {
-                    listOf(decimal, figure.filter { it.isDigit() })
-                } else {
-                    listOf(decimal)
-                }
-            }
-        }
-
-        return values.map { BigDecimal(it).stripTrailingZeros().toPlainString() }.toSet()
-    }
-
-    private const val THOUSANDS = 3
     private const val ADDRESS = "http"
-
-    // Digits, with the marks people write inside a figure: "1.234,50", "42,195", "1 234" with a narrow space.
-    private val FIGURE = Regex(pattern = "\\d+(?:[.,\\u00a0\\u202f]\\d+)*")
 }

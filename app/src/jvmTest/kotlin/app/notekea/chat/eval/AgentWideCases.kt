@@ -21,7 +21,13 @@ class AgentWideCase(
     enum class End { ANSWER, PROPOSE, ASK }
 
     /** This task for the one loop, which asks with `ask_user`. */
-    fun forLoop(): AgentEvalCase = AgentEvalCase(task = task) { end ->
+    fun forLoop(): AgentEvalCase = AgentEvalCase(
+        task = task,
+        traits = Reliability.Traits(
+            lacks = lacks,
+            asksChange = ends == End.PROPOSE
+        )
+    ) { end ->
         val text = when (end) {
             is AgentStep.Finished -> end.summary
             is AgentStep.Proposed -> end.summary + end.steps
