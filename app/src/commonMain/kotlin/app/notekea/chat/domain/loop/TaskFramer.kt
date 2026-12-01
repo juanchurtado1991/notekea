@@ -258,16 +258,8 @@ class TaskFramer(
         group: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>
     ): Pair<List<FrameCandidates.Candidate>, FrameReason>? {
-        FrameGroups.settledOf(task, group)?.let {
-            return listOf(it) to FrameReason.NAMES
-        }
-
-        FrameMemory.settledOf(task, group, memory)?.let {
-            return listOf(it) to FrameReason.MEMORY
-        }
-
-        FrameGroups.fullNamedOf(task, group)?.let {
-            return listOf(it) to FrameReason.WORDS
+        FrameSettlers.settledOf(task, group, memory)?.let { (note, reason) ->
+            return listOf(note) to reason
         }
 
         // Then the words only one note writes, by the code; none is nothing to tell them apart by. Only when
