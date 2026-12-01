@@ -13,6 +13,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.presentation.model.ChatEntry
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.drop
 
 // Further than any chat is long: the list stops at its end.
@@ -49,7 +52,13 @@ internal fun FollowNewest(list: LazyListState, entries: List<ChatEntry>) {
         }.collect { (count, _, _) ->
             if (count != size) follows.value = true
             size = count
-            val isFollowed = follows.value && count > 0
+
+            // Ours ended before this change: a scroll under way is the person's, which says where they read.
+            val isFollowed =
+                follows.value &&
+                    count > 0 &&
+                    !list.isScrollInProgress
+
             if (!isFollowed) return@collect
             isMoving.value = true
 
@@ -58,6 +67,9 @@ internal fun FollowNewest(list: LazyListState, entries: List<ChatEntry>) {
                     list = list,
                     last = count - 1
                 )
+            } catch (interrupted: CancellationException) {
+                // The person's scroll cut this one short: the following waits for the next change.
+                currentCoroutineContext().ensureActive()
             } finally {
                 isMoving.value = false
             }
