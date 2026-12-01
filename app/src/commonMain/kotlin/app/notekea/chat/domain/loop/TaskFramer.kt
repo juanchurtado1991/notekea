@@ -78,9 +78,12 @@ class TaskFramer(
 
         // A thing to add is told apart by the names its request writes, never by what is added, which no note writes
         // yet: "add a task to chase Lars about his unpaid invoice" picked the Lars whose note writes invoice (the 12B's
-        // blind pool, seed 11, 2026-11-29).
-        val telling =
-            if (reply.isNew) FrameWords.namesOf(text = told).joinToString(separator = " ") else told
+        // blind pool, seed 11, 2026-11-29). With their capitals, so "Tom from IBM" tells one Tom from another.
+        val telling = if (reply.isNew) {
+            FrameWords.writtenNamesOf(text = told).joinToString(separator = " ")
+        } else {
+            told
+        }
 
         val apart = if (reply.isNew) "" else reply.which
 
@@ -233,7 +236,7 @@ class TaskFramer(
         candidates: List<FrameCandidates.Candidate>
     ): List<FrameCandidates.Candidate>? {
         val names = FrameWords
-            .namesOf(text = task)
+            .writtenNamesOf(text = task)
             .filter { name ->
                 name.any { it.isLetter() }
             }

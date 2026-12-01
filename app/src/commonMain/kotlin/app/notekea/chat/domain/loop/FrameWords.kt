@@ -46,33 +46,52 @@ internal object FrameWords {
         .toList()
 
     /** The names [text] writes: its words of three letters or more with a capital, and its numbers and codes whole. */
-    fun namesOf(text: String): Set<String> = WORD
-        .findAll(input = text)
-        .map { it.value }
-        .filter {
+    fun namesOf(text: String): Set<String> = writtenNamesOf(text = text)
+        .map { TextFolder.fold(text = it) }
+        .toSet()
+
+    /**
+     * The names [text] writes, as [namesOf] finds them, with their capitals: a text made of them reads again as names,
+     * "Tom" and "IBM" too, which folded are no words of four letters.
+     */
+    fun writtenNamesOf(text: String): List<String> {
+        val words = WORD
+            .findAll(input = text)
+            .map { it.value }
+            .toList()
+
+        val capitalized = words.filter {
             it.length >= NAME && it.first().isUpperCase()
         }
-        .map { TextFolder.fold(text = it) }
-        .toSet() + codesOf(text = text) + initialsOf(text = text)
+
+        val initials = words.filter { isInitials(word = it) }
+
+        return (capitalized + writtenCodesOf(text = text) + initials).distinct()
+    }
 
     /** The initials [text] writes, two capitals: "JM" names Bed 3 JM and Bed 7 JM, a word of no other length. */
     fun initialsOf(text: String): Set<String> = WORD
         .findAll(input = text)
         .map { it.value }
-        .filter { word ->
-            word.length == INITIALS && word.all { it.isUpperCase() }
-        }
+        .filter { isInitials(word = it) }
         .map { TextFolder.fold(text = it) }
         .toSet()
 
     /** The numbers and codes [text] writes, each whole: "11:00" is not "09:00", nor "2026-038" another of 2026. */
-    fun codesOf(text: String): Set<String> = CODE
+    fun codesOf(text: String): Set<String> = writtenCodesOf(text = text)
+        .map { TextFolder.fold(text = it) }
+        .toSet()
+
+    private fun writtenCodesOf(text: String): List<String> = CODE
         .findAll(input = text)
-        .map { TextFolder.fold(text = it.value) }
+        .map { it.value }
         .filter { code ->
             code.any { it.isDigit() }
         }
-        .toSet()
+        .toList()
+
+    private fun isInitials(word: String): Boolean =
+        word.length == INITIALS && word.all { it.isUpperCase() }
 
     /** The numbers [text] writes, as written: a number names a note only exactly, "47" is no "470". */
     fun numbersOf(text: String): Set<String> = NUMBER
