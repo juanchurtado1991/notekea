@@ -47,13 +47,13 @@ private const val PREVIEW_SNIPPET =
 
 /**
  * A citation of an answer, `[number]` on a pill in the theme's color, which grows in as it appears. Hovering shows
- * the cited passage ([snippet]) and strengthens the pill; a click opens it ([onClick]).
+ * the cited passage ([snippet]) and strengthens the pill; a click opens it ([onClick]), or the row it is in if null.
  */
 @Composable
 fun NotekeaCitationChip(
     number: Int,
     snippet: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
@@ -79,12 +79,7 @@ fun NotekeaCitationChip(
                 )
                 .hoverable(interactionSource = interactions)
                 .pointerHoverIcon(icon = PointerIcon.Hand)
-                .clickable(
-                    interactionSource = interactions,
-                    indication = null,
-                    role = Role.Button,
-                    onClick = onClick
-                )
+                .then(other = clickableOf(interactions = interactions, onClick = onClick))
                 .padding(horizontal = NotekeaDimensions.SpacingXs),
             contentAlignment = Alignment.Center
         ) {
@@ -105,6 +100,18 @@ fun NotekeaCitationChip(
         }
     }
 }
+
+private fun clickableOf(interactions: MutableInteractionSource, onClick: (() -> Unit)?): Modifier =
+    if (onClick == null) {
+        Modifier
+    } else {
+        Modifier.clickable(
+            interactionSource = interactions,
+            indication = null,
+            role = Role.Button,
+            onClick = onClick
+        )
+    }
 
 @Preview
 @Composable

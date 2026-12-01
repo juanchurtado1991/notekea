@@ -69,7 +69,8 @@ private fun SourceLine(source: AnswerSource, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        NotekeaCitationChip(number = source.number, snippet = source.text, onClick = onClick)
+        // The row opens the passage: the chip is no second button for it.
+        NotekeaCitationChip(number = source.number, snippet = source.text, onClick = null)
 
         Text(
             text = place,
