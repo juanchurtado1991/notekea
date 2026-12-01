@@ -154,4 +154,24 @@ class ChatHelpTest : ViewModelTestBase() {
             actual = listOf(again.answer, talk[talk.size - 2].text, again.scope)
         )
     }
+
+    // The code review of 2026-12-01: an answer to choose holding "…" was left in the field, as only the request a
+    // help answer offers is.
+    @Test
+    fun `a request that follows an answer is asked though it holds an ellipsis`() =
+        runTest(testDispatcher) {
+            val viewModel = started()
+            route = """{"work":"talk","skill":"none"}"""
+
+            asked(viewModel = viewModel, question = "hola")
+            viewModel.onIntent(intent = ChatIntent.OnFollowUp(text = "Recetas…"))
+            advanceUntilIdle()
+
+            assertEquals(
+                expected = listOf("hola", "Recetas…") to "",
+                actual = viewModel.state.value.let { state ->
+                    state.entries.map { it.question } to state.question
+                }
+            )
+        }
 }

@@ -81,7 +81,7 @@ sealed interface ChatIntent {
     /** "Clip and answer": the ticked pages join their section, and the question is answered from them. */
     data class OnSiteClip(val id: Long) : ChatIntent
 
-    /** A question the chat suggested under its last answer ([FollowUps]), asked of the whole vault. */
+    /** A question the chat suggested under its last answer ([FollowUps]), asked of what that answer was asked of. */
     data class OnFollowUp(val text: String) : ChatIntent
 
     /** What the chat's memory and the sources found on the web are asked, acted on apart from the rest. */

@@ -33,11 +33,13 @@ internal class ChatAgent(
 ) {
     /**
      * The entry worked on by the loop, its end to come; asked of a note or a folder, its [scope] is those notes. The
-     * reply of the chat's own that the loop hands back (talk, help, the overview), null when the turn ended here.
+     * reply of the chat's own that the loop hands back (talk, help, the overview), null when the turn ended here. The
+     * turn speaks the language of the person's [message], whatever language its [task] is worded in.
      */
     suspend fun takeOver(
         id: Long,
         task: String,
+        message: String,
         notes: Collection<NoteEntry>,
         history: List<ChatExchange>,
         openNote: RelativePath?,
@@ -59,7 +61,7 @@ internal class ChatAgent(
             openNote = openNote
         ).copy(
             history = history,
-            language = SpokenLanguage.inChat(text = task, history = history)
+            language = SpokenLanguage.inChat(text = message, history = history)
         )
 
         // With the memory turned off, a question back offers no Remember.
