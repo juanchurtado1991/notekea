@@ -91,7 +91,9 @@ class WebExamChatModelTest {
         val picked = System.getProperty("notekea.web.exams").orEmpty()
 
         // Exams named by their ids measure the same ones again, whatever the sample of a seed picks now.
-        val named = WebExams.unsealed.filter { it.id in picked.split(",") }
+        val named = WebExams.unsealed.filter {
+            it.id in picked.split(",")
+        }
 
         val exams = when (picked) {
             "sealed" -> WebExams.sealed
@@ -166,6 +168,10 @@ class WebExamChatModelTest {
             parentFile.mkdirs()
             writeText(text = report)
         }
+
+        File("build/reports/web-shops-${exam.id}-${size.id}.tsv").writeText(
+            text = WebShopAnswers.of(vault = exam.vault, cases = exam.cases, results = results)
+        )
 
         println(
             report

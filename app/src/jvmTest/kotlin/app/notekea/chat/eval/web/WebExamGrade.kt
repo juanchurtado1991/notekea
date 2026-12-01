@@ -36,7 +36,7 @@ internal object WebExamGrade {
 
         return when {
             !isEnd(ends = case.ends, end = end) -> "ended as ${end::class.simpleName}, not as ${case.ends}"
-            isMissing -> "does not hold $missing"
+            isMissing -> "$MISSING $missing"
             unwanted.isNotEmpty() -> "holds $unwanted"
             isNeedlessSearch -> "searched the web, though the notes answer it"
             else -> null
@@ -75,6 +75,9 @@ internal object WebExamGrade {
             answered.any { FigureValues.isSame(one = figure, other = it) }
         }
     }
+
+    /** How the problem of an answer that misses some of its `holds` begins. */
+    const val MISSING = "does not hold"
 
     private const val ADDRESS = "http"
 }
