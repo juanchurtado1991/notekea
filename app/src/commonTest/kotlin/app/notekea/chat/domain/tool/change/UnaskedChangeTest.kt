@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.tool.change
 
-import app.notekea.chat.domain.loop.FrameCount
-import app.notekea.chat.domain.loop.FrameTarget
-import app.notekea.chat.domain.loop.TaskFrame
+import app.notekea.chat.domain.loop.frame.FrameCount
+import app.notekea.chat.domain.loop.frame.FrameTarget
+import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.NoteFixtures.VAULT

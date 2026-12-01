@@ -1,0 +1,186 @@
+package app.notekea.chat.domain.loop.end
+
+import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.loop.loopTurn
+import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.steps.LoopPrompt
+import app.notekea.chat.domain.loop.steps.Toolsets
+import app.notekea.chat.domain.plan.ActionContext
+import app.notekea.chat.domain.tool.change.ChangeTools
+import app.notekea.chat.domain.tool.change.ProposeTool
+import app.notekea.chat.domain.tool.lookup.ReadTool
+import app.notekea.chat.domain.tool.work.AnswerTool
+import app.notekea.core.llm.domain.ChatMessage
+import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.GenerationOptions
+import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.LlmError
+import app.notekea.core.llm.domain.LlmException
+import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.RelativePath
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * How a turn ends when it does not end on a call of its own: the steps out with changes added, an answer after a
+ * refused change, and a model that failed once and then replied.
+ */
+class TurnEndTest {
+    private val engine = FakeLlmEngine()
+    private val store = FakeNoteContentStore()
+    private val cache = NoteTextCache(contentStore = store)
+
+    // Fails the first call of the loop's model, then replies as [engine] does.
+    private val failingOnce = object : LlmEngine by engine {
+        private var hasFailed = false
+
+        override fun generate(
+            messages: List<ChatMessage>,
+            options: GenerationOptions
+        ): Flow<String> {
+            val isCall = messages.first().text.startsWith(prefix = CALLS)
+            if (!isCall || hasFailed) return engine.generate(messages = messages, options = options)
+
+            hasFailed = true
+
+            return flow {
+                throw LlmException(error = LlmError.EngineFailed)
+            }
+        }
+    }
+
+    private val toolsets = Toolsets(
+        byKind = mapOf(
+            WorkKind.ASK to listOf(ReadTool(noteTextCache = cache), AnswerTool()),
+            WorkKind.ORGANIZE to listOf(
+                ReadTool(noteTextCache = cache),
+                ChangeTools.addTag,
+                ProposeTool(),
+                AnswerTool()
+            )
+        )
+    )
+
+    // The model makes [calls] in turn, then [last] for every call after them.
+    private fun script(work: String, calls: List<String>, last: String, marks: String = "") {
+        val left = ArrayDeque(elements = calls)
+
+        engine.reply = { messages ->
+            val asked = messages.first().text
+
+            when {
+                asked.startsWith(prefix = "You say how a request") -> """{"work":"$work","skill":"none"}"""
+                asked.startsWith(prefix = CALLS) -> left.removeFirstOrNull() ?: last
+                asked.startsWith(prefix = REVIEW) -> marks
+                else -> WRITTEN
+            }
+        }
+    }
+
+    private suspend fun run(task: String, model: LlmEngine = engine): List<AgentStep> =
+        loopTurn(engine = model, cache = cache, toolsets = toolsets)(
+            task = task,
+            vaultPath = VAULT,
+            notes = listOf("Books/Dune.md", "Books/Sapiens.md").map { entry(path = it) },
+            context = ActionContext(
+                today = "2026-12-01",
+                notes = listOf("Books/Dune", "Books/Sapiens")
+            ),
+            openNote = null
+        ).toList()
+
+    private fun callPrompts(): List<String> = engine
+        .generated
+        .filter { it.first().text.startsWith(prefix = CALLS) }
+        .map { it.last().text }
+
+    @Test
+    fun `changes left when the next call cannot be read are reviewed before the card`() = runTest {
+        script(
+            work = "organize",
+            calls = listOf("""{"tool":"add_tag","notes":["Dune","Sapiens"],"tag":"later"}"""),
+            last = "not a call",
+            marks = """{"N1":"yes","N2":"no"}"""
+        )
+
+        val card = run(task = "tag the books I rated 4 with later").last() as AgentStep.Proposed
+
+        assertEquals(
+            expected = listOf("Dune"),
+            actual = card.steps.single().notes.map { it.nameWithoutExtension }
+        )
+    }
+
+    @Test
+    fun `an answer after a refused change is written from what the model concluded, told nothing changed`() =
+        runTest {
+            store.texts[RelativePath(value = "Books/Sapiens.md")] = "# Sapiens\n\ntags: read"
+
+            script(
+                work = "organize",
+                calls = listOf(
+                    """{"tool":"read","note":"Books/Sapiens"}""",
+                    """{"tool":"add_tag","notes":"Books/Nowhere","tag":"read"}""",
+                    """{"tool":"answer","text":"$CONCLUDED"}"""
+                ),
+                last = """{"tool":"answer","text":"$CONCLUDED"}"""
+            )
+
+            run(task = "tag Sapiens with read")
+
+            val written = engine.generated.last().joinToString(separator = "\n") { it.text }
+
+            assertEquals(
+                expected = listOf(true, true),
+                actual = listOf(CONCLUDED in written, TurnEnd.NOTHING_CHANGED in written)
+            )
+        }
+
+    @Test
+    fun `a call the model failed to give is asked again without telling it the call could not be read`() =
+        runTest {
+            script(
+                work = "ask",
+                calls = emptyList(),
+                last = """{"tool":"answer","text":"$NONE_READ"}"""
+            )
+
+            val last = run(task = "which books have I read?", model = failingOnce).last()
+
+            assertEquals(
+                expected = listOf<Any>(AgentStep.Finished(summary = NONE_READ), false),
+                actual = listOf(
+                    last,
+                    callPrompts().any {
+                        LoopPrompt.UNREAD in it
+                    }
+                )
+            )
+        }
+
+    @Test
+    fun `a model that failed once and then replied ends a turn that found nothing as stopped, not failed`() =
+        runTest {
+            script(work = "ask", calls = listOf("""{"tool":"nowhere"}"""), last = "not a call")
+
+            assertEquals(
+                expected = AgentStep.Stopped(problem = null),
+                actual = run(task = "which books have I read?", model = failingOnce).last()
+            )
+        }
+
+    private companion object {
+        const val CALLS = "You work on a task in the person's notes"
+        const val REVIEW = "A person's request changes notes"
+        const val WRITTEN = "Sapiens has the read tag."
+        const val CONCLUDED = "Sapiens already has the read tag set."
+        const val NONE_READ = "No book is marked as read."
+    }
+}

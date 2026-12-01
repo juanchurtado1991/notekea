@@ -1,6 +1,10 @@
 package app.notekea.chat.domain.loop
 
 import app.notekea.chat.data.GhostModelJson
+import app.notekea.chat.domain.loop.frame.FrameCandidates
+import app.notekea.chat.domain.loop.frame.FramePrompts
+import app.notekea.chat.domain.loop.frame.TaskFrame
+import app.notekea.chat.domain.loop.frame.TaskFramer
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest

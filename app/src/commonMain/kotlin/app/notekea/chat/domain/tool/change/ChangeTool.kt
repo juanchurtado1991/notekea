@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.tool.change
 
-import app.notekea.chat.domain.loop.FrameCount
+import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.CheckPlanUseCase

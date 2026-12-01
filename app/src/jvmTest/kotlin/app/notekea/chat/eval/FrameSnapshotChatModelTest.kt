@@ -5,12 +5,12 @@ import app.notekea.ai.domain.ModelSetup
 import app.notekea.ai.domain.ModelSize
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.answer.PassageSearch
-import app.notekea.chat.domain.loop.FrameInputs
-import app.notekea.chat.domain.loop.TaskFramer
-import app.notekea.chat.domain.loop.TurnFrames
-import app.notekea.chat.domain.loop.TurnRouter
 import app.notekea.chat.domain.loop.TurnSetup
-import app.notekea.chat.domain.loop.WorkKind
+import app.notekea.chat.domain.loop.frame.FrameInputs
+import app.notekea.chat.domain.loop.frame.TaskFramer
+import app.notekea.chat.domain.loop.frame.TurnFrames
+import app.notekea.chat.domain.loop.route.TurnRouter
+import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.eval.blind.BlindExams
 import app.notekea.chat.eval.blind.BlindPool

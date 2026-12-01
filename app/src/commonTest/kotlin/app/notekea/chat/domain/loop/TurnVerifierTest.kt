@@ -3,6 +3,13 @@ import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.agent.AgentStep
 import app.notekea.chat.domain.agent.ProposalCheck
 import app.notekea.chat.domain.agent.Remembering
+import app.notekea.chat.domain.loop.frame.FrameCount
+import app.notekea.chat.domain.loop.frame.FrameSource
+import app.notekea.chat.domain.loop.frame.FrameTarget
+import app.notekea.chat.domain.loop.frame.TaskFrame
+import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.steps.LoopPrompt
+import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.CheckPlanUseCase

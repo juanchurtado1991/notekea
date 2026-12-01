@@ -7,7 +7,7 @@ import app.notekea.chat.domain.agent.AgentStep
 import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.loop.ChatLoop
-import app.notekea.chat.domain.loop.WorkKind
+import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.ActionProblem
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.presentation.model.ActionStatus

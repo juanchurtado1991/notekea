@@ -3,8 +3,8 @@ package app.notekea.chat.presentation
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.FakeChatHistoryStore
-import app.notekea.chat.domain.loop.Toolsets
-import app.notekea.chat.domain.loop.WorkKind
+import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.FoundNotes
 import app.notekea.chat.domain.plan.FoundRow
 import app.notekea.chat.domain.tool.lookup.FindTool

@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.agent
 
 import app.notekea.chat.domain.answer.AnswerSource
-import app.notekea.chat.domain.loop.WorkKind
+import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.ActionProblem
 import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.plan.FoundNotes

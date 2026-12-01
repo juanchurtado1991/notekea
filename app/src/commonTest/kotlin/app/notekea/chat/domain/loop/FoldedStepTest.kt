@@ -3,6 +3,9 @@ package app.notekea.chat.domain.loop
 import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.agent.ProposalCheck
 import app.notekea.chat.domain.context.FakeStepMemory
+import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.steps.StepRecall
+import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.CheckPlanUseCase
 import app.notekea.chat.domain.plan.ComposeNotesUseCase

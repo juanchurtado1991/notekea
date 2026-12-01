@@ -1,0 +1,202 @@
+package app.notekea.chat.domain.loop.end
+
+import app.notekea.chat.domain.agent.AgentFinalAnswer
+import app.notekea.chat.domain.agent.AgentProposal
+import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.agent.GroundedSteps
+import app.notekea.chat.domain.agent.ProposalCheck
+import app.notekea.chat.domain.agent.ProposalVault
+import app.notekea.chat.domain.loop.TurnState
+import app.notekea.chat.domain.tool.ChatTool
+import app.notekea.chat.domain.tool.ToolCall
+import app.notekea.chat.domain.tool.change.ProposeTool
+import app.notekea.chat.domain.tool.work.AnswerTool
+import app.notekea.chat.domain.tool.work.AskUserTool
+
+/**
+ * How a turn of the loop ends, by the call that ends it: a question, the card of its changes, or an answer written
+ * from what it found. A turn that tried to change the notes and added no change says so.
+ */
+internal class TurnEnd(
+    private val finalAnswer: AgentFinalAnswer,
+    private val proposal: ProposalCheck,
+    private val review: ProposalReview
+) {
+    /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
+    suspend fun stepOf(
+        call: ToolCall,
+        tool: ChatTool,
+        state: TurnState,
+        report: suspend (AgentStep) -> Unit
+    ): AgentStep {
+        val isEmpty = state.turn.work.changes.isEmpty()
+
+        // A refused change and no change added: the answer is written knowing it, from what the model concluded.
+        val isRefused = isEmpty && state.refused.isNotEmpty()
+
+        return when (tool.name) {
+            AskUserTool.NAME -> {
+                AgentStep.Asked(
+                    question = call.text(name = AskUserTool.QUESTION),
+                    options = AskUserTool
+                        .optionsOf(call = call)
+                        .map { optionOf(option = it, state = state) },
+                    remembering = state.frame?.rememberingOf(task = state.task)
+                )
+            }
+
+            ProposeTool.NAME -> {
+                if (isEmpty) {
+                    unchanged(state = state, summary = "", report = report)
+                } else {
+                    reviewed(
+                        summary = call.text(name = ProposeTool.SUMMARY),
+                        state = state,
+                        report = report
+                    )
+                }
+            }
+
+            else -> {
+                val summary = call.text(name = AnswerTool.TEXT)
+
+                if (isRefused) {
+                    unchanged(state = state, summary = summary, report = report)
+                } else {
+                    answered(state = state, summary = summary, report = report)
+                }
+            }
+        }
+    }
+
+    // An option that names a note shown to choose, as it was shown: the model copies the paths alone, and
+    // Personal/Mantenimiento told no one it is the van's (the 12B's blind pool, seed 10, 2026-11-28).
+    private fun optionOf(option: String, state: TurnState): String {
+        val path = state.turn.noteNamed(name = option) ?: return option
+        return state.labels[path] ?: state.frame?.labels?.get(path) ?: option
+    }
+
+    /**
+     * The end of a turn whose next call could not be read, or whose steps ran out: the changes it added on the card,
+     * an answer from what it found, the model's failure when it found nothing because the model failed, or stopped.
+     */
+    suspend fun unread(state: TurnState, report: suspend (AgentStep) -> Unit): AgentStep {
+        val hasLooked = state.found.any { AgentFinalAnswer.isResult(entry = it) }
+        val failure = state.failures.lastOrNull()
+
+        return when {
+            state.turn.work.changes.isNotEmpty() -> {
+                reviewed(summary = "", state = state, report = report)
+            }
+
+            !hasLooked && failure != null -> {
+                AgentStep.Failed(error = failure)
+            }
+
+            !hasLooked -> {
+                AgentStep.Stopped(problem = null)
+            }
+
+            else -> {
+                answered(state, "", report)
+            }
+        }
+    }
+
+    /**
+     * The answer written from what the turn [found] (all it found, as far as the context goes, unless said), shown as
+     * it is written ([report]), with the tables and the sources of the notes it is from; the call's own
+     * [summary] when it looked nothing up.
+     */
+    private suspend fun answered(
+        state: TurnState,
+        summary: String,
+        report: suspend (AgentStep) -> Unit,
+        found: List<String>? = null
+    ): AgentStep {
+        val text = finalAnswer.written(
+            task = state.task,
+            found = found ?: fittedOf(state = state),
+            summary = summary,
+            memory = state.memory.map { it.text },
+            onText = { report(AgentStep.Writing(answer = it)) }
+        )
+
+        return AgentStep.Finished(
+            summary = text,
+            tables = TurnSources.tablesOf(answer = text, tables = state.turn.tables),
+            sources = TurnSources.of(
+                answer = text,
+                passages = state.turn.passages,
+                read = state.turn.reads.read
+            )
+        )
+    }
+
+    // The card of what the review left: a summary written before it would tell of notes the card no longer changes.
+    private suspend fun reviewed(
+        summary: String,
+        state: TurnState,
+        report: suspend (AgentStep) -> Unit
+    ): AgentStep {
+        val isCut = review.review(state = state, found = fittedOf(state = state))
+
+        return proposed(
+            state = state,
+            summary = if (isCut) "" else summary,
+            report = report
+        )
+    }
+
+    /** What the answer is written from: what was found, as far as the context goes. */
+    private suspend fun fittedOf(state: TurnState): List<String> = state
+        .budget
+        .fit(state.found, state.dropped)
+        .entries
+
+    /**
+     * The changes the turn added, checked against the vault and written out for the card; the notes it read are
+     * what a note it writes is written from.
+     */
+    private suspend fun proposed(
+        state: TurnState,
+        summary: String,
+        report: suspend (AgentStep) -> Unit
+    ): AgentStep {
+        val grounded = GroundedSteps.of(
+            proposal = AgentProposal(summary = summary, steps = state.turn.work.changes),
+            read = state.turn.reads.read
+        )
+
+        return proposal.stepOf(
+            proposal = grounded,
+            unreadable = state.turn.reads.blind,
+            task = state.task,
+            vault = ProposalVault(
+                path = state.turn.vaultPath,
+                notes = state.turn.notes,
+                openNote = state.turn.openNote
+            ),
+            report = report
+        )
+    }
+
+    // The loop's eighth run ended "Lowered the rating to 3 for Atomic Habits and Sapiens" with every set_property
+    // refused: the [summary] is what the model concluded, and the answer keeps only what the found text backs.
+    private suspend fun unchanged(
+        state: TurnState,
+        summary: String,
+        report: suspend (AgentStep) -> Unit
+    ): AgentStep = answered(
+        state = state,
+        summary = summary,
+        report = report,
+        found = fittedOf(state = state) + NOTHING_CHANGED
+    )
+
+    companion object {
+        const val NOTHING_CHANGED =
+            "No change was added in this turn, so the notes are as they were. When the task asked for one, " +
+                "the answer says so plainly, with what stopped it; it never says a change was made."
+    }
+}

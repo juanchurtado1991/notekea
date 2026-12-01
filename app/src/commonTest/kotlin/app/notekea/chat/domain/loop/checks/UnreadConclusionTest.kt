@@ -1,0 +1,76 @@
+package app.notekea.chat.domain.loop.checks
+
+import app.notekea.chat.domain.context.ContextBudget
+import app.notekea.chat.domain.loop.TurnSetup
+import app.notekea.chat.domain.loop.TurnState
+import app.notekea.chat.domain.plan.ActionContext
+import app.notekea.chat.domain.tool.ToolCall
+import app.notekea.chat.domain.tool.ToolRegistry
+import app.notekea.chat.domain.tool.lookup.ReadTool
+import app.notekea.chat.domain.tool.work.AnswerTool
+import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.RelativePath
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTimedValue
+
+/** What an unread conclusion costs: only the notes a call names are checked line by line against those read. */
+class UnreadConclusionTest {
+    private val cache = NoteTextCache(contentStore = FakeNoteContentStore())
+
+    @Test
+    fun `an answer naming no note of a large vault is checked without a regex a line for every note`() {
+        val notes = (1..NOTES).map { entry(path = "Clients/Client number $it.md") }
+
+        val turn = TurnSetup.contextOf(
+            task = TASK,
+            vaultPath = VAULT,
+            notes = notes,
+            today = "2026-12-01",
+            remembered = emptyList(),
+            openNote = null
+        )
+
+        val state = TurnState(
+            task = TASK,
+            context = ActionContext(today = "2026-12-01"),
+            system = "",
+            tools = ToolRegistry(tools = listOf(ReadTool(noteTextCache = cache), AnswerTool())),
+            turn = turn,
+            budget = ContextBudget(
+                llmEngine = FakeLlmEngine(),
+                tokens = TOKENS,
+                fixed = "",
+                replyTokens = 0
+            )
+        )
+
+        turn.reads.add(note = RelativePath(value = "Studio/Suppliers.md"))
+        state.foundAt["${ReadTool.NAME}:Studio/Suppliers"] = 0
+        state.found += (1..LINES).joinToString(separator = "\n") { "- BL-$it: 1,350 pending" }
+
+        val call = ToolCall(
+            name = AnswerTool.NAME,
+            arguments = mapOf(AnswerTool.TEXT to "1,350 is pending.")
+        )
+
+        val (read, took) = measureTimedValue { UnreadConclusion.readOf(call = call, state = state) }
+
+        assertEquals(
+            expected = listOf(null, true),
+            actual = listOf(read, took < 1.seconds)
+        )
+    }
+
+    private companion object {
+        const val TASK = "how much is pending with suppliers?"
+        const val NOTES = 2_000
+        const val LINES = 1_000
+        const val TOKENS = 8_000
+    }
+}

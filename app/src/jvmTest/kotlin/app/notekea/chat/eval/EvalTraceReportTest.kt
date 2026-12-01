@@ -1,11 +1,11 @@
 package app.notekea.chat.eval
 
 import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.loop.FrameCount
-import app.notekea.chat.domain.loop.FramePrompts
-import app.notekea.chat.domain.loop.FrameReason
-import app.notekea.chat.domain.loop.FrameTarget
-import app.notekea.chat.domain.loop.TaskFrame
+import app.notekea.chat.domain.loop.frame.FrameCount
+import app.notekea.chat.domain.loop.frame.FramePrompts
+import app.notekea.chat.domain.loop.frame.FrameReason
+import app.notekea.chat.domain.loop.frame.FrameTarget
+import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.FakeLlmEngine

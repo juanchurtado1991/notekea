@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.tool.lookup
 
-import app.notekea.chat.domain.loop.FrameWords
+import app.notekea.chat.domain.loop.frame.FrameWords
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache

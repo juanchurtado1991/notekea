@@ -4,8 +4,8 @@ import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
 import app.notekea.ai.domain.ModelSize
 import app.notekea.chat.data.GhostModelJson
-import app.notekea.chat.domain.loop.TurnRouter
-import app.notekea.chat.domain.loop.WorkKind
+import app.notekea.chat.domain.loop.route.TurnRouter
+import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
 import com.fasterxml.jackson.databind.ObjectMapper

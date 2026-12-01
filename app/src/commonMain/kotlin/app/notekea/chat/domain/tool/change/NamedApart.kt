@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.tool.change
 
-import app.notekea.chat.domain.loop.FrameWords
+import app.notekea.chat.domain.loop.frame.FrameWords
 import app.notekea.core.notes.domain.NoteEntry
 
 /**
