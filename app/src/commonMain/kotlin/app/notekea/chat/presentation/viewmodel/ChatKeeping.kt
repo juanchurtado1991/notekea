@@ -4,6 +4,8 @@ import app.notekea.chat.domain.ChatExchange
 import app.notekea.chat.domain.ChatHistoryStore
 import app.notekea.chat.domain.conversation.Conversation
 import app.notekea.chat.domain.conversation.ConversationMemory
+import app.notekea.chat.domain.language.ReplyLanguage
+import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.presentation.model.ChatEntry
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.sync.Mutex
@@ -50,6 +52,11 @@ internal class ChatKeeping(
         val before = host.state.value.entries.filter { it.id < id }
         return memory.historyOf(conversation = conversationOf(entries = before))
     }
+
+    /** The language the chat replies to [message] in: its own, or the chat's before it when too short to tell. */
+    fun languageOf(message: String, id: Long): ReplyLanguage = ReplyLanguage.named(
+        language = SpokenLanguage.inChat(text = message, history = historyBefore(id = id))
+    )
 
     /** The memory's use after the last answer; compacted when full or [isAsked]. */
     fun remember(isAsked: Boolean = false) {
