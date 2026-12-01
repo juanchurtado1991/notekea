@@ -1,11 +1,11 @@
 package app.notekea.chat.domain.tool.reading
 
 import app.notekea.chat.domain.plan.ReadNote
-import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.NoteEntry
 
-/** A note a tool opened by its name: its [path], its name as [shown], and its text with what it attaches. */
+/** A note a tool opened by its name: the [note], its name as [shown], and its text with what it attaches. */
 internal data class OpenedNote(
-    val path: RelativePath,
+    val note: NoteEntry,
     val shown: String,
     val read: ReadNote
 )

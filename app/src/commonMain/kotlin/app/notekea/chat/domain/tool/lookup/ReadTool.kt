@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.tool.lookup
 
-import app.notekea.chat.domain.plan.AttachedTexts
 import app.notekea.chat.domain.plan.NoteProperties
 import app.notekea.chat.domain.plan.ReadNote
 import app.notekea.chat.domain.tool.ChatTool
@@ -9,6 +8,7 @@ import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolResult
+import app.notekea.chat.domain.tool.reading.NoteOpener
 import app.notekea.chat.domain.tool.reading.TextOutline
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
@@ -18,7 +18,7 @@ import app.notekea.core.notes.domain.RelativePath
  * note it writes is written from. A note with no text to work from is said, never written from.
  */
 class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
-    private val attachedTexts = AttachedTexts(noteTextCache = noteTextCache)
+    private val opener = NoteOpener(noteTextCache = noteTextCache)
 
     override val name = NAME
 
@@ -49,29 +49,15 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val name = call.text(name = NOTE)
-        val path = context.lookedNamed(name = name) ?: return missingOf(name, context)
 
         // The open tab is no note when it is a folder or a view: it reads as a name nothing matches.
-        val note = context.notes.firstOrNull {
-            it.file.path == path
-        } ?: return missingOf(name, context)
-
-        val read = attachedTexts.of(
-            vaultPath = context.vaultPath,
-            note = note,
-            notes = context.notes
-        )
-
-        val shown = path.nameWithoutExtension
+        val (note, shown, read) = opener.open(name = name, context = context)
+            ?: return missingOf(name = name, context = context)
 
         val unread = unreadOf(read = read)
 
-        if (read.text.isBlank()) {
-            context.reads.addEmpty(name = shown)
-            return ToolResult(forModel = "read \"$shown\": $NO_TEXT$unread")
-        }
+        if (read.text.isBlank()) return ToolResult(forModel = "read \"$shown\": $NO_TEXT$unread")
 
-        context.reads.add(note = path)
         val section = call.text(name = SECTION)
 
         // A section of a short note is all of it: read by "Highlights", Sprint 44 hid the points above it and the
