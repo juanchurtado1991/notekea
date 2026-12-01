@@ -6,6 +6,8 @@ import app.notekea.chat.domain.conversation.Conversation
 import app.notekea.chat.domain.conversation.ConversationMemory
 import app.notekea.chat.presentation.model.ChatEntry
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -28,6 +30,10 @@ internal class ChatKeeping(
 
     // When the last question was asked: a chat left for a while, or one from an earlier session, is compacted first.
     private var lastAsked: Instant? = null
+
+    // One write of the history at a time, each of the conversation as it stands then: the last one on disk is the
+    // newest, however long an earlier one takes (the code review of 2026-12-01).
+    private val writing = Mutex()
 
     /** The chat of an earlier session as entries, numbered by [nextId]; its next question compacts it first. */
     suspend fun load(nextId: () -> Long): List<ChatEntry> {
@@ -74,10 +80,14 @@ internal class ChatKeeping(
 
     /** The conversation written as it stands, a turn under way with it: closed now, the app shows it as stopped. */
     fun keep() {
-        val conversation =
-            conversationOf(entries = host.state.value.entries).last(count = MAX_TURNS)
+        host.launch {
+            writing.withLock {
+                val conversation =
+                    conversationOf(entries = host.state.value.entries).last(count = MAX_TURNS)
 
-        host.launch { historyStore.save(vaultPath = vaultPath, conversation = conversation) }
+                historyStore.save(vaultPath = vaultPath, conversation = conversation)
+            }
+        }
     }
 
     /** Nothing kept: the memory and the vault's history emptied. */
@@ -87,7 +97,10 @@ internal class ChatKeeping(
         compaction = null
         summary = null
         compactedThrough = NONE
-        host.launch { historyStore.clear(vaultPath = vaultPath) }
+
+        host.launch {
+            writing.withLock { historyStore.clear(vaultPath = vaultPath) }
+        }
     }
 
     private fun usage(): Float =
