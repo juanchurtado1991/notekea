@@ -54,6 +54,7 @@ import app.notekea.resources.Res
 import app.notekea.resources.chat_do_it_for_me
 import app.notekea.resources.chat_failed
 import app.notekea.resources.chat_failed_search
+import app.notekea.resources.chat_page_offline
 import app.notekea.resources.chat_retry
 import app.notekea.resources.chat_small_hint
 import app.notekea.resources.chat_stopped
@@ -244,8 +245,8 @@ private fun AnswerContent(
         }
 
         entry.outcome == TurnOutcome.FAILED -> {
-            Failed(
-                isSearch = entry.error == ChatError.Search,
+            ChatFailed(
+                error = entry.error,
                 onRetry = { onIntent(ChatIntent.OnRetry(id = entry.id)) }
             )
         }
@@ -342,8 +343,9 @@ private fun Written(
     }
 }
 
+/** A turn that ended failed: why, in the person's words, and Retry. */
 @Composable
-private fun Failed(isSearch: Boolean, onRetry: () -> Unit) {
+internal fun ChatFailed(error: ChatError?, onRetry: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
@@ -356,7 +358,11 @@ private fun Failed(isSearch: Boolean, onRetry: () -> Unit) {
                 tint = MaterialTheme.colorScheme.error
             )
 
-            val failed = if (isSearch) Res.string.chat_failed_search else Res.string.chat_failed
+            val failed = when (error) {
+                ChatError.Search -> Res.string.chat_failed_search
+                ChatError.Clip -> Res.string.chat_page_offline
+                is ChatError.Model, null -> Res.string.chat_failed
+            }
 
             Text(
                 text = replyString(resource = failed),
@@ -392,4 +398,10 @@ private fun ChatMessagesPreview() {
             modifier = Modifier.size(width = 320.dp, height = 420.dp)
         ) { ChatMessages(entries = ChatPreviewData.state.entries, isSmall = false, onIntent = {}) }
     }
+}
+
+@Preview
+@Composable
+private fun ChatFailedPreview() {
+    NotekeaPreviewThemes { ChatFailed(error = ChatError.Clip) {} }
 }
