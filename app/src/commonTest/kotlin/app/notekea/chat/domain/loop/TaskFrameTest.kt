@@ -93,4 +93,13 @@ class TaskFrameTest {
             )
         )
     }
+
+    // The code review of 2026-12-01: several meant with none of those shown picked told the loop "each of: .".
+    @Test
+    fun `several meant with none picked is told as several notes to find`() {
+        assertEquals(
+            expected = "The task means several notes. Find each of them; never ask which.",
+            actual = frame(FrameCount.SEVERAL).described()
+        )
+    }
 }

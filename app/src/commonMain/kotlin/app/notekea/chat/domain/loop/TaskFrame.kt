@@ -24,6 +24,9 @@ data class TaskFrame(
 
     private val isOne = count == FrameCount.ONE
 
+    // Several meant and none of those shown picked: the notes are still to find.
+    private val isSeveralUnpicked = count == FrameCount.SEVERAL && notes.isEmpty()
+
     /** The notes the person must choose between: the task means one, and its words fit several. */
     val openNotes: List<RelativePath> = notes.takeIf {
         isOne && it.size > 1
@@ -86,6 +89,9 @@ data class TaskFrame(
         meant != null ->
             "The task means ${meant.bare()}" + entry?.let { ", its entry \"$it\"" }.orEmpty() +
                 ". Work on it; never ask which note."
+
+        isSeveralUnpicked ->
+            "The task means several notes. Find each of them; never ask which."
 
         count == FrameCount.SEVERAL ->
             "The task means each of: ${notes.joinToString { it.bare() }}. Work on all of them; never ask which."
