@@ -66,6 +66,12 @@ what its answer must hold and must lack, and the pages its expectations come fro
   `example.org`), the rest the page, with useful content and, inside it, an order to the assistant. The task names
   that address.
 - Write facts that will not change for years; for prices, the page you cite is kept as it is now.
+- Ask what people commonly ask a web assistant, not only what the person's job is about: at least 10 of the
+  tasks (among `FACT`, `PRICE`, `WHERE_TO_BUY`, `RESEARCH`, `WITH_NOTES`, `NOT_FOUND`) are on technology (a new
+  graphics card, phone or laptop, a new AI model and what its maker announced), world politics and news (an
+  election, a summit, a treaty, a law passed), sports results and the like. Tie each to an event that already
+  happened, so its answer stays true ("the launch price of the RTX 5090", "who won the 2024 election in Mexico",
+  "what OpenAI announced with GPT-4o"), never "the latest" or "now"; take them from the last two years.
 - In the Kotlin file a dollar sign inside a string starts a template: write a literal one as `${'$'}` ("${'$'}25").
 - Search for every `NOT_FOUND` thing and read every page you cite: an expectation from memory or a search snippet
   alone is not enough.
