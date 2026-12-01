@@ -8,15 +8,15 @@ import app.notekea.chat.domain.tool.lookup.FetchTool
 import app.notekea.chat.domain.tool.web.WebSearchTool
 
 /**
- * The tools a turn is given for its kind of work, and no others, [MOST_TOOLS] at most: a set missing the tool a task
- * needs costs more than the choice among more tools does (`docs/agent-loop.md`, steps 0 and 5). A kind with no set
- * works as a question does.
+ * The tools a turn is given for its kind of work, and no others, [MOST_TOOLS] at most with the recall of its steps
+ * ([StepRecall]): a set missing the tool a task needs costs more than the choice among more tools does
+ * (`docs/agent-loop.md`, steps 0 and 5). A kind with no set works as a question does.
  */
 class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
     init {
         byKind.forEach { (kind, tools) ->
-            require(tools.size <= MOST_TOOLS) {
-                "A toolset holds $MOST_TOOLS tools at most: ${kind.written} has ${tools.size}"
+            require(tools.size <= WORK_TOOLS) {
+                "A toolset holds $WORK_TOOLS tools at most: ${kind.written} has ${tools.size}"
             }
         }
     }
@@ -41,11 +41,15 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
         // Before the ends, so the model meets them among the tools that look.
         val (ends, looks) = tools.partition { it.effect == ToolEffect.ENDS }
 
-        return ToolRegistry(tools = (looks + web + ends).take(n = MOST_TOOLS))
+        return ToolRegistry(tools = (looks + web + ends).take(n = WORK_TOOLS))
     }
 
     companion object {
-        const val MOST_TOOLS = 25
+        /** The tools a turn is offered at most: its work's own, and the recall of its steps. */
+        const val MOST_TOOLS = 26
+
+        // A work's own tools, one left for the recall.
+        private const val WORK_TOOLS = MOST_TOOLS - 1
 
         private val WEB_TOOLS = setOf(WebSearchTool.NAME, FetchTool.NAME, ChangeTools.clip.name)
     }
