@@ -5,7 +5,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,23 +15,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.chat.domain.ChatError
@@ -52,14 +51,12 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.designsystem.theme.motionTween
 import app.notekea.resources.Res
-import app.notekea.resources.chat_acted
 import app.notekea.resources.chat_do_it_for_me
 import app.notekea.resources.chat_failed
 import app.notekea.resources.chat_failed_search
 import app.notekea.resources.chat_retry
 import app.notekea.resources.chat_small_hint
 import app.notekea.resources.chat_stopped
-import org.jetbrains.compose.resources.stringResource
 
 private const val RISE_DP = 12f
 private const val ENTRY = "entry"
@@ -117,14 +114,15 @@ internal fun ChatMessages(
 private fun ChatEntryView(entry: ChatEntry, isSmall: Boolean, onIntent: (ChatIntent) -> Unit) {
     val reduceMotion = LocalReduceMotion.current
 
-    val isNew = remember {
-        entry.isAnswering && !reduceMotion
-    }
-
-    val rise = remember { Animatable(initialValue = if (isNew) 0f else 1f) }
+    // Saved with the list's items: an entry scrolled back to does not rise a second time.
+    var hasRisen by rememberSaveable { mutableStateOf(value = !entry.isAnswering || reduceMotion) }
+    val rise = remember { Animatable(initialValue = if (hasRisen) 1f else 0f) }
     val spec = motionTween<Float>(durationMillis = NotekeaDimensions.MOTION_PANEL_MILLIS)
 
-    LaunchedEffect(Unit) { rise.animateTo(targetValue = 1f, animationSpec = spec) }
+    LaunchedEffect(Unit) {
+        hasRisen = true
+        rise.animateTo(targetValue = 1f, animationSpec = spec)
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth().graphicsLayer {
