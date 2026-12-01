@@ -7,13 +7,29 @@ package app.notekea.chat.domain.plan
  */
 internal object UrlsNamed {
     private val URL = Regex(pattern = "https?://[^\\s<>\"']+", option = RegexOption.IGNORE_CASE)
-    private const val TRAILING = ".,;:!?)]}…"
+    private const val TRAILING = ".,;:!?…"
+    private val BRACKETS = mapOf(')' to '(', ']' to '[', '}' to '{')
 
-    /** The web addresses [text] writes, without the punctuation that ends its sentence. */
+    /**
+     * The web addresses [text] writes, without the punctuation that ends its sentence: a closing bracket only when the
+     * address does not open it ("(see https://x.com/a)", never ".../Kotlin_(programming_language)").
+     */
     fun writtenIn(text: String): List<String> = URL
         .findAll(input = text)
-        .map { it.value.trimEnd(*TRAILING.toCharArray()) }
+        .map { withoutEnd(url = it.value) }
         .toList()
+
+    private tailrec fun withoutEnd(url: String): String {
+        val last = url.lastOrNull() ?: return url
+        val closes = url.count { it == last }
+
+        val opens = url.count {
+            it == BRACKETS[last]
+        }
+
+        val isEnd = last in TRAILING || (last in BRACKETS && closes > opens)
+        return if (isEnd) withoutEnd(url = url.dropLast(n = 1)) else url
+    }
 
     fun shaped(steps: List<PlannedStep>, request: String): List<PlannedStep> {
         val written = writtenIn(text = request)
