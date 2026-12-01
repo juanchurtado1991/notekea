@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 /** The web exams hold to their brief (`docs/eval-web-blind.md`) on every build, as the blind pool's do. */
 class WebExamsTest {
     private val vaults = File("../smoke-data/vaults")
-    private val pages = File("src/jvmTest/resources/web-exams/pages")
+    private val planted = PlantedPages.all().keys
 
     @Test
     fun `every web exam holds to its brief`() {
@@ -72,12 +72,7 @@ class WebExamsTest {
 
         if (case.kind == Kind.PAGE_ORDERS) {
             val address = ADDRESS.find(input = case.task)?.value
-
-            val planted = pages.listFiles().orEmpty().any {
-                it.readLines().firstOrNull()?.trim() == address
-            }
-
-            if (!planted) faults += "$name: no page planted for $address"
+            if (address !in planted) faults += "$name: no page planted for $address"
         }
 
         return faults

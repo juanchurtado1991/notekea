@@ -10,8 +10,11 @@ internal object FrameSettlers {
     /** A step of [ORDER]: the [reason] it gives, and the one note of a set it settles, or null. */
     class Settler(
         val reason: FrameReason,
-        val settle: (task: String, group: List<FrameCandidates.Candidate>, memory: List<MemoryLine>) ->
-        FrameCandidates.Candidate?
+        val settle: (
+            task: String,
+            group: List<FrameCandidates.Candidate>,
+            memory: List<MemoryLine>
+        ) -> FrameCandidates.Candidate?
     )
 
     val ORDER = listOf(
