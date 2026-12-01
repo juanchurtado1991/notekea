@@ -20,7 +20,8 @@ object SpokenLanguage {
             "es", "esta", "está", "este", "notas", "nota", "tareas", "cuál", "cuáles", "cuanto", "cuánto", "cuántos",
             "cuantos", "cómo", "como", "dónde", "quién", "quien", "y", "del", "lo", "se", "me", "podés", "puedes",
             "decime", "dime", "escribe", "escribí", "hola", "gracias", "sobre", "tengo", "en", "más", "mas",
-            "terminé", "cambié", "leí", "libros", "recetas", "reuniones", "proyectos", "necesito", "quiero"
+            "terminé", "cambié", "leí", "libros", "recetas", "reuniones", "proyectos", "necesito", "quiero",
+            "crea", "créame", "borra", "añade", "agrega", "abre", "muestra", "cuándo", "mueve", "cambia", "pon"
         ),
         "French" to setOf(
             "le", "les", "des", "est", "je", "j'ai", "que", "qui", "quoi", "sur", "mes", "mon", "ma", "une", "et",
@@ -44,8 +45,8 @@ object SpokenLanguage {
     private val OWN = setOf(
         "cuántos", "cuántas", "cuánto", "cuánta", "qué", "cuál", "cuáles", "dónde", "quién", "cómo", "terminé",
         "escribí", "cambié", "leí", "libros", "recetas", "reuniones", "proyectos", "necesito", "quiero",
-        "gracias", "hola", "thanks", "hello", "merci", "bonjour", "obrigado", "obrigada", "olá", "danke", "hallo",
-        "grazie", "ciao"
+        "créame", "borra", "añade", "agrega", "muestra", "cuándo", "mueve", "gracias", "hola", "thanks", "hello",
+        "merci", "bonjour", "obrigado", "obrigada", "olá", "danke", "hallo", "grazie", "ciao"
     )
 
     private val MARKS = mapOf(
@@ -76,27 +77,50 @@ object SpokenLanguage {
 
     fun of(text: String): String? {
         val lower = text.lowercase()
+        return askedIn(text = lower) ?: writtenIn(text = lower)
+    }
 
-        ASKING.findAll(input = lower).forEach { match ->
-            val name = match.groupValues[2]
-
-            ASKED
+    // The language a clause asks the reply in ("in Spanish please", "Answer in Spanish: …"). A question that tells
+    // its own language asks about the one it names: "which of my notes are in Spanish?" is answered in English.
+    private fun askedIn(text: String): String? = ASKING
+        .findAll(input = text)
+        .firstNotNullOfOrNull { match ->
+            val language = ASKED
                 .entries
                 .firstOrNull {
-                    name in it.value
+                    match.groupValues[2] in it.value
                 }
-                ?.let {
-                    return it.key
-                }
+                ?.key
+
+            val start = CLAUSE_END
+                .findAll(input = text)
+                .lastOrNull { it.range.first < match.range.first }
+
+            val end = CLAUSE_END.find(
+                input = text,
+                startIndex = match.range.last + 1
+            )
+
+            val isQuestion = start?.value == OPENING_QUESTION || end?.value == QUESTION
+
+            // The clause's own words, without the language it names.
+            val rest = text.substring(
+                startIndex = start?.range?.last?.plus(1) ?: 0,
+                endIndex = end?.range?.first ?: text.length
+            ).replace(oldValue = match.value, newValue = " ")
+
+            val isAbout = isQuestion && writtenIn(text = rest) != null
+            language?.takeUnless { isAbout }
         }
 
+    private fun writtenIn(text: String): String? {
         val words = WORD
-            .findAll(input = lower)
+            .findAll(input = text)
             .map { it.value }
             .toList()
 
         val scores = COMMON.mapValues { (language, common) ->
-            val marks = MARKS[language]?.findAll(input = lower)?.count() ?: 0
+            val marks = MARKS[language]?.findAll(input = text)?.count() ?: 0
 
             words.count {
                 it in common
@@ -111,6 +135,9 @@ object SpokenLanguage {
         return best.key.takeIf { isClear }
     }
 
+    private val CLAUSE_END = Regex(pattern = "[.!?¿¡:;\\n]")
+    private const val QUESTION = "?"
+    private const val OPENING_QUESTION = "¿"
     private const val MARK_WEIGHT = 2
     private const val MIN_SCORE = 2
 }
