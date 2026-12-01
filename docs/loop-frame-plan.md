@@ -137,6 +137,11 @@ only then the pool is measured. A change that moves tasks on purpose records the
      fails. To decide with the developer: pass any shop of the person's country whose page the answer cites and sells
      the thing, or keep the list.
   3. Some shops refuse automated fetches (403, 429): on replay those pages stay missing for every model alike.
+- The developer's decisions (2026-12-01): (1) whether the notes answered comes from the loop, not the wording: before
+  the answer the model says, in JSON under a grammar, whether anything found answers the task (`47bea676`); to be
+  measured on the pool (12B, seeds 10-14, against 89.98 %) and on the same web exams again. (2) A where-to-buy answer
+  passes on any real shop of the person's country: the ones naming none of the list are judged by the 12B on the
+  pages they cite (`measure.sh webjudge`, `e8edb23c`).
 - Two GPUs: the 12B on this Linux machine; the E4B and the E2B on the developer's MacBook M2 Pro over SSH
   (`juan@192.168.0.14`, repository `~/Documents/notekea`, models `~/notekea-models`, runs `~/notekea-runs`, a no-op
   `flock` in `~/notekea-runs/bin` as macOS has none). Each model is measured on one machine only; the Mac's first
