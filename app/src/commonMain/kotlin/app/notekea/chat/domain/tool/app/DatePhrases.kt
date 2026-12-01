@@ -82,6 +82,14 @@ internal object DatePhrases {
 
         val day = named(said = said, today = today)
 
+        // A weekday named is the day, and a word that names another day beside it is not: "el viernes por la
+        // mañana" is Friday morning, never tomorrow; "mañana miércoles" is tomorrow, a Wednesday.
+        val fixedDay = fixed
+            ?.let { today.plusDays(days = it.second) }
+            ?.takeIf {
+                weekday < 0 || it.dayOfWeek == weekday + 1
+            }
+
         return day
             ?: inWeek(
                 said = said,
@@ -90,7 +98,7 @@ internal object DatePhrases {
             )
             ?: ended(said = said, today = today)
             ?: moved(said = said, today = today)
-            ?: fixed?.let { today.plusDays(days = it.second) }
+            ?: fixedDay
             ?: weekday.takeIf { it >= 0 }?.let {
                 coming(
                     weekday = it + 1,
@@ -98,8 +106,6 @@ internal object DatePhrases {
                 )
             }
     }
-
-    /** [date] as `2026-11-20 (Friday)`. */
 
     // The months [text] names by their word, in English or Spanish ("the december session"), January as 1.
     fun monthsOf(text: String): Set<Int> {
@@ -121,6 +127,7 @@ internal object DatePhrases {
             .toSet()
     }
 
+    /** [date] as `2026-11-20 (Friday)`. */
     fun written(date: CalendarDate): String = "${date.iso} (${NAMES[date.dayOfWeek - 1]})"
 
     // A span before or after a written day: "una semana antes de 2026-04-03" was answered 2026-04-03 itself (the

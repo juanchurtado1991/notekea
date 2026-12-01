@@ -55,4 +55,18 @@ class DateOffsetTest {
             ).map { dayOf(phrase = it) }
         )
     }
+
+    // The code review of 2026-12-01: "mañana" is also the morning, and "el viernes por la mañana" was tomorrow. A
+    // weekday named is the day; a word that names another day beside it is not the day.
+    @Test
+    fun `a weekday in the morning is that weekday, and tomorrow morning is tomorrow`() {
+        assertEquals(
+            expected = listOf("2026-11-20 (Friday)", "2026-11-18 (Wednesday)", "2026-11-18 (Wednesday)"),
+            actual = listOf(
+                "el viernes por la mañana",
+                "mañana por la mañana",
+                "mañana miércoles"
+            ).map { dayOf(phrase = it) }
+        )
+    }
 }
