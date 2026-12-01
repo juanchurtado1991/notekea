@@ -19,4 +19,19 @@ class UrlsNamedTest {
             )
         )
     }
+
+    // The code review of 2026-12-01: a closing bracket the address itself opens was cut as the sentence's.
+    @Test
+    fun `an address keeps a closing bracket it opens itself`() {
+        assertEquals(
+            expected = listOf(
+                "https://en.wikipedia.org/wiki/Kotlin_(programming_language)",
+                "https://en.wikipedia.org/wiki/Dune_(novel)"
+            ),
+            actual = UrlsNamed.writtenIn(
+                text = "Clip https://en.wikipedia.org/wiki/Kotlin_(programming_language). " +
+                    "And (see https://en.wikipedia.org/wiki/Dune_(novel))."
+            )
+        )
+    }
 }
