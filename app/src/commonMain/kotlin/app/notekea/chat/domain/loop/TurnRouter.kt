@@ -11,7 +11,7 @@ import app.notekea.core.llm.domain.ReplyText
 
 /**
  * The first call of a turn, a cheap one: which kind of work the request is, so the loop is given only that work's
- * tools, and which skill fits it (`docs/agent-loop.md`). A reply that cannot be read is a question: [WorkKind.ASK].
+ * tools, which skill fits it, and whether it needs the web (`docs/agent-loop.md`). An unread reply is [WorkKind.ASK].
  */
 class TurnRouter(
     private val llmEngine: LlmEngine,
@@ -42,16 +42,18 @@ class TurnRouter(
 
         val fields = modelJson.fields(json = json) ?: return NONE
 
+        val kind = WorkKind.entries.firstOrNull {
+            it.written == fields[WORK]
+        } ?: WorkKind.ASK
+
+        val isWeb = kind == WorkKind.WEB || fields[WEB] == YES
+
         return TurnRoute(
-            kind = RouteWords.kindOf(
-                task = task,
-                routed = WorkKind.entries.firstOrNull {
-                    it.written == fields[WORK]
-                } ?: WorkKind.ASK
-            ),
+            kind = kind,
             skill = skills.firstOrNull {
                 it.name == fields[SKILL]
-            }
+            },
+            isWeb = isWeb
         )
     }
 
@@ -71,7 +73,9 @@ class TurnRouter(
                     "them. A request that names anything in the notes is never talk. A request with a note to write (in a " +
                     "note X, make a note) is write, even when it compares or summarizes. Adding a task, a tag, " +
                     "a property or a link to a note is organize, never write.\n\n" +
-                    "work, one of:\n$kinds\n\nskill, a way of doing it, or $NO_SKILL when no one fits:\n$ways"
+                    "work, one of:\n$kinds\n\nskill, a way of doing it, or $NO_SKILL when no one fits:\n$ways" +
+                    "\n\nweb, $YES when the request asks for anything from the web (to research or look something " +
+                    "up online, or a page whose address it writes), whatever its work; else $NO."
             ),
             ChatMessage(role = ChatRole.USER, text = "Request: $task")
         )
@@ -86,13 +90,17 @@ class TurnRouter(
             .joinToString(separator = ",") { modelJson.quoted(text = it) }
 
         return "{\"type\":\"object\",\"properties\":{\"$WORK\":{\"enum\":[$kinds]}," +
-            "\"$SKILL\":{\"enum\":[$names]}},\"required\":[\"$WORK\",\"$SKILL\"]}"
+            "\"$SKILL\":{\"enum\":[$names]},\"$WEB\":{\"enum\":[\"$YES\",\"$NO\"]}}," +
+            "\"required\":[\"$WORK\",\"$SKILL\",\"$WEB\"]}"
     }
 
     private companion object {
         const val WORK = "work"
         const val SKILL = "skill"
         const val NO_SKILL = "none"
+        const val WEB = "web"
+        const val YES = "yes"
+        const val NO = "no"
         const val ROUTE_TOKENS = 40
 
         val NONE = TurnRoute(kind = WorkKind.ASK, skill = null)

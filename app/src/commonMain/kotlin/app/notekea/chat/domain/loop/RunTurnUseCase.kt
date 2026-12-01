@@ -121,7 +121,7 @@ class RunTurnUseCase(
         )
 
         val tools = StepRecall.toolsOf(
-            tools = toolsets.of(kind = route.kind, task = task),
+            tools = toolsets.of(kind = route.kind, task = task, isWeb = route.isWeb),
             memory = stepMemory
         )
 
@@ -151,6 +151,7 @@ class RunTurnUseCase(
             memory = memory,
             frame = frame,
             kind = route.kind,
+            isWeb = route.isWeb,
             budget = budgetOf(system, task, context)
         )
 

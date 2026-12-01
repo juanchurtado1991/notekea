@@ -112,7 +112,7 @@ internal object TurnChecks {
     // A question the loop itself told the model to ask: where the person lives, which of the notes the task left
     // open, or a change tool's "ask_user when the task does not say". Holding it back left the model nothing to do
     // (the bug hunt of 2026-11-17, L12).
-    private fun isAskedFor(state: TurnState): Boolean {
+    fun isAskedFor(state: TurnState): Boolean {
         val isTold = state.told.any {
             it in ASKED_FOR
         }

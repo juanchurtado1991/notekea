@@ -48,6 +48,41 @@ class TurnStartTest {
         }
 
     @Test
+    fun `the work the router chose stands, whatever words the request uses`() = runTest {
+        engine.reply = { """{"work":"ask","skill":"none"}""" }
+
+        val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
+
+        assertEquals(
+            expected = WorkKind.ASK,
+            actual = router
+                .route(task = "find the phone of Laura I saved in a note", skills = emptyList())
+                .kind
+        )
+    }
+
+    @Test
+    fun `the router says whether a request asks for the web, as the web's own work always does`() =
+        runTest {
+            val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
+
+            val routes =
+                listOf("write" to "yes", "write" to "no", "web" to "no").map { (work, web) ->
+                    engine.reply = { """{"work":"$work","skill":"none","web":"$web"}""" }
+
+                    router.route(
+                        task = "research compost and write a note",
+                        skills = emptyList()
+                    ).isWeb
+                }
+
+            assertEquals(
+                expected = listOf(true, false, true, true),
+                actual = routes + ("\"web\"" in engine.options.first().jsonSchema.orEmpty())
+            )
+        }
+
+    @Test
     fun `the vault's own web sources are trusted`() {
         val turn = TurnSetup.contextOf(
             task = "how is compost made?",

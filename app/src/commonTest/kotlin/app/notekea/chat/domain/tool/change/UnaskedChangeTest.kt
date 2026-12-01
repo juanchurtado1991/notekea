@@ -2,9 +2,7 @@ package app.notekea.chat.domain.tool.change
 
 import app.notekea.chat.domain.loop.FrameCount
 import app.notekea.chat.domain.loop.FrameTarget
-import app.notekea.chat.domain.loop.RouteWords
 import app.notekea.chat.domain.loop.TaskFrame
-import app.notekea.chat.domain.loop.WorkKind
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -17,7 +15,7 @@ import kotlin.test.assertEquals
 /**
  * A change is what the task asks, in the task's words (the loop's seventh run, 2026-11-17): the 4B added "Task to tag
  * home renovation notes with house" to a note it was asked to tag, tagged with "travel" for "con viaje" after being
- * told once, set a priority of "{2}", and two requests that change the notes were routed to ask.
+ * told once, and set a priority of "{2}".
  */
 class UnaskedChangeTest {
     private fun contextOf(task: String, frame: TaskFrame? = null) = ToolContext(
@@ -140,28 +138,10 @@ class UnaskedChangeTest {
         .values
         .last()
 
-    @Test
-    fun `a request that tags or writes a note is not a question, and a question about them still is`() {
-        assertEquals(
-            expected = listOf(ORGANIZE, WRITE, ASK, ASK, WorkKind.WEB),
-            actual = listOf(
-                "busca las recetas venezolanas y etiquétalas con latina" to WorkKind.ASK,
-                "compare the two supplier meetings in a note Supplier meetings" to WorkKind.ASK,
-                "which notes did I tag with latin?" to WorkKind.ASK,
-                "what did I write in a note about the garden?" to WorkKind.ASK,
-                "look up arepas online and tag the recipe with latin" to WorkKind.WEB
-            ).map { (task, routed) -> RouteWords.kindOf(task = task, routed = routed) }
-        )
-    }
-
     private companion object {
         val TRAVEL = mapOf(
             "notes" to "Projects/Trip to Lisbon",
             "tag" to "travel"
         )
-
-        val ORGANIZE = WorkKind.ORGANIZE
-        val WRITE = WorkKind.WRITE
-        val ASK = WorkKind.ASK
     }
 }
