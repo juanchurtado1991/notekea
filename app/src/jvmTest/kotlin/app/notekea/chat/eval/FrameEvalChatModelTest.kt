@@ -136,7 +136,7 @@ class FrameEvalChatModelTest {
                             )
 
                             val remembered = vaultGuide.memoryOf(indexed.path, notes)
-                            val relevant = TurnSetup.relevantOf(case.task, remembered, route.kind)
+                            val relevant = TurnSetup.relevantOf(case.task, remembered, route.isWeb)
 
                             val frame = if (route.kind.isReply) {
                                 null

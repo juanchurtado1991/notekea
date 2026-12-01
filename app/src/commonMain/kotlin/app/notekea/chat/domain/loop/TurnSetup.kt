@@ -66,12 +66,8 @@ internal object TurnSetup {
     fun relevantOf(
         task: String,
         remembered: List<MemoryLine>,
-        kind: WorkKind
-    ): List<MemoryLine> = MemoryLines.relevantTo(
-        lines = remembered,
-        task = task,
-        isWeb = kind == WorkKind.WEB
-    )
+        isWeb: Boolean
+    ): List<MemoryLine> = MemoryLines.relevantTo(lines = remembered, task = task, isWeb = isWeb)
 
     /**
      * The lines the loop's model is given: the [relevant] ones, but not a line naming a note the frame shows and says
