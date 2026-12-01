@@ -23,7 +23,7 @@ internal object WebChecks {
             detailsSearched(
                 call = call,
                 state = state
-            ) ?: ownNoteSearched(state = state) ?: noteSearched(
+            ) ?: ownNoteSearched(call = call, state = state) ?: noteSearched(
                 call = call,
                 state = state
             ) ?: countryUnknown(call = call, state = state)
@@ -33,7 +33,7 @@ internal object WebChecks {
             pageWritten(state = state)
         }
 
-        tool?.effect == ToolEffect.ENDS -> {
+        isEnded(call = call, state = state, tool = tool) -> {
             pagesUnread(state = state)
                 ?: neverSearched(state = state)
                 ?: notWritten(call = call, state = state)
@@ -42,6 +42,14 @@ internal object WebChecks {
         else -> {
             null
         }
+    }
+
+    // An end that concludes: a question the loop itself asked for (where the person lives, before a search for
+    // shops) concludes nothing, and holding it for the web left the search to run with no country.
+    private fun isEnded(call: ToolCall, state: TurnState, tool: ChatTool?): Boolean {
+        val isEnding = tool?.effect == ToolEffect.ENDS
+        val isAskedFor = call.name == AskUserTool.NAME && TurnChecks.isAskedFor(state = state)
+        return isEnding && !isAskedFor
     }
 
     // Refused every time, the note read or not: the 9B read "People/Laura Castro" and then searched its name with
@@ -61,14 +69,18 @@ internal object WebChecks {
             "note $note, or say the notes do not hold it.)"
     }
 
-    // Refused every time: "search the web for my weekly review" searches the person's own note (not "add … to my
-    // Lisbon trip note"); the 4B read it, searched "weekly review template" and appended it (the web's third run).
-    private fun ownNoteSearched(state: TurnState): String? {
+    // Refused every time, by what the search sends: "search the web for my weekly review" searches the person's own
+    // note (not "add … to my Lisbon trip note"); the 4B read it, searched "weekly review template" and appended it
+    // (the web's third run). A search for anything else in the same task is sent.
+    private fun ownNoteSearched(call: ToolCall, state: TurnState): String? {
+        val query = folded(text = call.text(name = WebSearchTool.QUERY))
+
         val owned = state
             .turn
             .notes
             .map { it.file.path }
             .filter { isOwnNoteSearched(task = state.task, titles = listOf(titleOf(path = it))) }
+            .filter { isNamedIn(query = query, path = it) }
 
         if (owned.isEmpty()) return null
 
@@ -150,10 +162,16 @@ internal object WebChecks {
         return held.takeIf { state.told.add(element = PAGES_UNREAD) }
     }
 
+    // The router said the request asks for the web, and it writes no page to read instead.
     private fun neverSearched(state: TurnState): String? {
         val canSearch = state.tools.tools.any { it.name == WebSearchTool.NAME }
+        val isPageless = WebAsked.pagesOf(task = state.task).isEmpty()
 
-        val isAsked = canSearch && WebAsked.isResearch(task = state.task)
+        val isAsked =
+            state.isWeb &&
+                canSearch &&
+                isPageless
+
         if (!isAsked) return null
 
         val isSearched = state.made.any {
@@ -214,13 +232,15 @@ internal object WebChecks {
     private fun noteNamedIn(
         query: String,
         notes: List<RelativePath>
-    ): RelativePath? = notes.firstOrNull { path ->
+    ): RelativePath? = notes.firstOrNull { isNamedIn(query = query, path = it) }
+
+    private fun isNamedIn(query: String, path: RelativePath): Boolean {
         val title = folded(text = titleOf(path = path))
         val isSpecific = title.length >= SPECIFIC_TITLE && ' ' in title
 
         // Not `\b`, ASCII on the JVM: a title that starts with "Á" was never found (the bug hunt of 2026-11-17, L6).
         val named = Regex(pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(title)}(?![\\p{L}\\p{N}])")
-        isSpecific && named.containsMatchIn(input = query)
+        return isSpecific && named.containsMatchIn(input = query)
     }
 
     private fun titleOf(path: RelativePath): String = path

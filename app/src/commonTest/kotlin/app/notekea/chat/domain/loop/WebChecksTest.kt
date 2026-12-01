@@ -356,8 +356,8 @@ class WebChecksTest {
 
     @Test
     fun `a note written from the web is given the web's tools, and one written from the notes is not`() {
-        fun namesOf(task: String) = toolsets
-            .of(kind = WorkKind.WRITE, task = task)
+        fun namesOf(task: String, isWeb: Boolean) = toolsets
+            .of(kind = WorkKind.WRITE, task = task, isWeb = isWeb)
             .tools
             .map { it.name }
 
@@ -368,9 +368,12 @@ class WebChecksTest {
                 listOf("read", "write_note", "answer")
             ),
             actual = listOf(
-                namesOf(task = "research compost and write me a note with the sources"),
-                namesOf(task = "make a note of $PAGE"),
-                namesOf(task = "write a summary of my meetings")
+                namesOf(
+                    task = "research compost and write me a note with the sources",
+                    isWeb = true
+                ),
+                namesOf(task = "make a note of $PAGE", isWeb = false),
+                namesOf(task = "write a summary of my meetings", isWeb = false)
             )
         )
     }

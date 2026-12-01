@@ -21,16 +21,15 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
         }
     }
 
-    fun of(kind: WorkKind): ToolRegistry =
-        ToolRegistry(tools = byKind[kind] ?: byKind[WorkKind.ASK].orEmpty())
-
     /**
-     * The tools for [kind], and for a note written from the web ([WebAsked]) the web's tools to search, read and clip
-     * as well: the router sends "research it and write a note" to the writing work, which has none of them.
+     * The tools for [kind], and for a note written from the web the web's tools to search, read and clip as well:
+     * the router sends "research it and write a note" to the writing work, which has none of them. The web is
+     * asked for when the router says so ([isWeb]) or [task] writes a page's address.
      */
-    fun of(kind: WorkKind, task: String): ToolRegistry {
+    fun of(kind: WorkKind, task: String, isWeb: Boolean): ToolRegistry {
         val tools = byKind[kind] ?: byKind[WorkKind.ASK].orEmpty()
-        val isWritten = kind == WorkKind.WRITE && WebAsked.isIn(task = task)
+        val isWebAsked = isWeb || WebAsked.pagesOf(task = task).isNotEmpty()
+        val isWritten = kind == WorkKind.WRITE && isWebAsked
         if (!isWritten) return ToolRegistry(tools = tools)
 
         val names = tools.map { it.name }.toSet()
