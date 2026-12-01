@@ -119,7 +119,8 @@ only then the pool is measured. A change that moves tasks on purpose records the
   cover, then a new review sheet for the developer.
 - Web exams: 9 of 50 written and checked blind (`WebExams`, `WebExamsTest`), in lots of about 8 per five-hour
   window, about 6 % of a window each with its check. Next: lots 2 to 5 (the last 10 sealed, never read); the runner
-  and its grader (figures compared by value, not as text: "1,90€" is "€1.90"); the pages recorded once.
+  and its grader (figures, times and units compared by value, not as text: "1,90€" is "€1.90", "3 h 00 min" is
+  "3:00"; a WHERE_TO_BUY answer passes on any one shop of its `holds`); the pages recorded once.
 - Two GPUs: the 12B on this Linux machine; the E4B and the E2B on the developer's MacBook M2 Pro over SSH
   (`juan@192.168.0.14`, repository `~/Documents/notekea`, models `~/notekea-models`, runs `~/notekea-runs`, a no-op
   `flock` in `~/notekea-runs/bin` as macOS has none). Each model is measured on one machine only; the Mac's first
