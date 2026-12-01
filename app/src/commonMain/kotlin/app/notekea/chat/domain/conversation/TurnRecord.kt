@@ -30,7 +30,7 @@ object TurnRecord {
             null -> "I proposed no change."
             ProposalOutcome.DONE -> "The person confirmed it and it was done."
             ProposalOutcome.PROPOSED -> "I proposed it on a card; the person has not confirmed it."
-            ProposalOutcome.FAILED -> "It was not done: ${proposal.problem}."
+            ProposalOutcome.FAILED -> proposal.problem?.let { "It was not done: $it." } ?: "It was not done."
             ProposalOutcome.CANCELLED -> "The person cancelled it."
             ProposalOutcome.UNDONE -> "It was done, then the person undid it."
         }
