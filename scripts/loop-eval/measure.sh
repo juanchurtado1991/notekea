@@ -1,5 +1,5 @@
 #!/bin/bash
-# measure.sh <label> <frame|tuned|dev|pool|reference|sealed|cards|judge|web> <medium|large> [seed]
+# measure.sh <label> <frame|tuned|dev|pool|reference|sealed|cards|judge|web|webjudge> <medium|large> [seed]
 #
 # Measures the loop with a real model and copies the reports to $NOTEKEA_RUNS/<label> (docs/loop-goal-plan.md).
 #   frame   the frame alone on the tuned and development tasks (FrameEvalChatModelTest), minutes
@@ -12,13 +12,15 @@
 #   web     ten unsealed web exams picked by <seed> (docs/eval-web-blind.md); the pages kept in $NOTEKEA_WEB_PAGES
 #           (default <runs>/web-pages), read only from there with NOTEKEA_WEB_REPLAY=true; NOTEKEA_WEB_EXAMS=<id,id>
 #           measures those exams instead of a seed's sample
+#   webjudge  the where-to-buy answers of a web run (NOTEKEA_SHOPS=<its folder>) that named another shop, judged by
+#           the size given, the 12B, on the pages they cite
 #   cards   the study cards of the dev vaults and the long notes (CardsEvalChatModelTest, docs/gemma-plan.md section 8)
 #
 # It measures the commit of this checkout in the worktree $NOTEKEA_MEASURE (default ../notekea-measure), because the
 # evaluation reads the vaults from git HEAD: what is not committed is not measured. Never run another Gradle build
 # while it runs, and never commit meanwhile (the commit hook runs Gradle).
 set -u
-label=${1:?label}; what=${2:?frame, tuned, dev, pool, reference, sealed, cards, judge or web}; size=${3:?medium or large}; seed=${4:-1}
+label=${1:?label}; what=${2:?frame, tuned, dev, pool, reference, sealed, cards, judge, web or webjudge}; size=${3:?medium or large}; seed=${4:-1}
 repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 worktree=${NOTEKEA_MEASURE:-$repo/../notekea-measure}
 runs=${NOTEKEA_RUNS:-$HOME/.cache/notekea-loop-runs}
@@ -48,13 +50,16 @@ case $what in
   pool) filter="$tests.blind pool*"; extra=(-PchatPool=sample "-PchatPoolSeed=$seed"); files="pool-*-$size.md" ;;
   reference) filter="$tests.blind pool*"; extra=(-PchatPool=all); files="pool-*-$size.md" ;;
   web)
-    filter="app.notekea.chat.eval.web.WebExamChatModelTest"; files="web-*-$size.md"
+    filter="app.notekea.chat.eval.web.WebExamChatModelTest"; files="web-*-$size.md web-shops-*-$size.tsv"
     extra=("-PwebExams=${NOTEKEA_WEB_EXAMS:-sample}" "-PwebExamsSeed=$seed" "-PwebPages=${NOTEKEA_WEB_PAGES:-$runs/web-pages}")
     [ "${NOTEKEA_WEB_REPLAY:-}" = true ] && extra+=(-PwebReplay=true) ;;
+  webjudge)
+    filter="app.notekea.chat.eval.web.WebShopJudgeChatModelTest"; files="web-shops-judged-$size.md"
+    extra=("-PwebShops=${NOTEKEA_SHOPS:?NOTEKEA_SHOPS=<a web run folder>}" "-PwebPages=${NOTEKEA_WEB_PAGES:-$runs/web-pages}") ;;
   sealed)
     [ "${NOTEKEA_FINAL:-}" = yes ] || { echo "The sealed exams are for the final number only."; exit 1; }
     filter="$tests.blind pool*"; extra=(-PchatPool=sealed); files="pool-*-$size.md" ;;
-  *) echo "frame, tuned, dev, pool, reference, sealed, cards, judge or web"; exit 1 ;;
+  *) echo "frame, tuned, dev, pool, reference, sealed, cards, judge, web or webjudge"; exit 1 ;;
 esac
 
 mkdir -p "$out"
