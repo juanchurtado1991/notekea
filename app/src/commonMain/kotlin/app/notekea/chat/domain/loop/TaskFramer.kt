@@ -190,7 +190,7 @@ class TaskFramer(
                 else -> marked
             }
 
-            ToldEntries.of(task, open, today)
+            ToldEntries.of(task, open, today, marked)
         } else {
             emptyList()
         }
