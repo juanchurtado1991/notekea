@@ -88,11 +88,12 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         )
     }
 
-    // The lines of every note the turn read; with none read yet, of every note, as a figure may come from a search.
+    // The lines of every note the turn read; with none read yet, of every note the question is asked of, as a figure
+    // may come from a search.
     private suspend fun linesOf(context: ToolContext): List<NoteLine> {
         val read = context.reads.read.toSet()
 
-        val notes = context.notes.filter {
+        val notes = context.looked.filter {
             it.file.path.isMarkdown && (read.isEmpty() || it.file.path in read)
         }
 
