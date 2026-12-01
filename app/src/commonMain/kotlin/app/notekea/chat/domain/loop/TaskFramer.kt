@@ -59,7 +59,10 @@ class TaskFramer(
     }
 
     // The one note the task means, or the notes it could mean when several fit; then, for an item inside the note,
-    // the entries it could be about. With what settled it, or left it open.
+    // the entries it could be about. With what settled it, or left it open. The stages, in order:
+    // 1. the set of notes the task's words fit alike; 2. which of the set it means, by the code or the model's marks;
+    // 3. a set left open with rivals in it stays open; 4. else the model picks one note of what is left;
+    // 5. a picked note with namesakes is told apart from them; 6. the entries of the one note meant.
     private suspend fun oneOf(
         task: String,
         reply: FrameCountReply,
@@ -67,14 +70,44 @@ class TaskFramer(
         memory: List<MemoryLine>,
         today: String?
     ): Pair<List<FrameTarget>, FrameReason>? {
-        // The set is made by the task's own words for its thing, not every word it writes: in "a property budget on
-        // the garden plan", budget names the property, not the note (the loop's run of 2026-11-17).
+        val said = saidOf(task = task, reply = reply)
+        val group = groupOf(said.words, said.told, reply, candidates)
+
+        val (fits, reason) = group?.let {
+            fitsOf(task, said.telling, said.apart, it, memory) ?: return null
+        }
+            ?: (emptyList<FrameCandidates.Candidate>() to FrameReason.PICK)
+
+        val open = openOf(fits = fits, group = group)
+
+        val rivals = FrameGroups.rivalsOf(group = open)
+        if (rivals.isNotEmpty()) return targetsOf(rivals) to reason
+
+        // Notes of other kinds that share a word are told apart by what the task is about: the model picks one.
+        val picked = fits.singleOrNull()
+            ?: asking.pickOf(task, open.ifEmpty { candidates }, memory, today)
+            ?: return emptyList<FrameTarget>() to FrameReason.PICK
+
+        val pickedBy = if (fits.size == 1) reason else FrameReason.PICK
+        val namesakes = namesakesOf(task = task, picked = picked, candidates = candidates)
+
+        val (meant, by) = if (group == null && namesakes.size > 1) {
+            val settled = fitsOf(task, said.telling, said.apart, namesakes, memory) ?: return null
+            settled.first.ifEmpty { namesakes } to settled.second
+        } else {
+            listOf(picked) to pickedBy
+        }
+
+        val one = meant.singleOrNull() ?: return targetsOf(meant) to by
+        return entriesOf(task, reply, one, memory, by, today)
+    }
+
+    // What the task says of its thing. Its own words make the set, not every word it writes: in "a property budget
+    // on the garden plan", budget names the property, not the note (the loop's run of 2026-11-17). What tells it
+    // from another of its kind is no word of its name: "Rita, the one from the book club".
+    private fun saidOf(task: String, reply: FrameCountReply): Said {
         val words = reply.words.ifBlank { task }
-
-        // What tells it from another of its kind is no word of its name: "Rita, the one from the book club".
         val told = "$words ${reply.which}"
-
-        val group = groupOf(words, told, reply, candidates)
 
         // A thing to add is told apart by the names its request writes, never by what is added, which no note writes
         // yet: "add a task to chase Lars about his unpaid invoice" picked the Lars whose note writes invoice (the 12B's
@@ -87,53 +120,41 @@ class TaskFramer(
 
         val apart = if (reply.isNew) "" else reply.which
 
-        val (fits, reason) = group?.let {
-            fitsOf(task, telling, apart, it, memory) ?: return null
+        return Said(words = words, told = told, telling = telling, apart = apart)
+    }
+
+    // The notes of the set still open: none marked is no answer either, as the 4B marks every one "no" when it
+    // cannot tell them apart (the frame alone, 2026-11-18), so the set stays open, as when several are marked.
+    private fun openOf(
+        fits: List<FrameCandidates.Candidate>,
+        group: List<FrameCandidates.Candidate>?
+    ): List<FrameCandidates.Candidate> = group
+        ?.takeIf { fits.size != 1 }
+        ?.let {
+            fits.ifEmpty { it }
         }
-            ?: (emptyList<FrameCandidates.Candidate>() to FrameReason.PICK)
+        .orEmpty()
 
-        // None marked is no answer either: the 4B marks every one "no" when it cannot tell them apart (the frame
-        // alone, 2026-11-18), so the set stays open, as when several are marked.
-        val open = group
-            ?.takeIf { fits.size != 1 }
-            ?.let {
-                fits.ifEmpty { it }
-            }
-            .orEmpty()
-
-        val rivals = FrameGroups.rivalsOf(group = open)
-        if (rivals.isNotEmpty()) return targetsOf(rivals) to reason
-
-        // Notes of other kinds that share a word are told apart by what the task is about: the model picks one.
-        val picked = fits.singleOrNull()
-            ?: asking.pickOf(task, open.ifEmpty { candidates }, memory, today)
-            ?: return emptyList<FrameTarget>() to FrameReason.PICK
-
-        // The note picked has namesakes the task's words did not find, in another language ("el presupuesto" for two
-        // Budget 2026): the same question, which of them the task could mean. So has a note picked that a name the
-        // task writes names, in the notes of its kind that name names (a meeting with Marco is no rival of Marco).
+    // The picked note's namesakes the task's words did not find, in another language ("el presupuesto" for two
+    // Budget 2026): the same question, which of them the task could mean. So has a note picked that a name the
+    // task writes names, in the notes of its kind that name names (a meeting with Marco is no rival of Marco).
+    private fun namesakesOf(
+        task: String,
+        picked: FrameCandidates.Candidate,
+        candidates: List<FrameCandidates.Candidate>
+    ): List<FrameCandidates.Candidate> {
         val named = namedGroupOf(task, candidates)
             ?.let { FrameGroups.rivalsOf(group = it) }
             ?.takeIf {
                 picked in it
             }
 
-        val namesakes = named ?: candidates.filter {
+        return named ?: candidates.filter {
             it.path.nameWithoutExtension.equals(
                 other = picked.path.nameWithoutExtension,
                 ignoreCase = true
             )
         }
-
-        val (meant, by) = if (group == null && namesakes.size > 1) {
-            val (fitting, said) = fitsOf(task, telling, apart, namesakes, memory) ?: return null
-            if (fitting.size != 1) return targetsOf(fitting.ifEmpty { namesakes }) to said
-            fitting.single() to said
-        } else {
-            picked to if (fits.size == 1) reason else FrameReason.PICK
-        }
-
-        return entriesOf(task, reply, meant, memory, by, today)
     }
 
     // The entries of the note meant a change could be about, when its thing is an item and the note has several
@@ -151,26 +172,7 @@ class TaskFramer(
         // question (the frame alone, 2026-11-18), as it marks every entry "no" for a question about the note. A change
         // to an item of a note of dated records, though, names none of them: they stay open ("move the pickup to
         // Friday", the 12B's blind pool, seed 11, 2026-11-29); an item is only ever a change's.
-        // A property the note has, named by the task, is a change to the note, none of its entries: "set the status
-        // of T-1052" opened two of its tasks (the 12B's blind pool, seed 13, 2026-11-29).
-        val said = FrameWords.of(text = task)
-
-        val keys = said.filter { word ->
-            meant.properties.any { FrameWords.isSame(one = it, other = word) }
-        }
-
-        // Unless another of its words is written by some entries and not all: "change the date of the dentist
-        // appointment" in a note with a date key is its dentist line's (the code review of 2026-11-30); "supplier"
-        // of every entry of T-1052 tells none apart.
-        val isNamed = (said - keys.toSet()).any { word ->
-            val writing = meant.entries.count { entry ->
-                FrameWords.of(text = entry).any { FrameWords.isSame(one = it, other = word) }
-            }
-
-            writing in 1 until meant.entries.size
-        }
-
-        val isProperty = keys.isNotEmpty() && !isNamed
+        val isProperty = isPropertyOf(task = task, meant = meant)
 
         val isEntries =
             reply.isItem &&
@@ -198,6 +200,28 @@ class TaskFramer(
         val target = FrameTarget(note = meant.path, entries = entries)
 
         return listOf(target) to if (entries.isEmpty()) reason else FrameReason.ENTRY
+    }
+
+    // A property the note has, named by the task, is a change to the note, none of its entries: "set the status
+    // of T-1052" opened two of its tasks (the 12B's blind pool, seed 13, 2026-11-29). Unless another of its words is
+    // written by some entries and not all: "change the date of the dentist appointment" in a note with a date key is
+    // its dentist line's (the code review of 2026-11-30); "supplier" of every entry of T-1052 tells none apart.
+    private fun isPropertyOf(task: String, meant: FrameCandidates.Candidate): Boolean {
+        val said = FrameWords.of(text = task)
+
+        val keys = said.filter { word ->
+            meant.properties.any { FrameWords.isSame(one = it, other = word) }
+        }
+
+        val isNamed = (said - keys.toSet()).any { word ->
+            val writing = meant.entries.count { entry ->
+                FrameWords.of(text = entry).any { FrameWords.isSame(one = it, other = word) }
+            }
+
+            writing in 1 until meant.entries.size
+        }
+
+        return keys.isNotEmpty() && !isNamed
     }
 
     // The set the task's words for its thing make, else the one what tells it apart makes; none when neither does.
@@ -279,4 +303,13 @@ class TaskFramer(
 
     private fun targetsOf(group: List<FrameCandidates.Candidate>): List<FrameTarget> =
         group.map { FrameTarget(note = it.path) }
+
+    // What a task says of its thing: the [words] that make its set, what [told] it apart, what [telling] settles it
+    // by (for a thing to add, only the names it writes) and what tells it [apart] for the model's marks.
+    private class Said(
+        val words: String,
+        val told: String,
+        val telling: String,
+        val apart: String
+    )
 }
