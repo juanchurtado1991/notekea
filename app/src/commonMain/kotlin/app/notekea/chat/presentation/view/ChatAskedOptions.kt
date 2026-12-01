@@ -8,7 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -36,8 +36,8 @@ internal fun ChatAskedOptions(
     remembering: Remembering?,
     modifier: Modifier = Modifier
 ) {
-    // Ticked only while the question waits for its answer: a view's own state, never the chat's.
-    var isRemembered by remember(remembering) { mutableStateOf(value = false) }
+    // Ticked only until an answer is chosen: a view's own state, never the chat's, kept while the list scrolls.
+    var isRemembered by rememberSaveable(remembering) { mutableStateOf(value = false) }
 
     Column(
         modifier = modifier,
@@ -52,6 +52,7 @@ internal fun ChatAskedOptions(
                 fun choose() {
                     val line = remembering?.lineFor(option = option)
                     if (isRemembered && line != null) onRemember(line)
+                    isRemembered = false
                     onChoose(option)
                 }
 
