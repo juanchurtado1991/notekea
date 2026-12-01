@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.agent
 
+import app.notekea.chat.domain.answer.SumsChecked
 import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.prompt.AnswerLinks
 import app.notekea.chat.domain.prompt.AnswerPrompt
@@ -67,7 +68,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             return summary
         }
 
-        val text = written.toString()
+        // Sums written out are done again: a small model adds badly.
+        val text = SumsChecked.corrected(text = written.toString())
 
         return AnswerLinks
             .kept(
