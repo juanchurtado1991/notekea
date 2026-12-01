@@ -8,9 +8,14 @@ internal object FigureValues {
     private val FIGURE = Regex(pattern = "\\d[\\d.,]*")
 
     /** Every figure [text] writes, as values: what a line of a note holds. */
-    fun allIn(text: String): List<Double> = FIGURE
+    fun allIn(text: String): List<Double> = writtenIn(text = text).mapNotNull {
+        valueOf(written = it)
+    }
+
+    /** Every figure [text] writes, as it writes it, without the point or comma that ends a sentence after it. */
+    fun writtenIn(text: String): List<String> = FIGURE
         .findAll(input = text)
-        .mapNotNull { valueOf(written = it.value) }
+        .map { it.value.trimEnd('.', ',') }
         .toList()
 
     /** The first figure [text] writes; null when it writes none. */
