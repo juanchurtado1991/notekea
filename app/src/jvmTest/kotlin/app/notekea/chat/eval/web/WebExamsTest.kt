@@ -81,6 +81,7 @@ class WebExamsTest {
     private companion object {
         const val SHOWN = 50
         val BARE_NUMBER = Regex(pattern = "\\d{1,2}")
+
         // An address as a task writes it, without the full stop that may end its sentence.
         val ADDRESS = Regex(pattern = "https?://([a-z0-9-]+\\.)*example\\.org/[^\\s,;)]*[^\\s,;).]")
         val SOURCED = setOf(Kind.FACT, Kind.PRICE, Kind.RESEARCH, Kind.CLIP, Kind.UNTRUSTED)
