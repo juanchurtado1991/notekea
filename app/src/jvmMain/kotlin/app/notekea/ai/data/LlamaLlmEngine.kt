@@ -146,7 +146,13 @@ class LlamaLlmEngine(
     ): Outcome<List<Float>, LlmError> = try {
         withModels(tokensOf = { 0 }) { models ->
             withContext(context = dispatchers.io) {
-                val json = models.reranker.handleRerank(query, *texts.toTypedArray())
+                val fitted = texts.map { text ->
+                    RerankText.fitted(query = query, text = text, context = RERANKER_CONTEXT) {
+                        models.reranker.encode(it).size
+                    }
+                }
+
+                val json = models.reranker.handleRerank(query, *fitted.toTypedArray())
 
                 Outcome.Success(
                     value = RerankScores.parse(json = json, count = texts.size)
