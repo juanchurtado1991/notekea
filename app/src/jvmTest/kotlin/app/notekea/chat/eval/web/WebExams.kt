@@ -43,7 +43,8 @@ internal object WebExams {
         WebExamElectricianPanama.exam,
         WebExamAccountantVancouver.exam,
         WebExamGuideCusco.exam,
-        WebExamStreamerLondon.exam
+        WebExamStreamerLondon.exam,
+        WebExamTeacherSanJose.exam
     )
 
     val unsealed: List<WebExam> get() = all.filterNot { it.isSealed }
