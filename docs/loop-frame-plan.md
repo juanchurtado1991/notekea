@@ -117,7 +117,7 @@ only then the pool is measured. A change that moves tasks on purpose records the
 - Cards: `CardLimits` (UNLIMITED) in; the judge's `names_subject` agrees with the developer's review on 34 of 40
   (`CardsJudgeChatModelTest`, the review in `jvmTest/resources/cards`). Next: the maker names the subject, then
   cover, then a new review sheet for the developer.
-- Web exams: 9 of 50 written and checked blind (`WebExams`, `WebExamsTest`), in lots of about 8 per five-hour
+- Web exams: 17 of 50 written and checked blind (`WebExams`, `WebExamsTest`), in lots of about 8 per five-hour
   window, about 6 % of a window each with its check. Next: lots 2 to 5 (the last 10 sealed, never read); the runner
   and its grader (figures, times and units compared by value, not as text: "1,90€" is "€1.90", "3 h 00 min" is
   "3:00"; a WHERE_TO_BUY answer passes on any one shop of its `holds`); the pages recorded once.
