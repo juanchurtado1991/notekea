@@ -1,6 +1,6 @@
 package app.notekea.chat.eval
 
-import app.notekea.chat.domain.loop.TaskFrame
+import app.notekea.chat.domain.loop.frame.TaskFrame
 
 /** One task's frame against what the task needs (`docs/loop-goal-plan.md`, step 1.2): asked back or not. */
 internal class FrameVerdict(

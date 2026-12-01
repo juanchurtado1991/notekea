@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.tool.app
 
-import app.notekea.chat.domain.loop.FrameWords
+import app.notekea.chat.domain.loop.frame.FrameWords
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.DistinctCalls
 import app.notekea.chat.domain.tool.ToolArgument

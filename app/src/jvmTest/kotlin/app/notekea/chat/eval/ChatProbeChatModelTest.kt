@@ -14,10 +14,10 @@ import app.notekea.chat.domain.answer.PassageSearch
 import app.notekea.chat.domain.help.AnswerHelpUseCase
 import app.notekea.chat.domain.help.HelpGuide
 import app.notekea.chat.domain.loop.ChatLoop
-import app.notekea.chat.domain.loop.LoopTools
 import app.notekea.chat.domain.loop.RunTurnUseCase
-import app.notekea.chat.domain.loop.TaskFramer
-import app.notekea.chat.domain.loop.TurnFrames
+import app.notekea.chat.domain.loop.frame.TaskFramer
+import app.notekea.chat.domain.loop.frame.TurnFrames
+import app.notekea.chat.domain.loop.steps.LoopTools
 import app.notekea.chat.domain.plan.CheckPlanUseCase
 import app.notekea.chat.domain.plan.ComposeNotesUseCase
 import app.notekea.chat.domain.plan.PageProblem

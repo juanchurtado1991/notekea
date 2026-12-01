@@ -1,8 +1,8 @@
 package app.notekea.chat.eval
 
 import app.notekea.chat.data.GhostModelJson
-import app.notekea.chat.domain.loop.FrameInputs
-import app.notekea.chat.domain.loop.TaskFramer
+import app.notekea.chat.domain.loop.frame.FrameInputs
+import app.notekea.chat.domain.loop.frame.TaskFramer
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.notes.data.GhostFrontmatterParser
 import app.notekea.core.notes.domain.NoteDocument

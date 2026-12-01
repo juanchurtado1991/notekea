@@ -5,12 +5,12 @@ import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.data.SqliteStepMemory
 import app.notekea.chat.domain.agent.ProposalCheck
 import app.notekea.chat.domain.answer.PassageSearch
-import app.notekea.chat.domain.loop.FrameSource
-import app.notekea.chat.domain.loop.LoopTools
 import app.notekea.chat.domain.loop.RunTurnUseCase
-import app.notekea.chat.domain.loop.StepRecall
-import app.notekea.chat.domain.loop.TaskFramer
-import app.notekea.chat.domain.loop.TurnFrames
+import app.notekea.chat.domain.loop.frame.FrameSource
+import app.notekea.chat.domain.loop.frame.TaskFramer
+import app.notekea.chat.domain.loop.frame.TurnFrames
+import app.notekea.chat.domain.loop.steps.LoopTools
+import app.notekea.chat.domain.loop.steps.StepRecall
 import app.notekea.chat.domain.plan.ActionRunner
 import app.notekea.chat.domain.plan.CheckPlanUseCase
 import app.notekea.chat.domain.plan.ComposeNotesUseCase

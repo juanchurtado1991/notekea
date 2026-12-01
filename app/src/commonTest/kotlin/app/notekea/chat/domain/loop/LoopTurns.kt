@@ -4,6 +4,8 @@ import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.agent.ProposalCheck
 import app.notekea.chat.domain.context.StepMemory
+import app.notekea.chat.domain.loop.frame.FrameSource
+import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.CheckPlanUseCase
 import app.notekea.chat.domain.plan.ComposeNotesUseCase
 import app.notekea.chat.domain.plan.WebPageClipper

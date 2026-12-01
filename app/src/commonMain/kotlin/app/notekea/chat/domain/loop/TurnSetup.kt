@@ -1,5 +1,8 @@
 package app.notekea.chat.domain.loop
 
+import app.notekea.chat.domain.loop.frame.FrameSource
+import app.notekea.chat.domain.loop.frame.TaskFrame
+import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.memory.domain.MemoryLine

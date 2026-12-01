@@ -9,9 +9,9 @@ import app.notekea.chat.domain.answer.PassageSearch
 import app.notekea.chat.domain.help.AnswerHelpUseCase
 import app.notekea.chat.domain.help.HelpGuide
 import app.notekea.chat.domain.loop.ChatLoop
-import app.notekea.chat.domain.loop.LoopTools
-import app.notekea.chat.domain.loop.Toolsets
 import app.notekea.chat.domain.loop.loopTurn
+import app.notekea.chat.domain.loop.steps.LoopTools
+import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.PageProblem
 import app.notekea.chat.domain.plan.WebPageClipper
 import app.notekea.chat.domain.sources.AnswerFromPagesUseCase

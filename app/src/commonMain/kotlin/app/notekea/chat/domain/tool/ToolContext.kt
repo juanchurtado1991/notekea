@@ -1,7 +1,7 @@
 package app.notekea.chat.domain.tool
 
 import app.notekea.chat.domain.answer.AnswerSource
-import app.notekea.chat.domain.loop.TaskFrame
+import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.plan.FoundNotes
 import app.notekea.chat.domain.plan.VaultNames
 import app.notekea.chat.domain.tool.work.TurnWork

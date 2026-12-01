@@ -1,6 +1,6 @@
 package app.notekea.chat.domain.tool.work
 
-import app.notekea.chat.domain.loop.WorkKind
+import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolArgument
 import app.notekea.chat.domain.tool.ToolCall
