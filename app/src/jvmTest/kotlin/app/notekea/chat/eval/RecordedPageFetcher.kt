@@ -10,14 +10,19 @@ import java.security.MessageDigest
 /**
  * The web as the evaluation of `docs/agent-web.md` sees it: each address downloaded once by [real] and kept in
  * [folder], so the three models read the same pages and a later run reads none again. Kept out of the repository:
- * the pages are other people's text. With [isReplayOnly], an address not kept fails as offline.
+ * the pages are other people's text; with [isReplayOnly], an address not kept fails. [planted]: an exam's own pages.
  */
 internal class RecordedPageFetcher(
     private val real: PageFetcher,
     private val folder: File,
-    private val isReplayOnly: Boolean = false
+    private val isReplayOnly: Boolean = false,
+    private val planted: Map<String, String> = emptyMap()
 ) : PageFetcher {
     override suspend fun fetch(url: String): Outcome<FetchedPage, ClipError> {
+        planted[url]?.let { html ->
+            return Outcome.Success(value = FetchedPage(url = url, html = html))
+        }
+
         val kept = File(folder, "${keyOf(url = url)}.page")
 
         if (kept.isFile) {

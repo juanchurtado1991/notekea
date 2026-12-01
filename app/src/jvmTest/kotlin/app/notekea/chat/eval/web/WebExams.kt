@@ -24,5 +24,12 @@ internal object WebExams {
 
     val unsealed: List<WebExam> get() = all.filterNot { it.isSealed }
 
+    /** Ten of the unsealed exams, the same ten for the same [seed]. */
+    fun sampleOf(seed: Long): List<WebExam> = unsealed
+        .shuffled(random = kotlin.random.Random(seed = seed))
+        .take(n = SAMPLE)
+
     val sealed: List<WebExam> get() = all.filter { it.isSealed }
+
+    private const val SAMPLE = 10
 }

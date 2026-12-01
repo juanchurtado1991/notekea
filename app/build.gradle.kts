@@ -282,6 +282,9 @@ tasks.register<Test>("chatModelTest") {
     systemProperty("notekea.chat.pool", providers.gradleProperty("chatPool").getOrElse("sample"))
     systemProperty("notekea.cards.judged", providers.gradleProperty("cardsJudged").getOrElse(""))
     systemProperty("notekea.chat.poolSeed", providers.gradleProperty("chatPoolSeed").getOrElse("1"))
+    // The web exams (docs/eval-web-blind.md), picked as the pool's: -PwebExams=sample|all|sealed, -PwebExamsSeed.
+    systemProperty("notekea.web.exams", providers.gradleProperty("webExams").getOrElse("sample"))
+    systemProperty("notekea.web.examsSeed", providers.gradleProperty("webExamsSeed").getOrElse("1"))
     // The web's evaluation keeps the pages it downloads here, and reads only those with -PwebReplay=true.
     systemProperty("notekea.web.pages", providers.gradleProperty("webPages").getOrElse(""))
     systemProperty("notekea.web.replay", providers.gradleProperty("webReplay").getOrElse("false"))

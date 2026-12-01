@@ -3,26 +3,12 @@ package app.notekea.chat.eval
 import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
 import app.notekea.ai.domain.ModelSize
-import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.skill.VaultGuide
-import app.notekea.clips.data.DuckDuckGoSearch
-import app.notekea.clips.data.KtorPageFetcher
-import app.notekea.clips.data.ReadabilityArticleExtractor
-import app.notekea.clips.domain.ClipSectionUseCase
-import app.notekea.clips.domain.ClipWebPageUseCase
-import app.notekea.clips.domain.DescribeSectionUseCase
-import app.notekea.clips.domain.FindSectionUseCase
-import app.notekea.clips.domain.SectionRanker
-import app.notekea.clips.domain.SupportCheck
 import app.notekea.core.data.JvmAppDispatchers
-import app.notekea.core.data.JvmLocalCalendar
 import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.data.LlamaTextEmbedder
 import app.notekea.core.notes.domain.NoteTextCache
-import app.notekea.core.web.domain.SourceTrust
 import app.notekea.search.eval.EvalVault
-import app.notekea.shell.data.chat.ClipsForChat
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -36,7 +22,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.AfterTest
 import kotlin.test.Test
-import kotlin.time.Clock
 
 /**
  * The web's evaluation (`docs/agent-web.md`, "How it is measured"): the 50 tasks of [WebEvalCases] worked by the one
@@ -72,46 +57,7 @@ class WebEvalChatModelTest {
 
     private val trace = EvalTrace(engine = engine)
 
-    private val pages = RecordedPageFetcher(
-        real = KtorPageFetcher(dispatchers = dispatchers),
-        folder = File(
-            System
-                .getProperty("notekea.web.pages")
-                .orEmpty()
-                .ifEmpty { "build/web-pages" }
-        ),
-        isReplayOnly = System.getProperty("notekea.web.replay") == "true"
-    )
-
-    private val extractor = ReadabilityArticleExtractor()
-    private val search = DuckDuckGoSearch(fetcher = pages)
-
-    // The app's own reader and clipper, so a page clipped in a proposal is clipped as the chat would.
-    private val clips = ClipsForChat(
-        clipWebPage = ClipWebPageUseCase(
-            fetcher = pages,
-            extractor = extractor,
-            llmEngine = engine,
-            supportCheck = SupportCheck(llmEngine = engine)
-        ),
-        findSection = FindSectionUseCase(
-            fetcher = pages,
-            ranker = SectionRanker(textEmbedder = embedder)
-        ),
-        clipSection = ClipSectionUseCase(
-            clipWebPage = ClipWebPageUseCase(
-                fetcher = pages,
-                extractor = extractor,
-                llmEngine = engine,
-                supportCheck = SupportCheck(llmEngine = engine)
-            )
-        ),
-        describeSection = DescribeSectionUseCase(llmEngine = engine),
-        fetcher = pages,
-        extractor = extractor,
-        localCalendar = JvmLocalCalendar(),
-        clock = Clock.System
-    )
+    private val web = WebEvalTools(engine = engine, embedder = embedder, dispatchers = dispatchers)
 
     @AfterTest
     fun tearDown() {
@@ -176,23 +122,20 @@ class WebEvalChatModelTest {
         val cache = NoteTextCache(contentStore = indexed.store)
         val runner = AgentEvalSetup.runnerOf(indexed, cache, engine)
 
-        val loop = LoopEval.loopOf(trace.recorded, embedder, indexed, runner, clips, search, clips)
+        val loop = LoopEval.loopOf(
+            engine = trace.recorded,
+            embedder = embedder,
+            indexed = indexed,
+            runner = runner,
+            pageReader = web.clips,
+            webSearch = web.search,
+            clipper = web.clips
+        )
+
         val context = AgentEvalSetup.contextOf(notes = notes)
 
-        // The person's turns: the task, then the web button when the notes do not hold it, then the sources ticked.
-        val turns = mutableListOf<WebEvalResult.Turn>()
-        var asked: String? = case.task
-
-        while (asked != null && turns.size < MOST_TURNS) {
-            val steps = loop(asked, indexed.path, notes, context, null).toList()
-
-            turns += WebEvalResult.Turn(asked = asked, steps = steps)
-
-            asked = nextOf(
-                task = case.task,
-                asked = asked,
-                end = steps.last()
-            )
+        val turns = WebPerson.turnsOf(task = case.task) { asked ->
+            loop(asked, indexed.path, notes, context, null).toList()
         }
 
         return WebEvalResult(
@@ -202,41 +145,9 @@ class WebEvalChatModelTest {
         )
     }
 
-    // What the person does next: clicks Search the web on a not found, or reads the sources they would tick.
-    private fun nextOf(task: String, asked: String, end: AgentStep): String? = when {
-        end is AgentStep.Finished &&
-            AnswerPrompt.isNotFound(text = end.summary) &&
-            asked == task -> {
-            if (SPANISH.containsMatchIn(input = task)) {
-                "Busca en internet: $task"
-            } else {
-                "Search the web: $task"
-            }
-        }
-
-        end is AgentStep.SourcesFound -> {
-            val trusted = end.sources.filter { it.trust == SourceTrust.Trust.TRUSTED }
-
-            val new = end
-                .sources
-                .filter { it.trust == SourceTrust.Trust.NEW }
-                .take(n = NEW_TICKED)
-
-            "$asked\n\n${(trusted + new).joinToString(separator = "\n") { it.result.url }}"
-        }
-
-        else -> {
-            null
-        }
-    }
-
     private companion object {
         // Two tasks at a time: the searches wait for each other anyway, and the sites are asked politely.
         const val SLOTS = 2
-        const val NEW_TICKED = 3
-        const val MOST_TURNS = 3
-        val SPANISH =
-            Regex(pattern = "[¿¡ñáéíóú]|\\b(dónde|qué|cuál|cuánto|busca|investiga|haz|guarda)\\b")
         const val NANOS_PER_SECOND = 1_000_000_000L
     }
 }
