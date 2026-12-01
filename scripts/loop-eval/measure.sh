@@ -31,11 +31,14 @@ tests=app.notekea.chat.eval.AgentEvalChatModelTest
 # NOTEKEA_REPLIES=<folder> keeps the model's replies there and reads them back (ReplyCache): a round made again asks
 # the model only what changed. The pool's are kept apart, in <folder>-pool, and never read by anyone: two of its rounds
 # then differ only where the code does. Never for the reference nor the sealed exams, whose numbers stand alone.
-replies=(); kept=""
-[ -n "${NOTEKEA_REPLIES:-}" ] && case $what in
-  frame|tuned|dev|cards|judge) kept=$NOTEKEA_REPLIES ;;
-  pool) kept=$NOTEKEA_REPLIES-pool ;;
-  web) kept=$NOTEKEA_REPLIES-web ;;
+# The web's rounds take hours: they keep their replies with no folder named too, in <runs>/replies-<size>-web, but
+# the sealed exams never.
+replies=(); kept=""; cache=${NOTEKEA_REPLIES:-}
+[ "$what" = web ] && [ "${NOTEKEA_WEB_EXAMS:-}" != sealed ] && cache=${cache:-$runs/replies-$size}
+[ -n "$cache" ] && case $what in
+  frame|tuned|dev|cards|judge) kept=$cache ;;
+  pool) kept=$cache-pool ;;
+  web) kept=$cache-web ;;
 esac
 [ -n "$kept" ] && replies=("-PchatReplies=$kept")
 # NOTEKEA_TASKS=<file> measures only the tasks the file lists, a line each (fastset.py): a shorter round to tune with.
