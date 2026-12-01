@@ -10,7 +10,8 @@
 #   reference  the 40 unsealed exams, once, to compare every round with: about 3 hours the 4B, 4 hours the 9B
 #   sealed  the ten sealed exams: once, for the final number, and only with NOTEKEA_FINAL=yes
 #   web     ten unsealed web exams picked by <seed> (docs/eval-web-blind.md); the pages kept in $NOTEKEA_WEB_PAGES
-#           (default <runs>/web-pages), read only from there with NOTEKEA_WEB_REPLAY=true
+#           (default <runs>/web-pages), read only from there with NOTEKEA_WEB_REPLAY=true; NOTEKEA_WEB_EXAMS=<id,id>
+#           measures those exams instead of a seed's sample
 #   cards   the study cards of the dev vaults and the long notes (CardsEvalChatModelTest, docs/gemma-plan.md section 8)
 #
 # It measures the commit of this checkout in the worktree $NOTEKEA_MEASURE (default ../notekea-measure), because the
@@ -48,7 +49,7 @@ case $what in
   reference) filter="$tests.blind pool*"; extra=(-PchatPool=all); files="pool-*-$size.md" ;;
   web)
     filter="app.notekea.chat.eval.web.WebExamChatModelTest"; files="web-*-$size.md"
-    extra=(-PwebExams=sample "-PwebExamsSeed=$seed" "-PwebPages=${NOTEKEA_WEB_PAGES:-$runs/web-pages}")
+    extra=("-PwebExams=${NOTEKEA_WEB_EXAMS:-sample}" "-PwebExamsSeed=$seed" "-PwebPages=${NOTEKEA_WEB_PAGES:-$runs/web-pages}")
     [ "${NOTEKEA_WEB_REPLAY:-}" = true ] && extra+=(-PwebReplay=true) ;;
   sealed)
     [ "${NOTEKEA_FINAL:-}" = yes ] || { echo "The sealed exams are for the final number only."; exit 1; }

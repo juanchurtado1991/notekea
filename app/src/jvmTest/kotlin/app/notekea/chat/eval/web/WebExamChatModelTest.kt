@@ -88,10 +88,16 @@ class WebExamChatModelTest {
 
         val seed = System.getProperty("notekea.web.examsSeed").orEmpty().toLongOrNull() ?: 1
 
-        val exams = when (System.getProperty("notekea.web.exams")) {
+        val picked = System.getProperty("notekea.web.exams").orEmpty()
+
+        // Exams named by their ids measure the same ones again, whatever the sample of a seed picks now.
+        val named = WebExams.unsealed.filter { it.id in picked.split(",") }
+
+        val exams = when (picked) {
             "sealed" -> WebExams.sealed
             "all" -> WebExams.unsealed
-            else -> WebExams.sampleOf(seed = seed)
+            "sample", "" -> WebExams.sampleOf(seed = seed)
+            else -> named
         }
 
         exams.forEach { exam -> measured(exam = exam) }
