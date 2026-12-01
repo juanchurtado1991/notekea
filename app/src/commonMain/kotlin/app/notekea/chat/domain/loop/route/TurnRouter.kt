@@ -60,8 +60,8 @@ class TurnRouter(
         )
     }
 
-    // Asked apart from the work: beside it, the small model took a yes for a vote for the web's work, and 33 of
-    // its blind pool's questions of the notes went to the web (the E2B, 2026-12-01).
+    // Asked apart from the work: beside it, a small model takes a yes for a vote for the web's work, and questions
+    // of the notes go to the web.
     private suspend fun needsWeb(task: String): Boolean {
         val json = try {
             ReplyText.of(
@@ -114,8 +114,8 @@ class TurnRouter(
         )
     }
 
-    // A skill's name is the vault's own text: written bare, one holding a quote broke the schema and every turn was
-    // routed to ask (the bug hunt of 2026-11-17, E12).
+    // A skill's name is the vault's own text, so it is quoted: written bare, one holding a quote breaks the schema
+    // and every turn is routed to ask.
     private fun schemaOf(skills: List<Skill>): String {
         val kinds = WorkKind.entries.joinToString(separator = ",") { "\"${it.written}\"" }
 

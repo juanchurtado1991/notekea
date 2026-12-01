@@ -66,8 +66,8 @@ internal class OtherTargets(
     }
 
     // Whether [task] writes the whole name of [target], two words or more, as no other of [alike] has them all: "my
-    // session with hannah lee" is Hannah Lee, though nine notes write her name (the 12B's blind pool, seed 10,
-    // 2026-11-28). A name of one word, "the budget" of two, is no such name.
+    // session with hannah lee" is Hannah Lee, though many notes write her name. A name of one word, "the budget" of
+    // two, is no such name.
     private fun isWhollyNamed(target: RelativePath, alike: List<NoteEntry>, task: String): Boolean {
         val written = FrameWords.of(text = task) + FrameWords.shortOf(text = task)
         val name = namedWords(path = target)

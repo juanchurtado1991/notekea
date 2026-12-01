@@ -13,8 +13,8 @@ internal object UnreadChoice {
     /** What the model is told when [call] asks the person to choose among notes [state] has not read, else null. */
     fun of(call: ToolCall, state: TurnState): String? {
         // Notes the frame says the task cannot tell apart are not told apart by reading them; nor are any when the
-        // task says nothing that tells its thing apart: "my kid's note" was read and then guessed between two
-        // children (the 12B's blind pool, seed 12, 2026-11-29).
+        // task says nothing that tells its thing apart: read, "my kid's note" is still a guess between two
+        // children.
         val frame = state.frame
         val isChoice = call.name == AskUserTool.NAME && frame?.isOpen != true
         if (!isChoice) return null
@@ -45,9 +45,8 @@ internal object UnreadChoice {
         }
     }
 
-    // The paths of one bare name several notes share: the question `SharedNames` itself told the model to ask
-    // ("2 notes are named Goals 2027 … ask_user with them as the options"), held back as unread (the bug hunt of
-    // 2026-11-17, L4).
+    // The paths of one bare name several notes share: the question `SharedNames` itself tells the model to ask
+    // ("2 notes are named Goals 2027 … ask_user with them as the options"), never held back as unread.
     private fun isOneName(options: List<String>, state: TurnState): Boolean {
         val names = options.map { titleOf(option = it) }.distinct()
         val name = names.singleOrNull() ?: return false

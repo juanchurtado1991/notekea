@@ -62,8 +62,7 @@ internal object FrameCandidates {
 
         val named = FrameWords.of(text = candidate.path.nameWithoutExtension)
 
-        // Personal/Mantenimiento and Taller/Mantenimiento tell no one which is the van's (the 12B's blind pool,
-        // seed 10, 2026-11-28).
+        // Personal/Mantenimiento and Taller/Mantenimiento tell no one which is the van's.
         val says = FrameWords.of(text = title).any { word ->
             named.none { FrameWords.isSame(one = it, other = word) }
         }
@@ -110,8 +109,8 @@ internal object FrameCandidates {
             }
         }
 
-        // The notes a name the task writes names come first: "add to Callum's note … office hours" named a dozen
-        // notes by note and hours, and the second Callum was cut (the 12B's blind pool, seed 12, 2026-11-29).
+        // The notes a name the task writes names come first: in "add to Callum's note … office hours", note and
+        // hours name a dozen notes, and neither Callum is cut.
         val names = FrameWords
             .namesOf(text = task)
             .filter { name ->
@@ -168,7 +167,7 @@ internal object FrameCandidates {
         if (words.isEmpty()) return emptyList()
 
         // An entry that writes a code of the task, letters with digits, is touched first: "change B-05 severity to
-        // high" showed B-01 and B-07, which write high, and never B-05 (the 12B's blind pool, seed 13, 2026-11-29).
+        // high" shows B-05 before B-01 and B-07, which write high.
         val codes = FrameWords
             .codesOf(text = task)
             .filter { code ->
@@ -185,11 +184,9 @@ internal object FrameCandidates {
             it !in coded && (touches(it.line, words) || touches(it.heading, words))
         }
 
-        // Fewer than two touched: every entry, for the model to mark. "My physio appointment" touched the one
-        // entry that says physio, and the other sessions of the note were never asked about (the frame alone,
-        // 2026-11-18).
-        // The one touched goes first when the note has more than are shown: "B-05" of twenty rows was cut (the code
-        // review of 2026-11-30).
+        // Fewer than two touched: every entry, for the model to mark. "My physio appointment" touches the one
+        // entry that says physio, and the other sessions of the note are asked about too.
+        // The one touched goes first when the note has more than are shown: "B-05" of twenty rows is never cut.
         val every = if (entries.size > MOST_ENTRIES) touched + entries else entries
 
         return touched

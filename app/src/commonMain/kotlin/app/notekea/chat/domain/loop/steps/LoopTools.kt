@@ -69,7 +69,7 @@ class LoopTools(
         val looking = listOf(search, read, find, tasks, list)
 
         // "Tag every note that links to Budget 2026", "the recipes the menu uses": a change to the notes a note's
-        // links name (the loop's fifth run had no links when it organized or wrote).
+        // links name, so organizing and writing have the links too.
         val linking = looking + links
         val shows = ShowTools.of(setTheme = { actionRunner.setTheme(theme = it) })
         val changes = ChangeTools

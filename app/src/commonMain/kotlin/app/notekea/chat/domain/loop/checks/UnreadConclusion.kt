@@ -14,9 +14,9 @@ import app.notekea.core.domain.figures.FigureValues
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * A conclusion drawn from text not read whole: a note the call names, unread (the E2B summed "Suppliers" orders it
- * never read, its tally refused and made again), or search results alone. Told to read, the E2B answered unread
- * (blind pool, seed 10, 2026-11-27); so the loop reads the note itself, each once, and the model works it out again.
+ * A conclusion drawn from text not read whole: a note the call names, unread ("Suppliers" orders summed from a note
+ * never read), or search results alone. Told to read, a model answers unread; so the loop reads the note itself,
+ * each once, and the model works it out again.
  */
 internal object UnreadConclusion {
     /** The read the loop makes before [call]: the first unread note it names, else the search's first, else null. */
@@ -80,9 +80,9 @@ internal object UnreadConclusion {
             .firstOrNull { state.told.add(element = "$NAMED $it") }
     }
 
-    // A name quoted from a note read: a line of it writes the name and a figure the call writes with it. The E2B's
-    // blind pool, seed 10, 2026-11-27: "Deposits" rows, each linking a client, had every client read and the tally
-    // refused, one by one; a link of Home's, with no figure, left "Suppliers" unread and summed from a search.
+    // A name quoted from a note read: a line of it writes the name and a figure the call writes with it. So
+    // "Deposits" rows, each linking a client, need no client read; a link of Home's, with no figure, leaves
+    // "Suppliers" unread.
     private fun isQuoted(name: String, written: String, readLines: List<String>): Boolean {
         val figures = written
             .lines()

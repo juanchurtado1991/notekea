@@ -15,8 +15,8 @@ import app.notekea.core.llm.domain.ReplyText
 
 /**
  * The notes of a change to many, each marked by the model as one the task asks to change or not, by what it holds,
- * and those it does not ask taken out before the card. Asked to name the ones to drop, the Gemma E4B named the ones
- * it meant to keep and emptied its own proposal (dev, 2026-11-24): it marks each one, as the frame's questions do.
+ * and those it does not ask taken out before the card. Asked to name the ones to drop, a model names the ones it
+ * means to keep and empties its own proposal: it marks each one, as the frame's questions do.
  */
 internal class ProposalReview(
     private val llmEngine: LlmEngine,
@@ -88,7 +88,7 @@ internal class ProposalReview(
     }
 
     // The notes the changes act on, each once, as they were written: a new note's sources are what it is written
-    // from, and dropping them emptied the note (the loop's fifth run, eight notes on the 4B never written).
+    // from, and dropping them empties the note.
     private fun notesOf(state: TurnState): List<String> = state
         .turn
         .work

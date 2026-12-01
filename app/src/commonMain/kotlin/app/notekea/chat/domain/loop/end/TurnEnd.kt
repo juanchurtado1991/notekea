@@ -70,7 +70,7 @@ internal class TurnEnd(
     }
 
     // An option that names a note shown to choose, as it was shown: the model copies the paths alone, and
-    // Personal/Mantenimiento told no one it is the van's (the 12B's blind pool, seed 10, 2026-11-28).
+    // Personal/Mantenimiento tells no one it is the van's.
     private fun optionOf(option: String, state: TurnState): String {
         val path = state.turn.noteNamed(name = option) ?: return option
         return state.labels[path] ?: state.frame?.labels?.get(path) ?: option
@@ -181,8 +181,8 @@ internal class TurnEnd(
         )
     }
 
-    // The loop's eighth run ended "Lowered the rating to 3 for Atomic Habits and Sapiens" with every set_property
-    // refused: the [summary] is what the model concluded, and the answer keeps only what the found text backs.
+    // A turn may end "Lowered the rating to 3 for Atomic Habits and Sapiens" with every set_property refused: the
+    // [summary] is what the model concluded, and the answer keeps only what the found text backs.
     private suspend fun unchanged(
         state: TurnState,
         summary: String,

@@ -43,7 +43,7 @@ internal object TurnSetup {
 
     /**
      * Which notes, and which entries in them, the task means. Writing is framed too, as a change: "add a misc line
-     * to the budget" means one of two budgets (8 of the 4B's 36 misses had no frame, the frame alone, 2026-11-18).
+     * to the budget" means one of two budgets.
      * A note written from nothing is counted "none" and frames nothing.
      */
     suspend fun frameOf(

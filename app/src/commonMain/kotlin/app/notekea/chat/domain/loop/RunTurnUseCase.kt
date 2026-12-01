@@ -143,7 +143,7 @@ class RunTurnUseCase(
         val frame = TurnSetup
             .frameOf(task, vaultPath, looked, relevant, route.kind, context.today, frames, openNote)
 
-        // The vault's own web sources are trusted by definition (`docs/agent-web.md`): none were (bug hunt, E7).
+        // The vault's own web sources are trusted by definition (`docs/agent-web.md`), so the turn is given them.
         val turn = TurnSetup.contextOf(
             task = task,
             vaultPath = vaultPath,
@@ -200,7 +200,7 @@ class RunTurnUseCase(
         llmEngine = llmEngine,
         tokens = ModelProfile.of(llmEngine = llmEngine).loopTokens,
         fixed = LoopPrompt.fixedOf(system, task, context),
-        // The retry's room: less overflowed a small context (the bug hunt of 2026-11-17, E4).
+        // The retry's room is kept as well as the work's: less overflows a small context.
         replyTokens = RETRY_TOKENS + WORK_TOKENS,
         memory = stepMemory,
         need = task,
@@ -325,7 +325,7 @@ class RunTurnUseCase(
         val isNew = state.made.add(key)
         if (!isNew) state.repeated += key
 
-        // A shared name asked again counts as made again: the 4B appended to "Ideas" 29 times (the web's third run).
+        // A shared name asked again counts as made again, or the same append to "Ideas" is made over and over.
         if (shared != null) {
             state.found += if (isNew) shared else "(${call.name} $target $AGAIN $shared"
             return
@@ -352,13 +352,13 @@ class RunTurnUseCase(
         state.found += StepRecall.resultOf(call = call, tool = tool, state = state)
 
         // A change not added (refused, or held back with a question) may be asked again as it was.
-        // The code review of 2026-11-22: a change put in an earlier one's place left the proposal's
-        // size as it was, and was taken as refused.
+        // The changes are compared, not their count: a change put in an earlier one's place leaves the
+        // proposal's size as it was.
         val isRefused = tool.effect == ToolEffect.PROPOSES && state.turn.work.changes == before
         if (isRefused) state.made.remove(element = key)
 
-        // A refused tool is not offered until another call is made: at temperature 0 the 4B made one refused call
-        // four times running (the bug hunt of 2026-11-17, E3).
+        // A refused tool is not offered until another call is made: at temperature 0 a model makes the same
+        // refused call again and again.
         if (isRefused) state.withheld += call.name
 
         // Refused again as it was, it counts as made again and is not offered next: refused over and over, it

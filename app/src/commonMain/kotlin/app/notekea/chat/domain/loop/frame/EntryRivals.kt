@@ -2,8 +2,7 @@ package app.notekea.chat.domain.loop.frame
 
 /**
  * The entries of a note the task's own words cannot tell from the one marked: each writes every task word that
- * entry writes. The 12B's blind pool, seed 10, 2026-11-28: "move my meeting with Ms. Lee" was settled on the one
- * meeting marked, of several, on 12 of its 23 changes proposed where a question was due.
+ * entry writes: "move my meeting with Ms. Lee" is not settled on the one meeting marked, of several.
  */
 internal object EntryRivals {
     /** [marked] with the rivals [entries] hold; [marked] alone when it writes a task word none of them does. */
@@ -19,8 +18,8 @@ internal object EntryRivals {
         val own = writtenOf(words = words, entry = marked)
 
         // With no word of its own, records of one kind, each dated, are as meant as it: "pasa la cita al miércoles"
-        // of three citas, "cancel the study day" of two (the 12B's blind pool, seed 10, 2026-11-29). Lines of
-        // another kind, a contract's, stay settled on the one marked, unless its heading tells them apart.
+        // of three citas. Lines of another kind, a contract's, stay settled on the one marked, unless its heading
+        // tells them apart.
         if (own.isEmpty()) {
             val dated = datedOf(marked = marked, entries = entries)
             return listOf(marked) + dated.ifEmpty { headedOf(words, marked, entries, headings) }
@@ -42,7 +41,7 @@ internal object EntryRivals {
         if (dated.size < 2) return emptyList()
 
         // Those that write the most of the task's own words ("my call with Tom Okafor"), then of its dates ("the
-        // invoice from 2026-10-20"): a date only breaks a tie, as it may be the new value (2026-11-29).
+        // invoice from 2026-10-20"): a date only breaks a tie, as it may be the new value.
         val words = wordsOf(task = task, note = note)
 
         val dates = DATE
@@ -73,8 +72,8 @@ internal object EntryRivals {
     }
 
     // The records of [marked]'s kind, led by its word, the heading of whose section writes every task word that of
-    // [marked] writes: "marca el pedido pendiente" marked one of four orders under "## Pendientes de envío" (the
-    // 12B's blind pool, seed 14, 2026-11-30); under "## Speedlight #2 (flash)", "Problem: …" is a field of the repair.
+    // [marked] writes: "marca el pedido pendiente" stays open among the orders under "## Pendientes de envío";
+    // under "## Speedlight #2 (flash)", "Problem: …" is a field of the repair.
     private fun headedOf(
         words: Set<String>,
         marked: String,
@@ -127,7 +126,7 @@ internal object EntryRivals {
     private val LEAD = Regex(pattern = "\\p{L}+")
 
     // The task's words, initials too ("the GP appointment"), less those of the note's own name, which every entry is
-    // about: "el contrato de maíz" tells none of its entries apart (the blind pool, 2026-11-28 and 29).
+    // about: "el contrato de maíz" tells none of its entries apart.
     private fun wordsOf(task: String, note: String): Set<String> {
         val named = FrameWords.of(text = note)
 
