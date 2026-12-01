@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tool.change
 
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.PlannedStep
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * A change tool called for what another one does, read from the task's words (`docs/agent-loop.md`, "Why the loop
@@ -73,24 +74,50 @@ internal object ChangeMisuse {
      * tag home renovation notes" added to one of them, and four more like it (the loop's seventh run). Every time.
      */
     fun taskUnasked(task: String, step: PlannedStep): String? {
+        val text = step[ActionField.TEXT] ?: return null
+
         // The task's own words: "add 'set up the router' to Home" names no change in what it quotes (T12).
         val words = QUOTED.replace(
             input = task.lowercase(),
             replacement = " "
         )
 
+        // The task adds the very text the call adds, whatever it names: "Add pay the property tax to Finances".
+        val isWritten = WRITES_TASK.containsMatchIn(input = textMarked(words = words, text = text))
+
         val isAdded =
             ADDS_TO.containsMatchIn(input = words) && !ADDS_OTHER.containsMatchIn(input = words)
 
-        val isAsked = ASKS_TASK.containsMatchIn(input = words) || isAdded
+        val isAsked =
+            ASKS_TASK.containsMatchIn(input = words) ||
+                isAdded ||
+                isWritten
+
         val isUnasked = OTHER_CHANGE.containsMatchIn(input = words) && !isAsked
 
-        return if (isUnasked && step[ActionField.TEXT] != null) {
+        return if (isUnasked) {
             "The task asks for no task, and nothing it does not ask for is added. When the proposal holds " +
                 "what the task asks, call propose now."
         } else {
             null
         }
+    }
+
+    // [words] with the task's [text], where they write it whole (its accents and case aside), as [TEXT_MARK].
+    private fun textMarked(words: String, text: String): String {
+        val written = TextFolder
+            .fold(text = text)
+            .split(NOT_WORD)
+            .filter { it.isNotEmpty() }
+
+        if (written.isEmpty()) return words
+
+        val spelled = written.joinToString(separator = "[^\\p{L}\\p{N}]+") { Regex.escape(it) }
+        val found = Regex(pattern = "(?<![\\p{L}\\p{N}])$spelled(?![\\p{L}\\p{N}])")
+
+        // Folded one character for one, so a span of the folded words is the same span of [words].
+        val span = found.find(input = TextFolder.fold(text = words))?.range ?: return words
+        return words.replaceRange(range = span, replacement = " $TEXT_MARK ")
     }
 
     /**
@@ -136,7 +163,13 @@ internal object ChangeMisuse {
     private val QUOTED = Regex(pattern = "\"[^\"]*\"|“[^”]*”|«[^»]*»|(?:^|(?<=\\s))'[^']*'")
 
     // "add X to Home", "pon X en mi lista": something put into a note, a task unless it is a tag or a property.
-    private val ADDS_TO = Regex(pattern = "\\b(add|put|añade|agrega|pon)\\b.*\\b(to|a|al|en)\\b")
+    private const val ADDS = "add|put|añade|agrega|pon"
+    private const val INTO = "to|a|al|en"
+    private val ADDS_TO = Regex(pattern = "\\b($ADDS)\\b.*\\b($INTO)\\b")
+
+    // The call's text put into a note by the task, whole: "add {text} to Finances".
+    private const val TEXT_MARK = "\u2063"
+    private val WRITES_TASK = Regex(pattern = "\\b($ADDS)\\s+$TEXT_MARK\\s+($INTO)\\b")
     private val ADDS_OTHER =
         Regex(pattern = "\\b(tag|tags|etiqueta|etiquetas|property|propiedad|link|enlace|text|texto)\\b")
 
@@ -144,6 +177,8 @@ internal object ChangeMisuse {
         pattern = "\\b(tag|tags|etiqueta|etiquetas|etiquetar|etiquétalas|etiquetalas|etiquétalos|move|mueve|mover|" +
             "rename|renombra|renombrar|set|property|propiedad|link|enlaza|enlazar)\\b"
     )
+
+    private val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
 
     private val TAGS =
         Regex(pattern = "\\b(tag|tags|etiqueta|etiquetas|etiquétalas|etiquetalas|etiquetar)\\b")
