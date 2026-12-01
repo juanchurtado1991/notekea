@@ -152,6 +152,7 @@ class MakeCardsUseCase(
         Outcome.Failure(error = problem)
 
     private companion object {
-        const val MAX_TOKENS = 900
+        // Room for sixteen cards, a sentence, a question and an answer each.
+        const val MAX_TOKENS = 1_800
     }
 }
