@@ -1,34 +1,35 @@
 package app.notekea.chat.domain.plan
 
+import app.notekea.core.notes.domain.TextFolder
+
 /**
- * Whether a text written from notes holds placeholders where their content should be: "(Insert the pros here)",
- * "replace the examples with the real points", "first open the PDF". A model with nothing to write from fills a note
- * this way (the developer's smoke of 2026-11-14); such a text is never shown as what the notes say.
+ * Whether a text written from notes holds a placeholder where their content should be: a line, list item or table
+ * cell that is only words in brackets its [sources] do not write ("| (Insert the pros here) |", "- [Your name]").
+ * "(TBD)" a note writes is the note's own text; such a text is never shown as what the notes say.
  */
 internal object Placeholders {
-    private const val FILL =
-        "insertar|inserta|insert|añadir|añade|completar|completa|fill in|pendiente|tbd|to be added"
+    // Words in round or square brackets, alone: not a task box, a link, a citation or a callout ("[!note]").
+    private val SLOT = Regex(pattern = "^[(\\[]\\s*([^!^()\\[\\]\\s][^()\\[\\]]*)[)\\]][.:;,]?$")
 
-    private val PATTERNS = listOf(
-        Regex(
-            pattern = "[(\\[]\\s*($FILL)\\b[^)\\]]{0,80}[)\\]]",
-            option = RegexOption.IGNORE_CASE
-        ),
-        Regex(pattern = "lorem ipsum", option = RegexOption.IGNORE_CASE),
-        Regex(
-            pattern = "reemplaza[r]? (los|estos|cada) (ejemplos?|fila)|replace (the|these|each) (examples?|row)",
-            option = RegexOption.IGNORE_CASE
-        ),
-        Regex(
-            pattern = "(primero )?debes (abrir|leer) (el|la|tu) (pdf|documento|contrato|nota)|" +
-                "you (must|should|need to) (first )?(open|read) (the|your) (pdf|document|contract|note)",
-            option = RegexOption.IGNORE_CASE
-        ),
-        Regex(
-            pattern = "se requiere leer|con los puntos reales|with the (real|actual) points",
-            option = RegexOption.IGNORE_CASE
-        )
-    )
+    fun isIn(text: String, sources: List<String>): Boolean {
+        val written = TextFolder.fold(text = sources.joinToString(separator = "\n"))
 
-    fun isIn(text: String): Boolean = PATTERNS.any { it.containsMatchIn(input = text) }
+        return partsOf(text = text).any { part ->
+            val slot = SLOT
+                .matchEntire(input = part)
+                ?.groupValues
+                ?.get(1)
+                ?.trim()
+
+            val isWords = slot != null && slot.any { it.isLetter() }
+
+            isWords && TextFolder.fold(text = slot.orEmpty()) !in written
+        }
+    }
+
+    // Each line without its marks, and each cell of a table row, trimmed.
+    private fun partsOf(text: String): List<String> = text
+        .lines()
+        .flatMap { LineEdit.textOf(line = it).split('|') }
+        .map { it.trim() }
 }

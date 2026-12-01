@@ -98,6 +98,33 @@ class GroundedWorkTest {
         }
 
     @Test
+    fun `text in brackets the notes write is no placeholder, and the body is written once`() =
+        runTest {
+            store.texts[note] = LAUNCH
+            script(written = listOf(LAUNCH))
+
+            val written = compose(
+                ActionStep(
+                    kind = ActionKind.WRITE_FROM_NOTES,
+                    notes = listOf(note),
+                    title = "Milestones",
+                    text = "a table"
+                ),
+                "a table of the milestones",
+                VAULT,
+                notes
+            )
+
+            assertEquals(
+                expected = listOf(true, 1),
+                actual = listOf(
+                    LAUNCH in (written as Outcome.Success).value.content.single().text,
+                    bodyPrompts().size
+                )
+            )
+        }
+
+    @Test
     fun `a figure the notes do not write has the body written again, told which`() = runTest {
         store.texts[note] = TERMS
         script(written = listOf("The deposit is 4500 dollars.", TABLE))
@@ -192,15 +219,60 @@ class GroundedWorkTest {
             )
         }
 
+    // The code review of 2026-12-01: a source longer than its share of digests was read only to that share.
+    @Test
+    fun `a source longer than its share of digests is read to its end`() = runTest {
+        val long = RelativePath(value = "Folder/Long.md")
+        store.texts[long] = "A fact about the lease. ".repeat(n = 3_750) + "The deposit comes back in May."
+        script(written = listOf("A summary."))
+
+        compose(
+            ActionStep(
+                kind = ActionKind.WRITE_FROM_NOTES,
+                notes = listOf(long),
+                title = "Summary",
+                text = "a summary"
+            ),
+            "summarize it",
+            VAULT,
+            listOf(entry(path = long.value))
+        )
+
+        val digested = engine
+            .generated
+            .dropLast(n = 1)
+            .map { it.last().text }
+
+        assertEquals(
+            expected = listOf(true, true),
+            actual = listOf(
+                digested.size <= 10,
+                digested.any {
+                    "comes back in May" in it
+                }
+            )
+        )
+    }
+
+    // The code review of 2026-12-01: a placeholder was told by its words, so "(TBD)" a note writes was one.
     @Test
     fun `placeholders and unbacked figures are told from a text taken from the notes`() {
         assertEquals(
-            expected = listOf(true, true, true, false, listOf("4500"), emptyList<String>()),
+            expected = listOf(true, true, false, false, listOf("4500"), emptyList<String>()),
             actual = listOf(
-                Placeholders.isIn(text = "| (Insertar pros de contrato) | (Insertar contras) |"),
-                Placeholders.isIn(text = "Reemplaza los ejemplos con los puntos reales de tu documento."),
-                Placeholders.isIn(text = "Primero debes abrir el PDF y leer las cláusulas."),
-                Placeholders.isIn(text = TABLE),
+                Placeholders.isIn(
+                    text = "| (Insertar pros de contrato) | (Insertar contras) |",
+                    sources = listOf(TERMS)
+                ),
+                Placeholders.isIn(
+                    text = "## Risks\n- [Your first risk]\n",
+                    sources = listOf(TERMS)
+                ),
+                Placeholders.isIn(
+                    text = "| Launch | (TBD) |",
+                    sources = listOf("Launch date (tbd)")
+                ),
+                Placeholders.isIn(text = TABLE, sources = listOf(TERMS)),
                 BackedFigures.missingIn(
                     text = "It lasts 12 months and costs 4500.",
                     sources = listOf(TERMS)
@@ -233,6 +305,7 @@ class GroundedWorkTest {
         const val TERMS = "The lease lasts 12 months. Rent is 950 dollars a month, paid on day 5."
         const val TABLE =
             "| Pros | Cons |\n| --- | --- |\n| A lease of 12 months | Rent of 950 dollars |"
+        const val LAUNCH = "| Milestone | Date |\n| --- | --- |\n| Launch | (TBD) |"
         const val FILLER =
             "| Pros | Cons |\n| --- | --- |\n| (Insert the pros here) | (Insert the cons here) |"
     }
