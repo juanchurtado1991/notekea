@@ -5,6 +5,7 @@ import app.notekea.chat.domain.ChatHistoryStore
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.ChatTurn
 import app.notekea.chat.domain.CompactChatUseCase
+import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.answer.ConverseUseCase
@@ -437,14 +438,14 @@ class ChatViewModel(
         )
     }
 
+    // An unexpected failure is not the model's, which its answer's steps tell (the code review of 2026-12-01: any
+    // failure hid the chat as a failed model). A turn still answering ends failed, with Retry; after it ended, the
+    // failure is the work's after it, and the turn stays as it ended.
     private fun failed(id: Long, throwable: Throwable) {
+        val isAnswering = entryOf(id = id)?.isAnswering == true
+        if (!isAnswering) return logger.e(throwable = throwable) { AFTER_TURN_FAILED_MESSAGE }
         logger.e(throwable = throwable) { UNEXPECTED_ERROR_MESSAGE }
-
-        follow(
-            id = id,
-            step = AnswerStep.Failed(error = ChatError.Model(error = LlmError.EngineFailed))
-        )
-
+        update(id = id) { it.copy(step = ChatStep.DONE, outcome = TurnOutcome.FAILED) }
         keeping.save()
     }
 
@@ -452,6 +453,9 @@ class ChatViewModel(
         const val UNFINISHED = "…"
 
         const val UNEXPECTED_ERROR_MESSAGE = "The chat failed unexpectedly"
+
+        const val AFTER_TURN_FAILED_MESSAGE =
+            "The chat's work after a turn (offering the sites, writing the history) failed"
 
         fun statusOf(error: LlmError): ModelStatus = when (error) {
             LlmError.NoModel -> ModelStatus.NO_MODEL
