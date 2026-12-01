@@ -10,17 +10,22 @@ import app.notekea.core.domain.time.CalendarDate
  */
 internal object ToldEntries {
     /**
-     * [entries] narrowed by the months, then the codes, [task] writes, then to the one still to come on [today];
-     * [entries] when none tells them apart.
+     * [entries] narrowed by the months, then the codes, [task] writes, then to the one still to come on [today],
+     * unless those the model [marked] are done; [entries] when none tells them apart.
      */
-    fun of(task: String, entries: List<String>, today: String? = null): List<String> {
+    fun of(
+        task: String,
+        entries: List<String>,
+        today: String? = null,
+        marked: List<String> = emptyList()
+    ): List<String> {
         if (entries.size < 2) return entries
 
         // In order, each keeps the entries it tells apart, or all of them: the month, then the code, the task writes.
         val told = listOf(monthOf(task = task), codeOf(task = task))
             .fold(initial = entries) { left, keeps -> narrowed(entries = left, keeps = keeps) }
 
-        return comingOf(task = task, entries = told, today = today)
+        return comingOf(task = task, entries = told, marked = marked, today = today)
     }
 
     // Whether an entry is dated in a month the task names. The month of a day the task writes by its word is the new
@@ -41,9 +46,11 @@ internal object ToldEntries {
         }
     }
 
-    // Whether an entry writes a code of letters and digits the task writes: "the leak in 1A".
+    // Whether an entry writes a code of letters and digits the task writes: "the leak in 1A"; "5pm" is a time.
     private fun codeOf(task: String): (String) -> Boolean {
-        val codes = FrameWords.codesOf(text = task).filter { code ->
+        val untimed = task.replace(regex = TIME, replacement = " ")
+
+        val codes = FrameWords.codesOf(text = untimed).filter { code ->
             code.any { it.isLetter() }
         }
 
@@ -59,12 +66,20 @@ internal object ToldEntries {
     // The one of [entries] still to come, when only one is: a task box not ticked ("mark the translation done" of
     // one done and one not), or, when [task] gives a new day or time, an entry not dated before [today] ("change
     // Priya's pickup to 12:00" of her pickup and her deposit of August: the 12B's blind pool, seed 13, 2026-11-29).
-    // A change with no new day or time may be to a past record ("the Quincy shift got paid"): it stays open.
-    private fun comingOf(task: String, entries: List<String>, today: String?): List<String> {
+    // A change with no new day or time may be to a past record ("the Quincy shift got paid"): it stays open, as does
+    // one whose entries the model marked are all ticked ("untick the sworn translation").
+    private fun comingOf(
+        task: String,
+        entries: List<String>,
+        marked: List<String>,
+        today: String?
+    ): List<String> {
         if (entries.size < 2) return entries
 
+        val isDoneMarked = marked.isNotEmpty() && marked.all { TICKED.containsMatchIn(input = it) }
+
         val open = entries.filterNot { TICKED.containsMatchIn(input = it) }
-        if (open.size == 1) return open
+        if (open.size == 1 && !isDoneMarked) return open
 
         val day = today?.let { DAY.find(input = it) } ?: return entries
         val (year, month, date) = day.destructured
@@ -96,6 +111,12 @@ internal object ToldEntries {
 
     private val ISO = Regex(pattern = "\\b\\d{4}-(\\d{2})-\\d{2}\\b")
     private val DAY = Regex(pattern = "(\\d{4})-(\\d{2})-(\\d{2})")
-    private val TIME = Regex(pattern = "\\b\\d{1,2}:\\d{2}\\b")
+
+    // A time of day, on a 24-hour or a 12-hour clock: "17:00", "5pm", "10 a.m.".
+    private val TIME = Regex(
+        pattern = "(?<![\\p{L}\\p{N}])\\d{1,2}(?::\\d{2})?\\s?[ap]\\.?m\\.?(?!\\p{L})|\\b\\d{1,2}:\\d{2}\\b",
+        option = RegexOption.IGNORE_CASE
+    )
+
     private val TICKED = Regex(pattern = "^\\s*[-*+] \\[[xX]]")
 }

@@ -210,4 +210,29 @@ class TaskFramerEntriesTest {
                 actual = frame?.entry
             )
         }
+
+    // The code review of 2026-12-01: "untick the sworn translation" was settled on the one box not ticked, though
+    // the model marked the ticked one.
+    @Test
+    fun `a ticked box marked alone is not overruled by the one box not ticked`() = runTest {
+        val visa = candidate(
+            path = "Trámites/Visado.md",
+            entries = listOf(
+                "- [x] Traducción jurada del pasaporte",
+                "- [ ] Traducción jurada del libro de familia"
+            )
+        )
+
+        val frame = frameOf(
+            task = "desmarca la traducción jurada",
+            candidates = listOf(visa),
+            replies = mapOf(
+                FramePrompts.COUNT to """{"count":"one","words":"la traducción jurada","which":"","thing":"item"}""",
+                FramePrompts.PICK to """{"pick":"N1"}""",
+                FramePrompts.MARK_ENTRIES to """{"E1":"yes","E2":"no"}"""
+            )
+        )
+
+        assertEquals(expected = visa.entries, actual = frame?.openEntries)
+    }
 }

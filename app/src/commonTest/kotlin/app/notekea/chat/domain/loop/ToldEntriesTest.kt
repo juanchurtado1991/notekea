@@ -112,4 +112,40 @@ class ToldEntriesTest {
             actual = ToldEntries.of(task = "push the training back to Dec 3", entries = trainings)
         )
     }
+
+    // The code review of 2026-12-01: "5pm" was taken for a code and kept the entry that already holds the new time.
+    @Test
+    fun `a time written with am or pm is no code, and is a new time`() {
+        val calls = listOf("- Call with Ana — 5pm", "- Call with Ana — 10am")
+
+        assertEquals(
+            expected = listOf(calls, sessions.take(n = 1)),
+            actual = listOf(
+                ToldEntries.of(task = "move the call with Ana to 5pm", entries = calls),
+                ToldEntries.of(
+                    task = "push the session to 5 p.m.",
+                    entries = sessions,
+                    today = "2026-11-20"
+                )
+            )
+        )
+    }
+
+    // The code review of 2026-12-01: "untick the sworn translation" was settled on the one box not ticked.
+    @Test
+    fun `a ticked box the model marked alone keeps the boxes open`() {
+        val boxes = listOf(
+            "- [x] Traducción jurada del pasaporte",
+            "- [ ] Traducción jurada del libro de familia"
+        )
+
+        assertEquals(
+            expected = boxes,
+            actual = ToldEntries.of(
+                task = "desmarca la traducción jurada",
+                entries = boxes,
+                marked = boxes.take(n = 1)
+            )
+        )
+    }
 }
