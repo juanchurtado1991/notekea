@@ -41,7 +41,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         // "Lo siento, no encuentro…" of the model's own was taken for an answer, and the web never offered (the web
         // exams' first run, 2026-12-01).
         val found = saidOf(memory = memory) + looked
-        if (!isAnswered(task = task, found = found)) return ""
+        if (!isAnswered(task = task, found = found, conclusion = summary)) return ""
 
         // Shown as it is written, as an answer from the notes always was.
         val written = StringBuilder()
@@ -78,10 +78,18 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     }
 
     // A failed or unreadable reply leaves it to the answer, as before the question was asked.
-    private suspend fun isAnswered(task: String, found: List<String>): Boolean = try {
+    private suspend fun isAnswered(
+        task: String,
+        found: List<String>,
+        conclusion: String
+    ): Boolean = try {
         val reply = llmEngine
             .generate(
-                messages = FoundAnswerPrompt.answers(task = task, found = found),
+                messages = FoundAnswerPrompt.answers(
+                    task = task,
+                    found = found,
+                    conclusion = conclusion
+                ),
                 options = GenerationOptions(
                     maxTokens = ANSWERS_TOKENS,
                     temperature = 0f,

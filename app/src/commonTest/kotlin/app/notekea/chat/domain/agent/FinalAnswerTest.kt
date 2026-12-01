@@ -64,6 +64,28 @@ class FinalAnswerTest {
             assertEquals(expected = "", actual = answer)
         }
 
+    // A conclusion the found text backs, such as why a change cannot be made, is weighed too (the code review of
+    // 2026-12-01).
+    @Test
+    fun `whether what was found answers is asked with the loop's conclusion`() = runTest {
+        engine.reply = { "{\"answers\": true}" }
+
+        finalAnswer.written(
+            task = "move the lease to Archive",
+            found = listOf("read Lease:\nThe rent is 950 euros."),
+            summary = "There is no Archive folder, so the lease cannot be moved.",
+            memory = emptyList(),
+            onText = {}
+        )
+
+        val asked = engine.generated.first().joinToString(separator = "\n") { it.text }
+
+        assertEquals(
+            expected = true,
+            actual = "There is no Archive folder" in asked
+        )
+    }
+
     private companion object {
         const val SUMMARY = "The summary."
     }

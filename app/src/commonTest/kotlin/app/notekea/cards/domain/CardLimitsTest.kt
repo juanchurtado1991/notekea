@@ -29,7 +29,7 @@ class CardLimitsTest {
     @Test
     fun `an answer that keeps its limits, or a sentence with none near it, passes`() {
         assertEquals(
-            expected = listOf(emptyList(), emptyList(), emptyList(), emptyList()),
+            expected = listOf(emptyList(), emptyList(), emptyList(), emptyList(), emptyList()),
             actual = listOf(
                 CardLimits.droppedIn(
                     answer = "Hasta 300 USD cada año",
@@ -43,6 +43,11 @@ class CardLimitsTest {
                 CardLimits.droppedIn(
                     answer = "Vista do Rei viewpoint",
                     sentence = "Drove up to the Vista do Rei viewpoint early."
+                ),
+                // A shorter limit kept inside a longer one: "máximo" of "como máximo" (the code review of 2026-12-01).
+                CardLimits.droppedIn(
+                    answer = "Máximo 300 USD",
+                    sentence = "Se puede llevar como máximo 300 USD."
                 ),
                 CardLimits.droppedIn(
                     answer = "Lisboa",

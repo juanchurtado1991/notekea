@@ -77,16 +77,14 @@ class FrameSnapshotTest {
         return vault.records.map { record ->
             val replies = ReplayedReplies(replies = record.replies)
             val framer = TaskFramer(llmEngine = replies, modelJson = GhostModelJson())
-            val shown = FrameInputs.pathsOf(inputs = record.inputs, notes = notes).toSet()
 
-            val frame = FrameInputs.frameOf(
-                framer,
-                record.inputs,
-                notes,
+            val frame = FrameInputs.frameOf(framer, record.inputs, notes) { shown ->
+                val paths = shown.map { it.file.path }.toSet()
+
                 texts.filterKeys {
-                    it in shown
+                    it in paths
                 }
-            )
+            }
 
             val decision = FrameSnapshots.decisionOf(frame = frame)
             val task = "${vault.name} | ${record.inputs.task}"

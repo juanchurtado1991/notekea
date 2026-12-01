@@ -27,7 +27,7 @@ internal class AgentEvalReport(
                 EvalTraceReport.categoryOf(
                     problem = it,
                     end = result.steps.last(),
-                    calls = trace.of(task = result.case.task)
+                    calls = result.callsOf(trace = trace)
                 )
             }
         }
@@ -36,7 +36,7 @@ internal class AgentEvalReport(
         append("\n${reliabilityOf(results = results)}\n")
 
         results.forEach { result ->
-            val calls = trace.of(task = result.case.task)
+            val calls = result.callsOf(trace = trace)
 
             append("\n## ${if (result.problem == null) "✓" else "✗"} ${result.case.task}\n\n")
 
@@ -64,7 +64,7 @@ internal class AgentEvalReport(
             Reliability.Task(
                 traits = result.case.traits,
                 end = result.steps.last(),
-                read = trace.of(task = result.case.task).map { it.prompt },
+                read = result.callsOf(trace = trace).map { it.prompt },
                 isRight = result.problem == null
             )
         }
@@ -77,12 +77,12 @@ internal class AgentEvalReport(
 
     // What went wrong, with what the agent had found by its last move.
     private fun failed(result: AgentResult, problem: String): String = buildString {
-        val calls = trace.of(task = result.case.task)
+        val calls = result.callsOf(trace = trace)
         val category = EvalTraceReport.categoryOf(problem, result.steps.last(), calls)
 
         append("\n**$problem**\n\nKind: $category.\n")
 
-        trace.lastPrompt(task = result.case.task)?.let { prompt ->
+        trace.lastPrompt(task = result.asked.last())?.let { prompt ->
             append("\n<details><summary>Found by the last move</summary>\n\n```\n")
             append(prompt.substringAfter(delimiter = "so far:\n").take(n = PROMPT_CHARS))
             append("\n```\n</details>\n")

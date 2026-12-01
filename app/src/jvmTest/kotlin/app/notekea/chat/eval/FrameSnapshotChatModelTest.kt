@@ -139,17 +139,9 @@ class FrameSnapshotChatModelTest {
                                 today = today
                             )
 
-                            val byPath = notes.associateBy { it.file.path }
-
-                            val shown = FrameInputs.pathsOf(
-                                inputs = inputs,
-                                notes = notes
-                            ).mapNotNull {
-                                byPath[it]
+                            val frame = FrameInputs.frameOf(framer, inputs, notes) { shown ->
+                                vaultGuide.textsOf(indexed.path, shown)
                             }
-
-                            val texts = vaultGuide.textsOf(indexed.path, shown)
-                            val frame = FrameInputs.frameOf(framer, inputs, notes, texts)
 
                             FrameSnapshots.Record(
                                 inputs = inputs,

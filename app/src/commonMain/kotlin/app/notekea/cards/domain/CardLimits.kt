@@ -20,7 +20,10 @@ internal object CardLimits {
 
         return LIMITS
             .filter { limit ->
-                " $limit " !in written
+                // "máximo" kept is "como máximo" kept: a shorter limit inside it counts.
+                LIMITS.none { kept ->
+                    " $kept " in " $limit " && " $kept " in written
+                }
             }
             .filter { limit ->
                 startsOf(limit = limit, words = said).any { start -> isNear(start, copied) }

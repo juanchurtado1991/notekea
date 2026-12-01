@@ -151,7 +151,7 @@ class WebExamChatModelTest {
                                 traits = traitsOf(case = case)
                             ) { problem }
 
-                            AgentResult(graded, steps, seconds, problem)
+                            AgentResult(graded, steps, seconds, problem, turns.map { it.asked })
                         }
                     }
                 }
