@@ -94,7 +94,10 @@ Half of this is in the app already, and is extended, not duplicated:
   - Trust is by domain (`fao.org` and its pages), as people think of it; `*.edu` covers a suffix.
   - The instructions' rule ("academic and official") only orders the unknown ones and adds a word to each. It never
     approves a page by itself.
-- **The offer** (the router's *web* kind and `ask_user`). When an answer finds nothing in the notes, the turn ends
+- **The offer** (the router's *web* kind and `ask_user`). A question that needs a fact of the world (the router's
+  `"web"` answer) searches and reads pages beside the notes in its own turn (`Toolsets`, the developer's choice of
+  2026-12-01: 33 of the web exams' 400 questions were answered from a note alone and never reached the web); the
+  pages found still wait for the person's ticks. When an answer finds nothing in the notes, the turn ends
   with the question above. The person's Search is the approval for that one query; the chat's first search needs it,
   the next ones in the same chat show their query as a step.
   - **Search without asking** is a switch in Settings, off by default. It is a permission, so it never lives in the

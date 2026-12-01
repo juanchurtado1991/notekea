@@ -75,7 +75,9 @@ class TurnRouter(
                     "a property or a link to a note is organize, never write.\n\n" +
                     "work, one of:\n$kinds\n\nskill, a way of doing it, or $NO_SKILL when no one fits:\n$ways" +
                     "\n\nweb, $YES when the request asks for anything from the web (to research or look something " +
-                    "up online, or a page whose address it writes), whatever its work; else $NO."
+                    "up online, or a page whose address it writes) or needs a fact of the world that a person's " +
+                    "own notes would not hold (a result, a record, a launch, a law, a measure of nature), " +
+                    "whatever its work; else $NO. What the person did, owns, owes or plans is in their notes: $NO."
             ),
             ChatMessage(role = ChatRole.USER, text = "Request: $task")
         )

@@ -133,7 +133,7 @@ class FrameSnapshotChatModelTest {
                                 task = case.task,
                                 vaultPath = indexed.path,
                                 notes = notes,
-                                memory = TurnSetup.relevantOf(case.task, remembered, route.kind),
+                                memory = TurnSetup.relevantOf(case.task, remembered, route.isWeb),
                                 isChange = isChange,
                                 openNote = null,
                                 today = today

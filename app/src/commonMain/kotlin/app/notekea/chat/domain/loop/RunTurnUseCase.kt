@@ -95,7 +95,7 @@ class RunTurnUseCase(
 
         if (route.kind.isReply) return@flow emit(value = AgentStep.Replied(kind = route.kind))
 
-        val relevant = TurnSetup.relevantOf(task, remembered, route.kind)
+        val relevant = TurnSetup.relevantOf(task, remembered, route.isWeb)
 
         // Asked of a note or a folder, the task means only notes there.
         val looked = scope?.let { only ->

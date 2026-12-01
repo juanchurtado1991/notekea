@@ -22,20 +22,20 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
     }
 
     /**
-     * The tools for [kind], and for a note written from the web the web's tools to search, read and clip as well:
-     * the router sends "research it and write a note" to the writing work, which has none of them. The web is
-     * asked for when the router says so ([isWeb]) or [task] writes a page's address.
+     * The tools for [kind], and the web's own when the turn asks for the web ([WEB_TOOLS]): a question that needs it
+     * searches and reads pages beside the notes, a note written from it clips them too. The web is asked for when
+     * the router says so ([isWeb]) or [task] writes a page's address.
      */
     fun of(kind: WorkKind, task: String, isWeb: Boolean): ToolRegistry {
         val tools = byKind[kind] ?: byKind[WorkKind.ASK].orEmpty()
         val isWebAsked = isWeb || WebAsked.pagesOf(task = task).isNotEmpty()
-        val isWritten = kind == WorkKind.WRITE && isWebAsked
-        if (!isWritten) return ToolRegistry(tools = tools)
+        val webNames = WEB_TOOLS[kind].orEmpty()
+        if (!isWebAsked || webNames.isEmpty()) return ToolRegistry(tools = tools)
 
         val names = tools.map { it.name }.toSet()
 
         val web = byKind[WorkKind.WEB].orEmpty().filter {
-            it.name in WEB_TOOLS && it.name !in names
+            it.name in webNames && it.name !in names
         }
 
         // Before the ends, so the model meets them among the tools that look.
@@ -51,6 +51,12 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
         // A work's own tools, one left for the recall.
         private const val WORK_TOOLS = MOST_TOOLS - 1
 
-        private val WEB_TOOLS = setOf(WebSearchTool.NAME, FetchTool.NAME, ChangeTools.clip.name)
+        private val READS_PAGES = setOf(WebSearchTool.NAME, FetchTool.NAME)
+
+        // The web's tools each work is given when its turn asks for the web; the others, none.
+        private val WEB_TOOLS = mapOf(
+            WorkKind.ASK to READS_PAGES,
+            WorkKind.WRITE to READS_PAGES + ChangeTools.clip.name
+        )
     }
 }

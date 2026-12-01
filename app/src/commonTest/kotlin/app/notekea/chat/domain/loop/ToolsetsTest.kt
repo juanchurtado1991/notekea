@@ -7,6 +7,9 @@ import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolResult
+import app.notekea.chat.domain.tool.change.ChangeTools
+import app.notekea.chat.domain.tool.lookup.FetchTool
+import app.notekea.chat.domain.tool.web.WebSearchTool
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -28,6 +31,29 @@ class ToolsetsTest {
         assertEquals(
             expected = listOf(true, true),
             actual = listOf(offered.tools.size <= Toolsets.MOST_TOOLS, isRefused)
+        )
+    }
+
+    // The web exams of 2026-12-01: 33 questions that needed the web never reached it, answered from a note alone.
+    @Test
+    fun `a question that asks for the web searches and reads pages beside the notes, and clips none`() {
+        val web = listOf(WebSearchTool.NAME, FetchTool.NAME, ChangeTools.clip.name).map {
+            NamedTool(name = it)
+        }
+
+        val toolsets = Toolsets(
+            byKind = mapOf(WorkKind.ASK to toolsNamed(count = 2), WorkKind.WEB to web)
+        )
+
+        val asked = toolsets.of(kind = WorkKind.ASK, task = "who won the final?", isWeb = true)
+        val notes = toolsets.of(kind = WorkKind.ASK, task = "what did I pay?", isWeb = false)
+
+        assertEquals(
+            expected = listOf(
+                listOf("tool_1", "tool_2", WebSearchTool.NAME, FetchTool.NAME),
+                listOf("tool_1", "tool_2")
+            ),
+            actual = listOf(asked.tools.map { it.name }, notes.tools.map { it.name })
         )
     }
 
