@@ -17,6 +17,7 @@ import app.notekea.chat.domain.loop.checks.UnsettledEnd
 import app.notekea.chat.domain.loop.end.ProposalReview
 import app.notekea.chat.domain.loop.end.TurnEnd
 import app.notekea.chat.domain.loop.frame.FrameSource
+import app.notekea.chat.domain.loop.route.TurnRoute
 import app.notekea.chat.domain.loop.route.TurnRouter
 import app.notekea.chat.domain.loop.steps.LoopPrompt
 import app.notekea.chat.domain.loop.steps.OfferedTools
@@ -101,6 +102,7 @@ class RunTurnUseCase(
     ): Flow<AgentStep> = flow {
         val remembered = vaultGuide.memoryOf(vaultPath, notes)
 
+        // The route: the kind of work, the skill that fits it, and whether it needs the web.
         val route = router.route(
             task = task,
             skills = vaultGuide.skillsOf(vaultPath, notes)
@@ -108,6 +110,27 @@ class RunTurnUseCase(
 
         if (route.kind.isReply) return@flow emit(value = AgentStep.Replied(kind = route.kind))
 
+        // The frame, the tools and the prompt: what the task is about, and what the model is given.
+        val state = started(task, vaultPath, notes, context, route, remembered, openNote, scope)
+
+        // The steps, each call checked before it is made, until one ends the turn.
+        try {
+            run(state = state)
+        } finally {
+            withContext(context = NonCancellable) { state.budget.forget() }
+        }
+    }
+
+    private suspend fun FlowCollector<AgentStep>.started(
+        task: String,
+        vaultPath: String,
+        notes: Collection<NoteEntry>,
+        context: ActionContext,
+        route: TurnRoute,
+        remembered: List<MemoryLine>,
+        openNote: RelativePath?,
+        scope: Set<RelativePath>?
+    ): TurnState {
         val relevant = TurnSetup.relevantOf(task, remembered, route.isWeb)
 
         // Asked of a note or a folder, the task means only notes there.
@@ -155,7 +178,7 @@ class RunTurnUseCase(
             frame = frame
         )
 
-        val state = TurnState(
+        return TurnState(
             task = task,
             context = context,
             system = system,
@@ -167,12 +190,6 @@ class RunTurnUseCase(
             isWeb = route.isWeb,
             budget = budgetOf(system, task, context)
         )
-
-        try {
-            run(state = state)
-        } finally {
-            withContext(context = NonCancellable) { state.budget.forget() }
-        }
     }
 
     private suspend fun budgetOf(
