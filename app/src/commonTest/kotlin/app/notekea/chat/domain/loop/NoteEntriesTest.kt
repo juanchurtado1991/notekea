@@ -56,4 +56,15 @@ class NoteEntriesTest {
             }
         )
     }
+
+    // The code review of 2026-12-01: an empty row was taken for the table's rule, and the row above it dropped.
+    @Test
+    fun `an empty table row is no rule and no entry, and the row above it is one`() {
+        val text = "| Bill | Paid |\n|---|---|\n| Water | no |\n|  |  |\n| Rent | yes |"
+
+        assertEquals(
+            expected = listOf("| Water | no |", "| Rent | yes |"),
+            actual = NoteEntries.of(text = text).map { it.line }
+        )
+    }
 }

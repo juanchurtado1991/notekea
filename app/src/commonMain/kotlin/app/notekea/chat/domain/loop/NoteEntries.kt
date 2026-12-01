@@ -74,14 +74,19 @@ internal object NoteEntries {
             }
     }
 
-    // A list item, a task, a numbered item or a table row that is not the table's rule.
+    // A list item, a task, a numbered item or a table row that writes something: neither the table's rule nor an
+    // empty row.
     private fun isEntry(line: String): Boolean {
-        val isRow = line.startsWith(prefix = ROW) && !isRule(line = line)
+        val isRow = line.startsWith(prefix = ROW) && line.any { it !in RULE }
         return isRow || ITEM.containsMatchIn(input = line)
     }
 
+    // The row under a table's heading row: its cells hold only dashes and colons, a dash at least ("|---|:-:|"),
+    // while an empty row ("|  |  |") holds none.
     private fun isRule(line: String): Boolean =
-        line.startsWith(prefix = ROW) && line.all { it in RULE }
+        line.startsWith(prefix = ROW) &&
+            line.all { it in RULE } &&
+            DASH in line
 
     private fun kindOf(line: String): NoteEntryKind = when {
         line.startsWith(prefix = ROW) -> NoteEntryKind.ROW
@@ -102,5 +107,6 @@ internal object NoteEntries {
     private const val FENCE = "```"
     private const val ROW = "|"
     private const val RULE = "|-: "
+    private const val DASH = '-'
     private const val SHOWN = 140
 }
