@@ -14,53 +14,42 @@ import app.notekea.chat.domain.tool.work.AskUserTool
  * made only when those before it let the call through. Null when the call goes on.
  */
 internal object TurnChecks {
-    fun heldOf(call: ToolCall, state: TurnState, tool: ChatTool?): String? {
-        val only = oneOptionOf(call = call, state = state)
+    fun heldOf(call: ToolCall, state: TurnState, tool: ChatTool?): String? =
+        ORDER.firstNotNullOfOrNull { check -> check(call, state, tool) }
 
-        if (only != null) return only
+    // In order: a check is made only when those before it let the call through, as some count what they told.
+    private val ORDER: List<(ToolCall, TurnState, ChatTool?) -> String?> = listOf(
+        // A question with one note as its only answer.
+        { call, state, _ -> oneOptionOf(call, state) },
+        // A question whose answers are notes the turn has not read.
+        { call, state, _ -> UnreadChoice.of(call, state) },
+        // A tool the turn was not given.
+        { call, _, tool -> noToolOf(call, tool) },
+        // A proposal with no change added.
+        { call, state, _ -> emptyProposalOf(call, state) },
+        // A question when the frame leaves nothing open.
+        { call, state, _ -> needlessQuestionOf(call, state) },
+        // The web's own: details of a person, the person's note searched, no country, pages unread.
+        { call, state, tool -> WebChecks.heldOf(call, state, tool) },
+        // A question whose answers all name one note.
+        { call, state, _ -> SameNoteQuestion.heldOf(call, state) },
+        // A turn against the one note its frame says the task means.
+        { call, state, tool -> FrameChoice.heldOf(call, state, tool) },
+        // An answer about several notes with some unread.
+        { call, state, _ -> SeveralUnread.heldOf(call, state) },
+        // An end where the frame is open.
+        { call, state, tool -> UnsettledEnd.heldOf(call, state, tool) },
+        // An answer with notes of its topic still unread.
+        { call, state, _ -> TopicUnread.heldOf(call, state) },
+        // A figure no tool gave.
+        { call, state, _ -> AnswerFigures.heldOf(call, state) }
+    )
 
-        val unread = UnreadChoice.of(call = call, state = state)
-
-        return when {
-            unread != null -> {
-                unread
-            }
-
-            tool == null -> {
-                "(No tool \"${call.name}\". Call one of the tools listed.)"
-            }
-
-            isEmptyProposal(call = call, state = state) -> {
-                NOTHING_ADDED
-            }
-
-            isNeedlessQuestion(call = call, state = state) -> {
-                needlessOf(state = state)
-            }
-
-            else -> {
-                WebChecks.heldOf(
-                    call = call,
-                    state = state,
-                    tool = tool
-                ) ?: SameNoteQuestion.heldOf(call = call, state = state) ?: FrameChoice.heldOf(
-                    call = call,
-                    state = state,
-                    tool = tool
-                ) ?: SeveralUnread.heldOf(call = call, state = state) ?: UnsettledEnd.heldOf(
-                    call = call,
-                    state = state,
-                    tool = tool
-                ) ?: TopicUnread.heldOf(call = call, state = state) ?: AnswerFigures.heldOf(
-                    call = call,
-                    state = state
-                )
-            }
-        }
-    }
+    private fun noToolOf(call: ToolCall, tool: ChatTool?): String? =
+        "(No tool \"${call.name}\". Call one of the tools listed.)".takeIf { tool == null }
 
     // Ended on propose with no change added, in a work that changes: told once, and the call asked again.
-    private fun isEmptyProposal(call: ToolCall, state: TurnState): Boolean {
+    private fun emptyProposalOf(call: ToolCall, state: TurnState): String? {
         val changes = state.tools.tools.any { it.effect == ToolEffect.PROPOSES }
 
         val isEmpty =
@@ -68,14 +57,15 @@ internal object TurnChecks {
                 changes &&
                 state.turn.work.changes.isEmpty()
 
-        return isEmpty && state.told.add(NOTHING_ADDED)
+        val isHeld = isEmpty && state.told.add(NOTHING_ADDED)
+        return if (isHeld) NOTHING_ADDED else null
     }
 
     // A question asked when the frame says the task leaves nothing open (my two budgets, the Venezuelan recipes,
     // "Ana Torres"): held back once, the model told to do it; asked again, it is asked, as it may lack something no
     // tool finds. With no frame, nothing says it is needless. Of a question, it is held every time: the Gemma E4B
     // asked back 33 times on dev and the pool and was right none (2026-11-25).
-    private fun isNeedlessQuestion(call: ToolCall, state: TurnState): Boolean {
+    private fun needlessQuestionOf(call: ToolCall, state: TurnState): String? {
         val isOpen = state.frame?.isOpen ?: true
 
         val isNeedless =
@@ -85,14 +75,12 @@ internal object TurnChecks {
 
         if (isNeedless && state.kind == WorkKind.ASK) {
             state.told += NO_ASKING
-            return true
+            return NOT_ASKED_BACK
         }
 
-        return isNeedless && state.told.add(NOT_ASKED)
+        val isHeld = isNeedless && state.told.add(NOT_ASKED)
+        return if (isHeld) NOT_ASKED else null
     }
-
-    private fun needlessOf(state: TurnState): String =
-        if (state.kind == WorkKind.ASK) NOT_ASKED_BACK else NOT_ASKED
 
     // A question with one note as its only answer: the 4B found the one recipe of two servings, then asked "which
     // recipe? Options: Pancakes" (the loop's fifth run). Held back twice, as it asks again right away.
