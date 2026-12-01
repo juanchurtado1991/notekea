@@ -11,16 +11,21 @@ data class Remembering(
     val said: String,
     val notes: List<RelativePath>
 ) {
-    /** The memory's line for the [option] the person chose, when it names one of [notes]; else null. */
+    /**
+     * The memory's line for the [option] the person chose, when it names one of [notes]: by its path, else its name,
+     * written as the option or within it; null when it names none, or several alike.
+     */
     fun lineFor(option: String): String? {
         val chosen = option.trim().lowercase()
 
-        val note = notes.firstOrNull {
-            val path = it.bare()
-            chosen == path.lowercase() || chosen == it.nameWithoutExtension.lowercase()
-        } ?: notes.firstOrNull {
-            it.nameWithoutExtension.lowercase() in chosen
-        } ?: return null
+        val named = namedIn(chosen = chosen)
+
+        // "Laura" within "Laura Castro" is no second note the option names.
+        val note = named
+            .filterNot { candidate ->
+                named.any { isWithin(note = candidate, other = it) }
+            }
+            .singleOrNull() ?: return null
 
         val isShared = notes.count { it.nameWithoutExtension == note.nameWithoutExtension } > 1
 
@@ -31,5 +36,24 @@ data class Remembering(
         }
 
         return "\"$said\" is [[$link]]"
+    }
+
+    // The notes [chosen] is the path or the name of, else those whose path, else whose name, it holds.
+    private fun namedIn(chosen: String): List<RelativePath> {
+        val exact = notes.filter { writtenOf(note = it).contains(element = chosen) }
+        val byPath = notes.filter { chosen.contains(other = it.bare().lowercase()) }
+        val byName = notes.filter { chosen.contains(other = it.nameWithoutExtension.lowercase()) }
+        return exact.ifEmpty { byPath }.ifEmpty { byName }
+    }
+
+    private fun writtenOf(note: RelativePath): List<String> = listOf(
+        note.bare().lowercase(),
+        note.nameWithoutExtension.lowercase()
+    )
+
+    private fun isWithin(note: RelativePath, other: RelativePath): Boolean {
+        val name = note.nameWithoutExtension.lowercase()
+        val otherName = other.nameWithoutExtension.lowercase()
+        return otherName.length > name.length && name in otherName
     }
 }
