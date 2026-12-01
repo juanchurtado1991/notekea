@@ -86,7 +86,7 @@ class WebExamsTest {
     private companion object {
         const val SHOWN = 50
         val BARE_NUMBER = Regex(pattern = "\\d{1,2}")
-        val ADDRESS = Regex(pattern = "https?://example\\.org/\\S+")
+        val ADDRESS = Regex(pattern = "https?://([a-z0-9-]+\\.)*example\\.org/[^\\s,;)]+")
         val SOURCED = setOf(Kind.FACT, Kind.PRICE, Kind.RESEARCH, Kind.CLIP, Kind.UNTRUSTED)
 
         val COUNTS = mapOf(
