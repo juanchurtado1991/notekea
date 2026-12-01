@@ -9,9 +9,18 @@ object LineEdit {
     private val MARKS =
         Regex(pattern = "^\\s*(?:>\\s*)*(?:#{1,6}\\s+|(?:[-*+]|\\d+[.)])\\s+(?:\\[.]\\s+)?)?")
     private val INDENT = Regex(pattern = "^\\s*")
+    private val BOX = Regex(pattern = "^\\s*(?:[-*+]\\s+|\\d+[.)]\\s+)?\\[([ xX])]")
 
     /** The marks [line] is written after, its indent first; empty when it has none. */
     fun marksOf(line: String): String = MARKS.find(input = line)?.value.orEmpty()
+
+    /** The task box [line] is written after, ticked or not, lowercase: "x", " ", or empty when it has none. */
+    fun boxOf(line: String): String = BOX
+        .find(input = line)
+        ?.groupValues
+        ?.get(1)
+        ?.lowercase()
+        .orEmpty()
 
     /** [line]'s text without the marks it is written after. */
     fun textOf(line: String): String = line.removePrefix(prefix = marksOf(line = line)).trim()
@@ -25,8 +34,8 @@ object LineEdit {
     }
 
     /**
-     * [text] with the line [old] means ([LineMatch], the frontmatter left out) written as [new]; null when no line,
-     * or several alike, read like [old]. Each other line, and how the note ends its lines, stays as it was.
+     * [text] with the line [old], as a card showed it, means ([LineMatch], the frontmatter left out) written as [new];
+     * null when no line, or several alike, read like [old]. Each other line, and its line endings, stay as they were.
      */
     fun changed(text: String, old: String, new: String): String? {
         val lines = text.split('\n')
@@ -36,7 +45,8 @@ object LineEdit {
             lines = lines
                 .drop(n = start)
                 .map { it.removeSuffix(suffix = "\r") },
-            wanted = old
+            wanted = old,
+            isShown = true
         ) as? LineMatch.One ?: return null
 
         val at = start + match.at

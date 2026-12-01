@@ -17,14 +17,38 @@ class CheckPlanUseCase {
     ): Outcome<List<ActionStep>, ActionProblem> {
         val vault = VaultNames(notes = notes, openNote = openNote)
 
-        val checked = steps.map { step ->
+        val checked = mutableListOf<ActionStep>()
+
+        steps.forEach { step ->
             when (val one = check(step = MovedInto.of(step = step), vault = vault)) {
-                is Outcome.Success -> one.value
-                is Outcome.Failure -> return one
+                is Outcome.Success -> {
+                    checked += withOwnTask(step = one.value, before = checked, notes = notes)
+                }
+
+                is Outcome.Failure -> {
+                    return one
+                }
             }
         }
 
-        return Outcome.Success(value = checked)
+        return Outcome.Success(value = checked.toList())
+    }
+
+    // A task to tick as the note writes it: the card shows the note's own task, and Do it finds that one alone.
+    private fun withOwnTask(
+        step: ActionStep,
+        before: List<ActionStep>,
+        notes: Collection<NoteEntry>
+    ): ActionStep {
+        val note = step.notes.firstOrNull()
+        if (step.kind != ActionKind.COMPLETE_TASK || note == null) return step
+
+        val match = TaskMatch.of(
+            tasks = TaskMatch.tasksOf(note = note, notes = notes, before = before),
+            wanted = step.text.orEmpty()
+        )
+
+        return (match as? TaskMatch.One)?.let { step.copy(text = it.task.text.trim()) } ?: step
     }
 
     private fun check(step: PlannedStep, vault: VaultNames): Outcome<ActionStep, ActionProblem> {

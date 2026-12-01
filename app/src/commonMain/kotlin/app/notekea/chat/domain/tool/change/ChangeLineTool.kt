@@ -168,21 +168,12 @@ class ChangeLineTool(
     // Whether [written] says what [old] does: the same text, and its task box, if any, ticked alike.
     private fun isAsWritten(written: String, old: String): Boolean {
         val isSameText = plainOf(line = written) == plainOf(line = old)
-        return isSameText && boxOf(line = written) == boxOf(line = old)
+        return isSameText && LineEdit.boxOf(line = written) == LineEdit.boxOf(line = old)
     }
-
-    // The task box [line] is written after, ticked or not, lowercase: "x", " ", or none.
-    private fun boxOf(line: String): String = BOX
-        .find(input = line)
-        ?.groupValues
-        ?.get(1)
-        ?.lowercase()
-        .orEmpty()
 
     private fun plainOf(line: String): String = TaskMatch.plain(text = LineEdit.textOf(line = line))
 
     private companion object {
-        val BOX = Regex(pattern = "^\\s*(?:[-*+]\\s+|\\d+[.)]\\s+)?\\[([ xX])]")
         const val MOST_LINES = 15
         const val WORD_CHARS = 3
     }

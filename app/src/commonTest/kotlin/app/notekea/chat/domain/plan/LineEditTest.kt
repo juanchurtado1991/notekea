@@ -59,4 +59,40 @@ class LineEditTest {
             )
         )
     }
+
+    // The code review of 2026-12-01: lines told apart only by their task box were one, and the first was changed.
+    @Test
+    fun `lines told apart by their task box are not one, and the box written says which`() {
+        val note = "# Calls\n- [x] Call mom\n- [ ] Call mom\n"
+
+        assertEquals(
+            expected = listOf(null, "# Calls\n- [x] Call mom\n- [ ] Call mom tonight\n"),
+            actual = listOf(
+                LineEdit.changed(text = note, old = "Call mom", new = "Call mom tonight"),
+                LineEdit.changed(text = note, old = "- [ ] Call mom", new = "Call mom tonight")
+            )
+        )
+    }
+
+    // The code review of 2026-12-01: at Do it, a line the card's words only hold was changed in the card's place.
+    @Test
+    fun `at Do it the line still holds every word the card showed, never only some of them`() {
+        val note = "# Shopping\n- Buy paint\n"
+
+        assertEquals(
+            expected = listOf(null, "# Shopping\n- Buy paint and brushes at noon\n"),
+            actual = listOf(
+                LineEdit.changed(
+                    text = note,
+                    old = "- Buy paint and brushes",
+                    new = "- Buy paint and brushes at noon"
+                ),
+                LineEdit.changed(
+                    text = note,
+                    old = "Buy paint",
+                    new = "- Buy paint and brushes at noon"
+                )
+            )
+        )
+    }
 }

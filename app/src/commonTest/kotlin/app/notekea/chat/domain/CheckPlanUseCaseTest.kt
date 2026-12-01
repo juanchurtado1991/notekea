@@ -8,7 +8,9 @@ import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteFixtures.tags
+import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.tasks.NoteTask
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -150,6 +152,47 @@ class CheckPlanUseCaseTest {
             actual = result.value.map { step ->
                 step.notes.map { it.value }
             }
+        )
+    }
+
+    // The code review of 2026-12-01: the card showed the model's words, so Do it could only find the task by them.
+    @Test
+    fun `a task to tick is the note's own open task its words mean, or one the plan adds before`() {
+        val home = entry(
+            path = "Home.md",
+            metadata = NoteMetadata.NONE.copy(
+                tasks = listOf("Pay rent and utilities", "Call mom").map {
+                    NoteTask(stateIndex = 0, endIndex = 0, text = it, isDone = false)
+                }
+            )
+        )
+
+        val result = check(
+            steps = listOf(
+                PlannedStep(
+                    kind = ActionKind.COMPLETE_TASK,
+                    fields = mapOf(
+                        ActionField.NOTE to "Home",
+                        ActionField.TEXT to "pay rent and utilities bill"
+                    )
+                ),
+                PlannedStep(
+                    kind = ActionKind.ADD_TASK,
+                    fields = mapOf(ActionField.TEXT to "Call mom tonight"),
+                    notes = listOf("Home")
+                ),
+                PlannedStep(
+                    kind = ActionKind.COMPLETE_TASK,
+                    fields = mapOf(ActionField.NOTE to "Home", ActionField.TEXT to "Call mom tonight")
+                )
+            ),
+            notes = listOf(home),
+            openNote = null
+        ) as Outcome.Success
+
+        assertEquals(
+            expected = listOf("Pay rent and utilities", "Call mom tonight", "Call mom tonight"),
+            actual = result.value.map { it.text }
         )
     }
 }

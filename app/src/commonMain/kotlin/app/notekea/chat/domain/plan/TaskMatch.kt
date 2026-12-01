@@ -1,11 +1,13 @@
 package app.notekea.chat.domain.plan
 
+import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.tasks.NoteTask
 
 /**
  * The open task of a note a step's words mean: the task of those words, else the ones that hold them, else the
- * longest they hold, Markdown and task dates left out. Tasks alike that differ ("call": "Call mom", "Call dentist")
- * are [Several], never the first of them; identical lines are one, as ticking either is the same.
+ * longest they hold (never for a card's words), Markdown and task dates left out. Tasks alike that differ ("call":
+ * "Call mom", "Call dentist") are [Several], never the first of them; identical lines are one.
  */
 sealed interface TaskMatch {
     data class One(val task: NoteTask) : TaskMatch
@@ -22,10 +24,10 @@ sealed interface TaskMatch {
         private val MARKS = Regex(pattern = "\\*\\*|__|~~|==|[*`]")
         private val SPACES = Regex(pattern = "\\s+")
 
-        fun of(tasks: List<NoteTask>, wanted: String): TaskMatch {
+        fun of(tasks: List<NoteTask>, wanted: String, isShown: Boolean = false): TaskMatch {
             val open = tasks.filterNot { it.isDone }
 
-            val tier = closest(items = open, wanted = wanted) { it.text }
+            val tier = closest(items = open, wanted = wanted, isShown = isShown) { it.text }
 
             val texts = tier
                 .map { it.text.trim() }
@@ -38,11 +40,40 @@ sealed interface TaskMatch {
             }
         }
 
+        /** The tasks of [note]: the vault's, and those the plan's steps [before] add, which may be ticked after. */
+        fun tasksOf(
+            note: RelativePath,
+            notes: Collection<NoteEntry>,
+            before: List<ActionStep>
+        ): List<NoteTask> {
+            val indexed = notes.firstOrNull { it.file.path == note }?.metadata?.tasks.orEmpty()
+
+            val added = before
+                .filter {
+                    it.kind == ActionKind.ADD_TASK && note in it.notes
+                }
+                .map {
+                    NoteTask(
+                        stateIndex = -1,
+                        endIndex = -1,
+                        text = it.text.orEmpty(),
+                        isDone = false
+                    )
+                }
+
+            return indexed + added
+        }
+
         /**
-         * The [items] whose text ([textOf]) [wanted] means: those of its words, else those that hold them, else the
-         * longest they hold; none when it has no words. Shared with [LineMatch].
+         * The [items] whose text ([textOf]) [wanted] means: those of its words, else those that hold them, else, unless
+         * a card [isShown] them, the longest they hold; none when it has no words. Shared with [LineMatch].
          */
-        fun <T> closest(items: List<T>, wanted: String, textOf: (T) -> String): List<T> {
+        fun <T> closest(
+            items: List<T>,
+            wanted: String,
+            isShown: Boolean,
+            textOf: (T) -> String
+        ): List<T> {
             val words = plain(text = wanted)
             if (words.isEmpty()) return emptyList()
 
@@ -58,8 +89,9 @@ sealed interface TaskMatch {
                 words in text
             }
 
+            // A line saying only some of what a card showed is another ("Pay rent" for "Pay rent and utilities").
             val held = plains.filter { (_, text) ->
-                text in words
+                !isShown && text in words
             }
 
             val longest = held.maxOfOrNull { (_, text) -> text.length }
