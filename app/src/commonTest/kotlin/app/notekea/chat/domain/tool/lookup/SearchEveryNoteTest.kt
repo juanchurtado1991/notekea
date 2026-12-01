@@ -87,4 +87,29 @@ class SearchEveryNoteTest {
                 message = said
             )
         }
+
+    // The code review of 2026-12-01: "cat" matched "category", and "cafe" missed "Café".
+    @Test
+    fun `a note writes a word only as a whole word, with or without its accents`() = runTest {
+        store.texts[days[0]] = "Fed the cat at the Café."
+        store.texts[days[1]] = "A new category for the cafe."
+
+        val said = search.run(
+            call = ToolCall(
+                name = SearchTool.NAME,
+                arguments = mapOf(SearchTool.QUERY to "cat cafe")
+            ),
+            context = ToolContext(
+                vaultPath = VAULT,
+                notes = days.take(n = 2).map { entry(path = it.value) },
+                task = "every note that writes cat and cafe",
+                openNote = null
+            )
+        ).forModel
+
+        assertTrue(
+            actual = "Every note that writes \"cat cafe\" (1): Journal/2026-10-20\n" in "$said\n",
+            message = said
+        )
+    }
 }

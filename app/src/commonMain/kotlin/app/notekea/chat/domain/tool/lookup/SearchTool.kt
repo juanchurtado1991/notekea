@@ -11,6 +11,7 @@ import app.notekea.chat.domain.tool.ToolResult
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * The passages of the notes that match some words, the notes whose properties hold one of them, and, with a
@@ -55,18 +56,12 @@ class SearchTool(
     // loop's fifth run tagged all six journal notes for "the ones that mention the garden" from four passages).
     private suspend fun writing(query: String, context: ToolContext): List<String> {
         val cache = noteTextCache ?: return emptyList()
-        val words = wordsOf(query = query)
+        val words = wordsOf(text = query)
         if (words.isEmpty()) return emptyList()
 
         val names = cache
             .textsOf(context.vaultPath, context.looked.filter { it.file.path.isMarkdown })
-            .filterValues { text ->
-                val body = text.body.lowercase()
-
-                words.all {
-                    it in body
-                }
-            }
+            .filterValues { wordsOf(text = it.body).containsAll(elements = words) }
             .keys
             .map { it.bare() }
             .sorted()
@@ -85,24 +80,23 @@ class SearchTool(
         return listOf("Every note that writes \"$written\" (${names.size}): $shown$more")
     }
 
-    // The code review of 2026-11-22: split at spaces, commas, stops and "?" only, a word kept its
-    // quotes, its brackets or its "¿", and matched nothing.
-    private fun wordsOf(query: String): List<String> = query
-        .lowercase()
+    // Whole words, folded: "cat" is not written by "category", and "cafe" is by "Café". The code review of
+    // 2026-11-22: split at spaces, commas, stops and "?" only, a word kept its quotes, its brackets or its "¿".
+    private fun wordsOf(text: String): Set<String> = TextFolder
+        .fold(text = text)
         .split(regex = NOT_WORD)
         .filter { it.length >= MIN_WORD }
+        .toSet()
 
     // The index reads a note's text, not its frontmatter: notes whose property values hold a word of the query.
     private fun propertiesMatching(query: String, context: ToolContext): List<String> {
-        val words = wordsOf(query = query)
+        val words = wordsOf(text = query)
 
         return context
             .looked
             .filter { note ->
-                val values = NoteProperties
-                    .of(note = note)
-                    .joinToString(separator = "\n")
-                    .lowercase()
+                val properties = NoteProperties.of(note = note).joinToString(separator = "\n")
+                val values = wordsOf(text = properties)
 
                 words.any {
                     it in values
