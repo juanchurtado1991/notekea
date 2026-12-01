@@ -227,15 +227,22 @@ class ComposeNotesUseCase(
 
         if (made.isEmpty()) throw ComposeProblem(ActionProblem.Missing(step.kind, ActionField.TEXT))
 
-        val notes = made
+        val titled = made
             .map { (title, text) ->
                 NoteFileName.of(title = title) to text
             }
             .distinctBy { it.first.lowercase() }
             .take(n = MAX_TEXT_NOTES)
 
-        val index = "# ${folder.name}\n\n" +
-            notes.joinToString(separator = "\n") { "- [[${it.first}]]" } + "\n"
+        // The index is the folder's note: a part titled as the folder is its own text, not a second note in its place.
+        val (own, notes) = titled.partition {
+            it.first.equals(other = folder.name, ignoreCase = true)
+        }
+
+        val ownText = own.firstOrNull()?.let { "${it.second}\n" }
+        val links = notes.joinToString(separator = "") { "- [[${it.first}]]\n" }.ifEmpty { null }
+        val heading = "# ${folder.name}\n"
+        val index = listOfNotNull(heading, ownText, links).joinToString(separator = "\n")
 
         return listOf(
             NoteDraft(
