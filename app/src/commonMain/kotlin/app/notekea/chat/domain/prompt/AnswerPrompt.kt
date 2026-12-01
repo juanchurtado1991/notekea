@@ -41,11 +41,12 @@ object AnswerPrompt {
     /** Whether [text], an answer written from excerpts, says they do not answer the question. */
     fun isNotFound(text: String): Boolean {
         val trimmed = text.trim()
-
-        return trimmed.isEmpty() ||
-            NOT_FOUND in trimmed ||
-            (trimmed.length <= SHORT_REPLY && saysSo(text = trimmed))
+        val isShortAndSaysSo = trimmed.length <= SHORT_REPLY && saysSo(text = trimmed)
+        return isNotFoundReply(text = trimmed) || isShortAndSaysSo
     }
+
+    /** Whether [text] is no answer at all, or the [NOT_FOUND] reply, never read from how an answer is worded. */
+    fun isNotFoundReply(text: String): Boolean = text.isBlank() || NOT_FOUND in text
 
     private fun saysSo(text: String): Boolean {
         val isUncited = !CITED.containsMatchIn(input = text)

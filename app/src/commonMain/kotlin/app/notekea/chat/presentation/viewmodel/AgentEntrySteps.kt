@@ -81,10 +81,11 @@ private fun ChatEntry.ended(outcome: TurnOutcome): ChatEntry = copy(
     outcome = outcome
 )
 
-// "No dentist appointment was found in your notes or tasks." is the not found reply (Auto-Test 3.3-05). The notes or
-// tasks found show as tables under the answer, each row opening its note.
+// Whether what was found answers the task is asked of the model before the answer is written, which is then empty:
+// an answer that says what the notes lack beside what they hold is shown. The notes or tasks found show as tables
+// under the answer, each row opening its note.
 private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
-    if (AnswerPrompt.isNotFound(text = step.summary)) {
+    if (AnswerPrompt.isNotFoundReply(text = step.summary)) {
         return ended(outcome = TurnOutcome.NOT_FOUND).copy(answer = "", canSearchWeb = true)
     }
 
