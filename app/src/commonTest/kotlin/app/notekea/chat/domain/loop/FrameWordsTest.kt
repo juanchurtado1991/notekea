@@ -60,4 +60,13 @@ class FrameWordsTest {
             )
         )
     }
+
+    // The code review of 2026-12-01: a second accent table, short of the notes' search's, left Zoë apart from Zoe.
+    @Test
+    fun `a word is folded as the notes' search folds it`() {
+        assertEquals(
+            expected = setOf("zoe", "muller"),
+            actual = FrameWords.of(text = "Zoë Müller")
+        )
+    }
 }
