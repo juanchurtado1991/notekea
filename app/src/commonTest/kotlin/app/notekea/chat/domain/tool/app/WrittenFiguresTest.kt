@@ -102,6 +102,23 @@ class WrittenFiguresTest {
         )
     }
 
+    // The code review of 2026-12-01: "1,234.56" was dropped, and 10.1 and 20.2 added up to 30.299999999999997.
+    @Test
+    fun `a figure with thousands and decimals is read, and a sum is written as a person writes it`() {
+        val notes = "Rent: 1,234.56\nWater: 10.1\nPower: 20.2"
+
+        val counted = WrittenFigures.of(
+            word = "paid",
+            place = "Bills",
+            texts = listOf("Bills" to notes.lines().joinToString(separator = "\n") { "$it paid" })
+        )
+
+        assertEquals(
+            expected = "These 3 figures add up to 1264.86.",
+            actual = counted?.substringAfterLast(delimiter = "\n")
+        )
+    }
+
     // The code review of 2026-11-22: "0.125" was read as 125, three digits after one mark taken for thousands.
     @Test
     fun `three digits after a mark are thousands only after one to three digits that do not open with a zero`() {
