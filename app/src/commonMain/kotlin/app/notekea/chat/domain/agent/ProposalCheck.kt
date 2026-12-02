@@ -43,7 +43,12 @@ class ProposalCheck(
         }
 
         val checked = when (
-            val plan = checkPlan(steps = confirmed, notes = vault.notes, openNote = vault.openNote)
+            val plan = checkPlan(
+                steps = confirmed,
+                notes = vault.notes,
+                openNote = vault.openNote,
+                pages = vault.pages
+            )
         ) {
             is Outcome.Success -> plan.value
             is Outcome.Failure -> return AgentStep.Stopped(problem = plan.error)

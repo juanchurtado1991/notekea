@@ -57,6 +57,9 @@ internal object ChangeChecks {
 
         is ActionProblem.UnknownFolder -> "no folder is named \"${problem.name}\""
 
+        is ActionProblem.PageUnread ->
+            "the page \"${problem.url}\" was not read in this turn: fetch it first, then write from it"
+
         is ActionProblem.TooManyNotes ->
             "it names ${problem.count} notes, more than the ${CheckPlanUseCase.MAX_NOTES} one change takes"
 

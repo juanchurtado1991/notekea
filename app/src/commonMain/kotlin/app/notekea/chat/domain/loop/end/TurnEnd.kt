@@ -175,7 +175,8 @@ internal class TurnEnd(
             vault = ProposalVault(
                 path = state.turn.vaultPath,
                 notes = state.turn.notes,
-                openNote = state.turn.openNote
+                openNote = state.turn.openNote,
+                pages = state.turn.web.pagesRead
             ),
             report = report
         )

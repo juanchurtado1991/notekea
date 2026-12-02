@@ -228,6 +228,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
         replyString(Res.string.chat_problem_folder, problem.name)
     }
 
+    is ActionProblem.PageUnread -> {
+        replyString(Res.string.chat_problem_note, problem.url)
+    }
+
     is ActionProblem.Missing -> {
         replyString(Res.string.chat_problem_missing, problem.field.written)
     }

@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tool.lookup
 
 import app.notekea.chat.domain.plan.PageReader
+import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.chat.domain.plan.UrlsNamed
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolArgument
@@ -44,6 +45,8 @@ class FetchTool(private val pageReader: PageReader) : ChatTool {
 
         return when (val page = pageReader.read(url = url)) {
             is Outcome.Success -> {
+                context.web.keep(page = ReadPage(address = url, text = page.value))
+
                 ToolResult(
                     forModel = "fetch \"$url\":\n${page.value.take(n = PAGE_CHARS)}",
                     origin = ToolOrigin.UNTRUSTED

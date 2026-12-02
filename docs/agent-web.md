@@ -113,9 +113,14 @@ Half of this is in the app already, and is extended, not duplicated:
   1. up to three searches, each query shown;
   2. the list of links, grouped by trust;
   3. the approved ones read and clipped;
-  4. the notes written from the clips, each sentence cited.
+  4. the notes written from the pages read, each sentence cited.
   - Stop ends it with what it has.
   - Limits: three searches and eight pages a request, until the larger model is measured.
+  - **Notes from pages:** `write_note`'s sources may be the pages the turn read, named by their address. Such a source
+    is that page, with the text `fetch` read, and the note cites it as a Markdown link (`[address](address)`), as it
+    cites a note with `[[…]]`; any other source is a note of the vault. An address the turn did not read is refused,
+    and the model is told to fetch it first: nothing is written from an address alone. A clip only proposes a note,
+    so it is no source. The rule lives where the sources are resolved (`VaultNames`).
 
 ## Privacy (`GUIDELINES.md` §13)
 

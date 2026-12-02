@@ -9,6 +9,9 @@ sealed interface ActionProblem {
 
     data class UnknownFolder(val name: String) : ActionProblem
 
+    /** A web page named as a note's source that the turn did not read: a note is never written from an address. */
+    data class PageUnread(val url: String) : ActionProblem
+
     data class Missing(
         val kind: ActionKind,
         val field: ActionField

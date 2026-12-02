@@ -98,7 +98,8 @@ class ChangeTool(
         val checked = checkPlan(
             steps = before + step,
             notes = context.notes,
-            openNote = context.openNote
+            openNote = context.openNote,
+            pages = context.web.pagesRead
         )
 
         if (checked is Outcome.Failure) {

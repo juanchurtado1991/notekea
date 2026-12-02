@@ -14,9 +14,9 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 
 /**
- * The body of a note written from other notes (3.9), and from the documents they attach: read whole when they fit,
- * else part by part into digests first, so a long contract is read to its end. With no text to read it writes
- * nothing ([ActionProblem.NothingToRead]), and a body of placeholders is written again, then refused.
+ * The body of a note written from other notes (3.9), the documents they attach and the pages the turn read: read whole
+ * when they fit, else part by part into digests first, so a long contract is read to its end. With no text to read it
+ * writes nothing ([ActionProblem.NothingToRead]), and a body of placeholders is written again, then refused.
  */
 internal class NotesWriter(
     private val llmEngine: LlmEngine,
@@ -86,8 +86,9 @@ internal class NotesWriter(
         return whole(text = again)
     }
 
-    // The notes' texts, each named, and the documents they attach; a document named beside the note that attaches
-    // it is read once, with that note. None to read stops the step and says which.
+    // The texts of the notes and of the pages the turn read, each as the note cites it ([[a note]], [address](address)
+    // for a page), and the documents the notes attach; a document named beside the note that attaches it is read
+    // once, with that note. None to read stops the step and says which.
     private suspend fun sourcesOf(
         step: ActionStep,
         vaultPath: String,
@@ -106,24 +107,30 @@ internal class NotesWriter(
         }
 
         val noNotes = ActionProblem.Missing(step.kind, ActionField.NOTES)
-        if (read.isEmpty()) throw ComposeProblem(problem = noNotes)
+        val isNothing = read.isEmpty() && step.pages.isEmpty()
+        if (isNothing) throw ComposeProblem(problem = noNotes)
 
         val withNotes = read.flatMapTo(destination = HashSet()) { it.second.attached }
 
-        val sources = known
+        val noteSources = known
             .zip(other = read)
             .filter { (path, _) ->
                 path.name !in withNotes
             }
             .map { (_, named) ->
-                named.first to named.second.text
+                "[[${named.first}]]" to named.second.text
             }
-            .filter { it.second.isNotBlank() }
+
+        val pageSources = step.pages.map {
+            "[${it.address}](${it.address})" to it.text
+        }
+
+        val sources = (noteSources + pageSources).filter { it.second.isNotBlank() }
 
         if (sources.isEmpty()) {
             val names = read.flatMap { (name, note) ->
                 note.unread.ifEmpty { listOf(name) }
-            }
+            } + step.pages.map { it.address }
 
             throw ComposeProblem(problem = ActionProblem.NothingToRead(names = names))
         }
@@ -134,11 +141,15 @@ internal class NotesWriter(
     private suspend fun tokensOf(sources: List<Pair<String, String>>): Int =
         sources.sumOf { llmEngine.countTokens(text = it.second) }
 
-    // What is wrong with a body, as the model is told before it writes it again; null when nothing is.
+    // What is wrong with a body, as the model is told before it writes it again; null when nothing is. A source's
+    // citation backs the figures it writes: a page cited as https://example.org/2019/arepas holds 2019.
     private fun problemsOf(text: String, sources: List<Pair<String, String>>): String? {
         val texts = sources.map { it.second }
 
-        val figures = BackedFigures.missingIn(text = text, sources = texts)
+        val figures = BackedFigures.missingIn(
+            text = text,
+            sources = sources.map { (cited, read) -> "$cited\n$read" }
+        )
 
         val isFilled = Placeholders.isIn(text = text, sources = texts)
 

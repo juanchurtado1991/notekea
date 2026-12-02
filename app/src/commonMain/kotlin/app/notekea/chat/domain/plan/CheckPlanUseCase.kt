@@ -5,17 +5,18 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Checks a plan against the vault before anything is done (3.9): every note, folder and template it names must exist
- * (a note is found by its name, as a person writes it), a folder or a tag stands for its notes, at most [MAX_NOTES] of
- * them, and every step has what its action needs. The model only chose; the app decides what the names mean.
+ * Checks a plan against the vault before anything is done (3.9): every note, folder, template and page it names must
+ * exist (a note by its name, as a person writes it; a page among those the turn read), a folder or a tag stands for its
+ * notes, at most [MAX_NOTES], and every step has what its action needs. The model chose; the app decides the names.
  */
 class CheckPlanUseCase {
     operator fun invoke(
         steps: List<PlannedStep>,
         notes: Collection<NoteEntry>,
-        openNote: RelativePath?
+        openNote: RelativePath?,
+        pages: List<ReadPage> = emptyList()
     ): Outcome<List<ActionStep>, ActionProblem> {
-        val vault = VaultNames(notes = notes, openNote = openNote)
+        val vault = VaultNames(notes = notes, openNote = openNote, pages = pages)
 
         val checked = mutableListOf<ActionStep>()
 
@@ -85,7 +86,8 @@ class CheckPlanUseCase {
                 panel = step[ActionField.PANEL],
                 theme = step[ActionField.THEME],
                 request = step[ActionField.REQUEST],
-                url = step[ActionField.URL]
+                url = step[ActionField.URL],
+                pages = found.pages
             )
         )
     }

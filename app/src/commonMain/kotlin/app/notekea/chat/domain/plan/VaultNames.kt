@@ -7,12 +7,13 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * The vault's notes and folders by the names a person gives them: a note by its name without `.md` (or its path),
- * ignoring case, "this note" the [openNote]; a folder by its path or its last name. Folders a plan creates count for
- * its later steps, so "create Archive and move Retro into it" checks.
+ * ignoring case, "this note" the [openNote]; a folder by its path or its last name; a page by its address, among the
+ * [pages] the turn read. Folders a plan creates count for its later steps, so "create Archive and move Retro" checks.
  */
 internal class VaultNames(
     private val notes: Collection<NoteEntry>,
-    private val openNote: RelativePath?
+    private val openNote: RelativePath?,
+    private val pages: List<ReadPage> = emptyList()
 ) {
     private val paths = notes.map { it.file.path }.toMutableList()
     private val folders = paths.flatMap { ancestorsOf(path = it) }.toMutableSet()
@@ -81,8 +82,16 @@ internal class VaultNames(
 
     /** A note written from notes, registered where the writer puts it: the folder asked for, else beside them. */
     private fun writtenFrom(step: PlannedStep, folderName: String?): StepTargets {
+        // A source written as a web address is the page the turn read there; any other is a note of the vault.
+        val (addresses, names) = step.notes.partition { ReadPage.isAddress(source = it) }
+        val read = addresses.map { pageAt(address = it) }
+
         val targets = StepTargets(
-            notes = selected(step = step, isOpenByDefault = true),
+            notes = selected(
+                step = step.copy(notes = names),
+                isOpenByDefault = read.isEmpty()
+            ),
+            pages = read,
             folder = folderName?.let { folderOf(name = it) }
         )
 
@@ -164,6 +173,19 @@ internal class VaultNames(
     }
 
     private fun keyOf(text: String): String = text.lowercase().filter { it.isLetterOrDigit() }
+
+    // The page read at [address], written whole, as a link or with its last "/" or not; one the turn did not read is
+    // refused, so nothing is written from an address alone.
+    private fun pageAt(address: String): ReadPage {
+        val wanted = UrlsNamed
+            .writtenIn(text = address)
+            .first()
+            .trimEnd('/')
+
+        return pages.firstOrNull {
+            it.address.trimEnd('/') == wanted
+        } ?: throw ProblemFound(problem = ActionProblem.PageUnread(url = wanted))
+    }
 
     private fun folderOf(name: String): RelativePath {
         val wanted = name.trim().trim('/')

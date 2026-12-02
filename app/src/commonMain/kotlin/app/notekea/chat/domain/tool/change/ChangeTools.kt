@@ -10,9 +10,10 @@ import app.notekea.chat.domain.plan.ActionKind
 object ChangeTools {
     val writeNote = ChangeTool(
         name = "write_note",
-        description = "a new note written from notes you read: its title, the notes to write it from, and in " +
-            "text one sentence saying what it must hold (a table of…, a summary of…). Never the note's own " +
-            "text: the app writes it afterwards from those notes.",
+        description = "a new note written from what you read: its title, the notes to write it from (notes of " +
+            "the vault, or the address of a page you fetched in this task), and in text one sentence saying " +
+            "what it must hold (a table of…, a summary of…). Never the note's own text: the app writes it " +
+            "afterwards from those notes and pages, citing each.",
         kind = ActionKind.WRITE_FROM_NOTES,
         fields = listOf(ActionField.TITLE, ActionField.NOTES, ActionField.TEXT, ActionField.FOLDER),
         optional = setOf(ActionField.FOLDER)

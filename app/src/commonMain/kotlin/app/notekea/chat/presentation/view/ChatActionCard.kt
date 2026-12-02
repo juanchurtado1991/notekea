@@ -288,10 +288,11 @@ private fun readable(line: String): String = line
     .replace(WIKI_LINK) { it.groupValues[1].substringAfter(delimiter = '|') }
     .replace(EMPHASIS, "")
 
-/** What a step acts on, as the person names it: notes by name, folders by path. */
+/** What a step acts on, as the person names it: notes by name, pages read by address, folders by path. */
 @Composable
 private fun targetOf(step: ActionStep): String {
-    val notes = step.notes.joinToString { it.nameWithoutExtension }
+    val sources = step.notes.map { it.nameWithoutExtension } + step.pages.map { it.address }
+    val notes = sources.joinToString()
     val today = replyString(resource = Res.string.chat_action_today)
     val folder = step.folder?.value
 
