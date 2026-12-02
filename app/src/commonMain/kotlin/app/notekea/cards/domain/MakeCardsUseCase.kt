@@ -52,9 +52,12 @@ class MakeCardsUseCase(
         val text = noteContentStore.read(vaultPath = vaultPath, path = note)
             ?: return Outcome.Failure(error = CardsProblem.NOTE_UNREADABLE)
 
+        // What the model reads and a card's sentence is looked for in: a task or a dated row gets no card.
+        val studied = StudiedText.of(text = text)
+
         val parts = CardsParts.of(
-            text = text,
-            sections = noteSections.of(body = text),
+            text = studied,
+            sections = noteSections.of(body = studied),
             max = CardsPrompt.MAX_NOTE_CHARS
         )
 
@@ -84,7 +87,7 @@ class MakeCardsUseCase(
                     card = card,
                     verdict = verdictOf(
                         card = card,
-                        text = text,
+                        text = studied,
                         known = known,
                         asked = asked,
                         most = CardsPrompt.MAX_CARDS * parts.size

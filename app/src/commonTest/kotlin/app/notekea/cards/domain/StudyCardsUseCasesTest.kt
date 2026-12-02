@@ -140,6 +140,46 @@ class StudyCardsUseCasesTest {
         )
     }
 
+    // The developer's review of 2026-12-02: a task and a row of a log are not studied, whatever the model makes.
+    @Test
+    fun `a task and a dated row are not given to the model, and a card that quotes one is not kept`() =
+        runTest {
+            val flight = "Book the flight to Lima for 480 euros"
+
+            store.texts[note] = "# Peru\n\nThe capital of Peru is Lima, on the coast.\n" +
+                "- [x] $flight\n- 2026-11-02 — paid the hostel in Cusco, 90 euros"
+
+            engine.reply = {
+                cardsOf(
+                    card(question = "Capital of Peru?", answer = "Lima", sentence = CAPITAL),
+                    card(
+                        question = "The flight to Peru costs?",
+                        answer = "480 euros",
+                        sentence = flight
+                    )
+                )
+            }
+
+            engine.scoreOf = { _, _ -> 2f }
+
+            val judged = MakeCardsUseCase(
+                llmEngine = engine,
+                reader = GhostCardsReader(),
+                noteContentStore = store,
+                noteSections = NoteSections(outlineFinder = OutlineFinder())
+            ).judged(vaultPath = VAULT, note = note)
+
+            assertEquals(
+                expected = listOf(CardVerdict.KEPT, CardVerdict.UNQUOTED),
+                actual = (judged as Outcome.Success).value.map { it.verdict }
+            )
+
+            assertEquals(
+                expected = "Note \"Capitals\":\n# Peru\n\nThe capital of Peru is Lima, on the coast.",
+                actual = engine.generated.single().last().text
+            )
+        }
+
     @Test
     fun `cards none of which the note backs are a problem, not a card`() = runTest {
         store.texts[note] = "# Peru\n\nThe capital of Peru is Lima, on the coast."
