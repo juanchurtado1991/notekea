@@ -102,7 +102,11 @@ new.
     every `holds` written in a recorded page, the vault or the task.
   - Measured like the pool: ten unsealed exams picked by a seed, all forty, or the ten sealed once at the end.
 - **Targets** (the developer, 2026-11-30), the chat's: E2B 65 %, E4B 80 %, 12B 90 %, on the sealed exams, for the
-  web's share of tasks passed and for the reliability report, of the chat and of the web alike.
+  web's share of tasks passed and for the reliability report, of the chat and of the web alike. The study cards
+  have the same targets (the developer, 2026-12-01): the share of cards that pass the developer's three rules (the
+  question names its subject, it is worth remembering for long, it has one answer, the sentence's whole), each model
+  making its own cards and the 12B judging them, the judge first measured against the developer's reviews
+  (`resources/cards`).
 
 ## Rules for every later change to the loop
 
