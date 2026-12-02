@@ -6,6 +6,6 @@
 - I write in Canadian English and use Canadian spelling.
 - I ski most winter weekends and I am renovating my condo, unit 1507.
 
-## Sites
+## Sources
 - Trusted: wikipedia.org, canada.ca, gov.bc.ca, vancouver.ca, cpacanada.ca, avalanche.ca
 - Not trusted: fidelity.ca, ratehub.ca, worldpopulationreview.com

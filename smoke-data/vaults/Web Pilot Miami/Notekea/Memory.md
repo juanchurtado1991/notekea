@@ -6,6 +6,6 @@
 - I write in English and Spanish, mixed. Answer in the language I ask in.
 - I like laptops, flight-sim PCs and following politics.
 
-## Sites
+## Sources
 - Trusted: wikipedia.org, sportys.com, aircraftspruce.com, nvidia.com, uefa.com, espn.com, apnews.com, nfl.com
 - Not trusted: wccftech.com, foxnews.com, foxsports.com

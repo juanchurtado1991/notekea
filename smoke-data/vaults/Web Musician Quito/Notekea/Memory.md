@@ -6,6 +6,6 @@
 - Escribo en español; los precios en dólares (USD).
 - Me gusta el pasillo, el sanjuanito y el rock.
 
-## Sites
+## Sources
 - Trusted: wikipedia.org, importmusic.ec, cervantesmusicstore.com
 - Not trusted: ecured.cu, tabsfaciles.example

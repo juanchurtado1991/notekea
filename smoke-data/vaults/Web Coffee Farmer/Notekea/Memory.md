@@ -6,6 +6,6 @@
 - Escribo en español de Colombia y quiero los precios en pesos colombianos.
 - Soy socio de una cooperativa cafetera del Huila.
 
-## Sites
+## Sources
 - Trusted: wikipedia.org, cenicafe.org, federaciondecafeteros.org, minagricultura.gov.co
 - Not trusted: ecured.cu

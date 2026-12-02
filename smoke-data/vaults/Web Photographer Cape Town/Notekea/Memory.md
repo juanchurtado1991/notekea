@@ -6,6 +6,6 @@
 - I shoot Canon mirrorless and write in South African English.
 - Prices in rand (R), please.
 
-## Sites
+## Sources
 - Trusted: wikipedia.org, tablemountain.net, capepoint.co.za, ormsdirect.co.za, outdoorphoto.co.za, cameraland.co.za, nhm.ac.uk
 - Not trusted: worldatlas.com, traveltoeat.com, museumofwander.com

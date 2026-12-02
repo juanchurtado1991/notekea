@@ -6,6 +6,6 @@
 - Escribo en español dominicano.
 - Estudio una maestría en Química Analítica por las noches.
 
-## Sites
+## Sources
 - Trusted: nist.gov, openai.com, uefa.com, who.int, usp.org
 - Not trusted: chemicalbook.com, techcrunch.com, skysports.com

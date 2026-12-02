@@ -6,6 +6,6 @@
 - I write in English and think in euros now.
 - My granddaughter Emily lives in Bristol; my brother Colin is moving house soon.
 
-## Sites
+## Sources
 - Trusted: wikipedia.org, metrolisboa.pt, carris.pt, timeout.com
 - Not trusted: megapass.com, lisbontourism.org, thebettervacation.com
