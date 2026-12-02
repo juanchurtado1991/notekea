@@ -49,6 +49,7 @@ class RewriteCardUseCase(
             }
             .firstOrNull {
                 checks.isFigured(card = it) &&
+                    checks.isSourced(card = it) &&
                     checks.isLimited(card = it) &&
                     checks.isBacked(card = it)
             }

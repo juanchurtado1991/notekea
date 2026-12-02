@@ -8,8 +8,17 @@ enum class CardVerdict {
     /** The note already has it as a card. */
     KNOWN,
 
+    /** The model says it is not worth knowing for long: a record of a day gone by, a figure that changes. */
+    FLEETING,
+
     /** Its sentence is not the note's: too short, or not in the note as written. */
     UNQUOTED,
+
+    /** Its question does not write its subject: "What is the rent?" of the flat at Toledo 14. */
+    UNNAMED,
+
+    /** Its answer writes a word neither its sentence nor its subject holds: "paved" of "Cherry Creek path". */
+    UNSOURCED,
 
     /** Its answer writes a figure its sentence does not hold: "610 USD" from a sentence that writes 320. */
     UNFIGURED,
