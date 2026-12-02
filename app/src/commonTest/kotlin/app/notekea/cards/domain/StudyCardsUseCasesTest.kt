@@ -83,39 +83,34 @@ class StudyCardsUseCasesTest {
     }
 
     @Test
-    fun `only cards whose sentence is in the note and backs them are kept, and none twice`() =
-        runTest {
-            store.texts[note] = "# Peru\n\nThe capital of Peru is Lima, on the coast.\n\n#flashcards\nOld question::old"
+    fun `only cards of a line of the note that backs them are kept, and none twice`() = runTest {
+        store.texts[note] = PERU
 
-            engine.reply = {
-                cardsOf(
-                    card(question = "Capital of Peru?", answer = "Lima", sentence = CAPITAL),
-                    card(question = "capital of peru?", answer = "Lima", sentence = CAPITAL),
-                    card(
-                        question = "Its river?",
-                        answer = "Rímac",
-                        sentence = "Lima lies on the river Rímac"
-                    ),
-                    card(question = "Old question", answer = "old", sentence = CAPITAL)
-                )
-            }
-
-            engine.scoreOf = { query, _ ->
-                if ("Lima" in query) 2f else -8f
-            }
-
-            val made = MakeCardsUseCase(
-                llmEngine = engine,
-                reader = GhostCardsReader(),
-                noteContentStore = store,
-                noteSections = NoteSections(outlineFinder = OutlineFinder())
-            )(vaultPath = VAULT, note = note)
-
-            assertEquals(
-                expected = listOf("Capital of Peru?"),
-                actual = (made as Outcome.Success).value.map { it.question }
+        engine.reply = {
+            cardsOf(
+                card(question = "Capital of Peru?", answer = "Lima"),
+                card(question = "capital of peru?", answer = "Lima"),
+                card(question = "Its river?", answer = "Rímac", line = 7),
+                card(question = "Old question", answer = "old")
             )
         }
+
+        engine.scoreOf = { query, _ ->
+            if ("Lima" in query) 2f else -8f
+        }
+
+        val made = MakeCardsUseCase(
+            llmEngine = engine,
+            reader = GhostCardsReader(),
+            noteContentStore = store,
+            noteSections = NoteSections(outlineFinder = OutlineFinder())
+        )(vaultPath = VAULT, note = note)
+
+        assertEquals(
+            expected = listOf("Capital of Peru?"),
+            actual = (made as Outcome.Success).value.map { it.question }
+        )
+    }
 
     // The developer's review of 2026-12-01: "How many nights at the B&B?" could not say which trip, the note's
     // folder alone told it.
@@ -140,50 +135,96 @@ class StudyCardsUseCasesTest {
         )
     }
 
-    // The developer's review of 2026-12-02: a task and a row of a log are not studied, whatever the model makes.
+    // The developer's review of 2026-12-02: a task and a row of a log are not studied; and the model points at a
+    // line by its number, where the small models copied its sentence wrong.
     @Test
-    fun `a task and a dated row are not given to the model, and a card that quotes one is not kept`() =
-        runTest {
-            val flight = "Book the flight to Lima for 480 euros"
+    fun `the model is given the note's lines numbered, tasks and dated rows left out`() = runTest {
+        store.texts[note] =
+            "# Peru\n\nThe capital of Peru is Lima, on the coast.\n- [x] Book the flight to Lima for 480 euros\n" +
+            "- 2026-11-02 — paid the hostel in Cusco, 90 euros\n- The hostel in Cusco costs 90 euros a night."
 
-            store.texts[note] = "# Peru\n\nThe capital of Peru is Lima, on the coast.\n" +
-                "- [x] $flight\n- 2026-11-02 — paid the hostel in Cusco, 90 euros"
-
-            engine.reply = {
-                cardsOf(
-                    card(question = "Capital of Peru?", answer = "Lima", sentence = CAPITAL),
-                    card(
-                        question = "The flight to Peru costs?",
-                        answer = "480 euros",
-                        sentence = flight
-                    )
-                )
-            }
-
-            engine.scoreOf = { _, _ -> 2f }
-
-            val judged = MakeCardsUseCase(
-                llmEngine = engine,
-                reader = GhostCardsReader(),
-                noteContentStore = store,
-                noteSections = NoteSections(outlineFinder = OutlineFinder())
-            ).judged(vaultPath = VAULT, note = note)
-
-            assertEquals(
-                expected = listOf(CardVerdict.KEPT, CardVerdict.UNQUOTED),
-                actual = (judged as Outcome.Success).value.map { it.verdict }
-            )
-
-            assertEquals(
-                expected = "Note \"Capitals\":\n# Peru\n\nThe capital of Peru is Lima, on the coast.",
-                actual = engine.generated.single().last().text
+        engine.reply = {
+            cardsOf(
+                card(question = "Capital of Peru?", answer = "Lima"),
+                card(question = "The flight to Peru costs?", answer = "480 euros", line = 3)
             )
         }
+
+        engine.scoreOf = { _, _ -> 2f }
+
+        val judged = MakeCardsUseCase(
+            llmEngine = engine,
+            reader = GhostCardsReader(),
+            noteContentStore = store,
+            noteSections = NoteSections(outlineFinder = OutlineFinder())
+        ).judged(vaultPath = VAULT, note = note)
+
+        assertEquals(
+            expected = listOf(CardVerdict.KEPT, CardVerdict.UNPLACED),
+            actual = (judged as Outcome.Success).value.map { it.verdict }
+        )
+
+        assertEquals(
+            expected = "Note \"Capitals\":\n# Peru\n\n[1] The capital of Peru is Lima, on the coast.\n" +
+                "[2] - The hostel in Cusco costs 90 euros a night.",
+            actual = engine.generated.single().last().text
+        )
+    }
+
+    // The developer's choice of 2026-12-02: the code says which note a card is of, the model need not.
+    @Test
+    fun `a question that does not write its note's title gets its name before it`() = runTest {
+        val flat = RelativePath(value = "Pisos/Delicias 40.md")
+        store.texts[flat] = "Inicio del contrato: 01/11/2022.\nBarrio: Arganzuela, cerca del río."
+
+        engine.reply = {
+            cardsOf(
+                card(
+                    question = "¿Cuándo empezó el contrato?",
+                    answer = "01/11/2022",
+                    subject = "Delicias 40"
+                ),
+                card(
+                    question = "¿En qué barrio está Delicias 40?",
+                    answer = "Arganzuela",
+                    line = 2,
+                    subject = "Delicias 40"
+                )
+            )
+        }
+
+        engine.scoreOf = { _, _ -> 2f }
+
+        val made = MakeCardsUseCase(
+            llmEngine = engine,
+            reader = GhostCardsReader(),
+            noteContentStore = store,
+            noteSections = NoteSections(outlineFinder = OutlineFinder())
+        )(vaultPath = VAULT, note = flat)
+
+        assertEquals(
+            expected = listOf(
+                ProposedCard(
+                    question = "Pisos/Delicias 40: ¿Cuándo empezó el contrato?",
+                    answer = "01/11/2022",
+                    sentence = "Inicio del contrato: 01/11/2022.",
+                    subject = "Delicias 40"
+                ),
+                ProposedCard(
+                    question = "¿En qué barrio está Delicias 40?",
+                    answer = "Arganzuela",
+                    sentence = "Barrio: Arganzuela, cerca del río.",
+                    subject = "Delicias 40"
+                )
+            ),
+            actual = (made as Outcome.Success).value
+        )
+    }
 
     @Test
     fun `cards none of which the note backs are a problem, not a card`() = runTest {
         store.texts[note] = "# Peru\n\nThe capital of Peru is Lima, on the coast."
-        engine.reply = { "{\"cards\":[{\"question\":\"Its river?\",\"answer\":\"Rímac\",\"sentence\":\"Rímac\"}]}" }
+        engine.reply = { cardsOf(card(question = "Its river?", answer = "Rímac", line = 4)) }
 
         val made = MakeCardsUseCase(
             llmEngine = engine,
@@ -200,49 +241,21 @@ class StudyCardsUseCasesTest {
 
     @Test
     fun `each card proposed is told by the first check it fails`() = runTest {
-        store.texts[note] = "# Peru\n\nThe capital of Peru is Lima, on the coast.\n\n#flashcards\nOld question::old"
+        store.texts[note] = PERU
 
         engine.reply = {
             cardsOf(
-                card(question = "Capital of Peru?", answer = "Lima", sentence = CAPITAL),
-                card(question = "", answer = "Lima", sentence = CAPITAL),
-                card(
-                    question = "Is Lima the capital?",
-                    answer = "Is Lima the capital?",
-                    sentence = CAPITAL
-                ),
-                card(question = "Old question", answer = "old", sentence = CAPITAL),
-                card(
-                    question = "Peru's capital now?",
-                    answer = "Lima",
-                    sentence = CAPITAL,
-                    lasting = "no"
-                ),
-                card(
-                    question = "Its river?",
-                    answer = "Rímac",
-                    sentence = "Lima lies on the river Rímac"
-                ),
-                card(question = "Its capital city?", answer = "Lima", sentence = CAPITAL),
-                card(
-                    question = "Lima's ocean?",
-                    answer = "Pacific",
-                    sentence = COAST,
-                    subject = "Lima"
-                ),
-                card(
-                    question = "Lima's people?",
-                    answer = "10",
-                    sentence = CAPITAL,
-                    subject = "Lima"
-                ),
-                card(
-                    question = "Where is Lima?",
-                    answer = "on the coast",
-                    sentence = COAST,
-                    subject = "Lima"
-                ),
-                card(question = "capital of peru?", answer = "Lima", sentence = CAPITAL)
+                card(question = "Capital of Peru?", answer = "Lima"),
+                card(question = "", answer = "Lima"),
+                card(question = "Is Lima the capital?", answer = "Is Lima the capital?"),
+                card(question = "Old question", answer = "old"),
+                card(question = "Peru's capital now?", answer = "Lima", lasting = "no"),
+                card(question = "Its river?", answer = "Rímac", line = 9),
+                card(question = "Its capital city?", answer = "Lima"),
+                card(question = "Lima's ocean?", answer = "Pacific", subject = "Lima"),
+                card(question = "Lima's people?", answer = "10", subject = "Lima"),
+                card(question = "Where is Lima?", answer = "on the coast", subject = "Lima"),
+                card(question = "capital of peru?", answer = "Lima")
             )
         }
 
@@ -265,7 +278,7 @@ class StudyCardsUseCasesTest {
                 CardVerdict.ECHO,
                 CardVerdict.KNOWN,
                 CardVerdict.FLEETING,
-                CardVerdict.UNQUOTED,
+                CardVerdict.UNPLACED,
                 CardVerdict.UNNAMED,
                 CardVerdict.UNSOURCED,
                 CardVerdict.UNFIGURED,
@@ -280,18 +293,19 @@ class StudyCardsUseCasesTest {
     private fun cardsOf(vararg cards: String): String =
         "{\"language\":\"English\",\"cards\":[${cards.joinToString(separator = ",")}]}"
 
-    // One card as the model writes it, about Peru and worth knowing unless told.
+    // One card as the model writes it: of the note's first line, about Peru and worth knowing unless told.
     private fun card(
         question: String,
         answer: String,
-        sentence: String,
+        line: Int = 1,
         subject: String = "Peru",
         lasting: String = "yes"
-    ): String = "{\"question\":\"$question\",\"answer\":\"$answer\",\"sentence\":\"$sentence\"," +
-        "\"subject\":\"$subject\",\"lasting\":\"$lasting\"}"
+    ): String = "{\"line\":$line,\"subject\":\"$subject\",\"lasting\":\"$lasting\"," +
+        "\"question\":\"$question\",\"answer\":\"$answer\"}"
 
     private companion object {
-        const val CAPITAL = "The capital of Peru is Lima"
-        const val COAST = "Lima, on the coast"
+        // A note of one line a card can come from, with a card it already has.
+        const val PERU =
+            "# Peru\n\nThe capital of Peru is Lima, on the coast.\n\n#flashcards\nOld question::old"
     }
 }

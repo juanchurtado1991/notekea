@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 
 /**
  * The developer's reviews of 2026-12-01 and 2026-12-02: of eighty cards, the fourteen made from a task or from a row
- * that starts with a date were all not worth studying.
+ * that starts with a date were all not worth studying. And the model points at a line where it copied a sentence.
  */
 class StudiedTextTest {
     @Test
@@ -15,14 +15,14 @@ class StudiedTextTest {
                 "> - [ ] Llamar a Paula\n\nDirectora de grupo: Paula Sandoval."
 
         assertEquals(
-            expected = "# Colegio\n\n\nDirectora de grupo: Paula Sandoval.",
-            actual = StudiedText.of(text = text)
+            expected = "# Colegio\n\n\n[1] Directora de grupo: Paula Sandoval.",
+            actual = StudiedText.of(text = text).text
         )
     }
 
     @Test
     fun `a line that starts with a date is left out, whatever marks it`() {
-        val table = "| Date | What | Cost |\n|---|---|---|"
+        val table = "| Date | What |\n|---|---|"
 
         val rows = listOf(
             "- 2026-11-01 — hielo y naranjas: \$370",
@@ -35,21 +35,45 @@ class StudiedTextTest {
 
         assertEquals(
             expected = table,
-            actual = StudiedText.of(
-                text = (listOf(table) + rows).joinToString(separator = "\n")
-            )
+            actual = StudiedText
+                .of(text = (listOf(table) + rows).joinToString(separator = "\n"))
+                .text
         )
     }
 
     @Test
-    fun `a date further in a line, a year and a count stay`() {
+    fun `each line a card can come from has its number, a heading and a line too short have none`() {
         val text =
-            "Inicio: 15/09/2025 · Fin: 14/09/2030\n| Samuel | 2016-06-21 |\n- 2026 was the first season\n" +
-                "- 12/20 students passed\n- A list item"
+            "## Contrato\nInicio: 15/09/2025 · Fin: 14/09/2030\n| Samuel | 2016-06-21 |\n- Lima\n" +
+                "- 2026 was the first season\n> 12/20 students passed"
 
         assertEquals(
-            expected = text,
-            actual = StudiedText.of(text = text)
+            expected = "## Contrato\n[1] Inicio: 15/09/2025 · Fin: 14/09/2030\n[2] | Samuel | 2016-06-21 |\n" +
+                "- Lima\n[3] - 2026 was the first season\n[4] > 12/20 students passed",
+            actual = StudiedText.of(text = text).text
+        )
+    }
+
+    @Test
+    fun `a card's sentence is its line without its mark, and of a paragraph the sentence its answer is from`() {
+        val studied = StudiedText.of(
+            text = "- Renta: 870 € al mes\n| Samuel | 2016-06-21 |\n" +
+                "It is built from ten years of reporting. The proposal went to three publishers in May."
+        )
+
+        assertEquals(
+            expected = listOf(
+                "Renta: 870 € al mes",
+                "Samuel | 2016-06-21",
+                "The proposal went to three publishers in May.",
+                null
+            ),
+            actual = listOf(
+                studied.sentenceOf(number = 1, answer = "870 €"),
+                studied.sentenceOf(number = 2, answer = "2016-06-21"),
+                studied.sentenceOf(number = 3, answer = "three publishers"),
+                studied.sentenceOf(number = 4, answer = "three publishers")
+            )
         )
     }
 }
