@@ -62,47 +62,34 @@ class CardsJudgeChatModelTest {
         llama.close()
     }
 
-    // The developer's review of 40 cards (2026-11-27): the judge's names_subject must agree with it before the judge
-    // measures the cards.
+    // The developer's reviews of 40 cards each (`resources/cards`): the judge's word on every rule a review judged
+    // against the developer's, before the judge measures the cards.
     @Test
-    fun `the judge's subject rule is measured against the developer's review`() = runBlocking {
+    fun `the judge's rules are measured against the developer's reviews`() = runBlocking {
         assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
 
-        val reviewed = File("src/jvmTest/resources/cards/review-2026-11-27.tsv")
-            .readLines()
-            .drop(n = 1)
-            .map { it.split('\t') }
+        val reviews = File(REVIEWS)
+            .listFiles()
+            .orEmpty()
+            .filter { it.name.startsWith(prefix = "review-") }
+            .sortedBy { it.name }
 
-        val rows = reviewed.map { (number, question, answer, sentence, names) ->
-            val card = MadeCard(
-                vault = "",
-                note = "",
-                sentence = sentence,
-                question = question,
-                answer = answer
-            )
-
-            val failed = judge.failedOf(card = card).orEmpty()
-            val judgedNames = if ("names_subject" in failed) "no" else "yes"
-            val mark = if (judgedNames == names) "agrees" else "DISAGREES"
-
-            "$number. $mark: developer $names, judge $judgedNames, fails ${failed.ifEmpty { listOf("none") }}: $question"
-        }
-
-        val agreed = rows.count {
-            "agrees" in it
-        }
+        val report = "# The judge's rules against the developer's reviews\n" +
+            reviews.map { comparedOf(review = it) }.joinToString(separator = "")
 
         File("build/reports/cards-review-${size.id}.md").run {
             parentFile.mkdirs()
-
-            writeText(
-                text = "# The judge's subject rule against the review\n\n$agreed of ${rows.size} agree\n\n" +
-                    rows.joinToString(separator = "\n")
-            )
+            writeText(text = report)
         }
 
-        println("cards review: $agreed of ${rows.size} agree")
+        println(
+            report
+                .lines()
+                .filter {
+                    " agree" in it
+                }
+                .joinToString(separator = "\n")
+        )
     }
 
     @Test
@@ -259,6 +246,69 @@ class CardsJudgeChatModelTest {
         )
     }
 
+    // One review judged: for each rule it holds, how many cards the judge agrees on, then every card it does not.
+    private suspend fun comparedOf(review: File): String {
+        val lines = review.readLines()
+        val header = lines.first().split('\t')
+
+        val rules = header.filter {
+            it in CardsJudge.RULES_JUDGED
+        }
+
+        val rows = lines.drop(n = 1).map { header.zip(other = it.split('\t')).toMap() }
+
+        val judged = coroutineScope {
+            rows
+                .map { row ->
+                    async {
+                        slots.withPermit { judge.failedOf(card = cardOf(row = row)).orEmpty() }
+                    }
+                }
+                .awaitAll()
+        }
+
+        // Each card's word on every rule, as a review writes it: yes when the judge passes the card on it.
+        val words = judged.map { failed ->
+            rules.associateWith { rule ->
+                if (rule in failed) "no" else "yes"
+            }
+        }
+
+        return buildString {
+            appendLine()
+            appendLine("## ${review.name}")
+            appendLine()
+
+            rules.forEach { rule ->
+                val agreed = rows.indices.count { index ->
+                    rows[index][rule] == words[index][rule]
+                }
+
+                appendLine("- $rule: $agreed of ${rows.size} agree")
+            }
+
+            appendLine()
+
+            rows.forEachIndexed { index, row ->
+                val missed = rules.filter { rule ->
+                    row[rule] != words[index][rule]
+                }
+
+                missed.forEach {
+                    appendLine("- ${row["number"]}. $it, developer ${row[it]}: ${row["question"]}")
+                }
+            }
+        }
+    }
+
+    private fun cardOf(row: Map<String, String>): MadeCard = MadeCard(
+        vault = "",
+        note = "",
+        sentence = row["sentence"].orEmpty(),
+        question = row["question"].orEmpty(),
+        answer = row["answer"].orEmpty()
+    )
+
     private fun percent(part: Int, whole: Int): Int = if (whole == 0) 0 else part * PERCENT / whole
 
     private companion object {
@@ -266,5 +316,6 @@ class CardsJudgeChatModelTest {
         const val BATCH = 25
         const val SAMPLE = 40
         const val PERCENT = 100
+        const val REVIEWS = "src/jvmTest/resources/cards"
     }
 }

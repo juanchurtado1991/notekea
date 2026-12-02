@@ -47,7 +47,7 @@ esac
 case $what in
   frame) filter="app.notekea.chat.eval.FrameEvalChatModelTest"; extra=(); files="frame-*-$size.md" ;;
   cards) filter="app.notekea.cards.eval.CardsEvalChatModelTest"; extra=(); files="cards-*-$size.*" ;;
-  judge) filter="app.notekea.cards.eval.CardsJudgeChatModelTest"; extra=("-PcardsJudged=${NOTEKEA_CARDS:?NOTEKEA_CARDS=<a cards run .tsv>}"); files="cards-judge-* cards-sample-* cards-key-*" ;;
+  judge) filter="app.notekea.cards.eval.CardsJudgeChatModelTest"; extra=("-PcardsJudged=${NOTEKEA_CARDS:?NOTEKEA_CARDS=<a cards run .tsv>}"); files="cards-judge-* cards-sample-* cards-key-* cards-review-*" ;;
   tuned) filter="$tests.the one loop is measured*"; extra=(); files="loop-*-$size.md" ;;
   dev) filter="$tests.blind exams*"; extra=(); files="blind-*-$size.md" ;;
   pool) filter="$tests.blind pool*"; extra=(-PchatPool=sample "-PchatPoolSeed=$seed"); files="pool-*-$size.md" ;;
