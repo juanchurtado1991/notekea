@@ -271,9 +271,10 @@ class WebChecksTest {
 
         val steps = run(task = "make detailed notes of $PAGE")
 
-        // The clip then reads the page, which this test's fetcher has not: only the moves made are asked for.
+        // The loop reads the page first, as no page was read; the clip then reads it too, which this test's fetcher
+        // has not: only the moves made are asked for.
         assertEquals(
-            expected = listOf("clip"),
+            expected = listOf("fetch", "clip"),
             actual = steps.filterIsInstance<AgentStep.Moving>().map { it.move }
         )
     }
@@ -333,17 +334,38 @@ class WebChecksTest {
     }
 
     @Test
-    fun `an answer that never read the page the request writes is held back until the page is read`() =
+    fun `an answer that never read the page the request writes has it read first, by the loop`() =
         runTest {
             script(
                 first = """{"tool":"answer","text":"HTTP is a protocol."}""",
-                told = "none of these pages was read",
-                then = """{"tool":"fetch","url":"$PAGE"}"""
+                told = "is fetched above",
+                then = """{"tool":"answer","text":"HTTP is a client-server protocol."}"""
             )
 
             engine.replyAfter(seen = "client-server")
 
             val steps = run(task = "summarize $PAGE")
+
+            assertEquals(
+                expected = listOf(true, listOf(PAGE)),
+                actual = listOf(steps.last() is AgentStep.Finished, fetched)
+            )
+        }
+
+    // The E2B's web exams of 2026-12-02: its notes of research were written from the search's lines, no page read
+    // (28 of its failed tasks). Told to read the page, it wrote again; the loop reads it.
+    @Test
+    fun `a note written with no page read has the first page it may read fetched first, by the loop`() =
+        runTest {
+            script(
+                first = """{"tool":"write_note","title":"HTTP","notes":"","text":"What HTTP is."}""",
+                told = "is fetched above",
+                then = """{"tool":"answer","text":"HTTP is a client-server protocol."}"""
+            )
+
+            engine.replyAfter(seen = "client-server")
+
+            val steps = run(task = "research HTTP and tell me what it is\n\n$PAGE")
 
             assertEquals(
                 expected = listOf(true, listOf(PAGE)),

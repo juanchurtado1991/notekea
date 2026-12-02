@@ -160,11 +160,11 @@ internal object WebChecks {
     }
 
     private fun pagesUnread(state: TurnState): String? {
-        val pages = (WebAsked.pagesOf(task = state.task) + state.turn.web.readable).distinct()
+        val pages = UnreadPage.pagesOf(state = state)
         if (pages.isEmpty()) return null
 
-        val isRead = state.made.any { it.startsWith(prefix = "${FetchTool.NAME}:") }
-        if (isRead || isClipped(state = state)) return null
+        val isRead = UnreadPage.isRead(state = state) || isClipped(state = state)
+        if (isRead) return null
 
         val held =
             "(Not done: none of these pages was read: ${pages.joinToString()}. Read them with ${FetchTool.NAME} " +
@@ -243,7 +243,8 @@ internal object WebChecks {
         return held.takeIf { state.told.add(element = NOT_WRITTEN) }
     }
 
-    private fun isClipped(state: TurnState): Boolean = state.turn.work.changes.any {
+    /** Whether the turn keeps a page whole, clipped into a note: the clip reads it. */
+    fun isClipped(state: TurnState): Boolean = state.turn.work.changes.any {
         it.kind == ActionKind.CLIP_URL
     }
 

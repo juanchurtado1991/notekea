@@ -24,6 +24,7 @@ import app.notekea.chat.domain.loop.steps.OfferedTools
 import app.notekea.chat.domain.loop.steps.OfferedTools.AGAIN
 import app.notekea.chat.domain.loop.steps.StepRecall
 import app.notekea.chat.domain.loop.steps.Toolsets
+import app.notekea.chat.domain.loop.web.UnreadPage
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.UrlsNamed
 import app.notekea.chat.domain.skill.VaultGuide
@@ -283,7 +284,7 @@ class RunTurnUseCase(
     }
 
     // What the model is told instead of its call being made, else null: a conclusion from search results alone has
-    // the note read first, by the loop.
+    // the note read first, by the loop, or the page when the results are the web's.
     private suspend fun FlowCollector<AgentStep>.heldOf(
         number: Int,
         call: ToolCall,
@@ -291,6 +292,7 @@ class RunTurnUseCase(
         tool: ChatTool?
     ): String? {
         val first = UnreadConclusion.readOf(call = call, state = state)
+            ?: UnreadPage.readOf(call = call, state = state)
 
         if (first != null) {
             made(number, first.call, first.tool, state)
