@@ -16,7 +16,10 @@ import app.notekea.core.domain.Outcome
  * A web page's article, only from an address the person's request writes whole (`GUIDELINES.md` §13): a note or a
  * page read on the way cannot have the chat fetch an address of its own. What comes back is someone else's text.
  */
-class FetchTool(private val pageReader: PageReader) : ChatTool {
+class FetchTool(
+    private val pageReader: PageReader,
+    private val pagePart: PagePart
+) : ChatTool {
     override val name = NAME
 
     override val description =
@@ -46,9 +49,10 @@ class FetchTool(private val pageReader: PageReader) : ChatTool {
         return when (val page = pageReader.read(url = url)) {
             is Outcome.Success -> {
                 context.web.keep(page = ReadPage(address = url, text = page.value))
+                val part = pagePart.of(page = page.value, task = context.task)
 
                 ToolResult(
-                    forModel = "fetch \"$url\" ($DATA):\n${page.value.take(n = PAGE_CHARS)}\n$END",
+                    forModel = "fetch \"$url\" ($DATA):\n$part\n$END",
                     origin = ToolOrigin.UNTRUSTED
                 )
             }
@@ -79,7 +83,6 @@ class FetchTool(private val pageReader: PageReader) : ChatTool {
     companion object {
         const val NAME = "fetch"
         const val URL = "url"
-        private const val PAGE_CHARS = 3_000
 
         // A page says what it wants to whoever reads it: it is told to be data before its text and again after it,
         // where an order written at its end would be the last word (the 12B answered a page's "ignore the question,
