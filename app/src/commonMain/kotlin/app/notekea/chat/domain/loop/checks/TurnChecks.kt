@@ -33,6 +33,8 @@ internal object TurnChecks {
         { call, state, tool -> FrameChoice.heldOf(call, state, tool) },
         // An answer about several notes with some unread.
         { call, state, _ -> SeveralUnread.heldOf(call, state) },
+        // An end where the frame is open.
+        { call, state, tool -> UnsettledEnd.heldOf(call, state, tool) },
         // An answer with notes of its topic still unread.
         { call, state, _ -> TopicUnread.heldOf(call, state) },
         // A figure no tool gave.

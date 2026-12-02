@@ -35,8 +35,8 @@ import kotlin.time.Clock
 
 /**
  * Bugs of the loop's code found by the bug hunt of 2026-11-17, each driven through a turn: questions the loop itself
- * asked for held back, a folder the task names ignored, a refused change ending a turn that answered, and a refused
- * call offered again at once.
+ * asked for held back, a folder the task names ignored, an end naming every note a task about one could mean, a
+ * refused change ending a turn that answered, and a refused call offered again at once.
  */
 class BugHuntTurnTest {
     private val engine = FakeLlmEngine()
@@ -163,6 +163,29 @@ class BugHuntTurnTest {
                 expected = true,
                 actual = "The task means Work/Budget 2026: call again with that whole path" in
                     callPrompts()[1]
+            )
+        }
+
+    // L10, the loop's eighth run: "Laura's phone" answered with both Lauras' phones.
+    @Test
+    fun `a task about one note that ends naming every note it could mean is held for the question`() =
+        runTest {
+            val lauras = listOf("People/Laura Castro.md", "People/Laura Méndez.md")
+
+            frames += frameOf(FrameCount.ONE, meant = lauras, shown = lauras)
+
+            val steps = run(
+                task = "what is the phone of Laura?",
+                paths = listOf("People/Laura Castro.md", "People/Laura Méndez.md"),
+                calls = listOf(
+                    """{"tool":"answer","text":"Laura Castro: 8701-9032. Laura Méndez: 8712-6650."}""",
+                    """{"tool":"ask_user","question":"Which Laura?","options":["Laura Castro","Laura Méndez"]}"""
+                )
+            )
+
+            assertEquals(
+                expected = true,
+                actual = steps.last() is AgentStep.Asked
             )
         }
 
