@@ -68,7 +68,7 @@ class TurnRouter(
                 llmEngine = llmEngine,
                 messages = webMessagesOf(task = task),
                 options = GenerationOptions(
-                    maxTokens = WEB_TOKENS,
+                    maxTokens = llmEngine.countTokens(text = WEB_REPLY) + SPARE_TOKENS,
                     temperature = 0f,
                     jsonSchema = WEB_SCHEMA
                 )
@@ -134,7 +134,11 @@ class TurnRouter(
         const val YES = "yes"
         const val NO = "no"
         const val ROUTE_TOKENS = 40
-        const val WEB_TOKENS = 12
+
+        // The web question's reply as the model writes it, a field a line: room for it and a few tokens to spare,
+        // as a reply cut before its "}" is read as no.
+        val WEB_REPLY = "{\n  \"$WEB\": \"$YES\"\n}"
+        const val SPARE_TOKENS = 8
 
         // The works that can use the web: only they are asked whether the request needs it.
         val WEB_WORKS = setOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.WEB)
