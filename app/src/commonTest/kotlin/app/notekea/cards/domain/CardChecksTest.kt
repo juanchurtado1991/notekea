@@ -31,6 +31,19 @@ class CardChecksTest {
         assertFalse(actual = checks.isSourced(card = added))
     }
 
+    // The developer's review of 2026-12-02: an open question of the note was a card, its answer the question again.
+    @Test
+    fun `an answer that says the question again is an echo, whatever its marks`() {
+        val echo = card(
+            question = "Is one bucket enough, or one per card too?",
+            answer = "is one bucket enough or one per card too"
+        )
+
+        val answered = card(question = "Is one bucket enough?", answer = "One per merchant")
+        assertTrue(actual = checks.isEcho(card = echo))
+        assertFalse(actual = checks.isEcho(card = answered))
+    }
+
     // The code review of 2026-12-02: any two words sharing five letters were taken as one.
     @Test
     fun `a word that only starts as the sentence's word is another word`() {

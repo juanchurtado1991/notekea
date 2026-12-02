@@ -130,6 +130,7 @@ class MakeCardsUseCase(
 
         val verdict = when {
             card.question.isBlank() || card.answer.isBlank() -> CardVerdict.BLANK
+            checks.isEcho(card = card) -> CardVerdict.ECHO
             question in known -> CardVerdict.KNOWN
             !card.isLasting -> CardVerdict.FLEETING
             !isQuoted(card = card, text = text) -> CardVerdict.UNQUOTED
