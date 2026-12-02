@@ -57,7 +57,7 @@ expressions: `AmbiguousTask`, `SingularTask`, `ToldApart`, `SharedNames`, `Memor
 
    | Frame | What the loop does |
    |---|---|
-   | Open: one meant, several fit | The loop's prompt gives the frame's options and says to ask; an end that does not ask is no longer held (`UnsettledEnd`'s hold, removed 2026-12-01: it changed no turn of the 12B on seeds 10–14 and held back no call in any web task of the three models) |
+   | Open: one meant, several fit | An end that does not ask is held, and the next call may only ask, with the frame's options (`UnsettledEnd`) |
    | Settled: one meant, one fits | A question is held once (`TurnChecks`). A change to another note it was shown is held once, and so is an answer from another note while the one meant is unread (`FrameChoice`) |
    | Several | An answer with one of them unread is held once (`SeveralUnread`). A shared name is read as each of them (`SharedNames`, `ChangeTool`) |
    | Every | Never asked which |
@@ -92,7 +92,7 @@ These checks are gone, with the tests that described their word lists: `Ambiguou
 
 The checks that are about the loop's own calls, not the task's words, stay: `UnreadChoice` and `SharedNames`'
 message. `SameNoteQuestion` and the one-option question were removed on 2026-12-01: they changed no turn of the 12B
-on seeds 10–14 and held back no call in any web task of the three models.
+on seeds 10–14 nor of the E4B on seed 12, and held back no call in any web task of the three models.
 
 `RouteWords`, which corrected the router's kind of work by words, is gone (the code review of 2026-12-01): the
 router's choice stands, and the router itself says whether a request asks for the web (`TurnRoute.isWeb`).
