@@ -6,6 +6,7 @@ import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionField
+import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.change.ChangeTools
@@ -78,18 +79,23 @@ class PageSourcesTest {
                 openNote = null
             ).toList()
 
-            val written = steps
-                .filterIsInstance<AgentStep.Proposed>()
-                .flatMap { it.steps }
+            val proposed = steps.filterIsInstance<AgentStep.Proposed>().flatMap { it.steps }
+
+            val written = proposed
                 .flatMap { it.content }
                 .map { it.text }
 
             // Written once: the year in the page's address is backed by its citation, not asked to be taken out.
             val writes = engine.generated.count { it.first().text.startsWith(prefix = WRITER) }
 
+            // Once the note is written, the card keeps the page by its address, not its text.
             assertEquals(
-                expected = listOf(listOf("# Dulce de leche\n\n$TEXT [$PAGE]($PAGE)\n"), 1),
-                actual = listOf(written, writes)
+                expected = listOf(
+                    listOf("# Dulce de leche\n\n$TEXT [$PAGE]($PAGE)\n"),
+                    1,
+                    listOf(ReadPage(address = PAGE, text = ""))
+                ),
+                actual = listOf(written, writes, proposed.flatMap { it.pages })
             )
         }
 
@@ -130,6 +136,50 @@ class PageSourcesTest {
                     "the page \"$PAGE\" was not read in this turn: fetch it first" in unread,
                     read.startsWith(prefix = "write_note: added")
                 )
+            )
+        }
+
+    // The code review of 2026-12-02: the address the model wrote had to equal the one read, letter for letter.
+    @Test
+    fun `a page read is the same page written with its letters as codes, a place in it or another case`() =
+        runTest {
+            val read = "https://es.wikipedia.org/wiki/T%C3%BAnel_del_Cristo_Redentor"
+
+            val context = ToolContext(
+                vaultPath = VAULT,
+                notes = emptyList(),
+                task = "lee $read y guárdame una nota con las fuentes",
+                openNote = null
+            )
+
+            fetch.run(
+                call = ToolCall(
+                    name = FetchTool.NAME,
+                    arguments = mapOf(FetchTool.URL to read)
+                ),
+                context = context
+            )
+
+            val written = listOf(
+                "https://es.wikipedia.org/wiki/Túnel_del_Cristo_Redentor",
+                "$read#Historia",
+                "https://ES.wikipedia.org/wiki/T%C3%BAnel_del_Cristo_Redentor/"
+            ).map { address ->
+                val call = ToolCall(
+                    name = ChangeTools.writeNote.name,
+                    arguments = mapOf(
+                        ActionField.TITLE.written to "Túnel",
+                        ActionField.NOTES.written to address,
+                        ActionField.TEXT.written to "Its length."
+                    )
+                )
+
+                ChangeTools.writeNote.run(call = call, context = context).forModel
+            }
+
+            assertEquals(
+                expected = listOf(true, true, true),
+                actual = written.map { it.startsWith(prefix = "write_note: added") }
             )
         }
 

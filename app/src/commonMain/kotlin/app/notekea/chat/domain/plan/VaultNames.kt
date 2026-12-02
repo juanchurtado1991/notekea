@@ -4,6 +4,7 @@ import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.links.percentDecoded
 
 /**
  * The vault's notes and folders by the names a person gives them: a note by its name without `.md` (or its path),
@@ -179,18 +180,21 @@ internal class VaultNames(
 
     private fun keyOf(text: String): String = text.lowercase().filter { it.isLetterOrDigit() }
 
-    // The page read at [address], written whole, as a link or with its last "/" or not; one the turn did not read is
-    // refused, so nothing is written from an address alone.
+    // The page read at [address], written whole or as a link; one the turn did not read is refused, so nothing is
+    // written from an address alone.
     private fun pageAt(address: String): ReadPage {
-        val wanted = UrlsNamed
-            .writtenIn(text = address)
-            .first()
-            .trimEnd('/')
+        val wanted = UrlsNamed.writtenIn(text = address).first()
 
         return pages.firstOrNull {
-            it.address.trimEnd('/') == wanted
+            samePage(address = it.address) == samePage(address = wanted)
         } ?: throw ProblemFound(problem = ActionProblem.PageUnread(url = wanted))
     }
+
+    // An address as it names its page, however it is written: without the place in the page ("#History"), its last
+    // "/", its case, or its letters written as codes ("T%C3%BAnel" is "Túnel").
+    private fun samePage(address: String): String = percentDecoded(
+        target = address.substringBefore(delimiter = '#')
+    ).trimEnd('/').lowercase()
 
     private fun folderOf(name: String): RelativePath {
         val wanted = name.trim().trim('/')
