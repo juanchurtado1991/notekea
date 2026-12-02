@@ -25,6 +25,13 @@ class WriteNoteSourcesTest {
         openNote = null
     )
 
+    private val folders = ToolContext(
+        vaultPath = VAULT,
+        notes = listOf("Projects/Garden plan.md", "Archive/Old plan.md").map { entry(path = it) },
+        task = "create an empty note called Index in Projects and another in Archive",
+        openNote = null
+    )
+
     @Test
     fun `a note written from two notes for the garden is added without asking which one`() =
         runTest {
@@ -70,6 +77,32 @@ class WriteNoteSourcesTest {
         }
 
         assertEquals(expected = listOf("The garden's planned cost, take 2."), actual = texts)
+    }
+
+    // The code review of 2026-12-02: the second note took the first one's place, whatever its folder.
+    @Test
+    fun `new notes of one title in two folders are two notes`() = runTest {
+        listOf("Projects", "Archive").forEach { folder ->
+            ChangeTools.createNote.run(
+                call = ToolCall(
+                    name = ChangeTools.createNote.name,
+                    arguments = mapOf(
+                        "title" to "Index",
+                        "folder" to folder
+                    )
+                ),
+                context = folders
+            )
+        }
+
+        val places = folders.work.changes.map { step ->
+            step[ActionField.FOLDER]
+        }
+
+        assertEquals(
+            expected = listOf("Projects", "Archive"),
+            actual = places
+        )
     }
 
     @Test
