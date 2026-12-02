@@ -44,6 +44,21 @@ class PlanPathsTest {
     )
 
     @Test
+    fun `a note written into a folder is written from the notes it names, none of the folder's`() {
+        val paths = pathsOf(
+            step(
+                ActionKind.WRITE_FROM_NOTES,
+                TITLE to "Lisbon retro",
+                ActionField.TEXT to "the retro's points",
+                ActionField.FOLDER to "Trips",
+                notes = RETRO
+            )
+        )
+
+        assertEquals(expected = listOf(listOf("Retro.md")), actual = paths)
+    }
+
+    @Test
     fun `a later step finds a new note by its file's name, a written note, and a note after its move`() {
         val paths = pathsOf(
             step(ActionKind.CREATE_NOTE, TITLE to "Ideas?"),
