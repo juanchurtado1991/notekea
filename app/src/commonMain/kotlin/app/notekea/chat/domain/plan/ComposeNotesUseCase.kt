@@ -192,7 +192,8 @@ class ComposeNotesUseCase(
         vaultPath: String,
         notes: Collection<NoteEntry>
     ): List<NoteDraft> {
-        val body = notesWriter.bodyOf(
+        // With nothing to write it from, the note is what the person dictated, as they said it.
+        val body = DictatedNote.textOf(step = step, request = request) ?: notesWriter.bodyOf(
             step = step,
             request = request,
             vaultPath = vaultPath,
