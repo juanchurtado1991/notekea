@@ -4,8 +4,8 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * A planned step checked against the vault (3.9): the [notes] it acts on, found by their names (up to 50), the fields
- * as written (a changed line: [line] as the note writes it, [text] as it will be), and [content], the text it will
- * write, prepared before the card so the person confirms what will be written, not a promise of it.
+ * as written (a changed line: [line] as the note writes it, [text] as it will be), the [pages] read that a note is
+ * written from, and [content], the text it will write, prepared before the card so the person confirms it.
  */
 data class ActionStep(
     val kind: ActionKind,
@@ -25,5 +25,6 @@ data class ActionStep(
     val theme: String? = null,
     val request: String? = null,
     val url: String? = null,
+    val pages: List<ReadPage> = emptyList(),
     val content: List<NoteDraft> = emptyList()
 )

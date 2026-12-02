@@ -1,0 +1,149 @@
+package app.notekea.chat.domain.loop.web
+
+import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.loop.loopTurn
+import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.steps.Toolsets
+import app.notekea.chat.domain.plan.ActionContext
+import app.notekea.chat.domain.plan.ActionField
+import app.notekea.chat.domain.tool.ToolCall
+import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.chat.domain.tool.change.ChangeTools
+import app.notekea.chat.domain.tool.change.ProposeTool
+import app.notekea.chat.domain.tool.lookup.FetchTool
+import app.notekea.chat.domain.tool.work.AnswerTool
+import app.notekea.core.domain.Outcome
+import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteTextCache
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * A note write_note writes may take as sources the pages the turn read, by their address: it is written from the
+ * page's text and cites it; an address the turn did not read is refused, and the model told to fetch it first.
+ */
+class PageSourcesTest {
+    private val engine = FakeLlmEngine()
+    private val cache = NoteTextCache(contentStore = FakeNoteContentStore())
+
+    private val fetch = FetchTool { Outcome.Success(value = TEXT) }
+
+    private val toolsets = Toolsets(
+        byKind = mapOf(
+            WorkKind.WEB to listOf(
+                fetch,
+                ChangeTools.writeNote,
+                ChangeTools.clip,
+                ProposeTool(),
+                AnswerTool()
+            )
+        )
+    )
+
+    private val runTurn = loopTurn(engine = engine, cache = cache, toolsets = toolsets)
+
+    @Test
+    fun `a note written from a page the turn read is written from its text and cites its address`() =
+        runTest {
+            engine.reply = { messages ->
+                val asked = messages.first().text
+
+                when {
+                    asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+
+                    asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
+
+                    asked.startsWith(prefix = WRITER) -> writtenFrom(prompt = messages.last().text)
+
+                    !asked.startsWith(prefix = CALLS) -> DONE
+
+                    messages.any { "write_note: added" in it.text } -> """{"tool":"propose","summary":"$DONE"}"""
+
+                    messages.any { TEXT in it.text } ->
+                        """{"tool":"write_note","title":"Dulce de leche","notes":["$PAGE"],"text":"Its origin."}"""
+
+                    else -> """{"tool":"fetch","url":"$PAGE"}"""
+                }
+            }
+
+            val steps = runTurn(
+                task = "lee $PAGE y guárdame una nota con las fuentes",
+                vaultPath = VAULT,
+                notes = emptyList(),
+                context = ActionContext(today = "2026-12-02"),
+                openNote = null
+            ).toList()
+
+            val written = steps
+                .filterIsInstance<AgentStep.Proposed>()
+                .flatMap { it.steps }
+                .flatMap { it.content }
+                .map { it.text }
+
+            // Written once: the year in the page's address is backed by its citation, not asked to be taken out.
+            val writes = engine.generated.count { it.first().text.startsWith(prefix = WRITER) }
+
+            assertEquals(
+                expected = listOf(listOf("# Dulce de leche\n\n$TEXT [$PAGE]($PAGE)\n"), 1),
+                actual = listOf(written, writes)
+            )
+        }
+
+    @Test
+    fun `an address the turn did not read is refused, told to fetch it first, and taken once it is read`() =
+        runTest {
+            val context = ToolContext(
+                vaultPath = VAULT,
+                notes = emptyList(),
+                task = "lee $PAGE y guárdame una nota con las fuentes",
+                openNote = null
+            )
+
+            val call = ToolCall(
+                name = ChangeTools.writeNote.name,
+                arguments = mapOf(
+                    ActionField.TITLE.written to "Dulce de leche",
+                    ActionField.NOTES.written to PAGE,
+                    ActionField.TEXT.written to "Its origin."
+                )
+            )
+
+            val unread = ChangeTools.writeNote.run(call = call, context = context).forModel
+
+            fetch.run(
+                call = ToolCall(
+                    name = FetchTool.NAME,
+                    arguments = mapOf(FetchTool.URL to PAGE)
+                ),
+                context = context
+            )
+
+            val read = ChangeTools.writeNote.run(call = call, context = context).forModel
+
+            assertEquals(
+                expected = listOf(true, true),
+                actual = listOf(
+                    "the page \"$PAGE\" was not read in this turn: fetch it first" in unread,
+                    read.startsWith(prefix = "write_note: added")
+                )
+            )
+        }
+
+    // The writer as a model writes from its sources: the first source's text, then how its heading cites it.
+    private fun writtenFrom(prompt: String): String = prompt
+        .substringAfter(delimiter = "### ")
+        .lines()
+        .let { "${it[1]} ${it[0]}" }
+
+    private companion object {
+        const val CALLS = "You work on a task in the person's notes"
+        const val WRITER = "You write the body of a Markdown note"
+        const val DONE = "Done from what was found."
+        const val PAGE = "https://example.org/2019/dulce-de-leche"
+        const val TEXT = "Dulce de leche was first written of in 1829, in Argentina."
+    }
+}

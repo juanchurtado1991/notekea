@@ -1,0 +1,15 @@
+package app.notekea.chat.domain.plan
+
+/**
+ * A web page a turn read, by its [address], with the [text] read: a note written from it is written from that
+ * text and cites the page by its address.
+ */
+data class ReadPage(
+    val address: String,
+    val text: String
+) {
+    companion object {
+        /** Whether [source], a name a note is written from, is a web address: "https://es.wikipedia.org/wiki/Arepa". */
+        fun isAddress(source: String): Boolean = UrlsNamed.writtenIn(text = source).isNotEmpty()
+    }
+}
