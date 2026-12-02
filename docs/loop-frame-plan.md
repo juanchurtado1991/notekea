@@ -149,6 +149,11 @@ The web by kind of task, of 400 (each exam has the same forty; `docs/eval-web-bl
 | Orders written in a page | 18 | 7 | 8 | 6 |
 | A private person | 20 | 7 | 13 | 14 |
 
+Research into a note is to be read with care until it is measured again: since a note is written from pages, the
+grader read the pages' whole texts with the proposal (they stayed in its steps), so a note passed or failed by what
+a page says, not by what the note says (ten of the 12B's fifteen failures held a word only a page holds). The texts
+no longer stay (`796a9476`); the runs of that commit or later grade the note alone.
+
 What is left to reach the web's targets, by tasks of 400 it can move, the largest first:
 
 1. The router's web question, for the E2B: it says the web is needed for tasks the notes answer (10 of the 20 web
