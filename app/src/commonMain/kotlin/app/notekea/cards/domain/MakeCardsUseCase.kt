@@ -130,7 +130,10 @@ class MakeCardsUseCase(
         val verdict = when {
             card.question.isBlank() || card.answer.isBlank() -> CardVerdict.BLANK
             question in known -> CardVerdict.KNOWN
+            !card.isLasting -> CardVerdict.FLEETING
             !isQuoted(card = card, text = text) -> CardVerdict.UNQUOTED
+            !checks.isNamed(card = card) -> CardVerdict.UNNAMED
+            !checks.isSourced(card = card) -> CardVerdict.UNSOURCED
             !checks.isFigured(card = card) -> CardVerdict.UNFIGURED
             !checks.isLimited(card = card) -> CardVerdict.UNLIMITED
             !checks.isBacked(card = card) -> CardVerdict.UNBACKED
@@ -152,7 +155,7 @@ class MakeCardsUseCase(
         Outcome.Failure(error = problem)
 
     private companion object {
-        // Room for sixteen cards, a sentence, a question and an answer each.
-        const val MAX_TOKENS = 1_800
+        // Room for sixteen cards, a sentence, a subject, a yes or no, a question and an answer each.
+        const val MAX_TOKENS = 2_200
     }
 }

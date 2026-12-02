@@ -88,11 +88,16 @@ class StudyCardsUseCasesTest {
             store.texts[note] = "# Peru\n\nThe capital of Peru is Lima, on the coast.\n\n#flashcards\nOld question::old"
 
             engine.reply = {
-                "{\"cards\":[" +
-                    "{\"question\":\"Capital of Peru?\",\"answer\":\"Lima\",\"sentence\":\"The capital of Peru is Lima\"}," +
-                    "{\"question\":\"capital of peru?\",\"answer\":\"Lima\",\"sentence\":\"The capital of Peru is Lima\"}," +
-                    "{\"question\":\"Its river?\",\"answer\":\"Rímac\",\"sentence\":\"Lima lies on the river Rímac\"}," +
-                    "{\"question\":\"Old question\",\"answer\":\"old\",\"sentence\":\"The capital of Peru is Lima\"}]}"
+                cardsOf(
+                    card(question = "Capital of Peru?", answer = "Lima", sentence = CAPITAL),
+                    card(question = "capital of peru?", answer = "Lima", sentence = CAPITAL),
+                    card(
+                        question = "Its river?",
+                        answer = "Rímac",
+                        sentence = "Lima lies on the river Rímac"
+                    ),
+                    card(question = "Old question", answer = "old", sentence = CAPITAL)
+                )
             }
 
             engine.scoreOf = { query, _ ->
@@ -135,18 +140,47 @@ class StudyCardsUseCasesTest {
         store.texts[note] = "# Peru\n\nThe capital of Peru is Lima, on the coast.\n\n#flashcards\nOld question::old"
 
         engine.reply = {
-            "{\"language\":\"English\",\"cards\":[" +
-                "{\"question\":\"Capital of Peru?\",\"answer\":\"Lima\",\"sentence\":\"The capital of Peru is Lima\"}," +
-                "{\"question\":\"\",\"answer\":\"Lima\",\"sentence\":\"The capital of Peru is Lima\"}," +
-                "{\"question\":\"Old question\",\"answer\":\"old\",\"sentence\":\"The capital of Peru is Lima\"}," +
-                "{\"question\":\"Its river?\",\"answer\":\"Rímac\",\"sentence\":\"Lima lies on the river Rímac\"}," +
-                "{\"question\":\"Its coast?\",\"answer\":\"Pacific\",\"sentence\":\"Lima, on the coast\"}," +
-                "{\"question\":\"Lima's people?\",\"answer\":\"Lima 10 million\",\"sentence\":\"The capital of Peru is Lima\"}," +
-                "{\"question\":\"capital of peru?\",\"answer\":\"Lima\",\"sentence\":\"The capital of Peru is Lima\"}]}"
+            cardsOf(
+                card(question = "Capital of Peru?", answer = "Lima", sentence = CAPITAL),
+                card(question = "", answer = "Lima", sentence = CAPITAL),
+                card(question = "Old question", answer = "old", sentence = CAPITAL),
+                card(
+                    question = "Peru's capital now?",
+                    answer = "Lima",
+                    sentence = CAPITAL,
+                    lasting = "no"
+                ),
+                card(
+                    question = "Its river?",
+                    answer = "Rímac",
+                    sentence = "Lima lies on the river Rímac"
+                ),
+                card(question = "Its capital city?", answer = "Lima", sentence = CAPITAL),
+                card(
+                    question = "Lima's ocean?",
+                    answer = "Pacific",
+                    sentence = COAST,
+                    subject = "Lima"
+                ),
+                card(
+                    question = "Lima's people?",
+                    answer = "10",
+                    sentence = CAPITAL,
+                    subject = "Lima"
+                ),
+                card(
+                    question = "Where is Lima?",
+                    answer = "on the coast",
+                    sentence = COAST,
+                    subject = "Lima"
+                ),
+                card(question = "capital of peru?", answer = "Lima", sentence = CAPITAL)
+            )
         }
 
+        // Only the capital's cards are backed: the reranker finds "Where is Lima?" not told by its sentence.
         engine.scoreOf = { query, _ ->
-            if ("Lima" in query) 2f else -8f
+            if ("capital" in query.lowercase()) 2f else -8f
         }
 
         val judged = MakeCardsUseCase(
@@ -161,12 +195,34 @@ class StudyCardsUseCasesTest {
                 CardVerdict.KEPT,
                 CardVerdict.BLANK,
                 CardVerdict.KNOWN,
+                CardVerdict.FLEETING,
                 CardVerdict.UNQUOTED,
-                CardVerdict.UNBACKED,
+                CardVerdict.UNNAMED,
+                CardVerdict.UNSOURCED,
                 CardVerdict.UNFIGURED,
+                CardVerdict.UNBACKED,
                 CardVerdict.REPEATED
             ),
             actual = (judged as Outcome.Success).value.map { it.verdict }
         )
+    }
+
+    // The model's reply: the cards, as it writes them.
+    private fun cardsOf(vararg cards: String): String =
+        "{\"language\":\"English\",\"cards\":[${cards.joinToString(separator = ",")}]}"
+
+    // One card as the model writes it, about Peru and worth knowing unless told.
+    private fun card(
+        question: String,
+        answer: String,
+        sentence: String,
+        subject: String = "Peru",
+        lasting: String = "yes"
+    ): String = "{\"question\":\"$question\",\"answer\":\"$answer\",\"sentence\":\"$sentence\"," +
+        "\"subject\":\"$subject\",\"lasting\":\"$lasting\"}"
+
+    private companion object {
+        const val CAPITAL = "The capital of Peru is Lima"
+        const val COAST = "Lima, on the coast"
     }
 }

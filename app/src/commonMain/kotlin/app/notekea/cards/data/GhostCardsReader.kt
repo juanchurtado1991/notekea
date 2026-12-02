@@ -15,7 +15,9 @@ class GhostCardsReader : CardsReader {
                 ProposedCard(
                     question = it.question.trim(),
                     answer = it.answer.trim(),
-                    sentence = it.sentence.trim()
+                    sentence = it.sentence.trim(),
+                    subject = it.subject.trim(),
+                    isLasting = it.lasting.trim().lowercase() != "no"
                 )
             }
     } catch (_: GhostJsonException) {
