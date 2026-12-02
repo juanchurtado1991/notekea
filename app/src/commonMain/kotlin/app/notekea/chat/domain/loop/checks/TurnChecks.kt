@@ -19,8 +19,6 @@ internal object TurnChecks {
 
     // In order: a check is made only when those before it let the call through, as some count what they told.
     private val ORDER: List<(ToolCall, TurnState, ChatTool?) -> String?> = listOf(
-        // A question with one note as its only answer.
-        { call, state, _ -> oneOptionOf(call, state) },
         // A question whose answers are notes the turn has not read.
         { call, state, _ -> UnreadChoice.of(call, state) },
         // A tool the turn was not given.
@@ -31,14 +29,10 @@ internal object TurnChecks {
         { call, state, _ -> needlessQuestionOf(call, state) },
         // The web's own: details of a person, the person's note searched, no country, pages unread.
         { call, state, tool -> WebChecks.heldOf(call, state, tool) },
-        // A question whose answers all name one note.
-        { call, state, _ -> SameNoteQuestion.heldOf(call, state) },
         // A turn against the one note its frame says the task means.
         { call, state, tool -> FrameChoice.heldOf(call, state, tool) },
         // An answer about several notes with some unread.
         { call, state, _ -> SeveralUnread.heldOf(call, state) },
-        // An end where the frame is open.
-        { call, state, tool -> UnsettledEnd.heldOf(call, state, tool) },
         // An answer with notes of its topic still unread.
         { call, state, _ -> TopicUnread.heldOf(call, state) },
         // A figure no tool gave.
@@ -82,24 +76,6 @@ internal object TurnChecks {
         return if (isHeld) NOT_ASKED else null
     }
 
-    // A question with one note as its only answer: "which recipe? Options: Pancakes". Held back twice, as it asks
-    // again right away.
-    private fun oneOptionOf(call: ToolCall, state: TurnState): String? {
-        val isAsking = call.name == AskUserTool.NAME && !isAskedFor(state = state)
-        if (!isAsking) return null
-
-        val only = AskUserTool
-            .optionsOf(call = call)
-            .singleOrNull()
-            ?.let { state.turn.pathOf(name = it) } ?: return null
-
-        val isHeld = state.told.add(ONE_OPTION) || state.told.add(ONE_OPTION_AGAIN)
-
-        val held = "(Not asked: one note is nothing to choose between. Do the task with $only now.)"
-
-        return held.takeIf { isHeld }
-    }
-
     // A question the loop itself told the model to ask: where the person lives, which of the notes the task left
     // open, or a change tool's "ask_user when the task does not say". Holding it back leaves the model nothing to
     // do.
@@ -114,9 +90,6 @@ internal object TurnChecks {
     }
 
     private val ASKED_FOR = setOf(WebChecks.COUNTRY_UNKNOWN, UnsettledEnd.MUST_ASK)
-
-    private const val ONE_OPTION = "one option"
-    private const val ONE_OPTION_AGAIN = "one option again"
 
     private const val NOT_ASKED =
         "(Not asked: the task names what it means, all of them, so there is nothing to choose. Do it with " +

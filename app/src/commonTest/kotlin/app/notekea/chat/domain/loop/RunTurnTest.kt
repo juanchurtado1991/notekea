@@ -3,10 +3,6 @@ package app.notekea.chat.domain.loop
 import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.agent.AgentStep
 import app.notekea.chat.domain.agent.ProposalCheck
-import app.notekea.chat.domain.loop.frame.FrameCount
-import app.notekea.chat.domain.loop.frame.FrameSource
-import app.notekea.chat.domain.loop.frame.FrameTarget
-import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.steps.LoopPrompt
 import app.notekea.chat.domain.loop.steps.Toolsets
@@ -53,9 +49,6 @@ class RunTurnTest {
     private val office = RelativePath(value = "Work/Lease.md")
     private val notes = listOf(lease, instructions).map { entry(path = it.value) }
 
-    // The frame a test gives its turn, as the frame's model would say it; none when a test gives none.
-    private val frames = mutableListOf<TaskFrame>()
-
     private val runTurn = loopTurn(
         engine = engine,
         cache = cache,
@@ -75,8 +68,7 @@ class RunTurnTest {
                     ProposeTool()
                 )
             )
-        ),
-        frames = FrameSource { _, _, _, _, _, _, _ -> frames.lastOrNull() }
+        )
     )
 
     private fun script(vararg calls: String, work: String = "ask", skill: String = "none") {
@@ -296,43 +288,6 @@ class RunTurnTest {
                     "\"add_tag\"" in schemas[2],
                     (steps.last() as AgentStep.Proposed).steps.map { it.kind },
                     (steps.last() as AgentStep.Proposed).steps.single().template
-                )
-            )
-        }
-
-    @Test
-    fun `a change on a name two notes share is held once, and proposed anyway the person is asked which`() =
-        runTest {
-            val tag = """{"tool":"add_tag","notes":["Home/Lease"],"tag":"rented"}"""
-
-            // "the lease" means one, and both leases fit it.
-            frames += TaskFrame(
-                targets = listOf(FrameTarget(note = lease), FrameTarget(note = office)),
-                count = FrameCount.ONE,
-                candidates = listOf(lease, office)
-            )
-
-            script(
-                tag,
-                tag,
-                """{"tool":"propose","summary":"$SUMMARY"}""",
-                """{"tool":"ask_user","question":"Which lease?","options":["Home/Lease","Work/Lease"]}""",
-                work = "organize"
-            )
-
-            val steps = run(
-                task = "tag the lease as rented",
-                notes = notes + entry(path = office.value)
-            )
-
-            assertEquals(
-                expected = listOf(true, true, true),
-                actual = listOf(
-                    "2 notes are named \"Lease\": Home/Lease, Work/Lease. If the task does not" in
-                        callPrompts()[1],
-                    "(Not done: the task means one of 2 notes and does not say which: Home/Lease; Work/Lease." in
-                        callPrompts()[3],
-                    steps.last() is AgentStep.Asked
                 )
             )
         }

@@ -32,8 +32,7 @@ import kotlin.time.Clock
 
 /**
  * A turn told which note its task means, and held back when it goes against it (the loop's fifth run, 2026-11-16):
- * the 4B answered "Tomás from the chess club" with the first Tomás it read, and asked "which recipe? Options:
- * Pancakes" with the one recipe found.
+ * the 4B answered "Tomás from the chess club" with the first Tomás it read.
  */
 class SettledTurnTest {
     private val engine = FakeLlmEngine()
@@ -195,28 +194,6 @@ class SettledTurnTest {
         assertEquals(
             expected = true,
             actual = "you have not read Work/Budget 2026" in prompts[2].last().text
-        )
-    }
-
-    @Test
-    fun `a question with one note as its only answer is not asked`() = runTest {
-        val recipe = entry(path = "Recipes/Pancakes.md")
-        store.texts[recipe.file.path] = "# Pancakes\n\nservings: 2"
-
-        val prompts = promptsOf(
-            task = "which recipe makes two servings?",
-            notes = listOf(recipe),
-            calls = listOf(
-                """{"tool":"read","note":"Recipes/Pancakes"}""",
-                """{"tool":"ask_user","question":"Which recipe?","options":["Pancakes"]}""",
-                """{"tool":"answer","text":"Pancakes"}"""
-            )
-        )
-
-        assertEquals(
-            expected = true,
-            actual = "one note is nothing to choose between. Do the task with Recipes/Pancakes now." in
-                prompts[2].last().text
         )
     }
 
