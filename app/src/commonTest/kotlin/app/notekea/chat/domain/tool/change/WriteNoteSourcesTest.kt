@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tool.change
 
+import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.tool.ToolCall
@@ -47,6 +48,29 @@ class WriteNoteSourcesTest {
                 )
             )
         }
+
+    @Test
+    fun `a new note written again under its title takes the earlier one's place`() = runTest {
+        repeat(times = 2) { time ->
+            ChangeTools.writeNote.run(
+                call = ToolCall(
+                    name = ChangeTools.writeNote.name,
+                    arguments = mapOf(
+                        "title" to "Garden budget",
+                        "notes" to "Projects/Garden plan",
+                        "text" to "The garden's planned cost, take ${time + 1}."
+                    )
+                ),
+                context = context
+            )
+        }
+
+        val texts = context.work.changes.map { step ->
+            step[ActionField.TEXT]
+        }
+
+        assertEquals(expected = listOf("The garden's planned cost, take 2."), actual = texts)
+    }
 
     @Test
     fun `dropping notes keeps a new note's sources, and still drops the notes a change acts on`() {

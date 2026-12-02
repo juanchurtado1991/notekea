@@ -158,7 +158,8 @@ internal object ChangeChecks {
 
     /**
      * The change [step] corrects: one of the same kind and fields whose notes it takes some from or adds some to
-     * ("set status on A", then "on A and B"). It is put in that one's place, not beside it (L11).
+     * ("set status on A", then "on A and B"), or the new note of the same title. It is put in that one's place, not
+     * beside it (L11).
      */
     fun corrected(
         step: PlannedStep,
@@ -169,12 +170,26 @@ internal object ChangeChecks {
         val others = earlier.notes.toSet()
         val isNested = notes.containsAll(elements = others) || others.containsAll(elements = notes)
 
-        isAlike &&
-            isNested &&
-            step.notes.isNotEmpty()
+        // A new note is its title: written again, the E2B's "RTX 50 Series Launch Details" was proposed six times.
+        val isSameNewNote =
+            earlier.kind == step.kind &&
+                step.kind in NEW_NOTES &&
+                earlier[ActionField.TITLE].equals(
+                    other = step[ActionField.TITLE],
+                    ignoreCase = true
+                )
+
+        val isRenoted =
+            isAlike &&
+                isNested &&
+                step.notes.isNotEmpty()
+
+        isSameNewNote || isRenoted
     }
 
     private fun nameOf(path: RelativePath): String = path.bare()
+
+    private val NEW_NOTES = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES)
 
     private val TEMPLATE_WORD = Regex(pattern = "\\b(templates?|plantillas?)\\b")
     private val TEMPLATE_FOLDER = Regex(pattern = "(_)?(templates?|plantillas?)")
