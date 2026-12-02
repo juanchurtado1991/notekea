@@ -1,5 +1,6 @@
 package app.notekea.core.memory.domain
 
+import app.notekea.core.notes.domain.PluralForms
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -83,12 +84,8 @@ object MemoryLines {
         it.length >= MIN_WORD && it !in COMMON
     }
 
-    // A word as written and without a plural's ending: "recipes" is also "recipe", "reuniones" also "reunion".
-    private fun formsOf(word: String): List<String> = listOfNotNull(
-        word,
-        word.removeSuffix(suffix = "s").takeIf { it.length >= MIN_WORD },
-        word.removeSuffix(suffix = "es").takeIf { it.length >= MIN_WORD }
-    ).distinct()
+    private fun formsOf(word: String): List<String> =
+        PluralForms.of(word = word, shortest = MIN_WORD)
 
     fun wordsOf(text: String): List<String> = TextFolder
         .fold(text = text)
