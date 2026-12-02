@@ -180,10 +180,14 @@ things asked 50; the E4B 133, 138, 52; the E2B 176, 175, 57.
 1. Done: the lines nobody studies never reach the maker (`StudiedText`): a task, and a line that starts with a
    date. Of the developer's eighty reviewed cards, the fourteen made from such lines all failed; they are 6 % of the
    12B's kept cards, 5 % of the E4B's and 11 % of the E2B's.
-2. Waiting for the developer: a card says which note it is of by the code, not by the model. Of the cards judged
-   one by one, 12 of the E2B's 40 and 10 of the E4B's 40 failed only for their subject (the 12B's 1).
-3. Next: the model points at a numbered line instead of copying its sentence (279 of the E2B's 2,146 proposals
-   were left out for a sentence the note does not write, 45 of the 12B's 1,488), and writes two fields less.
+2. Done, the developer's choice: a card says which note it is of by the code (`NamedCard`): the note's folders
+   and title go before a question that does not write the title, "Pisos/Delicias 40: ¿Cuándo empezó el contrato?",
+   unless the name would answer it. Of the cards judged one by one, 12 of the E2B's 40 and 10 of the E4B's 40
+   failed only for their subject (the 12B's 1); by the cards kept before, the name goes before 25 % of the 12B's
+   questions and 78 % of the E4B's and the E2B's.
+3. Done: the model points at a numbered line instead of copying its sentence (279 of the E2B's 2,146 proposals
+   were left out for a sentence the note does not write, 45 of the 12B's 1,488); the code takes the line's
+   sentence the answer is from (`StudiedText`). The model writes a number where it wrote a sentence.
 4. Looked for and not found by form: a card that asks two things (the question's "and" joins two asks as often as
    two nouns of one, and an answer of two figures is as often a range or a timetable), a table's row worth
    studying or not, a phone number (a year range or a date reads the same). They stay the maker's instruction.
