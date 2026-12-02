@@ -117,6 +117,29 @@ class StudyCardsUseCasesTest {
             )
         }
 
+    // The developer's review of 2026-12-01: "How many nights at the B&B?" could not say which trip, the note's
+    // folder alone told it.
+    @Test
+    fun `the model is given the note's folders with its title`() = runTest {
+        val budget = RelativePath(value = "Trips/Norway 2023/Budget.md")
+        store.texts[budget] = "The flight costs 180 euros."
+        engine.reply = { cardsOf() }
+
+        MakeCardsUseCase(
+            llmEngine = engine,
+            reader = GhostCardsReader(),
+            noteContentStore = store,
+            noteSections = NoteSections(outlineFinder = OutlineFinder())
+        )(vaultPath = VAULT, note = budget)
+
+        assertEquals(
+            expected = true,
+            actual = engine.generated.single().last().text.startsWith(
+                prefix = "Note \"Trips/Norway 2023/Budget\":"
+            )
+        )
+    }
+
     @Test
     fun `cards none of which the note backs are a problem, not a card`() = runTest {
         store.texts[note] = "# Peru\n\nThe capital of Peru is Lima, on the coast."

@@ -59,8 +59,9 @@ class MakeCardsUseCase(
         )
 
         val replies = parts.mapIndexed { index, part ->
+            // Its folders too: "Itinerary" alone does not say it is the Scotland 2027 trip's.
             proposedOf(
-                title = note.nameWithoutExtension,
+                title = note.bare(),
                 part = part,
                 place = if (parts.size == 1) null else "part ${index + 1} of ${parts.size}"
             )
