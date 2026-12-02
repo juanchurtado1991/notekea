@@ -3,10 +3,13 @@ package app.notekea.chat.domain.tool.change
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.PlannedStep
+import app.notekea.chat.domain.plan.VaultNames
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -128,6 +131,42 @@ class WriteNoteSourcesTest {
         assertEquals(
             expected = listOf(listOf("Garden plan", "Budget 2026"), listOf("Garden plan")),
             actual = work.changes.map { it.notes }
+        )
+    }
+
+    // The dictated diary note (dev exam Familia): the E2B names the note it creates as its source, and was told again
+    // and again that no note has that name.
+    @Test
+    fun `a new note is not written from itself, nor from the open note then`() = runTest {
+        val diary = ToolContext(
+            vaultPath = VAULT,
+            notes = listOf("Diario/2026-11-10.md", "Casa/Cumpleaños.md").map { entry(path = it) },
+            task = "anota en el diario de hoy que Samuel ganó el partido de fútbol 3 a 1",
+            openNote = RelativePath(value = "Casa/Cumpleaños.md")
+        )
+
+        val result = ChangeTools.writeNote.run(
+            call = ToolCall(
+                name = ChangeTools.writeNote.name,
+                arguments = mapOf(
+                    "title" to "2026-11-11",
+                    "folder" to "Diario",
+                    "notes" to "Diario/2026-11-11",
+                    "text" to "Samuel ganó el partido de fútbol 3 a 1"
+                )
+            ),
+            context = diary
+        )
+
+        val targets = VaultNames(notes = diary.notes, openNote = diary.openNote)
+            .targetsOf(step = diary.work.changes.single())
+
+        assertEquals(
+            expected = listOf(true, emptyList<RelativePath>()),
+            actual = listOf(
+                result.forModel.startsWith(prefix = "write_note: added"),
+                (targets as Outcome.Success).value.notes
+            )
         )
     }
 }

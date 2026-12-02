@@ -84,8 +84,13 @@ internal class VaultNames(
     /** A note written from notes, registered where the writer puts it: the folder asked for, else beside them. */
     private fun writtenFrom(step: PlannedStep, folderName: String?): StepTargets {
         // A source written as a web address is the page the turn read there; any other is a note of the vault.
-        val (addresses, names) = step.notes.partition { ReadPage.isAddress(source = it) }
+        val (addresses, written) = step.notes.partition { ReadPage.isAddress(source = it) }
         val read = addresses.map { pageAt(address = it) }
+
+        // A new note is not written from itself: a small model names the note it creates as its only source, and
+        // then the open note is no source by default either.
+        val names = written.filterNot { isItself(name = it, step = step) }
+        val isAllNamed = names.size == written.size
 
         // The folder asked for is where the note goes, not what it is written from: its notes are no source (a note
         // on the RTX 50 launch put in Tech was written from Tech's phone and workstation notes).
@@ -95,7 +100,7 @@ internal class VaultNames(
                     notes = names,
                     fields = step.fields - ActionField.FOLDER
                 ),
-                isOpenByDefault = read.isEmpty()
+                isOpenByDefault = read.isEmpty() && isAllNamed
             ),
             pages = read,
             folder = folderName?.let { folderOf(name = it) }
@@ -107,6 +112,20 @@ internal class VaultNames(
         )
 
         return targets
+    }
+
+    // Whether [name] is the note [step] writes, by its title alone or with its folder, and no note of the vault.
+    private fun isItself(name: String, step: PlannedStep): Boolean {
+        val title = step[ActionField.TITLE].orEmpty()
+
+        val named = name
+            .trim()
+            .removeSuffix(suffix = MARKDOWN)
+            .substringAfterLast(delimiter = '/')
+
+        val isTitled = title.isNotEmpty() && named.equals(other = title, ignoreCase = true)
+
+        return isTitled && runCatching { noteOf(name = name) }.isFailure
     }
 
     /** The step's notes, unless it names a folder, which it then acts on whole. */
