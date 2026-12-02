@@ -197,10 +197,17 @@ tasks of 400, 66 lack a text their answer must hold: for 38 the pages it chose d
 first 3,000 characters it was given of a page, for 9 it is in a page past them, for 5 no page was read. The E2B
 runs out of steps in 73 tasks. In order:
 
-1. A page's part given to the model is chosen by the code for the task, not its first 3,000 characters.
-2. A search reads the trusted pages it finds by itself; the model does not pick and fetch them call by call.
-3. A turn that needs the web follows one sequence (the query, the pages, the answer), which cannot run out of
-   steps: the model writes the query and the answer.
+1. Done (`PagePart`, `5cca7f30`): a page's part given to the model is chosen by the code for the task: its start
+   as before and, of what follows, the three passages the reranker finds closest to the task. Being measured.
+2. Done (`08f04701`): the router's web question reworded, the person's own first. Said right of 839 requests: the
+   E2B 641 → 735, the E4B 763 → 772 (the notes with the web 26 → 43 of 50), the 12B 786 → 785.
+3. Looked at and not built: the search reading by itself the trusted pages it finds. Of the 43 tasks of the 12B's
+   whose pages did not hold the text, 39 found no trusted page at all (the pages are new ones the person approves),
+   so nothing would be read. By kind, of the 66: a page read holds the text in 23 (ten facts, four prices), and
+   nothing found holds it in 42, of which 17 are where to buy (the shops the judge then accepts) and 13 the notes
+   with the web, whose text is the notes' half.
+4. Next, by that data: the notes with the web (the 12B 33 of 50, the E4B 21, the E2B 15), where the turn does one
+   half; then one sequence for a turn that needs the web, which cannot run out of steps (the E2B, 73 tasks).
 
 ## How it got here, oldest first (2026-11-30 to 2026-12-02)
 
