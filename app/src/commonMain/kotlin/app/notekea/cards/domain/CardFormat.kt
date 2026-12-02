@@ -111,9 +111,13 @@ object CardFormat {
                 newValue = "-"
             ) + SOURCE_CLOSE
 
+    /** Whether [text] is long enough to be a card's sentence, told from another when looked for in its note. */
+    fun isSentence(text: String): Boolean = plain(text = text).length >= MIN_SENTENCE
+
     /** Whether [sentence] is written in [text], case, spaces and marks aside, the cards' own comments left out. */
-    fun isQuoted(sentence: String, text: String): Boolean = plain(text = sentence).let {
-        it.length >= MIN_SENTENCE && it in plain(text = SOURCE.replace(input = text, replacement = ""))
+    fun isQuoted(sentence: String, text: String): Boolean {
+        val written = plain(text = SOURCE.replace(input = text, replacement = ""))
+        return isSentence(text = sentence) && plain(text = sentence) in written
     }
 
     private fun cardOf(

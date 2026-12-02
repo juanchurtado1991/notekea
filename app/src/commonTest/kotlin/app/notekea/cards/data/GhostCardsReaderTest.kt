@@ -11,7 +11,7 @@ class GhostCardsReaderTest {
     @Test
     fun `a reply cut within a card keeps the cards written whole before it`() {
         val whole = (1..2).joinToString(separator = ",") { cardOf(number = it) }
-        val cut = "{\"language\":\"English\",\"cards\":[$whole,{\"sentence\":\"Lima lies on the ri"
+        val cut = "{\"language\":\"English\",\"cards\":[$whole,{\"line\":3,\"subject\":\"Lima, on"
 
         assertEquals(
             expected = listOf("Question 1", "Question 2"),
@@ -28,6 +28,6 @@ class GhostCardsReaderTest {
     }
 
     private fun cardOf(number: Int): String =
-        "{\"sentence\":\"Sentence $number.\",\"subject\":\"Peru\",\"lasting\":\"yes\"," +
+        "{\"line\":$number,\"subject\":\"Peru\",\"lasting\":\"yes\"," +
             "\"question\":\"Question $number\",\"answer\":\"Answer $number\"}"
 }

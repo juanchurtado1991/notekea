@@ -8,8 +8,8 @@ import app.notekea.core.llm.domain.ReplyText
 
 /**
  * A hard card written anew from the note's sentence it comes from (4.6, plan step 4): the model writes other wordings
- * ([RewritePrompt]), and the first that asks something new and passes a new card's checks ([CardChecks]) is proposed.
- * Null when the card has no sentence, the note no longer writes it, there is no model, or no wording passes.
+ * ([RewritePrompt]), and the first that asks something new and passes a new card's checks ([CardChecks]) is proposed,
+ * named as a new card is ([NamedCard]). Null with no sentence, one the note dropped, no model, or no wording passing.
  */
 class RewriteCardUseCase(
     private val llmEngine: LlmEngine,
@@ -38,14 +38,16 @@ class RewriteCardUseCase(
 
         val old = keyOf(text = card.question)
 
+        // Checked as the model wrote it, as a new card is; told from the old one with its note's name before it.
         return reader
             .read(json = json)
             .orEmpty()
-            .map { it.copy(sentence = sentence) }
+            .map { ProposedCard(question = it.question, answer = it.answer, sentence = sentence) }
             .filter {
-                it.question.isNotBlank() &&
-                    it.answer.isNotBlank() &&
-                    keyOf(text = it.question) != old
+                it.question.isNotBlank() && it.answer.isNotBlank()
+            }
+            .filter {
+                keyOf(text = NamedCard.of(card = it, note = card.note).question) != old
             }
             .firstOrNull {
                 checks.isFigured(card = it) &&
@@ -53,6 +55,7 @@ class RewriteCardUseCase(
                     checks.isLimited(card = it) &&
                     checks.isBacked(card = it)
             }
+            ?.let { NamedCard.of(card = it, note = card.note) }
     }
 
     // Two questions are the same when only their case, spaces or punctuation differ.

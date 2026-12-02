@@ -10,8 +10,9 @@ import app.notekea.core.notes.domain.NoteSections
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Flashcards made from a note by the model (4.6), a long one part by part ([CardsParts]), each kept when its sentence
- * is in the note and the reranker finds it backs the card, as 3.5 checks answers, and the note has no such card.
+ * Flashcards made from a note by the model (4.6), a long one part by part ([CardsParts]): the model points at a line
+ * of the note ([StudiedText]) and writes a question and an answer; the code takes the sentence, puts the note's name
+ * before the question ([NamedCard]) and keeps the card when it passes its checks and the note has no such card.
  */
 class MakeCardsUseCase(
     private val llmEngine: LlmEngine,
@@ -52,18 +53,17 @@ class MakeCardsUseCase(
         val text = noteContentStore.read(vaultPath = vaultPath, path = note)
             ?: return Outcome.Failure(error = CardsProblem.NOTE_UNREADABLE)
 
-        // What the model reads and a card's sentence is looked for in: a task or a dated row gets no card.
         val studied = StudiedText.of(text = text)
 
         val parts = CardsParts.of(
-            text = studied,
-            sections = noteSections.of(body = studied),
+            text = studied.text,
+            sections = noteSections.of(body = studied.text),
             max = CardsPrompt.MAX_NOTE_CHARS
         )
 
         val replies = parts.mapIndexed { index, part ->
             // Its folders too: "Itinerary" alone does not say it is the Scotland 2027 trip's.
-            proposedOf(
+            writtenOf(
                 title = note.bare(),
                 part = part,
                 place = if (parts.size == 1) null else "part ${index + 1} of ${parts.size}"
@@ -72,38 +72,27 @@ class MakeCardsUseCase(
 
         if (replies.all { it == null }) return Outcome.Failure(error = CardsProblem.MODEL_FAILED)
 
-        val proposed = replies.filterNotNull().flatten()
-
-        val known = CardFormat
-            .cardsOf(note = note, text = text)
-            .map { it.question.lowercase() }
-            .toSet()
-
-        val asked = mutableSetOf<String>()
+        val judging = Judging(
+            note = note,
+            studied = studied,
+            known = CardFormat
+                .cardsOf(note = note, text = text)
+                .map { it.question.lowercase() }
+                .toSet(),
+            most = CardsPrompt.MAX_CARDS * parts.size
+        )
 
         return Outcome.Success(
-            value = proposed.map { card ->
-                JudgedCard(
-                    card = card,
-                    verdict = verdictOf(
-                        card = card,
-                        text = studied,
-                        known = known,
-                        asked = asked,
-                        most = CardsPrompt.MAX_CARDS * parts.size
-                    )
-                )
-            }
+            value = replies
+                .filterNotNull()
+                .flatten()
+                .map { judgedOf(written = it, judging = judging) }
         )
     }
 
-    // The cards the model proposes from one [part] of the note, at its [place] when the note has several; null
-    // when its reply is not the cards' JSON.
-    private suspend fun proposedOf(
-        title: String,
-        part: String,
-        place: String?
-    ): List<ProposedCard>? {
+    // The cards the model writes from one [part] of the note, at its [place] when the note has several; null when
+    // its reply is not the cards' JSON.
+    private suspend fun writtenOf(title: String, part: String, place: String?): List<WrittenCard>? {
         val json = try {
             ReplyText.of(
                 llmEngine = llmEngine,
@@ -121,46 +110,61 @@ class MakeCardsUseCase(
         return reader.read(json = json)
     }
 
-    // The first check [card] fails, in the order they cost; a card kept adds its question to [asked].
-    private suspend fun verdictOf(
-        card: ProposedCard,
-        text: String,
-        known: Set<String>,
-        asked: MutableSet<String>,
-        most: Int
-    ): CardVerdict {
+    // [written] as the card it proposes, and the first check it fails, in the order they cost. What the model wrote
+    // is judged as written (the reranker too); what compares questions sees the note's name before it.
+    private suspend fun judgedOf(written: WrittenCard, judging: Judging): JudgedCard {
+        val sentence = judging.studied.sentenceOf(number = written.line, answer = written.answer)
+
+        val asked = ProposedCard(
+            question = written.question,
+            answer = written.answer,
+            sentence = sentence.orEmpty(),
+            subject = written.subject,
+            isLasting = written.isLasting
+        )
+
+        val card = NamedCard.of(card = asked, note = judging.note)
         val question = card.question.lowercase()
 
+        // A card the note has from before its cards were named, or written by hand, has no name before it.
+        val isKnown = question in judging.known || asked.question.lowercase() in judging.known
+
         val verdict = when {
-            card.question.isBlank() || card.answer.isBlank() -> CardVerdict.BLANK
-            checks.isEcho(card = card) -> CardVerdict.ECHO
-            question in known -> CardVerdict.KNOWN
-            !card.isLasting -> CardVerdict.FLEETING
-            !isQuoted(card = card, text = text) -> CardVerdict.UNQUOTED
+            asked.question.isBlank() || asked.answer.isBlank() -> CardVerdict.BLANK
+            checks.isEcho(card = asked) -> CardVerdict.ECHO
+            isKnown -> CardVerdict.KNOWN
+            !asked.isLasting -> CardVerdict.FLEETING
+            sentence == null -> CardVerdict.UNPLACED
             !checks.isNamed(card = card) -> CardVerdict.UNNAMED
-            !checks.isSourced(card = card) -> CardVerdict.UNSOURCED
-            !checks.isFigured(card = card) -> CardVerdict.UNFIGURED
-            !checks.isLimited(card = card) -> CardVerdict.UNLIMITED
-            !checks.isBacked(card = card) -> CardVerdict.UNBACKED
-            question in asked || asked.size >= most -> CardVerdict.REPEATED
+            !checks.isSourced(card = asked) -> CardVerdict.UNSOURCED
+            !checks.isFigured(card = asked) -> CardVerdict.UNFIGURED
+            !checks.isLimited(card = asked) -> CardVerdict.UNLIMITED
+            !checks.isBacked(card = asked) -> CardVerdict.UNBACKED
+            question in judging.kept || judging.kept.size >= judging.most -> CardVerdict.REPEATED
             else -> CardVerdict.KEPT
         }
 
-        if (verdict == CardVerdict.KEPT) asked += question
+        if (verdict == CardVerdict.KEPT) judging.kept += question
 
-        return verdict
+        return JudgedCard(card = card, verdict = verdict)
     }
-
-    private fun isQuoted(
-        card: ProposedCard,
-        text: String
-    ): Boolean = CardFormat.isQuoted(sentence = card.sentence, text = text)
 
     private fun failed(problem: CardsProblem): Outcome<List<ProposedCard>, CardsProblem> =
         Outcome.Failure(error = problem)
 
+    // What a note's cards are judged against: the note as it was studied, the questions it already has as cards
+    // ([known]), the most it may get ([most]) and the questions kept so far ([kept]).
+    private class Judging(
+        val note: RelativePath,
+        val studied: StudiedText,
+        val known: Set<String>,
+        val most: Int
+    ) {
+        val kept = mutableSetOf<String>()
+    }
+
     private companion object {
-        // Room for sixteen cards, a sentence, a subject, a yes or no, a question and an answer each.
+        // Room for sixteen cards, a line's number, a subject, a yes or no, a question and an answer each.
         const val MAX_TOKENS = 2_200
     }
 }
