@@ -23,7 +23,8 @@ internal class CardsJudge(private val engine: LlmEngine) {
                 ChatMessage(role = ChatRole.SYSTEM, text = RULES),
                 ChatMessage(
                     role = ChatRole.USER,
-                    text = "Sentence: ${card.sentence}\nQuestion: ${card.question}\nAnswer: ${card.answer}"
+                    text = "Note: ${card.note}\nSentence: ${card.sentence}\n" +
+                        "Question: ${card.question}\nAnswer: ${card.answer}"
                 )
             ),
             options = GenerationOptions(
@@ -99,8 +100,9 @@ internal class CardsJudge(private val engine: LlmEngine) {
             "},\"required\":[" + RULE_NAMES.joinToString(separator = ",") { "\"${it.first}\"" } + "]}"
 
         private const val RULES =
-            "You judge a study flashcard made from a sentence of someone's notes. The card is studied alone, " +
-                "without the note's title or folder. Reply with JSON, yes or no for each:\n- memorable: it is " +
+            "You judge a study flashcard made from a sentence of someone's notes. Note is where the sentence is " +
+                "from, its folders and title: the card is studied alone, without them. Reply with JSON, yes or " +
+                "no for each:\n- memorable: it is " +
                 "worth remembering for long: knowledge, a lasting fact, a name, a rule, a figure that stays true, " +
                 "as one the person sets or keeps does (the price they sell a dish at, a savings target, a " +
                 "birthday). Not a record of a day gone by (a task done, a receipt, a purchase, a shift, a row of " +
@@ -112,10 +114,13 @@ internal class CardsJudge(private val engine: LlmEngine) {
                 "no part of the sentence the question asks for and says nothing the sentence does not.\n" +
                 "- names_subject: the question names who or what it asks about, the person, place, thing or " +
                 "event, so someone who never saw the note knows which one it is (\"what is the rent?\" does " +
-                "not; \"what is the rent of the flat at Toledo 14?\" does). A first name, a place or a date " +
-                "alone, with nothing of whose or which, does not (\"when is Leo's exam?\", \"what was spent at " +
-                "the market?\"), nor \"the results\" or \"both of them\", whose thing only the note's title " +
-                "tells. A question that names its subject passes even if it is short."
+                "not; \"what is the rent of the flat on Calle Sol?\" does). What the note's folders and title " +
+                "tell of whose or which it is (the trip, the project, the person), the question writes too when " +
+                "it would fit another one without it (\"how many nights in Tromsø?\" of Trips/Norway " +
+                "2023/Itinerary does not; \"how many nights in Tromsø on the Norway 2023 trip?\" does). A first " +
+                "name, a place or a date alone, with nothing of whose or which, does not (\"when is Leo's " +
+                "exam?\", \"what was spent at the market?\"), nor \"the results\" or \"both of them\". A " +
+                "question that names its subject passes even if it is short."
 
         private const val WORTH =
             "You read the sentences of someone's note (S1, S2…). Say yes for a sentence worth a study flashcard: it " +
