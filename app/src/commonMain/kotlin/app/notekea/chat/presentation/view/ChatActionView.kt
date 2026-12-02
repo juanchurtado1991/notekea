@@ -51,6 +51,7 @@ import app.notekea.resources.chat_problem_no_cards
 import app.notekea.resources.chat_problem_not_backed
 import app.notekea.resources.chat_problem_note
 import app.notekea.resources.chat_problem_nothing_to_read
+import app.notekea.resources.chat_problem_page
 import app.notekea.resources.chat_problem_query
 import app.notekea.resources.chat_problem_query_failed
 import app.notekea.resources.chat_problem_task
@@ -229,7 +230,7 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
     }
 
     is ActionProblem.PageUnread -> {
-        replyString(Res.string.chat_problem_note, problem.url)
+        replyString(Res.string.chat_problem_page, problem.url)
     }
 
     is ActionProblem.Missing -> {

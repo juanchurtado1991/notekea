@@ -154,6 +154,8 @@ import app.notekea.resources.chat_problem_note
 import app.notekea.resources.chat_problem_note_es
 import app.notekea.resources.chat_problem_nothing_to_read
 import app.notekea.resources.chat_problem_nothing_to_read_es
+import app.notekea.resources.chat_problem_page
+import app.notekea.resources.chat_problem_page_es
 import app.notekea.resources.chat_problem_query
 import app.notekea.resources.chat_problem_query_es
 import app.notekea.resources.chat_problem_query_failed
@@ -316,6 +318,7 @@ private val SPANISH: Map<StringResource, StringResource> = mapOf(
     Res.string.chat_found_tasks to Res.string.chat_found_tasks_es,
     Res.string.chat_problem_note to Res.string.chat_problem_note_es,
     Res.string.chat_problem_folder to Res.string.chat_problem_folder_es,
+    Res.string.chat_problem_page to Res.string.chat_problem_page_es,
     Res.string.chat_problem_missing to Res.string.chat_problem_missing_es,
     Res.string.chat_problem_many to Res.string.chat_problem_many_es,
     Res.string.chat_problem_exists to Res.string.chat_problem_exists_es,
