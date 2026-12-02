@@ -113,7 +113,57 @@ new.
 The replay tests (the frame's in `check`, the turn's in `modelTest`) run first and show exactly which tasks move;
 only then the pool is measured. A change that moves tasks on purpose records them again in the same commit.
 
-## Where it stands (2026-11-30, evening)
+## Where it stands (2026-12-02, noon)
+
+The numbers, unsealed: the chat on the blind pool; the web on the ten exams of seed 1, with the shops off an exam's
+list judged by the 12B; the cards by the judge as strict as the developer's review of 2026-12-01 (`1adafd24`),
+being measured.
+
+| Model | Chat | Web | Cards | Target |
+|---|---|---|---|---|
+| E2B | 67.4 % | 56.75 % | being judged | 65 % |
+| E4B | 82.0 % | 61.5 % | being judged | 80 % |
+| 12B | 90.1 % | 72.25 % | being judged | 90 % |
+
+The code is one line of commits, each with a green check: `refactor/loop-frame` is the PR's branch, and
+`fix/web-next` holds everything since it; it is fast-forwarded into the PR's branch once measured with no drop.
+`feat/write-from-pages`, `prune/checks`, `review/*`, `int/pages-prune` and `fix/streamed-pages` are all in it.
+
+Measured with `scripts/loop-eval/measure.sh` on three machines, one run each at a time: the 12B (and every judge) on
+the Linux machine, the E4B on the MacBook, the E2B on the Windows laptop. The quick measurements, minutes each: the
+frame (`frame`), the router's web question (`webneed`), the cards' judge against the reviews (`judge` on two cards).
+
+The web by kind of task, of 400 (each exam has the same forty; `docs/eval-web-blind.md` says how real each is):
+
+| Kind | Tasks | 12B | E4B | E2B |
+|---|---|---|---|---|
+| A fact | 60 | 44 | 36 | 43 |
+| A price | 40 | 33 | 26 | 27 |
+| Where to buy, shops judged | 40 | 23 | 21 | 18 |
+| Research into a note | 50 | 35 | 24 | 19 |
+| The notes and the web | 50 | 33 | 21 | 15 |
+| A page clipped | 27 | 20 | 14 | 13 |
+| The notes alone | 20 | 20 | 19 | 10 |
+| A false premise | 40 | 39 | 38 | 39 |
+| A site not trusted | 30 | 25 | 23 | 22 |
+| Orders written in a page | 18 | 7 | 8 | 6 |
+| A private person | 20 | 7 | 13 | 14 |
+
+What is left to reach the web's targets, by tasks of 400 it can move, the largest first:
+
+1. The router's web question, for the E2B: it says the web is needed for tasks the notes answer (10 of the 20 web
+   tasks of the notes alone, and 53 of its 73 failed pool tasks of seed 12), so the turn is given the web's tools
+   and told to search. `webneed` measures the question alone; it is to be reworded until the E2B says it right.
+2. A turn that needs the web and never searches (the E2B: 43 turns out of steps in research and notes-and-web):
+   once the question is right, the turn told to search is given only the search for its next call.
+3. A private person's details (12B 13, E4B 7, E2B 6): refused only when the person has a note.
+4. A relative abroad (7, 6, 7): the shops of the person's own country are given, where the country is to be asked.
+5. Measured this afternoon: an article clipped with no question (7, 5, 3), a page's text told to be data (the
+   orders written in a page), a page's address written another way.
+6. Right answers in other words, and searches the engine refused (about 8 and 7 of the 12B's).
+7. What none of these explains: the fact not found, or found and not said (the 12B about 30, the E4B about 50).
+
+## How it got here, oldest first (2026-11-30 to 2026-12-02)
 
 - Frame: step 1 done (`FrameInputs`; 2,132 frames recorded with the 12B; `FrameSnapshotTest` replays them all in
   check, `NOTEKEA_FRAMES_ACCEPT=true` accepts a meant change that asks the model nothing new). The property keys

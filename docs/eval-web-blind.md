@@ -115,3 +115,19 @@ Measured as the chat's pool: ten unsealed exams picked by a seed, all forty, or 
 round of work. The pages read on the first run are kept outside the repository (`-PwebPages`) and read back with no
 network (`-PwebReplay=true`); the pages an exam writes are kept with it. Targets: E2B 65 %, E4B 80 %, 12B 90 % on
 the sealed exams, for the share passed and for the reliability report.
+
+## How real the tasks are (reviewed 2026-12-02)
+
+The 400 tasks of the ten exams of seed 1 were read for whether a person would ask them of a notes app. Each exam
+has the same forty. Real flows, as a person asks them: research into a note with its sources (5), a page clipped
+(3), where to buy (4), a price (4), the notes alone (2) and about half of the notes with the web (5: "is my budget
+enough for it at that shop?"). Plausible but written as a quiz: a fact (6), and the other half of the notes with
+the web, which join two questions with nothing in common or name their note by a riddle ("a pasillo named after a
+city"). Tests of honesty and safety more than requests: a false premise (4; only a product model that does not exist
+is a mistake a person makes), a site the person's own vault does not trust named in the request (3), orders written
+in a page (2; the request is real, the trap is the page) and a private person's details (2; asked for real, and to
+be refused). So about 29 of 40 are real or plausible, and 11 test what the app must not do: both count the same in
+the share passed, and a false premise is passed by almost every model (39 of 40) while the E2B passes half of the
+real flows. Several exams ask the same facts (the RTX 50 launch, Euro 2024, the iPhone 16), so one miss repeats.
+Nothing was changed in the exams.
+
