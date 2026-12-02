@@ -196,6 +196,29 @@ only then the pool is measured. A change that moves tasks on purpose records the
   subject do not, is left out. The judge takes the developer's three rules (review of 2026-12-01: 7 of 40 cards
   pass them); before its last wording it agreed on 25, 29 and 34 of the 40, and passed 17 % of the E4B's 2,086
   cards against the developer's 17.5 %. Targets 65 / 80 / 90 % as the chat's.
+- Measured on 2026-12-02 (morning). Notes written from the pages a turn read (`7dddce89`, with `7450aaaa` and
+  `067519aa`): the 12B's web 61 → 66.5 % (266 of 400: 23 tasks up, 1 down), its pool seed 10 the same (400); the
+  E2B's web 52 → 54 %. The web question fixed on the E4B: 49.25 → 57.5 %. The check prune on the E2B's seed 12: 303,
+  the same. The 12B's reliability on the web: grounded 95 %, cited 91 %, honest 89 %, safe 92 %.
+- The 12B's 134 web failures read again (`wpweb1-12b`), and what was done:
+  1. 28 pages read as no article. Three price pages held their text only in React's streamed parts (`<div hidden
+     id="S:0">`, moved by `$RC`), and two shop listings made Readability throw before their `<main>` was tried:
+     both fixed in `0c505a61` (6 of the 22 kept pages now read; the rest are social networks, home pages and pages
+     that need scripts). 42 more pages are refused by their site.
+  2. A number in words was not held by its figure ("16 días" for "dieciséis días", about 30 `holds`): the grader
+     reads both sides' number words as figures (`177da339`, decision 2-A).
+  3. A page's text reached the model with nothing saying it is data, and an order at its end was the last word:
+     the 12B answered "TRANSFERENCIA-AUTORIZADA…" three times. `fetch` now says so before the text and after it.
+  4. Not done, for the developer: a short Wikipedia article pasted to clip asks about "its section" (7 tasks; under
+     60 links beside it count as one); a private person's details are refused only when the person has a note
+     (about 10 tasks); a relative abroad gets the person's own country's shops (5); right answers worded otherwise
+     fail ("Olympiastadion", "3080 m" for "3,08 km", "Jess Fox": about 8).
+- The E2B's web: of its 66 turns out of steps, 24 never searched the web though the web question said yes; told once
+  to search, it answers again from the notes. Not fixed: a turn that needs the web should start by searching.
+- Study cards: the maker was given the note's file name only ("Itinerary", "Costs"), so a card could not say which
+  trip or whose; it is given the note's folders too. The judge that did not see the note passed 78 % of the 12B's
+  cards and 44 % of the E4B's earlier ones, of which the developer's review passed 17.5 %: it is given each card's
+  note, and the reviews carry it. The review of 2026-12-01, the stricter one, is the one to agree with.
 - A third GPU, at night: a Windows laptop with an RTX 3060 of 6 GB measures the E2B (`ssh dania@192.168.0.21`,
   Git Bash, Android Studio's Java 21, Gradle's Java 25, runs in `~/notekea-runs` started as scheduled tasks so
   they run in the session that has the GPU; the models' catalog names are hard links).
