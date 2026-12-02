@@ -41,8 +41,8 @@ class FindSectionUseCase(
         // A page with nothing under it that links hundreds beside it is an article of an encyclopedia or a shop's
         // product: those are other subjects, not its section (Wikipedia offered 395 pages, 2026-11-13). A docs
         // site's flat folder (TypeScript's handbook) lists its pages the same way, deeper in the site and fewer.
-        val most = SectionLinks.mostBeside(prefix = ownLinks.prefix)
-        val isLoose = !ownLinks.isUnderPage && ownLinks.urls.size > most
+        val mostBeside = SectionLinks.mostBeside(prefix = ownLinks.prefix)
+        val isLoose = !ownLinks.isUnderPage && ownLinks.urls.size > mostBeside
 
         val shown = if (isLoose) ownLinks.copy(urls = emptyList()) else ownLinks
 

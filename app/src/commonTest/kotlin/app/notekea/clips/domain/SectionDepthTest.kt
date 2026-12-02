@@ -59,6 +59,25 @@ class SectionDepthTest {
             )
         }
 
+    // Found on 2026-12-02: the most pages beside a page (60 or 200) had taken the name of the most a deep clip
+    // takes, so a clip of two levels asked for three pages took all five.
+    @Test
+    fun `a deep clip takes as many pages as it is asked, and reads no level more once it has them`() =
+        runTest {
+            val found = FindSectionUseCase(fetcher = fetcher)(
+                url = "https://x.com/develop",
+                depth = 3,
+                most = 3
+            )
+
+            val links = (found as Outcome.Success).value
+
+            assertEquals(
+                expected = listOf(3, 1),
+                actual = listOf(links.urls.size, links.more)
+            )
+        }
+
     @Test
     fun `how many pages there are so far is told as each level is read, and one level reads no page twice`() =
         runTest {
