@@ -76,8 +76,19 @@ echo "$what $size seed=$seed commit $(git -C "$repo" rev-parse --short HEAD)" >>
 cd "$worktree" || exit 1
 for f in $files; do rm -f app/build/reports/$f; done
 start=$(date +%s)
-./gradlew :app:chatModelTest --rerun --console=plain --tests "$filter" \
-  "-PchatModels=$models" "-PchatSize=$size" ${extra[@]+"${extra[@]}"} ${replies[@]+"${replies[@]}"} > "$out/gradle-$what-$size.log" 2>&1
-echo "$what $size exit=$? minutes=$(( ($(date +%s) - start) / 60 ))" | tee -a "$out/status.txt"
+measured() {
+  ./gradlew :app:chatModelTest --rerun --console=plain --tests "$filter" \
+    "-PchatModels=$models" "-PchatSize=$size" ${extra[@]+"${extra[@]}"} ${replies[@]+"${replies[@]}"} > "$out/gradle-$what-$size.log" 2>&1
+}
+measured
+exit_code=$?
+# Kotlin's incremental compilation can lose track of a class when the checkout jumps between commits ("can't be
+# derived from DirtyData"): its caches are dropped and the round is built again, once.
+if [ $exit_code -ne 0 ] && grep -q "Incremental compilation failed" "$out/gradle-$what-$size.log"; then
+  rm -rf app/build/kotlin
+  measured
+  exit_code=$?
+fi
+echo "$what $size exit=$exit_code minutes=$(( ($(date +%s) - start) / 60 ))" | tee -a "$out/status.txt"
 [ -n "$kept" ] && tail -n 1 "$kept/rounds.txt" | tee -a "$out/status.txt"
 for f in $files; do cp app/build/reports/$f "$out/" 2>/dev/null; done
