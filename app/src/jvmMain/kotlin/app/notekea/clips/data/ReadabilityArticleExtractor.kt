@@ -18,12 +18,11 @@ class ReadabilityArticleExtractor : ArticleExtractor {
     override fun extract(page: FetchedPage): Outcome<Article, ClipError> {
         val document = Jsoup.parse(page.html, page.url)
         StreamedParts.place(document = document)
-        // Written back as it came, with no spaces of its own: Readability reads the same page it read before.
-        document.outputSettings().prettyPrint(false)
 
         // Readability fails on some shop pages (a listing of 1 800 words threw); their <main> still holds the text.
+        // It works on a copy: it takes the page apart as it reads.
         val parsed = try {
-            Readability4J(page.url, document.outerHtml()).parse()
+            Readability4J(page.url, document.clone()).parse()
         } catch (exception: Exception) {
             null
         }
