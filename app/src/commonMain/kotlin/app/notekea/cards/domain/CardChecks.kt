@@ -63,11 +63,12 @@ class CardChecks(private val llmEngine: LlmEngine) {
     private fun writes(text: String, word: String): Boolean =
         wordsOf(text = text).any { isFormOf(one = it, other = word) }
 
-    // Two forms of one word share their start: "entregado" is "entregada", "vendidos" is "vendido".
+    // Two forms of one word share their start and differ only in their ending, two letters at most: "entregado" is
+    // "entregada" and "vendidos" is "vendido"; "contrato" is not "contraseña".
     private fun isFormOf(one: String, other: String): Boolean {
-        val isLong = one.length >= STEM && other.length >= STEM
-        val isSameStart = isLong && one.take(n = STEM) == other.take(n = STEM)
-        return one == other || isSameStart
+        val shared = one.commonPrefixWith(other = other).length
+        val isEnding = one.length - shared <= ENDING && other.length - shared <= ENDING
+        return one == other || (shared >= STEM && isEnding)
     }
 
     private fun wordsOf(text: String): List<String> = WORD
@@ -79,6 +80,7 @@ class CardChecks(private val llmEngine: LlmEngine) {
         const val SUPPORT = -3f
         const val NAMING = 4
         const val STEM = 5
+        const val ENDING = 2
         val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
     }
 }
