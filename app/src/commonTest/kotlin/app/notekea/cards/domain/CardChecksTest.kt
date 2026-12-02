@@ -31,6 +31,15 @@ class CardChecksTest {
         assertFalse(actual = checks.isSourced(card = added))
     }
 
+    // The code review of 2026-12-02: any two words sharing five letters were taken as one.
+    @Test
+    fun `a word that only starts as the sentence's word is another word`() {
+        val other = card(answer = "la contraseña", sentence = "El contrato se firma en mayo")
+        val longer = card(answer = "international", sentence = "The internal audit is in May")
+        assertFalse(actual = checks.isSourced(card = other))
+        assertFalse(actual = checks.isSourced(card = longer))
+    }
+
     @Test
     fun `an answer from its sentence or subject is sourced, in another form or with its figures`() {
         val copied = card(answer = "Rosa Puig", sentence = "Delicias 40, Arganzuela: Rosa Puig")
