@@ -8,6 +8,9 @@ data class ReadPage(
     val address: String,
     val text: String
 ) {
+    /** The page by its address alone: once a note is written from it, its text is not kept with the card. */
+    fun named(): ReadPage = copy(text = "")
+
     companion object {
         /** Whether [source], a name a note is written from, is a web address: "https://es.wikipedia.org/wiki/Arepa". */
         fun isAddress(source: String): Boolean = UrlsNamed.writtenIn(text = source).isNotEmpty()

@@ -69,6 +69,7 @@ class ComposeNotesUseCase(
 
         Outcome.Success(
             value = step.copy(
+                pages = step.pages.map { it.named() },
                 content = content.map {
                     it.copy(
                         text = cleaned(text = it.text, known = known)
