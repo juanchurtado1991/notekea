@@ -25,8 +25,9 @@ object WritePrompt {
             "example or a row to fill in later, and never tell the reader to read the document themselves. What " +
             "the notes do not say, leave out. Write what the request asks for and little else: a " +
             "table asked for is the note, with at most two sentences before it. Write about %d words, with short headings and lists where they help, " +
-            "in your own words (do not paste whole paragraphs). After each point, name the note it comes from as a " +
-            "link, like [[Note name]]. Do not write a title. $FORMATTING"
+            "in your own words (do not paste whole paragraphs). After each point, name the note or page it comes " +
+            "from as its heading links it, like [[Note name]] or [https://…](https://…). Do not write a title. " +
+            "$FORMATTING"
 
     private const val FROM_REQUEST =
         "You write the body of a Markdown note for a notes app, in the language of the request: useful, concrete " +
@@ -65,7 +66,7 @@ object WritePrompt {
     ): Int = (BASE_WORDS + WORDS_PER_NOTE * notes + chars / CHARS_PER_WORD)
         .coerceAtMost(maximumValue = MAX_WORDS)
 
-    /** A body written from [sources] (each a note's name and its text, or a digest of it) for [what]. */
+    /** A body written from [sources] (each as the note cites it, a note or a page, and its text or digest). */
     fun fromNotes(
         request: String,
         what: String,
@@ -79,7 +80,7 @@ object WritePrompt {
         ChatMessage(
             role = ChatRole.USER,
             text = "Request: $request\nWhat to write: $what\n\nNotes:\n" +
-                sources.joinToString(separator = "\n\n") { (name, text) -> "### [[$name]]\n$text" }
+                sources.joinToString(separator = "\n\n") { (cited, text) -> "### $cited\n$text" }
         )
     )
 

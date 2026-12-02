@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tool
 
+import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.core.web.domain.FoundSource
 import app.notekea.core.web.domain.SourceTrust
 
@@ -27,6 +28,10 @@ class TurnWeb {
     // The searches and the pages read this turn: three and eight at most (#144).
     private val searches = mutableListOf<String>()
     private val pages = mutableListOf<String>()
+    private val texts = mutableListOf<ReadPage>()
+
+    /** The pages read this turn with the text read: a note write_note writes may be written from them. */
+    val pagesRead: List<ReadPage> get() = texts.toList()
 
     val canSearch: Boolean get() = searches.size < MOST_SEARCHES
     val canRead: Boolean get() = pages.size < MOST_PAGES
@@ -41,6 +46,10 @@ class TurnWeb {
 
     fun read(url: String) {
         pages += url
+    }
+
+    fun keep(page: ReadPage) {
+        texts += page
     }
 
     fun allow(url: String) {

@@ -2,7 +2,9 @@ package app.notekea.chat.domain.loop.web
 
 import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.loop.checks.TurnChecks
+import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolEffect
@@ -42,7 +44,7 @@ internal object WebChecks {
 
     // A note written from the notes where the task gives a page to keep.
     private val WRITE: List<(ToolCall, TurnState) -> String?> = listOf(
-        { _, state -> pageWritten(state) }
+        { call, state -> pageWritten(call, state) }
     )
 
     // An end, in order: with the pages the task gives unread, with the web asked for and never searched, with an
@@ -197,16 +199,24 @@ internal object WebChecks {
     }
 
     // "Make detailed notes of <address>" was written by write_note from the vault's statistics notes, or became an
-    // empty note: a page is kept as a note by clipping it.
-    private fun pageWritten(state: TurnState): String? {
+    // empty note: a note of a page the task gives is written from the page, by its address, or the page is clipped.
+    private fun pageWritten(call: ToolCall, state: TurnState): String? {
         val pages = WebAsked.pagesOf(task = state.task)
-        val isKept = pages.isEmpty() || isClipped(state = state)
+        val sources = call.list(name = ActionField.NOTES.written)
+        val isFromPage = sources.any { ReadPage.isAddress(source = it) }
+
+        val isKept =
+            pages.isEmpty() ||
+                isFromPage ||
+                isClipped(state = state)
+
         if (isKept) return null
 
-        val held = "(Not added: ${pages.joinToString()} is a web page, not a note of the vault: " +
-            "${ChangeTools.writeNote.name} writes only from the notes, and ${ChangeTools.createNote.name} " +
-            "makes an empty note. Keep the page as a note with ${ChangeTools.clip.name}, its address as the " +
-            "task wrote it.)"
+        val held =
+            "(Not added: ${pages.joinToString()} is a web page, not a note of the vault, and " +
+                "${ChangeTools.createNote.name} makes an empty note. Read the page with ${FetchTool.NAME} and " +
+                "call ${ChangeTools.writeNote.name} with its address among the notes, or keep it whole with " +
+                "${ChangeTools.clip.name}.)"
 
         return held.takeIf { state.told.add(element = PAGE_WRITTEN) }
     }
