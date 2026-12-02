@@ -16,14 +16,20 @@ import org.jsoup.nodes.Element
  */
 class ReadabilityArticleExtractor : ArticleExtractor {
     override fun extract(page: FetchedPage): Outcome<Article, ClipError> {
+        val document = Jsoup.parse(page.html, page.url)
+        StreamedParts.place(document = document)
+        // Written back as it came, with no spaces of its own: Readability reads the same page it read before.
+        document.outputSettings().prettyPrint(false)
+
+        // Readability fails on some shop pages (a listing of 1 800 words threw); their <main> still holds the text.
         val parsed = try {
-            Readability4J(page.url, page.html).parse()
+            Readability4J(page.url, document.outerHtml()).parse()
         } catch (exception: Exception) {
-            return Outcome.Failure(error = ClipError.NotArticle)
+            null
         }
 
         val read = parsed
-            .content
+            ?.content
             ?.let {
                 blocksOf(
                     root = Jsoup.parse(it, page.url).body(),
@@ -33,10 +39,9 @@ class ReadabilityArticleExtractor : ArticleExtractor {
             .orEmpty()
 
         // A short documentation page had Readability take its menu for the article; the page's <main> holds it.
-        val main = Jsoup
-            .parse(page.html, page.url)
+        val main = document
             .selectFirst(MAIN)
-            ?.let { blocksOf(root = it, title = parsed.title) }
+            ?.let { blocksOf(root = it, title = parsed?.title) }
             .orEmpty()
 
         val isMainBetter =
@@ -48,7 +53,7 @@ class ReadabilityArticleExtractor : ArticleExtractor {
         if (words < least) return Outcome.Failure(error = ClipError.NotArticle)
 
         val title = parsed
-            .title
+            ?.title
             ?.let { ArticleBlocks.titleOf(title = it) }
             ?.takeIf { it.isNotEmpty() } ?: paragraphs.first().take(n = TITLE_CHARS)
 

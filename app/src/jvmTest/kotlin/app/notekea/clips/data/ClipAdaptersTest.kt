@@ -109,6 +109,28 @@ class ClipAdaptersTest {
         )
     }
 
+    // The web exams of 2026-12-02: a price page streamed by React held its price in a hidden part at its end.
+    @Test
+    fun `a page React streams is read with the parts its script puts in place`() {
+        val words = "This thermometer reads meat from minus fifty to three hundred degrees. "
+
+        val html = "<html><head><title>Thermometer</title></head><body><main>" +
+            "<template id=\"B:0\"></template></main><div hidden id=\"S:0\">" +
+            "<p>It costs \$ 4.072 today in Mercado Libre.</p><p>${words.repeat(n = 6)}</p></div>" +
+            "<script>\$RC(\"B:0\",\"S:0\")</script></body></html>"
+
+        val article = extractor.extract(
+            page = FetchedPage(url = URL, html = html)
+        ) as Outcome.Success
+
+        assertEquals(
+            expected = true,
+            actual = article.value.paragraphs.any { paragraph ->
+                "\$ 4.072" in paragraph
+            }
+        )
+    }
+
     @Test
     fun `the lookup a request connects with refuses a host that turns local`() {
         var answers = 0
