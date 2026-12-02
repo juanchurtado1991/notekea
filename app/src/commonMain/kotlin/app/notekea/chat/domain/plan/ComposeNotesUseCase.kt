@@ -51,8 +51,16 @@ class ComposeNotesUseCase(
                 newNote(step = step, request = request)
             }
 
+            // A note written from nothing read is written from the request, as a new note with its text is: "crea
+            // la nota del diario de hoy: he llamado al Riverdale Heights" names no note or page to write it from.
             ActionKind.WRITE_FROM_NOTES -> {
-                fromNotes(step = step, request = request, vaultPath = vaultPath, notes = notes)
+                val isFromNothing = step.notes.isEmpty() && step.pages.isEmpty()
+
+                if (isFromNothing) {
+                    newNote(step = step, request = request)
+                } else {
+                    fromNotes(step = step, request = request, vaultPath = vaultPath, notes = notes)
+                }
             }
 
             ActionKind.NOTES_FROM_TEXT -> {

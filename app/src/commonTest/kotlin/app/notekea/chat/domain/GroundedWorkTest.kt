@@ -285,6 +285,29 @@ class GroundedWorkTest {
         )
     }
 
+    // The E2B's pool, 2026-12-02: a diary note the person dictated named no note to write it from, and stopped.
+    @Test
+    fun `a note written from nothing read is written from the request`() = runTest {
+        script(written = listOf(DIARY))
+
+        val step = ActionStep(
+            kind = ActionKind.WRITE_FROM_NOTES,
+            title = "2026-11-11",
+            folder = RelativePath(value = "Diario"),
+            text = "the call to Riverdale Heights"
+        )
+
+        val request = "crea la nota del diario de hoy: he llamado a Riverdale"
+        val written = compose(step, request, VAULT, notes)
+
+        val draft = (written as Outcome.Success).value.content.single()
+
+        assertEquals(
+            expected = listOf<Any>(RelativePath(value = "Diario/2026-11-11.md"), true),
+            actual = listOf(draft.path, DIARY in draft.text)
+        )
+    }
+
     @Test
     fun `a file of the vault planned as a page to clip is left to the step that reads it`() {
         val clip = PlannedStep(
@@ -305,6 +328,7 @@ class GroundedWorkTest {
         const val TERMS = "The lease lasts 12 months. Rent is 950 dollars a month, paid on day 5."
         const val TABLE =
             "| Pros | Cons |\n| --- | --- |\n| A lease of 12 months | Rent of 950 dollars |"
+        const val DIARY = "He llamado a Riverdale Heights: nos piden el contrato de alquiler."
         const val LAUNCH = "| Milestone | Date |\n| --- | --- |\n| Launch | (TBD) |"
         const val FILLER =
             "| Pros | Cons |\n| --- | --- |\n| (Insert the pros here) | (Insert the cons here) |"
