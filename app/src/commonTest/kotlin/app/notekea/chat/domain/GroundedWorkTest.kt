@@ -288,28 +288,29 @@ class GroundedWorkTest {
     // The code review of 2026-12-02: written from the request alone, a note "listing my unpaid invoices" was the
     // model's own invention, with nothing to check it against.
     @Test
-    fun `a note written from no note and no page is not written, and says what is missing`() = runTest {
-        val step = ActionStep(
-            kind = ActionKind.WRITE_FROM_NOTES,
-            title = "Unpaid invoices",
-            text = "a list of the unpaid invoices"
-        )
+    fun `a note written from no note and no page is not written, and says what is missing`() =
+        runTest {
+            val step = ActionStep(
+                kind = ActionKind.WRITE_FROM_NOTES,
+                title = "Unpaid invoices",
+                text = "a list of the unpaid invoices"
+            )
 
-        val written = compose(step, "make a note listing my unpaid invoices", VAULT, notes)
+            val written = compose(step, "make a note listing my unpaid invoices", VAULT, notes)
 
-        assertEquals(
-            expected = listOf<Any>(
-                Outcome.Failure(
-                    error = ActionProblem.Missing(
-                        kind = ActionKind.WRITE_FROM_NOTES,
-                        field = ActionField.NOTES
-                    )
+            assertEquals(
+                expected = listOf<Any>(
+                    Outcome.Failure(
+                        error = ActionProblem.Missing(
+                            kind = ActionKind.WRITE_FROM_NOTES,
+                            field = ActionField.NOTES
+                        )
+                    ),
+                    0
                 ),
-                0
-            ),
-            actual = listOf(written, engine.generated.size)
-        )
-    }
+                actual = listOf(written, engine.generated.size)
+            )
+        }
 
     @Test
     fun `a file of the vault planned as a page to clip is left to the step that reads it`() {
