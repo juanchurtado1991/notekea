@@ -10,6 +10,7 @@ import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolResult
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.PluralForms
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
@@ -59,9 +60,14 @@ class SearchTool(
         val words = wordsOf(text = query)
         if (words.isEmpty()) return emptyList()
 
+        val written = words.map { writtenAs(word = it) }
+
         val names = cache
             .textsOf(context.vaultPath, context.looked.filter { it.file.path.isMarkdown })
-            .filterValues { wordsOf(text = it.body).containsAll(elements = words) }
+            .filterValues { text ->
+                val body = TextFolder.fold(text = text.body)
+                written.all { it.containsMatchIn(input = body) }
+            }
             .keys
             .map { it.bare() }
             .sorted()
@@ -75,13 +81,23 @@ class SearchTool(
             ?.let { ", and $it more" }
             .orEmpty()
 
-        val written = words.joinToString(separator = " ")
+        val said = words.joinToString(separator = " ")
 
-        return listOf("Every note that writes \"$written\" (${names.size}): $shown$more")
+        return listOf("Every note that writes \"$said\" (${names.size}): $shown$more")
     }
 
-    // Whole words, folded: "cat" is not written by "category", and "cafe" is by "Café". The code review of
-    // 2026-11-22: split at spaces, commas, stops and "?" only, a word kept its quotes, its brackets or its "¿".
+    // A word as a folded text writes it, whole, in its singular or its plural: "invoice" is written by "invoices" and
+    // "cafe" by "Café", "cat" is not by "category". A note's text is searched as it is, not split into its words.
+    private fun writtenAs(word: String): Regex {
+        val forms = PluralForms
+            .of(word = word, shortest = MIN_WORD)
+            .joinToString(separator = "|") { Regex.escape(literal = it) }
+
+        return Regex(pattern = "(?<![\\p{L}\\p{N}])(?:$forms)(?:s|es)?(?![\\p{L}\\p{N}])")
+    }
+
+    // The words of a text, folded. The code review of 2026-11-22: split at spaces, commas, stops and "?" only, a
+    // word kept its quotes, its brackets or its "¿".
     private fun wordsOf(text: String): Set<String> = TextFolder
         .fold(text = text)
         .split(regex = NOT_WORD)

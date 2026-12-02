@@ -13,6 +13,7 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -110,6 +111,38 @@ class SearchEveryNoteTest {
         assertTrue(
             actual = "Every note that writes \"cat cafe\" (1): Journal/2026-10-20\n" in "$said\n",
             message = said
+        )
+    }
+
+    // The code review of 2026-12-02: matched as a whole word only, "invoice" no longer found "invoices".
+    @Test
+    fun `a word is written by its plural, and a plural by its word`() = runTest {
+        store.texts[days[0]] = "Paid two invoices today."
+        store.texts[days[1]] = "One invoice is still open."
+        store.texts[days[2]] = "Nothing to pay."
+
+        val found = listOf("invoice", "invoices").map { query ->
+            search.run(
+                call = ToolCall(
+                    name = SearchTool.NAME,
+                    arguments = mapOf(SearchTool.QUERY to query)
+                ),
+                context = ToolContext(
+                    vaultPath = VAULT,
+                    notes = days.take(n = 3).map { entry(path = it.value) },
+                    task = "which notes mention an invoice?",
+                    openNote = null
+                )
+            ).forModel
+        }
+
+        val named = "(2): Journal/2026-10-20, Journal/2026-10-21"
+
+        assertEquals(
+            expected = listOf(true, true),
+            actual = found.map { said ->
+                named in said
+            }
         )
     }
 }
