@@ -7,6 +7,6 @@
 - I build my own PCs and try every new AI model.
 - I follow rugby (Blues, All Blacks) and NZ politics.
 
-## Sites
+## Sources
 - Trusted: wikipedia.org, rnz.co.nz, nvidia.com, apple.com
 - Not trusted: wccftech.com, wikiwand.com, aol.com

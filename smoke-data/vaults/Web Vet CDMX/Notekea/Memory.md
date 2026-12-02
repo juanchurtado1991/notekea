@@ -5,6 +5,6 @@
 - Escribo en español de México.
 - Mi clínica está en la colonia Narvarte, alcaldía Benito Juárez.
 
-## Sites
+## Sources
 - Trusted: msdvetmanual.com, wikipedia.org, unam.mx, gob.mx, pasteur.fr, wsava.org
 - Not trusted: consumer.es, tractive.com, matadornetwork.com

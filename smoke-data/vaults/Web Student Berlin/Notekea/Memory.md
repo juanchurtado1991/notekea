@@ -6,6 +6,6 @@
 - Estudio el Master en Urban Studies en la TU Berlin; mi universidad de origen es la Universidad de Chile.
 - Escribo en español, a veces mezclo inglés. Me gustan las respuestas cortas con la fuente.
 
-## Sites
+## Sources
 - Trusted: wikipedia.org, berlin.de, service.berlin.de, bahn.de, vbb.de, daad.de, verbraucherzentrale.de, tu-berlin.de, hu-berlin.de
 - Not trusted: gutefrage.net, reddit.com, quora.com

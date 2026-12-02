@@ -6,6 +6,6 @@
 - I write in English (US).
 - I play video games at night and follow the news.
 
-## Sites
+## Sources
 - Trusted: wikipedia.org, nvidia.com, playstation.com, nintendo.com, apnews.com, chicagotribune.com
 - Not trusted: wccftech.com, fandom.com, ign.com

@@ -23,7 +23,7 @@ assistant remembers of them:
 ## About me
 - I live in Medellín, Colombia.
 
-## Sites
+## Sources
 - Trusted: wikipedia.org, minsalud.gov.co
 - Not trusted: someblog.example
 ```

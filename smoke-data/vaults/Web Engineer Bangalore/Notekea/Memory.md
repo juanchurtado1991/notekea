@@ -6,6 +6,6 @@
 - I write in English (Indian English). Prices in rupees (₹).
 - I am planning a home office and a first Himalayan trek.
 
-## Sites
+## Sources
 - Trusted: wikipedia.org, indiahikes.com, karnatakatourism.org, se.com, decathlon.in
 - Not trusted: traveltriangle.com, nepalalternativetreks.com

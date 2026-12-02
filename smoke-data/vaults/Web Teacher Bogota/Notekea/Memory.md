@@ -5,6 +5,6 @@
 - I am a primary school teacher (third grade) at a public school in the Kennedy locality.
 - I write in Spanish (Colombia) and use pesos colombianos (COP).
 
-## Sites
+## Sources
 - Trusted: wikipedia.org, mineducacion.gov.co, colombiaaprende.edu.co, banrepcultural.org, bogota.gov.co
 - Not trusted: ecured.cu, rincondelvago.com

@@ -7,6 +7,6 @@
 - I swim in the sea all year round and I am saving for my first car.
 - Prices in euro, please.
 
-## Sites
+## Sources
 - Trusted: wikipedia.org, hse.ie, transportforireland.ie, nmbi.ie, irishrugby.ie
 - Not trusted: thejournal.ie, wageindicator.org, flashscore.com

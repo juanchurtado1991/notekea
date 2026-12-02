@@ -6,6 +6,6 @@
 - Armo mi propia PC gamer y sigo las noticias de tecnología.
 - Escribo en español de Panamá; los precios en dólares (USD).
 
-## Sites
+## Sources
 - Trusted: wikipedia.org, nvidia.com, apple.com, asep.gob.pa, gacetaoficial.gob.pa
 - Not trusted: tomshardware.com, techradar.com, xataka.com
