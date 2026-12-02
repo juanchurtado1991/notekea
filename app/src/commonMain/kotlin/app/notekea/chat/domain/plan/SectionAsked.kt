@@ -13,5 +13,7 @@ data class SectionAsked(
     val isIndex: Boolean = false,
     // Counted [depth] levels deep before clipping: [count] is every page found, and the question is to confirm.
     val depth: Int = 1,
-    val isCounted: Boolean = false
+    val isCounted: Boolean = false,
+    // The pages are the site's other subjects, as an encyclopedia's articles: a pasted page is not asked about them.
+    val isOtherSubjects: Boolean = false
 )

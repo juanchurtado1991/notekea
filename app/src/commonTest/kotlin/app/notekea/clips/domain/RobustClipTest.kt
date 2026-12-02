@@ -64,6 +64,37 @@ class RobustClipTest {
             )
         }
 
+    // The developer's decision of 2026-12-02: a short Wikipedia article pasted to clip asked about the 15 it links.
+    @Test
+    fun `pages only linked beside a page in the site's first folder are its other subjects`() =
+        runTest {
+            val wiki = "<a href=\"/wiki/Corn\">Corn</a><a href=\"/wiki/Cheese\">Cheese</a>"
+            val handbook = "<a href=\"/docs/handbook/types.html\">Types</a>"
+            val guide = "<a href=\"/guide/install\">Install</a><a href=\"/guide/use\">Use</a>"
+            val sitemap = "<urlset><url><loc>https://y.org/guide/install</loc></url></urlset>"
+
+            // An article, a manual's page deeper in the site, a page with its pages under it, one the site's index
+            // lists.
+            val pages = mapOf(
+                "https://x.org/wiki/Arepa" to wiki,
+                "https://x.org/docs/handbook/intro.html" to handbook,
+                "https://x.org/guide" to guide,
+                "https://y.org/guide/intro" to guide
+            )
+
+            val site = fetcher(pages = pages + ("https://y.org/sitemap.xml" to sitemap))
+
+            val others = pages.keys.map { url ->
+                val section = FindSectionUseCase(fetcher = site)(url = url)
+                (section as Outcome.Success).value.isOtherSubjects
+            }
+
+            assertEquals(
+                expected = listOf(true, false, false, false),
+                actual = others
+            )
+        }
+
     @Test
     fun `the links above an article and its buttons' words are left out, an index of links is kept`() {
         val article = ArticleBlocks.cleaned(
