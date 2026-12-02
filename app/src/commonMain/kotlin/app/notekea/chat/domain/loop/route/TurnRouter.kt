@@ -80,14 +80,21 @@ class TurnRouter(
         return modelJson.fields(json = json)?.get(WEB) == YES
     }
 
+    // The person's own first, then the world's: asked the other way, the E2B said the web for 165 of 439 requests of
+    // the notes and for 19 of 20 the notes answer. Worded against `WebNeedEvalChatModelTest`, 839 requests a model.
     private fun webMessagesOf(task: String): List<ChatMessage> = listOf(
         ChatMessage(
             role = ChatRole.SYSTEM,
-            text = "You say whether a request to a notes app needs the web. Reply with JSON. web: $YES when it " +
-                "asks for anything from the web (to research, look something up online, where to buy, or a page " +
-                "whose address it writes) or needs a fact of the world that a person's own notes would not hold " +
-                "(a result, a record, a launch, a law, a measure of nature); $NO when the person's notes answer " +
-                "it: what they did, own, owe, plan or wrote down."
+            text = "You say whether a request to a person's notes app needs the web. Reply with JSON. web: " +
+                "$NO when all it asks about is the person's own, which their notes hold (my, our, I, we: " +
+                "their work, clients and shifts, their money, invoices and debts, their dates, plans and " +
+                "tasks, their people and how to reach them, their things), a sum or a count of days worked " +
+                "out from it too. web: $YES when it says to search, research or look something up online, " +
+                "asks where to buy something or what a shop charges, writes a page's address, or asks a fact " +
+                "of the world that is the same for everyone and no person's notes would hold (a result, a " +
+                "record, a launch, a law, an official price, a measure of nature); and $YES too when it asks " +
+                "such a fact beside their notes (my budget against a shop's price, my time against the " +
+                "record, what the law says of my case, how tall the plant in my note grows)."
         ),
         ChatMessage(role = ChatRole.USER, text = "Request: $task")
     )
