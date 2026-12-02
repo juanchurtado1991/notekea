@@ -303,7 +303,7 @@ class CardsJudgeChatModelTest {
 
     private fun cardOf(row: Map<String, String>): MadeCard = MadeCard(
         vault = "",
-        note = "",
+        note = row["note"].orEmpty(),
         sentence = row["sentence"].orEmpty(),
         question = row["question"].orEmpty(),
         answer = row["answer"].orEmpty()

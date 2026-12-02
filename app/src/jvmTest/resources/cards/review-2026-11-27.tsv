@@ -1,41 +1,41 @@
-number	question	answer	sentence	names_subject
-1	¿Quién es la directora de grupo?	Paula Sandoval	Directora de grupo: Paula Sandoval.	yes
-2	How much for temples and museums?	148	Temples and museums | 148 |	yes
-3	¿Cuándo es el inicio y fin del contrato?	01/03/2024 · 28/02/2029	Inicio: 01/03/2024 · Fin: 28/02/2029	no
-4	¿Cuándo está libre?	31/10/2026	Libre desde que Tomás Herrero entregó las llaves el 31/10/2026.	no
-5	What is the dinner on Thursday?	Salmon with quinoa and roasted broccoli	Thursday | Smoothie with protein | Tuna salad sandwich | Salmon with quinoa and roasted broccoli	yes
-6	What is the amount for Thermal bath repair?	480	Thermal bath repair | Westmere Facilities | 480 | paid	yes
-7	What are the kitchen quotes for?	labour, demolition, plumbing, electrical and flooring	Kitchen quotes for labour, demolition, plumbing, electrical and flooring.	yes
-8	When does Marco leave for sabbatical?	2027-02-01 to 2027-07-31	Marco leaves for his sabbatical in Bergen from 2027-02-01 to 2027-07-31.	yes
-9	What is Jonas speaking about and when?	Payout scheduler; 2026-12.	Speaking at Rust Nordic in 2026-12 about our payout scheduler.	yes
-10	¿Qué le pasó a la fianza de Tomás Herrero?	se recuperó y se le devolvió	La fianza de Tomás Herrero ([[Jaén 9]]) se recuperó y se le devolvió en octubre.	yes
-11	What has been shared with Marco?	grazing trial spreadsheet	- [x] Share the grazing trial spreadsheet	yes
-12	¿Quién es la profesora de Inglés?	Diana Ocampo	Inglés | Diana Ocampo	yes
-13	¿Qué se hizo el 2026-06-10?	cambio de aceite y filtros	2026-06-10: cambio de aceite y filtros, $1,900	yes
-14	¿Qué se debe hacer en Jaén 9?	Pintar todo el piso	INC-035 | [[Jaén 9]] | Pintar todo el piso antes de alquilar | Marcos Iglesias | pendiente | abierta	yes
-15	What does Marco want for Respirometry?	mixed model with chamber as a random effect	- Respirometry: Marco wants a mixed model with chamber as a random effect.	yes
-16	Who is being leaned towards?	Okafor	Leaning to Okafor; final call after the reference calls next week.	yes
-17	¿Cuál es el colegio y el grado de Lucía?	Montes del Norte, primero C.	Colegio Montes del Norte, primero C.	no
-18	What was the focus of session 6 on 2026-09-30?	Return-to-run test	6 | 2026-09-30 | Return-to-run test (passed) | 2/1 | $45 | paid	yes
-19	When is the joint meeting with both advisors?	2026-11-10	Joint meeting with both advisors – 2026-11-10	yes
-20	When was the 70–300 mm zoom sold?	2026-08-19	70–300 mm zoom | 2024-02-03 | 410 | sold 2026-08-19 for 260	yes
-21	¿Cuál es el mínimo del anticipo?	30 %	El anticipo es mínimo el 30 % y no es reembolsable a menos de 15 días del evento.	no
-22	What is the renewal date for Pagerly?	2027-01-20	Pagerly | Paging and on-call | 2027-01-20 | 60 days | Platform org pays; we own the config	yes
-23	How many females and males were present on 2026-09-21?	4 females, 2 males	- **2026-09-21** — 4 females, 2 males.	yes
-24	What are Jordan Webb's scores for Lab report 1 and Lab report 2 in section 04?	74, 79	Jordan Webb | 04 | 74 | 79 |	yes
-25	¿Cuál es el estado del seguro de viaje?	pagado	Seguro de viaje | $210.000 | pagado	no
-26	¿Quién pasa donde la abuela Rosa los miércoles?	Andrés	Todos los miércoles en la tarde: Andrés pasa donde la abuela Rosa	yes
-27	¿Dónde es el evento?	Salón Jardín Los Arcos	Salón Jardín Los Arcos, Zapopan.	no
-28	¿Cómo se marca lo que entra después del 5?	retraso	Lo que entra después del 5 lo marco como (retraso).	yes
-29	¿Qué le hicieron a Samuel el 2026-06-11?	remisión a exámenes de alergia	2026-06-11 — Samuel, remisión a exámenes de alergia.	yes
-30	¿Qué hay que hacer antes de entrar?	Pintar todo el piso	Hay que pintar todo el piso antes de entrar nadie.	no
-31	Who is the author and what is his profession?	Theo Brannigan, chemistry teacher	I'm Theo Brannigan, 38, chemistry teacher in Denver, amateur marathoner.	yes
-32	Where did the traveler drive early on June 9th?	Vista do Rei viewpoint	Drove up to the Vista do Rei viewpoint early.	yes
-33	Who is responsible for system design in onsite loops?	Priya Raman	Onsite loops: Priya Raman (system design), Jonas Weller (ops), Omar Haddad (coding), me (values).	yes
-34	Where was the material brought instead of the licensed facility?	To the farm at Portrane.	Loads from the sites in Finglas and Ballymun, the stuff that should have gone to the licensed facility, and instead we bring it out to the farm at Portrane.	yes
-35	¿Cuándo se transfirió el neto de Javier Ortega?	el 24/10	Neto: 1900 € — transferido el 24/10	yes
-36	What does the term allow for lump sums?	15% of original amount	The term allows up to 15% of the original amount each year as lump sums, plus doubling any regular payment.	yes
-37	How much did Theo owe and when was it paid?	386.50, 2026-04-28	- Theo: owed 386.50, paid 2026-04-28	yes
-38	¿Quién es la inquilina?	Laura Pons Aguilar	Inquilina: Laura Pons Aguilar (enfermera, vive sola)	no
-39	¿Qué incidencia hay en el salón?	Gotera en la ventana	Gotera en la ventana del salón cuando llueve fuerte, ver [[Incidencias abiertas]].	no
-40	¿Cuál es la renta?	870 € al mes	Renta: 870 € al mes	no
+number	question	answer	sentence	names_subject	note
+1	¿Quién es la directora de grupo?	Paula Sandoval	Directora de grupo: Paula Sandoval.	yes	Colegio/Valentina - Colegio
+2	How much for temples and museums?	148	Temples and museums | 148 |	yes	Travel/Kyoto 2025/Costs
+3	¿Cuándo es el inicio y fin del contrato?	01/03/2024 · 28/02/2029	Inicio: 01/03/2024 · Fin: 28/02/2029	no	Pisos/Toledo 14
+4	¿Cuándo está libre?	31/10/2026	Libre desde que Tomás Herrero entregó las llaves el 31/10/2026.	no	Pisos/Jaén 9
+5	What is the dinner on Thursday?	Salmon with quinoa and roasted broccoli	Thursday | Smoothie with protein | Tuna salad sandwich | Salmon with quinoa and roasted broccoli	yes	Nutrition/Weekly Plan
+6	What is the amount for Thermal bath repair?	480	Thermal bath repair | Westmere Facilities | 480 | paid	yes	Lab/Budget
+7	What are the kitchen quotes for?	labour, demolition, plumbing, electrical and flooring	Kitchen quotes for labour, demolition, plumbing, electrical and flooring.	yes	Renovation/Contractor Quotes
+8	When does Marco leave for sabbatical?	2027-02-01 to 2027-07-31	Marco leaves for his sabbatical in Bergen from 2027-02-01 to 2027-07-31.	yes	Meetings/2026-10-28 Marco Brandt
+9	What is Jonas speaking about and when?	Payout scheduler; 2026-12.	Speaking at Rust Nordic in 2026-12 about our payout scheduler.	yes	People/Jonas Weller
+10	¿Qué le pasó a la fianza de Tomás Herrero?	se recuperó y se le devolvió	La fianza de Tomás Herrero ([[Jaén 9]]) se recuperó y se le devolvió en octubre.	yes	Contratos/Fianzas depositadas
+11	What has been shared with Marco?	grazing trial spreadsheet	- [x] Share the grazing trial spreadsheet	yes	Meetings/2026-10-28 Marco Brandt
+12	¿Quién es la profesora de Inglés?	Diana Ocampo	Inglés | Diana Ocampo	yes	Colegio/Valentina - Colegio
+13	¿Qué se hizo el 2026-06-10?	cambio de aceite y filtros	2026-06-10: cambio de aceite y filtros, $1,900	yes	Food truck/Mantenimiento
+14	¿Qué se debe hacer en Jaén 9?	Pintar todo el piso	INC-035 | [[Jaén 9]] | Pintar todo el piso antes de alquilar | Marcos Iglesias | pendiente | abierta	yes	Mantenimiento/Incidencias abiertas
+15	What does Marco want for Respirometry?	mixed model with chamber as a random effect	- Respirometry: Marco wants a mixed model with chamber as a random effect.	yes	Meetings/2026-10-28 Marco Brandt
+16	Who is being leaned towards?	Okafor	Leaning to Okafor; final call after the reference calls next week.	yes	Meetings/2026-10-05 Money Meeting
+17	¿Cuál es el colegio y el grado de Lucía?	Montes del Norte, primero C.	Colegio Montes del Norte, primero C.	no	Colegio/Lucía - Colegio
+18	What was the focus of session 6 on 2026-09-30?	Return-to-run test	6 | 2026-09-30 | Return-to-run test (passed) | 2/1 | $45 | paid	yes	Health/Physio Sessions
+19	When is the joint meeting with both advisors?	2026-11-10	Joint meeting with both advisors – 2026-11-10	yes	Meetings/2026-11-10 Joint advisors
+20	When was the 70–300 mm zoom sold?	2026-08-19	70–300 mm zoom | 2024-02-03 | 410 | sold 2026-08-19 for 260	yes	Hobbies/Gear list
+21	¿Cuál es el mínimo del anticipo?	30 %	El anticipo es mínimo el 30 % y no es reembolsable a menos de 15 días del evento.	no	Eventos/Calendario de eventos
+22	What is the renewal date for Pagerly?	2027-01-20	Pagerly | Paging and on-call | 2027-01-20 | 60 days | Platform org pays; we own the config	yes	Admin/Vendor renewals
+23	How many females and males were present on 2026-09-21?	4 females, 2 males	- **2026-09-21** — 4 females, 2 males.	yes	Lab/Spawning log
+24	What are Jordan Webb's scores for Lab report 1 and Lab report 2 in section 04?	74, 79	Jordan Webb | 04 | 74 | 79 |	yes	Teaching/BIO 214 Grades
+25	¿Cuál es el estado del seguro de viaje?	pagado	Seguro de viaje | $210.000 | pagado	no	Viaje/Presupuesto
+26	¿Quién pasa donde la abuela Rosa los miércoles?	Andrés	Todos los miércoles en la tarde: Andrés pasa donde la abuela Rosa	yes	Abuelos/Turnos de visitas
+27	¿Dónde es el evento?	Salón Jardín Los Arcos	Salón Jardín Los Arcos, Zapopan.	no	Eventos/XV años Sofía Márquez
+28	¿Cómo se marca lo que entra después del 5?	retraso	Lo que entra después del 5 lo marco como (retraso).	yes	Finanzas/Cobros 2026
+29	¿Qué le hicieron a Samuel el 2026-06-11?	remisión a exámenes de alergia	2026-06-11 — Samuel, remisión a exámenes de alergia.	yes	Salud/Citas pediatra
+30	¿Qué hay que hacer antes de entrar?	Pintar todo el piso	Hay que pintar todo el piso antes de entrar nadie.	no	Pisos/Jaén 9
+31	Who is the author and what is his profession?	Theo Brannigan, chemistry teacher	I'm Theo Brannigan, 38, chemistry teacher in Denver, amateur marathoner.	yes	Home
+32	Where did the traveler drive early on June 9th?	Vista do Rei viewpoint	Drove up to the Vista do Rei viewpoint early.	yes	Travel/Azores 2026/Trip log
+33	Who is responsible for system design in onsite loops?	Priya Raman	Onsite loops: Priya Raman (system design), Jonas Weller (ops), Omar Haddad (coding), me (values).	yes	Hiring/Pipeline
+34	Where was the material brought instead of the licensed facility?	To the farm at Portrane.	Loads from the sites in Finglas and Ballymun, the stuff that should have gone to the licensed facility, and instead we bring it out to the farm at Portrane.	yes	Research/Transcript - Declan Moran
+35	¿Cuándo se transfirió el neto de Javier Ortega?	el 24/10	Neto: 1900 € — transferido el 24/10	yes	Finanzas/Liquidaciones octubre 2026
+36	What does the term allow for lump sums?	15% of original amount	The term allows up to 15% of the original amount each year as lump sums, plus doubling any regular payment.	yes	Money/Mortgage
+37	How much did Theo owe and when was it paid?	386.50, 2026-04-28	- Theo: owed 386.50, paid 2026-04-28	yes	Taxes/Tax Return 2025
+38	¿Quién es la inquilina?	Laura Pons Aguilar	Inquilina: Laura Pons Aguilar (enfermera, vive sola)	no	Pisos/Toledo 14
+39	¿Qué incidencia hay en el salón?	Gotera en la ventana	Gotera en la ventana del salón cuando llueve fuerte, ver [[Incidencias abiertas]].	no	Pisos/Alonso Cano 5
+40	¿Cuál es la renta?	870 € al mes	Renta: 870 € al mes	no	Pisos/Bravo Murillo 212
