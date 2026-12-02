@@ -856,6 +856,7 @@
     <string name="chat_found_tasks">%1$d tasks</string>
     <string name="chat_problem_note">There is no note called “%1$s” in this vault.</string>
     <string name="chat_problem_folder">There is no folder called “%1$s” in this vault.</string>
+    <string name="chat_problem_page">The page %1$s was not read in this turn, so nothing is written from it.</string>
     <string name="chat_problem_missing">I need to know the %1$s to do that.</string>
     <string name="chat_problem_many">That covers %1$d notes; I do at most 50 at a time. Ask for a folder or a tag at a time.</string>
     <string name="chat_problem_exists">A note called “%1$s” is already there, so I left it as it is.</string>
@@ -949,6 +950,7 @@
     <string name="chat_found_tasks_es">%1$d tareas</string>
     <string name="chat_problem_note_es">No hay ninguna nota llamada “%1$s” en este vault.</string>
     <string name="chat_problem_folder_es">No hay ninguna carpeta llamada “%1$s” en este vault.</string>
+    <string name="chat_problem_page_es">La página %1$s no se leyó en este turno, así que no se escribe nada a partir de ella.</string>
     <string name="chat_problem_missing_es">Necesito saber %1$s para hacerlo.</string>
     <string name="chat_problem_many_es">Eso abarca %1$d notas; hago como mucho 50 a la vez. Pídelo por carpeta o por etiqueta.</string>
     <string name="chat_problem_exists_es">Ya existe una nota llamada “%1$s”, así que la dejé como está.</string>
