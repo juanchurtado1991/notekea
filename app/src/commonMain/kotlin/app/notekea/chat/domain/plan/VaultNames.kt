@@ -86,9 +86,14 @@ internal class VaultNames(
         val (addresses, names) = step.notes.partition { ReadPage.isAddress(source = it) }
         val read = addresses.map { pageAt(address = it) }
 
+        // The folder asked for is where the note goes, not what it is written from: its notes are no source (a note
+        // on the RTX 50 launch put in Tech was written from Tech's phone and workstation notes).
         val targets = StepTargets(
             notes = selected(
-                step = step.copy(notes = names),
+                step = step.copy(
+                    notes = names,
+                    fields = step.fields - ActionField.FOLDER
+                ),
                 isOpenByDefault = read.isEmpty()
             ),
             pages = read,
