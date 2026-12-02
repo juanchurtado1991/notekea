@@ -8,9 +8,9 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ReplyText
 
 /**
- * The study cards' judge (the developer's rules of 2026-11-26): a card passes when it asks what one would want to
- * remember, cannot be guessed, is no sentence with a gap, has one right answer and names what it asks about;
- * and which sentences of a note are worth a card at all, for the cover.
+ * The study cards' judge, by the developer's rules (`resources/cards`): a card, studied without its note, passes
+ * when it names its subject, is worth remembering for long, cannot be guessed, is no sentence with a gap and has one
+ * right answer; and which sentences of a note are worth a card at all, for the cover.
  */
 internal class CardsJudge(private val engine: LlmEngine) {
     private val json = GhostModelJson()
@@ -75,14 +75,18 @@ internal class CardsJudge(private val engine: LlmEngine) {
             .toSet()
     }
 
-    private companion object {
-        const val CARD_TOKENS = 120
+    companion object {
+        /** The rules a card is judged by, as the developer's reviews name their columns. */
+        val RULES_JUDGED: List<String>
+            get() = RULE_NAMES.map { it.first }
+
+        private const val CARD_TOKENS = 120
 
         // A sentence's line of the reply, "S12": "yes", as the model indents it: about ten tokens.
-        const val WORTH_TOKENS = 16
+        private const val WORTH_TOKENS = 16
 
         // Each rule and the reply that passes it.
-        val RULE_NAMES = listOf(
+        private val RULE_NAMES = listOf(
             "memorable" to "yes",
             "guessable" to "no",
             "gap" to "no",
@@ -90,22 +94,28 @@ internal class CardsJudge(private val engine: LlmEngine) {
             "names_subject" to "yes"
         )
 
-        val CARD_SCHEMA = "{\"type\":\"object\",\"properties\":{" +
+        private val CARD_SCHEMA = "{\"type\":\"object\",\"properties\":{" +
             RULE_NAMES.joinToString(separator = ",") { "\"${it.first}\":{\"enum\":[\"yes\",\"no\"]}" } +
             "},\"required\":[" + RULE_NAMES.joinToString(separator = ",") { "\"${it.first}\"" } + "]}"
 
-        const val RULES =
-            "You judge a study flashcard made from a sentence of someone's notes. Reply with JSON, yes or no for " +
-                "each:\n- memorable: it asks the sentence's main point, something a person would want to remember " +
-                "(a fact, a figure, a name, a date, a definition, a rule), not a filler detail.\n- guessable: it can " +
-                "be answered without having learned it: a yes or no question, the answer written in the question, " +
-                "or only one sensible answer.\n- gap: it is the sentence copied with a word left out.\n" +
-                "- one_answer: it has one right answer, the card's.\n- names_subject: the question names what it " +
-                "asks about, the person, place, thing or event, so someone who never saw the note knows what it " +
-                "is (\"what is the rent?\" does not; \"what is the rent of the flat at Toledo 14?\" does). A " +
-                "question that names its subject passes even if it is short."
+        private const val RULES =
+            "You judge a study flashcard made from a sentence of someone's notes. The card is studied alone, " +
+                "without the note's title or folder. Reply with JSON, yes or no for each:\n- memorable: it is " +
+                "worth remembering for long: knowledge, a lasting fact, a name, a rule, a figure that stays true. " +
+                "Not a record of a day gone by (a task done, a receipt, a purchase, a shift, a row of a log), not " +
+                "a figure that changes or is only looked up (a price to check, a total so far), not a question " +
+                "about the note itself.\n- guessable: it can be answered without having learned it: a yes or no " +
+                "question, the answer written in the question, or only one sensible answer.\n- gap: it is the " +
+                "sentence copied with a word left out.\n- one_answer: it has one right answer, the card's: it " +
+                "asks one clear thing, not a vague or open one (\"what are the details?\"), its answer leaves out " +
+                "no part of the sentence the question asks for and says nothing the sentence does not.\n" +
+                "- names_subject: the question names who or what it asks about, the person, place, thing or " +
+                "event, so someone who never saw the note knows what it is (\"what is the rent?\" does not; " +
+                "\"what is the rent of the flat at Toledo 14?\" does). \"The setup\", \"the costs\" or \"both " +
+                "people\", whose thing only the note's title tells, do not. A question that names its subject " +
+                "passes even if it is short."
 
-        const val WORTH =
+        private const val WORTH =
             "You read the sentences of someone's note (S1, S2…). Say yes for a sentence worth a study flashcard: it " +
                 "holds a fact, a figure, a name, a date, a definition or a rule the person would want to remember. " +
                 "Say no for filler, a passing remark, a reminder to self, a link or a title. Reply with JSON: each " +
