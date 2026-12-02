@@ -101,19 +101,21 @@ internal class CardsJudge(private val engine: LlmEngine) {
         private const val RULES =
             "You judge a study flashcard made from a sentence of someone's notes. The card is studied alone, " +
                 "without the note's title or folder. Reply with JSON, yes or no for each:\n- memorable: it is " +
-                "worth remembering for long: knowledge, a lasting fact, a name, a rule, a figure that stays true. " +
-                "Not a record of a day gone by (a task done, a receipt, a purchase, a shift, a row of a log), not " +
-                "a figure that changes or is only looked up (a price to check, a total so far), not a question " +
-                "about the note itself.\n- guessable: it can be answered without having learned it: a yes or no " +
+                "worth remembering for long: knowledge, a lasting fact, a name, a rule, a figure that stays true, " +
+                "as one the person sets or keeps does (the price they sell a dish at, a savings target, a " +
+                "birthday). Not a record of a day gone by (a task done, a receipt, a purchase, a shift, a row of " +
+                "a log), not a figure that changes or is only looked up (a shop's price to check, a total so " +
+                "far), not a question about the note itself.\n- guessable: it can be answered without having learned it: a yes or no " +
                 "question, the answer written in the question, or only one sensible answer.\n- gap: it is the " +
                 "sentence copied with a word left out.\n- one_answer: it has one right answer, the card's: it " +
                 "asks one clear thing, not a vague or open one (\"what are the details?\"), its answer leaves out " +
                 "no part of the sentence the question asks for and says nothing the sentence does not.\n" +
                 "- names_subject: the question names who or what it asks about, the person, place, thing or " +
-                "event, so someone who never saw the note knows what it is (\"what is the rent?\" does not; " +
-                "\"what is the rent of the flat at Toledo 14?\" does). \"The setup\", \"the costs\" or \"both " +
-                "people\", whose thing only the note's title tells, do not. A question that names its subject " +
-                "passes even if it is short."
+                "event, so someone who never saw the note knows which one it is (\"what is the rent?\" does " +
+                "not; \"what is the rent of the flat at Toledo 14?\" does). A first name, a place or a date " +
+                "alone, with nothing of whose or which, does not (\"when is Leo's exam?\", \"what was spent at " +
+                "the market?\"), nor \"the results\" or \"both of them\", whose thing only the note's title " +
+                "tells. A question that names its subject passes even if it is short."
 
         private const val WORTH =
             "You read the sentences of someone's note (S1, S2…). Say yes for a sentence worth a study flashcard: it " +
