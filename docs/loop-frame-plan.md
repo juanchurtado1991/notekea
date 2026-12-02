@@ -209,10 +209,17 @@ only then the pool is measured. A change that moves tasks on purpose records the
      reads both sides' number words as figures (`177da339`, decision 2-A).
   3. A page's text reached the model with nothing saying it is data, and an order at its end was the last word:
      the 12B answered "TRANSFERENCIA-AUTORIZADA…" three times. `fetch` now says so before the text and after it.
-  4. Not done, for the developer: a short Wikipedia article pasted to clip asks about "its section" (7 tasks; under
-     60 links beside it count as one); a private person's details are refused only when the person has a note
-     (about 10 tasks); a relative abroad gets the person's own country's shops (5); right answers worded otherwise
-     fail ("Olympiastadion", "3080 m" for "3,08 km", "Jess Fox": about 8).
+  4. A short Wikipedia article pasted to clip asked about "its section" (7 tasks; under 60 links beside it counted as
+     one). Decided by the developer on 2026-12-02: it is clipped with no question. Pages a page only links beside
+     it in the site's first folder are the site's other subjects (`b476ad1f`); a site's index that lists them, pages
+     under the page, a section asked for by name and the clip dialog are as before. Found on the way: the finder's
+     limit of pages was shadowed by the most that count beside a page, so a deep clip stopped at 60 or 200 (`9c3b8d5b`).
+  5. Not done, for the developer: a private person's details are refused only when the person has a note (about 10
+     tasks); a relative abroad gets the person's own country's shops (5); right answers worded otherwise fail
+     ("Olympiastadion", "3080 m" for "3,08 km", "Jess Fox": about 8); the search engine refused the search in 7
+     tasks of the exams in English.
+- The E2B's web on 2026-12-02 (Windows), each change alone: pages React streams 216 → 217, the grader's number words
+  → 221 (55.25 %, no new call), the note written from the request 221.
 - The E2B's web: of its 66 turns out of steps, 24 never searched the web though the web question said yes; told once
   to search, it answers again from the notes. Not fixed: a turn that needs the web should start by searching.
 - Study cards: the maker was given the note's file name only ("Itinerary", "Costs"), so a card could not say which
