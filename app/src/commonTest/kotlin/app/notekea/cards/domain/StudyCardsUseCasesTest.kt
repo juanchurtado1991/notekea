@@ -166,6 +166,11 @@ class StudyCardsUseCasesTest {
             cardsOf(
                 card(question = "Capital of Peru?", answer = "Lima", sentence = CAPITAL),
                 card(question = "", answer = "Lima", sentence = CAPITAL),
+                card(
+                    question = "Is Lima the capital?",
+                    answer = "Is Lima the capital?",
+                    sentence = CAPITAL
+                ),
                 card(question = "Old question", answer = "old", sentence = CAPITAL),
                 card(
                     question = "Peru's capital now?",
@@ -217,6 +222,7 @@ class StudyCardsUseCasesTest {
             expected = listOf(
                 CardVerdict.KEPT,
                 CardVerdict.BLANK,
+                CardVerdict.ECHO,
                 CardVerdict.KNOWN,
                 CardVerdict.FLEETING,
                 CardVerdict.UNQUOTED,

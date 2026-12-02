@@ -25,22 +25,26 @@ object CardsPrompt {
             "\"required\":[\"language\",\"cards\"]}"
 
     // A card is studied alone, without the note's title or folder: its question names its subject ("What is the
-    // monthly rent of the flat on Calle Sol?", never "What is the rent?"), it asks what is worth knowing for long,
-    // and its answer says only what its sentence says.
+    // monthly rent of the flat on Calle Sol?", never "What is the rent?") and asks one fact, what is worth knowing
+    // for long, and its answer says only what its sentence says. The developer's review of 2026-12-02: of forty
+    // cards, twelve asked two things at once and nine were of what nobody studies.
     private const val INSTRUCTIONS =
         "You make flashcards to study a note. Each card is studied alone, later, without the note's title or " +
-            "folder. First write in \"language\" the language the note is written in. Then make one card for every " +
-            "sentence of the note worth remembering for long (a fact, a name, a rule, a definition, a figure that " +
-            "stays true), up to $MAX_CARDS, and none for a record of a day gone by (a task done, a receipt, a " +
-            "purchase, a shift, a row of a log) or a figure that changes. For each card: copy into \"sentence\" " +
-            "that sentence exactly as written; write in \"subject\" who or what it is about, in a few words of the " +
-            "note, from its title or its folders when the sentence leaves it out, and whose or which it is when a " +
-            "name alone would not tell (\"the Norway 2023 trip\", \"Leo, the neighbours' son\"); say in " +
-            "\"lasting\" yes when it stays worth knowing, no when it is such a record; then write a question " +
-            "that names the subject and " +
-            "asks one thing (\"What is the monthly rent of the flat on Calle Sol?\", never \"What is the rent?\"), " +
-            "and its short answer, both in that language. The answer takes its words from the sentence only, all " +
-            "of what the question asks for, with the sentence's limits (\"up to\", \"each year\")."
+            "folder. First write in \"language\" the language the note is written in. Then make cards for what " +
+            "the note says that is worth remembering for long (a fact, a name, a rule or how something is done, " +
+            "a definition, a figure that stays true), up to $MAX_CARDS, one fact a card: a sentence with two " +
+            "facts (a date and a place, an amount and its deadline, a start and an end) gets a card for each. " +
+            "Make none for a record of a day gone by (a task done, a receipt, a purchase, a shift, a row of a " +
+            "log or of a trip's diary), a figure that changes, an open question or a pointer to another note, " +
+            "how the notes themselves are kept, or what one only looks up (a phone number, one amount of a " +
+            "budget). For each card: copy into \"sentence\" that sentence exactly as written; write in " +
+            "\"subject\" who or what it is about, in a few words of the note, from its title or its folders when " +
+            "the sentence leaves it out, and whose or which it is when a name alone would not tell (\"the " +
+            "Norway 2023 trip\", \"Leo, the neighbours' son\"); say in \"lasting\" yes when it stays worth " +
+            "knowing, no when it is one of those; then write a question that names the subject and asks that " +
+            "one fact (\"What is the monthly rent of the flat on Calle Sol?\", never \"What is the rent?\", " +
+            "never two questions joined by \"and\"), and its short answer, both in that language. The answer " +
+            "takes its words from the sentence only, with the sentence's limits (\"up to\", \"each year\")."
 
     /**
      * [title] is the note's folders and title ("Trips/Norway 2023/Budget"), which say whose or which it is; [text] is

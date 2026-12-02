@@ -8,6 +8,9 @@ enum class CardVerdict {
     /** The note already has it as a card. */
     KNOWN,
 
+    /** Its answer is its question again: an open question of the note copied, with nothing to learn. */
+    ECHO,
+
     /** The model says it is not worth knowing for long: a record of a day gone by, a figure that changes. */
     FLEETING,
 

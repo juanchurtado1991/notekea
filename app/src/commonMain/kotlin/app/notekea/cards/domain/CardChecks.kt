@@ -18,6 +18,10 @@ class CardChecks(private val llmEngine: LlmEngine) {
     fun isLimited(card: ProposedCard): Boolean =
         CardLimits.droppedIn(answer = card.answer, sentence = card.sentence).isEmpty()
 
+    /** [card]'s answer says its question again: "Is one bucket enough?" answered "Is one bucket enough?". */
+    fun isEcho(card: ProposedCard): Boolean =
+        wordsOf(text = card.answer) == wordsOf(text = card.question)
+
     /** [card]'s question writes its subject, studied without the note: "the rent of the flat at Toledo 14". */
     fun isNamed(card: ProposedCard): Boolean {
         val subject = namingOf(text = card.subject)
