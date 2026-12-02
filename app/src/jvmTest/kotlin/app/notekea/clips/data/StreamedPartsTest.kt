@@ -41,4 +41,21 @@ class StreamedPartsTest {
             actual = document.selectFirst("main")?.text()
         )
     }
+
+    // The code review of 2026-12-02: the part was put in place and its "Loading…" stayed beside it.
+    @Test
+    fun `a completed part takes the place of what was shown while it loaded`() {
+        val html = "<html><body><main><!--$?--><template id=\"B:0\"></template>" +
+            "<div>Loading prices…</div><!--/$--><p>Free delivery.</p></main>" +
+            "<div hidden id=\"S:0\"><p>It costs \$ 4.072 today.</p></div>" +
+            "<script>\$RC(\"B:0\",\"S:0\")</script></body></html>"
+
+        val document = Jsoup.parse(html)
+        StreamedParts.place(document = document)
+
+        assertEquals(
+            expected = "It costs \$ 4.072 today. Free delivery.",
+            actual = document.selectFirst("main")?.text()
+        )
+    }
 }
