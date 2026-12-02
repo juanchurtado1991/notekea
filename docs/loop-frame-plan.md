@@ -226,6 +226,16 @@ only then the pool is measured. A change that moves tasks on purpose records the
   trip or whose; it is given the note's folders too. The judge that did not see the note passed 78 % of the 12B's
   cards and 44 % of the E4B's earlier ones, of which the developer's review passed 17.5 %: it is given each card's
   note, and the reviews carry it. The review of 2026-12-01, the stricter one, is the one to agree with.
+- A second code review, of what changed since the first (2026-12-02): ten findings, nine fixed, each with a test that
+  fails without its fix (`e8cfc08f` to `722b96a2`). The note written from the request alone (`f2cb1566`) is taken
+  back: with nothing read it invented its content, and it did not mend the turn it was made for, whose write_note
+  named the note it was creating; that turn ("crea la nota del diario de hoy: …") is open. Left as it is: a card's
+  question must write every naming word of its subject, the developer's rule; with the note's folders the E4B's
+  cards left out for it went from 201 to 233 of some 1,700 proposed.
+- Measured the same day: the 12B's web with pages React streams and the grader's number words 273 of 400 (68.25 %),
+  289 with its 16 real shops off the list (72.25 %), its pool seed 10 the same (400); the E4B's web with notes from
+  pages 235 (58.75 %), about 246 with 11 shops judged; the E2B's 221 (55.25 %), about 227 with 6. Cards by the judge
+  that did not see the note: 12B 78 %, E4B 44 → 56 %, E2B 33 → 43 %.
 - A third GPU, at night: a Windows laptop with an RTX 3060 of 6 GB measures the E2B (`ssh dania@192.168.0.21`,
   Git Bash, Android Studio's Java 21, Gradle's Java 25, runs in `~/notekea-runs` started as scheduled tasks so
   they run in the session that has the GPU; the models' catalog names are hard links).
