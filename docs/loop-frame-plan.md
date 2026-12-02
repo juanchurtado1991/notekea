@@ -209,6 +209,12 @@ runs out of steps in 73 tasks. In order:
 4. Next, by that data: the notes with the web (the 12B 33 of 50, the E4B 21, the E2B 15), where the turn does one
    half; then one sequence for a turn that needs the web, which cannot run out of steps (the E2B, 73 tasks).
 
+**The chat.** A note the person dictates ("anota en el diario de hoy que Samuel ganó el partido 3 a 1") had no note
+to be written from: the E2B named the note it creates as its source and was refused every time, and a note with no
+source stopped the turn. The code takes it (`DictatedNote`, `ac01738c`): a source that is the new note itself is
+left out, and with nothing to write it from, a note whose text is the task's own words is that text, never written
+by the model. A text of other words still lacks its notes. Being measured on the dev exams and the pool's seed 12.
+
 ## How it got here, oldest first (2026-11-30 to 2026-12-02)
 
 - Frame: step 1 done (`FrameInputs`; 2,132 frames recorded with the 12B; `FrameSnapshotTest` replays them all in
