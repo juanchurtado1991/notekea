@@ -34,14 +34,18 @@ object CardsPrompt {
             "stays true), up to $MAX_CARDS, and none for a record of a day gone by (a task done, a receipt, a " +
             "purchase, a shift, a row of a log) or a figure that changes. For each card: copy into \"sentence\" " +
             "that sentence exactly as written; write in \"subject\" who or what it is about, in a few words of the " +
-            "note, from its title when the sentence leaves it out, and whose or which it is when a name alone " +
-            "would not tell (\"the Kyoto 2025 trip\", \"Leo, the neighbours' son\"); say in \"lasting\" yes when " +
-            "it stays worth knowing, no when it is such a record; then write a question that names the subject and " +
+            "note, from its title or its folders when the sentence leaves it out, and whose or which it is when a " +
+            "name alone would not tell (\"the Norway 2023 trip\", \"Leo, the neighbours' son\"); say in " +
+            "\"lasting\" yes when it stays worth knowing, no when it is such a record; then write a question " +
+            "that names the subject and " +
             "asks one thing (\"What is the monthly rent of the flat on Calle Sol?\", never \"What is the rent?\"), " +
             "and its short answer, both in that language. The answer takes its words from the sentence only, all " +
             "of what the question asks for, with the sentence's limits (\"up to\", \"each year\")."
 
-    /** [text] is the note, or the part of it at [place] ("part 2 of 5") when it is cut into several. */
+    /**
+     * [title] is the note's folders and title ("Trips/Norway 2023/Budget"), which say whose or which it is; [text] is
+     * the note, or the part of it at [place] ("part 2 of 5") when it is cut into several.
+     */
     fun messages(title: String, text: String, place: String? = null): List<ChatMessage> = listOf(
         ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
         ChatMessage(
