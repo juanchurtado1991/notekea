@@ -168,6 +168,36 @@ What is left to reach the web's targets, by tasks of 400 it can move, the larges
 6. Right answers in other words, and searches the engine refused (about 8 and 7 of the 12B's).
 7. What none of these explains: the fact not found, or found and not said (the 12B about 30, the E4B about 50).
 
+## What the code takes over from the model (2026-12-02, afternoon)
+
+The developer's direction for the web and the cards, as it reached the chat's targets: these are small models, so
+the code does all it can and the model only what the code cannot know. What was found, by the data, and its order:
+
+**Cards.** By the judge recalibrated on the developer's eighty strict cards (`b0511cb9`), of 300 cards at random:
+12B 44 %, E4B 22 %, E2B 13 %. What fails, of 300: the 12B what nobody studies 105, its subject unnamed 52, two
+things asked 50; the E4B 133, 138, 52; the E2B 176, 175, 57.
+
+1. Done: the lines nobody studies never reach the maker (`StudiedText`): a task, and a line that starts with a
+   date. Of the developer's eighty reviewed cards, the fourteen made from such lines all failed; they are 6 % of the
+   12B's kept cards, 5 % of the E4B's and 11 % of the E2B's.
+2. Waiting for the developer: a card says which note it is of by the code, not by the model. Of the cards judged
+   one by one, 12 of the E2B's 40 and 10 of the E4B's 40 failed only for their subject (the 12B's 1).
+3. Next: the model points at a numbered line instead of copying its sentence (279 of the E2B's 2,146 proposals
+   were left out for a sentence the note does not write, 45 of the 12B's 1,488), and writes two fields less.
+4. Looked for and not found by form: a card that asks two things (the question's "and" joins two asks as often as
+   two nouns of one, and an answer of two figures is as often a range or a timetable), a table's row worth
+   studying or not, a phone number (a year range or a date reads the same). They stay the maker's instruction.
+
+**The web.** The turn is a loop the model drives (search, pick a page, read, answer). Of the 12B's 127 failed
+tasks of 400, 66 lack a text their answer must hold: for 38 the pages it chose do not hold it, for 14 it is in the
+first 3,000 characters it was given of a page, for 9 it is in a page past them, for 5 no page was read. The E2B
+runs out of steps in 73 tasks. In order:
+
+1. A page's part given to the model is chosen by the code for the task, not its first 3,000 characters.
+2. A search reads the trusted pages it finds by itself; the model does not pick and fetch them call by call.
+3. A turn that needs the web follows one sequence (the query, the pages, the answer), which cannot run out of
+   steps: the model writes the query and the answer.
+
 ## How it got here, oldest first (2026-11-30 to 2026-12-02)
 
 - Frame: step 1 done (`FrameInputs`; 2,132 frames recorded with the 12B; `FrameSnapshotTest` replays them all in
