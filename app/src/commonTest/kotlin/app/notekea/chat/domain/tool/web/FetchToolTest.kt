@@ -3,7 +3,9 @@ package app.notekea.chat.domain.tool.web
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.lookup.FetchTool
+import app.notekea.chat.domain.tool.lookup.PagePart
 import app.notekea.core.domain.Outcome
+import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -16,10 +18,13 @@ import kotlin.test.assertEquals
 class FetchToolTest {
     private val read = mutableListOf<String>()
 
-    private val tool = FetchTool { url ->
-        read += url
-        Outcome.Success(value = "Drip kit, 119,577 colones")
-    }
+    private val tool = FetchTool(
+        pageReader = { url ->
+            read += url
+            Outcome.Success(value = "Drip kit, 119,577 colones")
+        },
+        pagePart = PagePart(llmEngine = FakeLlmEngine())
+    )
 
     private val written = "https://www.pacifiko.cr/compras/landtouch-drip-kit&pid=ZWIyYzM0Yz"
 
