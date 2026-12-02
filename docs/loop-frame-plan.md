@@ -206,8 +206,13 @@ runs out of steps in 73 tasks. In order:
    so nothing would be read. By kind, of the 66: a page read holds the text in 23 (ten facts, four prices), and
    nothing found holds it in 42, of which 17 are where to buy (the shops the judge then accepts) and 13 the notes
    with the web, whose text is the notes' half.
-4. Next, by that data: the notes with the web (the 12B 33 of 50, the E4B 21, the E2B 15), where the turn does one
-   half; then one sequence for a turn that needs the web, which cannot run out of steps (the E2B, 73 tasks).
+4. Done: a conclusion with no page read has the page read first, by the loop (`UnreadPage`), as a note unread is.
+   Told to read the page, a small model still answered or wrote its note from the search's lines: of the E2B's
+   failed tasks, 14 of research, 9 of the notes with the web and 5 of facts read no page (the 12B none). The loop
+   fetches the first page the turn may read (one the task writes, as the pages the person approves are; else a
+   trusted one found), once, and the model works it out again. Being measured.
+5. Next, by that data: the notes with the web (the 12B 33 of 50, the E4B 21, the E2B 15), where the web question
+   now sends more of them to the web; then a turn that needs the web and runs out of steps (the E2B, 60 tasks).
 
 **The chat.** A note the person dictates ("anota en el diario de hoy que Samuel ganó el partido 3 a 1") had no note
 to be written from: the E2B named the note it creates as its source and was refused every time, and a note with no
