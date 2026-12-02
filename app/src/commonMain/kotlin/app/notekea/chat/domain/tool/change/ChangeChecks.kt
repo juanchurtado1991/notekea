@@ -170,14 +170,12 @@ internal object ChangeChecks {
         val others = earlier.notes.toSet()
         val isNested = notes.containsAll(elements = others) || others.containsAll(elements = notes)
 
-        // A new note is its title: written again, the E2B's "RTX 50 Series Launch Details" was proposed six times.
+        // A new note is its title where it goes: written again, the E2B's "RTX 50 Series Launch Details" was
+        // proposed six times. "Notes" in Projects and "Notes" in Archive are two notes.
         val isSameNewNote =
             earlier.kind == step.kind &&
                 step.kind in NEW_NOTES &&
-                earlier[ActionField.TITLE].equals(
-                    other = step[ActionField.TITLE],
-                    ignoreCase = true
-                )
+                isSamePlace(one = earlier, other = step)
 
         val isRenoted =
             isAlike &&
@@ -185,6 +183,20 @@ internal object ChangeChecks {
                 step.notes.isNotEmpty()
 
         isSameNewNote || isRenoted
+    }
+
+    // The same title, in the same folder or with one of them naming none.
+    private fun isSamePlace(one: PlannedStep, other: PlannedStep): Boolean {
+        val isSameTitle = one[ActionField.TITLE].equals(
+            other = other[ActionField.TITLE],
+            ignoreCase = true
+        )
+
+        val folders = listOf(one, other).mapNotNull { step ->
+            step[ActionField.FOLDER]?.trim('/')?.lowercase()
+        }
+
+        return isSameTitle && folders.distinct().size <= 1
     }
 
     private fun nameOf(path: RelativePath): String = path.bare()
