@@ -8,7 +8,7 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ReplyText
 
 /**
- * The study cards' judge, by the developer's rules and as strict as the review of 2026-12-01 (`resources/cards`): a
+ * The study cards' judge, by the developer's rules and as strict as the reviews of December 2026 (`resources/cards`): a
  * card, studied without its note, passes when it names its subject, is worth remembering for long, cannot be guessed,
  * is no sentence with a gap and has one right answer; and which sentences of a note are worth a card, for the cover.
  */
@@ -128,42 +128,44 @@ internal class CardsJudge(private val engine: LlmEngine) {
             "Note is where the sentence is from, its folders and title. The person studies the card alone, " +
                 "months later, among the cards of hundreds of other notes, and does not see Note."
 
-        // The developer's rules, as strict as the review of 2026-12-01. The examples are of no vault, so the judge
-        // is not told the cards it is measured on.
+        // The developer's rules, as strict as the reviews of 2026-12-01 and 2026-12-02. The examples are of no vault,
+        // so the judge is not told the cards it is measured on.
         private const val NAMED =
-            "You judge whether a study flashcard's question names its subject, as a strict teacher would: when " +
-                "in doubt, it does not. $STUDIED Reply with JSON:\n" +
+            "You judge whether a study flashcard's question names its subject. $STUDIED Reply with JSON:\n" +
                 "- $ABOUT: in a few words, whose or which thing the note is of, as its folders and title tell " +
                 "(\"Leo's school\", \"the Norway 2023 trip\", \"the Elm Street lab\").\n" +
-                "- $NAMES_SUBJECT: yes only when the question alone tells which one it asks about: it writes " +
-                "whose or which $ABOUT says, or a name that could be of nothing else (a person's full name, a " +
-                "street and number, the title of a thing). No when whose or which it is is left to Note " +
-                "(\"when was the essay handed in?\" of School/Leo - School; \"how many nights in Tromsø?\" " +
-                "of Trips/Norway 2023/Itinerary; \"who keeps the keys?\" of Elm Street lab/Keys), when it " +
-                "names a person by a first name alone, with no family name nor who they are, or names its " +
-                "thing by a word any note could use (\"the meeting\", \"the budget\", \"the samples\", " +
-                "\"the house\"), by its date alone, or by a place or an item of a list with nothing of whose " +
-                "list or which plan it is."
+                "- $NAMES_SUBJECT: yes when the question alone tells which one it asks about: it writes whose " +
+                "or which $ABOUT says, or it names its own thing well enough to be of nothing else (a person's " +
+                "full name, a street and number, a titled thing, a named plan, event or technical term). No " +
+                "when whose or which it is is left to Note (\"when was the essay handed in?\" of School/Leo - " +
+                "School; \"how many nights in Tromsø?\" of Trips/Norway 2023/Itinerary; \"who keeps the " +
+                "keys?\" of Elm Street lab/Keys), when it names a person by a first name alone, with no " +
+                "family name nor who they are, or names its thing by a word any note could use (\"the " +
+                "meeting\", \"the budget\", \"the samples\", \"the house\"), by its date alone, or by a " +
+                "place or an item of a list with nothing of whose list or which plan it is."
 
         private const val RULES =
             "You judge a study flashcard made from a sentence of someone's notes. $STUDIED Reply with JSON, yes " +
                 "or no for each:\n" +
-                "- memorable: it is still worth knowing a year from now: knowledge, a rule, who does what, a " +
-                "fact of a person, a place or a thing, a figure or a plan the person set (the price they sell " +
-                "at, a savings target, a birthday, the nights booked for a trip to come). Not a record of a " +
-                "day (a task done or due, a receipt, a purchase, a sale, a shift, a session, a row of a log), " +
-                "not what matters only while something goes on (a turn of a rota, a payment toward an event, " +
-                "what is still to arrange with someone, a past trip's costs), not a figure that changes or is " +
-                "a guess (a total so far, the price of something wished for), not what the question already " +
+                "- memorable: it is still worth knowing a year from now: knowledge, a rule or how something is " +
+                "done, who does what, a fact of a person, a place or a thing, a figure or a plan the person set " +
+                "(a rent, the price they sell at, a savings target, a birthday, the nights booked for a trip " +
+                "to come). Not a record of a day (a task done or due, a receipt, a purchase, a sale, a shift, a " +
+                "session, a row of a log or of a trip's diary), not what matters only while something goes on " +
+                "(a turn of a rota, a payment toward an event, what is still to arrange with someone, a past " +
+                "trip's costs), not a guess or a running total (the price of something wished for, what was " +
+                "spent so far), not a phone number or an address to look up, not what the question already " +
                 "says, and not a question about the notes themselves (which note to look at, what a note is " +
-                "about).\n" +
+                "about, an open question they keep).\n" +
                 "- guessable: it can be answered without having learned it: a yes or no question, the answer " +
                 "written in the question, or only one sensible answer.\n" +
                 "- gap: it is the sentence copied with a word left out.\n" +
-                "- one_answer: the question asks one clear thing, or two or three of one line, and the answer " +
-                "is that, whole and exact. Not when the question is open or vague (\"what are the " +
-                "details?\", \"what does he think of it?\", \"what is it about?\"), asks four or more " +
-                "things at once, when the answer says little by itself (\"fine\", \"normal\"), leaves out " +
+                "- one_answer: the question asks one thing and the answer is that thing, whole and exact. Not " +
+                "when it asks two or more things at once (a date and a place, an amount and a deadline, a " +
+                "start and an end: each is a card of its own), unless they are one thing (a name and its " +
+                "firm, a short closed list, one person's role). Not when the question is open or vague " +
+                "(\"what are the details?\", \"what does he think of it?\", \"what is it about?\"), when " +
+                "the answer says little by itself (\"fine\", \"normal\"), repeats the question, leaves out " +
                 "part of what the sentence says of it, shortens a list or a chain losing its steps, or writes " +
                 "a word the sentence does not."
 
