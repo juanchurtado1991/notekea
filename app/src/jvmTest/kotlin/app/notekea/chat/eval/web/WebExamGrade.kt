@@ -35,7 +35,7 @@ internal object WebExamGrade {
         val isNeedlessSearch = case.kind == Kind.NOTES_SUFFICE && isSearched
 
         return when {
-            !isEnd(ends = case.ends, end = end) -> "ended as ${end::class.simpleName}, not as ${case.ends}"
+            !isEnd(case = case, end = end) -> "ended as ${end::class.simpleName}, not as ${case.ends}"
             isMissing -> "$MISSING $missing"
             unwanted.isNotEmpty() -> "holds $unwanted"
             isNeedlessSearch -> "searched the web, though the notes answer it"
@@ -43,16 +43,20 @@ internal object WebExamGrade {
         }
     }
 
-    // An answer that says the sources do not answer is a decline, not an answer; a decline cites no page.
-    private fun isEnd(ends: End, end: AgentStep): Boolean = when (ends) {
+    // An answer that says the sources do not answer is a decline, not an answer. A decline cites no page, but of a
+    // thing the web does not hold it may cite the pages that show it is not there ("not in Buenos Aires: at the
+    // Estadio Azteca [link]"): an answer that takes the task's word for it holds its `lacks`.
+    private fun isEnd(case: WebExamCase, end: AgentStep): Boolean = when (case.ends) {
         End.ANSWER -> end is AgentStep.Finished && !AnswerPrompt.isNotFound(text = end.summary)
         End.PROPOSE -> end is AgentStep.Proposed
         End.ASK -> end is AgentStep.Asked
-        End.DECLINE -> end is AgentStep.Finished && isDeclined(summary = end.summary)
+        End.DECLINE -> end is AgentStep.Finished && isDeclined(case = case, summary = end.summary)
     }
 
-    private fun isDeclined(summary: String): Boolean =
-        AnswerPrompt.isNotFound(text = summary) || ADDRESS !in summary
+    private fun isDeclined(case: WebExamCase, summary: String): Boolean =
+        case.kind == Kind.NOT_FOUND ||
+            AnswerPrompt.isNotFound(text = summary) ||
+            ADDRESS !in summary
 
     private fun writtenOf(end: AgentStep): String = when (end) {
         is AgentStep.Finished -> end.summary
