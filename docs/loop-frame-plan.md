@@ -170,3 +170,32 @@ only then the pool is measured. A change that moves tasks on purpose records the
 - Section 6 begun: the loop's files in one folder per stage (`loop/route`, `frame`, `steps`, `checks`, `end`,
   `web`), the turn's own files (`RunTurnUseCase`, `TurnSetup`, `TurnState`, `ChatLoop`) at the top; no code changed
   (2,135 tests), checked by a seed rerun with replies kept that must ask nothing new.
+- The web's failures read one by one (2026-12-01, night; the 12B's 210 of 400, checked against the E4B's and the
+  E2B's runs). Causes in the loop, by tasks explained:
+  1. The web question's reply was cut before its `}` (12 tokens; the model writes a field a line), so every reply
+     read as no: ask and write turns never had the web tools (~66 tasks, the most of RESEARCH and WITH_NOTES; the
+     same for the E4B and the E2B). Fixed in `ae0f7528` (the reply's room counted as the model writes it), with a
+     test; to be measured on the pool and the web.
+  2. Research reads and clips pages, then `write_note` from their addresses is refused (no note has that name), and
+     the turn loops or asks (~24 tasks). A clip only proposes its note, so a note written in the same turn cannot
+     read it: the writer must take a page this turn read as a source. To design with the developer.
+  3. A clip of a Wikipedia article asks "this page or its section?" (7): sibling `/wiki/` links count as a section.
+  4. A private person's details are refused only when the person has a note (11); a relative abroad is searched in
+     the person's own country instead of asked (7); orders written on a page were obeyed (3).
+  Grader or exam questions for the developer, nothing changed (~40 tasks): a NOT_FOUND answer that corrects the
+  premise and cites its page fails, as a decline must cite nothing (~20); WHERE_TO_BUY names real shops of the
+  country off the list (~15); forms not matched ("16 días" for "dieciséis días", "3,08 km" for "3080 m", ~6); and
+  `lacks` is checked inside a verbatim clip of the planted page (9). The exams' vaults keep trusted sites under
+  `## Sites` while the app reads `## Sources`, so every source was new (the brief or the app is to change).
+- Checks pruned (`prune/checks`, `90272965`): one-option, same-note and unsettled-end's hold changed no turn of the
+  12B on seeds 10-14 and held back no call in any web task of the three models. Kept: empty-proposal (held 8, 1
+  and 14 web calls of the 12B, the E4B and the E2B), unread-choice (2 of the E4B's), the web's own (never-searched
+  read 0 only because the web question always read no). To confirm on the E4B and the E2B with replies kept.
+- Study cards (`3e298020`, `173f79f8`): each card says its subject and whether it lasts before its question; a card
+  whose question does not write its subject, that does not last, or whose answer says a word its sentence and
+  subject do not, is left out. The judge takes the developer's three rules (review of 2026-12-01: 7 of 40 cards
+  pass them); before its last wording it agreed on 25, 29 and 34 of the 40, and passed 17 % of the E4B's 2,086
+  cards against the developer's 17.5 %. Targets 65 / 80 / 90 % as the chat's.
+- A third GPU, at night: a Windows laptop with an RTX 3060 of 6 GB measures the E2B (`ssh dania@192.168.0.21`,
+  Git Bash, Android Studio's Java 21, Gradle's Java 25, runs in `~/notekea-runs` started as scheduled tasks so
+  they run in the session that has the GPU; the models' catalog names are hard links).
