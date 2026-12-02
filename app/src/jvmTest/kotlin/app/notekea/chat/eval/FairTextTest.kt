@@ -35,4 +35,20 @@ class FairTextTest {
             )
         )
     }
+
+    // The web exams of 2026-12-02: "16 días" was a right answer to a task that wanted "dieciséis días".
+    @Test
+    fun `a number in words is held by its figure, and another figure is not`() {
+        assertEquals(
+            expected = listOf(true, true, true, true, false, false),
+            actual = listOf(
+                held(wanted = "dieciséis días", answer = "tarda unos **16 días** en nacer"),
+                held(wanted = "veinte mil", answer = "Existen 20.000 especies"),
+                held(wanted = "treinta y tres días", answer = "33 días de salario por año"),
+                held(wanted = "two hundred and five", answer = "205 bones"),
+                held(wanted = "veinte mil", answer = "Existen 200.000 especies"),
+                held(wanted = "tres años", answer = "vive 13 años")
+            )
+        )
+    }
 }
