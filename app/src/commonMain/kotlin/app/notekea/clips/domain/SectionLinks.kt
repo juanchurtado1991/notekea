@@ -19,6 +19,17 @@ data class SectionLinks(
     // The page is a list of links more than a text: its pages are likely lists too, the articles a level down.
     val isIndex: Boolean = false
 ) {
+    /**
+     * The pages are only what the page links beside it in the site's first folder ("/wiki/"), the whole site: its other
+     * subjects, as an encyclopedia's articles, not a section a pasted page is asked about (decided 2026-12-02: a short
+     * Wikipedia article asked about the 15 it links). A site's index that lists them makes them a section.
+     */
+    val isOtherSubjects: Boolean
+        get() {
+            val isOnlyLinked = canGoDeeper && !isUnderPage
+            return isOnlyLinked && isFirstFolder(prefix = prefix)
+        }
+
     /** Every page, the [rest] too: what "all of them" clips. */
     fun everyPage(): SectionLinks = copy(
         urls = urls + rest,
@@ -104,13 +115,17 @@ data class SectionLinks(
         const val MAX_DEPTH = 3
 
         /** How many pages beside a page are still its section: fewer in a site's first folder ("/wiki/"). */
-        fun mostBeside(prefix: String): Int {
+        fun mostBeside(prefix: String): Int =
+            if (isFirstFolder(prefix = prefix)) MOST_BESIDE_TOP else MOST_BESIDE
+
+        // "https://x.org/wiki/": a site's first folder, or the site itself.
+        private fun isFirstFolder(prefix: String): Boolean {
             val folders = prefix
                 .substringAfter(delimiter = "://")
                 .trim('/')
                 .count { it == '/' }
 
-            return if (folders <= 1) MOST_BESIDE_TOP else MOST_BESIDE
+            return folders <= 1
         }
 
         private const val MOST_BESIDE_TOP = 60

@@ -32,7 +32,13 @@ class ClipSectionChatTest {
         override suspend fun clip(url: String) = Outcome.Success(value = draft(name = "Overview"))
 
         override suspend fun sectionOf(url: String, language: String?) = Outcome.Success(
-            value = SectionAsked(url = url, prefix = "https://x.com/docs/", count = 2, more = 0)
+            value = SectionAsked(
+                url = url,
+                prefix = "https://x.com/docs/",
+                count = 2,
+                more = 0,
+                isOtherSubjects = url == ARTICLE
+            )
         )
 
         override suspend fun counted(
@@ -72,8 +78,8 @@ class ClipSectionChatTest {
         clipper = clipper
     )
 
-    private suspend fun clipped(request: String) = compose(
-        step = ActionStep(kind = ActionKind.CLIP_URL, url = URL),
+    private suspend fun clipped(request: String, url: String = URL) = compose(
+        step = ActionStep(kind = ActionKind.CLIP_URL, url = url),
         request = request,
         vaultPath = "/vault",
         notes = emptyList()
@@ -103,6 +109,14 @@ class ClipSectionChatTest {
                     spanish.value.content.size
                 )
             )
+        }
+
+    // The developer's decision of 2026-12-02: an encyclopedia's article links other subjects, not its section.
+    @Test
+    fun `a page whose links are the site's other subjects is clipped alone, never asked about`() =
+        runTest {
+            val clip = clipped(request = "clip $ARTICLE", url = ARTICLE) as Outcome.Success
+            assertEquals(expected = 1, actual = clip.value.content.size)
         }
 
     // The web exams of 2026-12-01: research stopped 30 times out of 400 on a question about a source's linked pages.
@@ -161,6 +175,7 @@ class ClipSectionChatTest {
 
     private companion object {
         const val URL = "https://x.com/docs/overview"
+        const val ARTICLE = "https://x.org/wiki/Arepa"
         const val FOUND = 12
     }
 }

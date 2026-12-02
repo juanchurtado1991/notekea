@@ -85,6 +85,7 @@ class ClipsForChat(
                     more = found.value.more,
                     canGoDeeper = found.value.canGoDeeper,
                     isIndex = found.value.isIndex,
+                    isOtherSubjects = found.value.isOtherSubjects,
                     summary = found
                         .value
                         .urls

@@ -154,8 +154,11 @@ class ComposeNotesUseCase(
                 language = SpokenLanguage.of(text = request)
             )
 
-            val isAsked = section is Outcome.Success && section.value.count > 0
-            if (isAsked) return problem(ActionProblem.SectionAsked(section = section.value))
+            val asked = section.valueOrNull()?.takeIf { found ->
+                found.count > 0 && !found.isOtherSubjects
+            }
+
+            if (asked != null) return problem(ActionProblem.SectionAsked(section = asked))
         }
 
         return when (val clip = clipping.clip(url = url)) {
