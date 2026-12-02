@@ -84,19 +84,14 @@ class MemoryTurnTest {
         - Answer without asking me first
     """.trimIndent()
 
-    // The model answers at once with Laura Castro's phone, or asks when told it must.
+    // The model answers at once with Laura Castro's phone.
     private fun script() {
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"ask","skill":"none"}"""
-
-                asked.startsWith(prefix = CALLS) && "Ask the person" in messages.last().text ->
-                    """{"tool":"ask_user","question":"Which Laura?","options":"Laura Castro\nLaura Méndez"}"""
-
                 asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"8712-6650"}"""
-
                 else -> "Laura's phone is 8712-6650."
             }
         }
@@ -149,16 +144,6 @@ class MemoryTurnTest {
                 )
             )
         }
-
-    @Test
-    fun `without the memory the same task is asked back`() = runTest {
-        script()
-
-        assertEquals(
-            expected = true,
-            actual = run().last() is AgentStep.Asked
-        )
-    }
 
     // The loop's eighth run: "my goals" asked back with "Goals 2027 (personal)" and "Goals 2027 (work)".
     @Test

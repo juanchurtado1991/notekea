@@ -11,9 +11,7 @@ enum class ActionKind(
     val isWriting: Boolean = false,
     val isOrganizing: Boolean = false,
     val isComposed: Boolean = false,
-    val isMemory: Boolean = false,
-    // A change to the note as a whole (its properties, tags, name or place), to none of the entries in it.
-    val isOnNote: Boolean = false
+    val isMemory: Boolean = false
 ) {
     FIND_NOTES(written = "find_notes", needs = setOf(ActionField.REQUEST)),
     SHOW_TASKS(written = "show_tasks"),
@@ -66,10 +64,9 @@ enum class ActionKind(
     SET_PROPERTY(
         written = "set_property",
         needs = setOf(ActionField.PROPERTY, ActionField.VALUE),
-        isWriting = true,
-        isOnNote = true
+        isWriting = true
     ),
-    ADD_TAG(written = "add_tag", needs = setOf(ActionField.TAG), isWriting = true, isOnNote = true),
+    ADD_TAG(written = "add_tag", needs = setOf(ActionField.TAG), isWriting = true),
     ADD_TASK(written = "add_task", needs = setOf(ActionField.TEXT), isWriting = true),
     COMPLETE_TASK(
         written = "complete_task",
@@ -86,7 +83,7 @@ enum class ActionKind(
         needs = setOf(ActionField.NOTE, ActionField.TARGET),
         isWriting = true
     ),
-    BOOKMARK(written = "bookmark", isWriting = true, isOnNote = true),
+    BOOKMARK(written = "bookmark", isWriting = true),
 
     // Organizing, confirmed first with every note listed.
     CREATE_FOLDER(
@@ -94,14 +91,9 @@ enum class ActionKind(
         needs = setOf(ActionField.FOLDER),
         isOrganizing = true
     ),
-    RENAME(
-        written = "rename",
-        needs = setOf(ActionField.TITLE),
-        isOrganizing = true,
-        isOnNote = true
-    ),
-    MOVE(written = "move", needs = setOf(ActionField.TARGET), isOrganizing = true, isOnNote = true),
-    TRASH(written = "trash", isOrganizing = true, isOnNote = true),
+    RENAME(written = "rename", needs = setOf(ActionField.TITLE), isOrganizing = true),
+    MOVE(written = "move", needs = setOf(ActionField.TARGET), isOrganizing = true),
+    TRASH(written = "trash", isOrganizing = true),
 
     // A line of the chat's memory written or taken out (docs/agent-memory.md).
     REMEMBER(
