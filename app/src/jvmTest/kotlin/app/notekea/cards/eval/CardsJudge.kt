@@ -128,7 +128,8 @@ internal class CardsJudge(private val engine: LlmEngine) {
             "Note is where the sentence is from, its folders and title. The person studies the card alone, " +
                 "months later, among the cards of hundreds of other notes, and does not see Note."
 
-        // The developer's rules, as strict as the reviews of 2026-12-01 and 2026-12-02. The examples are of no vault,
+        // The developer's rules, as strict as the reviews of 2026-12-01 and 2026-12-02, and what is worth studying as
+        // the developer fixed it that day (four kinds that are not, three that are). The examples are of no vault,
         // so the judge is not told the cards it is measured on.
         private const val NAMED =
             "You judge whether a study flashcard's question names its subject. $STUDIED Reply with JSON:\n" +
@@ -136,27 +137,36 @@ internal class CardsJudge(private val engine: LlmEngine) {
                 "(\"Leo's school\", \"the Norway 2023 trip\", \"the Elm Street lab\").\n" +
                 "- $NAMES_SUBJECT: yes when the question alone tells which one it asks about: it writes whose " +
                 "or which $ABOUT says, or it names its own thing well enough to be of nothing else (a person's " +
-                "full name, a street and number, a titled thing, a named plan, event or technical term). No " +
-                "when whose or which it is is left to Note (\"when was the essay handed in?\" of School/Leo - " +
-                "School; \"how many nights in Tromsø?\" of Trips/Norway 2023/Itinerary; \"who keeps the " +
-                "keys?\" of Elm Street lab/Keys), when it names a person by a first name alone, with no " +
-                "family name nor who they are, or names its thing by a word any note could use (\"the " +
-                "meeting\", \"the budget\", \"the samples\", \"the house\"), by its date alone, or by a " +
-                "place or an item of a list with nothing of whose list or which plan it is."
+                "full name, a street and number, a titled thing, a named plan, event or technical term). A " +
+                "question may begin with its note's folders and title, before a colon (\"Trips/Budget: what " +
+                "does the ferry ticket cost?\", \"Flat/Appliances: until when is the oven under " +
+                "warranty?\"): that says which it asks about, yes, unless that name and the thing asked of are " +
+                "both words any note could use (\"Work/Outline: what are the three parts of the review?\", " +
+                "\"Home: what are the tasks of the shop?\"). No when whose or which it is is left to Note " +
+                "(\"when was the essay handed in?\" of School/Leo - School; \"how many nights in Tromsø?\" " +
+                "of Trips/Norway 2023/Itinerary; \"who keeps the keys?\" of Elm Street lab/Keys), when it " +
+                "names a person by a first name alone, with no family name nor who they are, or, with no " +
+                "note's name before it, names its thing by a word any note could use (\"the meeting\", \"the " +
+                "budget\", \"the samples\", \"the house\"), by its date alone, or by a place or an item of a " +
+                "list with nothing of whose list or which plan it is."
 
         private const val RULES =
             "You judge a study flashcard made from a sentence of someone's notes. $STUDIED Reply with JSON, yes " +
                 "or no for each:\n" +
-                "- memorable: it is still worth knowing a year from now: knowledge, a rule or how something is " +
-                "done, who does what, a fact of a person, a place or a thing, a figure or a plan the person set " +
-                "(a rent, the price they sell at, a savings target, a birthday, the nights booked for a trip " +
-                "to come). Not a record of a day (a task done or due, a receipt, a purchase, a sale, a shift, a " +
-                "session, a row of a log or of a trip's diary), not what matters only while something goes on " +
-                "(a turn of a rota, a payment toward an event, what is still to arrange with someone, a past " +
-                "trip's costs), not a guess or a running total (the price of something wished for, what was " +
-                "spent so far), not a phone number or an address to look up, not what the question already " +
-                "says, and not a question about the notes themselves (which note to look at, what a note is " +
-                "about, an open question they keep).\n" +
+                "- memorable: what the card asks and answers, whatever else its sentence holds, is still " +
+                "worth knowing a year from now: knowledge, a rule or how something is done, who does what, a " +
+                "fact of a person, a place or a thing, a figure or a plan the person set (a rent, the price " +
+                "they sell at and what it costs them to make, a parameter or a rate of an experiment or a " +
+                "paper, a dose, a warranty's end, a legal date, a savings target, a birthday, where and when " +
+                "their business works, the date, the nights or the budget of a trip or an event to come, a " +
+                "deadline agreed or what someone asked them for). Not the notes' own data (their tags, when a " +
+                "note was made, which note to look at, what a note is about, an open question they keep), not " +
+                "what changes by the week (what is left in stock, a turn of a rota), not a record of a day (a " +
+                "task done, a receipt, a purchase, one sale, a shift, a session, a row of a log or of a trip's " +
+                "diary), not a payment toward an event or a past trip's costs, not a guess or a running total " +
+                "(the price of something wished for, what was spent so far), not a trivial preference " +
+                "(someone's favourite route), not a phone number or an address to look up, and not what the " +
+                "question already says.\n" +
                 "- guessable: it can be answered without having learned it: a yes or no question, the answer " +
                 "written in the question, or only one sensible answer.\n" +
                 "- gap: it is the sentence copied with a word left out.\n" +
