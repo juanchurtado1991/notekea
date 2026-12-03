@@ -119,7 +119,10 @@ class RunTurnUseCase(
         try {
             run(state = state)
         } finally {
-            withContext(context = NonCancellable) { state.budget.forget() }
+            withContext(context = NonCancellable) {
+                state.budget.forget()
+                state.turn.web.end()
+            }
         }
     }
 

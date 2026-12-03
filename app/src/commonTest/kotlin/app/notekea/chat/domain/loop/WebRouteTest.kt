@@ -7,10 +7,9 @@ import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.lookup.FetchTool
-import app.notekea.chat.domain.tool.lookup.PageFinding
-import app.notekea.chat.domain.tool.lookup.PagePart
 import app.notekea.chat.domain.tool.lookup.ReadTool
 import app.notekea.chat.domain.tool.web.WebSearchTool
+import app.notekea.chat.domain.tool.web.pagePassagesOf
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.core.domain.Outcome
@@ -56,8 +55,7 @@ class WebRouteTest {
                 webSearch,
                 FetchTool(
                     pageReader = { Outcome.Success(value = "A page.") },
-                    pagePart = PagePart(llmEngine = engine),
-                    pageFinding = PageFinding(llmEngine = FakeLlmEngine())
+                    pagePassages = pagePassagesOf(engine = engine)
                 ),
                 ReadTool(noteTextCache = cache),
                 ChangeTools.clip,

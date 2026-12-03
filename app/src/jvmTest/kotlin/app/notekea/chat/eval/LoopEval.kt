@@ -18,6 +18,7 @@ import app.notekea.chat.domain.plan.PageProblem
 import app.notekea.chat.domain.plan.PageReader
 import app.notekea.chat.domain.plan.WebPageClipper
 import app.notekea.chat.domain.skill.VaultGuide
+import app.notekea.chat.domain.tool.web.pagePassagesOf
 import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.domain.TextEmbedder
 import app.notekea.core.llm.domain.LlmEngine
@@ -45,12 +46,16 @@ internal object LoopEval {
         val passageSearch = PassageSearch(embedder, indexed.index, cache, engine)
         val vaultGuide = VaultGuide(noteTextCache = cache)
 
+        val index = indexed.index
+        val pages = pagePassagesOf(engine = engine, embedder = embedder, index = index)
+
         val tools = LoopTools(
             llmEngine = engine,
             passageSearch = passageSearch,
             noteTextCache = cache,
             actionRunner = runner,
             pageReader = pageReader,
+            pagePassages = pages,
             linkFinder = JetBrainsMarkdownLinkFinder(),
             webSearch = webSearch
         )

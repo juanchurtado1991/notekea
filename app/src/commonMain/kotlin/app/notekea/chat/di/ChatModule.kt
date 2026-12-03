@@ -22,6 +22,7 @@ import app.notekea.chat.domain.plan.TextNotesReader
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.sources.AnswerFromPagesUseCase
 import app.notekea.chat.domain.tool.ModelJson
+import app.notekea.chat.domain.tool.lookup.PagePassages
 import app.notekea.chat.presentation.viewmodel.ChatSources
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import org.koin.core.module.dsl.factoryOf
@@ -47,6 +48,7 @@ val chatModule = module {
     factoryOf(::AnswerFromPagesUseCase)
     factoryOf(::VaultGuide)
     factoryOf(::ProposalCheck)
+    factoryOf(::PagePassages)
     factoryOf(::LoopTools)
     factory { get<LoopTools>().toolsets() }
     factoryOf(::TaskFramer)
