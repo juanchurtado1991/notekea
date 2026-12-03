@@ -304,12 +304,31 @@ call that sorts one card is what the cards were missing.
   Told to reply with the JSON alone, at once, it did in the eight notes tried (two before); another seed, a line
   required and a thought written for it did not. The same may be behind some of the loop's calls that could not be
   read; the chat's prompts are not touched.
-- **The cards with their kinds**, first: the E2B 58 % (174 of 300; 54 % with whole paragraphs alone, 52 % before;
-  not worth studying 94 against 116).
+- **The cards with their kinds**, by the same judge: the 12B 74 % (224 of 300; 64 % in two calls without them, 70 %
+  in one call; not worth studying 58 against 94), the E2B 58 % (174; 54 % with whole paragraphs alone, 52 % before;
+  not worth studying 94 against 116). Told to reply with the JSON alone, the E2B left no note without cards (28
+  before) and kept 904 cards against 790.
 - **What the judge can measure**: of the 57 reviewed cards the developer passes on his three rules, the judge
   passes 46 (81 %), and it passes 12 of the 63 he fails (19 %). Cards he would pass 90 % of measure about 75 % by
   it, 80 % about 69 %, 65 % about 59 %: the 12B's 90 % is above what this judge can say. The developer's review of
   the forty cards each judged run sets aside (`cards-sample-*.md`) is the word that counts.
+- **The pages read beside the one fetched** (`79b19f0e`): asked where to buy, the E2B named one shop where it named
+  the search's five before (12 → 5 of 40): the loop read the first page approved and the turn ended on it. A fetch
+  now reads up to three other pages the turn may read into the index, each once, and gives the closest parts of
+  every page under the start of the one fetched.
+- **The country nobody had told the table** (`bfa14191`; `Countries`, `CountryNames`): of the fifty people of the
+  web's exams, twenty lived in a country the table did not have (Australia, Kenya, the UK) or wrote it as an address
+  ends ("Austin, Texas, USA", "Valparaíso, Chile", where a name that is also a word needed "in" before it), so each
+  search for where to buy asked them where they live: six or seven tasks a model of the 400. The table has every
+  country, in English and Spanish; of the names of one place, joined by commas, the last is its country; the
+  memory's "I live in" line comes before a country named in passing; DuckDuckGo's region is its own ("uk-en").
+  Three requests for a relative ("where would my cousin buy one?") passed only because the loop asked where the
+  person lives: with the country known they are answered as in the other vaults, where they fail (ten of 400).
+- **A question once a page is read** (`WebChecks.askedOfPages`): asked then, the E4B and the E2B were right 0
+  times of 25 ("did you find it?", "which source shall I use?", an age or a weight a note holds), and eight of the
+  12B's thirteen failed requests for a private person's details ended so. The person approved the pages and waits
+  for what they say: the question is held every time and ask_user is no longer offered, as of a question nothing
+  left open. One the loop itself asks for (where the person lives, which of two notes) goes on.
 - The six "context size exceeded" lines of the E4B's web run were one moment of four long turns filling the shared
   context (four tasks); none since.
 
