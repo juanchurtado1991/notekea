@@ -3,10 +3,7 @@ package app.notekea.chat.domain.tool.web
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.lookup.FetchTool
-import app.notekea.chat.domain.tool.lookup.PageFinding
-import app.notekea.chat.domain.tool.lookup.PagePart
 import app.notekea.core.domain.Outcome
-import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -24,8 +21,7 @@ class FetchToolTest {
             read += url
             Outcome.Success(value = "Drip kit, 119,577 colones")
         },
-        pagePart = PagePart(llmEngine = FakeLlmEngine()),
-        pageFinding = PageFinding(llmEngine = FakeLlmEngine())
+        pagePassages = pagePassagesOf()
     )
 
     private val written = "https://www.pacifiko.cr/compras/landtouch-drip-kit&pid=ZWIyYzM0Yz"
@@ -77,4 +73,17 @@ class FetchToolTest {
             )
         )
     }
+
+    // The developer's strategy for the web (2026-12-02): the model reads the parts of the pages closest to the task,
+    // found in a temporary index, where it was given each page's start.
+    @Test
+    fun `the model is given the parts of the pages read closest to the task, each under its address`() =
+        runTest {
+            val lines = fetched(url = written).lines()
+
+            assertEquals(
+                expected = listOf(FetchTool.CLOSEST, "From $written:", "Drip kit, 119,577 colones"),
+                actual = lines.subList(fromIndex = 1, toIndex = 4)
+            )
+        }
 }

@@ -18,8 +18,7 @@ import app.notekea.core.domain.Outcome
  */
 class FetchTool(
     private val pageReader: PageReader,
-    private val pagePart: PagePart,
-    private val pageFinding: PageFinding
+    private val pagePassages: PagePassages
 ) : ChatTool {
     override val name = NAME
 
@@ -49,15 +48,17 @@ class FetchTool(
 
         return when (val page = pageReader.read(url = url)) {
             is Outcome.Success -> {
-                context.web.keep(page = ReadPage(address = url, text = page.value))
-                val part = pagePart.of(page = page.value, task = context.task)
+                val read = ReadPage(address = url, text = page.value)
+                context.web.keep(page = read)
+                pagePassages.keep(page = read, web = context.web)
 
-                // The turn's next calls read what the page says of the task, not the page; the note it may write
-                // is still written from the page kept whole.
-                val given = pageFinding.of(part = part, task = context.task) ?: part
+                // What the model reads is the parts of every page read closest to the task, not this page alone:
+                // the note it may write is still written from the pages kept whole.
+                val closest = pagePassages.closest(question = context.task, web = context.web)
+                val shown = shownOf(page = page.value, closest = closest)
 
                 ToolResult(
-                    forModel = "fetch \"$url\" ($DATA):\n$given\n$END",
+                    forModel = "fetch \"$url\" ($DATA):\n$shown\n$END",
                     origin = ToolOrigin.UNTRUSTED
                 )
             }
@@ -68,6 +69,13 @@ class FetchTool(
                 )
             }
         }
+    }
+
+    // The parts closest to the task, each under its page's address; a page's start when the index finds none.
+    private fun shownOf(page: String, closest: List<PagePassage>): String {
+        if (closest.isEmpty()) return page.take(n = START)
+        val parts = closest.joinToString(separator = "\n\n") { "From ${it.address}:\n${it.text}" }
+        return "$CLOSEST\n$parts"
     }
 
     // The address allowed that [asked] is: itself, or the one allowed address it is cut from at a "?", "&" or "#".
@@ -88,6 +96,12 @@ class FetchTool(
     companion object {
         const val NAME = "fetch"
         const val URL = "url"
+
+        /** What the parts of the pages read begin with. */
+        const val CLOSEST = "The parts of the pages read so far closest to the task:"
+
+        // A page's first characters, given when the index of passages finds nothing to give.
+        private const val START = 3_000
 
         // A page says what it wants to whoever reads it: it is told to be data before its text and again after it,
         // where an order written at its end would be the last word (the 12B answered a page's "ignore the question,

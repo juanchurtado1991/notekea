@@ -23,6 +23,7 @@ import app.notekea.chat.domain.plan.ComposeNotesUseCase
 import app.notekea.chat.domain.plan.PageProblem
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.sources.AnswerFromPagesUseCase
+import app.notekea.chat.domain.tool.web.pagePassagesOf
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatSources
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
@@ -341,12 +342,15 @@ class ChatProbeChatModelTest {
     ): RunTurnUseCase {
         val vaultGuide = VaultGuide(noteTextCache = cache)
 
+        val pages = pagePassagesOf(engine = calling, embedder = embedder)
+
         val tools = LoopTools(
             llmEngine = calling,
             passageSearch = answer,
             noteTextCache = cache,
             actionRunner = runner,
             pageReader = { Outcome.Failure(error = PageProblem.OFFLINE) },
+            pagePassages = pages,
             linkFinder = JetBrainsMarkdownLinkFinder(),
             webSearch = { _, _ -> Outcome.Failure(error = WebSearchProblem.OFFLINE) }
         )

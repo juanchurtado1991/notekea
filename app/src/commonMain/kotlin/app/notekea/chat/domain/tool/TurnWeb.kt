@@ -1,8 +1,10 @@
 package app.notekea.chat.domain.tool
 
 import app.notekea.chat.domain.plan.ReadPage
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.web.domain.FoundSource
 import app.notekea.core.web.domain.SourceTrust
+import kotlin.random.Random
 
 /**
  * What a turn found on the web (`docs/agent-web.md`, #144): the pages it may read ([readable], of trusted sites or
@@ -32,6 +34,26 @@ class TurnWeb {
 
     /** The pages read this turn with the text read: a note write_note writes may be written from them. */
     val pagesRead: List<ReadPage> get() = texts.toList()
+
+    /** What names this turn's pages in the index of passages, apart from any other turn's (`PagePassages`). */
+    val id: String = Random.nextLong().toString()
+
+    /** The pages kept in that index, by the name each has there. */
+    val indexed = mutableMapOf<RelativePath, ReadPage>()
+
+    // What is done when the turn ends: what it kept beside itself is let go.
+    private val closing = mutableListOf<suspend () -> Unit>()
+
+    /** [close] runs when the turn ends. */
+    fun onEnd(close: suspend () -> Unit) {
+        closing += close
+    }
+
+    /** The turn ended: everything kept for it alone is let go. */
+    suspend fun end() {
+        closing.forEach { it() }
+        closing.clear()
+    }
 
     val canSearch: Boolean get() = searches.size < MOST_SEARCHES
     val canRead: Boolean get() = pages.size < MOST_PAGES

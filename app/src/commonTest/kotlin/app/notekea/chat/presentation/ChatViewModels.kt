@@ -16,6 +16,7 @@ import app.notekea.chat.domain.plan.PageProblem
 import app.notekea.chat.domain.plan.WebPageClipper
 import app.notekea.chat.domain.sources.AnswerFromPagesUseCase
 import app.notekea.chat.domain.sources.SourceSites
+import app.notekea.chat.domain.tool.web.pagePassagesOf
 import app.notekea.chat.presentation.viewmodel.ChatSources
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.domain.Outcome
@@ -62,12 +63,15 @@ internal fun chatViewModel(
         llmEngine = engine
     )
 
+    val pages = pagePassagesOf(engine = engine, embedder = embedder, index = index)
+
     val tools = toolsets ?: LoopTools(
         llmEngine = engine,
         passageSearch = passages,
         noteTextCache = cache,
         actionRunner = runner,
         pageReader = { Outcome.Failure(error = PageProblem.OFFLINE) },
+        pagePassages = pages,
         linkFinder = JetBrainsMarkdownLinkFinder(),
         webSearch = { _, _ -> Outcome.Failure(error = WebSearchProblem.OFFLINE) }
     ).toolsets()
