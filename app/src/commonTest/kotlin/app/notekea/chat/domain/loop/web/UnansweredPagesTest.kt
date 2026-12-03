@@ -26,7 +26,6 @@ import kotlin.test.assertEquals
 class UnansweredPagesTest {
     private val engine = FakeLlmEngine()
     private val cache = NoteTextCache(contentStore = FakeNoteContentStore())
-    private val fetched = mutableListOf<String>()
 
     private val toolsets = Toolsets(
         byKind = mapOf(
@@ -34,7 +33,6 @@ class UnansweredPagesTest {
                 WebSearchTool { _, _ -> Outcome.Success(value = emptyList()) },
                 FetchTool(
                     pageReader = { url ->
-                        fetched += url
                         Outcome.Success(value = if (url == CLUB) NEWS else DISTANCE)
                     },
                     pagePassages = pagePassagesOf(engine = engine)
@@ -47,7 +45,11 @@ class UnansweredPagesTest {
     private val turn = loopTurn(engine = engine, cache = cache, toolsets = toolsets)
 
     // The model answers at each call; asked whether what was found answers, it says so once [answering] was read.
-    private suspend fun run(task: String, answering: String): AgentStep {
+    // Nothing of a page read beside the one fetched is given here (its parts score under the gate): what the model
+    // sees of a page is its start, when the loop fetches it. The fetches made, and the turn's end.
+    private suspend fun run(task: String, answering: String): Pair<List<String>, AgentStep> {
+        engine.scoreOf = { _, _ -> UNDER_THE_GATE }
+
         engine.reply = { messages ->
             val asked = messages.first().text
 
@@ -72,24 +74,29 @@ class UnansweredPagesTest {
             openNote = null
         ).toList()
 
-        return steps.last()
+        val fetches = steps.filterIsInstance<AgentStep.Moving>().map { it.target }
+
+        return fetches to steps.last()
     }
 
     @Test
     fun `an answer nothing read backs has the next page read, and is written once one answers`() =
         runTest {
-            val end = run(task = "how long is a marathon?\n\n$CLUB\n$RULES", answering = DISTANCE)
+            val (fetches, end) = run(
+                task = "how long is a marathon?\n\n$CLUB\n$RULES",
+                answering = DISTANCE
+            )
 
             assertEquals(
                 expected = listOf(listOf(CLUB, RULES), DISTANCE),
-                actual = listOf(fetched, (end as? AgentStep.Finished)?.summary)
+                actual = listOf(fetches, (end as? AgentStep.Finished)?.summary)
             )
         }
 
     @Test
     fun `an answer the page read backs leaves the other pages unread`() = runTest {
-        run(task = "what is the club's news?\n\n$CLUB\n$RULES", answering = NEWS)
-        assertEquals(expected = listOf(CLUB), actual = fetched)
+        val (fetches, _) = run(task = "what is the club's news?\n\n$CLUB\n$RULES", answering = NEWS)
+        assertEquals(expected = listOf(CLUB), actual = fetches)
     }
 
     private companion object {
@@ -99,5 +106,6 @@ class UnansweredPagesTest {
         const val RULES = "https://athletics.example.org/rules"
         const val NEWS = "The club meets on Tuesdays."
         const val DISTANCE = "A marathon is 42.195 kilometres long."
+        const val UNDER_THE_GATE = -9f
     }
 }
