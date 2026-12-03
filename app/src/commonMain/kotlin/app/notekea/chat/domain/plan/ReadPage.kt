@@ -8,6 +8,9 @@ data class ReadPage(
     val address: String,
     val text: String
 ) {
+    /** The page's title: what its text begins with. */
+    val title: String get() = text.substringBefore(delimiter = '\n')
+
     /** The page by its address alone: once a note is written from it, its text is not kept with the card. */
     fun named(): ReadPage = copy(text = "")
 

@@ -84,7 +84,11 @@ internal class VaultNames(
     /** A note written from notes, registered where the writer puts it: the folder asked for, else beside them. */
     private fun writtenFrom(step: PlannedStep, folderName: String?): StepTargets {
         // A source written as a web address is the page the turn read there; any other is a note of the vault.
-        val (addresses, written) = step.notes.partition { ReadPage.isAddress(source = it) }
+        val (addresses, written) = step
+            .notes
+            .map { shownOf(source = it) }
+            .partition { ReadPage.isAddress(source = it) }
+
         val read = addresses.map { pageAt(address = it) }
 
         // A new note is not written from itself: a small model names the note it creates as its only source, and
@@ -114,6 +118,39 @@ internal class VaultNames(
         return targets
     }
 
+    // A source as a small model names it from what the turn showed: under its result's heading (read "No-Till
+    // Notes" (33 words)), what the heading names; and where that is no note of the vault nor an address, the one
+    // page read whose address holds it or whose title begins with it ("10-Compositores-de-Pasillo", "Pasillo
+    // ecuatoriano - Wikipedia"), by its address. The E2B's research of 2026-12-03: nine turns named sources so.
+    private fun shownOf(source: String): String {
+        if (isNote(name = source)) return source
+
+        val named = HEADED
+            .find(input = source)
+            ?.groupValues
+            ?.get(index = 1)
+            ?: source
+
+        val key = keyOf(text = named)
+
+        val isSettled =
+            isNote(name = named) ||
+                ReadPage.isAddress(source = named) ||
+                key.length < SPECIFIC_NAME
+
+        if (isSettled) return named
+
+        val page = pages.singleOrNull {
+            val isInAddress = key in keyOf(text = it.address)
+            val isTitle = keyOf(text = it.title).startsWith(prefix = key)
+            isInAddress || isTitle
+        }
+
+        return page?.address ?: named
+    }
+
+    private fun isNote(name: String): Boolean = runCatching { noteOf(name = name) }.isSuccess
+
     // Whether [name] is the note [step] writes, by its title alone or with its folder, and no note of the vault.
     private fun isItself(name: String, step: PlannedStep): Boolean {
         val title = step[ActionField.TITLE].orEmpty()
@@ -125,7 +162,7 @@ internal class VaultNames(
 
         val isTitled = title.isNotEmpty() && named.equals(other = title, ignoreCase = true)
 
-        return isTitled && runCatching { noteOf(name = name) }.isFailure
+        return isTitled && !isNote(name = name)
     }
 
     /** The step's notes, unless it names a folder, which it then acts on whole. */
@@ -326,5 +363,11 @@ internal class VaultNames(
         const val MARKDOWN = ".md"
         val THIS_NOTE =
             setOf("this note", "esta nota", "la nota abierta", "the open note", "current note")
+
+        // A result's heading as the loop writes it: the tool, then in quotes what it was called with.
+        val HEADED = Regex(pattern = "^\\w+ \"(.+?)\"")
+
+        // The fewest letters and digits of a name that says which page: fewer are in any address.
+        const val SPECIFIC_NAME = 8
     }
 }
