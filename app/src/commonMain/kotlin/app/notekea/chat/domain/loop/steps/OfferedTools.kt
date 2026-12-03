@@ -76,7 +76,7 @@ internal object OfferedTools {
             else -> looking
         }
 
-        // Of a question nothing left open, nothing is asked back: ask_user is not offered again.
+        // Of a question nothing left open, or of pages read, nothing is asked back: ask_user is not offered again.
         val unasked = listOf(AskUserTool.NAME).filter {
             TurnChecks.NO_ASKING in state.told
         }
