@@ -12,8 +12,8 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * Flashcards made from a note (4.6), a long one part by part ([CardsParts]), each call to the model doing one thing:
- * one chooses the lines worth a card ([WorthPrompt]), then one a line writes its cards ([CardsPrompt]). The code
- * numbers the lines, takes each card's sentence, names its note and keeps the card that passes its checks.
+ * one chooses the lines ([WorthPrompt]), one a line writes its cards ([CardsPrompt]), one a card says what kind of
+ * thing it asks ([CardKinds]). The code numbers the lines, takes each card's sentence, names its note and checks it.
  */
 class MakeCardsUseCase(
     private val llmEngine: LlmEngine,
@@ -22,6 +22,7 @@ class MakeCardsUseCase(
     private val noteSections: NoteSections
 ) {
     private val checks = CardChecks(llmEngine = llmEngine)
+    private val kinds = CardKinds(llmEngine = llmEngine, reader = reader)
 
     suspend operator fun invoke(
         vaultPath: String,
@@ -77,6 +78,7 @@ class MakeCardsUseCase(
 
         val judging = Judging(
             note = note,
+            title = title,
             known = CardFormat
                 .cardsOf(note = note, text = text)
                 .map { it.question.lowercase() }
@@ -143,8 +145,9 @@ class MakeCardsUseCase(
         null
     }
 
-    // [written] as the card it proposes, and the first check it fails, in the order they cost. What the model wrote
-    // is judged as written (the reranker too); what compares questions sees the note's name before it.
+    // [written] as the card it proposes, and the first check it fails, in the order they cost: the model sorts last,
+    // and only a card the code would keep. What the model wrote is judged as written (the reranker too); what
+    // compares questions sees the note's name before it.
     private suspend fun judgedOf(
         written: WrittenCard,
         line: StudiedLine,
@@ -173,6 +176,7 @@ class MakeCardsUseCase(
             !checks.isLimited(card = asked) -> CardVerdict.UNLIMITED
             !checks.isBacked(card = asked) -> CardVerdict.UNBACKED
             question in judging.kept || judging.kept.size >= judging.most -> CardVerdict.REPEATED
+            !isStudied(card = card, judging = judging) -> CardVerdict.UNSTUDIED
             else -> CardVerdict.KEPT
         }
 
@@ -181,13 +185,18 @@ class MakeCardsUseCase(
         return JudgedCard(card = card, verdict = verdict)
     }
 
+    // Whether [card] asks what is worth studying, as the model sorts it; a card it could not sort stays.
+    private suspend fun isStudied(card: ProposedCard, judging: Judging): Boolean =
+        kinds.of(title = judging.title, card = card)?.isStudied != false
+
     private fun failed(problem: CardsProblem): Outcome<List<ProposedCard>, CardsProblem> =
         Outcome.Failure(error = problem)
 
     // What a note's cards are judged against: the questions it already has as cards ([known]), the most it may get
-    // ([most]) and the questions kept so far ([kept]).
+    // ([most]) and the questions kept so far ([kept]). Its [title] is its folders and name, as the model is told it.
     private class Judging(
         val note: RelativePath,
+        val title: String,
         val known: Set<String>,
         val most: Int
     ) {

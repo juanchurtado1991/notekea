@@ -1,5 +1,6 @@
 package app.notekea.cards.data
 
+import app.notekea.cards.domain.CardKind
 import app.notekea.cards.domain.ChosenLines
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,12 +33,24 @@ class GhostCardsReaderTest {
     }
 
     @Test
+    fun `the kind of a card is read by the word the model writes, and another word is none`() {
+        assertEquals(
+            expected = listOf(CardKind.DAY_RECORD, null),
+            actual = listOf(
+                reader.kind(json = "{\"kind\":\"day_record\"}"),
+                reader.kind(json = "{\"kind\":\"a receipt\"}")
+            )
+        )
+    }
+
+    @Test
     fun `a reply that is no JSON at all is none`() {
         assertEquals(
-            expected = listOf<Any?>(null, null),
+            expected = listOf<Any?>(null, null, null),
             actual = listOf(
                 reader.read(json = "I could not make cards."),
-                reader.chosen(json = "No line is worth a card.")
+                reader.chosen(json = "No line is worth a card."),
+                reader.kind(json = "It is a receipt.")
             )
         )
     }

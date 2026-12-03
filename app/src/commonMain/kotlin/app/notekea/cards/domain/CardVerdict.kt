@@ -29,5 +29,8 @@ enum class CardVerdict {
     /** A card kept before it asks the same, or more than a note's cards were made. */
     REPEATED,
 
+    /** The model sorts what it asks among what nobody studies: a rota's turn, a day's record ([CardKind]). */
+    UNSTUDIED,
+
     KEPT
 }
