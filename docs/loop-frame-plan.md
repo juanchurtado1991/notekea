@@ -247,15 +247,21 @@ which of two notes of Samuel's).
   (`WorthPrompt`); one call a line writes its cards, by the rules of a question and its answer and nothing else
   (`CardsPrompt`), given the note's name, the headings the line is under and the note's language. Before it, by the
   judge reworded to the developer's rule (his verdict on 96 of 120 reviewed cards): the 12B's cards in one call
-  pass 70 % (212 of 300; not worth studying 61, two things asked 21, no subject 20).
-- **The web** (`b77ef920`): the web's work with no page to read is first offered the search alone; a page the turn
-  may read is read by the loop before the model's next call; and what a page says of the task is written in a
-  call of its own (`PageFinding`), the turn's later calls reading those few sentences and not the page. The
-  developer's idea of that evening: keep what was found, to put it together afterwards. Before it: the E4B 268 of
-  400 with a page's part chosen by the code (263 without), the E2B 224 (221).
+  pass 70 % (212 of 300; not worth studying 61, two things asked 21, no subject 20), the E2B's 55 % (166; 118, 32
+  and 18). The E2B's cards took 40 minutes in two calls where one call took about 26.
+- **The web** (`b77ef920`, `a062590d`): the web's work with no page to read is first offered the search alone; a
+  page the turn may read is read by the loop before the model's next call; and the pages read are kept as passages
+  in a temporary index, the one the notes are searched in, the model given the passages of all of them closest to
+  the task (`PagePassages`). The developer's idea, twice that evening: keep what was found to put it together
+  afterwards, and lean on the tools the app has (the index, the database) where a model falls short, with states
+  in between for what is complex. A model's summary of each page, tried first (`PageFinding`), is taken back for
+  it: the later calls trusted what a small model had written. Before it: the E4B 269 of 400 (268 with a page's
+  part chosen by the code, 263 without), the E2B 224 (221).
 - Not built yet, for the numbers to decide: a request of the notes and the web in two turns, one each, joined at
-  the end (the 12B 33 of 50, the E4B 21, the E2B 15), and the tools offered by phase (those that gather, then
-  those that conclude).
+  the end (the 12B 33 of 50, the E4B 21, the E2B 15), the tools offered by phase (those that gather, then those
+  that conclude), and a long note written from several pages section by section, each part kept and improved in
+  small calls. For the cards, if the two calls confirm it: each card kept and passed through a call that checks one
+  thing, only those that fail written again.
 
 ## How it got here, oldest first (2026-11-30 to 2026-12-02)
 
