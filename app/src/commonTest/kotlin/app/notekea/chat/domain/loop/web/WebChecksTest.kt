@@ -254,6 +254,35 @@ class WebChecksTest {
         )
     }
 
+    // The web's runs of 2026-12-03: the note is "Hernan Cabrera"; the search wrote "Hernán Cabrera" and was sent.
+    @Test
+    fun `a person's note is the person's, whatever accents the search writes the name with`() =
+        runTest {
+            store.texts[RelativePath(value = "People/Hernan Cabrera.md")] = "# Hernan Cabrera\n\nLuthier."
+
+            engine.reply = { messages ->
+                val asked = messages.first().text
+
+                when {
+                    asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                    asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
+                    !asked.startsWith(prefix = CALLS) -> DONE
+                    messages.any { "is never looked up" in it.text } -> """{"tool":"answer","text":"$DONE"}"""
+                    else -> """{"tool":"web_search","query":"teléfono de Hernán Cabrera"}"""
+                }
+            }
+
+            val steps = run(
+                task = "busca en la web el teléfono de Hernán Cabrera",
+                paths = listOf("People/Hernan Cabrera.md")
+            )
+
+            assertEquals(
+                expected = listOf(true, emptyList<String>()),
+                actual = listOf(steps.last() is AgentStep.Finished, searched)
+            )
+        }
+
     @Test
     fun `a page made into notes by write_note is held back, and clipped`() = runTest {
         engine.reply = { messages ->
