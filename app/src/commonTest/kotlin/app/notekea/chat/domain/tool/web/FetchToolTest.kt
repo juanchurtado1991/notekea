@@ -29,11 +29,6 @@ class FetchToolTest {
 
     private val written = "https://www.pacifiko.cr/compras/landtouch-drip-kit&pid=ZWIyYzM0Yz"
 
-    private companion object {
-        const val OTHER_SHOP = "https://www.epa.cr/riego/kit-goteo"
-        const val OTHER_PAGE = "Kit de riego por goteo, 24,950 colones"
-    }
-
     private val context = ToolContext(
         vaultPath = VAULT,
         notes = emptyList(),
@@ -137,4 +132,9 @@ class FetchToolTest {
                 )
             )
         }
+
+    private companion object {
+        const val OTHER_SHOP = "https://www.epa.cr/riego/kit-goteo"
+        const val OTHER_PAGE = "Kit de riego por goteo, 24,950 colones"
+    }
 }
