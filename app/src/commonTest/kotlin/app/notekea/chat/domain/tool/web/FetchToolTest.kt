@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tool.web
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.lookup.FetchTool
+import app.notekea.chat.domain.tool.lookup.PageFinding
 import app.notekea.chat.domain.tool.lookup.PagePart
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -23,7 +24,8 @@ class FetchToolTest {
             read += url
             Outcome.Success(value = "Drip kit, 119,577 colones")
         },
-        pagePart = PagePart(llmEngine = FakeLlmEngine())
+        pagePart = PagePart(llmEngine = FakeLlmEngine()),
+        pageFinding = PageFinding(llmEngine = FakeLlmEngine())
     )
 
     private val written = "https://www.pacifiko.cr/compras/landtouch-drip-kit&pid=ZWIyYzM0Yz"

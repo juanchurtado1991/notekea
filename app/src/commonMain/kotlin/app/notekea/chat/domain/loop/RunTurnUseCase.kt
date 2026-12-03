@@ -37,6 +37,7 @@ import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.chat.domain.tool.app.ShowTool
 import app.notekea.chat.domain.tool.change.ProposeTool
+import app.notekea.chat.domain.tool.lookup.FetchTool
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.chat.domain.tool.work.HandTool
@@ -215,6 +216,7 @@ class RunTurnUseCase(
         for (number in 1..MAX_STEPS) {
             if (clock.now() > deadline) break
             val isEnding = state.mustEnd || number == MAX_STEPS
+            readAhead(number = number, state = state)
 
             val call = callOf(
                 state = state,
@@ -283,8 +285,21 @@ class RunTurnUseCase(
         emit(value = turnEnd.unread(state) { emit(value = it) })
     }
 
+    // A page the turn may read and has not: read by the loop before the model's next call, as the model's own fetch.
+    private suspend fun FlowCollector<AgentStep>.readAhead(number: Int, state: TurnState) {
+        val fetch = state.tools[FetchTool.NAME] ?: return
+        val page = UnreadPage.pageOf(state = state) ?: return
+
+        val call = ToolCall(
+            name = FetchTool.NAME,
+            arguments = mapOf(FetchTool.URL to page)
+        )
+
+        made(number, call, fetch, state)
+    }
+
     // What the model is told instead of its call being made, else null: a conclusion from search results alone has
-    // the note read first, by the loop, or the page when the results are the web's.
+    // the note read first, by the loop.
     private suspend fun FlowCollector<AgentStep>.heldOf(
         number: Int,
         call: ToolCall,
@@ -292,7 +307,6 @@ class RunTurnUseCase(
         tool: ChatTool?
     ): String? {
         val first = UnreadConclusion.readOf(call = call, state = state)
-            ?: UnreadPage.readOf(call = call, state = state)
 
         if (first != null) {
             made(number, first.call, first.tool, state)

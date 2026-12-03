@@ -12,6 +12,7 @@ import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.lookup.FetchTool
+import app.notekea.chat.domain.tool.lookup.PageFinding
 import app.notekea.chat.domain.tool.lookup.PagePart
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.core.domain.Outcome
@@ -34,7 +35,8 @@ class PageSourcesTest {
 
     private val fetch = FetchTool(
         pageReader = { Outcome.Success(value = TEXT) },
-        pagePart = PagePart(llmEngine = engine)
+        pagePart = PagePart(llmEngine = engine),
+        pageFinding = PageFinding(llmEngine = FakeLlmEngine())
     )
 
     private val toolsets = Toolsets(

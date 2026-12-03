@@ -3,14 +3,27 @@ package app.notekea.chat.domain.loop.steps
 import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.loop.checks.TurnChecks
 import app.notekea.chat.domain.loop.checks.UnsettledEnd
+import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.web.UnreadPage
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.chat.domain.tool.lookup.RecallTool
+import app.notekea.chat.domain.tool.web.WebSearchTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 
 /** The tools the model may call next: what the turn has come to leaves some out, or only one. */
 internal object OfferedTools {
     /** What a call made again is told: the last one made so is not offered next. */
     const val AGAIN = "again: its result is above."
+
+    // The first call of a turn routed to the web's work, with nothing made or found yet and no page it may read.
+    private fun isSearchFirst(state: TurnState): Boolean {
+        val isFirst = state.made.isEmpty() && state.found.isEmpty()
+        val isPageless = UnreadPage.pagesOf(state = state).isEmpty()
+
+        return state.kind == WorkKind.WEB &&
+            isFirst &&
+            isPageless
+    }
 
     fun of(state: TurnState, isEnding: Boolean): ToolRegistry {
         // Held back for a question it must ask: only that one.
@@ -20,6 +33,15 @@ internal object OfferedTools {
             .takeIf { UnsettledEnd.mustAsk(state = state) }
 
         if (asking != null) return asking
+
+        // The web's work with no page to read starts by searching: its first call is offered the search alone, so
+        // what to do first is not the model's to choose (the E2B ended nine web turns with no search at all).
+        val searching = state
+            .tools
+            .only(name = WebSearchTool.NAME)
+            .takeIf { isSearchFirst(state = state) }
+
+        if (searching != null) return searching
 
         // A call just made again is not offered for the next one: the model takes another way.
         val again = state
