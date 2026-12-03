@@ -1,5 +1,6 @@
 package app.notekea.cards.data
 
+import app.notekea.cards.domain.CardKind
 import app.notekea.cards.domain.CardsReader
 import app.notekea.cards.domain.ChosenLines
 import app.notekea.cards.domain.WrittenCard
@@ -21,6 +22,12 @@ class GhostCardsReader : CardsReader {
             language = worth.language.trim(),
             lines = worth.lines
         )
+    } catch (_: GhostJsonException) {
+        null
+    }
+
+    override fun kind(json: String): CardKind? = try {
+        CardKind.ofId(id = Ghost.deserialize<KindDto>(json).kind.trim())
     } catch (_: GhostJsonException) {
         null
     }

@@ -160,15 +160,21 @@ class StudyCardsUseCasesTest {
     }
 
     // The developer's direction of 2026-12-02, divide and conquer: one call chooses the lines, one a line writes
-    // its cards, and each has one thing to do.
+    // its cards, one a card says what kind of thing it asks, and each has one thing to do.
     @Test
-    fun `each line's cards are written in a call of their own, given its note, its headings and the language`() =
+    fun `each line's cards are written in a call of their own, and each card sorted in another`() =
         runTest {
             val flat = RelativePath(value = "Pisos/Delicias 40.md")
             store.texts[flat] = "# Delicias 40\n## Contrato\nInicio del contrato: 01/11/2022.\nBarrio: Arganzuela."
 
             script(lines = listOf(1), language = "Spanish") {
-                cardsOf(card(question = "¿Cuándo empezó el contrato?", answer = "01/11/2022"))
+                cardsOf(
+                    card(
+                        question = "¿Cuándo empezó el contrato?",
+                        answer = "01/11/2022",
+                        subject = "Delicias 40"
+                    )
+                )
             }
 
             makeCards(vaultPath = VAULT, note = flat)
@@ -181,7 +187,9 @@ class StudyCardsUseCasesTest {
             assertEquals(
                 expected = listOf(
                     "Note \"Pisos/Delicias 40\", under \"Delicias 40 › Contrato\"\nLanguage: Spanish\n" +
-                        "Line: Inicio del contrato: 01/11/2022."
+                        "Line: Inicio del contrato: 01/11/2022.",
+                    "Note: Pisos/Delicias 40\nSentence: Inicio del contrato: 01/11/2022.\n" +
+                        "Question: Pisos/Delicias 40: ¿Cuándo empezó el contrato?\nAnswer: 01/11/2022"
                 ),
                 actual = asked
             )
@@ -233,6 +241,37 @@ class StudyCardsUseCasesTest {
                 )
             ),
             actual = (made as Outcome.Success).value
+        )
+    }
+
+    // The developer's rule of 2026-12-02, asked of the model a card a call: a rota's turn is not studied.
+    @Test
+    fun `a card the model sorts among what nobody studies is left out`() = runTest {
+        store.texts[note] =
+            "The capital of Peru is Lima, on the coast.\nOn Thursday Rosa covers the kitchen of the shop."
+
+        engine.scoreOf = { _, _ -> 2f }
+
+        script(
+            lines = listOf(1, 2),
+            kind = { card ->
+                if ("Rosa" in card) CardKind.CHANGING else CardKind.KNOWLEDGE
+            }
+        ) { line ->
+            if ("Rosa" in line) {
+                cardsOf(
+                    card(question = "Who covers the kitchen of Peru on Thursday?", answer = "Rosa")
+                )
+            } else {
+                cardsOf(card(question = "Capital of Peru?", answer = "Lima"))
+            }
+        }
+
+        val judged = makeCards.judged(vaultPath = VAULT, note = note)
+
+        assertEquals(
+            expected = listOf(CardVerdict.KEPT, CardVerdict.UNSTUDIED),
+            actual = (judged as Outcome.Success).value.map { it.verdict }
         )
     }
 
@@ -289,16 +328,23 @@ class StudyCardsUseCasesTest {
         )
     }
 
-    // The model's replies: the lines it chooses of the note, and the cards it writes for the line asked of it.
+    // The model's replies: the lines it chooses of the note, the cards it writes for the line asked of it, and the
+    // kind it gives each card it is asked to sort, knowledge unless told.
     private fun script(
         lines: List<Int>,
         language: String = "English",
+        kind: (card: String) -> CardKind = { CardKind.KNOWLEDGE },
         cards: (line: String) -> String
     ) {
         engine.reply = { messages ->
-            val isChoosing = messages.first().text.startsWith(prefix = "You choose the lines")
-            val line = messages.last().text.substringAfter(delimiter = "Line: ")
-            if (isChoosing) "{\"language\":\"$language\",\"lines\":$lines}" else cards(line)
+            val task = messages.first().text
+            val asked = messages.last().text
+
+            when {
+                task.startsWith(prefix = CHOOSING) -> "{\"language\":\"$language\",\"lines\":$lines}"
+                task.startsWith(prefix = SORTING) -> "{\"kind\":\"${kind(asked).id}\"}"
+                else -> cards(asked.substringAfter(delimiter = "Line: "))
+            }
         }
     }
 
@@ -314,5 +360,9 @@ class StudyCardsUseCasesTest {
         // A note of one line a card can come from, with a card it already has.
         const val PERU =
             "# Peru\n\nThe capital of Peru is Lima, on the coast.\n\n#flashcards\nOld question::old"
+
+        // How the model's task starts when it chooses a note's lines, and when it sorts a card.
+        const val CHOOSING = "You choose the lines"
+        const val SORTING = "You sort a study flashcard"
     }
 }

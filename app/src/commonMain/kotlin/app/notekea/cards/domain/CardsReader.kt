@@ -7,4 +7,7 @@ interface CardsReader {
 
     /** The lines the model finds worth a card. */
     fun chosen(json: String): ChosenLines?
+
+    /** What kind of thing the model finds a card asks. */
+    fun kind(json: String): CardKind?
 }
