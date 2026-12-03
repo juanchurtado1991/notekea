@@ -1,9 +1,10 @@
 package app.notekea.cards.data
 
+import app.notekea.cards.domain.ChosenLines
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The cards read from the model's reply (4.6), whole or cut before its end. */
+/** The model's replies of the cards' making read (4.6): its cards, whole or cut before their end, and its lines. */
 class GhostCardsReaderTest {
     private val reader = GhostCardsReader()
 
@@ -11,7 +12,7 @@ class GhostCardsReaderTest {
     @Test
     fun `a reply cut within a card keeps the cards written whole before it`() {
         val whole = (1..2).joinToString(separator = ",") { cardOf(number = it) }
-        val cut = "{\"language\":\"English\",\"cards\":[$whole,{\"line\":3,\"subject\":\"Lima, on"
+        val cut = "{\"cards\":[$whole,{\"subject\":\"Lima, on the co"
 
         assertEquals(
             expected = listOf("Question 1", "Question 2"),
@@ -20,14 +21,27 @@ class GhostCardsReaderTest {
     }
 
     @Test
+    fun `the lines chosen are read with the note's language`() {
+        assertEquals(
+            expected = ChosenLines(
+                language = "Español",
+                lines = listOf(3, 7)
+            ),
+            actual = reader.chosen(json = "{\"language\":\" Español\",\"lines\":[3,7]}")
+        )
+    }
+
+    @Test
     fun `a reply that is no JSON at all is none`() {
         assertEquals(
-            expected = null,
-            actual = reader.read(json = "I could not make cards.")
+            expected = listOf<Any?>(null, null),
+            actual = listOf(
+                reader.read(json = "I could not make cards."),
+                reader.chosen(json = "No line is worth a card.")
+            )
         )
     }
 
     private fun cardOf(number: Int): String =
-        "{\"line\":$number,\"subject\":\"Peru\",\"lasting\":\"yes\"," +
-            "\"question\":\"Question $number\",\"answer\":\"Answer $number\"}"
+        "{\"subject\":\"Peru\",\"question\":\"Question $number\",\"answer\":\"Answer $number\"}"
 }

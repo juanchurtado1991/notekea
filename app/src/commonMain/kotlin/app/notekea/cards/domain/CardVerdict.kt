@@ -11,12 +11,6 @@ enum class CardVerdict {
     /** Its answer is its question again: an open question of the note copied, with nothing to learn. */
     ECHO,
 
-    /** The model says it is not worth knowing for long: a record of a day gone by, a figure that changes. */
-    FLEETING,
-
-    /** The line it says it is from is none the note numbers: a number made up, or of a line left out. */
-    UNPLACED,
-
     /** Its question, its note's name before it, does not write its subject: "What is his rent?" of Laura's flat. */
     UNNAMED,
 

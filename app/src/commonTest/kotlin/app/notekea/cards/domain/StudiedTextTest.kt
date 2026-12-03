@@ -69,11 +69,34 @@ class StudiedTextTest {
                 null
             ),
             actual = listOf(
-                studied.sentenceOf(number = 1, answer = "870 €"),
-                studied.sentenceOf(number = 2, answer = "2016-06-21"),
-                studied.sentenceOf(number = 3, answer = "three publishers"),
-                studied.sentenceOf(number = 4, answer = "three publishers")
+                studied.lineOf(number = 1)?.sentenceOf(answer = "870 €"),
+                studied.lineOf(number = 2)?.sentenceOf(answer = "2016-06-21"),
+                studied.lineOf(number = 3)?.sentenceOf(answer = "three publishers"),
+                studied.lineOf(number = 4)?.sentenceOf(answer = "three publishers")
             )
+        )
+    }
+
+    // A card's writer reads one line: the headings above it say what the line leaves out.
+    @Test
+    fun `a line is read as it is shown, under its headings, outermost first`() {
+        val studied = StudiedText.of(
+            text = "# Delicias 40\n## Contrato\n- Inicio: 01/11/2022 · Fin: 31/10/2027\n## Vecinos\n" +
+                "El portero vive en el bajo."
+        )
+
+        val lines = listOfNotNull(studied.lineOf(number = 1), studied.lineOf(number = 2))
+
+        val read = lines.map { line ->
+            line.shown to line.headings
+        }
+
+        assertEquals(
+            expected = listOf(
+                "- Inicio: 01/11/2022 · Fin: 31/10/2027" to listOf("Delicias 40", "Contrato"),
+                "El portero vive en el bajo." to listOf("Delicias 40", "Vecinos")
+            ),
+            actual = read
         )
     }
 
@@ -93,7 +116,7 @@ class StudiedTextTest {
                     "[2] | Agua de jamaica | \$7.40 |",
                 "[[Tacos al pastor]] (orden de 5) | \$31.20 | \$85"
             ),
-            actual = listOf(studied.text, studied.sentenceOf(number = 1, answer = "\$85"))
+            actual = listOf(studied.text, studied.lineOf(number = 1)?.sentenceOf(answer = "\$85"))
         )
     }
 
