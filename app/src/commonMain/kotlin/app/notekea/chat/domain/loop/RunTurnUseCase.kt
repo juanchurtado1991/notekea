@@ -25,6 +25,7 @@ import app.notekea.chat.domain.loop.steps.OfferedTools.AGAIN
 import app.notekea.chat.domain.loop.steps.StepRecall
 import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.loop.web.ReadAhead
+import app.notekea.chat.domain.loop.web.UnansweredPages
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.UrlsNamed
 import app.notekea.chat.domain.skill.VaultGuide
@@ -84,6 +85,8 @@ class RunTurnUseCase(
         proposal = proposal,
         review = ProposalReview(llmEngine = llmEngine, modelJson = modelJson)
     )
+
+    private val unanswered = UnansweredPages(turnEnd = turnEnd)
 
     private val otherTargets = OtherTargets(
         llmEngine = llmEngine,
@@ -304,6 +307,7 @@ class RunTurnUseCase(
         tool: ChatTool?
     ): String? {
         val first = UnreadConclusion.readOf(call = call, state = state)
+            ?: unanswered.readOf(call = call, state = state)
 
         if (first != null) {
             made(number, first.call, first.tool, state)
