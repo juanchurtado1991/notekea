@@ -61,13 +61,21 @@ class PagePassagesTest {
         }
 
     // The E2B's web exams of 2026-12-02: a shop's page given by its closest parts alone lost its start, the product
-    // and its price. The start is given whole when the page is read, so no part of it is found again.
+    // and its price. The start is given whole when the page is fetched, so no part of it is found again; a page
+    // read beside the one fetched was not shown, and its start is found as any part.
     @Test
-    fun `what a page says in its start is not found again`() = runTest {
-        val short = ReadPage(address = marathon.address, text = FACT)
-        pages.keep(page = short, web = web)
-        assertEquals(expected = emptyList(), actual = further())
-    }
+    fun `what a page fetched says in its start is not found again, and a page read beside it is all new`() =
+        runTest {
+            val short = ReadPage(address = marathon.address, text = FACT)
+            pages.keep(page = short, web = web)
+            val beside = further()
+            web.shown += short.address
+
+            assertEquals(
+                expected = listOf(listOf("${short.address}: $FACT"), emptyList()),
+                actual = listOf(beside, further())
+            )
+        }
 
     @Test
     fun `pages that do not answer the task give no part, as notes give none`() = runTest {

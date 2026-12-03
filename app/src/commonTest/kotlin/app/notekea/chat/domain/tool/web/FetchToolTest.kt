@@ -22,25 +22,32 @@ class FetchToolTest {
     private val tool = FetchTool(
         pageReader = { url ->
             read += url
-            Outcome.Success(value = page)
+            Outcome.Success(value = if (url == OTHER_SHOP) OTHER_PAGE else page)
         },
         pagePassages = pagePassagesOf(engine = engine)
     )
 
     private val written = "https://www.pacifiko.cr/compras/landtouch-drip-kit&pid=ZWIyYzM0Yz"
 
-    private suspend fun fetched(url: String): String = tool
+    private companion object {
+        const val OTHER_SHOP = "https://www.epa.cr/riego/kit-goteo"
+        const val OTHER_PAGE = "Kit de riego por goteo, 24,950 colones"
+    }
+
+    private val context = ToolContext(
+        vaultPath = VAULT,
+        notes = emptyList(),
+        task = "where can I buy a drip irrigation kit?\n\n$written",
+        openNote = null
+    )
+
+    private suspend fun fetched(url: String, context: ToolContext = this.context): String = tool
         .run(
             call = ToolCall(
                 name = FetchTool.NAME,
                 arguments = mapOf(FetchTool.URL to url)
             ),
-            context = ToolContext(
-                vaultPath = VAULT,
-                notes = emptyList(),
-                task = "where can I buy a drip irrigation kit?\n\n$written",
-                openNote = null
-            )
+            context = context
         ).forModel
 
     @Test
@@ -76,6 +83,31 @@ class FetchToolTest {
             )
         )
     }
+
+    // The E2B's web exams of 2026-12-02: the person ticked several shops and the loop read one, so the answer named
+    // one shop where the search had found five (12 answers of where to buy right before, 5 after).
+    @Test
+    fun `the other pages the task writes are read beside the one fetched, once, and their closest parts given`() =
+        runTest {
+            val both = ToolContext(
+                vaultPath = VAULT,
+                notes = emptyList(),
+                task = "where can I buy a drip irrigation kit?\n\n$written\n$OTHER_SHOP",
+                openNote = null
+            )
+
+            val first = fetched(url = written, context = both)
+            val second = fetched(url = OTHER_SHOP, context = both)
+
+            assertEquals(
+                expected = listOf(listOf(written, OTHER_SHOP), true, true),
+                actual = listOf(
+                    read,
+                    "From $OTHER_SHOP:\n$OTHER_PAGE" in first,
+                    second.lines()[1] == OTHER_PAGE
+                )
+            )
+        }
 
     // The E2B's web exams of 2026-12-02: given only the parts closest to the task, a shop's page lost its start, the
     // product and its price, and the model answered with another product's.
