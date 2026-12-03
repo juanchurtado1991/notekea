@@ -15,6 +15,7 @@ import app.notekea.chat.domain.tool.web.WebSearchTool
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.TextFolder
 import app.notekea.core.web.domain.Countries
 
 /**
@@ -280,7 +281,8 @@ internal object WebChecks {
         .substringAfterLast(delimiter = '/')
         .removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION)
 
-    private fun folded(text: String): String = text.lowercase().trim()
+    // Lowercase and without accents: the note "Hernan Cabrera" is the person a search writes "Hernán Cabrera".
+    private fun folded(text: String): String = TextFolder.fold(text = text).trim()
 
     // A title of two words or more, eight letters at least ("Laura Castro", "Weekly review"): one word alone
     // ("Greenhouse", "Home") is too often only a word of what is searched.
@@ -304,8 +306,9 @@ internal object WebChecks {
     private const val PAGE_WRITTEN = "page written"
     private const val NOT_WRITTEN = "not written"
 
+    // Of a query folded: no accents.
     private val DETAILS = Regex(
-        pattern = "\\b(phone|telephone|cell|mobile|number|address|email|e-mail|whatsapp|contact|teléfono|telefono|" +
-            "celular|número|numero|dirección|direccion|correo|contacto)\\b"
+        pattern = "\\b(phone|telephone|cell|mobile|number|address|email|e-mail|whatsapp|contact|telefono|" +
+            "celular|numero|direccion|correo|contacto)\\b"
     )
 }
