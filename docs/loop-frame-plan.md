@@ -291,9 +291,27 @@ call that sorts one card is what the cards were missing.
 - **A note and the web** (`e075cd65`, `ReadAhead`, `UnreadMeant`): of the E2B's 50 such requests, 26 read the page
   and not the note; each of the 32 the 12B got right with a page had read both. When the frame settles the one note
   meant and the turn has a page to read, the loop reads the note too.
-- Seen and not built: 51 of the E2B's failed web turns ended saying nothing found answers after one page (4 of the
-  12B's), where the person had approved several; the six "context size exceeded" lines of the E4B's web run were
-  one moment of four long turns filling the shared context (four tasks).
+- **An unanswered end** (`9bea9892`, `UnansweredPages`): 51 of the E2B's failed web turns ended saying nothing found
+  answers after one page (4 of the 12B's), where the person had approved several. Before an answer ends the turn,
+  when a page it may read is unread and the model says nothing found answers, the loop reads the next page.
+- **A page asked as a note** (`4fb2489e`, `KeptPage`): the E4B's web by the index alone, 257 of 400 against 269,
+  lost four of its clips: with the page read ahead by the loop the model wrote lines of its own (it clipped 15 of
+  27 such requests before, all right; of the 12 others, 4). A request that asks for a note, writes one page in its
+  own words and means no note of the vault has its first call offered the clip alone, and its page is not read
+  ahead; the pages the person ticks under a request still are.
+- **The E2B's thought** (`819f0f6d`): 27 of its 217 notes got no cards. The schema holds a reply only once the
+  model's thought is closed, and on a note in eight the E2B thought at length, or without end, before its JSON.
+  Told to reply with the JSON alone, at once, it did in the eight notes tried (two before); another seed, a line
+  required and a thought written for it did not. The same may be behind some of the loop's calls that could not be
+  read; the chat's prompts are not touched.
+- **The cards with their kinds**, first: the E2B 58 % (174 of 300; 54 % with whole paragraphs alone, 52 % before;
+  not worth studying 94 against 116).
+- **What the judge can measure**: of the 57 reviewed cards the developer passes on his three rules, the judge
+  passes 46 (81 %), and it passes 12 of the 63 he fails (19 %). Cards he would pass 90 % of measure about 75 % by
+  it, 80 % about 69 %, 65 % about 59 %: the 12B's 90 % is above what this judge can say. The developer's review of
+  the forty cards each judged run sets aside (`cards-sample-*.md`) is the word that counts.
+- The six "context size exceeded" lines of the E4B's web run were one moment of four long turns filling the shared
+  context (four tasks); none since.
 
 ## How it got here, oldest first (2026-11-30 to 2026-12-02)
 
