@@ -69,6 +69,14 @@ internal class TurnEnd(
         }
     }
 
+    /** Whether what the turn found answers its task at all, as the answer ending on [summary] would be written. */
+    suspend fun isAnswered(state: TurnState, summary: String): Boolean = finalAnswer.answers(
+        task = state.task,
+        found = fittedOf(state = state),
+        summary = summary,
+        memory = state.memory.map { it.text }
+    )
+
     // An option that names a note shown to choose, as it was shown: the model copies the paths alone, and
     // Personal/Mantenimiento tells no one it is the van's.
     private fun optionOf(option: String, state: TurnState): String {

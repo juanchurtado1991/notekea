@@ -30,19 +30,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         // "(search … again: its result is above)" is no result.
         val looked = found.filter { isResult(entry = it) }
         if (looked.isEmpty()) return summary
-
-        // Every search came back empty: there is nothing to write from, and the reply is the not found one.
-        val isEmptyHanded = looked.all {
-            NOTHING in it
-        }
-
-        if (isEmptyHanded) return ""
-
-        // Whether anything found answers it is asked as a yes or no, never read from how the answer is worded: a
-        // "Lo siento, no encuentro…" of the model's own was taken for an answer, and the web never offered (the web
-        // exams' first run, 2026-12-01).
         val found = saidOf(memory = memory) + looked
-        if (!isAnswered(task = task, found = found, conclusion = summary)) return ""
+        if (!isBacked(task = task, looked = looked, found = found, summary = summary)) return ""
 
         // Shown as it is written, as an answer from the notes always was.
         val written = StringBuilder()
@@ -77,6 +66,38 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
                 known = (looked + task).joinToString(separator = "\n")
             )
             .ifEmpty { summary }
+    }
+
+    /**
+     * Whether what a turn [found] answers [task] at all, as [written] decides it before writing; a turn that looked
+     * nothing up is not asked, and its [summary] stands.
+     */
+    suspend fun answers(
+        task: String,
+        found: List<String>,
+        summary: String,
+        memory: List<String>
+    ): Boolean {
+        val looked = found.filter { isResult(entry = it) }
+        if (looked.isEmpty()) return true
+        val backing = saidOf(memory = memory) + looked
+        return isBacked(task = task, looked = looked, found = backing, summary = summary)
+    }
+
+    // Whether anything [looked] up answers the task: not when every search came back empty; else asked as a yes or
+    // no, never read from how the answer is worded (a "Lo siento, no encuentro…" of the model's own was taken for an
+    // answer, and the web never offered: the web exams' first run, 2026-12-01).
+    private suspend fun isBacked(
+        task: String,
+        looked: List<String>,
+        found: List<String>,
+        summary: String
+    ): Boolean {
+        val isEmptyHanded = looked.all {
+            NOTHING in it
+        }
+
+        return !isEmptyHanded && isAnswered(task = task, found = found, conclusion = summary)
     }
 
     // A failed or unreadable reply leaves it to the answer, as before the question was asked.
