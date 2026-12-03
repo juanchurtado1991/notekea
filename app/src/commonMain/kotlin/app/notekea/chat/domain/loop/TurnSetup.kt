@@ -5,7 +5,6 @@ import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.memory.domain.MemoryField
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.memory.domain.MemorySection
@@ -98,13 +97,10 @@ internal object TurnSetup {
     }
 
     // The country a search is made in: the one the task names, else the one the memory says the person lives in.
-    // The line Settings writes for it ("I live in …") says so before one that names a country in passing ("a
-    // teacher from Bristol, England").
     private fun countryOf(
         task: String,
         remembered: List<MemoryLine>
     ): String? = Countries.codeIn(text = task) ?: remembered
         .filter { it.section == MemorySection.ABOUT }
-        .sortedByDescending { it.text.startsWith(prefix = MemoryField.COUNTRY.prefix) }
         .firstNotNullOfOrNull { Countries.codeIn(text = it.text) }
 }

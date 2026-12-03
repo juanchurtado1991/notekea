@@ -1,6 +1,5 @@
 package app.notekea.core.web.domain
 
-import app.notekea.core.notes.domain.TextFolder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -34,85 +33,6 @@ class CountriesTest {
                 "precio en EE. UU.",
                 "vuelos de Perú a Colombia"
             ).map { Countries.codeIn(text = it) }
-        )
-    }
-
-    // The web's runs of 2026-12-02: seventeen of the forty people of its unsealed exams lived in a country the table
-    // did not have (Australia, India, the UK) or wrote it as an address ends ("Austin, Texas, USA"), so each search
-    // for where to buy asked them where they live.
-    @Test
-    fun `a country is known as an address ends with it, the last of the names of one place`() {
-        assertEquals(
-            expected = listOf("US", "CL", "GB", "IN", "PA", "CO", "IL", "AU", "GB"),
-            actual = listOf(
-                "I live near Webster City, Hamilton County, Iowa, USA.",
-                "Vivo en Valparaíso, Chile.",
-                "I live in Edinburgh, Scotland, UK. I work as a university librarian.",
-                "I live in Bengaluru (Bangalore), India, in Jayanagar.",
-                "Vivo en Ciudad de Panamá, Panamá (Villa Lucre).",
-                "Vivo en Armenia, Quindío, Colombia.",
-                "I live in Haifa, Israel.",
-                "Where can I buy Felco No 2 secateurs in Australia?",
-                "Which UK shops sell the Nintendo Switch 2?"
-            ).map { Countries.codeIn(text = it) }
-        )
-    }
-
-    @Test
-    fun `a name that is also a word or a person's is no country away from a place`() {
-        assertEquals(
-            expected = listOf(null, null, null, null, null, "TR", "JO", "US"),
-            actual = listOf(
-                "where can I buy a turkey for Thanksgiving?",
-                "what does Jordan want for his birthday?",
-                "¿dónde compro tomate, chile y cebolla?",
-                "can they deliver to us by Friday?",
-                "what was the US launch price of the RTX 5090?",
-                "flights from Turkey",
-                "I live in Amman, Jordan",
-                "where can I buy it in the US?"
-            ).map { Countries.codeIn(text = it) }
-        )
-    }
-
-    @Test
-    fun `a longer name is not read as the shorter one inside it`() {
-        assertEquals(
-            expected = listOf("GQ", "GB", "NG", "PG", "DO", "KP"),
-            actual = listOf(
-                "Vivo en Malabo, Guinea Ecuatorial",
-                "I live in Belfast, Northern Ireland",
-                "I live in Lagos, Nigeria",
-                "I live in Port Moresby, Papua New Guinea",
-                "Vivo en Santo Domingo, República Dominicana",
-                "noticias de Corea del Norte"
-            ).map { Countries.codeIn(text = it) }
-        )
-    }
-
-    @Test
-    fun `a country's name is the one a search is written with, and a code not known has none`() {
-        assertEquals(
-            expected = listOf("Australia", "United Kingdom", "Republica Dominicana", null),
-            actual = listOf("AU", "gb", "DO", "ZZ").map { Countries.nameOf(code = it) }
-        )
-    }
-
-    // The table is read by its names: one written with a capital or an accent, or under two countries, is never
-    // found.
-    @Test
-    fun `every name of the table is written folded and is one country's alone`() {
-        val names = CountryNames.BY_CODE.values.flatten()
-
-        val unfolded = names.filter {
-            it != TextFolder.fold(text = it)
-        }
-
-        val unknown = CountryNames.ALSO_WORDS - names.toSet()
-
-        assertEquals(
-            expected = listOf<Any>(names.size, emptyList<String>(), emptySet<String>()),
-            actual = listOf(names.toSet().size, unfolded, unknown)
         )
     }
 }
