@@ -25,4 +25,21 @@ internal object WebAsked {
 
     /** The pages [task] writes the address of. */
     fun pagesOf(task: String): List<String> = UrlsNamed.writtenIn(text = task)
+
+    /**
+     * Whether [task] asks for a note and writes one page in its own words: "save <address> as a note". The pages
+     * listed alone under a request are not its words: the person ticked them among the sources a search found.
+     */
+    fun isPageKept(task: String): Boolean {
+        val own = task
+            .lines()
+            .filterNot { isListed(line = it) }
+            .flatMap { UrlsNamed.writtenIn(text = it) }
+
+        return own.size == 1 && isNoteAsked(task = task)
+    }
+
+    // A line that is an address and nothing else.
+    private fun isListed(line: String): Boolean =
+        UrlsNamed.writtenIn(text = line).singleOrNull() == line.trim()
 }

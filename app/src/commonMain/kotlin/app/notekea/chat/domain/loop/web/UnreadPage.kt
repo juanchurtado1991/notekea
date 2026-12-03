@@ -18,11 +18,15 @@ internal object UnreadPage {
         it.startsWith(prefix = "${FetchTool.NAME}:")
     }
 
-    /** The page the loop reads now: the first the turn may read, while it has read none; told once. */
+    /**
+     * The page the loop reads now: the first the turn may read, while it has read none; told once. A page the request
+     * asks to keep as a note is not read: the clip reads it ([KeptPage]).
+     */
     fun pageOf(state: TurnState): String? {
         val page = pagesOf(state = state).firstOrNull() ?: return null
-        val isKept = isRead(state = state) || WebChecks.isClipped(state = state)
-        if (isKept) return null
+        val isKept = WebChecks.isClipped(state = state) || KeptPage.isAsked(state = state)
+        val isLeft = isKept || isRead(state = state)
+        if (isLeft) return null
         val isFirst = state.told.add(element = UNREAD)
         return page.takeIf { isFirst }
     }

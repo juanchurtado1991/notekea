@@ -271,10 +271,10 @@ class WebChecksTest {
 
         val steps = run(task = "make detailed notes of $PAGE")
 
-        // The loop reads the page first, as no page was read; the clip then reads it too, which this test's fetcher
-        // has not: only the moves made are asked for.
+        // A page asked as notes is not read ahead by the loop (`KeptPage`); the clip reads it, which this test's
+        // fetcher has not: only the moves made are asked for.
         assertEquals(
-            expected = listOf("fetch", "clip"),
+            expected = listOf("clip"),
             actual = steps.filterIsInstance<AgentStep.Moving>().map { it.move }
         )
     }
