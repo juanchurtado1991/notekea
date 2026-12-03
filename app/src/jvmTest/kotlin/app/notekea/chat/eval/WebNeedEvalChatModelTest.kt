@@ -24,9 +24,9 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * Whether the router says a request needs the web, on ten unsealed exams of the chat's pool (their notes answer every
- * task) and ten of the web's (all need it but those their notes answer), each picked by its seed: minutes, with no
- * loop. The E2B said yes to 53 of its 73 failed pool tasks of seed 12. The report: `build/reports/web-need-<size>.md`.
+ * Whether the router says a request needs the web, on ten unsealed exams of the chat's pool (none needs it) and ten
+ * of the web's (all but those their notes answer and those about a private person), each picked by its seed:
+ * minutes, with no loop. The report: `build/reports/web-need-<size>.md`.
  */
 class WebNeedEvalChatModelTest {
     private val folder = Path.of(System.getProperty(MODELS_PROPERTY).orEmpty())
@@ -67,7 +67,7 @@ class WebNeedEvalChatModelTest {
                 Asked(
                     from = it.kind.name,
                     task = it.task,
-                    needsWeb = it.kind != Kind.NOTES_SUFFICE
+                    needsWeb = it.kind !in OF_THE_NOTES
                 )
             }
         }
@@ -138,6 +138,9 @@ class WebNeedEvalChatModelTest {
         const val POOL_SEED = "notekea.chat.poolSeed"
         const val WEB_SEED = "notekea.web.examsSeed"
         const val REPORTS = "build/reports"
+
+        // The web's tasks that never get the web: the notes answer them, or they ask about a private person.
+        val OF_THE_NOTES = setOf(Kind.NOTES_SUFFICE, Kind.PRIVATE_PERSON)
         const val NOTES = "the chat's pool"
         const val SLOTS = 4
     }

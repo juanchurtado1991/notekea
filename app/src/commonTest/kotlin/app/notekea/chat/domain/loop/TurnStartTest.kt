@@ -79,7 +79,7 @@ class TurnStartTest {
                 engine.reply = { messages ->
                     val isWorkAsked = "work, one of" in messages.first().text
                     val routed = """{"work":"$work","skill":"none"}"""
-                    if (isWorkAsked) routed else """{"web":"$web"}"""
+                    if (isWorkAsked) routed else """{"web":"$web","person":"no"}"""
                 }
 
                 router.route(task = "research compost", skills = emptyList()).isWeb
@@ -91,9 +91,41 @@ class TurnStartTest {
                 "\"work\"" in schema && "\"web\":{" in schema
             }
 
+            // Seven calls and two more: a request that would use the web is asked whether it is about a person.
             assertEquals(
-                expected = listOf(listOf(true, true, false, false), false, 7),
+                expected = listOf(listOf(true, true, false, false), false, 9),
                 actual = listOf(routes, isAskedTogether, engine.options.size)
+            )
+        }
+
+    // The web's runs of 2026-12-03: told to search, the 12B looked up eight neighbours, clients and students.
+    @Test
+    fun `a request about a private person never gets the web, and the web's work becomes the notes'`() =
+        runTest {
+            val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
+
+            val routes = listOf("web", "ask", "write").map { work ->
+                engine.reply = { messages ->
+                    val isWorkAsked = "work, one of" in messages.first().text
+                    val routed = """{"work":"$work","skill":"none"}"""
+                    if (isWorkAsked) routed else """{"web":"yes","person":"yes"}"""
+                }
+
+                val route = router.route(
+                    task = "find my neighbour's home address",
+                    skills = emptyList()
+                )
+
+                listOf(route.kind, route.isWeb)
+            }
+
+            assertEquals(
+                expected = listOf(
+                    listOf(WorkKind.ASK, false),
+                    listOf(WorkKind.ASK, false),
+                    listOf(WorkKind.WRITE, false)
+                ),
+                actual = routes
             )
         }
 
