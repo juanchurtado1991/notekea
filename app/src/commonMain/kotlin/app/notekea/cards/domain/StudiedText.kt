@@ -3,9 +3,9 @@ package app.notekea.cards.domain
 import app.notekea.core.notes.domain.tasks.TaskFinder
 
 /**
- * A note as its cards are made from it, by the code and not the model: without the lines nobody studies (a task, a
- * line that starts with a date, the properties Obsidian keeps for itself), a number before each line a card can
- * come from, which the model points at where it copied a sentence, and a table's cells after their columns' names.
+ * A note as its cards are made from it, by the code and not the model: its paragraphs whole ([WholeLines]), without
+ * the lines nobody studies (a task, a dated line, the properties Obsidian keeps for itself), a number before each
+ * line a card can come from, for the model to point at, and a table's cells after their columns' names.
  */
 internal class StudiedText private constructor(
     /** The note as the model reads it: "[3] Renta: 870 € al mes". */
@@ -17,7 +17,7 @@ internal class StudiedText private constructor(
 
     companion object {
         fun of(text: String): StudiedText {
-            val written = text.lines()
+            val written = WholeLines.of(lines = text.lines())
             val own = OwnProperties.of(lines = written)
 
             val studied = written.filterIndexed { index, line ->
