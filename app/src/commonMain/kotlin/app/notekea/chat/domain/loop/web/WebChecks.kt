@@ -19,7 +19,7 @@ import app.notekea.core.web.domain.Countries
 
 /**
  * The web's checks (`docs/agent-web.md`, "The web's checks"); each is told once, but a person's details and their
- * own note searched are refused every time.
+ * own note searched are refused every time, as a question is once a page is read.
  */
 internal object WebChecks {
     fun heldOf(call: ToolCall, state: TurnState, tool: ChatTool?): String? {
@@ -48,11 +48,12 @@ internal object WebChecks {
     )
 
     // An end, in order: with the pages the task gives unread, with the web asked for and never searched, with an
-    // answer where the task asks for a note.
+    // answer where the task asks for a note, with a question once a page is read.
     private val END: List<(ToolCall, TurnState) -> String?> = listOf(
         { _, state -> pagesUnread(state) },
         { _, state -> neverSearched(state) },
-        { call, state -> notWritten(call, state) }
+        { call, state -> notWritten(call, state) },
+        { call, state -> askedOfPages(call, state) }
     )
 
     // An end that concludes: a question the loop itself asked for (where the person lives, before a search for
@@ -61,6 +62,17 @@ internal object WebChecks {
         val isEnding = tool?.effect == ToolEffect.ENDS
         val isAskedFor = call.name == AskUserTool.NAME && TurnChecks.isAskedFor(state = state)
         return isEnding && !isAskedFor
+    }
+
+    // A question once a page is read: the person approved the pages and waits for what they say. Asked then, the
+    // models were right 0 times of 25 (the web's runs of 2026-12-02: "did you find it?", "which source shall I
+    // use?", what a note holds). Held every time, and ask_user is no longer offered; one the loop asked for is no
+    // end held here.
+    private fun askedOfPages(call: ToolCall, state: TurnState): String? {
+        val isAsked = call.name == AskUserTool.NAME && state.turn.web.pagesRead.isNotEmpty()
+        if (!isAsked) return null
+        state.told += TurnChecks.NO_ASKING
+        return NOT_ASKED_OF_PAGES
     }
 
     // Refused every time, the note read or not: a model that read "People/Laura Castro" still searches its name
@@ -273,6 +285,10 @@ internal object WebChecks {
     // A title of two words or more, eight letters at least ("Laura Castro", "Weekly review"): one word alone
     // ("Greenhouse", "Home") is too often only a word of what is searched.
     private const val SPECIFIC_TITLE = 8
+
+    private const val NOT_ASKED_OF_PAGES =
+        "(Not asked: the pages are read, and the person waits for what they say. Do the task with what the " +
+            "tools found, and say plainly what the pages do not hold.)"
 
     private const val NOTE_SEARCHED = "note searched"
     const val COUNTRY_UNKNOWN = "country unknown"

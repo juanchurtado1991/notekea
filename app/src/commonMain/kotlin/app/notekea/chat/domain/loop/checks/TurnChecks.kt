@@ -97,7 +97,8 @@ internal object TurnChecks {
         "(Not asked: the task names what it means, all of them, so there is nothing to choose. Do it with " +
             "what the tools found. Ask only if something it needs cannot be found.)"
 
-    // Nothing is left open of a question: it is answered, with what the notes hold of it.
+    // Nothing is left to ask: a question is answered with what the notes hold of it, the web's work with what its
+    // pages say (`WebChecks`).
     const val NO_ASKING = "no asking"
 
     private const val NOT_ASKED_BACK =
