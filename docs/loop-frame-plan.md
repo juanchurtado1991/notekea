@@ -270,17 +270,18 @@ call that sorts one card is what the cards were missing.
   52 % against 55 % (158 and 166). The writing got better (no subject or two answers: 33 against 41 of the 12B's)
   and the choosing worse (not worth studying: 94 against 61): a list of lines keeps what a yes or no on each card,
   as the one call asked, had left out (322 of its 1,936), and the two calls kept 1,506 cards where one kept 1,006.
-  The E4B's cards in one call pass 49 % (149; not worth studying 135).
+  The E4B gains by them: 57 % against 49 % in one call (173 and 149; not worth studying 111 against 135).
 - **A paragraph cut at its editor's width** (`0a58a608`, `WholeLines`): 196 of the 12B's 1,506 cards came from a
   piece of a sentence ("Where has her reporting run?", "The Dublin"), as the writer reads one line. A line was cut
   where the next one's first word would not have fitted in its paragraph's width: in the nine vaults that joins 352
   line breaks and leaves 49 their writer made.
-- **Each card sorted by its kind** (`fe6ea8d6`, `6e20219b`; `CardKind`, `CardKinds`): a card the code would keep is
+- **Each card sorted by its kind** (`fe6ea8d6`; `CardKind`, `CardKinds`): a card the code would keep is
   given to the model alone, which says what kind of thing it asks among the kinds of the developer's rule; the code
   leaves out the kinds that are not studied (`UNSTUDIED`). Measured in minutes against his 120 reviewed cards
   (`measure.sh <label> kinds <size>`), where he finds 81 worth studying: the 12B agrees on 101 (keeps 76 of the 81,
   leaves out 25 of the 39), the E4B on 92 (65 and 27), the E2B on 98 (78 and 20); of what each keeps he finds 84,
-  84 and 80 % worth it, against 67.5 % of all.
+  84 and 80 % worth it, against 67.5 % of all. The kinds nobody studies told first, and worded more exactly, agreed
+  no better (99, 90 and 96) and were taken back: the first kind told draws a small model whatever it is.
 - **The web by the index alone**: the E2B 207 of 400 against 224 before the smaller calls (research 13 → 18, a
   page's orders 6 → 10; prices 28 → 22, where to buy 12 → 6, notes and the web 15 → 10). Two changes are in that
   number, the turn's fixed start and the index. Given only the passages closest to the task, a page lost its start:
