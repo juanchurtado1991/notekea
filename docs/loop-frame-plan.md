@@ -191,6 +191,18 @@ things asked 50; the E4B 133, 138, 52; the E2B 176, 175, 57.
 4. Looked for and not found by form: a card that asks two things (the question's "and" joins two asks as often as
    two nouns of one, and an answer of two figures is as often a range or a timetable), a table's row worth
    studying or not, a phone number (a year range or a date reads the same). They stay the maker's instruction.
+5. Measured, the first three steps together: the 12B's cards pass 52 % by the judge (158 of 300; 44 % before, and
+   37 % with the instruction "one fact a card" alone, which halved the cards of two things and doubled those of no
+   subject), the E4B's 39 % (22 %). A sentence copied wrong: the E2B 279 → 0, the E4B 7, the 12B 112 → 1.
+6. The developer's review of forty of those cards (`review-2026-12-02b.tsv`): 29 pass (72.5 %) by the rule of what
+   is worth studying he fixed after it, where the judge passed 22; the same verdict on 22 of 40. The note's name
+   before the question names it for him in 38 of 40; the judge is reworded for it and for his rule, and measured
+   against his three strict reviews before any card is judged again.
+7. Done, from that review: a table's row is given with its columns' names (`TableLines`; numbered lines brought
+   many more cards of rows, 17 of his 40, and three asked a cell nobody could tell from the one beside it), the
+   properties Obsidian keeps for itself are left out (`OwnProperties`), and the maker is given his rule.
+8. Not changed, the developer's: a card whose question does not write its subject's words is left out (UNNAMED),
+   now a third of what the models propose (658 of the 12B's 1,940, 502 of the E4B's 2,137, 575 of the E2B's 2,186).
 
 **The web.** The turn is a loop the model drives (search, pick a page, read, answer). Of the 12B's 127 failed
 tasks of 400, 66 lack a text their answer must hold: for 38 the pages it chose do not hold it, for 14 it is in the
