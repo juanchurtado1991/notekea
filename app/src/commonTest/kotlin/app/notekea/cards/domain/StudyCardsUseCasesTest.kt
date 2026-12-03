@@ -131,6 +131,22 @@ class StudyCardsUseCasesTest {
         )
     }
 
+    // The E2B's cards of 2026-12-02: it thought before its JSON on a note in eight and ran out of room, and 27 of
+    // 217 notes got no cards; told to reply with the JSON alone, it did in each note tried.
+    @Test
+    fun `the model that chooses the lines is told to reply with the JSON alone, at once`() =
+        runTest {
+            store.texts[note] = PERU
+            script(lines = emptyList()) { cardsOf() }
+            makeCards(vaultPath = VAULT, note = note)
+            val task = engine.generated.single().first().text
+
+            assertEquals(
+                expected = true,
+                actual = task.endsWith(suffix = "Reply with the JSON alone, at once.")
+            )
+        }
+
     // The developer's review of 2026-12-02: a task and a row of a log are not studied; and the model points at a
     // line by its number, where the small models copied its sentence wrong.
     @Test
