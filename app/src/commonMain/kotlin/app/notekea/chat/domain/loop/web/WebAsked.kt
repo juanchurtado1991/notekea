@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.loop.web
 
+import app.notekea.chat.domain.loop.frame.FrameWords
 import app.notekea.chat.domain.plan.UrlsNamed
 
 /**
@@ -25,6 +26,18 @@ internal object WebAsked {
 
     /** The pages [task] writes the address of. */
     fun pagesOf(task: String): List<String> = UrlsNamed.writtenIn(text = task)
+
+    /**
+     * Whether [task]'s own words write a word of [title], a note's name: "add what <address> says to my Lisbon trip
+     * note" names "Lisbon trip". The words of a page's address are not the request's.
+     */
+    fun names(title: String, task: String): Boolean {
+        val said = FrameWords.of(text = task.replace(regex = ADDRESS, replacement = " "))
+
+        return FrameWords.of(text = title).any { own ->
+            said.any { FrameWords.isSame(one = it, other = own) }
+        }
+    }
 
     /**
      * Whether [task] asks for a note and writes one page in its own words: "save <address> as a note". The pages

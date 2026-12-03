@@ -1,6 +1,11 @@
 package app.notekea.chat.domain.loop.web
 
 import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.loop.frame.FrameCount
+import app.notekea.chat.domain.loop.frame.FrameReason
+import app.notekea.chat.domain.loop.frame.FrameSource
+import app.notekea.chat.domain.loop.frame.FrameTarget
+import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.loop.loopTurn
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.steps.Toolsets
@@ -8,6 +13,7 @@ import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.lookup.FetchTool
+import app.notekea.chat.domain.tool.lookup.ReadTool
 import app.notekea.chat.domain.tool.web.WebSearchTool
 import app.notekea.chat.domain.tool.web.pagePassagesOf
 import app.notekea.chat.domain.tool.work.AnswerTool
@@ -16,7 +22,9 @@ import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -28,8 +36,10 @@ import kotlin.test.assertEquals
  */
 class KeptPageTest {
     private val engine = FakeLlmEngine()
-    private val cache = NoteTextCache(contentStore = FakeNoteContentStore())
+    private val store = FakeNoteContentStore()
+    private val cache = NoteTextCache(contentStore = store)
     private val fetched = mutableListOf<String>()
+    private val bins = RelativePath(value = "Farm/Grain/Bins.md")
 
     private val toolsets = Toolsets(
         byKind = mapOf(
@@ -42,6 +52,7 @@ class KeptPageTest {
                     },
                     pagePassages = pagePassagesOf(engine = engine)
                 ),
+                ReadTool(noteTextCache = cache),
                 ChangeTools.clip,
                 ChangeTools.append,
                 ProposeTool(),
@@ -50,11 +61,29 @@ class KeptPageTest {
         )
     )
 
-    private val turn = loopTurn(engine = engine, cache = cache, toolsets = toolsets)
+    // The frame of a turn whose model picked the Bins note as the one the task means.
+    private val picked = TaskFrame(
+        targets = listOf(FrameTarget(note = bins)),
+        count = FrameCount.ONE,
+        candidates = listOf(bins),
+        reason = FrameReason.PICK
+    )
 
     // A web turn on [task], where the model clips the page and proposes: the tools its first call was offered, and
-    // the moves made.
-    private suspend fun run(task: String): Pair<String, List<String>> {
+    // the moves made. With [frame], the vault holds the Bins note and the turn is framed so.
+    private suspend fun run(task: String, frame: TaskFrame? = null): Pair<String, List<String>> {
+        store.texts[bins] = "# Bins\n\nBin 2 holds 18,000 bushels."
+        val before = engine.generated.size
+
+        val turn = loopTurn(
+            engine = engine,
+            cache = cache,
+            toolsets = toolsets,
+            frames = frame?.let { framed ->
+                FrameSource { _, _, _, _, _, _, _ -> framed }
+            }
+        )
+
         engine.reply = { messages ->
             val asked = messages.first().text
 
@@ -71,17 +100,25 @@ class KeptPageTest {
             }
         }
 
+        val notes = listOfNotNull(frame).map { entry(path = bins.value) }
+        val named = notes.map { bins.bare() }
+
         val steps = turn(
             task = task,
             vaultPath = VAULT,
-            notes = emptyList(),
-            context = ActionContext(today = "2026-12-02", notes = emptyList()),
+            notes = notes,
+            context = ActionContext(today = "2026-12-02", notes = named),
             openNote = null
         ).toList()
 
-        val first = engine.generated.indexOfFirst(::isCall)
+        // This run's first call: the engine keeps every call of the test.
+        val first = engine
+            .generated
+            .drop(n = before)
+            .indexOfFirst(::isCall)
+
         val moves = steps.filterIsInstance<AgentStep.Moving>().map { it.move }
-        return engine.options[first].jsonSchema.orEmpty() to moves
+        return engine.options[before + first].jsonSchema.orEmpty() to moves
     }
 
     private fun isCall(messages: List<ChatMessage>): Boolean =
@@ -106,6 +143,24 @@ class KeptPageTest {
             assertEquals(
                 expected = listOf(true, listOf("fetch", "clip"), listOf(PAGE)),
                 actual = listOf("append" in offered, moves, fetched)
+            )
+        }
+
+    // The web's runs of 2026-12-03: in 14 of 27 such requests the E2B's frame picked a note about the page's subject,
+    // the loop read it with the page, and the model appended the page to it.
+    @Test
+    fun `a note the frame only picked is no note of the request, and one its words name is`() =
+        runTest {
+            val (kept, keptMoves) = run(task = "Guarda en una nota la página $PAGE", frame = picked)
+
+            val (added, addedMoves) = run(
+                task = "Add what $PAGE says to my bins note.",
+                frame = picked
+            )
+
+            assertEquals(
+                expected = listOf(false, listOf("clip"), true, listOf("fetch", "read", "clip")),
+                actual = listOf("append" in kept, keptMoves, "append" in added, addedMoves)
             )
         }
 
