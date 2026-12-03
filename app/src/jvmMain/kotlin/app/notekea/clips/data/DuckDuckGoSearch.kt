@@ -39,7 +39,7 @@ class DuckDuckGoSearch(private val fetcher: PageFetcher) : WebSearchProvider {
 
         lastSent = TimeSource.Monotonic.markNow()
 
-        val region = REGIONS[country?.uppercase()]?.let { "&kl=$it" }.orEmpty()
+        val region = country?.let { "&kl=${it.lowercase()}-${languageOf(country = it)}" }.orEmpty()
         val url = "$ADDRESS?q=${URLEncoder.encode(query, Charsets.UTF_8)}$region"
 
         when (val fetched = fetcher.fetch(url = url)) {
@@ -112,6 +112,9 @@ class DuckDuckGoSearch(private val fetcher: PageFetcher) : WebSearchProvider {
         else -> WebSearchProblem.OFFLINE
     }
 
+    // DuckDuckGo's region is a country and a language: "co-es", "us-en".
+    private fun languageOf(country: String): String = LANGUAGES[country.uppercase()] ?: "es"
+
     private companion object {
         const val ADDRESS = "https://html.duckduckgo.com/html/"
         const val MOST_RESULTS = 8
@@ -120,21 +123,9 @@ class DuckDuckGoSearch(private val fetcher: PageFetcher) : WebSearchProvider {
             "[class*=anomaly], [id*=anomaly], form[action*=anomaly], #challenge-form"
         const val NO_RESULTS = ".no-results"
         const val BOTS_TOO = "bots use DuckDuckGo too"
-
-        // DuckDuckGo's own regions (its `kl`, a country and a language: "co-es", "uk-en"), by the country's ISO
-        // code. A country it has none for is searched with no region: its name in the query says where.
-        val REGIONS = mapOf(
-            "AR" to "ar-es", "AT" to "at-de", "AU" to "au-en", "BE" to "be-nl", "BG" to "bg-bg",
-            "BR" to "br-pt", "CA" to "ca-en", "CH" to "ch-de", "CL" to "cl-es", "CN" to "cn-zh",
-            "CO" to "co-es", "CZ" to "cz-cs", "DE" to "de-de", "DK" to "dk-da", "EE" to "ee-et",
-            "ES" to "es-es", "FI" to "fi-fi", "FR" to "fr-fr", "GB" to "uk-en", "GR" to "gr-el",
-            "HK" to "hk-tzh", "HR" to "hr-hr", "HU" to "hu-hu", "ID" to "id-id", "IE" to "ie-en",
-            "IL" to "il-he", "IN" to "in-en", "IT" to "it-it", "JP" to "jp-jp", "KR" to "kr-kr",
-            "LT" to "lt-lt", "LV" to "lv-lv", "MX" to "mx-es", "MY" to "my-ms", "NL" to "nl-nl",
-            "NO" to "no-no", "NZ" to "nz-en", "PE" to "pe-es", "PH" to "ph-en", "PL" to "pl-pl",
-            "PT" to "pt-pt", "RO" to "ro-ro", "RU" to "ru-ru", "SE" to "se-sv", "SG" to "sg-en",
-            "SI" to "sl-sl", "SK" to "sk-sk", "TH" to "th-th", "TR" to "tr-tr", "TW" to "tw-tzh",
-            "UA" to "ua-uk", "US" to "us-en", "VE" to "ve-es", "VN" to "vn-vi", "ZA" to "za-en"
+        val LANGUAGES = mapOf(
+            "US" to "en", "GB" to "en", "CA" to "en", "BR" to "pt", "PT" to "pt", "FR" to "fr", "DE" to "de",
+            "IT" to "it", "JP" to "jp"
         )
     }
 }

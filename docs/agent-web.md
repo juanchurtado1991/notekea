@@ -109,12 +109,6 @@ Half of this is in the app already, and is extended, not duplicated:
   - When none is known and a search needs one, it asks once: "Which country shall I search? [Colombia] [Another]
     [It does not matter] ☐ Remember". Colombia is offered because it is what the computer says.
   - Only the country is sent (DuckDuckGo's `kl`, Brave's `country`), never the city, and it shows in the query.
-  - A country is read by its name in English or Spanish, any of the world's (`Countries`, `CountryNames`): where a
-    place is said ("in Australia", "en Chile") or as an address ends ("Austin, Texas, USA"; of "Armenia, Quindío,
-    Colombia", the last). A name that is also a word or a person's ("chile", "a turkey", "Jordan") counts only so.
-    In the memory, the line Settings writes ("I live in …") comes before a country named in passing.
-  - DuckDuckGo's region is its own for the country ("uk-en" for the United Kingdom); a country it has none for
-    is searched with no region, its name in the query.
 - **Research** (the *write* kind with *web*):
   1. up to three searches, each query shown;
   2. the list of links, grouped by trust;
