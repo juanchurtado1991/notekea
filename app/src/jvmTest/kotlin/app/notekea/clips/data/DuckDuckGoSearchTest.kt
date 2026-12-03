@@ -58,7 +58,7 @@ class DuckDuckGoSearchTest {
             )
         }
 
-    // DuckDuckGo's list of regions: the United Kingdom's is "uk-en", and it has none for Ecuador or Kenya.
+    // DuckDuckGo's list of regions: the United Kingdom's is "uk-en", and it has none for Ecuador or Iceland.
     @Test
     fun `the region sent is DuckDuckGo's own for the country, and none for a country it has none for`() =
         runTest {
@@ -70,7 +70,7 @@ class DuckDuckGoSearchTest {
                 )
             }
 
-            listOf("GB", "au", "EC", "KE").forEach { search.search(query = "kettle", country = it) }
+            listOf("GB", "au", "EC", "IS").forEach { search.search(query = "kettle", country = it) }
 
             assertEquals(
                 expected = listOf("&kl=uk-en", "&kl=au-en", "", ""),

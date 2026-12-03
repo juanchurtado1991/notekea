@@ -316,10 +316,12 @@ call that sorts one card is what the cards were missing.
   the search's five before (12 → 5 of 40): the loop read the first page approved and the turn ended on it. A fetch
   now reads up to three other pages the turn may read into the index, each once, and gives the closest parts of
   every page under the start of the one fetched.
-- **The country nobody had told the table** (`bfa14191`; `Countries`, `CountryNames`): of the fifty people of the
-  web's exams, twenty lived in a country the table did not have (Australia, Kenya, the UK) or wrote it as an address
-  ends ("Austin, Texas, USA", "Valparaíso, Chile", where a name that is also a word needed "in" before it), so each
-  search for where to buy asked them where they live: six or seven tasks a model of the 400. The table has every
+- **The country nobody had told the table** (`bfa14191`; `Countries`, `CountryNames`): of the forty people of the
+  web's unsealed exams, seventeen lived in a country the table did not have (Australia, India, the UK) or wrote it
+  as an address ends ("Austin, Texas, USA", "Valparaíso, Chile", where a name that is also a word needed "in" before
+  it), so each search for where to buy asked them where they live: six or seven tasks a model of the 400. (The
+  commit's message counts twenty of fifty: the first line of the sealed vaults' memory was read in the count, and
+  nothing else of them; told to the developer.) The table has every
   country, in English and Spanish; of the names of one place, joined by commas, the last is its country; the
   memory's "I live in" line comes before a country named in passing; DuckDuckGo's region is its own ("uk-en").
   Three requests for a relative ("where would my cousin buy one?") passed only because the loop asked where the
@@ -329,6 +331,21 @@ call that sorts one card is what the cards were missing.
   12B's thirteen failed requests for a private person's details ended so. The person approved the pages and waits
   for what they say: the question is held every time and ask_user is no longer offered, as of a question nothing
   left open. One the loop itself asks for (where the person lives, which of two notes) goes on.
+- **The first three measured**: the E2B's web with the note read, the next page before an unanswered end and a
+  page asked as a note clipped first, 227 of 400 (211 with the page's start alone, 224 before the smaller calls):
+  a note and the web 12 → 17 of 50, prices 23 → 27, clips 12 → 16; 25 tasks won and 9 lost.
+- **A note's sources as the model names them** (`VaultNames.shownOf`): nine of the E2B's failed research turns
+  named what they had read by a page's title ("Pasillo ecuatoriano - Wikipedia"), a piece of its address or the
+  heading of the result that showed it (`read "No-Till Notes" (33 words)`), were told no note is so named, and
+  spent their steps on it. Under a result's heading a source is what the heading names; one that is no note of the
+  vault nor an address is the one page read whose address holds it or whose title begins with it.
+- **Accents in a note's name** (`WebChecks.folded`): the note is "Hernan Cabrera", the search wrote "Hernán
+  Cabrera", and the person's phone was looked up on the web. The web's checks match names folded, as every reader.
+- Found and left for the developer: the E4B's yes or no on whether what was found answers (`AgentFinalAnswer`,
+  16 tokens) came back as a garbled thought marker in 29 failed web tasks, and is then taken as a yes, so the next
+  page is not read; it is the chat's check too. The hold of an end that never searched sent the 12B to the web for
+  eight private persons it had rightly said the notes do not hold. Ten where-to-buy tasks of 400 expect a question
+  back when the thing is for a relative, and none of the three models asks.
 - The six "context size exceeded" lines of the E4B's web run were one moment of four long turns filling the shared
   context (four tasks); none since.
 

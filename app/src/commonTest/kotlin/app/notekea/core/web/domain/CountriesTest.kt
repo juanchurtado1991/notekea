@@ -37,13 +37,13 @@ class CountriesTest {
         )
     }
 
-    // The web's runs of 2026-12-02: twenty of the fifty people of its exams lived in a country the table did not
-    // have (Australia, Kenya, the UK) or wrote it as an address ends ("Austin, Texas, USA"), so each search for
-    // where to buy asked them where they live.
+    // The web's runs of 2026-12-02: seventeen of the forty people of its unsealed exams lived in a country the table
+    // did not have (Australia, India, the UK) or wrote it as an address ends ("Austin, Texas, USA"), so each search
+    // for where to buy asked them where they live.
     @Test
     fun `a country is known as an address ends with it, the last of the names of one place`() {
         assertEquals(
-            expected = listOf("US", "CL", "GB", "IN", "PA", "CO", "KE", "AU", "GB"),
+            expected = listOf("US", "CL", "GB", "IN", "PA", "CO", "IL", "AU", "GB"),
             actual = listOf(
                 "I live near Webster City, Hamilton County, Iowa, USA.",
                 "Vivo en Valparaíso, Chile.",
@@ -51,7 +51,7 @@ class CountriesTest {
                 "I live in Bengaluru (Bangalore), India, in Jayanagar.",
                 "Vivo en Ciudad de Panamá, Panamá (Villa Lucre).",
                 "Vivo en Armenia, Quindío, Colombia.",
-                "I live in Nairobi, Kenya.",
+                "I live in Haifa, Israel.",
                 "Where can I buy Felco No 2 secateurs in Australia?",
                 "Which UK shops sell the Nintendo Switch 2?"
             ).map { Countries.codeIn(text = it) }
