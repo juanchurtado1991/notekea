@@ -24,7 +24,7 @@ import app.notekea.chat.domain.loop.steps.OfferedTools
 import app.notekea.chat.domain.loop.steps.OfferedTools.AGAIN
 import app.notekea.chat.domain.loop.steps.StepRecall
 import app.notekea.chat.domain.loop.steps.Toolsets
-import app.notekea.chat.domain.loop.web.UnreadPage
+import app.notekea.chat.domain.loop.web.ReadAhead
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.UrlsNamed
 import app.notekea.chat.domain.skill.VaultGuide
@@ -37,7 +37,6 @@ import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.chat.domain.tool.app.ShowTool
 import app.notekea.chat.domain.tool.change.ProposeTool
-import app.notekea.chat.domain.tool.lookup.FetchTool
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.chat.domain.tool.work.HandTool
@@ -288,17 +287,12 @@ class RunTurnUseCase(
         emit(value = turnEnd.unread(state) { emit(value = it) })
     }
 
-    // A page the turn may read and has not: read by the loop before the model's next call, as the model's own fetch.
+    // What the loop reads itself before the model's next call ([ReadAhead]), each made as the model's own call.
     private suspend fun FlowCollector<AgentStep>.readAhead(number: Int, state: TurnState) {
-        val fetch = state.tools[FetchTool.NAME] ?: return
-        val page = UnreadPage.pageOf(state = state) ?: return
-
-        val call = ToolCall(
-            name = FetchTool.NAME,
-            arguments = mapOf(FetchTool.URL to page)
-        )
-
-        made(number, call, fetch, state)
+        ReadAhead.callsOf(state = state).forEach { call ->
+            val tool = state.tools[call.name]
+            if (tool != null) made(number, call, tool, state)
+        }
     }
 
     // What the model is told instead of its call being made, else null: a conclusion from search results alone has
