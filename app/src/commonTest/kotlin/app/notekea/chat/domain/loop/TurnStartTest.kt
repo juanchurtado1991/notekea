@@ -6,6 +6,8 @@ import app.notekea.chat.domain.loop.route.TurnRouter
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.skill.Skill
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.memory.domain.MemoryLine
+import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.web.domain.SourceTrust
 import kotlinx.coroutines.test.runTest
@@ -112,6 +114,35 @@ class TurnStartTest {
         assertEquals(
             expected = SourceTrust.Trust.TRUSTED,
             actual = turn.trust.of(domain = "www.fao.org")
+        )
+    }
+
+    // The web's exams of 2026-12-02: a retired teacher "from Bristol, England" who lives in Lisbon.
+    @Test
+    fun `the country is the task's, else where the memory says the person lives, before one it names in passing`() {
+        val remembered = listOf(
+            "I am a retired teacher from Bristol, England, aged 68.",
+            "I live in Campo de Ourique, Lisbon, Portugal, since March 2025."
+        ).map { MemoryLine(section = MemorySection.ABOUT, text = it, origin = null) }
+
+        val tasks = listOf("where can I buy a kettle?", "where can I buy a kettle in Spain?")
+
+        val countries = tasks.map { task ->
+            TurnSetup
+                .contextOf(
+                    task = task,
+                    vaultPath = VAULT,
+                    notes = emptyList(),
+                    today = "2026-12-03",
+                    remembered = remembered,
+                    openNote = null
+                )
+                .country
+        }
+
+        assertEquals(
+            expected = listOf("PT", "ES"),
+            actual = countries
         )
     }
 

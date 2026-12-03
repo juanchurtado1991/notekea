@@ -58,6 +58,26 @@ class DuckDuckGoSearchTest {
             )
         }
 
+    // DuckDuckGo's list of regions: the United Kingdom's is "uk-en", and it has none for Ecuador or Kenya.
+    @Test
+    fun `the region sent is DuckDuckGo's own for the country, and none for a country it has none for`() =
+        runTest {
+            val search = DuckDuckGoSearch { url ->
+                asked += url
+
+                Outcome.Success(
+                    value = FetchedPage(url = url, html = page)
+                )
+            }
+
+            listOf("GB", "au", "EC", "KE").forEach { search.search(query = "kettle", country = it) }
+
+            assertEquals(
+                expected = listOf("&kl=uk-en", "&kl=au-en", "", ""),
+                actual = asked.map { it.substringAfter(delimiter = "?q=kettle") }
+            )
+        }
+
     @Test
     fun `a refusal is a block, and a page with no results is nothing found`() = runTest {
         val refused = DuckDuckGoSearch { Outcome.Failure(error = ClipError.Refused(status = 403)) }
