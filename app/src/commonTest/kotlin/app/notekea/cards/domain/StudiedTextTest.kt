@@ -77,6 +77,27 @@ class StudiedTextTest {
         )
     }
 
+    // The 12B's cards of 2026-12-02: one in eight came from a piece of a paragraph cut at its editor's width.
+    @Test
+    fun `a paragraph cut at its width is one line, and a card's sentence is whole across the cut`() {
+        val studied = StudiedText.of(
+            text = "Orla Keane has been a journalist in Dublin for eleven years. Her reporting has run in The\n" +
+                "Dublin Ledger and in Harbour Weekly. She rents a one-bedroom flat in Dublin 7."
+        )
+
+        assertEquals(
+            expected = listOf(
+                "[1] Orla Keane has been a journalist in Dublin for eleven years. Her reporting has run in The " +
+                    "Dublin Ledger and in Harbour Weekly. She rents a one-bedroom flat in Dublin 7.",
+                "Her reporting has run in The Dublin Ledger and in Harbour Weekly."
+            ),
+            actual = listOf(
+                studied.text,
+                studied.lineOf(number = 1)?.sentenceOf(answer = "The Dublin Ledger and Harbour Weekly")
+            )
+        )
+    }
+
     // A card's writer reads one line: the headings above it say what the line leaves out.
     @Test
     fun `a line is read as it is shown, under its headings, outermost first`() {

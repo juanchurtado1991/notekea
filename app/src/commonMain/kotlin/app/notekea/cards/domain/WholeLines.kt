@@ -1,0 +1,59 @@
+package app.notekea.cards.domain
+
+import app.notekea.core.domain.markdown.FenceTracker
+
+/**
+ * A note's lines with each paragraph an editor cut at its width whole again: a card's writer reads one line, and
+ * "Her housing reporting has run in The Dublin" is half a sentence (the 12B's cards of 2026-12-02: one in eight came
+ * from such a piece). A line was cut where the next one's first word would not have fitted in it.
+ */
+internal object WholeLines {
+    /** [lines] with every line cut at its paragraph's width joined to the one it goes on in. */
+    fun of(lines: List<String>): List<String> = paragraphsOf(lines = lines).flatMap(::whole)
+
+    // [lines] in groups: a paragraph's lines together, any other line alone. Code and the note's properties are no
+    // paragraph, and a line with a mark of its own (a quote, an item of a list) starts one.
+    private fun paragraphsOf(lines: List<String>): List<List<String>> {
+        val fences = FenceTracker()
+        val textStart = OwnProperties.endOf(lines = lines)
+        val groups = mutableListOf<MutableList<String>>()
+        var isOpen = false
+
+        lines.forEachIndexed { index, line ->
+            val isCode = fences.read(text = line)
+            val isWritten = index >= textStart && !isCode
+            val isProse = isWritten && !APART.containsMatchIn(input = line)
+            val startsOne = !isOpen || MARKED.containsMatchIn(input = line)
+            if (isProse && !startsOne) groups.last() += line else groups += mutableListOf(line)
+            isOpen = isProse
+        }
+
+        return groups
+    }
+
+    // A [paragraph] with its lines cut at the width joined; one narrower than any editor wraps is as its writer
+    // ended each line ("Inicio: 01/11/2022" over "Fin: 31/10/2027").
+    private fun whole(paragraph: List<String>): List<String> {
+        val width = paragraph.maxOf { it.trimEnd().length }
+        if (width < NARROWEST) return paragraph
+
+        return paragraph
+            .zipWithNext()
+            .fold(initial = listOf(paragraph.first())) { whole, (line, next) ->
+                val text = next.trim()
+                val word = text.substringBefore(delimiter = ' ')
+                val isCut = line.trimEnd().length + 1 + word.length > width
+                val joined = "${whole.last().trimEnd()} $text"
+                if (isCut) whole.dropLast(n = 1) + joined else whole + next
+            }
+    }
+
+    // No editor wraps text narrower than this: lines that short were ended by their writer.
+    private const val NARROWEST = 60
+
+    // A line no paragraph goes through: a blank one, a heading, a table's row, a rule.
+    private val APART = Regex(pattern = "^\\s*(?:$|#{1,6}\\s|\\||(?:-{3,}|\\*{3,}|_{3,})\\s*$)")
+
+    // A line that starts a paragraph of its own: a quote, an item of a list.
+    private val MARKED = Regex(pattern = "^\\s*(?:>|(?:[-*+]|\\d+[.)])\\s)")
+}

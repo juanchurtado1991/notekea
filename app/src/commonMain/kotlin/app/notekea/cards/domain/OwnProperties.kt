@@ -8,12 +8,15 @@ import app.notekea.core.notes.domain.frontmatter.YamlValues
  * meeting?" is not studied.
  */
 internal object OwnProperties {
+    /** The index of the line that closes the properties of [lines]; 0 in a note with no properties. */
+    fun endOf(lines: List<String>): Int {
+        val isOpened = lines.firstOrNull()?.let(::isFence) == true
+        return if (isOpened) lines.drop(n = 1).indexOfFirst(::isFence) + 1 else 0
+    }
+
     /** The indexes of [lines] that write one of those properties; none in a note with no properties. */
     fun of(lines: List<String>): Set<Int> {
-        val end = lines.drop(n = 1).indexOfFirst(::isFence) + 1
-        val isWithout = lines.firstOrNull()?.let(::isFence) != true || end == 0
-        if (isWithout) return emptySet()
-
+        val end = endOf(lines = lines)
         var isOwn = false
 
         // A line with no name of its own goes on with the property above it: an item of its list.
