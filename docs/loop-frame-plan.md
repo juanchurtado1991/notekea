@@ -232,6 +232,31 @@ source stopped the turn. The code takes it (`DictatedNote`, `ac01738c`): a sourc
 left out, and with nothing to write it from, a note whose text is the task's own words is that text, never written
 by the model. A text of other words still lacks its notes. Being measured on the dev exams and the pool's seed 12.
 
+## One thing a call (2026-12-02, night)
+
+The developer's second direction, after the code doing all it can: divide and conquer. A small model does one thing
+well and several badly, so a turn is cut into smaller calls with fewer tasks each, and the code joins the pieces.
+Seen in this project before it was a rule: the cards' judge agreed with the developer only once its rules were asked
+in two calls, and one more instruction in the maker's single call ("one fact a card") made it drop another (the
+subject unnamed went from 52 to 96 of the 12B's 300). Applied to the cards and the web, far from their targets; the
+chat, at its targets by a point or two, only once these confirm it, piece by piece (its frame asks four things in
+one call, and the dictated diary note fails there: the E2B makes the note and its text, and the frame has it ask
+which of two notes of Samuel's).
+
+- **Cards** (`4531146c`): one call chooses the lines worth a card, by the developer's rule and nothing else
+  (`WorthPrompt`); one call a line writes its cards, by the rules of a question and its answer and nothing else
+  (`CardsPrompt`), given the note's name, the headings the line is under and the note's language. Before it, by the
+  judge reworded to the developer's rule (his verdict on 96 of 120 reviewed cards): the 12B's cards in one call
+  pass 70 % (212 of 300; not worth studying 61, two things asked 21, no subject 20).
+- **The web** (`b77ef920`): the web's work with no page to read is first offered the search alone; a page the turn
+  may read is read by the loop before the model's next call; and what a page says of the task is written in a
+  call of its own (`PageFinding`), the turn's later calls reading those few sentences and not the page. The
+  developer's idea of that evening: keep what was found, to put it together afterwards. Before it: the E4B 268 of
+  400 with a page's part chosen by the code (263 without), the E2B 224 (221).
+- Not built yet, for the numbers to decide: a request of the notes and the web in two turns, one each, joined at
+  the end (the 12B 33 of 50, the E4B 21, the E2B 15), and the tools offered by phase (those that gather, then
+  those that conclude).
+
 ## How it got here, oldest first (2026-11-30 to 2026-12-02)
 
 - Frame: step 1 done (`FrameInputs`; 2,132 frames recorded with the 12B; `FrameSnapshotTest` replays them all in
