@@ -76,4 +76,37 @@ class StudiedTextTest {
             )
         )
     }
+
+    // The developer's review of 2026-12-02: a row alone did not say which of its two amounts was the price.
+    @Test
+    fun `a table's row is given with its columns' names, its header with no number`() {
+        val row = "| [[Tacos al pastor]] (orden de 5) | \$31.20 | \$85 |"
+
+        val studied = StudiedText.of(
+            text = "| Platillo | Costo | Precio |\n|---|---|---|\n$row\n| Agua de jamaica | \$7.40 |"
+        )
+
+        assertEquals(
+            expected = listOf(
+                "| Platillo | Costo | Precio |\n|---|---|---|\n" +
+                    "[1] Platillo: [[Tacos al pastor]] (orden de 5) | Costo: \$31.20 | Precio: \$85\n" +
+                    "[2] | Agua de jamaica | \$7.40 |",
+                "[[Tacos al pastor]] (orden de 5) | \$31.20 | \$85"
+            ),
+            actual = listOf(studied.text, studied.sentenceOf(number = 1, answer = "\$85"))
+        )
+    }
+
+    // The developer's rule of 2026-12-02: "What are the tags of the meeting?" is not studied.
+    @Test
+    fun `the properties Obsidian keeps for itself are left out with their lists, the note's own stay`() {
+        val text =
+            "---\ntags: [meeting, advisor]\naliases:\n  - Helen's weekly meeting\ninicio_contrato: 2022-11-01\n" +
+                "---\n# Meeting"
+
+        assertEquals(
+            expected = "---\n[1] inicio_contrato: 2022-11-01\n---\n# Meeting",
+            actual = StudiedText.of(text = text).text
+        )
+    }
 }
