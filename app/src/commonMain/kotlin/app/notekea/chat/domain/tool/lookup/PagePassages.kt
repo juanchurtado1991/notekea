@@ -15,8 +15,8 @@ import app.notekea.core.notes.domain.index.embedChunks
 
 /**
  * The pages a turn read, kept as passages in a temporary index and searched as the notes are (the developer's
- * strategy for the web, 2026-12-02): the model is given the parts of all of them closest to the task, in the pages'
- * own words and not a model's summary of them. The turn's passages are forgotten when it ends.
+ * strategy for the web, 2026-12-02): past each page's start, which the model reads when the page is read, it is
+ * given the parts of all of them closest to the task, in the pages' own words. Forgotten when the turn ends.
  */
 class PagePassages(
     private val chunkNote: ChunkNoteUseCase,
@@ -37,23 +37,25 @@ class PagePassages(
         return true
     }
 
-    /** The passages of the pages the turn read closest to [question], best first; none when none answers it. */
-    suspend fun closest(question: String, web: TurnWeb): List<PagePassage> {
+    /**
+     * The passages closest to [question] past the start of each page the turn read, in the pages' order; none when
+     * none answers it. A page's start says what the page is, and is given whole ([START]).
+     */
+    suspend fun further(question: String, web: TurnWeb): List<PagePassage> {
         val passages = foundFor(question = question, web = web)
         val texts = passages.map { it.text }
         val scores = llmEngine.rerank(query = question, texts = texts).valueOrNull().orEmpty()
+        val read = web.indexed.values.map { it.address }
 
-        val ranked = passages
+        // As the notes' passages are: one the reranker scores under the gate does not answer the task.
+        return passages
             .zip(other = scores)
+            .filter { it.second >= PassageSearch.GATE }
             .sortedByDescending { it.second }
-
-        // As the notes' passages are: when even the best is under the gate, the pages do not answer.
-        val best = ranked.firstOrNull()?.second ?: Float.NEGATIVE_INFINITY
-        val isAnswered = best >= PassageSearch.GATE
-
-        return ranked
-            .take(n = if (isAnswered) EXCERPTS else 0)
+            .take(n = FURTHER)
             .map { it.first }
+            .sortedBy { it.start }
+            .sortedBy { read.indexOf(element = it.address) }
     }
 
     // The passages the index finds for [question] among the turn's pages, by its words and its meaning together.
@@ -81,17 +83,29 @@ class PagePassages(
         web.indexed.clear()
     }
 
+    // The part of [page] that [hit] found, from the end of the page's start on; null when it is all in that start.
     private fun passageOf(hit: SearchHit, page: ReadPage?): PagePassage? {
         val body = page?.let { NoteDocument.fromText(text = it.text).body } ?: return null
-        if (hit.range.last >= body.length) return null
-        val text = body.substring(range = hit.range)
-        return PagePassage(address = page.address, text = text)
+        val from = maxOf(hit.range.first, START)
+        val isPast = from <= hit.range.last && hit.range.last < body.length
+        if (!isPast) return null
+        val text = body.substring(range = from..hit.range.last).trim()
+
+        return PagePassage(
+            address = page.address,
+            headings = hit.headingPath,
+            text = text,
+            start = from
+        )
     }
 
-    private companion object {
+    companion object {
+        /** A page's first characters, always given to the model when the page is read. */
+        const val START = 3_000
+
         // Where the index keeps the pages of every turn, apart from any vault's notes.
-        const val PAGES = "notekea:pages"
-        const val CANDIDATES = 20
-        const val EXCERPTS = 5
+        private const val PAGES = "notekea:pages"
+        private const val CANDIDATES = 20
+        private const val FURTHER = 3
     }
 }
