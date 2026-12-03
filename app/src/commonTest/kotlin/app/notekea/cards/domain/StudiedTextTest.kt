@@ -41,6 +41,21 @@ class StudiedTextTest {
         )
     }
 
+    // The developer's review of 2026-12-03: "Home: What is the renovation budget?", "Renovation budget", of a link
+    // alone in an index, and "¿Cuál es la renta mensual?", "[IMPORTE] euros", of a contract's template.
+    @Test
+    fun `a line of links alone and a line with a template's blank are left out`() {
+        val index = "- [[Outline]]\n[[Mortgage]] · [[Car Loan]]\n| [[Sprint 44]] | [[Sprint 45]] |"
+        val template = "La renta es de [IMPORTE] euros al mes.\n\nFirmado el {{date}} en Madrid."
+        val owner = "- [[Ledger Migration]] — owner [[Priya Castell]]"
+        val list = "See the [TODO](https://example.org/todo) list of the team."
+
+        assertEquals(
+            expected = "# Home\n\n\n[1] $owner\n\n[2] $list",
+            actual = StudiedText.of(text = "# Home\n$index\n$template\n\n$owner\n\n$list").text
+        )
+    }
+
     @Test
     fun `each line a card can come from has its number, a heading and a line too short have none`() {
         val text =

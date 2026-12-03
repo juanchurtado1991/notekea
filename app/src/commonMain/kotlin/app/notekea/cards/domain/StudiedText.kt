@@ -4,8 +4,8 @@ import app.notekea.core.notes.domain.tasks.TaskFinder
 
 /**
  * A note as its cards are made from it, by the code and not the model: its paragraphs whole ([WholeLines]), without
- * the lines nobody studies (a task, a dated line, the properties Obsidian keeps for itself), a number before each
- * line a card can come from, for the model to point at, and a table's cells after their columns' names.
+ * the lines nobody studies (a task, a dated line, links alone, a template's blank, Obsidian's own properties), a
+ * number before each line a card can come from, for the model to point at, and a table's cells after their columns.
  */
 internal class StudiedText private constructor(
     /** The note as the model reads it: "[3] Renta: 870 € al mes". */
@@ -57,9 +57,19 @@ internal class StudiedText private constructor(
             return above.take(n = marks.length - 1) + title
         }
 
+        // A line nobody studies: a task, a line that starts with a date, links and nothing else (an index's way to
+        // other notes), a template's blank to fill in. The developer's review of 2026-12-03: "What is the renovation
+        // budget?", "Renovation budget", of a link in Home; "¿Cuál es la renta mensual?", "[IMPORTE] euros".
         private fun isLeftOut(line: String): Boolean {
             val isTask = TASKS.markerIn(line = line, lineStart = 0) != null
-            return isTask || DATED.containsMatchIn(input = line)
+            val isDated = DATED.containsMatchIn(input = line)
+            val isIndex = LINKS_ALONE.matches(input = line)
+            val isBlank = BLANK.containsMatchIn(input = line)
+
+            return isTask ||
+                isDated ||
+                isIndex ||
+                isBlank
         }
 
         // The sentences of [line] a card can come from, its mark left out: none of a heading, and none too short to
@@ -82,6 +92,19 @@ internal class StudiedText private constructor(
         private val MARK =
             Regex(pattern = "^\\s*(?:>\\s*)*(?:(?:[-*+]|\\d+[.)])\\s+(?:\\[.]\\s+)?)?")
         private val SENTENCE_END = Regex(pattern = "(?<=[.!?])\\s+(?=[\\p{Lu}\\d¿¡])")
+
+        // A line of links and what joins them, after its quote, list or table mark: "- [[Outline]]",
+        // "[[Mortgage]] · [[Car Loan]]", "| [[Sprint 44]] | [[Sprint 45]] |".
+        private val LINKS_ALONE = Regex(
+            pattern = "^\\s*(?:>\\s*)*(?:(?:[-*+]|\\d+[.)]|\\|)\\s+)?" +
+                "(?:(?:\\[\\[[^\\]]+]]|\\[[^\\]]+]\\([^)]+\\))(?:[\\s·,;|/–—-]|→)*)+\\s*$"
+        )
+
+        // A blank a template leaves to fill in, in capitals between brackets or between braces: "[IMPORTE]",
+        // "[NOMBRE DEL INQUILINO]", "{{date}}"; a link and a task's box are no blank.
+        private val BLANK = Regex(
+            pattern = "(?<!\\[)\\[\\p{Lu}[\\p{Lu} _-]{2,}](?![\\](])|\\{\\{[^}]+}}"
+        )
 
         // A date where a line's text starts, after its quote, list or table mark and what emphasises or links it:
         // "- 2026-11-02 — ice: $370", "| 02/11/2026 | water | $57 |", "- **2026-11-02**: …", "- [[2026-11-02]] …".

@@ -312,7 +312,7 @@ class StudyCardsUseCasesTest {
                 card(question = "Capital of Peru?", answer = "Lima"),
                 card(question = "", answer = "Lima"),
                 card(question = "Is Lima the capital?", answer = "Is Lima the capital?"),
-                card(question = "Old question", answer = "old"),
+                card(question = "Old question", answer = "Lima"),
                 card(question = "Its capital city?", answer = "Lima"),
                 card(question = "Lima's ocean?", answer = "Pacific", subject = "Lima"),
                 card(question = "Lima's people?", answer = "10", subject = "Lima"),
