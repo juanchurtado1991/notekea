@@ -10,20 +10,13 @@ import app.notekea.core.notes.domain.tasks.TaskFinder
 internal class StudiedText private constructor(
     /** The note as the model reads it: "[3] Renta: 870 € al mes". */
     val text: String,
-    private val sentences: Map<Int, List<String>>
+    private val lines: Map<Int, StudiedLine>
 ) {
-    /** Of the line numbered [number], the sentence that writes the most of [answer]; null when no line has it. */
-    fun sentenceOf(number: Int, answer: String): String? {
-        val asked = CardWords.namingOf(text = answer)
-
-        return sentences[number]?.maxByOrNull { sentence ->
-            asked.count { CardWords.writes(text = sentence, word = it) }
-        }
-    }
+    /** The line numbered [number]; null when the note numbers no such line. */
+    fun lineOf(number: Int): StudiedLine? = lines[number]
 
     companion object {
         fun of(text: String): StudiedText {
-            val sentences = mutableMapOf<Int, List<String>>()
             val written = text.lines()
             val own = OwnProperties.of(lines = written)
 
@@ -32,17 +25,36 @@ internal class StudiedText private constructor(
             }
 
             val tables = TableLines.of(lines = studied)
+            val lines = mutableMapOf<Int, StudiedLine>()
+            var headings = emptyList<String>()
 
-            val lines = studied.mapIndexed { index, line ->
-                val found = if (index in tables.heads) emptyList() else sentencesOf(line = line)
-                if (found.isNotEmpty()) sentences[sentences.size + 1] = found
-                if (found.isEmpty()) line else "[${sentences.size}] ${tables.rows[index] ?: line}"
+            val numbered = studied.mapIndexed { index, line ->
+                headings = headingsAt(line = line, above = headings)
+                val sentences = if (index in tables.heads) emptyList() else sentencesOf(line = line)
+                val row = tables.rows[index] ?: line
+                val shown = row.trim()
+                val read = StudiedLine(shown = shown, headings = headings, sentences = sentences)
+                if (sentences.isNotEmpty()) lines[lines.size + 1] = read
+                if (sentences.isEmpty()) line else "[${lines.size}] $row"
             }
 
             return StudiedText(
-                text = lines.joinToString(separator = "\n"),
-                sentences = sentences
+                text = numbered.joinToString(separator = "\n"),
+                lines = lines
             )
+        }
+
+        // The headings [line] is under: with itself at its level when it is a heading, else those [above] it.
+        private fun headingsAt(line: String, above: List<String>): List<String> {
+            val marks = HEADING
+                .find(input = line)
+                ?.groupValues
+                ?.get(index = 1)
+                ?: return above
+
+            val title = line.trim().drop(n = marks.length).trim()
+
+            return above.take(n = marks.length - 1) + title
         }
 
         private fun isLeftOut(line: String): Boolean {
@@ -66,7 +78,7 @@ internal class StudiedText private constructor(
 
         private const val TABLE_EDGE = '|'
         private val TASKS = TaskFinder()
-        private val HEADING = Regex(pattern = "^\\s*#{1,6}\\s")
+        private val HEADING = Regex(pattern = "^\\s*(#{1,6})\\s")
         private val MARK =
             Regex(pattern = "^\\s*(?:>\\s*)*(?:(?:[-*+]|\\d+[.)])\\s+(?:\\[.]\\s+)?)?")
         private val SENTENCE_END = Regex(pattern = "(?<=[.!?])\\s+(?=[\\p{Lu}\\d¿¡])")

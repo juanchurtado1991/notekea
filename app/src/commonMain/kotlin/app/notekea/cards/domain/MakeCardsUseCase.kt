@@ -1,6 +1,7 @@
 package app.notekea.cards.domain
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
@@ -10,9 +11,9 @@ import app.notekea.core.notes.domain.NoteSections
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Flashcards made from a note by the model (4.6), a long one part by part ([CardsParts]): the model points at a line
- * of the note ([StudiedText]) and writes a question and an answer; the code takes the sentence, puts the note's name
- * before the question ([NamedCard]) and keeps the card when it passes its checks and the note has no such card.
+ * Flashcards made from a note (4.6), a long one part by part ([CardsParts]), each call to the model doing one thing:
+ * one chooses the lines worth a card ([WorthPrompt]), then one a line writes its cards ([CardsPrompt]). The code
+ * numbers the lines, takes each card's sentence, names its note and keeps the card that passes its checks.
  */
 class MakeCardsUseCase(
     private val llmEngine: LlmEngine,
@@ -45,7 +46,7 @@ class MakeCardsUseCase(
         return Outcome.Success(value = kept)
     }
 
-    /** Every card the model proposed for [note], each with what became of it; or why the model gave none. */
+    /** Every card the model wrote for [note], each with what became of it; or why the model gave none. */
     suspend fun judged(
         vaultPath: String,
         note: RelativePath
@@ -58,69 +59,102 @@ class MakeCardsUseCase(
         val parts = CardsParts.of(
             text = studied.text,
             sections = noteSections.of(body = studied.text),
-            max = CardsPrompt.MAX_NOTE_CHARS
+            max = WorthPrompt.MAX_NOTE_CHARS
         )
 
-        val replies = parts.mapIndexed { index, part ->
-            // Its folders too: "Itinerary" alone does not say it is the Scotland 2027 trip's.
-            writtenOf(
-                title = note.bare(),
+        // Its folders too: "Itinerary" alone does not say it is the Scotland 2027 trip's.
+        val title = note.bare()
+
+        val chosen = parts.mapIndexed { index, part ->
+            chosenOf(
+                title = title,
                 part = part,
                 place = if (parts.size == 1) null else "part ${index + 1} of ${parts.size}"
             )
         }
 
-        if (replies.all { it == null }) return Outcome.Failure(error = CardsProblem.MODEL_FAILED)
+        if (chosen.all { it == null }) return Outcome.Failure(error = CardsProblem.MODEL_FAILED)
 
         val judging = Judging(
             note = note,
-            studied = studied,
             known = CardFormat
                 .cardsOf(note = note, text = text)
                 .map { it.question.lowercase() }
                 .toSet(),
-            most = CardsPrompt.MAX_CARDS * parts.size
+            most = WorthPrompt.MAX_CARDS * parts.size
         )
 
-        return Outcome.Success(
-            value = replies
-                .filterNotNull()
-                .flatten()
-                .map { judgedOf(written = it, judging = judging) }
-        )
-    }
-
-    // The cards the model writes from one [part] of the note, at its [place] when the note has several; null when
-    // its reply is not the cards' JSON.
-    private suspend fun writtenOf(title: String, part: String, place: String?): List<WrittenCard>? {
-        val json = try {
-            ReplyText.of(
-                llmEngine = llmEngine,
-                messages = CardsPrompt.messages(title = title, text = part, place = place),
-                options = GenerationOptions(
-                    maxTokens = MAX_TOKENS,
-                    temperature = 0f,
-                    jsonSchema = CardsPrompt.SCHEMA
-                )
-            )
-        } catch (_: LlmException) {
-            return null
+        val judged = chosen.filterNotNull().flatMap { part ->
+            part
+                .lines
+                .distinct()
+                .mapNotNull { studied.lineOf(number = it) }
+                .flatMap { line ->
+                    val written = writtenOf(title = title, line = line, language = part.language)
+                    written.map { judgedOf(written = it, line = line, judging = judging) }
+                }
         }
 
-        return reader.read(json = json)
+        return Outcome.Success(value = judged)
+    }
+
+    // The lines the model finds worth a card in one [part] of the note, at its [place] when the note has several;
+    // null when its reply is not their JSON.
+    private suspend fun chosenOf(title: String, part: String, place: String?): ChosenLines? {
+        val json = replyOf(
+            messages = WorthPrompt.messages(title = title, text = part, place = place),
+            maxTokens = WORTH_TOKENS,
+            schema = WorthPrompt.SCHEMA
+        )
+
+        return json?.let { reader.chosen(json = it) }
+    }
+
+    // The cards the model writes from one [line] of the note; none when it fails or its reply is not their JSON.
+    private suspend fun writtenOf(
+        title: String,
+        line: StudiedLine,
+        language: String
+    ): List<WrittenCard> {
+        val json = replyOf(
+            messages = CardsPrompt.messages(title = title, line = line, language = language),
+            maxTokens = CARDS_TOKENS,
+            schema = CardsPrompt.SCHEMA
+        )
+
+        return json?.let { reader.read(json = it) }.orEmpty()
+    }
+
+    private suspend fun replyOf(
+        messages: List<ChatMessage>,
+        maxTokens: Int,
+        schema: String
+    ): String? = try {
+        ReplyText.of(
+            llmEngine = llmEngine,
+            messages = messages,
+            options = GenerationOptions(
+                maxTokens = maxTokens,
+                temperature = 0f,
+                jsonSchema = schema
+            )
+        )
+    } catch (_: LlmException) {
+        null
     }
 
     // [written] as the card it proposes, and the first check it fails, in the order they cost. What the model wrote
     // is judged as written (the reranker too); what compares questions sees the note's name before it.
-    private suspend fun judgedOf(written: WrittenCard, judging: Judging): JudgedCard {
-        val sentence = judging.studied.sentenceOf(number = written.line, answer = written.answer)
-
+    private suspend fun judgedOf(
+        written: WrittenCard,
+        line: StudiedLine,
+        judging: Judging
+    ): JudgedCard {
         val asked = ProposedCard(
             question = written.question,
             answer = written.answer,
-            sentence = sentence.orEmpty(),
-            subject = written.subject,
-            isLasting = written.isLasting
+            sentence = line.sentenceOf(answer = written.answer),
+            subject = written.subject
         )
 
         val card = NamedCard.of(card = asked, note = judging.note)
@@ -133,8 +167,6 @@ class MakeCardsUseCase(
             asked.question.isBlank() || asked.answer.isBlank() -> CardVerdict.BLANK
             checks.isEcho(card = asked) -> CardVerdict.ECHO
             isKnown -> CardVerdict.KNOWN
-            !asked.isLasting -> CardVerdict.FLEETING
-            sentence == null -> CardVerdict.UNPLACED
             !checks.isNamed(card = card) -> CardVerdict.UNNAMED
             !checks.isSourced(card = asked) -> CardVerdict.UNSOURCED
             !checks.isFigured(card = asked) -> CardVerdict.UNFIGURED
@@ -152,11 +184,10 @@ class MakeCardsUseCase(
     private fun failed(problem: CardsProblem): Outcome<List<ProposedCard>, CardsProblem> =
         Outcome.Failure(error = problem)
 
-    // What a note's cards are judged against: the note as it was studied, the questions it already has as cards
-    // ([known]), the most it may get ([most]) and the questions kept so far ([kept]).
+    // What a note's cards are judged against: the questions it already has as cards ([known]), the most it may get
+    // ([most]) and the questions kept so far ([kept]).
     private class Judging(
         val note: RelativePath,
-        val studied: StudiedText,
         val known: Set<String>,
         val most: Int
     ) {
@@ -164,7 +195,10 @@ class MakeCardsUseCase(
     }
 
     private companion object {
-        // Room for sixteen cards, a line's number, a subject, a yes or no, a question and an answer each.
-        const val MAX_TOKENS = 2_200
+        // Room for the note's language and sixteen numbers.
+        const val WORTH_TOKENS = 160
+
+        // Room for a line's three cards, a subject, a question and an answer each.
+        const val CARDS_TOKENS = 420
     }
 }

@@ -1,6 +1,10 @@
 package app.notekea.cards.domain
 
-/** Reads the model's JSON of the cards it writes; null when the reply is not it. */
-fun interface CardsReader {
+/** Reads the model's JSON replies of the cards' making; null when a reply is not what was asked for. */
+interface CardsReader {
+    /** The cards the model writes. */
     fun read(json: String): List<WrittenCard>?
+
+    /** The lines the model finds worth a card. */
+    fun chosen(json: String): ChosenLines?
 }
