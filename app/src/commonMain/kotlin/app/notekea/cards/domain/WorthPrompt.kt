@@ -19,6 +19,11 @@ object WorthPrompt {
         "{\"type\":\"object\",\"properties\":{\"language\":{\"type\":\"string\"},\"lines\":{\"type\":\"array\"," +
             "\"maxItems\":$MAX_CARDS,\"items\":{\"type\":\"integer\"}}},\"required\":[\"language\",\"lines\"]}"
 
+    // Left to it, the E2B thought before its JSON on a note in eight, mostly notes with little worth a card, and its
+    // thought took the reply's room or never ended: 27 of 217 notes got no cards. Told so, it wrote the JSON in all
+    // eight notes tried (two before).
+    private const val AT_ONCE = "Reply with the JSON alone, at once."
+
     private const val INSTRUCTIONS =
         "You choose the lines of a note that are worth a study flashcard. Each line a card can come from has its " +
             "number before it, in square brackets, and a table's row has each cell after its column's name. " +
@@ -30,7 +35,7 @@ object WorthPrompt {
             "holds what, a passing state such as pending or paid), stock or a rota that changes by the week " +
             "(what is left, who has a shift), a record of a day gone by (a receipt, a purchase, a sale, a row of " +
             "a log or of a trip's diary), a trivial preference or a passing remark, an open question, and what " +
-            "one only looks up (a phone number, one amount of a budget). A note may have no such line."
+            "one only looks up (a phone number, one amount of a budget). A note may have no such line. $AT_ONCE"
 
     /**
      * [title] is the note's folders and title ("Trips/Norway 2023/Budget"); [text] is the note with its lines
