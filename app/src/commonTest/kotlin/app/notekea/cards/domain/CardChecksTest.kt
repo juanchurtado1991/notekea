@@ -44,6 +44,30 @@ class CardChecksTest {
         assertFalse(actual = checks.isEcho(card = answered))
     }
 
+    // The developer's review of 2026-12-03: six of the 240 cards reviewed answered with the question's own words
+    // (a link's name asked and given, a sentence turned round), and none of the six was worth studying.
+    @Test
+    fun `an answer of the question's own words is an echo, and one that adds a word is not`() {
+        val linked = card(
+            question = "Home: What is the renovation budget?",
+            answer = "Renovation budget"
+        )
+
+        val turned = card(
+            question = "What is her main evidence for leading the cutover?",
+            answer = "Leading the cutover is her main evidence."
+        )
+
+        val counted = card(
+            question = "How many runs are added per week?",
+            answer = "one run per week"
+        )
+
+        assertTrue(actual = checks.isEcho(card = linked))
+        assertTrue(actual = checks.isEcho(card = turned))
+        assertFalse(actual = checks.isEcho(card = counted))
+    }
+
     // The code review of 2026-12-02: any two words sharing five letters were taken as one.
     @Test
     fun `a word that only starts as the sentence's word is another word`() {

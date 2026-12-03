@@ -8,7 +8,7 @@ enum class CardVerdict {
     /** The note already has it as a card. */
     KNOWN,
 
-    /** Its answer is its question again: an open question of the note copied, with nothing to learn. */
+    /** Its answer says only what its question writes: an open question copied, a link's name asked and given. */
     ECHO,
 
     /** Its question, its note's name before it, does not write its subject: "What is his rent?" of Laura's flat. */
