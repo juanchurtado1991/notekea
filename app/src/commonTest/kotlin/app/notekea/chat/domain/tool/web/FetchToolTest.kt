@@ -4,6 +4,7 @@ import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.lookup.FetchTool
 import app.notekea.core.domain.Outcome
+import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -15,13 +16,15 @@ import kotlin.test.assertEquals
  */
 class FetchToolTest {
     private val read = mutableListOf<String>()
+    private val engine = FakeLlmEngine()
+    private var page = "Drip kit, 119,577 colones"
 
     private val tool = FetchTool(
         pageReader = { url ->
             read += url
-            Outcome.Success(value = "Drip kit, 119,577 colones")
+            Outcome.Success(value = page)
         },
-        pagePassages = pagePassagesOf()
+        pagePassages = pagePassagesOf(engine = engine)
     )
 
     private val written = "https://www.pacifiko.cr/compras/landtouch-drip-kit&pid=ZWIyYzM0Yz"
@@ -74,16 +77,32 @@ class FetchToolTest {
         )
     }
 
-    // The developer's strategy for the web (2026-12-02): the model reads the parts of the pages closest to the task,
-    // found in a temporary index, where it was given each page's start.
+    // The E2B's web exams of 2026-12-02: given only the parts closest to the task, a shop's page lost its start, the
+    // product and its price, and the model answered with another product's.
     @Test
-    fun `the model is given the parts of the pages read closest to the task, each under its address`() =
+    fun `the model is given the page's start, then the closest parts further on, each under where it is`() =
         runTest {
+            page = "Drip kit, 119,577 colones. ${"Free returns for a month. ".repeat(n = 130)}\n\n" +
+                "## Shipping\n\nShipping to Limón takes 3 days."
+
+            engine.scoreOf = { _, text ->
+                if ("Limón" in text) 4f else -9f
+            }
+
             val lines = fetched(url = written).lines()
+            val further = lines.dropWhile { it != FetchTool.FURTHER_ON }
 
             assertEquals(
-                expected = listOf(FetchTool.CLOSEST, "From $written:", "Drip kit, 119,577 colones"),
-                actual = lines.subList(fromIndex = 1, toIndex = 4)
+                expected = listOf(
+                    true,
+                    "From $written, under \"Shipping\":",
+                    true
+                ),
+                actual = listOf(
+                    lines[1].startsWith(prefix = "Drip kit, 119,577 colones."),
+                    further.getOrNull(index = 1),
+                    "Shipping to Limón takes 3 days." in further
+                )
             )
         }
 }

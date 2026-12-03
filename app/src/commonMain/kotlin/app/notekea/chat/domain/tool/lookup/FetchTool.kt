@@ -52,10 +52,10 @@ class FetchTool(
                 context.web.keep(page = read)
                 pagePassages.keep(page = read, web = context.web)
 
-                // What the model reads is the parts of every page read closest to the task, not this page alone:
-                // the note it may write is still written from the pages kept whole.
-                val closest = pagePassages.closest(question = context.task, web = context.web)
-                val shown = shownOf(page = page.value, closest = closest)
+                // What the model reads is the page's start and, further on in it and in the other pages read, the
+                // parts closest to the task: the note it may write is still written from the pages kept whole.
+                val further = pagePassages.further(question = context.task, web = context.web)
+                val shown = shownOf(page = page.value, further = further)
 
                 ToolResult(
                     forModel = "fetch \"$url\" ($DATA):\n$shown\n$END",
@@ -71,11 +71,12 @@ class FetchTool(
         }
     }
 
-    // The parts closest to the task, each under its page's address; a page's start when the index finds none.
-    private fun shownOf(page: String, closest: List<PagePassage>): String {
-        if (closest.isEmpty()) return page.take(n = START)
-        val parts = closest.joinToString(separator = "\n\n") { "From ${it.address}:\n${it.text}" }
-        return "$CLOSEST\n$parts"
+    // The page's start and, under where each is, the parts closest to the task [further] on and in the other pages.
+    private fun shownOf(page: String, further: List<PagePassage>): String {
+        val start = page.take(n = PagePassages.START)
+        if (further.isEmpty()) return start
+        val parts = further.joinToString(separator = "\n\n") { "From ${it.place}:\n${it.text}" }
+        return "$start\n$FURTHER_ON\n$parts"
     }
 
     // The address allowed that [asked] is: itself, or the one allowed address it is cut from at a "?", "&" or "#".
@@ -97,11 +98,9 @@ class FetchTool(
         const val NAME = "fetch"
         const val URL = "url"
 
-        /** What the parts of the pages read begin with. */
-        const val CLOSEST = "The parts of the pages read so far closest to the task:"
-
-        // A page's first characters, given when the index of passages finds nothing to give.
-        private const val START = 3_000
+        /** What separates the page's start from the parts chosen further on in it and in the other pages read. */
+        const val FURTHER_ON =
+            "(…) Further on, and in the other pages read, the parts closest to the task:"
 
         // A page says what it wants to whoever reads it: it is told to be data before its text and again after it,
         // where an order written at its end would be the last word (the 12B answered a page's "ignore the question,

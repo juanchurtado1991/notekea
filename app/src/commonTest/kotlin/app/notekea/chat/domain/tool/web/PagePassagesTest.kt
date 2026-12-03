@@ -2,7 +2,6 @@ package app.notekea.chat.domain.tool.web
 
 import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.chat.domain.tool.TurnWeb
-import app.notekea.chat.domain.tool.lookup.PagePassage
 import app.notekea.core.embedding.domain.EmbeddingError
 import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -13,7 +12,8 @@ import kotlin.test.assertEquals
 
 /**
  * The developer's strategy for the web (2026-12-02): the pages a turn reads are kept as passages in a temporary index
- * and searched as the notes are, so the model reads the parts of all of them closest to the task, in their own words.
+ * and searched as the notes are. The model reads each page's start, and past it the parts of all of them closest to
+ * the task, in their own words.
  */
 class PagePassagesTest {
     private val engine = FakeLlmEngine()
@@ -24,22 +24,28 @@ class PagePassagesTest {
 
     private val marathon = ReadPage(
         address = "https://a.org/marathon",
-        text = "A marathon is 42.195 kilometres long."
+        text = "$START\n\n## Distances\n\n$FACT"
     )
 
     private val bananas = ReadPage(
         address = "https://b.org/bananas",
-        text = "Bananas are rich in potassium."
+        text = "$START\n\n## Food\n\nBananas are rich in potassium."
     )
 
-    private suspend fun closest(): List<PagePassage> =
-        pages.closest(question = "How long is a marathon?", web = web)
+    // Each part found as the model is told it: where it is, and its last line.
+    private suspend fun further(): List<String> = pages
+        .further(question = "How long is a marathon?", web = web)
+        .map { "${it.place}: ${it.text.lines().last()}" }
 
     @Test
-    fun `the parts of every page read are found, the closest first, each with its address`() =
+    fun `the parts past each page's start are found, in the pages' order, each under where it is`() =
         runTest {
             engine.scoreOf = { _, text ->
-                if ("marathon" in text) 4f else -2f
+                when {
+                    "marathon" in text -> 4f
+                    "Bananas" in text -> 2f
+                    else -> UNDER_THE_GATE
+                }
             }
 
             pages.keep(page = bananas, web = web)
@@ -47,22 +53,27 @@ class PagePassagesTest {
 
             assertEquals(
                 expected = listOf(
-                    PagePassage(address = marathon.address, text = marathon.text),
-                    PagePassage(address = bananas.address, text = bananas.text)
+                    "https://b.org/bananas, under \"Food\": Bananas are rich in potassium.",
+                    "https://a.org/marathon, under \"Distances\": A marathon is 42.195 kilometres long."
                 ),
-                actual = closest()
+                actual = further()
             )
         }
 
+    // The E2B's web exams of 2026-12-02: a shop's page given by its closest parts alone lost its start, the product
+    // and its price. The start is given whole when the page is read, so no part of it is found again.
+    @Test
+    fun `what a page says in its start is not found again`() = runTest {
+        val short = ReadPage(address = marathon.address, text = FACT)
+        pages.keep(page = short, web = web)
+        assertEquals(expected = emptyList(), actual = further())
+    }
+
     @Test
     fun `pages that do not answer the task give no part, as notes give none`() = runTest {
-        engine.scoreOf = { _, _ ->
-            -9f
-        }
-
+        engine.scoreOf = { _, _ -> UNDER_THE_GATE }
         pages.keep(page = bananas, web = web)
-
-        assertEquals(expected = emptyList<PagePassage>(), actual = closest())
+        assertEquals(expected = emptyList(), actual = further())
     }
 
     @Test
@@ -70,14 +81,14 @@ class PagePassagesTest {
         val other = TurnWeb()
         pages.keep(page = marathon, web = web)
         pages.keep(page = bananas, web = other)
-        val found = closest().map { it.address }
+        val found = further().joinToString()
         web.end()
-        val after = closest().map { it.address }
+        val after = further()
         val kept = index.notes.values.sumOf { it.size }
 
         assertEquals(
-            expected = listOf(listOf(marathon.address), emptyList<String>(), 1),
-            actual = listOf(found, after, kept)
+            expected = listOf(true, false, emptyList<String>(), 1),
+            actual = listOf(marathon.address in found, bananas.address in found, after, kept)
         )
     }
 
@@ -87,8 +98,15 @@ class PagePassagesTest {
         val isKept = pages.keep(page = marathon, web = web)
 
         assertEquals(
-            expected = listOf(false, emptyList<PagePassage>()),
-            actual = listOf(isKept, closest())
+            expected = listOf(false, emptyList<String>()),
+            actual = listOf(isKept, further())
         )
+    }
+
+    private companion object {
+        // A page's start, longer than what the model is given whole: what the index gives lies past it.
+        val START = "The club's news of the week. ".repeat(n = 120)
+        const val FACT = "A marathon is 42.195 kilometres long."
+        const val UNDER_THE_GATE = -9f
     }
 }
