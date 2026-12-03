@@ -26,28 +26,32 @@ object CardsPrompt {
             "\"required\":[\"language\",\"cards\"]}"
 
     // A card is studied alone, without the note's title or folder: its question names its subject ("What is the
-    // monthly rent of the flat on Calle Sol?", never "What is the rent?") and asks one fact, what is worth knowing
-    // for long, and its answer says only what its line says. The developer's review of 2026-12-02: of forty cards,
-    // twelve asked two things at once and nine were of what nobody studies. A task and a dated row are not named:
-    // they never reach the model ([StudiedText]).
+    // monthly rent of the flat on Calle Sol?", never "What is the rent?") and asks one fact, and its answer says only
+    // what its line says. What is worth a card is the developer's rule of 2026-12-02, the judge's too: knowledge to
+    // use again or a reference that stays; not the notes' own data, stock or a rota that changes, a record of a day,
+    // a trivial remark. A task and a dated row are not named: they never reach the model ([StudiedText]).
     private const val INSTRUCTIONS =
         "You make flashcards to study a note. Each card is studied alone, later, without the note's title or " +
-            "folder. Each line of the note a card can come from has its number before it, in square brackets. " +
-            "First write in \"language\" the language the note is written in. Then make cards for what the note " +
-            "says that is worth remembering for long (a fact, a name, a rule or how something is done, a " +
-            "definition, a figure that stays true), up to $MAX_CARDS, one fact a card: a line with two facts (a " +
-            "date and a place, an amount and its deadline, a start and an end) gets a card for each. Make none " +
-            "for a record of a day gone by (a receipt, a purchase, a shift, a row of a log or of a trip's diary), " +
-            "a figure that changes, an open question or a pointer to another note, how the notes themselves are " +
-            "kept, or what one only looks up (a phone number, one amount of a budget). For each card: write in " +
+            "folder. Each line of the note a card can come from has its number before it, in square brackets, " +
+            "and a table's row has each cell after its column's name. First write in \"language\" the language " +
+            "the note is written in. Then make cards for what the note says that is knowledge to use again or " +
+            "a reference that stays (a definition, a parameter, a rate or a finding; a rule or how something " +
+            "is done; a fixed price, a term of a contract, a legal date or a warranty's end; a dose; who has " +
+            "which role; a lasting fact of a person, a place or a thing), up to $MAX_CARDS, one fact a card: a " +
+            "line with two facts (a date and a place, an amount and its deadline, a start and an end) gets a " +
+            "card for each. Make none for the notes' own data (tags, when a note was made or changed, which " +
+            "note holds what, a passing state such as pending or paid), stock or a rota that changes by the " +
+            "week (what is left, who has a shift), a record of a day gone by (a receipt, a purchase, a sale, a " +
+            "row of a log or of a trip's diary), a trivial preference or a passing remark, an open question, " +
+            "or what one only looks up (a phone number, one amount of a budget). For each card: write in " +
             "\"line\" the number of the line it is from; write in \"subject\" who or what it is about, in a few " +
             "words of the note, from its title or its folders when the line leaves it out, and whose or which it " +
             "is when a name alone would not tell (\"the Norway 2023 trip\", \"Leo, the neighbours' son\"); say " +
             "in \"lasting\" yes when it stays worth knowing, no when it is one of those; then write a question " +
             "that names the subject and asks that one fact (\"What is the monthly rent of the flat on Calle " +
-            "Sol?\", never \"What is the rent?\", never two questions joined by \"and\"), and its short answer, " +
-            "both in that language. The answer takes its words from that line only, with the line's limits " +
-            "(\"up to\", \"each year\")."
+            "Sol?\", never \"What is the rent?\", never two questions joined by \"and\", never one that gives " +
+            "its answer), and its short answer, both in that language. The answer takes its words from that " +
+            "line only, whole when the line gives a list, with the line's limits (\"up to\", \"each year\")."
 
     /**
      * [title] is the note's folders and title ("Trips/Norway 2023/Budget"), which say whose or which it is; [text] is
