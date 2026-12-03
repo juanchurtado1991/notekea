@@ -352,13 +352,15 @@ call that sorts one card is what the cards were missing.
   note counts when the request's own words write a word of its name ("add it to my Lisbon trip note"). The E2B's
   clips 16 → 19 of 27, its web 240 of 400 with the question held once a page is read, the sources by the names the
   model gives them and the accents folded (236 before them).
-- **A private person and the web, not adopted yet** (the branch `tmp/person-eval`, not pushed): the hold of an end
-  that never searched sent the 12B to the web for eight neighbours, clients and students it had rightly said the
-  notes do not hold. One more yes or no of the router, asked of a request that would use the web: whether it is to
-  find out about a private person; a yes leaves the turn to the notes. By the web-need eval (839 requests) the three
-  models take the web from all 20 such requests (19, 18 and 16 had it), and from others they should not: the E2B
-  none, the E4B 4, the 12B 8 ("how much is my sister's permit?", "my cousin wants a ukulele, where do I get it?").
-  A second wording is being measured; it is adopted when at most 3 of the 360 others lose the web.
+- **A private person never gets the web** (`TurnRouter`): the hold of an end that never searched sent the 12B to the
+  web for eight neighbours, clients and students it had rightly said the notes do not hold, and a person's details
+  were refused only when a note is named as they are. One more yes or no of the router, asked of a request that
+  would use the web: whether what it wants to know is about a private person's own life; a yes leaves the turn to
+  the notes. By the web-need eval (839 requests) the three models take the web from all 20 such requests (19, 18
+  and 16 had it). A first wording took it from others too (the E4B 4, the 12B 8: "how much is my sister's
+  permit?", "my cousin wants a ukulele, where do I get it?"); told that a person only named is no reason, the E2B
+  takes it from 3 of the 360 others, the E4B and the 12B from 1 each, and of the chat's pool the E2B sends 68
+  requests to the web where it sent 73. Adopted at 3 or fewer; its part of the web's exams is being measured.
 - **The cards as the developer read them** (2026-12-03, forty a model, reviewed with another assistant's help and
   more lenient than his own reviews): 32, 32 and 35 of 40 for the E2B, the E4B and the 12B, where the judge passes
   23, 28 and 28 of the same cards (it passes 72 % of those he passes and 38 % of those he fails). Three rules of the
