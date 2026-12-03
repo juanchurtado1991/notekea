@@ -14,6 +14,7 @@ import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.lookup.FetchTool
+import app.notekea.chat.domain.tool.lookup.PageFinding
 import app.notekea.chat.domain.tool.lookup.PagePart
 import app.notekea.chat.domain.tool.lookup.ReadTool
 import app.notekea.chat.domain.tool.web.WebSearchTool
@@ -64,7 +65,8 @@ class WebChecksTest {
             fetched += url
             Outcome.Success(value = "HTTP is a client-server protocol.")
         },
-        pagePart = PagePart(llmEngine = engine)
+        pagePart = PagePart(llmEngine = engine),
+        pageFinding = PageFinding(llmEngine = FakeLlmEngine())
     )
 
     private val toolsets = Toolsets(
@@ -333,45 +335,59 @@ class WebChecksTest {
         )
     }
 
+    // The E2B's web exams of 2026-12-02: 28 of its failed tasks read no page, the note or the answer written from the
+    // search's lines. Told to read the page, it wrote again; the loop reads it, before the model's first call.
     @Test
-    fun `an answer that never read the page the request writes has it read first, by the loop`() =
-        runTest {
-            script(
-                first = """{"tool":"answer","text":"HTTP is a protocol."}""",
-                told = "is fetched above",
-                then = """{"tool":"answer","text":"HTTP is a client-server protocol."}"""
-            )
+    fun `the request's page is read by the loop before the model's first call`() = runTest {
+        engine.reply = { messages ->
+            val asked = messages.first().text
 
-            engine.replyAfter(seen = "client-server")
-
-            val steps = run(task = "summarize $PAGE")
-
-            assertEquals(
-                expected = listOf(true, listOf(PAGE)),
-                actual = listOf(steps.last() is AgentStep.Finished, fetched)
-            )
+            when {
+                asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
+                asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"HTTP is a protocol."}"""
+                else -> DONE
+            }
         }
 
-    // The E2B's web exams of 2026-12-02: its notes of research were written from the search's lines, no page read
-    // (28 of its failed tasks). Told to read the page, it wrote again; the loop reads it.
-    @Test
-    fun `a note written with no page read has the first page it may read fetched first, by the loop`() =
-        runTest {
-            script(
-                first = """{"tool":"write_note","title":"HTTP","notes":"","text":"What HTTP is."}""",
-                told = "is fetched above",
-                then = """{"tool":"answer","text":"HTTP is a client-server protocol."}"""
-            )
+        val steps = run(task = "summarize $PAGE")
 
-            engine.replyAfter(seen = "client-server")
-
-            val steps = run(task = "research HTTP and tell me what it is\n\n$PAGE")
-
-            assertEquals(
-                expected = listOf(true, listOf(PAGE)),
-                actual = listOf(steps.last() is AgentStep.Finished, fetched)
-            )
+        val firstCall = engine.generated.first { messages ->
+            messages.first().text.startsWith(prefix = CALLS)
         }
+
+        val isShown = firstCall.any { message ->
+            "client-server" in message.text
+        }
+
+        assertEquals(
+            expected = listOf(true, listOf(PAGE), true),
+            actual = listOf(steps.last() is AgentStep.Finished, fetched, isShown)
+        )
+    }
+
+    // The E2B ended nine web turns with no search at all: what to do first is not the model's to choose.
+    @Test
+    fun `the web's work with no page to read is first offered the search alone`() = runTest {
+        script(
+            first = """{"tool":"web_search","query":"compost at home"}""",
+            told = "Compost at home",
+            then = """{"tool":"answer","text":"Greens and browns."}"""
+        )
+
+        run(task = "look up how to compost at home")
+
+        val first = engine.generated.indexOfFirst { messages ->
+            messages.first().text.startsWith(prefix = CALLS)
+        }
+
+        val offered = engine.options[first].jsonSchema.orEmpty()
+
+        assertEquals(
+            expected = listOf(true, false, listOf("compost at home")),
+            actual = listOf("web_search" in offered, "answer" in offered, searched)
+        )
+    }
 
     @Test
     fun `research ended with no search is held back until the web is searched`() = runTest {

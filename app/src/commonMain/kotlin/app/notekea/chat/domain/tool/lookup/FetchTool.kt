@@ -18,7 +18,8 @@ import app.notekea.core.domain.Outcome
  */
 class FetchTool(
     private val pageReader: PageReader,
-    private val pagePart: PagePart
+    private val pagePart: PagePart,
+    private val pageFinding: PageFinding
 ) : ChatTool {
     override val name = NAME
 
@@ -51,8 +52,12 @@ class FetchTool(
                 context.web.keep(page = ReadPage(address = url, text = page.value))
                 val part = pagePart.of(page = page.value, task = context.task)
 
+                // The turn's next calls read what the page says of the task, not the page; the note it may write
+                // is still written from the page kept whole.
+                val given = pageFinding.of(part = part, task = context.task) ?: part
+
                 ToolResult(
-                    forModel = "fetch \"$url\" ($DATA):\n$part\n$END",
+                    forModel = "fetch \"$url\" ($DATA):\n$given\n$END",
                     origin = ToolOrigin.UNTRUSTED
                 )
             }

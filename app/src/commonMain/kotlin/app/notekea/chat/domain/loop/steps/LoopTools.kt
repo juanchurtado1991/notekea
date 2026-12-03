@@ -17,6 +17,7 @@ import app.notekea.chat.domain.tool.change.MemoryTool
 import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.lookup.FetchTool
 import app.notekea.chat.domain.tool.lookup.FindTool
+import app.notekea.chat.domain.tool.lookup.PageFinding
 import app.notekea.chat.domain.tool.lookup.PagePart
 import app.notekea.chat.domain.tool.lookup.ReadTool
 import app.notekea.chat.domain.tool.lookup.SearchTool
@@ -97,7 +98,11 @@ class LoopTools(
                 WorkKind.APP to looking + shows + listOf(HandTool.help, ask, answer),
                 WorkKind.WEB to listOf(
                     WebSearchTool(provider = webSearch),
-                    FetchTool(pageReader = pageReader, pagePart = PagePart(llmEngine = llmEngine)),
+                    FetchTool(
+                        pageReader = pageReader,
+                        pagePart = PagePart(llmEngine = llmEngine),
+                        pageFinding = PageFinding(llmEngine = llmEngine)
+                    ),
                     search,
                     read,
                     changes.clip,
