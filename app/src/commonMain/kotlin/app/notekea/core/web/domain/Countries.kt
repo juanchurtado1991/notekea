@@ -7,64 +7,77 @@ import app.notekea.core.notes.domain.TextFolder
  * request ("in Mexico", "en Colombia") or the memory ("I live in Bogotá, Colombia") says it, to its ISO code.
  */
 object Countries {
-    /** The ISO code of the first country [text] names, by where it is in the text; null when it names none. */
+    /** The ISO code of the country of the first place [text] names; null when it names none. */
     fun codeIn(text: String): String? {
-        val words = folded(text = text)
+        val words = TextFolder.fold(text = text)
 
-        return NAMES
-            .entries
-            .mapNotNull { (name, code) ->
-                positionOf(name = name, words = words)?.let {
-                    it to code
-                }
+        val places = NAMED
+            .findAll(input = words)
+            .filter { isPlace(named = it, words = words, text = text) }
+            .toList()
+
+        // "Armenia, Quindío, Colombia": a place is written from the small to the large, its parts joined by commas,
+        // so of the names of one place the last is its country.
+        val country = places
+            .zipWithNext()
+            .takeWhile { (place, next) ->
+                val between = words.substring(
+                    startIndex = place.range.last + 1,
+                    endIndex = next.range.first
+                )
+
+                SAME_PLACE.matches(input = between)
             }
-            .minByOrNull { it.first }
+            .lastOrNull()
             ?.second
+
+        val named = country ?: places.firstOrNull() ?: return null
+        return CODES[named.value]
     }
 
-    // Where [name] starts in [words]. A name that is also a common word ("chile relleno", "una cuba de vino") only
-    // counts after a preposition, as a place is said: "en Chile", "in the USA"; not after "de", which
-    // a food takes as much ("salsa de chile").
-    private fun positionOf(name: String, words: String): Int? {
-        val escaped = Regex.escape(literal = name)
-        val before = if (name in AMBIGUOUS) "(?:en|in|desde|from|a|to) (?:the )?" else ""
-        val pattern = "(?<![a-z])$before$escaped(?![a-z])"
-
-        return Regex(pattern = pattern)
-            .find(input = words)
-            ?.let {
-                it.range.last + 1 - name.length
-            }
+    // A name that is also a word or a person's ("chile relleno", "usa la web", "ask Jordan") is a country only where
+    // a place is said: after "in" or "en" ("in the USA", "en Chile"), or as a part of an address, after a comma and
+    // with its capital ("Valparaíso, Chile"). Not after "a" or "to": "a turkey", "write to Jordan".
+    private fun isPlace(named: MatchResult, words: String, text: String): Boolean {
+        if (named.value !in CountryNames.ALSO_WORDS) return true
+        val start = named.range.first
+        val before = words.substring(startIndex = 0, endIndex = start)
+        val isAddressed = before.endsWith(suffix = ", ") && text[start].isUpperCase()
+        return isAddressed || SAID_IN.containsMatchIn(input = before)
     }
 
     /** The name of the country of [code] as a search writes it ("Costa Rica"); null for a code it does not know. */
-    fun nameOf(code: String): String? = NAMES
-        .entries
-        .firstOrNull {
-            it.value == code.uppercase()
-        }
-        ?.key
+    fun nameOf(code: String): String? = CountryNames
+        .BY_CODE[code.uppercase()]
+        ?.first()
         ?.split(" ")
         ?.joinToString(separator = " ") { word ->
             word.replaceFirstChar { it.uppercase() }
         }
 
-    private fun folded(text: String): String = TextFolder.fold(text = text)
+    private val CODES: Map<String, String> = CountryNames
+        .BY_CODE
+        .flatMap { (code, names) ->
+            names.map {
+                it to code
+            }
+        }
+        .toMap()
 
-    // Bare "usa" is the Spanish verb ("usa la web"), "chile" a food, "cuba" a barrel, "el salvador" a title.
-    private val AMBIGUOUS = setOf("usa", "chile", "cuba", "panama", "el salvador")
-
-    private val NAMES = mapOf(
-        "colombia" to "CO", "mexico" to "MX", "argentina" to "AR", "chile" to "CL", "peru" to "PE",
-        "venezuela" to "VE", "ecuador" to "EC", "bolivia" to "BO", "uruguay" to "UY", "paraguay" to "PY",
-        "costa rica" to "CR", "panama" to "PA", "guatemala" to "GT", "honduras" to "HN",
-        "el salvador" to "SV", "nicaragua" to "NI", "cuba" to "CU", "republica dominicana" to "DO",
-        "dominican republic" to "DO",
-        "puerto rico" to "PR", "spain" to "ES", "espana" to "ES", "united states" to "US",
-        "estados unidos" to "US", "ee. uu." to "US", "ee.uu." to "US", "eeuu" to "US",
-        "usa" to "US", "canada" to "CA", "brazil" to "BR", "brasil" to "BR",
-        "united kingdom" to "GB", "reino unido" to "GB", "france" to "FR", "francia" to "FR",
-        "germany" to "DE", "alemania" to "DE",
-        "italy" to "IT", "italia" to "IT", "portugal" to "PT", "japan" to "JP", "japon" to "JP"
+    // Any of the names as a whole word, the longest first: "guinea ecuatorial" is not "guinea".
+    private val NAMED = Regex(
+        pattern = CODES
+            .keys
+            .sortedByDescending { it.length }
+            .joinToString(
+                separator = "|",
+                prefix = "(?<![a-z])(?:",
+                postfix = ")(?![a-z])"
+            ) { Regex.escape(literal = it) }
     )
+
+    private val SAID_IN = Regex(pattern = "(?<![a-z])(?:en|in|desde|from) (?:(?:the|el|la) )?$")
+
+    // What lies between two names of one place: nothing but a comma, or the parts between them ("…, Quindío, …").
+    private val SAME_PLACE = Regex(pattern = "(?:, [^,.;:!?()]{1,30})*, ")
 }
