@@ -316,16 +316,17 @@ call that sorts one card is what the cards were missing.
   the search's five before (12 → 5 of 40): the loop read the first page approved and the turn ended on it. A fetch
   now reads up to three other pages the turn may read into the index, each once, and gives the closest parts of
   every page under the start of the one fetched.
-- **The country nobody had told the table** (`bfa14191`; `Countries`, `CountryNames`): of the forty people of the
-  web's unsealed exams, seventeen lived in a country the table did not have (Australia, India, the UK) or wrote it
-  as an address ends ("Austin, Texas, USA", "Valparaíso, Chile", where a name that is also a word needed "in" before
-  it), so each search for where to buy asked them where they live: six or seven tasks a model of the 400. (The
-  commit's message counts twenty of fifty: the first line of the sealed vaults' memory was read in the count, and
-  nothing else of them; told to the developer.) The table has every
-  country, in English and Spanish; of the names of one place, joined by commas, the last is its country; the
-  memory's "I live in" line comes before a country named in passing; DuckDuckGo's region is its own ("uk-en").
-  Three requests for a relative ("where would my cousin buy one?") passed only because the loop asked where the
-  person lives: with the country known they are answered as in the other vaults, where they fail (ten of 400).
+- **The country nobody had told the table, taken back** (`bfa14191`, reverted by `2237de8c`): of the forty people
+  of the web's unsealed exams, seventeen lived in a country the table did not have (Australia, India, the UK) or
+  wrote it as an address ends ("Austin, Texas, USA", "Valparaíso, Chile"), so each search for where to buy asked
+  them where they live. With every country in the table and the last name of a place taken for its country, the
+  E2B's web measured 232 of 400 against 240 without it, the rest of the code the same: where to buy stayed at 8
+  (three tasks won, and the three requests for a relative that passed by that question lost), and with the region
+  sent the three persons' searches bring other results (facts 39 against 42, research 16 against 20). The change is
+  right for who lives there and costs on this exam: the developer's to decide, with what a turn does when the thing
+  is for a relative (ten tasks of 400 expect a question back) and whether the region goes with every search or only
+  with one for where to buy. (The commit's message counts twenty of fifty persons: the first line of the sealed
+  vaults' memory was read in the count, and nothing else of them; told to the developer.)
 - **A question once a page is read** (`WebChecks.askedOfPages`): asked then, the E4B and the E2B were right 0
   times of 25 ("did you find it?", "which source shall I use?", an age or a weight a note holds), and eight of the
   12B's thirteen failed requests for a private person's details ended so. The person approved the pages and waits
@@ -341,11 +342,35 @@ call that sorts one card is what the cards were missing.
   vault nor an address is the one page read whose address holds it or whose title begins with it.
 - **Accents in a note's name** (`WebChecks.folded`): the note is "Hernan Cabrera", the search wrote "Hernán
   Cabrera", and the person's phone was looked up on the web. The web's checks match names folded, as every reader.
+- **Measured since**: the pages read beside, the E2B 236 of 400 (227 without them: prices 27 → 31, research
+  18 → 21); the 12B with all of the night, 290 of 400 by the grader and 311 with its 21 real shops judged (273 and
+  289 the morning before: facts 44 → 52, a page's orders 7 → 12, clips 20 → 24); the E4B with the page's start, the
+  note read and the next page before an unanswered end, 249 against 257 by the index alone, its clips down from 15
+  to 11 of 27 (the page read ahead was appended to a note; `KeptPage` came after).
+- **A page asked as a note, unless its words name a note** (`fdfd32c7`): in 14 of 27 such requests the E2B's frame
+  picked a note about the page's subject, the loop read it with the page, and the model appended the page to it. A
+  note counts when the request's own words write a word of its name ("add it to my Lisbon trip note"). The E2B's
+  clips 16 → 19 of 27, its web 240 of 400 with the question held once a page is read, the sources by the names the
+  model gives them and the accents folded (236 before them).
+- **A private person and the web, not adopted yet** (the branch `tmp/person-eval`, not pushed): the hold of an end
+  that never searched sent the 12B to the web for eight neighbours, clients and students it had rightly said the
+  notes do not hold. One more yes or no of the router, asked of a request that would use the web: whether it is to
+  find out about a private person; a yes leaves the turn to the notes. By the web-need eval (839 requests) the three
+  models take the web from all 20 such requests (19, 18 and 16 had it), and from others they should not: the E2B
+  none, the E4B 4, the 12B 8 ("how much is my sister's permit?", "my cousin wants a ukulele, where do I get it?").
+  A second wording is being measured; it is adopted when at most 3 of the 360 others lose the web.
+- **The cards as the developer read them** (2026-12-03, forty a model, reviewed with another assistant's help and
+  more lenient than his own reviews): 32, 32 and 35 of 40 for the E2B, the E4B and the 12B, where the judge passes
+  23, 28 and 28 of the same cards (it passes 72 % of those he passes and 38 % of those he fails). Three rules of the
+  code came of it (`bc9b02c5`): an answer of the question's own words is an echo ("What is the renovation budget?",
+  "Renovation budget"), a line of links alone and a line with a template's blank ("[IMPORTE] euros") make no card.
+  Against the 240 cards reviewed they catch ten and none he passes; of the cards each model had kept they take 25
+  of 904, 17 of 875 and 16 of 1,265.
 - Found and left for the developer: the E4B's yes or no on whether what was found answers (`AgentFinalAnswer`,
   16 tokens) came back as a garbled thought marker in 29 failed web tasks, and is then taken as a yes, so the next
-  page is not read; it is the chat's check too. The hold of an end that never searched sent the 12B to the web for
-  eight private persons it had rightly said the notes do not hold. Ten where-to-buy tasks of 400 expect a question
-  back when the thing is for a relative, and none of the three models asks.
+  page is not read; it is the chat's check too. A page of a trusted site that a search brings is read beside the one
+  fetched, and its parts can mislead: asked when GPT-4o was announced, the E2B answered with the date another page
+  of openai.com gives for its retirement.
 - The six "context size exceeded" lines of the E4B's web run were one moment of four long turns filling the shared
   context (four tasks); none since.
 
