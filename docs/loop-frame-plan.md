@@ -257,11 +257,42 @@ which of two notes of Samuel's).
   in between for what is complex. A model's summary of each page, tried first (`PageFinding`), is taken back for
   it: the later calls trusted what a small model had written. Before it: the E4B 269 of 400 (268 with a page's
   part chosen by the code, 263 without), the E2B 224 (221).
-- Not built yet, for the numbers to decide: a request of the notes and the web in two turns, one each, joined at
-  the end (the 12B 33 of 50, the E4B 21, the E2B 15), the tools offered by phase (those that gather, then those
-  that conclude), and a long note written from several pages section by section, each part kept and improved in
-  small calls. For the cards, if the two calls confirm it: each card kept and passed through a call that checks one
-  thing, only those that fail written again.
+- Not built yet, for the numbers to decide: the tools offered by phase (those that gather, then those that
+  conclude), and a long note written from several pages section by section, each part kept and improved in small
+  calls.
+
+### The first numbers of the smaller calls, and what they changed (2026-12-02, night)
+
+Cutting the turn did not raise either number by itself; each loss had a cause in the code, and the model's small
+call that sorts one card is what the cards were missing.
+
+- **Cards in two calls**, by the same judge: the 12B 64 % against 70 % in one call (193 and 212 of 300), the E2B
+  52 % against 55 % (158 and 166). The writing got better (no subject or two answers: 33 against 41 of the 12B's)
+  and the choosing worse (not worth studying: 94 against 61): a list of lines keeps what a yes or no on each card,
+  as the one call asked, had left out (322 of its 1,936), and the two calls kept 1,506 cards where one kept 1,006.
+  The E4B's cards in one call pass 49 % (149; not worth studying 135).
+- **A paragraph cut at its editor's width** (`0a58a608`, `WholeLines`): 196 of the 12B's 1,506 cards came from a
+  piece of a sentence ("Where has her reporting run?", "The Dublin"), as the writer reads one line. A line was cut
+  where the next one's first word would not have fitted in its paragraph's width: in the nine vaults that joins 352
+  line breaks and leaves 49 their writer made.
+- **Each card sorted by its kind** (`fe6ea8d6`, `6e20219b`; `CardKind`, `CardKinds`): a card the code would keep is
+  given to the model alone, which says what kind of thing it asks among the kinds of the developer's rule; the code
+  leaves out the kinds that are not studied (`UNSTUDIED`). Measured in minutes against his 120 reviewed cards
+  (`measure.sh <label> kinds <size>`), where he finds 81 worth studying: the 12B agrees on 101 (keeps 76 of the 81,
+  leaves out 25 of the 39), the E4B on 92 (65 and 27), the E2B on 98 (78 and 20); of what each keeps he finds 84,
+  84 and 80 % worth it, against 67.5 % of all.
+- **The web by the index alone**: the E2B 207 of 400 against 224 before the smaller calls (research 13 → 18, a
+  page's orders 6 → 10; prices 28 → 22, where to buy 12 → 6, notes and the web 15 → 10). Two changes are in that
+  number, the turn's fixed start and the index. Given only the passages closest to the task, a page lost its start:
+  asked the price of a microphone, the model answered with another product's of the same page, and of 117 tasks
+  failed for a text not said, a page read held it in 47. The page's start is given again and the index gives what
+  lies past it in every page read, each part under its page and headings (`79173e18`).
+- **A note and the web** (`e075cd65`, `ReadAhead`, `UnreadMeant`): of the E2B's 50 such requests, 26 read the page
+  and not the note; each of the 32 the 12B got right with a page had read both. When the frame settles the one note
+  meant and the turn has a page to read, the loop reads the note too.
+- Seen and not built: 51 of the E2B's failed web turns ended saying nothing found answers after one page (4 of the
+  12B's), where the person had approved several; the six "context size exceeded" lines of the E4B's web run were
+  one moment of four long turns filling the shared context (four tasks).
 
 ## How it got here, oldest first (2026-11-30 to 2026-12-02)
 
