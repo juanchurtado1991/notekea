@@ -36,13 +36,14 @@ object Countries {
     }
 
     // A name that is also a word or a person's ("chile relleno", "usa la web", "ask Jordan") is a country only where
-    // a place is said: after "in" or "en" ("in the USA", "en Chile"), or as a part of an address, after a comma and
-    // with its capital ("Valparaíso, Chile"). Not after "a" or "to": "a turkey", "write to Jordan".
+    // a place is said: after "in" or "en" ("in the USA", "en Chile"), or as the part of an address said so, after a
+    // comma and with its capital ("in Valparaíso, Chile"). Not after "a" or "to": "a turkey", "write to Jordan"; not
+    // in a list of people (the code review of 2026-12-03: "Thanks, Jordan", "invite Ana, Chad").
     private fun isPlace(named: MatchResult, words: String, text: String): Boolean {
         if (named.value !in CountryNames.ALSO_WORDS) return true
         val start = named.range.first
         val before = words.substring(startIndex = 0, endIndex = start)
-        val isAddressed = before.endsWith(suffix = ", ") && text[start].isUpperCase()
+        val isAddressed = ADDRESSED.containsMatchIn(input = before) && text[start].isUpperCase()
         return isAddressed || SAID_IN.containsMatchIn(input = before)
     }
 
@@ -64,19 +65,25 @@ object Countries {
         }
         .toMap()
 
-    // Any of the names as a whole word, the longest first: "guinea ecuatorial" is not "guinea".
+    // Any of the names as a whole word, the longest first: "guinea ecuatorial" is not "guinea". A new place is
+    // another one: "New Mexico", "Nuevo México" (the code review of 2026-12-03: New Mexico was searched as Mexico).
     private val NAMED = Regex(
         pattern = CODES
             .keys
             .sortedByDescending { it.length }
             .joinToString(
                 separator = "|",
-                prefix = "(?<![a-z])(?:",
+                prefix = "(?<![a-z])(?<!new )(?<!nuevo )(?<!nueva )(?:",
                 postfix = ")(?![a-z])"
             ) { Regex.escape(literal = it) }
     )
 
     private val SAID_IN = Regex(pattern = "(?<![a-z])(?:en|in|desde|from) (?:(?:the|el|la) )?$")
+
+    // An address said where one lives, ended by a comma: "in Amman, ", "near Webster City, Hamilton County, ".
+    private val ADDRESSED = Regex(
+        pattern = "(?<![a-z])(?:en|in|near|cerca de) [^,.;:!?()]{1,40}(?:\\([^)]*\\))?(?:, [^,.;:!?()]{1,30})*, $"
+    )
 
     // What lies between two names of one place: nothing but a comma, or the parts between them ("…, Quindío, …").
     private val SAME_PLACE = Regex(pattern = "(?:, [^,.;:!?()]{1,30})*, ")
