@@ -47,12 +47,12 @@ import app.notekea.resources.appearance_system_accent
 import app.notekea.resources.appearance_system_accent_hint
 import app.notekea.resources.appearance_theme
 import app.notekea.resources.settings_section_appearance
-import app.notekea.resources.theme_desert
+import app.notekea.resources.theme_canvas
 import app.notekea.resources.theme_forest
-import app.notekea.resources.theme_lavender
-import app.notekea.resources.theme_ocean
-import app.notekea.resources.theme_polar
-import app.notekea.resources.theme_storm
+import app.notekea.resources.theme_graphite
+import app.notekea.resources.theme_paper
+import app.notekea.resources.theme_sepia
+import app.notekea.resources.theme_sky
 import app.notekea.resources.theme_workspace_blue
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -206,12 +206,12 @@ private fun ThemeChoice(theme: ColorTheme, onIntent: (AppearanceIntent) -> Unit)
 /** The name a theme is shown with. */
 private fun nameOf(theme: ColorTheme): StringResource = when (theme) {
     ColorTheme.WORKSPACE_BLUE -> Res.string.theme_workspace_blue
-    ColorTheme.POLAR -> Res.string.theme_polar
-    ColorTheme.DESERT -> Res.string.theme_desert
-    ColorTheme.STORM -> Res.string.theme_storm
+    ColorTheme.PAPER -> Res.string.theme_paper
+    ColorTheme.GRAPHITE -> Res.string.theme_graphite
+    ColorTheme.SKY -> Res.string.theme_sky
+    ColorTheme.CANVAS -> Res.string.theme_canvas
+    ColorTheme.SEPIA -> Res.string.theme_sepia
     ColorTheme.FOREST -> Res.string.theme_forest
-    ColorTheme.OCEAN -> Res.string.theme_ocean
-    ColorTheme.LAVENDER -> Res.string.theme_lavender
 }
 
 private val MODES = listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK)
@@ -221,7 +221,7 @@ private val MODES = listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK)
 private fun AppearanceSettingsPreview() {
     NotekeaPreviewThemes {
         AppearanceSettings(
-            state = AppearanceState(appearance = Appearance(theme = ColorTheme.OCEAN)),
+            state = AppearanceState(appearance = Appearance(theme = ColorTheme.PAPER)),
             onIntent = {}
         )
     }

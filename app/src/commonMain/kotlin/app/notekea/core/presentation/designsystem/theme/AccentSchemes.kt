@@ -15,7 +15,7 @@ private const val CONTAINER_DARK = 0.28f
 private const val CONTAINER_LIGHT = 0.14f
 private const val LUMINANCE_OFFSET = 0.05f
 private const val STEP = 0.08f
-private const val STEPS = 12
+private const val STEPS = 24
 private const val WCAG_AA = 4.5f
 
 internal fun ColorScheme.withAccent(accent: Color, darkTheme: Boolean): ColorScheme {

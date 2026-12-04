@@ -91,10 +91,10 @@ class AppearanceViewModelTest : ViewModelTestBase() {
         val shown = viewModel.state.value.appearance
 
         viewModel.onIntent(intent = AppearanceIntent.OnModeChoose(mode = ThemeMode.DARK))
-        viewModel.onIntent(intent = AppearanceIntent.OnThemeChoose(theme = ColorTheme.LAVENDER))
+        viewModel.onIntent(intent = AppearanceIntent.OnThemeChoose(theme = ColorTheme.CANVAS))
         advanceUntilIdle()
 
-        val chosen = Appearance(theme = ColorTheme.LAVENDER, mode = ThemeMode.DARK)
+        val chosen = Appearance(theme = ColorTheme.CANVAS, mode = ThemeMode.DARK)
 
         assertEquals(
             expected = listOf(Appearance(theme = ColorTheme.FOREST), chosen, chosen),
