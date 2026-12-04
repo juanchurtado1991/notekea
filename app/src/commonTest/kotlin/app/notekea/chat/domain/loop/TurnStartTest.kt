@@ -93,9 +93,10 @@ class TurnStartTest {
                 "\"work\"" in schema && "\"web\":{" in schema
             }
 
-            // Seven calls and two more: a request that would use the web is asked whether it is about a person.
+            // Seven calls and three more: a request that would use the web, or of the web's work, is asked whether
+            // it is about a person.
             assertEquals(
-                expected = listOf(listOf(true, true, false, false), false, 9),
+                expected = listOf(listOf(true, true, false, false), false, 10),
                 actual = listOf(routes, isAskedTogether, engine.options.size)
             )
         }

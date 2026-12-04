@@ -22,7 +22,12 @@ class TurnRouter(
         val route = workOf(task = task, skills = skills)
         if (route.kind !in WEB_WORKS) return route
         val isWeb = saysYes(messages = webMessagesOf(task = task), field = WEB)
-        val isPerson = isWeb && saysYes(messages = personMessagesOf(task = task), field = PERSON)
+        // The web's work gets the web's tools whatever the web's question says: it is asked of a person too.
+        val mayLookUp = isWeb || route.kind == WorkKind.WEB
+
+        val isPerson = mayLookUp &&
+            saysYes(messages = personMessagesOf(task = task), field = PERSON)
+
         if (!isPerson) return route.copy(isWeb = isWeb)
         // A private person's life is never looked up on the web: the turn is of the notes, which hold it or do not.
         return route.copy(kind = if (route.kind == WorkKind.WEB) WorkKind.ASK else route.kind)
