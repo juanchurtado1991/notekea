@@ -97,6 +97,7 @@ relevant `SKILL.md`, and the reference files it points to, from disk before the 
 | Gradle, modules, version catalog, packaging, CI | `compose-project/SKILL.md` |
 | Menus, shortcuts and windows on macOS | `macos-design-guidelines/SKILL.md` |
 | Visual design: a theme, a new look, a screen's layout, type and color | `frontend-design/SKILL.md` |
+| Design to code, Material 3 theming and motion, animation, a component library | `compose-expert/SKILL.md` |
 
 When a skill disagrees with the project documents above, **the project documents win** (known differences are in
 `THIRD_PARTY_NOTICES.md`: no navigation library, SQLDelight instead of Room).
