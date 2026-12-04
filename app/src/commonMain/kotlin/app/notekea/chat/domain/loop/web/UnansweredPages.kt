@@ -30,13 +30,22 @@ internal class UnansweredPages(private val turnEnd: TurnEnd) {
         )
     }
 
-    // The fetch of the first page the turn may read and has not.
-    private fun nextOf(state: TurnState): ToolCall? = UnreadPage
-        .pagesOf(state = state)
-        .map { fetchOf(page = it) }
-        .firstOrNull {
-            state.tools.keyOf(it, state.turn) !in state.made
-        }
+    // The fetch of the first page the turn may read and has not fetched: one read beside another already, or one
+    // still in the turn's reads (the code review of 2026-12-03: past the eighth, the model was told of a page read
+    // above that the fetch had refused).
+    private fun nextOf(state: TurnState): ToolCall? {
+        val web = state.turn.web
+
+        return UnreadPage
+            .pagesOf(state = state)
+            .filter { page ->
+                web.hasRead(url = page) || web.canRead
+            }
+            .map { fetchOf(page = it) }
+            .firstOrNull {
+                state.tools.keyOf(it, state.turn) !in state.made
+            }
+    }
 
     private fun fetchOf(page: String): ToolCall = ToolCall(
         name = FetchTool.NAME,
