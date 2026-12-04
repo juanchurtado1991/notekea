@@ -64,6 +64,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Settings → AI model offers Gemma 4 (E2B, E4B and 12B, QAT), the family the chat is tuned and measured on since
+  2026-11-23, in place of Qwen3.5 2B, 4B and 9B; each file is the one measured, pinned and checked by its SHA-256.
+  The large model asks for a GPU of 10 GB (8.6 GB measured under the pool) or 32 GB of memory. A Qwen model
+  downloaded before is no longer offered: the chat asks to choose a model, and only the chat model downloads again.
+
 - A pop-up button's menu (Language, the folders, the date format, the sync interval) opens under the button, which
   stays in sight; it opened over it (the developer's choice between two rendered options, 2026-11-23).
 - The buttons of Clip a web page and of a sync conflict follow the platform, as a confirmation's did: on Windows

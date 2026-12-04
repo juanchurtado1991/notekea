@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 class ModelSetupTest {
     private val medium = ChatModel(
         size = ModelSize.MEDIUM,
-        name = "Qwen3.5 4B",
+        name = "Gemma 4 E4B",
         file = ModelFile(
             fileName = "m.gguf",
             url = "https://example.com/m.gguf",

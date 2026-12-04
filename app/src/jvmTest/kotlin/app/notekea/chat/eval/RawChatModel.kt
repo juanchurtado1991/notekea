@@ -1,5 +1,6 @@
 package app.notekea.chat.eval
 
+import app.notekea.ai.domain.ModelSize
 import app.notekea.core.llm.domain.ChatMessage
 import com.fasterxml.jackson.core.JsonProcessingException
 import com.fasterxml.jackson.databind.JsonNode
@@ -118,7 +119,7 @@ class RawChatModel(
 
         private val FILE = Path
             .of(System.getProperty("notekea.chat.models").orEmpty())
-            .resolve("Qwen3.5-4B-Q4_K_M.gguf")
+            .resolve(EvalModels.FILES.getValue(ModelSize.MEDIUM))
 
         private val TIMES = listOf("/timings/prompt_ms", "/timings/predicted_ms")
         private const val ALL_LAYERS = -1

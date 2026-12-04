@@ -2,12 +2,12 @@
   "models": [
     {
       "size": "small",
-      "name": "Qwen3.5 2B",
+      "name": "Gemma 4 E2B",
       "file": {
-        "fileName": "Qwen3.5-2B-Q4_K_M.gguf",
-        "url": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/Qwen3.5-2B-Q4_K_M.gguf",
-        "sizeBytes": 1280835840,
-        "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"
+        "fileName": "gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf",
+        "url": "https://huggingface.co/unsloth/gemma-4-E2B-it-qat-GGUF/resolve/66a399f68ddd113b06dff02fca9523e55465d11d/gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf",
+        "sizeBytes": 2620370976,
+        "sha256": "e531007218dfab990486a5de7676a6932d6ea8dea233d1f698d7c21cf8a16889"
       },
       "minimumMemoryGb": 8,
       "minimumMemoryWithGpuGb": 8,
@@ -15,12 +15,12 @@
     },
     {
       "size": "medium",
-      "name": "Qwen3.5 4B",
+      "name": "Gemma 4 E4B",
       "file": {
-        "fileName": "Qwen3.5-4B-Q4_K_M.gguf",
-        "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf",
-        "sizeBytes": 2740937888,
-        "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+        "fileName": "gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf",
+        "url": "https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF/resolve/8c5a9e4fd5482e2be20fe0bf013b4c262a8f4265/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf",
+        "sizeBytes": 4215695776,
+        "sha256": "df0fd4ee07072c607c29a0a1cb4f98918426cca12f45a2776bdd6ee6d09a4de3"
       },
       "minimumMemoryGb": 16,
       "minimumMemoryWithGpuGb": 8,
@@ -28,16 +28,16 @@
     },
     {
       "size": "large",
-      "name": "Qwen3.5 9B",
+      "name": "Gemma 4 12B",
       "file": {
-        "fileName": "Qwen3.5-9B-Q4_K_M.gguf",
-        "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
-        "sizeBytes": 5680522464,
-        "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+        "fileName": "gemma-4-12B-it-qat-UD-Q4_K_XL.gguf",
+        "url": "https://huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF/resolve/980b060c40a8539ac159e0501a3e0f66a6365af3/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf",
+        "sizeBytes": 6716356800,
+        "sha256": "90fd44e29e0d7cffeb0fd00dc73cfdab9ed0b0e95306ecf7821ea634c940c370"
       },
       "minimumMemoryGb": 32,
       "minimumMemoryWithGpuGb": 16,
-      "minimumVideoMemoryGb": 8
+      "minimumVideoMemoryGb": 10
     }
   ],
   "reranker": {

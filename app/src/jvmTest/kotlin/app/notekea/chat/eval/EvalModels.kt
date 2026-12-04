@@ -11,8 +11,8 @@ object EvalModels {
     const val RERANKER_FILE = "bge-reranker-v2-m3-Q4_K_M.gguf"
 
     val FILES = mapOf(
-        ModelSize.SMALL to "Qwen3.5-2B-Q4_K_M.gguf",
-        ModelSize.MEDIUM to "Qwen3.5-4B-Q4_K_M.gguf",
-        ModelSize.LARGE to "Qwen3.5-9B-Q4_K_M.gguf"
+        ModelSize.SMALL to "gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf",
+        ModelSize.MEDIUM to "gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf",
+        ModelSize.LARGE to "gemma-4-12B-it-qat-UD-Q4_K_XL.gguf"
     )
 }

@@ -33,8 +33,8 @@ class ChatMemoryChatModelTest {
 
     private val setup = ModelSetup(
         size = ModelSize.SMALL,
-        modelPath = folder.resolve("Qwen3.5-2B-Q4_K_M.gguf").toString(),
-        rerankerPath = folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
+        modelPath = folder.resolve(EvalModels.FILES.getValue(ModelSize.SMALL)).toString(),
+        rerankerPath = folder.resolve(EvalModels.RERANKER_FILE).toString(),
         slots = 1,
         contextTokens = ModelSetup.CONTEXT_TOKENS,
         onGpu = false
