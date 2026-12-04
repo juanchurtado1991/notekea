@@ -145,4 +145,37 @@ class SearchEveryNoteTest {
             }
         )
     }
+
+    // The code review of 2026-12-03: "notes" without its "es" is "not", and every note that wrote "not" was named.
+    @Test
+    fun `a plural is its singular the notes write, and the other way to cut it is no word of it`() =
+        runTest {
+            store.texts[days[0]] = "Meeting notes for the launch."
+            store.texts[days[1]] = "Do not forget the meeting note."
+            store.texts[days[2]] = "It was not a meeting."
+            store.texts[days[3]] = "Dos reuniones y una reunion."
+
+            val said = listOf("meeting notes", "reuniones").map { query ->
+                search.run(
+                    call = ToolCall(
+                        name = SearchTool.NAME,
+                        arguments = mapOf(SearchTool.QUERY to query)
+                    ),
+                    context = ToolContext(
+                        vaultPath = VAULT,
+                        notes = days.map { entry(path = it.value) },
+                        task = "which notes are about meetings?",
+                        openNote = null
+                    )
+                ).forModel
+            }
+
+            assertEquals(
+                expected = listOf(true, true),
+                actual = listOf(
+                    "(2): Journal/2026-10-20, Journal/2026-10-21" in said[0],
+                    "(1): Journal/2026-10-23" in said[1]
+                )
+            )
+        }
 }
