@@ -136,6 +136,26 @@ class OtherTargetsTest {
         )
     }
 
+    // The 12B's blind pool, seed 10, 2026-12-04: "cancela la entrega del 28" changed the 28th of November, though the
+    // model had marked no entry of the request, that line among them, and the 28th of October was read too.
+    @Test
+    fun `a change to a line the model does not mark as the request's is held, and the person is asked`() =
+        runTest {
+            store.texts[plants] = WATERING
+
+            val marks = listOf("""{"E1":"no","E2":"yes"}""", """{"E1":"no","E2":"no"}""")
+
+            val asked = marks.map {
+                script(change = COMPLETE, marks = it)
+                endOf() is AgentStep.Asked
+            }
+
+            assertEquals(
+                expected = listOf(true, true),
+                actual = asked
+            )
+        }
+
     @Test
     fun `a change to a note is held when another shares its name and the request could be about both`() =
         runTest {
