@@ -61,7 +61,7 @@ class AppearanceSettingsScreenTest {
                 scene.clickText(text = "Forest") { clock.settle(scene = scene) }
                 kept += store.kept
 
-                focusCard(scene = scene, name = "Desert")
+                focusCard(scene = scene, name = "Paper")
 
                 scene.sendKeyEvent(
                     event = KeyEvent(key = Key.Enter, type = KeyEventType.KeyDown)
@@ -81,8 +81,8 @@ class AppearanceSettingsScreenTest {
         assertEquals(
             expected = listOf(
                 Appearance(theme = ColorTheme.FOREST),
-                Appearance(theme = ColorTheme.DESERT),
-                Appearance(theme = ColorTheme.DESERT, mode = ThemeMode.DARK)
+                Appearance(theme = ColorTheme.PAPER),
+                Appearance(theme = ColorTheme.PAPER, mode = ThemeMode.DARK)
             ),
             actual = kept
         )
