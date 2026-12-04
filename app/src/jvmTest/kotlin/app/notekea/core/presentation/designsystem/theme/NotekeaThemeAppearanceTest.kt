@@ -22,8 +22,8 @@ class NotekeaThemeAppearanceTest {
     fun `the theme draws the chosen color theme in the chosen mode, or the system's under System`() {
         val cases = listOf(
             Appearance(theme = ColorTheme.FOREST, mode = ThemeMode.DARK) to false,
-            Appearance(theme = ColorTheme.STORM, mode = ThemeMode.LIGHT) to true,
-            Appearance(theme = ColorTheme.OCEAN, mode = ThemeMode.SYSTEM) to true,
+            Appearance(theme = ColorTheme.GRAPHITE, mode = ThemeMode.LIGHT) to true,
+            Appearance(theme = ColorTheme.SEPIA, mode = ThemeMode.SYSTEM) to true,
             Appearance() to false
         )
 
@@ -34,8 +34,8 @@ class NotekeaThemeAppearanceTest {
         assertEquals(
             expected = listOf(
                 ColorThemeSchemes.of(theme = ColorTheme.FOREST, darkTheme = true),
-                ColorThemeSchemes.of(theme = ColorTheme.STORM, darkTheme = false),
-                ColorThemeSchemes.of(theme = ColorTheme.OCEAN, darkTheme = true),
+                ColorThemeSchemes.of(theme = ColorTheme.GRAPHITE, darkTheme = false),
+                ColorThemeSchemes.of(theme = ColorTheme.SEPIA, darkTheme = true),
                 WorkspaceBlueSchemes.light
             ),
             actual = drawn

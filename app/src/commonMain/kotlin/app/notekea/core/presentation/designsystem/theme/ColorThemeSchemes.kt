@@ -64,7 +64,7 @@ object ColorThemeSchemes {
             primary = lead,
             onPrimary = onLead,
             primaryContainer = selection,
-            onPrimaryContainer = ink,
+            onPrimaryContainer = onSelection,
             secondary = lead,
             onSecondary = onLead,
             secondaryContainer = raised,
@@ -76,7 +76,7 @@ object ColorThemeSchemes {
             surfaceContainerHighest = raised,
             scrim = Color.Black,
             tertiary = accent,
-            onTertiary = WorkspaceBluePalette.OnColorDark,
+            onTertiary = onLead,
             background = page,
             onBackground = ink,
             surface = surface,
@@ -86,7 +86,7 @@ object ColorThemeSchemes {
             surfaceVariant = raised,
             onSurfaceVariant = muted,
             outline = outline,
-            outlineVariant = raised,
+            outlineVariant = divider,
             error = error,
             onError = onError
         )

@@ -3,9 +3,8 @@ package app.notekea.core.presentation.designsystem.theme.palette
 import androidx.compose.ui.graphics.Color
 
 /**
- * One mode of a theme, from its 60/30/10 palette: the first color makes the [page] and the [surface] of the content,
- * the second the [sidebar], the [chrome] (the row of tabs), the [raised] parts and the [selection], and the third the
- * [lead] color of what can be clicked and the [accent] of tags.
+ * One mode of a theme, in the roles Workspace Blue fills: [page] is behind the note, [surface] the note itself,
+ * [chrome] the row of tabs, [divider] the light outline between parts; [accent] (tags) takes the text [onLead].
  */
 internal data class ThemeColors(
     val page: Color,
@@ -18,6 +17,8 @@ internal data class ThemeColors(
     val lead: Color,
     val onLead: Color,
     val selection: Color,
+    val onSelection: Color,
     val outline: Color,
+    val divider: Color,
     val accent: Color
 )

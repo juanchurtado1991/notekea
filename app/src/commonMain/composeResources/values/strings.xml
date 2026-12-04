@@ -395,12 +395,12 @@
     <string name="template_picker_no_match_title">No templates match</string>
     <string name="template_picker_placeholder">Find a template to insert</string>
     <string name="theme_workspace_blue">Workspace Blue</string>
-    <string name="theme_polar">Polar</string>
-    <string name="theme_desert">Desert</string>
-    <string name="theme_storm">Storm</string>
+    <string name="theme_paper">Paper</string>
+    <string name="theme_graphite">Graphite</string>
+    <string name="theme_sky">Sky</string>
+    <string name="theme_canvas">Canvas</string>
+    <string name="theme_sepia">Sepia</string>
     <string name="theme_forest">Forest</string>
-    <string name="theme_ocean">Ocean</string>
-    <string name="theme_lavender">Lavender</string>
     <string name="tree_bookmark_add">Bookmark</string>
     <string name="tree_bookmark_missing_remove">Remove: it is no longer in the vault</string>
     <string name="tree_bookmark_remove">Remove bookmark</string>

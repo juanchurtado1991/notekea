@@ -66,24 +66,17 @@ class SettingsAppearanceStoreTest {
     }
 
     @Test
-    fun `whoever kept a theme that is gone gets the closest one`() = runTest(
+    fun `whoever kept a theme that is gone gets Workspace Blue`() = runTest(
         context = testDispatcher
     ) {
-        settings.putString(key = "app.theme", value = "lagoon")
+        val kept = GONE_THEMES.map {
+            settings.putString(key = "app.theme", value = it)
+            store().observe().first().theme
+        }
 
         assertEquals(
-            expected = ColorTheme.OCEAN,
-            actual = store().observe().first().theme
-        )
-    }
-
-    @Test
-    fun `whoever kept the first palette gets the default`() = runTest(context = testDispatcher) {
-        settings.putString(key = "app.theme", value = "default")
-
-        assertEquals(
-            expected = ColorTheme.WORKSPACE_BLUE,
-            actual = store().observe().first().theme
+            expected = List(size = kept.size) { ColorTheme.WORKSPACE_BLUE },
+            actual = kept
         )
     }
 
@@ -103,12 +96,12 @@ class SettingsAppearanceStoreTest {
 
         advanceUntilIdle()
 
-        store.save(appearance = Appearance(theme = ColorTheme.DESERT))
+        store.save(appearance = Appearance(theme = ColorTheme.PAPER))
         advanceUntilIdle()
         following.join()
 
         assertEquals(
-            expected = listOf(Appearance(), Appearance(theme = ColorTheme.DESERT)),
+            expected = listOf(Appearance(), Appearance(theme = ColorTheme.PAPER)),
             actual = seen
         )
     }
@@ -129,14 +122,14 @@ class SettingsAppearanceStoreTest {
 
         elsewhere.runHeld()
 
-        launch { store.save(appearance = Appearance(theme = ColorTheme.DESERT)) }
+        launch { store.save(appearance = Appearance(theme = ColorTheme.PAPER)) }
 
         advanceUntilIdle()
         elsewhere.runHeld()
         advanceUntilIdle()
 
         assertEquals(
-            expected = listOf(ColorTheme.DESERT, ColorTheme.DESERT),
+            expected = listOf(ColorTheme.PAPER, ColorTheme.PAPER),
             actual = listOf(store, store()).map { it.observe().first().theme }
         )
     }
@@ -160,11 +153,16 @@ class SettingsAppearanceStoreTest {
     ) {
         settings.putString(key = "app.theme", value = "a_later_theme")
 
-        settings.putString(key = "app.theme_mode", value = "sepia")
+        settings.putString(key = "app.theme_mode", value = "dusk")
 
         assertEquals(
             expected = Appearance(),
             actual = store().observe().first()
         )
+    }
+
+    private companion object {
+        val GONE_THEMES =
+            listOf("polar", "desert", "storm", "ocean", "lavender", "lagoon", "default")
     }
 }

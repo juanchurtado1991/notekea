@@ -11,7 +11,7 @@ For where the work stands now, read the handoff.
 - **M2 — Indexing, links and related notes:** ✅ 13 of 13 items. 2.12 Color themes is done (#107), 2.1 Markdown
   chunking (#108), 2.2 Embedding engine (#109), 2.3 Hybrid index (#110), 2.4 Related notes panel (#111) and **2.5
   Backlinks** (#112) are done; Workspace Blue is the default theme (#113). `notes` was split into features (#118), and
-  **2.6 Hybrid search** (#120), the eight hand-tuned themes (#123) and **2.7 Graph view** (#122) are done. **2.10
+  **2.6 Hybrid search** (#120), the eight hand-tuned themes (#123, the six beside Workspace Blue replaced by PR E's on 2026-12-04) and **2.7 Graph view** (#122) are done. **2.10
   Vault queries** (#124) are done. **2.11 Vault tasks** (#125, a grouped list, as Reminders) is done; on
   branch `feature/tasks-view-cards` (from `feature/one-editing-mode`, to open as its own pull request after that
   one) its groups are cards, the design the developer chose on 2026-11-10 (`TaskCards.kt`: each piece of a card is
