@@ -21,8 +21,12 @@ internal object RequestCover {
             if (note == target) entry.shown else "${note.bare()}: ${entry.shown}"
     }
 
-    /** What [task] could be about: the [entries], and whether they cover more of it than the line chosen. */
+    /**
+     * What [task] could be about: the [entries], and whether they cover more of it than the line [chosen], the one
+     * the change is made to.
+     */
     data class Cover(
+        val chosen: Written,
         val entries: List<Written>,
         val isBetter: Boolean
     )
@@ -70,6 +74,7 @@ internal object RequestCover {
         // Others cover more than the line chosen: they are what the request is about, and the line is not.
         if (best > cover) {
             return Cover(
+                chosen = chosen,
                 entries = covers
                     .filterValues { it == best }
                     .keys
@@ -95,6 +100,7 @@ internal object RequestCover {
         )
 
         return Cover(
+            chosen = chosen,
             entries = beside + others,
             isBetter = false
         )
