@@ -52,17 +52,52 @@ internal class OtherTargets(
 
         notes.forEach { state.labels[it.path] = FrameCandidates.optionOf(candidate = it) }
 
-        val options = notes
-            .map { FrameCandidates.optionOf(candidate = it) }
-            .ifEmpty { entriesOf(target, frame, state, alike) }
+        val options = notes.map { FrameCandidates.optionOf(candidate = it) }
 
-        if (options.size < 2) return null
+        val look = when {
+            notes.isNotEmpty() -> Look.of(options = options)
+            else -> entriesOf(target, frame, state, alike)
+        }
 
+        return when (look) {
+            is Look.Settled -> null
+            is Look.Open -> openOf(options = look.options, state = state)
+            is Look.Unnamed -> unnamedOf(line = look.line, state = state)
+        }
+    }
+
+    /**
+     * What the last look found: the change [Settled] on the one thing the request names, [Open] between several, or
+     * made to a line the request does not name ([Unnamed]), with nothing else it could be about.
+     */
+    private sealed interface Look {
+        data object Settled : Look
+
+        class Open(val options: List<String>) : Look
+
+        class Unnamed(val line: String) : Look
+
+        companion object {
+            fun of(options: List<String>): Look = when {
+                options.size < 2 -> Settled
+                else -> Open(options = options)
+            }
+        }
+    }
+
+    private fun openOf(options: List<String>, state: TurnState): String {
         state.told += OPEN
         state.told += UnsettledEnd.MUST_ASK
 
         return "(Not proposed: the request could be about any of ${options.size}, and does not say which: " +
             "${options.joinToString(separator = "; ")}. Ask the person with ask_user, these as the options.)"
+    }
+
+    private fun unnamedOf(line: String, state: TurnState): String {
+        state.told += OPEN
+
+        return "(Not proposed: \"$line\" is not what the request names. Ask the person which one they mean " +
+            "with ask_user.)"
     }
 
     // Whether [task] writes the whole name of [target], two words or more, as no other of [alike] has them all: "my
@@ -155,14 +190,15 @@ internal class OtherTargets(
     }
 
     // The entries the request could be about, marked by the model: those of the changed line's section, or, when
-    // something is added to the note, those that write the request's words for its thing.
+    // something is added to the note, those that write the request's words for its thing. A changed line goes on
+    // only when it is the one marked: the model marking none of them, or another, says the request does not name it.
     // [alike] is null when the task names the target whole: then only its own text is looked in.
     private suspend fun entriesOf(
         target: RelativePath,
         frame: TaskFrame,
         state: TurnState,
         alike: List<NoteEntry>?
-    ): List<String> {
+    ): Look {
         val changes = state.turn.work.changes
 
         val paths = listOf(target) + alike.orEmpty().map { it.file.path }
@@ -198,20 +234,30 @@ internal class OtherTargets(
 
         val isShort = entries.size <= MOST_SHOWN
 
-        if (entries.size < 2) return emptyList()
+        if (entries.size < 2) return Look.Settled
 
         // Several cover more of the request than the line chosen: it is not the one, and which is, the person says.
         val isAnother = isShort && cover?.isBetter == true
-        if (isAnother) return entries
+        if (isAnother) return Look.Open(options = entries)
 
         val note = FrameCandidates.Candidate(path = target, gist = "", entries = entries)
 
-        val marked = asking.markedEntriesOf(state.task, note, state.memory).orEmpty()
+        val marked = asking.markedEntriesOf(state.task, note, state.memory) ?: return Look.Settled
 
-        if (marked.size < 2) return emptyList()
+        val chosen = cover?.chosen?.optionFor(target = target)
 
-        // Two marked say it is open; the one meant may be one not marked: a short list goes whole.
-        return if (isShort) entries else marked
+        return when {
+            // Two marked say it is open; the one meant may be one not marked: a short list goes whole.
+            marked.size >= 2 -> Look.Open(options = if (isShort) entries else marked)
+
+            chosen == null || chosen in marked -> Look.Settled
+
+            isShort -> Look.Open(options = entries)
+
+            marked.isEmpty() -> Look.Unnamed(line = chosen)
+
+            else -> Look.Open(options = marked + chosen)
+        }
     }
 
     // The note changed, those the turn read and those the frame was shown: where the thing meant may be written.
