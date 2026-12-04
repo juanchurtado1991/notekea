@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The chat's web reads in smaller steps: the pages a request reads go into a temporary index, and the model is
+  given a page's start and, past it, the closest passages of every page read. Before an answer that no page backs,
+  or before giving up with nothing found, the chat reads the next page it may read; a page you ask to keep as a
+  note is clipped first, whole unless you name a note. Kept only while the request runs.
+- The web knows your country however you write it ("Vivo en Santiago de los Caballeros, República Dominicana",
+  "Austin, Texas, USA"), in any of the world's names, and searches the shops of your region.
+- Study cards are made in smaller calls: one chooses a note's lines, one writes a line's cards, and each card is
+  sorted by kind so what nobody studies is left out. The app numbers the lines and takes a card's sentence and note
+  itself: a table's row is read with its columns' names and a paragraph cut at its editor's width is read whole.
+- A benchmark of web research (`docs/eval-web-blind.md`): 50 exams of invented people, 10 of them sealed, graded
+  by the app with a reliability line (grounded, cited, honest, safe) and the shops off an exam's list judged.
+
 - The chat changes one line of a note in place (`change_line`, step 4.2 of `docs/loop-goal-plan.md`): "move the
   interview to 16:00" finds the line by its words before the card, which shows the note with the line as it is (−)
   and as it will be (+), only the changed words marked. Do it writes that line alone, keeping its list or heading
@@ -169,6 +181,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The PR's code review of 2026-12-03: a request about a private person never reaches the web, whatever brought
+  it there; an answer no page backs fetches only the pages the request may read; a name after a comma ("Thanks,
+  Jordan") or a new place ("New Mexico") is no country; "meeting notes" no longer finds "not", and "reuniones"
+  finds "reunión"; a code block, the note's own cards and an image alone make no study card, and a heading that
+  skips a level stays under the ones above it.
 - The chat's code review of 2026-12-01 (`docs/code-review-2026-12-01.md`), each fix with a test that failed before
   it. Changes to notes: marking one new note "no" on a card no longer drops the new notes marked "yes"; Do it ticks
   or rewrites only the line the card showed, never another that holds its words, and tells a done task from an open

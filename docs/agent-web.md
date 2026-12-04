@@ -126,7 +126,13 @@ Half of this is in the app already, and is extended, not duplicated:
     is that page, with the text `fetch` read, and the note cites it as a Markdown link (`[address](address)`), as it
     cites a note with `[[…]]`; any other source is a note of the vault. An address the turn did not read is refused,
     and the model is told to fetch it first: nothing is written from an address alone. A clip only proposes a note,
-    so it is no source. The rule lives where the sources are resolved (`VaultNames`).
+    so it is no source. The rule lives where the sources are resolved (`VaultNames`). A page may also be named by
+    its title, a part of its address or its result's heading.
+- **Pages read, in smaller pieces (2026-12-03):** the pages a turn reads go into a temporary index, kept only
+  while the request runs. A fetch gives the page's start and, past it, the index's closest passages of every page
+  the turn may read. The loop reads a page itself before a conclusion that no page backs, and the next page it may
+  read before a turn ends with nothing found; never a page past the turn's reads. A page the request asks to keep
+  as a note is clipped first, whole unless the request names a note. Measured in `docs/loop-frame-plan.md`.
 
 ## Privacy (`GUIDELINES.md` §13)
 
