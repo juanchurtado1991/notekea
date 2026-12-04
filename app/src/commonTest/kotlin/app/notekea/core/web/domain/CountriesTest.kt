@@ -75,6 +75,23 @@ class CountriesTest {
         )
     }
 
+    // The code review of 2026-12-03: a person's name after a comma was an address's country, and a state of the
+    // United States named after a country was that country.
+    @Test
+    fun `a name after a comma is a country only in an address said as such, and a new place is not the old one`() {
+        assertEquals(
+            expected = listOf(null, null, "GE", null, null, "US"),
+            actual = listOf(
+                "Thanks, Jordan, for the list",
+                "invite Ana, Chad and Georgia to the dinner",
+                "I live in Tbilisi, Georgia",
+                "I live in Albuquerque, New Mexico",
+                "Vivo en Santa Fe, Nuevo México",
+                "I live in Santa Fe, New Mexico, USA"
+            ).map { Countries.codeIn(text = it) }
+        )
+    }
+
     @Test
     fun `a longer name is not read as the shorter one inside it`() {
         assertEquals(
