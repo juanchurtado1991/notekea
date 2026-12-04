@@ -193,7 +193,7 @@ class LlamaLlmEngineChatModelTest {
 
     private companion object {
         const val MODELS_PROPERTY = "notekea.chat.models"
-        const val SMALL_FILE = "Qwen3.5-2B-Q4_K_M.gguf"
+        val SMALL_FILE = EvalModels.FILES.getValue(ModelSize.SMALL)
         const val WAIT_MILLIS = 120_000L
         const val QUESTION = "¿Cuánta agua lleva la masa de las arepas? Responde en una frase."
         const val RECIPE =

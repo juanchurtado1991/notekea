@@ -29,9 +29,9 @@ private fun SuiteBuilder.recommendedSize() {
         expectText(text = "Recommended")
         expectText(text = "Other sizes")
         click(text = "Other sizes")
-        expectText(text = "Small · Qwen3.5 2B")
-        expectText(text = "Medium · Qwen3.5 4B")
-        expectText(text = "Large · Qwen3.5 9B")
+        expectText(text = "Small · Gemma 4 E2B")
+        expectText(text = "Medium · Gemma 4 E4B")
+        expectText(text = "Large · Gemma 4 12B")
     }
 }
 

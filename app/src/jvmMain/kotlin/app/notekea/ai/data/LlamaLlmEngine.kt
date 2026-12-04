@@ -380,7 +380,7 @@ class LlamaLlmEngine(
             .cpuOnlyUnless(isOnGpu = setup.onGpu)
             .setLogVerbosity(ERRORS_ONLY)
 
-        /** Qwen3.5 thinks before it answers unless told not to: the answers here need no thinking (3.0). */
+        /** The chat model can think before it answers, unless told not to: the answers here need no thinking (3.0). */
         private fun parametersOf(
             messages: List<ChatMessage>,
             options: GenerationOptions
