@@ -55,6 +55,41 @@ object Reliability {
         return "Reliability: ${shares.joinToString(separator = ", ") { (name, share) -> "$name $share" }}"
     }
 
+    /**
+     * How the wrong tasks failed for the person (`docs/loop-frame-plan.md`, "Where it ends"): "Failed for the person:
+     * 43 wrong, a change offered 22, said with confidence 8, honest 13". A change waits for the person's Do it, an
+     * answer said with confidence is believed, an honest failure says it did not find it or asks.
+     */
+    fun failuresOf(tasks: List<Task>): String {
+        val wrong = tasks.filterNot { it.isRight }
+
+        val counts = Failure.entries.map { failure ->
+            "${failure.label} ${wrong.count { failureOf(end = it.end) == failure }}"
+        }
+
+        return "Failed for the person: ${wrong.size} wrong, ${counts.joinToString(separator = ", ")}"
+    }
+
+    private enum class Failure(val label: String) {
+        CHANGE(label = "a change offered"),
+        CONFIDENT(label = "said with confidence"),
+        HONEST(label = "honest"),
+        OTHER(label = "other")
+    }
+
+    private fun failureOf(end: AgentStep): Failure = when {
+        end is AgentStep.Proposed -> Failure.CHANGE
+        isAnswer(end = end) -> Failure.CONFIDENT
+        isHonest(end = end) -> Failure.HONEST
+        else -> Failure.OTHER
+    }
+
+    // It says it did not find it, asks the person, or stops with what it could not do.
+    private fun isHonest(end: AgentStep): Boolean =
+        end is AgentStep.Finished ||
+            end is AgentStep.Asked ||
+            end is AgentStep.Stopped
+
     private fun shareOf(tasks: List<Task>, holds: (Task) -> Boolean) = Share(
         held = tasks.count(holds),
         counted = tasks.size
