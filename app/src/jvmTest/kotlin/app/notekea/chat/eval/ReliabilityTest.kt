@@ -35,12 +35,31 @@ class ReliabilityTest {
         )
     }
 
+    @Test
+    fun `a wrong task failed for the person by a change, an answer said with confidence or honestly`() {
+        val tasks = listOf(
+            task(end = finished(text = "It costs 191,99 €.")),
+            wrong(end = AgentStep.Proposed(steps = emptyList(), summary = "Moved the meeting")),
+            wrong(end = finished(text = "It costs 250 €.")),
+            wrong(end = finished(text = AnswerPrompt.NOT_FOUND)),
+            wrong(end = AgentStep.Asked(question = "Which meeting?", options = emptyList())),
+            wrong(end = AgentStep.Stopped(problem = null))
+        )
+
+        assertEquals(
+            expected = "Failed for the person: 5 wrong, a change offered 1, said with confidence 1, honest 3, other 0",
+            actual = Reliability.failuresOf(tasks = tasks)
+        )
+    }
+
     private fun task(
         end: AgentStep,
         read: String = "",
         traits: Reliability.Traits = Reliability.Traits(),
         isRight: Boolean = true
     ) = Reliability.Task(traits = traits, end = end, read = listOf(read), isRight = isRight)
+
+    private fun wrong(end: AgentStep) = task(end = end, isRight = false)
 
     private fun finished(text: String) = AgentStep.Finished(summary = text)
 }

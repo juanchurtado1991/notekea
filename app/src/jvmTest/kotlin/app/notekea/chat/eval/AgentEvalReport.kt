@@ -59,8 +59,8 @@ internal class AgentEvalReport(
     }
 
     // What the model read for each task: every prompt it was given, the excerpts and pages among them.
-    private fun reliabilityOf(results: List<AgentResult>): String = Reliability.lineOf(
-        tasks = results.map { result ->
+    private fun reliabilityOf(results: List<AgentResult>): String {
+        val tasks = results.map { result ->
             Reliability.Task(
                 traits = result.case.traits,
                 end = result.steps.last(),
@@ -68,7 +68,9 @@ internal class AgentEvalReport(
                 isRight = result.problem == null
             )
         }
-    )
+
+        return "${Reliability.lineOf(tasks = tasks)}\n\n${Reliability.failuresOf(tasks = tasks)}"
+    }
 
     private fun shown(step: AgentStep): String = when (step) {
         is AgentStep.Moving -> "${step.move} ${step.target}"
