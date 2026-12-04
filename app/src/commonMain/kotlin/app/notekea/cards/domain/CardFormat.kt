@@ -111,6 +111,11 @@ object CardFormat {
                 newValue = "-"
             ) + SOURCE_CLOSE
 
+    /** Whether [line] is a card's or its schedule's, as [cardsOf] reads a note. */
+    fun isCardLine(
+        line: String
+    ): Boolean = SEPARATOR in line || SCHEDULE.matches(input = line.trim())
+
     /** Whether [text] is long enough to be a card's sentence, told from another when looked for in its note. */
     fun isSentence(text: String): Boolean = plain(text = text).length >= MIN_SENTENCE
 
