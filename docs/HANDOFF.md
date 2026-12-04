@@ -3,8 +3,16 @@
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
 
-Last updated: 2026-11-29 (**the blind pool reached every target** on PR #146: E2B 66.97 %, E4B 82.92 %, 12B 90.66 %
-of 439 tasks, seed 10, commit `df91a9e7`; what changed and what was tried is `docs/gemma-plan.md`, section 9; the
+Last updated: 2026-12-04 (**the loop's refactor, the web's benchmark and the study cards in smaller calls, one PR on
+`refactor/loop-frame`**, closed by the developer's decision with what is measured; at its last commit the sealed chat
+is E2B 62.39 %, E4B 78.90 %, 12B 86.24 % (a little above 2026-11-29), the sealed web 64.75 %, 69.25 %, 75.25 %, the
+cards by the strict judge 63 %, 76 %, 77 %; the targets are 65, 80 and 90 %; **the next PRs no longer chase those
+targets**: by the developer's decision the first brings harmful and confidently wrong answers near zero, keeps the
+targets as a floor on the blind pool, and cushions failures in the app; then come the study cards by folder with a
+card on the editor's toolbar, and suggestions and tips (`docs/suggestions.md`), split in four PRs, and a fifth of
+premium color themes in place of all but the default: `docs/loop-frame-plan.md`, "Where it ends"); before that
+2026-11-29 (**the blind pool reached every target** on PR #146: E2B 66.97 %, E4B 82.92 %, 12B 90.66 % of 439 tasks,
+seed 10, commit `df91a9e7`; what changed and what was tried is `docs/gemma-plan.md`, section 9; the
 E2B is only a regression guard now, by the developer's decision; the sealed exams, the final number, fall about five
 points short on every size: E2B 62.16 %, E4B 77.75 %, 12B 85.55 %, and **the developer decided they are the
 target**: tuning goes on over rotating unsealed seeds (seed 11: E4B 81.15 %, 12B 87.82 %), the sealed run once more at

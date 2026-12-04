@@ -386,6 +386,10 @@ with download links, README screenshots, announcement (Hacker News, r/ObsidianMD
    - built on the existing site search, clips and page reader;
    - `GUIDELINES.md` §13 updated first, through an issue.
    Steps 4 to 7 of the pull request that begins with the memory.
+   - **The web's benchmark (2026-12-04)** on `refactor/loop-frame`: 50 exams of invented people, 10 sealed
+     (`docs/eval-web-blind.md`), and the web read in smaller pieces (`docs/agent-web.md`). Sealed: E2B 64.75 %, E4B
+     69.25 %, 12B 75.25 %, against targets of 65, 80 and 90 %. The next pull request keeps them as a floor and
+     brings harmful and confidently wrong answers near zero (`docs/loop-frame-plan.md`, "Where it ends").
 
 14. **The chat's memory between conversations** — asked about by the developer on 2026-11-15: the chat learns which
    note a name means, where things go and how the person likes answers, and keeps it from one chat to the next. It

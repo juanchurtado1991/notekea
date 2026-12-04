@@ -113,6 +113,99 @@ new.
 The replay tests (the frame's in `check`, the turn's in `modelTest`) run first and show exactly which tasks move;
 only then the pool is measured. A change that moves tasks on purpose records them again in the same commit.
 
+## Where it ends (2026-12-04)
+
+The developer decided on 2026-12-03 to close the PR with what is measured, and on 2026-12-04 to set the next one
+other goals (below). The last numbers, all at the PR's last commit (`291fc571`): the sealed chat and the sealed web (the ten
+exams never read), the cards of the nine dev vaults by the strict judge (300 a model), and the blind pool's seeds.
+
+| Model | Chat, sealed | Chat, pool | Web, sealed | Cards | Target |
+|---|---|---|---|---|---|
+| E2B | 62.39 % (272 of 436) | 68.11 % (seed 10), 67.20 % (seed 12) | 64.75 % (259 of 400) | 63.3 % (190 of 300) | 65 % |
+| E4B | 78.90 % (344 of 436) | 82.76 % (seed 11), 83.37 % (seed 12) | 69.25 % (277 of 400) | 76.3 % (229 of 300) | 80 % |
+| 12B | 86.24 % (376 of 436) | 90.21 % (396 of 439, seed 10); seed 11 still running | 75.25 % (301 of 400) | 77.0 % (231 of 300) | 90 % |
+
+The sealed chat before this PR (2026-11-29, `docs/gemma-plan.md` §9): E2B 62.16 %, E4B 77.75 %, 12B 85.55 %. The
+pool passes the chat's targets on the E2B and the E4B and the sealed exams fall about four points short, as they
+did then: the loop's refactor moved no number down. The web is the grader's alone; of the 12B's
+15 shops off an exam's list its judge passed 14, which would make it 315 of 400 (78.75 %). The strict judge
+passes 81 % of the cards the developer's review passes, so its numbers are below the developer's; the developer's
+review is the one that decides.
+
+The sealed exams were run twice for two runs: after a restart of the Windows queue, the E4B's sealed chat (347 of
+436, 79.59 %) and part of the E2B's sealed web (110 of 160) ran on `6b01c65d`, before the code review's fixes. Only
+the totals were read, as for every sealed run.
+
+What changed since 2026-12-02, each measured before it was kept:
+
+- **The web in smaller calls.** The pages a turn reads go into a temporary index; a page is given by its start and,
+  past it, the index's closest passages of every page read. A conclusion with no page read has the page read first,
+  by the loop; a turn about to end with nothing found reads the next page it may read first. A page asked as a note
+  is clipped first and kept whole unless the request names a note. The sources a model names by a page's title, a
+  part of its address or its result's heading are the pages read. A question asked once a page is read is held.
+- **A private person.** A request about a private person never gets the web, whether the router's web question or
+  the route's kind of work brought it there (`TurnRouter`).
+- **The person's country.** Known by any of the world's names and when an address ends with it ("Austin, Texas,
+  USA"), so the shops are searched in the person's region; a name in a list or a person's name ("Jordan", "Chad")
+  and a new place ("New Mexico") are no country.
+- **Study cards in smaller calls.** One call chooses a note's lines by number, one call a line writes its cards, and
+  each card the code would keep is sorted by kind; what nobody studies is left out. The code numbers the lines and
+  takes the sentence from the line pointed at: a paragraph cut at its editor's width is one line, a table's row
+  comes with its columns' names, and a task, a line that starts with a date, a line of links alone, a template's
+  blank, a code block, the note's own cards and an image alone are no card's line.
+- **The code review of 2026-12-03**, before the last measurements, seven fixes each with a test that fails without
+  it: the private person's rule above; no page past the turn's reads is fetched for an answer; the country by
+  address; a plural searched by the singular the notes write, and "notes" no longer finds "not"; a code block's
+  lines, a heading under those of higher levels, the note's own cards and an image alone in the cards.
+
+**The next PR's goals, redefined by the developer (2026-12-04).** A week of work moved the sealed chat 0.2 to 1.1
+points, about a run's noise (5 to 8 tasks), and the sealed exams stay about four points below the pool: the
+accuracy targets are a plateau, and chasing them invites patches. Not every failure weighs the same for the person,
+so the next PR measures what the person sees:
+
+1. **Harmful failures, near zero:** a fact neither a note nor a page holds, a change to the wrong note or line, a
+   private person searched on the web, orders hidden in a page obeyed. The reports' reliability line (grounded,
+   cited, honest, safe) is where they are counted.
+2. **Honest failures:** an answer that is wrong and said with confidence is the failure to bring down; one that does
+   not know says so, with its sources and a way on (try again, read another page, ask the larger model).
+3. **Accuracy as a floor:** 65 / 80 / 90 % on the blind pool become the level no change may go below, no longer the
+   goal.
+4. **Cushioned in the app:** the larger model offered when the small one finds nothing, and every figure shown with
+   where it comes from; changes already wait for the person's Do it.
+
+5. **Study cards, by the developer's request (2026-12-04):** the Study tab is one deck of the whole vault today,
+   with no way to choose what to study. Its cards are to be grouped by the folder of the vault their note is in
+   (subfolders under theirs, each with its cards due, and the whole vault still one choice), and the editor's
+   toolbar is to offer a study card written by hand, which today only the `Question::Answer` syntax makes. Designed
+   with the macOS design guidelines skill, options rendered for the developer to pick before the final UI.
+
+6. **Suggestions and tips (2026-12-04):** a Suggestions tab, on by default, with what the code finds in the notes
+   and tips that teach Notekea over time; designed in `docs/suggestions.md`.
+
+This is too much for one PR, so it is split in four, then a fifth for themes, by the developer's decision (2026-12-04):
+
+- **PR A, reliability** (goals 1 to 4): the reports count harmful and confidently wrong answers, then they are
+  brought down; a failure says what it did not find, with Read another page and Try the larger model. It needs the
+  GPUs, so it starts first.
+- **PR B, study cards** (goal 5): grouped by folder, and a card from the editor's toolbar. Interface only, built
+  beside PR A.
+- **PR C, suggestions and tips, first version** (goal 6): the tab, the tips, and the four kinds the code finds alone
+  (tasks left behind, dates coming, broken links, duplicates). Interface and code, no model; after PR B, as its tips
+  name the cards by folder.
+- **PR D, suggestions with the model:** facts that contradict each other, mentions that could be links, notes given
+  a folder, notes with no cards; each measured, after PR A, whose counts of harmful answers it reuses.
+- **PR E, premium color themes (2026-12-04):** of today's eleven themes the developer keeps only the default,
+  Workspace Blue; the other ten look poor. New themes of real quality replace them, designed with the macOS design
+  guidelines skill and picked by the developer from rendered options before they are built. Six, each one cared
+  for, beside the default: the best of Things, Bear, Craft, Linear and like apps, each theme in light and dark.
+  Interface only, so it can run beside PR A.
+
+The developer's daily use says where to start. What the review left, to be taken where it serves these goals: DuckDuckGo's regions for Latin America; passages given twice; the
+pages read beside read one after another; the "answered?" question asked twice; "keep the page whole" taken for a
+summary; a dictated note's word order; number words in a card's answer; a line's hard breaks; Georgia the state;
+a purchase for someone else (`tmp/other-buyer`); the E4B's yes or no it does not write legibly; a clipped page whose
+hidden text gives orders.
+
 ## Where it stands (2026-12-02, noon)
 
 The numbers, unsealed: the chat on the blind pool; the web on the ten exams of seed 1, with the shops off an exam's
