@@ -168,4 +168,29 @@ class StudiedTextTest {
             actual = StudiedText.of(text = text).text
         )
     }
+
+    // The code review of 2026-12-03: a code block's lines were numbered and its "# comment" read as a heading; a
+    // skipped level kept the heading before; the note's own cards and an image alone were lines to make cards of.
+    @Test
+    fun `code, the note's cards and an image alone are no card's line, and a heading is under those of higher levels`() {
+        val studied = StudiedText.of(
+            text = "# Setup\n### Tools\n### Steps ###\n```bash\n# install the tools\nnpm install --save left-pad\n```\n" +
+                "Run the script before the first build.\nWhat runs first?::The script <!--source: x-->\n" +
+                "![[Pasted image 20261110115957.png]]"
+        )
+
+        assertEquals(
+            expected = listOf(
+                "# Setup\n### Tools\n### Steps ###\n```bash\n# install the tools\nnpm install --save left-pad\n```\n" +
+                    "[1] Run the script before the first build.",
+                listOf("Setup", "Steps"),
+                null
+            ),
+            actual = listOf(
+                studied.text,
+                studied.lineOf(number = 1)?.headings,
+                studied.lineOf(number = 2)
+            )
+        )
+    }
 }

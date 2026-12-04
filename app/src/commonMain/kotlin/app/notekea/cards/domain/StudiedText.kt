@@ -1,5 +1,6 @@
 package app.notekea.cards.domain
 
+import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.notes.domain.tasks.TaskFinder
 
 /**
@@ -19,21 +20,40 @@ internal class StudiedText private constructor(
         fun of(text: String): StudiedText {
             val written = WholeLines.of(lines = text.lines())
             val own = OwnProperties.of(lines = written)
+            val fences = FenceTracker()
 
-            val studied = written.filterIndexed { index, line ->
-                index !in own && !isLeftOut(line = line)
+            val code = written.indices.filter { fences.read(text = written[it]) }.toSet()
+
+            // A code block's lines are kept as they are, none a card's: "# install" in a script is no heading.
+            val kept = written.indices.filter { index ->
+                index !in own && (index in code || !isLeftOut(line = written[index]))
+            }
+
+            val studied = kept.map { index ->
+                written[index]
+            }
+
+            val isCode = kept.map { index ->
+                index in code
             }
 
             val tables = TableLines.of(lines = studied)
             val lines = mutableMapOf<Int, StudiedLine>()
-            var headings = emptyList<String>()
+            var headings = emptyList<Heading>()
 
             val numbered = studied.mapIndexed { index, line ->
-                headings = headingsAt(line = line, above = headings)
-                val sentences = if (index in tables.heads) emptyList() else sentencesOf(line = line)
+                if (!isCode[index]) headings = headingsAt(line = line, above = headings)
+                val isRead = !isCode[index] && index !in tables.heads
+                val sentences = if (isRead) sentencesOf(line = line) else emptyList()
                 val row = tables.rows[index] ?: line
                 val shown = row.trim()
-                val read = StudiedLine(shown = shown, headings = headings, sentences = sentences)
+
+                val read = StudiedLine(
+                    shown = shown,
+                    headings = headings.map { it.title },
+                    sentences = sentences
+                )
+
                 if (sentences.isNotEmpty()) lines[lines.size + 1] = read
                 if (sentences.isEmpty()) line else "[${lines.size}] $row"
             }
@@ -44,29 +64,45 @@ internal class StudiedText private constructor(
             )
         }
 
-        // The headings [line] is under: with itself at its level when it is a heading, else those [above] it.
-        private fun headingsAt(line: String, above: List<String>): List<String> {
+        // A heading's level and its title, without the marks that may close it ("## Rent ##").
+        private class Heading(
+            val level: Int,
+            val title: String
+        )
+
+        // The headings [line] is under: with itself when it is a heading, after those [above] it of a higher level
+        // (the code review of 2026-12-03: "# A", "### B", "### C" put C under B, as a level was skipped).
+        private fun headingsAt(line: String, above: List<Heading>): List<Heading> {
             val marks = HEADING
                 .find(input = line)
                 ?.groupValues
                 ?.get(index = 1)
                 ?: return above
 
-            val title = line.trim().drop(n = marks.length).trim()
+            val title = CLOSING
+                .replace(
+                    input = line.trim().drop(n = marks.length),
+                    replacement = ""
+                )
+                .trim()
 
-            return above.take(n = marks.length - 1) + title
+            val higher = above.filter { it.level < marks.length }
+            return higher + Heading(level = marks.length, title = title)
         }
 
-        // A line nobody studies: a task, a line that starts with a date, links and nothing else (an index's way to
-        // other notes), a template's blank to fill in. The developer's review of 2026-12-03: "What is the renovation
-        // budget?", "Renovation budget", of a link in Home; "¿Cuál es la renta mensual?", "[IMPORTE] euros".
+        // A line nobody studies: a card already, a task, a line that starts with a date, links and nothing else (an
+        // index's way to other notes), a template's blank to fill in. The developer's review of 2026-12-03: "What is
+        // the renovation budget?", "Renovation budget", of a link in Home; "¿Cuál es la renta mensual?", "[IMPORTE]
+        // euros".
         private fun isLeftOut(line: String): Boolean {
+            val isCard = CardFormat.isCardLine(line = line)
             val isTask = TASKS.markerIn(line = line, lineStart = 0) != null
             val isDated = DATED.containsMatchIn(input = line)
             val isIndex = LINKS_ALONE.matches(input = line)
             val isBlank = BLANK.containsMatchIn(input = line)
 
-            return isTask ||
+            return isCard ||
+                isTask ||
                 isDated ||
                 isIndex ||
                 isBlank
@@ -89,15 +125,16 @@ internal class StudiedText private constructor(
         private const val TABLE_EDGE = '|'
         private val TASKS = TaskFinder()
         private val HEADING = Regex(pattern = "^\\s*(#{1,6})\\s")
+        private val CLOSING = Regex(pattern = "\\s+#+\\s*$")
         private val MARK =
             Regex(pattern = "^\\s*(?:>\\s*)*(?:(?:[-*+]|\\d+[.)])\\s+(?:\\[.]\\s+)?)?")
         private val SENTENCE_END = Regex(pattern = "(?<=[.!?])\\s+(?=[\\p{Lu}\\d¿¡])")
 
         // A line of links and what joins them, after its quote, list or table mark: "- [[Outline]]",
-        // "[[Mortgage]] · [[Car Loan]]", "| [[Sprint 44]] | [[Sprint 45]] |".
+        // "[[Mortgage]] · [[Car Loan]]", "| [[Sprint 44]] | [[Sprint 45]] |"; an image or embed alone too.
         private val LINKS_ALONE = Regex(
             pattern = "^\\s*(?:>\\s*)*(?:(?:[-*+]|\\d+[.)]|\\|)\\s+)?" +
-                "(?:(?:\\[\\[[^\\]]+]]|\\[[^\\]]+]\\([^)]+\\))(?:[\\s·,;|/–—-]|→)*)+\\s*$"
+                "(?:!?(?:\\[\\[[^\\]]+]]|\\[[^\\]]+]\\([^)]+\\))(?:[\\s·,;|/–—-]|→)*)+\\s*$"
         )
 
         // A blank a template leaves to fill in, in capitals between brackets or between braces: "[IMPORTE]",
