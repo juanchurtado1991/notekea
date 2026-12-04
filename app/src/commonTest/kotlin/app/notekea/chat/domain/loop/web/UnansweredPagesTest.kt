@@ -25,6 +25,7 @@ import kotlin.test.assertEquals
  */
 class UnansweredPagesTest {
     private val engine = FakeLlmEngine()
+    private val pagesRead = mutableListOf<String>()
     private val cache = NoteTextCache(contentStore = FakeNoteContentStore())
 
     private val toolsets = Toolsets(
@@ -33,6 +34,7 @@ class UnansweredPagesTest {
                 WebSearchTool { _, _ -> Outcome.Success(value = emptyList()) },
                 FetchTool(
                     pageReader = { url ->
+                        pagesRead += url
                         Outcome.Success(value = if (url == CLUB) NEWS else DISTANCE)
                     },
                     pagePassages = pagePassagesOf(engine = engine)
@@ -98,6 +100,26 @@ class UnansweredPagesTest {
         val (fetches, _) = run(task = "what is the club's news?\n\n$CLUB\n$RULES", answering = NEWS)
         assertEquals(expected = listOf(CLUB), actual = fetches)
     }
+
+    // The code review of 2026-12-03: past the turn's eighth page, each answer had a page fetched that was not read.
+    @Test
+    fun `no page past the turn's reads is fetched for an answer, and the answer is written`() =
+        runTest {
+            val pages = (1..12).map { "https://club$it.example.org/news" }
+
+            val (fetches, end) = run(
+                task = "how long is a marathon?\n\n${pages.joinToString(separator = "\n")}",
+                answering = "never read"
+            )
+
+            assertEquals(
+                expected = listOf(true, true),
+                actual = listOf(
+                    pagesRead.containsAll(elements = fetches),
+                    end is AgentStep.Finished
+                )
+            )
+        }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"
