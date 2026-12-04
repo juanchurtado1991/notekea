@@ -1,0 +1,161 @@
+# Premium color themes (PR E) — design notes
+
+PR E replaces the ten color themes beside Workspace Blue with six crafted ones, each in light and dark
+(`docs/loop-frame-plan.md`, "Where it ends", 2026-12-04). This file holds the design step: the candidates, how they
+were checked, what the developer picked and how it was built.
+
+## How the candidates were made
+
+- **Feeling, not copies.** Each theme takes the mood of a reference app and none of its colors, names or branding.
+- **The same roles as Workspace Blue.** Every candidate fills the roles `WorkspaceBlueSchemes` fills (page, note
+  surface, sidebar, tab chrome, raised parts, ink, muted text, primary and the text on it, selection and the text on
+  it, two outlines, the tag accent), so each theme can be one `<Name>Palette.kt` beside `WorkspaceBluePalette.kt`. The
+  error colors stay Workspace Blue's.
+- **Contrast.** Ink, muted text, primary, accent and error reach WCAG AA (4.5:1) on page, surface, sidebar, chrome,
+  raised parts and selection, and the text on primary and on selection does too, in both modes of all six themes.
+- **Rendered on the real screens:** the vault tree, two tabs, the Arepas note in the editor and the chat panel with
+  an answer and its sources, headless, from a temporary test that was deleted afterwards.
+
+## The candidates
+
+| Theme | Feeling (reference) | Light | Dark | Primary |
+|---|---|---|---|---|
+| Paper | Warm paper and soft ink for long writing (Bear) | Warm off-white | Warm charcoal | Coral red |
+| Graphite | Neutral, precise, technical (Linear) | Cool near-white | Near-black graphite | Cool violet, teal tags |
+| Sky | Clean white, lots of air (Things) | White, blue-grey sidebar | Blue-tinted charcoal | Sky blue, amber tags |
+| Canvas | Layered surfaces, documental (Craft) | White note on a grey canvas | Lifted note on ink | Indigo, magenta tags |
+| Sepia | Cream and ink brown, night reading (iA Writer, Kindle) | Cream | Brown-black, cream ink | Rust brown, olive tags |
+| Forest | Deep moss and cream, natural and quiet (Bear, Ulysses) | Cream with green sidebar | Moss-black | Moss green, bark tags |
+
+### Palettes
+
+#### Paper
+
+| Role | Light | Dark |
+|---|---|---|
+| page | `#F6F3EC` | `#1F1D1B` |
+| surface | `#FCFAF5` | `#262422` |
+| sidebar | `#EFEAE1` | `#1C1A19` |
+| chrome | `#F3EFE7` | `#222020` |
+| raised | `#EAE5DB` | `#312E2B` |
+| ink | `#2E2A26` | `#E8E2D9` |
+| muted | `#5E574F` | `#A9A196` |
+| primary | `#B33A31` | `#F07B6F` |
+| onPrimary | `#FFFFFF` | `#1F1D1B` |
+| selection | `#F9E3DE` | `#3E2724` |
+| onSelection | `#9C3229` | `#F4B3AB` |
+| outline | `#DCD5C9` | `#403B37` |
+| outlineVariant | `#E8E2D8` | `#2F2C29` |
+| accent | `#805610` | `#DDA75C` |
+
+#### Graphite
+
+| Role | Light | Dark |
+|---|---|---|
+| page | `#F7F7F8` | `#111113` |
+| surface | `#FDFDFD` | `#17171A` |
+| sidebar | `#F0F0F2` | `#0F0F11` |
+| chrome | `#F4F4F6` | `#141417` |
+| raised | `#EAEAEE` | `#202025` |
+| ink | `#1B1C20` | `#E4E5E9` |
+| muted | `#5A5C65` | `#9C9EA7` |
+| primary | `#5753D6` | `#9592F6` |
+| onPrimary | `#FFFFFF` | `#111113` |
+| selection | `#ECEBFB` | `#26254A` |
+| onSelection | `#3F3BB3` | `#CBC9FF` |
+| outline | `#DBDBE1` | `#2D2D34` |
+| outlineVariant | `#E7E7EB` | `#1F1F24` |
+| accent | `#0A6F75` | `#5CC9C2` |
+
+#### Sky
+
+| Role | Light | Dark |
+|---|---|---|
+| page | `#F5F7FA` | `#1A1D21` |
+| surface | `#FFFFFF` | `#202328` |
+| sidebar | `#F0F3F7` | `#17191D` |
+| chrome | `#F7F9FB` | `#1C1F23` |
+| raised | `#EBEFF4` | `#2A2E34` |
+| ink | `#1E2832` | `#E4E8EE` |
+| muted | `#505E6B` | `#9BA5B0` |
+| primary | `#1265C0` | `#5DB0F6` |
+| onPrimary | `#FFFFFF` | `#0E1924` |
+| selection | `#E2EFFD` | `#1B334A` |
+| onSelection | `#0D58A8` | `#BBDDFC` |
+| outline | `#DAE1E9` | `#363B43` |
+| outlineVariant | `#E9EEF3` | `#2A2E34` |
+| accent | `#9A4F00` | `#F2B84B` |
+
+#### Canvas
+
+| Role | Light | Dark |
+|---|---|---|
+| page | `#ECEEF3` | `#131419` |
+| surface | `#FFFFFF` | `#1D1F28` |
+| sidebar | `#E6E8EE` | `#101116` |
+| chrome | `#EDEFF3` | `#16171D` |
+| raised | `#F3F4F8` | `#272938` |
+| ink | `#1D1F2E` | `#E4E5EF` |
+| muted | `#52566F` | `#9DA0B6` |
+| primary | `#4B46D2` | `#8E8AF8` |
+| onPrimary | `#FFFFFF` | `#131419` |
+| selection | `#E6E5FB` | `#2B2A52` |
+| onSelection | `#3A35AD` | `#CFCDFF` |
+| outline | `#D4D7E1` | `#34364B` |
+| outlineVariant | `#E3E5EC` | `#262837` |
+| accent | `#B0306C` | `#F28AB8` |
+
+#### Sepia
+
+| Role | Light | Dark |
+|---|---|---|
+| page | `#F2E9D7` | `#1D1914` |
+| surface | `#F8F1E3` | `#241F19` |
+| sidebar | `#ECE2CE` | `#191511` |
+| chrome | `#F0E7D4` | `#201B16` |
+| raised | `#E7DCC5` | `#2F2820` |
+| ink | `#3A2E24` | `#E4D6BF` |
+| muted | `#66553F` | `#A99B85` |
+| primary | `#8E4F22` | `#D79D62` |
+| onPrimary | `#FFFFFF` | `#1D1914` |
+| selection | `#EAD7B9` | `#3B2F22` |
+| onSelection | `#703A15` | `#EDC99E` |
+| outline | `#D7C9AE` | `#3E352B` |
+| outlineVariant | `#E5D9C2` | `#2E271F` |
+| accent | `#52601B` | `#BCC37E` |
+
+#### Forest
+
+| Role | Light | Dark |
+|---|---|---|
+| page | `#F3F2EA` | `#141A15` |
+| surface | `#FBFAF5` | `#1A211B` |
+| sidebar | `#E8EADF` | `#121713` |
+| chrome | `#EEEFE6` | `#161C17` |
+| raised | `#E5E7DB` | `#243026` |
+| ink | `#233023` | `#DDE3D4` |
+| muted | `#535E4D` | `#9BA693` |
+| primary | `#2D6843` | `#82C192` |
+| onPrimary | `#FFFFFF` | `#121713` |
+| selection | `#DCEADC` | `#223B2A` |
+| onSelection | `#21522F` | `#B8DEC1` |
+| outline | `#D4D8C7` | `#2F3B31` |
+| outlineVariant | `#E3E6D9` | `#222B24` |
+| accent | `#925625` | `#DBA268` |
+
+## The developer's picks (2026-12-04)
+
+All six approved as rendered: "Me gustan todos aprobados reemplaza los viejos por esos". They replace Polar, Desert,
+Storm, Ocean, Lavender and the old Forest with exactly the palettes above.
+
+## How they were built
+
+- `ThemeColors` gained the two roles the old palettes borrowed from others: `onSelection` (the text on the selection,
+  before the ink) and `divider` (the light outline, before the raised color). The tag accent takes the text of the
+  lead color.
+- `ColorTheme.fromId` gives Workspace Blue for every id that is gone, the old themes' and the earlier retired ones'
+  alike: the new themes are not close to any old one. Forest keeps its name and its id `forest`, so whoever had the old
+  Forest gets the new one.
+- The system's accent (macOS redesign 4B) is moved toward the ink in up to 24 steps, not 12: macOS's yellow on
+  Sepia's cream sidebar needed more than 12 to reach AA. A readable accent stops at the same step as before.
+- `ColorThemeSchemesTest` checks every pair the app draws, for the six themes in both modes.
