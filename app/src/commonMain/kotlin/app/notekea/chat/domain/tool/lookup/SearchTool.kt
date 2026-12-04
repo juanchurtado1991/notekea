@@ -60,12 +60,14 @@ class SearchTool(
         val words = wordsOf(text = query)
         if (words.isEmpty()) return emptyList()
 
-        val written = words.map { writtenAs(word = it) }
-
-        val names = cache
+        val bodies = cache
             .textsOf(context.vaultPath, context.looked.filter { it.file.path.isMarkdown })
-            .filterValues { text ->
-                val body = TextFolder.fold(text = text.body)
+            .mapValues { (_, text) -> TextFolder.fold(text = text.body) }
+
+        val written = words.map { writtenAs(word = it, bodies = bodies.values) }
+
+        val names = bodies
+            .filterValues { body ->
                 written.all { it.containsMatchIn(input = body) }
             }
             .keys
@@ -88,13 +90,30 @@ class SearchTool(
 
     // A word as a folded text writes it, whole, in its singular or its plural: "invoice" is written by "invoices" and
     // "cafe" by "Café", "cat" is not by "category". A note's text is searched as it is, not split into its words.
-    private fun writtenAs(word: String): Regex {
+    // Of a plural's two singulars, the one the notes write: "notes" is "note" where the notes write "note", not
+    // "not"; "reuniones" is "reunion", as no note writes "reunione" (the code review of 2026-12-03).
+    private fun writtenAs(word: String, bodies: Collection<String>): Regex {
+        val bare = word.removeSuffix(suffix = "s")
+        val stem = word.removeSuffix(suffix = "es")
+        val isBare = wholeWord(word = bare)
+
+        val isBareWritten = bare != word &&
+            bodies.any { isBare.containsMatchIn(input = it) }
+
         val forms = PluralForms
             .of(word = word, shortest = MIN_WORD)
+            .filterNot { form ->
+                isBareWritten &&
+                    form == stem &&
+                    form != bare
+            }
             .joinToString(separator = "|") { Regex.escape(literal = it) }
 
         return Regex(pattern = "(?<![\\p{L}\\p{N}])(?:$forms)(?:s|es)?(?![\\p{L}\\p{N}])")
     }
+
+    private fun wholeWord(word: String): Regex =
+        Regex(pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(literal = word)}(?![\\p{L}\\p{N}])")
 
     // The words of a text, folded. The code review of 2026-11-22: split at spaces, commas, stops and "?" only, a
     // word kept its quotes, its brackets or its "¿".
