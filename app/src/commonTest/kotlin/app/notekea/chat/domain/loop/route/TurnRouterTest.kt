@@ -4,6 +4,7 @@ import app.notekea.chat.data.GhostModelJson
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** How a request is routed: its kind of work, and whether it needs the web. */
@@ -29,8 +30,37 @@ class TurnRouterTest {
             assertTrue(actual = route.isWeb)
         }
 
+    // The code review of 2026-12-03: the person's question was asked only after the web's yes, and the web's work
+    // keeps the web's tools after a no: "busca el teléfono de mi vecino Carlos" went out to the web.
+    @Test
+    fun `a request of the web's work about a private person is left to the notes, the web said no`() =
+        runTest {
+            engine.reply = { messages ->
+                val asked = messages.first().text
+
+                when {
+                    "private person" in asked -> PERSON_YES
+                    "needs the web" in asked -> WEB_NO
+                    else -> WEB_WORK
+                }
+            }
+
+            val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
+                task = "Busca el teléfono de mi vecino Carlos",
+                skills = emptyList()
+            )
+
+            assertEquals(
+                expected = WorkKind.ASK to false,
+                actual = route.kind to route.isWeb
+            )
+        }
+
     private companion object {
         const val WEB_YES = "{\n  \"web\": \"yes\"\n}"
         const val ASK = "{\"work\": \"ask\", \"skill\": \"none\"}"
+        const val WEB_WORK = "{\"work\": \"web\", \"skill\": \"none\"}"
+        const val WEB_NO = "{\"web\": \"no\"}"
+        const val PERSON_YES = "{\"person\": \"yes\"}"
     }
 }
