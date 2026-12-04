@@ -129,11 +129,10 @@ private fun SuiteBuilder.themesLook() {
 
         expected(
             text =
-            "Cada clic cambia toda la ventana al instante a los colores de la tarjeta. En los " +
-                "seis temas de paleta, la nota va en el primer color, la lista de la izquierda y " +
-                "las pestañas en el segundo, y los botones, los enlaces y la fila elegida en el " +
-                "tercero. Todos los " +
-                "textos se siguen leyendo fácilmente. La tarjeta elegida tiene borde y una " +
+            "Cada clic cambia toda la ventana al instante a los colores de la tarjeta. En " +
+                "cada tema la lista de la izquierda y las pestañas tienen un tono propio, " +
+                "distinto del de la nota, y los botones, los enlaces y la fila elegida llevan el " +
+                "color del tema. Todos los textos se siguen leyendo fácilmente. La tarjeta elegida tiene borde y una " +
                 "marca. Enter elige la tarjeta con el anillo, como un clic."
         )
     }

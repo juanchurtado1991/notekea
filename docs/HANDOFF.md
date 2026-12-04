@@ -3,7 +3,9 @@
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
 
-Last updated: 2026-12-04 (**the loop's refactor, the web's benchmark and the study cards in smaller calls, one PR on
+Last updated: 2026-12-04 (**PR E, premium color themes, on `claude/premium-themes-8209ab`**: Paper, Graphite, Sky,
+Canvas, Sepia and Forest replace the six old palettes beside Workspace Blue, picked by the developer from renders
+(`docs/premium-themes.md`); open for review, its smoke is 2.12-02 by eyes; before that **the loop's refactor, the web's benchmark and the study cards in smaller calls, one PR on
 `refactor/loop-frame`**, closed by the developer's decision with what is measured; at its last commit the sealed chat
 is E2B 62.39 %, E4B 78.90 %, 12B 86.24 % (a little above 2026-11-29), the sealed web 64.75 %, 69.25 %, 75.25 %, the
 cards by the strict judge 63 %, 76 %, 77 %; the targets are 65, 80 and 90 %; **the next PRs no longer chase those
@@ -98,7 +100,7 @@ on macOS or Windows yet. The developer continues on their Mac:
    The release run (5.5) covers every case on the three systems and closes M2 to M5.
 
 **From the macOS smoke (2026-11-12):** the title bar moves the window again; seven themes, Workspace Blue the default
-(`ROADMAP.md` 2.12); the rail in groups (Search, Files, Side panel; Today, Tasks, Graph, Query, Study; Open another
+(`ROADMAP.md` 2.12; the six beside it replaced by PR E on 2026-12-04); the rail in groups (Search, Files, Side panel; Today, Tasks, Graph, Query, Study; Open another
 vault and Settings), with no About button, About being in Settings; Settings' icons drawn as the rail's. Notekea QA's
 automatic run starts with App Nap off (`-NSAppSleepDisabled YES`, Test Buddy's `AppProcess`): behind another window
 macOS slowed it tenfold and cases waiting for the index failed at random. The YouTube window is made on Cocoa's main
