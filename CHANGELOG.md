@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Study cards of a whole folder: ask the chat ("make study cards of the folder Biology"), or choose Make study cards
+  in a folder's or a note's menu in the tree. The chat makes them note by note, up to ten notes, and leaves out a
+  note with nothing to study.
+- A study card written by hand: More › Study card asks for its question and answer (the selection fills the answer)
+  and adds it at the note's end, under its cards.
+- The chat makes study cards of a note it writes in the same request ("a note of the attached file, with its study
+  cards"), and the card of a file dropped on the chat offers them.
+
 - Drop a file on the chat (PDF, Word, Excel, PowerPoint, the older .doc .xls .ppt, a text or a note): a card above
   the field shows its name and size, with buttons to make a note or notes by topic of it, and its text goes with the
   next message you send. A long file sends its first part, and the card says so; one file goes at a time.
