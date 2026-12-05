@@ -50,6 +50,7 @@ import app.notekea.resources.chat_action_clip_url
 import app.notekea.resources.chat_action_close_tabs
 import app.notekea.resources.chat_action_complete_task
 import app.notekea.resources.chat_action_confirm
+import app.notekea.resources.chat_action_create_chart
 import app.notekea.resources.chat_action_create_folder
 import app.notekea.resources.chat_action_create_note
 import app.notekea.resources.chat_action_done_title
@@ -245,12 +246,17 @@ private fun StepLine(step: ActionStep, onPlace: ((RelativePath) -> Unit)?) {
             )
         }
 
-        step.content.forEach { DraftPreview(draft = it) }
+        step.content.forEach {
+            DraftPreview(
+                draft = it,
+                shown = shownOf(step = step, draft = it)
+            )
+        }
     }
 }
 
 @Composable
-private fun DraftPreview(draft: NoteDraft) {
+private fun DraftPreview(draft: NoteDraft, shown: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -267,19 +273,34 @@ private fun DraftPreview(draft: NoteDraft) {
         )
 
         Text(
-            text = draft
-                .text
-                .lines()
-                .filter { it.isNotBlank() }
-                .drop(n = 1)
-                .take(n = PREVIEW_LINES)
-                .joinToString(separator = "\n") { readable(line = it) },
+            text = shown,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = PREVIEW_LINES,
             overflow = TextOverflow.Ellipsis
         )
     }
+}
+
+// What a draft shows of what it writes: a note's first lines as they read, a chart's steps and arrows as the chat
+// wrote them (its file is JSON).
+private fun shownOf(step: ActionStep, draft: NoteDraft): String {
+    if (step.kind == ActionKind.CREATE_CHART) {
+        return step
+            .text
+            .orEmpty()
+            .lines()
+            .take(n = PREVIEW_LINES)
+            .joinToString("\n")
+    }
+
+    return draft
+        .text
+        .lines()
+        .filter { it.isNotBlank() }
+        .drop(n = 1)
+        .take(n = PREVIEW_LINES)
+        .joinToString(separator = "\n") { readable(line = it) }
 }
 
 /** [line] of Markdown as it reads: without heading, quote and callout marks, links as their names, bold as words. */
@@ -297,6 +318,9 @@ private fun targetOf(step: ActionStep): String {
     val folder = step.folder?.value
 
     return when (step.kind) {
+        ActionKind.CREATE_CHART ->
+            step.content.firstOrNull()?.path?.let { nameOf(path = it) } ?: step.title.orEmpty()
+
         ActionKind.CREATE_NOTE -> listOfNotNull(
             step
                 .content
@@ -357,6 +381,7 @@ private fun nameOf(path: RelativePath): String = path.bare()
 
 private fun verbOf(kind: ActionKind): StringResource = when (kind) {
     ActionKind.CREATE_NOTE -> Res.string.chat_action_create_note
+    ActionKind.CREATE_CHART -> Res.string.chat_action_create_chart
     ActionKind.WRITE_FROM_NOTES -> Res.string.chat_action_write_from_notes
     ActionKind.NOTES_FROM_TEXT -> Res.string.chat_action_notes_from_text
     ActionKind.CLIP_URL -> Res.string.chat_action_clip_url
@@ -393,6 +418,8 @@ private fun iconOf(kind: ActionKind): ImageVector = when (kind) {
         NotekeaIcons.NewNote
 
     ActionKind.APPEND_TEXT -> NotekeaIcons.Note
+
+    ActionKind.CREATE_CHART -> NotekeaIcons.Chart
 
     ActionKind.SET_PROPERTY -> NotekeaIcons.Properties
 

@@ -74,6 +74,8 @@
     <string name="charts_new">Nuevo chart</string>
     <string name="charts_title">Charts</string>
     <string name="charts_unreadable">No es un chart que Notekea pueda leer</string>
+    <string name="chat_action_create_chart">Make chart</string>
+    <string name="chat_action_create_chart_es">Crear chart</string>
     <string name="chat_attach_one_at_a_time">Solo se tomó el primer archivo: va uno con cada mensaje.</string>
     <string name="chat_attach_reading">Leyendo el archivo…</string>
     <string name="chat_attach_unreadable">No se pudo leer texto de ese archivo.</string>

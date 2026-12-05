@@ -201,7 +201,10 @@ class VaultActionRunner(
             writer.createNote(step = step)
         }
 
-        ActionKind.WRITE_FROM_NOTES, ActionKind.NOTES_FROM_TEXT, ActionKind.CLIP_URL -> {
+        ActionKind.WRITE_FROM_NOTES,
+        ActionKind.NOTES_FROM_TEXT,
+        ActionKind.CLIP_URL,
+        ActionKind.CREATE_CHART -> {
             writer.createDrafts(step = step)
         }
 

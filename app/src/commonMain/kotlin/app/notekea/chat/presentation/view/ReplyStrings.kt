@@ -34,6 +34,8 @@ import app.notekea.resources.chat_action_complete_task
 import app.notekea.resources.chat_action_complete_task_es
 import app.notekea.resources.chat_action_confirm
 import app.notekea.resources.chat_action_confirm_es
+import app.notekea.resources.chat_action_create_chart
+import app.notekea.resources.chat_action_create_chart_es
 import app.notekea.resources.chat_action_create_folder
 import app.notekea.resources.chat_action_create_folder_es
 import app.notekea.resources.chat_action_create_note
@@ -280,6 +282,7 @@ private val SPANISH: Map<StringResource, StringResource> = mapOf(
     Res.string.chat_action_trash_note to Res.string.chat_action_trash_note_es,
     Res.string.chat_action_more to Res.string.chat_action_more_es,
     Res.string.chat_action_create_note to Res.string.chat_action_create_note_es,
+    Res.string.chat_action_create_chart to Res.string.chat_action_create_chart_es,
     Res.string.chat_action_write_from_notes to Res.string.chat_action_write_from_notes_es,
     Res.string.chat_action_notes_from_text to Res.string.chat_action_notes_from_text_es,
     Res.string.chat_action_append_text to Res.string.chat_action_append_text_es,

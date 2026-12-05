@@ -40,7 +40,8 @@ val chatModule = module {
             noteTextCache = get(),
             notesReader = get(),
             clipper = get(),
-            cardMaker = get()
+            cardMaker = get(),
+            chartMaker = get()
         )
     }
 
