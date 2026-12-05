@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   note with nothing to study.
 - A study card written by hand: More › Study card asks for its question and answer (the selection fills the answer)
   and adds it at the note's end, under its cards.
+- A long note gets study cards from all of it: it is read in shorter parts, with no cap of cards by part (the
+  measured long notes got 372 cards instead of 216, as good by the judge).
 - The chat makes study cards of a note it writes in the same request ("a note of the attached file, with its study
   cards"), and the card of a file dropped on the chat offers them.
 
