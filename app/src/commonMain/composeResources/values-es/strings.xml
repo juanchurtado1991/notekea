@@ -50,6 +50,17 @@
     <string name="card_dialog_missing">Escribe la pregunta y la respuesta.</string>
     <string name="card_dialog_question">Pregunta</string>
     <string name="card_dialog_title">Nueva tarjeta de estudio</string>
+    <string name="chart_hint">Haz clic en una forma para agregarla · arrastra el punto de una caja elegida a otra para unirlas · clic dos veces en una caja para escribir · Supr borra</string>
+    <string name="chart_shape_box">Paso</string>
+    <string name="chart_shape_diamond">Decisión</string>
+    <string name="chart_shape_ellipse">Nota</string>
+    <string name="chart_shape_rounded">Inicio o fin</string>
+    <string name="charts_empty_message">Diagramas de flujo con cajas y flechas, guardados en la bóveda como archivos .canvas que Obsidian también abre.</string>
+    <string name="charts_empty_title">Crea tu primer chart</string>
+    <string name="charts_loading">Abriendo el chart…</string>
+    <string name="charts_new">Nuevo chart</string>
+    <string name="charts_title">Charts</string>
+    <string name="charts_unreadable">No es un chart que Notekea pueda leer</string>
     <string name="chat_attach_one_at_a_time">Solo se tomó el primer archivo: va uno con cada mensaje.</string>
     <string name="chat_attach_reading">Leyendo el archivo…</string>
     <string name="chat_attach_unreadable">No se pudo leer texto de ese archivo.</string>
@@ -270,6 +281,7 @@
     <string name="properties_type_list">Lista</string>
     <string name="properties_type_number">Número</string>
     <string name="properties_type_text">Texto</string>
+    <string name="rail_charts">Charts</string>
     <string name="rail_label">Herramientas de la barra lateral</string>
     <string name="rail_settings">Ajustes</string>
     <string name="rail_graph">Grafo</string>

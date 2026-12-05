@@ -2,6 +2,7 @@ package app.notekea.di
 
 import app.notekea.ai.di.modelsModule
 import app.notekea.cards.di.cardsModule
+import app.notekea.charts.di.chartsModule
 import app.notekea.chat.di.chatModule
 import app.notekea.clips.di.clipsModule
 import app.notekea.connections.di.connectionsModule
@@ -44,6 +45,7 @@ val appModule = module {
         documentsModule,
         clipsModule,
         cardsModule,
+        chartsModule,
         vaultModule
     )
 }
