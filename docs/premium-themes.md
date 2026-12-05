@@ -159,3 +159,28 @@ Storm, Ocean, Lavender and the old Forest with exactly the palettes above.
 - The system's accent (macOS redesign 4B) is moved toward the ink in up to 24 steps, not 12: macOS's yellow on
   Sepia's cream sidebar needed more than 12 to reach AA. A readable accent stops at the same step as before.
 - `ColorThemeSchemesTest` checks every pair the app draws, for the six themes in both modes.
+
+## The design rounds on the same PR (2026-12-04 and 2026-12-05)
+
+The developer asked for all design work to go on this branch. Each change was picked from rendered options.
+
+- **Tree (1A):** folder icons are neutral; the accent marks only the folders that hold the selected note.
+- **Welcome (2A):** the actions are stacked; with no recent vaults a quiet features list and a sample note show. The
+  Open folder… button is as tall as a control (32 dp), the screen's one primary action.
+- **Reading type (3A):** Noto Serif (bundled, OFL) for the note's text slots; `displayLarge`, the serif at 22, for a
+  page's title.
+- **Note header (4B):** the toolbar is the editor list's first, sticky item, with the folder path; properties have no
+  card. A first block that is only `# <note name>` is hidden off-cursor.
+- **Settings (C):** each section's title in the serif on the left, the ✕ in the muted gray of every icon button on the
+  title's row (it was red, the one red icon), the chosen section on a faint wash with a short accent bar, and every
+  group of more than one setting named. The AI model section uses the same page as the others.
+- **Tasks (A):** one sheet: a group is a heading (note, folder, "1 of 2 done") and its tasks, hairlines between
+  groups, no cards and no progress bar.
+- **Brand accent (A):** the theme's tertiary (Workspace Blue's orange) draws a line on the open tab of the active pane
+  and the unsaved dot.
+- **Side panel:** floating over the note in a narrow window, it has a hairline on its inner edge besides its shadow.
+- **Status bar:** no line endings or encoding; the cursor's place stays, as the chat cites notes by file and line.
+- **Files:** the tree's "Files" header shows only under bookmarks, the one place it tells two lists apart.
+
+Left for later on purpose: the Study tab (its own PR), the tabs shrinking evenly when they do not fit, the folder
+counts shown on hover only, and the word count shown both under the title and in the status bar.

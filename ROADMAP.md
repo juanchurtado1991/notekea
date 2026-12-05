@@ -84,7 +84,7 @@ menu bar (`PLATFORM_GUIDELINES.md`).
 │ⓘ │             │    - [ ] Decide price                    │                        │
 │⚙ │             │    ![[chart.png]]                        │                        │
 ├──┴─────────────┴──────────────────────────────────────────┴────────────────────────┤
-│ ⇄ Vault › Projects › 🗎 Pricing ideas 8:7 │ LF │ UTF-8 │ 236 words │ ✓ Saved │ 120 %│
+│ ⇄ Vault › Projects › 🗎 Pricing ideas              8:7 │ 236 words │ ✓ Saved │ 120 %│
 └────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -102,8 +102,8 @@ menu bar (`PLATFORM_GUIDELINES.md`).
   height; until it is built it says "Coming soon" (1.14).
 - **Status bar** (24 dp, since 1.14): where the user is (the vault, the folders and the open file, each shown in Files
   on a click) on the left; on the right the work in progress with a thin progress bar (the vault's first scan, then
-  indexing), and for a note the cursor's line:column in the file, its line endings, its encoding, its words and
-  whether it is saved; last, the zoom while it is not 100 % (a click resets it). Then indexing progress, model state
+  indexing), and for a note the cursor's line:column in the file, its words and whether it is saved (its line endings
+  and encoding left out since 2026-12-05: a note keeps them as they are, and they mean nothing to most people); last, the zoom while it is not 100 % (a click resets it). Then indexing progress, model state
   and sync state join it (M2–M4). Each of those is clickable and opens its
   detail (indexing log, model manager, sync panel).
 - Below 1000 dp of window width the right panel becomes an overlay; below 760 dp the sidebar does too.
@@ -131,14 +131,17 @@ below is that first palette, which the logo keeps; the app's themes are in 2.12.
 | `error` | `#B3261E` | `#F2B8B5` | Errors, conflicts |
 
 - **Typography:** one bundled UI typeface (Inter, SIL OFL) for UI and editor body; a bundled monospaced typeface
-  (JetBrains Mono, SIL OFL) for code blocks. Scale: 12 / 14 (body) / 16 / 20 / 28.
+  (JetBrains Mono, SIL OFL) for code blocks. Scale: 12 / 14 (body) / 16 / 20 / 28. Since PR E (2026-12-04) a note's
+  text and a page's title are read in Noto Serif (SIL OFL), the interface staying in Inter.
 - **Spacing:** 4 dp grid (4, 8, 12, 16, 24, 32). **Corner radius:** 6 dp controls, 10 dp cards.
 - **No menu bar:** the UI is the same on the three systems. Commands live in the tool rail, the toolbars and their
   shortcuts, listed in About. macOS's own app menu keeps About, Settings and Quit (`PLATFORM_GUIDELINES.md` §4).
 - **Motion:** 150–200 ms for panel open/close; no animation longer than 250 ms; respect "reduce motion": the setting
   in Settings → Appearance or the system's turns animations off.
 - **Themes:** light and dark, following the system by default; since 2.12 also chosen in Settings → Appearance,
-  with seven color themes, Workspace Blue the one it starts with.
+  with seven color themes, Workspace Blue the one it starts with. PR E (2026-12-04/05) replaced six of them and
+  reshaped the look around them: the theme's accent (tertiary) on the open tab and unsaved dot, Tasks as one grouped
+  list, Settings titled in the serif with a gray ✕, a quieter status bar (`docs/premium-themes.md`).
 - **Accessibility:** WCAG AA contrast for text, every action reachable by keyboard, visible focus ring,
   semantics for screen readers on all interactive elements.
 
@@ -201,6 +204,9 @@ Decided with the developer on 2026-11-11:
 - **Renames:** they update links without asking, as decided in 1.x; there is no "ask" setting.
 - **Spell check:** moved after the MVP.
 - **Designs:** 2–3 rendered designs per new section, picked by the developer before they are built.
+- **Revised by PR E (2026-12-05, option C):** each section's title in the notes' serif on the left, the ✕ gray on the
+  title's row (it was the one red icon), the chosen section on a faint wash with an accent bar, groups of more than one
+  setting named, and the AI model section on the same page as the rest.
 - **Already in Settings since #140:** Ask about Settings beside the dialog. Every setting has a `SettingsPlace` the chat
   opens and makes blink, so each new setting here gets one (GUIDELINES §15).
 
