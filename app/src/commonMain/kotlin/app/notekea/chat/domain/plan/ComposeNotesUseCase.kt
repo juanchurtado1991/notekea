@@ -34,11 +34,20 @@ class ComposeNotesUseCase(
         request: String,
         vaultPath: String,
         notes: Collection<NoteEntry>,
+        earlier: List<ActionStep> = emptyList(),
         onProgress: suspend (PageProgress) -> Unit = {}
     ): Outcome<ActionStep, ActionProblem> = when (step.kind) {
-        ActionKind.CLIP_URL -> clipped(step = step, request = request, onProgress = onProgress)
-        ActionKind.MAKE_CARDS -> withCards(step = step, vaultPath = vaultPath, notes = notes)
-        else -> composed(step = step, request = request, vaultPath = vaultPath, notes = notes)
+        ActionKind.CLIP_URL -> {
+            clipped(step = step, request = request, onProgress = onProgress)
+        }
+
+        ActionKind.MAKE_CARDS -> {
+            withCards(step = step, vaultPath = vaultPath, notes = notes, earlier = earlier)
+        }
+
+        else -> {
+            composed(step = step, request = request, vaultPath = vaultPath, notes = notes)
+        }
     }
 
     private suspend fun composed(
@@ -88,13 +97,14 @@ class ComposeNotesUseCase(
         Outcome.Failure(error = problem)
 
     /**
-     * The study cards of the step's note, to add at its end (4.6), made from it with the documents it attaches: a
-     * note that is a pasted PDF has its cards in the PDF.
+     * The study cards of the step's note, to add at its end (4.6), made from it with the documents it attaches (a
+     * pasted PDF has its cards in the PDF), or from what an [earlier] step of the turn writes it with.
      */
     private suspend fun withCards(
         step: ActionStep,
         vaultPath: String,
-        notes: Collection<NoteEntry>
+        notes: Collection<NoteEntry>,
+        earlier: List<ActionStep>
     ): Outcome<ActionStep, ActionProblem> {
         val note =
             step.notes.firstOrNull() ?: return problem(problem = ActionProblem.UnknownNote(name = ""))
@@ -104,12 +114,22 @@ class ComposeNotesUseCase(
 
         val read = entry?.let { attachedTexts.of(vaultPath = vaultPath, note = it, notes = notes) }
 
-        val studied = read?.text?.takeIf { read.attached.isNotEmpty() }
+        val attached = read?.text?.takeIf { read.attached.isNotEmpty() }
+        val studied = attached ?: draftedFor(note = note, earlier = earlier)
 
         return maker
             .cardsFor(vaultPath = vaultPath, note = note, studied = studied)
             .map { step.copy(text = it) }
     }
+
+    // The text a new note of the turn is written with: a note's own, or for the index of notes from a text all of
+    // them, the text they were made from; null for a note the vault has.
+    private fun draftedFor(note: RelativePath, earlier: List<ActionStep>): String? = earlier
+        .firstOrNull { step ->
+            step.content.any { it.path == note }
+        }
+        ?.content
+        ?.joinToString(separator = "\n\n") { it.text }
 
     /** A web page clipped as it is written (4.4): its note is the page's, never cleaned like the model's notes. */
     // The page alone, or with the pages it links under its path when the request says so; asked when it says neither
