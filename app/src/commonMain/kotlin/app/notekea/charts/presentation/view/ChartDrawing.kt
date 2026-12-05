@@ -237,7 +237,10 @@ private fun DrawScope.drawEdge(
 
     val label = measurer.measure(
         text = edge.label,
-        style = paint.textStyle.copy(color = paint.text)
+        style = paint.textStyle.copy(
+            color = paint.text,
+            fontSize = paint.textStyle.fontSize * view.scale
+        )
     )
 
     val middle = Offset(

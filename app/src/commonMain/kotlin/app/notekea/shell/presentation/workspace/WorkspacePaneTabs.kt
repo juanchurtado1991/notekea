@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
+import app.notekea.charts.presentation.chartName
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.platform.domain.PlatformConventions
@@ -193,7 +194,7 @@ private fun labelOf(
     TabKind.TASKS -> stringResource(resource = Res.string.tab_tasks)
     TabKind.STUDY -> stringResource(resource = Res.string.tab_study)
     TabKind.CHARTS -> stringResource(resource = Res.string.charts_title)
-    TabKind.CHART -> path.nameWithoutExtension
+    TabKind.CHART -> path.chartName
     else -> path.name
 }
 
