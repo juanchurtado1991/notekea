@@ -234,4 +234,32 @@ class WriteNoteSourcesTest {
             actual = context.work.changes.map { it.kind }
         )
     }
+
+    // The same report: the E4B made a note of each line of the text given, each holding all of it.
+    @Test
+    fun `the text a request gives goes into one new note, not one a line`() = runTest {
+        val context = ToolContext(
+            vaultPath = VAULT,
+            notes = emptyList(),
+            task = "crea una nota con:\nMartell\nTriptico",
+            openNote = null
+        )
+
+        val results = listOf("Martell", "Triptico").map { title ->
+            val result = ChangeTools.createNote.run(
+                call = ToolCall(
+                    name = ChangeTools.createNote.name,
+                    arguments = mapOf("title" to title)
+                ),
+                context = context
+            )
+
+            result.forModel.substringBefore(delimiter = ".")
+        }
+
+        assertEquals(
+            expected = listOf("create_note: added", "create_note: not added"),
+            actual = results
+        )
+    }
 }
