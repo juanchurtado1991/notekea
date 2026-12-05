@@ -10,6 +10,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.createMissingFolders
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
+import app.notekea.core.notes.domain.templates.DailyNotes
 import app.notekea.core.notes.domain.templates.TemplateFiller
 import kotlin.time.Clock
 
