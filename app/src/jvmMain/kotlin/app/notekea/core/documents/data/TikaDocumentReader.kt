@@ -31,10 +31,10 @@ class TikaDocumentReader(private val dispatchers: AppDispatchers) : DocumentRead
 
     override suspend fun read(
         vaultPath: String,
-        path: RelativePath
+        path: RelativePath,
+        format: DocumentFormat?
     ): Outcome<DocumentText, DocumentError> = withContext(context = dispatchers.io) {
         val file = File(vaultPath, path.value)
-        val format = DocumentFormat.of(path = path)
 
         when {
             !file.isFile -> Outcome.Failure(error = DocumentError.Missing)

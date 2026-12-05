@@ -18,6 +18,7 @@ import app.notekea.core.presentation.designsystem.theme.LocalAppearance
 import app.notekea.core.presentation.designsystem.theme.LocalSystemDarkTheme
 import app.notekea.core.presentation.designsystem.theme.LocalSystemReduceMotion
 import app.notekea.core.presentation.platform.AppEnvironment
+import app.notekea.core.presentation.platform.FileDropHandlers
 import app.notekea.core.presentation.platform.LocalAppVersion
 import app.notekea.core.presentation.platform.LocalFileDrop
 import app.notekea.core.presentation.platform.LocalResizePointerIcon
@@ -63,7 +64,7 @@ class NotekeaAppLocalsTest {
             )
 
             cursor = LocalResizePointerIcon.current
-            fileDrop = LocalFileDrop.current {}
+            fileDrop = LocalFileDrop.current(FileDropHandlers(onDrop = {}))
         }
 
         assertEquals(

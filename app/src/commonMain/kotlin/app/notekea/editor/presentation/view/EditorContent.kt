@@ -24,6 +24,7 @@ import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaFindBar
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.presentation.platform.FileDropHandlers
 import app.notekea.core.presentation.platform.LocalFileDrop
 import app.notekea.core.presentation.platform.PressedModifiers
 import app.notekea.editor.presentation.find.FindState
@@ -77,9 +78,9 @@ fun EditorContent(
 
     val pressed = remember { PressedModifiers() }
 
-    val fileDrop = LocalFileDrop.current { paths ->
-        onIntent(EditorIntent.OnFilesDrop(paths = paths))
-    }
+    val fileDrop = LocalFileDrop.current(
+        FileDropHandlers(onDrop = { paths -> onIntent(EditorIntent.OnFilesDrop(paths = paths)) })
+    )
 
     FollowScroll(state = state, page = page, memory = scrollMemory)
 

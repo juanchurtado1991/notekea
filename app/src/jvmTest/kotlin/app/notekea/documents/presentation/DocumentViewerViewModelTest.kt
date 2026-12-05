@@ -1,6 +1,7 @@
 package app.notekea.documents.presentation
 
 import app.notekea.core.documents.domain.DocumentError
+import app.notekea.core.documents.domain.DocumentFormat
 import app.notekea.core.documents.domain.DocumentReader
 import app.notekea.core.documents.domain.DocumentText
 import app.notekea.core.domain.FakeAppDispatchers
@@ -88,7 +89,8 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
     private class TextReader : DocumentReader {
         override suspend fun read(
             vaultPath: String,
-            path: RelativePath
+            path: RelativePath,
+            format: DocumentFormat?
         ): Outcome<DocumentText, DocumentError> =
             Outcome.Success(value = DocumentText(text = "## Page 1\n\nTrams.\n"))
     }
@@ -96,7 +98,8 @@ class DocumentViewerViewModelTest : ViewModelTestBase() {
     private class BrokenReader : DocumentReader {
         override suspend fun read(
             vaultPath: String,
-            path: RelativePath
+            path: RelativePath,
+            format: DocumentFormat?
         ): Outcome<DocumentText, DocumentError> = error(BROKEN)
     }
 

@@ -11,15 +11,21 @@ import java.net.URI
 import kotlin.io.path.toPath
 
 /**
- * [LocalFileDrop] on the desktop: the element takes a drag that carries files, and a drop gives their paths, read from
- * the `file:` addresses the system hands over.
+ * [LocalFileDrop] on the desktop: the element takes a drag that carries files, says while one is over it, and a drop
+ * gives their paths, read from the `file:` addresses the system hands over.
  */
 @OptIn(ExperimentalComposeUiApi::class)
-fun awtFileDrop(onDrop: (List<String>) -> Unit): Modifier = Modifier.dragAndDropTarget(
+fun awtFileDrop(handlers: FileDropHandlers): Modifier = Modifier.dragAndDropTarget(
     shouldStartDragAndDrop = {
         it.dragData() is DragData.FilesList
     },
     target = object : DragAndDropTarget {
+        override fun onEntered(event: DragAndDropEvent) = handlers.onOver(true)
+
+        override fun onExited(event: DragAndDropEvent) = handlers.onOver(false)
+
+        override fun onEnded(event: DragAndDropEvent) = handlers.onOver(false)
+
         override fun onDrop(event: DragAndDropEvent): Boolean {
             val files = (event.dragData() as? DragData.FilesList)?.readFiles().orEmpty()
 
@@ -27,7 +33,7 @@ fun awtFileDrop(onDrop: (List<String>) -> Unit): Modifier = Modifier.dragAndDrop
                 runCatching { URI(it).toPath().toString() }.getOrNull()
             }
 
-            if (paths.isNotEmpty()) onDrop(paths)
+            if (paths.isNotEmpty()) handlers.onDrop(paths)
 
             return paths.isNotEmpty()
         }
