@@ -9,6 +9,7 @@ import app.notekea.chat.domain.agent.Remembering
 import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.context.ModelProfile
 import app.notekea.chat.domain.context.StepMemory
+import app.notekea.chat.domain.loop.checks.ConditionMembers
 import app.notekea.chat.domain.loop.checks.OtherTargets
 import app.notekea.chat.domain.loop.checks.SharedNames
 import app.notekea.chat.domain.loop.checks.TurnChecks
@@ -89,6 +90,12 @@ class RunTurnUseCase(
     private val unanswered = UnansweredPages(turnEnd = turnEnd)
 
     private val otherTargets = OtherTargets(
+        llmEngine = llmEngine,
+        modelJson = modelJson,
+        vaultGuide = vaultGuide
+    )
+
+    private val members = ConditionMembers(
         llmEngine = llmEngine,
         modelJson = modelJson,
         vaultGuide = vaultGuide
@@ -314,10 +321,9 @@ class RunTurnUseCase(
             return first.told
         }
 
-        return TurnChecks.heldOf(call = call, state = state, tool = tool) ?: otherTargets.heldOf(
-            call = call,
-            state = state
-        )
+        return TurnChecks.heldOf(call = call, state = state, tool = tool)
+            ?: otherTargets.heldOf(call = call, state = state)
+            ?: members.heldOf(call = call, state = state)
     }
 
     // A call that reads or works: shown as a step, run once, and told when it is made again.
