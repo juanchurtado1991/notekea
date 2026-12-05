@@ -7,6 +7,7 @@ import app.notekea.core.notes.data.ObsidianVaultSettingsReader
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.relativeTo
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
+import app.notekea.core.notes.domain.templates.DailyNotes
 import app.notekea.core.notes.domain.templates.TemplateFiller
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
