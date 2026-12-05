@@ -394,8 +394,12 @@ class ChangeTool(
 
         // Where a new note goes: left out when the task does not name it; a due date or the notes stay as written.
         val PLACES = setOf(ActionField.FOLDER, ActionField.TEMPLATE)
-        val PLACED =
-            setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.NOTES_FROM_TEXT)
+        val PLACED = setOf(
+            ActionKind.CREATE_NOTE,
+            ActionKind.WRITE_FROM_NOTES,
+            ActionKind.NOTES_FROM_TEXT,
+            ActionKind.CREATE_CHART
+        )
         const val PLACED_NOTE = " Notekea places the note; nothing to ask about it."
         const val NAMED_NOTE = " The change is of the note named alone."
         const val WRITTEN_ALREADY = "The proposal writes this note already. Call propose."
