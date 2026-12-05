@@ -1,7 +1,6 @@
 package app.notekea.shell.presentation.workspace
 
 import androidx.compose.ui.graphics.ImageBitmap
-import app.notekea.charts.presentation.ChartsViewModel
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
@@ -63,4 +62,3 @@ data class WorkspaceState(
 }
 
 // A `.canvas` file: a chart, shown in its editor.
-private val RelativePath.isChart: Boolean get() = value.endsWith(suffix = ChartsViewModel.EXTENSION)

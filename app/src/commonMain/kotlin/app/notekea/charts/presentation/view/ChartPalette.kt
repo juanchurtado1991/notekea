@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,8 +31,10 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.charts.domain.ChartShape
+import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
@@ -76,27 +81,23 @@ internal fun shapeLabelOf(shape: ChartShape): StringResource = LABELS.getValue(s
 // A shape dragged out of the palette: where the pointer is in the window, then null where it was let go.
 private fun Modifier.draggedOut(
     shape: ChartShape,
-    onDrag: (ChartShape, Offset?) -> Unit
-): Modifier {
-    var origin = Offset.Zero
-    var at = Offset.Zero
-
-    return onGloballyPositioned { origin = it.positionInRoot() }
-        .pointerInput(shape) {
-            fun moved(change: PointerInputChange, amount: Offset) {
-                change.consume()
-                at += amount
-                onDrag(shape, at)
-            }
-
-            detectDragGestures(
-                onDragStart = { at = origin + it },
-                onDrag = { change, amount -> moved(change = change, amount = amount) },
-                onDragEnd = { onDrag(shape, null) },
-                onDragCancel = { onDrag(shape, null) }
-            )
+    drag: PaletteDrag,
+    onDrag: () -> (ChartShape, Offset?) -> Unit
+): Modifier = onGloballyPositioned { drag.origin = it.positionInRoot() }
+    .pointerInput(shape) {
+        fun moved(change: PointerInputChange, amount: Offset) {
+            change.consume()
+            drag.at += amount
+            onDrag()(shape, drag.at)
         }
-}
+
+        detectDragGestures(
+            onDragStart = { drag.at = drag.origin + it },
+            onDrag = { change, amount -> moved(change = change, amount = amount) },
+            onDragEnd = { onDrag()(shape, null) },
+            onDragCancel = { onDrag()(shape, null) }
+        )
+    }
 
 /** The shapes a chart is made of, two to a row, each drawn as it shows: a click adds one ([onShape]). */
 @Composable
@@ -131,6 +132,8 @@ private fun ShapeButton(
     val colors = MaterialTheme.colorScheme
     val corner = MaterialTheme.shapes.small
     val label = stringResource(resource = shapeLabelOf(shape = shape))
+    val drag = remember { PaletteDrag() }
+    val dragging by rememberUpdatedState(newValue = onDrag)
 
     val button = Modifier
         .size(size = BUTTON_DP.dp)
@@ -141,7 +144,11 @@ private fun ShapeButton(
             shape = corner
         )
         .clickable(role = Role.Button) { onShape(shape) }
-        .draggedOut(shape = shape, onDrag = onDrag)
+        .draggedOut(
+            shape = shape,
+            drag = drag,
+            onDrag = { dragging }
+        )
         .semantics { contentDescription = label }
 
     val icon = ICONS[shape]
@@ -172,4 +179,10 @@ private fun ShapeButton(
 
         drawPath(path = outline, color = colors.primary, style = Stroke(width = 1.5f))
     }
+}
+
+@Preview
+@Composable
+private fun ChartPalettePreview() {
+    NotekeaPreviewThemes { ChartPalette(onShape = {}, onDrag = { _, _ -> }) }
 }

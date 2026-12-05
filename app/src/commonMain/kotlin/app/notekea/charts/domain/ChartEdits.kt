@@ -20,6 +20,10 @@ object ChartEdits {
             chart.changing(ids = setOf(edit.id)) { it.copy(x = snap(edit.x), y = snap(edit.y)) }
         }
 
+        is ChartEdit.MoveAll -> {
+            edit.moves.fold(initial = chart) { moved, move -> of(chart = moved, edit = move) }
+        }
+
         is ChartEdit.Write -> {
             chart.changing(ids = setOf(edit.id)) { it.copy(text = edit.text) }
         }

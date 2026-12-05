@@ -11,9 +11,8 @@ import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdge
 import app.notekea.charts.domain.ChartGeometry
 import app.notekea.charts.domain.ChartNode
+import app.notekea.charts.domain.ChartNodeKind
 import app.notekea.charts.domain.ChartShape
-
-private const val FIT_PADDING = 48f
 
 /**
  * What the editor of one chart holds while it shows, none of it saved: where the canvas is ([view]), the boxes and
@@ -33,15 +32,22 @@ internal class ChartEditing(private val chart: () -> Chart) {
     private var lastTap = 0L
     private var lastTapped: String? = null
 
-    /** The whole chart in view the first time the canvas has a size. */
+    /** The whole chart in view the first time the canvas has a size, never zoomed out past the least scale. */
     fun fit(size: Size) {
         if (view != null || size.width <= 0f) return
 
         view = ChartView.fitting(
             frame = ChartGeometry.boundsOf(chart = chart()),
             size = size,
-            padding = FIT_PADDING
+            padding = FIT_PADDING,
+            least = MIN_SCALE
         )
+    }
+
+    /** A drag ended, let go or cancelled: no join or frame is left drawn. */
+    fun endDrag() {
+        joining = null
+        framing = null
     }
 
     /**
@@ -55,7 +61,9 @@ internal class ChartEditing(private val chart: () -> Chart) {
                 id == lastTapped &&
                 at - lastTap <= doubleTap
 
-        writing = if (isSecond) id else null
+        writing = id.takeIf {
+            isSecond && isWritable(id = id)
+        }
 
         chosen = when {
             id == null -> if (isAdding) chosen else emptySet()
@@ -85,6 +93,12 @@ internal class ChartEditing(private val chart: () -> Chart) {
         chosen = if (isAdding) chosen + ids else ids
     }
 
+    // Words go in a text box or on an arrow; a file's, link's or group's box shows what it points to.
+    private fun isWritable(id: String): Boolean {
+        val node = chart().nodeOf(id = id) ?: return true
+        return node.kind == ChartNodeKind.TEXT
+    }
+
     fun chooseAll() {
         chosen = chart().nodes.map { it.id }.toSet()
     }
@@ -94,9 +108,9 @@ internal class ChartEditing(private val chart: () -> Chart) {
         view = current.copy(offset = current.offset + by)
     }
 
-    fun zoom(by: Float, around: Offset, range: ClosedFloatingPointRange<Float>) {
+    fun zoom(by: Float, around: Offset) {
         val current = view ?: return
-        val scale = (current.scale * by).coerceIn(range = range)
+        val scale = (current.scale * by).coerceIn(range = MIN_SCALE..MAX_SCALE)
         val kept = current.canvasOf(screen = around)
 
         view = ChartView(
@@ -137,5 +151,11 @@ internal class ChartEditing(private val chart: () -> Chart) {
     fun release() {
         chosen = emptySet()
         writing = null
+    }
+
+    private companion object {
+        const val FIT_PADDING = 48f
+        const val MIN_SCALE = 0.25f
+        const val MAX_SCALE = 3f
     }
 }

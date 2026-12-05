@@ -63,4 +63,7 @@ sealed interface ChartEdit {
         val dx: Int,
         val dy: Int
     ) : ChartEdit
+
+    /** The boxes of [moves] moved at once, as a drag of several does at each step. */
+    data class MoveAll(val moves: List<Move>) : ChartEdit
 }

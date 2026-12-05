@@ -10,8 +10,8 @@ import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
 /**
- * The cases of 4.10, charts (`MVP_SMOKE_TEST.md`, the developer's request of 2026-12-05): the Charts tab and a new
- * chart, a chart added to a note; the editor's gestures and a chart the chat makes are manual.
+ * The cases of 4.10, charts (`MVP_SMOKE_TEST.md`): the Charts tab and a new chart, a chart added to a note; the
+ * editor's gestures and a chart the chat makes are manual.
  */
 fun SuiteBuilder.chartCases() {
     automated(

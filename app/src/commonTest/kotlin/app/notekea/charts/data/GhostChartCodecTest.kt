@@ -30,14 +30,20 @@ class GhostChartCodecTest {
     }
 
     @Test
-    fun `an Obsidian canvas keeps its file, link and group nodes`() {
+    fun `an Obsidian canvas keeps its nodes and arrows as written, an unknown kind and a plain line too`() {
         val chart = codec.read(json = OBSIDIAN)
         val kinds = chart?.nodes?.map { "${it.kind} ${it.text}" }
-        val expected = listOf("FILE Notes/Plan.md", "GROUP Ideas")
+        val expected = listOf("FILE Notes/Plan.md", "GROUP Ideas", "TEXT ")
         val written = chart?.let { codec.write(chart = it) }.orEmpty()
         val read = codec.read(json = written)
+
+        val kept = KEPT.filter {
+            it in written
+        }
+
         assertEquals(expected = expected, actual = kinds)
         assertEquals(expected = chart, actual = read)
+        assertEquals(expected = KEPT, actual = kept)
     }
 
     @Test
@@ -51,12 +57,17 @@ class GhostChartCodecTest {
         ChartNode(id = id, text = text, x = 0, y = 0, width = 160, height = 60, shape = shape)
 
     private companion object {
+        val KEPT =
+            listOf("\"type\":\"widget\"", "\"toEnd\":\"none\"", "\"backgroundStyle\":\"cover\"")
         const val START = "Inicio \"rápido\""
         const val PAID = "¿Pagó?"
 
         const val OBSIDIAN = """{"nodes":[""" +
             """{"id":"f","type":"file","file":"Notes/Plan.md","x":-10,"y":5,"width":400,"height":300},""" +
-            """{"id":"g","type":"group","label":"Ideas","x":0,"y":0,"width":800,"height":600,"color":"4"}""" +
-            """],"edges":[{"id":"e","fromNode":"f","fromSide":"right","toNode":"g","toSide":"left"}]}"""
+            """{"id":"g","type":"group","label":"Ideas","x":0,"y":0,"width":800,"height":600,"color":"4",""" +
+            """"background":"Pics/sky.png","backgroundStyle":"cover"},""" +
+            """{"id":"w","type":"widget","x":0,"y":0,"width":10,"height":10}""" +
+            """],"edges":[{"id":"e","fromNode":"f","fromSide":"right","toNode":"g","toSide":"left",""" +
+            """"toEnd":"none","color":"2"}]}"""
     }
 }

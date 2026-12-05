@@ -196,10 +196,18 @@ fun VaultWindow(
 
 /** The [T] of the vault at [vaultPath]: every vault has its own, and each editor [pane] of a vault too. */
 @Composable
-internal inline fun <reified T : ViewModel> vaultViewModel(
+private inline fun <reified T : ViewModel> vaultViewModel(
     vaultPath: String,
     pane: Int = 0
-): T = koinViewModel(key = "${T::class.simpleName}:$pane:$vaultPath") { parametersOf(vaultPath) }
+): T = koinViewModel(key = vaultViewModelKey<T>(vaultPath = vaultPath, pane = pane)) {
+    parametersOf(vaultPath)
+}
+
+/** The key a vault's [T] is kept under, so a tab outside the window finds the window's own. */
+internal inline fun <reified T : ViewModel> vaultViewModelKey(
+    vaultPath: String,
+    pane: Int = 0
+): String = "${T::class.simpleName}:$pane:$vaultPath"
 
 /** How the notes of the vault in [state] look: which are daily notes or templates. */
 @Composable

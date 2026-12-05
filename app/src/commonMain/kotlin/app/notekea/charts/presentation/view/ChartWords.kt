@@ -1,6 +1,7 @@
 package app.notekea.charts.presentation.view
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
@@ -15,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -25,14 +26,13 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
-import app.notekea.charts.domain.ChartGeometry
+import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import kotlin.math.roundToInt
-
-private const val LABEL_WIDTH = 160f
-private const val LABEL_HEIGHT = 34f
 
 /**
  * The words being written, over their box or at their arrow's middle: Enter or leaving the field says them,
@@ -42,7 +42,7 @@ private const val LABEL_HEIGHT = 34f
 internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit) -> Unit) {
     val id = editing.writing ?: return
     val view = editing.view ?: return
-    val target = targetOf(chart = chart, id = id, view = view) ?: return
+    val target = WordsTarget.of(chart = chart, id = id, view = view) ?: return
     val density = LocalDensity.current
     val focus = remember(id) { FocusRequester() }
     var text by remember(id) { mutableStateOf(value = target.text) }
@@ -104,48 +104,23 @@ internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit)
     LaunchedEffect(id) { focus.requestFocus() }
 }
 
-// What is written in: a box over its frame, or an arrow's label at its middle.
-private class WordsTarget(
-    val text: String,
-    val frame: Rect,
-    val edit: (String) -> ChartEdit
-)
+@Preview
+@Composable
+private fun ChartWordsPreview() {
+    val chart = ChartSamples.ORDERS
+    val id = chart.nodes.first().id
 
-private fun targetOf(chart: Chart, id: String, view: ChartView): WordsTarget? {
-    val node = chart.nodeOf(id = id)
-
-    if (node != null) {
-        val topLeft = view.screenOf(
-            x = node.x.toFloat(),
-            y = node.y.toFloat()
-        )
-
-        val frame = Rect(
-            offset = topLeft,
-            size = androidx
-                .compose
-                .ui
-                .geometry
-                .Size(node.width * view.scale, node.height * view.scale)
-        )
-
-        return WordsTarget(text = node.text, frame = frame) { ChartEdit.Write(id = id, text = it) }
+    val editing = remember {
+        ChartEditing(chart = { chart }).apply {
+            fit(size = Size(width = 600f, height = 400f))
+            click(at = 0L, doubleTap = 1L, isAdding = false, id = id)
+            click(at = 1L, doubleTap = 1L, isAdding = false, id = id)
+        }
     }
 
-    val edge = chart.edges.firstOrNull { it.id == id } ?: return null
-    val ends = ChartGeometry.endsOf(chart = chart, edge = edge) ?: return null
-
-    val middle = view.screenOf(
-        x = (ends.start.x + ends.end.x) / 2,
-        y = (ends.start.y + ends.end.y) / 2
-    )
-
-    val frame = Rect(
-        left = middle.x - LABEL_WIDTH / 2,
-        top = middle.y - LABEL_HEIGHT / 2,
-        right = middle.x + LABEL_WIDTH / 2,
-        bottom = middle.y + LABEL_HEIGHT / 2
-    )
-
-    return WordsTarget(text = edge.label, frame = frame) { ChartEdit.Label(id = id, text = it) }
+    NotekeaPreviewThemes {
+        Box(modifier = Modifier.size(width = 600.dp, height = 400.dp)) {
+            ChartWords(chart = chart, editing = editing, onEdit = {})
+        }
+    }
 }

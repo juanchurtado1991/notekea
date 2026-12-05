@@ -39,4 +39,17 @@ class ChartScriptTest {
             actual = arrows
         )
     }
+
+    // The charts review: a chain on one line, the longer arrows, and a colon in a step's own words.
+    @Test
+    fun `a chain of arrows on one line joins each step to the next, the label on the last`() {
+        val chart = ChartScript.chartOf(script = "Pedido --> Pago 10:30 → Enviar: listo")
+        val boxes = chart?.nodes?.map { it.text }
+        val arrows = chart?.edges?.map { "${it.from}>${it.to} ${it.label}" }
+
+        assertEquals(
+            expected = listOf("Pedido", "Pago 10:30", "Enviar", "n1>n2 ", "n2>n3 listo"),
+            actual = boxes.orEmpty() + arrows.orEmpty()
+        )
+    }
 }

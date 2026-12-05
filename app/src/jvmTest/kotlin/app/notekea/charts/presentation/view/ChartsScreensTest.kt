@@ -46,7 +46,8 @@ class ChartsScreensTest {
             NotekeaTheme(darkTheme = false) {
                 ChartEditor(
                     chart = Chart.EMPTY,
-                    actions = ChartEditorActions(onEdit = { edits.add(it) })
+                    actions = ChartEditorActions(onEdit = { edits.add(it) }),
+                    description = "Flow"
                 )
             }
         }

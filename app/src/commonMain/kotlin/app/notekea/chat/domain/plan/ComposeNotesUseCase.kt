@@ -10,7 +10,6 @@ import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.llm.domain.ReplyText
-import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
@@ -44,7 +43,7 @@ class ComposeNotesUseCase(
         }
 
         ActionKind.CREATE_CHART -> {
-            charted(step = step)
+            charted(step = step, vaultPath = vaultPath)
         }
 
         ActionKind.MAKE_CARDS -> {
@@ -103,14 +102,19 @@ class ComposeNotesUseCase(
         Outcome.Failure(error = problem)
 
     // A chart's file, drawn by the app from the steps and arrows the step's text writes, named by its title.
-    private fun charted(step: ActionStep): Outcome<ActionStep, ActionProblem> {
+    private suspend fun charted(
+        step: ActionStep,
+        vaultPath: String
+    ): Outcome<ActionStep, ActionProblem> {
         val missing = ActionProblem.Missing(step.kind, ActionField.TEXT)
+        val maker = chartMaker ?: return problem(problem = missing)
+        val file = maker.fileOf(script = step.text.orEmpty()) ?: return problem(problem = missing)
 
-        val file =
-            chartMaker?.fileOf(script = step.text.orEmpty()) ?: return problem(problem = missing)
-
-        val name = NoteFileName.of(title = step.title) + ChartFile.EXTENSION
-        val path = (step.folder ?: RelativePath.ROOT).child(name = name)
+        val path = maker.pathOf(
+            vaultPath = vaultPath,
+            folder = step.folder ?: RelativePath.ROOT,
+            baseName = NoteFileName.of(title = step.title)
+        )
 
         return Outcome.Success(
             value = step.copy(

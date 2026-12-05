@@ -11,6 +11,10 @@ value class RelativePath(val value: String) {
     val isMarkdown: Boolean
         get() = value.endsWith(suffix = MARKDOWN_EXTENSION, ignoreCase = true)
 
+    /** A JSON Canvas chart's file, whatever case its extension is written in. */
+    val isChart: Boolean
+        get() = value.endsWith(suffix = ChartFile.EXTENSION, ignoreCase = true)
+
     val isRoot: Boolean
         get() = value.isEmpty()
 

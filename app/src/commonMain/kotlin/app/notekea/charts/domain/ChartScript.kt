@@ -1,13 +1,13 @@
 package app.notekea.charts.domain
 
 /**
- * A chart as the chat writes it, a line each: a step alone ("Pedido recibido"), or an arrow from one step to
- * another, with its label after a colon ("¿Pagó? -> Enviar: sí"); steps with no arrow follow each other. The code
- * lays it out ([ChartLayout]).
+ * A chart as the chat writes it, a line each: a step alone ("Pedido recibido"), or arrows from step to step
+ * ("A -> B -> C", also written `-->` or `→`), the last one's label after a colon and a space ("¿Pagó? -> Enviar: sí");
+ * steps with no arrow follow each other. The code lays it out ([ChartLayout]).
  */
 object ChartScript {
-    private const val ARROW = "->"
-    private const val LABEL = ':'
+    private val ARROW = Regex(pattern = "-+>|→")
+    private const val LABEL = ": "
     private val MARKS = Regex(pattern = "^\\s*(?:[-*•]|\\d+[.)])\\s+")
 
     /** The chart [script] describes; null when it names no step. */
@@ -20,8 +20,8 @@ object ChartScript {
             .map { it.replace(regex = MARKS, replacement = "").trim() }
             .filter { it.isNotEmpty() }
             .forEach { line ->
-                val arrow = arrowOf(line = line)
-                if (arrow == null) steps += line else arrows += arrow
+                val chain = chainOf(line = line)
+                if (chain.isEmpty()) steps += line else arrows += chain
             }
 
         val isEmpty = steps.isEmpty() && arrows.isEmpty()
@@ -35,15 +35,16 @@ object ChartScript {
         return ChartLayout.of(steps = steps, arrows = joined)
     }
 
-    private fun arrowOf(line: String): ChartArrow? {
-        if (ARROW !in line) return null
-        val from = line.substringBefore(delimiter = ARROW).trim()
-        val rest = line.substringAfter(delimiter = ARROW)
-        val to = rest.substringBefore(delimiter = LABEL).trim()
-        val label = rest.substringAfter(delimiter = LABEL, missingDelimiterValue = "").trim()
-
-        return ChartArrow(from = from, to = to, label = label).takeIf {
-            from.isNotEmpty() && to.isNotEmpty()
-        }
+    // The arrows of one line, step to step, the label on the last; none when a step of it is blank.
+    private fun chainOf(line: String): List<ChartArrow> {
+        val parts = line.split(regex = ARROW)
+        if (parts.size < 2) return emptyList()
+        val last = parts.last()
+        val to = last.substringBefore(delimiter = LABEL)
+        val label = last.substringAfter(delimiter = LABEL, missingDelimiterValue = "").trim()
+        val chain = (parts.dropLast(n = 1) + to).map { it.trim() }
+        if (chain.any { it.isEmpty() }) return emptyList()
+        val arrows = chain.zipWithNext { from, next -> ChartArrow(from = from, to = next) }
+        return arrows.dropLast(n = 1) + arrows.last().copy(label = label)
     }
 }

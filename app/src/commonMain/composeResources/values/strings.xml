@@ -50,7 +50,12 @@
     <string name="card_dialog_missing">Write the question and the answer.</string>
     <string name="card_dialog_question">Question</string>
     <string name="card_dialog_title">New study card</string>
-    <string name="chart_color">Color</string>
+    <string name="chart_color_1">Red</string>
+    <string name="chart_color_2">Orange</string>
+    <string name="chart_color_3">Yellow</string>
+    <string name="chart_color_4">Green</string>
+    <string name="chart_color_5">Cyan</string>
+    <string name="chart_color_6">Purple</string>
     <string name="chart_color_none">No color</string>
     <string name="chart_delete">Delete</string>
     <string name="chart_duplicate">Duplicate</string>
