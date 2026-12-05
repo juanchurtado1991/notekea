@@ -1,0 +1,155 @@
+package app.notekea.charts.presentation
+
+import app.notekea.charts.domain.Chart
+import app.notekea.charts.domain.ChartCodec
+import app.notekea.charts.domain.ChartEdits
+import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.domain.NoteContentStore
+import app.notekea.core.notes.domain.NoteFileOperations
+import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.createUnderFreeName
+import app.notekea.core.presentation.BaseViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+
+/**
+ * The charts of the vault at [vaultPath]: the list of its `.canvas` files, a new chart under the first free name, and
+ * each chart open in a tab, every change saved to its file a moment after the last ([SAVE_DELAY_MILLIS]).
+ */
+class ChartsViewModel(
+    private val vaultPath: String,
+    private val store: NoteContentStore,
+    private val files: NoteFileOperations,
+    private val codec: ChartCodec
+) : BaseViewModel<ChartsState, ChartsIntent, ChartsEffect>(initialState = ChartsState()) {
+    private var isListShown = false
+    private val saves = mutableMapOf<RelativePath, Job>()
+
+    override fun handleIntent(intent: ChartsIntent) {
+        when (intent) {
+            is ChartsIntent.OnFilesChange -> {
+                filesChanged(paths = intent.paths)
+            }
+
+            is ChartsIntent.OnShownChange -> {
+                shown(intent = intent)
+            }
+
+            ChartsIntent.OnCreate -> {
+                create()
+            }
+
+            is ChartsIntent.OnOpen -> {
+                emit(effect = ChartsEffect.OpenChart(path = intent.path))
+            }
+
+            is ChartsIntent.OnEdit -> {
+                edit(intent = intent)
+            }
+        }
+    }
+
+    private fun filesChanged(paths: List<RelativePath>) {
+        val sorted = paths.sortedBy { it.value.lowercase() }
+        reduce { it.copy(paths = sorted) }
+        if (isListShown) list()
+    }
+
+    private fun shown(intent: ChartsIntent.OnShownChange) {
+        isListShown = intent.isListShown
+        if (isListShown) list()
+        val opened = state.value.open.keys
+        val opening = intent.open - opened
+        opening.forEach { opened(path = it) }
+    }
+
+    private fun list() {
+        val paths = state.value.paths
+
+        launchLogged(message = LIST_FAILED) {
+            val listed = mutableMapOf<RelativePath, Chart>()
+            val unreadable = mutableSetOf<RelativePath>()
+
+            for (path in paths) {
+                val chart = read(path = path)
+                if (chart == null) unreadable += path else listed[path] = chart
+            }
+
+            reduce { it.copy(listed = listed, unreadable = unreadable, isLoading = false) }
+        }
+    }
+
+    private fun opened(path: RelativePath) {
+        launchLogged(message = OPEN_FAILED) {
+            val chart = read(path = path)
+
+            reduce { current ->
+                if (chart == null) {
+                    current.copy(unreadable = current.unreadable + path)
+                } else {
+                    current.copy(open = current.open + (path to chart))
+                }
+            }
+        }
+    }
+
+    private fun create() {
+        launchLogged(message = CREATE_FAILED) {
+            val created = createUnderFreeName(
+                noteFileOperations = files,
+                vaultPath = vaultPath,
+                folder = RelativePath.ROOT,
+                baseName = NEW_NAME,
+                extension = EXTENSION,
+                createAt = ::createFile
+            )
+
+            val path = (created as? Outcome.Success)?.value ?: return@launchLogged
+            val empty = codec.write(chart = Chart.EMPTY)
+            store.write(vaultPath = vaultPath, path = path, content = empty)
+
+            reduce { current ->
+                current.copy(
+                    paths = current.paths + path,
+                    open = current.open + (path to Chart.EMPTY)
+                )
+            }
+
+            emit(effect = ChartsEffect.OpenChart(path = path))
+        }
+    }
+
+    private suspend fun createFile(path: RelativePath) =
+        files.createFile(vaultPath = vaultPath, path = path)
+
+    private fun edit(intent: ChartsIntent.OnEdit) {
+        val path = intent.path
+        val chart = state.value.open[path] ?: return
+        val edited = ChartEdits.of(chart = chart, edit = intent.edit)
+        reduce { it.copy(open = it.open + (path to edited)) }
+        saves[path]?.cancel()
+        saves[path] = launchLogged(message = SAVE_FAILED) { saveLater(path = path) }
+    }
+
+    private suspend fun saveLater(path: RelativePath) {
+        delay(timeMillis = SAVE_DELAY_MILLIS)
+        val latest = state.value.open[path] ?: return
+        val json = codec.write(chart = latest)
+        store.write(vaultPath = vaultPath, path = path, content = json)
+    }
+
+    private suspend fun read(path: RelativePath): Chart? {
+        val text = store.read(vaultPath = vaultPath, path = path) ?: return null
+        return codec.read(json = text)
+    }
+
+    companion object {
+        const val EXTENSION = ".canvas"
+        const val SAVE_DELAY_MILLIS = 600L
+        private const val NEW_NAME = "Chart"
+        private const val LIST_FAILED = "Charts could not be listed"
+        private const val OPEN_FAILED = "A chart could not be opened"
+        private const val CREATE_FAILED = "A chart could not be created"
+        private const val SAVE_FAILED = "A chart could not be saved"
+    }
+}
