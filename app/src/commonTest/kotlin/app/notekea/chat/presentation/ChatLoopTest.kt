@@ -8,6 +8,10 @@ import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEffect
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
+import app.notekea.core.documents.domain.DocumentError
+import app.notekea.core.documents.domain.DocumentFormat
+import app.notekea.core.documents.domain.DocumentReader
+import app.notekea.core.documents.domain.DocumentText
 import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -16,6 +20,7 @@ import app.notekea.core.logging.domain.FakeTextClipboard
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -58,7 +63,10 @@ class ChatLoopTest : ViewModelTestBase() {
         }
     }
 
-    private fun TestScope.asked(request: String = "open the budget"): ChatViewModel {
+    private fun TestScope.asked(
+        request: String = "open the budget",
+        documentReader: DocumentReader? = null
+    ): ChatViewModel {
         val viewModel = chatViewModel(
             engine = engine,
             store = store,
@@ -66,7 +74,8 @@ class ChatLoopTest : ViewModelTestBase() {
             embedder = FakeTextEmbedder(),
             runner = FakeActionRunner(),
             history = FakeChatHistoryStore(),
-            clipboard = FakeTextClipboard()
+            clipboard = FakeTextClipboard(),
+            documentReader = documentReader
         )
 
         viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = notes))
@@ -96,6 +105,22 @@ class ChatLoopTest : ViewModelTestBase() {
                     asked.options,
                     viewModel.state.value.entries.last().question
                 )
+            )
+        }
+
+    // The code review of the chat's file drop: a file dropped after a question back is a new request, its text with it.
+    @Test
+    fun `a file dropped after a question back goes with a new request, not as the answer`() =
+        runTest(testDispatcher) {
+            val viewModel = asked(documentReader = BudgetFile)
+            viewModel.onIntent(intent = ChatIntent.OnFilesDrop(paths = listOf("/home/ana/Budget.txt")))
+            advanceUntilIdle()
+            viewModel.onIntent(intent = ChatIntent.OnAttachedAsk(request = "Create a note from the attached file"))
+            advanceUntilIdle()
+
+            assertEquals(
+                expected = "Create a note from the attached file\n\nRent 900",
+                actual = viewModel.state.value.entries.last().task
             )
         }
 
@@ -169,5 +194,14 @@ class ChatLoopTest : ViewModelTestBase() {
         const val ROUTE = """{"work":"ask","skill":"none"}"""
         const val ASK =
             """{"tool":"ask_user","question":"Which budget?","options":["Home/Budget 2026","Work/Budget 2026"]}"""
+    }
+
+    private object BudgetFile : DocumentReader {
+        override suspend fun read(
+            vaultPath: String,
+            path: RelativePath,
+            format: DocumentFormat?
+        ): Outcome<DocumentText, DocumentError> =
+            Outcome.Success(value = DocumentText(text = "Rent 900"))
     }
 }
