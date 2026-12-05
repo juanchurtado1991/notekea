@@ -1,0 +1,96 @@
+package app.notekea.charts.data
+
+import app.notekea.charts.domain.Chart
+import app.notekea.charts.domain.ChartCodec
+import app.notekea.charts.domain.ChartEdge
+import app.notekea.charts.domain.ChartNode
+import app.notekea.charts.domain.ChartNodeKind
+import app.notekea.charts.domain.ChartShape
+import com.ghost.serialization.Ghost
+import com.ghost.serialization.exception.GhostJsonException
+
+/** [ChartCodec] over Ghost: a node of another kind than text keeps its file, address or label as it was. */
+class GhostChartCodec : ChartCodec {
+    override fun read(json: String): Chart? {
+        if (json.isBlank()) return Chart.EMPTY
+
+        val canvas = try {
+            Ghost.deserialize<CanvasDto>(json.encodeToByteArray())
+        } catch (_: GhostJsonException) {
+            return null
+        }
+
+        return Chart(
+            nodes = canvas.nodes.map { nodeOf(dto = it) },
+            edges = canvas.edges.map { edgeOf(dto = it) }
+        )
+    }
+
+    override fun write(chart: Chart): String = Ghost.serialize(
+        value = CanvasDto(
+            nodes = chart.nodes.map { dtoOf(node = it) },
+            edges = chart.edges.map { dtoOf(edge = it) }
+        )
+    )
+
+    private fun nodeOf(dto: CanvasNodeDto): ChartNode {
+        val kind = ChartNodeKind.of(written = dto.type)
+
+        val text = when (kind) {
+            ChartNodeKind.TEXT -> dto.text
+            ChartNodeKind.FILE -> dto.file
+            ChartNodeKind.LINK -> dto.url
+            ChartNodeKind.GROUP -> dto.label
+        }
+
+        return ChartNode(
+            id = dto.id,
+            text = text.orEmpty(),
+            x = dto.x,
+            y = dto.y,
+            width = dto.width,
+            height = dto.height,
+            shape = ChartShape.of(written = dto.shape),
+            kind = kind,
+            color = dto.color
+        )
+    }
+
+    private fun dtoOf(node: ChartNode): CanvasNodeDto = CanvasNodeDto(
+        id = node.id,
+        type = node.kind.written,
+        x = node.x,
+        y = node.y,
+        width = node.width,
+        height = node.height,
+        text = node.text.takeIf { node.kind == ChartNodeKind.TEXT },
+        file = node.text.takeIf { node.kind == ChartNodeKind.FILE },
+        url = node.text.takeIf { node.kind == ChartNodeKind.LINK },
+        label = node.text.takeIf { node.kind == ChartNodeKind.GROUP },
+        color = node.color,
+        shape = node.shape.takeIf { node.kind == ChartNodeKind.TEXT }?.written
+    )
+
+    private fun edgeOf(dto: CanvasEdgeDto): ChartEdge = ChartEdge(
+        id = dto.id,
+        from = dto.fromNode,
+        to = dto.toNode,
+        label = dto.label.orEmpty(),
+        fromSide = dto.fromSide,
+        toSide = dto.toSide
+    )
+
+    private fun dtoOf(edge: ChartEdge): CanvasEdgeDto = CanvasEdgeDto(
+        id = edge.id,
+        fromNode = edge.from,
+        toNode = edge.to,
+        fromSide = edge.fromSide,
+        toSide = edge.toSide,
+        toEnd = ARROW,
+        label = edge.label.ifEmpty { null }
+    )
+
+    private companion object {
+        const val ARROW = "arrow"
+    }
+}
