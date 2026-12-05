@@ -14,7 +14,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The review of 2026-12-05: a closed dialog kept its spotlight, a reply's words jumped sections, errors were mute. */
+/** A closed dialog kept its spotlight, a reply's words jumped sections, and errors were mute. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsHelpRegressionTest : ViewModelTestBase() {
     @Test

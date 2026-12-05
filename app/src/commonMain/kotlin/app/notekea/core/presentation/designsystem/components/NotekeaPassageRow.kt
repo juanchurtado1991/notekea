@@ -45,8 +45,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val TEXT_LINES = 2
-private const val CHIP_ALPHA = 0.16f
-private const val MARKER_ALPHA = 0.2f
 private const val HOVER_ALPHA = 0.05f
 private const val ICON_DP = 14
 private const val TITLE_ROW_DP = 22
@@ -62,7 +60,7 @@ private const val PREVIEW_HIGHLIGHT_START = 35
 
 /**
  * A row that quotes a passage: [icon], [title], a muted [subtitle] and two lines of [text] with its [highlights]
- * marked; [accent], the color of the note's folder, tints the icon and the subtitle. Its [actions] show under the
+ * marked, the icon and the folder in muted gray. Its [actions] show under the
  * pointer or the keyboard, or always when [showsActions]; screen readers get them as [accessibilityActions].
  */
 @Composable
@@ -75,7 +73,6 @@ fun NotekeaPassageRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     showsActions: Boolean = false,
-    accent: Color? = null,
     accessibilityActions: List<CustomAccessibilityAction> = emptyList(),
     actions: @Composable RowScope.() -> Unit = {}
 ) {
@@ -118,8 +115,7 @@ fun NotekeaPassageRow(
             showsActions = showsActions ||
                 isHovered ||
                 hasFocus,
-            actions = actions,
-            accent = accent
+            actions = actions
         )
 
         Passage(text = text, highlights = highlights)
@@ -133,8 +129,7 @@ private fun TitleRow(
     subtitle: String,
     icon: ImageVector,
     showsActions: Boolean,
-    actions: @Composable RowScope.() -> Unit,
-    accent: Color?
+    actions: @Composable RowScope.() -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
 
@@ -146,7 +141,7 @@ private fun TitleRow(
             imageVector = icon,
             contentDescription = null,
             modifier = Modifier.size(size = ICON_DP.dp),
-            tint = accent ?: colors.onSurfaceVariant
+            tint = colors.onSurfaceVariant
         )
 
         Spacer(modifier = Modifier.width(width = NotekeaDimensions.SpacingS))
@@ -165,7 +160,7 @@ private fun TitleRow(
             )
 
             if (subtitle.isNotEmpty()) {
-                Subtitle(text = subtitle, accent = accent)
+                Subtitle(text = subtitle)
             }
         }
 
@@ -173,28 +168,21 @@ private fun TitleRow(
     }
 }
 
-/** The muted [text] after the title; with an [accent], a chip in that color. */
+/** The note's folder after the title as a quiet chip, one color for every folder: a color each looked random. */
 @Composable
-private fun Subtitle(text: String, accent: Color?) {
-    val chip = if (accent == null) {
-        Modifier
-    } else {
-        Modifier
-            .background(
-                color = accent.copy(alpha = CHIP_ALPHA),
-                shape = MaterialTheme.shapes.extraSmall
-            )
-            .padding(horizontal = NotekeaDimensions.SpacingXs)
-    }
-
+private fun Subtitle(text: String) {
     Text(
         text = text,
         modifier = Modifier
             .padding(start = NotekeaDimensions.SpacingS)
             .widthIn(max = SUBTITLE_MAX_DP.dp)
-            .then(other = chip),
+            .background(
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                shape = MaterialTheme.shapes.extraSmall
+            )
+            .padding(horizontal = NotekeaDimensions.SpacingXs),
         style = MaterialTheme.typography.labelSmall,
-        color = accent ?: MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
@@ -224,10 +212,7 @@ private fun marked(
         it.first in text.indices && it.last in text.indices
     }.forEach { range ->
         addStyle(
-            style = SpanStyle(
-                color = ink,
-                background = ink.copy(alpha = MARKER_ALPHA)
-            ),
+            style = SpanStyle(color = ink, fontWeight = FontWeight.SemiBold),
             start = range.first,
             end = range.last + 1
         )
