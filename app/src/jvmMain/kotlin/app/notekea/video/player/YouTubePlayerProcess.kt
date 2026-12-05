@@ -1,6 +1,5 @@
 package app.notekea.video.player
 
-import app.notekea.core.notes.domain.YouTubeLinks
 import java.lang.management.ManagementFactory
 
 /**
@@ -16,7 +15,7 @@ class YouTubePlayerProcess {
 
         running = ProcessBuilder(command())
             .apply {
-                environment()[YouTubePlayerWindow.ADDRESS_VARIABLE] = YouTubeLinks.playerOf(id = id)
+                environment()[YouTubePlayerWindow.ID_VARIABLE] = id
                 environment()[YouTubePlayerWindow.TITLE_VARIABLE] = title
                 // What the window says goes where Notekea's own output goes, so a failed start is not silent.
                 redirectErrorStream(true)
