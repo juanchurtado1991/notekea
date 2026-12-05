@@ -2,7 +2,8 @@ package app.notekea.charts.domain
 
 /**
  * A chart as the chat writes it, a line each: a step alone ("Pedido recibido"), or an arrow from one step to
- * another, with its label after a colon ("¿Pagó? -> Enviar: sí"). The code lays it out ([ChartLayout]).
+ * another, with its label after a colon ("¿Pagó? -> Enviar: sí"); steps with no arrow follow each other. The code
+ * lays it out ([ChartLayout]).
  */
 object ChartScript {
     private const val ARROW = "->"
@@ -25,7 +26,13 @@ object ChartScript {
 
         val isEmpty = steps.isEmpty() && arrows.isEmpty()
         if (isEmpty) return null
-        return ChartLayout.of(steps = steps, arrows = arrows)
+
+        // Steps with no arrow read in their order, as a flow is read.
+        val joined = arrows.ifEmpty {
+            steps.zipWithNext { from, to -> ChartArrow(from = from, to = to) }
+        }
+
+        return ChartLayout.of(steps = steps, arrows = joined)
     }
 
     private fun arrowOf(line: String): ChartArrow? {
