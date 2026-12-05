@@ -176,7 +176,8 @@ The developer asked for all design work to go on this branch. Each change was pi
   group of more than one setting named. The AI model section uses the same page as the others.
 - **Tasks (A):** one sheet: a group is a heading (note, folder, "1 of 2 done") and its tasks, hairlines between
   groups, no cards and no progress bar.
-- **Brand accent (A):** the theme's tertiary (Workspace Blue's orange) draws a line on the open tab of the active pane
+- **Brand accent (A, then the brand's blue):** a line on the open tab of the active pane, first in the theme's tertiary, then
+  in its primary (the developer: the amber read as a warning);
   and the unsaved dot.
 - **Side panel:** floating over the note in a narrow window, it has a hairline on its inner edge besides its shadow.
 - **Status bar:** no line endings or encoding; the cursor's place stays, as the chat cites notes by file and line.
@@ -184,7 +185,8 @@ The developer asked for all design work to go on this branch. Each change was pi
 - **Names and the default (2026-12-05):** Workspace Blue is renamed Harbor (Puerto), a name like the others; its id
   stays `workspace_blue`, so whoever chose it keeps it. Sky is the default, first of the cards; a theme that is gone
   gives Sky. The chat names themes by their names (`ColorTheme.named`), never their ids.
-- **Selectors (A):** no track: a hairline, the chosen tab in bold and underlined in the accent. The accent never
+- **Selectors (A, then B):** first underlined in the accent; then, at the developer's review, back on a track with the
+  chosen tab on the selection's blue wash (`primaryContainer` / `onPrimaryContainer`, AA in every theme). The accent never
   colors text: Harbor's orange is 2.9–3.3 on its light surfaces, under AA. The open tab in the tabs' menu (A) sits on
   a wash of the accent, with its icon, in one line.
 
@@ -203,7 +205,18 @@ A review of the two small model features the developer asked about found these, 
   Stop cancels it; with no model it says where to get one; a wrong folder is told as a folder, and "Did you mean" is
   left out when nothing is close.
 
+## Last round (2026-12-05, evening)
+
+- **Focus ring:** drawn only while the keyboard moves the focus (`FocusVisibility`, as :focus-visible), followed on the
+  window's root, dialogs and menus; a click no longer leaves a ring on a sidebar row, a rail button or a tab.
+- **Connections:** the matches in a passage are bold in the brand's blue (option C), with no wash; folder icons and
+  chips are neutral everywhere but the graph, whose legend gives its colors a meaning (`NoteLooks` lost its colors).
+- **YouTube:** a card's click opens the video in the system's browser on every system. The embedded players
+  (WKWebView, WebKitGTK in a GtkPlug, WebView2) and the window of their own were removed with webview-kmp, since
+  none was reliable on all three systems.
+- **The PR's review:** the hidden title is a derived state, read per item, not per key; every chosen segment keeps its
+  keyboard ring; the title bar on Windows follows the theme's dark mode.
+
 ## Open
 
-- **Windows:** the YouTube tab (WebView2 as a child window, its page from a loopback server) was never run: no Windows
-  machine. Its smoke case is 4.9-04.
+Nothing is left open in this PR.
