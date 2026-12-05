@@ -31,9 +31,10 @@ data class ChatState(
     // The folders a note the chat creates can go to, the vault's root first.
     val folders: List<RelativePath> = emptyList(),
     // A file dropped on the chat, read, which the next request carries; [isDropping] while one is dragged over it,
-    // and why the last one dropped could not be taken ([attachProblem]).
+    // [isReading] while one dropped is read, and what to say of the last drop ([attachProblem]).
     val attached: AttachedFile? = null,
     val isDropping: Boolean = false,
+    val isReading: Boolean = false,
     val attachProblem: AttachProblem? = null
 ) {
     /** The state for a vault that holds [notes]: the folders a new note can go to. */
@@ -55,5 +56,6 @@ data class ChatState(
             question.isNotBlank() &&
                 !isAnswering &&
                 model == ModelStatus.READY &&
-                isIndexReady
+                isIndexReady &&
+                !isReading
 }

@@ -21,6 +21,7 @@ class ChatAttachedFileTest {
         setContent {
             NotekeaTheme(darkTheme = false) {
                 ChatAttachedFile(
+                    isReading = false,
                     attached = FILE,
                     problem = null,
                     onRemove = { done.add(REMOVED) },
@@ -42,6 +43,7 @@ class ChatAttachedFileTest {
         setContent {
             NotekeaTheme(darkTheme = false) {
                 ChatAttachedFile(
+                    isReading = false,
                     attached = null,
                     problem = AttachProblem.UNSUPPORTED,
                     onRemove = {},
@@ -60,6 +62,7 @@ class ChatAttachedFileTest {
         const val REMOVED = "removed"
 
         const val UNSUPPORTED =
-            "Notekea reads PDF, Word, Excel, PowerPoint and text files; not this one."
+            "Notekea reads documents (PDF, Word, Excel, PowerPoint, OpenDocument, EPUB, HTML), notes " +
+                "and text files; not this one."
     }
 }

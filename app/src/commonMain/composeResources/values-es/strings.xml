@@ -43,10 +43,10 @@
     <string name="about_shortcut_zoom_out">Alejar</string>
     <string name="about_shortcut_zoom_reset">Tamaño real</string>
     <string name="about_shortcuts_title">Atajos de teclado</string>
+    <string name="chat_attach_one_at_a_time">Solo se tomó el primer archivo: va uno con cada mensaje.</string>
+    <string name="chat_attach_reading">Leyendo el archivo…</string>
     <string name="chat_attach_unreadable">No se pudo leer texto de ese archivo.</string>
-    <string name="chat_attach_unsupported">Notekea lee archivos PDF, Word, Excel, PowerPoint y de texto; este no.</string>
-    <string name="chat_attached_cards">Tarjetas de estudio</string>
-    <string name="chat_attached_cards_request">Crea una nota del archivo adjunto, con sus tarjetas de estudio</string>
+    <string name="chat_attach_unsupported">Notekea lee documentos (PDF, Word, Excel, PowerPoint, OpenDocument, EPUB, HTML), notas y archivos de texto; este no.</string>
     <string name="chat_attached_cut">Archivo largo: solo va su primera parte con el pedido.</string>
     <string name="chat_attached_note">Crear una nota</string>
     <string name="chat_attached_note_request">Crea una nota del archivo adjunto</string>
@@ -54,7 +54,7 @@
     <string name="chat_attached_topics">Notas por tema</string>
     <string name="chat_attached_topics_request">Crea notas por tema del archivo adjunto</string>
     <string name="chat_attached_words">%1$s · %2$s palabras</string>
-    <string name="chat_drop_formats">PDF, Word, Excel, PowerPoint o texto</string>
+    <string name="chat_drop_formats">Documentos, notas y archivos de texto</string>
     <string name="chat_drop_title">Suelta para usarlo en el chat</string>
     <string name="menu_file">Archivo</string>
     <string name="menu_go">Ir</string>

@@ -9,7 +9,6 @@ import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.answer.ConverseUseCase
 import app.notekea.chat.domain.answer.DescribeVaultUseCase
-import app.notekea.chat.domain.context.AttachedFile
 import app.notekea.chat.domain.context.WorkContext
 import app.notekea.chat.domain.conversation.ConversationMemory
 import app.notekea.chat.domain.help.AnswerHelpUseCase
@@ -308,10 +307,9 @@ class ChatViewModel(
         }
     }
 
-    // An action of the file dropped on the chat, asked as the person would type it: the file goes with it ([ask]).
+    // An action of the file dropped on the chat, sent with it as a typed message would be; what is typed stays.
     private fun askAttached(request: String) {
-        reduce { it.copy(question = request) }
-        send()
+        if (state.value.copy(question = request).canSend) sendAs(reply = request)
     }
 
     /** [request] asked as a turn that follows [from], of what it was asked of; [message] is what it shows. */
@@ -331,19 +329,27 @@ class ChatViewModel(
     private fun send() {
         val current = state.value
         if (!current.canSend) return
+        reduce { it.copy(question = "") }
+        sendAs(reply = current.question.trim())
+    }
 
-        val reply = current.question.trim()
-        val askedBack = current.entries.lastOrNull()?.takeIf { it.askedBack != null }
-        // A file dropped on the chat goes with the next message, its text under it, and is taken off then.
+    // [reply] goes with the file dropped on the chat under its text, the file then taken off; with no file, a reply
+    // after a question back answers it: the loop works on the request with the answer.
+    private fun sendAs(reply: String) {
+        val current = state.value
         val attached = current.attached
+        val last = current.entries.lastOrNull()
 
-        reduce { it.copy(question = "", attached = null, attachProblem = null) }
+        val askedBack = last?.takeIf { entry ->
+            attached == null && entry.askedBack != null
+        }
 
-        // A message after a question back answers it: the loop works on the request with the answer.
+        attaching.taken()
+
         if (askedBack != null) {
             return askAgainOf(
                 entry = askedBack,
-                task = attached.carrying(task = askedBack.taskAnswered(reply = reply)),
+                task = askedBack.taskAnswered(reply = reply),
                 message = reply
             )
         }
@@ -355,12 +361,9 @@ class ChatViewModel(
             scope = scope,
             scopeName = current.nameOf(scope = scope),
             place = activeNote.takeIf { scope != ChatScope.VAULT },
-            task = attached.carrying(task = reply)
+            task = attached?.requestOf(request = reply) ?: reply
         )
     }
-
-    private fun AttachedFile?.carrying(task: String): String =
-        this?.requestOf(request = task) ?: task
 
     // A clip that reached no page clips its pages again; any other failed turn is asked again in its place.
     private fun retry(id: Long) {
