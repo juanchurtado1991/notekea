@@ -53,7 +53,7 @@ object ChangeTools {
         kind = ActionKind.MAKE_CARDS,
         fields = listOf(ActionField.NOTE, ActionField.FOLDER),
         optional = setOf(ActionField.NOTE, ActionField.FOLDER),
-        misuse = ChangeMisuse::cardsOfNothing
+        misuse = ChangeMisuse::cardsUnasked
     )
 
     val addTag = ChangeTool(
