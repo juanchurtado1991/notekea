@@ -35,7 +35,11 @@ internal object ChangeMisuse {
 
     /** make_cards with neither a note nor a folder: nothing to make them from. */
     fun cardsOfNothing(task: String, step: PlannedStep): String? {
-        val isNamed = step[ActionField.NOTE] != null || step[ActionField.FOLDER] != null
+        val isNamed =
+            step[ActionField.NOTE] != null ||
+                step[ActionField.FOLDER] != null ||
+                step.notes.isNotEmpty()
+
         if (isNamed || task.isBlank()) return null
         return "make_cards needs the note to make them from, or the folder for each of its notes."
     }

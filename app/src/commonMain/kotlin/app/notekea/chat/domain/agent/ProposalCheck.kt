@@ -61,6 +61,9 @@ class ProposalCheck(
         // A folder's cards are made note by note, each note's on its own card line.
         val checked = planned.flatMap { oneNoteEach(step = it) }
 
+        // A folder's cards of a folder with no note: nothing to propose.
+        if (checked.isEmpty()) return AgentStep.Stopped(problem = ActionProblem.NoCards)
+
         if (checked.any { it.kind.isComposed }) report(AgentStep.Writing())
 
         // Cards asked of several notes ("study cards of WordPress"): a note that backs none is left out, and the turn

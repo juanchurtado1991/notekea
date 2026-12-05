@@ -51,16 +51,15 @@ internal fun VaultChatPanel(chat: ChatViewModel, inputFocus: FocusRequester) {
 }
 
 /**
- * A request asked of the [chat] as if typed, the chat shown (`LocalChatAsker`); one it cannot send now (no model, the
- * index not ready) stays in its field.
+ * A request asked of the [chat] as a new task, the chat shown (`LocalChatAsker`); one it cannot ask now (no model,
+ * an answer under way) is not asked, and the chat shows why.
  */
 internal fun chatAsker(
     chat: ChatViewModel,
     workspace: WorkspaceViewModel
 ): (String) -> Unit = { request ->
     workspace.onIntent(intent = WorkspaceIntent.OnChatFocusRequest)
-    chat.onIntent(intent = ChatIntent.OnQuestionChange(text = request))
-    chat.onIntent(intent = ChatIntent.OnSend)
+    chat.onIntent(intent = ChatIntent.OnRequest(text = request))
 }
 
 /**

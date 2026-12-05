@@ -889,7 +889,7 @@
     <string name="chat_problem_folder">There is no folder called “%1$s” in this vault.</string>
     <string name="chat_problem_page">The page %1$s was not read in this turn, so nothing is written from it.</string>
     <string name="chat_problem_missing">I need to know the %1$s to do that.</string>
-    <string name="chat_problem_many">That covers %1$d notes; I do at most 50 at a time. Ask for a folder or a tag at a time.</string>
+    <string name="chat_problem_many">That covers %1$d notes; I do at most %2$d at a time. Ask for a folder or a tag at a time.</string>
     <string name="chat_problem_exists">A note called “%1$s” is already there, so I left it as it is.</string>
     <string name="chat_problem_task">I found no open task like “%1$s” in that note.</string>
     <string name="chat_problem_line">I found no one line like “%1$s” in that note.</string>

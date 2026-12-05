@@ -261,8 +261,11 @@ class ChangeTool(
     // The tag the task writes in place of another the model wrote for it: "travel" for "con viaje", "latina" for
     // "with latin". Changed here and said, as told to change it the models wrote the same tag again.
     private fun asWritten(called: PlannedStep, task: String): PlannedStep {
-        // A folder or a template the task does not name is left out: the new note goes where the app puts it.
-        val unnamed = (optional intersect PLACES).filter { field ->
+        // A folder or a template the task does not name is left out: the new note goes where the app puts it. A
+        // folder a change reads, as a folder's cards, is kept: a wrong one is said, not swapped for the open note.
+        val places = if (kind in PLACED) PLACES else emptySet()
+
+        val unnamed = (optional intersect places).filter { field ->
             val value = called[field]
             value != null && !ChangeMisuse.isWritten(value = value, task = task)
         }
@@ -385,6 +388,8 @@ class ChangeTool(
 
         // Where a new note goes: left out when the task does not name it; a due date or the notes stay as written.
         val PLACES = setOf(ActionField.FOLDER, ActionField.TEMPLATE)
+        val PLACED =
+            setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.NOTES_FROM_TEXT)
         const val WRITTEN_ALREADY = "The proposal writes this note already. Call propose."
         const val PASTED_TWICE =
             "The text the task gives goes into one note, which the proposal holds already. Call propose; for " +

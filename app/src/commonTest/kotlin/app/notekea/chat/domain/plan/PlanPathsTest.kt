@@ -110,6 +110,20 @@ class PlanPathsTest {
         assertEquals(expected = listOf("Trips/Lisbon.md"), actual = carded)
     }
 
+    @Test
+    fun `a folder of more notes than a change's cards take is asked of a part`() {
+        val many = (1..11).map { entry(path = "Big/Note $it.md") }
+
+        val checked = check(
+            steps = listOf(step(ActionKind.MAKE_CARDS, ActionField.FOLDER to "Big")),
+            notes = many,
+            openNote = null
+        )
+
+        val expected = Outcome.Failure(error = ActionProblem.TooManyNotes(count = 11, most = 10))
+        assertEquals(expected = expected, actual = checked)
+    }
+
     private fun tagged(name: String) = step(
         ActionKind.ADD_TAG,
         TAG to "x",

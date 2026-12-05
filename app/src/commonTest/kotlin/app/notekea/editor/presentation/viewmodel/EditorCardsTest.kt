@@ -26,9 +26,22 @@ class EditorCardsTest : ViewModelTestBase() {
 
     @BeforeTest
     fun setUp() {
-        fixture.store.texts[LEASE] = LEASE_TEXT
-        fixture.scanner.addNote(file = file(path = LEASE.value))
-        fixture.operations.existing += LEASE
+        listOf(LEASE to LEASE_TEXT, DECK to DECK_TEXT).forEach { (path, text) ->
+            fixture.store.texts[path] = text
+            fixture.scanner.addNote(file = file(path = path.value))
+            fixture.operations.existing += path
+        }
+    }
+
+    // The code review of PR B: a deck tagged in the note's properties got a second heading and tag.
+    @Test
+    fun `a note whose properties tag it a deck gets the card alone`() = runCardTest {
+        send(intent = EditorIntent.OnOpen(path = DECK))
+        send(intent = EditorIntent.OnCardOpen)
+        send(intent = EditorIntent.OnCardAdd(question = "Rent?", answer = "650 USD"))
+        val written = fixture.store.texts[DECK]
+        val expected = DECK_TEXT + "Rent?::650 USD\n"
+        assertEquals(expected = expected, actual = written)
     }
 
     @Test
@@ -90,6 +103,8 @@ class EditorCardsTest : ViewModelTestBase() {
         private const val LEASE_TEXT = "# Lease\n\nThe rent is 650 USD.\n"
         private const val CARDS = "\n## Flashcards\n\n#flashcards\n\nRent?::650 USD\n"
         private const val SETTLE_MILLIS = 2_000L
+        private const val DECK_TEXT = "---\ntags: [flashcards]\n---\n# Rent\n"
+        private val DECK = RelativePath(value = "Rent.md")
         private val LEASE = RelativePath(value = "Lease.md")
     }
 }

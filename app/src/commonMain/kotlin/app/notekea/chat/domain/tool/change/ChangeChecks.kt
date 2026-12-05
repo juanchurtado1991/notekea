@@ -61,7 +61,7 @@ internal object ChangeChecks {
             "the page \"${problem.url}\" was not read in this turn: fetch it first, then write from it"
 
         is ActionProblem.TooManyNotes ->
-            "it names ${problem.count} notes, more than the ${CheckPlanUseCase.MAX_NOTES} one change takes"
+            "it names ${problem.count} notes, more than the ${problem.most} one change takes"
 
         is ActionProblem.Exists -> "a note \"${nameOf(path = problem.path)}\" is already there"
 

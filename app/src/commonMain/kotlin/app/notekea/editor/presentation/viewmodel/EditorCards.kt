@@ -42,10 +42,13 @@ internal class EditorCards(
     }
 
     private fun add(question: String, answer: String) {
+        val state = host.state.value
+        // A note that can no longer be edited (deleted, or changed on disk) takes no card: the dialog closes.
+        if (!state.isEditable) return host.reduce { it.copy(cardDraft = null) }
         val isWritten = question.isNotBlank() && answer.isNotBlank()
-        val isAdded = host.state.value.isEditable && isWritten
-        if (!isAdded) return
-        val text = host.buffer.text.toString()
+        if (!isWritten) return
+        // The note's properties too: a deck tagged there gets no second heading.
+        val text = state.propertiesSource + "\n" + host.buffer.text
         val added = handCards.added(text = text, question = question, answer = answer)
         host.buffer.edit { replace(start = length, end = length, text = added) }
         host.reduce { it.copy(cardDraft = null) }

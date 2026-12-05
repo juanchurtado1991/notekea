@@ -238,7 +238,7 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
     }
 
     is ActionProblem.TooManyNotes -> {
-        replyString(Res.string.chat_problem_many, problem.count)
+        replyString(Res.string.chat_problem_many, problem.count, problem.most)
     }
 
     is ActionProblem.Exists -> {

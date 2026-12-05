@@ -285,6 +285,10 @@ class ChatViewModel(
                 }
             }
 
+            is ChatIntent.OnRequest -> {
+                askRequest(request = intent.text)
+            }
+
             is ChatIntent.AttachIntent -> {
                 attaching.on(intent = intent)
             }
@@ -305,6 +309,11 @@ class ChatViewModel(
 
             else -> {}
         }
+    }
+
+    private fun askRequest(request: String) {
+        val isAsked = state.value.copy(question = request).canSend
+        if (isAsked) ask(message = request, scope = ChatScope.VAULT, scopeName = null, place = null)
     }
 
     // An action of the file dropped on the chat, sent with it as a typed message would be; what is typed stays.

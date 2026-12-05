@@ -17,7 +17,10 @@ sealed interface ActionProblem {
         val field: ActionField
     ) : ActionProblem
 
-    data class TooManyNotes(val count: Int) : ActionProblem
+    data class TooManyNotes(
+        val count: Int,
+        val most: Int = CheckPlanUseCase.MAX_NOTES
+    ) : ActionProblem
 
     /** A note the plan would create is already there. */
     data class Exists(val path: RelativePath) : ActionProblem
