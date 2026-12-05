@@ -125,4 +125,31 @@ class ProposalWritingTest {
         val carded = proposed.steps.map { it.notes }
         assertEquals(expected = listOf(listOf(wordpress)), actual = carded)
     }
+
+    @Test
+    fun `cards of a folder with no note stop the turn, no empty card`() = runTest {
+        val folder = AgentProposal(
+            steps = listOf(
+                PlannedStep(
+                    kind = ActionKind.MAKE_CARDS,
+                    fields = mapOf(ActionField.FOLDER to "Scans")
+                )
+            )
+        )
+
+        val last = check.stepOf(
+            proposal = folder,
+            unreadable = emptyList(),
+            task = "study cards of Scans",
+            vault = ProposalVault(
+                path = VAULT,
+                notes = listOf(entry(path = "Scans/Lease.pdf")),
+                openNote = null
+            ),
+            report = {}
+        )
+
+        val stopped = AgentStep.Stopped(problem = ActionProblem.NoCards)
+        assertEquals(expected = stopped, actual = last)
+    }
 }

@@ -115,7 +115,8 @@ class ComposeNotesUseCase(
         val read = entry?.let { attachedTexts.of(vaultPath = vaultPath, note = it, notes = notes) }
 
         val attached = read?.text?.takeIf { read.attached.isNotEmpty() }
-        val studied = attached ?: draftedFor(note = note, earlier = earlier)
+        val drafted = draftedFor(note = note, earlier = earlier).takeIf { entry == null }
+        val studied = attached ?: drafted
 
         return maker
             .cardsFor(vaultPath = vaultPath, note = note, studied = studied)

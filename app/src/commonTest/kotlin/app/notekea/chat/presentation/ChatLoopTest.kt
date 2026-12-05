@@ -124,6 +124,23 @@ class ChatLoopTest : ViewModelTestBase() {
             )
         }
 
+    // The code review of PR B: a tree menu's request was taken as the answer to a question back, carried the file
+    // dropped, and took the place of what the person was typing.
+    @Test
+    fun `a request from the window is a new task, alone, and what is typed stays`() =
+        runTest(testDispatcher) {
+            val viewModel = asked(documentReader = BudgetFile)
+            viewModel.onIntent(intent = ChatIntent.OnFilesDrop(paths = listOf("/home/ana/Budget.txt")))
+            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "half typed"))
+            advanceUntilIdle()
+            viewModel.onIntent(intent = ChatIntent.OnRequest(text = "Make study cards of the folder Work"))
+            advanceUntilIdle()
+            val state = viewModel.state.value
+            val shown = listOf(state.entries.last().task, state.question, state.attached?.name)
+            val expected = listOf("Make study cards of the folder Work", "half typed", "Budget.txt")
+            assertEquals(expected = expected, actual = shown)
+        }
+
     // A person's report of 2026-12-04: "crea una carpeta", asked for its name, answered "sky", and the chat searched
     // the notes for "sky" as a new request.
     @Test

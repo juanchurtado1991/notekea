@@ -82,4 +82,25 @@ class AttachedCardsTest {
 
         assertEquals(expected = listOf<String?>("# Huerta\n\nRiega temprano."), actual = studied)
     }
+
+    @Test
+    fun `cards of a note the vault has come from the note, not from a draft of the turn at its path`() =
+        runTest {
+            store.texts[note] = "La renta es de 650 USD."
+
+            val drafted = ActionStep(
+                kind = ActionKind.WRITE_FROM_NOTES,
+                content = listOf(NoteDraft(path = note, text = "Otro"))
+            )
+
+            composer(
+                step = ActionStep(kind = ActionKind.MAKE_CARDS, notes = listOf(note)),
+                request = "make study cards",
+                vaultPath = VAULT,
+                notes = listOf(entry(path = note.value)),
+                earlier = listOf(drafted)
+            )
+
+            assertEquals(expected = listOf<String?>(null), actual = studied)
+        }
 }
