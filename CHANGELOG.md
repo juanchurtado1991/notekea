@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Suggestions on the rail: what the app finds in your notes, by itself, with no model and nothing sent anywhere.
+  - **For your notes:** open tasks left in last week's daily notes (Move to today), dates coming within a month
+    (Open the note), links to notes that don't exist (Create the note), and notes almost the same (Compare them).
+    Each card names the note and line it comes from, with Not now (a week) and ✕, never again.
+  - **A quiet dot** on the rail's button shows something new; nothing opens by itself.
+  - **Get to know Notekea:** one tip at a time, the basics first, at most a new one a day. A tip goes once you use
+    what it teaches; Try it opens it.
+  - **Settings › Suggestions** turns each kind and the tips on or off, and shows the tips again.
+
 - Charts: flowcharts kept in the vault as JSON Canvas (`.canvas`) files, which Obsidian opens too.
   - **Charts on the rail** lists them as pictures; with none, it invites you to make the first.
   - **The editor** has ten shapes on the left, which you click or drag onto the canvas: step, start or end, decision,

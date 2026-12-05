@@ -108,14 +108,6 @@ internal fun SuggestionCard(
     }
 }
 
-// What a card says of a suggestion: its icon, title, detail (with where it is) and action.
-private class CardWords(
-    val icon: ImageVector,
-    val title: String,
-    val detail: String,
-    val action: String
-)
-
 @Composable
 private fun wordsOf(suggestion: Suggestion): CardWords {
     val where = stringResource(

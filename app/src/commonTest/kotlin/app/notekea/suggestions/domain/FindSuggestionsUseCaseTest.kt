@@ -1,0 +1,91 @@
+package app.notekea.suggestions.domain
+
+import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
+import app.notekea.core.suggestions.domain.SuggestionKind
+import app.notekea.suggestions.domain.SuggestionFixtures.lookOf
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** What the code finds in the notes, each kind sure of itself, and silent where it could guess wrong. */
+class FindSuggestionsUseCaseTest {
+    private val find = FindSuggestionsUseCase(linkFinder = JetBrainsMarkdownLinkFinder())
+
+    private fun idsOf(
+        texts: Map<String, String>,
+        kind: SuggestionKind,
+        attachments: List<String> = emptyList()
+    ) = find(
+        look = lookOf(texts = texts, attachments = attachments),
+        kinds = setOf(kind)
+    ).map { it.id }
+
+    @Test
+    fun `open tasks of last week's daily notes are left behind, not today's, a done one or an older note's`() {
+        val texts = mapOf(
+            "Journal/2026-12-03.md" to "- [ ] Call the plumber\n- [x] Pay rent\n",
+            "Journal/2026-12-01.md" to "- [x] Done already\n",
+            "Journal/2026-12-05.md" to "- [ ] Today's own\n",
+            "Journal/2026-11-20.md" to "- [ ] Too old\n",
+            "Projects/Plan.md" to "- [ ] Not a daily note\n"
+        )
+
+        assertEquals(
+            expected = listOf("tasks|Journal/2026-12-03.md"),
+            actual = idsOf(texts = texts, kind = SuggestionKind.TASKS_LEFT)
+        )
+    }
+
+    @Test
+    fun `a date within a month is coming, a past one, a far one, an unclear day and month, a task's or code's are not`() {
+        val texts = mapOf(
+            "Home/Contract.md" to "Ends 2026-12-20.\nSigned 2025-01-10.\nRenew by 2027-06-01.",
+            "Home/Visit.md" to "Dentist on 28/12/2026, and maybe 05/12/2026.",
+            "Home/Tasks.md" to "- [ ] Pay before 2026-12-10",
+            "Home/Code.md" to "```\nexpires = 2026-12-11\n```",
+            "Journal/2026-12-04.md" to "Meeting on 2026-12-15"
+        )
+
+        assertEquals(
+            expected = listOf("date|Home/Contract.md|2026-12-20", "date|Home/Visit.md|2026-12-28"),
+            actual = idsOf(texts = texts, kind = SuggestionKind.DATES_COMING).sorted()
+        )
+    }
+
+    @Test
+    fun `a link to a missing note is broken, one to a heading, a file, a day or a note that exists is not`() {
+        val texts = mapOf(
+            "Recipes/Arepas.md" to "With [[Hogao]], [[#Dough]], ![[photo.png]], [[2026-12-24]].",
+            "Recipes/Guiso.md" to "Like [[Arepas]] and [[Hogao|the sauce]] again.",
+            "Templates/Daily.md" to "[[Template only]]"
+        )
+
+        assertEquals(
+            expected = listOf("link|Recipes/Arepas.md|hogao", "link|Recipes/Guiso.md|hogao"),
+            actual = idsOf(texts = texts, kind = SuggestionKind.BROKEN_LINKS)
+        )
+    }
+
+    @Test
+    fun `a note named as another, with nine in ten of its lines, is a copy, one only named alike is not`() {
+        val lines =
+            (1..10).joinToString(separator = "\n") { "Step $it of the arepas, kneaded slowly" }
+
+        val texts = mapOf(
+            "Recipes/Arepas.md" to lines,
+            "Recipes/Arepas (Copy 1).md" to lines,
+            "Recipes/Arepas con queso.md" to "Cheese, butter and a griddle: another recipe."
+        )
+
+        assertEquals(
+            expected = listOf("copy|Recipes/Arepas.md|Recipes/Arepas (Copy 1).md"),
+            actual = idsOf(texts = texts, kind = SuggestionKind.DUPLICATES)
+        )
+    }
+
+    @Test
+    fun `a kind turned off is not looked for`() {
+        val texts = mapOf("Recipes/Arepas.md" to "Serve with [[Hogao]]")
+        val found = find(look = lookOf(texts = texts), kinds = setOf(SuggestionKind.DUPLICATES))
+        assertEquals(expected = emptyList(), actual = found)
+    }
+}
