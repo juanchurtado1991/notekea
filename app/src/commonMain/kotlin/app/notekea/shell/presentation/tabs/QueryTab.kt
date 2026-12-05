@@ -34,6 +34,8 @@ internal fun FollowTools(
 
     FollowStudy(viewModels = viewModels, state = state)
 
+    FollowCharts(viewModels = viewModels, state = state)
+
     FollowGraph(
         viewModels = viewModels,
         state = state,

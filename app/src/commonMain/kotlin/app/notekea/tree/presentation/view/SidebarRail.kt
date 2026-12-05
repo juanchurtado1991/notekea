@@ -13,6 +13,7 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.platform.label
 import app.notekea.resources.Res
+import app.notekea.resources.rail_charts
 import app.notekea.resources.rail_graph
 import app.notekea.resources.rail_label
 import app.notekea.resources.rail_query
@@ -133,6 +134,11 @@ private fun toolItems(
             icon = NotekeaIcons.Study,
             label = stringResource(resource = Res.string.rail_study),
             onClick = actions.onStudy
+        ),
+        NotekeaToolRailItem(
+            icon = NotekeaIcons.Chart,
+            label = stringResource(resource = Res.string.rail_charts),
+            onClick = actions.onCharts
         )
     )
 }
