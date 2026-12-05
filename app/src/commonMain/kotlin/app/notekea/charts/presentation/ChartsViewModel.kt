@@ -3,6 +3,7 @@ package app.notekea.charts.presentation
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartCodec
 import app.notekea.charts.domain.ChartEdits
+import app.notekea.charts.domain.ChartHistory
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteContentStore
@@ -25,6 +26,7 @@ class ChartsViewModel(
 ) : BaseViewModel<ChartsState, ChartsIntent, ChartsEffect>(initialState = ChartsState()) {
     private var isListShown = false
     private val saves = mutableMapOf<RelativePath, Job>()
+    private val histories = mutableMapOf<RelativePath, ChartHistory>()
 
     override fun handleIntent(intent: ChartsIntent) {
         when (intent) {
@@ -50,6 +52,18 @@ class ChartsViewModel(
 
             is ChartsIntent.OnEdit -> {
                 edit(intent = intent)
+            }
+
+            is ChartsIntent.OnUndo -> {
+                travel(path = intent.path) { history, chart -> history.undo(current = chart) }
+            }
+
+            is ChartsIntent.OnRedo -> {
+                travel(path = intent.path) { history, chart -> history.redo(current = chart) }
+            }
+
+            is ChartsIntent.OnDragEnd -> {
+                histories[intent.path]?.end()
             }
         }
     }
@@ -144,7 +158,20 @@ class ChartsViewModel(
         val path = intent.path
         val chart = state.value.open[path] ?: return
         val edited = ChartEdits.of(chart = chart, edit = intent.edit)
-        reduce { it.copy(open = it.open + (path to edited)) }
+        if (edited == chart) return
+        histories.getOrPut(key = path) { ChartHistory() }.record(before = chart, edit = intent.edit)
+        show(path = path, chart = edited)
+    }
+
+    private fun travel(path: RelativePath, step: (ChartHistory, Chart) -> Chart?) {
+        val chart = state.value.open[path] ?: return
+        val history = histories[path] ?: return
+        step(history, chart)?.let { show(path = path, chart = it) }
+    }
+
+    // [chart] shown in its editor, and saved a moment after the last change.
+    private fun show(path: RelativePath, chart: Chart) {
+        reduce { it.copy(open = it.open + (path to chart)) }
         saves[path]?.cancel()
         saves[path] = launchLogged(message = SAVE_FAILED) { saveLater(path = path) }
     }
