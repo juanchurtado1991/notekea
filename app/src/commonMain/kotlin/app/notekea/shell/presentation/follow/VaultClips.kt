@@ -21,6 +21,7 @@ import app.notekea.core.platform.domain.DialogButtonOrder
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNoteLooks
 import app.notekea.core.presentation.designsystem.theme.NoteLooks
+import app.notekea.core.presentation.platform.LocalChatAsker
 import app.notekea.core.presentation.platform.LocalWebSourceUpdater
 import app.notekea.core.presentation.platform.LocalWindowLoading
 import app.notekea.core.presentation.platform.LocalWindowWebSources
@@ -139,20 +140,24 @@ internal fun ClipsOf(
 }
 
 /**
- * What [content] reads of the open vault wherever it is drawn: how its notes look, and the update of its web sources
- * ([clip]), which the tree's menu offers.
+ * What [content] reads of the open vault wherever it is drawn: how its notes look, and what the tree's menu offers:
+ * the update of its web sources ([clip]) and requests to the [chat], shown in the window ([viewModels]).
  */
 @Composable
 internal fun WithVaultLocals(
     looks: NoteLooks,
     clip: ClipViewModel,
+    chat: ChatViewModel,
+    viewModels: WorkspaceViewModels,
     content: @Composable () -> Unit
 ) {
     val update = { path: RelativePath -> clip.onIntent(intent = ClipIntent.OnUpdate(path = path)) }
+    val ask = chatAsker(chat = chat, workspace = viewModels.workspace)
 
     CompositionLocalProvider(
         LocalNoteLooks provides looks,
         LocalWebSourceUpdater provides update,
+        LocalChatAsker provides ask,
         LocalVaultClips provides clip,
         content = content
     )

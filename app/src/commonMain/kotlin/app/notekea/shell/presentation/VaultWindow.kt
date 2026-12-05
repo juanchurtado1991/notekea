@@ -157,7 +157,7 @@ fun VaultWindow(
     FollowAssistants(chatViewModel, clipViewModel, state, viewModels, editors, searchIndexViewModel)
 
     Box(modifier = modifier) {
-        WithVaultLocals(rememberNoteLooks(state = state), clipViewModel) {
+        WithVaultLocals(rememberNoteLooks(state), clipViewModel, chatViewModel, viewModels) {
             VaultWorkspace(
                 state = state,
                 workspaceState = workspaceState,
