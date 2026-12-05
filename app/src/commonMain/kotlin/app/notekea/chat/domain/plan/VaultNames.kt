@@ -33,14 +33,9 @@ internal class VaultNames(
 
         return when (kind) {
             ActionKind.CREATE_NOTE, ActionKind.NOTES_FROM_TEXT -> StepTargets(
-                // With no folder asked for, a new note goes beside the open one, not to the vault's root; the
-                // card says where and lets the person change it.
-                folder = folderName?.let {
-                    newOrExisting(
-                        name = it,
-                        isNew = kind == ActionKind.NOTES_FROM_TEXT
-                    )
-                } ?: openNote?.parent?.takeIf {
+                // A folder asked for is made when the vault has none of that name. With none asked for, a new note
+                // goes beside the open one, not to the vault's root; the card says where and lets the person change it.
+                folder = folderName?.let { newFolder(name = it) } ?: openNote?.parent?.takeIf {
                     kind == ActionKind.CREATE_NOTE && !it.isRoot
                 },
                 template = step[ActionField.TEMPLATE]?.let { noteOf(name = it) }
@@ -263,11 +258,6 @@ internal class VaultNames(
     /** Where a move goes: a folder of the vault, or a new one the move makes ("move Pancakes to Desayunos"). */
     private fun movedTo(name: String): RelativePath = runCatching { folderOf(name = name) }
         .getOrElse { newFolder(name = name) }
-
-    private fun newOrExisting(
-        name: String,
-        isNew: Boolean
-    ): RelativePath = if (isNew) newFolder(name = name) else folderOf(name = name)
 
     /** A folder a step creates: an existing one is fine, and later steps may use it. */
     private fun newFolder(name: String): RelativePath {

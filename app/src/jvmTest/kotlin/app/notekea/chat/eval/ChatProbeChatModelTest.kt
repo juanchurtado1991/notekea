@@ -230,7 +230,8 @@ class ChatProbeChatModelTest {
                     ?.let { viewModel.onIntent(intent = ChatIntent.OnActionConfirm(id = it.id)) }
 
             else -> {
-                viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = line))
+                // A backslash and an n written in a line are a line break: a pasted message of several lines.
+                viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = line.replace("\\n", "\n")))
                 viewModel.onIntent(intent = ChatIntent.OnSend)
             }
         }
