@@ -94,6 +94,27 @@ internal class FrameQuestions(
         return shown.markedEntriesOf(fields = fields)
     }
 
+    /** Whether the note [name], of [text], meets what [task] says; null when the reply cannot be read. */
+    suspend fun meetsOf(
+        task: String,
+        name: String,
+        text: String,
+        memory: List<MemoryLine>
+    ): Boolean? {
+        val fields = asked(
+            system = FramePrompts.MEETS,
+            user = "${remembered(memory = memory)}Note: $name\n${text.take(n = MOST_READ)}\n\nRequest: $task",
+            schema = "{\"type\":\"object\",\"properties\":{\"$MEETS\":{\"enum\":[\"${FramePrompts.YES}\"," +
+                "\"${FramePrompts.NO}\"]}},\"required\":[\"$MEETS\"]}"
+        ) ?: return null
+
+        return when (fields[MEETS]) {
+            FramePrompts.YES -> true
+            FramePrompts.NO -> false
+            else -> null
+        }
+    }
+
     /** The notes [task] names, each of them; null when the reply cannot be read. */
     suspend fun severalOf(
         task: String,
@@ -182,6 +203,10 @@ internal class FrameQuestions(
         const val WORDS = "words"
         const val THING = "thing"
         const val WHICH = "which"
+        const val MEETS = "meets"
+
+        // A note's text read to say whether it meets a request: its start, where what it is is written.
+        const val MOST_READ = 2_000
         const val TOKENS = 100
         const val MARK_TOKENS = 10
         const val MOST_MARKED = 12

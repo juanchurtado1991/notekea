@@ -80,6 +80,13 @@ expressions: `AmbiguousTask`, `SingularTask`, `ToldApart`, `SharedNames`, `Memor
    marked hold the change, once, for the person to choose. Not looked at: the open note, one the memory names, and a
    change the frame says is to several.
 
+   **The look at a condition's notes** (`ConditionMembers`, 2026-12-04): when the frame says every note a condition
+   picks out ("tag the clients who owe") and the proposal changes whole notes (a tag, a property), the model chose the
+   notes in one go. Before it is proposed, each note it chose and each beside them in their folders (24 at most) is
+   read alone, and the model says whether it meets the request; the code compares. A choice they do not agree with is
+   held once, the model told which notes meet it and which do not. On the E4B's blind pool (seed 12), such tags were
+   the largest group of wrong changes: 7 of 28, notes that met the request left out or others tagged.
+
    The loop's prompt says the frame in one line. A memory line naming a note the frame says the task does not mean
    is not given (`TurnSetup.memoryOf`). The words of an open question become the memory's line once the person
    picks one (`TaskFrame.rememberingOf`).
