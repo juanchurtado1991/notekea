@@ -47,6 +47,16 @@ object ChangeTools {
         misuse = ChangeMisuse::taskAppended
     )
 
+    val makeChart = ChangeTool(
+        name = "make_chart",
+        description = "a chart (a flowchart) made as a file: its title, and in text its steps, one a line, and its " +
+            "arrows, one a line, written `step -> step` or `step -> step: label`. A decision ends with ?, and each " +
+            "of its answers is the label of an arrow, never a step: `Paid? -> Ship: yes`. The app draws it.",
+        kind = ActionKind.CREATE_CHART,
+        fields = listOf(ActionField.TITLE, ActionField.TEXT, ActionField.FOLDER),
+        optional = setOf(ActionField.FOLDER)
+    )
+
     val makeCards = ChangeTool(
         name = "make_cards",
         description = "study cards made from a note and added to it: the note, or a folder for each of its notes.",

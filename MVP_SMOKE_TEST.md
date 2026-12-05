@@ -663,6 +663,17 @@ a few minutes).
 | 4.9-05 | Clip the Auto-Test's docs page that plays a YouTube video, Only this page | Its note has a Videos section with the video's card, titled as the page titles it | 4.9 | Auto-Test | 4.9-05, `PageVideosTest` | | | |
 | 4.9-06 | Drop a video over 100 MB into a note; the first time, watch the banner above the note; drop it again and click Cancel | It downloads the video tool (about 27 MB), then makes the video smaller, then embeds trip.mp4 under 100 MB that plays. Cancel stops it and attaches nothing; the original video is unchanged | 4.9 | Manual (system) | `EditorNewAttachmentsTest`, `VideoBitrateTest` | | | |
 
+### 4.10 Charts
+
+Run on the Playground Vault; 4.10-04 needs a chat model.
+
+| ID | Steps | Expected | Testable from | Checked by | Automated | Win | macOS | Linux |
+|---|---|---|---|---|---|---|---|---|
+| 4.10-01 | Click Charts on the rail; click New chart; click the Decision shape | With no chart the tab invites to make the first; New chart opens an empty chart's editor; the decision is saved in Chart.canvas | 4.10 | Auto-Test | `ChartsScreensTest`, `ChartsViewModelTest` | | | |
+| 4.10-02 | Open Editor/Formatting practice; click More, then Chart | An empty chart is attached to the note and embedded where the cursor was, drawn in the note | 4.10 | Auto-Test | `EditorToolbarTest`, `GhostChartCodecTest` | | | |
+| 4.10-03 | In a new chart drag a Step and a Decision from the palette; join them with the Step's dot; double-click each box and the arrow and write; color the Step and drag its corner; Ctrl+Z twice, Ctrl+Y once; Shift-drag a frame over both and press Ctrl+D | Shapes land where dropped, their outline shown on the way; the arrow joins them with its label; color tints the box and the corner grows it on the grid; Undo takes back the size and the color, Redo gives the color back; Ctrl+D copies both boxes and their arrow | 4.10 | Manual (eyes) | `ChartEditsTest`, `ChartHistoryTest`, `ChartGeometryTest` | | | |
+| 4.10-04 | With a chat model ask for a flowchart of how an order is handled (paid or not); click Do it; open the chart; embed it in a note | The card lists the steps and arrows the chat wrote; the chart opens in rows, the question a diamond, the arrows labelled; the note draws it whole and a click opens it | 4.10 | Manual (costly) | `ChartComposeTest`, `ChartScriptTest` | | | |
+
 ## M5 — Release
 
 ### 5.1 Onboarding

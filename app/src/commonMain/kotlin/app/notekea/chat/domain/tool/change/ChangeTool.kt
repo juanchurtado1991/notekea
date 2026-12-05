@@ -382,20 +382,38 @@ class ChangeTool(
     private fun describedOf(step: PlannedStep): String {
         val fields = step
             .fields
-            .values
+            .map { (field, value) -> shownOf(field = field, value = value) }
             .filter { it.isNotBlank() }
             .map { it.take(n = TARGET_CHARS) }
 
         return (listOf(step.kind.written) + step.notes + fields).joinToString(separator = ", ")
     }
 
+    // A chart's steps and arrows, cut to a line, read as lost to the E4B, which wrote them again and again.
+    private fun shownOf(field: ActionField, value: String): String {
+        val isScript = kind == ActionKind.CREATE_CHART && field == ActionField.TEXT
+        if (!isScript) return value
+        val lines = value.lines().filter { it.isNotBlank() }
+
+        val arrows = lines.count {
+            ARROW in it
+        }
+
+        return "${lines.size - arrows} steps and $arrows arrows"
+    }
+
     private companion object {
+        const val ARROW = "->"
         const val TARGET_CHARS = 60
 
         // Where a new note goes: left out when the task does not name it; a due date or the notes stay as written.
         val PLACES = setOf(ActionField.FOLDER, ActionField.TEMPLATE)
-        val PLACED =
-            setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.NOTES_FROM_TEXT)
+        val PLACED = setOf(
+            ActionKind.CREATE_NOTE,
+            ActionKind.WRITE_FROM_NOTES,
+            ActionKind.NOTES_FROM_TEXT,
+            ActionKind.CREATE_CHART
+        )
         const val PLACED_NOTE = " Notekea places the note; nothing to ask about it."
         const val NAMED_NOTE = " The change is of the note named alone."
         const val WRITTEN_ALREADY = "The proposal writes this note already. Call propose."

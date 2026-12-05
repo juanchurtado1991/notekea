@@ -141,6 +141,9 @@ sealed interface EditorIntent {
     /** The toolbar's Image or file: a file chosen in the system's picker is attached and embedded at the cursor. */
     data object OnAttachmentPick : Attachment
 
+    /** More › Chart: an empty chart attached to the note and drawn where the cursor is. */
+    data object OnChartInsert : Attachment
+
     /** A file chip was clicked: open the file with the system's app. */
     data class OnAttachmentOpen(val path: RelativePath) : Attachment
 

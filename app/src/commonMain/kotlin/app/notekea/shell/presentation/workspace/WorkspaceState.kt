@@ -52,9 +52,13 @@ data class WorkspaceState(
         Workspace.QUERY -> TabKind.QUERY
         Workspace.TASKS -> TabKind.TASKS
         Workspace.STUDY -> TabKind.STUDY
+        Workspace.CHARTS -> TabKind.CHARTS
         in tree.notes -> TabKind.NOTE
+        in tree.attachments if path.isChart -> TabKind.CHART
         in tree.attachments -> TabKind.FILE
         in tree.folders -> TabKind.FOLDER
         else -> if (path.isMarkdown) TabKind.NOTE else TabKind.MISSING
     }
 }
+
+// A `.canvas` file: a chart, shown in its editor.

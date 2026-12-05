@@ -96,12 +96,14 @@ import com.composables.icons.lucide.Pencil
 import com.composables.icons.lucide.Play
 import com.composables.icons.lucide.Plus
 import com.composables.icons.lucide.Quote
+import com.composables.icons.lucide.Redo2
 import com.composables.icons.lucide.RefreshCw
 import com.composables.icons.lucide.Search
 import com.composables.icons.lucide.SearchX
 import com.composables.icons.lucide.SendHorizontal
 import com.composables.icons.lucide.SeparatorHorizontal
 import com.composables.icons.lucide.Settings
+import com.composables.icons.lucide.Shapes
 import com.composables.icons.lucide.ShieldCheck
 import com.composables.icons.lucide.SlidersHorizontal
 import com.composables.icons.lucide.Sparkles
@@ -110,6 +112,7 @@ import com.composables.icons.lucide.SquareArrowOutUpRight
 import com.composables.icons.lucide.SquareCheck
 import com.composables.icons.lucide.SquareCode
 import com.composables.icons.lucide.Star
+import com.composables.icons.lucide.StickyNote
 import com.composables.icons.lucide.Sun
 import com.composables.icons.lucide.Table
 import com.composables.icons.lucide.TableColumnsSplit
@@ -123,9 +126,11 @@ import com.composables.icons.lucide.TextSearch
 import com.composables.icons.lucide.Trash2
 import com.composables.icons.lucide.TriangleAlert
 import com.composables.icons.lucide.Type
+import com.composables.icons.lucide.Undo2
 import com.composables.icons.lucide.Video
 import com.composables.icons.lucide.Volume2
 import com.composables.icons.lucide.VolumeX
+import com.composables.icons.lucide.Workflow
 import com.composables.icons.lucide.X
 import com.composables.icons.lucide.Zap
 import com.composables.icons.lucide.ZoomIn
@@ -232,6 +237,12 @@ object NotekeaIcons {
     val ChatCompact: ImageVector get() = Lucide.FoldVertical
     val ChatError: ImageVector get() = Lucide.CircleAlert
     val Study: ImageVector get() = Lucide.GraduationCap
+    val Chart: ImageVector get() = Lucide.Workflow
+    val Undo: ImageVector get() = Lucide.Undo2
+    val Redo: ImageVector get() = Lucide.Redo2
+    val Shapes: ImageVector get() = Lucide.Shapes
+    val ChartText: ImageVector get() = Lucide.Type
+    val ChartSticky: ImageVector get() = Lucide.StickyNote
     val Clip: ImageVector get() = Lucide.Globe
     val SyncUpToDate: ImageVector get() = Lucide.CloudCheck
     val Syncing: ImageVector get() = Lucide.CloudSync

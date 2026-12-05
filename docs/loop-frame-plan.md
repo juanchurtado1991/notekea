@@ -225,7 +225,8 @@ that attaches a PDF are made from the PDF; the step under way turns; an empty va
 
 Left for the second round: the last look for tasks, renames, properties and appended texts; the wrong content of
 changes; fewer answers said with confidence (the E2B's 55 a pool); the honest failure's buttons, Read another page
-and Try the larger model.
+and Try the larger model. From the charts PR's Mac probe: the E4B wrote a chart's steps with no arrows though
+`make_chart` asks for `Paid? -> Ship: yes`, so the steps are chained in order and a decision's branches are lost.
 
 The developer's daily use says where to start. What the review left, to be taken where it serves these goals: DuckDuckGo's regions for Latin America; passages given twice; the
 pages read beside read one after another; the "answered?" question asked twice; "keep the page whole" taken for a
