@@ -81,10 +81,18 @@ internal class VaultNames(
         }
     }
 
-    private fun carded(step: PlannedStep, folderName: String?): List<RelativePath> = selected(
-        step = step,
-        isOpenByDefault = folderName == null
-    ).filter { it.isMarkdown }
+    // A folder's notes, its folders' included, each costing the model a few calls: a folder of more is asked of a part.
+    private fun carded(step: PlannedStep, folderName: String?): List<RelativePath> {
+        val notes = selected(
+            step = step,
+            isOpenByDefault = folderName == null
+        ).filter { it.isMarkdown }
+
+        val isTooMany = notes.size > MOST_CARDED
+        if (!isTooMany) return notes
+        val problem = ActionProblem.TooManyNotes(count = notes.size, most = MOST_CARDED)
+        throw ProblemFound(problem = problem)
+    }
 
     /** A note written from notes, registered where the writer puts it: the folder asked for, else beside them. */
     private fun writtenFrom(step: PlannedStep, folderName: String?): StepTargets {
@@ -370,6 +378,7 @@ internal class VaultNames(
 
     private companion object {
         const val MARKDOWN = ".md"
+        const val MOST_CARDED = 10
         val THIS_NOTE =
             setOf("this note", "esta nota", "la nota abierta", "the open note", "current note")
 
