@@ -86,6 +86,18 @@ class PlanPathsTest {
         )
     }
 
+    // The drop's probe of 2026-12-05: cards of the notes a text was made into named their index, and were refused.
+    @Test
+    fun `a later step finds the index of notes made from a text by the folder's name`() {
+        val paths = pathsOf(
+            step(ActionKind.NOTES_FROM_TEXT, ActionField.FOLDER to "Huerta"),
+            step(ActionKind.MAKE_CARDS, notes = listOf("Huerta"))
+        )
+
+        val index = paths.last()
+        assertEquals(expected = listOf("Huerta/Huerta.md"), actual = index)
+    }
+
     private fun tagged(name: String) = step(
         ActionKind.ADD_TAG,
         TAG to "x",

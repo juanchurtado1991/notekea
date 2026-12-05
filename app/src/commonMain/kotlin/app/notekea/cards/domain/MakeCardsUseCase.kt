@@ -58,7 +58,9 @@ class MakeCardsUseCase(
         note: RelativePath,
         studied: String? = null
     ): Outcome<List<JudgedCard>, CardsProblem> {
+        // A note the turn writes is not there yet: what it will be written with is what it has.
         val text = noteContentStore.read(vaultPath = vaultPath, path = note)
+            ?: studied
             ?: return Outcome.Failure(error = CardsProblem.NOTE_UNREADABLE)
 
         val studied = StudiedText.of(text = studied ?: text)

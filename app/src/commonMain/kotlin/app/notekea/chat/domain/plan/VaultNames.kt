@@ -285,10 +285,15 @@ internal class VaultNames(
         return created
     }
 
-    /** The note a new-note step makes, so a later step may name it: "create Budget, status todo". */
+    /**
+     * The note a new-note step makes, so a later step may name it: "create Budget, status todo"; of notes from a text,
+     * their index, the folder's own note ("the notes of this text, with their study cards").
+     */
     private fun created(step: PlannedStep, folder: RelativePath?) {
-        if (step.kind == ActionKind.CREATE_NOTE) {
-            written(step = step, folder = folder)
+        when (step.kind) {
+            ActionKind.CREATE_NOTE -> written(step = step, folder = folder)
+            ActionKind.NOTES_FROM_TEXT -> folder?.let { indexed(folder = it) }
+            else -> Unit
         }
     }
 
@@ -297,6 +302,10 @@ internal class VaultNames(
         val title = step[ActionField.TITLE] ?: return
         val name = NoteFileName.of(title = title) + MARKDOWN
         paths += (folder ?: RelativePath.ROOT).child(name = name)
+    }
+
+    private fun indexed(folder: RelativePath) {
+        paths += folder.child(name = folder.name + MARKDOWN)
     }
 
     // A note moved or renamed is at its new path for the later steps: a tag after a move was written nowhere.
