@@ -74,6 +74,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   was opened yet; folder icons are neutral, the accent marking the folders that hold the open note; the note's
   toolbar is its sticky first line with the folder path, and a heading that only repeats the note's name is hidden.
 - The status bar no longer shows a note's line endings and encoding, which a note keeps as they are.
+- Sky is the theme Notekea starts with, and Workspace Blue is now called Harbor (whoever chose it keeps it). Every
+  selector (Inspector and Chat, Related and Linked, the mode, the tasks' grouping) is a row of tabs underlined in the
+  theme's accent; the menu of every open tab shows each tab's icon, the open one on a wash of the accent, and no
+  menu item wraps out of its row anymore.
+- A YouTube video plays in a tab on Windows and Linux too, inside Notekea's window, as on macOS.
 - The floating side panel has an edge, and the tree's "Files" header shows only under bookmarks.
 
 - New color themes: Paper, Graphite, Sky, Canvas, Sepia and Forest, each in light and dark, replace Polar, Desert,
@@ -198,6 +203,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A YouTube video opens its player again when Notekea runs from its jar: the player's window started `java` without
   the jar and closed at once, silently.
+- The first video played no longer closes Notekea on Linux: GStreamer's own crash trap took the JVM's normal signals
+  for a plugin's crash. A vertical video keeps its shape instead of being stretched to 16:9.
+- YouTube's player no longer answers "error 153": its page now tells YouTube where it is shown.
+- Ask about Settings no longer reopens Settings on the last setting it showed, nor jumps to another section on a
+  common word of its reply, and says when it fails. Describe what you want no longer stays on "Filling the rules…"
+  after a failure: Stop works, no model says where to get one, and a wrong folder is told as a folder.
 - A video file plays again in the packaged app: a test library the video player listed replaced the main thread's
   dispatcher in the jar, so every play failed. A build check now fails if a test library would ship.
 
