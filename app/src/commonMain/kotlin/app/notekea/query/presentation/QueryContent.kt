@@ -28,13 +28,18 @@ import app.notekea.resources.Res
 import app.notekea.resources.query_already_saved
 import app.notekea.resources.query_count_of
 import app.notekea.resources.query_describe_failed
+import app.notekea.resources.query_describe_no_model
 import app.notekea.resources.query_describe_unknown
+import app.notekea.resources.query_describe_unknown_alone
+import app.notekea.resources.query_describe_unknown_folder
+import app.notekea.resources.query_describe_unknown_folder_alone
 import app.notekea.resources.query_no_matches
 import app.notekea.resources.query_no_matches_message
 import app.notekea.resources.query_notice_dismiss
 import app.notekea.resources.query_saved
 import app.notekea.resources.query_unknown_property
 import app.notekea.resources.query_write_failed
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -53,6 +58,7 @@ fun QueryContent(
         QueryDescribeField(
             isDescribing = state.isDescribing,
             onDescribe = { onIntent(QueryIntent.OnDescribe(request = it)) },
+            onStop = { onIntent(QueryIntent.OnDescribeStop) },
             modifier = Modifier.fillMaxWidth().padding(all = NotekeaDimensions.SpacingS)
         )
 
@@ -165,11 +171,25 @@ internal fun QueryNoticeLine(notice: QueryNotice?, onIntent: (QueryIntent) -> Un
         }
 
         is QueryNotice.UnknownProperty -> {
-            stringResource(
-                Res.string.query_describe_unknown,
-                notice.property,
-                notice.suggestions.joinToString()
+            unknownText(
+                withSuggestions = Res.string.query_describe_unknown,
+                alone = Res.string.query_describe_unknown_alone,
+                name = notice.property,
+                suggestions = notice.suggestions
             )
+        }
+
+        is QueryNotice.UnknownFolder -> {
+            unknownText(
+                withSuggestions = Res.string.query_describe_unknown_folder,
+                alone = Res.string.query_describe_unknown_folder_alone,
+                name = notice.folder,
+                suggestions = notice.suggestions
+            )
+        }
+
+        QueryNotice.NoModel -> {
+            stringResource(resource = Res.string.query_describe_no_model)
         }
 
         QueryNotice.NotUnderstood -> {
@@ -190,6 +210,20 @@ internal fun QueryNoticeLine(notice: QueryNotice?, onIntent: (QueryIntent) -> Un
         onDismiss = { onIntent(QueryIntent.OnNoticeDismiss) },
         modifier = Modifier.fillMaxWidth().padding(all = NotekeaDimensions.SpacingS)
     )
+}
+
+// "No note has … Did you mean …?", or only the first part when the vault has nothing close: "Did you mean ?" said
+// nothing.
+@Composable
+private fun unknownText(
+    withSuggestions: StringResource,
+    alone: StringResource,
+    name: String,
+    suggestions: List<String>
+): String = if (suggestions.isEmpty()) {
+    stringResource(alone, name)
+} else {
+    stringResource(withSuggestions, name, suggestions.joinToString())
 }
 
 @Composable

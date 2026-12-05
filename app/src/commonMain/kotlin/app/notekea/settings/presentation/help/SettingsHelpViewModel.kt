@@ -5,6 +5,7 @@ import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.core.settings.domain.SettingsPlaces
 import app.notekea.core.settings.domain.SettingsTopic
+import app.notekea.settings.domain.SettingsHelpError
 import app.notekea.settings.domain.SettingsHelpExchange
 import app.notekea.settings.domain.SettingsHelpSource
 import app.notekea.settings.domain.SettingsHelpStep
@@ -27,6 +28,7 @@ class SettingsHelpViewModel(
             is SettingsHelpIntent.OnAsk -> ask(topic = intent.topic)
             SettingsHelpIntent.OnStop -> stop()
             is SettingsHelpIntent.OnShow -> spotlight(place = intent.place)
+            SettingsHelpIntent.OnClose -> close()
         }
     }
 
@@ -80,10 +82,12 @@ class SettingsHelpViewModel(
         }
     }
 
-    // Not named in the question, the setting the reply names is shown once it is written.
+    // Not named in the question, the setting the reply names in the section open is shown once it is written: a
+    // reply's common words ("claro", "recuerda") named settings of other sections, and the dialog jumped there.
     private fun shownByReply(topic: SettingsTopic) {
         val last = state.value.exchanges.lastOrNull() ?: return
-        val named = SettingsPlaces.named(text = last.reply, topic = topic) ?: return
+        val inSection = SettingsPlace.entries.filter { it.topic == topic }
+        val named = SettingsPlaces.named(text = last.reply, places = inSection) ?: return
         reduce { it.copy(exchanges = it.exchanges.dropLast(n = 1) + last.copy(place = named)) }
         spotlight(place = named)
     }
@@ -104,9 +108,16 @@ class SettingsHelpViewModel(
         reduce { it.copy(isAnswering = false) }
     }
 
+    // Kept for the dialog's next opening, an old spotlight moved it to that setting's section.
+    private fun close() {
+        answer?.cancel()
+        reduce { it.copy(isAnswering = false, spotlight = null) }
+    }
+
+    // Any failure says so under the question, not only the model's: an empty reply told nothing.
     private fun failed(throwable: Throwable) {
         logger.w(throwable = throwable) { FAILED_MESSAGE }
-        reduce { it.copy(isAnswering = false) }
+        reduce { it.copy(isAnswering = false, error = SettingsHelpError.ModelFailed) }
     }
 
     private companion object {
