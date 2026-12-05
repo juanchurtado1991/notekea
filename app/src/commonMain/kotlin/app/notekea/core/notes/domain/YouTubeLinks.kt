@@ -32,9 +32,6 @@ object YouTubeLinks {
         return match?.groupValues?.get(index = 1)
     }
 
-    /** YouTube's own player for the video [id], without its tracking cookies, starting at once. */
-    fun playerOf(id: String): String = "https://www.youtube-nocookie.com/embed/$id?autoplay=1"
-
     /** The video's page on YouTube. */
     fun pageOf(id: String): String = "https://www.youtube.com/watch?v=$id"
 }

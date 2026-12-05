@@ -49,6 +49,7 @@ import app.notekea.tree.presentation.view.VaultScope
 import app.notekea.vault.presentation.welcome.WelcomeContent
 import app.notekea.vault.presentation.welcome.WelcomePreviewData
 import app.notekea.vault.presentation.welcome.WelcomeScreen
+import app.notekea.video.player.EmbeddedYouTubeView
 import app.notekea.video.player.MacYouTubeView
 import app.notekea.video.player.YouTubePlayerProcess
 import com.sun.jna.Platform
@@ -123,7 +124,7 @@ private fun AppLocals(
 
     CompositionLocalProvider(
         LocalYouTubePlayer provides youTube::play,
-        LocalYouTubeView provides youTubeView(),
+        LocalYouTubeView provides youTubeView(youTube = youTube),
         LocalSystemDarkTheme provides isSystemDark,
         LocalSystemReduceMotion provides isMotionReduced,
         LocalAppearance provides appearance,
@@ -141,12 +142,20 @@ private fun AppLocals(
     )
 }
 
-// On macOS a YouTube video plays in a tab of the window; elsewhere in a window of its own, until it does there too.
-private fun youTubeView(): (@Composable (String, Boolean, Modifier) -> Unit)? {
-    if (!Platform.isMac()) return null
-
-    return { id, isCovered, modifier ->
+// A YouTube video plays in a tab of the window on every system; where the web view cannot be embedded (GTK started
+// on Wayland), [youTube]'s window of its own plays it.
+private fun youTubeView(
+    youTube: YouTubePlayerProcess
+): @Composable (String, Boolean, Modifier) -> Unit = { id, isCovered, modifier ->
+    if (Platform.isMac()) {
         MacYouTubeView(id = id, isCovered = isCovered, modifier = modifier)
+    } else {
+        EmbeddedYouTubeView(
+            id = id,
+            isCovered = isCovered,
+            onCannotEmbed = { youTube.play(id = it, title = "") },
+            modifier = modifier
+        )
     }
 }
 
