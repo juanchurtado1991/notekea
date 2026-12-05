@@ -99,6 +99,34 @@ class ChatLoopTest : ViewModelTestBase() {
             )
         }
 
+    // A person's report of 2026-12-04: "crea una carpeta", asked for its name, answered "sky", and the chat searched
+    // the notes for "sky" as a new request.
+    @Test
+    fun `a message after a question back, typed or chosen, answers it, the loop working on the request with it`() =
+        runTest(testDispatcher) {
+            val viewModel = asked()
+
+            viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "the one at home"))
+            viewModel.onIntent(intent = ChatIntent.OnSend)
+            advanceUntilIdle()
+
+            val typed = viewModel.state.value.entries.last()
+            viewModel.onIntent(intent = ChatIntent.OnFollowUp(text = "Work/Budget 2026"))
+            advanceUntilIdle()
+
+            val chosen = viewModel.state.value.entries.last()
+
+            assertEquals(
+                expected = listOf(
+                    "the one at home",
+                    "open the budget\n\nAsked back: Which budget?\nThe person answers: the one at home",
+                    "open the budget\n\nAsked back: Which budget?\nThe person answers: the one at home\n\n" +
+                        "Asked back: Which budget?\nThe person answers: Work/Budget 2026"
+                ),
+                actual = listOf(typed.question, typed.task, chosen.task)
+            )
+        }
+
     @Test
     fun `a greeting the loop hands to the chat's own talk`() = runTest(testDispatcher) {
         route = """{"work":"talk","skill":"none"}"""
