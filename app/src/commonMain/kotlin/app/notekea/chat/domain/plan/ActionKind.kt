@@ -44,6 +44,14 @@ enum class ActionKind(
         isComposed = true
     ),
 
+    // A chart (a flowchart) written as its `.canvas` file from the steps and arrows the chat writes.
+    CREATE_CHART(
+        written = "create_chart",
+        needs = setOf(ActionField.TITLE, ActionField.TEXT),
+        isWriting = true,
+        isComposed = true
+    ),
+
     // Study cards made from a note and added to it (4.6); the open note when none is named.
     MAKE_CARDS(written = "make_cards", isWriting = true, isComposed = true),
 
