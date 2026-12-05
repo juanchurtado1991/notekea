@@ -15,11 +15,7 @@ enum class Tip(
         learntBy = setOf("Chat: OnActionConfirm"),
         tryIt = TipTry.CHAT
     ),
-    LINK_NOTES(
-        level = TipLevel.START,
-        learntBy = setOf("Editor: OnNoteLinkRequest"),
-        tryIt = TipTry.NOTE_LINK
-    ),
+    LINK_NOTES(level = TipLevel.START, learntBy = setOf("Editor: OnNoteLinkRequest"), tryIt = null),
     FIND_A_NOTE(
         level = TipLevel.START,
         learntBy = setOf("QuickSwitcher: OnConfirm", "QuickSwitcher: OnRowClick"),
@@ -46,7 +42,7 @@ enum class Tip(
     BOOKMARKS(
         level = TipLevel.ORGANIZE,
         learntBy = setOf("VaultTree: OnToggle", "Editor: OnBookmarkToggle"),
-        tryIt = TipTry.BOOKMARK
+        tryIt = null
     ),
     TAGS(
         level = TipLevel.ORGANIZE,
@@ -86,11 +82,7 @@ enum class Tip(
         learntBy = setOf("Study: OnAnswer", "Study: OnReveal"),
         tryIt = TipTry.STUDY
     ),
-    CARD_BY_HAND(
-        level = TipLevel.STUDY,
-        learntBy = setOf("Editor: OnCardAdd"),
-        tryIt = TipTry.CARD
-    ),
+    CARD_BY_HAND(level = TipLevel.STUDY, learntBy = setOf("Editor: OnCardAdd"), tryIt = null),
     CHARTS(
         level = TipLevel.MORE,
         learntBy = setOf("Charts: OnCreate", "Editor: OnChartInsert"),
@@ -109,9 +101,18 @@ enum class Tip(
     WORKS_IN_OBSIDIAN(level = TipLevel.MORE, learntBy = emptySet(), tryIt = null);
 
     companion object {
+        private val BY_STEP: Map<String, List<Tip>> = entries
+            .flatMap { tip ->
+                tip.learntBy.map {
+                    it to tip
+                }
+            }
+            .groupBy(
+                keySelector = { it.first },
+                valueTransform = { it.second }
+            )
+
         /** The tips a [step] of the trail teaches. */
-        fun learntBy(step: String): List<Tip> = entries.filter {
-            step in it.learntBy
-        }
+        fun learntBy(step: String): List<Tip> = BY_STEP[step].orEmpty()
     }
 }

@@ -22,6 +22,8 @@ import app.notekea.suggestions.domain.VaultLook
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
@@ -51,6 +53,8 @@ class SuggestionsViewModel(
     private var isShown = false
     private var hasLooked = false
     private var looking: Job? = null
+    private var midnight: Job? = null
+    private val marking = Mutex()
     private var notes: Collection<NoteEntry> = emptyList()
     private var attachments: Collection<RelativePath> = emptyList()
 
@@ -62,6 +66,8 @@ class SuggestionsViewModel(
         launchLogged(message = PREFERENCES_FAILED) {
             steps.collect { learn(step = it) }
         }
+
+        followMidnight()
     }
 
     override fun handleIntent(intent: SuggestionsIntent) {
@@ -102,7 +108,8 @@ class SuggestionsViewModel(
         looking?.cancel()
 
         looking = launchLogged(message = LOOK_FAILED) {
-            delay(timeMillis = LOOK_DELAY_MILLIS)
+            // Hidden, the tab only needs its dot: a look while the person types would be wasted.
+            delay(timeMillis = if (isShown) LOOK_DELAY_MILLIS else HIDDEN_LOOK_DELAY_MILLIS)
 
             found = withContext(context = dispatchers.default) {
                 findSuggestions(look(), preferences.kinds)
@@ -124,12 +131,34 @@ class SuggestionsViewModel(
 
     private fun shownChanged(isNowShown: Boolean) {
         isShown = isNowShown
+        val isWaiting = looking?.isActive == true
+        if (isNowShown && isWaiting) vaultChanged(intent = again())
         launchLogged(message = LOOK_FAILED) { shown() }
     }
 
+    private fun again() = SuggestionsIntent.OnVaultChange(notes = notes, attachments = attachments)
+
+    // A new day: what is left, coming or waited for changes, and so may the tip. A clock that stood still is a test's.
+    private fun followMidnight() {
+        midnight?.cancel()
+        val now = clock.now()
+        val moment = localCalendar.momentOf(instant = now)
+
+        val secondOfDay =
+            moment.hour * SECONDS_IN_HOUR + moment.minute * SECONDS_IN_MINUTE + moment.second
+
+        midnight = launchLogged(message = LOOK_FAILED) {
+            delay(timeMillis = (SECONDS_IN_DAY - secondOfDay) * MILLIS_IN_SECOND)
+            if (clock.now() <= now) return@launchLogged
+            preferencesChanged(changed = preferences)
+            if (notes.isNotEmpty()) vaultChanged(intent = again())
+            followMidnight()
+        }
+    }
+
     // What shows: the found less the marked; what the tab shows is seen, so the dot goes.
-    private suspend fun shown() {
-        val current = marks ?: marksStore.read(vaultPath = vaultPath).also { marks = it }
+    private suspend fun shown() = marking.withLock {
+        val current = marksOf()
         val today = today()
         val shows = found.filter { current.shows(suggestion = it, today = today) }
         val ids = shows.map { it.id }.toSet()
@@ -146,10 +175,14 @@ class SuggestionsViewModel(
             )
         }
 
-        if (!isShown || !isNew) return
+        if (!isShown || !isNew) return@withLock
         // Only the ids found now are kept seen, so the marks do not grow for ever.
         save(marks = current.copy(seen = ids))
     }
+
+    // Read once, then held: every change goes through [marking], so none is lost to another.
+    private suspend fun marksOf(): SuggestionMarks =
+        marks ?: marksStore.read(vaultPath = vaultPath).also { marks = it }
 
     private fun act(suggestion: Suggestion) {
         when (suggestion) {
@@ -184,15 +217,15 @@ class SuggestionsViewModel(
 
     private fun mark(change: (SuggestionMarks) -> SuggestionMarks) {
         launchLogged(message = MARK_FAILED) {
-            val current = marks ?: marksStore.read(vaultPath = vaultPath)
-            save(marks = change(current))
+            marking.withLock { save(marks = change(marksOf())) }
             shown()
         }
     }
 
     private suspend fun save(marks: SuggestionMarks) {
-        this.marks = marks
-        marksStore.write(vaultPath = vaultPath, marks = marks)
+        val kept = marks.pruned(today = today())
+        this.marks = kept
+        marksStore.write(vaultPath = vaultPath, marks = kept)
     }
 
     private suspend fun preferencesChanged(changed: SuggestionPreferences) {
@@ -205,13 +238,20 @@ class SuggestionsViewModel(
         }
 
         reduce { it.copy(tip = tip, learnt = learnt, showsTips = changed.showsTips) }
-        val again = SuggestionsIntent.OnVaultChange(notes = notes, attachments = attachments)
-        if (isLookedForAgain && notes.isNotEmpty()) vaultChanged(intent = again)
+        if (isLookedForAgain && notes.isNotEmpty()) vaultChanged(intent = again())
         if (tip == null || tip.name == changed.tip) return
-        preferencesStore.save(preferences = changed.copy(tip = tip.name, tipSince = today()))
+        val day = today()
+
+        preferencesStore.update { kept ->
+            if (kept.tip == tip.name) {
+                kept
+            } else {
+                kept.copy(tip = tip.name, tipSince = day)
+            }
+        }
     }
 
-    private suspend fun learn(step: String) {
+    private fun learn(step: String) {
         val tips = Tip.learntBy(step = step).filterNot {
             it.name in preferences.learnt
         }
@@ -221,8 +261,8 @@ class SuggestionsViewModel(
 
     private fun learnt(tips: List<Tip>) {
         launchLogged(message = PREFERENCES_FAILED) {
-            val learnt = preferences.learnt + tips.map { it.name }
-            preferencesStore.save(preferences = preferences.copy(learnt = learnt))
+            val names = tips.map { it.name }
+            preferencesStore.update { it.copy(learnt = it.learnt + names) }
         }
     }
 
@@ -240,6 +280,11 @@ class SuggestionsViewModel(
 
     companion object {
         const val LOOK_DELAY_MILLIS = 800L
+        const val HIDDEN_LOOK_DELAY_MILLIS = 30_000L
+        private const val SECONDS_IN_MINUTE = 60
+        private const val SECONDS_IN_HOUR = 3_600
+        private const val SECONDS_IN_DAY = 86_400L
+        private const val MILLIS_IN_SECOND = 1_000L
         private const val SNOOZE_DAYS = 7L
         private const val LOOK_FAILED = "Suggestions could not be looked for"
         private const val MOVE_FAILED = "Tasks could not be moved to today"

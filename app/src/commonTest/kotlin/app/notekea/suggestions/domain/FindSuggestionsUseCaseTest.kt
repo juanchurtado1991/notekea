@@ -88,4 +88,33 @@ class FindSuggestionsUseCaseTest {
         val found = find(look = lookOf(texts = texts), kinds = setOf(SuggestionKind.DUPLICATES))
         assertEquals(expected = emptyList(), actual = found)
     }
+
+    // The suggestions' review: a name two notes share was called broken.
+    @Test
+    fun `a link to a name two notes share is not broken`() {
+        val texts = mapOf(
+            "Work/Ideas.md" to "Work ideas",
+            "Home/Ideas.md" to "Home ideas",
+            "Plans.md" to "See [[Ideas]]"
+        )
+
+        assertEquals(
+            expected = emptyList(),
+            actual = idsOf(texts = texts, kind = SuggestionKind.BROKEN_LINKS)
+        )
+    }
+
+    // The suggestions' review: a template's date of today, and dates in code, links and addresses, were coming.
+    @Test
+    fun `today's date, and one in inline code, a link or an address, is not coming`() {
+        val text = "Made 2026-12-05. `2026-12-09` [[2026-12-10]] [x](n/2026-12-11.md) " +
+            "https://a.b/2026-12-12"
+
+        val texts = mapOf("Home/Note.md" to text)
+
+        assertEquals(
+            expected = emptyList(),
+            actual = idsOf(texts = texts, kind = SuggestionKind.DATES_COMING)
+        )
+    }
 }

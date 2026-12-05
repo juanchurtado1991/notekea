@@ -38,4 +38,15 @@ class HeldSetting<T : Any>(
         withContext(context = dispatchers.io) { write(value) }
         current.value = value
     }
+
+    /**
+     * The value [change]d from the one held at the time, in turn with the other saves, so two windows' changes both
+     * stay; nothing is written when it does not change.
+     */
+    suspend fun update(change: (T) -> T) = saving.withLock {
+        val held = current.value ?: withContext(context = dispatchers.io) { read() }
+        val changed = change(held)
+        if (changed != held) withContext(context = dispatchers.io) { write(changed) }
+        current.value = changed
+    }
 }
