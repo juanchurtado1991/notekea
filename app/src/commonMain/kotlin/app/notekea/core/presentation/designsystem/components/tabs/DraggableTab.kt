@@ -131,7 +131,7 @@ private fun tabOffset(index: Int, targets: TabDropTargets, drag: TabDrag?): () -
 }
 
 /**
- * One tab: on the surface with rounded top corners while [isSelected], topped by the theme's accent if its pane
+ * One tab: on the surface with rounded top corners while [isSelected], topped by the brand's blue if its pane
  * [isActive]; a faint fill while hovered; a thin end line ([hasSeparator]) beside no selected tab. A click leaves the
  * keyboard where it was; the selected tab is a focus stop of its own, for its menu's keys.
  */
@@ -214,7 +214,7 @@ private fun StripTab(
 private fun Modifier.accentLine(isShown: Boolean): Modifier {
     if (!isShown) return this
 
-    val accent = MaterialTheme.colorScheme.tertiary
+    val accent = MaterialTheme.colorScheme.primary
 
     return drawBehind {
         drawRect(

@@ -18,7 +18,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.platform.CoversWindow
 
 private const val ELEVATION_DP = 12
 private const val DEFAULT_SIDE_DP = 340
@@ -44,8 +43,6 @@ fun NotekeaDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        CoversWindow()
-
         Layout(
             contents = listOf(
                 { NotekeaDialogSurface(modifier = modifier, content = content) },
@@ -89,7 +86,8 @@ fun NotekeaDialog(
 @Composable
 private fun NotekeaDialogSurface(modifier: Modifier, content: @Composable () -> Unit) {
     Surface(
-        modifier = modifier,
+        // A dialog is a root of its own: its clicks too take the focus ring away.
+        modifier = modifier.followsFocusInput(visibility = LocalFocusVisibility.current),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(

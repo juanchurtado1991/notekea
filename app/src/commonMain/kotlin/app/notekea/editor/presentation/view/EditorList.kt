@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -126,6 +128,8 @@ internal fun EditorList(
 ) {
     val defaultBringIntoView = LocalBringIntoViewSpec.current
     val marks = rememberFindMarks(find = state.find)
+    val title = state.notePath?.nameWithoutExtension
+    val isTitleHidden = rememberTitleHidden(page = page, title = title)
 
     CompositionLocalProvider(LocalBringIntoViewSpec provides EditorBringIntoViewSpec) {
         LazyColumn(
@@ -191,7 +195,7 @@ internal fun EditorList(
                     bringIntoView = defaultBringIntoView,
                     platformConventions = platformConventions,
                     onIntent = onIntent,
-                    title = state.notePath?.nameWithoutExtension,
+                    isTitleHidden = isTitleHidden,
                     marks = marks
                 )
             }
@@ -200,8 +204,8 @@ internal fun EditorList(
 }
 
 /**
- * The note's blocks, then room below its last line, where a click puts the cursor at the note's end. A first block
- * that is only the note's [title] as a heading is drawn only under the cursor ([TitleHeading]).
+ * The note's blocks, then room below its last line, where a click puts the cursor at the note's end. The first block
+ * is left out while [isTitleHidden] says it is the title's heading alone ([TitleHeading]).
  */
 private fun LazyListScope.blocks(
     state: EditorState,
@@ -209,22 +213,10 @@ private fun LazyListScope.blocks(
     bringIntoView: BringIntoViewSpec,
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit,
-    title: String?,
+    isTitleHidden: State<Boolean>,
     marks: TextMarks?
 ) {
     val items = page.items
-
-    // The first block is not drawn when it is the title's heading alone, out of the cursor's way ([TitleHeading]).
-    val isTitleHidden =
-        title != null &&
-            items.count > 0 &&
-            !items.isWindow(item = 0) &&
-            TitleHeading.isAlone(
-                block = items.textOf(text = page.buffer.text, block = 0),
-                title = title
-            )
-
-    val firstDrawn = if (isTitleHidden) 1 else 0
 
     items(
         count = items.count,
@@ -233,6 +225,8 @@ private fun LazyListScope.blocks(
         },
         contentType = { items.isWindow(item = it) }
     ) { item ->
+        // Read in the item, not the list's builder: the text changes with every key.
+        val firstDrawn = if (isTitleHidden.value) 1 else 0
         if (item < firstDrawn) return@items
         val block = items.blockOf(item = item)
         val top = if (item == firstDrawn) NotekeaDimensions.SpacingL else 0.dp
@@ -324,6 +318,26 @@ private fun EditorSkeleton() {
         SKELETON_WIDTHS.forEach { NotekeaSkeletonRow(widthFraction = it) }
     }
 }
+
+/**
+ * Whether the note's first block is the [title]'s heading alone and out of the cursor's way, so it is not drawn; a
+ * derived state, so the blocks hear only when that changes, not every key typed.
+ */
+@Composable
+private fun rememberTitleHidden(page: EditorPageState, title: String?): State<Boolean> =
+    remember(page, title) {
+        derivedStateOf {
+            val items = page.items
+
+            title != null &&
+                items.count > 0 &&
+                !items.isWindow(item = 0) &&
+                TitleHeading.isAlone(
+                    block = items.textOf(text = page.buffer.text, block = 0),
+                    title = title
+                )
+        }
+    }
 
 @Preview
 @Composable

@@ -125,7 +125,7 @@ class QueryDescribeTest : ViewModelTestBase() {
             assertEquals(expected = "price", actual = notice?.property)
         }
 
-    // The review of 2026-12-05: Fill stayed on "Filling the rules…" after any failure but the model's, Stop did
+    // A review found: Fill stayed on "Filling the rules…" after any failure but the model's, Stop did
     // nothing, no model read "Try other words", and a wrong folder was told as a property, with "Did you mean ?".
     @Test
     fun `no model says where to get one, and any other failure ends the filling`() = test {

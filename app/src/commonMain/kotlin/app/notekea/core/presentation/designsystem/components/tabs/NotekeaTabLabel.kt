@@ -90,7 +90,7 @@ internal fun NotekeaTabLabel(
 
 /**
  * The tab's close button, seen on the selected or hovered tab and kept in place otherwise; a tab with unsaved changes
- * shows a dot in the brand's accent there instead, as VS Code does, until the pointer is on it.
+ * shows a dot in the brand's blue there instead, as VS Code does, until the pointer is on it.
  */
 @Composable
 private fun CloseOrDot(
@@ -115,7 +115,7 @@ private fun CloseOrDot(
             Box(
                 modifier = Modifier
                     .size(size = UNSAVED_DOT_DP.dp)
-                    .background(color = MaterialTheme.colorScheme.tertiary, shape = CircleShape)
+                    .background(color = MaterialTheme.colorScheme.primary, shape = CircleShape)
                     .semantics { contentDescription = unsavedLabel }
             )
         }

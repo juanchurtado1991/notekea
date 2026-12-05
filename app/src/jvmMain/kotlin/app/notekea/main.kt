@@ -27,6 +27,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaBrand
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.core.presentation.platform.AppEnvironment
 import app.notekea.core.presentation.platform.FollowWindowBounds
+import app.notekea.core.presentation.platform.LocalAwtWindow
 import app.notekea.core.presentation.platform.LocalTitleBarSpace
 import app.notekea.core.presentation.platform.MacMenuBar
 import app.notekea.core.presentation.platform.MacTitleBar
@@ -39,7 +40,6 @@ import app.notekea.core.presentation.platform.WindowOpening
 import app.notekea.core.presentation.platform.WindowQuit
 import app.notekea.core.presentation.platform.WindowSizes
 import app.notekea.di.desktopModules
-import app.notekea.video.player.YouTubePlayerWindow
 import co.touchlab.kermit.Logger
 import co.touchlab.kermit.platformLogWriter
 import com.testbuddy.crash.Breadcrumbs
@@ -81,9 +81,6 @@ fun runNotekea(
     modules: List<Module> = desktopModules,
     extraWindows: @Composable ApplicationScope.() -> Unit = {}
 ) {
-    // Started again to play a YouTube video in a window of its own: only that window, no vault, no database.
-    if (YouTubePlayerWindow.runIfAsked()) return
-
     // macOS's menu bar at the top of the screen, as every Mac app has it (macOS redesign); other systems ignore it.
     System.setProperty(SCREEN_MENU_BAR, "true")
 
@@ -205,9 +202,10 @@ private fun ApplicationScope.NotekeaWindow(
             }
         }
 
-        CompositionLocalProvider(LocalTitleBarSpace provides titleBar) {
-            NotekeaRoot(host = host, onClose = onClose)
-        }
+        CompositionLocalProvider(
+            LocalTitleBarSpace provides titleBar,
+            LocalAwtWindow provides window
+        ) { NotekeaRoot(host = host, onClose = onClose) }
     }
 }
 

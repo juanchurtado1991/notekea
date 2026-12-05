@@ -91,25 +91,22 @@ private fun SuiteBuilder.pastedYouTube() {
         title(
             text =
             "Un enlace de YouTube pegado se convierte en su tarjeta, con título una sola " +
-                "vez, y se reproduce en una pestaña de Notekea"
+                "vez, y se abre en el navegador"
         )
 
         steps(
             text =
             "1. Copia la dirección de un video de YouTube desde el navegador.\n2. Abre una " +
                 "nota de la Playground Vault y pégala sola en una línea.\n3. Haz clic en su " +
-                "tarjeta.\n4. Usa el volumen y la pantalla completa del reproductor.\n5. Cierra " +
-                "la pestaña."
+                "tarjeta."
         )
 
         expected(
             text =
             "El paso 2 escribe la inserción al instante; un momento después tiene el título " +
-                "del video y la tarjeta su imagen. En Windows, macOS y Linux el paso 3 abre una " +
-                "pestaña con el nombre del video que lo reproduce dentro de la ventana de " +
-                "Notekea, sin otra ventana ni un segundo Notekea en el Dock, y sin el error 153 " +
-                "de YouTube; el volumen y la pantalla completa son los de YouTube; cerrar la " +
-                "pestaña lo detiene."
+                "del video y la tarjeta su imagen. En Windows, macOS y Linux el paso 3 abre el " +
+                "video en YouTube, en el navegador del sistema; Notekea no abre ninguna " +
+                "pestaña ni ventana."
         )
     }
 }

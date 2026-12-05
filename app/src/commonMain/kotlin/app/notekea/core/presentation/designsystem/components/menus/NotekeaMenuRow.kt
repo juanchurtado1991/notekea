@@ -49,19 +49,20 @@ import androidx.compose.ui.window.PopupProperties
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-import app.notekea.core.presentation.platform.CoversWindow
 
 private const val PREVIEW_ROW = "Callout"
 private const val SHORTCUT_MIN_WIDTH_DP = 48
-private const val CURRENT_ALPHA = 0.14f
 
 /** One row of a [NotekeaContextMenuArea]'s menu, with the panel its item opens beside it, driven by [submenu]. */
 @Composable
 internal fun NotekeaMenuRow(item: NotekeaMenuItem, onChosen: () -> Unit, submenu: SubmenuControl) {
     val colors = MaterialTheme.colorScheme
 
-    // The accent marks the current row by its wash, never its text: Harbor's orange is below AA as text.
-    val color = if (item.isDestructive) colors.error else colors.onSurface
+    val color = when {
+        item.isDestructive -> colors.error
+        item.isCurrent -> colors.onPrimaryContainer
+        else -> colors.onSurface
+    }
 
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -154,7 +155,7 @@ private fun MenuRowText(item: NotekeaMenuItem, color: Color) {
     }
 }
 
-/** The current item's row, selected for a screen reader, on a wash of the theme's accent inset from the edges. */
+/** The current item's row, selected for a screen reader, on a wash of the brand's blue inset from the edges. */
 @Composable
 private fun Modifier.currentWash(isCurrent: Boolean): Modifier {
     if (!isCurrent) return this
@@ -163,10 +164,7 @@ private fun Modifier.currentWash(isCurrent: Boolean): Modifier {
     return semantics { selected = true }
         .padding(horizontal = NotekeaDimensions.SpacingXs)
         .clip(shape = shape)
-        .background(
-            color = MaterialTheme.colorScheme.tertiary.copy(alpha = CURRENT_ALPHA),
-            shape = shape
-        )
+        .background(color = MaterialTheme.colorScheme.primaryContainer, shape = shape)
 }
 
 /** Desktop menus have 32 dp rows; a row with a second line grows to hold it. */
@@ -227,7 +225,6 @@ private fun Submenu(
         onDismissRequest = onLeave.takeIf { hasKeyboard },
         properties = PopupProperties(focusable = hasKeyboard)
     ) {
-        CoversWindow()
         val focusManager = LocalFocusManager.current
 
         LaunchedEffect(hasKeyboard) {

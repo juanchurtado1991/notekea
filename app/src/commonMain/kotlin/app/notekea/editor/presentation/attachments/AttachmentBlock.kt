@@ -20,7 +20,6 @@ import app.notekea.core.presentation.designsystem.components.attachments.Notekea
 import app.notekea.core.presentation.designsystem.components.attachments.NotekeaMissingFile
 import app.notekea.core.presentation.designsystem.components.attachments.NotekeaVideoCard
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.platform.LocalYouTubePlayer
 import app.notekea.editor.domain.Embed
 import app.notekea.editor.domain.EmbedKind
 import app.notekea.editor.domain.FilesShownHere
@@ -137,12 +136,11 @@ fun AttachmentBlock(
 }
 
 /**
- * A YouTube video in the note: its card, with the title the note gives it, which plays it in Notekea's window, or in
- * the browser where there is none. Showing the card never goes on the network; only a click does.
+ * A YouTube video in the note: its card, with the title the note gives it, which opens it in the system's browser.
+ * Showing the card never goes on the network; only a click does.
  */
 @Composable
 private fun YouTubeEmbed(id: String, modifier: Modifier, title: String?, thumbnail: ImageBitmap?) {
-    val player = LocalYouTubePlayer.current
     val browser = LocalUriHandler.current
     val shown = title ?: stringResource(resource = Res.string.video_youtube_untitled)
 
@@ -150,13 +148,7 @@ private fun YouTubeEmbed(id: String, modifier: Modifier, title: String?, thumbna
         title = shown,
         subtitle = stringResource(resource = Res.string.video_youtube),
         playLabel = stringResource(resource = Res.string.video_play),
-        onPlay = {
-            if (player != null) {
-                player(id, shown)
-            } else {
-                browser.openUri(uri = YouTubeLinks.pageOf(id = id))
-            }
-        },
+        onPlay = { browser.openUri(uri = YouTubeLinks.pageOf(id = id)) },
         modifier = modifier,
         thumbnail = thumbnail
     )

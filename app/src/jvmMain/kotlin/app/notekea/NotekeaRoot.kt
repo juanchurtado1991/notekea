@@ -1,5 +1,7 @@
 package app.notekea
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -19,6 +21,9 @@ import app.notekea.ai.presentation.ModelManagerScreen
 import app.notekea.core.appearance.domain.Appearance
 import app.notekea.core.preferences.domain.AppLanguage
 import app.notekea.core.preferences.domain.AppPreferences
+import app.notekea.core.presentation.designsystem.components.FocusVisibility
+import app.notekea.core.presentation.designsystem.components.LocalFocusVisibility
+import app.notekea.core.presentation.designsystem.components.followsFocusInput
 import app.notekea.core.presentation.designsystem.theme.LocalAppearance
 import app.notekea.core.presentation.designsystem.theme.LocalSystemAccent
 import app.notekea.core.presentation.designsystem.theme.LocalSystemDarkTheme
@@ -35,11 +40,10 @@ import app.notekea.core.presentation.platform.LocalShortcutDispatcher
 import app.notekea.core.presentation.platform.LocalVideoPlayer
 import app.notekea.core.presentation.platform.LocalWindowCloseGuard
 import app.notekea.core.presentation.platform.LocalWindowDialogs
-import app.notekea.core.presentation.platform.LocalYouTubePlayer
-import app.notekea.core.presentation.platform.LocalYouTubeView
 import app.notekea.core.presentation.platform.UiZoom
 import app.notekea.core.presentation.platform.WindowCloseShortcuts
 import app.notekea.core.presentation.platform.WindowHost
+import app.notekea.core.presentation.platform.WindowsTitleBarTheme
 import app.notekea.core.presentation.platform.awtFileDrop
 import app.notekea.shell.presentation.VaultWindow
 import app.notekea.shell.presentation.onboarding.OnboardingHost
@@ -49,10 +53,6 @@ import app.notekea.tree.presentation.view.VaultScope
 import app.notekea.vault.presentation.welcome.WelcomeContent
 import app.notekea.vault.presentation.welcome.WelcomePreviewData
 import app.notekea.vault.presentation.welcome.WelcomeScreen
-import app.notekea.video.player.EmbeddedYouTubeView
-import app.notekea.video.player.MacYouTubeView
-import app.notekea.video.player.YouTubePlayerProcess
-import com.sun.jna.Platform
 import java.awt.Cursor
 
 private const val PREVIEW_TEXT = "Every window of the app"
@@ -116,15 +116,7 @@ private fun AppLocals(
     content: @Composable () -> Unit,
     isSystemDark: Boolean?
 ) {
-    val youTube = remember { YouTubePlayerProcess() }
-
-    DisposableEffect(youTube) {
-        onDispose { youTube.close() }
-    }
-
     CompositionLocalProvider(
-        LocalYouTubePlayer provides youTube::play,
-        LocalYouTubeView provides youTubeView(youTube = youTube),
         LocalSystemDarkTheme provides isSystemDark,
         LocalSystemReduceMotion provides isMotionReduced,
         LocalAppearance provides appearance,
@@ -142,23 +134,6 @@ private fun AppLocals(
     )
 }
 
-// A YouTube video plays in a tab of the window on every system; where the web view cannot be embedded (GTK started
-// on Wayland), [youTube]'s window of its own plays it.
-private fun youTubeView(
-    youTube: YouTubePlayerProcess
-): @Composable (String, Boolean, Modifier) -> Unit = { id, isCovered, modifier ->
-    if (Platform.isMac()) {
-        MacYouTubeView(id = id, isCovered = isCovered, modifier = modifier)
-    } else {
-        EmbeddedYouTubeView(
-            id = id,
-            isCovered = isCovered,
-            onCannotEmbed = { youTube.play(id = it, title = "") },
-            modifier = modifier
-        )
-    }
-}
-
 /**
  * The whole window's content, in the real window and in a Auto-Test case, which differ only in their [host] and in what
  * closing the window does ([onClose]): the shortcuts and the close guard, the zoom, the welcome screen, then the open
@@ -166,13 +141,19 @@ private fun youTubeView(
  */
 @Composable
 fun NotekeaRoot(host: WindowHost, onClose: () -> Unit) {
+    val focusVisibility = remember { FocusVisibility() }
+
     CompositionLocalProvider(
         LocalShortcutDispatcher provides host.shortcuts,
         LocalWindowCloseGuard provides host.closeGuard,
-        LocalWindowDialogs provides host.dialogs
+        LocalWindowDialogs provides host.dialogs,
+        LocalFocusVisibility provides focusVisibility
     ) {
         WindowCloseShortcuts(platformConventions = host.conventions, onClose = onClose)
-        UiZoom(platformConventions = host.conventions) { WindowContent(host = host) }
+
+        Box(modifier = Modifier.fillMaxSize().followsFocusInput(visibility = focusVisibility)) {
+            UiZoom(platformConventions = host.conventions) { WindowContent(host = host) }
+        }
     }
 }
 
@@ -182,6 +163,8 @@ private fun WindowContent(host: WindowHost) {
     var openVault by remember { mutableStateOf<String?>(value = null) }
 
     App {
+        WindowsTitleBarTheme()
+
         WelcomeScreen(
             onVaultNameChange = { host.vaultName = it },
             openedVaultContent = { vault, onSwitchVault ->
