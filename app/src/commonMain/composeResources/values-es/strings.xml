@@ -76,6 +76,8 @@
     <string name="chat_attached_words">%1$s · %2$s palabras</string>
     <string name="chat_drop_formats">Documentos, notas y archivos de texto</string>
     <string name="chat_drop_title">Suelta para usarlo en el chat</string>
+    <string name="format_chart">Chart</string>
+    <string name="format_chart_hint">Un diagrama de flujo dibujado en la nota; un clic abre su editor</string>
     <string name="menu_file">Archivo</string>
     <string name="menu_go">Ir</string>
     <string name="menu_help">Ayuda</string>

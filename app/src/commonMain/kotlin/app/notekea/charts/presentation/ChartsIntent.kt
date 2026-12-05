@@ -18,6 +18,9 @@ sealed interface ChartsIntent {
 
     data class OnOpen(val path: RelativePath) : ChartsIntent
 
+    /** A note shows the chart at [path]: read once, and again when the vault's files change. */
+    data class OnEmbed(val path: RelativePath) : ChartsIntent
+
     /** A change made in the chart at [path]'s editor, saved a moment after. */
     data class OnEdit(
         val path: RelativePath,
