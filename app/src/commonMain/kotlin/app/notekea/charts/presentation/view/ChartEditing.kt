@@ -11,6 +11,7 @@ import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdge
 import app.notekea.charts.domain.ChartGeometry
 import app.notekea.charts.domain.ChartNode
+import app.notekea.charts.domain.ChartShape
 
 private const val FIT_PADDING = 48f
 
@@ -26,6 +27,7 @@ internal class ChartEditing(private val chart: () -> Chart) {
     var writing by mutableStateOf<String?>(value = null)
     var joining by mutableStateOf<Offset?>(value = null)
     var framing by mutableStateOf<Rect?>(value = null)
+    var dropping by mutableStateOf<Pair<ChartShape, Offset>?>(value = null)
     var copied: Pair<List<ChartNode>, List<ChartEdge>>? = null
 
     private var lastTap = 0L
