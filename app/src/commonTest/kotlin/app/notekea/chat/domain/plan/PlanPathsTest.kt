@@ -98,6 +98,18 @@ class PlanPathsTest {
         assertEquals(expected = listOf("Huerta/Huerta.md"), actual = index)
     }
 
+    @Test
+    fun `the cards of a folder are its notes', not a document's in it nor the open note's`() {
+        val checked = check(
+            steps = listOf(step(ActionKind.MAKE_CARDS, ActionField.FOLDER to "Trips")),
+            notes = notes + entry(path = "Trips/Map.pdf"),
+            openNote = RelativePath(value = "Retro.md")
+        ) as Outcome.Success
+
+        val carded = checked.value.single().notes.map { it.value }
+        assertEquals(expected = listOf("Trips/Lisbon.md"), actual = carded)
+    }
+
     private fun tagged(name: String) = step(
         ActionKind.ADD_TAG,
         TAG to "x",

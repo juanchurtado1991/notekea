@@ -49,9 +49,11 @@ object ChangeTools {
 
     val makeCards = ChangeTool(
         name = "make_cards",
-        description = "study cards made from a note and added to it: the note.",
+        description = "study cards made from a note and added to it: the note, or a folder for each of its notes.",
         kind = ActionKind.MAKE_CARDS,
-        fields = listOf(ActionField.NOTE)
+        fields = listOf(ActionField.NOTE, ActionField.FOLDER),
+        optional = setOf(ActionField.NOTE, ActionField.FOLDER),
+        misuse = ChangeMisuse::cardsOfNothing
     )
 
     val addTag = ChangeTool(

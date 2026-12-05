@@ -109,4 +109,20 @@ class ProposalWritingTest {
             actual = stepsOf(proposal = cardsOf("Hosting")).last()
         )
     }
+
+    @Test
+    fun `cards of a folder are made note by note, the ones that back none left out`() = runTest {
+        val folder = AgentProposal(
+            steps = listOf(
+                PlannedStep(
+                    kind = ActionKind.MAKE_CARDS,
+                    fields = mapOf(ActionField.FOLDER to "Work")
+                )
+            )
+        )
+
+        val proposed = stepsOf(proposal = folder).last() as AgentStep.Proposed
+        val carded = proposed.steps.map { it.notes }
+        assertEquals(expected = listOf(listOf(wordpress)), actual = carded)
+    }
 }

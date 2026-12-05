@@ -67,6 +67,11 @@ internal class VaultNames(
 
             ActionKind.SHOW_TASKS -> StepTargets(folder = folderName?.let { folderOf(name = it) })
 
+            // A folder's cards are its notes' cards, written into each; a document in it has no line to hold them.
+            ActionKind.MAKE_CARDS -> StepTargets(
+                notes = carded(step = step, folderName = folderName)
+            )
+
             // The chat's memory is one note, whatever note is open.
             ActionKind.REMEMBER, ActionKind.FORGET -> StepTargets(notes = listOf(VaultGuide.MEMORY))
 
@@ -75,6 +80,11 @@ internal class VaultNames(
             )
         }
     }
+
+    private fun carded(step: PlannedStep, folderName: String?): List<RelativePath> = selected(
+        step = step,
+        isOpenByDefault = folderName == null
+    ).filter { it.isMarkdown }
 
     /** A note written from notes, registered where the writer puts it: the folder asked for, else beside them. */
     private fun writtenFrom(step: PlannedStep, folderName: String?): StepTargets {

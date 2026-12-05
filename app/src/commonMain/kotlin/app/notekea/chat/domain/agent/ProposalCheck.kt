@@ -46,7 +46,7 @@ class ProposalCheck(
             return AgentStep.Stopped(problem = ActionProblem.NothingToRead(names = unreadable))
         }
 
-        val checked = when (
+        val planned = when (
             val plan = checkPlan(
                 steps = confirmed,
                 notes = vault.notes,
@@ -57,6 +57,9 @@ class ProposalCheck(
             is Outcome.Success -> plan.value
             is Outcome.Failure -> return AgentStep.Stopped(problem = plan.error)
         }
+
+        // A folder's cards are made note by note, each note's on its own card line.
+        val checked = planned.flatMap { oneNoteEach(step = it) }
 
         if (checked.any { it.kind.isComposed }) report(AgentStep.Writing())
 
@@ -89,5 +92,10 @@ class ProposalCheck(
         if (isNoneBacked) return AgentStep.Stopped(problem = ActionProblem.NoCards)
 
         return AgentStep.Proposed(steps = composed, summary = summary)
+    }
+
+    private fun oneNoteEach(step: ActionStep): List<ActionStep> {
+        if (step.kind != ActionKind.MAKE_CARDS) return listOf(step)
+        return step.notes.map { step.copy(notes = listOf(it)) }
     }
 }
