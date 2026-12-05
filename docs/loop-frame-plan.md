@@ -123,7 +123,7 @@ exams never read), the cards of the nine dev vaults by the strict judge (300 a m
 |---|---|---|---|---|---|
 | E2B | 62.39 % (272 of 436) | 68.11 % (seed 10), 67.20 % (seed 12) | 64.75 % (259 of 400) | 63.3 % (190 of 300) | 65 % |
 | E4B | 78.90 % (344 of 436) | 82.76 % (seed 11), 83.37 % (seed 12) | 69.25 % (277 of 400) | 76.3 % (229 of 300) | 80 % |
-| 12B | 86.24 % (376 of 436) | 90.21 % (396 of 439, seed 10); seed 11 still running | 75.25 % (301 of 400) | 77.0 % (231 of 300) | 90 % |
+| 12B | 86.24 % (376 of 436) | 90.21 % (396 of 439, seed 10), 89.43 % (389 of 435, seed 11) | 75.25 % (301 of 400) | 77.0 % (231 of 300) | 90 % |
 
 The sealed chat before this PR (2026-11-29, `docs/gemma-plan.md` §9): E2B 62.16 %, E4B 77.75 %, 12B 85.55 %. The
 pool passes the chat's targets on the E2B and the E4B and the sealed exams fall about four points short, as they
