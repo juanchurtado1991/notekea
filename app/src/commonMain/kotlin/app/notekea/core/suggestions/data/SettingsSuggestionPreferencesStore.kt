@@ -18,7 +18,8 @@ class SettingsSuggestionPreferencesStore(
 
     override fun observe(): Flow<SuggestionPreferences> = held.observe()
 
-    override suspend fun save(preferences: SuggestionPreferences) = held.save(value = preferences)
+    override suspend fun update(change: (SuggestionPreferences) -> SuggestionPreferences) =
+        held.update(change = change)
 
     private fun write(preferences: SuggestionPreferences) {
         val off = SuggestionKind.entries - preferences.kinds

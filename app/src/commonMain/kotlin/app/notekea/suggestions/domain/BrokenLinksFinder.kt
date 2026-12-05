@@ -27,8 +27,9 @@ internal class BrokenLinksFinder(private val linkFinder: LinkFinder) {
             linkFinder
                 .find(markdown = body)
                 .filter { it.kind == LinkKind.WIKI }
+                // A name two notes share is no broken link: the closest of them is what a click opens.
                 .filter {
-                    resolver.resolve(link = it, source = path) == null
+                    resolver.closest(link = it, source = path) == null
                 }
                 .mapNotNull { link ->
                     val target = nameOf(target = link.target) ?: return@mapNotNull null

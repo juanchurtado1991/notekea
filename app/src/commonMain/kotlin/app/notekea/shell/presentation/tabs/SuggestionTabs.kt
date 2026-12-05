@@ -131,7 +131,6 @@ private suspend fun tryTip(
     dialogs: WindowDialogs
 ) {
     val workspace = viewModels.workspace
-    val editor = viewModels.editors[workspace.state.value.workspace.activePane]
 
     val open = { path: RelativePath ->
         workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = path))
@@ -142,10 +141,6 @@ private suspend fun tryTip(
             workspace.onIntent(intent = WorkspaceIntent.OnChatFocusRequest)
             val prompt = promptOf(tip = tip)?.let { getString(resource = it) }.orEmpty()
             chat.onIntent(intent = ChatIntent.OnQuestionChange(text = prompt))
-        }
-
-        TipTry.NOTE_LINK -> {
-            editor.onIntent(intent = EditorIntent.OnNoteLinkRequest)
         }
 
         TipTry.QUICK_SWITCHER -> {
@@ -161,10 +156,6 @@ private suspend fun tryTip(
             viewModels.onTemplatePicker(picker)
         }
 
-        TipTry.BOOKMARK -> {
-            editor.onIntent(intent = EditorIntent.OnBookmarkToggle)
-        }
-
         TipTry.TAGS -> {
             viewModels.onTagPicker(TagPickerIntent.OnOpen())
         }
@@ -175,10 +166,6 @@ private suspend fun tryTip(
 
         TipTry.STUDY -> {
             open(Workspace.STUDY)
-        }
-
-        TipTry.CARD -> {
-            editor.onIntent(intent = EditorIntent.OnCardOpen)
         }
 
         TipTry.CHARTS -> {

@@ -33,13 +33,13 @@ class MoveTasksToTodayUseCaseTest {
             store.texts[today] = "# Today\n\n- [ ] Already here\n"
 
             val left =
-                leftOf(text = "Morning\n- [ ] Call the plumber\n- [x] Pay rent\n  - [ ] Buy milk\nEnd")
+                leftOf(text = "Morning\n- [ ] Call the plumber\n- [x] Pay rent\n  - [ ] Milk\nEnd")
 
             move(vaultPath = VAULT, left = left)
 
             assertEquals(
                 expected = listOf(
-                    "# Today\n\n- [ ] Already here\n\n- [ ] Call the plumber\n- [ ] Buy milk\n",
+                    "# Today\n\n- [ ] Already here\n\n- [ ] Call the plumber\n- [ ] Milk\n",
                     "Morning\n- [x] Pay rent\nEnd"
                 ),
                 actual = listOf(store.texts[today], store.texts[RelativePath(value = old)])
@@ -58,4 +58,26 @@ class MoveTasksToTodayUseCaseTest {
             actual = listOf(store.texts[today], store.texts[RelativePath(value = old)])
         )
     }
+
+    // The suggestions' review: nested tasks lost their place, and a line written on since was cut.
+    @Test
+    fun `a task moves with the lines under it, and one written on since it was found stays`() =
+        runTest {
+            store.texts[today] = ""
+
+            val left =
+                leftOf(text = "Plan\n- [ ] Trip\n  - [ ] Tickets\n  - [x] Hotel\n- [ ] Call\nDone.")
+
+            val written = "Plan\n- [ ] Trip\n  - [ ] Tickets\n  - [x] Hotel\n- [ ] Call Ana\nDone."
+            store.texts[RelativePath(value = old)] = written
+            move(vaultPath = VAULT, left = left)
+
+            assertEquals(
+                expected = listOf(
+                    "- [ ] Trip\n  - [ ] Tickets\n  - [x] Hotel\n",
+                    "Plan\n- [ ] Call Ana\nDone."
+                ),
+                actual = listOf(store.texts[today], store.texts[RelativePath(value = old)])
+            )
+        }
 }

@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
@@ -109,7 +110,10 @@ private fun RailButton(item: NotekeaToolRailItem, takesFocus: Boolean) {
                 color = if (item.isSelected) colors.primaryContainer else colors.sidebarSurface,
                 shape = MaterialTheme.shapes.small
             )
-            .semantics { selected = item.isSelected }
+            .semantics {
+                selected = item.isSelected
+                item.news?.let { stateDescription = it }
+            }
     ) {
         NotekeaIconButton(
             icon = item.icon,
@@ -120,7 +124,7 @@ private fun RailButton(item: NotekeaToolRailItem, takesFocus: Boolean) {
             isTooltipBeside = true
         )
 
-        if (item.hasNews) NewsDot(modifier = Modifier.align(alignment = Alignment.TopEnd))
+        if (item.news != null) NewsDot(modifier = Modifier.align(alignment = Alignment.TopEnd))
     }
 }
 

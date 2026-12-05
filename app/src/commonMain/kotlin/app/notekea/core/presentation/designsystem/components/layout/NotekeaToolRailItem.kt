@@ -5,7 +5,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
  * One button of a [NotekeaToolRail]: its [icon], the [label] its tooltip says, the [shortcutHint] shown beside it, what
- * a click does, whether it [isSelected] (the panel it shows is open), and whether it [hasNews], a quiet dot on it.
+ * a click does, whether it [isSelected] (the panel it shows is open), and the [news] it has: a quiet dot, said so to
+ * a screen reader.
  */
 @Immutable
 data class NotekeaToolRailItem(
@@ -14,5 +15,5 @@ data class NotekeaToolRailItem(
     val onClick: () -> Unit,
     val shortcutHint: String? = null,
     val isSelected: Boolean = false,
-    val hasNews: Boolean = false
+    val news: String? = null
 )

@@ -41,7 +41,7 @@ class SuggestionSettingsViewModel(
     }
 
     private fun save(change: (SuggestionPreferences) -> SuggestionPreferences) {
-        launchLogged(message = SAVE_FAILED) { store.save(preferences = change(state.value)) }
+        launchLogged(message = SAVE_FAILED) { store.update(change = change) }
     }
 
     private companion object {

@@ -37,8 +37,18 @@ sealed interface Suggestion {
         val date: CalendarDate,
         override val place: IntRange
     ) : Suggestion {
-        override val id: String get() = "date|${path.value}|${date.iso}"
+        override val id: String get() = ID_PREFIX + path.value + SEPARATOR + date.iso
         override val kind: SuggestionKind get() = SuggestionKind.DATES_COMING
+
+        companion object {
+            private const val ID_PREFIX = "date|"
+            private const val SEPARATOR = "|"
+
+            /** The date a date's [id] names; null for another kind's. */
+            fun dateOf(id: String): CalendarDate? = id
+                .takeIf { it.startsWith(prefix = ID_PREFIX) }
+                ?.let { CalendarDate.ofIso(text = it.substringAfterLast(delimiter = SEPARATOR)) }
+        }
     }
 
     /** A `[[target]]` written on the [line], to a note that does not exist. */

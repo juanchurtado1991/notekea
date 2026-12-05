@@ -4,9 +4,9 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.templates.DailyNotes
 
 /**
- * Dates written in the person's notes that come within a month: `2027-10-31`, or `31/10/2027` when the day or the
- * month can only be one of them (`05/06/2027` could be either, so it is left out). A daily note's dates, a task's
- * (the Tasks tab has those) and those inside code are left out. One suggestion a date of a note.
+ * Dates written in the person's notes that come after today and within a month: `2027-10-31`, or `31/10/2027` when
+ * the day or the month can only be one of them (`05/06/2027` could be either). A daily note's, a task's (the Tasks
+ * tab has those), and one in code, a link or an address are left out. One suggestion a date of a note.
  */
 internal class DatesComingFinder {
     private val dailyNotes = DailyNotes()
@@ -25,7 +25,7 @@ internal class DatesComingFinder {
 
                 datedLines(body = body)
                     .filter { (_, date) ->
-                        date >= look.today && date <= last
+                        date > look.today && date <= last
                     }
                     .distinctBy { (_, date) -> date }
                     .map { (line, date) ->
@@ -56,7 +56,9 @@ internal class DatesComingFinder {
                 words = trimmed.take(n = MOST_WORDS)
             )
 
-            datesIn(text = text).forEach { found += line to it }
+            datesIn(text = text.replace(regex = NOT_PROSE, replacement = "")).forEach {
+                found += line to it
+            }
         }
 
         return found
@@ -102,5 +104,8 @@ internal class DatesComingFinder {
         val ISO = Regex(pattern = "(?<![\\d-])\\d{4}-\\d{2}-\\d{2}(?![\\d-])")
         val SLASHED = Regex(pattern = "(?<![\\d/])(\\d{1,2})/(\\d{1,2})/(\\d{4})(?![\\d/])")
         val TASK = Regex(pattern = "^\\s*[-*+] \\[.]")
+
+        // Inline code, a wiki link, a Markdown link's target and a web address: no day the person wrote of.
+        val NOT_PROSE = Regex(pattern = "`[^`]*`|\\[\\[[^\\]]*]]|]\\([^)]*\\)|\\S+://\\S+")
     }
 }
