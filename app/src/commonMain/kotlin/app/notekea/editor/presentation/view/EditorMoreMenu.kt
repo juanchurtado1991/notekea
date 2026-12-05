@@ -30,6 +30,8 @@ import app.notekea.resources.format_callout
 import app.notekea.resources.format_callout_folded
 import app.notekea.resources.format_callout_folded_hint
 import app.notekea.resources.format_callout_hint
+import app.notekea.resources.format_chart
+import app.notekea.resources.format_chart_hint
 import app.notekea.resources.format_checklist
 import app.notekea.resources.format_code_block
 import app.notekea.resources.format_code_plain
@@ -110,7 +112,7 @@ private fun overflowItems(
 
 /**
  * The buttons that do not fit ([fit]) first, then the buttons used less often: Web link and Numbered list; Callout
- * and Code block (types beside the menu), Image or file; Add property; Quote, Divider, Table and Study card.
+ * and Code block (types beside the menu), Image or file; Add property; Quote, Divider, Table, Chart and Study card.
  */
 @Composable
 internal fun MoreMenu(
@@ -166,6 +168,12 @@ internal fun MoreMenu(
                     label = Res.string.format_divider
                 ) { format(FormatAction.Divider) },
                 tableItem(actions = actions, format = format),
+                NotekeaMenuItem(
+                    label = stringResource(resource = Res.string.format_chart),
+                    onClick = { onIntent(EditorIntent.OnChartInsert) },
+                    icon = NotekeaIcons.Chart,
+                    supportingText = stringResource(resource = Res.string.format_chart_hint)
+                ),
                 NotekeaMenuItem(
                     label = stringResource(resource = Res.string.format_study_card),
                     onClick = { onIntent(EditorIntent.OnCardOpen) },

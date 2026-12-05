@@ -20,6 +20,7 @@ import app.notekea.core.presentation.designsystem.components.attachments.Notekea
 import app.notekea.core.presentation.designsystem.components.attachments.NotekeaMissingFile
 import app.notekea.core.presentation.designsystem.components.attachments.NotekeaVideoCard
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
+import app.notekea.core.presentation.platform.LocalChartPicture
 import app.notekea.editor.domain.Embed
 import app.notekea.editor.domain.EmbedKind
 import app.notekea.editor.domain.FilesShownHere
@@ -41,7 +42,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * One embedded file as the note shows it: a picture at its width, a file chip that opens
+ * One embedded file as the note shows it: a picture at its width, a chart drawn whole, a file chip that opens
  * the file with its app, its path and Locate… for a file that cannot be found, or an embedded note's text in a frame
  * whose title opens the note; a note that cannot be shown says why ([EmbedNoticeBlock]).
  */
@@ -104,23 +105,8 @@ fun AttachmentBlock(
             )
         }
 
-        path != null && image != null -> {
-            NotekeaDocumentCard(
-                name = path.name,
-                hint = stringResource(resource = hintOf(path = path)),
-                page = image,
-                onOpen = { onIntent(EditorIntent.OnAttachmentOpen(path = path)) },
-                modifier = modifier
-            )
-        }
-
         path != null -> {
-            NotekeaFileChip(
-                name = path.name,
-                hint = stringResource(resource = hintOf(path = path)),
-                onOpen = { onIntent(EditorIntent.OnAttachmentOpen(path = path)) },
-                modifier = modifier
-            )
+            FileBlock(path = path, view = view, onIntent = onIntent, modifier = modifier)
         }
 
         else -> {
@@ -246,3 +232,37 @@ private fun AttachmentBlockPreview() {
 
 private const val PREVIEW_FILE = "attachments/menu.pdf"
 internal const val SECTION_SEPARATOR = " › "
+
+// A file found in the vault: a chart drawn whole, a document's card with its first page, or a chip.
+@Composable
+private fun FileBlock(
+    path: RelativePath,
+    view: AttachmentView,
+    onIntent: (EditorIntent) -> Unit,
+    modifier: Modifier
+) {
+    val chartPicture = LocalChartPicture.current
+    val image = view.image
+    val onOpen = { onIntent(EditorIntent.OnAttachmentOpen(path = path)) }
+    val hint = stringResource(resource = hintOf(path = path))
+
+    when {
+        chartPicture != null && view.kind == AttachmentKind.CHART -> {
+            ChartEmbed(path = path, picture = chartPicture, onOpen = onOpen, modifier = modifier)
+        }
+
+        image != null -> {
+            NotekeaDocumentCard(
+                name = path.name,
+                hint = hint,
+                page = image,
+                onOpen = onOpen,
+                modifier = modifier
+            )
+        }
+
+        else -> {
+            NotekeaFileChip(name = path.name, hint = hint, onOpen = onOpen, modifier = modifier)
+        }
+    }
+}

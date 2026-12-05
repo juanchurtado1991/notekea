@@ -16,6 +16,7 @@ import app.notekea.charts.presentation.ChartsIntent
 import app.notekea.charts.presentation.ChartsState
 import app.notekea.charts.presentation.ChartsViewModel
 import app.notekea.charts.presentation.view.ChartEditor
+import app.notekea.charts.presentation.view.ChartPicture
 import app.notekea.charts.presentation.view.ChartsContent
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressIndicator
@@ -71,6 +72,25 @@ internal fun ChartTab(path: RelativePath, vaultPath: String) {
             )
         } else {
             NotekeaProgressIndicator(label = stringResource(resource = Res.string.charts_loading))
+        }
+    }
+}
+
+/** The chart at [path] as a note shows it: the open one's as it is being edited, else as its file has it. */
+@Composable
+internal fun EmbeddedChart(path: RelativePath, vaultPath: String, modifier: Modifier) {
+    val charts = vaultViewModel<ChartsViewModel>(vaultPath = vaultPath)
+    val state by charts.state.collectAsState()
+    val chart = state.open[path] ?: state.embedded[path]
+
+    LaunchedEffect(charts, path) { charts.onIntent(intent = ChartsIntent.OnEmbed(path = path)) }
+
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        if (chart != null) {
+            ChartPicture(
+                chart = chart,
+                modifier = Modifier.fillMaxSize()
+            )
         }
     }
 }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -17,6 +18,7 @@ import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
+import app.notekea.core.presentation.platform.LocalChartPicture
 import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.editor.presentation.EditorScreen
 import app.notekea.editor.presentation.model.EditorIntent
@@ -36,6 +38,7 @@ import app.notekea.search.presentation.switcher.QuickSwitcherIntent
 import app.notekea.search.presentation.switcher.QuickSwitcherMode
 import app.notekea.shell.presentation.tabs.ChartTab
 import app.notekea.shell.presentation.tabs.ChartsTab
+import app.notekea.shell.presentation.tabs.EmbeddedChart
 import app.notekea.shell.presentation.tabs.FileTab
 import app.notekea.shell.presentation.tabs.FolderGrid
 import app.notekea.shell.presentation.tabs.FollowQueryBlocks
@@ -250,7 +253,17 @@ private fun PaneContent(pane: Int, path: RelativePath, kind: TabKind, context: P
 
     when (kind) {
         TabKind.NOTE -> {
-            NoteEditor(pane = pane, path = path, context = context)
+            val chart: @Composable (RelativePath, Modifier) -> Unit = { chartPath, chartModifier ->
+                EmbeddedChart(
+                    path = chartPath,
+                    vaultPath = state.vaultPath,
+                    modifier = chartModifier
+                )
+            }
+
+            CompositionLocalProvider(LocalChartPicture provides chart) {
+                NoteEditor(pane = pane, path = path, context = context)
+            }
         }
 
         TabKind.FILE -> {

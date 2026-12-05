@@ -13,7 +13,7 @@ private const val PADDING_DP = 12
 
 /** A chart drawn whole in the room it is given, read only: a list's thumbnail, or a chart shown in a note. */
 @Composable
-internal fun ChartPicture(chart: Chart, modifier: Modifier = Modifier) {
+fun ChartPicture(chart: Chart, modifier: Modifier = Modifier) {
     val paint = chartPaint()
     val measurer = rememberTextMeasurer()
     val padding = with(LocalDensity.current) { PADDING_DP.dp.toPx() }
