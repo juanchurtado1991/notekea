@@ -1,6 +1,7 @@
 package app.notekea.core.documents.data
 
 import app.notekea.core.documents.domain.DocumentError
+import app.notekea.core.documents.domain.DocumentFormat
 import app.notekea.core.documents.domain.DocumentReader
 import app.notekea.core.documents.domain.DocumentText
 import app.notekea.core.domain.Outcome
@@ -17,7 +18,8 @@ class DocumentAwareContentStoreTest {
     private val documents = object : DocumentReader {
         override suspend fun read(
             vaultPath: String,
-            path: RelativePath
+            path: RelativePath,
+            format: DocumentFormat?
         ): Outcome<DocumentText, DocumentError> = if (path.name == "Guide.pdf") {
             Outcome.Success(value = DocumentText(text = "## Page 1\n\nTrams climb.\n"))
         } else {
