@@ -152,9 +152,7 @@ class VaultActionRunner(
                 return true
             }
 
-        val found = ColorTheme.entries.firstOrNull {
-            it.id == wanted || it.id.endsWith(suffix = wanted)
-        } ?: return false
+        val found = ColorTheme.named(words = wanted) ?: return false
 
         appearanceStore.save(appearance = appearance.copy(theme = found))
 

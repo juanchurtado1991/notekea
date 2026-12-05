@@ -176,12 +176,12 @@ private fun Bar(width: Int, height: Int, color: Color) {
 private fun NotekeaThemeCardPreview() {
     NotekeaPreviewThemes {
         Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
-            listOf(ColorTheme.WORKSPACE_BLUE, ColorTheme.PAPER).forEach { theme ->
+            listOf(ColorTheme.HARBOR, ColorTheme.PAPER).forEach { theme ->
                 NotekeaThemeCard(
                     name = theme.name,
                     light = ColorThemeSchemes.of(theme = theme, darkTheme = false),
                     dark = ColorThemeSchemes.of(theme = theme, darkTheme = true),
-                    isSelected = theme == ColorTheme.WORKSPACE_BLUE,
+                    isSelected = theme == ColorTheme.HARBOR,
                     onClick = {}
                 )
             }

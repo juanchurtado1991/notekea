@@ -25,16 +25,14 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
-private const val SEGMENT_GAP_DP = 2
 private const val PREVIEW_CHAT = "Chat"
 private const val PREVIEW_INSPECTOR = "Inspector"
 private const val SEGMENT_ICON_DP = 14
 private const val SEGMENT_VERTICAL_PADDING_DP = 4
 
 /**
- * A few exclusive choices side by side in a soft track, as macOS draws them: each with its icon and label, the
- * [selectedIndex] one raised on the surface. A click, or Enter on a segment, goes to [onSelect]
- * with its index.
+ * A few exclusive choices side by side on a hairline, each with its icon and label: the [selectedIndex] one in bold,
+ * underlined in the theme's accent. A click, or Enter on a segment, goes to [onSelect] with its index.
  */
 @Composable
 fun NotekeaSegmentedControl(
@@ -44,8 +42,8 @@ fun NotekeaSegmentedControl(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier.selectableGroup().segmentTrack(colors = MaterialTheme.colorScheme),
-        horizontalArrangement = Arrangement.spacedBy(space = SEGMENT_GAP_DP.dp)
+        modifier = modifier.selectableGroup().segmentBaseline(colors = MaterialTheme.colorScheme),
+        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
     ) {
         segments.forEachIndexed { index, segment ->
             Segment(
@@ -63,12 +61,12 @@ private fun Segment(segment: NotekeaSegment, isSelected: Boolean, onClick: () ->
 
     Row(
         modifier = Modifier
-            .segmentThumb(isSelected = isSelected, colors = colors)
+            .segmentUnderline(isSelected = isSelected, colors = colors)
             .focusBorder(color = colors.primary, shape = segmentShape)
             .clickable(role = Role.Tab, onClick = onClick)
             .semantics { selected = isSelected }
             .padding(
-                horizontal = NotekeaDimensions.SpacingS,
+                horizontal = NotekeaDimensions.SpacingXs,
                 vertical = SEGMENT_VERTICAL_PADDING_DP.dp
             ),
         verticalAlignment = Alignment.CenterVertically,
