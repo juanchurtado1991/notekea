@@ -38,6 +38,8 @@ import app.notekea.resources.chat_attach_one_at_a_time
 import app.notekea.resources.chat_attach_reading
 import app.notekea.resources.chat_attach_unreadable
 import app.notekea.resources.chat_attach_unsupported
+import app.notekea.resources.chat_attached_cards
+import app.notekea.resources.chat_attached_cards_request
 import app.notekea.resources.chat_attached_cut
 import app.notekea.resources.chat_attached_note
 import app.notekea.resources.chat_attached_note_request
@@ -59,7 +61,8 @@ private val GAP = 4.dp
 
 private val ACTIONS = listOf(
     Res.string.chat_attached_note to Res.string.chat_attached_note_request,
-    Res.string.chat_attached_topics to Res.string.chat_attached_topics_request
+    Res.string.chat_attached_topics to Res.string.chat_attached_topics_request,
+    Res.string.chat_attached_cards to Res.string.chat_attached_cards_request
 )
 
 /**
