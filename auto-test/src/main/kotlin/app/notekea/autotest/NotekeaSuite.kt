@@ -46,6 +46,7 @@ import app.notekea.autotest.cases.m4.largeFileCases
 import app.notekea.autotest.cases.m4.loopCases
 import app.notekea.autotest.cases.m4.repairCases
 import app.notekea.autotest.cases.m4.sourceCases
+import app.notekea.autotest.cases.m4.suggestionCases
 import app.notekea.autotest.cases.m4.syncCases
 import app.notekea.autotest.cases.m4.videoCases
 import app.notekea.autotest.cases.m5.onboardingCases
@@ -132,6 +133,7 @@ object NotekeaSuite {
             sourceCases()
             videoCases()
             chartCases()
+            suggestionCases()
             onboardingCases()
             settingsCases()
             agentCases()
