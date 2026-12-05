@@ -9,6 +9,7 @@ import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.answer.ConverseUseCase
 import app.notekea.chat.domain.answer.DescribeVaultUseCase
+import app.notekea.chat.domain.context.AttachedFile
 import app.notekea.chat.domain.context.WorkContext
 import app.notekea.chat.domain.conversation.ConversationMemory
 import app.notekea.chat.domain.help.AnswerHelpUseCase
@@ -22,6 +23,7 @@ import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.chat.presentation.model.at
 import app.notekea.chat.presentation.model.stopped
 import app.notekea.chat.presentation.model.without
+import app.notekea.core.documents.domain.DocumentReader
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.logging.domain.TextClipboard
@@ -52,7 +54,8 @@ class ChatViewModel(
     private val clipboard: TextClipboard,
     private val llmEngine: LlmEngine,
     sources: ChatSources,
-    loop: ChatLoop
+    loop: ChatLoop,
+    documentReader: DocumentReader? = null
 ) : BaseViewModel<ChatState, ChatIntent, ChatEffect>(initialState = ChatState()) {
 
     private val host = object :
@@ -101,6 +104,14 @@ class ChatViewModel(
         host = host,
         onAnswered = { keeping.save() }
     )
+
+    private val attaching = ChatAttaching(
+        host = host,
+        onAsk = ::askAttached,
+        documentReader = documentReader
+    )
+
+    private val offers = ChatOffers(host = host, onAsk = ::askAfter)
 
     private val remembering = ChatRemembering(
         vaultPath = vaultPath,
@@ -261,7 +272,7 @@ class ChatViewModel(
             }
 
             is ChatIntent.OnSectionChoose -> {
-                chooseSection(intent = intent)
+                offers.chooseSection(intent = intent)
             }
 
             // Under the newest answer: the follow-ups, and the answers to choose of a question back.
@@ -275,6 +286,10 @@ class ChatViewModel(
                 }
             }
 
+            is ChatIntent.AttachIntent -> {
+                attaching.on(intent = intent)
+            }
+
             is ChatIntent.MemoryIntent -> {
                 remembering.on(intent = intent)
             }
@@ -286,34 +301,17 @@ class ChatViewModel(
             }
 
             is ChatIntent.OnOfferedClick -> {
-                entryOf(id = intent.id)?.let { offeredBy(entry = it) }
+                entryOf(id = intent.id)?.let { offers.offeredBy(entry = it) }
             }
 
             else -> {}
         }
     }
 
-    /** The request a help answer offers ([entry]): asked, or left in the field to finish its "…". */
-    private fun offeredBy(entry: ChatEntry) {
-        val request = entry.offered ?: return
-        if (state.value.isAnswering) return
-        if (UNFINISHED in request) return reduce { it.copy(question = request) }
-        askAfter(from = entry, request = request)
-    }
-
-    // The person's words stay their message, in their language; the request the button words is the loop's task.
-    private fun chooseSection(intent: ChatIntent.OnSectionChoose) {
-        val entry = entryOf(id = intent.id) ?: return
-        val section = entry.sectionAsked ?: return
-
-        val request = SectionRequest.of(
-            section = section,
-            isWhole = intent.isWhole,
-            isEvery = intent.isEvery,
-            depth = intent.depth
-        )
-
-        askAfter(from = entry, request = request, message = entry.question)
+    // An action of the file dropped on the chat, asked as the person would type it: the file goes with it ([ask]).
+    private fun askAttached(request: String) {
+        reduce { it.copy(question = request) }
+        send()
     }
 
     /** [request] asked as a turn that follows [from], of what it was asked of; [message] is what it shows. */
@@ -336,29 +334,33 @@ class ChatViewModel(
 
         val reply = current.question.trim()
         val askedBack = current.entries.lastOrNull()?.takeIf { it.askedBack != null }
+        // A file dropped on the chat goes with the next message, its text under it, and is taken off then.
+        val attached = current.attached
+
+        reduce { it.copy(question = "", attached = null, attachProblem = null) }
 
         // A message after a question back answers it: the loop works on the request with the answer.
         if (askedBack != null) {
-            askAgainOf(
+            return askAgainOf(
                 entry = askedBack,
-                task = askedBack.taskAnswered(reply = reply),
+                task = attached.carrying(task = askedBack.taskAnswered(reply = reply)),
                 message = reply
             )
-
-            return reduce { it.copy(question = "") }
         }
 
         val scope = current.askedScope()
 
         ask(
-            message = current.question.trim(),
+            message = reply,
             scope = scope,
             scopeName = current.nameOf(scope = scope),
-            place = activeNote.takeIf { scope != ChatScope.VAULT }
+            place = activeNote.takeIf { scope != ChatScope.VAULT },
+            task = attached.carrying(task = reply)
         )
-
-        reduce { it.copy(question = "") }
     }
+
+    private fun AttachedFile?.carrying(task: String): String =
+        this?.requestOf(request = task) ?: task
 
     // A clip that reached no page clips its pages again; any other failed turn is asked again in its place.
     private fun retry(id: Long) {
@@ -509,8 +511,6 @@ class ChatViewModel(
     }
 
     private companion object {
-        const val UNFINISHED = "…"
-
         const val UNEXPECTED_ERROR_MESSAGE = "The chat failed unexpectedly"
 
         const val AFTER_TURN_FAILED_MESSAGE =

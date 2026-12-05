@@ -94,7 +94,8 @@ val chatModule = module {
             clipboard = get(),
             llmEngine = get(),
             sources = ChatSources(answerFromPages = get(), sourceSites = getOrNull()),
-            loop = get()
+            loop = get(),
+            documentReader = getOrNull()
         )
     }
 }

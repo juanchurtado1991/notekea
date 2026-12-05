@@ -19,6 +19,7 @@ import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.chat.domain.tool.web.pagePassagesOf
 import app.notekea.chat.presentation.viewmodel.ChatSources
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
+import app.notekea.core.documents.domain.DocumentReader
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.embedding.domain.FakeTextEmbedder
@@ -52,7 +53,8 @@ internal fun chatViewModel(
     clipper: WebPageClipper? = null,
     sourceSites: SourceSites? = null,
     toolsets: Toolsets? = null,
-    preferences: AppPreferencesStore = FakeAppPreferencesStore()
+    preferences: AppPreferencesStore = FakeAppPreferencesStore(),
+    documentReader: DocumentReader? = null
 ): ChatViewModel {
     val cache = NoteTextCache(contentStore = store)
 
@@ -99,6 +101,7 @@ internal fun chatViewModel(
         loop = ChatLoop(
             runTurn = loopTurn(engine = engine, cache = cache, toolsets = tools, clipper = clipper),
             preferencesStore = preferences
-        )
+        ),
+        documentReader = documentReader
     )
 }

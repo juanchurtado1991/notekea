@@ -39,6 +39,8 @@ import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.chat.presentation.model.ChatState
 import app.notekea.chat.presentation.model.ModelStatus
+import app.notekea.chat.presentation.view.ChatAttachedFile
+import app.notekea.chat.presentation.view.ChatDropZone
 import app.notekea.chat.presentation.view.ChatMemoryRing
 import app.notekea.chat.presentation.view.ChatMessages
 import app.notekea.chat.presentation.view.ChatModelLabel
@@ -54,6 +56,8 @@ import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuIt
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
+import app.notekea.core.presentation.platform.FileDropHandlers
+import app.notekea.core.presentation.platform.LocalFileDrop
 import app.notekea.resources.Res
 import app.notekea.resources.chat_clear
 import app.notekea.resources.chat_compact
@@ -91,7 +95,28 @@ fun ChatPanel(
 
     val isReady = state.model == ModelStatus.READY
 
-    Column(modifier = modifier.fillMaxSize()) {
+    // A file dragged onto the chat is taken whole by it (`ChatAttaching`), the panel saying so while it is over it.
+    val fileDrop = LocalFileDrop.current(
+        FileDropHandlers(
+            onDrop = { onIntent(ChatIntent.OnFilesDrop(paths = it)) },
+            onOver = { onIntent(ChatIntent.OnDropOver(isOver = it)) }
+        )
+    )
+
+    Box(modifier = modifier.fillMaxSize().then(other = if (isReady) fileDrop else Modifier)) {
+        ChatColumn(state = state, onIntent = onIntent, inputFocus = inputFocus, isReady = isReady)
+        if (state.isDropping) ChatDropZone()
+    }
+}
+
+@Composable
+private fun ChatColumn(
+    state: ChatState,
+    onIntent: (ChatIntent) -> Unit,
+    inputFocus: FocusRequester,
+    isReady: Boolean
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
         if (isReady) {
             ChatHeader(
                 scope = state.scope,
@@ -122,6 +147,13 @@ fun ChatPanel(
 
         if (isReady) {
             Column(modifier = Modifier.padding(all = NotekeaDimensions.SpacingS)) {
+                ChatAttachedFile(
+                    attached = state.attached,
+                    problem = state.attachProblem,
+                    onRemove = { onIntent(ChatIntent.OnAttachedRemove) },
+                    onAsk = { onIntent(ChatIntent.OnAttachedAsk(request = it)) }
+                )
+
                 ChatContext(
                     isIndexReady = state.isIndexReady,
                     isPlaceHidden = state.isPlaceHidden,
