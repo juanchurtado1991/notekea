@@ -1,10 +1,12 @@
 package app.notekea.shell.di
 
+import app.notekea.cards.domain.CardFormat
 import app.notekea.chat.domain.plan.ActionRunner
 import app.notekea.chat.domain.plan.CardMaker
 import app.notekea.chat.domain.plan.PageReader
 import app.notekea.chat.domain.plan.WebPageClipper
 import app.notekea.chat.domain.sources.SourceSites
+import app.notekea.editor.domain.HandCards
 import app.notekea.settings.domain.SettingsHelpSource
 import app.notekea.shell.data.SettingsWorkspaceStore
 import app.notekea.shell.data.SyncVaultImporter
@@ -51,6 +53,9 @@ val shellModule = module {
     }
 
     single<CardMaker> { CardsForChat(makeCards = get()) }
+
+    // A card written by hand in the editor, in the cards' own format.
+    single<HandCards> { HandCards(CardFormat::handAdded) }
 
     single<PageReader> { get<ClipsForChat>() }
     single<WebPageClipper> { get<ClipsForChat>() }

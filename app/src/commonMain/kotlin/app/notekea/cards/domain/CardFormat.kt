@@ -17,6 +17,7 @@ object CardFormat {
         pattern = "#flashcards\\b|^\\s*(tags:.*|-\\s*)\\bflashcards\\b",
         options = setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)
     )
+    private const val HEADING = "\n## Flashcards\n\n"
     private const val SEPARATOR = "::"
     private const val FENCE = "```"
     private val SCHEDULE = Regex(pattern = "<!--SR:!(\\d{4})-(\\d{2})-(\\d{2}),(\\d+),(\\d+)-->")
@@ -73,8 +74,20 @@ object CardFormat {
      * sentence it comes from in a comment before its schedule's, where the plugin keeps it and shows nothing.
      */
     fun blockOf(cards: List<ProposedCard>): String = buildString {
-        append("\n\n## Flashcards\n\n").append(TAG).append("\n\n")
+        append("\n" + HEADING + TAG + "\n\n")
         cards.forEach { append(lineOf(card = it)).append('\n') }
+    }
+
+    /**
+     * What a card written by hand adds at the end of [text]: its line, under the cards' heading and tag when the note
+     * has no deck yet, so the plugin and Study find it.
+     */
+    fun handAdded(text: String, question: String, answer: String): String {
+        val line = clean(question) + SEPARATOR + clean(answer)
+        val isLineStart = text.isEmpty() || text.endsWith(suffix = "\n")
+        val start = if (isLineStart) "" else "\n"
+        if (DECK.containsMatchIn(input = text)) return start + line + "\n"
+        return start + HEADING + TAG + "\n\n" + line + "\n"
     }
 
     /** [card] as it is in [text] now: at its line, or found by its question when the note moved on; null when gone. */

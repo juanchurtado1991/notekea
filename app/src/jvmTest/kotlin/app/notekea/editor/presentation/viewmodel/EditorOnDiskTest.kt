@@ -3,6 +3,7 @@ package app.notekea.editor.presentation.viewmodel
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.viewModelScope
+import app.notekea.cards.domain.CardFormat
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.domain.time.FakeLocalCalendar
@@ -31,6 +32,7 @@ import app.notekea.editor.domain.FakeClipboardReader
 import app.notekea.editor.domain.FakeVideoCompressor
 import app.notekea.editor.domain.FakeYouTubeDetails
 import app.notekea.editor.domain.GetNoteStatsUseCase
+import app.notekea.editor.domain.HandCards
 import app.notekea.editor.domain.KeepUnsavedTextUseCase
 import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
 import app.notekea.editor.domain.OpenNoteUseCase
@@ -304,7 +306,8 @@ class EditorOnDiskTest {
                     fileSystem = FileSystem.SYSTEM,
                     dispatchers = dispatchers
                 )
-            )
+            ),
+            handCards = HandCards(CardFormat::handAdded)
         )
     }
 

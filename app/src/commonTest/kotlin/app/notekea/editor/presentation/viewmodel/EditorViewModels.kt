@@ -1,5 +1,6 @@
 package app.notekea.editor.presentation.viewmodel
 
+import app.notekea.cards.domain.CardFormat
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.files.ValidateFileNameUseCase
@@ -26,6 +27,7 @@ import app.notekea.editor.domain.FakeNoteTimesReader
 import app.notekea.editor.domain.FakeVideoCompressor
 import app.notekea.editor.domain.FakeYouTubeDetails
 import app.notekea.editor.domain.GetNoteStatsUseCase
+import app.notekea.editor.domain.HandCards
 import app.notekea.editor.domain.KeepUnsavedTextUseCase
 import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
 import app.notekea.editor.domain.OpenNoteUseCase
@@ -105,7 +107,8 @@ class EditorViewModels(
             noteFileOperations = operations,
             noteContentStore = store
         ),
-        noteInfoTools = noteInfoTools()
+        noteInfoTools = noteInfoTools(),
+        handCards = HandCards(CardFormat::handAdded)
     )
 
     private fun noteInfoTools(): NoteInfoTools = NoteInfoTools(

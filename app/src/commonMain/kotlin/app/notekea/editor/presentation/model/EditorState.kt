@@ -41,7 +41,8 @@ data class EditorState(
     val isSourceShown: Boolean = false,
     val today: CalendarDate? = null,
     val info: NoteInfo = NoteInfo(),
-    val bodyStartLine: Int = 0
+    val bodyStartLine: Int = 0,
+    val cardDraft: CardDraft? = null
 ) {
     /** Whether the text can be changed now: a note is open and loaded; one that failed to load is not. */
     val isEditable: Boolean get() =
