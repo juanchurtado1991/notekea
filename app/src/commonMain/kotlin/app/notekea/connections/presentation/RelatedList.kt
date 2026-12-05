@@ -109,7 +109,6 @@ private fun RelatedRow(note: RelatedNote, actions: ConnectionActions) {
             highlights = note.snippet.keywords,
             icon = looks.iconOf(path = path.value),
             onClick = { actions.onOpen(path) },
-            accent = looks.colorOf(path = path.value),
             accessibilityActions = listOf(
                 connectionAction(label = beside) { actions.onOpenBeside(path) },
                 connectionAction(label = insertLink) { actions.onInsertLink(path) }

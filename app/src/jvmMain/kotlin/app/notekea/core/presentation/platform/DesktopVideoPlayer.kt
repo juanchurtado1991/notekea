@@ -42,8 +42,8 @@ private const val FULL_VOLUME = 1f
  */
 @Composable
 fun DesktopVideoPlayer(location: String, onCannotPlay: () -> Unit, modifier: Modifier = Modifier) {
-    // Before the player's state starts GStreamer, whose signal trap would quit Notekea.
-    GStreamerSignals.leaveToJvm()
+    // Before the player's state starts GStreamer, whose signal trap would quit Notekea: once, as it is remembered.
+    remember { GStreamerSignals.leaveToJvm() }
     val player = rememberVideoPlayerState()
     val error = player.error
 
