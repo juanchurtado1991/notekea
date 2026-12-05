@@ -67,6 +67,7 @@ import com.composables.icons.lucide.Italic
 import com.composables.icons.lucide.Keyboard
 import com.composables.icons.lucide.LayoutTemplate
 import com.composables.icons.lucide.Library
+import com.composables.icons.lucide.Lightbulb
 import com.composables.icons.lucide.Link
 import com.composables.icons.lucide.Link2
 import com.composables.icons.lucide.List
@@ -238,6 +239,7 @@ object NotekeaIcons {
     val ChatError: ImageVector get() = Lucide.CircleAlert
     val Study: ImageVector get() = Lucide.GraduationCap
     val Chart: ImageVector get() = Lucide.Workflow
+    val Suggestions: ImageVector get() = Lucide.Lightbulb
     val Undo: ImageVector get() = Lucide.Undo2
     val Redo: ImageVector get() = Lucide.Redo2
     val Shapes: ImageVector get() = Lucide.Shapes

@@ -7,18 +7,20 @@ import app.notekea.settings.presentation.files.FilesSettingsViewModel
 import app.notekea.settings.presentation.help.SettingsHelpViewModel
 import app.notekea.settings.presentation.memory.MemorySettingsViewModel
 import app.notekea.settings.presentation.preferences.PreferencesViewModel
+import app.notekea.settings.presentation.suggestions.SuggestionSettingsViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-/** Settings' own sections (General, Appearance, Editor, Files, About) and Ask about Settings beside them. */
+/** Settings' own sections (General, Appearance, Editor, Files, Suggestions, About) and Ask about Settings beside them. */
 val settingsModule = module {
     factoryOf(::GetDiagnosticsUseCase)
     viewModelOf(::AppearanceViewModel)
     viewModelOf(::AboutViewModel)
     viewModelOf(::SettingsHelpViewModel)
     viewModelOf(::PreferencesViewModel)
+    viewModelOf(::SuggestionSettingsViewModel)
 
     viewModel { parameters ->
         FilesSettingsViewModel(

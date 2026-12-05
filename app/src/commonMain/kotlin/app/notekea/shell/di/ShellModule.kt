@@ -7,6 +7,8 @@ import app.notekea.chat.domain.plan.ChartMaker
 import app.notekea.chat.domain.plan.PageReader
 import app.notekea.chat.domain.plan.WebPageClipper
 import app.notekea.chat.domain.sources.SourceSites
+import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.domain.templates.TodayNote
 import app.notekea.editor.domain.HandCards
 import app.notekea.settings.domain.SettingsHelpSource
 import app.notekea.shell.data.SettingsWorkspaceStore
@@ -28,6 +30,7 @@ import app.notekea.shell.presentation.workspace.WorkspaceTools
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import app.notekea.sync.domain.VaultEdits
 import app.notekea.tree.domain.FileWatcher
+import app.notekea.tree.domain.OpenDailyNoteUseCase
 import app.notekea.vault.domain.VaultImporter
 import kotlinx.coroutines.flow.map
 import org.koin.core.module.dsl.factoryOf
@@ -57,6 +60,15 @@ val shellModule = module {
     single<CardMaker> { CardsForChat(makeCards = get()) }
 
     single<ChartMaker> { ChartsForChat(codec = get(), files = get()) }
+
+    // Today's daily note for the suggestions' Move to today, opened as the tree opens it.
+    single<TodayNote> {
+        val openDailyNote = get<OpenDailyNoteUseCase>()
+
+        TodayNote { vaultPath ->
+            (openDailyNote(vaultPath = vaultPath) as? Outcome.Success)?.value?.path
+        }
+    }
 
     // A card written by hand in the editor, in the cards' own format.
     single<HandCards> { HandCards(CardFormat::handAdded) }

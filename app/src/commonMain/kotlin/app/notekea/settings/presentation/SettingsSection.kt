@@ -12,6 +12,7 @@ import app.notekea.resources.settings_section_files
 import app.notekea.resources.settings_section_general
 import app.notekea.resources.settings_section_memory
 import app.notekea.resources.settings_section_shortcuts
+import app.notekea.resources.settings_section_suggestions
 import app.notekea.resources.settings_section_sync
 import org.jetbrains.compose.resources.StringResource
 
@@ -50,6 +51,11 @@ enum class SettingsSection(
         label = Res.string.settings_section_memory,
         icon = NotekeaIcons.Bookmark,
         topic = SettingsTopic.CHAT_MEMORY
+    ),
+    SUGGESTIONS(
+        label = Res.string.settings_section_suggestions,
+        icon = NotekeaIcons.Suggestions,
+        topic = SettingsTopic.SUGGESTIONS
     ),
     SYNC(
         label = Res.string.settings_section_sync,

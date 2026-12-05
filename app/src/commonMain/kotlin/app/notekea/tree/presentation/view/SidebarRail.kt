@@ -20,6 +20,7 @@ import app.notekea.resources.rail_query
 import app.notekea.resources.rail_settings
 import app.notekea.resources.rail_side_panel
 import app.notekea.resources.rail_study
+import app.notekea.resources.rail_suggestions
 import app.notekea.resources.rail_tasks
 import app.notekea.resources.tree_files
 import app.notekea.resources.tree_search
@@ -134,6 +135,12 @@ private fun toolItems(
             icon = NotekeaIcons.Study,
             label = stringResource(resource = Res.string.rail_study),
             onClick = actions.onStudy
+        ),
+        NotekeaToolRailItem(
+            icon = NotekeaIcons.Suggestions,
+            label = stringResource(resource = Res.string.rail_suggestions),
+            onClick = actions.onSuggestions,
+            hasNews = actions.hasSuggestionNews()
         ),
         NotekeaToolRailItem(
             icon = NotekeaIcons.Chart,

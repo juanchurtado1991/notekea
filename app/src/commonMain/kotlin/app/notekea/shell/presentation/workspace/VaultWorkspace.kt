@@ -42,7 +42,10 @@ import app.notekea.shell.presentation.tabs.EmbeddedChart
 import app.notekea.shell.presentation.tabs.FileTab
 import app.notekea.shell.presentation.tabs.FolderGrid
 import app.notekea.shell.presentation.tabs.FollowQueryBlocks
+import app.notekea.shell.presentation.tabs.SuggestionsTab
 import app.notekea.shell.presentation.tabs.TabKind
+import app.notekea.shell.presentation.vaultViewModelKey
+import app.notekea.suggestions.presentation.SuggestionsViewModel
 import app.notekea.tasks.presentation.TasksContent
 import app.notekea.tree.domain.FolderCards
 import app.notekea.tree.presentation.filepreview.FileDetails
@@ -56,6 +59,8 @@ import app.notekea.tree.presentation.view.SidebarRailActions
 import app.notekea.tree.presentation.view.VaultTreeContent
 import app.notekea.tree.presentation.view.asTreeRow
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /**
  * The vault's sidebar beside the editor's tabs and panes, with the side panel of the active pane on the right. Each tab
@@ -162,7 +167,8 @@ private fun WorkspaceBody(
             sidePanel = sidePanel,
             onSearch = findNote,
             onSwitchVault = askSwitchVault,
-            onDialog = { dialogs.shown = it }
+            onDialog = { dialogs.shown = it },
+            hasSuggestionNews = suggestionNewsOf(vaultPath = state.vaultPath)
         ),
         modifier = modifier,
         isSidePanelVisible = isPanelShown
@@ -313,6 +319,10 @@ private fun PaneContent(pane: Int, path: RelativePath, kind: TabKind, context: P
             ChartTab(path = path, vaultPath = state.vaultPath)
         }
 
+        TabKind.SUGGESTIONS -> {
+            SuggestionsTab(vaultPath = state.vaultPath)
+        }
+
         TabKind.MISSING -> {
             MissingTab()
         }
@@ -392,4 +402,15 @@ private fun VaultWorkspacePreview() {
             rail = SidebarRailActions()
         ) { PreviewNoteContent(path = TreePreviewData.state().selectedPath) }
     }
+}
+
+// Whether the vault's suggestions have something the tab has not shown: read where the rail's dot is drawn.
+@Composable
+private fun suggestionNewsOf(vaultPath: String): () -> Boolean {
+    val suggestions: SuggestionsViewModel = koinViewModel(
+        key = vaultViewModelKey<SuggestionsViewModel>(vaultPath = vaultPath)
+    ) { parametersOf(vaultPath) }
+
+    val state = suggestions.state.collectAsState()
+    return { state.value.hasNews }
 }
