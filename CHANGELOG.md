@@ -10,8 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Drop a file on the chat (PDF, Word, Excel, PowerPoint, the older .doc .xls .ppt, a text or a note): a card above
-  the field shows its name and size, with buttons to make a note, notes by topic or study cards of it, and its text
-  goes with the next message you send. A long file sends its first part, and the card says so.
+  the field shows its name and size, with buttons to make a note or notes by topic of it, and its text goes with the
+  next message you send. A long file sends its first part, and the card says so; one file goes at a time.
 
 - The chat's web reads in smaller steps: the pages a request reads go into a temporary index, and the model is
   given a page's start and, past it, the closest passages of every page read. Before an answer that no page backs,
