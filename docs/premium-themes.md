@@ -172,7 +172,7 @@ The developer asked for all design work to go on this branch. Each change was pi
 - **Note header (4B):** the toolbar is the editor list's first, sticky item, with the folder path; properties have no
   card. A first block that is only `# <note name>` is hidden off-cursor.
 - **Settings (C):** each section's title in the serif on the left, the ✕ in the muted gray of every icon button on the
-  title's row (it was red, the one red icon), the chosen section on a faint wash with a short accent bar, and every
+  title's row (it was red, the one red icon), the chosen section on a faint wash with its icon in the accent (no bar, the developer's review), and every
   group of more than one setting named. The AI model section uses the same page as the others.
 - **Tasks (A):** one sheet: a group is a heading (note, folder, "1 of 2 done") and its tasks, hairlines between
   groups, no cards and no progress bar.
@@ -181,6 +181,29 @@ The developer asked for all design work to go on this branch. Each change was pi
 - **Side panel:** floating over the note in a narrow window, it has a hairline on its inner edge besides its shadow.
 - **Status bar:** no line endings or encoding; the cursor's place stays, as the chat cites notes by file and line.
 - **Files:** the tree's "Files" header shows only under bookmarks, the one place it tells two lists apart.
+- **Names and the default (2026-12-05):** Workspace Blue is renamed Harbor (Puerto), a name like the others; its id
+  stays `workspace_blue`, so whoever chose it keeps it. Sky is the default, first of the cards; a theme that is gone
+  gives Sky. The chat names themes by their names (`ColorTheme.named`), never their ids.
+- **Selectors (A):** no track: a hairline, the chosen tab in bold and underlined in the accent. The accent never
+  colors text: Harbor's orange is 2.9–3.3 on its light surfaces, under AA. The open tab in the tabs' menu (A) sits on
+  a wash of the accent, with its icon, in one line.
 
 Left for later on purpose: the Study tab (its own PR), the tabs shrinking evenly when they do not fit, the folder
 counts shown on hover only, and the word count shown both under the title and in the status bar.
+
+## Fixed after the review of 2026-12-05
+
+A review of the two small model features the developer asked about found these, fixed the same day:
+
+- **Ask about Settings:** closing Settings stops the reply and drops the spotlight (`OnClose`), so a reopened dialog no
+  longer jumps to the last setting asked about; a reply's words show a setting only in the section open (common
+  words, "claro" or "recuerda", jumped to Appearance or Chat memory); any failure, not only the model's, shows under
+  the question; the guide now has Sync's automatic sync and interval, the system's accent and the models' sizes.
+- **Query, Describe what you want:** any failure ends the filling with a notice (it stayed on "Filling the rules…");
+  Stop cancels it; with no model it says where to get one; a wrong folder is told as a folder, and "Did you mean" is
+  left out when nothing is close.
+
+## Open
+
+- **Windows:** the YouTube tab (WebView2 as a child window, its page from a loopback server) was never run: no Windows
+  machine. Its smoke case is 4.9-04.

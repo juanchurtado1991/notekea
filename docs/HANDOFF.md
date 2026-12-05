@@ -4,7 +4,10 @@ The state of the work for the next agent, whichever it is (`AGENTS.md` has the r
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
 
 Last updated: 2026-12-05 (**PR E, premium color themes, on `claude/premium-themes-8209ab`, also holds the design
-rounds** the developer asked for on that branch: reading in Noto Serif, Settings option C, Tasks as one grouped list,
+rounds** (later the same day: Sky the default, Workspace Blue renamed Harbor, selectors underlined in the accent, the
+tabs' menu redone, YouTube in a tab on Linux and Windows — Windows untested, no machine — and the Linux video fixes:
+GStreamer's crash trap off, vertical videos kept vertical; the bugs a review found in the Settings help and the query
+description fixed, `docs/premium-themes.md`) the developer asked for on that branch: reading in Noto Serif, Settings option C, Tasks as one grouped list,
 the theme's accent on the open tab and unsaved dot, a quieter status bar, the welcome and the tree, each picked from
 renders (`docs/premium-themes.md`, "The design rounds"); and two video fixes found in the packaged jar: YouTube's
 player relaunch (`RelaunchCommand`) and the video player broken by kotlinx-coroutines-test shipping (now

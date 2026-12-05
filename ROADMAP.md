@@ -139,7 +139,7 @@ below is that first palette, which the logo keeps; the app's themes are in 2.12.
 - **Motion:** 150–200 ms for panel open/close; no animation longer than 250 ms; respect "reduce motion": the setting
   in Settings → Appearance or the system's turns animations off.
 - **Themes:** light and dark, following the system by default; since 2.12 also chosen in Settings → Appearance,
-  with seven color themes, Workspace Blue the one it starts with. PR E (2026-12-04/05) replaced six of them and
+  with seven color themes, Sky the one it starts with (Workspace Blue until PR E, now named Harbor). PR E replaced six and
   reshaped the look around them: the theme's accent (tertiary) on the open tab and unsaved dot, Tasks as one grouped
   list, Settings titled in the serif with a gray ✕, a quieter status bar (`docs/premium-themes.md`).
 - **Accessibility:** WCAG AA contrast for text, every action reachable by keyboard, visible focus ring,
@@ -205,7 +205,7 @@ Decided with the developer on 2026-11-11:
 - **Spell check:** moved after the MVP.
 - **Designs:** 2–3 rendered designs per new section, picked by the developer before they are built.
 - **Revised by PR E (2026-12-05, option C):** each section's title in the notes' serif on the left, the ✕ gray on the
-  title's row (it was the one red icon), the chosen section on a faint wash with an accent bar, groups of more than one
+  title's row (it was the one red icon), the chosen section on a faint wash with its icon in the accent, groups of more than one
   setting named, and the AI model section on the same page as the rest.
 - **Already in Settings since #140:** Ask about Settings beside the dialog. Every setting has a `SettingsPlace` the chat
   opens and makes blink, so each new setting here gets one (GUIDELINES §15).
