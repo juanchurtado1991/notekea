@@ -51,10 +51,10 @@ import app.notekea.resources.settings_section_appearance
 import app.notekea.resources.theme_canvas
 import app.notekea.resources.theme_forest
 import app.notekea.resources.theme_graphite
+import app.notekea.resources.theme_harbor
 import app.notekea.resources.theme_paper
 import app.notekea.resources.theme_sepia
 import app.notekea.resources.theme_sky
-import app.notekea.resources.theme_workspace_blue
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -207,7 +207,7 @@ private fun ThemeChoice(theme: ColorTheme, onIntent: (AppearanceIntent) -> Unit)
 
 /** The name a theme is shown with. */
 private fun nameOf(theme: ColorTheme): StringResource = when (theme) {
-    ColorTheme.WORKSPACE_BLUE -> Res.string.theme_workspace_blue
+    ColorTheme.HARBOR -> Res.string.theme_harbor
     ColorTheme.PAPER -> Res.string.theme_paper
     ColorTheme.GRAPHITE -> Res.string.theme_graphite
     ColorTheme.SKY -> Res.string.theme_sky

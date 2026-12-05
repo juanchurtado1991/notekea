@@ -77,12 +77,12 @@ private fun SuiteBuilder.keptChoice() {
 private fun SuiteBuilder.startingChoice() {
     automated(
         id = "2.12-04",
-        title = "Before anything is chosen Notekea is in Workspace Blue, following the system"
+        title = "Before anything is chosen Notekea is in Sky, following the system"
     ) {
         openPlayground()
         clickIcon(label = "Settings")
         click(text = "Appearance")
-        expectChosen(text = "Workspace Blue")
+        expectChosen(text = "Sky")
         expectChosen(text = "System")
     }
 }
@@ -145,10 +145,10 @@ private fun SuiteBuilder.systemMode() {
 
         steps(
             text =
-            "$OPEN_PLAYGROUND\n2. $OPEN_APPEARANCE y elige un tema que no sea Azul " +
-                "Workspace.\n3. Con Modo en Sistema, cambia tu computadora entre modo claro y " +
+            "$OPEN_PLAYGROUND\n2. $OPEN_APPEARANCE y elige un tema que no sea " +
+                "Cielo.\n3. Con Modo en Sistema, cambia tu computadora entre modo claro y " +
                 "oscuro.\n4. Haz clic en Claro en Modo y vuelve a cambiar tu computadora.\n5. " +
-                "Vuelve a elegir Azul Workspace y Sistema, y deja tu computadora como estaba."
+                "Vuelve a elegir Cielo y Sistema, y deja tu computadora como estaba."
         )
 
         expected(

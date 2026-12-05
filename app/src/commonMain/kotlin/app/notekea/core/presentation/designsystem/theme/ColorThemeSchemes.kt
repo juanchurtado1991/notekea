@@ -5,12 +5,12 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import app.notekea.core.appearance.domain.ColorTheme
+import app.notekea.core.presentation.designsystem.theme.palette.HarborPalette
 import app.notekea.core.presentation.designsystem.theme.palette.ThemeColorSets
 import app.notekea.core.presentation.designsystem.theme.palette.ThemeColors
-import app.notekea.core.presentation.designsystem.theme.palette.WorkspaceBluePalette
 
 /**
- * The light and dark color schemes of every [ColorTheme]: [ColorTheme.WORKSPACE_BLUE] uses [WorkspaceBlueSchemes] as it
+ * The light and dark color schemes of every [ColorTheme]: [ColorTheme.HARBOR] uses [HarborSchemes] as it
  * is, and the others are built from their [ThemeColors].
  */
 object ColorThemeSchemes {
@@ -31,16 +31,16 @@ object ColorThemeSchemes {
     ): ColorScheme = schemes.getValue(key = theme to darkTheme)
 
     private fun build(theme: ColorTheme, darkTheme: Boolean): ColorScheme = when {
-        theme == ColorTheme.WORKSPACE_BLUE -> {
-            WorkspaceBlueSchemes.forTheme(darkTheme = darkTheme)
+        theme == ColorTheme.HARBOR -> {
+            HarborSchemes.forTheme(darkTheme = darkTheme)
         }
 
         darkTheme -> {
             schemeOf(
                 base = darkColorScheme(),
                 colors = ThemeColorSets.dark.getValue(key = theme),
-                error = WorkspaceBluePalette.ErrorDark,
-                onError = WorkspaceBluePalette.OnColorDark
+                error = HarborPalette.ErrorDark,
+                onError = HarborPalette.OnColorDark
             )
         }
 
@@ -48,8 +48,8 @@ object ColorThemeSchemes {
             schemeOf(
                 base = lightColorScheme(),
                 colors = ThemeColorSets.light.getValue(key = theme),
-                error = WorkspaceBluePalette.ErrorLight,
-                onError = WorkspaceBluePalette.OnColorLight
+                error = HarborPalette.ErrorLight,
+                onError = HarborPalette.OnColorLight
             )
         }
     }

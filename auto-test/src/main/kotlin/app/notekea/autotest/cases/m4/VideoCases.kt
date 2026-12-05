@@ -105,11 +105,11 @@ private fun SuiteBuilder.pastedYouTube() {
         expected(
             text =
             "El paso 2 escribe la inserción al instante; un momento después tiene el título " +
-                "del video y la tarjeta su imagen. En macOS el paso 3 abre una pestaña con el " +
-                "nombre del video que lo reproduce dentro de la ventana de Notekea (sin un " +
-                "segundo Notekea en el Dock); el volumen y la pantalla completa son los de " +
-                "YouTube; cerrar la pestaña lo detiene. En Windows y Linux lo reproduce una " +
-                "ventana de Notekea, que se cierra al cerrar Notekea."
+                "del video y la tarjeta su imagen. En Windows, macOS y Linux el paso 3 abre una " +
+                "pestaña con el nombre del video que lo reproduce dentro de la ventana de " +
+                "Notekea, sin otra ventana ni un segundo Notekea en el Dock, y sin el error 153 " +
+                "de YouTube; el volumen y la pantalla completa son los de YouTube; cerrar la " +
+                "pestaña lo detiene."
         )
     }
 }

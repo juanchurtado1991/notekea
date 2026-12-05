@@ -3,7 +3,6 @@ package app.notekea.settings.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -34,11 +33,10 @@ import org.jetbrains.compose.resources.stringResource
 private const val SIDEBAR_WIDTH_DP = 200
 private const val TINT_ALPHA = 0.4f
 private const val CHOSEN_ALPHA = 0.08f
-private const val MARK_WIDTH_DP = 3
 
 /**
  * Settings' sidebar, as macOS's System Settings: "Settings", then each section with its icon; the chosen one on a
- * faint wash, marked by a short bar in the accent at its start, its icon in the accent.
+ * faint wash, its icon in the accent.
  */
 @Composable
 internal fun SettingsSidebar(
@@ -86,18 +84,13 @@ private fun SectionRow(section: SettingsSection, isChosen: Boolean, onClick: () 
             .focusBorder(color = colors.primary, shape = shape)
             .background(color = wash)
             .clickable(role = Role.Tab, onClick = onClick)
-            .padding(end = NotekeaDimensions.SpacingS)
-            .padding(vertical = NotekeaDimensions.SpacingXs),
+            .padding(
+                horizontal = NotekeaDimensions.SpacingS,
+                vertical = NotekeaDimensions.SpacingXs
+            ),
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(width = MARK_WIDTH_DP.dp, height = NotekeaDimensions.IconSize)
-                .clip(shape = shape)
-                .background(color = if (isChosen) colors.primary else Color.Transparent)
-        )
-
         Icon(
             imageVector = section.icon,
             contentDescription = null,

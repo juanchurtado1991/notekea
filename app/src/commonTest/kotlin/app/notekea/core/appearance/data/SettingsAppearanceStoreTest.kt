@@ -30,11 +30,11 @@ class SettingsAppearanceStoreTest {
     )
 
     @Test
-    fun `the app starts in Workspace Blue following the system, and a choice is kept for the next run`() =
+    fun `the app starts in Sky following the system, and a choice is kept for the next run`() =
         runTest(context = testDispatcher) {
             val firstRun = store().observe().first()
 
-            assertEquals(expected = ColorTheme.WORKSPACE_BLUE, actual = firstRun.theme)
+            assertEquals(expected = ColorTheme.SKY, actual = firstRun.theme)
 
             store().save(
                 appearance = Appearance(theme = ColorTheme.FOREST, mode = ThemeMode.DARK)
@@ -66,16 +66,16 @@ class SettingsAppearanceStoreTest {
     }
 
     @Test
-    fun `whoever kept a theme that is gone gets Workspace Blue`() = runTest(
+    fun `whoever kept a theme that is gone gets Sky, and Workspace Blue's id is Harbor`() = runTest(
         context = testDispatcher
     ) {
-        val kept = GONE_THEMES.map {
+        val kept = (GONE_THEMES + "workspace_blue").map {
             settings.putString(key = "app.theme", value = it)
             store().observe().first().theme
         }
 
         assertEquals(
-            expected = List(size = kept.size) { ColorTheme.WORKSPACE_BLUE },
+            expected = List(size = GONE_THEMES.size) { ColorTheme.SKY } + ColorTheme.HARBOR,
             actual = kept
         )
     }

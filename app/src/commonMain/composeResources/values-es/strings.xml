@@ -394,7 +394,7 @@
     <string name="template_picker_no_match_message">Prueba otro nombre o agrega la plantilla a la carpeta %1$s.</string>
     <string name="template_picker_no_match_title">Ninguna plantilla coincide</string>
     <string name="template_picker_placeholder">Busca una plantilla para insertar</string>
-    <string name="theme_workspace_blue">Azul Workspace</string>
+    <string name="theme_harbor">Puerto</string>
     <string name="theme_paper">Papel</string>
     <string name="theme_graphite">Grafito</string>
     <string name="theme_sky">Cielo</string>
@@ -875,6 +875,10 @@
     <string name="query_describe_fill">Llenar las reglas</string>
     <string name="query_describe_wait">Llenando las reglas…</string>
     <string name="query_describe_unknown">Ninguna nota tiene la propiedad “%1$s”. ¿Quisiste decir %2$s?</string>
+    <string name="query_describe_unknown_alone">Ninguna nota tiene la propiedad “%1$s”.</string>
+    <string name="query_describe_unknown_folder">Ninguna carpeta se llama “%1$s”. ¿Quisiste decir %2$s?</string>
+    <string name="query_describe_unknown_folder_alone">Ninguna carpeta se llama “%1$s”.</string>
+    <string name="query_describe_no_model">Para describir hace falta un modelo de chat: consíguelo en Ajustes → Modelo de IA, o pon las reglas abajo.</string>
     <string name="query_describe_failed">No se pudo convertir eso en reglas. Prueba otras palabras o ponlas abajo.</string>
     <string name="chat_acted">Done in this vault.</string>
     <string name="chat_action_open">Open</string>

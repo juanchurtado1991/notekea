@@ -45,13 +45,13 @@ private fun SuiteBuilder.lightAndDark() {
         steps(
             text =
             "$OPEN_PLAYGROUND\n2. Con Ajustes → Apariencia como empieza (Modo Sistema, tema " +
-                "Azul Workspace), mira alrededor; luego cambia tu sistema a modo oscuro (o " +
+                "Cielo), mira alrededor; luego cambia tu sistema a modo oscuro (o " +
                 "claro, si está en oscuro) y vuelve a mirar."
         )
 
         expected(
             text =
-            "El azul es el color principal y el naranja marca detalles pequeños. En los dos " +
+            "El azul es el color principal y el ámbar marca detalles pequeños. En los dos " +
                 "modos todos los textos se leen fácilmente."
         )
     }

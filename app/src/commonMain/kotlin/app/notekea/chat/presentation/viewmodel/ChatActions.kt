@@ -213,9 +213,7 @@ internal class ChatActions(
                 }
                 .distinct()
                 .sorted(),
-            themes = ColorTheme.entries.map {
-                it.id.replace(oldChar = '_', newChar = ' ')
-            } + MODE_THEMES
+            themes = ColorTheme.entries.map { it.name.lowercase() } + MODE_THEMES
         )
     }
 

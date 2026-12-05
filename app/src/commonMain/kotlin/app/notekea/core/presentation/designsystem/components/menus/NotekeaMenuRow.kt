@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.Color
@@ -36,7 +37,11 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
@@ -48,11 +53,14 @@ import app.notekea.core.presentation.platform.CoversWindow
 
 private const val PREVIEW_ROW = "Callout"
 private const val SHORTCUT_MIN_WIDTH_DP = 48
+private const val CURRENT_ALPHA = 0.14f
 
 /** One row of a [NotekeaContextMenuArea]'s menu, with the panel its item opens beside it, driven by [submenu]. */
 @Composable
 internal fun NotekeaMenuRow(item: NotekeaMenuItem, onChosen: () -> Unit, submenu: SubmenuControl) {
     val colors = MaterialTheme.colorScheme
+
+    // The accent marks the current row by its wash, never its text: Harbor's orange is below AA as text.
     val color = if (item.isDestructive) colors.error else colors.onSurface
 
     val interactionSource = remember { MutableInteractionSource() }
@@ -75,6 +83,7 @@ internal fun NotekeaMenuRow(item: NotekeaMenuItem, onChosen: () -> Unit, submenu
                 }
             },
             modifier = menuRowHeight(item = item)
+                .currentWash(isCurrent = item.isCurrent)
                 .hoverable(interactionSource = interactionSource)
                 .onPreviewKeyEvent { event ->
                     (item.opensSubmenu && event.entersSubmenu).also {
@@ -124,7 +133,16 @@ private fun submenuOf(
 @Composable
 private fun MenuRowText(item: NotekeaMenuItem, color: Color) {
     Column {
-        Text(text = item.label, style = MaterialTheme.typography.bodyMedium, color = color)
+        // One line, cut with an ellipsis: a long name (a tab's) would otherwise wrap out of its 32 dp row.
+        Text(
+            text = item.label,
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontWeight = if (item.isCurrent) FontWeight.SemiBold else FontWeight.Normal
+            ),
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
 
         item.supportingText?.let {
             Text(
@@ -134,6 +152,21 @@ private fun MenuRowText(item: NotekeaMenuItem, color: Color) {
             )
         }
     }
+}
+
+/** The current item's row, selected for a screen reader, on a wash of the theme's accent inset from the edges. */
+@Composable
+private fun Modifier.currentWash(isCurrent: Boolean): Modifier {
+    if (!isCurrent) return this
+    val shape = MaterialTheme.shapes.small
+
+    return semantics { selected = true }
+        .padding(horizontal = NotekeaDimensions.SpacingXs)
+        .clip(shape = shape)
+        .background(
+            color = MaterialTheme.colorScheme.tertiary.copy(alpha = CURRENT_ALPHA),
+            shape = shape
+        )
 }
 
 /** Desktop menus have 32 dp rows; a row with a second line grows to hold it. */
