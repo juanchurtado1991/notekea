@@ -1,4 +1,7 @@
-package app.notekea.charts.domain
+package app.notekea.charts.presentation
+
+import app.notekea.charts.domain.Chart
+import app.notekea.charts.domain.ChartEdit
 
 /**
  * What Undo and Redo go back and forth through in one chart's editor: each change is a step, and the moves or the
@@ -40,7 +43,7 @@ class ChartHistory {
     }
 
     private fun dragOf(edit: ChartEdit): String? = when (edit) {
-        is ChartEdit.Move -> MOVE
+        is ChartEdit.Move, is ChartEdit.MoveAll -> MOVE
         is ChartEdit.Resize -> RESIZE
         else -> null
     }

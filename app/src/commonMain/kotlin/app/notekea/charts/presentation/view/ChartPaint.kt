@@ -15,20 +15,23 @@ internal class ChartPaint(
     val group: Color,
     val sticky: Color,
     val textStyle: TextStyle
-)
+) {
+    companion object {
+        /** The colors and type of the theme in use. */
+        @Composable
+        fun current(): ChartPaint {
+            val colors = MaterialTheme.colorScheme
 
-@Composable
-internal fun chartPaint(): ChartPaint {
-    val colors = MaterialTheme.colorScheme
-
-    return ChartPaint(
-        line = colors.onSurfaceVariant,
-        box = colors.surface,
-        border = colors.primary,
-        text = colors.onSurface,
-        chosen = colors.tertiary,
-        group = colors.surfaceVariant,
-        sticky = colors.secondaryContainer,
-        textStyle = MaterialTheme.typography.bodyMedium
-    )
+            return ChartPaint(
+                line = colors.onSurfaceVariant,
+                box = colors.surface,
+                border = colors.primary,
+                text = colors.onSurface,
+                chosen = colors.tertiary,
+                group = colors.surfaceVariant,
+                sticky = colors.secondaryContainer,
+                textStyle = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
 }

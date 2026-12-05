@@ -1,5 +1,9 @@
-package app.notekea.charts.domain
+package app.notekea.charts.presentation
 
+import app.notekea.charts.domain.Chart
+import app.notekea.charts.domain.ChartEdit
+import app.notekea.charts.domain.ChartEdits
+import app.notekea.charts.domain.ChartShape
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -28,6 +32,36 @@ class ChartHistoryTest {
         assertEquals(
             expected = listOf("0", "${moved.nodes.single().x}"),
             actual = places
+        )
+    }
+
+    // The charts review: a drag of several boxes sends their moves as one change a frame.
+    @Test
+    fun `boxes moved together move each, and undo at once`() {
+        make(edit = ChartEdit.Add(shape = ChartShape.BOX, x = 100, y = 35))
+        make(edit = ChartEdit.Add(shape = ChartShape.BOX, x = 400, y = 35))
+
+        val moves = chart.nodes.map {
+            ChartEdit.Move(
+                id = it.id,
+                x = it.x + 20,
+                y = it.y
+            )
+        }
+
+        make(edit = ChartEdit.MoveAll(moves = moves))
+        make(edit = ChartEdit.MoveAll(moves = moves.map { it.copy(x = it.x + 20) }))
+        history.end()
+        val moved = chart.nodes.map { it.x }
+
+        val undone = history
+            .undo(current = chart)
+            ?.nodes
+            ?.map { it.x }
+
+        assertEquals(
+            expected = listOf(listOf(40, 340), listOf(0, 300)),
+            actual = listOf(moved, undone)
         )
     }
 

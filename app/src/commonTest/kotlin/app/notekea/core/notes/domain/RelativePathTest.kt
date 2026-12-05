@@ -76,4 +76,15 @@ class RelativePathTest {
             actual = paths.map { RelativePath(value = it).isInside }
         )
     }
+
+    // The charts review: a chart Obsidian or a sync wrote as `.CANVAS` opened as a plain file.
+    @Test
+    fun `a chart is told by its extension in any case`() {
+        val paths = listOf("Flow.canvas", "Flows/Plan.CANVAS", "canvas.md", "Flow.canvas.md")
+
+        assertEquals(
+            expected = listOf(true, true, false, false),
+            actual = paths.map { RelativePath(value = it).isChart }
+        )
+    }
 }

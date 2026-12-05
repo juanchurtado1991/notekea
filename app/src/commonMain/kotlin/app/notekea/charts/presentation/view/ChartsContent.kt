@@ -25,8 +25,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.charts.domain.Chart
-import app.notekea.charts.domain.ChartArrow
-import app.notekea.charts.domain.ChartLayout
 import app.notekea.charts.presentation.ChartsState
 import app.notekea.charts.presentation.chartName
 import app.notekea.core.notes.domain.RelativePath
@@ -148,6 +146,7 @@ private fun ChartCard(path: RelativePath, chart: Chart?, onOpen: () -> Unit) {
             } else {
                 ChartPicture(
                     chart = chart,
+                    description = path.chartName,
                     modifier = Modifier.fillMaxSize()
                 )
             }
@@ -182,21 +181,13 @@ private const val CHART_CARD = "chart"
 @Preview
 @Composable
 private fun ChartsContentPreview() {
-    val chart = ChartLayout.of(
-        steps = listOf("Order", "Paid?", "Send"),
-        arrows = listOf(
-            ChartArrow(from = "Order", to = "Paid?"),
-            ChartArrow(from = "Paid?", to = "Send", label = "yes")
-        )
-    )
-
     val path = RelativePath(value = "Shop/Orders.canvas")
 
     NotekeaPreviewThemes {
         ChartsContent(
             state = ChartsState(
                 paths = listOf(path),
-                listed = mapOf(path to chart),
+                listed = mapOf(path to ChartSamples.ORDERS),
                 isLoading = false
             ),
             onCreate = {},

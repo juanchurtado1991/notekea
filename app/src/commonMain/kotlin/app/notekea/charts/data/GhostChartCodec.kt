@@ -43,6 +43,13 @@ class GhostChartCodec : ChartCodec {
             ChartNodeKind.GROUP -> dto.label
         }
 
+        val kept = mapOf(
+            TYPE to dto.type.takeIf { it != kind.written },
+            SUBPATH to dto.subpath,
+            BACKGROUND to dto.background,
+            BACKGROUND_STYLE to dto.backgroundStyle
+        )
+
         return ChartNode(
             id = dto.id,
             text = text.orEmpty(),
@@ -52,13 +59,14 @@ class GhostChartCodec : ChartCodec {
             height = dto.height,
             shape = ChartShape.of(written = dto.shape),
             kind = kind,
-            color = dto.color
+            color = dto.color,
+            kept = kept.present()
         )
     }
 
     private fun dtoOf(node: ChartNode): CanvasNodeDto = CanvasNodeDto(
         id = node.id,
-        type = node.kind.written,
+        type = node.kept[TYPE] ?: node.kind.written,
         x = node.x,
         y = node.y,
         width = node.width,
@@ -68,7 +76,10 @@ class GhostChartCodec : ChartCodec {
         url = node.text.takeIf { node.kind == ChartNodeKind.LINK },
         label = node.text.takeIf { node.kind == ChartNodeKind.GROUP },
         color = node.color,
-        shape = node.shape.takeIf { node.kind == ChartNodeKind.TEXT }?.written
+        shape = node.shape.takeIf { node.kind == ChartNodeKind.TEXT }?.written,
+        subpath = node.kept[SUBPATH],
+        background = node.kept[BACKGROUND],
+        backgroundStyle = node.kept[BACKGROUND_STYLE]
     )
 
     private fun edgeOf(dto: CanvasEdgeDto): ChartEdge = ChartEdge(
@@ -77,20 +88,36 @@ class GhostChartCodec : ChartCodec {
         to = dto.toNode,
         label = dto.label.orEmpty(),
         fromSide = dto.fromSide,
-        toSide = dto.toSide
+        toSide = dto.toSide,
+        kept = mapOf(TO_END to dto.toEnd, FROM_END to dto.fromEnd, COLOR to dto.color).present()
     )
 
+    // JSON Canvas draws a head at an arrow's end unless the file says otherwise: the ends are kept as they were.
     private fun dtoOf(edge: ChartEdge): CanvasEdgeDto = CanvasEdgeDto(
         id = edge.id,
         fromNode = edge.from,
         toNode = edge.to,
         fromSide = edge.fromSide,
         toSide = edge.toSide,
-        toEnd = ARROW,
+        toEnd = edge.kept[TO_END],
+        fromEnd = edge.kept[FROM_END],
+        color = edge.kept[COLOR],
         label = edge.label.ifEmpty { null }
     )
 
+    private fun Map<String, String?>.present(): Map<String, String> = mapNotNull { (key, value) ->
+        value?.let {
+            key to it
+        }
+    }.toMap()
+
     private companion object {
-        const val ARROW = "arrow"
+        const val TYPE = "type"
+        const val SUBPATH = "subpath"
+        const val BACKGROUND = "background"
+        const val BACKGROUND_STYLE = "backgroundStyle"
+        const val TO_END = "toEnd"
+        const val FROM_END = "fromEnd"
+        const val COLOR = "color"
     }
 }

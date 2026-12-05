@@ -8,8 +8,6 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import app.notekea.charts.domain.ChartEdit
 
-private const val OFFSET = 20
-
 /**
  * The chart editor's keys, while no words are being written: Delete or Backspace takes out what is chosen, Escape
  * lets it go; Ctrl (Cmd on macOS) with Z undoes, with Shift+Z or Y redoes, D duplicates, C copies, V pastes, A
@@ -83,5 +81,9 @@ internal class ChartKeys(
         }
 
         return true
+    }
+
+    private companion object {
+        const val OFFSET = 20
     }
 }

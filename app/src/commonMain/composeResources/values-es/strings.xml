@@ -50,7 +50,12 @@
     <string name="card_dialog_missing">Escribe la pregunta y la respuesta.</string>
     <string name="card_dialog_question">Pregunta</string>
     <string name="card_dialog_title">Nueva tarjeta de estudio</string>
-    <string name="chart_color">Color</string>
+    <string name="chart_color_1">Rojo</string>
+    <string name="chart_color_2">Naranja</string>
+    <string name="chart_color_3">Amarillo</string>
+    <string name="chart_color_4">Verde</string>
+    <string name="chart_color_5">Cian</string>
+    <string name="chart_color_6">Morado</string>
     <string name="chart_color_none">Sin color</string>
     <string name="chart_delete">Borrar</string>
     <string name="chart_duplicate">Duplicar</string>
