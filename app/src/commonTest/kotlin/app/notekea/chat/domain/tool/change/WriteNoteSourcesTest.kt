@@ -181,7 +181,7 @@ class WriteNoteSourcesTest {
             openNote = null
         )
 
-        ChangeTools.createNote.run(
+        val result = ChangeTools.createNote.run(
             call = ToolCall(
                 name = ChangeTools.createNote.name,
                 arguments = mapOf(
@@ -194,8 +194,44 @@ class WriteNoteSourcesTest {
         )
 
         assertEquals(
-            expected = listOf(mapOf(ActionField.TITLE to "Martell")),
-            actual = empty.work.changes.map { it.fields }
+            expected = listOf<Any>(mapOf(ActionField.TITLE to "Martell"), true),
+            actual = listOf(
+                empty.work.changes.single().fields,
+                "Left out, as the task does not name it: the folder \"Themes\" and the template \"default\"" in
+                    result.forModel
+            )
+        )
+    }
+
+    // The same report, an untitled note open: the E4B made "Martell" empty, then wrote it, and the second failed.
+    @Test
+    fun `a note written after being made empty with the same title takes its place`() = runTest {
+        val context = ToolContext(
+            vaultPath = VAULT,
+            notes = emptyList(),
+            task = "crea una nota con:\nMartell\nTriptico",
+            openNote = null
+        )
+
+        ChangeTools.createNote.run(
+            call = ToolCall(
+                name = ChangeTools.createNote.name,
+                arguments = mapOf("title" to "Martell")
+            ),
+            context = context
+        )
+
+        ChangeTools.writeNote.run(
+            call = ToolCall(
+                name = ChangeTools.writeNote.name,
+                arguments = mapOf("title" to "Martell", "text" to "The list: Triptico.")
+            ),
+            context = context
+        )
+
+        assertEquals(
+            expected = listOf(ActionKind.WRITE_FROM_NOTES),
+            actual = context.work.changes.map { it.kind }
         )
     }
 }
