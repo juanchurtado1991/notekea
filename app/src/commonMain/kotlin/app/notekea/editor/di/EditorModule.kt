@@ -48,7 +48,8 @@ val editorModule = module {
             fillTemplate = get(),
             propertyTools = get(),
             noteInfoTools = get(),
-            keepUnsavedText = get()
+            keepUnsavedText = get(),
+            handCards = get()
         )
     }
 }

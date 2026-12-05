@@ -43,6 +43,13 @@
     <string name="about_shortcut_zoom_out">Zoom out</string>
     <string name="about_shortcut_zoom_reset">Actual size</string>
     <string name="about_shortcuts_title">Keyboard shortcuts</string>
+    <string name="card_dialog_add">Add card</string>
+    <string name="card_dialog_answer">Answer</string>
+    <string name="card_dialog_cancel">Cancel</string>
+    <string name="card_dialog_explanation">It goes at the end of the note, under its study cards, and Study asks it with the others.</string>
+    <string name="card_dialog_missing">Write the question and the answer.</string>
+    <string name="card_dialog_question">Question</string>
+    <string name="card_dialog_title">New study card</string>
     <string name="menu_file">File</string>
     <string name="menu_go">Go</string>
     <string name="menu_help">Help</string>
@@ -200,6 +207,8 @@
     <string name="format_numbered_list">Numbered list</string>
     <string name="format_quote">Quote</string>
     <string name="format_quote_placeholder">Quote</string>
+    <string name="format_study_card">Study card</string>
+    <string name="format_study_card_hint">A question and its answer to study</string>
     <string name="format_table">Table</string>
     <string name="format_table_cell">Text</string>
     <string name="format_table_column">Column %1$d</string>

@@ -114,6 +114,14 @@ fun EditorContent(
             }
         }
     }
+
+    state.cardDraft?.let { draft ->
+        CardDialog(
+            draft = draft,
+            onAdd = { question, answer -> onIntent(EditorIntent.OnCardAdd(question, answer)) },
+            onClose = { onIntent(EditorIntent.OnCardClose) }
+        )
+    }
 }
 
 /** What stays above the page while it scrolls: the questions that need an answer, and the find bar. */

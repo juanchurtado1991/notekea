@@ -152,4 +152,24 @@ class CardFormatTest {
             actual = texts.map { CardFormat.cardsOf(note = note, text = it).size }
         )
     }
+
+    // A card written by hand from the editor: a deck's first card brings the cards' heading and tag, a later one comes
+    // under them, and the plugin and Study find both.
+    @Test
+    fun `a card written by hand starts the deck once, and the next goes under it`() {
+        val first = "# Lease\n\nThe rent is 650 USD."
+        val once = first + hand(text = first, question = "Rent?", answer = "650 USD")
+        val twice = once + hand(text = once, question = "Term?", answer = "3 years")
+        val questions = CardFormat.cardsOf(note = note, text = twice).map { it.question }
+
+        val written = "# Lease\n\nThe rent is 650 USD.\n\n## Flashcards\n\n#flashcards\n\n" +
+            "Rent?::650 USD\nTerm?::3 years\n"
+
+        val expected = written to listOf("Rent?", "Term?")
+        val actual = twice to questions
+        assertEquals(expected = expected, actual = actual)
+    }
+
+    private fun hand(text: String, question: String, answer: String): String =
+        CardFormat.handAdded(text = text, question = question, answer = answer)
 }
