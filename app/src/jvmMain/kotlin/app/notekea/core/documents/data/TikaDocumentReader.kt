@@ -48,7 +48,7 @@ class TikaDocumentReader(private val dispatchers: AppDispatchers) : DocumentRead
         file: File,
         format: DocumentFormat
     ): Outcome<DocumentText, DocumentError> {
-        val key = "${file.absolutePath}|${file.length()}|${file.lastModified()}"
+        val key = "${file.absolutePath}|${file.length()}|${file.lastModified()}|$format"
 
         lock.withLock {
             recent[key]

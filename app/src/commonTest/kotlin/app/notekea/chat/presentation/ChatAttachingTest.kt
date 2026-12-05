@@ -19,6 +19,7 @@ import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -39,7 +40,7 @@ class ChatAttachingTest : ViewModelTestBase() {
     fun aDroppedDocumentIsReadFromItsFolderAndShown() = runTest {
         val viewModel = dropped(path = "/home/ana/Clase.pdf")
         val shown = AttachedFile(name = "Clase.pdf", text = TEXT, words = 6, isCut = false)
-        assertEquals(expected = listOf("/home/ana|Clase.pdf|PDF"), actual = reader.reads)
+        assertEquals(expected = listOf("/home/ana/|Clase.pdf|PDF"), actual = reader.reads)
         assertEquals(expected = shown, actual = viewModel.state.value.attached)
     }
 
@@ -65,7 +66,7 @@ class ChatAttachingTest : ViewModelTestBase() {
     @Test
     fun aDroppedNoteIsReadAsPlainText() = runTest {
         val viewModel = dropped(path = "C:\\Notas\\Ideas.md")
-        assertEquals(expected = listOf("C:/Notas|Ideas.md|TEXT"), actual = reader.reads)
+        assertEquals(expected = listOf("C:/Notas/|Ideas.md|TEXT"), actual = reader.reads)
         assertEquals(expected = "Ideas.md", actual = viewModel.state.value.attached?.name)
     }
 
@@ -93,6 +94,67 @@ class ChatAttachingTest : ViewModelTestBase() {
         viewModel.onIntent(intent = ChatIntent.OnAttachedAsk(request = "Resume este archivo"))
         asked(viewModel = viewModel, question = "Hola")
         assertEquals(expected = listOf("Hola"), actual = tasksOf(viewModel = viewModel))
+    }
+
+    @Test
+    fun aFileAtADrivesRootIsReadFromTheRoot() = runTest {
+        dropped(path = "C:\\Clase.pdf")
+        assertEquals(expected = listOf("C:/|Clase.pdf|PDF"), actual = reader.reads)
+    }
+
+    @Test
+    fun ofSeveralFilesTheFirstReadableIsTakenAndThatIsSaid() = runTest {
+        val viewModel = started()
+        val paths = listOf("/home/ana/fotos.zip", "/home/ana/Clase.pdf", "/home/ana/Otra.docx")
+        viewModel.onIntent(intent = ChatIntent.OnFilesDrop(paths = paths))
+        advanceUntilIdle()
+        val state = viewModel.state.value
+        assertEquals(expected = "Clase.pdf", actual = state.attached?.name)
+        assertEquals(expected = AttachProblem.ONE_AT_A_TIME, actual = state.attachProblem)
+    }
+
+    @Test
+    fun aDragOverTheChatShowsTheZoneUntilItIsDropped() = runTest {
+        val viewModel = started()
+        viewModel.onIntent(intent = ChatIntent.OnDropOver(isOver = true))
+        val over = viewModel.state.value.isDropping
+        viewModel.onIntent(intent = ChatIntent.OnFilesDrop(paths = listOf("/home/ana/Clase.pdf")))
+        val shown = listOf(over, viewModel.state.value.isDropping)
+        val expected = listOf(true, false)
+        assertEquals(expected = expected, actual = shown)
+    }
+
+    @Test
+    fun whileTheFileIsReadNothingIsSent() = runTest {
+        val viewModel = started()
+        reader.isSlow = true
+        viewModel.onIntent(intent = ChatIntent.OnFilesDrop(paths = listOf("/home/ana/Clase.pdf")))
+        viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "Resume esto"))
+        val isBlocked = !viewModel.state.value.canSend
+        advanceUntilIdle()
+        assertTrue(actual = isBlocked)
+        assertTrue(actual = viewModel.state.value.canSend)
+    }
+
+    @Test
+    fun aNewDropTakesThePlaceOfOneStillRead() = runTest {
+        val viewModel = started()
+        reader.isSlow = true
+        viewModel.onIntent(intent = ChatIntent.OnFilesDrop(paths = listOf("/home/ana/Lento.pdf")))
+        viewModel.onIntent(intent = ChatIntent.OnFilesDrop(paths = listOf("/home/ana/Clase.pdf")))
+        advanceUntilIdle()
+        assertEquals(expected = "Clase.pdf", actual = viewModel.state.value.attached?.name)
+    }
+
+    @Test
+    fun anActionTheChatCannotSendLeavesWhatIsTyped() = runTest {
+        val viewModel = dropped(path = "/home/ana/Clase.pdf")
+        viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = false))
+        viewModel.onIntent(intent = ChatIntent.OnQuestionChange(text = "Mi pregunta"))
+        viewModel.onIntent(intent = ChatIntent.OnAttachedAsk(request = "Resume este archivo"))
+        advanceUntilIdle()
+        assertEquals(expected = "Mi pregunta", actual = viewModel.state.value.question)
+        assertTrue(actual = viewModel.state.value.entries.isEmpty())
     }
 
     private fun tasksOf(viewModel: ChatViewModel): List<String> =
@@ -128,9 +190,10 @@ class ChatAttachingTest : ViewModelTestBase() {
         return viewModel
     }
 
-    // Reads every file as TEXT but a scan, and keeps where and how each was read.
+    // Reads every file as TEXT but a scan, and keeps where and how each was read; [isSlow], a second to read.
     private class RecordingReader : DocumentReader {
         val reads = mutableListOf<String>()
+        var isSlow = false
 
         override suspend fun read(
             vaultPath: String,
@@ -138,6 +201,7 @@ class ChatAttachingTest : ViewModelTestBase() {
             format: DocumentFormat?
         ): Outcome<DocumentText, DocumentError> {
             reads += "$vaultPath|${path.value}|$format"
+            if (isSlow) delay(timeMillis = 1_000)
 
             return if (path.name == "Escaneo.pdf") {
                 Outcome.Failure(error = DocumentError.NoText)

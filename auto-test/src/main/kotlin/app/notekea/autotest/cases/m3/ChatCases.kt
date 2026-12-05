@@ -25,6 +25,7 @@ fun SuiteBuilder.chatCases() {
     scopes()
     stopAndHistory()
     noModel()
+    dropFile()
     chatReplyCases()
     chatWorkCases()
     chatHelpCases()
@@ -148,6 +149,31 @@ private fun SuiteBuilder.noModel() {
                 "barra de estado muestra Modelo de IA · con el porcentaje y un anillo que se " +
                 "llena. El paso 4 abre de nuevo Ajustes en Modelo de IA, y la entrada sale de la " +
                 "barra de estado al cancelar."
+        )
+    }
+}
+
+private fun SuiteBuilder.dropFile() {
+    manual(id = "3.3-16", reason = ManualReason.SYSTEM) {
+        prepare(PLAYGROUND, "Outside files")
+        title(text = "Un archivo soltado en el chat se vuelve una nota")
+
+        steps(
+            text =
+            "1. Con un modelo de chat, abre la Playground Vault y pulsa Ctrl+L (Cmd+L en " +
+                "macOS).\n2. En tu administrador de archivos, abre la carpeta Outside files de " +
+                "la carpeta Test data y arrastra Shopping list.pdf sobre el chat, sin soltarlo; " +
+                "luego suéltalo.\n3. Haz clic en Create a note y, cuando aparezca la tarjeta del " +
+                "cambio, en Do it.\n4. Arrastra al chat un archivo .zip cualquiera."
+        )
+
+        expected(
+            text =
+            "En el paso 2, mientras el archivo está sobre el chat, un marco punteado dice que " +
+                "lo toma y qué tipos lee; al soltarlo, una tarjeta sobre el campo muestra " +
+                "Shopping list.pdf, PDF y sus palabras, con dos botones y una ×. El paso 3 crea " +
+                "una nota con la lista de la compra y la tarjeta del archivo se va. El paso 4 " +
+                "dice que Notekea no lee ese tipo de archivo y no muestra tarjeta."
         )
     }
 }

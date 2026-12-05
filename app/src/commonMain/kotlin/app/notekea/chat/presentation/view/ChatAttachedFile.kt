@@ -34,10 +34,10 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
+import app.notekea.resources.chat_attach_one_at_a_time
+import app.notekea.resources.chat_attach_reading
 import app.notekea.resources.chat_attach_unreadable
 import app.notekea.resources.chat_attach_unsupported
-import app.notekea.resources.chat_attached_cards
-import app.notekea.resources.chat_attached_cards_request
 import app.notekea.resources.chat_attached_cut
 import app.notekea.resources.chat_attached_note
 import app.notekea.resources.chat_attached_note_request
@@ -50,34 +50,41 @@ import app.notekea.resources.chat_drop_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val DASH = 14f
-private const val GAP = 10f
 private const val PREVIEW_WIDTH_DP = 360
 private const val PREVIEW_WORDS = 1240
 private const val WASH_ALPHA = 0.55f
 
+private val DASH = 6.dp
+private val GAP = 4.dp
+
 private val ACTIONS = listOf(
     Res.string.chat_attached_note to Res.string.chat_attached_note_request,
-    Res.string.chat_attached_topics to Res.string.chat_attached_topics_request,
-    Res.string.chat_attached_cards to Res.string.chat_attached_cards_request
+    Res.string.chat_attached_topics to Res.string.chat_attached_topics_request
 )
 
 /**
  * The file dropped on the chat, above the field: its name, kind and size in words, × to take it off, and what to make
- * of it, each action asked as a request with the file's text; or why the last file dropped was not taken.
+ * of it, each action asked as a request with the file's text; while it is read, a line; and what to say of the drop.
  */
 @Composable
 internal fun ChatAttachedFile(
     onRemove: () -> Unit,
     onAsk: (request: String) -> Unit,
+    isReading: Boolean,
     attached: AttachedFile?,
     problem: AttachProblem?
 ) {
-    if (attached == null) {
-        problem?.let { AttachProblemText(problem = it) }
-        return
-    }
+    if (isReading) AttachNote(text = Res.string.chat_attach_reading, isProblem = false)
+    if (attached != null) AttachedCard(attached = attached, onRemove = onRemove, onAsk = onAsk)
+    problem?.let { AttachProblemText(problem = it) }
+}
 
+@Composable
+private fun AttachedCard(
+    attached: AttachedFile,
+    onRemove: () -> Unit,
+    onAsk: (request: String) -> Unit
+) {
     NotekeaCard(modifier = Modifier.fillMaxWidth().padding(bottom = NotekeaDimensions.SpacingXs)) {
         Column(
             modifier = Modifier.padding(all = NotekeaDimensions.SpacingM),
@@ -180,13 +187,22 @@ private fun AttachProblemText(problem: AttachProblem) {
     val text = when (problem) {
         AttachProblem.UNSUPPORTED -> Res.string.chat_attach_unsupported
         AttachProblem.UNREADABLE -> Res.string.chat_attach_unreadable
+        AttachProblem.ONE_AT_A_TIME -> Res.string.chat_attach_one_at_a_time
     }
+
+    val isProblem = problem != AttachProblem.ONE_AT_A_TIME
+    AttachNote(text = text, isProblem = isProblem)
+}
+
+@Composable
+private fun AttachNote(text: StringResource, isProblem: Boolean) {
+    val colors = MaterialTheme.colorScheme
 
     Text(
         text = stringResource(resource = text),
         modifier = Modifier.padding(bottom = NotekeaDimensions.SpacingXs),
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.error
+        color = if (isProblem) colors.error else colors.onSurfaceVariant
     )
 }
 
@@ -201,11 +217,13 @@ internal fun ChatDropZone(modifier: Modifier = Modifier) {
             .background(color = colors.primaryContainer.copy(alpha = WASH_ALPHA))
             .padding(all = NotekeaDimensions.SpacingM)
             .drawBehind {
+                val dashes = floatArrayOf(DASH.toPx(), GAP.toPx())
+
                 drawRoundRect(
                     color = colors.primary,
                     style = Stroke(
                         width = 2.dp.toPx(),
-                        pathEffect = PathEffect.dashPathEffect(intervals = floatArrayOf(DASH, GAP))
+                        pathEffect = PathEffect.dashPathEffect(intervals = dashes)
                     ),
                     cornerRadius = CornerRadius(x = NotekeaDimensions.CardRadius.toPx())
                 )
@@ -223,7 +241,8 @@ internal fun ChatDropZone(modifier: Modifier = Modifier) {
             Text(
                 text = stringResource(resource = Res.string.chat_drop_title),
                 modifier = Modifier.padding(top = NotekeaDimensions.SpacingS),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.onSurface
             )
 
             Text(
@@ -247,16 +266,18 @@ private fun ChatAttachedFilePreview() {
                     words = PREVIEW_WORDS,
                     isCut = false
                 ),
-                problem = null,
+                problem = AttachProblem.ONE_AT_A_TIME,
                 onRemove = {},
-                onAsk = {}
+                onAsk = {},
+                isReading = false
             )
 
             ChatAttachedFile(
                 attached = null,
                 problem = AttachProblem.UNSUPPORTED,
                 onRemove = {},
-                onAsk = {}
+                onAsk = {},
+                isReading = false
             )
         }
     }

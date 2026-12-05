@@ -1,4 +1,7 @@
 package app.notekea.chat.presentation.model
 
-/** Why a file dropped on the chat was not taken: not a kind of document Notekea reads, or none of its text read. */
-enum class AttachProblem { UNSUPPORTED, UNREADABLE }
+/**
+ * What to say of the files dropped on the chat: not a kind Notekea reads, none of its text read, or several dropped
+ * of which only the first was taken.
+ */
+enum class AttachProblem { UNSUPPORTED, UNREADABLE, ONE_AT_A_TIME }

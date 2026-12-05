@@ -105,7 +105,7 @@ fun ChatPanel(
 
     Box(modifier = modifier.fillMaxSize().then(other = if (isReady) fileDrop else Modifier)) {
         ChatColumn(state = state, onIntent = onIntent, inputFocus = inputFocus, isReady = isReady)
-        if (state.isDropping) ChatDropZone()
+        if (isReady && state.isDropping) ChatDropZone()
     }
 }
 
@@ -148,10 +148,11 @@ private fun ChatColumn(
         if (isReady) {
             Column(modifier = Modifier.padding(all = NotekeaDimensions.SpacingS)) {
                 ChatAttachedFile(
-                    attached = state.attached,
-                    problem = state.attachProblem,
                     onRemove = { onIntent(ChatIntent.OnAttachedRemove) },
-                    onAsk = { onIntent(ChatIntent.OnAttachedAsk(request = it)) }
+                    onAsk = { onIntent(ChatIntent.OnAttachedAsk(request = it)) },
+                    isReading = state.isReading,
+                    attached = state.attached,
+                    problem = state.attachProblem
                 )
 
                 ChatContext(
