@@ -68,6 +68,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   2026-11-23, in place of Qwen3.5 2B, 4B and 9B; each file is the one measured, pinned and checked by its SHA-256.
   The large model asks for a GPU of 10 GB (8.6 GB measured under the pool) or 32 GB of memory. A Qwen model
   downloaded before is no longer offered: the chat asks to choose a model, and only the chat model downloads again.
+- A new look on top of the premium themes: notes are read in Noto Serif; Settings titles each section in it, with a
+  gray ✕ on the title's row and named groups; the Tasks tab is one grouped list instead of cards; the open tab and
+  the unsaved dot take the theme's accent; the welcome screen's actions are stacked, with a sample note when no vault
+  was opened yet; folder icons are neutral, the accent marking the folders that hold the open note; the note's
+  toolbar is its sticky first line with the folder path, and a heading that only repeats the note's name is hidden.
+- The status bar no longer shows a note's line endings and encoding, which a note keeps as they are.
+- The floating side panel has an edge, and the tree's "Files" header shows only under bookmarks.
 
 - New color themes: Paper, Graphite, Sky, Canvas, Sepia and Forest, each in light and dark, replace Polar, Desert,
   Storm, Ocean, Lavender and the old Forest. Workspace Blue stays as it was and is still the default; whoever had a
@@ -188,6 +195,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Note info mutes the counts that are zero and draws the done tasks as a bar.
 
 ### Fixed
+
+- A YouTube video opens its player again when Notekea runs from its jar: the player's window started `java` without
+  the jar and closed at once, silently.
+- A video file plays again in the packaged app: a test library the video player listed replaced the main thread's
+  dispatcher in the jar, so every play failed. A build check now fails if a test library would ship.
 
 - The PR's code review of 2026-12-03: a request about a private person never reaches the web, whatever brought
   it there; an answer no page backs fetches only the pages the request may read; a name after a comma ("Thanks,

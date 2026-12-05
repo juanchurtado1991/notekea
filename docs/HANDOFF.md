@@ -3,7 +3,14 @@
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
 
-Last updated: 2026-12-04 (**PR E, premium color themes, on `claude/premium-themes-8209ab`**: Paper, Graphite, Sky,
+Last updated: 2026-12-05 (**PR E, premium color themes, on `claude/premium-themes-8209ab`, also holds the design
+rounds** the developer asked for on that branch: reading in Noto Serif, Settings option C, Tasks as one grouped list,
+the theme's accent on the open tab and unsaved dot, a quieter status bar, the welcome and the tree, each picked from
+renders (`docs/premium-themes.md`, "The design rounds"); and two video fixes found in the packaged jar: YouTube's
+player relaunch (`RelaunchCommand`) and the video player broken by kotlinx-coroutines-test shipping (now
+`checkShippedLibraries`). Left on purpose: the Study tab (its own PR), tabs shrinking evenly, folder counts on hover,
+the word count shown twice. Still open from the UI review: `^block` ids shown in text, the graph opening empty, the
+quick switcher listing templates first; before that 2026-12-04: Paper, Graphite, Sky,
 Canvas, Sepia and Forest replace the six old palettes beside Workspace Blue, picked by the developer from renders
 (`docs/premium-themes.md`); open for review, its smoke is 2.12-02 by eyes; before that **the loop's refactor, the web's benchmark and the study cards in smaller calls, one PR on
 `refactor/loop-frame`**, closed by the developer's decision with what is measured; at its last commit the sealed chat
