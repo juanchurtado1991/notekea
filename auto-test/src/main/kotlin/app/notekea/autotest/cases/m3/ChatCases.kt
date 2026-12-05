@@ -171,7 +171,7 @@ private fun SuiteBuilder.dropFile() {
             text =
             "En el paso 2, mientras el archivo está sobre el chat, un marco punteado dice que " +
                 "lo toma y qué tipos lee; al soltarlo, una tarjeta sobre el campo muestra " +
-                "Shopping list.pdf, PDF y sus palabras, con dos botones y una ×. El paso 3 crea " +
+                "Shopping list.pdf, PDF y sus palabras, con tres botones y una ×. El paso 3 crea " +
                 "una nota con la lista de la compra y la tarjeta del archivo se va. El paso 4 " +
                 "dice que Notekea no lee ese tipo de archivo y no muestra tarjeta."
         )
