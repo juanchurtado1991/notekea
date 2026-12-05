@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tool.change
 
 import app.notekea.chat.domain.plan.ActionField
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.core.notes.domain.TextFolder
 
@@ -11,8 +12,11 @@ import app.notekea.core.notes.domain.TextFolder
 internal object ChangeMisuse {
     /** create_note for a note the task says what to hold: it would be made empty. */
     fun emptyNote(task: String, step: PlannedStep): String? {
+        // The text the task gives the note goes in it with create_note (`PastedText`): nothing else to read.
         val isFilled =
-            HOLDS.containsMatchIn(input = task.lowercase()) && step[ActionField.TEMPLATE] == null
+            HOLDS.containsMatchIn(input = task.lowercase()) &&
+                step[ActionField.TEMPLATE] == null &&
+                PastedText.of(request = task) == null
 
         return if (isFilled) {
             "create_note makes an empty note, and the task says what the note holds. Read the notes it is " +

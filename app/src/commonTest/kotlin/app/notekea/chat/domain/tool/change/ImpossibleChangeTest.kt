@@ -90,7 +90,7 @@ class ImpossibleChangeTest {
                 actual = listOf(
                     said(
                         tool = ChangeTools.createNote,
-                        task = "create a note Lista de compras",
+                        task = "create a note Lista de compras like Shopping list",
                         arguments = mapOf(
                             "title" to "Lista de compras",
                             "template" to "Shopping list"
