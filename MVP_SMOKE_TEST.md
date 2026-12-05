@@ -674,6 +674,16 @@ Run on the Playground Vault; 4.10-04 needs a chat model.
 | 4.10-03 | In a new chart drag a Step and a Decision from the palette; join them with the Step's dot; double-click each box and the arrow and write; color the Step and drag its corner; Ctrl+Z twice, Ctrl+Y once; Shift-drag a frame over both and press Ctrl+D | Shapes land where dropped, their outline shown on the way; the arrow joins them with its label; color tints the box and the corner grows it on the grid; Undo takes back the size and the color, Redo gives the color back; Ctrl+D copies both boxes and their arrow | 4.10 | Manual (eyes) | `ChartEditsTest`, `ChartHistoryTest`, `ChartGeometryTest` | | | |
 | 4.10-04 | With a chat model ask for a flowchart of how an order is handled (paid or not); click Do it; open the chart; embed it in a note | The card lists the steps and arrows the chat wrote; the chart opens in rows, the question a diamond, the arrows labelled; the note draws it whole and a click opens it | 4.10 | Manual (costly) | `ChartComposeTest`, `ChartScriptTest` | | | |
 
+### 4.11 Suggestions and tips
+
+Run on the Playground Vault.
+
+| ID | Steps | Expected | Testable from | Checked by | Automated | Win | macOS | Linux |
+|---|---|---|---|---|---|---|---|---|
+| 4.11-01 | Write a note `Arepas sauce` with `[[Hogao]]`; click Suggestions on the rail; click Create the note | Under For your notes a card says [[Hogao]] doesn't exist yet, with the note and line; Create the note makes Hogao and opens it, and the card goes | 4.11 | Auto-Test | `FindSuggestionsUseCaseTest`, `SuggestionsViewModelTest`, `SuggestionsScreenTest` | | | |
+| 4.11-02 | Open Settings › Suggestions | A switch for each kind (tasks left, dates coming, links to missing notes, notes almost the same), Show tips, and Show the tips again | 4.11 | Auto-Test | `SuggestionSettingsViewModelTest` | | | |
+| 4.11-03 | Write `- [ ] Call the plumber` in the daily note of two days ago; look at the rail's Suggestions button, open it; click Move to today; click a tip's Try it and do what it teaches | A small dot (never a number) shows on the button and goes once the tab shows; Move to today puts the task at the end of today's note and takes it out of the old one; Try it opens what the tip teaches, and once used the tip goes and its count goes up | 4.11 | Manual (eyes) | `MoveTasksToTodayUseCaseTest`, `NextTipTest`, `SettingsSuggestionMarksStoreTest` | | | |
+
 ## M5 — Release
 
 ### 5.1 Onboarding

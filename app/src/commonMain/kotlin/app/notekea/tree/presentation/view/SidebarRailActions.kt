@@ -3,10 +3,8 @@ package app.notekea.tree.presentation.view
 import androidx.compose.runtime.Immutable
 
 /**
- * What the tool rail's buttons beyond the tree do: Search notes ([onSearch]), the graph ([onGraph]), queries
- * ([onQuery]), tasks ([onTasks]), study cards ([onStudy]), suggestions ([onSuggestions], with a dot while
- * [hasSuggestionNews]), charts ([onCharts]), the side panel ([onSidePanelToggle]), and at the bottom another vault
- * ([onSwitchVault]) and Settings ([onSettings]); each does nothing unless given.
+ * What the tool rail's buttons beyond the tree do, each nothing unless given: search, the tools' tabs (suggestions
+ * with a dot while [hasSuggestionNews]), the side panel, and at the bottom another vault and Settings.
  */
 @Immutable
 data class SidebarRailActions(

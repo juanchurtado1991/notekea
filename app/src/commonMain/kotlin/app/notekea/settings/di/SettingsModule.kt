@@ -13,7 +13,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-/** Settings' own sections (General, Appearance, Editor, Files, Suggestions, About) and Ask about Settings beside them. */
+/** Settings' own sections (General, Appearance, Editor, Files, Suggestions, About) and Ask about Settings. */
 val settingsModule = module {
     factoryOf(::GetDiagnosticsUseCase)
     viewModelOf(::AppearanceViewModel)

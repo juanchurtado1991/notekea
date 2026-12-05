@@ -1380,7 +1380,7 @@
     <string name="tip_ask_your_notes_title">Pregúntale a tus notas</string>
     <string name="tip_ask_your_notes_body">Pregúntale al chat por lo que escribiste, y responde desde tus notas diciendo dónde lo leyó.</string>
     <string name="tip_ask_your_notes_prompt">¿Qué he escrito sobre mis planes para el próximo mes?</string>
-    <string name="tip_remember_title">\"Recuerda que…\"</string>
+    <string name="tip_remember_title">“Recuerda que…”</string>
     <string name="tip_remember_body">Dile al chat qué recordar de ti, y lo tiene en cuenta en cada respuesta.</string>
     <string name="tip_remember_prompt">Recuerda que prefiero respuestas cortas</string>
     <string name="tip_search_the_web_title">Busca en la web desde el chat</string>

@@ -75,3 +75,24 @@ this note"; the same structure written three times → "Make it a template".
 Rendered with the macOS design guidelines skill, for the developer to pick before the final UI: the rail icon and
 its dot; the card of a suggestion and of a tip; the tab's two sections; whether the open note's suggestions also
 show in the side panel. Strings in English and Spanish from the first day.
+
+## What was built (PR C, 2026-12-05)
+
+The design picked was A: a card for each suggestion and a quiet tip under it. Built as described above, with these
+choices:
+
+- The suggestions live in their own feature (`suggestions`); their kinds and the person's preferences in
+  `core/suggestions`, so Settings shows them. Each vault's marks (dismissed, a week's wait, seen for the dot) are kept
+  apart.
+- Daily notes' names moved to `core` (`DailyNotes`) and today's note is a port (`TodayNote`), so Move to today needs
+  no other feature.
+- A date is only one written `2027-10-31`, or `31/10/2027` when the day or month can only be one of them; a task's
+  date (the Tasks tab has it), one in code, and a daily note's are left out. A link to a heading, a file that is no
+  note, or a day's daily note is not called broken.
+- A copy is a note named as another with more after it, nine in ten of its lines alike.
+- Tips are learnt from the app's trail of steps (`IntentTrail.steps`); a chat action of any kind counts as one, as
+  the trail does not tell them apart.
+- Not done yet: removing a kind accepted under 30 % of the time needs counts nobody keeps yet; it waits for the
+  dogfooding. Settings › Appearance and Chat memory cannot be opened at their section from a tip, so the themes tip
+  has no Try it.
+

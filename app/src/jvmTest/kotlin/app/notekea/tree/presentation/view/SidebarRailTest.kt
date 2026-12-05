@@ -95,7 +95,7 @@ class SidebarRailTest {
 
     companion object {
         private const val FRAME_NANOS = 16_000_000L
-        private const val HEIGHT = 420
+        private const val HEIGHT = 452
         private const val WIDTH = 1000
         private val HEADER = listOf(
             Offset(x = 307f, y = 26f),
@@ -110,7 +110,7 @@ class SidebarRailTest {
         private const val SWITCH_VAULT = "switch vault"
         private const val TASKS = "tasks"
         private const val STUDY = "study"
-        private val RAIL_ROWS = listOf(57f, 89f, 122f, 167f, 200f, 232f, 265f, 297f, 366f, 398f)
+        private val RAIL_ROWS = listOf(57f, 89f, 122f, 167f, 200f, 232f, 265f, 297f, 398f, 430f)
         private val RAIL = RAIL_ROWS.map { Offset(x = 20f, y = it) }
     }
 }
