@@ -58,16 +58,16 @@ class TurnRouter(
 
         val fields = modelJson.fields(json = json) ?: return NONE
 
-        val kind = WorkKind.entries.firstOrNull {
+        val skill = skills.firstOrNull { skill ->
+            skill.name == fields[SKILL]
+        }
+
+        // A skill that needs one work's tools has them, whatever work the model said.
+        val kind = skill?.work ?: WorkKind.entries.firstOrNull {
             it.written == fields[WORK]
         } ?: WorkKind.ASK
 
-        return TurnRoute(
-            kind = kind,
-            skill = skills.firstOrNull {
-                it.name == fields[SKILL]
-            }
-        )
+        return TurnRoute(kind = kind, skill = skill)
     }
 
     // A question of yes or no, asked apart from the work and from each other: beside the work, a small model takes

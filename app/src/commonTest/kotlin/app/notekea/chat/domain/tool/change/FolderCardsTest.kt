@@ -10,8 +10,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The code review of PR B: a folder's cards were swapped for the open note's when the task did not write the folder
- * as the model named it, and make_cards with neither a note nor a folder took the open note.
+ * The code review of PR B and the Mac's probe: a folder the task does not write is asked about, never swapped for the
+ * open note; beside a note it is left out (the E4B's cards of a new note "in Biologia").
  */
 class FolderCardsTest {
     private val notes = listOf(entry(path = "Desserts/Flan.md"), entry(path = "Recipes/Arepas.md"))
@@ -30,11 +30,20 @@ class FolderCardsTest {
         .forModel
 
     @Test
-    fun `a folder the task writes otherwise is kept, never the open note`() = runTest {
+    fun `a folder the task does not write is asked about, never the open note's cards`() = runTest {
         val folder = mapOf("folder" to "Desserts")
         val said = said(task = "make cards of my dessert notes", arguments = folder)
-        val found = listOf("make_cards, Desserts" in said, "Arepas" in said)
+        val found = listOf("Ask the person" in said, "Arepas" in said)
         val expected = listOf(true, false)
+        assertEquals(expected = expected, actual = found)
+    }
+
+    @Test
+    fun `beside a note, a folder the task does not write is left out`() = runTest {
+        val beside = mapOf("note" to "Arepas", "folder" to "Desserts")
+        val said = said(task = "make study cards of Arepas", arguments = beside)
+        val found = listOf("- make_cards, Arepas" in said, "of the note named alone" in said)
+        val expected = listOf(true, true)
         assertEquals(expected = expected, actual = found)
     }
 

@@ -262,8 +262,13 @@ class ChangeTool(
     // "with latin". Changed here and said, as told to change it the models wrote the same tag again.
     private fun asWritten(called: PlannedStep, task: String): PlannedStep {
         // A folder or a template the task does not name is left out: the new note goes where the app puts it. A
-        // folder a change reads, as a folder's cards, is kept: a wrong one is said, not swapped for the open note.
-        val places = if (kind in PLACED) PLACES else emptySet()
+        // folder a change reads, as a folder's cards, is left out only beside a note it names (the E4B's cards of a
+        // new note "in Biologia"); alone, the model is told to ask for it, never given the open note in its place.
+        val places = when {
+            kind in PLACED -> PLACES
+            called[ActionField.NOTE] != null -> setOf(ActionField.FOLDER)
+            else -> emptySet()
+        }
 
         val unnamed = (optional intersect places).filter { field ->
             val value = called[field]
@@ -323,16 +328,17 @@ class ChangeTool(
 
     // What [asWritten] left out of [called], said, so the model does not ask about a folder it made up itself.
     private fun leftOutOf(step: PlannedStep, called: PlannedStep): String {
-        val left = listOf(ActionField.FOLDER, ActionField.TEMPLATE).mapNotNull { field ->
+        val places = listOf(ActionField.FOLDER, ActionField.TEMPLATE).mapNotNull { field ->
             val value = called[field]
             val isLeft = value != null && step[field] == null
             if (isLeft) "the ${field.written} \"$value\"" else null
         }
 
-        if (left.isEmpty()) return ""
+        if (places.isEmpty()) return ""
 
-        return " Left out, as the task does not name it: ${left.joinToString(separator = " and ")}. Notekea " +
-            "places the note; nothing to ask about it."
+        val named = places.joinToString(separator = " and ")
+        val after = if (kind in PLACED) PLACED_NOTE else NAMED_NOTE
+        return " Left out, as the task does not name it: $named.$after"
     }
 
     // A tag or a property name the task does not write, told once: the task may leave the word to the model.
@@ -390,6 +396,8 @@ class ChangeTool(
         val PLACES = setOf(ActionField.FOLDER, ActionField.TEMPLATE)
         val PLACED =
             setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.NOTES_FROM_TEXT)
+        const val PLACED_NOTE = " Notekea places the note; nothing to ask about it."
+        const val NAMED_NOTE = " The change is of the note named alone."
         const val WRITTEN_ALREADY = "The proposal writes this note already. Call propose."
         const val PASTED_TWICE =
             "The text the task gives goes into one note, which the proposal holds already. Call propose; for " +
