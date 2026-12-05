@@ -250,9 +250,11 @@ class ChangeTool(
             .notTemplate(step = step, context = context)
             ?.takeIf { kind == ActionKind.CREATE_NOTE }
 
-        return template ?: unasked(context.task, step) ?: misuse(context.task, step)?.takeIf {
-            context.work.warn(about = "$name misuse")
-        }
+        val pasted = pastedTwiceOf(step = step, context = context)
+        val refused = template ?: pasted ?: unasked(context.task, step)
+        if (refused != null) return refused
+
+        return misuse(context.task, step)?.takeIf { context.work.warn(about = "$name misuse") }
     }
 
     // The tag the task writes in place of another the model wrote for it: "travel" for "con viaje", "latina" for
@@ -277,6 +279,22 @@ class ChangeTool(
         if (!isOther) return step
 
         return step.copy(fields = step.fields + (ActionField.TAG to named.orEmpty()))
+    }
+
+    // The text the task gives ([PastedText]) is one note's: the E4B made a note of each of its seven lines, each
+    // holding all of them (a person's first use, 2026-12-04). Notes by topic are notes_from_text's.
+    private fun pastedTwiceOf(step: PlannedStep, context: ToolContext): String? {
+        val title = step[ActionField.TITLE]
+
+        val isAnother =
+            kind == ActionKind.CREATE_NOTE &&
+                PastedText.of(request = context.task) != null &&
+                context.work.changes.any { other ->
+                    val isSame = other[ActionField.TITLE].equals(other = title, ignoreCase = true)
+                    other.kind == ActionKind.CREATE_NOTE && !isSame
+                }
+
+        return if (isAnother) PASTED_TWICE else null
     }
 
     // A new note that takes the text the task gives ([PastedText]): appended again, the E4B wrote it twice.
@@ -351,6 +369,9 @@ class ChangeTool(
 
     private companion object {
         const val TARGET_CHARS = 60
+        const val PASTED_TWICE =
+            "The text the task gives goes into one note, which the proposal holds already. Call propose; for " +
+                "notes by topic, notes_from_text."
         const val PASTED_NOTE =
             " It holds the text the task gives, under its title: add nothing more to it."
 
