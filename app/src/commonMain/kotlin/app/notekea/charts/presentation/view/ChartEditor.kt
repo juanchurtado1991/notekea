@@ -22,13 +22,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.toSize
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
@@ -53,6 +56,7 @@ fun ChartEditor(chart: Chart, actions: ChartEditorActions, modifier: Modifier = 
     }
 
     var size by remember { mutableStateOf(value = Size.Zero) }
+    var origin by remember { mutableStateOf(value = Offset.Zero) }
     val focus = remember { FocusRequester() }
 
     val boxes = editing
@@ -68,6 +72,15 @@ fun ChartEditor(chart: Chart, actions: ChartEditorActions, modifier: Modifier = 
         ChartPalette(
             onShape = { shape ->
                 editing.middleOf(size = size)?.let { add(shape, it, actions.onEdit) }
+            },
+            onDrag = { shape, at ->
+                dragged(
+                    shape = shape,
+                    at = at?.minus(origin),
+                    editing = editing,
+                    size = size,
+                    onEdit = actions.onEdit
+                )
             },
             modifier = Modifier.fillMaxHeight()
         )
@@ -85,6 +98,7 @@ fun ChartEditor(chart: Chart, actions: ChartEditorActions, modifier: Modifier = 
                     .weight(weight = 1f)
                     .background(color = MaterialTheme.colorScheme.surface)
                     .onSizeChanged { size = it.toSize() }
+                    .onGloballyPositioned { origin = it.positionInRoot() }
                     .focusRequester(focusRequester = focus)
                     .focusable()
                     .onKeyEvent { event ->
@@ -117,6 +131,32 @@ fun ChartEditor(chart: Chart, actions: ChartEditorActions, modifier: Modifier = 
             }
         }
     }
+}
+
+// A shape dragged from the palette shows where it would go; let go over the canvas, it is added there.
+private fun dragged(
+    shape: ChartShape,
+    editing: ChartEditing,
+    size: Size,
+    onEdit: (ChartEdit) -> Unit,
+    at: Offset?
+) {
+    val last = editing.dropping
+
+    editing.dropping = at?.let {
+        shape to it
+    }
+
+    if (at != null || last == null) return
+    val (_, where) = last
+    val isInside = where.x in 0f..size.width && where.y in 0f..size.height
+
+    val point = editing
+        .view
+        ?.canvasOf(screen = where)
+        ?.takeIf { isInside } ?: return
+
+    add(shape = shape, at = point, onEdit = onEdit)
 }
 
 private fun add(
