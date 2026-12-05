@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
 import app.notekea.autotest.clickInTree
+import app.notekea.autotest.expectNotInTree
 import app.notekea.autotest.noteText
 import app.notekea.autotest.openNote
 import app.notekea.autotest.pressInWindow
@@ -119,7 +120,7 @@ private fun SuiteBuilder.workspaceDetails() {
         click(text = "Editor")
         expectText(text = "Broken properties")
         pressInWindow(shortcut = Mod + Key.Backslash)
-        expectNoText(text = "Recipes")
+        expectNotInTree(text = "Recipes")
         pressInWindow(shortcut = Mod + Key.Equals)
         click(text = "110 %")
         expectNoText(text = "110 %")
