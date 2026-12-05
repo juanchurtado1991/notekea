@@ -5,6 +5,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,9 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -41,11 +40,12 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 /**
- * A chart's editor, Lucidchart-like: the shapes on the left, added at the middle of the view with a click, and the
- * canvas ([ChartCanvas]); Delete takes out what is chosen, Escape lets it go, and a box written in says it at once.
+ * A chart's editor, Lucidchart-like: the shapes on the left, added at the middle of the view with a click; the bar
+ * above (Undo, Redo, and the chosen boxes' color, shape, Duplicate and Delete); and the canvas ([ChartCanvas]) with
+ * its keys ([ChartKeys]): Delete, Escape, and Ctrl (Cmd) with Z, Y, D, C, V and A.
  */
 @Composable
-fun ChartEditor(chart: Chart, onEdit: (ChartEdit) -> Unit, modifier: Modifier = Modifier) {
+fun ChartEditor(chart: Chart, actions: ChartEditorActions, modifier: Modifier = Modifier) {
     val current by rememberUpdatedState(newValue = chart)
 
     val editing = remember {
@@ -55,54 +55,66 @@ fun ChartEditor(chart: Chart, onEdit: (ChartEdit) -> Unit, modifier: Modifier = 
     var size by remember { mutableStateOf(value = Size.Zero) }
     val focus = remember { FocusRequester() }
 
+    val boxes = editing
+        .chosen
+        .filter {
+            chart.nodeOf(id = it) != null
+        }
+        .toSet()
+
+    val keys = ChartKeys(editing = editing, actions = actions)
+
     Row(modifier = modifier.fillMaxSize()) {
         ChartPalette(
             onShape = { shape ->
-                editing.middleOf(size = size)?.let { add(shape = shape, at = it, onEdit = onEdit) }
+                editing.middleOf(size = size)?.let { add(shape, it, actions.onEdit) }
             },
             modifier = Modifier.fillMaxHeight()
         )
 
-        Box(
-            modifier = Modifier
-                .weight(weight = 1f)
-                .fillMaxHeight()
-                .background(color = MaterialTheme.colorScheme.surface)
-                .onSizeChanged { size = it.toSize() }
-                .focusRequester(focusRequester = focus)
-                .focusable()
-                .onKeyEvent { event ->
-                    keyed(
-                        key = event.key,
-                        isDown = event.type == KeyEventType.KeyDown,
-                        editing = editing,
-                        onEdit = onEdit
-                    )
-                }
-                .pointerInput(Unit) {
-                    awaitEachGesture {
-                        awaitFirstDown(pass = PointerEventPass.Initial)
-                        focus.requestFocus()
-                    }
-                }
-        ) {
-            ChartCanvas(
-                chart = chart,
-                editing = editing,
-                onEdit = onEdit,
-                modifier = Modifier.fillMaxSize()
+        Column(modifier = Modifier.weight(weight = 1f).fillMaxHeight()) {
+            ChartToolbar(
+                boxes = boxes,
+                actions = actions,
+                onDuplicate = keys::duplicate,
+                onDelete = keys::delete
             )
 
-            ChartWords(chart = chart, editing = editing, onEdit = onEdit)
-
-            Text(
-                text = stringResource(resource = Res.string.chart_hint),
+            Box(
                 modifier = Modifier
-                    .align(alignment = Alignment.BottomCenter)
-                    .padding(all = NotekeaDimensions.SpacingS),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+                    .weight(weight = 1f)
+                    .background(color = MaterialTheme.colorScheme.surface)
+                    .onSizeChanged { size = it.toSize() }
+                    .focusRequester(focusRequester = focus)
+                    .focusable()
+                    .onKeyEvent { event ->
+                        event.type == KeyEventType.KeyDown && keys.pressed(event = event)
+                    }
+                    .pointerInput(Unit) {
+                        awaitEachGesture {
+                            awaitFirstDown(pass = PointerEventPass.Initial)
+                            focus.requestFocus()
+                        }
+                    }
+            ) {
+                ChartCanvas(
+                    chart = chart,
+                    editing = editing,
+                    actions = actions,
+                    modifier = Modifier.fillMaxSize()
+                )
+
+                ChartWords(chart = chart, editing = editing, onEdit = actions.onEdit)
+
+                Text(
+                    text = stringResource(resource = Res.string.chart_hint),
+                    modifier = Modifier
+                        .align(alignment = Alignment.BottomCenter)
+                        .padding(all = NotekeaDimensions.SpacingS),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
@@ -118,37 +130,3 @@ private fun add(
         y = at.y.roundToInt()
     )
 )
-
-// Delete or Backspace take out what is chosen, unless a box is being written in; Escape lets it go.
-private fun keyed(
-    key: Key,
-    isDown: Boolean,
-    editing: ChartEditing,
-    onEdit: (ChartEdit) -> Unit
-): Boolean {
-    val chosen = editing.chosen
-
-    if (!isDown ||
-        chosen == null ||
-        editing.writing != null
-    ) {
-        return false
-    }
-
-    return when (key) {
-        Key.Delete, Key.Backspace -> {
-            onEdit(ChartEdit.Remove(ids = setOf(chosen)))
-            editing.release()
-            true
-        }
-
-        Key.Escape -> {
-            editing.release()
-            true
-        }
-
-        else -> {
-            false
-        }
-    }
-}

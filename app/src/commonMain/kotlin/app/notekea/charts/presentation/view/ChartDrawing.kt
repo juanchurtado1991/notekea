@@ -17,6 +17,7 @@ import app.notekea.charts.domain.ChartGeometry
 import app.notekea.charts.domain.ChartNode
 import app.notekea.charts.domain.ChartNodeKind
 import app.notekea.charts.domain.ChartShape
+import app.notekea.core.presentation.designsystem.theme.CanvasColors
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -27,6 +28,7 @@ private const val CORNER = 8f
 private const val TEXT_PADDING = 10f
 private const val STROKE = 1.5f
 private const val CHOSEN_STROKE = 3f
+private const val TINT = 0.22f
 
 /** A chart drawn through [view]: groups behind, then arrows, then boxes with their words; [chosen] in the accent. */
 internal fun DrawScope.drawChart(
@@ -80,11 +82,7 @@ private fun DrawScope.drawBox(
         height = node.height * view.scale
     )
 
-    val border = if (isChosen) paint.chosen else paint.border
-    val stroke = Stroke(width = if (isChosen) CHOSEN_STROKE else STROKE)
-    val outline = outlineOf(shape = node.shape, topLeft = topLeft, size = size, scale = view.scale)
-    drawPath(path = outline, color = paint.box)
-    drawPath(path = outline, color = border, style = stroke)
+    drawOutline(node = node, topLeft = topLeft, size = size, paint = paint, isChosen = isChosen)
 
     drawWords(
         text = node.text,
@@ -94,63 +92,6 @@ private fun DrawScope.drawBox(
         paint = paint,
         measurer = measurer
     )
-}
-
-internal fun outlineOf(
-    shape: ChartShape,
-    topLeft: Offset,
-    size: Size,
-    scale: Float
-): Path = Path().apply {
-    when (shape) {
-        ChartShape.BOX -> {
-            addRect(
-                rect = androidx.compose.ui.geometry.Rect(offset = topLeft, size = size)
-            )
-        }
-
-        ChartShape.ROUNDED -> {
-            addRoundRect(
-                roundRect = androidx.compose.ui.geometry.RoundRect(
-                    rect = androidx.compose.ui.geometry.Rect(offset = topLeft, size = size),
-                    cornerRadius = CornerRadius(
-                        x = size.height / 2,
-                        y = size.height / 2
-                    )
-                )
-            )
-        }
-
-        ChartShape.DIAMOND -> {
-            moveTo(
-                x = topLeft.x + size.width / 2,
-                y = topLeft.y
-            )
-
-            lineTo(
-                x = topLeft.x + size.width,
-                y = topLeft.y + size.height / 2
-            )
-
-            lineTo(
-                x = topLeft.x + size.width / 2,
-                y = topLeft.y + size.height
-            )
-
-            lineTo(
-                x = topLeft.x,
-                y = topLeft.y + size.height / 2
-            )
-
-            close()
-        }
-
-        ChartShape.ELLIPSE -> {
-            addOval(
-                oval = androidx.compose.ui.geometry.Rect(offset = topLeft, size = size)
-            )
-        }
-    }
 }
 
 private fun DrawScope.drawGroup(
@@ -299,4 +240,30 @@ private fun DrawScope.drawWords(
         textLayoutResult = words,
         topLeft = Offset(x = left, y = top)
     )
+}
+
+// A box's shape: filled with its color's tint, or the sticky note's; words alone have none unless chosen.
+private fun DrawScope.drawOutline(
+    node: ChartNode,
+    topLeft: Offset,
+    size: Size,
+    paint: ChartPaint,
+    isChosen: Boolean
+) {
+    val color = CanvasColors.of(written = node.color)
+    val outline = outlineOf(shape = node.shape, topLeft = topLeft, size = size)
+    val isBare = node.shape == ChartShape.TEXT
+
+    val fill = when {
+        node.shape == ChartShape.STICKY -> color?.copy(alpha = TINT) ?: paint.sticky
+        color != null -> color.copy(alpha = TINT)
+        else -> paint.box
+    }
+
+    if (!isBare) drawPath(path = outline, color = paint.box)
+    if (!isBare) drawPath(path = outline, color = fill)
+    val border = if (isChosen) paint.chosen else color ?: paint.border
+    val isBordered = isChosen || (!isBare && node.shape != ChartShape.STICKY)
+    val stroke = Stroke(width = if (isChosen) CHOSEN_STROKE else STROKE)
+    if (isBordered) drawPath(path = outline, color = border, style = stroke)
 }

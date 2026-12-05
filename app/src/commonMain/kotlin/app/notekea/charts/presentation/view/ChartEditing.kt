@@ -5,24 +5,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import app.notekea.charts.domain.Chart
+import app.notekea.charts.domain.ChartEdge
 import app.notekea.charts.domain.ChartGeometry
+import app.notekea.charts.domain.ChartNode
 
 private const val FIT_PADDING = 48f
 
 /**
- * What the editor of one chart holds while it shows, none of it saved: where the canvas is ([view]), the box or arrow
- * chosen, the box being written in, and the pointer of a join being drawn.
+ * What the editor of one chart holds while it shows, none of it saved: where the canvas is ([view]), the boxes and
+ * arrows chosen, what is being written in, a join or a frame being drawn, and the boxes copied.
  */
 @Stable
 internal class ChartEditing(private val chart: () -> Chart) {
     var view by mutableStateOf<ChartView?>(value = null)
         private set
-    var chosen by mutableStateOf<String?>(value = null)
-        private set
+    var chosen by mutableStateOf<Set<String>>(value = emptySet())
     var writing by mutableStateOf<String?>(value = null)
     var joining by mutableStateOf<Offset?>(value = null)
+    var framing by mutableStateOf<Rect?>(value = null)
+    var copied: Pair<List<ChartNode>, List<ChartEdge>>? = null
 
     private var lastTap = 0L
     private var lastTapped: String? = null
@@ -38,18 +42,49 @@ internal class ChartEditing(private val chart: () -> Chart) {
         )
     }
 
-    /** [id] chosen by a click at [at]; the same box clicked again within [doubleTap] is written in. */
-    fun choose(at: Long, doubleTap: Long, id: String?) {
+    /**
+     * [id] clicked at [at]: added to what is chosen, or taken out of it, when [isAdding]; else chosen alone, unless
+     * it is chosen already (a drag then moves all that is). The same one clicked again within [doubleTap] is
+     * written in.
+     */
+    fun click(at: Long, doubleTap: Long, isAdding: Boolean, id: String?) {
         val isSecond =
             id != null &&
                 id == lastTapped &&
                 at - lastTap <= doubleTap
 
-        val isBox = id != null && chart().nodeOf(id = id) != null
-        writing = if (isSecond && isBox) id else null
-        chosen = id
+        writing = if (isSecond) id else null
+
+        chosen = when {
+            id == null -> if (isAdding) chosen else emptySet()
+            isAdding -> if (id in chosen) chosen - id else chosen + id
+            id in chosen -> chosen
+            else -> setOf(id)
+        }
+
         lastTap = at
         lastTapped = id
+    }
+
+    /** The boxes inside [frame], on screen, chosen; with [isAdding], beside what was chosen. */
+    fun chooseIn(frame: Rect, isAdding: Boolean) {
+        val canvas = view ?: return
+        val start = canvas.canvasOf(screen = frame.topLeft)
+        val end = canvas.canvasOf(screen = frame.bottomRight)
+
+        val inside = chart().nodes.filter { node ->
+            node.x >= start.x &&
+                node.y >= start.y &&
+                node.x + node.width <= end.x &&
+                node.y + node.height <= end.y
+        }
+
+        val ids = inside.map { it.id }.toSet()
+        chosen = if (isAdding) chosen + ids else ids
+    }
+
+    fun chooseAll() {
+        chosen = chart().nodes.map { it.id }.toSet()
     }
 
     fun pan(by: Offset) {
@@ -79,9 +114,26 @@ internal class ChartEditing(private val chart: () -> Chart) {
         )
     )
 
-    /** Nothing chosen: after its box or arrow is taken out. */
+    /** The chosen boxes, and the arrows between them, kept to paste. */
+    fun copy() {
+        val current = chart()
+
+        val nodes = current.nodes.filter {
+            it.id in chosen
+        }
+
+        val ids = nodes.map { it.id }.toSet()
+
+        val edges = current.edges.filter {
+            it.from in ids && it.to in ids
+        }
+
+        copied = (nodes to edges).takeIf { nodes.isNotEmpty() }
+    }
+
+    /** Nothing chosen: after its boxes or arrows are taken out. */
     fun release() {
-        chosen = null
+        chosen = emptySet()
         writing = null
     }
 }

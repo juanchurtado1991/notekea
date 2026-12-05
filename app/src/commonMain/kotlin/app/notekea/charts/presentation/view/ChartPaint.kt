@@ -13,6 +13,7 @@ internal class ChartPaint(
     val text: Color,
     val chosen: Color,
     val group: Color,
+    val sticky: Color,
     val textStyle: TextStyle
 )
 
@@ -27,6 +28,7 @@ internal fun chartPaint(): ChartPaint {
         text = colors.onSurface,
         chosen = colors.tertiary,
         group = colors.surfaceVariant,
+        sticky = colors.secondaryContainer,
         textStyle = MaterialTheme.typography.bodyMedium
     )
 }

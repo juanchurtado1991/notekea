@@ -16,6 +16,7 @@ import app.notekea.charts.presentation.ChartsIntent
 import app.notekea.charts.presentation.ChartsState
 import app.notekea.charts.presentation.ChartsViewModel
 import app.notekea.charts.presentation.view.ChartEditor
+import app.notekea.charts.presentation.view.ChartEditorActions
 import app.notekea.charts.presentation.view.ChartPicture
 import app.notekea.charts.presentation.view.ChartsContent
 import app.notekea.core.notes.domain.RelativePath
@@ -52,10 +53,14 @@ internal fun ChartTab(path: RelativePath, vaultPath: String) {
     val chart = state.open[path]
 
     if (chart != null) {
-        ChartEditor(
-            chart = chart,
-            onEdit = { charts.onIntent(intent = ChartsIntent.OnEdit(path = path, edit = it)) }
+        val actions = ChartEditorActions(
+            onEdit = { charts.onIntent(intent = ChartsIntent.OnEdit(path = path, edit = it)) },
+            onUndo = { charts.onIntent(intent = ChartsIntent.OnUndo(path = path)) },
+            onRedo = { charts.onIntent(intent = ChartsIntent.OnRedo(path = path)) },
+            onDragEnd = { charts.onIntent(intent = ChartsIntent.OnDragEnd(path = path)) }
         )
+
+        ChartEditor(chart = chart, actions = actions)
 
         return
     }
