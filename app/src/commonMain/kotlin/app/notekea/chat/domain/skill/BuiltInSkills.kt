@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.skill
 
+import app.notekea.chat.domain.loop.route.WorkKind
+
 /**
  * The skills Notekea ships with: for a small model the shape of a task said plainly is worth more than a longer
  * prompt. A folder of the vault may add the person's own, or replace one of these by its name ([VaultGuide]).
@@ -27,7 +29,9 @@ object BuiltInSkills {
             description = "make question and answer cards to study a note",
             instructions = "Read the note. Make a card for each fact worth remembering: a question that has " +
                 "one answer, and the answer in the note's own words, short. No card for what the note does " +
-                "not say, and no two cards for one fact. Propose them with make_cards for that note."
+                "not say, and no two cards for one fact. Propose them with make_cards for that note.",
+            // make_cards is a writing tool: "study cards of the folder Biology" went to organize, and wrote a note.
+            work = WorkKind.WRITE
         ),
         Skill(
             name = "meeting notes",

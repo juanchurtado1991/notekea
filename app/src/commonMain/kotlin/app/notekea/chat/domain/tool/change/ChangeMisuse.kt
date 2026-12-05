@@ -33,15 +33,18 @@ internal object ChangeMisuse {
         return "The task does not name the folder. Ask the person for its name with ask_user."
     }
 
-    /** make_cards with neither a note nor a folder: nothing to make them from. */
-    fun cardsOfNothing(task: String, step: PlannedStep): String? {
+    /**
+     * make_cards with neither a note nor a folder, nothing to make them from; or of a folder the task does not name,
+     * which the person names.
+     */
+    fun cardsUnasked(task: String, step: PlannedStep): String? {
         val isNamed =
             step[ActionField.NOTE] != null ||
                 step[ActionField.FOLDER] != null ||
                 step.notes.isNotEmpty()
 
-        if (isNamed || task.isBlank()) return null
-        return "make_cards needs the note to make them from, or the folder for each of its notes."
+        if (!isNamed) return "make_cards needs the note to make them from, or the folder for each of its notes."
+        return folderUnnamed(task = task, step = step)
     }
 
     /** Whether every word of [value] is a word of [task], accents aside: a name the person wrote, not one made up. */

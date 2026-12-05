@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.loop.route
 
 import app.notekea.chat.data.GhostModelJson
+import app.notekea.chat.domain.skill.BuiltInSkills
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -56,7 +57,24 @@ class TurnRouterTest {
             )
         }
 
+    // The Mac's probe of PR B: "haz tarjetas de estudio de la carpeta Biologia" went to organize, which has no
+    // make_cards, and the E4B wrote a note of cards instead.
+    @Test
+    fun `a skill that needs one work's tools gets that work`() = runTest {
+        engine.reply = { messages ->
+            if ("needs the web" in messages.first().text) WEB_NO else CARDS_ORGANIZED
+        }
+
+        val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
+            task = "Haz tarjetas de estudio de la carpeta Biologia",
+            skills = BuiltInSkills.all
+        )
+
+        assertEquals(expected = WorkKind.WRITE, actual = route.kind)
+    }
+
     private companion object {
+        const val CARDS_ORGANIZED = "{\"work\":\"organize\",\"skill\":\"study cards\"}"
         const val WEB_YES = "{\n  \"web\": \"yes\"\n}"
         const val ASK = "{\"work\": \"ask\", \"skill\": \"none\"}"
         const val WEB_WORK = "{\"work\": \"web\", \"skill\": \"none\"}"
