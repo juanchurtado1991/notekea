@@ -51,6 +51,12 @@ marked delivered, a task done cannot be marked done). Say "no" when something th
 new value the request gives, such as a new time, date or amount to set, says nothing about which entry it is. Reply
 with JSON: every entry's id with "yes" or "no"."""
 
+    const val MEETS =
+        """A request made to a notes app changes every note that meets what it says: the clients who owe, the
+recipes with no meat. You are shown one note, its name and its text. Say "yes" when the note meets what the request
+says, as far as its text shows. Say "no" when its text says otherwise, or says nothing of it. The person's memory,
+when shown, says what their words mean. Reply with JSON: meets, "yes" or "no"."""
+
     const val SEVERAL =
         """A request made to a notes app is about several things it names. You are shown the notes it may be about
 (N1, N2…). Reply with JSON: picks, every shown note the request names or means, and no other."""
