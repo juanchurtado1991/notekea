@@ -9,5 +9,7 @@ enum class WorkPlace(val said: String) {
     QUERY(said = "the query view"),
     TASKS(said = "the tasks view"),
     STUDY(said = "the study cards"),
+    CHARTS(said = "the charts list"),
+    CHART(said = "the chart"),
     SETTINGS(said = "Settings")
 }
