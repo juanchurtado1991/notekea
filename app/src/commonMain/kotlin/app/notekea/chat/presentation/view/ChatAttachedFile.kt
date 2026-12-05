@@ -74,7 +74,7 @@ internal fun ChatAttachedFile(
     attached: AttachedFile?,
     problem: AttachProblem?
 ) {
-    if (isReading) AttachNote(text = Res.string.chat_attach_reading, isProblem = false)
+    if (isReading) ReadingLine(onStop = onRemove)
     if (attached != null) AttachedCard(attached = attached, onRemove = onRemove, onAsk = onAsk)
     problem?.let { AttachProblemText(problem = it) }
 }
@@ -192,6 +192,22 @@ private fun AttachProblemText(problem: AttachProblem) {
 
     val isProblem = problem != AttachProblem.ONE_AT_A_TIME
     AttachNote(text = text, isProblem = isProblem)
+}
+
+// A file still read: what it waits on, and × to stop it, since nothing is sent meanwhile.
+@Composable
+private fun ReadingLine(onStop: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.weight(weight = 1f)) {
+            AttachNote(text = Res.string.chat_attach_reading, isProblem = false)
+        }
+
+        NotekeaIconButton(
+            icon = NotekeaIcons.Close,
+            label = stringResource(resource = Res.string.chat_attached_remove),
+            onClick = onStop
+        )
+    }
 }
 
 @Composable
