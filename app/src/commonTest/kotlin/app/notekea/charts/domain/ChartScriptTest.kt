@@ -27,4 +27,16 @@ class ChartScriptTest {
     fun `a script with no step is no chart`() {
         assertNull(actual = ChartScript.chartOf(script = " \n- \n"))
     }
+
+    // The Mac's probe of the charts PR: the E4B's last call listed the steps alone, and the chart had no arrow.
+    @Test
+    fun `steps with no arrow follow each other in their order`() {
+        val chart = ChartScript.chartOf(script = "Llega el pedido\nRevisar el pago\nEnviar")
+        val arrows = chart?.edges?.map { "${it.from}>${it.to}" }
+
+        assertEquals(
+            expected = listOf("n1>n2", "n2>n3"),
+            actual = arrows
+        )
+    }
 }
