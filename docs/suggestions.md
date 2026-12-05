@@ -92,6 +92,10 @@ choices:
 - A copy is a note named as another with more after it, nine in ten of its lines alike.
 - Tips are learnt from the app's trail of steps (`IntentTrail.steps`); a chat action of any kind counts as one, as
   the trail does not tell them apart.
+- Try it opens the place, never the step that teaches the tip: the person takes that step, and only then is the tip
+  learnt. So the tips whose step is the opening itself (a link, a bookmark, a card by hand) have no Try it.
+- A day change looks again and may bring the next tip. Hidden, the tab looks 30 s after the notes change, only for
+  its dot; shown, after 800 ms.
 - Not done yet: removing a kind accepted under 30 % of the time needs counts nobody keeps yet; it waits for the
   dogfooding. Settings › Appearance and Chat memory cannot be opened at their section from a tip, so the themes tip
   has no Try it.

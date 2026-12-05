@@ -11,6 +11,14 @@ data class SuggestionMarks(
     val snoozed: Map<String, CalendarDate> = emptyMap(),
     val seen: Set<String> = emptySet()
 ) {
+    /** These marks on [today]: a week's wait that ended, and a date that passed, need keeping no more. */
+    fun pruned(today: CalendarDate): SuggestionMarks = copy(
+        snoozed = snoozed.filterValues { it > today },
+        dismissed = dismissed.filterNot { id ->
+            Suggestion.DateComing.dateOf(id = id)?.let { it < today } ?: false
+        }.toSet()
+    )
+
     /** Whether [suggestion] is shown on [today]. */
     fun shows(suggestion: Suggestion, today: CalendarDate): Boolean {
         val until = snoozed[suggestion.id]

@@ -6,7 +6,8 @@ import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 import java.nio.file.Files
 
-private const val SAUCE_NOTE = "Arepas sauce.md"
+// Its links are listed by their note's path: a name that sorts first keeps its card first, the one clicked.
+private const val SAUCE_NOTE = "0 Arepas sauce.md"
 private const val MISSING = "[[Hogao]] doesn't exist yet"
 
 /**
