@@ -152,4 +152,21 @@ class ProposalWritingTest {
         val stopped = AgentStep.Stopped(problem = ActionProblem.NoCards)
         assertEquals(expected = stopped, actual = last)
     }
+
+    // The Mac's probe of PR B: the E4B asked each note's cards with the note and its folder, and each note got two.
+    @Test
+    fun `a note's cards asked twice in a turn are made once`() = runTest {
+        val twice = AgentProposal(
+            steps = listOf("WordPress", "WordPress").map {
+                PlannedStep(
+                    kind = ActionKind.MAKE_CARDS,
+                    fields = mapOf(ActionField.NOTE to it, ActionField.FOLDER to "Work")
+                )
+            }
+        )
+
+        val proposed = stepsOf(proposal = twice).last() as AgentStep.Proposed
+        val carded = proposed.steps.map { it.notes }
+        assertEquals(expected = listOf(listOf(wordpress)), actual = carded)
+    }
 }
