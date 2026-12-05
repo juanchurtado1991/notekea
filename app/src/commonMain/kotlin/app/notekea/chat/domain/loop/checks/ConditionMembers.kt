@@ -56,12 +56,17 @@ internal class ConditionMembers(
     private fun candidatesOf(chosen: Set<RelativePath>, state: TurnState): List<NoteEntry>? {
         val folders = chosen.map { it.parent }.toSet()
 
-        return state
-            .turn
-            .looked
-            .filter { note ->
-                note.file.path.isMarkdown && note.file.path.parent in folders
-            }
+        val beside = state.turn.looked.filter { note ->
+            note.file.path.isMarkdown && note.file.path.parent in folders
+        }
+
+        // The chosen are read whatever the chat's scope: each is said to meet the request or not.
+        val picked = state.turn.notes.filter { note ->
+            note.file.path in chosen
+        }
+
+        return (picked + beside)
+            .distinctBy { it.file.path }
             .takeIf { it.size <= MOST_NOTES }
     }
 
@@ -78,7 +83,7 @@ internal class ConditionMembers(
 
             val meets = asking.meetsOf(
                 task = state.task,
-                name = path.bare(),
+                name = path.value,
                 text = texts[path].orEmpty(),
                 memory = state.memory
             ) ?: return null
