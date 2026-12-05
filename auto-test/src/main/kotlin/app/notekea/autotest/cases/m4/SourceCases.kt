@@ -29,6 +29,7 @@ fun SuiteBuilder.sourceCases() {
     review()
     madeCards()
     studyChoiceCases()
+    studyCardCases()
     webUpdateCases()
     clipDepthCases()
     lookFurtherCases()
