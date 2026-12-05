@@ -4,6 +4,7 @@ import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartCodec
 import app.notekea.charts.domain.ChartEdits
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.RelativePath
@@ -39,6 +40,10 @@ class ChartsViewModel(
                 create()
             }
 
+            is ChartsIntent.OnEmbed -> {
+                if (intent.path !in state.value.embedded) embed(paths = listOf(intent.path))
+            }
+
             is ChartsIntent.OnOpen -> {
                 emit(effect = ChartsEffect.OpenChart(path = intent.path))
             }
@@ -53,6 +58,7 @@ class ChartsViewModel(
         val sorted = paths.sortedBy { it.value.lowercase() }
         reduce { it.copy(paths = sorted) }
         if (isListShown) list()
+        embed(paths = state.value.embedded.keys.toList())
     }
 
     private fun shown(intent: ChartsIntent.OnShownChange) {
@@ -79,6 +85,18 @@ class ChartsViewModel(
         }
     }
 
+    private fun embed(paths: List<RelativePath>) {
+        launchLogged(message = OPEN_FAILED) {
+            val read = paths.mapNotNull { path ->
+                read(path = path)?.let {
+                    path to it
+                }
+            }
+
+            reduce { it.copy(embedded = it.embedded + read) }
+        }
+    }
+
     private fun opened(path: RelativePath) {
         launchLogged(message = OPEN_FAILED) {
             val chart = read(path = path)
@@ -99,7 +117,7 @@ class ChartsViewModel(
                 noteFileOperations = files,
                 vaultPath = vaultPath,
                 folder = RelativePath.ROOT,
-                baseName = NEW_NAME,
+                baseName = ChartFile.NEW_NAME,
                 extension = EXTENSION,
                 createAt = ::createFile
             )
@@ -144,9 +162,8 @@ class ChartsViewModel(
     }
 
     companion object {
-        const val EXTENSION = ".canvas"
+        const val EXTENSION = ChartFile.EXTENSION
         const val SAVE_DELAY_MILLIS = 600L
-        private const val NEW_NAME = "Chart"
         private const val LIST_FAILED = "Charts could not be listed"
         private const val OPEN_FAILED = "A chart could not be opened"
         private const val CREATE_FAILED = "A chart could not be created"

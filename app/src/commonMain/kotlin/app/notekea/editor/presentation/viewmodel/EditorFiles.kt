@@ -5,6 +5,7 @@ import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.StringPatterns.NEW_LINE
 import app.notekea.core.domain.StringPatterns.WINDOWS_NEW_LINE
 import app.notekea.core.notes.domain.AttachmentKind
+import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.YouTubeLinks
 import app.notekea.core.notes.domain.isTableRow
@@ -60,6 +61,7 @@ internal class EditorFiles(
             EditorIntent.OnPaste -> paste()
             is EditorIntent.OnFilesDrop -> drop(paths = intent.paths)
             EditorIntent.OnAttachmentPick -> pick()
+            EditorIntent.OnChartInsert -> chart()
             is EditorIntent.OnAttachmentOpen -> open(path = intent.path)
             is EditorIntent.OnAttachmentLocate -> locate(embed = intent.embed)
             EditorIntent.OnActionErrorDismiss -> host.reduce { it.copy(actionError = null) }
@@ -204,6 +206,20 @@ internal class EditorFiles(
                 sources = paths.map { AttachmentSource.File(absolutePath = it) }
             )
         }
+    }
+
+    /** Chart: an empty one attached beside the note's files, its embed where the cursor is; a click opens it. */
+    private fun chart() {
+        val note = host.state.value.notePath ?: return
+        if (!host.state.value.isEditable) return
+        val name = ChartFile.NEW_NAME + ChartFile.EXTENSION
+
+        val empty = AttachmentSource.Content(
+            name = name,
+            bytes = ChartFile.EMPTY.encodeToByteArray()
+        )
+
+        host.launch { attachAndEmbed(note = note, sources = listOf(empty)) }
     }
 
     /** Image or file: the system's picker takes the keyboard, so the selection is kept for the embed. */

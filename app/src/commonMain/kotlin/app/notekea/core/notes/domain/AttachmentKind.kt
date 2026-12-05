@@ -15,12 +15,16 @@ enum class AttachmentKind {
     NOTE,
 
     /** A YouTube video (`![Title](https://youtu.be/…)`), shown as its card and opened in the browser. */
-    YOUTUBE;
+    YOUTUBE,
+
+    /** A chart (`![[Flow.canvas]]`, JSON Canvas), drawn in place and opened in its editor. */
+    CHART;
 
     companion object {
         private const val EXTENSION_MARK = "."
         private val IMAGE_EXTENSIONS = setOf("png", "jpg", "jpeg", "gif", "webp", "bmp")
         private val VIDEO_EXTENSIONS = setOf("mp4", "m4v", "mov", "webm", "mkv", "ogv")
+        private const val CHART_EXTENSION = "canvas"
 
         fun of(name: String): AttachmentKind {
             val extension = name.substringAfterLast(
@@ -31,6 +35,7 @@ enum class AttachmentKind {
             return when (extension.lowercase()) {
                 in IMAGE_EXTENSIONS -> IMAGE
                 in VIDEO_EXTENSIONS -> VIDEO
+                CHART_EXTENSION -> CHART
                 else -> OTHER
             }
         }
