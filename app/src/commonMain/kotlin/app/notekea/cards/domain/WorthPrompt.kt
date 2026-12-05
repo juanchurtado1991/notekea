@@ -9,8 +9,8 @@ import app.notekea.core.llm.domain.ChatRole
  * It replies with the note's language and the lines' numbers, JSON ([SCHEMA]); each card is written in a call apart.
  */
 object WorthPrompt {
-    // A note's cards cover all of it, so a part of a note has room for more than the few lines a short note holds. Parts
-    // of 4 000 characters, not 8 000, the lines chosen the only cap: the E4B's long notes got 372 cards, not 216, cover
+    // A note's cards cover all of it, so a part has room for more than the few lines a short note holds. Parts of
+    // 4 000 characters, not 8 000, the lines chosen the only cap: the E4B's long notes got 372 cards, not 216, cover
     // 49 % not 29 %, the judge passing 91 % of them as before (92 %, PR B, 2026-12-05).
     const val MAX_CARDS = 16
     const val MAX_NOTE_CHARS = 4_000
