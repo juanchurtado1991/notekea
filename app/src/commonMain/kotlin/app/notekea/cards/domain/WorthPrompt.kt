@@ -11,7 +11,7 @@ import app.notekea.core.llm.domain.ChatRole
 object WorthPrompt {
     // A note's cards cover all of it, so a part of a note has room for more than the few lines a short note holds.
     const val MAX_CARDS = 16
-    const val MAX_NOTE_CHARS = 8_000
+    const val MAX_NOTE_CHARS = 4_000
 
     // The note's language is written before its lines, and given to each card's writer: an English note gets
     // English questions.
