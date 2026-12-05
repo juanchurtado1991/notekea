@@ -4,8 +4,8 @@ The state of the work for the next agent, whichever it is (`AGENTS.md` has the r
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
 
 Last updated: 2026-12-05 (**PR E, premium color themes, on `claude/premium-themes-8209ab`, also holds the design
-rounds** (later the same day: Sky the default, Workspace Blue renamed Harbor, selectors underlined in the accent, the
-tabs' menu redone, YouTube in a tab on Linux and Windows — Windows untested, no machine — and the Linux video fixes:
+rounds** (later the same day: Sky the default, Workspace Blue renamed Harbor, selectors on a blue wash, the focus ring for
+the keyboard only, the tabs' menu redone, YouTube in a tab on Linux (GtkPlug) and Windows, and the Linux video fixes:
 GStreamer's crash trap off, vertical videos kept vertical; the bugs a review found in the Settings help and the query
 description fixed, `docs/premium-themes.md`) the developer asked for on that branch: reading in Noto Serif, Settings option C, Tasks as one grouped list,
 the theme's accent on the open tab and unsaved dot, a quieter status bar, the welcome and the tree, each picked from
@@ -102,7 +102,7 @@ on macOS or Windows yet. The developer continues on their Mac:
    - the menu bar (`MacMenuBar`, screen menu bar): each item does its shortcut once, not twice (case 1.1-10);
    - the system's accent (`CommandSystemAccent`, `defaults read -g AppleAccentColor`; case 2.12-06);
    - the stacked alert (case 5.2-05);
-   - the YouTube player window and the video player on macOS (cases 4.9-02, 4.9-04).
+   - the video player on macOS (case 4.9-02).
 4. **What the developer finds** goes into #142 as fixes, each with a regression test (`AGENTS.md`). Every fix keeps
    the Spanish strings (`values-es`) and both `MVP_SMOKE_TEST.md` and the Auto-Test case in step.
 5. **Then the QA build**, only when the developer asks for it: a tag `m5-rc1` publishes Notekea and Notekea QA
@@ -137,9 +137,7 @@ pasted documentation page asks its question in the chat again.
     with its app (`FilesShownHere`).
   - A video's card shows a frame that is not black (`FilePosters`, with FFmpeg, downloaded the first time). A click
     opens the video's tab, which plays it with volume and full screen (`VideoTab`, `NotekeaVideoControls`).
-  - On macOS a YouTube video plays in a tab inside Notekea's window (`MacWebView`: WKWebView through JNA, in this
-    process). Windows and Linux still open the window of their own (`YouTubePlayerWindow`); doing the same there is
-    open work, and that window was never seen playing since YouTube began asking players for their origin.
+  - A YouTube video's card opens the video in the system's browser (PR E removed the embedded players).
 - **Web sources, deeper and kept up to date** (the developer's requests, 2026-11-13):
   - The chat and the clip dialog ask how deep to follow a section's links (2 or 3 levels, up to 150 pages) when the
     site has no index of its pages, and the chat says how far the clip is (4.4-06).

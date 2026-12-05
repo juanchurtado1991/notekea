@@ -88,9 +88,8 @@ Added with the developer on 2026-11-11, decided after a spike (`LIBRARIES.md` §
   move in it, its time and ✕ back to the card. A format the system cannot play says so and opens with its app.
 - **A YouTube video** (`![Title](https://youtu.be/…)`, as Obsidian embeds it) is the same card. A click plays it in a
   Notekea window of its own: the system's web view, in Notekea started again as a separate process.
-  **Revised by PR E (2026-12-05):** it plays in a tab on every system, the system's web view embedded in Notekea's
-  window (WKWebView on macOS; WebKitGTK as an X11 child window on Linux; WebView2 as a child HWND on Windows), its page
-  given an origin so YouTube answers (error 153 before). The window of its own stays only where GTK cannot use X11.
+  **Revised by PR E:** a click opens the video in the system's browser on every system; the embedded players were
+  removed, since none played reliably on all three.
   - Pasting a YouTube link writes its embed, with the title and thumbnail YouTube gives, asked once.
   - Showing a note never goes on the network.
 - **A clipped page's YouTube videos** are written under `## Videos` as cards, with the titles the page gives them.
