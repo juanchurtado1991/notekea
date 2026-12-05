@@ -205,7 +205,9 @@ internal object ChangeChecks {
 
     private fun nameOf(path: RelativePath): String = path.bare()
 
-    private val NEW_NOTES = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES)
+    // A chart called again by its title is that chart written again (the E4B's ten calls of one flowchart).
+    private val NEW_NOTES =
+        setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.CREATE_CHART)
 
     private val TEMPLATE_WORD = Regex(pattern = "\\b(templates?|plantillas?)\\b")
     private val TEMPLATE_FOLDER = Regex(pattern = "(_)?(templates?|plantillas?)")
