@@ -1,6 +1,7 @@
 package app.notekea.chat.presentation.model
 
 import app.notekea.chat.domain.ChatScope
+import app.notekea.chat.domain.context.AttachedFile
 import app.notekea.chat.domain.context.WorkContext
 import app.notekea.chat.domain.plan.NewNotePlace
 import app.notekea.core.llm.domain.ModelTier
@@ -28,7 +29,12 @@ data class ChatState(
     val isPlaceHidden: Boolean = false,
     val isSelectedHidden: Boolean = false,
     // The folders a note the chat creates can go to, the vault's root first.
-    val folders: List<RelativePath> = emptyList()
+    val folders: List<RelativePath> = emptyList(),
+    // A file dropped on the chat, read, which the next request carries; [isDropping] while one is dragged over it,
+    // and why the last one dropped could not be taken ([attachProblem]).
+    val attached: AttachedFile? = null,
+    val isDropping: Boolean = false,
+    val attachProblem: AttachProblem? = null
 ) {
     /** The state for a vault that holds [notes]: the folders a new note can go to. */
     fun holding(notes: Collection<NoteEntry>): ChatState =

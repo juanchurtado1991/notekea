@@ -84,6 +84,21 @@ sealed interface ChatIntent {
     /** A question the chat suggested under its last answer ([FollowUps]), asked of what that answer was asked of. */
     data class OnFollowUp(val text: String) : ChatIntent
 
+    /** A file dropped on the chat: taken, dragged over, removed, or asked of with one of its actions. */
+    sealed interface AttachIntent : ChatIntent
+
+    /** Files dropped on the chat: the first one Notekea reads is taken. */
+    data class OnFilesDrop(val paths: List<String>) : AttachIntent
+
+    /** A drag carrying files is over the chat ([isOver]) or has left it. */
+    data class OnDropOver(val isOver: Boolean) : AttachIntent
+
+    /** The × of the file taken: the next request goes without it. */
+    data object OnAttachedRemove : AttachIntent
+
+    /** An action of the file taken (Create a note, Notes by topic, Study cards): [request] asked with its text. */
+    data class OnAttachedAsk(val request: String) : AttachIntent
+
     /** What the chat's memory and the sources found on the web are asked, acted on apart from the rest. */
     sealed interface MemoryIntent : ChatIntent
 
