@@ -56,4 +56,30 @@ class AttachedCardsTest {
                 actual = studied
             )
         }
+
+    // The drop's probe of 2026-12-05: "a note of the attached file, with its study cards" failed, the note not written
+    // yet. The cards come from what the turn writes it with: the notes of a text all of them, under their index.
+    @Test
+    fun `cards of a note the same turn writes are made from its drafts`() = runTest {
+        val index = RelativePath(value = "Huerta/Huerta.md")
+        val topic = RelativePath(value = "Huerta/Riego.md")
+
+        val drafted = ActionStep(
+            kind = ActionKind.NOTES_FROM_TEXT,
+            content = listOf(
+                NoteDraft(path = index, text = "# Huerta"),
+                NoteDraft(path = topic, text = "Riega temprano.")
+            )
+        )
+
+        composer(
+            step = ActionStep(kind = ActionKind.MAKE_CARDS, notes = listOf(index)),
+            request = "make study cards",
+            vaultPath = VAULT,
+            notes = emptyList(),
+            earlier = listOf(drafted)
+        )
+
+        assertEquals(expected = listOf<String?>("# Huerta\n\nRiega temprano."), actual = studied)
+    }
 }
