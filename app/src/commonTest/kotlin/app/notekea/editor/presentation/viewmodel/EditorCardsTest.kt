@@ -1,0 +1,95 @@
+package app.notekea.editor.presentation.viewmodel
+
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.text.TextRange
+import androidx.lifecycle.viewModelScope
+import app.notekea.core.notes.domain.NoteFixtures.file
+import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.ViewModelTestBase
+import app.notekea.editor.presentation.model.CardDraft
+import app.notekea.editor.presentation.model.EditorIntent
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** A study card written by hand from the editor's More menu, over real use cases and fakes. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class EditorCardsTest : ViewModelTestBase() {
+    private val fixture = EditorViewModels(dispatcher = testDispatcher)
+    private val viewModel by lazy { fixture.create() }
+
+    @BeforeTest
+    fun setUp() {
+        fixture.store.texts[LEASE] = LEASE_TEXT
+        fixture.scanner.addNote(file = file(path = LEASE.value))
+        fixture.operations.existing += LEASE
+    }
+
+    @Test
+    fun `the selection is the card's answer, and the card goes at the note's end, saved`() =
+        runCardTest {
+            send(intent = EditorIntent.OnOpen(path = LEASE))
+            select(text = "650 USD")
+            send(intent = EditorIntent.OnCardOpen)
+            val draft = viewModel.state.value.cardDraft
+            send(intent = EditorIntent.OnCardAdd(question = "Rent?", answer = "650 USD"))
+
+            assertEquals(
+                expected = listOf(CardDraft(answer = "650 USD"), null, LEASE_TEXT + CARDS),
+                actual = listOf(draft, viewModel.state.value.cardDraft, fixture.store.texts[LEASE])
+            )
+        }
+
+    private fun select(text: String) {
+        val start = LEASE_TEXT.indexOf(string = text)
+        val end = start + text.length
+        val selected = TextRange(start = start, end = end)
+        viewModel.buffer.edit { selection = selected }
+    }
+
+    @Test
+    fun `a card without its question adds nothing, and a closed dialog leaves the note as it was`() =
+        runCardTest {
+            send(intent = EditorIntent.OnOpen(path = LEASE))
+            send(intent = EditorIntent.OnCardOpen)
+            send(intent = EditorIntent.OnCardAdd(question = " ", answer = "650 USD"))
+            send(intent = EditorIntent.OnCardClose)
+
+            assertEquals(
+                expected = listOf(LEASE_TEXT, null),
+                actual = listOf(viewModel.buffer.text.toString(), viewModel.state.value.cardDraft)
+            )
+        }
+
+    /** Sends [intent], then lets the edits reach the ViewModel and its saves reach the disk. */
+    private fun TestScope.send(intent: EditorIntent) {
+        viewModel.onIntent(intent = intent)
+        runCurrent()
+        Snapshot.sendApplyNotifications()
+        advanceTimeBy(delayTimeMillis = SETTLE_MILLIS)
+        runCurrent()
+    }
+
+    private fun runCardTest(body: suspend TestScope.() -> Unit) = runTest(
+        context = testDispatcher
+    ) {
+        try {
+            body()
+        } finally {
+            viewModel.viewModelScope.cancel()
+        }
+    }
+
+    companion object {
+        private const val LEASE_TEXT = "# Lease\n\nThe rent is 650 USD.\n"
+        private const val CARDS = "\n## Flashcards\n\n#flashcards\n\nRent?::650 USD\n"
+        private const val SETTLE_MILLIS = 2_000L
+        private val LEASE = RelativePath(value = "Lease.md")
+    }
+}

@@ -9,6 +9,7 @@ import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.ViewModelHost
 import app.notekea.editor.domain.EditorPreferencesStore
+import app.notekea.editor.domain.HandCards
 import app.notekea.editor.domain.KeepUnsavedTextUseCase
 import app.notekea.editor.domain.ObserveNoteOnDiskUseCase
 import app.notekea.editor.domain.OpenNoteUseCase
@@ -48,7 +49,8 @@ class EditorViewModel(
     fillTemplate: FillTemplateUseCase,
     propertyTools: PropertyTools,
     noteInfoTools: NoteInfoTools,
-    keepUnsavedText: KeepUnsavedTextUseCase
+    keepUnsavedText: KeepUnsavedTextUseCase,
+    handCards: HandCards
 ) : BaseViewModel<EditorState, EditorIntent, EditorEffect>(initialState = EditorState()) {
     /** The body of the open note, edited in place by the text field. */
     val buffer = TextFieldState()
@@ -82,6 +84,7 @@ class EditorViewModel(
     private val renaming = EditorRenaming(host, vaultPath, renameAndUpdateLinks, disk, ::saveNow)
     private val templates = EditorTemplates(host, vaultPath, fillTemplate, saving, textEdits)
     private val focus = EditorFocus(host = host, textEdits = textEdits)
+    private val cards = EditorCards(host = host, handCards = handCards)
 
     private var autosaveJob: Job? = null
 
@@ -100,6 +103,8 @@ class EditorViewModel(
     override fun handleIntent(intent: EditorIntent) {
         when (intent) {
             is EditorIntent.Edit -> onEditIntent(intent = intent)
+
+            is EditorIntent.Card -> cards.on(intent = intent)
 
             is EditorIntent.Find -> onFindIntent(intent = intent)
 

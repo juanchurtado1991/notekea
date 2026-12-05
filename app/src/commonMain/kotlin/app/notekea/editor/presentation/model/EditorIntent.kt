@@ -31,6 +31,9 @@ sealed interface EditorIntent {
     /** The side panel beside the editor, which its own host handles (`SidePanelHost`). */
     sealed interface SidePanel : EditorIntent
 
+    /** A study card written by hand ([CardDraft]). */
+    sealed interface Card : EditorIntent
+
     /** The deleted note is closed instead of restored. */
     data object OnCloseDeleted : Note
 
@@ -202,4 +205,16 @@ sealed interface EditorIntent {
 
     /** The title is being edited again after a refused name. */
     data object OnTitleErrorDismiss : Note
+
+    /** More › Study card: its dialog opens, the selection as its answer. */
+    data object OnCardOpen : Card
+
+    /** The card's dialog closed without a card. */
+    data object OnCardClose : Card
+
+    /** The card written: added at the note's end. */
+    data class OnCardAdd(
+        val question: String,
+        val answer: String
+    ) : Card
 }
