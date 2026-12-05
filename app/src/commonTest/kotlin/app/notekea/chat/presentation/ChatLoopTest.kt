@@ -190,12 +190,6 @@ class ChatLoopTest : ViewModelTestBase() {
             )
         }
 
-    private companion object {
-        const val ROUTE = """{"work":"ask","skill":"none"}"""
-        const val ASK =
-            """{"tool":"ask_user","question":"Which budget?","options":["Home/Budget 2026","Work/Budget 2026"]}"""
-    }
-
     private object BudgetFile : DocumentReader {
         override suspend fun read(
             vaultPath: String,
@@ -203,5 +197,11 @@ class ChatLoopTest : ViewModelTestBase() {
             format: DocumentFormat?
         ): Outcome<DocumentText, DocumentError> =
             Outcome.Success(value = DocumentText(text = "Rent 900"))
+    }
+
+    private companion object {
+        const val ROUTE = """{"work":"ask","skill":"none"}"""
+        const val ASK =
+            """{"tool":"ask_user","question":"Which budget?","options":["Home/Budget 2026","Work/Budget 2026"]}"""
     }
 }
