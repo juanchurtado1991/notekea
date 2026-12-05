@@ -59,7 +59,12 @@ class ProposalCheck(
         }
 
         // A folder's cards are made note by note, each note's on its own card line.
-        val checked = planned.flatMap { oneNoteEach(step = it) }
+        // The same note's cards asked twice (a note and then its folder) are made once.
+        val checked = planned
+            .flatMap { oneNoteEach(step = it) }
+            .distinctBy { step ->
+                if (step.kind == ActionKind.MAKE_CARDS) step.notes else step
+            }
 
         // A folder's cards of a folder with no note: nothing to propose.
         if (checked.isEmpty()) return AgentStep.Stopped(problem = ActionProblem.NoCards)
