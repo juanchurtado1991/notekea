@@ -2,6 +2,7 @@ package app.notekea.query.domain
 
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
+import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.llm.domain.ReplyText
 
@@ -33,8 +34,9 @@ class TranslateQueryUseCase(
                     jsonSchema = QueryPrompt.SCHEMA
                 )
             )
-        } catch (_: LlmException) {
-            return QueryTranslation.Failed
+        } catch (failure: LlmException) {
+            val isNoModel = failure.error == LlmError.NoModel
+            return if (isNoModel) QueryTranslation.NoModel else QueryTranslation.Failed
         }
 
         val written = reader.read(json = json) ?: return QueryTranslation.Failed
@@ -54,7 +56,10 @@ class TranslateQueryUseCase(
                         named = filter.value.trim('/'),
                         folders = catalog.folders
                     )
-                        ?: return unknown(name = filter.value, among = catalog.folders)
+                        ?: return QueryTranslation.UnknownFolder(
+                            folder = filter.value,
+                            suggestions = closest(name = filter.value, among = catalog.folders)
+                        )
                 )
 
                 QueryCondition.HAS_TAG -> filter.copy(
@@ -106,15 +111,17 @@ class TranslateQueryUseCase(
         among: List<String>
     ): QueryTranslation = QueryTranslation.UnknownProperty(
         property = name,
-        suggestions = among
-            .sortedBy {
-                closeness(
-                    first = it.lowercase(),
-                    second = name.lowercase()
-                )
-            }
-            .take(n = SUGGESTIONS)
+        suggestions = closest(name = name, among = among)
     )
+
+    private fun closest(name: String, among: List<String>): List<String> = among
+        .sortedBy {
+            closeness(
+                first = it.lowercase(),
+                second = name.lowercase()
+            )
+        }
+        .take(n = SUGGESTIONS)
 
     /** How far apart two names are: shared start counts most, then length. */
     private fun closeness(first: String, second: String): Int {

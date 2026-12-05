@@ -7,12 +7,15 @@ object SettingsPlaces {
     private val MARKS = Regex(pattern = "[¿?¡!.,:;\"'()]")
     private val SPACES = Regex(pattern = "\\s+")
 
-    /** The place [text] names, or null; on a tie, one of [topic], the section open. */
-    fun named(text: String, topic: SettingsTopic? = null): SettingsPlace? {
+    /** The place among [places] [text] names, or null; on a tie, one of [topic], the section open. */
+    fun named(
+        text: String,
+        topic: SettingsTopic? = null,
+        places: List<SettingsPlace> = SettingsPlace.entries
+    ): SettingsPlace? {
         val plain = plain(text = text)
 
-        return SettingsPlace
-            .entries
+        return places
             .map { place ->
                 val score = place.words.maxOf { word ->
                     val wanted = plain(text = word)

@@ -151,8 +151,10 @@ words: theme, tema, dark mode, modo oscuro, light mode, colors, colores, appeara
 try: use the … theme
 Open Settings (the gear at the bottom of the tool rail) and then Appearance. Mode is Light, Dark or System, which
 follows your computer's light or dark setting. Theme is the set of colors the whole app takes; each card shows it in
-light and dark. Reduce motion makes panels and lists change at once, without sliding; it is also on when your computer
-asks for less motion. The chat can change the theme too.
+light and dark: Sky is the one Notekea starts with, then Harbor, Paper, Graphite, Canvas, Sepia and Forest. Use the
+system's accent color takes the color chosen in the system's settings on macOS and Windows. Reduce motion makes panels
+and lists change at once, without sliding; it is also on when your computer asks for less motion. The chat can change
+the theme too.
 
 # AI model
 words: model, modelo, download, descargar, ai model, modelo de ia, llm, small, medium, large, pequeño, mediano, grande, memory, memoria, gpu
@@ -160,7 +162,8 @@ Open Settings, then AI model: Notekea checks this computer's memory and recommen
 but gets more answers wrong, so check its sources; Medium gives good answers on most computers; Large gives the best
 answers and needs a GPU or 32 GB of memory. Click Download (it can be paused and goes on where it stopped), then Use.
 The first download also brings the model search uses. The model runs on your computer and works without internet;
-your notes never leave it. Delete frees its space on the disk.
+your notes never leave it. Delete frees its space on the disk. Other sizes, folded under the recommended one, lists
+the rest; the line at the bottom says which folder keeps the models.
 
 # First-run welcome
 words: welcome, bienvenida, onboarding, getting started, primeros pasos, sample vault, vault de ejemplo, start, empezar
@@ -222,8 +225,9 @@ you write in, or the one you ask for ("in Spanish please").
 # Sync with Git
 words: sync, sincronizar, sincronización, git, gitlab, backup, copia de seguridad, another computer, otro computador, otra computadora
 New to GitHub? See Set up GitHub sync, step by step. Open Settings (the gear at the bottom of the tool rail), then Sync: paste the HTTPS address of a Git repository (for
-example on GitHub) and an access token that can write to it, then Connect. Notekea saves your changes to it 10
-seconds after you stop typing and brings the changes made on your other computers; the status bar says Up to date,
+example on GitHub) and an access token that can write to it, then Connect. Under Automatic sync, Sync by itself sends
+your changes 10 seconds after you stop typing and brings the ones made on your other computers, looking for them as
+often as Look for changes every says; turned off, nothing moves until Sync now; the status bar says Up to date,
 Syncing… or how many changes are pending, and a click on it opens Settings → Sync. Sync now sends everything at once,
 and Stop syncing forgets the repository and the token. The token is kept in your system's keychain.
 

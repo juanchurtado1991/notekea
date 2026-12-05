@@ -106,6 +106,8 @@ class VaultActionFinder(
                 )
             }
 
+            is QueryTranslation.UnknownFolder,
+            QueryTranslation.NoModel,
             QueryTranslation.Failed -> {
                 return Outcome.Failure(error = ActionProblem.UnknownQuery(property = null))
             }

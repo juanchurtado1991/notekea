@@ -14,4 +14,7 @@ sealed interface SettingsHelpIntent {
 
     /** Show, under a reply: the setting it is about is shown again. */
     data class OnShow(val place: SettingsPlace) : SettingsHelpIntent
+
+    /** Settings closed: the reply stops and nothing is left to show when it opens again. */
+    data object OnClose : SettingsHelpIntent
 }

@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFile
@@ -124,7 +125,50 @@ class QueryDescribeTest : ViewModelTestBase() {
             assertEquals(expected = "price", actual = notice?.property)
         }
 
+    // The review of 2026-12-05: Fill stayed on "Filling the rules…" after any failure but the model's, Stop did
+    // nothing, no model read "Try other words", and a wrong folder was told as a property, with "Did you mean ?".
+    @Test
+    fun `no model says where to get one, and any other failure ends the filling`() = test {
+        show()
+        engine.failure = LlmError.NoModel
+        viewModel.onIntent(intent = QueryIntent.OnDescribe(request = "books I rated 4 or more"))
+        advanceUntilIdle()
+        val noModel = viewModel.state.value.notice
+
+        engine.failure = null
+        engine.reply = { error("The catalog could not be read") }
+        viewModel.onIntent(intent = QueryIntent.OnDescribe(request = "books I rated 4 or more"))
+        advanceUntilIdle()
+
+        assertEquals(
+            expected = listOf(QueryNotice.NoModel, QueryNotice.NotUnderstood, false),
+            actual = viewModel.state.value.let { listOf(noModel, it.notice, it.isDescribing) }
+        )
+    }
+
+    @Test
+    fun `Stop leaves the rules as they were, and a wrong folder is told as a folder`() = test {
+        show()
+        engine.reply = { DESCRIBED }
+        viewModel.onIntent(intent = QueryIntent.OnDescribe(request = "books I rated 4 or more"))
+        viewModel.onIntent(intent = QueryIntent.OnDescribeStop)
+        advanceUntilIdle()
+        val stopped = viewModel.state.value.query.filters to viewModel.state.value.isDescribing
+
+        engine.reply = { IN_BOOKZ }
+        viewModel.onIntent(intent = QueryIntent.OnDescribe(request = "notes in Bookz"))
+        advanceUntilIdle()
+        val notice = viewModel.state.value.notice as? QueryNotice.UnknownFolder
+
+        assertEquals(
+            expected = (emptyList<QueryFilter>() to false) to "Bookz",
+            actual = stopped to notice?.folder
+        )
+    }
+
     private companion object {
+        const val IN_BOOKZ =
+            "{\"filters\":[{\"property\":\"\",\"condition\":\"in folder\",\"value\":\"Bookz\"}]}"
         const val BY_PRICE = "{\"filters\":[],\"sort\":\"price\"}"
         const val DESCRIBED =
             "{\"filters\":[{\"property\":\"Rating\",\"condition\":\"more than\",\"value\":\"3\"}]}"

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -61,6 +62,10 @@ fun SettingsDialog(
 
     var section by remember { mutableStateOf(value = initialSection) }
     val spotlight = help.spotlight
+
+    DisposableEffect(viewModels.help) {
+        onDispose { viewModels.help.onIntent(SettingsHelpIntent.OnClose) }
+    }
 
     // A setting the help shows opens its section first, as an intent opens its screen.
     LaunchedEffect(spotlight) {
