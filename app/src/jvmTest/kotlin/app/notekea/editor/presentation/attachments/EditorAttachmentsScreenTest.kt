@@ -3,7 +3,6 @@ package app.notekea.editor.presentation.attachments
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.ImageBitmap
@@ -11,13 +10,14 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.notes.domain.AttachmentKind
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.UiThread
+import app.notekea.core.presentation.clickDescription
+import app.notekea.core.presentation.clickText
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.editor.domain.EmbedFinder
@@ -36,11 +36,11 @@ class EditorAttachmentsScreenTest {
     @Test
     fun `in edit mode the chip of a file away from the cursor opens it, mod+v pastes and more picks a file`() {
         val intents = render { scene ->
-            click(scene = scene, position = EDIT_CHIP)
-            click(scene = scene, position = TEXT_LINE)
+            scene.clickText(text = MENU_CHIP) { settle(scene = scene) }
+            scene.clickText(text = "The plate:") { settle(scene = scene) }
             scene.sendKeyEvent(event = ctrlV())
-            click(scene = scene, position = MORE_BUTTON)
-            click(scene = scene, position = ATTACH_ITEM)
+            scene.clickDescription(description = "More") { settle(scene = scene) }
+            scene.clickText(text = "Image or file") { settle(scene = scene) }
         }
 
         assertEquals(
@@ -56,8 +56,8 @@ class EditorAttachmentsScreenTest {
     @Test
     fun `in preview the chip opens the file and a missing one offers locate`() {
         val intents = render { scene ->
-            click(scene = scene, position = READ_CHIP)
-            click(scene = scene, position = READ_LOCATE)
+            scene.clickText(text = MENU_CHIP) { settle(scene = scene) }
+            scene.clickText(text = "Locate…") { settle(scene = scene) }
         }
 
         assertEquals(
@@ -128,13 +128,6 @@ class EditorAttachmentsScreenTest {
         )
     }
 
-    private fun click(scene: ImageComposeScene, position: Offset) {
-        scene.sendPointerEvent(eventType = PointerEventType.Move, position = position)
-        scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
-        scene.sendPointerEvent(eventType = PointerEventType.Release, position = position)
-        settle(scene = scene)
-    }
-
     private var frame = 0L
 
     private fun settle(scene: ImageComposeScene) {
@@ -157,6 +150,7 @@ class EditorAttachmentsScreenTest {
         private const val FRAME_NANOS = 160_000_000L
         private const val IMAGE_HEIGHT = 300
         private const val IMAGE_WIDTH = 600
+        private const val MENU_CHIP = "menu.pdf"
         private const val PARSE_PAUSE_MILLIS = 30L
         private const val PLATE = "attachments/plate.png"
         private const val SETTLE_FRAMES = 6
@@ -164,13 +158,7 @@ class EditorAttachmentsScreenTest {
             "# Arepas\n\nThe plate:\n![[plate.png|300]]\nThe menu:\n![[menu.pdf]]\n![[gone.png]]\nEnd.\n"
         private const val WINDOW_HEIGHT = 900
         private const val WINDOW_WIDTH = 1200
-        private val ATTACH_ITEM = Offset(x = 729f, y = 513f)
-        private val MORE_BUTTON = Offset(x = 539f, y = 186f)
-        private val EDIT_CHIP = Offset(x = 255f, y = 731f)
         private val MENU = RelativePath(value = "Recipes/menu.pdf")
         private val NOTE = RelativePath(value = "Recipes/Arepas.md")
-        private val READ_CHIP = Offset(x = 255f, y = 725f)
-        private val READ_LOCATE = Offset(x = 1040f, y = 817f)
-        private val TEXT_LINE = Offset(x = 300f, y = 360f)
     }
 }

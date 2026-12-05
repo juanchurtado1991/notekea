@@ -61,6 +61,7 @@
     <string name="appearance_system_accent">Usar el color de acento del sistema</string>
     <string name="appearance_system_accent_hint">En macOS y Windows, los botones, los enlaces y la selección toman el color elegido en los ajustes del sistema. Linux conserva el del tema.</string>
     <string name="appearance_theme">Tema</string>
+    <string name="appearance_mode_group">Modo y movimiento</string>
     <string name="attachment_locate">Buscar…</string>
     <string name="attachment_missing">Falta este archivo</string>
     <string name="attachment_open_hint">Se abre con su app</string>
@@ -270,6 +271,7 @@
     <string name="settings_close">Cerrar</string>
     <string name="settings_section_about">Acerca de</string>
     <string name="settings_language">Idioma</string>
+    <string name="settings_language_group">Idioma e inicio</string>
     <string name="settings_language_system">Sistema</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
@@ -295,6 +297,7 @@
     <string name="settings_show_welcome_button">Mostrar de nuevo</string>
     <string name="settings_show_welcome_hint">Muestra otra vez la bienvenida del primer inicio la próxima vez que abras Notekea: qué hace, tus notas y la IA.</string>
     <string name="settings_text_size">Tamaño del texto</string>
+    <string name="settings_editor_group">Texto</string>
     <string name="settings_text_size_points">%1$d pt</string>
     <string name="settings_line_width">Ancho de línea</string>
     <string name="settings_line_width_readable">Legible</string>
@@ -303,6 +306,7 @@
     <string name="settings_editor_hint">Los encabezados, el código y las tablas crecen y se encogen con el texto. El zoom cambia toda la ventana.</string>
     <string name="settings_files_no_vault">Abre una bóveda para cambiar dónde van sus archivos.</string>
     <string name="settings_attachments_folder">Carpeta de adjuntos</string>
+    <string name="settings_folders_group">Carpetas</string>
     <string name="settings_daily_notes_folder">Carpeta de notas diarias</string>
     <string name="settings_daily_notes_format">Formato de fecha de la nota diaria</string>
     <string name="settings_templates_folder">Carpeta de plantillas</string>
@@ -311,6 +315,7 @@
     <string name="settings_files_failed">No se pudo guardar este ajuste en .obsidian.</string>
     <string name="settings_shortcuts_hint">Los atajos siguen tu sistema: ⌘ en macOS, Ctrl en Windows y Linux.</string>
     <string name="settings_about_privacy">Privacidad</string>
+    <string name="settings_about_privacy_group">Privacidad y licencias</string>
     <string name="settings_about_privacy_text">Tus notas se quedan en esta computadora a menos que actives la sincronización, y la IA también funciona aquí. Notekea no tiene telemetría; solo se conecta a internet cuando tú lo pides: para descargar un modelo o FFmpeg, sincronizar con tu repositorio, recortar una página o reproducir y titular un video de YouTube.</string>
     <string name="settings_about_licenses">Licencias</string>
     <string name="settings_about_licenses_text">Notekea es de código abierto bajo la Apache License 2.0. Las bibliotecas que usa y sus licencias están en LIBRARIES.md en GitHub.</string>
@@ -352,16 +357,11 @@
     <string name="switcher_placeholder_link">Elige una nota para enlazar</string>
     <string name="switcher_placeholder_notes">Busca una nota por nombre o alias</string>
     <string name="switcher_searching">Buscando</string>
-    <string name="status_crlf">CRLF</string>
     <string name="status_cursor">%1$d:%2$d</string>
     <string name="status_reveal">Mostrar en Archivos</string>
     <string name="status_zoom">%1$d %</string>
     <string name="status_zoom_tooltip">Zoom: haz clic para el tamaño real (%1$s)</string>
     <string name="status_cursor_tooltip">Línea %1$d, columna %2$d</string>
-    <string name="status_encoding">UTF-8</string>
-    <string name="status_encoding_tooltip">Codificación del texto</string>
-    <string name="status_lf">LF</string>
-    <string name="status_line_endings_tooltip">Finales de línea</string>
     <string name="status_loading">Cargando notas…</string>
     <plurals name="status_words">
         <item quantity="one">%1$d palabra</item>
@@ -500,13 +500,9 @@
     <string name="onboarding_step">%1$d de %2$d</string>
     <string name="onboarding_sample_vault">Probar la bóveda de ejemplo</string>
     <string name="welcome_create_vault">Crear bóveda nueva</string>
-    <string name="welcome_feature_ai_text">Notas relacionadas y respuestas, calculadas en tu computadora.</string>
     <string name="welcome_feature_ai_title">IA local</string>
-    <string name="welcome_feature_markdown_text">Archivos .md normales en carpetas tuyas, legibles con cualquier app.</string>
     <string name="welcome_feature_markdown_title">Markdown simple</string>
-    <string name="welcome_feature_obsidian_text">Enlaces, etiquetas, propiedades y destacados, tal como son.</string>
     <string name="welcome_feature_obsidian_title">Compatible con Obsidian</string>
-    <string name="welcome_feature_private_text">Nada sale de tu computadora a menos que elijas sincronizar.</string>
     <string name="welcome_feature_private_title">Privado</string>
     <string name="welcome_new_vault_cancel">Cancelar</string>
     <string name="welcome_new_vault_change_location">Cambiar…</string>
@@ -523,6 +519,15 @@
     <string name="welcome_recent_open">Abrir bóveda</string>
     <string name="welcome_recent_remove">Quitar</string>
     <string name="welcome_recent_title">Recientes</string>
+    <string name="welcome_sample_answer">Cinco minutos, dice tu nota Arepas.</string>
+    <string name="welcome_sample_folder">Recetas</string>
+    <string name="welcome_sample_ingredients">2 tazas de harina de maíz precocida\n2½ tazas de agua tibia\n1 cucharadita de sal</string>
+    <string name="welcome_sample_ingredients_heading">Ingredientes</string>
+    <string name="welcome_sample_label">Así se ve una nota en Notekea</string>
+    <string name="welcome_sample_question">¿Cuánto reposa la masa?</string>
+    <string name="welcome_sample_steps">Mezcla la harina, el agua y la sal, y deja reposar la masa cinco minutos.</string>
+    <string name="welcome_sample_steps_heading">Preparación</string>
+    <string name="welcome_sample_title">Arepas</string>
     <string name="welcome_tagline">Tus notas, conectadas por IA local.</string>
     <string name="workspace_empty_message">Elige una nota, un archivo o una carpeta en Archivos, o empieza aquí. Cada uno se abre en su propia pestaña.</string>
     <string name="workspace_start_find">Buscar una nota</string>
@@ -1004,6 +1009,8 @@
     <string name="sync_intro">Guarda esta bóveda en un repositorio Git para que sea la misma en todas tus computadoras. Tus notas van solo al repositorio que elijas.</string>
     <string name="sync_no_vault">Abre una bóveda para sincronizarla.</string>
     <string name="sync_url_label">Dirección del repositorio (HTTPS)</string>
+    <string name="sync_repository_group">Repositorio</string>
+    <string name="sync_auto_group">Sincronización automática</string>
     <string name="sync_url_hint">https://github.com/tu-usuario/notas.git</string>
     <string name="sync_token_label">Token de acceso</string>
     <string name="sync_token_hint">Un token de acceso personal que pueda escribir en el repositorio</string>

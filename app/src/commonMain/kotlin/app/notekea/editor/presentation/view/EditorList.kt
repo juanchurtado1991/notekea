@@ -41,6 +41,7 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.platform.LocalAppPreferences
 import app.notekea.editor.domain.TableAction
+import app.notekea.editor.domain.TitleHeading
 import app.notekea.editor.presentation.find.FindState
 import app.notekea.editor.presentation.find.NoteSearch
 import app.notekea.editor.presentation.markdown.MarkdownStyles
@@ -109,7 +110,7 @@ private fun rememberFindMarks(find: FindState?): TextMarks? {
 }
 
 /**
- * The note's page as a list, so only what is in view is composed: its header, the sticky toolbar, then the note's
+ * The note's page as a list, so only what is in view is composed: the sticky toolbar, its header, then the note's
  * blocks, drawn as they read except the ones the cursor is in, which are the text field ([EditorWindow]).
  * A block has no identity of its own, so its place in the note is its key.
  */
@@ -135,6 +136,36 @@ internal fun EditorList(
                 .onPlaced { page.listPlace = it }
                 .selectAcrossBlocks(page = page)
         ) {
+            // The note's top line stays as the page scrolls: its folder, then the toolbar.
+            stickyHeader(key = TOOLBAR_KEY, contentType = TOOLBAR_KEY) {
+                PageItem(bringIntoView = defaultBringIntoView) {
+                    val path = state.notePath
+
+                    if (path != null) {
+                        EditorToolbar(
+                            isSource = state.isSourceMode,
+                            active = page.activeFormats,
+                            platformConventions = platformConventions,
+                            onIntent = onIntent,
+                            modifier = Modifier.onSizeChanged {
+                                page.toolbarHeight = it.height.toFloat()
+                            },
+                            leading = {
+                                path
+                                    .parent
+                                    ?.takeUnless { it.isRoot }
+                                    ?.let { folder ->
+                                        FolderPath(
+                                            folder = folder,
+                                            onClick = { onIntent(EditorIntent.OnFolderReveal) }
+                                        )
+                                    }
+                            }
+                        )
+                    }
+                }
+            }
+
             item(key = HEADER_KEY, contentType = HEADER_KEY) {
                 PageItem(bringIntoView = defaultBringIntoView) {
                     EditorHeader(
@@ -145,22 +176,6 @@ internal fun EditorList(
                     )
 
                     Spacer(modifier = Modifier.height(height = NotekeaDimensions.SpacingM))
-                }
-            }
-
-            stickyHeader(key = TOOLBAR_KEY, contentType = TOOLBAR_KEY) {
-                PageItem(bringIntoView = defaultBringIntoView) {
-                    if (state.notePath != null) {
-                        EditorToolbar(
-                            isSource = state.isSourceMode,
-                            active = page.activeFormats,
-                            platformConventions = platformConventions,
-                            onIntent = onIntent,
-                            modifier = Modifier.onSizeChanged {
-                                page.toolbarHeight = it.height.toFloat()
-                            }
-                        )
-                    }
                 }
             }
 
@@ -176,6 +191,7 @@ internal fun EditorList(
                     bringIntoView = defaultBringIntoView,
                     platformConventions = platformConventions,
                     onIntent = onIntent,
+                    title = state.notePath?.nameWithoutExtension,
                     marks = marks
                 )
             }
@@ -183,16 +199,32 @@ internal fun EditorList(
     }
 }
 
-/** The note's blocks, then room below its last line, where a click puts the cursor at the note's end. */
+/**
+ * The note's blocks, then room below its last line, where a click puts the cursor at the note's end. A first block
+ * that is only the note's [title] as a heading is drawn only under the cursor ([TitleHeading]).
+ */
 private fun LazyListScope.blocks(
     state: EditorState,
     page: EditorPageState,
     bringIntoView: BringIntoViewSpec,
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit,
+    title: String?,
     marks: TextMarks?
 ) {
     val items = page.items
+
+    // The first block is not drawn when it is the title's heading alone, out of the cursor's way ([TitleHeading]).
+    val isTitleHidden =
+        title != null &&
+            items.count > 0 &&
+            !items.isWindow(item = 0) &&
+            TitleHeading.isAlone(
+                block = items.textOf(text = page.buffer.text, block = 0),
+                title = title
+            )
+
+    val firstDrawn = if (isTitleHidden) 1 else 0
 
     items(
         count = items.count,
@@ -201,8 +233,9 @@ private fun LazyListScope.blocks(
         },
         contentType = { items.isWindow(item = it) }
     ) { item ->
+        if (item < firstDrawn) return@items
         val block = items.blockOf(item = item)
-        val top = if (item == 0) NotekeaDimensions.SpacingL else 0.dp
+        val top = if (item == firstDrawn) NotekeaDimensions.SpacingL else 0.dp
 
         PageItem(
             bringIntoView = bringIntoView,

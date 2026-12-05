@@ -130,7 +130,7 @@ private fun SuiteBuilder.filesInObsidian() {
         openPlayground()
 
         pressInWindow(shortcut = Mod + Key.Comma)
-        // The tree's section header says Files too: Settings' section is drawn over it, last.
+        // With bookmarks, the tree's section header says Files too: Settings' section is drawn over it, last.
         clickLast(text = "Files")
         // Each format shows as a day written in it (the developer's request of 2026-11-13), never as its letters:
         // today, or a day over 12 on the first twelve of the month, as the app picks it.

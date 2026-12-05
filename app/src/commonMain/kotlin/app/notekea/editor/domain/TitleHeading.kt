@@ -1,0 +1,35 @@
+package app.notekea.editor.domain
+
+import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
+
+/**
+ * A note's first line when it repeats the note's name as its heading ("# Arepas" in `Arepas.md`): the title above the
+ * text says it already, so the editor shows it only while the cursor is on it.
+ */
+object TitleHeading {
+    private const val MARK = "# "
+
+    /**
+     * Where the text after the heading starts in [text], past the blank lines under it ([text]'s length when nothing
+     * follows); null when [text] does not start with [title] as its heading.
+     */
+    fun endOf(text: CharSequence, title: String): Int? {
+        val lineEnd = text.indexOf(char = NEW_LINE_CHAR).takeIf { it >= 0 } ?: text.length
+        val line = text.substring(startIndex = 0, endIndex = lineEnd).trim()
+        if (line != MARK + title.trim()) return null
+
+        val next = (lineEnd until text.length).firstOrNull {
+            !text[it].isWhitespace()
+        }
+
+        val lineStart = next?.let {
+            text.lastIndexOf(char = NEW_LINE_CHAR, startIndex = it) + 1
+        }
+
+        return lineStart ?: text.length
+    }
+
+    /** Whether [block], a block of the note, is the heading alone: hiding it hides nothing else. */
+    fun isAlone(block: CharSequence, title: String): Boolean =
+        endOf(text = block, title = title) == block.length
+}

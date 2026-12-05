@@ -3,6 +3,7 @@ package app.notekea.settings.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -32,10 +33,12 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val SIDEBAR_WIDTH_DP = 200
 private const val TINT_ALPHA = 0.4f
+private const val CHOSEN_ALPHA = 0.08f
+private const val MARK_WIDTH_DP = 3
 
 /**
- * Settings' sidebar, as macOS's System Settings (the developer's choice, 2026-11-11): "Settings", then each section
- * with its icon on a small square of its own color; the chosen one is highlighted.
+ * Settings' sidebar, as macOS's System Settings: "Settings", then each section with its icon; the chosen one on a
+ * faint wash, marked by a short bar in the accent at its start, its icon in the accent.
  */
 @Composable
 internal fun SettingsSidebar(
@@ -74,33 +77,40 @@ internal fun SettingsSidebar(
 private fun SectionRow(section: SettingsSection, isChosen: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(size = NotekeaDimensions.ControlRadius)
     val colors = MaterialTheme.colorScheme
+    val wash = if (isChosen) colors.onSurface.copy(alpha = CHOSEN_ALPHA) else Color.Transparent
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape = shape)
             .focusBorder(color = colors.primary, shape = shape)
-            .background(color = if (isChosen) colors.primaryContainer else Color.Transparent)
+            .background(color = wash)
             .clickable(role = Role.Tab, onClick = onClick)
-            .padding(
-                horizontal = NotekeaDimensions.SpacingS,
-                vertical = NotekeaDimensions.SpacingXs
-            ),
+            .padding(end = NotekeaDimensions.SpacingS)
+            .padding(vertical = NotekeaDimensions.SpacingXs),
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // The rail's style: the section's outline icon in the text's muted color, as Files and Settings show there.
+        Box(
+            modifier = Modifier
+                .size(width = MARK_WIDTH_DP.dp, height = NotekeaDimensions.IconSize)
+                .clip(shape = shape)
+                .background(color = if (isChosen) colors.primary else Color.Transparent)
+        )
+
         Icon(
             imageVector = section.icon,
             contentDescription = null,
             modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-            tint = if (isChosen) colors.onPrimaryContainer else colors.onSurfaceVariant
+            tint = if (isChosen) colors.primary else colors.onSurfaceVariant
         )
 
         Text(
             text = stringResource(resource = section.label),
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (isChosen) colors.onPrimaryContainer else colors.onSurface
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontWeight = if (isChosen) FontWeight.Medium else FontWeight.Normal
+            ),
+            color = colors.onSurface
         )
     }
 }
