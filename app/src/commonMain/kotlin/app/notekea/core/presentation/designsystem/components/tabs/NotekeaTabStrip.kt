@@ -211,7 +211,7 @@ private fun OverflowFade(modifier: Modifier) {
     )
 }
 
-/** ⌄: the menu of every open tab, the selected one checked; picking one selects it. */
+/** ⌄: the menu of every open tab with its icon, the selected one in the theme's accent; picking one selects it. */
 @Composable
 private fun AllTabsButton(
     tabs: List<NotekeaTabStripItem>,
@@ -228,7 +228,7 @@ private fun AllTabsButton(
                     label = tab.label,
                     onClick = { onSelect(index) },
                     icon = tab.icon,
-                    isChecked = index == selectedIndex
+                    isCurrent = index == selectedIndex
                 )
             }
         ),
