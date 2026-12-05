@@ -1,11 +1,13 @@
 package app.notekea.autotest.cases.m4
 
-import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTextInput
 import app.notekea.autotest.cases.m1.FORMATTING
 import app.notekea.autotest.cases.m1.FORMATTING_FILE
 import app.notekea.autotest.cases.m1.FORMATTING_TEXT
 import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m1.openPlaygroundNote
+import app.notekea.core.presentation.TestTags
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
@@ -25,9 +27,8 @@ internal fun SuiteBuilder.studyCardCases() {
         clickIcon(label = "More")
         click(text = "Study card")
         expectText(text = "New study card")
-        type(text = QUESTION)
-        press(key = Key.Tab)
-        type(text = ANSWER)
+        ui.onNodeWithTag(testTag = TestTags.CARD_QUESTION).performTextInput(text = QUESTION)
+        ui.onNodeWithTag(testTag = TestTags.CARD_ANSWER).performTextInput(text = ANSWER)
         click(text = "Add card")
         expectFile(path = FORMATTING_FILE, containing = "#flashcards")
         expectFile(path = FORMATTING_FILE, containing = "$QUESTION::$ANSWER")

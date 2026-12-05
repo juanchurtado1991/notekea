@@ -110,7 +110,7 @@ private fun overflowItems(
 
 /**
  * The buttons that do not fit ([fit]) first, then the buttons used less often: Web link and Numbered list; Callout
- * and Code block (types beside the menu), Image or file; Add property and Study card; Quote, Divider and Table.
+ * and Code block (types beside the menu), Image or file; Add property; Quote, Divider, Table and Study card.
  */
 @Composable
 internal fun MoreMenu(
@@ -155,15 +155,7 @@ internal fun MoreMenu(
                     supportingText = stringResource(resource = Res.string.format_attach_hint)
                 )
             ),
-            listOf(
-                addPropertyItem(onIntent = onIntent),
-                NotekeaMenuItem(
-                    label = stringResource(resource = Res.string.format_study_card),
-                    onClick = { onIntent(EditorIntent.OnCardOpen) },
-                    icon = NotekeaIcons.Study,
-                    supportingText = stringResource(resource = Res.string.format_study_card_hint)
-                )
-            ),
+            listOf(addPropertyItem(onIntent = onIntent)),
             listOf(
                 moreItem(
                     icon = NotekeaIcons.Quote,
@@ -173,7 +165,13 @@ internal fun MoreMenu(
                     icon = NotekeaIcons.Divider,
                     label = Res.string.format_divider
                 ) { format(FormatAction.Divider) },
-                tableItem(actions = actions, format = format)
+                tableItem(actions = actions, format = format),
+                NotekeaMenuItem(
+                    label = stringResource(resource = Res.string.format_study_card),
+                    onClick = { onIntent(EditorIntent.OnCardOpen) },
+                    icon = NotekeaIcons.Study,
+                    supportingText = stringResource(resource = Res.string.format_study_card_hint)
+                )
             )
         ),
         takesFocus = false
