@@ -10,13 +10,16 @@ internal object YouTubePage {
     const val TITLE_PREFIX = "Notekea:"
     private val ID = Regex(pattern = "^[A-Za-z0-9_-]{6,20}$")
 
-    /** The page for the video [id]; null for an id YouTube never gives, which is not written into the page. */
-    fun of(id: String, isMuted: Boolean = false): String? {
+    /**
+     * The page for the video [id], as served from [origin]; null for an id YouTube never gives, which is not written
+     * into the page.
+     */
+    fun of(id: String, isMuted: Boolean = false, origin: String = ORIGIN): String? {
         if (!ID.matches(input = id)) return null
         val mute = if (isMuted) "&mute=1" else ""
 
         val address = "https://www.youtube-nocookie.com/embed/$id" +
-            "?autoplay=1&playsinline=1&enablejsapi=1&origin=$ORIGIN$mute"
+            "?autoplay=1&playsinline=1&enablejsapi=1&origin=$origin$mute"
 
         return """
             <!doctype html>

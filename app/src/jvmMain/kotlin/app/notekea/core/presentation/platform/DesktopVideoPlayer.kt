@@ -42,6 +42,8 @@ private const val FULL_VOLUME = 1f
  */
 @Composable
 fun DesktopVideoPlayer(location: String, onCannotPlay: () -> Unit, modifier: Modifier = Modifier) {
+    // Before the player's state starts GStreamer, whose signal trap would quit Notekea.
+    GStreamerSignals.leaveToJvm()
     val player = rememberVideoPlayerState()
     val error = player.error
 
@@ -55,11 +57,16 @@ fun DesktopVideoPlayer(location: String, onCannotPlay: () -> Unit, modifier: Mod
         controls = { Controls(player = player) },
         modifier = modifier
     ) {
-        VideoPlayerSurface(
-            playerState = player,
-            modifier = Modifier.fillMaxSize(),
-            overlay = { FullscreenControls(player = player) }
-        )
+        // Measured only once the video is open: on Linux the player sizes its frames by the ratio it knows at the
+        // surface's first size, 16:9 before the video's own, and then reads that back as the video's (vertical ones
+        // were stretched). Open first, it scales them by the video's own ratio.
+        if (player.hasMedia) {
+            VideoPlayerSurface(
+                playerState = player,
+                modifier = Modifier.fillMaxSize(),
+                overlay = { FullscreenControls(player = player) }
+            )
+        }
     }
 }
 
