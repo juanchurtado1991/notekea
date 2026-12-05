@@ -12,9 +12,10 @@ import app.notekea.core.notes.domain.RelativePath
 class CardsForChat(private val makeCards: MakeCardsUseCase) : CardMaker {
     override suspend fun cardsFor(
         vaultPath: String,
-        note: RelativePath
+        note: RelativePath,
+        studied: String?
     ): Outcome<String, ActionProblem> =
-        when (val made = makeCards(vaultPath = vaultPath, note = note)) {
+        when (val made = makeCards(vaultPath = vaultPath, note = note, studied = studied)) {
             is Outcome.Success -> {
                 Outcome.Success(
                     value = CardFormat.blockOf(cards = made.value)

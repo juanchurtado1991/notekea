@@ -27,6 +27,7 @@ class ComposeNotesUseCase(
     private val cardMaker: CardMaker? = null
 ) {
     private val notesWriter = NotesWriter(llmEngine = llmEngine, noteTextCache = noteTextCache)
+    private val attachedTexts = AttachedTexts(noteTextCache = noteTextCache)
 
     suspend operator fun invoke(
         step: ActionStep,
@@ -36,7 +37,7 @@ class ComposeNotesUseCase(
         onProgress: suspend (PageProgress) -> Unit = {}
     ): Outcome<ActionStep, ActionProblem> = when (step.kind) {
         ActionKind.CLIP_URL -> clipped(step = step, request = request, onProgress = onProgress)
-        ActionKind.MAKE_CARDS -> withCards(step = step, vaultPath = vaultPath)
+        ActionKind.MAKE_CARDS -> withCards(step = step, vaultPath = vaultPath, notes = notes)
         else -> composed(step = step, request = request, vaultPath = vaultPath, notes = notes)
     }
 
@@ -86,17 +87,28 @@ class ComposeNotesUseCase(
     private fun problem(problem: ActionProblem): Outcome<ActionStep, ActionProblem> =
         Outcome.Failure(error = problem)
 
-    /** The study cards of the step's note, to add at its end (4.6). */
+    /**
+     * The study cards of the step's note, to add at its end (4.6), made from it with the documents it attaches: a
+     * note that is a pasted PDF has its cards in the PDF.
+     */
     private suspend fun withCards(
         step: ActionStep,
-        vaultPath: String
+        vaultPath: String,
+        notes: Collection<NoteEntry>
     ): Outcome<ActionStep, ActionProblem> {
         val note =
             step.notes.firstOrNull() ?: return problem(problem = ActionProblem.UnknownNote(name = ""))
 
         val maker = cardMaker ?: return Outcome.Failure(error = ActionProblem.NoCards)
+        val entry = notes.firstOrNull { it.file.path == note }
 
-        return maker.cardsFor(vaultPath = vaultPath, note = note).map { step.copy(text = it) }
+        val read = entry?.let { attachedTexts.of(vaultPath = vaultPath, note = it, notes = notes) }
+
+        val studied = read?.text?.takeIf { read.attached.isNotEmpty() }
+
+        return maker
+            .cardsFor(vaultPath = vaultPath, note = note, studied = studied)
+            .map { step.copy(text = it) }
     }
 
     /** A web page clipped as it is written (4.4): its note is the page's, never cleaned like the model's notes. */
@@ -171,7 +183,21 @@ class ComposeNotesUseCase(
     private suspend fun newNote(step: ActionStep, request: String): List<NoteDraft> {
         val title = step.title.orEmpty()
         val what = step.text
-        if (step.template != null || what == null) return emptyList()
+        if (step.template != null) return emptyList()
+
+        // The text the request gives the note is its body, as written; with none and nothing asked of it, it is empty.
+        val pasted = PastedText.of(request = request)
+
+        if (pasted != null) {
+            val draft = NoteDraft(
+                path = pathOf(title = title, folder = step.folder),
+                text = "# $title\n\n$pasted\n"
+            )
+
+            return listOf(draft)
+        }
+
+        if (what == null) return emptyList()
 
         val body = written(
             messages = WritePrompt.fromRequest(request = request, what = what),
@@ -193,12 +219,11 @@ class ComposeNotesUseCase(
         notes: Collection<NoteEntry>
     ): List<NoteDraft> {
         // With nothing to write it from, the note is what the person dictated, as they said it.
-        val body = DictatedNote.textOf(step = step, request = request) ?: notesWriter.bodyOf(
-            step = step,
-            request = request,
-            vaultPath = vaultPath,
-            notes = notes
-        )
+        val dictated = DictatedNote.textOf(step = step, request = request)
+
+        val body = dictated ?: unreadOr(request = request) {
+            notesWriter.bodyOf(step = step, request = request, vaultPath = vaultPath, notes = notes)
+        }
 
         val title = step.title.orEmpty()
 
@@ -309,6 +334,15 @@ class ComposeNotesUseCase(
         )
 
         return text.trim()
+    }
+
+    // The body [write] gives, or, when the notes it is written from hold nothing to read (an untitled note left
+    // empty), the text the request gives the note.
+    private suspend fun unreadOr(request: String, write: suspend () -> String): String = try {
+        write()
+    } catch (problem: ComposeProblem) {
+        val isUnread = problem.problem is ActionProblem.NothingToRead
+        PastedText.of(request = request)?.takeIf { isUnread } ?: throw problem
     }
 
     private fun pathOf(title: String, folder: RelativePath?): RelativePath =

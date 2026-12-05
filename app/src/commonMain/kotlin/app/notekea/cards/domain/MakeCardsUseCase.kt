@@ -26,12 +26,14 @@ class MakeCardsUseCase(
 
     suspend operator fun invoke(
         vaultPath: String,
-        note: RelativePath
+        note: RelativePath,
+        studied: String? = null
     ): Outcome<List<ProposedCard>, CardsProblem> {
         val judged = when (
             val made = judged(
                 vaultPath = vaultPath,
-                note = note
+                note = note,
+                studied = studied
             )
         ) {
             is Outcome.Success -> made.value
@@ -47,15 +49,19 @@ class MakeCardsUseCase(
         return Outcome.Success(value = kept)
     }
 
-    /** Every card the model wrote for [note], each with what became of it; or why the model gave none. */
+    /**
+     * Every card the model wrote for [note], each with what became of it; or why the model gave none. [studied] is
+     * the text to make them from when it is more than the note's own: the documents it attaches, read.
+     */
     suspend fun judged(
         vaultPath: String,
-        note: RelativePath
+        note: RelativePath,
+        studied: String? = null
     ): Outcome<List<JudgedCard>, CardsProblem> {
         val text = noteContentStore.read(vaultPath = vaultPath, path = note)
             ?: return Outcome.Failure(error = CardsProblem.NOTE_UNREADABLE)
 
-        val studied = StudiedText.of(text = text)
+        val studied = StudiedText.of(text = studied ?: text)
 
         val parts = CardsParts.of(
             text = studied.text,

@@ -5,6 +5,7 @@ import app.notekea.chat.domain.plan.ActionProblem
 import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.plan.CheckPlanUseCase
 import app.notekea.chat.domain.plan.ComposeNotesUseCase
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.UrlsNamed
 import app.notekea.core.domain.Outcome
 
@@ -34,9 +35,12 @@ class ProposalCheck(
         val summary = proposal.summary.orEmpty()
         if (confirmed.isEmpty()) return AgentStep.Finished(summary = summary)
 
-        // The notes it read to write from held no text: it says so, and writes no note from what it knows.
+        // The notes it read to write from held no text: it says so, and writes no note from what it knows. A request
+        // that gives the note its text has what to write.
         val isWrittenBlind =
-            unreadable.isNotEmpty() && confirmed.any { it.kind in GroundedSteps.WRITTEN }
+            unreadable.isNotEmpty() &&
+                PastedText.of(request = task) == null &&
+                confirmed.any { it.kind in GroundedSteps.WRITTEN }
 
         if (isWrittenBlind) {
             return AgentStep.Stopped(problem = ActionProblem.NothingToRead(names = unreadable))

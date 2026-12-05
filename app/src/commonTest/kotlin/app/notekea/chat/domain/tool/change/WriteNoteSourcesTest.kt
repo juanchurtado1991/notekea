@@ -169,4 +169,33 @@ class WriteNoteSourcesTest {
             )
         )
     }
+
+    // A person's report of 2026-12-04: in an empty vault, the E4B gave its new note the folder "Themes" and the
+    // template "default", which the vault did not have and the request did not name, and asked where to put it.
+    @Test
+    fun `a folder and a template the request does not name are left out of a new note`() = runTest {
+        val empty = ToolContext(
+            vaultPath = VAULT,
+            notes = emptyList(),
+            task = "creame una nota a partir de esto:\nMartell\nTriptico",
+            openNote = null
+        )
+
+        ChangeTools.createNote.run(
+            call = ToolCall(
+                name = ChangeTools.createNote.name,
+                arguments = mapOf(
+                    "title" to "Martell",
+                    "folder" to "Themes",
+                    "template" to "default"
+                )
+            ),
+            context = empty
+        )
+
+        assertEquals(
+            expected = listOf(mapOf(ActionField.TITLE to "Martell")),
+            actual = empty.work.changes.map { it.fields }
+        )
+    }
 }

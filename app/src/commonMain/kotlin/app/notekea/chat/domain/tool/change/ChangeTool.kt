@@ -55,7 +55,7 @@ class ChangeTool(
         val empty = emptyOf(call = call)
         if (empty != null) return ToolResult(forModel = "$name: not added. $empty")
 
-        val step = asWritten(step = called, task = context.task)
+        val step = asWritten(called = called, task = context.task)
 
         // A change put right replaces the one it corrects, so it is checked in that one's place.
         val earlier = ChangeChecks.corrected(step = step, changes = context.work.changes)
@@ -254,7 +254,14 @@ class ChangeTool(
 
     // The tag the task writes in place of another the model wrote for it: "travel" for "con viaje", "latina" for
     // "with latin". Changed here and said, as told to change it the models wrote the same tag again.
-    private fun asWritten(step: PlannedStep, task: String): PlannedStep {
+    private fun asWritten(called: PlannedStep, task: String): PlannedStep {
+        // A folder or a template the task does not name is left out: the new note goes where the app puts it.
+        val unnamed = (optional - ActionField.NOTES).filter { field ->
+            val value = called[field]
+            value != null && !isWritten(value = value, task = task)
+        }
+
+        val step = called.copy(fields = called.fields - unnamed.toSet())
         val tag = step[ActionField.TAG]?.trim('#')
 
         val named = ChangeMisuse.tagNamed(task = task).takeIf { kind == ActionKind.ADD_TAG }
@@ -267,6 +274,17 @@ class ChangeTool(
         if (!isOther) return step
 
         return step.copy(fields = step.fields + (ActionField.TAG to named.orEmpty()))
+    }
+
+    // Whether every word of [value] is in [task]: a folder or a template the person named, not one made up.
+    private fun isWritten(value: String, task: String): Boolean {
+        val words = WORD
+            .findAll(input = value.lowercase())
+            .map { it.value }
+            .toList()
+
+        val written = task.lowercase()
+        return words.isNotEmpty() && words.all { it in written }
     }
 
     // A tag or a property name the task does not write, told once: the task may leave the word to the model.
@@ -323,5 +341,6 @@ class ChangeTool(
         // What a model writes in a field it leaves empty: the field is left out.
         val NONE = setOf("none", "null", "n/a")
         val BARE = setOf(ActionField.TAG, ActionField.PROPERTY, ActionField.VALUE)
+        val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
     }
 }
