@@ -171,9 +171,10 @@ internal object ChangeChecks {
         val isNested = notes.containsAll(elements = others) || others.containsAll(elements = notes)
 
         // A new note is its title where it goes: written again, the E2B's "RTX 50 Series Launch Details" was
-        // proposed six times. "Notes" in Projects and "Notes" in Archive are two notes.
+        // proposed six times; made empty then written, the E4B's "Martell" twice, and the second failed as it was
+        // there (a person's first use, 2026-12-04). "Notes" in Projects and "Notes" in Archive are two notes.
         val isSameNewNote =
-            earlier.kind == step.kind &&
+            earlier.kind in NEW_NOTES &&
                 step.kind in NEW_NOTES &&
                 isSamePlace(one = earlier, other = step)
 

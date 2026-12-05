@@ -123,7 +123,8 @@ object ChangeTools {
         name = "create_folder",
         description = "a new folder: its name or path.",
         kind = ActionKind.CREATE_FOLDER,
-        fields = listOf(ActionField.FOLDER)
+        fields = listOf(ActionField.FOLDER),
+        unasked = ChangeMisuse::folderUnnamed
     )
 
     val bookmark = ChangeTool(

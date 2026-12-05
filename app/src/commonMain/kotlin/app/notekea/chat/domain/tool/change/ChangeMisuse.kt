@@ -26,6 +26,27 @@ internal object ChangeMisuse {
         }
     }
 
+    /**
+     * create_folder with a name the task does not write: the person names it. Asked "crea una carpeta", the E4B named
+     * it after a color theme (a person's first use, 2026-12-04).
+     */
+    fun folderUnnamed(task: String, step: PlannedStep): String? {
+        val name = step[ActionField.FOLDER] ?: return null
+        if (isWritten(value = name, task = task)) return null
+        return "The task does not name the folder. Ask the person for its name with ask_user."
+    }
+
+    /** Whether every word of [value] is in [task]: a name the person wrote, not one made up. */
+    fun isWritten(value: String, task: String): Boolean {
+        val words = WRITTEN_WORD
+            .findAll(input = value.lowercase())
+            .map { it.value }
+            .toList()
+
+        val written = task.lowercase()
+        return words.isNotEmpty() && words.all { it in written }
+    }
+
     /** append for a task the task asks to add: a line of text is no task. */
     fun taskAppended(task: String, step: PlannedStep): String? =
         if (ADDS_TASK.containsMatchIn(input = task.lowercase()) && step[ActionField.TEXT] != null) {
@@ -183,6 +204,7 @@ internal object ChangeMisuse {
     )
 
     private val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
+    private val WRITTEN_WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
 
     private val TAGS =
         Regex(pattern = "\\b(tag|tags|etiqueta|etiquetas|etiquétalas|etiquetalas|etiquetar)\\b")
