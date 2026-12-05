@@ -16,6 +16,8 @@ import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.preferences.domain.WebUpdateLog
 import app.notekea.core.presentation.platform.UiZoomViewModel
 import app.notekea.core.presentation.platform.WindowBoundsViewModel
+import app.notekea.core.suggestions.data.SettingsSuggestionPreferencesStore
+import app.notekea.core.suggestions.domain.SuggestionPreferencesStore
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -36,6 +38,10 @@ val coreModule = module {
 
     single<AppPreferencesStore> {
         SettingsAppPreferencesStore(settings = get(), dispatchers = get())
+    }
+
+    single<SuggestionPreferencesStore> {
+        SettingsSuggestionPreferencesStore(settings = get(), dispatchers = get())
     }
 
     single<WebUpdateLog> { SettingsWebUpdateLog(settings = get(), dispatchers = get()) }

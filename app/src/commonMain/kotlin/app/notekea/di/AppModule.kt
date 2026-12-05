@@ -16,6 +16,7 @@ import app.notekea.query.di.queryModule
 import app.notekea.search.di.searchModule
 import app.notekea.settings.di.settingsModule
 import app.notekea.shell.di.shellModule
+import app.notekea.suggestions.di.suggestionsModule
 import app.notekea.sync.di.syncModule
 import app.notekea.tasks.di.tasksModule
 import app.notekea.templates.di.templatesModule
@@ -46,6 +47,7 @@ val appModule = module {
         clipsModule,
         cardsModule,
         chartsModule,
+        suggestionsModule,
         vaultModule
     )
 }

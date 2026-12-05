@@ -27,6 +27,7 @@ import app.notekea.core.presentation.platform.LocalWindowLoading
 import app.notekea.core.presentation.platform.LocalWindowWebSources
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.search.presentation.index.SearchIndexViewModel
+import app.notekea.shell.presentation.tabs.FollowSuggestions
 import app.notekea.shell.presentation.workspace.PaneEditors
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
@@ -44,6 +45,8 @@ internal fun FollowAssistants(
     searchIndex: SearchIndexViewModel
 ) {
     FollowChat(chat, state, viewModels, editors, searchIndex)
+
+    FollowSuggestions(chat = chat, viewModels = viewModels, state = state)
 
     ReportLoaded(vaultPath = state.vaultPath, isLoading = state.isLoading)
 

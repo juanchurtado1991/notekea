@@ -1,0 +1,212 @@
+package app.notekea.suggestions.presentation.view
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.tooling.preview.Preview
+import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.designsystem.components.NotekeaButton
+import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.presentation.designsystem.components.NotekeaCard
+import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
+import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
+import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
+import app.notekea.resources.Res
+import app.notekea.resources.suggestions_copy_action
+import app.notekea.resources.suggestions_copy_body
+import app.notekea.resources.suggestions_copy_title
+import app.notekea.resources.suggestions_date_action
+import app.notekea.resources.suggestions_date_title
+import app.notekea.resources.suggestions_dismiss
+import app.notekea.resources.suggestions_link_action
+import app.notekea.resources.suggestions_link_title
+import app.notekea.resources.suggestions_not_now
+import app.notekea.resources.suggestions_tasks_action
+import app.notekea.resources.suggestions_tasks_more
+import app.notekea.resources.suggestions_tasks_title
+import app.notekea.resources.suggestions_where
+import app.notekea.suggestions.domain.Suggestion
+import org.jetbrains.compose.resources.stringResource
+
+private const val PREVIEW_DATE = "2026-12-01"
+
+/**
+ * A suggestion's card: what was found, where (the note and its line), its action ([onAct]), Not now ([onSnooze])
+ * and ✕, Don't suggest this again ([onDismiss]).
+ */
+@Composable
+internal fun SuggestionCard(
+    suggestion: Suggestion,
+    onAct: () -> Unit,
+    onSnooze: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val words = wordsOf(suggestion = suggestion)
+
+    NotekeaCard(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(all = NotekeaDimensions.SpacingS),
+            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = words.icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(size = NotekeaDimensions.IconSize),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+
+                Text(
+                    text = words.title,
+                    modifier = Modifier
+                        .weight(weight = 1f)
+                        .padding(start = NotekeaDimensions.SpacingS),
+                    style = MaterialTheme.typography.titleSmall
+                )
+
+                NotekeaIconButton(
+                    icon = NotekeaIcons.Close,
+                    label = stringResource(resource = Res.string.suggestions_dismiss),
+                    onClick = onDismiss
+                )
+            }
+
+            Text(
+                text = words.detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+                NotekeaButton(
+                    text = words.action,
+                    onClick = onAct,
+                    style = NotekeaButtonStyle.SECONDARY
+                )
+
+                NotekeaButton(
+                    text = stringResource(resource = Res.string.suggestions_not_now),
+                    onClick = onSnooze,
+                    style = NotekeaButtonStyle.TEXT
+                )
+            }
+        }
+    }
+}
+
+// What a card says of a suggestion: its icon, title, detail (with where it is) and action.
+private class CardWords(
+    val icon: ImageVector,
+    val title: String,
+    val detail: String,
+    val action: String
+)
+
+@Composable
+private fun wordsOf(suggestion: Suggestion): CardWords {
+    val where = stringResource(
+        resource = Res.string.suggestions_where,
+        suggestion.path.nameWithoutExtension,
+        suggestion.line
+    )
+
+    return when (suggestion) {
+        is Suggestion.TasksLeft -> CardWords(
+            icon = NotekeaIcons.Tasks,
+            title = stringResource(
+                resource = Res.string.suggestions_tasks_title,
+                suggestion.date.iso
+            ),
+            detail = tasksOf(suggestion = suggestion) + "\n" + where,
+            action = stringResource(resource = Res.string.suggestions_tasks_action)
+        )
+
+        is Suggestion.DateComing -> CardWords(
+            icon = NotekeaIcons.Calendar,
+            title = stringResource(
+                resource = Res.string.suggestions_date_title,
+                suggestion.date.iso
+            ),
+            detail = suggestion.words + "\n" + where,
+            action = stringResource(resource = Res.string.suggestions_date_action)
+        )
+
+        is Suggestion.BrokenLink -> CardWords(
+            icon = NotekeaIcons.NoteLink,
+            title = stringResource(resource = Res.string.suggestions_link_title, suggestion.target),
+            detail = where,
+            action = stringResource(resource = Res.string.suggestions_link_action)
+        )
+
+        is Suggestion.Duplicate -> CardWords(
+            icon = NotekeaIcons.Duplicate,
+            title = stringResource(resource = Res.string.suggestions_copy_title),
+            detail = stringResource(
+                resource = Res.string.suggestions_copy_body,
+                suggestion.path.value,
+                suggestion.copy.value
+            ),
+            action = stringResource(resource = Res.string.suggestions_copy_action)
+        )
+    }
+}
+
+// The first task, and how many more.
+@Composable
+private fun tasksOf(suggestion: Suggestion.TasksLeft): String {
+    val first = suggestion.tasks.first().text
+    val more = suggestion.tasks.size - 1
+    if (more == 0) return first
+    return stringResource(resource = Res.string.suggestions_tasks_more, first, more)
+}
+
+@Preview
+@Composable
+private fun SuggestionCardPreview() {
+    val path = RelativePath(value = "Recipes/Arepas.md")
+
+    NotekeaPreviewThemes {
+        Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+            SuggestionCard(
+                suggestion = Suggestion.BrokenLink(
+                    path = path,
+                    line = 12,
+                    target = "Hogao",
+                    place = 0..5
+                ),
+                onAct = {},
+                onSnooze = {},
+                onDismiss = {}
+            )
+
+            SuggestionCard(
+                suggestion = Suggestion.DateComing(
+                    path = path,
+                    line = 3,
+                    words = "The contract ends 2026-12-01",
+                    date = CalendarDate.ofIso(text = PREVIEW_DATE) ?: return@Column,
+                    place = 0..10
+                ),
+                onAct = {},
+                onSnooze = {},
+                onDismiss = {}
+            )
+
+            Spacer(modifier = Modifier.size(size = NotekeaDimensions.SpacingS))
+        }
+    }
+}

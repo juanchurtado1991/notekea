@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,6 +29,8 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.designsystem.theme.sidebarSurface
 
 private const val DIVIDER_WIDTH_DP = 20
+private const val NEWS_DOT_DP = 6
+private const val NEWS_DOT_INSET_DP = 4
 private const val PREVIEW_HEIGHT_DP = 260
 
 /**
@@ -115,7 +119,20 @@ private fun RailButton(item: NotekeaToolRailItem, takesFocus: Boolean) {
             takesFocus = takesFocus,
             isTooltipBeside = true
         )
+
+        if (item.hasNews) NewsDot(modifier = Modifier.align(alignment = Alignment.TopEnd))
     }
+}
+
+// Something new behind the button: a small dot, never a number.
+@Composable
+private fun NewsDot(modifier: Modifier) {
+    Box(
+        modifier = modifier
+            .padding(all = NEWS_DOT_INSET_DP.dp)
+            .size(size = NEWS_DOT_DP.dp)
+            .background(color = MaterialTheme.colorScheme.primary, shape = CircleShape)
+    )
 }
 
 @Preview

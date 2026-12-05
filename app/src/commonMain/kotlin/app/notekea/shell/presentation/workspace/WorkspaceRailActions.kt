@@ -13,7 +13,8 @@ internal fun railActionsOf(
     sidePanel: SidePanelHost,
     onSearch: () -> Unit,
     onSwitchVault: () -> Unit,
-    onDialog: (WindowDialog) -> Unit
+    onDialog: (WindowDialog) -> Unit,
+    hasSuggestionNews: () -> Boolean
 ) = SidebarRailActions(
     onSearch = onSearch,
     onGraph = { openGraph(viewModels = viewModels) },
@@ -29,6 +30,10 @@ internal fun railActionsOf(
     onCharts = {
         viewModels.workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.CHARTS))
     },
+    onSuggestions = {
+        viewModels.workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.SUGGESTIONS))
+    },
+    hasSuggestionNews = hasSuggestionNews,
     onSidePanelToggle = { sidePanel.onIntent(intent = EditorIntent.OnSidePanelToggle) },
     onSwitchVault = onSwitchVault,
     onSettings = { onDialog(WindowDialog.SETTINGS) }

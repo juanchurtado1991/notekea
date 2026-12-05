@@ -35,6 +35,7 @@ import app.notekea.resources.status_zoom_tooltip
 import app.notekea.resources.tab_graph
 import app.notekea.resources.tab_query
 import app.notekea.resources.tab_study
+import app.notekea.resources.tab_suggestions
 import app.notekea.resources.tab_tasks
 import app.notekea.shell.presentation.tabs.TabKind
 import org.jetbrains.compose.resources.pluralStringResource
@@ -113,6 +114,7 @@ private fun Breadcrumbs(path: RelativePath, kind: TabKind?, onReveal: (RelativeP
         TabKind.TASKS -> NotekeaIcons.Tasks
         TabKind.STUDY -> NotekeaIcons.Study
         TabKind.CHARTS, TabKind.CHART -> NotekeaIcons.Chart
+        TabKind.SUGGESTIONS -> NotekeaIcons.Suggestions
         else -> NotekeaIcons.OtherFile
     }
 
@@ -123,6 +125,7 @@ private fun Breadcrumbs(path: RelativePath, kind: TabKind?, onReveal: (RelativeP
         TabKind.TASKS -> stringResource(resource = Res.string.tab_tasks)
         TabKind.STUDY -> stringResource(resource = Res.string.tab_study)
         TabKind.CHARTS -> stringResource(resource = Res.string.charts_title)
+        TabKind.SUGGESTIONS -> stringResource(resource = Res.string.tab_suggestions)
         TabKind.CHART -> path.chartName
         else -> path.name
     }
