@@ -8,11 +8,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
@@ -49,6 +54,9 @@ internal fun CardDialog(
     var answer by rememberSaveable { mutableStateOf(value = draft.answer) }
     var isMissing by rememberSaveable { mutableStateOf(value = false) }
     val missing = stringResource(resource = Res.string.card_dialog_missing)
+    val questionFocus = remember { FocusRequester() }
+
+    LaunchedEffect(key1 = Unit) { questionFocus.requestFocus() }
 
     val submit = {
         isMissing = question.isBlank() || answer.isBlank()
@@ -66,7 +74,8 @@ internal fun CardDialog(
             value = question,
             onChange = { question = it },
             error = missing.takeIf { isMissing }.takeIf { question.isBlank() },
-            onSubmit = submit
+            onSubmit = submit,
+            modifier = Modifier.focusRequester(focusRequester = questionFocus)
         )
 
         CardField(
@@ -81,7 +90,7 @@ internal fun CardDialog(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(
                 space = NotekeaDimensions.SpacingS,
-                alignment = androidx.compose.ui.Alignment.End
+                alignment = Alignment.End
             )
         ) {
             NotekeaButton(
@@ -103,8 +112,9 @@ private fun CardField(
     label: String,
     value: String,
     onChange: (String) -> Unit,
+    onSubmit: () -> Unit,
     error: String?,
-    onSubmit: () -> Unit
+    modifier: Modifier = Modifier
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
         Text(
@@ -116,7 +126,7 @@ private fun CardField(
         NotekeaTextField(
             value = value,
             onValueChange = onChange,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = modifier.fillMaxWidth(),
             errorText = error,
             onSubmit = onSubmit
         )
