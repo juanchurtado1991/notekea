@@ -9,6 +9,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
@@ -22,7 +23,9 @@ import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
 import app.notekea.charts.domain.ChartEdits
 import app.notekea.charts.domain.ChartGeometry
+import app.notekea.charts.domain.ChartLayout
 import app.notekea.charts.domain.ChartNode
+import app.notekea.charts.domain.ChartShape
 import kotlin.math.roundToInt
 
 private const val HANDLE_RADIUS = 7f
@@ -74,10 +77,29 @@ internal fun ChartCanvas(
 
         drawHandles(chart = chart, editing = editing, view = view, paint = paint)
 
+        editing.dropping?.let { (shape, at) ->
+            drawGhost(shape = shape, at = at, view = view, paint = paint)
+        }
+
         editing.framing?.let {
             drawRect(color = paint.chosen, topLeft = it.topLeft, size = it.size, style = Stroke(1f))
         }
     }
+}
+
+private fun DrawScope.drawGhost(shape: ChartShape, at: Offset, view: ChartView, paint: ChartPaint) {
+    val size = Size(
+        width = ChartLayout.WIDTH * view.scale,
+        height = ChartLayout.HEIGHT * view.scale
+    )
+
+    val outline = outlineOf(
+        shape = shape,
+        topLeft = at - Offset(size.width / 2, size.height / 2),
+        size = size
+    )
+
+    drawPath(path = outline, color = paint.chosen, style = Stroke(width = 1.5f))
 }
 
 private fun DrawScope.drawGrid(view: ChartView, paint: ChartPaint) {
