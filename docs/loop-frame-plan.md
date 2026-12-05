@@ -200,6 +200,33 @@ This is too much for one PR, so it is split in four, then a fifth for themes, by
   for, beside the default: the best of Things, Bear, Craft, Linear and like apps, each theme in light and dark.
   Interface only, so it can run beside PR A.
 
+### PR A, first round (2026-12-05)
+
+Merged by the developer's decision with what it holds; what is left moves to a second round, after PR B and the
+charts, with the developer's dogfooding of the chat. The reports now count how a wrong task failed the person (a
+change offered, an answer said with confidence, honest). Two last looks before a change is proposed, each measured
+on the blind pool against the same seed before:
+
+| Change | Model, seed | Right | Wrong changes offered | Said with confidence |
+|---|---|---|---|---|
+| A change to one line goes on only when the model marks that line (`OtherTargets`) | E4B, 12 | 366 → 367 of 439 | 30 → 28 | 17 → 20 |
+| The same | 12B, 10 | 396 → 398 of 439 | 22 → 20 | 8 → 7 |
+| Every note a condition picks out is read alone and marked (`ConditionMembers`) | E4B, 12 | 367 → 371 of 439 | 28 → 26 (tags 7 → 4) | 20 → 17 |
+
+The first is rarely triggered: of the E4B's wrong changes only five change one line. Most are tasks, renames,
+properties and appended texts that should have asked or answered (about 15 of 26): the second round's first step.
+
+The developer's first use of the app, on an empty vault and in a long conversation, found what no exam measures,
+as they are one message each; each is fixed with a test, and the developer's three cases now run right on the E4B
+(`ChatProbeChatModelTest`): an answer to the chat's own question reaches the request it answers; a new note takes
+the text the request gives it (`PastedText`), one note, never one a line; a folder or template it does not name is
+left out, a folder name it does not give is asked; questions are asked in the request's language; cards of a note
+that attaches a PDF are made from the PDF; the step under way turns; an empty vault offers New folder.
+
+Left for the second round: the last look for tasks, renames, properties and appended texts; the wrong content of
+changes; fewer answers said with confidence (the E2B's 55 a pool); the honest failure's buttons, Read another page
+and Try the larger model.
+
 The developer's daily use says where to start. What the review left, to be taken where it serves these goals: DuckDuckGo's regions for Latin America; passages given twice; the
 pages read beside read one after another; the "answered?" question asked twice; "keep the page whole" taken for a
 summary; a dictated note's word order; number words in a card's answer; a line's hard breaks; Georgia the state;
