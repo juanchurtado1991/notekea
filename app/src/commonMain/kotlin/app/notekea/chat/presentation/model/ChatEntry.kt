@@ -9,6 +9,7 @@ import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.conversation.TurnItem
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.plan.PageProgress
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.SectionAsked
 import app.notekea.chat.domain.sources.SourcePage
 import app.notekea.core.notes.domain.RelativePath
@@ -61,8 +62,17 @@ data class ChatEntry(
     val place: RelativePath? = null,
     // The language the chat replies to it in: the question's, or the chat's before it when the question is too short
     // to tell ("ok"), as the reply the model writes.
-    val language: ReplyLanguage = ReplyLanguage.of(text = question)
+    val language: ReplyLanguage = ReplyLanguage.of(text = question),
+    // The request the loop worked on: the question, unless a button or an earlier question back worded it.
+    val task: String = question,
+    // What the turn asked the person back, which the next message answers.
+    val askedBack: String? = null
 ) {
+    /** The request the loop works on when [reply] answers this turn's question back; [reply] alone otherwise. */
+    fun taskAnswered(reply: String): String = askedBack
+        ?.let { "$task${PastedText.ASKED_BACK}$it\nThe person answers: $reply" }
+        ?: reply
+
     /**
      * Whether the conversation keeps it, from the moment it is asked: a turn the app was closed on is shown again
      * as stopped, and a proposal with how it ended. A question about a page's links is its buttons, which a reload

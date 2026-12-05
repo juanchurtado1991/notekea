@@ -19,14 +19,11 @@ import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatState
 import app.notekea.chat.presentation.model.ChatStep
-import app.notekea.chat.presentation.model.ModelStatus
 import app.notekea.chat.presentation.model.at
 import app.notekea.chat.presentation.model.stopped
 import app.notekea.chat.presentation.model.without
-import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.logging.domain.TextClipboard
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
@@ -141,6 +138,8 @@ class ChatViewModel(
 
     // The work of the turns, answers and clips alike, which Stop and Clear end: a clip of an older turn runs beside
     // a new question (the code review of 2026-12-01).
+    private val modelCheck = ChatModelCheck(llmEngine = llmEngine, host = host)
+
     private val turns = mutableListOf<Job>()
 
     init {
@@ -267,7 +266,13 @@ class ChatViewModel(
 
             // Under the newest answer: the follow-ups, and the answers to choose of a question back.
             is ChatIntent.OnFollowUp -> {
-                state.value.entries.lastOrNull()?.let { askAfter(from = it, request = intent.text) }
+                state.value.entries.lastOrNull()?.let {
+                    askAfter(
+                        from = it,
+                        request = it.taskAnswered(reply = intent.text),
+                        message = intent.text
+                    )
+                }
             }
 
             is ChatIntent.MemoryIntent -> {
@@ -328,6 +333,20 @@ class ChatViewModel(
     private fun send() {
         val current = state.value
         if (!current.canSend) return
+
+        val reply = current.question.trim()
+        val askedBack = current.entries.lastOrNull()?.takeIf { it.askedBack != null }
+
+        // A message after a question back answers it: the loop works on the request with the answer.
+        if (askedBack != null) {
+            askAgainOf(
+                entry = askedBack,
+                task = askedBack.taskAnswered(reply = reply),
+                message = reply
+            )
+
+            return reduce { it.copy(question = "") }
+        }
 
         val scope = current.askedScope()
 
@@ -396,7 +415,8 @@ class ChatViewModel(
             outcome = null,
             error = null,
             place = place,
-            language = keeping.languageOf(message = message, id = id)
+            language = keeping.languageOf(message = message, id = id),
+            task = task
         )
 
         reduce { it.copy(entries = it.entries + entry) }
@@ -425,7 +445,7 @@ class ChatViewModel(
     // The turn is written to the history once, when its work ends.
     private fun follow(id: Long, step: AnswerStep) {
         update(id = id) { it.after(step = step) }
-        if (step is AnswerStep.Failed) noteModelOf(error = step.error)
+        if (step is AnswerStep.Failed) modelCheck.noteOf(error = step.error)
     }
 
     /** Stops the answers being written; their text so far stays, with the citations they already hold. */
@@ -455,26 +475,7 @@ class ChatViewModel(
     }
 
     private fun checkModel() {
-        launchLogged(message = UNEXPECTED_ERROR_MESSAGE) {
-            val status = when (val ready = llmEngine.readiness()) {
-                is Outcome.Success -> {
-                    val info = ready.value
-                    reduce { it.copy(isSmall = info.isSmall, tier = info.tier) }
-                    ModelStatus.READY
-                }
-
-                is Outcome.Failure -> {
-                    statusOf(error = ready.error)
-                }
-            }
-
-            reduce { it.copy(model = status) }
-        }
-    }
-
-    private fun noteModelOf(error: ChatError) {
-        val model = (error as? ChatError.Model)?.error ?: return
-        reduce { it.copy(model = statusOf(error = model)) }
+        launchLogged(message = UNEXPECTED_ERROR_MESSAGE) { modelCheck.check() }
     }
 
     private fun changeActiveNote(path: RelativePath?) {
@@ -514,11 +515,5 @@ class ChatViewModel(
 
         const val AFTER_TURN_FAILED_MESSAGE =
             "The chat's work after a turn (offering the sites, writing the history) failed"
-
-        fun statusOf(error: LlmError): ModelStatus = when (error) {
-            LlmError.NoModel -> ModelStatus.NO_MODEL
-            LlmError.NotEnoughMemory -> ModelStatus.NOT_ENOUGH_MEMORY
-            LlmError.EngineFailed -> ModelStatus.FAILED
-        }
     }
 }
