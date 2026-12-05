@@ -17,7 +17,10 @@ private const val ANSWER = "Corn flour"
  * a whole folder made from the tree's menu by the chat.
  */
 internal fun SuiteBuilder.studyCardCases() {
-    automated(id = "4.6-05", title = "More › Study card adds a card written by hand at the note's end") {
+    automated(
+        id = "4.6-05",
+        title = "More › Study card adds a card written by hand at the note's end"
+    ) {
         openPlaygroundNote(name = FORMATTING, shownText = FORMATTING_TEXT)
         clickIcon(label = "More")
         click(text = "Study card")
