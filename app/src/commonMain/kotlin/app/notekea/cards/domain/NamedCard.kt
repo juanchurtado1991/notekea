@@ -9,7 +9,9 @@ import app.notekea.core.notes.domain.RelativePath
  */
 internal object NamedCard {
     fun of(card: ProposedCard, note: RelativePath): ProposedCard {
-        val name = note.bare()
+        // A folder's own note, its index, is named once: "Huerta/Huerta" says nothing "Huerta" does not.
+        val index = note.parent?.takeIf { it.name == note.nameWithoutExtension }
+        val name = index?.bare() ?: note.bare()
 
         val isTitled = CardWords
             .namingOf(text = note.nameWithoutExtension)

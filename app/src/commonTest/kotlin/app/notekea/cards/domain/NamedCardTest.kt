@@ -58,4 +58,12 @@ class NamedCardTest {
             )
         )
     }
+
+    // The drop's probe of PR B: each card of a text's index was named "Huerta Viva/Huerta Viva: …".
+    @Test
+    fun `a folder's own note is named once`() {
+        val card = ProposedCard(question = "¿Cuándo se riega?", answer = "temprano", sentence = "")
+        val named = NamedCard.of(card = card, note = RelativePath(value = "Huerta/Huerta.md"))
+        assertEquals(expected = "Huerta: ¿Cuándo se riega?", actual = named.question)
+    }
 }
