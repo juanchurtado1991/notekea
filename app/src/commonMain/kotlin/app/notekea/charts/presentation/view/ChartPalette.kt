@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -68,9 +73,38 @@ private val ICONS: Map<ChartShape, ImageVector> = mapOf(
 /** What [shape] is called, in the palette and the shape menu. */
 internal fun shapeLabelOf(shape: ChartShape): StringResource = LABELS.getValue(shape)
 
+// A shape dragged out of the palette: where the pointer is in the window, then null where it was let go.
+private fun Modifier.draggedOut(
+    shape: ChartShape,
+    onDrag: (ChartShape, Offset?) -> Unit
+): Modifier {
+    var origin = Offset.Zero
+    var at = Offset.Zero
+
+    return onGloballyPositioned { origin = it.positionInRoot() }
+        .pointerInput(shape) {
+            fun moved(change: PointerInputChange, amount: Offset) {
+                change.consume()
+                at += amount
+                onDrag(shape, at)
+            }
+
+            detectDragGestures(
+                onDragStart = { at = origin + it },
+                onDrag = { change, amount -> moved(change = change, amount = amount) },
+                onDragEnd = { onDrag(shape, null) },
+                onDragCancel = { onDrag(shape, null) }
+            )
+        }
+}
+
 /** The shapes a chart is made of, two to a row, each drawn as it shows: a click adds one ([onShape]). */
 @Composable
-internal fun ChartPalette(onShape: (ChartShape) -> Unit, modifier: Modifier = Modifier) {
+internal fun ChartPalette(
+    onShape: (ChartShape) -> Unit,
+    onDrag: (ChartShape, Offset?) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(
         modifier = modifier
             .background(color = MaterialTheme.colorScheme.surfaceContainer)
@@ -82,14 +116,18 @@ internal fun ChartPalette(onShape: (ChartShape) -> Unit, modifier: Modifier = Mo
             .chunked(size = COLUMNS)
             .forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
-                    row.forEach { ShapeButton(shape = it, onShape = onShape) }
+                    row.forEach { ShapeButton(shape = it, onShape = onShape, onDrag = onDrag) }
                 }
             }
     }
 }
 
 @Composable
-private fun ShapeButton(shape: ChartShape, onShape: (ChartShape) -> Unit) {
+private fun ShapeButton(
+    shape: ChartShape,
+    onShape: (ChartShape) -> Unit,
+    onDrag: (ChartShape, Offset?) -> Unit
+) {
     val colors = MaterialTheme.colorScheme
     val corner = MaterialTheme.shapes.small
     val label = stringResource(resource = shapeLabelOf(shape = shape))
@@ -103,6 +141,7 @@ private fun ShapeButton(shape: ChartShape, onShape: (ChartShape) -> Unit) {
             shape = corner
         )
         .clickable(role = Role.Button) { onShape(shape) }
+        .draggedOut(shape = shape, onDrag = onDrag)
         .semantics { contentDescription = label }
 
     val icon = ICONS[shape]
