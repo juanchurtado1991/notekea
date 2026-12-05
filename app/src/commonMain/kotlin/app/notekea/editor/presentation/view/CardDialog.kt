@@ -18,8 +18,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.notekea.core.presentation.TestTags
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaFormDialog
@@ -75,7 +77,9 @@ internal fun CardDialog(
             onChange = { question = it },
             error = missing.takeIf { isMissing }.takeIf { question.isBlank() },
             onSubmit = submit,
-            modifier = Modifier.focusRequester(focusRequester = questionFocus)
+            modifier = Modifier
+                .focusRequester(focusRequester = questionFocus)
+                .testTag(tag = TestTags.CARD_QUESTION)
         )
 
         CardField(
@@ -83,7 +87,8 @@ internal fun CardDialog(
             value = answer,
             onChange = { answer = it },
             error = missing.takeIf { isMissing }.takeIf { answer.isBlank() },
-            onSubmit = submit
+            onSubmit = submit,
+            modifier = Modifier.testTag(tag = TestTags.CARD_ANSWER)
         )
 
         Row(
