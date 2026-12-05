@@ -140,7 +140,7 @@ below is that first palette, which the logo keeps; the app's themes are in 2.12.
   in Settings → Appearance or the system's turns animations off.
 - **Themes:** light and dark, following the system by default; since 2.12 also chosen in Settings → Appearance,
   with seven color themes, Sky the one it starts with (Workspace Blue until PR E, now named Harbor). PR E replaced six and
-  reshaped the look around them: the theme's accent (tertiary) on the open tab and unsaved dot, Tasks as one grouped
+  reshaped the look around them: the brand's blue on the open tab, unsaved dot and chosen selectors, Tasks as one grouped
   list, Settings titled in the serif with a gray ✕, a quieter status bar (`docs/premium-themes.md`).
 - **Accessibility:** WCAG AA contrast for text, every action reachable by keyboard, visible focus ring,
   semantics for screen readers on all interactive elements.

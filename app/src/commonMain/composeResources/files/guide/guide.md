@@ -141,7 +141,8 @@ words: video, vídeo, youtube, mp4, mov, play, reproducir, película, clip de vi
 Drop or pick a video file (mp4, mov, m4v, webm, mkv, ogv) into a note: it shows as a card with a play mark. Click it
 to play it right there, with pause, a bar to move in it and ✕ back to the card. A format this computer can't play
 opens with its app instead. Paste a YouTube link alone on a line: it becomes a card, and Notekea asks YouTube once for
-its title and picture; click it to play the video in a Notekea window of its own. Showing a note never goes on the
+its title and picture; click it to watch the video in
+your browser. Showing a note never goes on the
 internet. A video over 100 MB, GitHub's limit for one file, is made smaller before it is attached, at the best
 quality that fits; the first time, Notekea downloads the video tool FFmpeg (about 27 MB). Cancel stops it, and the
 video stays where it was.
