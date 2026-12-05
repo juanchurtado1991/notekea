@@ -30,4 +30,37 @@ sealed interface ChartEdit {
 
     /** The boxes and arrows [ids] taken out, a box with its arrows. */
     data class Remove(val ids: Set<String>) : ChartEdit
+
+    /** The box [id] made [width] by [height], never smaller than [ChartEdits.MIN_WIDTH] by [ChartEdits.MIN_HEIGHT]. */
+    data class Resize(
+        val id: String,
+        val width: Int,
+        val height: Int
+    ) : ChartEdit
+
+    /** The boxes [ids] in [color], a JSON Canvas color; none takes it off. */
+    data class Paint(
+        val ids: Set<String>,
+        val color: String?
+    ) : ChartEdit
+
+    /** The boxes [ids] drawn as [shape]. */
+    data class Reshape(
+        val ids: Set<String>,
+        val shape: ChartShape
+    ) : ChartEdit
+
+    /** The arrow [id] says [text]. */
+    data class Label(
+        val id: String,
+        val text: String
+    ) : ChartEdit
+
+    /** Copies of [nodes], and of the arrows of [edges] between them, [dx], [dy] away, each with an id of its own. */
+    data class Paste(
+        val nodes: List<ChartNode>,
+        val edges: List<ChartEdge>,
+        val dx: Int,
+        val dy: Int
+    ) : ChartEdit
 }
