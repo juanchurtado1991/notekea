@@ -257,13 +257,15 @@ class EditorBlocksScreenTest {
         private const val DRAG_START_PX = 30f
         private const val FRAME_NANOS = 160_000_000L
         private const val LONG_BLOCKS = 200
-        private const val NOTE = "Recipes/Arepas.md"
+
+        // Not the heading's name: a first heading that repeats the title hides once the cursor leaves it.
+        private const val NOTE = "Recipes/Breakfast.md"
         private const val SETTLE_FRAMES = 4
         private const val WINDOW_HEIGHT = 600
         private const val WINDOW_WIDTH = 900
-        private val HEADING_LINE = Offset(x = 140f, y = 174f)
-        private val MIX_LINE = Offset(x = 140f, y = 236f)
-        private val REST_LINE = Offset(x = 140f, y = 290f)
-        private val SERVE_LINE = Offset(x = 140f, y = 344f)
+        private val HEADING_LINE = Offset(x = 140f, y = 148f)
+        private val MIX_LINE = Offset(x = 140f, y = 210f)
+        private val REST_LINE = Offset(x = 140f, y = 264f)
+        private val SERVE_LINE = Offset(x = 140f, y = 318f)
     }
 }

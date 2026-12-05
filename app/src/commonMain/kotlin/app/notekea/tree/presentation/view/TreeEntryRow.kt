@@ -58,6 +58,7 @@ internal fun TreeEntryRow(
     state: () -> VaultTreeState,
     createItems: @Composable () -> List<NotekeaMenuItem>,
     isSelected: Boolean,
+    holdsSelection: Boolean,
     isBookmarked: Boolean,
     isFocused: Boolean,
     isMenuRequested: Boolean,
@@ -87,6 +88,7 @@ internal fun TreeEntryRow(
             EntryItem(
                 row = row,
                 isSelected = isSelected,
+                holdsSelection = holdsSelection,
                 isBookmarked = isBookmarked,
                 isFocused = isFocused,
                 onIntent = onIntent,
@@ -116,6 +118,7 @@ internal fun TreeEntryRow(
 private fun EntryItem(
     row: TreeRow,
     isSelected: Boolean,
+    holdsSelection: Boolean,
     isBookmarked: Boolean,
     isFocused: Boolean,
     onIntent: (VaultTreeIntent) -> Unit,
@@ -143,13 +146,10 @@ private fun EntryItem(
     val path = row.path.value
     val icon = if (row is TreeRow.Note) looks.iconOf(path = path) else iconOf(row = row)
 
-    // A daily note and a template have their folder's color, as the folder itself.
-    val isOfItsFolder = row is TreeRow.Folder ||
-        (row is TreeRow.Note && (looks.isDaily(path = path) || looks.isTemplate(path = path)))
-
+    // Folders are neutral; the accent marks the folders the selected entry is in, so color says where you are.
     val iconTint = when {
         row is TreeRow.File -> fileTintOf(path = row.path)
-        isOfItsFolder -> looks.colorOf(path = path)
+        holdsSelection -> MaterialTheme.colorScheme.primary
         else -> null
     }
 
@@ -240,6 +240,7 @@ private fun TreeEntryRowPreview() {
                     state = { state },
                     createItems = { emptyList() },
                     isSelected = row.path == state.selectedPath,
+                    holdsSelection = state.holdsSelection(row = row),
                     isBookmarked = row.path in state.bookmarks,
                     isFocused = false,
                     isMenuRequested = false,

@@ -22,6 +22,7 @@ import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.resources.Res
 import app.notekea.resources.settings_language
 import app.notekea.resources.settings_language_english
+import app.notekea.resources.settings_language_group
 import app.notekea.resources.settings_language_hint
 import app.notekea.resources.settings_language_spanish
 import app.notekea.resources.settings_language_system
@@ -49,6 +50,7 @@ internal fun GeneralSettings(
         WebUpdateSetting(preferences = preferences, onIntent = onIntent)
 
         NotekeaSettingsGroup(
+            header = stringResource(resource = Res.string.settings_language_group),
             rows = listOf(
                 { Language(preferences = preferences, onIntent = onIntent, spotlight = spotlight) },
                 {

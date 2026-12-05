@@ -111,13 +111,16 @@ internal fun VaultSidebar(
                 modifier = Modifier.padding(top = NotekeaDimensions.SpacingS)
             )
 
-            NotekeaSectionHeader(
-                title = stringResource(resource = Res.string.tree_files),
-                modifier = Modifier.padding(
-                    top = NotekeaDimensions.SpacingS,
-                    start = NotekeaDimensions.SpacingXs
+            // "Files" only tells the tree from the bookmarks above it: alone, the tree needs no name.
+            if (state.bookmarks.paths.isNotEmpty()) {
+                NotekeaSectionHeader(
+                    title = stringResource(resource = Res.string.tree_files),
+                    modifier = Modifier.padding(
+                        top = NotekeaDimensions.SpacingS,
+                        start = NotekeaDimensions.SpacingXs
+                    )
                 )
-            )
+            }
 
             Box(modifier = Modifier.weight(weight = 1f).fillMaxWidth()) {
                 SidebarBody(state = state, onIntent = onIntent, untitledNote = untitledNote)

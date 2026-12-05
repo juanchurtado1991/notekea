@@ -45,6 +45,7 @@ import app.notekea.resources.Res
 import app.notekea.resources.settings_section_sync
 import app.notekea.resources.sync_auto
 import app.notekea.resources.sync_auto_explain
+import app.notekea.resources.sync_auto_group
 import app.notekea.resources.sync_connect
 import app.notekea.resources.sync_disconnect
 import app.notekea.resources.sync_error_address
@@ -56,6 +57,7 @@ import app.notekea.resources.sync_intro
 import app.notekea.resources.sync_minutes
 import app.notekea.resources.sync_no_vault
 import app.notekea.resources.sync_now
+import app.notekea.resources.sync_repository_group
 import app.notekea.resources.sync_token_hint
 import app.notekea.resources.sync_token_label
 import app.notekea.resources.sync_token_saved
@@ -109,6 +111,7 @@ private fun Form(
     if (state.isTooLargeForGitHub) TooLarge(bytes = state.vaultBytes ?: 0L)
 
     NotekeaSettingsGroup(
+        header = stringResource(resource = Res.string.sync_repository_group),
         rows = listOf(
             {
                 NotekeaSpotlight(
@@ -136,6 +139,7 @@ private fun Form(
     )
 
     NotekeaSettingsGroup(
+        header = stringResource(resource = Res.string.sync_auto_group),
         rows = listOf(
             {
                 NotekeaSpotlight(

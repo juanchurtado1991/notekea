@@ -4,12 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
@@ -111,7 +112,7 @@ fun WelcomeContent(
 
 /**
  * The welcome screen in two columns (one, stacked, in a narrow window): the logo, the actions and any error on the
- * start side; on the end side the recent vaults, or what Notekea is while there are none.
+ * start side; on the end side the recent vaults, or a sample note while there are none.
  */
 @Composable
 private fun WelcomeHome(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) {
@@ -171,7 +172,10 @@ private fun WelcomeHome(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit) 
     }
 }
 
-/** The logo, the name and the tagline, any error, then Open folder and Create vault or the new vault's form. */
+/**
+ * The logo, the name and the tagline, any error, then Open folder, Create vault and Import or a form, and what Notekea
+ * is while there is no recent vault.
+ */
 @Composable
 private fun WelcomeStartColumn(
     state: WelcomeState,
@@ -202,10 +206,17 @@ private fun WelcomeStartColumn(
         }
 
         WelcomeStart(state = state, onIntent = onIntent)
+
+        val isStarting = state.newVaultForm == null && state.importForm == null
+        val isFirstLaunch = isStarting && state.recentVaults.isEmpty()
+
+        if (isFirstLaunch) {
+            WelcomeFeatures(modifier = Modifier.padding(top = NotekeaDimensions.SpacingS))
+        }
     }
 }
 
-/** The recent vaults, or what Notekea is while there are none. */
+/** The recent vaults, or a sample note while there are none. */
 @Composable
 private fun WelcomeEndColumn(
     state: WelcomeState,
@@ -214,7 +225,7 @@ private fun WelcomeEndColumn(
 ) {
     Box(modifier = modifier.widthIn(max = COLUMN_MAX_WIDTH_DP.dp)) {
         if (state.recentVaults.isEmpty()) {
-            WelcomeFeatures(modifier = Modifier.fillMaxWidth())
+            WelcomeSampleNote(modifier = Modifier.fillMaxWidth())
         } else {
             RecentVaultsSection(state = state, onIntent = onIntent)
         }
@@ -228,7 +239,7 @@ private fun WelcomeHeader() {
 
     Text(
         text = stringResource(resource = Res.string.welcome_tagline),
-        style = MaterialTheme.typography.bodyLarge,
+        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal),
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }
@@ -276,15 +287,13 @@ private fun StartActions(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit)
     val conventions = state.platformConventions
     val suggestedName = stringResource(resource = Res.string.welcome_new_vault_default_name)
 
-    // A row that wraps, so longer words (Spanish) move a button to the next line instead of squeezing it.
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
-        itemVerticalAlignment = Alignment.CenterVertically
-    ) {
+    // One action a line: the main one as a button, the others as links whose words line up with its edge.
+    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
         NotekeaButton(
             text = stringResource(resource = Res.string.welcome_open_folder),
             onClick = { onIntent(WelcomeIntent.OnOpenFolderClick) },
+            // The screen's one primary action, taller than a dialog's push button.
+            modifier = Modifier.heightIn(min = NotekeaDimensions.ControlHeight),
             enabled = !state.isBusy,
             shortcutHint = conventions.openFolderShortcut.label(
                 operatingSystem = conventions.operatingSystem
@@ -294,13 +303,15 @@ private fun StartActions(state: WelcomeState, onIntent: (WelcomeIntent) -> Unit)
         NotekeaButton(
             text = stringResource(resource = Res.string.welcome_create_vault),
             onClick = { onIntent(WelcomeIntent.OnCreateVaultClick(suggestedName = suggestedName)) },
-            style = NotekeaButtonStyle.SECONDARY,
+            modifier = Modifier.offset(x = -NotekeaDimensions.SpacingM),
+            style = NotekeaButtonStyle.TEXT,
             enabled = !state.isBusy
         )
 
         NotekeaButton(
             text = stringResource(resource = Res.string.welcome_import_vault),
             onClick = { onIntent(WelcomeIntent.OnImportClick) },
+            modifier = Modifier.offset(x = -NotekeaDimensions.SpacingM),
             style = NotekeaButtonStyle.TEXT,
             enabled = !state.isBusy
         )

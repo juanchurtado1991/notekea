@@ -37,6 +37,7 @@ import app.notekea.resources.settings_about_diagnostics_hint
 import app.notekea.resources.settings_about_licenses
 import app.notekea.resources.settings_about_licenses_text
 import app.notekea.resources.settings_about_privacy
+import app.notekea.resources.settings_about_privacy_group
 import app.notekea.resources.settings_about_privacy_text
 import app.notekea.resources.settings_section_about
 import org.jetbrains.compose.resources.stringResource
@@ -125,6 +126,7 @@ private fun PrivacyAndLicenses() {
     val uriHandler = LocalUriHandler.current
 
     NotekeaSettingsGroup(
+        header = stringResource(resource = Res.string.settings_about_privacy_group),
         rows = listOf(
             {
                 NotekeaSettingsRow(

@@ -23,13 +23,8 @@ import app.notekea.editor.presentation.model.SaveStatus
 import app.notekea.resources.Res
 import app.notekea.resources.editor_saved
 import app.notekea.resources.editor_unsaved
-import app.notekea.resources.status_crlf
 import app.notekea.resources.status_cursor
 import app.notekea.resources.status_cursor_tooltip
-import app.notekea.resources.status_encoding
-import app.notekea.resources.status_encoding_tooltip
-import app.notekea.resources.status_lf
-import app.notekea.resources.status_line_endings_tooltip
 import app.notekea.resources.status_loading
 import app.notekea.resources.status_reveal
 import app.notekea.resources.status_words
@@ -52,7 +47,7 @@ private const val PREVIEW_VAULT = "Playground Vault"
 /**
  * The workspace's status bar: where the user is ([path] of [kind]) on the left, a click showing it in Files
  * ([onReveal]); on the right the vault's first scan ([isLoading]), the search index ([searchIndex]), then, for a note
- * ([editor], [buffer]) the cursor's place, line endings, words and saved state.
+ * ([editor], [buffer]) the cursor's place, words and saved state.
  */
 @Composable
 internal fun WorkspaceStatusBar(
@@ -148,7 +143,10 @@ private fun Chevron() {
     )
 }
 
-/** The cursor's line and column, the line endings, the encoding, the words and the save state. */
+/**
+ * The cursor's line and column (the chat cites notes by file and line), the words and the save state; not the line
+ * endings or the encoding, which a note keeps as they are and which mean nothing to most people.
+ */
 @Composable
 private fun NoteFacts(editor: EditorState, buffer: TextFieldState?) {
     if (buffer != null) {
@@ -164,29 +162,14 @@ private fun NoteFacts(editor: EditorState, buffer: TextFieldState?) {
         NotekeaStatusSeparator()
     }
 
-    NotekeaStatusLabel(
-        text = stringResource(
-            resource = if (editor.usesCrLf) Res.string.status_crlf else Res.string.status_lf
-        ),
-        tooltip = stringResource(resource = Res.string.status_line_endings_tooltip)
-    )
-
-    NotekeaStatusSeparator()
-
-    NotekeaStatusLabel(
-        text = stringResource(resource = Res.string.status_encoding),
-        tooltip = stringResource(resource = Res.string.status_encoding_tooltip)
-    )
-
     editor.info.stats?.let { stats ->
-        NotekeaStatusSeparator()
-
         NotekeaStatusLabel(
             text = pluralStringResource(Res.plurals.status_words, stats.words, stats.words)
         )
+
+        NotekeaStatusSeparator()
     }
 
-    NotekeaStatusSeparator()
     val isUnsaved = editor.saveStatus == SaveStatus.UNSAVED
 
     NotekeaStatusLabel(
