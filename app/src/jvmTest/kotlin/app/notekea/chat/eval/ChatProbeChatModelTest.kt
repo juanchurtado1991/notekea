@@ -5,6 +5,7 @@ import app.notekea.ai.domain.ModelSetup
 import app.notekea.ai.domain.ModelSize
 import app.notekea.cards.data.GhostCardsReader
 import app.notekea.cards.domain.MakeCardsUseCase
+import app.notekea.charts.data.GhostChartCodec
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.CompactChatUseCase
@@ -61,6 +62,7 @@ import app.notekea.search.domain.FakeIndexStateStore
 import app.notekea.search.domain.IndexVaultUseCase
 import app.notekea.search.domain.PlanIndexUseCase
 import app.notekea.shell.data.chat.CardsForChat
+import app.notekea.shell.data.chat.ChartsForChat
 import app.notekea.shell.data.chat.VaultActionRunner
 import app.notekea.tree.data.OkioNoteMetadataReader
 import kotlinx.coroutines.Dispatchers
@@ -381,7 +383,8 @@ class ChatProbeChatModelTest {
                     llmEngine = engine,
                     noteTextCache = cache,
                     notesReader = GhostTextNotesReader(),
-                    cardMaker = cards
+                    cardMaker = cards,
+                    chartMaker = ChartsForChat(codec = GhostChartCodec())
                 )
             ),
             clock = Clock.System,
