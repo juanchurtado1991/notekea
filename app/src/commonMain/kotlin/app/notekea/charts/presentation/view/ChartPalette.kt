@@ -5,23 +5,28 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.notekea.charts.domain.ChartShape
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
 import app.notekea.resources.chart_shape_box
 import app.notekea.resources.chart_shape_data
@@ -52,6 +57,12 @@ private val LABELS: Map<ChartShape, StringResource> = mapOf(
     ChartShape.PREPARATION to Res.string.chart_shape_preparation,
     ChartShape.TEXT to Res.string.chart_shape_text,
     ChartShape.STICKY to Res.string.chart_shape_sticky
+)
+
+// Words alone and a sticky note show as their icons: drawn, they look like a box.
+private val ICONS: Map<ChartShape, ImageVector> = mapOf(
+    ChartShape.TEXT to NotekeaIcons.ChartText,
+    ChartShape.STICKY to NotekeaIcons.ChartSticky
 )
 
 /** What [shape] is called, in the palette and the shape menu. */
@@ -94,6 +105,16 @@ private fun ShapeButton(shape: ChartShape, onShape: (ChartShape) -> Unit) {
         .clickable(role = Role.Button) { onShape(shape) }
         .semantics { contentDescription = label }
 
+    val icon = ICONS[shape]
+
+    if (icon != null) {
+        Box(modifier = button, contentAlignment = Alignment.Center) {
+            Icon(imageVector = icon, contentDescription = null, tint = colors.primary)
+        }
+
+        return
+    }
+
     Canvas(modifier = button) {
         val side = SHAPE_DP.dp.toPx()
         val isFlat = shape != ChartShape.DIAMOND && shape != ChartShape.ELLIPSE
@@ -110,8 +131,6 @@ private fun ShapeButton(shape: ChartShape, onShape: (ChartShape) -> Unit) {
             size = Size(width = side, height = height)
         )
 
-        val isFilled = shape == ChartShape.STICKY
-        if (isFilled) drawPath(path = outline, color = colors.secondaryContainer)
         drawPath(path = outline, color = colors.primary, style = Stroke(width = 1.5f))
     }
 }

@@ -54,7 +54,7 @@
     <string name="chart_color_none">No color</string>
     <string name="chart_delete">Delete</string>
     <string name="chart_duplicate">Duplicate</string>
-    <string name="chart_hint">Click a shape to add it · drag the dot of a chosen box to another to join them · click a box twice to write · Delete removes</string>
+    <string name="chart_hint">Click a shape to add it · drag a box's dot to another to join them, its corner to resize · double-click to write · Shift chooses several · Ctrl+Z undoes</string>
     <string name="chart_redo">Redo</string>
     <string name="chart_shape">Shape</string>
     <string name="chart_shape_box">Step</string>

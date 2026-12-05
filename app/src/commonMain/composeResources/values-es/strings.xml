@@ -54,7 +54,7 @@
     <string name="chart_color_none">Sin color</string>
     <string name="chart_delete">Borrar</string>
     <string name="chart_duplicate">Duplicar</string>
-    <string name="chart_hint">Haz clic en una forma para agregarla · arrastra el punto de una caja elegida a otra para unirlas · clic dos veces en una caja para escribir · Supr borra</string>
+    <string name="chart_hint">Clic en una forma para agregarla · arrastra el punto de una caja a otra para unirlas, su esquina para cambiar el tamaño · doble clic para escribir · Shift elige varias · Ctrl+Z deshace</string>
     <string name="chart_redo">Rehacer</string>
     <string name="chart_shape">Forma</string>
     <string name="chart_shape_box">Paso</string>

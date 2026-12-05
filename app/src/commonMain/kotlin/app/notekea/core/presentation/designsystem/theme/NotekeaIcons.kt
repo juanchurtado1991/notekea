@@ -112,6 +112,7 @@ import com.composables.icons.lucide.SquareArrowOutUpRight
 import com.composables.icons.lucide.SquareCheck
 import com.composables.icons.lucide.SquareCode
 import com.composables.icons.lucide.Star
+import com.composables.icons.lucide.StickyNote
 import com.composables.icons.lucide.Sun
 import com.composables.icons.lucide.Table
 import com.composables.icons.lucide.TableColumnsSplit
@@ -240,6 +241,8 @@ object NotekeaIcons {
     val Undo: ImageVector get() = Lucide.Undo2
     val Redo: ImageVector get() = Lucide.Redo2
     val Shapes: ImageVector get() = Lucide.Shapes
+    val ChartText: ImageVector get() = Lucide.Type
+    val ChartSticky: ImageVector get() = Lucide.StickyNote
     val Clip: ImageVector get() = Lucide.Globe
     val SyncUpToDate: ImageVector get() = Lucide.CloudCheck
     val Syncing: ImageVector get() = Lucide.CloudSync
