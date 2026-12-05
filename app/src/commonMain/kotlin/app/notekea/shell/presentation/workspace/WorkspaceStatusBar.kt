@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import app.notekea.charts.presentation.chartName
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaStatusBar
@@ -122,7 +123,7 @@ private fun Breadcrumbs(path: RelativePath, kind: TabKind?, onReveal: (RelativeP
         TabKind.TASKS -> stringResource(resource = Res.string.tab_tasks)
         TabKind.STUDY -> stringResource(resource = Res.string.tab_study)
         TabKind.CHARTS -> stringResource(resource = Res.string.charts_title)
-        TabKind.CHART -> path.nameWithoutExtension
+        TabKind.CHART -> path.chartName
         else -> path.name
     }
 

@@ -28,6 +28,7 @@ import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartArrow
 import app.notekea.charts.domain.ChartLayout
 import app.notekea.charts.presentation.ChartsState
+import app.notekea.charts.presentation.chartName
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
@@ -154,7 +155,7 @@ private fun ChartCard(path: RelativePath, chart: Chart?, onOpen: () -> Unit) {
 
         Column(modifier = Modifier.padding(all = NotekeaDimensions.SpacingS)) {
             Text(
-                text = path.nameWithoutExtension,
+                text = path.chartName,
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
