@@ -35,7 +35,7 @@ internal class VaultNames(
             ActionKind.CREATE_NOTE, ActionKind.NOTES_FROM_TEXT -> StepTargets(
                 // A folder asked for is made when the vault has none of that name. With none asked for, a new note
                 // goes beside the open one, not to the vault's root; the card says where and lets the person change it.
-                folder = folderName?.let { newFolder(name = it) } ?: openNote?.parent?.takeIf {
+                folder = folderName?.let { movedTo(name = it) } ?: openNote?.parent?.takeIf {
                     kind == ActionKind.CREATE_NOTE && !it.isRoot
                 },
                 template = step[ActionField.TEMPLATE]?.let { noteOf(name = it) }
@@ -255,7 +255,7 @@ internal class VaultNames(
             ?: throw ProblemFound(problem = ActionProblem.UnknownFolder(name = name))
     }
 
-    /** Where a move goes: a folder of the vault, or a new one the move makes ("move Pancakes to Desayunos"). */
+    /** Where a move or a new note goes: a folder of the vault, by its path or name, or a new one it makes. */
     private fun movedTo(name: String): RelativePath = runCatching { folderOf(name = name) }
         .getOrElse { newFolder(name = name) }
 

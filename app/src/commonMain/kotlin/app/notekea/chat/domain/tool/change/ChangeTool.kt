@@ -251,7 +251,8 @@ class ChangeTool(
             ?.takeIf { kind == ActionKind.CREATE_NOTE }
 
         val pasted = pastedTwiceOf(step = step, context = context)
-        val refused = template ?: pasted ?: unasked(context.task, step)
+        val written = writtenAlreadyOf(step = step, context = context)
+        val refused = template ?: pasted ?: written ?: unasked(context.task, step)
         if (refused != null) return refused
 
         return misuse(context.task, step)?.takeIf { context.work.warn(about = "$name misuse") }
@@ -261,7 +262,7 @@ class ChangeTool(
     // "with latin". Changed here and said, as told to change it the models wrote the same tag again.
     private fun asWritten(called: PlannedStep, task: String): PlannedStep {
         // A folder or a template the task does not name is left out: the new note goes where the app puts it.
-        val unnamed = (optional - ActionField.NOTES).filter { field ->
+        val unnamed = (optional intersect PLACES).filter { field ->
             val value = called[field]
             value != null && !ChangeMisuse.isWritten(value = value, task = task)
         }
@@ -295,6 +296,18 @@ class ChangeTool(
                 }
 
         return if (isAnother) PASTED_TWICE else null
+    }
+
+    // An empty new note where the proposal writes one of that title already: it would take the written one's place.
+    private fun writtenAlreadyOf(step: PlannedStep, context: ToolContext): String? {
+        val title = step[ActionField.TITLE]
+
+        val isWritten = kind == ActionKind.CREATE_NOTE && context.work.changes.any { other ->
+            val isSame = other[ActionField.TITLE].equals(other = title, ignoreCase = true)
+            other.kind == ActionKind.WRITE_FROM_NOTES && isSame
+        }
+
+        return if (isWritten) WRITTEN_ALREADY else null
     }
 
     // A new note that takes the text the task gives ([PastedText]): appended again, the E4B wrote it twice.
@@ -369,6 +382,10 @@ class ChangeTool(
 
     private companion object {
         const val TARGET_CHARS = 60
+
+        // Where a new note goes: left out when the task does not name it; a due date or the notes stay as written.
+        val PLACES = setOf(ActionField.FOLDER, ActionField.TEMPLATE)
+        const val WRITTEN_ALREADY = "The proposal writes this note already. Call propose."
         const val PASTED_TWICE =
             "The text the task gives goes into one note, which the proposal holds already. Call propose; for " +
                 "notes by topic, notes_from_text."

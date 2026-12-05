@@ -54,7 +54,7 @@ internal class FrameQuestions(
         memory: List<MemoryLine>
     ): List<FrameCandidates.Candidate>? {
         val shown = FrameShown(
-            notes = group.take(n = MOST_MARKED),
+            notes = group.take(n = FramePrompts.MOST_MARKED),
             extra = emptyList()
         )
 
@@ -86,7 +86,7 @@ internal class FrameQuestions(
         val shown = FrameShown(
             notes = listOf(note),
             extra = emptyList(),
-            entries = note.entries.take(n = MOST_MARKED)
+            entries = note.entries.take(n = FramePrompts.MOST_MARKED)
         )
 
         val fields = marked(FramePrompts.MARK_ENTRIES, task, memory, shown) ?: return null
@@ -156,7 +156,7 @@ internal class FrameQuestions(
         system = system,
         user = "${remembered(memory = memory)}${shown.text}\n\nRequest: $task",
         schema = shown.marksSchema(),
-        tokens = TOKENS + MARK_TOKENS * MOST_MARKED
+        tokens = TOKENS + MARK_TOKENS * FramePrompts.MOST_MARKED
     )
 
     private suspend fun asked(
@@ -209,6 +209,5 @@ internal class FrameQuestions(
         const val MOST_READ = 2_000
         const val TOKENS = 100
         const val MARK_TOKENS = 10
-        const val MOST_MARKED = 12
     }
 }

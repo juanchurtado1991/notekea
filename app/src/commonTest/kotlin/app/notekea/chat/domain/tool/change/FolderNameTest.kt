@@ -17,6 +17,7 @@ class FolderNameTest {
     fun `a folder the task does not name is asked for, one it names or answers is made`() {
         val held = listOf(
             "crea una carpeta" to "workspace blue",
+            "crea una carpeta para la familia" to "IA",
             "crea una carpeta Clientes" to "Clientes",
             "crea una carpeta\\n\\nAsked back: ¿Qué nombre?\\nThe person answers: sky" to "sky"
         ).map { (task, name) ->
@@ -24,7 +25,7 @@ class FolderNameTest {
         }
 
         assertEquals(
-            expected = listOf(true, false, false),
+            expected = listOf(true, true, false, false),
             actual = held
         )
     }

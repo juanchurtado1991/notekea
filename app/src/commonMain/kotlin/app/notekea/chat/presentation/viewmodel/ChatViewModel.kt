@@ -377,7 +377,7 @@ class ChatViewModel(
             )
         }
 
-        askAgainOf(entry = failed, task = failed.question)
+        askAgainOf(entry = failed, task = failed.task, message = failed.question)
     }
 
     // [task] asked of the note or folder [entry] was asked of, though another note is open now (the code review of

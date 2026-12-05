@@ -4,6 +4,7 @@ import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.loop.frame.FrameCandidates
 import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.frame.FrameGroups
+import app.notekea.chat.domain.loop.frame.FramePrompts
 import app.notekea.chat.domain.loop.frame.FrameQuestions
 import app.notekea.chat.domain.loop.frame.FrameReason
 import app.notekea.chat.domain.loop.frame.FrameWords
@@ -240,11 +241,16 @@ internal class OtherTargets(
         val isAnother = isShort && cover?.isBetter == true
         if (isAnother) return Look.Open(options = entries)
 
-        val note = FrameCandidates.Candidate(path = target, gist = "", entries = entries)
+        val chosen = cover?.chosen?.optionFor(target = target)
+
+        // The line changed is always among those marked, or a right change past the first ones is held as unnamed.
+        val first = entries.take(n = FramePrompts.MOST_MARKED)
+        val isPast = chosen != null && chosen !in first
+        val shown = if (isPast) first.dropLast(n = 1) + listOfNotNull(chosen) else first
+
+        val note = FrameCandidates.Candidate(path = target, gist = "", entries = shown)
 
         val marked = asking.markedEntriesOf(state.task, note, state.memory) ?: return Look.Settled
-
-        val chosen = cover?.chosen?.optionFor(target = target)
 
         return when {
             // Two marked say it is open; the one meant may be one not marked: a short list goes whole.

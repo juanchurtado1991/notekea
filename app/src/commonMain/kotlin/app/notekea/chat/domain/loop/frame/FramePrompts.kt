@@ -2,6 +2,9 @@ package app.notekea.chat.domain.loop.frame
 
 /** What the frame's model is told for each of its questions (`docs/agent-frame.md`, `FrameQuestions`). */
 internal object FramePrompts {
+    // The notes or entries shown to be marked at most: a mark is about eight tokens of JSON.
+    const val MOST_MARKED = 12
+
     const val NOT_SAID = "not said"
     const val YES = "yes"
     const val NO = "no"

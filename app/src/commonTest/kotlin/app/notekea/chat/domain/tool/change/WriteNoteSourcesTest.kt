@@ -262,4 +262,63 @@ class WriteNoteSourcesTest {
             actual = results
         )
     }
+
+    // The code review of the fix: the other way round, an empty note took the written one's place.
+    @Test
+    fun `a note made empty after one written with the same title is not added`() = runTest {
+        val context = ToolContext(
+            vaultPath = VAULT,
+            notes = emptyList(),
+            task = "write a note Martell about the brand",
+            openNote = null
+        )
+
+        ChangeTools.writeNote.run(
+            call = ToolCall(
+                name = ChangeTools.writeNote.name,
+                arguments = mapOf("title" to "Martell", "text" to "The brand.")
+            ),
+            context = context
+        )
+
+        ChangeTools.createNote.run(
+            call = ToolCall(
+                name = ChangeTools.createNote.name,
+                arguments = mapOf("title" to "Martell")
+            ),
+            context = context
+        )
+
+        assertEquals(
+            expected = listOf(ActionKind.WRITE_FROM_NOTES),
+            actual = context.work.changes.map { it.kind }
+        )
+    }
+
+    // The code review of the fix: a task's due date, "mañana" written as a date, was left out as a made-up place.
+    @Test
+    fun `a due date the task gives in words is kept, only a made-up folder or template is left out`() =
+        runTest {
+            val context = ToolContext(
+                vaultPath = VAULT,
+                notes = listOf(entry(path = "Home.md")),
+                task = "añade la tarea pagar luz a Home para mañana",
+                openNote = null
+            )
+
+            ChangeTools.addTask.run(
+                call = ToolCall(
+                    name = ChangeTools.addTask.name,
+                    arguments = mapOf("note" to "Home", "text" to "pagar luz", "due" to "2026-12-06")
+                ),
+                context = context
+            )
+
+            assertEquals(
+                expected = listOf("2026-12-06"),
+                actual = context.work.changes.map { step ->
+                    step[ActionField.DUE]
+                }
+            )
+        }
 }
