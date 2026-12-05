@@ -88,8 +88,7 @@ class MakeCardsUseCase(
             known = CardFormat
                 .cardsOf(note = note, text = text)
                 .map { it.question.lowercase() }
-                .toSet(),
-            most = WorthPrompt.MAX_CARDS * parts.size
+                .toSet()
         )
 
         val judged = chosen.filterNotNull().flatMap { part ->
@@ -181,7 +180,7 @@ class MakeCardsUseCase(
             !checks.isFigured(card = asked) -> CardVerdict.UNFIGURED
             !checks.isLimited(card = asked) -> CardVerdict.UNLIMITED
             !checks.isBacked(card = asked) -> CardVerdict.UNBACKED
-            question in judging.kept || judging.kept.size >= judging.most -> CardVerdict.REPEATED
+            question in judging.kept -> CardVerdict.REPEATED
             !isStudied(card = card, judging = judging) -> CardVerdict.UNSTUDIED
             else -> CardVerdict.KEPT
         }
@@ -198,13 +197,12 @@ class MakeCardsUseCase(
     private fun failed(problem: CardsProblem): Outcome<List<ProposedCard>, CardsProblem> =
         Outcome.Failure(error = problem)
 
-    // What a note's cards are judged against: the questions it already has as cards ([known]), the most it may get
-    // ([most]) and the questions kept so far ([kept]). Its [title] is its folders and name, as the model is told it.
+    // What a note's cards are judged against: the questions it already has as cards ([known]) and the questions kept
+    // so far ([kept]). Its [title] is its folders and name, as the model is told it. The lines chosen are the cap.
     private class Judging(
         val note: RelativePath,
         val title: String,
-        val known: Set<String>,
-        val most: Int
+        val known: Set<String>
     ) {
         val kept = mutableSetOf<String>()
     }
