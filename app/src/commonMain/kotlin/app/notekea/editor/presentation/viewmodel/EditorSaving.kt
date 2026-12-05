@@ -140,11 +140,10 @@ internal class EditorSaving(
         if (isNewNote) buffer.undoState.clearHistory()
     }
 
-    /** What [state] says about the file of [document]: its properties, line endings, where its text starts, today. */
+    /** What [state] says about the file of [document]: its properties, where its text starts, today. */
     private fun describeFile(state: EditorState, document: NoteDocument): EditorState = state.copy(
         properties = frontmatterReader.read(header = document.header),
         propertiesSource = propertyEditing.sourceOf(header = document.header),
-        usesCrLf = document.usesCrLf,
         bodyStartLine = document.header.count { it == NEW_LINE_CHAR },
         today = noteInfo.today()
     )

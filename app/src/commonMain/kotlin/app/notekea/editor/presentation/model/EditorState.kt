@@ -41,7 +41,6 @@ data class EditorState(
     val isSourceShown: Boolean = false,
     val today: CalendarDate? = null,
     val info: NoteInfo = NoteInfo(),
-    val usesCrLf: Boolean = false,
     val bodyStartLine: Int = 0
 ) {
     /** Whether the text can be changed now: a note is open and loaded; one that failed to load is not. */

@@ -17,7 +17,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 private const val PREVIEW_VALUE = "Frank Herbert"
 
 /**
- * The outline of a value in a form's row (a query's rule, a note's property): one control high, its width all there.
+ * The outline of a value in a form's row (a query's rule): one control high, its width all there.
  */
 @Composable
 fun NotekeaFieldFrame(modifier: Modifier = Modifier, content: @Composable () -> Unit) {

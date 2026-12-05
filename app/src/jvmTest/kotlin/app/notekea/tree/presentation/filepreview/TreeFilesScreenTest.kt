@@ -2,10 +2,8 @@ package app.notekea.tree.presentation.filepreview
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageBitmapConfig
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.notes.domain.AttachmentKind
@@ -56,11 +54,8 @@ class TreeFilesScreenTest {
             }.use { scene ->
                 scene.render(nanoTime = 0L)
 
-                scene.sendPointerEvent(eventType = PointerEventType.Press, position = MENU_ROW)
-
-                scene.sendPointerEvent(eventType = PointerEventType.Release, position = MENU_ROW)
-
-                scene.render(nanoTime = FRAME_NANOS)
+                // The row by its name, wherever the sidebar's headers put it.
+                scene.clickText(text = MENU.name) { scene.render(nanoTime = FRAME_NANOS) }
 
                 // The buttons by their words, wherever the layout puts them.
                 listOf(OPEN, REVEAL).forEachIndexed { index, text ->
@@ -146,7 +141,6 @@ class TreeFilesScreenTest {
         private const val WINDOW_HEIGHT = 800
         private const val WINDOW_WIDTH = 1_300
         private val MENU = RelativePath(value = "attachments/Weekly menu.pdf")
-        private val MENU_ROW = Offset(x = 168f, y = 154f)
         private val PLATE = RelativePath(value = "attachments/Arepas plate.png")
         private val WELCOME = RelativePath(value = "Welcome.md")
     }

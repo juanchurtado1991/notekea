@@ -4,6 +4,7 @@ import androidx.compose.ui.text.TextRange
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.domain.lineEndAt
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.editor.domain.TitleHeading
 import app.notekea.editor.presentation.model.EditorEffect
 
 /**
@@ -36,9 +37,16 @@ internal class EditorFocus(
         host.state.value.notePath?.let { selections[it] = host.buffer.selection }
     }
 
-    /** [path] is open: its cursor comes back, and its text takes the keyboard when that was asked for. */
+    /**
+     * [path] is open: its cursor comes back, or the first time goes under the heading that repeats its name, which then
+     * stays hidden under the title ([TitleHeading]).
+     */
     fun arrive(path: RelativePath) {
-        selections[path]?.let { kept ->
+        val underTitle = TitleHeading
+            .endOf(text = host.buffer.text, title = path.nameWithoutExtension)
+            ?.let { TextRange(index = it) }
+
+        (selections[path] ?: underTitle)?.let { kept ->
             val length = host.buffer.text.length
 
             host.buffer.edit {

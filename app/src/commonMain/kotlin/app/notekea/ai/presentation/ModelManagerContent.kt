@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +21,7 @@ import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanne
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressIndicator
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpotlight
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaFold
-import app.notekea.core.presentation.designsystem.components.layout.NotekeaScrollArea
+import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.formatBytes
@@ -58,8 +56,6 @@ fun ModelManagerContent(
     modifier: Modifier = Modifier,
     spotlight: SettingsSpotlight? = null
 ) {
-    val scrollState = rememberScrollState()
-
     // Other sizes shown by the help unfold first, as a tab opens before its setting is shown.
     LaunchedEffect(spotlight) {
         val isOtherSizes = spotlight?.place == SettingsPlace.AI_MODEL_OTHER_SIZES
@@ -67,34 +63,21 @@ fun ModelManagerContent(
         if (isOtherSizes && isFolded) onIntent(ModelManagerIntent.OnOtherSizesToggle)
     }
 
-    NotekeaScrollArea(state = scrollState, modifier = modifier) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(state = scrollState)
-                .padding(all = NotekeaDimensions.SpacingXl),
-            verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)
-        ) {
-            Text(
-                text = stringResource(resource = Res.string.settings_section_ai),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+    NotekeaSettingsPage(
+        title = stringResource(resource = Res.string.settings_section_ai),
+        modifier = modifier
+    ) {
+        when {
+            state.isLoading -> {
+                Checking()
+            }
 
-            when {
-                state.isLoading -> {
-                    Checking()
-                }
+            state.hasLoadFailed -> {
+                ErrorBanner(message = stringResource(resource = Res.string.models_load_failed))
+            }
 
-                state.hasLoadFailed -> {
-                    ErrorBanner(
-                        message = stringResource(resource = Res.string.models_load_failed)
-                    )
-                }
-
-                else -> {
-                    Models(state = state, onIntent = onIntent, spotlight = spotlight)
-                }
+            else -> {
+                Models(state = state, onIntent = onIntent, spotlight = spotlight)
             }
         }
     }

@@ -1,6 +1,5 @@
 package app.notekea.editor.presentation.properties
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,7 +45,6 @@ import app.notekea.resources.properties_show_source
 import app.notekea.resources.properties_title
 import org.jetbrains.compose.resources.stringResource
 
-private const val CARD_ALPHA = 0.55f
 private const val PREVIEW_WIDTH_DP = 640
 private const val SOURCE_LINE = "status: draft"
 
@@ -74,18 +72,9 @@ internal fun PropertiesView(
     if (isHidden) return
 
     val properties = (content as? FrontmatterContent.Properties)?.properties.orEmpty()
-    val shape = MaterialTheme.shapes.medium
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(shape = shape)
-            .background(
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = CARD_ALPHA),
-                shape = shape
-            )
-            .padding(all = NotekeaDimensions.SpacingXs)
-    ) {
+    // No card behind them: the properties read as part of the page.
+    Column(modifier = modifier.fillMaxWidth()) {
         PropertiesHeader(
             state = state,
             count = properties.size,

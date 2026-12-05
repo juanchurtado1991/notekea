@@ -1,8 +1,8 @@
 package app.notekea.core.appearance.domain
 
 /**
- * The app's color themes: [WORKSPACE_BLUE], the one the app starts with, and six picked by the developer on 2026-12-04
- * (`docs/premium-themes.md`). [id] is how the choice is kept between runs, so renaming a theme never loses it.
+ * The app's color themes: [WORKSPACE_BLUE], the one the app starts with, and six more (`docs/premium-themes.md`).
+ * [id] is how the choice is kept between runs, so renaming a theme never loses it.
  */
 enum class ColorTheme(val id: String) {
     WORKSPACE_BLUE(id = "workspace_blue"),

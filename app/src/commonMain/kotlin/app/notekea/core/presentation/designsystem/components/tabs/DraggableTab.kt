@@ -25,8 +25,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.pointerInput
@@ -50,6 +52,7 @@ import app.notekea.core.presentation.designsystem.theme.motionTween
 import app.notekea.core.presentation.platform.onMiddleClick
 import kotlin.math.roundToInt
 
+private const val ACCENT_LINE_DP = 2
 private const val HOVER_ALPHA = 0.5f
 private const val SEPARATOR_HEIGHT_DP = 16
 private const val TAB_HEIGHT_DP = 30
@@ -128,8 +131,8 @@ private fun tabOffset(index: Int, targets: TabDropTargets, drag: TabDrag?): () -
 }
 
 /**
- * One tab: on the surface with rounded top corners while [isSelected], a faint fill while hovered, quiet otherwise, a
- * thin line at its end ([hasSeparator]) while neither it nor its neighbour is the selected one. A click leaves the
+ * One tab: on the surface with rounded top corners while [isSelected], topped by the theme's accent if its pane
+ * [isActive]; a faint fill while hovered; a thin end line ([hasSeparator]) beside no selected tab. A click leaves the
  * keyboard where it was; the selected tab is a focus stop of its own, for its menu's keys.
  */
 @Composable
@@ -178,6 +181,7 @@ private fun StripTab(
             .background(
                 color = tabColor(isSelected = isSelected, isHovered = isHovered)
             )
+            .accentLine(isShown = isSelected && isActive)
             .hoverable(interactionSource = hover)
             .semantics { selected = isSelected }
             .onMiddleClick(onClick = onClose)
@@ -202,6 +206,24 @@ private fun StripTab(
         )
 
         Separator(isShown = hasSeparator && !isHovered)
+    }
+}
+
+/** The accent's line along the tab's top edge, which the tab's shape rounds at its corners. */
+@Composable
+private fun Modifier.accentLine(isShown: Boolean): Modifier {
+    if (!isShown) return this
+
+    val accent = MaterialTheme.colorScheme.tertiary
+
+    return drawBehind {
+        drawRect(
+            color = accent,
+            size = Size(
+                width = size.width,
+                height = ACCENT_LINE_DP.dp.toPx()
+            )
+        )
     }
 }
 

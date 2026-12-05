@@ -37,6 +37,7 @@ import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.resources.Res
 import app.notekea.resources.appearance_mode
 import app.notekea.resources.appearance_mode_dark
+import app.notekea.resources.appearance_mode_group
 import app.notekea.resources.appearance_mode_hint
 import app.notekea.resources.appearance_mode_light
 import app.notekea.resources.appearance_mode_system
@@ -84,6 +85,7 @@ fun AppearanceSettings(
         }
 
         NotekeaSettingsGroup(
+            header = stringResource(resource = Res.string.appearance_mode_group),
             rows = listOf(
                 {
                     NotekeaSpotlight(

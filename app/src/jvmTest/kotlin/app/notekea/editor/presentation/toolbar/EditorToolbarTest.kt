@@ -9,6 +9,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.UiThread
+import app.notekea.core.presentation.clickDescription
+import app.notekea.core.presentation.clickText
 import app.notekea.core.presentation.ctrlKeyDown
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
@@ -18,6 +20,7 @@ import app.notekea.editor.domain.ListAction
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.toolbar.ToolbarSpots.BOLD
+import app.notekea.editor.presentation.toolbar.ToolbarSpots.BOLD_SPOT
 import app.notekea.editor.presentation.toolbar.ToolbarSpots.CALLOUT
 import app.notekea.editor.presentation.toolbar.ToolbarSpots.CHECKLIST
 import app.notekea.editor.presentation.toolbar.ToolbarSpots.CODE_BLOCK
@@ -35,7 +38,7 @@ import app.notekea.editor.presentation.toolbar.ToolbarSpots.TAG
 import app.notekea.editor.presentation.toolbar.ToolbarSpots.TEMPLATE
 import app.notekea.editor.presentation.toolbar.ToolbarSpots.TEXT
 import app.notekea.editor.presentation.toolbar.ToolbarSpots.THIRD_STEP
-import app.notekea.editor.presentation.toolbar.ToolbarSpots.TIP_WITH_FOLDED_CHECKED
+import app.notekea.editor.presentation.toolbar.ToolbarSpots.TIP
 import app.notekea.editor.presentation.toolbar.ToolbarSpots.TOOLBAR_GAP
 import app.notekea.editor.presentation.view.EditorContent
 import kotlin.test.Test
@@ -44,7 +47,7 @@ import kotlin.test.assertEquals
 /**
  * The editor toolbar, rendered headless on the AWT event thread and clicked where a person would:
  * buttons ask for their formatting, menus offer their choices, the tabs switch modes, and the toolbar stays in reach
- * when the note is scrolled. The click positions are those of a 1200 × 640 px window at 1.5 density.
+ * when the note is scrolled. The click positions are those of a 1200 × 900 px window at 1.5 density.
  */
 class EditorToolbarTest {
     @Test
@@ -106,7 +109,7 @@ class EditorToolbarTest {
                 MORE,
                 CALLOUT,
                 FOLDED,
-                TIP_WITH_FOLDED_CHECKED
+                TIP
             )
         )
 
@@ -175,7 +178,7 @@ class EditorToolbarTest {
 
             click(
                 scene = scene,
-                position = BOLD.copy(y = STUCK_BUTTON_Y)
+                position = BOLD_SPOT.copy(y = STUCK_BUTTON_Y)
             )
         }
 
@@ -200,17 +203,17 @@ class EditorToolbarTest {
                 to = THIRD_STEP
             )
 
-            click(scene = scene, position = CHECKLIST)
+            click(scene = scene, spot = CHECKLIST)
 
             selections += buffer.text.substring(range = buffer.selection.min..<buffer.selection.max)
 
-            click(scene = scene, position = MORE)
+            click(scene = scene, spot = MORE)
 
             selections += buffer.text.substring(range = buffer.selection.min..<buffer.selection.max)
 
-            click(scene = scene, position = TOOLBAR_GAP)
+            click(scene = scene, spot = TOOLBAR_GAP)
 
-            click(scene = scene, position = SOURCE)
+            click(scene = scene, spot = SOURCE)
         }
 
         assertEquals(
@@ -238,7 +241,7 @@ class EditorToolbarTest {
             intents = intents
         ) { scene ->
             click(scene = scene, position = THIRD_STEP)
-            click(scene = scene, position = BOLD)
+            click(scene = scene, position = BOLD_SPOT)
         }
 
         assertEquals(
@@ -255,7 +258,7 @@ class EditorToolbarTest {
 
         scene(
             intents = intents,
-            buffer = TextFieldState(initialText = "# Arepas\n\n- Flour\n- Salt")
+            buffer = TextFieldState(initialText = "# Ingredients\n\n- Flour\n- Salt")
         ) { scene ->
             click(
                 scene = scene,
@@ -291,13 +294,13 @@ class EditorToolbarTest {
         settle(scene = scene)
     }
 
-    private fun clickAll(positions: List<Offset>): List<EditorIntent> {
+    private fun clickAll(positions: List<ToolbarSpot>): List<EditorIntent> {
         val intents = mutableListOf<EditorIntent>()
 
         scene(
             intents = intents
         ) { scene ->
-            positions.forEach { click(scene = scene, position = it) }
+            positions.forEach { click(scene = scene, spot = it) }
         }
 
         return intents
@@ -334,6 +337,16 @@ class EditorToolbarTest {
         }
     }
 
+    private fun click(scene: ImageComposeScene, spot: ToolbarSpot) {
+        val next = { settle(scene = scene) }
+
+        when (spot) {
+            is ToolbarSpot.Button -> scene.clickDescription(description = spot.label, frames = next)
+            is ToolbarSpot.Row -> scene.clickText(text = spot.text, frames = next)
+            is ToolbarSpot.At -> click(scene = scene, position = spot.position)
+        }
+    }
+
     private fun click(scene: ImageComposeScene, position: Offset) {
         scene.sendPointerEvent(eventType = PointerEventType.Move, position = position)
         scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
@@ -354,10 +367,12 @@ class EditorToolbarTest {
     companion object {
         private const val DENSITY = 1.5f
         private const val MENU_FRAME_NANOS = 160_000_000L
-        private const val NOTE = "Recipes/Arepas.md"
+
+        // Not the first heading's name, which would hide while the cursor is elsewhere.
+        private const val NOTE = "Recipes/Breakfast.md"
         private const val SCROLL_TICKS = 20f
         private const val SETTLE_FRAMES = 4
-        private const val STUCK_BUTTON_Y = 48f
+        private const val STUCK_BUTTON_Y = 42f
         private const val WINDOW_HEIGHT = 900
         private const val WINDOW_WIDTH = 1200
         private val BODY =

@@ -3,14 +3,13 @@ package app.notekea.tree.presentation.view
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.DayNeighbors
 import app.notekea.core.presentation.UiThread
+import app.notekea.core.presentation.clickDescription
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.editor.presentation.model.EditorIntent
@@ -42,17 +41,14 @@ class DailyNoteScreenTest {
             }.use { scene ->
                 scene.render(nanoTime = 0L)
 
-                listOf(TODAY_ROW, PREVIOUS_ARROW, NEXT_ARROW).forEachIndexed { index, position ->
-                    scene.sendPointerEvent(eventType = PointerEventType.Move, position = position)
+                scene.clickDescription(description = "Today") {
+                    scene.render(nanoTime = FRAME_NANOS)
+                }
 
-                    scene.sendPointerEvent(eventType = PointerEventType.Press, position = position)
-
-                    scene.sendPointerEvent(
-                        eventType = PointerEventType.Release,
-                        position = position
-                    )
-
-                    scene.render(nanoTime = (index + 1) * FRAME_NANOS)
+                listOf("Previous daily note", "Next daily note").forEachIndexed { index, arrow ->
+                    scene.clickDescription(description = arrow) {
+                        scene.render(nanoTime = (index + 2) * FRAME_NANOS)
+                    }
                 }
             }
         }
@@ -99,8 +95,5 @@ class DailyNoteScreenTest {
         private const val PREVIOUS = "Journal/2026-10-21.md"
         private const val VAULT_NAME = "Personal Notes"
         private const val WIDTH = 1100
-        private val NEXT_ARROW = Offset(x = 1018f, y = 65f)
-        private val PREVIOUS_ARROW = Offset(x = 990f, y = 65f)
-        private val TODAY_ROW = Offset(x = 20f, y = 167f)
     }
 }

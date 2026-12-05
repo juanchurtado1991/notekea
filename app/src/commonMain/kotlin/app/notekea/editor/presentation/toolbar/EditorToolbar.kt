@@ -1,15 +1,15 @@
 package app.notekea.editor.presentation.toolbar
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,12 +32,12 @@ import app.notekea.resources.format_bold
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
+private const val LEADING_MAX_WIDTH_DP = 220
 private const val PREVIEW_WIDTH_DP = 760
 
 /**
- * The editor toolbar, under the title, always one line: the formatting buttons in groups, each with a tooltip and its
- * shortcut and marked while the cursor is in its format ([active]), then Source (marked while [isSource]) and Find in
- * note at the end. Groups that do not fit move into More: the lists and the template, then the links ([ToolbarFit]).
+ * The toolbar, at the end of the note's top line after [leading] (its folder): the formatting groups, marked while the
+ * cursor is in their format ([active]), then Source and Find; groups that do not fit move into More ([ToolbarFit]).
  */
 @Composable
 fun EditorToolbar(
@@ -45,17 +45,24 @@ fun EditorToolbar(
     active: Set<ToolbarFormat>,
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    leading: @Composable () -> Unit = {}
 ) {
-    Column(modifier = modifier.background(color = MaterialTheme.colorScheme.surface)) {
-        BoxWithConstraints(
-            modifier = Modifier.fillMaxWidth().padding(top = NotekeaDimensions.SpacingS)
-        ) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(color = MaterialTheme.colorScheme.surface)
+            .padding(vertical = NotekeaDimensions.SpacingXs),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(modifier = Modifier.widthIn(max = LEADING_MAX_WIDTH_DP.dp)) { leading() }
+
+        BoxWithConstraints(modifier = Modifier.weight(weight = 1f)) {
             val fit = ToolbarFit.of(width = maxWidth)
 
-            // The buttons float a little above the line under the bar.
             Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = NotekeaDimensions.SpacingXs),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 FormattingGroups(
@@ -65,8 +72,6 @@ fun EditorToolbar(
                     onIntent = onIntent
                 )
 
-                Spacer(modifier = Modifier.weight(weight = 1f))
-
                 EndButtons(
                     isSource = isSource,
                     platformConventions = platformConventions,
@@ -74,13 +79,6 @@ fun EditorToolbar(
                 )
             }
         }
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(height = NotekeaDimensions.BorderWidth)
-                .background(color = MaterialTheme.colorScheme.outlineVariant)
-        )
     }
 }
 

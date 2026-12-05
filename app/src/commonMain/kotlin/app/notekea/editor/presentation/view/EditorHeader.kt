@@ -7,8 +7,6 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -24,6 +22,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.templates.DayNeighbors
@@ -60,10 +59,11 @@ private const val META_SEPARATOR = " · "
 private const val PATH_SEPARATOR = " / "
 
 /**
- * The note's [folder] above its title, muted, turning to the link color under the pointer: a click shows it in Files.
+ * The note's [folder] at the start of the toolbar's line, muted, turning to the link color under the pointer: a click
+ * shows it in Files.
  */
 @Composable
-private fun FolderPath(folder: RelativePath, onClick: () -> Unit) {
+internal fun FolderPath(folder: RelativePath, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
 
     val isHovered by interaction.collectIsHoveredAsState()
@@ -100,13 +100,15 @@ private fun FolderPath(folder: RelativePath, onClick: () -> Unit) {
                     .split(RelativePath.SEPARATOR)
                     .joinToString(separator = PATH_SEPARATOR),
                 style = MaterialTheme.typography.bodySmall,
-                color = color
+                color = color,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
 }
 
-/** The note's header: its folder, its title (editable: it renames the note), its star and a daily note's arrows. */
+/** The note's header: its title (editable: it renames the note), its star and a daily note's arrows, its properties. */
 @Composable
 internal fun EditorHeader(
     state: EditorState,
@@ -115,18 +117,6 @@ internal fun EditorHeader(
     onIntent: (EditorIntent) -> Unit
 ) {
     val path = state.notePath ?: return
-
-    path
-        .parent
-        ?.takeUnless { it.isRoot }
-        ?.let { folder ->
-            FolderPath(
-                folder = folder,
-                onClick = { onIntent(EditorIntent.OnFolderReveal) }
-            )
-
-            Spacer(modifier = Modifier.height(height = NotekeaDimensions.SpacingXs))
-        }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         NotekeaTitleField(
@@ -259,5 +249,13 @@ private fun EditorHeaderPreview() {
                 onIntent = {}
             )
         }
+    }
+}
+
+@Preview
+@Composable
+private fun FolderPathPreview() {
+    NotekeaPreviewThemes {
+        FolderPath(folder = RelativePath(value = "Recipes/Venezuelan"), onClick = {})
     }
 }
