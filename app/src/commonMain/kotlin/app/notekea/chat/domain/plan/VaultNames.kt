@@ -32,7 +32,9 @@ internal class VaultNames(
         val folderName = step[ActionField.FOLDER]
 
         return when (kind) {
-            ActionKind.CREATE_NOTE, ActionKind.NOTES_FROM_TEXT -> StepTargets(
+            ActionKind.CREATE_NOTE,
+            ActionKind.NOTES_FROM_TEXT,
+            ActionKind.CREATE_CHART -> StepTargets(
                 // A folder asked for is made when the vault has none of that name. With none asked for, a new note
                 // goes beside the open one, not to the vault's root; the card says where and lets the person change it.
                 folder = folderName?.let { movedTo(name = it) } ?: openNote?.parent?.takeIf {

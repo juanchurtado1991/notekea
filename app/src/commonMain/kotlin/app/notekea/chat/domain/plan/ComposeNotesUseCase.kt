@@ -10,6 +10,7 @@ import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.llm.domain.ReplyText
+import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
@@ -24,7 +25,8 @@ class ComposeNotesUseCase(
     private val noteTextCache: NoteTextCache,
     private val notesReader: TextNotesReader,
     private val clipper: WebPageClipper? = null,
-    private val cardMaker: CardMaker? = null
+    private val cardMaker: CardMaker? = null,
+    private val chartMaker: ChartMaker? = null
 ) {
     private val notesWriter = NotesWriter(llmEngine = llmEngine, noteTextCache = noteTextCache)
     private val attachedTexts = AttachedTexts(noteTextCache = noteTextCache)
@@ -39,6 +41,10 @@ class ComposeNotesUseCase(
     ): Outcome<ActionStep, ActionProblem> = when (step.kind) {
         ActionKind.CLIP_URL -> {
             clipped(step = step, request = request, onProgress = onProgress)
+        }
+
+        ActionKind.CREATE_CHART -> {
+            charted(step = step)
         }
 
         ActionKind.MAKE_CARDS -> {
@@ -95,6 +101,25 @@ class ComposeNotesUseCase(
 
     private fun problem(problem: ActionProblem): Outcome<ActionStep, ActionProblem> =
         Outcome.Failure(error = problem)
+
+    // A chart's file, drawn by the app from the steps and arrows the step's text writes, named by its title.
+    private fun charted(step: ActionStep): Outcome<ActionStep, ActionProblem> {
+        val missing = ActionProblem.Missing(step.kind, ActionField.TEXT)
+
+        val file =
+            chartMaker?.fileOf(script = step.text.orEmpty()) ?: return problem(problem = missing)
+
+        val name = NoteFileName.of(title = step.title) + ChartFile.EXTENSION
+        val path = (step.folder ?: RelativePath.ROOT).child(name = name)
+
+        return Outcome.Success(
+            value = step.copy(
+                content = listOf(
+                    NoteDraft(path = path, text = file)
+                )
+            )
+        )
+    }
 
     /**
      * The study cards of the step's note, to add at its end (4.6), made from it with the documents it attaches (a

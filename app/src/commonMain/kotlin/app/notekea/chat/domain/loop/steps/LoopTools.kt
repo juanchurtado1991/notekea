@@ -89,6 +89,7 @@ class LoopTools(
                     changes.addTask,
                     DateTool(),
                     changes.makeCards,
+                    changes.makeChart,
                     MemoryTool.remember,
                     ask,
                     propose
