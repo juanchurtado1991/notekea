@@ -33,8 +33,9 @@ class ChatAttachedFileTest {
         onNodeWithText(text = "Clase.pdf").assertExists()
         onNodeWithText(text = "PDF · 1200 words").assertExists()
         onNodeWithText(text = "Notes by topic").performClick()
+        onNodeWithText(text = "Study cards").performClick()
         onNodeWithContentDescription(label = "Remove the file").performClick()
-        val expected = listOf(TOPICS, REMOVED)
+        val expected = listOf(TOPICS, CARDS, REMOVED)
         assertEquals(expected = expected, actual = done)
     }
 
@@ -59,6 +60,7 @@ class ChatAttachedFileTest {
         val FILE = AttachedFile(name = "Clase.pdf", text = "", words = 1_200, isCut = false)
 
         const val TOPICS = "Create notes by topic from the attached file"
+        const val CARDS = "Create a note from the attached file, with its study cards"
         const val REMOVED = "removed"
 
         const val UNSUPPORTED =
