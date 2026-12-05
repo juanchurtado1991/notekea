@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Charts: flowcharts kept in the vault as JSON Canvas (`.canvas`) files, which Obsidian opens too.
+  - **Charts on the rail** lists them as pictures; with none, it invites you to make the first.
+  - **The editor** has ten shapes on the left, which you click or drag onto the canvas: step, start or end, decision,
+    circle, data, document, database, preparation, text and sticky note.
+  - **Arrows:** drag a box's dot to another box to join them; double-click a box or an arrow to write in it.
+  - **Editing:** colors, resizing by the corner, a grid, several boxes chosen with Shift or a frame, Duplicate,
+    copy and paste, Undo and Redo.
+  - **In notes:** More › Chart adds one to a note, which draws it in place; a click opens its editor.
+  - **From the chat:** ask for a flowchart. It writes the steps and arrows, and the app lays them out.
+
 - Study cards of a whole folder: ask the chat ("make study cards of the folder Biology"), or choose Make study cards
   in a folder's or a note's menu in the tree. The chat makes them note by note, up to ten notes, and leaves out a
   note with nothing to study.
