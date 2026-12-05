@@ -3,7 +3,7 @@
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
 
-Last updated: 2026-12-05 (**PR A, reliability, first round merged**: two last looks before a change, measured, and the fixes of the developer's first use of the chat on an empty vault (`docs/loop-frame-plan.md`, "PR A, first round"); next PR B study cards, then charts (a rail section and a toolbar insert, Lucidchart-like), then PR A's second round with the developer's dogfooding; before that **PR E, premium color themes, on `claude/premium-themes-8209ab`, also holds the design
+Last updated: 2026-12-05 (**a file dropped on the chat**, PDF, Office, text or a note, read by the documents' reader into a card above the field whose text goes with the next message (`ChatAttaching`); before that **PR A, reliability, first round merged**: two last looks before a change, measured, and the fixes of the developer's first use of the chat on an empty vault (`docs/loop-frame-plan.md`, "PR A, first round"); next PR B study cards, then charts (a rail section and a toolbar insert, Lucidchart-like), then PR A's second round with the developer's dogfooding; before that **PR E, premium color themes, on `claude/premium-themes-8209ab`, also holds the design
 rounds** (later the same day: Sky the default, Workspace Blue renamed Harbor, selectors on a blue wash, the focus ring for
 the keyboard only, the tabs' menu redone, YouTube in a tab on Linux (GtkPlug) and Windows, and the Linux video fixes:
 GStreamer's crash trap off, vertical videos kept vertical; the bugs a review found in the Settings help and the query
