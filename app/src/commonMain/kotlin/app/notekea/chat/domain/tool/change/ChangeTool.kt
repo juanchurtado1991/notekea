@@ -382,14 +382,28 @@ class ChangeTool(
     private fun describedOf(step: PlannedStep): String {
         val fields = step
             .fields
-            .values
+            .map { (field, value) -> shownOf(field = field, value = value) }
             .filter { it.isNotBlank() }
             .map { it.take(n = TARGET_CHARS) }
 
         return (listOf(step.kind.written) + step.notes + fields).joinToString(separator = ", ")
     }
 
+    // A chart's steps and arrows, cut to a line, read as lost to the E4B, which wrote them again and again.
+    private fun shownOf(field: ActionField, value: String): String {
+        val isScript = kind == ActionKind.CREATE_CHART && field == ActionField.TEXT
+        if (!isScript) return value
+        val lines = value.lines().filter { it.isNotBlank() }
+
+        val arrows = lines.count {
+            ARROW in it
+        }
+
+        return "${lines.size - arrows} steps and $arrows arrows"
+    }
+
     private companion object {
+        const val ARROW = "->"
         const val TARGET_CHARS = 60
 
         // Where a new note goes: left out when the task does not name it; a due date or the notes stay as written.
