@@ -201,15 +201,11 @@ private inline fun <reified T : ViewModel> vaultViewModel(
     pane: Int = 0
 ): T = koinViewModel(key = "${T::class.simpleName}:$pane:$vaultPath") { parametersOf(vaultPath) }
 
-/** How the notes of the vault in [state] look: their folders' colors, and which are daily notes or templates. */
+/** How the notes of the vault in [state] look: which are daily notes or templates. */
 @Composable
 private fun rememberNoteLooks(state: VaultTreeState): NoteLooks =
-    remember(state.tree.notes, state.dailyFolder, state.templatesFolder) {
-        NoteLooks.of(
-            notePaths = state.tree.notes.keys.map { it.value },
-            dailyFolder = state.dailyFolder,
-            templatesFolder = state.templatesFolder
-        )
+    remember(state.dailyFolder, state.templatesFolder) {
+        NoteLooks(dailyFolder = state.dailyFolder, templatesFolder = state.templatesFolder)
     }
 
 /** [onChange] hears the name the active tab shows, for the window's title, and null once the vault closes. */

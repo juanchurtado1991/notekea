@@ -12,7 +12,6 @@ import app.notekea.core.notes.domain.sidepanel.SidePanelSection
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.presentation.designsystem.images.decodedImage
 import app.notekea.core.presentation.designsystem.images.scaledToCover
-import app.notekea.shell.domain.PlayedVideo
 import app.notekea.shell.domain.Workspace
 import app.notekea.tree.presentation.viewmodel.TreeFilePreviews
 import co.touchlab.kermit.Severity
@@ -77,12 +76,6 @@ class WorkspaceViewModel(
 
             is WorkspaceIntent.OnOpen -> {
                 change { it.open(path = intent.path, inBackground = intent.inBackground) }
-            }
-
-            is WorkspaceIntent.OnYouTubePlay -> {
-                val video = PlayedVideo(id = intent.id, title = intent.title)
-                reduce { it.copy(video = video) }
-                change { it.open(path = Workspace.YOUTUBE) }
             }
 
             is WorkspaceIntent.OnTabSelect -> {
@@ -249,11 +242,10 @@ class WorkspaceViewModel(
 
         val opened = current.workspace.panes.flatMap { it.tabs }
 
-        // The YouTube tab of the last run has no video to play: it does not come back.
-        val kept = workspace.without(path = Workspace.YOUTUBE)
-
         val restored = opened
-            .fold(initial = kept.keepingOnly(existing = existing)) { tabs, path -> tabs.open(path) }
+            .fold(initial = workspace.keepingOnly(existing = existing)) { tabs, path ->
+                tabs.open(path)
+            }
 
         reduce { it.copy(workspace = restored, isRestored = true) }
 

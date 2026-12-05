@@ -38,8 +38,6 @@ import app.notekea.shell.presentation.tabs.FileTab
 import app.notekea.shell.presentation.tabs.FolderGrid
 import app.notekea.shell.presentation.tabs.FollowQueryBlocks
 import app.notekea.shell.presentation.tabs.TabKind
-import app.notekea.shell.presentation.tabs.WithYouTubeTab
-import app.notekea.shell.presentation.tabs.YouTubeTab
 import app.notekea.tasks.presentation.TasksContent
 import app.notekea.tree.domain.FolderCards
 import app.notekea.tree.presentation.filepreview.FileDetails
@@ -180,13 +178,7 @@ private fun WorkspaceBody(
             }
         ) {
             FollowQueryBlocks(query = viewModels.query) {
-                WithYouTubeTab(
-                    onPlay = { id, title ->
-                        viewModels.workspace.onIntent(
-                            intent = WorkspaceIntent.OnYouTubePlay(id = id, title = title)
-                        )
-                    }
-                ) { PaneArea(state = state, context = context, onFindNote = findNote) }
+                PaneArea(state = state, context = context, onFindNote = findNote)
             }
         }
     }
@@ -296,10 +288,6 @@ private fun PaneContent(pane: Int, path: RelativePath, kind: TabKind, context: P
                 state = context.viewModels.study.state.collectAsState().value,
                 onIntent = context.viewModels.study::onIntent
             )
-        }
-
-        TabKind.YOUTUBE -> {
-            YouTubeTab(video = context.workspaceState.video)
         }
 
         TabKind.MISSING -> {

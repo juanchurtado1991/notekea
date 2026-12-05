@@ -26,10 +26,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
+import app.notekea.core.presentation.designsystem.components.LocalFocusVisibility
+import app.notekea.core.presentation.designsystem.components.followsFocusInput
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
-import app.notekea.core.presentation.platform.CoversWindow
 
 // Past this a long item (a tab's name) ends in an ellipsis instead of widening the menu across the window.
 private const val MENU_MAX_WIDTH_DP = 360
@@ -103,7 +104,9 @@ fun NotekeaContextMenuArea(
                 position = position ?: Offset.Zero,
                 areaHeight = areaHeight
             ),
-            modifier = Modifier.widthIn(max = MENU_MAX_WIDTH_DP.dp),
+            modifier = Modifier
+                .widthIn(max = MENU_MAX_WIDTH_DP.dp)
+                .followsFocusInput(visibility = LocalFocusVisibility.current),
             properties = PopupProperties(focusable = takesFocus || state.isByKeyboard),
             shape = MaterialTheme.shapes.small,
             containerColor = MaterialTheme.colorScheme.surface,
@@ -111,10 +114,7 @@ fun NotekeaContextMenuArea(
                 width = NotekeaDimensions.BorderWidth,
                 color = MaterialTheme.colorScheme.outline
             )
-        ) {
-            CoversWindow()
-            MenuRows(sections = menu(), onChosen = state::close)
-        }
+        ) { MenuRows(sections = menu(), onChosen = state::close) }
     }
 }
 

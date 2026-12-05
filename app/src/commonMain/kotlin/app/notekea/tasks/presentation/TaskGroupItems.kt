@@ -89,7 +89,7 @@ private fun RowScope.NoteHead(group: TaskGroup.OfNote) {
         imageVector = looks.iconOf(path = path),
         contentDescription = null,
         modifier = Modifier.size(size = NotekeaDimensions.IconSize),
-        tint = looks.colorOf(path = path) ?: colors.onSurfaceVariant
+        tint = colors.onSurfaceVariant
     )
 
     // The name and the folder take the room left, so the progress stays at the card's end.

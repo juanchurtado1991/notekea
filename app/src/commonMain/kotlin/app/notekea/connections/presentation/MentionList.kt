@@ -186,7 +186,6 @@ private fun MentionRow(
             icon = looks.iconOf(path = source.value),
             onClick = onReveal,
             showsActions = !isLinked,
-            accent = looks.colorOf(path = source.value),
             accessibilityActions = listOf(rowAction)
         ) {
             if (isLinked) {

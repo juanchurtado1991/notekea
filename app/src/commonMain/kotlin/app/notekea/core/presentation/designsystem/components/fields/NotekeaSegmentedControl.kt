@@ -1,6 +1,5 @@
 package app.notekea.core.presentation.designsystem.components.fields
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -13,26 +12,25 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.notekea.core.presentation.designsystem.components.focusBorder
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 
 private const val PREVIEW_CHAT = "Chat"
+private const val SEGMENT_GAP_DP = 2
 private const val PREVIEW_INSPECTOR = "Inspector"
 private const val SEGMENT_ICON_DP = 14
 private const val SEGMENT_VERTICAL_PADDING_DP = 4
 
 /**
- * A few exclusive choices side by side on a hairline, each with its icon and label: the [selectedIndex] one in bold,
- * underlined in the theme's accent. A click, or Enter on a segment, goes to [onSelect] with its index.
+ * A few exclusive choices side by side on a soft track, each with its icon and label: the [selectedIndex] one in bold
+ * on a wash of the brand's blue, in it. A click, or Enter on a segment, goes to [onSelect] with its index.
  */
 @Composable
 fun NotekeaSegmentedControl(
@@ -42,8 +40,8 @@ fun NotekeaSegmentedControl(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier.selectableGroup().segmentBaseline(colors = MaterialTheme.colorScheme),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
+        modifier = modifier.selectableGroup().segmentTrack(colors = MaterialTheme.colorScheme),
+        horizontalArrangement = Arrangement.spacedBy(space = SEGMENT_GAP_DP.dp)
     ) {
         segments.forEachIndexed { index, segment ->
             Segment(
@@ -61,12 +59,11 @@ private fun Segment(segment: NotekeaSegment, isSelected: Boolean, onClick: () ->
 
     Row(
         modifier = Modifier
-            .segmentUnderline(isSelected = isSelected, colors = colors)
-            .focusBorder(color = colors.primary, shape = segmentShape)
+            .segmentThumb(isSelected = isSelected, colors = colors)
             .clickable(role = Role.Tab, onClick = onClick)
             .semantics { selected = isSelected }
             .padding(
-                horizontal = NotekeaDimensions.SpacingXs,
+                horizontal = NotekeaDimensions.SpacingS,
                 vertical = SEGMENT_VERTICAL_PADDING_DP.dp
             ),
         verticalAlignment = Alignment.CenterVertically,
@@ -77,7 +74,7 @@ private fun Segment(segment: NotekeaSegment, isSelected: Boolean, onClick: () ->
                 imageVector = it,
                 contentDescription = null,
                 modifier = Modifier.size(size = SEGMENT_ICON_DP.dp),
-                tint = if (isSelected) colors.onSurface else colors.onSurfaceVariant
+                tint = segmentInk(isSelected = isSelected, colors = colors)
             )
         }
 
@@ -87,7 +84,7 @@ private fun Segment(segment: NotekeaSegment, isSelected: Boolean, onClick: () ->
                 .typography
                 .labelMedium
                 .copy(fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium),
-            color = if (isSelected) colors.onSurface else colors.onSurfaceVariant
+            color = segmentInk(isSelected = isSelected, colors = colors)
         )
     }
 }

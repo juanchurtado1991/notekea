@@ -10,8 +10,10 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Dp
@@ -35,15 +37,21 @@ internal data class FocusBorderElement(
         name = INSPECTOR_NAME
     }
 
-    /** Remembers whether the focus target after it is focused and draws the border while it is. */
+    /** Remembers whether the focus target after it is focused and draws the border while the keyboard moves it. */
     class Node(
         var color: Color,
         var shape: Shape,
         var width: Dp
     ) : Modifier.Node(),
         FocusEventModifierNode,
-        DrawModifierNode {
+        DrawModifierNode,
+        CompositionLocalConsumerModifierNode {
         private var isFocused = false
+        private var visibility: FocusVisibility? = null
+
+        override fun onAttach() {
+            visibility = currentValueOf(local = LocalFocusVisibility)
+        }
 
         override fun onFocusEvent(focusState: FocusState) {
             if (focusState.isFocused != isFocused) {
@@ -54,7 +62,9 @@ internal data class FocusBorderElement(
 
         override fun ContentDrawScope.draw() {
             drawContent()
-            if (!isFocused) return
+            // Only a focus the keyboard moved is ringed: a click's stays unmarked (LocalFocusVisibility).
+            val isShown = isFocused && visibility?.isKeyboard != false
+            if (!isShown) return
             val stroke = width.toPx()
 
             val inner = Size(
