@@ -1,6 +1,7 @@
 package app.notekea.shell.presentation.workspace
 
 import androidx.compose.ui.graphics.ImageBitmap
+import app.notekea.charts.presentation.ChartsViewModel
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences
@@ -52,9 +53,14 @@ data class WorkspaceState(
         Workspace.QUERY -> TabKind.QUERY
         Workspace.TASKS -> TabKind.TASKS
         Workspace.STUDY -> TabKind.STUDY
+        Workspace.CHARTS -> TabKind.CHARTS
         in tree.notes -> TabKind.NOTE
+        in tree.attachments if path.isChart -> TabKind.CHART
         in tree.attachments -> TabKind.FILE
         in tree.folders -> TabKind.FOLDER
         else -> if (path.isMarkdown) TabKind.NOTE else TabKind.MISSING
     }
 }
+
+// A `.canvas` file: a chart, shown in its editor.
+private val RelativePath.isChart: Boolean get() = value.endsWith(suffix = ChartsViewModel.EXTENSION)

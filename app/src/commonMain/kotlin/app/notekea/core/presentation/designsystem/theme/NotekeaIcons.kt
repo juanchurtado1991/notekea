@@ -126,6 +126,7 @@ import com.composables.icons.lucide.Type
 import com.composables.icons.lucide.Video
 import com.composables.icons.lucide.Volume2
 import com.composables.icons.lucide.VolumeX
+import com.composables.icons.lucide.Workflow
 import com.composables.icons.lucide.X
 import com.composables.icons.lucide.Zap
 import com.composables.icons.lucide.ZoomIn
@@ -232,6 +233,7 @@ object NotekeaIcons {
     val ChatCompact: ImageVector get() = Lucide.FoldVertical
     val ChatError: ImageVector get() = Lucide.CircleAlert
     val Study: ImageVector get() = Lucide.GraduationCap
+    val Chart: ImageVector get() = Lucide.Workflow
     val Clip: ImageVector get() = Lucide.Globe
     val SyncUpToDate: ImageVector get() = Lucide.CloudCheck
     val Syncing: ImageVector get() = Lucide.CloudSync

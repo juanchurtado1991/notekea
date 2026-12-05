@@ -26,6 +26,9 @@ internal fun railActionsOf(
     onStudy = {
         viewModels.workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.STUDY))
     },
+    onCharts = {
+        viewModels.workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.CHARTS))
+    },
     onSidePanelToggle = { sidePanel.onIntent(intent = EditorIntent.OnSidePanelToggle) },
     onSwitchVault = onSwitchVault,
     onSettings = { onDialog(WindowDialog.SETTINGS) }

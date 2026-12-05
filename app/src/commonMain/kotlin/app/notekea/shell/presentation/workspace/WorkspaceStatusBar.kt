@@ -21,6 +21,7 @@ import app.notekea.core.presentation.platform.LocalUiZoom
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.model.SaveStatus
 import app.notekea.resources.Res
+import app.notekea.resources.charts_title
 import app.notekea.resources.editor_saved
 import app.notekea.resources.editor_unsaved
 import app.notekea.resources.status_cursor
@@ -110,6 +111,7 @@ private fun Breadcrumbs(path: RelativePath, kind: TabKind?, onReveal: (RelativeP
         TabKind.QUERY -> NotekeaIcons.Query
         TabKind.TASKS -> NotekeaIcons.Tasks
         TabKind.STUDY -> NotekeaIcons.Study
+        TabKind.CHARTS, TabKind.CHART -> NotekeaIcons.Chart
         else -> NotekeaIcons.OtherFile
     }
 
@@ -119,6 +121,8 @@ private fun Breadcrumbs(path: RelativePath, kind: TabKind?, onReveal: (RelativeP
         TabKind.QUERY -> stringResource(resource = Res.string.tab_query)
         TabKind.TASKS -> stringResource(resource = Res.string.tab_tasks)
         TabKind.STUDY -> stringResource(resource = Res.string.tab_study)
+        TabKind.CHARTS -> stringResource(resource = Res.string.charts_title)
+        TabKind.CHART -> path.nameWithoutExtension
         else -> path.name
     }
 

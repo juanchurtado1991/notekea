@@ -50,6 +50,17 @@
     <string name="card_dialog_missing">Write the question and the answer.</string>
     <string name="card_dialog_question">Question</string>
     <string name="card_dialog_title">New study card</string>
+    <string name="chart_hint">Click a shape to add it · drag the dot of a chosen box to another to join them · click a box twice to write · Delete removes</string>
+    <string name="chart_shape_box">Step</string>
+    <string name="chart_shape_diamond">Decision</string>
+    <string name="chart_shape_ellipse">Note</string>
+    <string name="chart_shape_rounded">Start or end</string>
+    <string name="charts_empty_message">Flowcharts of boxes and arrows, kept in the vault as .canvas files that Obsidian opens too.</string>
+    <string name="charts_empty_title">Make your first chart</string>
+    <string name="charts_loading">Opening the chart…</string>
+    <string name="charts_new">New chart</string>
+    <string name="charts_title">Charts</string>
+    <string name="charts_unreadable">Not a chart Notekea can read</string>
     <string name="chat_attach_one_at_a_time">Only the first file was taken: one goes with each message.</string>
     <string name="chat_attach_reading">Reading the file…</string>
     <string name="chat_attach_unreadable">No text could be read from that file.</string>
@@ -270,6 +281,7 @@
     <string name="properties_type_list">List</string>
     <string name="properties_type_number">Number</string>
     <string name="properties_type_text">Text</string>
+    <string name="rail_charts">Charts</string>
     <string name="rail_label">Sidebar tools</string>
     <string name="rail_settings">Settings</string>
     <string name="rail_graph">Graph</string>

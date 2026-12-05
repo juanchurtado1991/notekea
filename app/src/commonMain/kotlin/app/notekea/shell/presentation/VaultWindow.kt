@@ -196,7 +196,7 @@ fun VaultWindow(
 
 /** The [T] of the vault at [vaultPath]: every vault has its own, and each editor [pane] of a vault too. */
 @Composable
-private inline fun <reified T : ViewModel> vaultViewModel(
+internal inline fun <reified T : ViewModel> vaultViewModel(
     vaultPath: String,
     pane: Int = 0
 ): T = koinViewModel(key = "${T::class.simpleName}:$pane:$vaultPath") { parametersOf(vaultPath) }

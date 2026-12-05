@@ -26,7 +26,9 @@ private val PLACES = mapOf(
     TabKind.GRAPH to WorkPlace.GRAPH,
     TabKind.QUERY to WorkPlace.QUERY,
     TabKind.TASKS to WorkPlace.TASKS,
-    TabKind.STUDY to WorkPlace.STUDY
+    TabKind.STUDY to WorkPlace.STUDY,
+    TabKind.CHARTS to WorkPlace.CHARTS,
+    TabKind.CHART to WorkPlace.CHART
 )
 
 private val SETTINGS = mapOf(

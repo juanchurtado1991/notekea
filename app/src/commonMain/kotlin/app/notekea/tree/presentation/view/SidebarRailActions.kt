@@ -4,8 +4,8 @@ import androidx.compose.runtime.Immutable
 
 /**
  * What the tool rail's buttons beyond the tree do: Search notes ([onSearch]), the graph ([onGraph]), queries
- * ([onQuery]), tasks ([onTasks]), study cards ([onStudy]), the side panel ([onSidePanelToggle]), and at the bottom
- * another vault ([onSwitchVault]) and Settings ([onSettings]); each does nothing unless given.
+ * ([onQuery]), tasks ([onTasks]), study cards ([onStudy]), charts ([onCharts]), the side panel ([onSidePanelToggle]),
+ * and at the bottom another vault ([onSwitchVault]) and Settings ([onSettings]); each does nothing unless given.
  */
 @Immutable
 data class SidebarRailActions(
@@ -14,6 +14,7 @@ data class SidebarRailActions(
     val onQuery: () -> Unit = {},
     val onTasks: () -> Unit = {},
     val onStudy: () -> Unit = {},
+    val onCharts: () -> Unit = {},
     val onSidePanelToggle: () -> Unit = {},
     val onSwitchVault: () -> Unit = {},
     val onSettings: () -> Unit = {}

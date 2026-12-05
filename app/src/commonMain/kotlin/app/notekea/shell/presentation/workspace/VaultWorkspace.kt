@@ -34,6 +34,8 @@ import app.notekea.resources.tab_missing_title
 import app.notekea.resources.tree_untitled_note
 import app.notekea.search.presentation.switcher.QuickSwitcherIntent
 import app.notekea.search.presentation.switcher.QuickSwitcherMode
+import app.notekea.shell.presentation.tabs.ChartTab
+import app.notekea.shell.presentation.tabs.ChartsTab
 import app.notekea.shell.presentation.tabs.FileTab
 import app.notekea.shell.presentation.tabs.FolderGrid
 import app.notekea.shell.presentation.tabs.FollowQueryBlocks
@@ -288,6 +290,14 @@ private fun PaneContent(pane: Int, path: RelativePath, kind: TabKind, context: P
                 state = context.viewModels.study.state.collectAsState().value,
                 onIntent = context.viewModels.study::onIntent
             )
+        }
+
+        TabKind.CHARTS -> {
+            ChartsTab(vaultPath = state.vaultPath)
+        }
+
+        TabKind.CHART -> {
+            ChartTab(path = path, vaultPath = state.vaultPath)
         }
 
         TabKind.MISSING -> {
