@@ -3,6 +3,8 @@ package app.notekea.chat.eval
 import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
 import app.notekea.ai.domain.ModelSize
+import app.notekea.cards.data.GhostCardsReader
+import app.notekea.cards.domain.MakeCardsUseCase
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.CompactChatUseCase
@@ -18,6 +20,7 @@ import app.notekea.chat.domain.loop.RunTurnUseCase
 import app.notekea.chat.domain.loop.frame.TaskFramer
 import app.notekea.chat.domain.loop.frame.TurnFrames
 import app.notekea.chat.domain.loop.steps.LoopTools
+import app.notekea.chat.domain.plan.CardMaker
 import app.notekea.chat.domain.plan.CheckPlanUseCase
 import app.notekea.chat.domain.plan.ComposeNotesUseCase
 import app.notekea.chat.domain.plan.PageProblem
@@ -57,6 +60,7 @@ import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.search.domain.FakeIndexStateStore
 import app.notekea.search.domain.IndexVaultUseCase
 import app.notekea.search.domain.PlanIndexUseCase
+import app.notekea.shell.data.chat.CardsForChat
 import app.notekea.shell.data.chat.VaultActionRunner
 import app.notekea.tree.data.OkioNoteMetadataReader
 import kotlinx.coroutines.Dispatchers
@@ -286,6 +290,15 @@ class ChatProbeChatModelTest {
             ),
             answer = PassageSearch(embedder, index, cache, engine),
             cache = cache,
+            // The app's study cards, as the chat makes them: without them every request of cards ended NoCards.
+            cards = CardsForChat(
+                makeCards = MakeCardsUseCase(
+                    llmEngine = engine,
+                    reader = GhostCardsReader(),
+                    noteContentStore = texts,
+                    noteSections = sections
+                )
+            ),
             clipboard = clipboard,
             history = CommittedVault.earlierChat(vault = vault, earlier = earlier)
         )
@@ -303,6 +316,7 @@ class ChatProbeChatModelTest {
         runner: VaultActionRunner,
         answer: PassageSearch,
         cache: NoteTextCache,
+        cards: CardMaker,
         clipboard: FakeTextClipboard,
         history: FakeChatHistoryStore
     ): ChatViewModel {
@@ -329,7 +343,7 @@ class ChatProbeChatModelTest {
                 sourceSites = null
             ),
             loop = ChatLoop(
-                runTurn = loopOf(runner = runner, answer = answer, cache = cache),
+                runTurn = loopOf(runner = runner, answer = answer, cache = cache, cards = cards),
                 preferencesStore = FakeAppPreferencesStore()
             )
         )
@@ -339,7 +353,8 @@ class ChatProbeChatModelTest {
     private fun loopOf(
         runner: VaultActionRunner,
         answer: PassageSearch,
-        cache: NoteTextCache
+        cache: NoteTextCache,
+        cards: CardMaker
     ): RunTurnUseCase {
         val vaultGuide = VaultGuide(noteTextCache = cache)
 
@@ -362,7 +377,12 @@ class ChatProbeChatModelTest {
             vaultGuide = vaultGuide,
             proposal = ProposalCheck(
                 checkPlan = CheckPlanUseCase(),
-                composeNotes = ComposeNotesUseCase(engine, cache, GhostTextNotesReader())
+                composeNotes = ComposeNotesUseCase(
+                    llmEngine = engine,
+                    noteTextCache = cache,
+                    notesReader = GhostTextNotesReader(),
+                    cardMaker = cards
+                )
             ),
             clock = Clock.System,
             modelJson = GhostModelJson(),
