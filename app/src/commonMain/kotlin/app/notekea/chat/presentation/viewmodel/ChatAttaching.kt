@@ -7,6 +7,7 @@ import app.notekea.core.documents.domain.DocumentFormat
 import app.notekea.core.documents.domain.DocumentReader
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 
 /**
@@ -54,7 +55,8 @@ internal class ChatAttaching(
         reading = host.launch { take(paths = paths, reader = reader) }
     }
 
-    // The first file of a kind Notekea reads, read whole from its own folder; only one goes with a message.
+    // The first file of a kind Notekea reads, read whole from its own folder; only one goes with a message, and the
+    // others are neither said nor tried, even when it fails.
     private suspend fun take(paths: List<String>, reader: DocumentReader) {
         val files = paths
             .map { RelativePath(value = it.replace(oldValue = "\\", newValue = "/")) }
@@ -65,11 +67,11 @@ internal class ChatAttaching(
         val file = files.firstOrNull() ?: return unsupported()
         val folder = file.value.dropLast(n = file.name.length)
         val name = RelativePath(value = file.name)
-        val read = reader.read(vaultPath = folder, path = name, format = formatOf(path = file))
+        val format = formatOf(path = file)
 
-        val attached = when (read) {
+        val attached = when (val read = readOrNull { reader.read(folder, name, format) }) {
             is Outcome.Success -> AttachedFile.of(name = file.name, read = read.value.text)
-            is Outcome.Failure -> null
+            is Outcome.Failure, null -> null
         }
 
         val problem = when {
@@ -79,6 +81,15 @@ internal class ChatAttaching(
         }
 
         host.reduce { it.copy(attached = attached, attachProblem = problem, isReading = false) }
+    }
+
+    // A reader that breaks (an Error a parser throws) leaves the file unread, never the chat waiting on it.
+    private suspend fun <T> readOrNull(read: suspend () -> T): T? = try {
+        read()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (broken: Throwable) {
+        null
     }
 
     private fun unsupported() {

@@ -157,6 +157,25 @@ class ChatAttachingTest : ViewModelTestBase() {
         assertTrue(actual = viewModel.state.value.entries.isEmpty())
     }
 
+    @Test
+    fun aReaderThatBreaksLeavesTheFileUnreadAndTheChatFree() = runTest {
+        val viewModel = dropped(path = "/home/ana/Roto.ppt")
+        val state = viewModel.state.value
+        assertEquals(expected = AttachProblem.UNREADABLE, actual = state.attachProblem)
+        assertTrue(actual = !state.isReading)
+    }
+
+    @Test
+    fun aReadIsStoppedByItsCross() = runTest {
+        val viewModel = started()
+        reader.isSlow = true
+        viewModel.onIntent(intent = ChatIntent.OnFilesDrop(paths = listOf("/home/ana/Clase.pdf")))
+        viewModel.onIntent(intent = ChatIntent.OnAttachedRemove)
+        advanceUntilIdle()
+        assertNull(actual = viewModel.state.value.attached)
+        assertTrue(actual = !viewModel.state.value.isReading)
+    }
+
     private fun tasksOf(viewModel: ChatViewModel): List<String> =
         viewModel.state.value.entries.map { it.task }
 
@@ -202,6 +221,7 @@ class ChatAttachingTest : ViewModelTestBase() {
         ): Outcome<DocumentText, DocumentError> {
             reads += "$vaultPath|${path.value}|$format"
             if (isSlow) delay(timeMillis = 1_000)
+            if (path.name == "Roto.ppt") throw NotImplementedError(BROKEN)
 
             return if (path.name == "Escaneo.pdf") {
                 Outcome.Failure(error = DocumentError.NoText)
@@ -212,6 +232,7 @@ class ChatAttachingTest : ViewModelTestBase() {
     }
 
     private companion object {
+        const val BROKEN = "no parser for this file"
         const val TEXT = "La fotosíntesis convierte luz en energía."
     }
 }
