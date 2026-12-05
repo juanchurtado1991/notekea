@@ -32,7 +32,7 @@ class ColorThemeSchemesTest {
     }
 
     @Test
-    fun `Workspace Blue is the default, and every theme paints its sidebar and tabs apart from the page`() {
+    fun `Sky is the default, and every theme paints its sidebar and tabs apart from the page`() {
         val flat = ColorTheme.entries.flatMap { theme ->
             listOf(false, true).mapNotNull { dark ->
                 val scheme = ColorThemeSchemes.of(theme = theme, darkTheme = dark)
@@ -45,21 +45,21 @@ class ColorThemeSchemesTest {
         }
 
         assertEquals(
-            expected = ColorTheme.WORKSPACE_BLUE to emptyList(),
+            expected = ColorTheme.SKY to emptyList(),
             actual = ColorTheme.DEFAULT to flat
         )
     }
 
     @Test
-    fun `Workspace Blue keeps its own palette`() {
+    fun `Harbor keeps its own palette`() {
         assertSame(
-            expected = WorkspaceBlueSchemes.light,
-            actual = ColorThemeSchemes.of(ColorTheme.WORKSPACE_BLUE, darkTheme = false)
+            expected = HarborSchemes.light,
+            actual = ColorThemeSchemes.of(ColorTheme.HARBOR, darkTheme = false)
         )
 
         assertSame(
-            expected = WorkspaceBlueSchemes.dark,
-            actual = ColorThemeSchemes.of(ColorTheme.WORKSPACE_BLUE, darkTheme = true)
+            expected = HarborSchemes.dark,
+            actual = ColorThemeSchemes.of(ColorTheme.HARBOR, darkTheme = true)
         )
     }
 

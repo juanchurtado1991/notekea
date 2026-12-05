@@ -36,7 +36,7 @@ class NotekeaThemeAppearanceTest {
                 ColorThemeSchemes.of(theme = ColorTheme.FOREST, darkTheme = true),
                 ColorThemeSchemes.of(theme = ColorTheme.GRAPHITE, darkTheme = false),
                 ColorThemeSchemes.of(theme = ColorTheme.SEPIA, darkTheme = true),
-                WorkspaceBlueSchemes.light
+                ColorThemeSchemes.of(theme = ColorTheme.SKY, darkTheme = false)
             ),
             actual = drawn
         )

@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,6 +31,8 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.platform.CoversWindow
 
+// Past this a long item (a tab's name) ends in an ellipsis instead of widening the menu across the window.
+private const val MENU_MAX_WIDTH_DP = 360
 private const val PREVIEW_DELETE = "Delete note"
 private const val PREVIEW_DELETE_SHORTCUT = "Delete"
 private const val PREVIEW_HEIGHT_DP = 300
@@ -100,6 +103,7 @@ fun NotekeaContextMenuArea(
                 position = position ?: Offset.Zero,
                 areaHeight = areaHeight
             ),
+            modifier = Modifier.widthIn(max = MENU_MAX_WIDTH_DP.dp),
             properties = PopupProperties(focusable = takesFocus || state.isByKeyboard),
             shape = MaterialTheme.shapes.small,
             containerColor = MaterialTheme.colorScheme.surface,

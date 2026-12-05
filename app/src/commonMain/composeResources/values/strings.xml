@@ -394,7 +394,7 @@
     <string name="template_picker_no_match_message">Try another name, or add the template to the %1$s folder.</string>
     <string name="template_picker_no_match_title">No templates match</string>
     <string name="template_picker_placeholder">Find a template to insert</string>
-    <string name="theme_workspace_blue">Workspace Blue</string>
+    <string name="theme_harbor">Harbor</string>
     <string name="theme_paper">Paper</string>
     <string name="theme_graphite">Graphite</string>
     <string name="theme_sky">Sky</string>
@@ -875,6 +875,10 @@
     <string name="query_describe_fill">Fill the rules</string>
     <string name="query_describe_wait">Filling the rules…</string>
     <string name="query_describe_unknown">No note has a property “%1$s”. Did you mean %2$s?</string>
+    <string name="query_describe_unknown_alone">No note has a property “%1$s”.</string>
+    <string name="query_describe_unknown_folder">No folder is called “%1$s”. Did you mean %2$s?</string>
+    <string name="query_describe_unknown_folder_alone">No folder is called “%1$s”.</string>
+    <string name="query_describe_no_model">Describing needs a chat model: get one in Settings → AI model, or set the rules below.</string>
     <string name="query_describe_failed">That could not be turned into rules. Try other words, or set them below.</string>
     <string name="chat_acted">Done in this vault.</string>
     <string name="chat_action_open">Open</string>
