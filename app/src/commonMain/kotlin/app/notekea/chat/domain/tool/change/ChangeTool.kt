@@ -4,6 +4,7 @@ import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.CheckPlanUseCase
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolArgument
@@ -169,8 +170,10 @@ class ChangeTool(
             ?.let { " The tag is \"$it\", as the task writes it." }
             .orEmpty()
 
+        val said = leftOutOf(step = step, called = called) + pastedOf(context = context)
+
         return ToolResult(
-            forModel = "$name: added.$replaced$kept The proposal now holds:\n$proposal\nIf the task asks for a " +
+            forModel = "$name: added.$replaced$kept$said The proposal now holds:\n$proposal\nIf the task asks for a " +
                 "change that is not in it, add that one; else call propose now. Add nothing the task does not ask for."
         )
     }
@@ -258,7 +261,7 @@ class ChangeTool(
         // A folder or a template the task does not name is left out: the new note goes where the app puts it.
         val unnamed = (optional - ActionField.NOTES).filter { field ->
             val value = called[field]
-            value != null && !isWritten(value = value, task = task)
+            value != null && !ChangeMisuse.isWritten(value = value, task = task)
         }
 
         val step = called.copy(fields = called.fields - unnamed.toSet())
@@ -276,15 +279,26 @@ class ChangeTool(
         return step.copy(fields = step.fields + (ActionField.TAG to named.orEmpty()))
     }
 
-    // Whether every word of [value] is in [task]: a folder or a template the person named, not one made up.
-    private fun isWritten(value: String, task: String): Boolean {
-        val words = WORD
-            .findAll(input = value.lowercase())
-            .map { it.value }
-            .toList()
+    // A new note that takes the text the task gives ([PastedText]): appended again, the E4B wrote it twice.
+    private fun pastedOf(context: ToolContext): String {
+        val isPasted =
+            kind == ActionKind.CREATE_NOTE && PastedText.of(request = context.task) != null
 
-        val written = task.lowercase()
-        return words.isNotEmpty() && words.all { it in written }
+        return if (isPasted) PASTED_NOTE else ""
+    }
+
+    // What [asWritten] left out of [called], said, so the model does not ask about a folder it made up itself.
+    private fun leftOutOf(step: PlannedStep, called: PlannedStep): String {
+        val left = listOf(ActionField.FOLDER, ActionField.TEMPLATE).mapNotNull { field ->
+            val value = called[field]
+            val isLeft = value != null && step[field] == null
+            if (isLeft) "the ${field.written} \"$value\"" else null
+        }
+
+        if (left.isEmpty()) return ""
+
+        return " Left out, as the task does not name it: ${left.joinToString(separator = " and ")}. Notekea " +
+            "places the note; nothing to ask about it."
     }
 
     // A tag or a property name the task does not write, told once: the task may leave the word to the model.
@@ -337,10 +351,11 @@ class ChangeTool(
 
     private companion object {
         const val TARGET_CHARS = 60
+        const val PASTED_NOTE =
+            " It holds the text the task gives, under its title: add nothing more to it."
 
         // What a model writes in a field it leaves empty: the field is left out.
         val NONE = setOf("none", "null", "n/a")
         val BARE = setOf(ActionField.TAG, ActionField.PROPERTY, ActionField.VALUE)
-        val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
     }
 }
