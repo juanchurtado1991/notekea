@@ -210,6 +210,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   after a failure: Stop works, no model says where to get one, and a wrong folder is told as a folder.
 - A video file plays again in the packaged app: a test library the video player listed replaced the main thread's
   dispatcher in the jar, so every play failed. A build check now fails if a test library would ship.
+- The chat, from a person's first use on 2026-12-04:
+  - An answer to the chat's own question, typed or chosen, is worked on with the request it answers. "Sky" for
+    "what name?" was searched as a new request.
+  - A new note takes the text the request gives it ("create a note from this:" and the lines under it), as written.
+    It no longer reads other notes for it, nor fails on an empty one left open.
+  - A folder or a template the request does not name is left out, so an empty vault no longer gets questions about
+    folders. A folder it names is made.
+  - Its questions are in the language of the request.
+  - Study cards of a note that attaches a PDF are made from the PDF.
+  - While the chat works, the step under way (a web search) turns instead of showing done.
+- An empty vault offers New folder beside New note.
 
 - The PR's code review of 2026-12-03: a request about a private person never reaches the web, whatever brought
   it there; an answer no page backs fetches only the pages the request may read; a name after a comma ("Thanks,
