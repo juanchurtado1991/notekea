@@ -32,10 +32,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.toSize
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
 import app.notekea.charts.domain.ChartShape
+import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.chart_hint
@@ -48,7 +50,12 @@ import kotlin.math.roundToInt
  * its keys ([ChartKeys]): Delete, Escape, and Ctrl (Cmd) with Z, Y, D, C, V and A.
  */
 @Composable
-fun ChartEditor(chart: Chart, actions: ChartEditorActions, modifier: Modifier = Modifier) {
+fun ChartEditor(
+    chart: Chart,
+    actions: ChartEditorActions,
+    description: String,
+    modifier: Modifier = Modifier
+) {
     val current by rememberUpdatedState(newValue = chart)
 
     val editing = remember {
@@ -87,8 +94,12 @@ fun ChartEditor(chart: Chart, actions: ChartEditorActions, modifier: Modifier = 
 
         Column(modifier = Modifier.weight(weight = 1f).fillMaxHeight()) {
             ChartToolbar(
-                boxes = boxes,
-                actions = actions,
+                isChoosing = boxes.isNotEmpty(),
+                painted = paintedOf(chart = chart, boxes = boxes),
+                onUndo = actions.onUndo,
+                onRedo = actions.onRedo,
+                onPaint = { actions.onEdit(ChartEdit.Paint(ids = boxes, color = it)) },
+                onReshape = { actions.onEdit(ChartEdit.Reshape(ids = boxes, shape = it)) },
                 onDuplicate = keys::duplicate,
                 onDelete = keys::delete
             )
@@ -99,22 +110,14 @@ fun ChartEditor(chart: Chart, actions: ChartEditorActions, modifier: Modifier = 
                     .background(color = MaterialTheme.colorScheme.surface)
                     .onSizeChanged { size = it.toSize() }
                     .onGloballyPositioned { origin = it.positionInRoot() }
-                    .focusRequester(focusRequester = focus)
-                    .focusable()
-                    .onKeyEvent { event ->
-                        event.type == KeyEventType.KeyDown && keys.pressed(event = event)
-                    }
-                    .pointerInput(Unit) {
-                        awaitEachGesture {
-                            awaitFirstDown(pass = PointerEventPass.Initial)
-                            focus.requestFocus()
-                        }
-                    }
+                    .keyed(focus = focus, keys = keys)
             ) {
                 ChartCanvas(
                     chart = chart,
                     editing = editing,
-                    actions = actions,
+                    onEdit = actions.onEdit,
+                    onDragEnd = actions.onDragEnd,
+                    description = description,
                     modifier = Modifier.fillMaxSize()
                 )
 
@@ -132,6 +135,26 @@ fun ChartEditor(chart: Chart, actions: ChartEditorActions, modifier: Modifier = 
         }
     }
 }
+
+// The keys go to the canvas once it is pressed: its focus is taken before the press reaches anything in it.
+private fun Modifier.keyed(focus: FocusRequester, keys: ChartKeys): Modifier = this
+    .focusRequester(focusRequester = focus)
+    .focusable()
+    .onKeyEvent { event ->
+        event.type == KeyEventType.KeyDown && keys.pressed(event = event)
+    }
+    .pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(pass = PointerEventPass.Initial)
+            focus.requestFocus()
+        }
+    }
+
+// The color every chosen box has, or none when they differ.
+private fun paintedOf(chart: Chart, boxes: Set<String>): String? = boxes
+    .map { chart.nodeOf(id = it)?.color }
+    .distinct()
+    .singleOrNull()
 
 // A shape dragged from the palette shows where it would go; let go over the canvas, it is added there.
 private fun dragged(
@@ -170,3 +193,15 @@ private fun add(
         y = at.y.roundToInt()
     )
 )
+
+@Preview
+@Composable
+private fun ChartEditorPreview() {
+    NotekeaPreviewThemes {
+        ChartEditor(
+            chart = ChartSamples.ORDERS,
+            actions = ChartEditorActions(onEdit = {}),
+            description = "Orders"
+        )
+    }
+}

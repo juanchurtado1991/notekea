@@ -56,7 +56,7 @@ val shellModule = module {
 
     single<CardMaker> { CardsForChat(makeCards = get()) }
 
-    single<ChartMaker> { ChartsForChat(codec = get()) }
+    single<ChartMaker> { ChartsForChat(codec = get(), files = get()) }
 
     // A card written by hand in the editor, in the cards' own format.
     single<HandCards> { HandCards(CardFormat::handAdded) }
