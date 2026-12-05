@@ -33,6 +33,7 @@ import app.notekea.search.presentation.index.SearchIndexStatus
 import app.notekea.search.presentation.index.SearchIndexViewModel
 import app.notekea.shell.presentation.workspace.PaneEditors
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
+import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.tree.presentation.model.VaultTreeState
 
@@ -47,6 +48,19 @@ private const val PREVIEW_READY_NOTES = 40
 internal fun VaultChatPanel(chat: ChatViewModel, inputFocus: FocusRequester) {
     val state by chat.state.collectAsState()
     ChatPanel(state = state, onIntent = chat::onIntent, inputFocus = inputFocus)
+}
+
+/**
+ * A request asked of the [chat] as if typed, the chat shown (`LocalChatAsker`); one it cannot send now (no model, the
+ * index not ready) stays in its field.
+ */
+internal fun chatAsker(
+    chat: ChatViewModel,
+    workspace: WorkspaceViewModel
+): (String) -> Unit = { request ->
+    workspace.onIntent(intent = WorkspaceIntent.OnChatFocusRequest)
+    chat.onIntent(intent = ChatIntent.OnQuestionChange(text = request))
+    chat.onIntent(intent = ChatIntent.OnSend)
 }
 
 /**

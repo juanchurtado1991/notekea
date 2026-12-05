@@ -10,16 +10,20 @@ import app.notekea.core.presentation.designsystem.components.menus.NotekeaContex
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
+import app.notekea.core.presentation.platform.LocalChatAsker
 import app.notekea.core.presentation.platform.LocalWebSourceUpdater
 import app.notekea.core.presentation.platform.label
 import app.notekea.resources.Res
 import app.notekea.resources.tree_bookmark_add
 import app.notekea.resources.tree_bookmark_remove
+import app.notekea.resources.tree_cards_of_folder
+import app.notekea.resources.tree_cards_of_note
 import app.notekea.resources.tree_copy_suffix
 import app.notekea.resources.tree_delete_file
 import app.notekea.resources.tree_delete_folder
 import app.notekea.resources.tree_delete_note
 import app.notekea.resources.tree_duplicate
+import app.notekea.resources.tree_make_cards
 import app.notekea.resources.tree_rename
 import app.notekea.resources.tree_update_web
 import app.notekea.tree.domain.FolderCard
@@ -90,6 +94,7 @@ private fun menuSections(
     return listOf(
         createItems,
         webSection(row = row),
+        cardsSection(row = row),
         editSection(row = row, state = state, onIntent = onIntent),
         listOf(
             NotekeaMenuItem(
@@ -118,6 +123,26 @@ private fun webSection(row: TreeRow): List<NotekeaMenuItem> {
             label = stringResource(resource = Res.string.tree_update_web),
             onClick = { update(row.path) },
             icon = NotekeaIcons.Refresh
+        )
+    )
+}
+
+// Study cards of a note or of every note in a folder, made by the chat, which shows what it makes before writing it.
+@Composable
+private fun cardsSection(row: TreeRow): List<NotekeaMenuItem> {
+    val ask = LocalChatAsker.current ?: return emptyList()
+
+    val request = when (row) {
+        is TreeRow.Folder -> stringResource(Res.string.tree_cards_of_folder, row.path.value)
+        is TreeRow.Note -> stringResource(Res.string.tree_cards_of_note, row.path.bare())
+        is TreeRow.File -> return emptyList()
+    }
+
+    return listOf(
+        NotekeaMenuItem(
+            label = stringResource(resource = Res.string.tree_make_cards),
+            onClick = { ask(request) },
+            icon = NotekeaIcons.Study
         )
     )
 }

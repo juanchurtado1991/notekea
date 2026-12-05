@@ -429,6 +429,8 @@
     <string name="tree_bookmarked">En marcadores</string>
     <string name="tree_bookmarks">Marcadores</string>
     <string name="tree_cancel">Cancelar</string>
+    <string name="tree_cards_of_folder">Haz tarjetas de estudio de la carpeta %1$s</string>
+    <string name="tree_cards_of_note">Haz tarjetas de estudio de la nota %1$s</string>
     <string name="tree_collapse_all">Contraer todas las carpetas</string>
     <string name="tree_delete_file">Eliminar archivo</string>
     <string name="tree_delete_file_title">¿Eliminar este archivo?</string>
@@ -458,6 +460,7 @@
         <item quantity="other">Enlaces actualizados en %1$d notas: %2$s.</item>
     </plurals>
     <string name="tree_loading">Cargando notas…</string>
+    <string name="tree_make_cards">Hacer tarjetas de estudio</string>
     <string name="tree_minimize">Minimizar la barra lateral</string>
     <string name="tree_moved_to_vault_trash">“%1$s” está en la carpeta .trash de esta bóveda, porque la papelera del sistema no está disponible.</string>
     <string name="tree_new_folder">Nueva carpeta</string>

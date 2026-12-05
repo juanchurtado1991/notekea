@@ -429,6 +429,8 @@
     <string name="tree_bookmarked">Bookmarked</string>
     <string name="tree_bookmarks">Bookmarks</string>
     <string name="tree_cancel">Cancel</string>
+    <string name="tree_cards_of_folder">Make study cards of the folder %1$s</string>
+    <string name="tree_cards_of_note">Make study cards of the note %1$s</string>
     <string name="tree_collapse_all">Collapse all folders</string>
     <string name="tree_delete_file">Delete file</string>
     <string name="tree_delete_file_title">Delete this file?</string>
@@ -458,6 +460,7 @@
         <item quantity="other">Links updated in %1$d notes: %2$s.</item>
     </plurals>
     <string name="tree_loading">Loading notes…</string>
+    <string name="tree_make_cards">Make study cards</string>
     <string name="tree_minimize">Minimize sidebar</string>
     <string name="tree_moved_to_vault_trash">“%1$s” is in this vault’s .trash folder, because the system trash isn’t available.</string>
     <string name="tree_new_folder">New folder</string>
