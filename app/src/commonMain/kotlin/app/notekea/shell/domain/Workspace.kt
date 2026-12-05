@@ -281,8 +281,11 @@ data class Workspace(
         /** The Charts tab: the list of the vault's charts. */
         val CHARTS = RelativePath(value = ".notekea-charts")
 
+        /** The Suggestions tab: what the code found in the notes, and the tips. */
+        val SUGGESTIONS = RelativePath(value = ".notekea-suggestions")
+
         /** The tabs that show a tool of the vault, not one of its files. */
-        val TOOL_TABS = setOf(GRAPH, QUERY, TASKS, STUDY, CHARTS)
+        val TOOL_TABS = setOf(GRAPH, QUERY, TASKS, STUDY, CHARTS, SUGGESTIONS)
         const val MAX_PANES = 2
         private const val LAST_TAB_NUMBER = 9
         val EMPTY = Workspace()

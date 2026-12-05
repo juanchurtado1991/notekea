@@ -53,6 +53,7 @@ data class WorkspaceState(
         Workspace.TASKS -> TabKind.TASKS
         Workspace.STUDY -> TabKind.STUDY
         Workspace.CHARTS -> TabKind.CHARTS
+        Workspace.SUGGESTIONS -> TabKind.SUGGESTIONS
         in tree.notes -> TabKind.NOTE
         in tree.attachments if path.isChart -> TabKind.CHART
         in tree.attachments -> TabKind.FILE

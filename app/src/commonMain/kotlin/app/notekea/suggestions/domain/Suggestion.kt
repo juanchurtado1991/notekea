@@ -1,0 +1,65 @@
+package app.notekea.suggestions.domain
+
+import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.tasks.NoteTask
+import app.notekea.core.suggestions.domain.SuggestionKind
+
+/**
+ * Something found in the person's notes, named by the note it comes from ([path]), the [line] there (1 for the note
+ * as a whole) and its [place] in the note's body, to show it. Its [id] stays the same while what it says does, so a
+ * "don't suggest this again" holds.
+ */
+sealed interface Suggestion {
+    val id: String
+    val kind: SuggestionKind
+    val path: RelativePath
+    val line: Int
+    val place: IntRange
+
+    /** The open [tasks] of the daily note of [date], a week or less ago. */
+    data class TasksLeft(
+        override val path: RelativePath,
+        val date: CalendarDate,
+        val tasks: List<NoteTask>,
+        override val line: Int,
+        override val place: IntRange
+    ) : Suggestion {
+        override val id: String get() = "tasks|${path.value}"
+        override val kind: SuggestionKind get() = SuggestionKind.TASKS_LEFT
+    }
+
+    /** A [date] written on the [line] whose text is [words], coming within a month. */
+    data class DateComing(
+        override val path: RelativePath,
+        override val line: Int,
+        val words: String,
+        val date: CalendarDate,
+        override val place: IntRange
+    ) : Suggestion {
+        override val id: String get() = "date|${path.value}|${date.iso}"
+        override val kind: SuggestionKind get() = SuggestionKind.DATES_COMING
+    }
+
+    /** A `[[target]]` written on the [line], to a note that does not exist. */
+    data class BrokenLink(
+        override val path: RelativePath,
+        override val line: Int,
+        val target: String,
+        override val place: IntRange
+    ) : Suggestion {
+        override val id: String get() = "link|${path.value}|${target.lowercase()}"
+        override val kind: SuggestionKind get() = SuggestionKind.BROKEN_LINKS
+    }
+
+    /** The note at [path] and its [copy], almost the same. */
+    data class Duplicate(
+        override val path: RelativePath,
+        val copy: RelativePath
+    ) : Suggestion {
+        override val id: String get() = "copy|${path.value}|${copy.value}"
+        override val kind: SuggestionKind get() = SuggestionKind.DUPLICATES
+        override val line: Int get() = 1
+        override val place: IntRange get() = 0..0
+    }
+}

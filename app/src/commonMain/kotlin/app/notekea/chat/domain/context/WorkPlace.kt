@@ -11,5 +11,6 @@ enum class WorkPlace(val said: String) {
     STUDY(said = "the study cards"),
     CHARTS(said = "the charts list"),
     CHART(said = "the chart"),
+    SUGGESTIONS(said = "the suggestions"),
     SETTINGS(said = "Settings")
 }

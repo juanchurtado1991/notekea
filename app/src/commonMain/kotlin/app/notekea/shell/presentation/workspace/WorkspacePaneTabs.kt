@@ -27,6 +27,7 @@ import app.notekea.resources.tab_new
 import app.notekea.resources.tab_query
 import app.notekea.resources.tab_split_right
 import app.notekea.resources.tab_study
+import app.notekea.resources.tab_suggestions
 import app.notekea.resources.tab_tasks
 import app.notekea.resources.tab_unsaved
 import app.notekea.shell.domain.EditorPane
@@ -194,6 +195,7 @@ private fun labelOf(
     TabKind.TASKS -> stringResource(resource = Res.string.tab_tasks)
     TabKind.STUDY -> stringResource(resource = Res.string.tab_study)
     TabKind.CHARTS -> stringResource(resource = Res.string.charts_title)
+    TabKind.SUGGESTIONS -> stringResource(resource = Res.string.tab_suggestions)
     TabKind.CHART -> path.chartName
     else -> path.name
 }
@@ -209,6 +211,7 @@ private fun iconOf(
     TabKind.TASKS -> NotekeaIcons.Tasks
     TabKind.STUDY -> NotekeaIcons.Study
     TabKind.CHARTS, TabKind.CHART -> NotekeaIcons.Chart
+    TabKind.SUGGESTIONS -> NotekeaIcons.Suggestions
     TabKind.MISSING -> NotekeaIcons.MissingFile
     TabKind.FILE -> fileIconOf(path = path)
 }

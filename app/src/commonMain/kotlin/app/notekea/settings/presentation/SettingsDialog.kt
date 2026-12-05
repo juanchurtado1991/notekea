@@ -35,6 +35,7 @@ import app.notekea.settings.presentation.memory.MemorySettings
 import app.notekea.settings.presentation.preferences.EditorSettings
 import app.notekea.settings.presentation.preferences.GeneralSettings
 import app.notekea.settings.presentation.shortcuts.ShortcutsSettings
+import app.notekea.settings.presentation.suggestions.SuggestionSettings
 import org.jetbrains.compose.resources.stringResource
 
 private const val DIALOG_HEIGHT_DP = 580
@@ -163,6 +164,11 @@ private fun SectionContent(
             val memory by viewModels.memory.state.collectAsState()
             val order = platformConventions.dialogButtonOrder
             MemorySettings(memory, viewModels.memory::onIntent, order, spotlight, fill)
+        }
+
+        SettingsSection.SUGGESTIONS -> {
+            val suggestions by viewModels.suggestions.state.collectAsState()
+            SuggestionSettings(suggestions, viewModels.suggestions::onIntent, fill)
         }
 
         SettingsSection.SYNC -> {
