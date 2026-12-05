@@ -70,7 +70,8 @@ class ChartsViewModelTest : ViewModelTestBase() {
         advanceTimeBy(delayTimeMillis = ChartsViewModel.SAVE_DELAY_MILLIS + 1)
         val after = chartIn(path = FLOW)?.nodes?.size
         val sizes = listOf(before, after)
-        assertEquals(expected = listOf(0, 1), actual = sizes)
+        val expected = listOf(0, 1)
+        assertEquals(expected = expected, actual = sizes)
     }
 
     private fun chartIn(path: RelativePath): Chart? {
