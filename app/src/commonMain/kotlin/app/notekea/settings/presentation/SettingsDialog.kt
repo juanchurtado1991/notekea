@@ -20,10 +20,8 @@ import androidx.compose.ui.unit.dp
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaCloseButton
 import app.notekea.core.presentation.designsystem.components.NotekeaDialog
-import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
+import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPageCorner
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
-import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
-import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.resources.Res
 import app.notekea.resources.settings_close
@@ -107,7 +105,7 @@ fun SettingsDialog(
 
                 val corner = Modifier
                     .align(alignment = Alignment.TopEnd)
-                    .padding(all = NotekeaDimensions.SpacingS)
+                    .padding(paddingValues = NotekeaSettingsPageCorner)
 
                 Box(modifier = corner) {
                     NotekeaCloseButton(

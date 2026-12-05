@@ -123,7 +123,7 @@ sealed interface EditorIntent {
     /** The star beside the title: bookmarks the note, or removes its bookmark. */
     data object OnBookmarkToggle : Navigation
 
-    /** The note's folder above its title was clicked: the window shows that folder in the tree. */
+    /** The note's folder on the toolbar's line was clicked: the window shows that folder in the tree. */
     data object OnFolderReveal : Navigation
 
     /** The [template] chosen in the picker: filled in and inserted at the cursor, or as the whole of an empty note. */

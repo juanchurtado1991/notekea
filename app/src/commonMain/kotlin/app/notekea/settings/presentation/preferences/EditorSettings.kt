@@ -16,6 +16,7 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.core.settings.domain.SettingsPlace
 import app.notekea.resources.Res
+import app.notekea.resources.settings_editor_group
 import app.notekea.resources.settings_editor_hint
 import app.notekea.resources.settings_line_width
 import app.notekea.resources.settings_line_width_full
@@ -40,6 +41,7 @@ internal fun EditorSettings(
         modifier = modifier
     ) {
         NotekeaSettingsGroup(
+            header = stringResource(resource = Res.string.settings_editor_group),
             rows = listOf(
                 { TextSize(preferences = preferences, onIntent = onIntent, spotlight = spotlight) },
                 { Width(preferences = preferences, onIntent = onIntent, spotlight = spotlight) }

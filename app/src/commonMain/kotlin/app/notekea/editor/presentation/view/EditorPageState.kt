@@ -306,7 +306,7 @@ internal class EditorPageState(
     }
 
     companion object {
-        /** The items the list has before the first block's: the header and the toolbar. */
+        /** The items the list has before the first block's: the toolbar and the header. */
         const val LEADING_ITEMS = 2
 
         /** The line break that ends a block's text and the blank line after it. */

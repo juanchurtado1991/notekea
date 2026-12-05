@@ -39,6 +39,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -191,7 +193,7 @@ private fun PaletteField(
             .fillMaxWidth()
             .focusRequester(focusRequester = focusRequester)
             .semantics { contentDescription = placeholder },
-        textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
+        textStyle = paletteTextStyle().copy(color = colors.onSurface),
         singleLine = true,
         cursorBrush = SolidColor(value = colors.primary),
         decorationBox = { field ->
@@ -207,7 +209,7 @@ private fun PaletteField(
                 if (query.isEmpty()) {
                     Text(
                         text = placeholder,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = paletteTextStyle(),
                         color = colors.onSurfaceVariant
                     )
                 }
@@ -277,3 +279,8 @@ private fun NotekeaPalettePreview() {
         }
     }
 }
+
+/** The query's type: the interface's, a size up (`bodyLarge` is the note's reading type, in the serif). */
+@Composable
+private fun paletteTextStyle(): TextStyle =
+    MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal)

@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
@@ -36,7 +37,6 @@ import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.presentation.PropertyValueEditor
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
-import app.notekea.core.presentation.designsystem.components.fields.NotekeaFieldFrame
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuState
@@ -57,8 +57,8 @@ private const val HOVER_ALPHA = 0.05f
 private const val KEY_WIDTH_DP = 150
 
 /**
- * One property, as a query's rule: its type's icon and name (muted, renamed in place) on a filled control, its value in
- * an outlined field, and a − that removes it.
+ * One property, quiet as a line of text: its type's icon and name (muted, renamed in place), its value edited in
+ * place, and a − that removes it, shown while the pointer is on the row.
  */
 @Composable
 internal fun PropertyRow(
@@ -67,11 +67,22 @@ internal fun PropertyRow(
     today: CalendarDate?,
     onIntent: (EditorIntent) -> Unit
 ) {
-    RowFrame(isHighlighted = false) {
+    val hover = remember { MutableInteractionSource() }
+
+    val isHovered by hover.collectIsHoveredAsState()
+
+    RowFrame(
+        isHighlighted = isHovered,
+        modifier = Modifier.hoverable(interactionSource = hover)
+    ) {
         PropertyKey(property = property, keys = keys, onIntent = onIntent)
 
-        NotekeaFieldFrame(
-            modifier = Modifier.weight(weight = 1f).padding(start = NotekeaDimensions.SpacingXs)
+        Box(
+            modifier = Modifier
+                .weight(weight = 1f)
+                .heightIn(min = NotekeaDimensions.CompactControlSize)
+                .padding(start = NotekeaDimensions.SpacingXs),
+            contentAlignment = Alignment.CenterStart
         ) {
             PropertyValueEditor(
                 property = property,
@@ -88,12 +99,13 @@ internal fun PropertyRow(
             icon = NotekeaIcons.RemoveRow,
             label = stringResource(resource = Res.string.properties_remove),
             onClick = { onIntent(PropertyIntent.OnRemove(key = property.key)) },
+            modifier = Modifier.alpha(alpha = if (isHovered) 1f else 0f),
             takesFocus = false
         )
     }
 }
 
-/** A row of the card: at least a menu row high, with rounded corners, highlighted while [isHighlighted]. */
+/** A property's row: at least a menu row high, with rounded corners, highlighted while [isHighlighted]. */
 @Composable
 private fun RowFrame(
     isHighlighted: Boolean,
@@ -119,7 +131,7 @@ private fun RowFrame(
     )
 }
 
-/** The type's icon and the property's name in the muted color, renamed in place, on a filled control. */
+/** The type's icon and the property's name in the muted color, renamed in place. */
 @Composable
 private fun PropertyKey(
     property: NoteProperty,
@@ -129,9 +141,7 @@ private fun PropertyKey(
     Row(
         modifier = Modifier
             .width(width = KEY_WIDTH_DP.dp)
-            .heightIn(min = NotekeaDimensions.CompactControlSize)
-            .clip(shape = MaterialTheme.shapes.small)
-            .background(color = MaterialTheme.colorScheme.surfaceVariant),
+            .heightIn(min = NotekeaDimensions.CompactControlSize),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(

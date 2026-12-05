@@ -77,21 +77,19 @@ private fun SuiteBuilder.chatPanel() {
 private fun SuiteBuilder.statusBar() {
     automated(
         id = "1.14-12",
-        title = "The status bar shows where the note is, the cursor and the file"
+        title = "The status bar shows where the note is, the cursor and the words"
     ) {
         openPlaygroundNote(name = TASKS, shownText = TASKS_TEXT)
         val field = noteText(part = TASKS_TEXT)
         val text = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
         field.clickWhenStill()
         field.performTextInputSelection(selection = TextRange(index = text.indexOf(TASKS_TEXT)))
-        listOf("Editor", TASKS, "8:7", "LF", "UTF-8", "236 words").forEach { expectText(text = it) }
-        openNote(name = "Windows line endings", shownText = "Every line ends with CR LF.")
-        expectText(text = "CRLF")
+        listOf("Editor", TASKS, "8:7", "236 words").forEach { expectText(text = it) }
+        expectNoText(text = "UTF-8")
         expectCursorShown()
         clickInTree(text = "Recipes")
         expectText(text = "Arepas")
-        expectNoText(text = "CRLF")
-        expectNoText(text = "UTF-8")
+        expectNoText(text = "236 words")
     }
 }
 
@@ -121,7 +119,7 @@ private fun SuiteBuilder.workspaceDetails() {
         click(text = "Editor")
         expectText(text = "Broken properties")
         pressInWindow(shortcut = Mod + Key.Backslash)
-        expectNoText(text = "Files")
+        expectNoText(text = "Recipes")
         pressInWindow(shortcut = Mod + Key.Equals)
         click(text = "110 %")
         expectNoText(text = "110 %")

@@ -2,26 +2,40 @@ package app.notekea.editor.presentation.toolbar
 
 import androidx.compose.ui.geometry.Offset
 
-/** Where the toolbar's buttons and menu rows are in a 1200 × 900 px window at 1.5 density. */
+/** What the toolbar tests click: a button by its label, a menu row by its text, or a spot of the window. */
+internal sealed interface ToolbarSpot {
+    data class Button(val label: String) : ToolbarSpot
+
+    data class Row(val text: String) : ToolbarSpot
+
+    data class At(val position: Offset) : ToolbarSpot
+}
+
+/** The toolbar's buttons and menu rows, and the spots of a 1200 × 900 px window at 1.5 density. */
 internal object ToolbarSpots {
-    val BOLD = Offset(x = 147f, y = 186f)
-    val CALLOUT = Offset(x = 729f, y = 356f)
-    val CHECKLIST = Offset(x = 367f, y = 186f)
-    val FIND = Offset(x = 1101f, y = 186f)
-    val FOLDED = Offset(x = 300f, y = 196f)
-    val HEADING = Offset(x = 99f, y = 186f)
-    val MEDIUM_HEADING = Offset(x = 180f, y = 273f)
-    val NOTE_LINK = Offset(x = 257f, y = 186f)
-    val TEMPLATE = Offset(x = 477f, y = 186f)
-    val SOURCE = Offset(x = 1053f, y = 186f)
-    val TAG = Offset(x = 305f, y = 186f)
-    val CODE_BLOCK = Offset(x = 729f, y = 443f)
-    val FOUR_BY_THREE = Offset(x = 360f, y = 739f)
-    val KOTLIN = Offset(x = 1034f, y = 624f)
-    val MORE = Offset(x = 539f, y = 186f)
-    val TABLE_ROW = Offset(x = 729f, y = 735f)
-    val TOOLBAR_GAP = Offset(x = 800f, y = 186f)
-    val THIRD_STEP = Offset(x = 140f, y = 420f)
-    val TEXT = Offset(x = 300f, y = 344f)
-    val TIP_WITH_FOLDED_CHECKED = Offset(x = 300f, y = 486f)
+    val BOLD = ToolbarSpot.Button(label = "Bold")
+    val CALLOUT = ToolbarSpot.Row(text = "Callout")
+    val CHECKLIST = ToolbarSpot.Button(label = "Checklist")
+    val FIND = ToolbarSpot.Button(label = "Find in note")
+    val FOLDED = ToolbarSpot.Row(text = "Start folded")
+    val HEADING = ToolbarSpot.Button(label = "Heading")
+    val MEDIUM_HEADING = ToolbarSpot.Row(text = "Medium heading")
+    val NOTE_LINK = ToolbarSpot.Button(label = "Link to a note")
+    val TEMPLATE = ToolbarSpot.Button(label = "Insert template")
+    val SOURCE = ToolbarSpot.Button(label = "Source: the note as written")
+    val TAG = ToolbarSpot.Button(label = "Tag")
+    val CODE_BLOCK = ToolbarSpot.Row(text = "Code block")
+    val KOTLIN = ToolbarSpot.Row(text = "Kotlin")
+    val MORE = ToolbarSpot.Button(label = "More")
+    val TABLE_ROW = ToolbarSpot.Row(text = "Table")
+    val TIP = ToolbarSpot.Row(text = "Tip")
+
+    /** The cell of the table grid four columns across and three rows down, with More › Table open. */
+    val FOUR_BY_THREE = ToolbarSpot.At(position = Offset(x = 460f, y = 712f))
+
+    /** Bold where the toolbar is when the note is not scrolled. */
+    val BOLD_SPOT = Offset(x = 625f, y = 78f)
+    val TOOLBAR_GAP = ToolbarSpot.At(position = Offset(x = 400f, y = 78f))
+    val THIRD_STEP = Offset(x = 137f, y = 394f)
+    val TEXT = Offset(x = 300f, y = 318f)
 }

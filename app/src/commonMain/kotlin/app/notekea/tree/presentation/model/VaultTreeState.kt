@@ -37,4 +37,8 @@ data class VaultTreeState(
     val loadError: NotesError? = null,
     val actionError: NotesError? = null,
     val hasUnexpectedError: Boolean = false
-)
+) {
+    /** Whether [row] is a folder the selected entry is inside, the way to where the person is. */
+    fun holdsSelection(row: TreeRow): Boolean = row is TreeRow.Folder &&
+        selectedPath?.let { it != row.path && it.isWithin(folder = row.path) } == true
+}

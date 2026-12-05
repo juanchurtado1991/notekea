@@ -8,7 +8,7 @@ import org.jetbrains.skia.Color
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** A dialog's X is drawn in red, in both themes (the developer's request of 2026-11-14). */
+/** A dialog's X is drawn in the muted gray of every icon button, never red, in both themes. */
 class NotekeaCloseButtonTest {
     private fun hasRed(isDark: Boolean): Boolean {
         val scene = ImageComposeScene(
@@ -34,9 +34,9 @@ class NotekeaCloseButtonTest {
     }
 
     @Test
-    fun `the close button is red in the light and the dark theme`() {
+    fun `the close button is not red in the light or the dark theme`() {
         assertEquals(
-            expected = listOf(true, true),
+            expected = listOf(false, false),
             actual = listOf(hasRed(isDark = false), hasRed(isDark = true))
         )
     }

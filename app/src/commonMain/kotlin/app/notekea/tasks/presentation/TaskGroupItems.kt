@@ -1,6 +1,5 @@
 package app.notekea.tasks.presentation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,8 +8,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,10 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
-import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressBar
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNoteLooks
@@ -48,50 +44,24 @@ import app.notekea.tasks.domain.TaskRow
 import app.notekea.tasks.domain.TaskWhen
 import org.jetbrains.compose.resources.stringResource
 
-private const val PROGRESS_WIDTH_DP = 72
-
 /**
- * A piece of a group's card in the Tasks tab: the list draws a card as its head and one piece per task, so a long
- * group stays lazy. The first piece rounds the card's top and the last its bottom, with room under it.
- */
-private fun Modifier.cardPiece(surface: Color, isFirst: Boolean, isLast: Boolean): Modifier {
-    val top = if (isFirst) NotekeaDimensions.CardRadius else 0.dp
-    val bottom = if (isLast) NotekeaDimensions.CardRadius else 0.dp
-
-    return fillMaxWidth()
-        .padding(bottom = if (isLast) NotekeaDimensions.SpacingM else 0.dp)
-        .background(
-            color = surface,
-            shape = RoundedCornerShape(
-                topStart = top,
-                topEnd = top,
-                bottomEnd = bottom,
-                bottomStart = bottom
-            )
-        )
-}
-
-/**
- * The head of a group's card: a note with its icon, its folder and how many of its tasks are done, or a date's name
- * (Overdue in the error color, Today in the theme's) with how many tasks it holds.
+ * The head of a group in the Tasks tab's one sheet, under a hairline unless [isFirst]: a note with its icon, folder and
+ * tasks done, or a date's name (Overdue in the error color, Today in the theme's) with how many tasks it holds.
  */
 @Composable
-internal fun TaskCardHead(group: TaskGroup, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
+internal fun TaskGroupHead(group: TaskGroup, isFirst: Boolean, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (!isFirst) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HeadRow(group = group)
+    }
+}
 
+@Composable
+private fun HeadRow(group: TaskGroup) {
     Row(
-        modifier = modifier
-            .cardPiece(
-                surface = colors.surface,
-                isFirst = true,
-                isLast = group.rows.isEmpty()
-            )
-            .padding(
-                start = NotekeaDimensions.SpacingM,
-                end = NotekeaDimensions.SpacingM,
-                top = NotekeaDimensions.SpacingM,
-                bottom = NotekeaDimensions.SpacingXs
-            ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = NotekeaDimensions.SpacingM, bottom = NotekeaDimensions.SpacingXs),
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -143,12 +113,6 @@ private fun RowScope.NoteHead(group: TaskGroup.OfNote) {
         }
     }
 
-    NotekeaProgressBar(
-        label = progress,
-        fraction = group.done.toFloat() / group.total,
-        modifier = Modifier.width(width = PROGRESS_WIDTH_DP.dp)
-    )
-
     NotekeaMutedText(text = progress, maxLines = 1)
 }
 
@@ -190,11 +154,11 @@ private fun dueColor(due: TaskWhen): Color? = when (due) {
 }
 
 /**
- * A task in its group's card: its box, its text, which opens it, its date (red when late, in the theme's color for
- * today) and where it is: its heading in a note's card, its note in a date's. [isLast] closes the card.
+ * A task under its group's head: its box, its text, which opens it, its date (red when late, in the theme's color for
+ * today) and where it is: its heading in a note's group, its note in a date's. [isLast] leaves room under the group.
  */
 @Composable
-internal fun TaskCardRow(
+internal fun TaskGroupRow(
     row: TaskRow,
     isInNote: Boolean,
     isLast: Boolean,
@@ -206,14 +170,10 @@ internal fun TaskCardRow(
     val place = if (isInNote) task.heading else row.path.nameWithoutExtension
 
     Row(
-        modifier = modifier
-            .cardPiece(surface = colors.surface, isFirst = false, isLast = isLast)
-            .padding(
-                start = NotekeaDimensions.SpacingM,
-                end = NotekeaDimensions.SpacingM,
-                top = NotekeaDimensions.SpacingXs,
-                bottom = if (isLast) NotekeaDimensions.SpacingM else NotekeaDimensions.SpacingXs
-            ),
+        modifier = modifier.fillMaxWidth().padding(
+            top = NotekeaDimensions.SpacingXs,
+            bottom = if (isLast) NotekeaDimensions.SpacingM else NotekeaDimensions.SpacingXs
+        ),
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -251,16 +211,17 @@ internal fun TaskCardRow(
 
 @Preview
 @Composable
-private fun TaskCardHeadPreview() {
+private fun TaskGroupHeadPreview() {
     NotekeaPreviewThemes {
         Column {
-            TasksPreviewData.state.list.groups.forEach { TaskCardHead(group = it) }
+            TasksPreviewData.state.list.groups.forEach { TaskGroupHead(group = it, isFirst = true) }
 
-            TaskCardHead(
+            TaskGroupHead(
                 group = TaskGroup.OfDate(
                     date = TaskWhen.OVERDUE,
                     rows = listOf(TasksPreviewData.row)
-                )
+                ),
+                isFirst = false
             )
         }
     }
@@ -268,8 +229,8 @@ private fun TaskCardHeadPreview() {
 
 @Preview
 @Composable
-private fun TaskCardRowPreview() {
+private fun TaskGroupRowPreview() {
     NotekeaPreviewThemes {
-        TaskCardRow(row = TasksPreviewData.row, isInNote = true, isLast = true, onIntent = {})
+        TaskGroupRow(row = TasksPreviewData.row, isInNote = true, isLast = true, onIntent = {})
     }
 }

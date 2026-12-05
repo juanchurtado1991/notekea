@@ -196,7 +196,8 @@ class PropertiesScreenTest {
     private fun keyDown(key: Key): KeyEvent = KeyEvent(key = key, type = KeyEventType.KeyDown)
 
     companion object {
-        private const val BODY = "# Arepas\n\nMix the flour.\n"
+        // Not the note's name: that first heading would hide while the cursor is elsewhere.
+        private const val BODY = "# Steps\n\nMix the flour.\n"
         private const val BROKEN_SOURCE = "title: Broken on purpose\nthis line is not a property"
         private const val HEADER_TEXT =
             "---\ntags: [recipe, venezuelan]\nstatus: Tested\nservings: 4\nfavorite: true\n" +
@@ -205,19 +206,19 @@ class PropertiesScreenTest {
         private const val NOTE = "Recipes/Arepas.md"
         private const val TYPED = "!"
         private const val WIDTH = 900
-        private val BODY_TEXT = Offset(x = 200f, y = 362f)
-        private val BROKEN_SOURCE_END = Offset(x = 600f, y = 206f)
-        private val CALENDAR = Offset(x = 406f, y = 264f)
+        private val BODY_TEXT = Offset(x = 200f, y = 345f)
+        private val BROKEN_SOURCE_END = Offset(x = 600f, y = 215f)
+        private val CALENDAR = Offset(x = 406f, y = 283f)
         private val COOKED_TODAY = CalendarDate(year = 2026, month = 10, day = 27)
         private val NEXT_MONTH = Offset(x = 482f, y = 25f)
         private val NOVEMBER_2 = Offset(x = 287f, y = 131f)
         private val OCTOBER_14 = Offset(x = 351f, y = 167f)
-        private val TODAY = Offset(x = 304f, y = 292f)
-        private val FAVORITE_BOX = Offset(x = 268f, y = 232f)
-        private val HEADER = Offset(x = 150f, y = 105f)
-        private val RECIPE_REMOVE = Offset(x = 328f, y = 136f)
-        private val SOURCE_TOGGLE = Offset(x = 780f, y = 105f)
-        private val STATUS_FIELD_END = Offset(x = 600f, y = 168f)
-        private val STATUS_REMOVE = Offset(x = 776f, y = 168f)
+        private val TODAY = Offset(x = 304f, y = 281f)
+        private val FAVORITE_BOX = Offset(x = 272f, y = 251f)
+        private val HEADER = Offset(x = 150f, y = 125f)
+        private val RECIPE_REMOVE = Offset(x = 324f, y = 156f)
+        private val SOURCE_TOGGLE = Offset(x = 784f, y = 125f)
+        private val STATUS_FIELD_END = Offset(x = 600f, y = 187f)
+        private val STATUS_REMOVE = Offset(x = 780f, y = 187f)
     }
 }

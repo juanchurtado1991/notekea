@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
@@ -95,7 +96,7 @@ public class CaseScope internal constructor(
         // A lazy list has not made a row far below the window: a person scrolls until they see the words.
         val isOutOfSight = ui.onAllNodes(matcher = drawn).fetchSemanticsNodes().isEmpty()
 
-        if (isOutOfSight) scrollLists(target = drawn)
+        if (isOutOfSight) scrollLists(target = drawn, isBackedOff = true)
 
         val nodes = ui.onAllNodes(matcher = drawn)
 
@@ -147,14 +148,26 @@ public class CaseScope internal constructor(
         return layouts.firstOrNull()
     }
 
-    /** Scrolls the first lazy list that can reach a row matching [target] until that row is made. */
-    private fun scrollLists(target: SemanticsMatcher): Boolean {
+    /**
+     * Scrolls the first lazy list that can reach a row matching [target] until that row is made; with [isBackedOff],
+     * a little back, as a person stops with words in view, not at the top edge where a sticky header covers them.
+     */
+    private fun scrollLists(target: SemanticsMatcher, isBackedOff: Boolean = false): Boolean {
         val lists = ui.onAllNodes(matcher = hasScrollToNodeAction())
         val count = lists.fetchSemanticsNodes().size
 
         return (0 until count).any { index ->
-            runCatching { lists[index].performScrollToNode(matcher = target) }.isSuccess
+            val list = lists[index]
+            val isMade = runCatching { list.performScrollToNode(matcher = target) }.isSuccess
+            if (isMade && isBackedOff) list.scrollBack()
+            isMade
         }
+    }
+
+    private fun SemanticsNodeInteraction.scrollBack() {
+        val back = -fetchSemanticsNode().size.height * SCROLL_BACK_SHARE
+        performSemanticsAction(key = SemanticsActions.ScrollBy) { scrollBy -> scrollBy(0f, back) }
+        ui.waitForIdle()
     }
 
     /** Clicks the first icon button labeled [label] for screen readers (its content description), once it shows. */
@@ -380,6 +393,9 @@ public class CaseScope internal constructor(
     private companion object {
         // Long enough for what a click sets off in the background to reach the screen.
         const val DEFAULT_SETTLE_MILLIS = 2_000L
+
+        // How much of its height a list scrolls back after bringing a row to its top.
+        const val SCROLL_BACK_SHARE = 0.3f
         val STILL_TIME = 150.milliseconds
     }
 }

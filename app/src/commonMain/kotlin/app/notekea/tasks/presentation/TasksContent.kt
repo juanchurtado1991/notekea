@@ -1,6 +1,5 @@
 package app.notekea.tasks.presentation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,12 +72,12 @@ import app.notekea.tasks.domain.TaskView
 import app.notekea.tasks.domain.TaskWhen
 import org.jetbrains.compose.resources.stringResource
 
-private const val CARD_MAX_WIDTH_DP = 760
+private const val LIST_MAX_WIDTH_DP = 760
 private const val HEAD = "head"
 private const val ROW = "row"
 
 /**
- * The Tasks tab: the vault's open tasks in cards, one per note or per date ([TaskCardHead]), with what limits
+ * The Tasks tab: the vault's open tasks in groups, one per note or per date ([TaskGroupHead]), with what limits
  * them above and how many at the foot. A box checks its task in its note, and a task's text opens it there.
  */
 @Composable
@@ -239,17 +238,19 @@ private fun TaskGroups(list: TaskList, onIntent: (TasksIntent) -> Unit, modifier
     NotekeaLazyScrollArea(state = scroll, modifier = modifier) {
         LazyColumn(
             state = scroll,
-            modifier = Modifier
-                .fillMaxSize()
-                .background(color = MaterialTheme.colorScheme.surfaceVariant),
-            contentPadding = PaddingValues(all = NotekeaDimensions.SpacingM),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                horizontal = NotekeaDimensions.SpacingXl,
+                vertical = NotekeaDimensions.SpacingS
+            ),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            list.groups.forEach { group ->
+            list.groups.forEachIndexed { groupIndex, group ->
                 item(key = keyOf(group = group), contentType = HEAD) {
-                    TaskCardHead(
+                    TaskGroupHead(
                         group = group,
-                        modifier = Modifier.widthIn(max = CARD_MAX_WIDTH_DP.dp)
+                        isFirst = groupIndex == 0,
+                        modifier = Modifier.widthIn(max = LIST_MAX_WIDTH_DP.dp)
                     )
                 }
 
@@ -260,12 +261,12 @@ private fun TaskGroups(list: TaskList, onIntent: (TasksIntent) -> Unit, modifier
                     },
                     contentType = { _, _ -> ROW }
                 ) { index, row ->
-                    TaskCardRow(
+                    TaskGroupRow(
                         row = row,
                         isInNote = group is TaskGroup.OfNote,
                         isLast = index == group.rows.lastIndex,
                         onIntent = onIntent,
-                        modifier = Modifier.widthIn(max = CARD_MAX_WIDTH_DP.dp)
+                        modifier = Modifier.widthIn(max = LIST_MAX_WIDTH_DP.dp)
                     )
                 }
             }

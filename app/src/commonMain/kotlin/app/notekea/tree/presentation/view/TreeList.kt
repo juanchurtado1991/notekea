@@ -225,6 +225,7 @@ private fun ListedEntry(
         state = stateNow,
         createItems = createItems,
         isSelected = row.path == state.selectedPath,
+        holdsSelection = state.holdsSelection(row = row),
         isBookmarked = row.path in state.bookmarks,
         isFocused = hasFocus && row.path == state.selectedPath,
         isMenuRequested = isMenuRequested,

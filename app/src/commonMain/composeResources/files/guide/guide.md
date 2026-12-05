@@ -99,7 +99,7 @@ several notes at once ("tag every note in Recipes with food").
 # Properties
 words: property, propiedad, properties, propiedades, frontmatter, status, estado, rating, metadata
 try: set the … of … to …
-The Properties card under the title shows the note's properties (status, rating, dates, tags) and lets you add or
+The properties under the title show the note's properties (status, rating, dates, tags) and lets you add or
 edit them. The Query tab in the tool rail lists notes by their properties, and you can describe what you want in
 plain words.
 

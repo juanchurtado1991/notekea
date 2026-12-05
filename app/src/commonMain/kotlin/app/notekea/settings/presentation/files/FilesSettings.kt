@@ -26,6 +26,7 @@ import app.notekea.resources.settings_files_failed
 import app.notekea.resources.settings_files_hint
 import app.notekea.resources.settings_files_no_vault
 import app.notekea.resources.settings_folder_root
+import app.notekea.resources.settings_folders_group
 import app.notekea.resources.settings_section_files
 import app.notekea.resources.settings_templates_folder
 import org.jetbrains.compose.resources.stringResource
@@ -63,6 +64,7 @@ internal fun FilesSettings(
         }
 
         NotekeaSettingsGroup(
+            header = stringResource(resource = Res.string.settings_folders_group),
             rows = listOf(
                 {
                     FolderChoice(

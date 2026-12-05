@@ -21,12 +21,12 @@ import kotlin.test.assertEquals
 
 /**
  * The workspace's status bar, rendered headless: the vault and the note's folders, the scan while it
- * runs, then the cursor's place in the file (after the frontmatter's lines), the line endings, the encoding and the
- * words; a note with Unix line endings and no count says less.
+ * runs, then the cursor's place in the file (after the frontmatter's lines) and the words; a note with no count says
+ * less. Neither shows its line endings or encoding.
  */
 class WorkspaceStatusBarScreenTest {
     @Test
-    fun `the bar says where the note is, the scan, the cursor in the file, its format, words and save state`() {
+    fun `the bar says where the note is, the scan, the cursor in the file, words and save state`() {
         assertEquals(
             expected = listOf(
                 "Playground Vault",
@@ -34,11 +34,9 @@ class WorkspaceStatusBarScreenTest {
                 "Tasks and callouts",
                 "Loading notes…",
                 "6:6",
-                "CRLF",
-                "UTF-8",
                 "236 words",
                 "Saved"
-            ) to listOf("Playground Vault", "Editor", "Tasks and callouts", "6:6", "LF", "UTF-8", "Saved"),
+            ) to listOf("Playground Vault", "Editor", "Tasks and callouts", "6:6", "Saved"),
             actual = texts(isPlain = false) to texts(isPlain = true)
         )
     }
@@ -47,7 +45,6 @@ class WorkspaceStatusBarScreenTest {
         var texts = emptyList<String>()
 
         val editor = EditorState(
-            usesCrLf = !isPlain,
             bodyStartLine = 3,
             info = NoteInfo(
                 stats = NoteStats(

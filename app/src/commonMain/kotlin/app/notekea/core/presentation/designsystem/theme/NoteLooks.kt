@@ -5,9 +5,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
- * How the open vault's notes look wherever they are listed: each top-level folder that holds notes has one color of
- * [GraphPalette], in name order as in the graph; the notes of [dailyFolder] are daily notes and those of
- * [templatesFolder] templates. Paths use `/`.
+ * How the open vault's notes look where they are listed: each top-level folder of notes has a [GraphPalette] color,
+ * in name order, where it groups notes (the graph, related notes, tasks; not the tree); the notes of [dailyFolder] are
+ * daily notes and those of [templatesFolder] templates. Paths use `/`.
  */
 @Immutable
 data class NoteLooks(
@@ -26,7 +26,7 @@ data class NoteLooks(
         dailyFolder.isNotEmpty() && path.startsWith(prefix = dailyFolder + SEPARATOR)
 
     /** Whether the note at [path] is in the templates' folder; never when that is the vault's root. */
-    fun isTemplate(path: String): Boolean =
+    private fun isTemplate(path: String): Boolean =
         templatesFolder.isNotEmpty() && path.startsWith(prefix = templatesFolder + SEPARATOR)
 
     /** The icon of the note at [path]: a calendar for a daily note, a template's, a house for Home at the root. */

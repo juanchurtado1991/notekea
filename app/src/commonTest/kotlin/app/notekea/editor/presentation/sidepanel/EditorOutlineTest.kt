@@ -78,12 +78,13 @@ class EditorOutlineTest : ViewModelTestBase() {
     @Test
     fun `choosing a heading that is gone does nothing`() = runOutlineTest {
         open(path = AREPAS)
+        val opened = viewModel.buffer.selection
         val effects = effectsOf(viewModel = viewModel)
 
         send(intent = EditorIntent.OnHeadingClick(index = 5))
 
         assertEquals(
-            expected = TextRange(index = 0) to emptyList<EditorEffect>(),
+            expected = opened to emptyList<EditorEffect>(),
             actual = viewModel.buffer.selection to effects.toList()
         )
     }

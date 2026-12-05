@@ -26,7 +26,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
@@ -174,7 +177,10 @@ private fun SplitLayout(
     }
 }
 
-/** The panel at [shownWidth] while it slides, laid out at [fullWidth] and clipped; with a shadow when it floats. */
+/**
+ * The panel at [shownWidth] while it slides, laid out at [fullWidth] and clipped; when it floats, a shadow and a
+ * hairline on the edge it shares with the content, so it reads as a sheet over the note and not as part of it.
+ */
 @Composable
 private fun PanelBox(
     shownWidth: Dp,
@@ -183,10 +189,23 @@ private fun PanelBox(
     isOverlay: Boolean,
     panel: @Composable () -> Unit
 ) {
+    val edge = MaterialTheme.colorScheme.outline
+
     val floating = if (isOverlay) {
-        Modifier.shadow(
-            elevation = OVERLAY_SHADOW_DP.dp
-        ).background(color = MaterialTheme.colorScheme.surface)
+        Modifier
+            .shadow(elevation = OVERLAY_SHADOW_DP.dp)
+            .background(color = MaterialTheme.colorScheme.surface)
+            .drawWithContent {
+                drawContent()
+                val line = NotekeaDimensions.BorderWidth.toPx()
+                val x = if (isStart) size.width - line else 0f
+
+                drawRect(
+                    color = edge,
+                    topLeft = Offset(x = x, y = 0f),
+                    size = Size(width = line, height = size.height)
+                )
+            }
     } else {
         Modifier
     }

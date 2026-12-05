@@ -61,6 +61,7 @@
     <string name="appearance_system_accent">Use the system's accent color</string>
     <string name="appearance_system_accent_hint">On macOS and Windows, buttons, links and the selection take the color chosen in the system's settings. Linux keeps the theme's.</string>
     <string name="appearance_theme">Theme</string>
+    <string name="appearance_mode_group">Mode and motion</string>
     <string name="attachment_locate">Locate…</string>
     <string name="attachment_missing">This file is missing</string>
     <string name="attachment_open_hint">Opens with its app</string>
@@ -270,6 +271,7 @@
     <string name="settings_close">Close</string>
     <string name="settings_section_about">About</string>
     <string name="settings_language">Language</string>
+    <string name="settings_language_group">Language and startup</string>
     <string name="settings_language_system">System</string>
     <string name="settings_language_english">English</string>
     <string name="settings_language_spanish">Español</string>
@@ -295,6 +297,7 @@
     <string name="settings_show_welcome_button">Show again</string>
     <string name="settings_show_welcome_hint">Shows the first-run welcome again the next time Notekea starts: what it does, your notes and the AI.</string>
     <string name="settings_text_size">Text size</string>
+    <string name="settings_editor_group">Text</string>
     <string name="settings_text_size_points">%1$d pt</string>
     <string name="settings_line_width">Line width</string>
     <string name="settings_line_width_readable">Readable</string>
@@ -303,6 +306,7 @@
     <string name="settings_editor_hint">Headings, code and tables grow and shrink with the text. Zoom changes the whole window instead.</string>
     <string name="settings_files_no_vault">Open a vault to change where its files go.</string>
     <string name="settings_attachments_folder">Attachments folder</string>
+    <string name="settings_folders_group">Folders</string>
     <string name="settings_daily_notes_folder">Daily notes folder</string>
     <string name="settings_daily_notes_format">Daily note date format</string>
     <string name="settings_templates_folder">Templates folder</string>
@@ -311,6 +315,7 @@
     <string name="settings_files_failed">This setting couldn’t be saved in .obsidian.</string>
     <string name="settings_shortcuts_hint">Shortcuts follow your system: ⌘ on macOS, Ctrl on Windows and Linux.</string>
     <string name="settings_about_privacy">Privacy</string>
+    <string name="settings_about_privacy_group">Privacy and licenses</string>
     <string name="settings_about_privacy_text">Your notes stay on this computer unless you turn on sync, and the AI runs here too. Notekea has no telemetry; it only goes on the internet when you ask: to download a model or FFmpeg, to sync with your repository, to clip a page, or to play and title a YouTube video.</string>
     <string name="settings_about_licenses">Licenses</string>
     <string name="settings_about_licenses_text">Notekea is open source under the Apache License 2.0. The libraries it uses and their licenses are listed in LIBRARIES.md on GitHub.</string>
@@ -352,16 +357,11 @@
     <string name="switcher_placeholder_link">Choose a note to link</string>
     <string name="switcher_placeholder_notes">Find a note by name or alias</string>
     <string name="switcher_searching">Searching</string>
-    <string name="status_crlf">CRLF</string>
     <string name="status_cursor">%1$d:%2$d</string>
     <string name="status_reveal">Show in Files</string>
     <string name="status_zoom">%1$d %</string>
     <string name="status_zoom_tooltip">Zoom: click for the actual size (%1$s)</string>
     <string name="status_cursor_tooltip">Line %1$d, column %2$d</string>
-    <string name="status_encoding">UTF-8</string>
-    <string name="status_encoding_tooltip">Text encoding</string>
-    <string name="status_lf">LF</string>
-    <string name="status_line_endings_tooltip">Line endings</string>
     <string name="status_loading">Loading notes…</string>
     <plurals name="status_words">
         <item quantity="one">%1$d word</item>
@@ -500,13 +500,9 @@
     <string name="onboarding_step">%1$d of %2$d</string>
     <string name="onboarding_sample_vault">Try the sample vault</string>
     <string name="welcome_create_vault">Create new vault</string>
-    <string name="welcome_feature_ai_text">Related notes and answers, worked out on your computer.</string>
     <string name="welcome_feature_ai_title">Local AI</string>
-    <string name="welcome_feature_markdown_text">Ordinary .md files in folders you own, readable by any app.</string>
     <string name="welcome_feature_markdown_title">Plain Markdown</string>
-    <string name="welcome_feature_obsidian_text">Links, tags, properties and callouts, as they are.</string>
     <string name="welcome_feature_obsidian_title">Works with Obsidian</string>
-    <string name="welcome_feature_private_text">Nothing leaves your computer unless you choose to sync.</string>
     <string name="welcome_feature_private_title">Private</string>
     <string name="welcome_new_vault_cancel">Cancel</string>
     <string name="welcome_new_vault_change_location">Change…</string>
@@ -523,6 +519,15 @@
     <string name="welcome_recent_open">Open vault</string>
     <string name="welcome_recent_remove">Remove</string>
     <string name="welcome_recent_title">Recent</string>
+    <string name="welcome_sample_answer">Five minutes, says your note Arepas.</string>
+    <string name="welcome_sample_folder">Recipes</string>
+    <string name="welcome_sample_ingredients">2 cups of pre-cooked corn flour\n2½ cups of warm water\n1 teaspoon of salt</string>
+    <string name="welcome_sample_ingredients_heading">Ingredients</string>
+    <string name="welcome_sample_label">How a note looks in Notekea</string>
+    <string name="welcome_sample_question">How long does the dough rest?</string>
+    <string name="welcome_sample_steps">Mix the flour, the water and the salt, then let the dough rest five minutes.</string>
+    <string name="welcome_sample_steps_heading">Steps</string>
+    <string name="welcome_sample_title">Arepas</string>
     <string name="welcome_tagline">Your notes, connected by local AI.</string>
     <string name="workspace_empty_message">Choose a note, file or folder in Files, or start here. Each one opens in its own tab.</string>
     <string name="workspace_start_find">Find a note</string>
@@ -1004,6 +1009,8 @@
     <string name="sync_intro">Keep this vault in a Git repository, so it is the same on every computer. Your notes go only to the repository you choose.</string>
     <string name="sync_no_vault">Open a vault to sync it.</string>
     <string name="sync_url_label">Repository address (HTTPS)</string>
+    <string name="sync_repository_group">Repository</string>
+    <string name="sync_auto_group">Automatic sync</string>
     <string name="sync_url_hint">https://github.com/you/notes.git</string>
     <string name="sync_token_label">Access token</string>
     <string name="sync_token_hint">A personal access token that can write to the repository</string>

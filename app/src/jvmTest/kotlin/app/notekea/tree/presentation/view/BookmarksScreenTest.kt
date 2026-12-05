@@ -11,6 +11,7 @@ import androidx.compose.ui.use
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.UiThread
+import app.notekea.core.presentation.clickDescription
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.editor.presentation.model.EditorIntent
@@ -41,8 +42,12 @@ class BookmarksScreenTest {
             scene(treeIntents = treeIntents, editorIntents = editorIntents).use { scene ->
                 clock.settle(scene = scene)
 
-                listOf(HEADER, FIRST_BOOKMARK, MISSING_REMOVE, STAR).forEach {
+                listOf(HEADER, FIRST_BOOKMARK, MISSING_REMOVE).forEach {
                     click(scene = scene, position = it)
+                }
+
+                scene.clickDescription(description = "Remove the bookmark") {
+                    clock.settle(scene = scene)
                 }
 
                 drag(scene = scene, from = FIRST_BOOKMARK, to = SECOND_BOOKMARK)
@@ -174,6 +179,5 @@ class BookmarksScreenTest {
         private val REMOVE_BOOKMARK_ITEM = Offset(x = 220f, y = 189f)
         private val MISSING_REMOVE = Offset(x = 354f, y = 149f)
         private val SECOND_BOOKMARK = Offset(x = 140f, y = 121f)
-        private val STAR = Offset(x = 1053f, y = 66f)
     }
 }
