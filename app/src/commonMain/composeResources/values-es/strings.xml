@@ -43,6 +43,13 @@
     <string name="about_shortcut_zoom_out">Alejar</string>
     <string name="about_shortcut_zoom_reset">Tamaño real</string>
     <string name="about_shortcuts_title">Atajos de teclado</string>
+    <string name="card_dialog_add">Agregar tarjeta</string>
+    <string name="card_dialog_answer">Respuesta</string>
+    <string name="card_dialog_cancel">Cancelar</string>
+    <string name="card_dialog_explanation">Va al final de la nota, con sus tarjetas de estudio, y Estudiar la pregunta con las demás.</string>
+    <string name="card_dialog_missing">Escribe la pregunta y la respuesta.</string>
+    <string name="card_dialog_question">Pregunta</string>
+    <string name="card_dialog_title">Nueva tarjeta de estudio</string>
     <string name="chat_attach_one_at_a_time">Solo se tomó el primer archivo: va uno con cada mensaje.</string>
     <string name="chat_attach_reading">Leyendo el archivo…</string>
     <string name="chat_attach_unreadable">No se pudo leer texto de ese archivo.</string>
@@ -213,6 +220,8 @@
     <string name="format_numbered_list">Lista numerada</string>
     <string name="format_quote">Cita</string>
     <string name="format_quote_placeholder">Cita</string>
+    <string name="format_study_card">Tarjeta de estudio</string>
+    <string name="format_study_card_hint">Una pregunta y su respuesta para estudiar</string>
     <string name="format_table">Tabla</string>
     <string name="format_table_cell">Texto</string>
     <string name="format_table_column">Columna %1$d</string>

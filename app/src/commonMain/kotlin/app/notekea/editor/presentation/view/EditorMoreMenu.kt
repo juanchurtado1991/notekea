@@ -38,6 +38,8 @@ import app.notekea.resources.format_more
 import app.notekea.resources.format_note_link
 import app.notekea.resources.format_numbered_list
 import app.notekea.resources.format_quote
+import app.notekea.resources.format_study_card
+import app.notekea.resources.format_study_card_hint
 import app.notekea.resources.format_table
 import app.notekea.resources.format_table_size
 import app.notekea.resources.format_tag
@@ -107,9 +109,8 @@ private fun overflowItems(
 }
 
 /**
- * The buttons that do not fit ([fit]) first, then the buttons used less often: Web link (with its shortcut) and
- * Numbered list; Callout and Code block, whose types open beside the menu; Image or file; then Quote, Divider and
- * Table (its size picked on a grid beside the menu).
+ * The buttons that do not fit ([fit]) first, then the buttons used less often: Web link and Numbered list; Callout
+ * and Code block (types beside the menu), Image or file; Add property and Study card; Quote, Divider and Table.
  */
 @Composable
 internal fun MoreMenu(
@@ -154,7 +155,15 @@ internal fun MoreMenu(
                     supportingText = stringResource(resource = Res.string.format_attach_hint)
                 )
             ),
-            listOf(addPropertyItem(onIntent = onIntent)),
+            listOf(
+                addPropertyItem(onIntent = onIntent),
+                NotekeaMenuItem(
+                    label = stringResource(resource = Res.string.format_study_card),
+                    onClick = { onIntent(EditorIntent.OnCardOpen) },
+                    icon = NotekeaIcons.Study,
+                    supportingText = stringResource(resource = Res.string.format_study_card_hint)
+                )
+            ),
             listOf(
                 moreItem(
                     icon = NotekeaIcons.Quote,
