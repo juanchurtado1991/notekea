@@ -9,11 +9,12 @@ import kotlin.test.assertEquals
  */
 class PastedTextTest {
     @Test
-    fun `the lines under a request's first one, or what follows its colon, are the note's text`() {
+    fun `the lines under a request's first one are the note's text, a colon on one line names none`() {
         val requests = listOf(
             "Creame una nota a partir de esto:\nMartell\n\nTriptico\nCatalogo floral",
             "crea una nota con:\n Martell\n",
-            "crea una nota de compras: leche y pan",
+            "crea una nota llamada Reunión: martes",
+            "crea una nota con un resumen de: Dune",
             "create a note called Shopping list",
             "crea una carpeta${PastedText.ASKED_BACK}What name?\nThe person answers: sky"
         )
@@ -22,7 +23,8 @@ class PastedTextTest {
             expected = listOf(
                 "Martell\n\nTriptico\nCatalogo floral",
                 "Martell",
-                "leche y pan",
+                null,
+                null,
                 null,
                 null
             ),
