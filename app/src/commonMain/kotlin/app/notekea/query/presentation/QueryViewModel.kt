@@ -45,6 +45,7 @@ class QueryViewModel(
     private var isShown = false
     private var isQueryRead = false
     private var refreshJob: Job? = null
+    private var describeJob: Job? = null
     private val queryWrites = Mutex()
     private val noteSaves = Mutex()
 
@@ -86,6 +87,11 @@ class QueryViewModel(
 
             is QueryIntent.OnDescribe -> {
                 describe(request = intent.request)
+            }
+
+            QueryIntent.OnDescribeStop -> {
+                describeJob?.cancel()
+                reduce { it.copy(isDescribing = false) }
             }
 
             else -> {
@@ -142,33 +148,44 @@ class QueryViewModel(
 
         reduce { it.copy(isDescribing = true, notice = null) }
 
-        launchLogged(message = UNEXPECTED_ERROR) {
+        // Any failure ends the filling with a notice: it stayed on "Filling the rules…" for good.
+        describeJob = launchGuarded(onError = ::describeFailed) {
             val iso = CalendarDate.today(localCalendar = localCalendar, clock = clock).iso
-
             val catalog = withContext(context = dispatchers.default) { buildCatalog(notes) }
+            val translated = translateQuery(request = request, catalog = catalog, today = iso)
 
-            when (
-                val translated = translateQuery(request = request, catalog = catalog, today = iso)
-            ) {
-                is QueryTranslation.Query -> {
-                    change { translated.query.copy(columns = it.columns) }
-                }
-
-                is QueryTranslation.UnknownProperty -> {
-                    reduce {
-                        val notice =
-                            QueryNotice.UnknownProperty(translated.property, translated.suggestions)
-
-                        it.copy(notice = notice)
-                    }
-                }
-
-                QueryTranslation.Failed -> {
-                    reduce { it.copy(notice = QueryNotice.NotUnderstood) }
-                }
+            if (translated is QueryTranslation.Query) {
+                change { translated.query.copy(columns = it.columns) }
             }
 
-            reduce { it.copy(isDescribing = false) }
+            reduce { it.copy(isDescribing = false, notice = noticeOf(translated = translated)) }
+        }
+    }
+
+    private fun describeFailed(throwable: Throwable) {
+        logger.e(throwable = throwable) { UNEXPECTED_ERROR }
+        reduce { it.copy(isDescribing = false, notice = QueryNotice.NotUnderstood) }
+    }
+
+    private fun noticeOf(translated: QueryTranslation): QueryNotice? = when (translated) {
+        is QueryTranslation.Query -> {
+            null
+        }
+
+        is QueryTranslation.UnknownProperty -> {
+            QueryNotice.UnknownProperty(translated.property, translated.suggestions)
+        }
+
+        is QueryTranslation.UnknownFolder -> {
+            QueryNotice.UnknownFolder(translated.folder, translated.suggestions)
+        }
+
+        QueryTranslation.NoModel -> {
+            QueryNotice.NoModel
+        }
+
+        QueryTranslation.Failed -> {
+            QueryNotice.NotUnderstood
         }
     }
 

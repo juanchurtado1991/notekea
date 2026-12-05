@@ -10,6 +10,15 @@ sealed interface QueryTranslation {
         val suggestions: List<String>
     ) : QueryTranslation
 
-    /** The model was not available, or wrote no query. */
+    /** It names a folder the vault does not have; [suggestions] are the closest folders. */
+    data class UnknownFolder(
+        val folder: String,
+        val suggestions: List<String>
+    ) : QueryTranslation
+
+    /** No chat model is in use to read the request (Settings → AI model). */
+    data object NoModel : QueryTranslation
+
+    /** The model failed, or wrote no query. */
     data object Failed : QueryTranslation
 }

@@ -27,6 +27,7 @@ private const val PREVIEW_WIDTH_DP = 480
 internal fun QueryDescribeField(
     isDescribing: Boolean,
     onDescribe: (String) -> Unit,
+    onStop: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var request by rememberSaveable { mutableStateOf(value = "") }
@@ -40,7 +41,7 @@ internal fun QueryDescribeField(
         isRunning = isDescribing,
         canSend = request.isNotBlank() && !isDescribing,
         onSend = { onDescribe(request.trim()) },
-        onStop = {},
+        onStop = onStop,
         modifier = modifier
     )
 }
@@ -52,6 +53,7 @@ private fun QueryDescribeFieldPreview() {
         QueryDescribeField(
             isDescribing = false,
             onDescribe = {},
+            onStop = {},
             modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)
         )
     }
