@@ -1,5 +1,6 @@
 package app.notekea.tree.presentation
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,11 +40,13 @@ import app.notekea.resources.tree_links_skipped
 import app.notekea.resources.tree_links_updated
 import app.notekea.resources.tree_loading
 import app.notekea.resources.tree_moved_to_vault_trash
+import app.notekea.resources.tree_new_folder
 import app.notekea.resources.tree_new_note
 import app.notekea.resources.tree_notice_dismiss
 import app.notekea.resources.tree_retry
 import app.notekea.resources.tree_unsaved_in_memory
 import app.notekea.resources.tree_unsaved_kept
+import app.notekea.resources.tree_untitled_folder
 import app.notekea.resources.tree_untitled_note
 import app.notekea.tree.presentation.model.TreeNotice
 import app.notekea.tree.presentation.model.TreePreviewData
@@ -129,6 +132,25 @@ internal fun VaultSidebar(
     }
 }
 
+/** A note or a folder made in a vault with nothing in it, where no row is there to right-click. */
+@Composable
+private fun EmptyVaultActions(onIntent: (VaultTreeIntent) -> Unit, untitledNote: String) {
+    val untitledFolder = stringResource(resource = Res.string.tree_untitled_folder)
+
+    Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
+        NotekeaButton(
+            text = stringResource(resource = Res.string.tree_new_note),
+            onClick = { onIntent(VaultTreeIntent.OnNewNoteClick(baseName = untitledNote)) }
+        )
+
+        NotekeaButton(
+            text = stringResource(resource = Res.string.tree_new_folder),
+            onClick = { onIntent(VaultTreeIntent.OnNewFolderClick(baseName = untitledFolder)) },
+            style = NotekeaButtonStyle.SECONDARY
+        )
+    }
+}
+
 @Composable
 private fun SidebarBody(
     state: VaultTreeState,
@@ -138,35 +160,38 @@ private fun SidebarBody(
     val loadError = state.loadError
 
     when {
-        state.isLoading -> SkeletonTree()
+        state.isLoading -> {
+            SkeletonTree()
+        }
 
-        loadError != null -> ErrorBanner(
-            message = notesErrorMessage(
-                error = loadError,
-                platformConventions = state.platformConventions
-            ),
-            modifier = Modifier.padding(all = NotekeaDimensions.SpacingS),
-            action = {
-                NotekeaButton(
-                    text = stringResource(resource = Res.string.tree_retry),
-                    onClick = { onIntent(VaultTreeIntent.OnRetryClick) },
-                    style = NotekeaButtonStyle.SECONDARY
-                )
-            }
-        )
+        loadError != null -> {
+            ErrorBanner(
+                message = notesErrorMessage(
+                    error = loadError,
+                    platformConventions = state.platformConventions
+                ),
+                modifier = Modifier.padding(all = NotekeaDimensions.SpacingS),
+                action = {
+                    NotekeaButton(
+                        text = stringResource(resource = Res.string.tree_retry),
+                        onClick = { onIntent(VaultTreeIntent.OnRetryClick) },
+                        style = NotekeaButtonStyle.SECONDARY
+                    )
+                }
+            )
+        }
 
-        state.rows.isEmpty() -> EmptyState(
-            title = stringResource(resource = Res.string.tree_empty_title),
-            message = stringResource(resource = Res.string.tree_empty_message),
-            action = {
-                NotekeaButton(
-                    text = stringResource(resource = Res.string.tree_new_note),
-                    onClick = { onIntent(VaultTreeIntent.OnNewNoteClick(baseName = untitledNote)) }
-                )
-            }
-        )
+        state.rows.isEmpty() -> {
+            EmptyState(
+                title = stringResource(resource = Res.string.tree_empty_title),
+                message = stringResource(resource = Res.string.tree_empty_message),
+                action = { EmptyVaultActions(onIntent = onIntent, untitledNote = untitledNote) }
+            )
+        }
 
-        else -> TreeList(state = state, onIntent = onIntent)
+        else -> {
+            TreeList(state = state, onIntent = onIntent)
+        }
     }
 }
 

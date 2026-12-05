@@ -66,6 +66,13 @@ internal fun ChatTasks(
     ) {
         entry.passed.forEach { TaskLine(text = textOf(step = it).removeSuffix(suffix = ELLIPSIS)) }
 
+        // While the turn works, its last step is the one under way (a web search takes a while): it turns, not ticked.
+        val isWorking = isGoing && entry.step == ChatStep.WORKING
+
+        val going = entry.moves.lastOrNull()?.takeIf { line ->
+            isWorking && line.move != MemoryLines.MOVE
+        }
+
         entry.moves.forEach { line ->
             if (line.move == MemoryLines.MOVE) {
                 ChatMemoryStep(
@@ -73,11 +80,14 @@ internal fun ChatTasks(
                     onForget = { onMemoryForget(line.target) }
                 )
             } else {
-                TaskLine(text = textOf(line = line))
+                TaskLine(
+                    text = textOf(line = line),
+                    isDone = line !== going
+                )
             }
         }
 
-        if (isGoing) {
+        if (isGoing && going == null) {
             TaskLine(text = textOf(step = entry.step), isDone = false)
         }
     }
