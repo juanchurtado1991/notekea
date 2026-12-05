@@ -300,3 +300,10 @@ tasks.register<Test>("chatModelTest") {
     maxHeapSize = "2g"
     outputs.upToDateWhen { false }
 }
+
+// The video player's library lists kotlinx-coroutines-test among its runtime dependencies; in the uber jar its main
+// dispatcher replaced Swing's, so Dispatchers.Main threw and no video played. checkShippedLibraries guards it.
+configurations.named("jvmRuntimeClasspath") {
+    exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-test")
+    exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-test-jvm")
+}

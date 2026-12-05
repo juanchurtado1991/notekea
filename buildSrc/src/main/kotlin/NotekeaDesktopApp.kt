@@ -63,7 +63,10 @@ private fun memoryJvmArgs(): List<String> {
     return if (System.getProperty("os.name").startsWith("Linux")) everywhere + linux else everywhere
 }
 
-/** Registers `checkRuntimeModules` in `check`, reading what Compose's `suggestRuntimeModules` knows of the app. */
+/**
+ * Registers `checkRuntimeModules` in `check`, reading what Compose's `suggestRuntimeModules` knows of the app, and for
+ * Notekea `checkShippedLibraries`.
+ */
 private fun registerRuntimeCheck(project: Project) {
     val checkRuntimeModules = project.tasks.register<CheckRuntimeModulesTask>(
         "checkRuntimeModules"
@@ -79,4 +82,14 @@ private fun registerRuntimeCheck(project: Project) {
         packagedModules.set(suggest.flatMap { it.modules })
     }
     project.tasks.named("check") { dependsOn(checkRuntimeModules) }
+    // Notekea QA runs its cases with Compose's test tools, so only Notekea itself must ship without them.
+    if (project.name != "app") return
+    val checkShippedLibraries = project.tasks.register<CheckShippedLibrariesTask>(
+        "checkShippedLibraries"
+    ) {
+        description = "Fails when a test-only library would ship with the app"
+        group = "verification"
+        classpath.from(project.configurations.named("jvmRuntimeClasspath"))
+    }
+    project.tasks.named("check") { dependsOn(checkShippedLibraries) }
 }
