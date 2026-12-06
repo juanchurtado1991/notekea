@@ -121,14 +121,17 @@ private fun DrawScope.drawGroup(
 
     val label = measurer.measure(
         text = node.text,
-        style = paint.textStyle.copy(color = paint.text)
+        style = paint.textStyle.copy(
+            color = paint.text,
+            fontSize = paint.textStyle.fontSize * (view.scale / density)
+        )
     )
 
     drawText(
         textLayoutResult = label,
         topLeft = Offset(
-            x = topLeft.x + TEXT_PADDING,
-            y = topLeft.y + TEXT_PADDING
+            x = topLeft.x + TEXT_PADDING * view.scale,
+            y = topLeft.y + TEXT_PADDING * view.scale
         )
     )
 }
@@ -180,7 +183,7 @@ private fun DrawScope.drawEdge(
         text = edge.label,
         style = paint.textStyle.copy(
             color = paint.text,
-            fontSize = paint.textStyle.fontSize * view.scale
+            fontSize = paint.textStyle.fontSize * (view.scale / density)
         )
     )
 
@@ -206,7 +209,8 @@ private fun DrawScope.drawEdge(
     drawText(textLayoutResult = label, topLeft = topLeft)
 }
 
-// A box's words, centred and wrapped to its width, cut with an ellipsis when they do not fit its height.
+// A box's words, centred and wrapped to its width, cut with an ellipsis when they do not fit its height; their size
+// follows the zoom, a canvas unit a dp.
 private fun DrawScope.drawWords(
     text: String,
     topLeft: Offset,
@@ -223,7 +227,7 @@ private fun DrawScope.drawWords(
     val style = paint.textStyle.copy(
         color = paint.text,
         textAlign = TextAlign.Center,
-        fontSize = paint.textStyle.fontSize * view.scale
+        fontSize = paint.textStyle.fontSize * (view.scale / density)
     )
 
     val words = measurer.measure(

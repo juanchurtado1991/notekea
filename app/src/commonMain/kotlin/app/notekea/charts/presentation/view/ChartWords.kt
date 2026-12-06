@@ -112,7 +112,11 @@ private fun ChartWordsPreview() {
 
     val editing = remember {
         ChartEditing(chart = { chart }).apply {
-            fit(size = Size(width = 600f, height = 400f))
+            fit(
+                size = Size(width = 600f, height = 400f),
+                density = 1f
+            )
+
             click(at = 0L, doubleTap = 1L, isAdding = false, id = id)
             click(at = 1L, doubleTap = 1L, isAdding = false, id = id)
         }

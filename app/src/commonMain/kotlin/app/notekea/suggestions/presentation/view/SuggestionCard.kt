@@ -24,6 +24,7 @@ import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
+import app.notekea.core.presentation.readableDate
 import app.notekea.resources.Res
 import app.notekea.resources.suggestions_copy_action
 import app.notekea.resources.suggestions_copy_body
@@ -121,7 +122,7 @@ private fun wordsOf(suggestion: Suggestion): CardWords {
             icon = NotekeaIcons.Tasks,
             title = stringResource(
                 resource = Res.string.suggestions_tasks_title,
-                suggestion.date.iso
+                readableDate(date = suggestion.date, withYear = false)
             ),
             detail = tasksOf(suggestion = suggestion) + "\n" + where,
             action = stringResource(resource = Res.string.suggestions_tasks_action)
@@ -131,7 +132,7 @@ private fun wordsOf(suggestion: Suggestion): CardWords {
             icon = NotekeaIcons.Calendar,
             title = stringResource(
                 resource = Res.string.suggestions_date_title,
-                suggestion.date.iso
+                readableDate(date = suggestion.date)
             ),
             detail = suggestion.words + "\n" + where,
             action = stringResource(resource = Res.string.suggestions_date_action)
@@ -149,8 +150,8 @@ private fun wordsOf(suggestion: Suggestion): CardWords {
             title = stringResource(resource = Res.string.suggestions_copy_title),
             detail = stringResource(
                 resource = Res.string.suggestions_copy_body,
-                suggestion.path.value,
-                suggestion.copy.value
+                suggestion.path.bare(),
+                suggestion.copy.bare()
             ),
             action = stringResource(resource = Res.string.suggestions_copy_action)
         )

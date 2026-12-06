@@ -27,7 +27,8 @@ fun ChartPicture(chart: Chart, description: String, modifier: Modifier = Modifie
         val view = ChartView.fitting(
             frame = ChartGeometry.boundsOf(chart = chart),
             size = size,
-            padding = padding
+            padding = padding,
+            most = density
         )
 
         drawChart(chart = chart, view = view, paint = paint, measurer = measurer)

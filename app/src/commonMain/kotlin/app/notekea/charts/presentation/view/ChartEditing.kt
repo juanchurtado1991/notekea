@@ -30,17 +30,23 @@ internal class ChartEditing(private val chart: () -> Chart) {
     var copied: Pair<List<ChartNode>, List<ChartEdge>>? = null
 
     private var lastTap = 0L
+    private var density = 1f
     private var lastTapped: String? = null
 
-    /** The whole chart in view the first time the canvas has a size, never zoomed out past the least scale. */
-    fun fit(size: Size) {
+    /**
+     * The whole chart in view the first time the canvas has a size, at most at its own size on a screen of [density]
+     * (a canvas unit a dp, so boxes and their words keep their proportions), never zoomed out past the least scale.
+     */
+    fun fit(size: Size, density: Float) {
         if (view != null || size.width <= 0f) return
+        this.density = density
 
         view = ChartView.fitting(
             frame = ChartGeometry.boundsOf(chart = chart()),
             size = size,
-            padding = FIT_PADDING,
-            least = MIN_SCALE
+            padding = FIT_PADDING * density,
+            least = MIN_SCALE * density,
+            most = density
         )
     }
 
@@ -110,7 +116,7 @@ internal class ChartEditing(private val chart: () -> Chart) {
 
     fun zoom(by: Float, around: Offset) {
         val current = view ?: return
-        val scale = (current.scale * by).coerceIn(range = MIN_SCALE..MAX_SCALE)
+        val scale = (current.scale * by).coerceIn(range = MIN_SCALE * density..MAX_SCALE * density)
         val kept = current.canvasOf(screen = around)
 
         view = ChartView(
