@@ -52,4 +52,27 @@ class ChartScriptTest {
             actual = boxes.orEmpty() + arrows.orEmpty()
         )
     }
+
+    // The E4B's charts with arrows (the arrows-first description): an answer before its step inside a chain, and a
+    // question that pointed at itself.
+    @Test
+    fun `an answer before its step inside a chain labels the arrow to it, and a step never points at itself`() {
+        val chart = ChartScript.chartOf(
+            script = "Llega -> ¿Pagó? -> Pagó: Preparar -> Enviar\n¿Pagó? -> ¿Pagó? -> Recordar: no"
+        )
+
+        val byText = chart
+            ?.nodes
+            ?.associate {
+                it.id to it.text
+            }
+            .orEmpty()
+
+        val arrows = chart?.edges?.map { "${byText[it.from]}>${byText[it.to]} ${it.label}".trim() }
+
+        assertEquals(
+            expected = listOf("Llega>¿Pagó?", "¿Pagó?>Preparar Pagó", "Preparar>Enviar", "¿Pagó?>Recordar no"),
+            actual = arrows
+        )
+    }
 }
