@@ -31,7 +31,8 @@ import kotlin.test.Test
  */
 class FactCheckEvalChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())
-    private val size = ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.MEDIUM
+    private val size =
+        ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.MEDIUM
 
     private val setup = ModelSetup(
         size = size,
@@ -61,7 +62,9 @@ class FactCheckEvalChatModelTest {
 
         VAULTS.forEach { vault ->
             val texts = EvalVault.committed(vault = vault)
-            val facts = FactLines(linkFinder = JetBrainsMarkdownLinkFinder()).of(look = lookOf(texts = texts))
+
+            val facts =
+                FactLines(linkFinder = JetBrainsMarkdownLinkFinder()).of(look = lookOf(texts = texts))
 
             facts.forEach { fact ->
                 lines++
@@ -73,10 +76,11 @@ class FactCheckEvalChatModelTest {
             }
         }
 
-        val report = "Model ${size.id}, $lines lines: said to contradict as written ${asWritten.size} " +
-            "(${percent(asWritten.size, lines)} %), a changed number missed ${changed.size} " +
-            "(told ${percent(lines - changed.size, lines)} %)\n\nAs written, said to contradict:\n" +
-            asWritten.joinToString(separator = "\n") + "\n\nChanged, missed:\n" + changed.joinToString(separator = "\n")
+        val report =
+            "Model ${size.id}, $lines lines: said to contradict as written ${asWritten.size} " +
+                "(${percent(asWritten.size, lines)} %), a changed number missed ${changed.size} " +
+                "(told ${percent(lines - changed.size, lines)} %)\n\nAs written, said to contradict:\n" +
+                asWritten.joinToString(separator = "\n") + "\n\nChanged, missed:\n" + changed.joinToString(separator = "\n")
 
         File(REPORT).run {
             parentFile.mkdirs()
@@ -86,9 +90,21 @@ class FactCheckEvalChatModelTest {
         println(report)
     }
 
-    private fun lookOf(texts: Map<app.notekea.core.notes.domain.RelativePath, String>): VaultLook = VaultLook(
-        notes = texts.keys.map { NoteEntry(file = NoteFile(path = it, size = null, modifiedAt = null), metadata = NoteMetadata.NONE) },
-        texts = texts.mapValues { NoteText(body = it.value, folded = it.value.lowercase()) },
+    private fun lookOf(
+        texts: Map<app.notekea.core.notes.domain.RelativePath, String>
+    ): VaultLook = VaultLook(
+        notes = texts.keys.map {
+            NoteEntry(
+                file = NoteFile(path = it, size = null, modifiedAt = null),
+                metadata = NoteMetadata.NONE
+            )
+        },
+        texts = texts.mapValues {
+            NoteText(
+                body = it.value,
+                folded = it.value.lowercase()
+            )
+        },
         attachments = emptyList(),
         today = CalendarDate(year = 2026, month = 12, day = 6),
         daily = DailyNoteSettings.DEFAULT,
@@ -101,7 +117,11 @@ class FactCheckEvalChatModelTest {
         val number = NUMBER.find(input = outside) ?: return null
         val value = number.value.toLongOrNull() ?: return null
         val other = if (value < 10) value + 3 else value + value / 3 + 1
-        return line.replaceRange(range = number.range, replacement = other.toString())
+
+        return line.replaceRange(
+            range = number.range,
+            replacement = other.toString()
+        )
     }
 
     private fun percent(part: Int, whole: Int): Int = if (whole == 0) 0 else part * 100 / whole

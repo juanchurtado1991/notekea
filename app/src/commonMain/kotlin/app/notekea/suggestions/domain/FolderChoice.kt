@@ -11,10 +11,28 @@ import app.notekea.core.notes.domain.RelativePath
  * The folder a note belongs in, chosen by the model among the vault's folders, each shown by a few of its notes'
  * names: the code lists them and reads a number back, the model only chooses; none when no folder fits well.
  */
-class FolderChoice(private val llmEngine: LlmEngine) {
-    suspend fun of(title: String, text: String, folders: Map<RelativePath, List<String>>): RelativePath? {
+class FolderChoice(
+    private val llmEngine: LlmEngine,
+    private val isAskedTwice: Boolean = true
+) {
+    suspend fun of(
+        title: String,
+        text: String,
+        folders: Map<RelativePath, List<String>>
+    ): RelativePath? {
         if (folders.isEmpty()) return null
-        val listed = folders.entries.toList()
+        val first = chosen(title = title, text = text, listed = folders.entries.toList())
+        if (!isAskedTwice || first == null) return first
+        // Asked again with the folders the other way round: a folder said both times is the note's, not the list's.
+        val second = chosen(title = title, text = text, listed = folders.entries.toList().reversed())
+        return first.takeIf { it == second }
+    }
+
+    private suspend fun chosen(
+        title: String,
+        text: String,
+        listed: List<Map.Entry<RelativePath, List<String>>>
+    ): RelativePath? {
 
         val choices = listed.mapIndexed { index, (folder, names) ->
             "${index + 1}. ${folder.value} (notes: ${names.take(n = EXAMPLES).joinToString(separator = ", ")})"

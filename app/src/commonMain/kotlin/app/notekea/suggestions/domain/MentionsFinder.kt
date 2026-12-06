@@ -127,16 +127,27 @@ class MentionsFinder(
     private fun firstMention(body: String, written: String): IntRange? = mentionFinder
         .find(markdown = body, names = listOf(written))
         .firstOrNull { range ->
-            val isCapital = body.substring(range = range) == written && !isSentenceStart(body, range.first)
+            val isCapital =
+                body.substring(range = range) == written && !isSentenceStart(body, range.first)
+
             written.contains(char = ' ') || isCapital
         }
 
     // A word that starts a sentence, a line or a list item has its capital from there, not from its name.
     private fun isSentenceStart(body: String, index: Int): Boolean {
-        val before = body.substring(startIndex = 0, endIndex = index).trimEnd { it == ' ' || it == '\t' }
+        val before = body.substring(startIndex = 0, endIndex = index).trimEnd {
+            it == ' ' || it == '\t'
+        }
+
         val line = before.substringAfterLast(delimiter = '\n').trimStart()
-        val isOnlyMarks = line.all { it in LINE_MARKS }
-        return before.isEmpty() || before.last() in SENTENCE_ENDS || isOnlyMarks
+
+        val isOnlyMarks = line.all {
+            it in LINE_MARKS
+        }
+
+        return before.isEmpty() ||
+            before.last() in SENTENCE_ENDS ||
+            isOnlyMarks
     }
 
     private companion object {

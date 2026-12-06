@@ -10,7 +10,10 @@ import app.notekea.core.notes.domain.links.LinkResolver
  */
 class FactLines(private val linkFinder: LinkFinder) {
     fun of(look: VaultLook): List<FactLine> {
-        val resolver = LinkResolver(notePaths = look.notes.map { it.file.path }, attachmentPaths = look.attachments)
+        val resolver = LinkResolver(
+            notePaths = look.notes.map { it.file.path },
+            attachmentPaths = look.attachments
+        )
 
         return look.written.flatMap { note ->
             val path = note.file.path
@@ -20,13 +23,25 @@ class FactLines(private val linkFinder: LinkFinder) {
                 .find(markdown = body)
                 .filter { it.kind == LinkKind.WIKI }
                 .mapNotNull { link ->
-                    val target = resolver.closest(link = link, source = path)?.takeIf { it != path } ?: return@mapNotNull null
-                    val hasNumbers = look.texts[target]?.body?.let { DIGIT.containsMatchIn(input = it) } == true
+                    val target = resolver.closest(link = link, source = path)?.takeIf {
+                        it != path
+                    } ?: return@mapNotNull null
+
+                    val hasNumbers = look
+                        .texts[target]
+                        ?.body
+                        ?.let { DIGIT.containsMatchIn(input = it) } == true
+
                     val line = lineAround(body = body, index = link.targetStart)
+
                     FactLine(source = path, target = target, line = line.second, place = line.first)
-                        .takeIf { hasNumbers && DIGIT.containsMatchIn(input = it.line.replace(regex = LINK, replacement = "")) }
+                        .takeIf {
+                            hasNumbers && DIGIT.containsMatchIn(input = it.line.replace(regex = LINK, replacement = ""))
+                        }
                 }
-                .distinctBy { it.target to it.line }
+                .distinctBy {
+                    it.target to it.line
+                }
         }
     }
 
