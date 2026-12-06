@@ -61,6 +61,19 @@ class ChangeTool(
         // A change put right replaces the one it corrects, so it is checked in that one's place.
         val earlier = ChangeChecks.corrected(step = step, changes = context.work.changes)
 
+        // A chart is drawn once: the E4B's next calls of the same chart wrote it worse each time (a question
+        // pointing at itself), so the first is kept and the model is told to finish.
+        val drawn = earlier?.takeIf {
+            it.kind == ActionKind.CREATE_CHART && step.kind == ActionKind.CREATE_CHART
+        }
+
+        if (drawn != null) {
+            return ToolResult(
+                forModel = "$name: not added again. The proposal holds ${describedOf(step = drawn)} already; " +
+                    "it is kept. Call propose now."
+            )
+        }
+
         val refused = notAddedOf(
             call = call,
             step = step,
