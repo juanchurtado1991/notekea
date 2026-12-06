@@ -6,8 +6,9 @@ import app.notekea.chat.domain.agent.AgentStep
 import app.notekea.chat.domain.agent.GroundedSteps
 import app.notekea.chat.domain.agent.ProposalCheck
 import app.notekea.chat.domain.agent.ProposalVault
-import app.notekea.chat.domain.language.ReplyLanguage
+import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.loop.TurnState
+import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.change.ProposeTool
@@ -149,17 +150,32 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
         val isCut = review.review(state = state, found = fittedOf(state = state))
-        // A line in another language than the person's is left out: the card says the changes in the app's words.
-        val language = state.context.language
-
-        val isOtherLanguage =
-            language != null && ReplyLanguage.of(text = summary) != ReplyLanguage.named(language)
+        val isOtherLanguage = isOtherLanguage(summary = summary, state = state)
 
         return proposed(
             state = state,
             summary = if (isCut || isOtherLanguage) "" else summary,
             report = report
         )
+    }
+
+    // A line told in another language than the person's, the names of the notes it changes aside ("Moved
+    // Recetas de la abuela to Cocina" is English): left out, the card says the changes in the app's words. A line
+    // too short to tell is kept.
+    private fun isOtherLanguage(summary: String, state: TurnState): Boolean {
+        val language = state.context.language ?: return false
+
+        val names = state.turn.work.changes.flatMap { step ->
+            step.notes.map { it.substringAfterLast(delimiter = "/") } +
+                listOfNotNull(step[ActionField.TITLE], step[ActionField.FOLDER])
+        }
+
+        val words = names.fold(initial = summary) { text, name ->
+            text.replace(oldValue = name, newValue = " ")
+        }
+
+        val said = SpokenLanguage.of(text = words) ?: return false
+        return said != language
     }
 
     /** What the answer is written from: what was found, as far as the context goes. */

@@ -63,14 +63,19 @@ class ChangeTool(
 
         // A chart is drawn once: the E4B's next calls of the same chart wrote it worse each time (a question
         // pointing at itself), so the first is kept and the model is told to finish.
+        // Only a drawing that puts the chart in a folder the first did not name replaces it.
         val drawn = earlier?.takeIf {
-            it.kind == ActionKind.CREATE_CHART && step.kind == ActionKind.CREATE_CHART
+            val isPlaced = it[ActionField.FOLDER] == null && step[ActionField.FOLDER] != null
+
+            it.kind == ActionKind.CREATE_CHART &&
+                step.kind == ActionKind.CREATE_CHART &&
+                !isPlaced
         }
 
         if (drawn != null) {
             return ToolResult(
                 forModel = "$name: not added again. The proposal holds ${describedOf(step = drawn)} already; " +
-                    "it is kept. Call propose now."
+                    "it is kept. Go on with the rest of the task, or call propose when it is done."
             )
         }
 
