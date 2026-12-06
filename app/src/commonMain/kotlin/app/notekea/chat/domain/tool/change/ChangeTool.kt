@@ -56,8 +56,7 @@ class ChangeTool(
         val empty = emptyOf(call = call)
         if (empty != null) return ToolResult(forModel = "$name: not added. $empty")
 
-        val written = asWritten(called = called, task = context.task)
-        val step = oneNoteOf(step = written, context = context)
+        val step = asWritten(called = called, task = context.task)
 
         // A change put right replaces the one it corrects, so it is checked in that one's place.
         val earlier = ChangeChecks.corrected(step = step, changes = context.work.changes)
@@ -279,15 +278,6 @@ class ChangeTool(
 
     // The tag the task writes in place of another the model wrote for it: "travel" for "con viaje", "latina" for
     // "with latin". Changed here and said, as told to change it the models wrote the same tag again.
-    // A pasted text the task means as one note ("una nota del archivo adjunto": the frame's one) is written as one,
-    // titled as the model named its folder, when the model gave no title of its own.
-    private fun oneNoteOf(step: PlannedStep, context: ToolContext): PlannedStep {
-        val isOne = kind == ActionKind.NOTES_FROM_TEXT && context.frame?.count == FrameCount.ONE
-        val isUntitled = isOne && step[ActionField.TITLE] == null
-        val title = step[ActionField.FOLDER]?.takeIf { isUntitled } ?: return step
-        return step.copy(fields = step.fields + (ActionField.TITLE to title))
-    }
-
     private fun asWritten(called: PlannedStep, task: String): PlannedStep {
         // A folder or a template the task does not name is left out: the new note goes where the app puts it. A
         // folder a change reads, as a folder's cards, is left out only beside a note it names (the E4B's cards of a
