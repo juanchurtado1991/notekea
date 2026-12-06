@@ -298,6 +298,12 @@ class ComposeNotesUseCase(
             throw ComposeProblem(ActionProblem.TextTooLong(request.split(WHITESPACE).size))
         }
 
+        val title = step.title?.takeIf { it.isNotBlank() }
+
+        if (title != null) {
+            return listOf(oneNote(step = step, title = title, request = request, parts = parts))
+        }
+
         val made = mutableListOf<Pair<String, String>>()
 
         parts.forEach { part ->
@@ -345,6 +351,38 @@ class ComposeNotesUseCase(
                     text = "# $title\n\n$text\n"
                 )
             }
+    }
+
+    // A task that asks for one note: every part of the text kept in it, at the vault's root under the title given.
+    private suspend fun oneNote(
+        step: ActionStep,
+        title: String,
+        request: String,
+        parts: List<String>
+    ): NoteDraft {
+        val texts = parts.mapNotNull { part ->
+            val json = written(
+                messages = TextNotesPrompt.messages(
+                    request = request,
+                    part = part,
+                    usedTitles = emptyList(),
+                    isOne = true
+                ),
+                maxTokens = PART_TOKENS,
+                jsonSchema = TextNotesPrompt.ONE_SCHEMA
+            )
+
+            notesReader.readNotes(json = json)?.firstOrNull()?.second
+        }
+
+        val noText = ActionProblem.Missing(step.kind, ActionField.TEXT)
+        if (texts.isEmpty()) throw ComposeProblem(noText)
+        val name = NoteFileName.of(title = title)
+
+        return NoteDraft(
+            path = RelativePath.ROOT.child(name = name + MARKDOWN),
+            text = "# $name\n\n${texts.joinToString(separator = "\n\n")}\n"
+        )
     }
 
     /**
