@@ -23,6 +23,7 @@ import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -63,13 +64,19 @@ internal fun ChartCanvas(
 ) {
     val paint = ChartPaint.current()
     val measurer = rememberTextMeasurer(cacheSize = TEXT_CACHE)
+    val density = LocalDensity.current.density
     val current by rememberUpdatedState(newValue = chart)
     val edits by rememberUpdatedState(newValue = onEdit)
     val ended by rememberUpdatedState(newValue = onDragEnd)
 
     // Read as each press starts: a key of the chart would end a drag at its first move, which changes the chart.
     val gestures = modifier
-        .onSizeChanged { editing.fit(size = it.toSize()) }
+        .onSizeChanged {
+            editing.fit(
+                size = it.toSize(),
+                density = density
+            )
+        }
         .semantics { contentDescription = description }
         .pointerInput(Unit) {
             awaitEachGesture {
