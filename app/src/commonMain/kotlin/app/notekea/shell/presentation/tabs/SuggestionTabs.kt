@@ -14,9 +14,12 @@ import app.notekea.core.presentation.platform.LocalWindowDialogs
 import app.notekea.core.presentation.platform.WindowDialog
 import app.notekea.core.presentation.platform.WindowDialogs
 import app.notekea.editor.presentation.model.EditorIntent
+import app.notekea.resources.Res
+import app.notekea.resources.tree_cards_of_note
 import app.notekea.search.presentation.switcher.QuickSwitcherIntent
 import app.notekea.search.presentation.switcher.QuickSwitcherMode
 import app.notekea.shell.domain.Workspace
+import app.notekea.shell.presentation.follow.chatAsker
 import app.notekea.shell.presentation.vaultViewModelKey
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
@@ -77,8 +80,17 @@ internal fun FollowSuggestions(
     LaunchedEffect(suggestions) {
         suggestions.effects.collect { effect ->
             when (effect) {
-                is SuggestionsEffect.TryTip -> tryTip(tip = effect.tip, chat, viewModels, dialogs)
-                else -> followed(effect = effect, viewModels = viewModels)
+                is SuggestionsEffect.TryTip -> {
+                    tryTip(tip = effect.tip, chat, viewModels, dialogs)
+                }
+
+                is SuggestionsEffect.MakeCards -> {
+                    askCards(path = effect.path, chat = chat, viewModels = viewModels)
+                }
+
+                else -> {
+                    followed(effect = effect, viewModels = viewModels)
+                }
             }
         }
     }
@@ -105,9 +117,15 @@ private fun followed(effect: SuggestionsEffect, viewModels: WorkspaceViewModels)
             viewModels.tree.onIntent(intent = follow)
         }
 
+        is SuggestionsEffect.MoveNote -> {
+            viewModels.tree.onIntent(
+                intent = VaultTreeIntent.OnMoveInto(path = effect.path, folder = effect.folder)
+            )
+        }
+
         is SuggestionsEffect.Compare -> {
             workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = effect.path))
-            workspace.onIntent(intent = WorkspaceIntent.OnOpenBeside(path = effect.copy))
+            workspace.onIntent(intent = WorkspaceIntent.OnOpenBeside(path = effect.other))
         }
 
         is SuggestionsEffect.NoteRewritten -> {
@@ -119,8 +137,18 @@ private fun followed(effect: SuggestionsEffect, viewModels: WorkspaceViewModels)
             viewModels.editors.forEach { it.onIntent(intent = rewritten) }
         }
 
-        is SuggestionsEffect.TryTip -> {}
+        is SuggestionsEffect.TryTip, is SuggestionsEffect.MakeCards -> {}
     }
+}
+
+// The note's cards asked of the chat, as its menu in the tree asks them.
+private suspend fun askCards(
+    path: RelativePath,
+    chat: ChatViewModel,
+    viewModels: WorkspaceViewModels
+) {
+    val request = getString(resource = Res.string.tree_cards_of_note, path.bare())
+    chatAsker(chat = chat, workspace = viewModels.workspace)(request)
 }
 
 // What a tip's Try it opens: the chat with its request written (not sent), the feature, or its dialog.

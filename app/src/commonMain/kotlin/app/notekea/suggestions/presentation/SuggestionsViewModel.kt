@@ -12,6 +12,7 @@ import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.suggestions.domain.SuggestionPreferences
 import app.notekea.core.suggestions.domain.SuggestionPreferencesStore
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
+import app.notekea.suggestions.domain.LinkMentionsUseCase
 import app.notekea.suggestions.domain.MoveTasksToTodayUseCase
 import app.notekea.suggestions.domain.NextTip
 import app.notekea.suggestions.domain.Suggestion
@@ -36,6 +37,8 @@ class SuggestionsViewModel(
     private val vaultPath: String,
     private val findSuggestions: FindSuggestionsUseCase,
     private val moveTasksToToday: MoveTasksToTodayUseCase,
+    private val linkMentions: LinkMentionsUseCase,
+    private val modelLooks: ModelLooks,
     private val marksStore: SuggestionMarksStore,
     private val preferencesStore: SuggestionPreferencesStore,
     private val noteTextCache: NoteTextCache,
@@ -53,6 +56,9 @@ class SuggestionsViewModel(
     private var isShown = false
     private var hasLooked = false
     private var looking: Job? = null
+    private var asking: Job? = null
+    private var lastLook: VaultLook? = null
+    private var written: List<Suggestion> = emptyList()
     private var midnight: Job? = null
     private val marking = Mutex()
     private var notes: Collection<NoteEntry> = emptyList()
@@ -92,6 +98,10 @@ class SuggestionsViewModel(
                 mark { it.copy(dismissed = it.dismissed + intent.id) }
             }
 
+            is SuggestionsIntent.OnModelLook -> {
+                askModel()
+            }
+
             is SuggestionsIntent.OnTipTry -> {
                 state.value.tip?.let { emit(effect = SuggestionsEffect.TryTip(tip = it)) }
             }
@@ -110,11 +120,11 @@ class SuggestionsViewModel(
         looking = launchLogged(message = LOOK_FAILED) {
             // Hidden, the tab only needs its dot: a look while the person types would be wasted.
             delay(timeMillis = if (isShown) LOOK_DELAY_MILLIS else HIDDEN_LOOK_DELAY_MILLIS)
-
-            found = withContext(context = dispatchers.default) {
-                findSuggestions(look(), preferences.kinds)
-            }
-
+            val look = look()
+            val kinds = preferences.kinds
+            written = withContext(context = dispatchers.default) { findSuggestions(look, kinds) }
+            lastLook = look
+            withModel(look = look)
             hasLooked = true
             shown()
         }
@@ -128,6 +138,40 @@ class SuggestionsViewModel(
         daily = vaultSettingsReader.dailyNotes(vaultPath = vaultPath) ?: DailyNoteSettings.DEFAULT,
         templatesFolder = vaultSettingsReader.templates(vaultPath = vaultPath)?.folder
     )
+
+    // What the code found, with what the model already said; and whether it has something to be asked.
+    private suspend fun withModel(look: VaultLook) {
+        val kinds = preferences.kinds
+
+        val (said, hasQuestions) = withContext(context = dispatchers.default) {
+            modelLooks.of(
+                look = look,
+                kinds = kinds
+            ) to modelLooks.hasQuestions(look = look, kinds = kinds)
+        }
+
+        found = written + said
+        reduce { it.copy(hasModelQuestions = hasQuestions) }
+    }
+
+    // Asked by the person, apart from the looks: a change of the notes does not stop it, and the code's cards
+    // never wait for it; each answer shows as it comes.
+    private fun askModel() {
+        val look = lastLook ?: return
+        if (asking?.isActive == true) return
+        reduce { it.copy(modelLook = ModelLook.LOOKING) }
+
+        asking = launchLogged(message = MODEL_FAILED) {
+            val result = modelLooks.ask(look = look, kinds = preferences.kinds) {
+                withModel(look = lastLook ?: look)
+                shown()
+            }
+
+            withModel(look = lastLook ?: look)
+            reduce { it.copy(modelLook = result) }
+            shown()
+        }
+    }
 
     private fun shownChanged(isNowShown: Boolean) {
         isShown = isNowShown
@@ -201,16 +245,65 @@ class SuggestionsViewModel(
             is Suggestion.Duplicate -> {
                 emit(effect = SuggestionsEffect.Compare(suggestion.path, suggestion.copy))
             }
+
+            is Suggestion.Contradiction -> {
+                emit(effect = SuggestionsEffect.Compare(suggestion.path, suggestion.target))
+            }
+
+            is Suggestion.Mentions -> {
+                launchLogged(message = LINK_FAILED) { link(mentions = suggestion) }
+            }
+
+            is Suggestion.NoCards -> {
+                emit(effect = SuggestionsEffect.MakeCards(path = suggestion.path))
+                done(suggestion = suggestion)
+            }
+
+            is Suggestion.Folder -> {
+                emit(
+                    effect = SuggestionsEffect.MoveNote(
+                        path = suggestion.path,
+                        folder = suggestion.folder
+                    )
+                )
+
+                done(suggestion = suggestion)
+            }
         }
     }
 
-    private suspend fun move(left: Suggestion.TasksLeft) {
-        val written = moveTasksToToday(vaultPath = vaultPath, left = left) ?: return
+    private suspend fun link(mentions: Suggestion.Mentions) {
+        val written = linkMentions(
+            vaultPath = vaultPath,
+            mentions = mentions,
+            notes = notes
+        ) ?: return
 
-        written.forEach {
+        emit(
+            effect = SuggestionsEffect.NoteRewritten(
+                path = written.path,
+                original = written.original
+            )
+        )
+
+        done(suggestion = mentions)
+    }
+
+    // Done: it goes at once, before the notes' change comes back.
+    private fun done(suggestion: Suggestion) {
+        written = written - suggestion
+        found = found - suggestion
+        launchLogged(message = LOOK_FAILED) { shown() }
+    }
+
+    private suspend fun move(left: Suggestion.TasksLeft) {
+        val rewrites = moveTasksToToday(vaultPath = vaultPath, left = left) ?: return
+
+        rewrites.forEach {
             emit(effect = SuggestionsEffect.NoteRewritten(path = it.path, original = it.original))
         }
 
+        written = written - left
         found = found - left
         shown()
     }
@@ -288,6 +381,8 @@ class SuggestionsViewModel(
         private const val SNOOZE_DAYS = 7L
         private const val LOOK_FAILED = "Suggestions could not be looked for"
         private const val MOVE_FAILED = "Tasks could not be moved to today"
+        private const val LINK_FAILED = "Mentions could not be linked"
+        private const val MODEL_FAILED = "The model could not be asked"
         private const val MARK_FAILED = "A suggestion could not be marked"
         private const val PREFERENCES_FAILED = "The suggestions' preferences could not be kept"
     }
