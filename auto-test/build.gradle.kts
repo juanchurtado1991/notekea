@@ -1,3 +1,6 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import org.gradle.api.tasks.testing.logging.TestLogEvent
+
 plugins {
     id("org.jetbrains.kotlin.jvm")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -96,6 +99,13 @@ tasks.test {
             minimumValue = 1,
             maximumValue = maxForks
         )
+
+    // A failed case's message is printed in the build's log, where CI shows it, not only in the uploaded reports:
+    // a case that fails on one system alone can be read without downloading them.
+    testLogging {
+        events(TestLogEvent.FAILED)
+        exceptionFormat = TestExceptionFormat.FULL
+    }
 
     // Screenshots of failed cases land next to the test reports, which CI uploads when a check fails.
     systemProperty(
