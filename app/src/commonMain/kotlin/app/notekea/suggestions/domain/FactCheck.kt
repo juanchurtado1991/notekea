@@ -11,8 +11,8 @@ import app.notekea.core.llm.domain.ReplyText
  * note says differently: the code chose the line and the note, the model only answers yes or no.
  */
 class FactCheck(private val llmEngine: LlmEngine) {
-    suspend fun contradicts(line: String, title: String, text: String): Boolean {
-        val question = "The note \"$title\" says:\n\n${text.take(n = MOST_CHARACTERS)}\n\n" +
+    suspend fun contradicts(line: String, title: String, excerpt: String): Boolean {
+        val question = "The note \"$title\" says:\n\n$excerpt\n\n" +
             "Another note says about it:\n\"$line\"\n\n" +
             "Does that line give a number, date, amount or name for something that the note \"$title\" gives " +
             "differently? A thing the note does not mention is no contradiction. Answer only yes or no."
@@ -27,7 +27,6 @@ class FactCheck(private val llmEngine: LlmEngine) {
     }
 
     private companion object {
-        const val MOST_CHARACTERS = 2_500
         const val MOST_TOKENS = 4
         const val YES = "yes"
     }

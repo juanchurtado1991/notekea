@@ -37,7 +37,7 @@ class ModelLooks(
 
                 if (key !in checked && asks > 0) {
                     asks--
-                    checked[key] = check(fact = fact, look = look)
+                    checked[key] = check(fact = fact)
                 }
 
                 if (checked[key] == true) found += contradictionOf(fact = fact, look = look)
@@ -48,10 +48,11 @@ class ModelLooks(
         return found
     }
 
-    private suspend fun check(fact: FactLine, look: VaultLook): Boolean {
-        val text = look.texts[fact.target]?.body ?: return false
-        return factCheck.contradicts(line = fact.line, title = fact.target.nameWithoutExtension, text = text)
-    }
+    private suspend fun check(fact: FactLine): Boolean = factCheck.contradicts(
+        line = fact.line,
+        title = fact.target.nameWithoutExtension,
+        excerpt = fact.excerpt
+    )
 
     private fun contradictionOf(fact: FactLine, look: VaultLook) = Suggestion.Contradiction(
         path = fact.source,

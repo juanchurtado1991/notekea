@@ -59,6 +59,7 @@ class FactCheckEvalChatModelTest {
         val asWritten = mutableListOf<String>()
         val changed = mutableListOf<String>()
         var lines = 0
+        var changes = 0
 
         VAULTS.forEach { vault ->
             val texts = EvalVault.committed(vault = vault)
@@ -69,10 +70,13 @@ class FactCheckEvalChatModelTest {
             facts.forEach { fact ->
                 lines++
                 val title = fact.target.nameWithoutExtension
-                val text = texts.getValue(fact.target)
-                if (check.contradicts(line = fact.line, title = title, text = text)) asWritten += "$vault: ${fact.line}"
-                val other = changedNumber(line = fact.line) ?: return@forEach
-                if (!check.contradicts(line = other, title = title, text = text)) changed += "$vault: $other"
+                val agrees = check.contradicts(line = fact.line, title = title, excerpt = fact.excerpt)
+                if (agrees) asWritten += "$vault: ${fact.line}"
+                // A changed number contradicts only when the other note says the one it had.
+                val (number, other) = changedNumber(line = fact.line) ?: return@forEach
+                if (number !in fact.excerpt) return@forEach
+                changes++
+                if (!check.contradicts(line = other, title = title, excerpt = fact.excerpt)) changed += "$vault: $other"
             }
         }
 
@@ -112,16 +116,12 @@ class FactCheckEvalChatModelTest {
     )
 
     // The line with its first number out of a link changed, as a note that says it differently would.
-    private fun changedNumber(line: String): String? {
+    private fun changedNumber(line: String): Pair<String, String>? {
         val outside = line.replace(regex = LINK) { "\u0000".repeat(n = it.value.length) }
         val number = NUMBER.find(input = outside) ?: return null
         val value = number.value.toLongOrNull() ?: return null
         val other = if (value < 10) value + 3 else value + value / 3 + 1
-
-        return line.replaceRange(
-            range = number.range,
-            replacement = other.toString()
-        )
+        return number.value to line.replaceRange(range = number.range, replacement = other.toString())
     }
 
     private fun percent(part: Int, whole: Int): Int = if (whole == 0) 0 else part * 100 / whole
