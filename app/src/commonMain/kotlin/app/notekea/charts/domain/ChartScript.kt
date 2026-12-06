@@ -8,6 +8,8 @@ package app.notekea.charts.domain
 object ChartScript {
     private val ARROW = Regex(pattern = "-+>|→")
     private const val LABEL = ": "
+    private const val QUESTION = "?"
+    private val CHAINS = Regex(pattern = ";\\s*")
     private val MARKS = Regex(pattern = "^\\s*(?:[-*•]|\\d+[.)])\\s+")
 
     /** The chart [script] describes; null when it names no step. */
@@ -17,6 +19,7 @@ object ChartScript {
 
         script
             .lines()
+            .flatMap { it.split(regex = CHAINS) }
             .map { it.replace(regex = MARKS, replacement = "").trim() }
             .filter { it.isNotEmpty() }
             .forEach { line ->
@@ -35,40 +38,48 @@ object ChartScript {
         return ChartLayout.of(steps = steps, arrows = joined)
     }
 
-    // The arrows of one line, step to step, each answer its arrow's label: before its step inside
-    // the chain ("Paid? -> yes: Ship -> Done"), after the last ("Paid? -> Ship: yes"). None when a
-    // step is blank; a step that points at itself points nowhere.
+    // The arrows of one chain, step to step, each answer its arrow's label, wherever the model
+    // writes it: after the question ("Paid?: yes -> Ship"), before the step it leads to inside the
+    // chain ("Paid? -> yes: Ship -> Done"), after the last ("Paid? -> Ship: yes"). None when a step
+    // is blank; a step that points at itself points nowhere.
     private fun chainOf(line: String): List<ChartArrow> {
         val parts = line.split(regex = ARROW).map { it.trim() }
         if (parts.size < 2) return emptyList()
 
-        val inside = parts.dropLast(n = 1).mapIndexed { index, part ->
-            ledOf(
-                part = part,
-                isFirst = index == 0
-            )
+        val steps = parts.mapIndexed { index, part ->
+            stepOf(part, index, isLast = index == parts.lastIndex)
         }
 
-        val steps = inside + lastOf(part = parts.last())
-        if (steps.any { it.first.isEmpty() }) return emptyList()
+        if (steps.any { it.name.isEmpty() }) return emptyList()
 
         return steps
-            .zipWithNext { (from, _), (to, label) ->
-                ChartArrow(from = from, to = to, label = label)
+            .zipWithNext { from, to ->
+                ChartArrow(
+                    from = from.name,
+                    to = to.name,
+                    label = to.answerIn.ifEmpty { from.answerOut }
+                )
             }
             .filterNot { it.from == it.to }
     }
 
-    // A step inside the chain and the answer that leads to it, written before it: "yes: Ship".
-    private fun ledOf(part: String, isFirst: Boolean): Pair<String, String> {
-        val isLed = !isFirst && LABEL in part
-        if (!isLed) return part to ""
-        val answer = part.substringBefore(delimiter = LABEL).trim()
-        return part.substringAfter(delimiter = LABEL).trim() to answer
+    private fun stepOf(part: String, index: Int, isLast: Boolean): ChainStep {
+        val before = part.substringBefore(delimiter = LABEL).trim()
+        val after = part.substringAfter(delimiter = LABEL, missingDelimiterValue = "").trim()
+
+        return when {
+            after.isEmpty() -> ChainStep(name = part)
+            before.endsWith(suffix = QUESTION) -> ChainStep(name = before, answerOut = after)
+            isLast -> ChainStep(name = before, answerIn = after)
+            index > 0 -> ChainStep(name = after, answerIn = before)
+            else -> ChainStep(name = part)
+        }
     }
 
-    // The last step and its answer, written after it: "Ship: yes".
-    private fun lastOf(part: String): Pair<String, String> =
-        part.substringBefore(delimiter = LABEL).trim() to
-            part.substringAfter(delimiter = LABEL, missingDelimiterValue = "").trim()
+    // A step of a chain, with the answer written for the arrow to it ([answerIn]) or from it ([answerOut]).
+    private data class ChainStep(
+        val name: String,
+        val answerIn: String = "",
+        val answerOut: String = ""
+    )
 }

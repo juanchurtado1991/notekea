@@ -75,4 +75,26 @@ class ChartScriptTest {
             actual = arrows
         )
     }
+
+    // The E4B's hiring chart of the chart probe: the answer after the question, and chains split by ';'.
+    @Test
+    fun `an answer after its question labels the arrow from it, and chains split by a semicolon`() {
+        val chart = ChartScript.chartOf(
+            script = "Publicar -> ¿Sirve?: Sí -> Oferta; ¿Sirve?: No -> Publicar"
+        )
+
+        val byText = chart
+            ?.nodes
+            ?.associate {
+                it.id to it.text
+            }
+            .orEmpty()
+
+        val arrows = chart?.edges?.map { "${byText[it.from]}>${byText[it.to]} ${it.label}".trim() }
+
+        assertEquals(
+            expected = listOf("Publicar>¿Sirve?", "¿Sirve?>Oferta Sí", "¿Sirve?>Publicar No"),
+            actual = arrows
+        )
+    }
 }
