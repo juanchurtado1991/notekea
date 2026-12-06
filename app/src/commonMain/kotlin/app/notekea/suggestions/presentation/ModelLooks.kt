@@ -15,7 +15,7 @@ import app.notekea.suggestions.domain.VaultLook
 /**
  * What the model says of the vault, kept between looks (`docs/suggestions.md`, PR D): the folder a root note belongs
  * in, and the lines that tell a linked note's facts differently. A line or note is asked again only when it changed,
- * at most [MOST_ASKS] a look and only while [isAsking] (the tab shows, a model is there), as each asks the model.
+ * at most [MOST_ASKS] a look and only while [isAsking] (the tab shows, a model past the small one is there).
  */
 class ModelLooks(
     private val factLines: FactLines,
@@ -27,7 +27,9 @@ class ModelLooks(
     private val chosen = mutableMapOf<String, RelativePath?>()
 
     suspend fun of(look: VaultLook, kinds: Set<SuggestionKind>, isAsking: Boolean): List<Suggestion> {
-        val canAsk = isAsking && llmEngine.readiness() is Outcome.Success
+        // The small model told one in six lines that agree as contradicting (measured): it is not asked.
+        val model = (llmEngine.readiness() as? Outcome.Success)?.value
+        val canAsk = isAsking && model != null && !model.isSmall
         var asks = if (canAsk) MOST_ASKS else 0
         val found = mutableListOf<Suggestion>()
 
