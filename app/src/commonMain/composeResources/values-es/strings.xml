@@ -1409,4 +1409,23 @@
     <string name="settings_suggestions_copies">Notas casi iguales</string>
     <string name="settings_suggestions_tips">Mostrar consejos</string>
     <string name="settings_suggestions_tips_again">Mostrar los consejos otra vez</string>
+    <string name="suggestions_mentions_title">Nombres escritos sin enlace</string>
+    <string name="suggestions_mentions_action">Enlazarlos</string>
+    <string name="suggestions_folder_title">Va en %1$s</string>
+    <string name="suggestions_folder_body">%1$s está en la raíz de la bóveda; las notas parecidas están en %2$s.</string>
+    <string name="suggestions_folder_action">Moverla</string>
+    <string name="settings_suggestions_mentions">Nombres de notas escritos sin enlace</string>
+    <string name="settings_suggestions_folders">Notas en la raíz que van en una carpeta</string>
+    <string name="suggestions_cards_title">Todavía sin tarjetas de estudio</string>
+    <string name="suggestions_cards_body">%1$s, en %2$s, donde tus otras notas tienen tarjetas.</string>
+    <string name="suggestions_cards_action">Hacer tarjetas</string>
+    <string name="settings_suggestions_cards">Notas sin tarjetas donde las demás las tienen</string>
+    <string name="suggestions_fact_title">Dicho distinto en %1$s</string>
+    <string name="suggestions_fact_action">Compararlas</string>
+    <string name="settings_suggestions_facts">Datos dichos distinto en dos notas (le pregunta al modelo)</string>
+    <string name="suggestions_model_look">Mirar más a fondo con el modelo</string>
+    <string name="suggestions_model_about">El modelo del chat revisa datos dichos distinto en dos notas, y la carpeta de las notas en la raíz.</string>
+    <string name="suggestions_model_looking">Preguntándole al modelo…</string>
+    <string name="suggestions_model_none">Esto necesita el modelo de chat mediano o uno más grande.</string>
+    <string name="suggestions_model_failed">El modelo no pudo responder. Inténtalo más tarde.</string>
 </resources>

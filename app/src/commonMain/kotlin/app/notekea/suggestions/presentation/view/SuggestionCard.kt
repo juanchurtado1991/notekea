@@ -26,14 +26,24 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.readableDate
 import app.notekea.resources.Res
+import app.notekea.resources.suggestions_cards_action
+import app.notekea.resources.suggestions_cards_body
+import app.notekea.resources.suggestions_cards_title
 import app.notekea.resources.suggestions_copy_action
 import app.notekea.resources.suggestions_copy_body
 import app.notekea.resources.suggestions_copy_title
 import app.notekea.resources.suggestions_date_action
 import app.notekea.resources.suggestions_date_title
 import app.notekea.resources.suggestions_dismiss
+import app.notekea.resources.suggestions_fact_action
+import app.notekea.resources.suggestions_fact_title
+import app.notekea.resources.suggestions_folder_action
+import app.notekea.resources.suggestions_folder_body
+import app.notekea.resources.suggestions_folder_title
 import app.notekea.resources.suggestions_link_action
 import app.notekea.resources.suggestions_link_title
+import app.notekea.resources.suggestions_mentions_action
+import app.notekea.resources.suggestions_mentions_title
 import app.notekea.resources.suggestions_not_now
 import app.notekea.resources.suggestions_tasks_action
 import app.notekea.resources.suggestions_tasks_more
@@ -145,18 +155,72 @@ private fun wordsOf(suggestion: Suggestion): CardWords {
             action = stringResource(resource = Res.string.suggestions_link_action)
         )
 
-        is Suggestion.Duplicate -> CardWords(
-            icon = NotekeaIcons.Duplicate,
-            title = stringResource(resource = Res.string.suggestions_copy_title),
-            detail = stringResource(
-                resource = Res.string.suggestions_copy_body,
-                suggestion.path.bare(),
-                suggestion.copy.bare()
-            ),
-            action = stringResource(resource = Res.string.suggestions_copy_action)
+        is Suggestion.Mentions -> CardWords(
+            icon = NotekeaIcons.NoteLink,
+            title = stringResource(resource = Res.string.suggestions_mentions_title),
+            detail = namesOf(targets = suggestion.targets) + "\n" + where,
+            action = stringResource(resource = Res.string.suggestions_mentions_action)
         )
+
+        is Suggestion.Contradiction -> CardWords(
+            icon = NotekeaIcons.CalloutWarning,
+            title = stringResource(
+                resource = Res.string.suggestions_fact_title,
+                suggestion.target.nameWithoutExtension
+            ),
+            detail = suggestion.words + "\n" + where,
+            action = stringResource(resource = Res.string.suggestions_fact_action)
+        )
+
+        is Suggestion.NoCards -> wordsOfNoCards(suggestion = suggestion)
+
+        is Suggestion.Folder -> wordsOfFolder(suggestion = suggestion)
+
+        is Suggestion.Duplicate -> wordsOfDuplicate(suggestion = suggestion)
     }
 }
+
+@Composable
+private fun wordsOfNoCards(suggestion: Suggestion.NoCards) = CardWords(
+    icon = NotekeaIcons.Study,
+    title = stringResource(resource = Res.string.suggestions_cards_title),
+    detail = stringResource(
+        resource = Res.string.suggestions_cards_body,
+        suggestion.path.nameWithoutExtension,
+        suggestion.folder.value
+    ),
+    action = stringResource(resource = Res.string.suggestions_cards_action)
+)
+
+@Composable
+private fun wordsOfFolder(suggestion: Suggestion.Folder) = CardWords(
+    icon = NotekeaIcons.Folder,
+    title = stringResource(
+        resource = Res.string.suggestions_folder_title,
+        suggestion.folder.value
+    ),
+    detail = stringResource(
+        resource = Res.string.suggestions_folder_body,
+        suggestion.path.nameWithoutExtension,
+        suggestion.folder.value
+    ),
+    action = stringResource(resource = Res.string.suggestions_folder_action)
+)
+
+@Composable
+private fun wordsOfDuplicate(suggestion: Suggestion.Duplicate) = CardWords(
+    icon = NotekeaIcons.Duplicate,
+    title = stringResource(resource = Res.string.suggestions_copy_title),
+    detail = stringResource(
+        resource = Res.string.suggestions_copy_body,
+        suggestion.path.bare(),
+        suggestion.copy.bare()
+    ),
+    action = stringResource(resource = Res.string.suggestions_copy_action)
+)
+
+private fun namesOf(targets: List<RelativePath>): String =
+    targets.joinToString(separator = ", ") { it.nameWithoutExtension }
 
 // The first task, and how many more.
 @Composable
