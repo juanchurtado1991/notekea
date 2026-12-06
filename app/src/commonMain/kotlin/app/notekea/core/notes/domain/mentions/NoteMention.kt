@@ -1,4 +1,4 @@
-package app.notekea.connections.domain
+package app.notekea.core.notes.domain.mentions
 
 import app.notekea.core.notes.domain.RelativePath
 

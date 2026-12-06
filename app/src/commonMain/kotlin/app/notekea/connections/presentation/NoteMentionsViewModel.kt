@@ -1,13 +1,13 @@
 package app.notekea.connections.presentation
 
 import app.notekea.connections.domain.FindMentionsUseCase
-import app.notekea.connections.domain.LinkMentionUseCase
-import app.notekea.connections.domain.NoteMention
 import app.notekea.connections.domain.NoteMentions
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.mentions.LinkMentionUseCase
+import app.notekea.core.notes.domain.mentions.NoteMention
 import app.notekea.core.presentation.BaseViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

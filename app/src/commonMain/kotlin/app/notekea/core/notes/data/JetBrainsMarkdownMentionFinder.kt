@@ -1,7 +1,6 @@
-package app.notekea.connections.data
+package app.notekea.core.notes.data
 
-import app.notekea.connections.domain.MentionFinder
-import app.notekea.core.notes.data.MarkdownCodeRanges
+import app.notekea.core.notes.domain.mentions.MentionFinder
 
 /**
  * [MentionFinder] with patterns: each name as a whole word in any letter case (no letter, digit, `_` or `#` right
