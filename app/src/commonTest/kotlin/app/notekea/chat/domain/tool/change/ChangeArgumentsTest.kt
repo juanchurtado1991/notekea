@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tool.change
 
 import app.notekea.chat.data.GhostModelJson
+import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolRegistry
@@ -180,6 +181,32 @@ class ChangeArgumentsTest {
             }
         )
     }
+
+    // The chart probe of the arrows fix: the E4B called make_chart four times, each worse.
+    @Test
+    fun `a chart called again by its title is kept as first drawn, and the model told to finish`() =
+        runTest {
+            val context = contextOf(task = "make a flowchart of my morning")
+
+            val answers = listOf("Wake up -> Rain? -> Bus: yes", "Wake up -> Rain? -> Rain?").map {
+                said(
+                    context = context,
+                    arguments = mapOf("title" to "Morning", "text" to it),
+                    tool = ChangeTools.makeChart
+                )
+            }
+
+            assertEquals(
+                expected = listOf<Any>(false, true, listOf("Wake up -> Rain? -> Bus: yes")),
+                actual = listOf(
+                    "not added again" in answers.first(),
+                    "not added again" in answers.last(),
+                    context.work.changes.map {
+                        it[ActionField.TEXT]
+                    }
+                )
+            )
+        }
 
     private companion object {
         const val REPLACED = "It replaces the earlier set_property, Home, status, done."
