@@ -100,3 +100,24 @@ choices:
   dogfooding. Settings › Appearance and Chat memory cannot be opened at their section from a tip, so the themes tip
   has no Try it.
 
+## PR D: the kinds with the model, measured (2026-12-06)
+
+Each kind was measured on the nine dev vaults before it was kept; a wrong suggestion is worse than none, so a kind
+says something only where it was measured right four times in five. The measures run by hand (they read the vaults
+as committed, with git): `MentionSuggestionEvalRealModelTest` (`:app:modelTest`), `FolderChoiceEvalChatModelTest`
+and `FactCheckEvalChatModelTest` (`:app:chatModelTest`).
+
+| Kind | How | Measured | Kept |
+|---|---|---|---|
+| Names written without a link | Code: a name of two words, or one with its capital inside a sentence, written as plain words where the note does not link it | The vaults' 599 wiki links written back as words: 89 % found again, at least 83 % of what it says is such a link | Yes |
+| Notes with no cards | Code: a note long enough to study, in a folder where two notes and half of them have cards | A rule, no guess | Yes |
+| Notes given a folder | By meaning (the closest notes' folders): 58 % right. The model choosing among the folders, each shown by its notes' names: E4B 77 %, E2B 64 %; asked twice, the folders listed both ways, kept when both agree: E4B 84 % right for 74 % of the notes, E2B 75 % | E4B and larger |
+| Facts told differently | Code: a line that links a note, holds a number and shares two words with the note's own lines that hold numbers; the model reads those lines only and answers yes or no | Real lines said to contradict: E4B 1 of 42 (2 %), E2B 3 of 42; a number changed in them told: 47 % (a floor, as the check counts a number written elsewhere in the lines) | E4B and larger |
+
+- The model is asked only when the person asks (rule 7): Look deeper with the model, under the cards, while it has
+  something to ask; one question at a time, apart from the looks so the code's cards never wait for it, and a note
+  or line again only when it changed. A model past the small one is needed; the small one is never asked, as
+  measured. An answer it could not give is not kept.
+- Mentions and the move of a note to its folder use what the app already does: `LinkMentionUseCase` (moved from the
+  connections to `core`, so both use it) and the tree's move, which updates the links.
+
