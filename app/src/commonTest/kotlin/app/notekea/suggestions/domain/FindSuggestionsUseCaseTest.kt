@@ -133,7 +133,9 @@ class FindSuggestionsUseCaseTest {
         )
 
         val found = find(look = lookOf(texts = texts), kinds = setOf(SuggestionKind.MENTIONS))
-            .map { suggestion -> (suggestion as Suggestion.Mentions).let { "${it.path.value}: ${it.targets.map { t -> t.nameWithoutExtension }}" } }
+            .map { suggestion ->
+                (suggestion as Suggestion.Mentions).let { "${it.path.value}: ${it.targets.map { t -> t.nameWithoutExtension }}" }
+            }
 
         assertEquals(
             expected = listOf("Food/Arepas.md: [Tía Rosa]", "Food/Guiso.md: [Hogao, Tía Rosa]"),

@@ -1,7 +1,5 @@
 package app.notekea.connections.domain
 
-import app.notekea.core.notes.domain.mentions.NoteMention
-import app.notekea.core.notes.domain.mentions.MentionFinder
 import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteText
@@ -10,6 +8,8 @@ import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.linkSpan
 import app.notekea.core.notes.domain.links.percentDecoded
+import app.notekea.core.notes.domain.mentions.MentionFinder
+import app.notekea.core.notes.domain.mentions.NoteMention
 
 /**
  * The notes that name [note], read from [texts]: those with a link that leads to it ([LinkResolver.closest]) and those

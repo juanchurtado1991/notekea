@@ -5,9 +5,9 @@ import app.notekea.suggestions.data.SettingsSuggestionMarksStore
 import app.notekea.suggestions.domain.FindFoldersUseCase
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import app.notekea.suggestions.domain.LinkMentionsUseCase
-import app.notekea.suggestions.presentation.FolderLooks
 import app.notekea.suggestions.domain.MoveTasksToTodayUseCase
 import app.notekea.suggestions.domain.SuggestionMarksStore
+import app.notekea.suggestions.presentation.FolderLooks
 import app.notekea.suggestions.presentation.SuggestionsViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel

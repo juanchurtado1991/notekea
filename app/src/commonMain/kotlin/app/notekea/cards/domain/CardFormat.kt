@@ -1,8 +1,8 @@
 package app.notekea.cards.domain
 
-import app.notekea.core.notes.domain.StudyDeck
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.StudyDeck
 
 /**
  * The cards of a note as Obsidian's Spaced Repetition plugin writes them, so both apps read and schedule the same

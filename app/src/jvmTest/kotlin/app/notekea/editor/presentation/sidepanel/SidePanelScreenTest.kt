@@ -18,7 +18,6 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.use
-import app.notekea.core.notes.domain.mentions.NoteMention
 import app.notekea.connections.domain.NoteMentions
 import app.notekea.connections.presentation.ConnectionActions
 import app.notekea.connections.presentation.ConnectionsSection
@@ -26,6 +25,7 @@ import app.notekea.connections.presentation.NoteMentionsState
 import app.notekea.connections.presentation.RelatedNotesState
 import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.mentions.NoteMention
 import app.notekea.core.notes.domain.sidepanel.ConnectionsTab
 import app.notekea.core.notes.domain.sidepanel.SidePanelMode
 import app.notekea.core.notes.domain.sidepanel.SidePanelPreferences

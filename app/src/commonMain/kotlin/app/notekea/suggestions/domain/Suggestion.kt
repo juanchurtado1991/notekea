@@ -70,7 +70,8 @@ sealed interface Suggestion {
         override val place: IntRange
     ) : Suggestion {
         val targets: List<RelativePath> get() = named.keys.toList()
-        override val id: String get() = "mentions|${path.value}|" + targets.joinToString(separator = ",") { it.value }
+        override val id: String get() =
+            "mentions|${path.value}|" + targets.joinToString(separator = ",") { it.value }
         override val kind: SuggestionKind get() = SuggestionKind.MENTIONS
     }
 

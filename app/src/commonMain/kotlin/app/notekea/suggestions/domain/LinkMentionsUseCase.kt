@@ -18,11 +18,21 @@ class LinkMentionsUseCase(private val linkMention: LinkMentionUseCase) {
         val entries = notes.associateBy { it.file.path }
         val paths: Collection<RelativePath> = entries.keys
 
-        return mentions.named.entries
+        return mentions
+            .named
+            .entries
             .sortedByDescending { it.value.first }
             .count { (target, range) ->
                 val note = entries[target] ?: return@count false
-                val mention = NoteMention(source = mentions.path, range = range, count = 1, passage = "", highlight = range)
+
+                val mention = NoteMention(
+                    source = mentions.path,
+                    range = range,
+                    count = 1,
+                    passage = "",
+                    highlight = range
+                )
+
                 linkMention(vaultPath = vaultPath, mention = mention, note = note, notes = paths)
             }
     }

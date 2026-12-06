@@ -2,13 +2,13 @@ package app.notekea.suggestions.eval
 
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
+import app.notekea.core.embedding.data.LlamaTextEmbedder
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.NoteSections
+import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.index.ChunkNoteUseCase
 import app.notekea.core.notes.domain.index.FindRelatedNotesUseCase
-import app.notekea.core.notes.domain.OutlineFinder
-import app.notekea.core.embedding.data.LlamaTextEmbedder
 import app.notekea.search.eval.EvalVault
 import app.notekea.suggestions.domain.FolderVote
 import kotlinx.coroutines.runBlocking
@@ -42,6 +42,7 @@ class FolderSuggestionEvalRealModelTest {
         val lines = votes.map { (rule, said) ->
             val spoken = said.filterNotNull()
             val right = spoken.count { it }
+
             "voters ${rule.first}, least ${rule.second}, share ${rule.third}/10: " +
                 "right $right of ${spoken.size} said (${percent(right, spoken.size)} %), " +
                 "said for ${spoken.size} of ${said.size} notes (${percent(spoken.size, said.size)} %)"
@@ -55,7 +56,10 @@ class FolderSuggestionEvalRealModelTest {
         println(lines.joinToString(separator = "\n"))
     }
 
-    private suspend fun measure(vault: String, votes: Map<Triple<Int, Int, Int>, MutableList<Boolean?>>) {
+    private suspend fun measure(
+        vault: String,
+        votes: Map<Triple<Int, Int, Int>, MutableList<Boolean?>>
+    ) {
         val indexed = EvalVault.of(vault = vault, embedder = embedder, dispatchers = dispatchers)
         val paths = indexed.notes.map { it.file.path }
 
@@ -74,7 +78,12 @@ class FolderSuggestionEvalRealModelTest {
 
             votes.forEach { (rule, said) ->
                 val vote = FolderVote(voters = rule.first, least = rule.second, share = rule.third)
-                val folder = vote.of(related = notes, isLeftOut = { false })
+
+                val folder = vote.of(
+                    related = notes,
+                    isLeftOut = { false }
+                )
+
                 said += folder?.let { it == note.parent }
             }
         }

@@ -9,9 +9,9 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.presentation.BaseViewModel
+import app.notekea.core.suggestions.domain.SuggestionKind
 import app.notekea.core.suggestions.domain.SuggestionPreferences
 import app.notekea.core.suggestions.domain.SuggestionPreferencesStore
-import app.notekea.core.suggestions.domain.SuggestionKind
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import app.notekea.suggestions.domain.LinkMentionsUseCase
 import app.notekea.suggestions.domain.MoveTasksToTodayUseCase
@@ -116,9 +116,18 @@ class SuggestionsViewModel(
             delay(timeMillis = if (isShown) LOOK_DELAY_MILLIS else HIDDEN_LOOK_DELAY_MILLIS)
 
             val look = look()
-            val written = withContext(context = dispatchers.default) { findSuggestions(look, preferences.kinds) }
+
+            val written = withContext(context = dispatchers.default) {
+                findSuggestions(look, preferences.kinds)
+            }
+
             val isFolders = SuggestionKind.FOLDERS in preferences.kinds
-            found = written + if (isFolders) folders.of(vaultPath = vaultPath, look = look) else emptyList()
+
+            found = written + if (isFolders) {
+                folders.of(vaultPath = vaultPath, look = look)
+            } else {
+                emptyList()
+            }
 
             hasLooked = true
             shown()
@@ -217,7 +226,13 @@ class SuggestionsViewModel(
             }
 
             is Suggestion.Folder -> {
-                emit(effect = SuggestionsEffect.MoveNote(path = suggestion.path, folder = suggestion.folder))
+                emit(
+                    effect = SuggestionsEffect.MoveNote(
+                        path = suggestion.path,
+                        folder = suggestion.folder
+                    )
+                )
+
                 done(suggestion = suggestion)
             }
         }

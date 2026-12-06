@@ -26,18 +26,33 @@ class FindFoldersUseCase(private val findRelatedNotes: FindRelatedNotesUseCase) 
         }
 
         return rootNotesOf(look = look)
-            .filter { it in only }
+            .filter {
+                it in only
+            }
             .filterNot(isLeftOut)
             .associateWith { path ->
                 val text = look.texts[path]?.body ?: return@associateWith null
-                val related = findRelatedNotes(vaultPath = vaultPath, note = path, text = text, notes = paths)
+
+                val related = findRelatedNotes(
+                    vaultPath = vaultPath,
+                    note = path,
+                    text = text,
+                    notes = paths
+                )
+
                 val notes = (related as? Outcome.Success)?.value ?: return@associateWith null
-                vote.of(related = notes, isLeftOut = isLeftOut)?.let { Suggestion.Folder(path = path, folder = it) }
+
+                vote.of(related = notes, isLeftOut = isLeftOut)?.let {
+                    Suggestion.Folder(path = path, folder = it)
+                }
             }
     }
 
     // The notes at the vault's root, the ones a folder may be said for.
-    private fun rootNotesOf(look: VaultLook): List<RelativePath> = look.written
+    private fun rootNotesOf(look: VaultLook): List<RelativePath> = look
+        .written
         .map { it.file.path }
-        .filter { it.parent == null || it.parent?.isRoot == true }
+        .filter {
+            it.parent == null || it.parent?.isRoot == true
+        }
 }

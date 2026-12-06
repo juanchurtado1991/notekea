@@ -51,7 +51,9 @@ object SuggestionFixtures {
             )
         }
 
-        val tags = listOf(DECK).filter { "#$it" in text }
+        val tags = listOf(DECK).filter {
+            "#$it" in text
+        }
 
         return NoteFixtures.entry(
             path = path,

@@ -11,10 +11,15 @@ import app.notekea.core.notes.domain.templates.DailyNotes
 internal class NoCardsFinder {
     private val dailyNotes = DailyNotes()
 
-    fun of(look: VaultLook): List<Suggestion.NoCards> = look.written
-        .filter { dailyNotes.dateOf(path = it.file.path, settings = look.daily) == null }
+    fun of(look: VaultLook): List<Suggestion.NoCards> = look
+        .written
+        .filter {
+            dailyNotes.dateOf(path = it.file.path, settings = look.daily) == null
+        }
         .groupBy { it.file.path.parent }
-        .filterKeys { it != null && !it.isRoot }
+        .filterKeys {
+            it != null && !it.isRoot
+        }
         .flatMap { (folder, notes) ->
             val decks = notes.count { StudyDeck.isDeck(note = it) }
             val isStudied = decks >= LEAST_DECKS && decks * 2 >= notes.size
@@ -22,7 +27,9 @@ internal class NoCardsFinder {
 
             notes
                 .filterNot { StudyDeck.isDeck(note = it) }
-                .filter { (look.texts[it.file.path]?.folded?.length ?: 0) >= LEAST_CHARACTERS }
+                .filter {
+                    (look.texts[it.file.path]?.folded?.length ?: 0) >= LEAST_CHARACTERS
+                }
                 .map { Suggestion.NoCards(path = it.file.path, folder = folder) }
         }
 

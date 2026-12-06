@@ -1,8 +1,8 @@
 package app.notekea.connections.presentation
 
-import app.notekea.core.notes.domain.mentions.NoteMention
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.mentions.NoteMention
 import app.notekea.core.presentation.FeedIntent
 
 sealed interface NoteMentionsIntent {

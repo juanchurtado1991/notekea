@@ -8,12 +8,12 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
-import app.notekea.core.notes.domain.mentions.NoteMention
 import app.notekea.connections.domain.NoteMentions
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.index.IndexRunError
 import app.notekea.core.notes.domain.index.PassageSnippet
 import app.notekea.core.notes.domain.index.RelatedNote
+import app.notekea.core.notes.domain.mentions.NoteMention
 import app.notekea.core.notes.domain.sidepanel.ConnectionsTab
 import app.notekea.core.presentation.SceneClock
 import app.notekea.core.presentation.TestTags

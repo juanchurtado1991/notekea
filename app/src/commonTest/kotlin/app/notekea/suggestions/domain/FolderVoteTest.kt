@@ -14,7 +14,10 @@ class FolderVoteTest {
             RelatedNote(
                 path = RelativePath(value = "$folder/Note $index.md"),
                 score = 1f - index / 10f,
-                snippet = PassageSnippet(text = "", highlight = 0..0)
+                snippet = PassageSnippet(
+                    text = "",
+                    highlight = 0..0
+                )
             )
         },
         linked = emptyList()

@@ -14,10 +14,17 @@ class FolderVote(
     private val share: Int = SHARE_TENTHS
 ) {
     fun of(related: RelatedNotes, isLeftOut: (RelativePath) -> Boolean): RelativePath? {
-        val folders = (related.linked + related.related.take(n = voters).map { it.path })
+        val folders = (
+            related.linked + related
+                .related
+                .take(n = voters)
+                .map { it.path }
+            )
             .distinct()
             .filterNot(isLeftOut)
-            .mapNotNull { path -> path.parent?.takeUnless { it.isRoot } }
+            .mapNotNull { path ->
+                path.parent?.takeUnless { it.isRoot }
+            }
 
         val (folder, count) = folders
             .groupingBy { it }
