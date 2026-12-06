@@ -4,9 +4,8 @@ import app.notekea.suggestions.domain.Suggestion
 import app.notekea.suggestions.domain.Tip
 
 /**
- * The Suggestions tab: what the code found in the notes and shows ([suggestions]), the [tip] of the day and how many
- * tips are [learnt], whether tips show ([showsTips]), and whether there is something new the tab has not shown
- * ([hasNews]), the rail's dot.
+ * The Suggestions tab: what was found ([suggestions]), the [tip] of the day and how many tips are [learnt], whether
+ * tips show, the rail's dot ([hasNews]), and the look with the model the person asks for ([modelLook]).
  */
 data class SuggestionsState(
     val suggestions: List<Suggestion> = emptyList(),
@@ -14,5 +13,7 @@ data class SuggestionsState(
     val learnt: Int = 0,
     val showsTips: Boolean = true,
     val isLoading: Boolean = true,
-    val hasNews: Boolean = false
+    val hasNews: Boolean = false,
+    val modelLook: ModelLook = ModelLook.READY,
+    val hasModelQuestions: Boolean = false
 )

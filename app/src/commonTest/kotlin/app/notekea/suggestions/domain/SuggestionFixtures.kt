@@ -51,12 +51,17 @@ object SuggestionFixtures {
             )
         }
 
+        val tags = listOf(DECK).filter {
+            "#$it" in text
+        }
+
         return NoteFixtures.entry(
             path = path,
-            metadata = NoteMetadata.NONE.copy(tasks = tasks)
+            metadata = NoteMetadata.NONE.copy(tasks = tasks, textTags = tags)
         )
     }
 
     // From the box's state to its text: "x] ".
     private const val TASK_TEXT_OFFSET = 3
+    private const val DECK = "flashcards"
 }

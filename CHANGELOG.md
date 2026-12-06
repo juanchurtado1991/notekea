@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Suggestions with more kinds (Settings › Suggestions turns each on or off):
+  - **Names written without a link** ("Abuela Rosa" in a note that does not link it), with Link them.
+  - **Notes with no cards** in a folder where your other notes have them, with Make cards.
+  - **A folder for a note at the vault's root**, chosen by the chat model, with Move it.
+  - **Facts told differently** in two notes (an amount, a date), checked by the chat model, with Compare them.
+  - The model's two only when you click Look deeper with the model, with the medium model or larger.
+
 - Suggestions on the rail: what the app finds in your notes, by itself, with no model and nothing sent anywhere.
   - **For your notes:** open tasks left in last week's daily notes (Move to today), dates coming within a month
     (Open the note), links to notes that don't exist (Create the note), and notes almost the same (Compare them).

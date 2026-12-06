@@ -1409,4 +1409,23 @@
     <string name="settings_suggestions_copies">Notes almost the same</string>
     <string name="settings_suggestions_tips">Show tips</string>
     <string name="settings_suggestions_tips_again">Show the tips again</string>
+    <string name="suggestions_mentions_title">Names written without a link</string>
+    <string name="suggestions_mentions_action">Link them</string>
+    <string name="suggestions_folder_title">Belongs in %1$s</string>
+    <string name="suggestions_folder_body">%1$s is at the vault's root; the notes like it are in %2$s.</string>
+    <string name="suggestions_folder_action">Move it</string>
+    <string name="settings_suggestions_mentions">Names of notes written without a link</string>
+    <string name="settings_suggestions_folders">Notes at the root that belong in a folder</string>
+    <string name="suggestions_cards_title">No study cards yet</string>
+    <string name="suggestions_cards_body">%1$s, in %2$s, where your other notes have cards.</string>
+    <string name="suggestions_cards_action">Make cards</string>
+    <string name="settings_suggestions_cards">Notes with no cards where the others have them</string>
+    <string name="suggestions_fact_title">Told differently in %1$s</string>
+    <string name="suggestions_fact_action">Compare them</string>
+    <string name="settings_suggestions_facts">Facts told differently in two notes (asks the model)</string>
+    <string name="suggestions_model_look">Look deeper with the model</string>
+    <string name="suggestions_model_about">The chat model checks facts told differently in two notes, and the folder of the notes at the root.</string>
+    <string name="suggestions_model_looking">Asking the model…</string>
+    <string name="suggestions_model_none">This needs the medium chat model or larger.</string>
+    <string name="suggestions_model_failed">The model couldn't answer. Try again later.</string>
 </resources>
