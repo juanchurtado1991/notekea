@@ -82,8 +82,8 @@ class LoopTools(
                 WorkKind.WRITE to linking + listOf(
                     outline,
                     changes.writeNote,
-                    changes.notesFromText,
                     changes.createNote,
+                    changes.notesFromText,
                     changes.append,
                     // A note written often comes with a task for it; the router may also send "add a task" here.
                     changes.addTask,
