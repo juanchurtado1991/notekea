@@ -9,8 +9,8 @@ import app.notekea.core.notes.domain.templates.DailyNotes
 
 /**
  * Notes that write another's name without linking it, one suggestion a note with the notes it names. Only a name
- * that can only be that note is taken: of two words or more ("Tía Rosa"), or one word written with its capital
- * ("Hogao", never "plan" for a note Plan); a day's name, the note's own and the notes it already links are left out.
+ * that can only be that note is taken: of two words or more ("Tía Rosa"), or one word with its capital in a sentence
+ * ("Hogao", never "plan", nor "Home." starting one); a day's name, the note's own and those it links are left out.
  */
 class MentionsFinder(
     private val linkFinder: LinkFinder,
@@ -127,12 +127,23 @@ class MentionsFinder(
     private fun firstMention(body: String, written: String): IntRange? = mentionFinder
         .find(markdown = body, names = listOf(written))
         .firstOrNull { range ->
-            written.contains(char = ' ') || body.substring(range = range) == written
+            val isCapital = body.substring(range = range) == written && !isSentenceStart(body, range.first)
+            written.contains(char = ' ') || isCapital
         }
+
+    // A word that starts a sentence, a line or a list item has its capital from there, not from its name.
+    private fun isSentenceStart(body: String, index: Int): Boolean {
+        val before = body.substring(startIndex = 0, endIndex = index).trimEnd { it == ' ' || it == '\t' }
+        val line = before.substringAfterLast(delimiter = '\n').trimStart()
+        val isOnlyMarks = line.all { it in LINE_MARKS }
+        return before.isEmpty() || before.last() in SENTENCE_ENDS || isOnlyMarks
+    }
 
     private companion object {
         const val LEAST_LETTERS = 4
         const val MOST_WORDS = 5
+        const val SENTENCE_ENDS = ".!?:\n"
+        const val LINE_MARKS = "-*+#>0123456789.) []"
         val WHITESPACE = Regex(pattern = "\\s+")
         val WORD = Regex(pattern = "[\\p{L}\\p{N}'’-]+")
     }

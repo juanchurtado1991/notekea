@@ -155,7 +155,7 @@ private fun wordsOf(suggestion: Suggestion): CardWords {
         is Suggestion.Mentions -> CardWords(
             icon = NotekeaIcons.NoteLink,
             title = stringResource(resource = Res.string.suggestions_mentions_title),
-            detail = suggestion.targets.joinToString(separator = ", ") { it.nameWithoutExtension } + "\n" + where,
+            detail = namesOf(targets = suggestion.targets) + "\n" + where,
             action = stringResource(resource = Res.string.suggestions_mentions_action)
         )
 
@@ -172,7 +172,10 @@ private fun wordsOf(suggestion: Suggestion): CardWords {
 
         is Suggestion.Folder -> CardWords(
             icon = NotekeaIcons.Folder,
-            title = stringResource(resource = Res.string.suggestions_folder_title, suggestion.folder.value),
+            title = stringResource(
+                resource = Res.string.suggestions_folder_title,
+                suggestion.folder.value
+            ),
             detail = stringResource(
                 resource = Res.string.suggestions_folder_body,
                 suggestion.path.nameWithoutExtension,
@@ -193,6 +196,9 @@ private fun wordsOf(suggestion: Suggestion): CardWords {
         )
     }
 }
+
+private fun namesOf(targets: List<RelativePath>): String =
+    targets.joinToString(separator = ", ") { it.nameWithoutExtension }
 
 // The first task, and how many more.
 @Composable

@@ -69,7 +69,9 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
             folders = FolderLooks(
                 findFolders = FindFoldersUseCase(
                     findRelatedNotes = FindRelatedNotesUseCase(
-                        chunkNote = ChunkNoteUseCase(noteSections = NoteSections(outlineFinder = OutlineFinder())),
+                        chunkNote = ChunkNoteUseCase(
+                            noteSections = NoteSections(outlineFinder = OutlineFinder())
+                        ),
                         textEmbedder = FakeTextEmbedder(),
                         vectorIndex = FakeVectorIndex(),
                         noteContentStore = contents,

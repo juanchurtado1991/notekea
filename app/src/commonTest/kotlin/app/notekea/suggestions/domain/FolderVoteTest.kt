@@ -30,9 +30,19 @@ class FolderVoteTest {
         assertEquals(
             expected = listOf(RelativePath(value = "Recipes"), null),
             actual = listOf(
-                vote.of(related = relatedIn("Recipes", "Recipes", "Recipes", "Work", "Recipes")) { false },
-                vote.of(related = relatedIn("Recipes", "Work", "Recipes", "Work", "Home")) { false }
+                vote.of(
+                    related = relatedIn("Recipes", "Recipes", "Recipes", "Work", "Recipes"),
+                    isLeftOut = NONE
+                ),
+                vote.of(
+                    related = relatedIn("Recipes", "Work", "Recipes", "Work", "Home"),
+                    isLeftOut = NONE
+                )
             )
         )
+    }
+
+    private companion object {
+        val NONE: (RelativePath) -> Boolean = { false }
     }
 }

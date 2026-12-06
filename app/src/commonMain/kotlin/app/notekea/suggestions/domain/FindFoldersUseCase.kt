@@ -22,7 +22,8 @@ class FindFoldersUseCase(private val findRelatedNotes: FindRelatedNotesUseCase) 
         val paths = look.notes.map { it.file.path }
 
         val isLeftOut = { path: RelativePath ->
-            look.isTemplate(path = path) || dailyNotes.dateOf(path = path, settings = look.daily) != null
+            val isDay = dailyNotes.dateOf(path = path, settings = look.daily) != null
+            look.isTemplate(path = path) || isDay
         }
 
         return rootNotesOf(look = look)

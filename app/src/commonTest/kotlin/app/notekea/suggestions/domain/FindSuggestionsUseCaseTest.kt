@@ -129,7 +129,7 @@ class FindSuggestionsUseCaseTest {
             "Food/Hogao.md" to "A sauce",
             "Plans/Plan.md" to "The plan",
             "Food/Arepas.md" to "Serve with Hogao, ask tía rosa; the plan is [[Hogao]] later.",
-            "Food/Guiso.md" to "Hogao again, and the hogao sauce, a plan for Tía Rosa."
+            "Food/Guiso.md" to "Hogao again. With Hogao, and the hogao sauce, a plan for Tía Rosa."
         )
 
         val found = find(look = lookOf(texts = texts), kinds = setOf(SuggestionKind.MENTIONS))

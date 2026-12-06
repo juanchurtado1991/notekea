@@ -19,11 +19,8 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * Mentions that could be links (PR D, `docs/suggestions.md`), run with the model tests as it reads the vaults as
- * committed: the wiki links of the nine dev vaults are written back as
- * plain words, and the links the finder suggests are compared with them. Recall is how many it finds; precision here
- * is a floor, as a suggestion not among them may still be right. The report, with what it said that was not a link,
- * goes to [REPORT].
+ * Mentions that could be links (PR D), with the model tests as it reads the vaults as committed: the dev vaults' wiki
+ * links written back as words are looked for again; a suggestion not among them may still be right. See [REPORT].
  */
 class MentionSuggestionEvalRealModelTest {
     private val links = JetBrainsMarkdownLinkFinder()
@@ -50,7 +47,8 @@ class MentionSuggestionEvalRealModelTest {
 
         val report =
             "Links written back as words: $removed; suggested $found, of them links $right " +
-                "(recall ${percent(right, removed)} %, precision at least ${percent(right, found)} %)\n\n" +
+                "(recall ${percent(right, removed)} %, " +
+                "precision at least ${percent(right, found)} %)\n\n" +
                 "Suggested where there was no link:\n" + others.joinToString(separator = "\n")
 
         File(REPORT).run {
@@ -86,8 +84,10 @@ class MentionSuggestionEvalRealModelTest {
                     val start = written.lastIndexOf(string = "[[", startIndex = link.targetStart)
                     val end = written.indexOf(string = "]]", startIndex = link.targetEnd) + 2
 
-                    val words =
-                        written.substring(link.targetStart, written.indexOf(string = "]]", link.targetEnd))
+                    val words = written.substring(
+                        startIndex = link.targetStart,
+                        endIndex = written.indexOf(string = "]]", startIndex = link.targetEnd)
+                    )
 
                     val shown =
                         words.substringAfter(delimiter = "|").substringBefore(delimiter = "#")

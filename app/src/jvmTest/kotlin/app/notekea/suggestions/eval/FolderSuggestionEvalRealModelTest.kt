@@ -18,10 +18,8 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * Notes given a folder (PR D, `docs/suggestions.md`): each note of the nine dev vaults that is in a folder is taken as
- * if it were at the root, and the folder its links and closest notes vote for is compared with its own. Precision is
- * how often a folder said is right (a wrong one is worse than none), coverage how often one is said; a few rules of
- * how many must agree are measured side by side. The report goes to [REPORT].
+ * Notes given a folder (PR D): each note of the nine dev vaults in a folder is taken as if at the root, and the
+ * folder its links and closest notes vote for is compared with its own. Precision and coverage go to [REPORT].
  */
 class FolderSuggestionEvalRealModelTest {
     private val dispatchers = JvmAppDispatchers()
@@ -45,7 +43,8 @@ class FolderSuggestionEvalRealModelTest {
 
             "voters ${rule.first}, least ${rule.second}, share ${rule.third}/10: " +
                 "right $right of ${spoken.size} said (${percent(right, spoken.size)} %), " +
-                "said for ${spoken.size} of ${said.size} notes (${percent(spoken.size, said.size)} %)"
+                "said for ${spoken.size} of ${said.size} notes " +
+                "(${percent(spoken.size, said.size)} %)"
         }
 
         File(REPORT).run {
@@ -64,7 +63,9 @@ class FolderSuggestionEvalRealModelTest {
         val paths = indexed.notes.map { it.file.path }
 
         val related = FindRelatedNotesUseCase(
-            chunkNote = ChunkNoteUseCase(noteSections = NoteSections(outlineFinder = OutlineFinder())),
+            chunkNote = ChunkNoteUseCase(
+                noteSections = NoteSections(outlineFinder = OutlineFinder())
+            ),
             textEmbedder = embedder,
             vectorIndex = indexed.index,
             noteContentStore = indexed.store,

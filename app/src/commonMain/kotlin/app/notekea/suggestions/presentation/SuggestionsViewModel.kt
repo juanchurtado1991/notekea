@@ -239,7 +239,8 @@ class SuggestionsViewModel(
     }
 
     private suspend fun link(mentions: Suggestion.Mentions) {
-        if (linkMentions(vaultPath = vaultPath, mentions = mentions, notes = notes) > 0) done(suggestion = mentions)
+        val linked = linkMentions(vaultPath = vaultPath, mentions = mentions, notes = notes)
+        if (linked > 0) done(suggestion = mentions)
     }
 
     // Done: it goes at once, before the notes' change comes back.
