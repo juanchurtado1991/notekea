@@ -22,18 +22,18 @@ object ChangeTools {
     // The text pasted in the request split into notes by topic (3.9): the app writes them from that text alone.
     val notesFromText = ChangeTool(
         name = "notes_from_text",
-        description = "the long text pasted in the task turned into notes, one per topic, in a new folder: the " +
-            "folder's name; or, when the task asks for one note, its title, and one note is written. The app " +
-            "writes the notes from the pasted text; never write_note or create_note for it.",
+        description = "the long text pasted in the task turned into several notes, one per topic, in a new " +
+            "folder: the folder's name. The app writes the notes from the pasted text; for one note of it, " +
+            "create_note.",
         kind = ActionKind.NOTES_FROM_TEXT,
-        fields = listOf(ActionField.FOLDER, ActionField.TITLE),
-        optional = setOf(ActionField.TITLE)
+        fields = listOf(ActionField.FOLDER)
     )
 
     val createNote = ChangeTool(
         name = "create_note",
-        description = "a new empty note, or one from a template: its title, and the folder or the template " +
-            "when the task names one. Never a note the task says what to hold: that is write_note.",
+        description = "a new empty note, one from a template, or one holding the text pasted in the task, " +
+            "kept as written: its title, and the folder or the template when the task names one. Never a note " +
+            "the task says what to hold: that is write_note.",
         kind = ActionKind.CREATE_NOTE,
         fields = listOf(ActionField.TITLE, ActionField.FOLDER, ActionField.TEMPLATE),
         optional = setOf(ActionField.FOLDER, ActionField.TEMPLATE),
