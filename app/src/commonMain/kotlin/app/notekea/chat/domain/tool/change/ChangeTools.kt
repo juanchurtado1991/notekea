@@ -23,9 +23,11 @@ object ChangeTools {
     val notesFromText = ChangeTool(
         name = "notes_from_text",
         description = "the long text pasted in the task turned into notes, one per topic, in a new folder: the " +
-            "folder's name. The app writes the notes from the pasted text; never write_note or create_note for it.",
+            "folder's name; or, when the task asks for one note, its title, and one note is written. The app " +
+            "writes the notes from the pasted text; never write_note or create_note for it.",
         kind = ActionKind.NOTES_FROM_TEXT,
-        fields = listOf(ActionField.FOLDER)
+        fields = listOf(ActionField.FOLDER, ActionField.TITLE),
+        optional = setOf(ActionField.TITLE)
     )
 
     val createNote = ChangeTool(

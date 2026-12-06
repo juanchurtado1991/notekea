@@ -10,9 +10,14 @@ import app.notekea.core.llm.domain.ChatRole
 object TextNotesPrompt {
     const val MAX_NOTES_PER_PART = 6
 
-    val SCHEMA =
+    val SCHEMA = schemaOf(most = MAX_NOTES_PER_PART)
+
+    /** One note's reply: the whole part kept in it, for a task that asks for one note. */
+    val ONE_SCHEMA = schemaOf(most = 1)
+
+    private fun schemaOf(most: Int): String =
         "{\"type\":\"object\",\"properties\":{\"notes\":{\"type\":\"array\",\"minItems\":1," +
-            "\"maxItems\":$MAX_NOTES_PER_PART,\"items\":{\"type\":\"object\",\"properties\":{\"title\":" +
+            "\"maxItems\":$most,\"items\":{\"type\":\"object\",\"properties\":{\"title\":" +
             "{\"type\":\"string\"},\"text\":{\"type\":\"string\"}},\"required\":[\"title\",\"text\"]}}}," +
             "\"required\":[\"notes\"]}"
 
@@ -26,17 +31,27 @@ object TextNotesPrompt {
     fun messages(
         request: String,
         part: String,
-        usedTitles: List<String>
-    ): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = INSTRUCTIONS.replace("%s", usedTitles.ifEmpty { listOf("none") }.joinToString())
-        ),
-        ChatMessage(
-            role = ChatRole.USER,
-            text = "Request: ${request.lines().first().take(n = REQUEST_LINE)}\n\nText:\n$part"
+        usedTitles: List<String>,
+        isOne: Boolean = false
+    ): List<ChatMessage> {
+        val instructions = if (isOne) ONE_NOTE else instructionsOf(usedTitles = usedTitles)
+
+        return listOf(
+            ChatMessage(role = ChatRole.SYSTEM, text = instructions),
+            ChatMessage(
+                role = ChatRole.USER,
+                text = "Request: ${request.lines().first().take(n = REQUEST_LINE)}\n\nText:\n$part"
+            )
         )
-    )
+    }
+
+    private fun instructionsOf(usedTitles: List<String>): String =
+        INSTRUCTIONS.replace("%s", usedTitles.ifEmpty { listOf("none") }.joinToString())
 
     private const val REQUEST_LINE = 200
+
+    private const val ONE_NOTE =
+        "You turn a text into one note for a notes app, in the language of the text: a Markdown text that keeps " +
+            "every fact, name, number and date, organized with short headings and lists, in your own words; never " +
+            "invent. Reply with one note: its title and its text. ${WritePrompt.FORMATTING}"
 }
