@@ -1,4 +1,4 @@
-package app.notekea.connections.domain
+package app.notekea.core.notes.domain.mentions
 
 /**
  * Finds where [names] are written as plain text in Markdown: whole words in any
