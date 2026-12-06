@@ -97,4 +97,31 @@ class ChartScriptTest {
             actual = arrows
         )
     }
+
+    // The round's review: a step's own colon kept, the shorter side the answer after a question, a self-loop line
+    // left out whole, and a step's own semicolon kept.
+    @Test
+    fun `a colon after a question is an answer, a step's own colon and semicolon stay, a loop alone is no box`() {
+        val chart = ChartScript.chartOf(
+            script = "Start -> Meeting: 10:00 -> Lunch\nLunch -> Paid? -> yes: Ship\nPaid? -> Paid?: no\n" +
+                "Mix flour; add water"
+        )
+
+        val byText = chart
+            ?.nodes
+            ?.associate {
+                it.id to it.text
+            }
+            .orEmpty()
+
+        val arrows = chart?.edges?.map { "${byText[it.from]}>${byText[it.to]} ${it.label}".trim() }
+
+        assertEquals(
+            expected = listOf<Any?>(
+                listOf("Start>Meeting: 10:00", "Meeting: 10:00>Lunch", "Lunch>Paid?", "Paid?>Ship yes"),
+                true
+            ),
+            actual = listOf(arrows, "Mix flour; add water" in byText.values)
+        )
+    }
 }
