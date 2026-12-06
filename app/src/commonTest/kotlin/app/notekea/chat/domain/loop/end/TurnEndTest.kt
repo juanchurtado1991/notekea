@@ -84,17 +84,21 @@ class TurnEndTest {
         }
     }
 
-    private suspend fun run(task: String, model: LlmEngine = engine): List<AgentStep> =
-        loopTurn(engine = model, cache = cache, toolsets = toolsets)(
-            task = task,
-            vaultPath = VAULT,
-            notes = listOf("Books/Dune.md", "Books/Sapiens.md").map { entry(path = it) },
-            context = ActionContext(
-                today = "2026-12-01",
-                notes = listOf("Books/Dune", "Books/Sapiens")
-            ),
-            openNote = null
-        ).toList()
+    private suspend fun run(
+        task: String,
+        model: LlmEngine = engine,
+        language: String? = null
+    ): List<AgentStep> = loopTurn(engine = model, cache = cache, toolsets = toolsets)(
+        task = task,
+        vaultPath = VAULT,
+        notes = listOf("Books/Dune.md", "Books/Sapiens.md").map { entry(path = it) },
+        context = ActionContext(
+            today = "2026-12-01",
+            notes = listOf("Books/Dune", "Books/Sapiens"),
+            language = language
+        ),
+        openNote = null
+    ).toList()
 
     private fun callPrompts(): List<String> = engine
         .generated
@@ -117,6 +121,38 @@ class TurnEndTest {
             actual = card.steps.single().notes.map { it.nameWithoutExtension }
         )
     }
+
+    // The chart probe: a Spanish request's card said "The flowchart … has been created" in English.
+    @Test
+    fun `a card's line in another language than the person's is left out, one in theirs kept`() =
+        runTest {
+            val tagged = """{"tool":"add_tag","notes":["Dune"],"tag":"later"}"""
+
+            val summaries = listOf(
+                "Added the tag later to Dune.",
+                "Añadí la etiqueta later a Dune, como pediste."
+            )
+
+            val said = summaries.map { summary ->
+                script(
+                    work = "organize",
+                    calls = listOf(tagged),
+                    last = """{"tool":"propose","summary":"$summary"}"""
+                )
+
+                (
+                    run(
+                        task = "etiqueta Dune con later",
+                        language = "Spanish"
+                    ).last() as AgentStep.Proposed
+                    ).summary
+            }
+
+            assertEquals(
+                expected = listOf("", summaries.last()),
+                actual = said
+            )
+        }
 
     @Test
     fun `an answer after a refused change is written from what the model concluded, told nothing changed`() =

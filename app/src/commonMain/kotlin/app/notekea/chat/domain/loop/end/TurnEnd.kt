@@ -6,6 +6,7 @@ import app.notekea.chat.domain.agent.AgentStep
 import app.notekea.chat.domain.agent.GroundedSteps
 import app.notekea.chat.domain.agent.ProposalCheck
 import app.notekea.chat.domain.agent.ProposalVault
+import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
@@ -148,10 +149,15 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
         val isCut = review.review(state = state, found = fittedOf(state = state))
+        // A line in another language than the person's is left out: the card says the changes in the app's words.
+        val language = state.context.language
+
+        val isOtherLanguage =
+            language != null && ReplyLanguage.of(text = summary) != ReplyLanguage.named(language)
 
         return proposed(
             state = state,
-            summary = if (isCut) "" else summary,
+            summary = if (isCut || isOtherLanguage) "" else summary,
             report = report
         )
     }
