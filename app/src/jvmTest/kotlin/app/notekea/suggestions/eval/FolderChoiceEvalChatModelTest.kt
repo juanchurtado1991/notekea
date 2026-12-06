@@ -47,10 +47,7 @@ class FolderChoiceEvalChatModelTest {
     @Test
     fun `the model gives a note its own folder or none`() = runBlocking {
         assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
-        val choice = FolderChoice(
-            llmEngine = engine,
-            isAskedTwice = System.getProperty(TWICE_PROPERTY) != "no"
-        )
+        val choice = FolderChoice(llmEngine = engine)
         val said = mutableListOf<Pair<String, Boolean?>>()
 
         VAULTS.forEach { vault ->
@@ -105,7 +102,6 @@ class FolderChoiceEvalChatModelTest {
 
     private companion object {
         const val REPORT = "build/reports/folder-choice-eval.txt"
-        const val TWICE_PROPERTY = "notekea.folder.twice"
         val DAY = Regex(pattern = "\\d{4}-\\d{2}-\\d{2}.*")
 
         val VAULTS = listOf(
