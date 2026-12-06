@@ -227,6 +227,11 @@ Left for the second round: the last look for tasks, renames, properties and appe
 changes; fewer answers said with confidence (the E2B's 55 a pool); the honest failure's buttons, Read another page
 and Try the larger model. From the charts PR's Mac probe: the E4B wrote a chart's steps with no arrows though
 `make_chart` asks for `Paid? -> Ship: yes`, so the steps are chained in order and a decision's branches are lost.
+Done in round 2 (2026-12-06): `make_chart` asks for the arrows first, every step in one; on five requests the E4B
+went from no arrow at all to every branch drawn, and the parser reads an answer after its question, before its step
+or after the last; the first drawing of a chart is kept (the E4B redrew one up to four times, worse each time). A
+change card's line in another language than the person's is left out. Blind pool, E4B, seed 10: main 367, arrows
+365, chart kept 365, with the language rule 358 (the cases that moved are all questions, untouched by it).
 
 The developer's daily use says where to start. What the review left, to be taken where it serves these goals: DuckDuckGo's regions for Latin America; passages given twice; the
 pages read beside read one after another; the "answered?" question asked twice; "keep the page whole" taken for a
