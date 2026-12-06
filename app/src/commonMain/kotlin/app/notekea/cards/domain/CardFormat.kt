@@ -1,5 +1,6 @@
 package app.notekea.cards.domain
 
+import app.notekea.core.notes.domain.StudyDeck
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.RelativePath
 
@@ -9,7 +10,7 @@ import app.notekea.core.notes.domain.RelativePath
  * `<!--SR:!YYYY-MM-DD,interval,ease-->` at the end of the line or on the line below.
  */
 object CardFormat {
-    const val TAG = "#flashcards"
+    const val TAG = "#" + StudyDeck.TAG
 
     // The tag in the text in any case ("#Flashcards"), or among the note's properties ("tags: [flashcards]",
     // "- flashcards"): a deck tagged there had no cards (the code review of 2026-11-13).

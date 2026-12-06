@@ -3,7 +3,17 @@ package app.notekea.suggestions.presentation
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.time.FakeLocalCalendar
+import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
+import app.notekea.core.notes.data.JetBrainsMarkdownMentionFinder
+import app.notekea.core.notes.domain.FakeVectorIndex
+import app.notekea.core.notes.domain.NoteSections
+import app.notekea.core.notes.domain.OutlineFinder
+import app.notekea.core.notes.domain.index.ChunkNoteUseCase
+import app.notekea.core.notes.domain.index.FindRelatedNotesUseCase
+import app.notekea.core.notes.domain.mentions.LinkMentionUseCase
+import app.notekea.suggestions.domain.FindFoldersUseCase
+import app.notekea.suggestions.domain.LinkMentionsUseCase
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.NoteFixtures
@@ -41,11 +51,31 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
     private val viewModel by lazy {
         SuggestionsViewModel(
             vaultPath = VAULT,
-            findSuggestions = FindSuggestionsUseCase(linkFinder = JetBrainsMarkdownLinkFinder()),
+            findSuggestions = FindSuggestionsUseCase(
+                linkFinder = JetBrainsMarkdownLinkFinder(),
+                mentionFinder = JetBrainsMarkdownMentionFinder()
+            ),
             moveTasksToToday = MoveTasksToTodayUseCase(
                 noteContentStore = contents,
                 applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = contents),
                 todayNote = TodayNote { null }
+            ),
+            linkMentions = LinkMentionsUseCase(
+                linkMention = LinkMentionUseCase(
+                    noteContentStore = contents,
+                    applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = contents)
+                )
+            ),
+            folders = FolderLooks(
+                findFolders = FindFoldersUseCase(
+                    findRelatedNotes = FindRelatedNotesUseCase(
+                        chunkNote = ChunkNoteUseCase(noteSections = NoteSections(outlineFinder = OutlineFinder())),
+                        textEmbedder = FakeTextEmbedder(),
+                        vectorIndex = FakeVectorIndex(),
+                        noteContentStore = contents,
+                        linkFinder = JetBrainsMarkdownLinkFinder()
+                    )
+                )
             ),
             marksStore = marksStore,
             preferencesStore = preferences,

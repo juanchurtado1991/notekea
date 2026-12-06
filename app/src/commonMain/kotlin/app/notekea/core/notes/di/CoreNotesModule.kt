@@ -1,5 +1,9 @@
 package app.notekea.core.notes.di
 
+import app.notekea.core.notes.data.JetBrainsMarkdownMentionFinder
+import app.notekea.core.notes.domain.index.FindRelatedNotesUseCase
+import app.notekea.core.notes.domain.mentions.LinkMentionUseCase
+import app.notekea.core.notes.domain.mentions.MentionFinder
 import app.notekea.core.notes.data.GhostFrontmatterParser
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.FuzzyMatcher
@@ -24,6 +28,9 @@ import org.koin.dsl.module
  */
 val coreNotesModule = module {
     single<LinkFinder> { JetBrainsMarkdownLinkFinder() }
+    single<MentionFinder> { JetBrainsMarkdownMentionFinder() }
+    factoryOf(::LinkMentionUseCase)
+    factoryOf(::FindRelatedNotesUseCase)
     factoryOf(::OutlineFinder)
     factoryOf(::NoteSections)
     factoryOf(::ChunkNoteUseCase)

@@ -2,7 +2,10 @@ package app.notekea.suggestions.di
 
 import app.notekea.core.presentation.IntentTrail
 import app.notekea.suggestions.data.SettingsSuggestionMarksStore
+import app.notekea.suggestions.domain.FindFoldersUseCase
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
+import app.notekea.suggestions.domain.LinkMentionsUseCase
+import app.notekea.suggestions.presentation.FolderLooks
 import app.notekea.suggestions.domain.MoveTasksToTodayUseCase
 import app.notekea.suggestions.domain.SuggestionMarksStore
 import app.notekea.suggestions.presentation.SuggestionsViewModel
@@ -14,6 +17,8 @@ import org.koin.dsl.module
 val suggestionsModule = module {
     factoryOf(::FindSuggestionsUseCase)
     factoryOf(::MoveTasksToTodayUseCase)
+    factoryOf(::LinkMentionsUseCase)
+    factoryOf(::FindFoldersUseCase)
 
     single<SuggestionMarksStore> {
         SettingsSuggestionMarksStore(settings = get(), dispatchers = get())
@@ -24,6 +29,8 @@ val suggestionsModule = module {
             vaultPath = parameters.get(),
             findSuggestions = get(),
             moveTasksToToday = get(),
+            linkMentions = get(),
+            folders = FolderLooks(findFolders = get()),
             marksStore = get(),
             preferencesStore = get(),
             noteTextCache = get(),

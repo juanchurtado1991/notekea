@@ -1,6 +1,7 @@
 package app.notekea.suggestions.domain
 
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
+import app.notekea.core.notes.data.JetBrainsMarkdownMentionFinder
 import app.notekea.core.suggestions.domain.SuggestionKind
 import app.notekea.suggestions.domain.SuggestionFixtures.lookOf
 import kotlin.test.Test
@@ -8,7 +9,10 @@ import kotlin.test.assertEquals
 
 /** What the code finds in the notes, each kind sure of itself, and silent where it could guess wrong. */
 class FindSuggestionsUseCaseTest {
-    private val find = FindSuggestionsUseCase(linkFinder = JetBrainsMarkdownLinkFinder())
+    private val find = FindSuggestionsUseCase(
+        linkFinder = JetBrainsMarkdownLinkFinder(),
+        mentionFinder = JetBrainsMarkdownMentionFinder()
+    )
 
     private fun idsOf(
         texts: Map<String, String>,
@@ -115,6 +119,43 @@ class FindSuggestionsUseCaseTest {
         assertEquals(
             expected = emptyList(),
             actual = idsOf(texts = texts, kind = SuggestionKind.DATES_COMING)
+        )
+    }
+
+    @Test
+    fun `a name of two words, or one written with its capital, is a mention, a common word or a linked note is not`() {
+        val texts = mapOf(
+            "People/Tía Rosa.md" to "My aunt",
+            "Food/Hogao.md" to "A sauce",
+            "Plans/Plan.md" to "The plan",
+            "Food/Arepas.md" to "Serve with Hogao, ask tía rosa; the plan is [[Hogao]] later.",
+            "Food/Guiso.md" to "Hogao again, and the hogao sauce, a plan for Tía Rosa."
+        )
+
+        val found = find(look = lookOf(texts = texts), kinds = setOf(SuggestionKind.MENTIONS))
+            .map { suggestion -> (suggestion as Suggestion.Mentions).let { "${it.path.value}: ${it.targets.map { t -> t.nameWithoutExtension }}" } }
+
+        assertEquals(
+            expected = listOf("Food/Arepas.md: [Tía Rosa]", "Food/Guiso.md: [Hogao, Tía Rosa]"),
+            actual = found
+        )
+    }
+
+    @Test
+    fun `a note with no cards in a folder studied with cards is told, a short one or one elsewhere is not`() {
+        val long = "Facts to study. ".repeat(n = 30)
+
+        val texts = mapOf(
+            "Biology/Cells.md" to "#flashcards\nCell::unit",
+            "Biology/Genes.md" to "#flashcards\nGene::unit",
+            "Biology/Proteins.md" to long,
+            "Biology/Todo.md" to "short",
+            "History/Rome.md" to long
+        )
+
+        assertEquals(
+            expected = listOf("cards|Biology/Proteins.md"),
+            actual = idsOf(texts = texts, kind = SuggestionKind.CARDS)
         )
     }
 }

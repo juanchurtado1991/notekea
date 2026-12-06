@@ -11,7 +11,9 @@ import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.presentation.BaseViewModel
 import app.notekea.core.suggestions.domain.SuggestionPreferences
 import app.notekea.core.suggestions.domain.SuggestionPreferencesStore
+import app.notekea.core.suggestions.domain.SuggestionKind
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
+import app.notekea.suggestions.domain.LinkMentionsUseCase
 import app.notekea.suggestions.domain.MoveTasksToTodayUseCase
 import app.notekea.suggestions.domain.NextTip
 import app.notekea.suggestions.domain.Suggestion
@@ -36,6 +38,8 @@ class SuggestionsViewModel(
     private val vaultPath: String,
     private val findSuggestions: FindSuggestionsUseCase,
     private val moveTasksToToday: MoveTasksToTodayUseCase,
+    private val linkMentions: LinkMentionsUseCase,
+    private val folders: FolderLooks,
     private val marksStore: SuggestionMarksStore,
     private val preferencesStore: SuggestionPreferencesStore,
     private val noteTextCache: NoteTextCache,
@@ -111,9 +115,10 @@ class SuggestionsViewModel(
             // Hidden, the tab only needs its dot: a look while the person types would be wasted.
             delay(timeMillis = if (isShown) LOOK_DELAY_MILLIS else HIDDEN_LOOK_DELAY_MILLIS)
 
-            found = withContext(context = dispatchers.default) {
-                findSuggestions(look(), preferences.kinds)
-            }
+            val look = look()
+            val written = withContext(context = dispatchers.default) { findSuggestions(look, preferences.kinds) }
+            val isFolders = SuggestionKind.FOLDERS in preferences.kinds
+            found = written + if (isFolders) folders.of(vaultPath = vaultPath, look = look) else emptyList()
 
             hasLooked = true
             shown()
@@ -201,7 +206,31 @@ class SuggestionsViewModel(
             is Suggestion.Duplicate -> {
                 emit(effect = SuggestionsEffect.Compare(suggestion.path, suggestion.copy))
             }
+
+            is Suggestion.Mentions -> {
+                launchLogged(message = LINK_FAILED) { link(mentions = suggestion) }
+            }
+
+            is Suggestion.NoCards -> {
+                emit(effect = SuggestionsEffect.MakeCards(path = suggestion.path))
+                done(suggestion = suggestion)
+            }
+
+            is Suggestion.Folder -> {
+                emit(effect = SuggestionsEffect.MoveNote(path = suggestion.path, folder = suggestion.folder))
+                done(suggestion = suggestion)
+            }
         }
+    }
+
+    private suspend fun link(mentions: Suggestion.Mentions) {
+        if (linkMentions(vaultPath = vaultPath, mentions = mentions, notes = notes) > 0) done(suggestion = mentions)
+    }
+
+    // Done: it goes at once, before the notes' change comes back.
+    private fun done(suggestion: Suggestion) {
+        found = found - suggestion
+        launchLogged(message = LOOK_FAILED) { shown() }
     }
 
     private suspend fun move(left: Suggestion.TasksLeft) {
@@ -288,6 +317,7 @@ class SuggestionsViewModel(
         private const val SNOOZE_DAYS = 7L
         private const val LOOK_FAILED = "Suggestions could not be looked for"
         private const val MOVE_FAILED = "Tasks could not be moved to today"
+        private const val LINK_FAILED = "Mentions could not be linked"
         private const val MARK_FAILED = "A suggestion could not be marked"
         private const val PREFERENCES_FAILED = "The suggestions' preferences could not be kept"
     }

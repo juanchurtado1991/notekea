@@ -1,5 +1,7 @@
 package app.notekea.connections.domain
 
+import app.notekea.core.notes.domain.mentions.NoteMention
+import app.notekea.core.notes.domain.mentions.MentionFinder
 import app.notekea.core.notes.domain.NaturalNameComparator
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteText

@@ -1,6 +1,7 @@
 package app.notekea.connections.domain
 
-import app.notekea.connections.data.JetBrainsMarkdownMentionFinder
+import app.notekea.core.notes.domain.mentions.NoteMention
+import app.notekea.core.notes.data.JetBrainsMarkdownMentionFinder
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata

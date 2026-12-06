@@ -18,7 +18,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.use
-import app.notekea.connections.domain.NoteMention
+import app.notekea.core.notes.domain.mentions.NoteMention
 import app.notekea.connections.domain.NoteMentions
 import app.notekea.connections.presentation.ConnectionActions
 import app.notekea.connections.presentation.ConnectionsSection

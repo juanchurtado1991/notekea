@@ -25,14 +25,22 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
+import app.notekea.resources.suggestions_cards_action
+import app.notekea.resources.suggestions_cards_body
+import app.notekea.resources.suggestions_cards_title
 import app.notekea.resources.suggestions_copy_action
 import app.notekea.resources.suggestions_copy_body
 import app.notekea.resources.suggestions_copy_title
 import app.notekea.resources.suggestions_date_action
 import app.notekea.resources.suggestions_date_title
 import app.notekea.resources.suggestions_dismiss
+import app.notekea.resources.suggestions_folder_action
+import app.notekea.resources.suggestions_folder_body
+import app.notekea.resources.suggestions_folder_title
 import app.notekea.resources.suggestions_link_action
 import app.notekea.resources.suggestions_link_title
+import app.notekea.resources.suggestions_mentions_action
+import app.notekea.resources.suggestions_mentions_title
 import app.notekea.resources.suggestions_not_now
 import app.notekea.resources.suggestions_tasks_action
 import app.notekea.resources.suggestions_tasks_more
@@ -142,6 +150,35 @@ private fun wordsOf(suggestion: Suggestion): CardWords {
             title = stringResource(resource = Res.string.suggestions_link_title, suggestion.target),
             detail = where,
             action = stringResource(resource = Res.string.suggestions_link_action)
+        )
+
+        is Suggestion.Mentions -> CardWords(
+            icon = NotekeaIcons.NoteLink,
+            title = stringResource(resource = Res.string.suggestions_mentions_title),
+            detail = suggestion.targets.joinToString(separator = ", ") { it.nameWithoutExtension } + "\n" + where,
+            action = stringResource(resource = Res.string.suggestions_mentions_action)
+        )
+
+        is Suggestion.NoCards -> CardWords(
+            icon = NotekeaIcons.Study,
+            title = stringResource(resource = Res.string.suggestions_cards_title),
+            detail = stringResource(
+                resource = Res.string.suggestions_cards_body,
+                suggestion.path.nameWithoutExtension,
+                suggestion.folder.value
+            ),
+            action = stringResource(resource = Res.string.suggestions_cards_action)
+        )
+
+        is Suggestion.Folder -> CardWords(
+            icon = NotekeaIcons.Folder,
+            title = stringResource(resource = Res.string.suggestions_folder_title, suggestion.folder.value),
+            detail = stringResource(
+                resource = Res.string.suggestions_folder_body,
+                suggestion.path.nameWithoutExtension,
+                suggestion.folder.value
+            ),
+            action = stringResource(resource = Res.string.suggestions_folder_action)
         )
 
         is Suggestion.Duplicate -> CardWords(

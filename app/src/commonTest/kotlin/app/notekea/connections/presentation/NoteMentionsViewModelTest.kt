@@ -1,8 +1,8 @@
 package app.notekea.connections.presentation
 
-import app.notekea.connections.data.JetBrainsMarkdownMentionFinder
+import app.notekea.core.notes.data.JetBrainsMarkdownMentionFinder
 import app.notekea.connections.domain.FindMentionsUseCase
-import app.notekea.connections.domain.LinkMentionUseCase
+import app.notekea.core.notes.domain.mentions.LinkMentionUseCase
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore

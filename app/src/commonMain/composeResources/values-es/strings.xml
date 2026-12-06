@@ -1409,4 +1409,15 @@
     <string name="settings_suggestions_copies">Notas casi iguales</string>
     <string name="settings_suggestions_tips">Mostrar consejos</string>
     <string name="settings_suggestions_tips_again">Mostrar los consejos otra vez</string>
+    <string name="suggestions_mentions_title">Nombres escritos sin enlace</string>
+    <string name="suggestions_mentions_action">Enlazarlos</string>
+    <string name="suggestions_folder_title">Va en %1$s</string>
+    <string name="suggestions_folder_body">%1$s está en la raíz de la bóveda; las notas parecidas están en %2$s.</string>
+    <string name="suggestions_folder_action">Moverla</string>
+    <string name="settings_suggestions_mentions">Nombres de notas escritos sin enlace</string>
+    <string name="settings_suggestions_folders">Notas en la raíz que van en una carpeta</string>
+    <string name="suggestions_cards_title">Todavía sin tarjetas de estudio</string>
+    <string name="suggestions_cards_body">%1$s, en %2$s, donde tus otras notas tienen tarjetas.</string>
+    <string name="suggestions_cards_action">Hacer tarjetas</string>
+    <string name="settings_suggestions_cards">Notas sin tarjetas donde las demás las tienen</string>
 </resources>

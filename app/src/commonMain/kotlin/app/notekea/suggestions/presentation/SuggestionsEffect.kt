@@ -23,6 +23,15 @@ sealed interface SuggestionsEffect {
         val copy: RelativePath
     ) : SuggestionsEffect
 
+    /** The chat asked to make the study cards of the note at [path]. */
+    data class MakeCards(val path: RelativePath) : SuggestionsEffect
+
+    /** The note at [path] moved into [folder], its links updated as a move in the tree does. */
+    data class MoveNote(
+        val path: RelativePath,
+        val folder: RelativePath
+    ) : SuggestionsEffect
+
     /** The note at [path] was written from [original]: an editor that has it open takes the new text. */
     data class NoteRewritten(
         val path: RelativePath,

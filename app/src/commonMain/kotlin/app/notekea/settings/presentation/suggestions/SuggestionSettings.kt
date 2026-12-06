@@ -13,10 +13,13 @@ import app.notekea.core.suggestions.domain.SuggestionKind
 import app.notekea.core.suggestions.domain.SuggestionPreferences
 import app.notekea.resources.Res
 import app.notekea.resources.settings_section_suggestions
+import app.notekea.resources.settings_suggestions_cards
 import app.notekea.resources.settings_suggestions_copies
 import app.notekea.resources.settings_suggestions_dates
+import app.notekea.resources.settings_suggestions_folders
 import app.notekea.resources.settings_suggestions_kinds
 import app.notekea.resources.settings_suggestions_links
+import app.notekea.resources.settings_suggestions_mentions
 import app.notekea.resources.settings_suggestions_tasks
 import app.notekea.resources.settings_suggestions_tips
 import app.notekea.resources.settings_suggestions_tips_again
@@ -72,6 +75,9 @@ private fun labelOf(kind: SuggestionKind): StringResource = when (kind) {
     SuggestionKind.DATES_COMING -> Res.string.settings_suggestions_dates
     SuggestionKind.BROKEN_LINKS -> Res.string.settings_suggestions_links
     SuggestionKind.DUPLICATES -> Res.string.settings_suggestions_copies
+    SuggestionKind.MENTIONS -> Res.string.settings_suggestions_mentions
+    SuggestionKind.FOLDERS -> Res.string.settings_suggestions_folders
+    SuggestionKind.CARDS -> Res.string.settings_suggestions_cards
 }
 
 @Preview
