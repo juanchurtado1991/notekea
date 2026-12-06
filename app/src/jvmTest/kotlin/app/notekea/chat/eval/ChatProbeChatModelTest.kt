@@ -39,6 +39,7 @@ import app.notekea.core.documents.domain.DocumentFormat
 import app.notekea.core.domain.Outcome
 import app.notekea.core.embedding.data.LlamaTextEmbedder
 import app.notekea.core.llm.domain.ChatMessage
+import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.logging.domain.FakeTextClipboard
@@ -131,6 +132,12 @@ class ChatProbeChatModelTest {
             options: GenerationOptions
         ): Flow<String> = flow {
             val call = StringBuilder()
+            // What the app answered the call before (a tool's reply), so the report tells why the model went on.
+            val answered = messages.takeIf { it.size > 2 && it[it.size - 2].role == ChatRole.ASSISTANT }
+
+            answered?.last()?.let {
+                calls += "reply: " + it.text.take(n = REPLY_CHARACTERS)
+            }
 
             engine
                 .generate(messages, options)
@@ -419,6 +426,7 @@ class ChatProbeChatModelTest {
 
     private companion object {
         const val GPU_SLOTS = 4
+        const val REPLY_CHARACTERS = 400
         const val SETTLE_MILLIS = 300L
         const val NANOS_PER_SECOND = 1_000_000_000L
         const val OPEN = "@open"
