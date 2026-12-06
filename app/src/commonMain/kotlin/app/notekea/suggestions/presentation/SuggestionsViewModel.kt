@@ -9,7 +9,6 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.presentation.BaseViewModel
-import app.notekea.core.suggestions.domain.SuggestionKind
 import app.notekea.core.suggestions.domain.SuggestionPreferences
 import app.notekea.core.suggestions.domain.SuggestionPreferencesStore
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
@@ -39,7 +38,7 @@ class SuggestionsViewModel(
     private val findSuggestions: FindSuggestionsUseCase,
     private val moveTasksToToday: MoveTasksToTodayUseCase,
     private val linkMentions: LinkMentionsUseCase,
-    private val folders: FolderLooks,
+    private val modelLooks: ModelLooks,
     private val marksStore: SuggestionMarksStore,
     private val preferencesStore: SuggestionPreferencesStore,
     private val noteTextCache: NoteTextCache,
@@ -121,13 +120,8 @@ class SuggestionsViewModel(
                 findSuggestions(look, preferences.kinds)
             }
 
-            val isFolders = SuggestionKind.FOLDERS in preferences.kinds
-
-            found = written + if (isFolders) {
-                folders.of(vaultPath = vaultPath, look = look)
-            } else {
-                emptyList()
-            }
+            // The model is asked only while the tab shows: hidden, the tab needs its dot, not the GPU.
+            found = written + modelLooks.of(look = look, kinds = preferences.kinds, isAsking = isShown)
 
             hasLooked = true
             shown()
@@ -214,6 +208,10 @@ class SuggestionsViewModel(
 
             is Suggestion.Duplicate -> {
                 emit(effect = SuggestionsEffect.Compare(suggestion.path, suggestion.copy))
+            }
+
+            is Suggestion.Contradiction -> {
+                emit(effect = SuggestionsEffect.Compare(suggestion.path, suggestion.target))
             }
 
             is Suggestion.Mentions -> {

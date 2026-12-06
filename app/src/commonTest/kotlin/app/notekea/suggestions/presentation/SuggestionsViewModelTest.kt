@@ -3,27 +3,24 @@ package app.notekea.suggestions.presentation
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.time.FakeLocalCalendar
-import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.data.JetBrainsMarkdownMentionFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVaultSettingsReader
-import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.NoteFixtures
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
-import app.notekea.core.notes.domain.NoteSections
 import app.notekea.core.notes.domain.NoteTextCache
-import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.index.ChunkNoteUseCase
-import app.notekea.core.notes.domain.index.FindRelatedNotesUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.mentions.LinkMentionUseCase
 import app.notekea.core.notes.domain.templates.TodayNote
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.core.suggestions.domain.FakeSuggestionPreferencesStore
-import app.notekea.suggestions.domain.FindFoldersUseCase
+import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.suggestions.domain.FactCheck
+import app.notekea.suggestions.domain.FactLines
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
+import app.notekea.suggestions.domain.FolderChoice
 import app.notekea.suggestions.domain.LinkMentionsUseCase
 import app.notekea.suggestions.domain.MoveTasksToTodayUseCase
 import app.notekea.suggestions.domain.SuggestionMarks
@@ -66,18 +63,11 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
                     applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = contents)
                 )
             ),
-            folders = FolderLooks(
-                findFolders = FindFoldersUseCase(
-                    findRelatedNotes = FindRelatedNotesUseCase(
-                        chunkNote = ChunkNoteUseCase(
-                            noteSections = NoteSections(outlineFinder = OutlineFinder())
-                        ),
-                        textEmbedder = FakeTextEmbedder(),
-                        vectorIndex = FakeVectorIndex(),
-                        noteContentStore = contents,
-                        linkFinder = JetBrainsMarkdownLinkFinder()
-                    )
-                )
+            modelLooks = ModelLooks(
+                factLines = FactLines(linkFinder = JetBrainsMarkdownLinkFinder()),
+                factCheck = FactCheck(llmEngine = FakeLlmEngine()),
+                folderChoice = FolderChoice(llmEngine = FakeLlmEngine()),
+                llmEngine = FakeLlmEngine()
             ),
             marksStore = marksStore,
             preferencesStore = preferences,

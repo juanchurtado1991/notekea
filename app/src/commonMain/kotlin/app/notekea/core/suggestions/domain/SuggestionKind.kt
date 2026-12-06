@@ -21,5 +21,8 @@ enum class SuggestionKind {
     FOLDERS,
 
     /** A note with no study cards in a folder whose notes have them. */
-    CARDS
+    CARDS,
+
+    /** A line that tells a linked note's fact (a number, a date, an amount) differently from it. */
+    CONTRADICTIONS
 }

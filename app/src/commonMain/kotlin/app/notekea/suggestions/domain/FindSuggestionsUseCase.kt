@@ -35,8 +35,8 @@ class FindSuggestionsUseCase(
 
                 SuggestionKind.CARDS -> noCards.of(look = look).sortedBy { it.path.value }
 
-                // Looked for apart, by meaning, as it asks the index ([FindFoldersUseCase]).
-                SuggestionKind.FOLDERS -> emptyList()
+                // Asked of the model, apart, a few at a time.
+                SuggestionKind.FOLDERS, SuggestionKind.CONTRADICTIONS -> emptyList()
             }
         }
 }

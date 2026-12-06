@@ -1420,4 +1420,7 @@
     <string name="suggestions_cards_body">%1$s, in %2$s, where your other notes have cards.</string>
     <string name="suggestions_cards_action">Make cards</string>
     <string name="settings_suggestions_cards">Notes with no cards where the others have them</string>
+    <string name="suggestions_fact_title">Told differently in %1$s</string>
+    <string name="suggestions_fact_action">Compare them</string>
+    <string name="settings_suggestions_facts">Facts told differently in two notes (asks the model)</string>
 </resources>

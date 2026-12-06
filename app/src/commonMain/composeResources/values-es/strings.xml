@@ -1420,4 +1420,7 @@
     <string name="suggestions_cards_body">%1$s, en %2$s, donde tus otras notas tienen tarjetas.</string>
     <string name="suggestions_cards_action">Hacer tarjetas</string>
     <string name="settings_suggestions_cards">Notas sin tarjetas donde las demás las tienen</string>
+    <string name="suggestions_fact_title">Dicho distinto en %1$s</string>
+    <string name="suggestions_fact_action">Compararlas</string>
+    <string name="settings_suggestions_facts">Datos dichos distinto en dos notas (le pregunta al modelo)</string>
 </resources>

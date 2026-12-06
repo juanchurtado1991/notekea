@@ -34,6 +34,8 @@ import app.notekea.resources.suggestions_copy_title
 import app.notekea.resources.suggestions_date_action
 import app.notekea.resources.suggestions_date_title
 import app.notekea.resources.suggestions_dismiss
+import app.notekea.resources.suggestions_fact_action
+import app.notekea.resources.suggestions_fact_title
 import app.notekea.resources.suggestions_folder_action
 import app.notekea.resources.suggestions_folder_body
 import app.notekea.resources.suggestions_folder_title
@@ -157,6 +159,16 @@ private fun wordsOf(suggestion: Suggestion): CardWords {
             title = stringResource(resource = Res.string.suggestions_mentions_title),
             detail = namesOf(targets = suggestion.targets) + "\n" + where,
             action = stringResource(resource = Res.string.suggestions_mentions_action)
+        )
+
+        is Suggestion.Contradiction -> CardWords(
+            icon = NotekeaIcons.CalloutWarning,
+            title = stringResource(
+                resource = Res.string.suggestions_fact_title,
+                suggestion.target.nameWithoutExtension
+            ),
+            detail = suggestion.words + "\n" + where,
+            action = stringResource(resource = Res.string.suggestions_fact_action)
         )
 
         is Suggestion.NoCards -> CardWords(

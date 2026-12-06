@@ -75,6 +75,18 @@ sealed interface Suggestion {
         override val kind: SuggestionKind get() = SuggestionKind.MENTIONS
     }
 
+    /** The [words] the note at [path] writes of [target], on its [line], tell a fact differently from [target]. */
+    data class Contradiction(
+        override val path: RelativePath,
+        val target: RelativePath,
+        val words: String,
+        override val line: Int,
+        override val place: IntRange
+    ) : Suggestion {
+        override val id: String get() = "fact|${path.value}|${target.value}|$words"
+        override val kind: SuggestionKind get() = SuggestionKind.CONTRADICTIONS
+    }
+
     /** The note at [path], at the vault's root, belongs in [folder], where the notes like it are. */
     data class Folder(
         override val path: RelativePath,

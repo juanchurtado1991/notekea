@@ -125,7 +125,7 @@ private fun followed(effect: SuggestionsEffect, viewModels: WorkspaceViewModels)
 
         is SuggestionsEffect.Compare -> {
             workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = effect.path))
-            workspace.onIntent(intent = WorkspaceIntent.OnOpenBeside(path = effect.copy))
+            workspace.onIntent(intent = WorkspaceIntent.OnOpenBeside(path = effect.other))
         }
 
         is SuggestionsEffect.NoteRewritten -> {

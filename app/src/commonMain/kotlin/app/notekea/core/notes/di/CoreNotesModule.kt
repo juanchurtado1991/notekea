@@ -12,7 +12,6 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.core.notes.domain.index.ChunkNoteUseCase
-import app.notekea.core.notes.domain.index.FindRelatedNotesUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.PlanLinkUpdatesUseCase
@@ -30,7 +29,6 @@ val coreNotesModule = module {
     single<LinkFinder> { JetBrainsMarkdownLinkFinder() }
     single<MentionFinder> { JetBrainsMarkdownMentionFinder() }
     factoryOf(::LinkMentionUseCase)
-    factoryOf(::FindRelatedNotesUseCase)
     factoryOf(::OutlineFinder)
     factoryOf(::NoteSections)
     factoryOf(::ChunkNoteUseCase)

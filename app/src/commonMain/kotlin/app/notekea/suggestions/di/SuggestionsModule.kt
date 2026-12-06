@@ -2,12 +2,14 @@ package app.notekea.suggestions.di
 
 import app.notekea.core.presentation.IntentTrail
 import app.notekea.suggestions.data.SettingsSuggestionMarksStore
-import app.notekea.suggestions.domain.FindFoldersUseCase
+import app.notekea.suggestions.domain.FactCheck
+import app.notekea.suggestions.domain.FactLines
+import app.notekea.suggestions.domain.FolderChoice
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import app.notekea.suggestions.domain.LinkMentionsUseCase
 import app.notekea.suggestions.domain.MoveTasksToTodayUseCase
 import app.notekea.suggestions.domain.SuggestionMarksStore
-import app.notekea.suggestions.presentation.FolderLooks
+import app.notekea.suggestions.presentation.ModelLooks
 import app.notekea.suggestions.presentation.SuggestionsViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
@@ -18,7 +20,6 @@ val suggestionsModule = module {
     factoryOf(::FindSuggestionsUseCase)
     factoryOf(::MoveTasksToTodayUseCase)
     factoryOf(::LinkMentionsUseCase)
-    factoryOf(::FindFoldersUseCase)
 
     single<SuggestionMarksStore> {
         SettingsSuggestionMarksStore(settings = get(), dispatchers = get())
@@ -30,7 +31,12 @@ val suggestionsModule = module {
             findSuggestions = get(),
             moveTasksToToday = get(),
             linkMentions = get(),
-            folders = FolderLooks(findFolders = get()),
+            modelLooks = ModelLooks(
+                factLines = FactLines(linkFinder = get()),
+                factCheck = FactCheck(llmEngine = get()),
+                folderChoice = FolderChoice(llmEngine = get()),
+                llmEngine = get()
+            ),
             marksStore = get(),
             preferencesStore = get(),
             noteTextCache = get(),
