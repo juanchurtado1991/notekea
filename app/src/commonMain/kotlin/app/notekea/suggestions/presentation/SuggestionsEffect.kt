@@ -17,10 +17,19 @@ sealed interface SuggestionsEffect {
         val target: String
     ) : SuggestionsEffect
 
-    /** The note at [path] and its [copy] opened side by side. */
+    /** The note at [path] and the [other] opened side by side. */
     data class Compare(
         val path: RelativePath,
-        val copy: RelativePath
+        val other: RelativePath
+    ) : SuggestionsEffect
+
+    /** The chat asked to make the study cards of the note at [path]. */
+    data class MakeCards(val path: RelativePath) : SuggestionsEffect
+
+    /** The note at [path] moved into [folder], its links updated as a move in the tree does. */
+    data class MoveNote(
+        val path: RelativePath,
+        val folder: RelativePath
     ) : SuggestionsEffect
 
     /** The note at [path] was written from [original]: an editor that has it open takes the new text. */

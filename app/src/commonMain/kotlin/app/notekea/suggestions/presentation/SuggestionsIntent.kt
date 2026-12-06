@@ -23,6 +23,9 @@ sealed interface SuggestionsIntent {
     /** Don't suggest this again. */
     data class OnDismiss(val id: String) : SuggestionsIntent
 
+    /** Look deeper with the model: the folders and the facts, asked of it now. */
+    data object OnModelLook : SuggestionsIntent
+
     data object OnTipTry : SuggestionsIntent
 
     /** Got it: the tip is not shown again. */

@@ -62,6 +62,53 @@ sealed interface Suggestion {
         override val kind: SuggestionKind get() = SuggestionKind.BROKEN_LINKS
     }
 
+    /** The note at [path] writes the names of the notes [named] without linking them, each where it first does. */
+    data class Mentions(
+        override val path: RelativePath,
+        val named: Map<RelativePath, IntRange>,
+        override val line: Int,
+        override val place: IntRange
+    ) : Suggestion {
+        val targets: List<RelativePath> get() = named.keys.toList()
+        override val id: String get() =
+            "mentions|${path.value}|" + targets.joinToString(separator = ",") { it.value }
+        override val kind: SuggestionKind get() = SuggestionKind.MENTIONS
+    }
+
+    /** The [words] the note at [path] writes of [target], on its [line], tell a fact differently from [target]. */
+    data class Contradiction(
+        override val path: RelativePath,
+        val target: RelativePath,
+        val words: String,
+        override val line: Int,
+        override val place: IntRange
+    ) : Suggestion {
+        override val id: String get() = "fact|${path.value}|${target.value}|$words"
+        override val kind: SuggestionKind get() = SuggestionKind.CONTRADICTIONS
+    }
+
+    /** The note at [path], at the vault's root, belongs in [folder], where the notes like it are. */
+    data class Folder(
+        override val path: RelativePath,
+        val folder: RelativePath
+    ) : Suggestion {
+        override val id: String get() = "folder|${path.value}|${folder.value}"
+        override val kind: SuggestionKind get() = SuggestionKind.FOLDERS
+        override val line: Int get() = 1
+        override val place: IntRange get() = 0..0
+    }
+
+    /** The note at [path] has no study cards, though most notes of its [folder] have them. */
+    data class NoCards(
+        override val path: RelativePath,
+        val folder: RelativePath
+    ) : Suggestion {
+        override val id: String get() = "cards|${path.value}"
+        override val kind: SuggestionKind get() = SuggestionKind.CARDS
+        override val line: Int get() = 1
+        override val place: IntRange get() = 0..0
+    }
+
     /** The note at [path] and its [copy], almost the same. */
     data class Duplicate(
         override val path: RelativePath,

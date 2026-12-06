@@ -34,6 +34,7 @@ import app.notekea.resources.suggestions_tips_all
 import app.notekea.resources.suggestions_tips_tomorrow
 import app.notekea.suggestions.domain.Suggestion
 import app.notekea.suggestions.domain.Tip
+import app.notekea.suggestions.presentation.ModelLook
 import app.notekea.suggestions.presentation.SuggestionsIntent
 import app.notekea.suggestions.presentation.SuggestionsState
 import org.jetbrains.compose.resources.stringResource
@@ -45,6 +46,7 @@ private const val TIP = "tip"
 private const val NOTES_HEADER = "notes"
 private const val TIPS_HEADER = "tips"
 private const val EMPTY = "empty"
+private const val MODEL = "model"
 
 /**
  * The Suggestions tab (`docs/suggestions.md`): first what was found in the notes, a card each, or "All caught up";
@@ -75,6 +77,8 @@ fun SuggestionsContent(
             verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
         ) {
             found(suggestions = state.suggestions, onIntent = onIntent)
+            val isModelOffered = state.hasModelQuestions || state.modelLook != ModelLook.READY
+            if (isModelOffered) modelLook(look = state.modelLook, onIntent = onIntent)
             if (state.showsTips) tips(learnt = state.learnt, onIntent = onIntent, tip = state.tip)
         }
     }
@@ -111,6 +115,15 @@ private fun LazyListScope.found(
             onAct = { onIntent(SuggestionsIntent.OnAct(id = suggestion.id)) },
             onSnooze = { onIntent(SuggestionsIntent.OnSnooze(id = suggestion.id)) },
             onDismiss = { onIntent(SuggestionsIntent.OnDismiss(id = suggestion.id)) }
+        )
+    }
+}
+
+private fun LazyListScope.modelLook(look: ModelLook, onIntent: (SuggestionsIntent) -> Unit) {
+    item(key = MODEL, contentType = MODEL) {
+        ModelLookRow(
+            look = look,
+            onLook = { onIntent(SuggestionsIntent.OnModelLook) }
         )
     }
 }

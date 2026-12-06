@@ -3,7 +3,9 @@ package app.notekea.suggestions.presentation
 import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.time.FakeLocalCalendar
+import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
+import app.notekea.core.notes.data.JetBrainsMarkdownMentionFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.NoteFixtures
@@ -11,10 +13,15 @@ import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
+import app.notekea.core.notes.domain.mentions.LinkMentionUseCase
 import app.notekea.core.notes.domain.templates.TodayNote
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.core.suggestions.domain.FakeSuggestionPreferencesStore
+import app.notekea.suggestions.domain.FactCheck
+import app.notekea.suggestions.domain.FactLines
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
+import app.notekea.suggestions.domain.FolderChoice
+import app.notekea.suggestions.domain.LinkMentionsUseCase
 import app.notekea.suggestions.domain.MoveTasksToTodayUseCase
 import app.notekea.suggestions.domain.SuggestionMarks
 import app.notekea.suggestions.domain.SuggestionMarksStore
@@ -41,11 +48,27 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
     private val viewModel by lazy {
         SuggestionsViewModel(
             vaultPath = VAULT,
-            findSuggestions = FindSuggestionsUseCase(linkFinder = JetBrainsMarkdownLinkFinder()),
+            findSuggestions = FindSuggestionsUseCase(
+                linkFinder = JetBrainsMarkdownLinkFinder(),
+                mentionFinder = JetBrainsMarkdownMentionFinder()
+            ),
             moveTasksToToday = MoveTasksToTodayUseCase(
                 noteContentStore = contents,
                 applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = contents),
                 todayNote = TodayNote { null }
+            ),
+            linkMentions = LinkMentionsUseCase(
+                linkMention = LinkMentionUseCase(
+                    noteContentStore = contents,
+                    applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = contents)
+                ),
+                noteContentStore = contents
+            ),
+            modelLooks = ModelLooks(
+                factLines = FactLines(linkFinder = JetBrainsMarkdownLinkFinder()),
+                factCheck = FactCheck(llmEngine = FakeLlmEngine()),
+                folderChoice = FolderChoice(llmEngine = FakeLlmEngine()),
+                llmEngine = FakeLlmEngine()
             ),
             marksStore = marksStore,
             preferencesStore = preferences,

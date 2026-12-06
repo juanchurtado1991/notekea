@@ -3,7 +3,7 @@ package app.notekea.suggestions.domain
 import app.notekea.core.domain.StringPatterns
 
 /** Where a place of a note's text is, as people count: its line, from 1; and where a line is. */
-internal object TextLines {
+object TextLines {
     fun lineOf(text: String, index: Int): Int =
         1 + text.take(n = index.coerceIn(range = 0..text.length)).count {
             it == StringPatterns.NEW_LINE_CHAR
