@@ -46,8 +46,26 @@ class ChartEditingTest {
     fun `a chart too wide to fit is shown at the least scale`() {
         val wide = chart.copy(nodes = chart.nodes + chart.nodes.first().copy(id = "w", x = 20_000))
         val editing = ChartEditing(chart = { wide })
-        editing.fit(size = Size(width = 800f, height = 600f))
+
+        editing.fit(
+            size = Size(width = 800f, height = 600f),
+            density = 1f
+        )
+
         assertEquals(expected = 0.25f, actual = editing.view?.scale)
+    }
+
+    // A render at density 1.6: the boxes drew at their pixel size, too small for their words.
+    @Test
+    fun `a chart that fits is shown at its own size in dp, whatever the screen's density`() {
+        val editing = ChartEditing(chart = { chart })
+
+        editing.fit(
+            size = Size(width = 3000f, height = 2000f),
+            density = 2f
+        )
+
+        assertEquals(expected = 2f, actual = editing.view?.scale)
     }
 
     private companion object {

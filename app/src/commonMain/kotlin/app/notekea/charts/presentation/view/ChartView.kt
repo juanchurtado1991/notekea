@@ -21,20 +21,24 @@ internal data class ChartView(
 
     companion object {
         /**
-         * The view that shows all of [frame] in [size], [padding] around it, never larger than its own size nor
-         * smaller than [least]: a chart too big for that shows its middle.
+         * The view that shows all of [frame] in [size], [padding] around it, never larger than [most] (its own size,
+         * a canvas unit a screen's dp) nor smaller than [least]: a chart too big for that shows its middle.
          */
         fun fitting(
             frame: ChartGeometry.Frame,
             size: Size,
             padding: Float,
-            least: Float = 0f
+            least: Float = 0f,
+            most: Float = 1f
         ): ChartView {
             val width = (frame.right - frame.left).coerceAtLeast(minimumValue = 1f)
             val height = (frame.bottom - frame.top).coerceAtLeast(minimumValue = 1f)
             val roomX = (size.width - padding * 2).coerceAtLeast(minimumValue = 1f)
             val roomY = (size.height - padding * 2).coerceAtLeast(minimumValue = 1f)
-            val scale = minOf(roomX / width, roomY / height, 1f).coerceAtLeast(minimumValue = least)
+
+            val scale =
+                minOf(roomX / width, roomY / height, most).coerceAtLeast(minimumValue = least)
+
             val left = (size.width - width * scale) / 2 - frame.left * scale
             val top = (size.height - height * scale) / 2 - frame.top * scale
 
