@@ -39,6 +39,7 @@ internal object ChatTranscript {
             }
 
             sources(sources = entry.sources)
+            entry.pages.forEach { appendLine("Page: ${it.title} ${it.address}") }
             entry.action?.let { action(action = it) }
         }
     }
