@@ -17,7 +17,7 @@ How a session runs: `docs/HANDOFF.md`, "Dogfooding the chat".
 | 2 | "hazme tarjetas de estudio de mi nota Deep Work" | One card, an awkward question; make_cards called twice | Cards' questions; the repeat below | Open (cards) |
 | 3 | A flowchart of making arepas | Only the "yes" branch of "Doradas?", then cards nobody asked for | make_cards offered to every writing turn; after make_chart was made again the reply asks for "the next change" | Fixed: cards and charts only for their skill |
 | 4 | Pomodoro research on the web | "¿web o notas?" with tool calls as options | The probe has no network; after a failed search the repeat reply asks for another tool | Open (failures) |
-| 5 | Books list "with its author" | No authors, though each book note has `author:` | write_note does not give the writer the notes' properties | Open (writing) |
+| 5 | Books list "with its author" | No authors, though each book note has `author:` | write_note does not give the writer the notes' properties | Fixed: the writer reads each note's properties |
 | 6 | Habit stacking in Atomic Habits | not found | Right: the note does not say it | — |
 | 7 | Reading list pending | Deep Work, Dune, Sapiens | Right | — |
 
@@ -27,11 +27,11 @@ How a session runs: `docs/HANDOFF.md`, "Dogfooding the chat".
 |---|---|---|---|
 | "crea tarjetas de estudio sobre ghost" | Good cards, then a chart nobody asked for | make_chart offered to every writing turn (as #3) | Fixed: cards and charts only for their skill |
 | "puedes crearme un gráfico de cómo funciona bubble sort" | The chart, then cards nobody asked for | The same, the other way | Fixed |
-| "clip" of a GitHub repository and a github.io page | `NOT_ARTICLE` failed the whole proposal | The clip takes articles only; one failed step drops the rest | Open (failures) |
+| "clip" of a GitHub repository and a github.io page | `NOT_ARTICLE` failed the whole proposal | The clip takes articles only; one failed step drops the rest | Fixed: the rest is proposed and the failure said; a page drawn by script is read from its description |
 | "créala" | An empty note | create_note chosen for a note the conversation said what to hold | Open (writing) |
 | "crea notas con lo que encontraste" | Notes titled "Creación de Notas" | notes_from_text read the wrong text | Open (writing) |
-| "crea notas sobre ghost busca en internet" | The URL appended to `Notekea/Memory` | The chat's own note is writable as a person's | Open (writing) |
-| "viste en github?" | "Eu vi no GitHub." | The answer's language is not held to the person's | Open (language) |
+| "crea notas sobre ghost busca en internet" | The URL appended to `Notekea/Memory` | The chat's own note is writable as a person's | Fixed: Notekea/ is left out of the turn |
+| "viste en github?" | "Eu vi no GitHub." | The answer's language is not held to the person's | Fixed: the answer is asked in the chat's language |
 | "la nota no dice nada útil" | Talks about `Notekea/Memory` | "la nota" across turns is not the note of the last turn | Open (referent) |
 | "que es ghost serializer" | Searched the web and waited for approval, though a note answers it; sources unmarked | The web asked before the notes | Open (web) |
 | Cards in the Ghost note | All in one paragraph; each question starts with the note's name | One card a line with no blank line; the note's name in the prompt's question | Open (cards) |
@@ -42,9 +42,9 @@ How a session runs: `docs/HANDOFF.md`, "Dogfooding the chat".
 | Request | What happened | Likely cause | Status |
 |---|---|---|---|
 | "creame una nota de este pdf" (PDF dropped) | Fetched four shopping-mall sites, then write_note failed: `Missing(NOTES)` | The addresses written inside the attached text were read as pages the person asked for (`WebAsked.pagesOf` reads the whole request, not the person's own words); the PDF is no note yet, so write_note had nothing to cite | Open (writing) |
-| "Create a note from the attached file" | Same fetches, then create_note "in the Notekea folder" | Same; the chat's own folder offered as a place for notes | Open (writing); `Notekea/` left out of the turn in the failures PR |
+| "Create a note from the attached file" | Same fetches, then create_note "in the Notekea folder" | Same; the chat's own folder offered as a place for notes | Fixed: `Notekea/` left out of the turn; the button asks in the chat's language |
 | Dropping a PDF on the chat | Sometimes not taken | Not looked at yet | Open (UI) |
 | "hace bonita la nota y formateala" | write_note on the same title: `Exists` | No tool rewrites a note in place; "improve what you made" has no way | Open (writing: a rewrite tool) |
 | "creame un grafico del cv de daniela con su FODA" | A flowchart with "No se mencionan" boxes shared by three branches, then cards nobody asked for | A SWOT is a 2×2 grid, which the flowchart script cannot say; the stray cards are #1, fixed | Open (charts) |
-| "el chart … inventa algo basado en el cv" | make_chart four times, then failed with `NoCards` | No way to change a chart made; the stray make_cards failed and took the chart with it (one failed step drops the rest) | Open (charts); the failure part fixed in the failures PR |
+| "el chart … inventa algo basado en el cv" | make_chart four times, then failed with `NoCards` | No way to change a chart made; the stray make_cards failed and took the chart with it (one failed step drops the rest) | Open (charts: changing a chart); the failure part fixed |
 | The steps while it works | 15 lines, "Looked at the tasks" seven times, in English in a Spanish chat | Each repeated call is a line; the names of make_cards and make_chart steps are wrong; no summary of the goal | Open (UI: one collapsed line with the goal, in the person's language) |
