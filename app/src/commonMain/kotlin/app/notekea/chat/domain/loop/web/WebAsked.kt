@@ -30,9 +30,10 @@ internal object WebAsked {
      * under it. A file attached is not their words: the shops a CV named were read (the developer, 2026-12-07).
      */
     fun pagesOf(task: String): List<String> {
+        // The ticked ones come last, under a blank line: a question of two paragraphs keeps them.
         val below = task
             .substringBefore(delimiter = PastedText.ASKED_BACK)
-            .substringAfter(delimiter = "\n\n", missingDelimiterValue = "")
+            .substringAfterLast(delimiter = "\n\n", missingDelimiterValue = "")
             .lines()
             .filter { it.isNotBlank() }
 
@@ -63,12 +64,14 @@ internal object WebAsked {
      * listed alone under a request are not its words: the person ticked them among the sources a search found.
      */
     fun isPageKept(task: String): Boolean {
-        val own = task
+        val words = PastedText.wordsOf(request = task)
+
+        val own = words
             .lines()
             .filterNot { isListed(line = it) }
             .flatMap { UrlsNamed.writtenIn(text = it) }
 
-        return own.size == 1 && isNoteAsked(task = task)
+        return own.size == 1 && isNoteAsked(task = words)
     }
 
     // A line that is an address and nothing else.
