@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.tool.lookup
 
+import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.plan.PageReader
 import app.notekea.chat.domain.plan.ReadPage
-import app.notekea.chat.domain.plan.UrlsNamed
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolArgument
 import app.notekea.chat.domain.tool.ToolCall
@@ -93,7 +93,7 @@ class FetchTool(
     // ticked several and the loop read one, so an answer of where to buy named one shop where the search had found
     // five (the E2B, 12 such answers right before and 5 after, 2026-12-02). The model is given their closest parts.
     private fun besideOf(url: String, context: ToolContext): List<String> =
-        (UrlsNamed.writtenIn(text = context.task) + context.web.readable)
+        (WebAsked.pagesOf(task = context.task) + context.web.readable)
             .distinct()
             .filterNot {
                 it == url || context.web.hasRead(url = it)
@@ -110,7 +110,7 @@ class FetchTool(
 
     // The address allowed that [asked] is: itself, or the one allowed address it is cut from at a "?", "&" or "#".
     private fun allowedOf(asked: String, context: ToolContext): String? {
-        val allowed = UrlsNamed.writtenIn(text = context.task) + context.web.readable
+        val allowed = WebAsked.pagesOf(task = context.task) + context.web.readable
         if (asked in allowed) return asked
 
         return allowed
