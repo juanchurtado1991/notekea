@@ -15,4 +15,19 @@ object PastedText {
         .substringAfter(delimiter = '\n', missingDelimiterValue = "")
         .trim()
         .takeIf { it.isNotEmpty() }
+
+    /**
+     * [request] without the text it gives its note: the person's own words, with an answer to a question back. A name
+     * the pasted text holds (an attached file's title) is not one the person gave.
+     */
+    fun wordsOf(request: String): String {
+        val asked = request.substringAfter(delimiter = ASKED_BACK, missingDelimiterValue = "")
+
+        val first = request
+            .substringBefore(delimiter = ASKED_BACK)
+            .trim()
+            .substringBefore(delimiter = '\n')
+
+        return if (asked.isEmpty()) first else first + ASKED_BACK + asked
+    }
 }
