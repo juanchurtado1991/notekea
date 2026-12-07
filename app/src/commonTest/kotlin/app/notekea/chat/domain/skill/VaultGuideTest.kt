@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.skill
 
+import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -113,4 +114,21 @@ class VaultGuideTest {
                 )
             )
         }
+
+    // The code review of 2026-12-07: a vault's own study cards lost the tool the app's skill owns, and make_cards was
+    // offered to every writing turn again.
+    @Test
+    fun `a vault's skill that replaces one of the app's keeps its work and tools`() = runTest {
+        val cards = RelativePath(value = "Notekea/Skills/Study cards.md")
+        store.texts[cards] = "Cards my way\nOne fact a card."
+
+        val skill = guide
+            .skillsOf(vaultPath = VAULT, notes = listOf(entry(path = cards.value)))
+            .first { it.name == "study cards" }
+
+        assertEquals(
+            expected = listOf<Any?>("Cards my way", WorkKind.WRITE, setOf("make_cards")),
+            actual = listOf(skill.description, skill.work, skill.tools)
+        )
+    }
 }
