@@ -7,10 +7,10 @@ import app.notekea.core.web.domain.SourceTrust
 import kotlin.random.Random
 
 /**
- * What a turn found on the web (`docs/agent-web.md`, #144): the pages it may read ([readable], of trusted sites or
- * approved by the person) and the sources waiting for the person to approve ([found]).
+ * What a turn found on the web (`docs/agent-web.md`, #144): the pages it may read ([readable]) and the sources waiting
+ * for the person ([found]), only when Settings says to ask before reading pages ([asksFirst], off by default).
  */
-class TurnWeb {
+class TurnWeb(val asksFirst: Boolean = false) {
     private val readableUrls = mutableSetOf<String>()
     private val waiting = mutableListOf<FoundSource>()
 
@@ -20,12 +20,6 @@ class TurnWeb {
     val found: List<FoundSource> get() = waiting.filter {
         it.trust != SourceTrust.Trust.NOT_TRUSTED
     }
-
-    /**
-     * Whether new sources wait for the person before they are read: Settings → Chat memory, "Ask before reading web
-     * pages", off by default; asked for the web in words, the person is not asked again (the developer, 2026-12-07).
-     */
-    var asksFirst: Boolean = false
 
     /** Whether a source waits for the person: one found that is neither trusted, left out nor allowed. */
     val isWaiting: Boolean get() = waiting.any {
