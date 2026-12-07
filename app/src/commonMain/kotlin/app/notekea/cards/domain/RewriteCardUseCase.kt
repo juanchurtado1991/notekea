@@ -38,7 +38,7 @@ class RewriteCardUseCase(
 
         val old = keyOf(text = card.question)
 
-        // Checked as the model wrote it, as a new card is; told from the old one with its note's name before it.
+        // Checked and written as the model wrote it, as a new card is; told from the old one, named or not.
         return reader
             .read(json = json)
             .orEmpty()
@@ -47,7 +47,8 @@ class RewriteCardUseCase(
                 it.question.isNotBlank() && it.answer.isNotBlank()
             }
             .filter {
-                keyOf(text = NamedCard.of(card = it, note = card.note).question) != old
+                val named = NamedCard.of(card = it, note = card.note).question
+                keyOf(text = it.question) != old && keyOf(text = named) != old
             }
             .firstOrNull {
                 checks.isFigured(card = it) &&
@@ -55,7 +56,6 @@ class RewriteCardUseCase(
                     checks.isLimited(card = it) &&
                     checks.isBacked(card = it)
             }
-            ?.let { NamedCard.of(card = it, note = card.note) }
     }
 
     // Two questions are the same when only their case, spaces or punctuation differ.
