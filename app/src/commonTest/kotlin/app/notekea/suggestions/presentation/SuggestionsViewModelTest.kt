@@ -95,16 +95,16 @@ class SuggestionsViewModelTest : ViewModelTestBase() {
     private fun ids(): List<String> = viewModel.state.value.suggestions.map { it.id }
 
     @Test
-    fun `what is found shows, with a dot until the tab shows it`() = runTest(testDispatcher) {
+    fun `what is found shows, before the tab shows and after`() = runTest(testDispatcher) {
         vaultOf("Arepas.md" to "Serve with [[Hogao]]")
-        val before = viewModel.state.value.hasNews
+        val before = ids()
         viewModel.onIntent(intent = SuggestionsIntent.OnShownChange(isShown = true))
         advanceUntilIdle()
-        val after = viewModel.state.value.hasNews
+        val after = ids()
 
         assertEquals(
-            expected = listOf(LINK, "true", "false"),
-            actual = ids() + "$before" + "$after"
+            expected = listOf(LINK, LINK),
+            actual = before + after
         )
     }
 

@@ -20,8 +20,9 @@ import app.notekea.resources.rail_query
 import app.notekea.resources.rail_settings
 import app.notekea.resources.rail_side_panel
 import app.notekea.resources.rail_study
+import app.notekea.resources.rail_study_count
 import app.notekea.resources.rail_suggestions
-import app.notekea.resources.rail_suggestions_new
+import app.notekea.resources.rail_suggestions_count
 import app.notekea.resources.rail_tasks
 import app.notekea.resources.tree_files
 import app.notekea.resources.tree_search
@@ -30,6 +31,7 @@ import app.notekea.resources.tree_today
 import app.notekea.tree.presentation.model.TreePreviewData
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val LOGO_SIZE_DP = 24
@@ -98,7 +100,10 @@ private fun panelItems(
     )
 }
 
-/** The views: Today, tasks, the graph, queries and study cards, with their shortcuts. */
+/**
+ * The views, by use: the day (Today, tasks), what is made (study cards, charts), what is looked through (the graph,
+ * queries), then suggestions; study cards and suggestions say how many wait.
+ */
 @Composable
 private fun toolItems(
     state: VaultTreeState,
@@ -108,6 +113,8 @@ private fun toolItems(
     val conventions = state.platformConventions
 
     val shortcut = { it: Shortcut -> it.label(operatingSystem = conventions.operatingSystem) }
+    val due = actions.dueCards()
+    val suggestions = actions.suggestionCount()
 
     return listOf(
         NotekeaToolRailItem(
@@ -122,6 +129,18 @@ private fun toolItems(
             onClick = actions.onTasks
         ),
         NotekeaToolRailItem(
+            icon = NotekeaIcons.Study,
+            label = stringResource(resource = Res.string.rail_study),
+            onClick = actions.onStudy,
+            count = due,
+            countLabel = pluralStringResource(Res.plurals.rail_study_count, due, due)
+        ),
+        NotekeaToolRailItem(
+            icon = NotekeaIcons.Chart,
+            label = stringResource(resource = Res.string.rail_charts),
+            onClick = actions.onCharts
+        ),
+        NotekeaToolRailItem(
             icon = NotekeaIcons.Graph,
             label = stringResource(resource = Res.string.rail_graph),
             onClick = actions.onGraph,
@@ -133,22 +152,15 @@ private fun toolItems(
             onClick = actions.onQuery
         ),
         NotekeaToolRailItem(
-            icon = NotekeaIcons.Study,
-            label = stringResource(resource = Res.string.rail_study),
-            onClick = actions.onStudy
-        ),
-        NotekeaToolRailItem(
             icon = NotekeaIcons.Suggestions,
             label = stringResource(resource = Res.string.rail_suggestions),
             onClick = actions.onSuggestions,
-            news = stringResource(resource = Res.string.rail_suggestions_new).takeIf {
-                actions.hasSuggestionNews()
-            }
-        ),
-        NotekeaToolRailItem(
-            icon = NotekeaIcons.Chart,
-            label = stringResource(resource = Res.string.rail_charts),
-            onClick = actions.onCharts
+            count = suggestions,
+            countLabel = pluralStringResource(
+                Res.plurals.rail_suggestions_count,
+                suggestions,
+                suggestions
+            )
         )
     )
 }
