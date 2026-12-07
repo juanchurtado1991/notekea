@@ -25,6 +25,7 @@ import app.notekea.chat.domain.plan.CardMaker
 import app.notekea.chat.domain.plan.CheckPlanUseCase
 import app.notekea.chat.domain.plan.ComposeNotesUseCase
 import app.notekea.chat.domain.plan.PageProblem
+import app.notekea.chat.domain.plan.PageReader
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.sources.AnswerFromPagesUseCase
 import app.notekea.chat.domain.tool.web.pagePassagesOf
@@ -59,6 +60,7 @@ import app.notekea.core.notes.domain.index.ChunkNoteUseCase
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.web.domain.WebSearchProblem
+import app.notekea.core.web.domain.WebSearchProvider
 import app.notekea.search.domain.FakeIndexStateStore
 import app.notekea.search.domain.IndexVaultUseCase
 import app.notekea.search.domain.PlanIndexUseCase
@@ -354,7 +356,7 @@ class ChatProbeChatModelTest {
         )
     }
 
-    // The loop as the app builds it, offline, its calls kept by [calling].
+    // The loop as the app builds it, offline unless -PchatWeb=live, its calls kept by [calling].
     private fun loopOf(
         runner: VaultActionRunner,
         answer: PassageSearch,
@@ -365,15 +367,23 @@ class ChatProbeChatModelTest {
 
         val pages = pagePassagesOf(engine = calling, embedder = embedder)
 
+        // The web the web's evaluation reads, its pages kept in -PwebPages: research is probed as a person sees it.
+        val web = WebEvalTools(engine = calling, embedder = embedder, dispatchers = dispatchers)
+            .takeIf {
+                System.getProperty("notekea.chat.web") == "live"
+            }
+
         val tools = LoopTools(
             llmEngine = calling,
             passageSearch = answer,
             noteTextCache = cache,
             actionRunner = runner,
-            pageReader = { Outcome.Failure(error = PageProblem.OFFLINE) },
+            pageReader = web?.clips ?: PageReader { Outcome.Failure(error = PageProblem.OFFLINE) },
             pagePassages = pages,
             linkFinder = JetBrainsMarkdownLinkFinder(),
-            webSearch = { _, _ -> Outcome.Failure(error = WebSearchProblem.OFFLINE) }
+            webSearch = web?.search ?: WebSearchProvider { _, _ ->
+                Outcome.Failure(error = WebSearchProblem.OFFLINE)
+            }
         )
 
         return RunTurnUseCase(
