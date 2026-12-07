@@ -15,12 +15,14 @@ import app.notekea.core.presentation.designsystem.components.NotekeaChip
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
+import app.notekea.resources.chat_work_charts
 import app.notekea.resources.chat_work_graph
 import app.notekea.resources.chat_work_query
 import app.notekea.resources.chat_work_remove
 import app.notekea.resources.chat_work_selected
 import app.notekea.resources.chat_work_settings
 import app.notekea.resources.chat_work_study
+import app.notekea.resources.chat_work_suggestions
 import app.notekea.resources.chat_work_tasks
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -34,6 +36,8 @@ private val VIEW_NAMES: Map<WorkPlace, StringResource> = mapOf(
     WorkPlace.QUERY to Res.string.chat_work_query,
     WorkPlace.TASKS to Res.string.chat_work_tasks,
     WorkPlace.STUDY to Res.string.chat_work_study,
+    WorkPlace.CHARTS to Res.string.chat_work_charts,
+    WorkPlace.SUGGESTIONS to Res.string.chat_work_suggestions,
     WorkPlace.SETTINGS to Res.string.chat_work_settings
 )
 
