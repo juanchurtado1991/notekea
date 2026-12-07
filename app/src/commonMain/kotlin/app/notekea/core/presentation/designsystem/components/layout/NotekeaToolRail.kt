@@ -6,14 +6,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,8 +31,9 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.designsystem.theme.sidebarSurface
 
 private const val DIVIDER_WIDTH_DP = 20
-private const val NEWS_DOT_DP = 6
-private const val NEWS_DOT_INSET_DP = 4
+private const val BADGE_DP = 16
+private const val BADGE_MOST = 99
+private const val BADGE_PADDING_DP = 3
 private const val PREVIEW_HEIGHT_DP = 260
 
 /**
@@ -112,7 +114,8 @@ private fun RailButton(item: NotekeaToolRailItem, takesFocus: Boolean) {
             )
             .semantics {
                 selected = item.isSelected
-                item.news?.let { stateDescription = it }
+                val said = item.countLabel?.takeIf { item.count > 0 }
+                said?.let { stateDescription = it }
             }
     ) {
         NotekeaIconButton(
@@ -124,19 +127,35 @@ private fun RailButton(item: NotekeaToolRailItem, takesFocus: Boolean) {
             isTooltipBeside = true
         )
 
-        if (item.news != null) NewsDot(modifier = Modifier.align(alignment = Alignment.TopEnd))
+        if (item.count > 0) {
+            CountBadge(
+                count = item.count,
+                modifier = Modifier.align(alignment = Alignment.TopEnd)
+            )
+        }
     }
 }
 
-// Something new behind the button: a small dot, never a number.
+// How many wait behind the button, over its corner; past 99 it says 99+.
 @Composable
-private fun NewsDot(modifier: Modifier) {
+private fun CountBadge(count: Int, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val text = if (count > BADGE_MOST) "$BADGE_MOST+" else "$count"
+
     Box(
         modifier = modifier
-            .padding(all = NEWS_DOT_INSET_DP.dp)
-            .size(size = NEWS_DOT_DP.dp)
-            .background(color = MaterialTheme.colorScheme.primary, shape = CircleShape)
-    )
+            .defaultMinSize(minWidth = BADGE_DP.dp, minHeight = BADGE_DP.dp)
+            .background(color = colors.primary, shape = CircleShape)
+            .padding(horizontal = BADGE_PADDING_DP.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.onPrimary,
+            maxLines = 1
+        )
+    }
 }
 
 @Preview

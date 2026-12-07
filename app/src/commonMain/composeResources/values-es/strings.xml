@@ -58,9 +58,25 @@
     <string name="chart_color_6">Morado</string>
     <string name="chart_color_none">Sin color</string>
     <string name="chart_delete">Borrar</string>
+    <string name="chart_delete_confirm">Borrar chart</string>
+    <string name="chart_delete_message">“%1$s” se moverá a la papelera. Puedes restaurarlo desde ahí.</string>
+    <string name="chart_delete_title">¿Borrar este chart?</string>
+    <plurals name="chart_delete_used">
+        <item quantity="one">Se muestra en %1$d nota: %2$s. Ahí aparecerá como un archivo que falta.</item>
+        <item quantity="other">Se muestra en %1$d notas: %2$s. Ahí aparecerá como un archivo que falta.</item>
+    </plurals>
     <string name="chart_duplicate">Duplicar</string>
     <string name="chart_hint">Clic en una forma para agregarla · arrastra el punto de una caja a otra para unirlas, su esquina para cambiar el tamaño · doble clic para escribir · Shift elige varias · Ctrl+Z deshace</string>
+    <string name="chart_name_cancel">Cancelar</string>
+    <string name="chart_name_create">Crear</string>
+    <string name="chart_name_explain">Ponle un nombre. Se guarda en la bóveda como un archivo .canvas que Obsidian también abre.</string>
+    <string name="chart_name_hint">Nombre del chart</string>
+    <string name="chart_name_insert">Insertar chart</string>
+    <string name="chart_name_new">O empieza uno nuevo</string>
+    <string name="chart_name_saved">Tus charts</string>
     <string name="chart_redo">Rehacer</string>
+    <string name="chart_rename_confirm">Renombrar</string>
+    <string name="chart_rename_title">Renombrar chart</string>
     <string name="chart_shape">Forma</string>
     <string name="chart_shape_box">Paso</string>
     <string name="chart_shape_data">Entrada o salida de datos</string>
@@ -71,14 +87,26 @@
     <string name="chart_shape_preparation">Preparación</string>
     <string name="chart_shape_rounded">Inicio o fin</string>
     <string name="chart_shape_sticky">Nota adhesiva</string>
-    <string name="chart_shape_text">Texto</string>
     <string name="chart_undo">Deshacer</string>
+    <string name="charts_copy_suffix">copia</string>
+    <string name="charts_delete">Borrar</string>
+    <string name="charts_duplicate">Duplicar</string>
+    <string name="charts_empty_chart">Chart vacío</string>
     <string name="charts_empty_message">Diagramas de flujo con cajas y flechas, guardados en la bóveda como archivos .canvas que Obsidian también abre.</string>
     <string name="charts_empty_title">Crea tu primer chart</string>
     <string name="charts_loading">Abriendo el chart…</string>
     <string name="charts_new">Nuevo chart</string>
+    <string name="charts_open">Abrir</string>
+    <string name="charts_options">Opciones del chart</string>
+    <string name="charts_rename">Renombrar…</string>
+    <string name="charts_reveal">Mostrar en archivos</string>
     <string name="charts_title">Charts</string>
     <string name="charts_unreadable">No es un chart que Notekea pueda leer</string>
+    <plurals name="charts_used">
+        <item quantity="one">En %1$d nota</item>
+        <item quantity="other">En %1$d notas</item>
+    </plurals>
+    <string name="charts_used_none">Aún no está en una nota</string>
     <string name="chat_action_create_chart">Make chart</string>
     <string name="chat_action_create_chart_es">Crear chart</string>
     <string name="chat_attach_one_at_a_time">Solo se tomó el primer archivo: va uno con cada mensaje.</string>
@@ -308,6 +336,14 @@
     <string name="rail_settings">Ajustes</string>
     <string name="rail_graph">Grafo</string>
     <string name="rail_side_panel">Panel lateral</string>
+    <plurals name="rail_study_count">
+        <item quantity="one">%1$d tarjeta para hoy</item>
+        <item quantity="other">%1$d tarjetas para hoy</item>
+    </plurals>
+    <plurals name="rail_suggestions_count">
+        <item quantity="one">%1$d sugerencia</item>
+        <item quantity="other">%1$d sugerencias</item>
+    </plurals>
     <string name="settings_section_memory">Memoria del chat</string>
     <string name="settings_memory_on">Recordar entre conversaciones</string>
     <string name="settings_memory_on_detail">El chat solo guarda lo que tú apruebas, en tu bóveda.</string>
@@ -1335,7 +1371,6 @@
     <string name="chat_site_clip_es">Recortar y responder (%1$d)</string>
     <string name="chat_problem_cannot_undo">This can no longer be undone from here: Notekea was closed since, or a note changed. The notes are as the action left them.</string>
     <string name="chat_problem_cannot_undo_es">Esto ya no se puede deshacer desde aquí: Notekea se cerró desde entonces, o una nota cambió. Las notas quedan como las dejó la acción.</string>
-    <string name="rail_suggestions_new">Hay algo nuevo</string>
     <string name="rail_suggestions">Sugerencias</string>
     <string name="tab_suggestions">Sugerencias</string>
     <string name="suggestions_for_notes">Para tus notas</string>

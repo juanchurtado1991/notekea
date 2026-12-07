@@ -27,8 +27,7 @@ class SettingsSuggestionMarksStoreTest {
                     month = 12,
                     day = 12
                 )
-            ),
-            seen = setOf("copy|A.md|A 1.md")
+            )
         )
 
         store.write(vaultPath = "/vaults/one", marks = marks)
