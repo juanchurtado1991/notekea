@@ -29,7 +29,9 @@ class FindLinkersUseCase(
                 linkFinder
                     .findWithAttachments(markdown = text.body)
                     .mapNotNull { resolver.closest(link = it, source = source) }
-                    .filter { it in targets }
+                    .filter {
+                        it in targets
+                    }
                     .distinct()
                     .map {
                         it to source
