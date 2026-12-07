@@ -14,9 +14,14 @@ class StepReplies {
     fun next(messages: List<ChatMessage>): String? {
         val prompt = messages.lastOrNull { it.role == ChatRole.USER }?.text.orEmpty()
 
+        // A call that is no loop step (a note's text written, cards made) leaves the steps' results as they were.
+        if (RESULTS !in prompt) return null
+
         val results = prompt
-            .substringAfter(delimiter = RESULTS, missingDelimiterValue = "")
+            .substringAfter(delimiter = RESULTS)
             .substringBefore(delimiter = STEPS_LEFT)
+            .takeIf { it != NOTHING_YET }
+            .orEmpty()
 
         val isLonger = results.startsWith(prefix = seen) && results.length > seen.length
 
@@ -34,5 +39,6 @@ class StepReplies {
         const val MOST_CHARACTERS = 400
         const val RESULTS = "Results so far:\n"
         const val STEPS_LEFT = "\n\nSteps left:"
+        const val NOTHING_YET = "Nothing yet."
     }
 }
