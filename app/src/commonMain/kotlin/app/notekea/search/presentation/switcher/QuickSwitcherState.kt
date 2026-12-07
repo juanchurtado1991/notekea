@@ -1,9 +1,8 @@
 package app.notekea.search.presentation.switcher
 
 /**
- * State of the quick switcher palette. [rows] are the results for [query] in [mode] once [isAnswered] (until then,
- * those of the text before), and [selectedIndex] the one `Enter` opens. [isSearching] is true while a content search
- * runs. [purpose] says whether the chosen note is opened or linked from the open note. [showsExactWords] tells that
+ * The quick switcher palette: [rows] answer [query] in [mode] once [isAnswered], and `Enter` opens [selectedIndex];
+ * [isSearching] while a content search runs; [purpose], to open or link the note chosen; [showsExactWords] when
  * content search only has the exact words.
  */
 data class QuickSwitcherState(

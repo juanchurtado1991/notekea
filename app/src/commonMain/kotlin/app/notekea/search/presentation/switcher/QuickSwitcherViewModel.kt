@@ -16,8 +16,7 @@ import kotlin.time.Duration.Companion.milliseconds
 /**
  * Quick switcher palette for the vault at [vaultPath]: names and aliases are found at once; content waits for a short
  * pause in typing, the exact words showing first and the hybrid search reordering them when it answers. Every new
- * search cancels the one before, and `Enter` opens a result of the text typed, never one of the text before. The
- * notes come from the vault tree ([QuickSwitcherIntent.OnNotesChange]).
+ * search cancels the one before; `Enter` opens a result of the text typed. The notes come from the vault tree.
  */
 class QuickSwitcherViewModel(
     private val vaultPath: String,
@@ -111,7 +110,8 @@ class QuickSwitcherViewModel(
 
         confirmJob = launchGuarded(onError = ::showUnexpectedError) {
             val answered = state.first { it.isAnswered }
-            answered.rows.getOrNull(index = answered.selectedIndex)?.let { open(row = it) }
+            val row = answered.rows.getOrNull(index = answered.selectedIndex)
+            row?.let { open(row = it) }
         }
     }
 
@@ -184,7 +184,12 @@ class QuickSwitcherViewModel(
                     }
 
                     reduce {
-                        it.copy(rows = rows, isAnswered = true, selectedIndex = 0, isSearching = false)
+                        it.copy(
+                            rows = rows,
+                            isAnswered = true,
+                            selectedIndex = 0,
+                            isSearching = false
+                        )
                     }
                 }
 

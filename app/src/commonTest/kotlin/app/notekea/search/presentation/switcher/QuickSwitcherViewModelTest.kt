@@ -185,11 +185,8 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
             send(QuickSwitcherIntent.OnOpen(mode = QuickSwitcherMode.NOTES))
             viewModel.onIntent(intent = QuickSwitcherIntent.OnQueryChange(query = "Welcome"))
             send(QuickSwitcherIntent.OnConfirm)
-
-            assertEquals(
-                expected = listOf(QuickSwitcherEffect.OpenNote(path = RelativePath(value = WELCOME))),
-                actual = effects
-            )
+            val welcome = QuickSwitcherEffect.OpenNote(path = RelativePath(value = WELCOME))
+            assertEquals(expected = listOf(welcome), actual = effects)
         }
 
     @Test
