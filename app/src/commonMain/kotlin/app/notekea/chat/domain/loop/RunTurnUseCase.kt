@@ -170,8 +170,12 @@ class RunTurnUseCase(
             scope = scope
         )
 
+        val given = toolsets.of(kind = route.kind, task = task, isWeb = route.isWeb)
+
         val tools = StepRecall.toolsOf(
-            tools = toolsets.of(kind = route.kind, task = task, isWeb = route.isWeb),
+            tools = route.withheld.fold(initial = given) { left, name ->
+                left.without(name = name)
+            },
             memory = stepMemory
         )
 
