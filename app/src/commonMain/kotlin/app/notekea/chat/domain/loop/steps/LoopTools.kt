@@ -104,6 +104,9 @@ class LoopTools(
                     search,
                     read,
                     changes.clip,
+                    // Research asked as a note: the pages written into a new one, citing each (2026-12-07: without
+                    // it, the E4B appended a pomodoro research to a note of its own choosing, twelve times).
+                    changes.writeNote,
                     // "Look up … and add it to my trip note": what the pages say, appended with their links.
                     changes.append,
                     ask,

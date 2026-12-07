@@ -186,8 +186,28 @@ internal object ChangeChecks {
                 isNested &&
                 step.notes.isNotEmpty()
 
-        isSameNewNote || isRenoted
+        isSameNewNote ||
+            isRenoted ||
+            isRewritten(earlier = earlier, step = step)
     }
+
+    // Text added to a note again, starting as it did: the same text written over (the E4B appended a pomodoro
+    // research twelve times to one note, 2026-12-07), so the last takes its place.
+    private fun isRewritten(earlier: PlannedStep, step: PlannedStep): Boolean {
+        val isAppended = listOf(earlier, step).all { it.kind == ActionKind.APPEND_TEXT }
+        val isSameNote = earlier[ActionField.NOTE] == step[ActionField.NOTE]
+        val isSameStart = startOf(earlier) == startOf(step)
+
+        return isAppended &&
+            isSameNote &&
+            isSameStart
+    }
+
+    private fun startOf(step: PlannedStep): String? = step[ActionField.TEXT]
+        ?.lineSequence()
+        ?.firstOrNull { it.isNotBlank() }
+        ?.trim()
+        ?.lowercase()
 
     // The same title, in the same folder or with one of them naming none.
     private fun isSamePlace(one: PlannedStep, other: PlannedStep): Boolean {
