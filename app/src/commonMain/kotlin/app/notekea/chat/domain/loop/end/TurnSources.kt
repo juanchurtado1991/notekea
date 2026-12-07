@@ -2,6 +2,7 @@ package app.notekea.chat.domain.loop.end
 
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.plan.FoundNotes
+import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.core.notes.domain.RelativePath
 
 /**
@@ -61,6 +62,15 @@ internal object TurnSources {
 
             isNamed || isQuoted
         }
+    }
+
+    /**
+     * The web pages read for an answer, each once, by its title alone: shown under it apart from the notes, so a
+     * note's name is never given a page's address (the developer, 2026-12-07). None for no answer.
+     */
+    fun pagesOf(answer: String, read: List<ReadPage>): List<ReadPage> {
+        if (answer.isBlank()) return emptyList()
+        return read.distinctBy { it.address }.map { it.copy(text = it.title) }
     }
 
     // A cell shorter than this ("4", "yes") is in many answers that are not from it.

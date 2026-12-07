@@ -291,12 +291,18 @@ private fun Written(
     onOptionChoose: (String) -> Unit,
     onRemember: (String) -> Unit
 ) {
-    val isDone = !entry.isAnswering && entry.sources.isNotEmpty()
+    val isDone = !entry.isAnswering && (entry.sources.isNotEmpty() || entry.pages.isNotEmpty())
+
+    val isWebOffered =
+        !entry.isAnswering &&
+            entry.canSearchWeb &&
+            entry.answer.isNotBlank()
+
     val isOffered = !entry.isAnswering && entry.offered != null
 
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
         if (isSourcesFirst && isDone) {
-            ChatSources(sources = entry.sources, onSourceClick = onSourceClick)
+            ChatSources(sources = entry.sources, pages = entry.pages, onSourceClick = onSourceClick)
 
             NotekeaMutedText(
                 text = replyString(resource = Res.string.chat_small_hint),
@@ -339,7 +345,11 @@ private fun Written(
             visible = !isSourcesFirst && isDone,
             enter = fadeIn(animationSpec = motionTween(NotekeaDimensions.MOTION_PANEL_MILLIS)) +
                 expandVertically(animationSpec = motionTween(NotekeaDimensions.MOTION_PANEL_MILLIS))
-        ) { ChatSources(sources = entry.sources, onSourceClick = onSourceClick) }
+        ) {
+            ChatSources(sources = entry.sources, pages = entry.pages, onSourceClick = onSourceClick)
+        }
+
+        if (isWebOffered) ChatWebOffer(question = entry.question, onSearch = onOptionChoose)
     }
 }
 

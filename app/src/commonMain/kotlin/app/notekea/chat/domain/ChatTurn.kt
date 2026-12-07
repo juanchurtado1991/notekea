@@ -2,6 +2,7 @@ package app.notekea.chat.domain
 
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.conversation.TurnItem
+import app.notekea.chat.domain.plan.ReadPage
 
 /**
  * A question of the chat and all that followed: asked of [scope] (the note or folder [scopeName] names, when not the
@@ -36,6 +37,8 @@ data class ChatTurn(
 
     val sources: List<AnswerSource> get() = said.flatMap { it.sources }
 
+    val pages: List<ReadPage> get() = said.flatMap { it.pages }
+
     val calls: List<TurnItem.Call> get() = items.filterIsInstance<TurnItem.Call>()
 
     val proposal: TurnItem.Proposal?
@@ -43,10 +46,14 @@ data class ChatTurn(
 
     companion object {
         /** What a turn said as its items: none when it said nothing. */
-        fun saidOf(answer: String, sources: List<AnswerSource>): List<TurnItem> {
+        fun saidOf(
+            answer: String,
+            sources: List<AnswerSource>,
+            pages: List<ReadPage> = emptyList()
+        ): List<TurnItem> {
             val isSilent = answer.isBlank() && sources.isEmpty()
             if (isSilent) return emptyList()
-            val text = TurnItem.Text(text = answer, sources = sources)
+            val text = TurnItem.Text(text = answer, sources = sources, pages = pages)
             return listOf(text)
         }
     }

@@ -5,6 +5,7 @@ import app.notekea.chat.domain.conversation.ProposalOutcome
 import app.notekea.chat.domain.conversation.ProposedChange
 import app.notekea.chat.domain.conversation.TurnItem
 import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.chat.domain.tool.ToolOrigin
 import app.notekea.core.notes.domain.RelativePath
 
@@ -42,7 +43,8 @@ internal object TurnItemMappers {
                         last = source.range.last,
                         text = source.text
                     )
-                }
+                },
+                pages = item.pages.map { ReadPageDto(address = it.address, title = it.title) }
             )
         }
 
@@ -81,7 +83,8 @@ internal object TurnItemMappers {
         TEXT -> {
             TurnItem.Text(
                 text = dto.text,
-                sources = dto.sources.map { sourceOf(dto = it) }
+                sources = dto.sources.map { sourceOf(dto = it) },
+                pages = dto.pages.map { ReadPage(address = it.address, text = it.title) }
             )
         }
 
