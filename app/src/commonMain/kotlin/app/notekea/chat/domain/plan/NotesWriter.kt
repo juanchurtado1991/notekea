@@ -104,8 +104,10 @@ internal class NotesWriter(
 
             // Its properties are what it says too, as the read tool shows them: a list of books "with its author"
             // was written without one, each book's author in its frontmatter (dogfood, 2026-12-07).
+            // A note that says nothing itself is still one with nothing to read, whatever its properties.
             val properties = NoteProperties.of(note = note).joinToString(separator = "") { "$it\n" }
-            path.nameWithoutExtension to text.copy(text = properties + text.text)
+            val said = if (text.text.isBlank()) text else text.copy(text = properties + text.text)
+            path.nameWithoutExtension to said
         }
 
         val noNotes = ActionProblem.Missing(step.kind, ActionField.NOTES)
