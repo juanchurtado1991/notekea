@@ -25,7 +25,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         found: List<String>,
         summary: String,
         memory: List<String>,
-        onText: suspend (String) -> Unit
+        onText: suspend (String) -> Unit,
+        language: String? = null
     ): String {
         // "(search … again: its result is above)" is no result.
         val looked = found.filter { isResult(entry = it) }
@@ -42,7 +43,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
                     messages = FoundAnswerPrompt.answer(
                         task = task,
                         found = found,
-                        conclusion = summary
+                        conclusion = summary,
+                        language = language
                     ),
                     options = GenerationOptions(maxTokens = ANSWER_TOKENS, temperature = 0f)
                 )
