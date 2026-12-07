@@ -69,6 +69,24 @@ class ProposalCheck(
         // A folder's cards of a folder with no note: nothing to propose.
         if (checked.isEmpty()) return AgentStep.Stopped(problem = ActionProblem.NoCards)
 
+        return writtenOf(
+            checked = checked,
+            task = task,
+            vault = vault,
+            summary = summary,
+            report = report
+        )
+    }
+
+    // The changes [checked] written out for the card. A change that could not be written is left out and said; the
+    // others are still proposed (the developer's clip of two pages, 2026-12-07). Nothing written stops the turn.
+    private suspend fun writtenOf(
+        checked: List<ActionStep>,
+        task: String,
+        vault: ProposalVault,
+        summary: String,
+        report: suspend (AgentStep) -> Unit
+    ): AgentStep {
         if (checked.any { it.kind.isComposed }) report(AgentStep.Writing())
 
         // Cards asked of several notes ("study cards of WordPress"): a note that backs none is left out, and the turn
@@ -79,6 +97,16 @@ class ProposalCheck(
         val failures = mutableListOf<ActionProblem>()
 
         checked.forEach { step ->
+            // A change of a note only a change left out would have made is left out with it.
+            val isOrphan = OrphanSteps.isOrphan(
+                step = step,
+                notes = vault.notes,
+                composed = composed
+            )
+
+            val isOrphaned = failures.isNotEmpty() && isOrphan
+            if (isOrphaned) return@forEach
+
             val written = composeNotes(
                 step = step,
                 request = task,
@@ -91,14 +119,16 @@ class ProposalCheck(
             val failure = written.errorOrNull()
             val isLeftOut = isOfSeveral && failure == ActionProblem.NoCards
 
+            // A question to the person (which pages to clip) or the model failing ends the turn, whatever was written.
+            val isTurnEnd = failure is ActionProblem.SectionAsked || failure is ActionProblem.Failed
+            if (isTurnEnd) return AgentStep.Stopped(problem = failure)
+
             when {
                 written is Outcome.Success -> composed += written.value
                 failure != null && !isLeftOut -> failures += failure
             }
         }
 
-        // A change that could not be written is left out and said; the others are still proposed (the developer's
-        // clip of two pages, 2026-12-07: one failed page lost the whole proposal). Nothing written stops the turn.
         if (composed.isEmpty()) {
             return AgentStep.Stopped(problem = failures.firstOrNull() ?: ActionProblem.NoCards)
         }

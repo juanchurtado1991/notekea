@@ -1,9 +1,11 @@
 package app.notekea.chat.domain.agent
 
 import app.notekea.chat.data.GhostTextNotesReader
+import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionProblem
+import app.notekea.chat.domain.plan.CardMaker
 import app.notekea.chat.domain.plan.CheckPlanUseCase
 import app.notekea.chat.domain.plan.ComposeNotesUseCase
 import app.notekea.chat.domain.plan.NoteDraft
@@ -14,8 +16,10 @@ import app.notekea.chat.domain.plan.SectionAsked
 import app.notekea.chat.domain.plan.WebPageClipper
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
@@ -55,13 +59,21 @@ class ProposalLeftOutTest {
         ): Outcome<List<NoteDraft>, PageProblem> = Outcome.Failure(error = PageProblem.REFUSED)
     }
 
+    private val engine = FakeLlmEngine()
+    private val failed = ActionProblem.Failed(
+        error = ChatError.Model(error = LlmError.EngineFailed)
+    )
+    private val store = FakeNoteContentStore()
+    private val ghost = RelativePath(value = "Ghost.md")
+
     private val check = ProposalCheck(
         checkPlan = CheckPlanUseCase(),
         composeNotes = ComposeNotesUseCase(
-            llmEngine = FakeLlmEngine(),
-            noteTextCache = NoteTextCache(contentStore = FakeNoteContentStore()),
+            llmEngine = engine,
+            noteTextCache = NoteTextCache(contentStore = store),
             notesReader = GhostTextNotesReader(),
-            clipper = clipper
+            clipper = clipper,
+            cardMaker = CardMaker { _, _, _ -> Outcome.Failure(error = failed) }
         )
     )
 
@@ -79,11 +91,17 @@ class ProposalLeftOutTest {
         }
     )
 
-    private suspend fun endOf(vararg urls: String): AgentStep = check.stepOf(
-        proposal = clipsOf(*urls),
+    private suspend fun endOf(vararg urls: String): AgentStep = endOf(proposal = clipsOf(*urls))
+
+    private suspend fun endOf(proposal: AgentProposal): AgentStep = check.stepOf(
+        proposal = proposal,
         unreadable = emptyList(),
-        task = "clip $REPOSITORY and $DOCS",
-        vault = ProposalVault(path = VAULT, notes = emptyList(), openNote = null),
+        task = "clip $REPOSITORY and $DOCS, and write a summary of Ghost",
+        vault = ProposalVault(
+            path = VAULT,
+            notes = listOf(entry(path = ghost.value)),
+            openNote = null
+        ),
         report = {}
     )
 
@@ -105,6 +123,24 @@ class ProposalLeftOutTest {
         assertEquals(
             expected = AgentStep.Stopped(problem = notArticle),
             actual = endOf(REPOSITORY)
+        )
+    }
+
+    // The review of 2026-12-07: the model failing is no change left out; it ends the turn, whatever was written.
+    @Test
+    fun `the model failing ends the turn`() = runTest {
+        store.texts[ghost] = "# Ghost\n\nA serializer."
+
+        val cards = PlannedStep(
+            kind = ActionKind.MAKE_CARDS,
+            fields = mapOf(ActionField.NOTE to "Ghost")
+        )
+
+        val ended = endOf(proposal = AgentProposal(steps = clipsOf(DOCS).steps + cards))
+
+        assertEquals(
+            expected = AgentStep.Stopped(problem = failed),
+            actual = ended
         )
     }
 
