@@ -75,6 +75,7 @@ class ReadAheadTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                "asks to use the web" in asked -> """{"web":"yes"}"""
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"Brisbane won."}"""
                 else -> "Brisbane won."

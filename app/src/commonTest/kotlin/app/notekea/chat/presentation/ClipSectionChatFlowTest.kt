@@ -39,6 +39,8 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
 
+                "asks to use the web" in asked -> """{"web":"yes"}"""
+
                 // Each turn clips the page, then proposes the clip.
                 asked.startsWith(prefix = "You work on a task in the person's notes") ->
                     if (calls++ % 2 == 0) CLIP else PROPOSE

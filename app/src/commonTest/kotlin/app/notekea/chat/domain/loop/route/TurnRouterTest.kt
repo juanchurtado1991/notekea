@@ -20,7 +20,7 @@ class TurnRouterTest {
             engine.tokensOf = { it.length }
 
             engine.reply = { messages ->
-                if ("needs the web" in messages.first().text) WEB_YES else ASK
+                if ("asks to use the web" in messages.first().text) WEB_YES else ASK
             }
 
             val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
@@ -41,7 +41,7 @@ class TurnRouterTest {
 
                 when {
                     "private person" in asked -> PERSON_YES
-                    "needs the web" in asked -> WEB_NO
+                    "asks to use the web" in asked -> WEB_NO
                     else -> WEB_WORK
                 }
             }
@@ -57,12 +57,32 @@ class TurnRouterTest {
             )
         }
 
+    // The developer, 2026-12-07: "que es ghost serializer" searched the web though a note answers it. A request that
+    // does not ask for the web in words is the notes' work, whatever work the model said.
+    @Test
+    fun `a request that does not ask for the web is looked up in the notes, even of the web's work`() =
+        runTest {
+            engine.reply = { messages ->
+                if ("asks to use the web" in messages.first().text) WEB_NO else WEB_WORK
+            }
+
+            val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
+                task = "que es ghost serializer",
+                skills = emptyList()
+            )
+
+            assertEquals(
+                expected = WorkKind.ASK to false,
+                actual = route.kind to route.isWeb
+            )
+        }
+
     // The Mac's probe of PR B: "haz tarjetas de estudio de la carpeta Biologia" went to organize, which has no
     // make_cards, and the E4B wrote a note of cards instead.
     @Test
     fun `a skill that needs one work's tools gets that work`() = runTest {
         engine.reply = { messages ->
-            if ("needs the web" in messages.first().text) WEB_NO else CARDS_ORGANIZED
+            if ("asks to use the web" in messages.first().text) WEB_NO else CARDS_ORGANIZED
         }
 
         val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(

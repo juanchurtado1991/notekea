@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.loop.web
 
 import app.notekea.chat.domain.loop.frame.FrameWords
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.UrlsNamed
 
 /**
@@ -24,8 +25,26 @@ internal object WebAsked {
     // An address's dots would end the sentence the note is asked for in: "add what https://a.org/b says to my note".
     private val ADDRESS = Regex(pattern = "https?://\\S+")
 
-    /** The pages [task] writes the address of. */
-    fun pagesOf(task: String): List<String> = UrlsNamed.writtenIn(text = task)
+    /**
+     * The pages [task] asks for: the addresses in the person's own words, and the sources they ticked, listed alone
+     * under it. A file attached is not their words: the shops a CV named were read (the developer, 2026-12-07).
+     */
+    fun pagesOf(task: String): List<String> {
+        val below = task
+            .substringBefore(delimiter = PastedText.ASKED_BACK)
+            .substringAfter(delimiter = "\n\n", missingDelimiterValue = "")
+            .lines()
+            .filter { it.isNotBlank() }
+
+        val ticked = below.takeIf { lines ->
+            lines.all { isListed(line = it) }
+        }.orEmpty()
+
+        val own = PastedText.wordsOf(request = task)
+
+        val asked = (listOf(own) + ticked).joinToString(separator = "\n")
+        return UrlsNamed.writtenIn(text = asked).distinct()
+    }
 
     /**
      * Whether [task]'s own words write a word of [title], a note's name: "add what <address> says to my Lisbon trip
