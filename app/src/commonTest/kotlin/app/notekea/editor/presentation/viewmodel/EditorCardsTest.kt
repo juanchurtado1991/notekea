@@ -40,7 +40,8 @@ class EditorCardsTest : ViewModelTestBase() {
         send(intent = EditorIntent.OnCardOpen)
         send(intent = EditorIntent.OnCardAdd(question = "Rent?", answer = "650 USD"))
         val written = fixture.store.texts[DECK]
-        val expected = DECK_TEXT + "Rent?::650 USD\n"
+        // Apart from the line above it, as every card is (2026-12-07).
+        val expected = DECK_TEXT + "\nRent?::650 USD\n"
         assertEquals(expected = expected, actual = written)
     }
 
