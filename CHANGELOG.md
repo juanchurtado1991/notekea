@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chat no longer adds study cards or a chart nobody asked for: they are offered only to a request for them, as
+  the chat chooses a way of working (a new built-in way, flowchart, beside study cards).
 - A chart the chat makes has its arrows: each answer of a question is an arrow with its label, read wherever the
   model writes it (`Paid? -> Ship: yes`, `Paid?: yes -> Ship`, `Paid? -> yes: Ship`); a chart drawn in a turn is
   drawn once, its first drawing kept, as the medium model's next ones came out worse.

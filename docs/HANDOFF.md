@@ -61,6 +61,23 @@ which is the next work: follow it step by step**; before that, 2026-11-15, with 
 ([notekea#142](https://github.com/juanchurtado1991/notekea/pull/142), draft), the developer's macOS smoke test under
 way, its fixes and the code review's refactors in it.
 
+## Dogfooding the chat (December 2026)
+
+The developer's goal from 2026-12-07: the chat reliable for a normal user. The log, each failure with its cause, is
+`docs/dogfood-2026-12.md`. Order of work: (1) cards or a chart nobody asked for after a step made twice; (2) the web:
+the notes first and said so, local and web sources apart, the web read without asking only when the person asks for
+it in words, a Settings switch to ask before reading pages, off by default; (3) a failed step says what failed, why
+and what else to try, and the rest is kept; the clip reads pages that are no article; (4) writing: no empty note,
+the right source, never `Notekea/`, the notes' properties kept; (5) the reply's language and the note meant across
+turns; (6) cards one per line without the note's name, a grid of cards in the editor (mockups first), chart decisions
+as arrows, repeated steps' names. Done so far: (1), cards and charts offered only to the turn whose skill makes them
+(`Skill.tools`, `TurnRoute.withheld`).
+
+How a session runs: on the Mac (E4B) a probe file, a message a line, `---` between conversations, `@confirm` to
+accept a proposal, `@open <note>`; `ChatProbeChatModelTest` over a copy of the Sample Vault, its report lists each step
+and the final text of every file written. The web is not reachable in `chatModelTest`; web answers are checked in the
+app and against the same research done by hand.
+
 ## Milestones
 
 M0 to M4b are done; M5 and videos are on `feature/videos` (#142). How each milestone went, its pull requests and
