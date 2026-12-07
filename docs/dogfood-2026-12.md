@@ -48,3 +48,13 @@ How a session runs: `docs/HANDOFF.md`, "Dogfooding the chat".
 | "creame un grafico del cv de daniela con su FODA" | A flowchart with "No se mencionan" boxes shared by three branches, then cards nobody asked for | A SWOT is a 2×2 grid, which the flowchart script cannot say; the stray cards are #1, fixed | Open (charts) |
 | "el chart … inventa algo basado en el cv" | make_chart four times, then failed with `NoCards` | No way to change a chart made; the stray make_cards failed and took the chart with it (one failed step drops the rest) | Open (charts: changing a chart); the failure part fixed |
 | The steps while it works | 15 lines, "Looked at the tasks" seven times, in English in a Spanish chat | Each repeated call is a line; the names of make_cards and make_chart steps are wrong; no summary of the goal | Open (UI: one collapsed line with the goal, in the person's language) |
+
+### Mac session, the web (E4B, Sample Vault, live web, this branch before its review fixes)
+
+| Request | What happened | Cause | Status |
+|---|---|---|---|
+| "¿En qué año se publicó Dune?" | Looked in the notes, said they do not hold it, offered the web | The web asked in words only | Right |
+| "search the web for where to buy Atomic Habits in Colombia" | Librería Nacional, Panamericana, MercadoLibre and Éxito, each with its page | — | Right (checked by hand: the four sell it) |
+| "busca en internet qué beneficios tiene la técnica pomodoro y hazme una nota con las fuentes" | The research appended twelve times to `Ideas/Local AI`, a note nobody named | Routed to the web's work, which had no write_note; each append, a little different, counted as new | Fixed: the web's work writes notes; text appended again, starting as before, replaces itself |
+| What it wrote | Focus, less fatigue, time management, productivity, each with its source (Asana, keepcoding, iep.edu.es…) | — | Right: matches the same research by hand; no study made up |
+| "que es Deep Work?" | "No se menciona qué es Deep Work", though the note says it | The answer read the note's one line as no definition | Open (answers) |
