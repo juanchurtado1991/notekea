@@ -97,6 +97,37 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
             )
         }
 
+    // The developer's rule of 2026-12-07: the chat reads the pages it finds unless Settings says to ask first.
+    @Test
+    fun `asking before web pages are read is off, and turned on it is saved and shown`() =
+        runTest(testDispatcher) {
+            val viewModel = viewModelOf()
+            advanceUntilIdle()
+            val before = viewModel.state.value.asksBeforePages
+
+            viewModel.onIntent(intent = MemorySettingsIntent.OnPagesAskToggle)
+            advanceUntilIdle()
+
+            assertEquals(
+                expected = listOf(false, true, true),
+                actual = listOf(
+                    before,
+                    viewModel.state.value.asksBeforePages,
+                    preferences.saved.asksBeforePages
+                )
+            )
+        }
+
+    // The review of 2026-12-07: with a vault open the switch showed off whatever was saved (case 5.2-09).
+    @Test
+    fun `asking before web pages are read is shown as saved, with a vault open`() =
+        runTest(testDispatcher) {
+            preferences.save(preferences = preferences.saved.copy(asksBeforePages = true))
+            val viewModel = viewModelOf()
+            advanceUntilIdle()
+            assertEquals(expected = true, actual = viewModel.state.value.asksBeforePages)
+        }
+
     private companion object {
         const val VAULT = "/home/ana/Notes"
     }
