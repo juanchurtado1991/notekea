@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.chat.domain.context.AttachedFile
+import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.presentation.model.AttachProblem
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
@@ -40,12 +41,15 @@ import app.notekea.resources.chat_attach_unreadable
 import app.notekea.resources.chat_attach_unsupported
 import app.notekea.resources.chat_attached_cards
 import app.notekea.resources.chat_attached_cards_request
+import app.notekea.resources.chat_attached_cards_request_es
 import app.notekea.resources.chat_attached_cut
 import app.notekea.resources.chat_attached_note
 import app.notekea.resources.chat_attached_note_request
+import app.notekea.resources.chat_attached_note_request_es
 import app.notekea.resources.chat_attached_remove
 import app.notekea.resources.chat_attached_topics
 import app.notekea.resources.chat_attached_topics_request
+import app.notekea.resources.chat_attached_topics_request_es
 import app.notekea.resources.chat_attached_words
 import app.notekea.resources.chat_drop_formats
 import app.notekea.resources.chat_drop_title
@@ -59,15 +63,28 @@ private const val WASH_ALPHA = 0.55f
 private val DASH = 6.dp
 private val GAP = 4.dp
 
+// Each action's label, and its request in English and in Spanish, the chat's language.
 private val ACTIONS = listOf(
-    Res.string.chat_attached_note to Res.string.chat_attached_note_request,
-    Res.string.chat_attached_topics to Res.string.chat_attached_topics_request,
-    Res.string.chat_attached_cards to Res.string.chat_attached_cards_request
+    Triple(
+        Res.string.chat_attached_note,
+        Res.string.chat_attached_note_request,
+        Res.string.chat_attached_note_request_es
+    ),
+    Triple(
+        Res.string.chat_attached_topics,
+        Res.string.chat_attached_topics_request,
+        Res.string.chat_attached_topics_request_es
+    ),
+    Triple(
+        Res.string.chat_attached_cards,
+        Res.string.chat_attached_cards_request,
+        Res.string.chat_attached_cards_request_es
+    )
 )
 
 /**
  * The file dropped on the chat, above the field: its name, kind and size in words, × to take it off, and what to make
- * of it, each action asked as a request with the file's text; while it is read, a line; and what to say of the drop.
+ * of it, asked in the chat's [language] when it has one; while it is read, a line; and what to say of the drop.
  */
 @Composable
 internal fun ChatAttachedFile(
@@ -75,10 +92,15 @@ internal fun ChatAttachedFile(
     onAsk: (request: String) -> Unit,
     isReading: Boolean,
     attached: AttachedFile?,
-    problem: AttachProblem?
+    problem: AttachProblem?,
+    language: ReplyLanguage? = null
 ) {
     if (isReading) ReadingLine(onStop = onRemove)
-    if (attached != null) AttachedCard(attached = attached, onRemove = onRemove, onAsk = onAsk)
+
+    if (attached != null) {
+        AttachedCard(attached = attached, onRemove = onRemove, onAsk = onAsk, language = language)
+    }
+
     problem?.let { AttachProblemText(problem = it) }
 }
 
@@ -86,7 +108,8 @@ internal fun ChatAttachedFile(
 private fun AttachedCard(
     attached: AttachedFile,
     onRemove: () -> Unit,
-    onAsk: (request: String) -> Unit
+    onAsk: (request: String) -> Unit,
+    language: ReplyLanguage?
 ) {
     NotekeaCard(modifier = Modifier.fillMaxWidth().padding(bottom = NotekeaDimensions.SpacingXs)) {
         Column(
@@ -99,7 +122,9 @@ private fun AttachedCard(
                 horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
                 verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
             ) {
-                ACTIONS.forEach { (label, request) ->
+                ACTIONS.forEach { (label, english, spanish) ->
+                    // A Spanish chat asked in English was answered in English (the developer, 2026-12-07).
+                    val request = if (language == ReplyLanguage.SPANISH) spanish else english
                     ActionButton(label = label, request = request, onAsk = onAsk)
                 }
             }
