@@ -20,6 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.templates.DayNeighbors
+import app.notekea.core.notes.presentation.ChartNameDialog
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaFindBar
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -121,6 +122,17 @@ fun EditorContent(
             draft = draft,
             onAdd = { question, answer -> onIntent(EditorIntent.OnCardAdd(question, answer)) },
             onClose = { onIntent(EditorIntent.OnCardClose) }
+        )
+    }
+
+    state.chartPick?.let { pick ->
+        ChartNameDialog(
+            charts = pick.charts,
+            error = pick.error,
+            platformConventions = platformConventions,
+            onCreate = { onIntent(EditorIntent.OnChartCreate(name = it)) },
+            onPick = { onIntent(EditorIntent.OnChartPick(path = it)) },
+            onDismiss = { onIntent(EditorIntent.OnChartPickDismiss) }
         )
     }
 }
