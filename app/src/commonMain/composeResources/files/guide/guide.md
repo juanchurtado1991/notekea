@@ -305,12 +305,14 @@ In Settings → Chat memory:
 # Search the web
 words: search the web, look it up online, busca en internet, buscar en internet, google, web search, búsqueda web, sources, fuentes, where can I buy, dónde comprar, research, investiga, trusted sources, fuentes confiables
 try: search the web: …
-Ask "search the web for …" or "research … and make notes", or click Search the web when
-your notes don't hold an answer. The chat never searches by itself.
+Ask "search the web for …" or "research … and make notes", or click Search the web under an answer or when
+your notes don't hold one. The chat never searches by itself: a question is answered from your notes first, and the
+sources are listed under it apart, From your notes and From the web.
 - **The search:** each search shows as a step with what was searched. It never carries your notes' text, only your
   words and, when it helps, your country (from the request, or Settings → Chat memory).
-- **Approving sources:** the sources found are listed, and only the ticked ones are read. Sites you trust come ticked;
-  the new ones wait for you, with Remember ▾ to always or never trust their site. Sites you marked as not trusted are
+- **Approving sources:** as you asked for the web, the pages found are read. To choose them first, turn on Settings →
+  Chat memory → Ask before reading web pages: the sources found are then listed, and only the ticked ones are read.
+  Sites you trust come ticked; the new ones wait for you, with Remember ▾ to always or never trust their site. Sites you marked as not trusted are
   left out and counted. Your trust is kept in Notekea/Memory.md under Sources, and you can write rules in
   Notekea/Notekea.md ("I prefer official sources").
 - **Answers and notes:** answers cite each page's link. To make notes, the chat clips the pages you approved.
