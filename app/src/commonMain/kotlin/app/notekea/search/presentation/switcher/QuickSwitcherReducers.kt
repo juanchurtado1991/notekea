@@ -20,6 +20,7 @@ internal fun reduceOpened(
     isOpen = true,
     mode = mode,
     query = query,
+    isAnswered = false,
     selectedIndex = 0,
     purpose = purpose
 )
