@@ -24,7 +24,8 @@ class ToolContext(
     val country: String? = null,
     val trust: SourceTrust = SourceTrust(sources = emptyList(), memory = emptyList()),
     val frame: TaskFrame? = null,
-    val scope: Set<RelativePath>? = null
+    val scope: Set<RelativePath>? = null,
+    asksFirst: Boolean = false
 ) {
     /** The notes the looking tools see: the [scope]'s, or the whole vault's. */
     val looked: Collection<NoteEntry> = scope?.let { only ->
@@ -36,7 +37,7 @@ class ToolContext(
 
     val reads = TurnReads()
     val work = TurnWork()
-    val web = TurnWeb()
+    val web = TurnWeb(asksFirst = asksFirst)
 
     /** The tables the turn's finding calls made, in order: shown under its answer, each row opening its note. */
     val tables = mutableListOf<FoundNotes>()

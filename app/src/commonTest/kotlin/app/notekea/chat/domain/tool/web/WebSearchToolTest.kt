@@ -70,10 +70,9 @@ class WebSearchToolTest {
                     vaultPath = VAULT,
                     notes = emptyList(),
                     task = "busca en internet cómo regar tomates",
-                    openNote = null
+                    openNote = null,
+                    asksFirst = asksFirst
                 )
-
-                context.web.asksFirst = asksFirst
 
                 tool.run(
                     call = ToolCall(
