@@ -105,6 +105,8 @@ class WebChecksTest {
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
 
+                "asks to use the web" in asked -> """{"web":"yes"}"""
+
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
 
                 asked.startsWith(prefix = CALLS) &&
@@ -165,6 +167,7 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                "asks to use the web" in asked -> """{"web":"yes"}"""
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 !asked.startsWith(prefix = CALLS) -> DONE
                 messages.any { "the person's own note" in it.text } -> """{"tool":"answer","text":"$DONE"}"""
@@ -206,13 +209,14 @@ class WebChecksTest {
 
                 when {
                     asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                    "asks to use the web" in asked -> """{"web":"yes"}"""
                     asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                     !asked.startsWith(prefix = CALLS) -> DONE
                     else -> buy
                 }
             }
 
-            val steps = run(task = "where can I buy a soil moisture sensor?")
+            run(task = "where can I buy a soil moisture sensor?")
 
             val told = engine.generated.any { prompt ->
                 prompt.any {
@@ -220,9 +224,10 @@ class WebChecksTest {
                 }
             }
 
+            // The pages found are read at once: the person asked for the web (2026-12-07).
             assertEquals(
-                expected = listOf(true, true, listOf("buy soil moisture sensor")),
-                actual = listOf(steps.last() is AgentStep.SourcesFound, told, searched)
+                expected = listOf(true, listOf("buy soil moisture sensor")),
+                actual = listOf(told, searched)
             )
         }
 
@@ -235,6 +240,7 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                "asks to use the web" in asked -> """{"web":"yes"}"""
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 !asked.startsWith(prefix = CALLS) -> DONE
                 messages.any { "is never looked up" in it.text } -> """{"tool":"answer","text":"$DONE"}"""
@@ -265,6 +271,7 @@ class WebChecksTest {
 
                 when {
                     asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                    "asks to use the web" in asked -> """{"web":"yes"}"""
                     asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                     !asked.startsWith(prefix = CALLS) -> DONE
                     messages.any { "is never looked up" in it.text } -> """{"tool":"answer","text":"$DONE"}"""
@@ -290,6 +297,7 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                "asks to use the web" in asked -> """{"web":"yes"}"""
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 !asked.startsWith(prefix = CALLS) -> DONE
                 messages.any { "clip: added" in it.text } -> """{"tool":"propose","summary":"$DONE"}"""
@@ -317,6 +325,8 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+
+                "asks to use the web" in asked -> """{"web":"yes"}"""
 
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
 
@@ -371,6 +381,7 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                "asks to use the web" in asked -> """{"web":"yes"}"""
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"HTTP is a protocol."}"""
                 else -> DONE

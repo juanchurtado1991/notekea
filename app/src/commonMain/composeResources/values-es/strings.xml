@@ -355,6 +355,8 @@
     <string name="settings_section_memory">Memoria del chat</string>
     <string name="settings_memory_on">Recordar entre conversaciones</string>
     <string name="settings_memory_on_detail">El chat solo guarda lo que tú apruebas, en tu bóveda.</string>
+    <string name="settings_memory_pages">Preguntar antes de leer páginas web</string>
+    <string name="settings_memory_pages_detail">Cuando le pides al chat buscar en internet, lee las páginas que encuentra. Enciéndelo para elegirlas antes.</string>
     <string name="settings_memory_no_vault">Abre una bóveda para ver lo que el chat recuerda de ella.</string>
     <string name="settings_memory_failed">No se pudo guardar la memoria. Comprueba que se puede escribir en la carpeta de la bóveda.</string>
     <string name="settings_memory_about">Sobre ti</string>
@@ -1312,6 +1314,8 @@
     <string name="chat_sources_trusted">Trusted</string>
     <string name="chat_web_search">Search the web for “%1$s”</string>
     <string name="chat_web_search_hint">The search shows before it goes. Your notes are never sent.</string>
+    <string name="chat_from_notes">De tus notas</string>
+    <string name="chat_from_web">De la web</string>
     <string name="chat_web_search_request">Search the web: %1$s</string>
     <string name="chat_agent_web_search">Searched the web for “%1$s”</string>
     <string name="chat_remember_choice">Remember for next time</string>
@@ -1349,6 +1353,8 @@
     <string name="chat_sources_trusted_es">De confianza</string>
     <string name="chat_web_search_es">Buscar en internet «%1$s»</string>
     <string name="chat_web_search_hint_es">La búsqueda se muestra antes de enviarse. Tus notas nunca se envían.</string>
+    <string name="chat_from_notes_es">De tus notas</string>
+    <string name="chat_from_web_es">De la web</string>
     <string name="chat_web_search_request_es">Busca en internet: %1$s</string>
     <string name="chat_agent_web_search_es">Busqué en internet «%1$s»</string>
     <string name="chat_remember_choice_es">Recordar para la próxima vez</string>

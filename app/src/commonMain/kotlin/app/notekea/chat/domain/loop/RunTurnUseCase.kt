@@ -25,8 +25,8 @@ import app.notekea.chat.domain.loop.steps.StepRecall
 import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.loop.web.ReadAhead
 import app.notekea.chat.domain.loop.web.UnansweredPages
+import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.plan.ActionContext
-import app.notekea.chat.domain.plan.UrlsNamed
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.chat.domain.tool.ChatTool
@@ -106,7 +106,8 @@ class RunTurnUseCase(
         notes: Collection<NoteEntry>,
         context: ActionContext,
         openNote: RelativePath?,
-        scope: Set<RelativePath>? = null
+        scope: Set<RelativePath>? = null,
+        asksBeforePages: Boolean = false
     ): Flow<AgentStep> = flow {
         val remembered = vaultGuide.memoryOf(vaultPath, notes)
 
@@ -127,6 +128,7 @@ class RunTurnUseCase(
 
         // The frame, the tools and the prompt: what the task is about, and what the model is given.
         val state = started(task, vaultPath, notes, context, route, remembered, openNote, scope)
+        state.turn.web.asksFirst = asksBeforePages
 
         // The steps, each call checked before it is made, until one ends the turn.
         try {
@@ -281,7 +283,7 @@ class RunTurnUseCase(
 
             // New sources found on the web wait for the person, unless this turn already says which to read.
             val web = state.turn.web
-            val isApproved = UrlsNamed.writtenIn(text = state.task).isNotEmpty()
+            val isApproved = WebAsked.pagesOf(task = state.task).isNotEmpty()
 
             if (web.isWaiting && !isApproved) {
                 return emit(

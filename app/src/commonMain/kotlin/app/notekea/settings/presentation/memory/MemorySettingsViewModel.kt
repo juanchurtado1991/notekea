@@ -57,6 +57,15 @@ class MemorySettingsViewModel(
                 }
             }
 
+            MemorySettingsIntent.OnPagesAskToggle -> {
+                launchGuarded(onError = ::logError) {
+                    val preferences = preferencesStore.observe().first()
+                    val asks = !preferences.asksBeforePages
+                    preferencesStore.save(preferences = preferences.copy(asksBeforePages = asks))
+                    reduce { it.copy(asksBeforePages = asks) }
+                }
+            }
+
             is MemorySettingsIntent.OnFieldChange -> {
                 changeField(field = intent.field, value = intent.value)
             }
@@ -80,9 +89,11 @@ class MemorySettingsViewModel(
     }
 
     private suspend fun load() {
-        val isOn = preferencesStore.observe().first().chatMemory
+        val preferences = preferencesStore.observe().first()
+        val isOn = preferences.chatMemory
+        val asks = preferences.asksBeforePages
 
-        val vault = vaultPath ?: return reduce { it.copy(isOn = isOn) }
+        val vault = vaultPath ?: return reduce { it.copy(isOn = isOn, asksBeforePages = asks) }
 
         val note = noteContentStore.read(vaultPath = vault, path = MemoryNote.PATH).orEmpty()
 

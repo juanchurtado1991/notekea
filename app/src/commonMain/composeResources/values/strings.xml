@@ -355,6 +355,8 @@
     <string name="settings_section_memory">Chat memory</string>
     <string name="settings_memory_on">Remember between conversations</string>
     <string name="settings_memory_on_detail">The chat keeps only what you approve, in your vault.</string>
+    <string name="settings_memory_pages">Ask before reading web pages</string>
+    <string name="settings_memory_pages_detail">When you ask the chat to search the web, it reads the pages it finds. Turn this on to choose them first.</string>
     <string name="settings_memory_no_vault">Open a vault to see what the chat remembers about it.</string>
     <string name="settings_memory_failed">The memory could not be saved. Check that the vault’s folder can be written to.</string>
     <string name="settings_memory_about">About you</string>
@@ -1312,6 +1314,8 @@
     <string name="chat_sources_trusted">Trusted</string>
     <string name="chat_web_search">Search the web for “%1$s”</string>
     <string name="chat_web_search_hint">The search shows before it goes. Your notes are never sent.</string>
+    <string name="chat_from_notes">From your notes</string>
+    <string name="chat_from_web">From the web</string>
     <string name="chat_web_search_request">Search the web: %1$s</string>
     <string name="chat_agent_web_search">Searched the web for “%1$s”</string>
     <string name="chat_remember_choice">Remember for next time</string>
@@ -1349,6 +1353,8 @@
     <string name="chat_sources_trusted_es">De confianza</string>
     <string name="chat_web_search_es">Buscar en internet «%1$s»</string>
     <string name="chat_web_search_hint_es">La búsqueda se muestra antes de enviarse. Tus notas nunca se envían.</string>
+    <string name="chat_from_notes_es">De tus notas</string>
+    <string name="chat_from_web_es">De la web</string>
     <string name="chat_web_search_request_es">Busca en internet: %1$s</string>
     <string name="chat_agent_web_search_es">Busqué en internet «%1$s»</string>
     <string name="chat_remember_choice_es">Recordar para la próxima vez</string>

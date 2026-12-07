@@ -60,6 +60,38 @@ class WebSearchToolTest {
             )
         }
 
+    // The developer, 2026-12-07: asked to look up Ghost Serializer, the chat waited for the pages to be approved. A
+    // new site found is read when the person asked for the web, and waits only when Settings says to ask first.
+    @Test
+    fun `a new site found is read at once, and waits for the person only when Settings asks first`() =
+        runTest {
+            val waits = listOf(false, true).map { asksFirst ->
+                val context = ToolContext(
+                    vaultPath = VAULT,
+                    notes = emptyList(),
+                    task = "busca en internet cómo regar tomates",
+                    openNote = null
+                )
+
+                context.web.asksFirst = asksFirst
+
+                tool.run(
+                    call = ToolCall(
+                        name = WebSearchTool.NAME,
+                        arguments = mapOf(WebSearchTool.QUERY to "regar tomates")
+                    ),
+                    context = context
+                )
+
+                context.web.isWaiting to ("https://www.fao.org/tomato" in context.web.readable)
+            }
+
+            assertEquals(
+                expected = listOf(false to true, true to false),
+                actual = waits
+            )
+        }
+
     // The web's evaluation, 2026-11-16: "buy soil moisture sensor" in Costa Rica's region brought shops in the
     // United States. A search for where to buy names the country; a fact, or a query that names one, is sent as is.
     @Test

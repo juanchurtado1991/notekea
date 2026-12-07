@@ -21,8 +21,16 @@ class TurnWeb {
         it.trust != SourceTrust.Trust.NOT_TRUSTED
     }
 
-    /** Whether a source waits for the person: one found that is neither trusted nor left out. */
-    val isWaiting: Boolean get() = waiting.any { it.trust == SourceTrust.Trust.NEW }
+    /**
+     * Whether new sources wait for the person before they are read: Settings → Chat memory, "Ask before reading web
+     * pages", off by default; asked for the web in words, the person is not asked again (the developer, 2026-12-07).
+     */
+    var asksFirst: Boolean = false
+
+    /** Whether a source waits for the person: one found that is neither trusted, left out nor allowed. */
+    val isWaiting: Boolean get() = waiting.any {
+        it.trust == SourceTrust.Trust.NEW && it.result.url !in readableUrls
+    }
 
     /** How many sources were left out as not trusted, said under the list. */
     val omitted: Int get() = waiting.count { it.trust == SourceTrust.Trust.NOT_TRUSTED }
