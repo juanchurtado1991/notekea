@@ -311,6 +311,8 @@ things asked 50; the E4B 133, 138, 52; the E2B 176, 175, 57.
    unless the name would answer it. Of the cards judged one by one, 12 of the E2B's 40 and 10 of the E4B's 40
    failed only for their subject (the 12B's 1); by the cards kept before, the name goes before 25 % of the 12B's
    questions and 78 % of the E4B's and the E2B's.
+   Changed 2026-12-07 (the developer's dogfood, `docs/dogfood-2026-12.md`): the name was noise in the note and
+   Study already shows the card's note, so the card is judged with the name before it and written without it.
 3. Done: the model points at a numbered line instead of copying its sentence (279 of the E2B's 2,146 proposals
    were left out for a sentence the note does not write, 45 of the 12B's 1,488); the code takes the line's
    sentence the answer is from (`StudiedText`). The model writes a number where it wrote a sentence.
