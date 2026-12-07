@@ -38,6 +38,7 @@ class SettingsAppPreferencesStore(
         settings.putBoolean(key = SEEN_WELCOME_KEY, value = preferences.hasSeenWelcome)
         settings.putString(key = WEB_UPDATE_KEY, value = preferences.webUpdate.id)
         settings.putBoolean(key = CHAT_MEMORY_KEY, value = preferences.chatMemory)
+        settings.putBoolean(key = ASKS_BEFORE_PAGES_KEY, value = preferences.asksBeforePages)
     }
 
     private fun read(): AppPreferences = AppPreferences(
@@ -50,12 +51,14 @@ class SettingsAppPreferencesStore(
         lineWidth = LineWidth.fromId(id = settings.getStringOrNull(key = LINE_WIDTH_KEY)),
         hasSeenWelcome = settings.getBoolean(key = SEEN_WELCOME_KEY, defaultValue = false),
         webUpdate = WebUpdateEvery.fromId(id = settings.getStringOrNull(key = WEB_UPDATE_KEY)),
-        chatMemory = settings.getBoolean(key = CHAT_MEMORY_KEY, defaultValue = true)
+        chatMemory = settings.getBoolean(key = CHAT_MEMORY_KEY, defaultValue = true),
+        asksBeforePages = settings.getBoolean(key = ASKS_BEFORE_PAGES_KEY, defaultValue = false)
     )
 
     private companion object {
         const val LANGUAGE_KEY = "app.language"
         const val CHAT_MEMORY_KEY = "chat.memory"
+        const val ASKS_BEFORE_PAGES_KEY = "chat.asks_before_pages"
         const val OPENS_LAST_VAULT_KEY = "app.opens_last_vault"
         const val TEXT_SIZE_KEY = "app.editor_text_size"
         const val LINE_WIDTH_KEY = "app.editor_line_width"
