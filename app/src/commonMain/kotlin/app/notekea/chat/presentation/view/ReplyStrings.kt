@@ -116,6 +116,8 @@ import app.notekea.resources.chat_found_none
 import app.notekea.resources.chat_found_none_es
 import app.notekea.resources.chat_found_tasks
 import app.notekea.resources.chat_found_tasks_es
+import app.notekea.resources.chat_left_out
+import app.notekea.resources.chat_left_out_es
 import app.notekea.resources.chat_not_found
 import app.notekea.resources.chat_not_found_es
 import app.notekea.resources.chat_page_address
@@ -258,6 +260,7 @@ private val SPANISH: Map<StringResource, StringResource> = mapOf(
     Res.string.chat_step_finding to Res.string.chat_step_finding_es,
     Res.string.chat_page_address to Res.string.chat_page_address_es,
     Res.string.chat_page_failed_at to Res.string.chat_page_failed_at_es,
+    Res.string.chat_left_out to Res.string.chat_left_out_es,
     Res.string.chat_page_local to Res.string.chat_page_local_es,
     Res.string.chat_page_offline to Res.string.chat_page_offline_es,
     Res.string.chat_page_slow to Res.string.chat_page_slow_es,

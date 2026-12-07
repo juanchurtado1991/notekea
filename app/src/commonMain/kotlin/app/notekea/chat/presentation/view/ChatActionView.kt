@@ -31,6 +31,7 @@ import app.notekea.resources.chat_found_count
 import app.notekea.resources.chat_found_no_tasks
 import app.notekea.resources.chat_found_none
 import app.notekea.resources.chat_found_tasks
+import app.notekea.resources.chat_left_out
 import app.notekea.resources.chat_page_address
 import app.notekea.resources.chat_page_failed_at
 import app.notekea.resources.chat_page_large
@@ -99,8 +100,13 @@ internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIn
         }
 
         action.problem?.let { problem ->
+            // Under changes still proposed or done, it says what was left out of them.
+            val said = problemText(problem = problem)
+            val isLeftOut = action.steps.isNotEmpty()
+            val text = if (isLeftOut) replyString(Res.string.chat_left_out, said) else said
+
             Text(
-                text = problemText(problem = problem),
+                text = text,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
