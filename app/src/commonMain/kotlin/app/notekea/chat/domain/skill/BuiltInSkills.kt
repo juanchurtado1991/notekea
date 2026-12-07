@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.skill
 
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.tool.change.ChangeTools
 
 /**
  * The skills Notekea ships with: for a small model the shape of a task said plainly is worth more than a longer
@@ -31,7 +32,19 @@ object BuiltInSkills {
                 "one answer, and the answer in the note's own words, short. No card for what the note does " +
                 "not say, and no two cards for one fact. Propose them with make_cards for that note.",
             // make_cards is a writing tool: "study cards of the folder Biology" went to organize, and wrote a note.
-            work = WorkKind.WRITE
+            work = WorkKind.WRITE,
+            // Offered to any writing, the E4B added cards nobody asked for after a step made twice (dogfood 2026-12).
+            tools = setOf(ChangeTools.makeCards.name)
+        ),
+        Skill(
+            name = "flowchart",
+            description = "draw a chart or a flowchart of steps, a process or how something works",
+            instructions = "Find the steps first, in the notes or in what the request says. Write each arrow " +
+                "from one step to the next; a decision is a step ending with ?, with one arrow for each answer. " +
+                "Propose it with make_chart.",
+            work = WorkKind.WRITE,
+            // Offered to any writing, the E4B drew charts nobody asked for after a step made twice (dogfood 2026-12).
+            tools = setOf(ChangeTools.makeChart.name)
         ),
         Skill(
             name = "meeting notes",
