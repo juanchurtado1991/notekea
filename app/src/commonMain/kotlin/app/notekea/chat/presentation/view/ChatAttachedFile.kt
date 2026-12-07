@@ -41,14 +41,17 @@ import app.notekea.resources.chat_attach_unreadable
 import app.notekea.resources.chat_attach_unsupported
 import app.notekea.resources.chat_attached_cards
 import app.notekea.resources.chat_attached_cards_request
+import app.notekea.resources.chat_attached_cards_request_en
 import app.notekea.resources.chat_attached_cards_request_es
 import app.notekea.resources.chat_attached_cut
 import app.notekea.resources.chat_attached_note
 import app.notekea.resources.chat_attached_note_request
+import app.notekea.resources.chat_attached_note_request_en
 import app.notekea.resources.chat_attached_note_request_es
 import app.notekea.resources.chat_attached_remove
 import app.notekea.resources.chat_attached_topics
 import app.notekea.resources.chat_attached_topics_request
+import app.notekea.resources.chat_attached_topics_request_en
 import app.notekea.resources.chat_attached_topics_request_es
 import app.notekea.resources.chat_attached_words
 import app.notekea.resources.chat_drop_formats
@@ -63,22 +66,24 @@ private const val WASH_ALPHA = 0.55f
 private val DASH = 6.dp
 private val GAP = 4.dp
 
-// Each action's label, and its request in English and in Spanish, the chat's language.
 private val ACTIONS = listOf(
-    Triple(
-        Res.string.chat_attached_note,
-        Res.string.chat_attached_note_request,
-        Res.string.chat_attached_note_request_es
+    AttachedAction(
+        label = Res.string.chat_attached_note,
+        request = Res.string.chat_attached_note_request,
+        english = Res.string.chat_attached_note_request_en,
+        spanish = Res.string.chat_attached_note_request_es
     ),
-    Triple(
-        Res.string.chat_attached_topics,
-        Res.string.chat_attached_topics_request,
-        Res.string.chat_attached_topics_request_es
+    AttachedAction(
+        label = Res.string.chat_attached_topics,
+        request = Res.string.chat_attached_topics_request,
+        english = Res.string.chat_attached_topics_request_en,
+        spanish = Res.string.chat_attached_topics_request_es
     ),
-    Triple(
-        Res.string.chat_attached_cards,
-        Res.string.chat_attached_cards_request,
-        Res.string.chat_attached_cards_request_es
+    AttachedAction(
+        label = Res.string.chat_attached_cards,
+        request = Res.string.chat_attached_cards_request,
+        english = Res.string.chat_attached_cards_request_en,
+        spanish = Res.string.chat_attached_cards_request_es
     )
 )
 
@@ -122,10 +127,12 @@ private fun AttachedCard(
                 horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
                 verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
             ) {
-                ACTIONS.forEach { (label, english, spanish) ->
-                    // A Spanish chat asked in English was answered in English (the developer, 2026-12-07).
-                    val request = if (language == ReplyLanguage.SPANISH) spanish else english
-                    ActionButton(label = label, request = request, onAsk = onAsk)
+                ACTIONS.forEach { action ->
+                    ActionButton(
+                        label = action.label,
+                        request = action.requestIn(language = language),
+                        onAsk = onAsk
+                    )
                 }
             }
         }
