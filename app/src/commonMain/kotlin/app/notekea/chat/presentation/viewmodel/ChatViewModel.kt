@@ -206,7 +206,7 @@ class ChatViewModel(
                 emit(effect = ChatEffect.OpenModelSettings)
             }
 
-            ChatIntent.OnShown -> {
+            ChatIntent.OnShown, ChatIntent.OnModelChange -> {
                 checkModel()
             }
 
