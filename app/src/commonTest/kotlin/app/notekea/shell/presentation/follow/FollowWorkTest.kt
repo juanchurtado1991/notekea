@@ -31,6 +31,7 @@ class FollowWorkTest {
                 ),
                 WorkContext(place = WorkPlace.FOLDER, name = "Recipes"),
                 WorkContext(place = WorkPlace.GRAPH),
+                WorkContext(place = WorkPlace.CHART, name = "Flows/Orders"),
                 WorkContext(place = WorkPlace.SETTINGS, name = "Sync"),
                 null
             ),
@@ -42,6 +43,7 @@ class FollowWorkTest {
                     selected = "salt"
                 ),
                 workOf(kind = TabKind.GRAPH, path = null),
+                workOf(kind = TabKind.CHART, path = RelativePath(value = "Flows/Orders.canvas")),
                 workOf(kind = TabKind.NOTE, path = arepas, dialog = WindowDialog.SYNC),
                 workOf(kind = null, path = null)
             )
