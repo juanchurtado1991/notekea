@@ -129,7 +129,8 @@ internal class TurnEnd(
             found = found ?: fittedOf(state = state),
             summary = summary,
             memory = state.memory.map { it.text },
-            onText = { report(AgentStep.Writing(answer = it)) }
+            onText = { report(AgentStep.Writing(answer = it)) },
+            language = state.context.language
         )
 
         return AgentStep.Finished(
