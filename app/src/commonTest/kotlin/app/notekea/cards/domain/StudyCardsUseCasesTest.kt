@@ -211,9 +211,10 @@ class StudyCardsUseCasesTest {
             )
         }
 
-    // The developer's choice of 2026-12-02: the code says which note a card is of, the model need not.
+    // The developer's choice of 2026-12-02: the code says which note a card is of, the model need not. It is judged
+    // so, and written without it since 2026-12-07: Study shows the note, and in the note it was noise.
     @Test
-    fun `a question that does not write its note's title gets its name before it`() = runTest {
+    fun `a question is judged with its note's name before it, and written without it`() = runTest {
         val flat = RelativePath(value = "Pisos/Delicias 40.md")
         store.texts[flat] = "Inicio del contrato: 01/11/2022.\nBarrio: Arganzuela, cerca del río."
 
@@ -244,7 +245,7 @@ class StudyCardsUseCasesTest {
         assertEquals(
             expected = listOf(
                 ProposedCard(
-                    question = "Pisos/Delicias 40: ¿Cuándo empezó el contrato?",
+                    question = "¿Cuándo empezó el contrato?",
                     answer = "01/11/2022",
                     sentence = "Inicio del contrato: 01/11/2022.",
                     subject = "Delicias 40"
