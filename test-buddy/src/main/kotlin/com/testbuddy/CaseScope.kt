@@ -392,7 +392,10 @@ public class CaseScope internal constructor(
         false
     }
 
+    // Where the keyboard is once the app has settled: a click can still be moving the focus (a folder opened takes
+    // it), and a key sent to the field it leaves is lost.
     private fun keyboardTarget(): SemanticsNodeInteraction {
+        ui.waitForIdle()
         val focused = ui.onAllNodes(matcher = isFocused())
         val hasFocus = focused.fetchSemanticsNodes().isNotEmpty()
         return if (hasFocus) focused.onFirst() else ui.onAllNodes(matcher = isRoot()).onFirst()

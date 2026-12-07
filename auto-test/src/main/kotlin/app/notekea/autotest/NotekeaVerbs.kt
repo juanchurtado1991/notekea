@@ -299,6 +299,7 @@ fun CaseScope.titleField(name: String): SemanticsNodeInteraction {
  * does, so when nothing has the keyboard the window takes it first.
  */
 fun CaseScope.pressInWindow(shortcut: Shortcut) {
+    ui.waitForIdle()
     val hasFocus = ui.onAllNodes(matcher = isFocused()).fetchSemanticsNodes().isNotEmpty()
 
     if (!hasFocus) {
