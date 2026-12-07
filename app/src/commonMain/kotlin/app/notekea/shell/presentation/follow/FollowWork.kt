@@ -7,6 +7,7 @@ import app.notekea.chat.domain.context.WorkContext
 import app.notekea.chat.domain.context.WorkPlace
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
+import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.OutlineHeading
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.platform.WindowDialog
@@ -63,12 +64,14 @@ internal fun workContextOf(
     } ?: return null
 
     val isNote = place == WorkPlace.NOTE
-    val isView = place !in setOf(WorkPlace.NOTE, WorkPlace.FILE, WorkPlace.FOLDER)
+
+    // A chart is a file of its own, by its name without `.canvas`: told as a view, the chat's chip showed nothing.
+    val isView = place !in setOf(WorkPlace.NOTE, WorkPlace.FILE, WorkPlace.FOLDER, WorkPlace.CHART)
 
     val name = if (isView) {
         ""
     } else {
-        path?.bare().orEmpty()
+        path?.bare()?.removeSuffix(suffix = ChartFile.EXTENSION).orEmpty()
     }
 
     val heading = outline.lastOrNull { it.offset <= cursor }?.text
