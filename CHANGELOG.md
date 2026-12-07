@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A change the chat cannot make no longer drops the others: they are still proposed, and the card says which one
+  failed and why (a page names its address).
+- Clipping a page with no article (an app, a playground, a home page) keeps what the page says of itself instead of
+  failing.
+- A note the chat writes from your notes includes their properties: a list of books "with its author" has them.
+- The chat never reads or changes the notes of Notekea's own folder (its memory, instructions and skills) as yours.
+- The chat answers in the language of the conversation, even to a short message.
 - A chart the chat makes has its arrows: each answer of a question is an arrow with its label, read wherever the
   model writes it (`Paid? -> Ship: yes`, `Paid?: yes -> Ship`, `Paid? -> yes: Ship`); a chart drawn in a turn is
   drawn once, its first drawing kept, as the medium model's next ones came out worse.
