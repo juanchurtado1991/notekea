@@ -6,6 +6,7 @@ import app.notekea.chat.domain.loop.checks.UnsettledEnd
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.web.KeptPage
 import app.notekea.chat.domain.loop.web.UnreadPage
+import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.lookup.RecallTool
@@ -70,8 +71,12 @@ internal object OfferedTools {
         val looking =
             if (state.hidden.isEmpty()) state.tools.without(name = RecallTool.NAME) else state.tools
 
+        // A change made again is in the proposal already: the model takes its work as done, so the next call may only
+        // end it. Offered the changes still, the E4B drew a chart nobody asked for after its cards (Mac probe).
+        val isChangedAgain = again?.let { state.tools[it]?.effect } == ToolEffect.PROPOSES
+
         val offered = when {
-            state.mustStop -> state.tools.ends()
+            state.mustStop || isChangedAgain -> state.tools.ends()
             isEnding -> state.tools.ending()
             else -> looking
         }
