@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.notekea.chat.domain.context.AttachedFile
+import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.presentation.model.AttachProblem
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
@@ -36,6 +37,31 @@ class ChatAttachedFileTest {
         onNodeWithText(text = "Study cards").performClick()
         onNodeWithContentDescription(label = "Remove the file").performClick()
         val expected = listOf(TOPICS, CARDS, REMOVED)
+        assertEquals(expected = expected, actual = done)
+    }
+
+    // The developer's use of 2026-12-07: in a chat in Spanish, the card's button asked in English, and the chat
+    // answered in English. Its request is in the chat's language.
+    @Test
+    fun `the card asks in the chat's language`() = runComposeUiTest {
+        val done = mutableListOf<String>()
+
+        setContent {
+            NotekeaTheme(darkTheme = false) {
+                ChatAttachedFile(
+                    isReading = false,
+                    attached = FILE,
+                    problem = null,
+                    onRemove = {},
+                    onAsk = { done.add(it) },
+                    language = ReplyLanguage.SPANISH
+                )
+            }
+        }
+
+        onNodeWithText(text = "Study cards").performClick()
+
+        val expected = listOf("Crea una nota del archivo adjunto, con sus tarjetas de estudio")
         assertEquals(expected = expected, actual = done)
     }
 

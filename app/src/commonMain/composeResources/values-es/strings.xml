@@ -114,6 +114,9 @@
     <string name="chat_attach_unreadable">No se pudo leer texto de ese archivo.</string>
     <string name="chat_attach_unsupported">Notekea lee documentos (PDF, Word, Excel, PowerPoint, OpenDocument, EPUB, HTML), notas y archivos de texto; este no.</string>
     <string name="chat_attached_cards">Tarjetas de estudio</string>
+    <string name="chat_attached_note_request_es">Crea una nota del archivo adjunto</string>
+    <string name="chat_attached_topics_request_es">Crea notas por tema del archivo adjunto</string>
+    <string name="chat_attached_cards_request_es">Crea una nota del archivo adjunto, con sus tarjetas de estudio</string>
     <string name="chat_attached_cards_request">Crea una nota del archivo adjunto, con sus tarjetas de estudio</string>
     <string name="chat_attached_cut">Archivo largo: solo va su primera parte con el pedido.</string>
     <string name="chat_attached_note">Crear una nota</string>
