@@ -76,16 +76,17 @@ internal fun SuiteBuilder.webUpdateSettingCases() {
         title = "Ask before reading web pages, in Settings → Chat memory, is off, and stays on once turned on"
     ) {
         openPlayground()
-
         pressInWindow(shortcut = Mod + Key.Comma)
         click(text = "Chat memory")
         expectSwitchOff(label = ASK_PAGES)
         clickIcon(label = ASK_PAGES)
         expectSwitchOn(label = ASK_PAGES)
         relaunch()
-
         pressInWindow(shortcut = Mod + Key.Comma)
         click(text = "Chat memory")
         expectSwitchOn(label = ASK_PAGES)
+        // Off again: a QA run keeps its settings, and the next run starts from off.
+        clickIcon(label = ASK_PAGES)
+        expectSwitchOff(label = ASK_PAGES)
     }
 }
