@@ -179,6 +179,20 @@ class QuickSwitcherViewModelTest : ViewModelTestBase() {
         }
 
     @Test
+    fun `enter right after the text opens a result of that text, not of the text before`() =
+        runSwitcherTest {
+            val effects = effectsOf(viewModel = viewModel)
+            send(QuickSwitcherIntent.OnOpen(mode = QuickSwitcherMode.NOTES))
+            viewModel.onIntent(intent = QuickSwitcherIntent.OnQueryChange(query = "Welcome"))
+            send(QuickSwitcherIntent.OnConfirm)
+
+            assertEquals(
+                expected = listOf(QuickSwitcherEffect.OpenNote(path = RelativePath(value = WELCOME))),
+                actual = effects
+            )
+        }
+
+    @Test
     fun `closing without choosing says so, so the keyboard can go back to the note`() =
         runSwitcherTest {
             val effects = effectsOf(viewModel = viewModel)

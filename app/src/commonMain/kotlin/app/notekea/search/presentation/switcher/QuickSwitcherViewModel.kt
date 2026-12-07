@@ -9,13 +9,15 @@ import app.notekea.search.domain.SearchNotesUseCase
 import app.notekea.search.domain.SearchPassagesUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Quick switcher palette for the vault at [vaultPath]: names and aliases are found at once; content waits for a short
  * pause in typing, the exact words showing first and the hybrid search reordering them when it answers. Every new
- * search cancels the one before. The notes come from the vault tree ([QuickSwitcherIntent.OnNotesChange]).
+ * search cancels the one before, and `Enter` opens a result of the text typed, never one of the text before. The
+ * notes come from the vault tree ([QuickSwitcherIntent.OnNotesChange]).
  */
 class QuickSwitcherViewModel(
     private val vaultPath: String,
@@ -28,6 +30,7 @@ class QuickSwitcherViewModel(
 ) {
     private var notes: Collection<NoteEntry> = emptyList()
     private var searchJob: Job? = null
+    private var confirmJob: Job? = null
 
     override fun handleIntent(intent: QuickSwitcherIntent) {
         when (intent) {
@@ -98,15 +101,18 @@ class QuickSwitcherViewModel(
 
     private fun close() {
         searchJob?.cancel()
+        confirmJob?.cancel()
         reduce { QuickSwitcherState(isIndexReady = it.isIndexReady) }
     }
 
+    // Text typed at once and Enter right after (a fast typist, a paste) wait for the search of that text.
     private fun confirm() {
-        state
-            .value
-            .rows
-            .getOrNull(index = state.value.selectedIndex)
-            ?.let { open(row = it) }
+        confirmJob?.cancel()
+
+        confirmJob = launchGuarded(onError = ::showUnexpectedError) {
+            val answered = state.first { it.isAnswered }
+            answered.rows.getOrNull(index = answered.selectedIndex)?.let { open(row = it) }
+        }
     }
 
     private fun clickRow(path: RelativePath) {
@@ -136,7 +142,7 @@ class QuickSwitcherViewModel(
 
     private fun changeQuery(query: String) {
         if (query == state.value.query) return
-        reduce { it.copy(query = query, selectedIndex = 0) }
+        reduce { it.copy(query = query, isAnswered = false, selectedIndex = 0) }
         search(debounce = true)
     }
 
@@ -150,7 +156,7 @@ class QuickSwitcherViewModel(
             QuickSwitcherMode.NOTES
         }
 
-        reduce { it.copy(mode = next, selectedIndex = 0) }
+        reduce { it.copy(mode = next, isAnswered = false, selectedIndex = 0) }
 
         search(debounce = false)
     }
@@ -177,7 +183,9 @@ class QuickSwitcherViewModel(
                         searchNotes(notes = notes, query = query).map(transform = ::noteRowOf)
                     }
 
-                    reduce { it.copy(rows = rows, selectedIndex = 0, isSearching = false) }
+                    reduce {
+                        it.copy(rows = rows, isAnswered = true, selectedIndex = 0, isSearching = false)
+                    }
                 }
 
                 QuickSwitcherMode.CONTENT -> {
@@ -200,7 +208,7 @@ class QuickSwitcherViewModel(
         val exact = searchNoteContent(vaultPath = vaultPath, notes = notes, query = query)
             .map(transform = ::contentRowOf)
 
-        reduce { it.copy(rows = exact, selectedIndex = 0) }
+        reduce { it.copy(rows = exact, isAnswered = true, selectedIndex = 0) }
 
         val passages = searchPassages(vaultPath = vaultPath, notes = notes, query = query)
 
