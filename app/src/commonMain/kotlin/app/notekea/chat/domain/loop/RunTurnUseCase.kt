@@ -356,12 +356,13 @@ class RunTurnUseCase(
             return
         }
 
-        // A change asked again is in the proposal already: the next one, or the end, is what is left.
+        // A change asked again is in the proposal already: the end, or a change the task asks still, is what is
+        // left. Told "the next change" first, the E4B drew a chart nobody asked for after its cards (Mac probe).
         val isChange = tool.effect == ToolEffect.PROPOSES
 
         val again = if (isChange) {
-            "(${call.name} $target is in the proposal: it was $AGAIN Add the next change the task asks " +
-                "for, or call propose.)"
+            "(${call.name} $target is in the proposal: it was $AGAIN Call propose now, unless the task " +
+                "asks for a change the proposal does not hold. Add nothing the task does not ask for.)"
         } else {
             "(${call.name} $target $AGAIN Make a different call, with another tool.)"
         }
