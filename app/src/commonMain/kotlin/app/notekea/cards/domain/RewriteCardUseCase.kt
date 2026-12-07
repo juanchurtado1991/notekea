@@ -9,7 +9,7 @@ import app.notekea.core.llm.domain.ReplyText
 /**
  * A hard card written anew from the note's sentence it comes from (4.6, plan step 4): the model writes other wordings
  * ([RewritePrompt]), and the first that asks something new and passes a new card's checks ([CardChecks]) is proposed,
- * named as a new card is ([NamedCard]). Null with no sentence, one the note dropped, no model, or no wording passing.
+ * as the model wrote it. Null with no sentence, one the note dropped, no model, or no wording passing.
  */
 class RewriteCardUseCase(
     private val llmEngine: LlmEngine,
