@@ -106,8 +106,7 @@ class RunTurnUseCase(
         notes: Collection<NoteEntry>,
         context: ActionContext,
         openNote: RelativePath?,
-        scope: Set<RelativePath>? = null,
-        asksBeforePages: Boolean = false
+        scope: Set<RelativePath>? = null
     ): Flow<AgentStep> = flow {
         val remembered = vaultGuide.memoryOf(vaultPath, notes)
 
@@ -128,7 +127,6 @@ class RunTurnUseCase(
 
         // The frame, the tools and the prompt: what the task is about, and what the model is given.
         val state = started(task, vaultPath, notes, context, route, remembered, openNote, scope)
-        state.turn.web.asksFirst = asksBeforePages
 
         // The steps, each call checked before it is made, until one ends the turn.
         try {
@@ -175,7 +173,8 @@ class RunTurnUseCase(
             openNote = openNote,
             frame = frame,
             sources = sourceSites?.sitesOf(vaultPath = vaultPath).orEmpty(),
-            scope = scope
+            scope = scope,
+            asksFirst = context.asksBeforePages
         )
 
         val given = toolsets.of(kind = route.kind, task = task, isWeb = route.isWeb)
