@@ -153,7 +153,7 @@ class MemorySettingsViewModel(
         if (after == before.orEmpty()) return
 
         if (before == null) {
-            noteFileOperations.createFolder(vaultPath = vault, path = FOLDER)
+            noteFileOperations.createFolder(vaultPath = vault, path = MemoryNote.FOLDER)
         }
 
         val written = noteContentStore.write(
@@ -199,7 +199,6 @@ class MemorySettingsViewModel(
     private companion object {
         const val FAILED_MESSAGE = "The chat's memory could not be read or written"
         const val TRASH = ".trash"
-        val FOLDER = RelativePath(value = "Notekea")
         val PAUSE = 600.milliseconds
     }
 }

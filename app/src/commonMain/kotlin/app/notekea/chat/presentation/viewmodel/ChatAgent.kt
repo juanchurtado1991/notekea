@@ -7,6 +7,7 @@ import app.notekea.chat.domain.agent.AgentStep
 import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.loop.ChatLoop
+import app.notekea.chat.domain.loop.TurnSetup
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.ActionProblem
 import app.notekea.chat.domain.prompt.AnswerPrompt
@@ -47,16 +48,19 @@ internal class ChatAgent(
     ): ChatReply? {
         host.update(id) { it.copy(step = ChatStep.WORKING) }
 
-        // The model is told the names of the notes it may look in, and the folders, tags and properties of the vault.
+        // The model is told the names of the notes it may look in, and the folders, tags and properties of the vault:
+        // the person's, never Notekea's own folder ("make_cards" of the folder Notekea, dogfood 2026-12-07).
+        val own = TurnSetup.ownOf(notes = notes)
+
         val looked = scope?.let { only ->
-            notes.filter {
+            own.filter {
                 it.file.path in only
             }
-        } ?: notes
+        } ?: own
 
         val context = actions.contextOf(
             request = task,
-            notes = notes,
+            notes = own,
             looked = looked,
             openNote = openNote
         ).copy(

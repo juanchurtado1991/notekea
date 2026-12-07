@@ -11,6 +11,7 @@ import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.memory.domain.MemoryField
 import app.notekea.core.memory.domain.MemoryLine
 import app.notekea.core.memory.domain.MemoryLines
+import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
@@ -23,6 +24,13 @@ import app.notekea.core.web.domain.SourceTrust
  * trusted, the notes the task means) and the memory's lines the model is given.
  */
 internal object TurnSetup {
+    /**
+     * The person's notes of [notes]: Notekea's own folder (the memory, the instructions, the skills) is read through
+     * the vault guide alone, never worked on (dogfood 2026-12-07: a page's address appended to the memory).
+     */
+    fun ownOf(notes: Collection<NoteEntry>): List<NoteEntry> =
+        notes.filterNot { MemoryNote.isOwn(path = it.file.path) }
+
     /**
      * [context] as the turn's [tools] may use it: the app's themes are named only to the work that sets one. Beside a
      * note's, in an empty vault the only names the E4B read, they became a folder ("Themes"), a tag searched ("sky")

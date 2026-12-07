@@ -8,8 +8,14 @@ import app.notekea.core.notes.domain.RelativePath
  * preferences, never leave to act (layer 6).
  */
 object MemoryNote {
+    /** Notekea's own folder in a vault: the memory, the vault's instructions and the person's skills. */
+    val FOLDER = RelativePath(value = "Notekea")
+
     /** Where the memory is kept: beside the vault's instructions, in Notekea's own folder (2026-11-15). */
     val PATH = RelativePath(value = "Notekea/Memory.md")
+
+    /** Whether [path] is in Notekea's own folder: the chat's, never one of the person's notes to work on. */
+    fun isOwn(path: RelativePath): Boolean = path.value.startsWith(prefix = "${FOLDER.value}/")
 
     fun linesOf(text: String): List<MemoryLine> = text
         .lines()
