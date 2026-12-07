@@ -16,6 +16,7 @@ import app.notekea.core.presentation.BaseViewModel
 import co.touchlab.kermit.Severity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -37,6 +38,7 @@ class StudyViewModel(
     private val clock: Clock
 ) : BaseViewModel<StudyState, StudyIntent, StudyEffect>(initialState = StudyState()) {
     private var notes: Collection<NoteEntry> = emptyList()
+    private var loading: Job? = null
 
     // One answer written at a time: two cards of a note answered quickly would each rewrite the note's old text.
     private val writing = Mutex()
@@ -94,8 +96,11 @@ class StudyViewModel(
         }
     }
 
+    // One reading at a time: an older one, ended last, would put back the cards due before.
     private fun load() {
-        launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
+        loading?.cancel()
+
+        loading = launchLogged(message = FAILED_MESSAGE, severity = Severity.Warn) {
             val today = today()
 
             // After an answer being written, never beside it: read a moment before, the deck still had the card

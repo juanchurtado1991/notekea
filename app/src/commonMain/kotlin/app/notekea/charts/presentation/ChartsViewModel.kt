@@ -35,6 +35,7 @@ class ChartsViewModel(
     private val closing: CoroutineScope
 ) : BaseViewModel<ChartsState, ChartsIntent, ChartsEffect>(initialState = ChartsState()) {
     private var isListShown = false
+    private var listing: Job? = null
     private var notes: Collection<NoteEntry> = emptyList()
     private var attachments: Collection<RelativePath> = emptyList()
     private val saves = mutableMapOf<RelativePath, Job>()
@@ -44,9 +45,13 @@ class ChartsViewModel(
     override fun handleIntent(intent: ChartsIntent) {
         when (intent) {
             is ChartsIntent.OnFilesChange -> {
-                notes = intent.notes
                 attachments = intent.attachments
                 filesChanged(paths = intent.attachments.filter { it.isChart })
+            }
+
+            is ChartsIntent.OnNotesChange -> {
+                notes = intent.notes
+                if (isListShown) list()
             }
 
             is ChartsIntent.OnShownChange -> {
@@ -167,10 +172,12 @@ class ChartsViewModel(
         embedded
     }
 
+    // One reading at a time: an older one, ended last, would leave the list as it was.
     private fun list() {
         val paths = state.value.paths
+        listing?.cancel()
 
-        launchLogged(message = LIST_FAILED) {
+        listing = launchLogged(message = LIST_FAILED) {
             val listed = mutableMapOf<RelativePath, Chart>()
             val unreadable = mutableSetOf<RelativePath>()
 
@@ -283,7 +290,10 @@ class ChartsViewModel(
             val fileName = trimmed + ChartFile.EXTENSION
             val target = (path.parent ?: RelativePath.ROOT).child(name = fileName)
             val isSame = target == path
-            val refused = if (isSame) null else refusalOf(name = trimmed, path = target)
+
+            // Only its letters' case changed: the disk of macOS and Windows finds the chart itself under the name.
+            val isOwnName = target.value.equals(other = path.value, ignoreCase = true)
+            val refused = if (isOwnName) null else refusalOf(name = trimmed, path = target)
             if (refused != null) return@launchLogged reduce { it.copy(nameError = refused) }
             reduce { it.copy(renaming = null, nameError = null) }
             if (!isSame) emit(effect = ChartsEffect.Rename(path = path, name = fileName))
