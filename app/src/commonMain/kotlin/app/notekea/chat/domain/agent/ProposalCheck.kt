@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.agent
 
+import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionProblem
 import app.notekea.chat.domain.plan.ActionStep
@@ -27,9 +28,10 @@ class ProposalCheck(
     ): AgentStep {
         // A page is clipped only from an address the task itself writes: a note or a page read on the way cannot
         // have the agent fetch an address of its own, with what it read in it (code review, 2026-11-13).
+        // The pages the person asks for, never one a file attached names (the CV's shops, 2026-12-07).
         val confirmed = UrlsNamed.shaped(
             steps = proposal.steps.filter { it.kind.isConfirmed },
-            request = task
+            request = WebAsked.pagesOf(task = task).joinToString(separator = "\n")
         )
 
         val summary = proposal.summary.orEmpty()

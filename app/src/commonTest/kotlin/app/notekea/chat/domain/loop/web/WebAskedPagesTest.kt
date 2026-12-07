@@ -28,4 +28,19 @@ class WebAskedPagesTest {
             actual = listOf(attached, ticked, written).map { WebAsked.pagesOf(task = it) }
         )
     }
+
+    // The review of 2026-12-07: a page a file attached names was clipped first, and a question of two paragraphs lost
+    // the sources ticked under it.
+    @Test
+    fun `a page a file names is no page to keep, and ticked sources come under any question`() {
+        val attached =
+            "creame una nota de este pdf\n\nPortafolio en https://daniela.dev/ con mis proyectos."
+
+        val ticked = "busca en internet qué es Ghost\n\nes una librería, creo\n\nhttps://ghost.dev/"
+
+        assertEquals(
+            expected = listOf(false, listOf("https://ghost.dev/")),
+            actual = listOf(WebAsked.isPageKept(task = attached), WebAsked.pagesOf(task = ticked))
+        )
+    }
 }
