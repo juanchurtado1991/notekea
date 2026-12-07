@@ -12,7 +12,8 @@ import org.jsoup.nodes.Element
 
 /**
  * [ArticleExtractor] with Readability4J (Mozilla's Readability): the article's title and its paragraphs, headings and
- * list items as plain text; a page with too little text to be an article ([MIN_WORDS]) is not one.
+ * list items as plain text; a page with too little text to be an article ([MIN_WORDS]) gives what it says of itself
+ * ([PageDescription]), and one with neither is not one.
  */
 class ReadabilityArticleExtractor : ArticleExtractor {
     override fun extract(page: FetchedPage): Outcome<Article, ClipError> {
@@ -46,10 +47,13 @@ class ReadabilityArticleExtractor : ArticleExtractor {
         val isMainBetter =
             main.isNotEmpty() && proseOf(paragraphs = main) >= proseOf(paragraphs = read)
 
-        val paragraphs = if (isMainBetter) main else read
-        val words = paragraphs.sumOf { it.split(' ').size }
+        val found = if (isMainBetter) main else read
+        val words = found.sumOf { it.split(' ').size }
         val least = if (isMainBetter) MIN_MAIN_WORDS else MIN_WORDS
-        if (words < least) return Outcome.Failure(error = ClipError.NotArticle)
+
+        // No article: what the page says of itself, an app or a home page; its few words are menus.
+        val paragraphs = if (words < least) PageDescription.of(document = document) else found
+        if (paragraphs.isEmpty()) return Outcome.Failure(error = ClipError.NotArticle)
 
         val title = parsed
             ?.title

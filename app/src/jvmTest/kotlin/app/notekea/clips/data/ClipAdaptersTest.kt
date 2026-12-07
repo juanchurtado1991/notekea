@@ -76,6 +76,28 @@ class ClipAdaptersTest {
         )
     }
 
+    // The developer's clip of a github.io playground, 2026-12-07: a page written in JavaScript has no article, and
+    // the clip failed. What it says of itself for search engines and links is kept, each description once.
+    @Test
+    fun `a page with no article is read from what it says of itself`() {
+        val page = "<html><head><title>Ghost playground</title>" +
+            "<meta name='description' content='Interactive Ghost Serializer playground for Kotlin.'/>" +
+            "<meta property='og:description' content='Interactive Ghost Serializer playground'/>" +
+            "<script type='application/ld+json'>{\"description\": \"A live speed test in the browser.\"}" +
+            "</script></head><body><div id='app'></div><script src='app.js'></script></body></html>"
+
+        val read = extractor.extract(page = FetchedPage(url = URL, html = page))
+        val article = (read as Outcome.Success).value
+
+        assertEquals(
+            expected = listOf(
+                "Interactive Ghost Serializer playground for Kotlin.",
+                "A live speed test in the browser."
+            ),
+            actual = article.paragraphs
+        )
+    }
+
     // Code review of 2026-11-11: an address checked public could turn local when looked up again to connect.
     // The Traceloop docs (2026-11-11): a short page had its menu taken for the article, and Mintlify writes paragraphs
     // as <span data-as="p">.
