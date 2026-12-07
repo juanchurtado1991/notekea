@@ -9,10 +9,12 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
@@ -178,7 +180,10 @@ public class CaseScope internal constructor(
         firstShown(matcher = icon).clickWhenStill()
     }
 
-    /** Types [text] where the keyboard is: the focused text field. */
+    /**
+     * Types [text] where the keyboard is: the focused text field, the dialog's when one is open over a window whose
+     * own field keeps its focus, as the keyboard then goes to the dialog.
+     */
     public fun type(text: String) {
         step(description = "Type “$text”")
         val field = isFocused() and hasSetTextAction()
@@ -188,7 +193,10 @@ public class CaseScope internal constructor(
             failure = "nothing was ready to type \"$text\" in: click a text field first"
         )
 
-        ui.onNode(matcher = field).performTextInput(text = text)
+        val inDialog = field and hasAnyAncestor(matcher = isDialog())
+        val isInDialog = ui.onAllNodes(matcher = inDialog).fetchSemanticsNodes().isNotEmpty()
+        val typed = if (isInDialog) inDialog else field
+        ui.onNode(matcher = typed).performTextInput(text = text)
     }
 
     /** Empties the focused text field. */

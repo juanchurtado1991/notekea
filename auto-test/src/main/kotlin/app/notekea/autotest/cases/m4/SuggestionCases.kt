@@ -51,6 +51,9 @@ fun SuiteBuilder.suggestionCases() {
         Files.writeString(file(path = "$PLAYGROUND/$GRANDMA.md"), "# $GRANDMA\n\nMy grandmother.\n")
         Files.writeString(file(path = "$PLAYGROUND/$VISIT_NOTE"), "# Visita\n\nVisitamos a la $GRANDMA el domingo.\n")
         clickIcon(label = "Suggestions")
+        // Below the tip and the other cards, found in the same look: the grid draws a card once it is scrolled to.
+        expectText(text = "Not now")
+        scrollTo(text = "Names written without a link")
         expectText(text = "Names written without a link")
         click(text = "Link them")
         expectFile(path = "$PLAYGROUND/$VISIT_NOTE", containing = "[[$GRANDMA]]")
