@@ -272,6 +272,8 @@ tasks.register<Test>("chatModelTest") {
     systemProperty("notekea.chat.agent", providers.gradleProperty("chatAgent").getOrElse("false"))
     systemProperty("notekea.chat.probes", providers.gradleProperty("chatProbes").getOrElse(""))
     systemProperty("notekea.chat.vault", providers.gradleProperty("chatVault").getOrElse(""))
+    // A probe reaches the web as the web's evaluation does with -PchatWeb=live; offline otherwise.
+    systemProperty("notekea.chat.web", providers.gradleProperty("chatWeb").getOrElse(""))
     // Only the evaluation tasks whose text holds one of these words (comma separated): a quick rerun of the failures.
     systemProperty("notekea.chat.tasks", providers.gradleProperty("chatTasks").getOrElse(""))
     // Only the tasks a file lists, a line each: the fast set of a round that tunes (scripts/loop-eval/fastset.py).
