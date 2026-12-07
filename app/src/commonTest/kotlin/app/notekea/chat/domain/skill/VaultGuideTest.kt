@@ -91,7 +91,14 @@ class VaultGuideTest {
 
             assertEquals(
                 expected = listOf(
-                    listOf("comparison table", "study cards", "meeting notes", "document summary", "recipe card"),
+                    listOf(
+                        "comparison table",
+                        "study cards",
+                        "flowchart",
+                        "meeting notes",
+                        "document summary",
+                        "recipe card"
+                    ),
                     Skill(
                         name = "recipe card",
                         description = "Write a recipe as a card",
