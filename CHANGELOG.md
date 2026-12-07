@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The chat no longer adds study cards or a chart nobody asked for: they are offered only to a request for them, as
   the chat chooses a way of working (a new built-in way, flowchart, beside study cards).
+- The chat answers from your notes first and says so: the sources under an answer are listed apart, From your notes
+  and From the web, and an answer from the notes offers Search the web. It goes to the web only when you ask for it
+  in words, and then reads the pages it finds without asking; Settings → Chat memory → Ask before reading web pages
+  (off) lets you choose them first.
 - A chart the chat makes has its arrows: each answer of a question is an arrow with its label, read wherever the
   model writes it (`Paid? -> Ship: yes`, `Paid?: yes -> Ship`, `Paid? -> yes: Ship`); a chart drawn in a turn is
   drawn once, its first drawing kept, as the medium model's next ones came out worse.
