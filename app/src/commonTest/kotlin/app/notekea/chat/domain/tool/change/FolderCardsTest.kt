@@ -48,6 +48,18 @@ class FolderCardsTest {
     }
 
     @Test
+    fun `beside a note, a folder only the pasted text writes is left out`() = runTest {
+        val task = "Crea una nota del archivo adjunto, con sus tarjetas de estudio\n\n" +
+            "Guía de arepas\nLa masa lleva agua."
+
+        val beside = mapOf("note" to "Arepas", "folder" to "Guía de arepas")
+        val said = said(task = task, arguments = beside)
+        val found = listOf("- make_cards, Arepas" in said, "of the note named alone" in said)
+        val expected = listOf(true, true)
+        assertEquals(expected = expected, actual = found)
+    }
+
+    @Test
     fun `cards of no note nor folder are asked for one`() = runTest {
         val said = said(task = "make study cards", arguments = emptyMap())
         val isAsked = "make_cards needs the note" in said
