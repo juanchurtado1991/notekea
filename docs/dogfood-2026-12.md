@@ -36,3 +36,15 @@ How a session runs: `docs/HANDOFF.md`, "Dogfooding the chat".
 | "que es ghost serializer" | Searched the web and waited for approval, though a note answers it; sources unmarked | The web asked before the notes | Open (web) |
 | Cards in the Ghost note | All in one paragraph; each question starts with the note's name | One card a line with no blank line; the note's name in the prompt's question | Open (cards) |
 | Bubble sort's chart | "If yes"/"If no" as boxes, "Stop" as a label; "Miré las tareas" seven times | A chain written instead of one arrow per answer; repeated steps' names | Open (charts) |
+
+### The developer's use, second session (a CV dropped as a PDF)
+
+| Request | What happened | Likely cause | Status |
+|---|---|---|---|
+| "creame una nota de este pdf" (PDF dropped) | Fetched four shopping-mall sites, then write_note failed: `Missing(NOTES)` | The addresses written inside the attached text were read as pages the person asked for (`WebAsked.pagesOf` reads the whole request, not the person's own words); the PDF is no note yet, so write_note had nothing to cite | Open (writing) |
+| "Create a note from the attached file" | Same fetches, then create_note "in the Notekea folder" | Same; the chat's own folder offered as a place for notes | Open (writing); `Notekea/` left out of the turn in the failures PR |
+| Dropping a PDF on the chat | Sometimes not taken | Not looked at yet | Open (UI) |
+| "hace bonita la nota y formateala" | write_note on the same title: `Exists` | No tool rewrites a note in place; "improve what you made" has no way | Open (writing: a rewrite tool) |
+| "creame un grafico del cv de daniela con su FODA" | A flowchart with "No se mencionan" boxes shared by three branches, then cards nobody asked for | A SWOT is a 2×2 grid, which the flowchart script cannot say; the stray cards are #1, fixed | Open (charts) |
+| "el chart … inventa algo basado en el cv" | make_chart four times, then failed with `NoCards` | No way to change a chart made; the stray make_cards failed and took the chart with it (one failed step drops the rest) | Open (charts); the failure part fixed in the failures PR |
+| The steps while it works | 15 lines, "Looked at the tasks" seven times, in English in a Spanish chat | Each repeated call is a line; the names of make_cards and make_chart steps are wrong; no summary of the goal | Open (UI: one collapsed line with the goal, in the person's language) |
