@@ -101,6 +101,9 @@ class ComposeNotesUseCase(
     private fun problem(problem: ActionProblem): Outcome<ActionStep, ActionProblem> =
         Outcome.Failure(error = problem)
 
+    private fun pageFailed(reason: PageProblem, url: String): Outcome<ActionStep, ActionProblem> =
+        problem(problem = ActionProblem.PageFailed(reason = reason, url = url))
+
     // A chart's file, drawn by the app from the steps and arrows the step's text writes, named by its title.
     private suspend fun charted(
         step: ActionStep,
@@ -185,7 +188,7 @@ class ComposeNotesUseCase(
 
             return when (counted) {
                 is Outcome.Success -> problem(ActionProblem.SectionAsked(section = counted.value))
-                is Outcome.Failure -> problem(ActionProblem.PageFailed(reason = counted.error))
+                is Outcome.Failure -> pageFailed(reason = counted.error, url = url)
             }
         }
 
@@ -199,7 +202,7 @@ class ComposeNotesUseCase(
                 )
             ) {
                 is Outcome.Success -> Outcome.Success(value = step.copy(content = clips.value))
-                is Outcome.Failure -> problem(ActionProblem.PageFailed(reason = clips.error))
+                is Outcome.Failure -> pageFailed(reason = clips.error, url = url)
             }
         }
 
@@ -218,7 +221,7 @@ class ComposeNotesUseCase(
 
         return when (val clip = clipping.clip(url = url)) {
             is Outcome.Success -> Outcome.Success(value = step.copy(content = listOf(clip.value)))
-            is Outcome.Failure -> problem(problem = ActionProblem.PageFailed(reason = clip.error))
+            is Outcome.Failure -> pageFailed(reason = clip.error, url = url)
         }
     }
 
