@@ -175,6 +175,8 @@ class RunTurnUseCase(
             memory = stepMemory
         )
 
+        val named = TurnSetup.namedOf(context = context, tools = tools)
+
         val memory = TurnSetup.memoryOf(relevant, frame)
 
         // A line the task matched is said as a step, so a wrong memory is seen the first time it matters.
@@ -194,7 +196,7 @@ class RunTurnUseCase(
 
         return TurnState(
             task = task,
-            context = context,
+            context = named,
             system = system,
             tools = tools,
             turn = turn,
@@ -202,7 +204,7 @@ class RunTurnUseCase(
             frame = frame,
             kind = route.kind,
             isWeb = route.isWeb,
-            budget = budgetOf(system, task, context)
+            budget = budgetOf(system, task, named)
         )
     }
 
