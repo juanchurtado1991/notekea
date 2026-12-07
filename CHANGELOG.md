@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Study cards are written apart, a blank line between them, so a note shows each on its own instead of one
+  paragraph; a card added by hand goes apart too.
+- A card's question no longer starts with its note's name ("Books/Deep Work: …"): Study already shows the note.
 - A chart the chat makes has its arrows: each answer of a question is an arrow with its label, read wherever the
   model writes it (`Paid? -> Ship: yes`, `Paid?: yes -> Ship`, `Paid? -> yes: Ship`); a chart drawn in a turn is
   drawn once, its first drawing kept, as the medium model's next ones came out worse.
