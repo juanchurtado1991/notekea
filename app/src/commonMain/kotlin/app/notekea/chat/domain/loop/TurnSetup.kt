@@ -3,7 +3,10 @@ package app.notekea.chat.domain.loop
 import app.notekea.chat.domain.loop.frame.FrameSource
 import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.chat.domain.tool.ToolRegistry
+import app.notekea.chat.domain.tool.app.ShowTools
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.memory.domain.MemoryField
 import app.notekea.core.memory.domain.MemoryLine
@@ -20,6 +23,16 @@ import app.notekea.core.web.domain.SourceTrust
  * trusted, the notes the task means) and the memory's lines the model is given.
  */
 internal object TurnSetup {
+    /**
+     * [context] as the turn's [tools] may use it: the app's themes are named only to the work that sets one. Beside a
+     * note's, in an empty vault the only names the E4B read, they became a folder ("Themes"), a tag searched ("sky")
+     * and a new folder's options.
+     */
+    fun namedOf(context: ActionContext, tools: ToolRegistry): ActionContext {
+        val setsTheme = tools[ShowTools.SET_THEME] != null
+        return if (setsTheme) context else context.copy(themes = emptyList())
+    }
+
     fun contextOf(
         task: String,
         vaultPath: String,

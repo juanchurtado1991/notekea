@@ -5,6 +5,9 @@ import app.notekea.chat.domain.plan.ActionKind
 
 /** What the app shows at once, one tool a kind of step (`docs/agent-loop.md`, step 6): the *app* toolset's ends. */
 object ShowTools {
+    /** The tool that changes the theme: the app's themes are named to the work given it alone. */
+    const val SET_THEME = "set_theme"
+
     /** The tools, [setTheme] changing the theme and saying whether it knows the one named. */
     fun of(setTheme: suspend (String) -> Boolean): List<ShowTool> = listOf(
         ShowTool(
@@ -48,7 +51,7 @@ object ShowTools {
             kind = ActionKind.TOGGLE_SOURCE
         ),
         ShowTool(
-            name = "set_theme",
+            name = SET_THEME,
             description = "changes the app's theme: its name (light, dark, or one the person installed).",
             kind = ActionKind.SET_THEME,
             fields = listOf(ActionField.THEME),
