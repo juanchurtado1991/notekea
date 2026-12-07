@@ -14,6 +14,12 @@ import com.testbuddy.SuiteBuilder
  * editor's gestures and a chart the chat makes are manual.
  */
 fun SuiteBuilder.chartCases() {
+    madeCharts()
+    chartDelete()
+    drawnCharts()
+}
+
+private fun SuiteBuilder.madeCharts() {
     automated(
         id = "4.10-01",
         title = "Charts on the rail invites to a first chart, and a shape clicked is saved"
@@ -22,17 +28,44 @@ fun SuiteBuilder.chartCases() {
         clickIcon(label = "Charts")
         expectText(text = "Make your first chart")
         click(text = "New chart")
+        type(text = "Orders")
+        click(text = "Create")
         clickIcon(label = "Decision")
-        expectFile(path = "$PLAYGROUND/Chart.canvas", containing = "\"shape\":\"diamond\"")
+        expectFile(path = "$PLAYGROUND/Orders.canvas", containing = "\"shape\":\"diamond\"")
     }
 
     automated(id = "4.10-02", title = "More › Chart adds an empty chart to the note, shown in it") {
         openPlaygroundNote(name = FORMATTING, shownText = FORMATTING_TEXT)
         clickIcon(label = "More")
         click(text = "Chart")
-        expectFile(path = FORMATTING_FILE, containing = "Chart.canvas]]")
+        type(text = "Flow")
+        click(text = "Create")
+        expectFile(path = FORMATTING_FILE, containing = "Flow.canvas]]")
     }
+}
 
+private fun SuiteBuilder.chartDelete() {
+    automated(
+        id = "4.10-05",
+        title = "Delete on a chart's card says the notes that show it, and moves it to the trash"
+    ) {
+        openPlaygroundNote(name = FORMATTING, shownText = FORMATTING_TEXT)
+        clickIcon(label = "More")
+        click(text = "Chart")
+        type(text = "Flow")
+        click(text = "Create")
+        expectFile(path = FORMATTING_FILE, containing = "Flow.canvas]]")
+        clickIcon(label = "Charts")
+        expectText(text = "In 1 note", substring = true)
+        clickIcon(label = "Chart options")
+        click(text = "Delete")
+        expectText(text = FORMATTING, substring = true)
+        click(text = "Delete chart")
+        expectNoFile(path = "$PLAYGROUND/attachments/Flow.canvas")
+    }
+}
+
+private fun SuiteBuilder.drawnCharts() {
     manual(id = "4.10-03", reason = ManualReason.EYES) {
         prepare(PLAYGROUND)
         title(text = "El editor de charts: arrastrar, unir, escribir, color, tamaño y deshacer")
