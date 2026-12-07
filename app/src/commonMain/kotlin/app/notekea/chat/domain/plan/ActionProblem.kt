@@ -55,8 +55,11 @@ sealed interface ActionProblem {
     /** What was done can no longer be taken back: the app was closed since, or a step of the undo failed. */
     data object CannotUndo : ActionProblem
 
-    /** A web page could not be clipped (4.4), for [reason]; no note was written. */
-    data class PageFailed(val reason: PageProblem) : ActionProblem
+    /** A web page could not be clipped (4.4), for [reason]; no note was written of it, named by its [url]. */
+    data class PageFailed(
+        val reason: PageProblem,
+        val url: String? = null
+    ) : ActionProblem
 
     /** A pasted page links pages under its path: the chat asks whether to clip only it or them too; nothing written. */
     data class SectionAsked(val section: app.notekea.chat.domain.plan.SectionAsked) : ActionProblem
