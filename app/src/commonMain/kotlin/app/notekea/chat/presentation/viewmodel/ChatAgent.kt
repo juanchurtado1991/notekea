@@ -71,8 +71,15 @@ internal class ChatAgent(
         // With the memory turned off, a question back offers no Remember.
         val isRemembering = loop.isRemembering()
 
-        val steps =
-            loop.runTurn(task, vaultPath, loop.notesFor(notes = notes), context, openNote, scope)
+        val steps = loop.runTurn(
+            task = task,
+            vaultPath = vaultPath,
+            notes = loop.notesFor(notes = notes),
+            context = context,
+            openNote = openNote,
+            scope = scope,
+            asksBeforePages = loop.asksBeforePages()
+        )
 
         val replies = mutableListOf<ChatReply>()
 
