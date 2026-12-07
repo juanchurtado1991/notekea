@@ -37,6 +37,9 @@ sealed interface ChatIntent {
     /** The panel shows the chat: the model in use is looked at again, a download may have ended meanwhile. */
     data object OnShown : ChatIntent
 
+    /** Another model was put in use, or an installation ended: the model in use is looked at again. */
+    data object OnModelChange : ChatIntent
+
     data class OnNotesChange(val notes: Collection<NoteEntry>) : ChatIntent
 
     data class OnIndexChange(val isReady: Boolean) : ChatIntent

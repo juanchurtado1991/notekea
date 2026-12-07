@@ -13,8 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.notekea.ai.domain.ActiveModelStore
 import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
+import app.notekea.ai.domain.ModelInstaller
 import app.notekea.ai.domain.ModelSize
 import app.notekea.ai.presentation.ModelDownloadEffect
 import app.notekea.ai.presentation.ModelDownloadState
@@ -36,6 +38,7 @@ import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.tree.presentation.model.VaultTreeState
+import org.koin.compose.koinInject
 
 private const val PREVIEW_WIDTH_DP = 320
 private const val PREVIEW_HEIGHT_DP = 560
@@ -87,6 +90,16 @@ internal fun FollowChat(
 
     LaunchedEffect(chat, tree.tree.notes, tree.tree.attachments) {
         chat.onIntent(intent = ChatIntent.OnNotesChange(notes = tree.tree.readable))
+    }
+
+    val models = koinInject<ActiveModelStore>()
+    val installer = koinInject<ModelInstaller>()
+
+    // A model downloaded while the chat shows is used at once: the chat said there was none until shown again.
+    LaunchedEffect(chat, models, installer) {
+        modelChangesOf(models = models, installer = installer).collect {
+            chat.onIntent(intent = ChatIntent.OnModelChange)
+        }
     }
 
     LaunchedEffect(chat, isIndexReady) {
