@@ -108,9 +108,14 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
         .takeIf { it.isNotEmpty() }
         ?.let { ChatAction(status = ActionStatus.FINISHED, found = it) }
 
+    // An answer from the notes alone offers the web as well (the developer, 2026-12-07): the web only when asked.
+    val isFromNotes = step.sources.isNotEmpty() && step.pages.isEmpty()
+
     return ended(outcome = TurnOutcome.ANSWERED).copy(
         answer = step.summary,
         sources = step.sources,
+        pages = step.pages,
+        canSearchWeb = isFromNotes,
         action = found
     )
 }
