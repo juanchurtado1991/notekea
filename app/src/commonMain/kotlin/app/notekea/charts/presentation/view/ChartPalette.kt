@@ -8,7 +8,6 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -47,14 +46,12 @@ import app.notekea.resources.chart_shape_ellipse
 import app.notekea.resources.chart_shape_preparation
 import app.notekea.resources.chart_shape_rounded
 import app.notekea.resources.chart_shape_sticky
-import app.notekea.resources.chart_shape_text
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val BUTTON_DP = 40
 private const val SHAPE_DP = 26
 private const val FLAT = 0.6f
-private const val COLUMNS = 2
 
 private val LABELS: Map<ChartShape, StringResource> = mapOf(
     ChartShape.BOX to Res.string.chart_shape_box,
@@ -65,15 +62,19 @@ private val LABELS: Map<ChartShape, StringResource> = mapOf(
     ChartShape.DOCUMENT to Res.string.chart_shape_document,
     ChartShape.DATABASE to Res.string.chart_shape_database,
     ChartShape.PREPARATION to Res.string.chart_shape_preparation,
-    ChartShape.TEXT to Res.string.chart_shape_text,
     ChartShape.STICKY to Res.string.chart_shape_sticky
 )
 
-// Words alone and a sticky note show as their icons: drawn, they look like a box.
+// A sticky note shows as its icon: drawn, it looks like a box.
 private val ICONS: Map<ChartShape, ImageVector> = mapOf(
-    ChartShape.TEXT to NotekeaIcons.ChartText,
     ChartShape.STICKY to NotekeaIcons.ChartSticky
 )
+
+/**
+ * The shapes a box can be given, in the palette and the shape menu: words alone are not one, since any shape is written
+ * in with a double click; a file another app wrote with them still shows them.
+ */
+internal val placedShapes: List<ChartShape> = ChartShape.entries - ChartShape.TEXT
 
 /** What [shape] is called, in the palette and the shape menu. */
 internal fun shapeLabelOf(shape: ChartShape): StringResource = LABELS.getValue(shape)
@@ -99,7 +100,7 @@ private fun Modifier.draggedOut(
         )
     }
 
-/** The shapes a chart is made of, two to a row, each drawn as it shows: a click adds one ([onShape]). */
+/** The shapes a chart is made of, in one column, each drawn as it shows: a click adds one ([onShape]). */
 @Composable
 internal fun ChartPalette(
     onShape: (ChartShape) -> Unit,
@@ -112,14 +113,7 @@ internal fun ChartPalette(
             .padding(all = NotekeaDimensions.SpacingS),
         verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
     ) {
-        ChartShape
-            .entries
-            .chunked(size = COLUMNS)
-            .forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(NotekeaDimensions.SpacingXs)) {
-                    row.forEach { ShapeButton(shape = it, onShape = onShape, onDrag = onDrag) }
-                }
-            }
+        placedShapes.forEach { ShapeButton(shape = it, onShape = onShape, onDrag = onDrag) }
     }
 }
 
