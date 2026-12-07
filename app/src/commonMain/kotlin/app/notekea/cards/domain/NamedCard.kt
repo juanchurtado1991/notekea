@@ -3,9 +3,8 @@ package app.notekea.cards.domain
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * A card that says which note it is of, by the code and not the model: its note's folders and title go before a
- * question that does not write the title, "Pisos/Delicias 40: ¿Cuándo empezó el contrato?". The developer's choice
- * (2026-12-02): it was what failed most in the small models' cards (175 of the E2B's 300, 138 of the E4B's).
+ * A card as it is judged, saying which note it is of: the note's folders and title before a question that does not
+ * write the title, "Pisos/Delicias 40: ¿Cuándo empezó el contrato?". Judged so, never written so (2026-12-07).
  */
 internal object NamedCard {
     fun of(card: ProposedCard, note: RelativePath): ProposedCard {
