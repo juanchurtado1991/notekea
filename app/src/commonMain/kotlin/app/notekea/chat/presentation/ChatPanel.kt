@@ -152,7 +152,8 @@ private fun ChatColumn(
                     onAsk = { onIntent(ChatIntent.OnAttachedAsk(request = it)) },
                     isReading = state.isReading,
                     attached = state.attached,
-                    problem = state.attachProblem
+                    problem = state.attachProblem,
+                    language = state.entries.lastOrNull()?.language
                 )
 
                 ChatContext(
