@@ -3,10 +3,13 @@ package app.notekea.chat.presentation
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.answer.AnswerSource
+import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.chat.presentation.viewmodel.after
+import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -46,6 +49,40 @@ class AgentEntryStepsTest {
         assertEquals(
             expected = listOf(TurnOutcome.NOT_FOUND, "", TurnOutcome.NOT_FOUND, ""),
             actual = endedOn(summary = " ") + endedOn(summary = AnswerPrompt.NOT_FOUND)
+        )
+    }
+
+    // The developer, 2026-12-07: an answer from the notes says so and offers the web; one from pages lists them
+    // apart from the notes, and offers nothing more.
+    @Test
+    fun `an answer from the notes offers the web, and one from pages keeps them apart`() {
+        val note = AnswerSource(
+            number = 1,
+            note = RelativePath(value = "Ghost.md"),
+            headingPath = emptyList(),
+            range = IntRange.EMPTY,
+            text = ""
+        )
+
+        val page = ReadPage(address = "https://ghost.dev", text = "Ghost")
+
+        val fromNotes = asked.after(
+            step = AgentStep.Finished(summary = "A serializer.", sources = listOf(note))
+        )
+
+        val fromPages = asked.after(
+            step = AgentStep.Finished(
+                summary = "A serializer.",
+                sources = listOf(note),
+                pages = listOf(page)
+            )
+        )
+
+        assertEquals(
+            expected = listOf(true to emptyList(), false to listOf(page)),
+            actual = listOf(fromNotes, fromPages).map {
+                it.canSearchWeb to it.pages
+            }
         )
     }
 }

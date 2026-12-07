@@ -9,6 +9,10 @@ import app.notekea.resources.chat_agent_memory
 import app.notekea.resources.chat_agent_memory_es
 import app.notekea.resources.chat_agent_web_search
 import app.notekea.resources.chat_agent_web_search_es
+import app.notekea.resources.chat_from_notes
+import app.notekea.resources.chat_from_notes_es
+import app.notekea.resources.chat_from_web
+import app.notekea.resources.chat_from_web_es
 import app.notekea.resources.chat_memory_forget
 import app.notekea.resources.chat_memory_forget_es
 import app.notekea.resources.chat_remember_choice
@@ -48,6 +52,8 @@ internal val MEMORY_SPANISH: Map<StringResource, StringResource> = mapOf(
     Res.string.chat_remember_where to Res.string.chat_remember_where_es,
     Res.string.chat_memory_forget to Res.string.chat_memory_forget_es,
     Res.string.chat_web_search to Res.string.chat_web_search_es,
+    Res.string.chat_from_notes to Res.string.chat_from_notes_es,
+    Res.string.chat_from_web to Res.string.chat_from_web_es,
     Res.string.chat_web_search_hint to Res.string.chat_web_search_hint_es,
     Res.string.chat_web_search_request to Res.string.chat_web_search_request_es,
     Res.string.chat_agent_web_search to Res.string.chat_agent_web_search_es,

@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.conversation
 
 import app.notekea.chat.domain.answer.AnswerSource
+import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.chat.domain.tool.ToolOrigin
 
 /**
@@ -20,10 +21,11 @@ sealed interface TurnItem {
         val origin: ToolOrigin
     ) : TurnItem
 
-    /** What the chat said, with the passages its `[n]` cite. */
+    /** What the chat said, with the passages its `[n]` cite and the web [pages] it read, apart. */
     data class Text(
         val text: String,
-        val sources: List<AnswerSource>
+        val sources: List<AnswerSource>,
+        val pages: List<ReadPage> = emptyList()
     ) : TurnItem
 
     /** The changes put on a card, how that ended, and the [problem] when they were not done. */
