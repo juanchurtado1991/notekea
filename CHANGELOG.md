@@ -15,7 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   failing.
 - A note the chat writes from your notes includes their properties: a list of books "with its author" has them.
 - The chat never reads or changes the notes of Notekea's own folder (its memory, instructions and skills) as yours.
-- The chat answers in the language of the conversation, even to a short message.
+- The chat answers in the language of the conversation, even to a short message, and the attached file's buttons
+  ask in it too.
 - A chart the chat makes has its arrows: each answer of a question is an arrow with its label, read wherever the
   model writes it (`Paid? -> Ship: yes`, `Paid?: yes -> Ship`, `Paid? -> yes: Ship`); a chart drawn in a turn is
   drawn once, its first drawing kept, as the medium model's next ones came out worse.
