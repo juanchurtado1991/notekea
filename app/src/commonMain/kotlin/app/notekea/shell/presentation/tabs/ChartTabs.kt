@@ -205,13 +205,13 @@ internal fun FollowCharts(viewModels: WorkspaceViewModels, state: VaultTreeState
     val isListShown = Workspace.CHARTS in shown
     val open = shown.filter { it.isChart }.toSet()
 
-    LaunchedEffect(charts, state.tree) {
-        val files = ChartsIntent.OnFilesChange(
-            notes = state.tree.notes.values,
-            attachments = state.tree.attachments.keys
-        )
-
+    LaunchedEffect(charts, state.tree.attachments) {
+        val files = ChartsIntent.OnFilesChange(attachments = state.tree.attachments.keys)
         charts.onIntent(intent = files)
+    }
+
+    LaunchedEffect(charts, state.tree.notes) {
+        charts.onIntent(intent = ChartsIntent.OnNotesChange(notes = state.tree.notes.values))
     }
 
     LaunchedEffect(charts, isListShown, open) {

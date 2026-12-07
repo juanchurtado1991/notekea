@@ -87,12 +87,7 @@ class ChartsViewModelTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             store.texts[FLOW] = codec.write(chart = Chart.EMPTY)
             store.texts[BROKEN] = "not json"
-
-            val files = ChartsIntent.OnFilesChange(
-                notes = emptyList(),
-                attachments = listOf(FLOW, BROKEN)
-            )
-
+            val files = ChartsIntent.OnFilesChange(attachments = listOf(FLOW, BROKEN))
             viewModel.onIntent(intent = files)
             advanceUntilIdle()
             val before = viewModel.state.value.listed.keys
@@ -175,8 +170,8 @@ class ChartsViewModelTest : ViewModelTestBase() {
             store.texts[RelativePath(value = "Other.md")] = "No chart."
             val orders = RelativePath(value = "Orders.canvas")
             val notes = listOf(entry(path = "Shop.md"), entry(path = "Other.md"))
-            val files = ChartsIntent.OnFilesChange(notes = notes, attachments = listOf(orders))
-            viewModel.onIntent(intent = files)
+            viewModel.onIntent(intent = ChartsIntent.OnNotesChange(notes = notes))
+            viewModel.onIntent(intent = ChartsIntent.OnFilesChange(attachments = listOf(orders)))
             viewModel.onIntent(intent = ChartsIntent.OnDeleteRequest(path = orders))
             advanceUntilIdle()
             val asked = viewModel.state.value.deleting
