@@ -32,6 +32,7 @@ import app.notekea.resources.chat_found_no_tasks
 import app.notekea.resources.chat_found_none
 import app.notekea.resources.chat_found_tasks
 import app.notekea.resources.chat_page_address
+import app.notekea.resources.chat_page_failed_at
 import app.notekea.resources.chat_page_large
 import app.notekea.resources.chat_page_local
 import app.notekea.resources.chat_page_not_article
@@ -287,7 +288,8 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
     }
 
     is ActionProblem.PageFailed -> {
-        replyString(resource = PAGE_PROBLEMS.getValue(problem.reason))
+        val reason = replyString(resource = PAGE_PROBLEMS.getValue(problem.reason))
+        problem.url?.let { replyString(Res.string.chat_page_failed_at, it, reason) } ?: reason
     }
 
     is ActionProblem.SectionAsked -> {
