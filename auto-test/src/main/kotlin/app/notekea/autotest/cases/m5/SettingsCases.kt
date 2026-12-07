@@ -1,9 +1,6 @@
 package app.notekea.autotest.cases.m5
 
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.isOff
-import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import app.notekea.autotest.cases.m1.PLAYGROUND
 import app.notekea.autotest.cases.m1.WELCOME
 import app.notekea.autotest.cases.m1.openPlayground
@@ -12,7 +9,6 @@ import app.notekea.autotest.pressInWindow
 import app.notekea.autotest.relaunch
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.settings.presentation.files.DateFormatChoice
-import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason
 import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.SuiteBuilder
@@ -20,7 +16,6 @@ import java.time.LocalDate
 
 private const val LANGUAGE = "Language"
 private const val OPEN_LAST = "Open the last vault at startup"
-private const val SAVED_MILLIS = 10_000L
 
 /**
  * The cases of 5.2, Settings as macOS's System Settings (`MVP_SMOKE_TEST.md`, the developer's choice of 2026-11-11):
@@ -174,14 +169,4 @@ private fun SuiteBuilder.look() {
                 "columna estrecha y luego a todo el panel. El paso 4 la deja como estaba."
         )
     }
-}
-
-/** Waits until the switch [label] is off, which it shows once the choice is saved. */
-private fun CaseScope.expectSwitchOff(label: String) {
-    step(description = "Expect “$label” off")
-
-    ui.waitUntilAtLeastOneExists(
-        matcher = hasContentDescription(value = label) and isOff(),
-        timeoutMillis = SAVED_MILLIS
-    )
 }
