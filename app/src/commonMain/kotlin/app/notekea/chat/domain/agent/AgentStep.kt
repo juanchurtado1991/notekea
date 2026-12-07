@@ -6,6 +6,7 @@ import app.notekea.chat.domain.plan.ActionProblem
 import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.plan.FoundNotes
 import app.notekea.chat.domain.plan.PageProgress
+import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.web.domain.FoundSource
 
@@ -45,13 +46,14 @@ sealed interface AgentStep {
     ) : AgentStep
 
     /**
-     * Nothing to change: what it found, the [tables] of notes or tasks its finding calls made, and the [sources] of
-     * the notes its answer names.
+     * Nothing to change: what it found, the [tables] of notes or tasks its finding calls made, the [sources] of the
+     * notes its answer names, and the web [pages] it read, by their title alone.
      */
     data class Finished(
         val summary: String,
         val tables: List<FoundNotes> = emptyList(),
-        val sources: List<AnswerSource> = emptyList()
+        val sources: List<AnswerSource> = emptyList(),
+        val pages: List<ReadPage> = emptyList()
     ) : AgentStep
 
     /** A question to the person in place of a guess, with the [options] to choose from as buttons. */
