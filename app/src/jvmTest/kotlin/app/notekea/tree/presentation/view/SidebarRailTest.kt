@@ -33,9 +33,11 @@ class SidebarRailTest {
             SIDE_PANEL,
             VaultTreeIntent.OnTodayClick,
             TASKS,
+            STUDY,
+            CHARTS,
             GRAPH,
             QUERY,
-            STUDY,
+            SUGGESTIONS,
             SWITCH_VAULT,
             SETTINGS
         )
@@ -68,6 +70,8 @@ class SidebarRailTest {
                             onQuery = { intents += QUERY },
                             onTasks = { intents += TASKS },
                             onStudy = { intents += STUDY },
+                            onCharts = { intents += CHARTS },
+                            onSuggestions = { intents += SUGGESTIONS },
                             onSidePanelToggle = { intents += SIDE_PANEL },
                             onSwitchVault = { intents += SWITCH_VAULT },
                             onSettings = { intents += SETTINGS }
@@ -102,6 +106,7 @@ class SidebarRailTest {
             Offset(x = 335f, y = 26f),
             Offset(x = 363f, y = 26f)
         )
+        private const val CHARTS = "charts"
         private const val GRAPH = "graph"
         private const val QUERY = "query"
         private const val SEARCH = "search"
@@ -110,7 +115,9 @@ class SidebarRailTest {
         private const val SWITCH_VAULT = "switch vault"
         private const val TASKS = "tasks"
         private const val STUDY = "study"
-        private val RAIL_ROWS = listOf(57f, 89f, 122f, 167f, 200f, 232f, 265f, 297f, 398f, 430f)
+        private const val SUGGESTIONS = "suggestions"
+        private val RAIL_ROWS =
+            listOf(57f, 89f, 122f, 167f, 200f, 232f, 265f, 297f, 330f, 362f, 398f, 430f)
         private val RAIL = RAIL_ROWS.map { Offset(x = 20f, y = it) }
     }
 }

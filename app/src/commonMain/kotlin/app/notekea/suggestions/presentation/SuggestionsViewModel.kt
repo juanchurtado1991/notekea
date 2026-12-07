@@ -118,7 +118,7 @@ class SuggestionsViewModel(
         looking?.cancel()
 
         looking = launchLogged(message = LOOK_FAILED) {
-            // Hidden, the tab only needs its dot: a look while the person types would be wasted.
+            // Hidden, the tab only needs the rail's count: a look while the person types would be wasted.
             delay(timeMillis = if (isShown) LOOK_DELAY_MILLIS else HIDDEN_LOOK_DELAY_MILLIS)
             val look = look()
             val kinds = preferences.kinds
@@ -177,7 +177,6 @@ class SuggestionsViewModel(
         isShown = isNowShown
         val isWaiting = looking?.isActive == true
         if (isNowShown && isWaiting) vaultChanged(intent = again())
-        launchLogged(message = LOOK_FAILED) { shown() }
     }
 
     private fun again() = SuggestionsIntent.OnVaultChange(notes = notes, attachments = attachments)
@@ -200,28 +199,18 @@ class SuggestionsViewModel(
         }
     }
 
-    // What shows: the found less the marked; what the tab shows is seen, so the dot goes.
+    // What shows: the found less the marked.
     private suspend fun shown() = marking.withLock {
         val current = marksOf()
         val today = today()
         val shows = found.filter { current.shows(suggestion = it, today = today) }
-        val ids = shows.map { it.id }.toSet()
-
-        val isNew = !ids.all {
-            it in current.seen
-        }
 
         reduce {
             it.copy(
                 suggestions = shows,
-                isLoading = !hasLooked,
-                hasNews = isNew && !isShown
+                isLoading = !hasLooked
             )
         }
-
-        if (!isShown || !isNew) return@withLock
-        // Only the ids found now are kept seen, so the marks do not grow for ever.
-        save(marks = current.copy(seen = ids))
     }
 
     // Read once, then held: every change goes through [marking], so none is lost to another.

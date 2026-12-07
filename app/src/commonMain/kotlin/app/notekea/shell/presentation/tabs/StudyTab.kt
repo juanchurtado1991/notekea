@@ -17,8 +17,8 @@ import app.notekea.shell.presentation.workspace.WorkspaceViewModels
 import app.notekea.tree.presentation.model.VaultTreeState
 
 /**
- * What the Study tab follows while the vault is open (4.6): its notes and whether the tab shows, as it reads the cards
- * only then. Open the note opens the card's note; a card scheduled in a note reaches the editor that has it open.
+ * What the Study tab follows while the vault is open (4.6): its notes, and whether the tab shows, to read the cards
+ * again then. Open the note opens the card's note; a card scheduled in a note reaches the editor that has it open.
  */
 @Composable
 internal fun FollowStudy(viewModels: WorkspaceViewModels, state: VaultTreeState) {

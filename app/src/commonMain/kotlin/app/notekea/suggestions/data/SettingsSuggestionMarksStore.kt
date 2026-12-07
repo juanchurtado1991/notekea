@@ -10,7 +10,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * [SuggestionMarksStore] on Multiplatform Settings: one key per vault, a mark a line (`dismissed|id`,
- * `snoozed|2026-12-12|id`, `seen|id`).
+ * `snoozed|2026-12-12|id`); another kind of line, as an older version wrote, is left out.
  */
 class SettingsSuggestionMarksStore(
     private val settings: Settings,
@@ -29,8 +29,7 @@ class SettingsSuggestionMarksStore(
             snoozed = lines
                 .filter { it.startsWith(prefix = SNOOZED + SEPARATOR) }
                 .mapNotNull { snoozeOf(line = it) }
-                .toMap(),
-            seen = idsOf(lines = lines, mark = SEEN)
+                .toMap()
         )
     }
 
@@ -43,9 +42,6 @@ class SettingsSuggestionMarksStore(
         } +
             marks.snoozed.map { (id, until) ->
                 SNOOZED + SEPARATOR + until.iso + SEPARATOR + id
-            } +
-            marks.seen.map {
-                SEEN + SEPARATOR + it
             }
 
         settings.putString(
@@ -78,6 +74,5 @@ class SettingsSuggestionMarksStore(
         const val SEPARATOR = "|"
         const val DISMISSED = "dismissed"
         const val SNOOZED = "snoozed"
-        const val SEEN = "seen"
     }
 }
