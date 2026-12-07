@@ -99,11 +99,13 @@ internal class NotesWriter(
         }
 
         val read = known.map { path ->
-            path.nameWithoutExtension to attachedTexts.of(
-                vaultPath = vaultPath,
-                note = notes.first { it.file.path == path },
-                notes = notes
-            )
+            val note = notes.first { it.file.path == path }
+            val text = attachedTexts.of(vaultPath = vaultPath, note = note, notes = notes)
+
+            // Its properties are what it says too, as the read tool shows them: a list of books "with its author"
+            // was written without one, each book's author in its frontmatter (dogfood, 2026-12-07).
+            val properties = NoteProperties.of(note = note).joinToString(separator = "") { "$it\n" }
+            path.nameWithoutExtension to text.copy(text = properties + text.text)
         }
 
         val noNotes = ActionProblem.Missing(step.kind, ActionField.NOTES)
