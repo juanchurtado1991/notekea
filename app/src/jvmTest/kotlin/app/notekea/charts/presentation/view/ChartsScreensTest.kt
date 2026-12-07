@@ -1,10 +1,21 @@
 package app.notekea.charts.presentation.view
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
 import app.notekea.charts.domain.ChartShape
@@ -28,7 +39,7 @@ class ChartsScreensTest {
                         onCreate = {
                             created++
                         },
-                        onOpen = {}
+                        actions = ChartCardActions()
                     )
                 }
             }
@@ -56,5 +67,46 @@ class ChartsScreensTest {
         onNodeWithContentDescription(label = "Decision").performClick()
         val shapes = edits.filterIsInstance<ChartEdit.Add>().map { it.shape }
         assertEquals(expected = listOf(ChartShape.DIAMOND), actual = shapes)
+    }
+
+    @Test
+    fun `a box double-clicked is written in, and Enter says its words`() = runComposeUiTest {
+        val chart = ChartSamples.ORDERS
+        val id = chart.nodes.first().id
+        val edits = mutableListOf<ChartEdit>()
+
+        val editing = ChartEditing(chart = { chart }).apply {
+            fit(
+                size = Size(width = 600f, height = 400f),
+                density = 1f
+            )
+
+            click(at = 0L, doubleTap = 1L, isAdding = false, id = id)
+            click(at = 1L, doubleTap = 1L, isAdding = false, id = id)
+        }
+
+        setContent {
+            NotekeaTheme(darkTheme = false) {
+                Box(modifier = Modifier.size(width = 600.dp, height = 400.dp)) {
+                    ChartWords(
+                        chart = chart,
+                        editing = editing,
+                        onEdit = { edits.add(it) }
+                    )
+                }
+            }
+        }
+
+        waitForIdle()
+        val field = onNode(matcher = hasSetTextAction())
+        field.performTextClearance()
+        field.performTextInput(text = "Paid?")
+        field.performKeyInput { pressKey(key = Key.Enter) }
+        val written: List<ChartEdit> = listOf(ChartEdit.Write(id = id, text = "Paid?"))
+
+        assertEquals(
+            expected = written,
+            actual = edits.toList()
+        )
     }
 }
