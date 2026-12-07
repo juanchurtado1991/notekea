@@ -124,6 +124,8 @@
     <string name="chat_attached_words">%1$s · %2$s words</string>
     <string name="chat_drop_formats">Documents, notes and text files</string>
     <string name="chat_drop_title">Drop to use it in the chat</string>
+    <string name="chat_work_charts">Charts</string>
+    <string name="chat_work_suggestions">Suggestions</string>
     <string name="format_chart">Chart</string>
     <string name="format_chart_hint">A flowchart drawn in the note; a click opens its editor</string>
     <string name="menu_file">File</string>
