@@ -34,6 +34,9 @@ sealed interface EditorIntent {
     /** A study card written by hand ([CardDraft]). */
     sealed interface Card : EditorIntent
 
+    /** A chart put in the note: one of the vault's, or a new one named ([ChartPick]). */
+    sealed interface ChartPicking : EditorIntent
+
     /** The deleted note is closed instead of restored. */
     data object OnCloseDeleted : Note
 
@@ -141,8 +144,16 @@ sealed interface EditorIntent {
     /** The toolbar's Image or file: a file chosen in the system's picker is attached and embedded at the cursor. */
     data object OnAttachmentPick : Attachment
 
-    /** More › Chart: an empty chart attached to the note and drawn where the cursor is. */
-    data object OnChartInsert : Attachment
+    /** More › Chart: the vault's charts are offered, or a name for a new one asked. */
+    data object OnChartInsert : ChartPicking
+
+    /** The vault's chart at [path] is embedded where the cursor was. */
+    data class OnChartPick(val path: RelativePath) : ChartPicking
+
+    /** An empty chart named [name] is attached beside the note's files and embedded where the cursor was. */
+    data class OnChartCreate(val name: String) : ChartPicking
+
+    data object OnChartPickDismiss : ChartPicking
 
     /** A file chip was clicked: open the file with the system's app. */
     data class OnAttachmentOpen(val path: RelativePath) : Attachment

@@ -18,12 +18,17 @@ import app.notekea.charts.presentation.ChartsIntent
 import app.notekea.charts.presentation.ChartsState
 import app.notekea.charts.presentation.ChartsViewModel
 import app.notekea.charts.presentation.chartName
+import app.notekea.charts.presentation.view.ChartCardActions
+import app.notekea.charts.presentation.view.ChartDeleteDialog
 import app.notekea.charts.presentation.view.ChartEditor
 import app.notekea.charts.presentation.view.ChartEditorActions
 import app.notekea.charts.presentation.view.ChartPicture
+import app.notekea.charts.presentation.view.ChartRenameDialog
 import app.notekea.charts.presentation.view.ChartSamples
 import app.notekea.charts.presentation.view.ChartsContent
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.presentation.ChartNameDialog
+import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressIndicator
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.resources.Res
@@ -33,6 +38,7 @@ import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.vaultViewModelKey
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
+import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -40,17 +46,54 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** The Charts tab: the vault's charts, New chart, each opening in its own tab. */
+/**
+ * The Charts tab: the vault's charts, each opening in its own tab; New chart asks for a name, and Delete asks first,
+ * saying the notes that show the chart.
+ */
 @Composable
-internal fun ChartsTab(vaultPath: String) {
+internal fun ChartsTab(vaultPath: String, platformConventions: PlatformConventions) {
     val charts = chartsOf(vaultPath = vaultPath)
     val state by charts.state.collectAsState()
+
+    val actions = remember(charts) { cardActionsOf(charts = charts) }
 
     ChartsContent(
         state = state,
         onCreate = { charts.onIntent(intent = ChartsIntent.OnCreate) },
-        onOpen = { charts.onIntent(intent = ChartsIntent.OnOpen(path = it)) }
+        actions = actions
     )
+
+    state.renaming?.let {
+        ChartRenameDialog(
+            path = it,
+            platformConventions = platformConventions,
+            onRename = { name ->
+                charts.onIntent(intent = ChartsIntent.OnRenameNamed(name = name))
+            },
+            onDismiss = { charts.onIntent(intent = ChartsIntent.OnRenameDismiss) },
+            error = state.nameError
+        )
+    }
+
+    if (state.isNaming) {
+        ChartNameDialog(
+            charts = emptyList(),
+            error = state.nameError,
+            platformConventions = platformConventions,
+            onCreate = { charts.onIntent(intent = ChartsIntent.OnCreateNamed(name = it)) },
+            onPick = {},
+            onDismiss = { charts.onIntent(intent = ChartsIntent.OnNameDismiss) }
+        )
+    }
+
+    state.deleting?.let {
+        ChartDeleteDialog(
+            deletion = it,
+            platformConventions = platformConventions,
+            onConfirm = { charts.onIntent(intent = ChartsIntent.OnDeleteConfirm) },
+            onDismiss = { charts.onIntent(intent = ChartsIntent.OnDeleteDismiss) }
+        )
+    }
 }
 
 /** A chart in its editor, once read; one that is no JSON Canvas says so. Another chart is another editor. */
@@ -106,6 +149,16 @@ private fun ChartPane(path: RelativePath, vaultPath: String) {
     }
 }
 
+private fun cardActionsOf(charts: ChartsViewModel) = ChartCardActions(
+    onOpen = { charts.onIntent(intent = ChartsIntent.OnOpen(path = it)) },
+    onRename = { charts.onIntent(intent = ChartsIntent.OnRenameRequest(path = it)) },
+    onDuplicate = { path, copy ->
+        charts.onIntent(intent = ChartsIntent.OnDuplicate(path = path, suffix = copy))
+    },
+    onReveal = { charts.onIntent(intent = ChartsIntent.OnReveal(path = it)) },
+    onDelete = { charts.onIntent(intent = ChartsIntent.OnDeleteRequest(path = it)) }
+)
+
 private fun actionsOf(charts: ChartsViewModel, path: RelativePath) = ChartEditorActions(
     onEdit = { charts.onIntent(intent = ChartsIntent.OnEdit(path = path, edit = it)) },
     onUndo = { charts.onIntent(intent = ChartsIntent.OnUndo(path = path)) },
@@ -152,9 +205,13 @@ internal fun FollowCharts(viewModels: WorkspaceViewModels, state: VaultTreeState
     val isListShown = Workspace.CHARTS in shown
     val open = shown.filter { it.isChart }.toSet()
 
-    LaunchedEffect(charts, state.tree.attachments) {
-        val files = state.tree.attachments.keys.filter { it.isChart }
-        charts.onIntent(intent = ChartsIntent.OnFilesChange(paths = files))
+    LaunchedEffect(charts, state.tree) {
+        val files = ChartsIntent.OnFilesChange(
+            notes = state.tree.notes.values,
+            attachments = state.tree.attachments.keys
+        )
+
+        charts.onIntent(intent = files)
     }
 
     LaunchedEffect(charts, isListShown, open) {
@@ -168,6 +225,26 @@ internal fun FollowCharts(viewModels: WorkspaceViewModels, state: VaultTreeState
                     val open = WorkspaceIntent.OnOpen(path = effect.path)
                     viewModels.workspace.onIntent(intent = open)
                 }
+
+                // Already checked in the Charts tab: the tree renames it at once, and the links to it follow.
+                is ChartsEffect.Rename -> {
+                    val tree = viewModels.tree
+                    tree.onIntent(intent = VaultTreeIntent.OnRenameRequest(path = effect.path))
+                    tree.onIntent(intent = VaultTreeIntent.OnRenameTextChange(text = effect.name))
+                    tree.onIntent(intent = VaultTreeIntent.OnRenameConfirm)
+                }
+
+                is ChartsEffect.Reveal -> {
+                    val reveal = VaultTreeIntent.OnRevealInTree(path = effect.path)
+                    viewModels.tree.onIntent(intent = reveal)
+                }
+
+                // Already confirmed in the Charts tab: the tree trashes it at once, as its own Delete does.
+                is ChartsEffect.MoveToTrash -> {
+                    val request = VaultTreeIntent.OnDeleteRequest(path = effect.path)
+                    viewModels.tree.onIntent(intent = request)
+                    viewModels.tree.onIntent(intent = VaultTreeIntent.OnDeleteConfirm)
+                }
             }
         }
     }
@@ -177,7 +254,11 @@ internal fun FollowCharts(viewModels: WorkspaceViewModels, state: VaultTreeState
 @Composable
 private fun ChartsTabPreview() {
     NotekeaPreviewThemes {
-        ChartsContent(state = ChartsState(isLoading = false), onCreate = {}, onOpen = {})
+        ChartsContent(
+            state = ChartsState(isLoading = false),
+            onCreate = {},
+            actions = ChartCardActions()
+        )
     }
 }
 

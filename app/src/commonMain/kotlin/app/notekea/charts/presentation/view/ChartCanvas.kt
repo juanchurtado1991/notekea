@@ -101,7 +101,8 @@ internal fun ChartCanvas(
             view = view,
             paint = paint,
             measurer = measurer,
-            chosen = editing.chosen
+            chosen = editing.chosen,
+            writing = editing.writing
         )
 
         drawHandles(chart = chart, editing = editing, view = view, paint = paint)
@@ -170,8 +171,11 @@ private fun DrawScope.drawHandles(
     paint: ChartPaint
 ) {
     val node = singleChosen(chart = chart, editing = editing) ?: return
-    val join = joinHandle(node = node, view = view)
-    drawCircle(color = paint.chosen, radius = HANDLE_RADIUS, center = join)
+
+    joinHandles(node = node, view = view).values.forEach {
+        drawCircle(color = paint.chosen, radius = HANDLE_RADIUS, center = it)
+    }
+
     val corner = cornerHandle(node = node, view = view)
 
     if (corner != null) {
@@ -187,19 +191,18 @@ private fun DrawScope.drawHandles(
         )
     }
 
-    val pointer = editing.joining ?: return
-    drawLine(color = paint.chosen, start = join, end = pointer, strokeWidth = 2f)
+    val join = editing.joining ?: return
+    drawLine(color = paint.chosen, start = join.start, end = join.end, strokeWidth = 2f)
+
+    if (join.target != null) {
+        drawCircle(color = paint.chosen, radius = HANDLE_RADIUS, center = join.end)
+    }
 }
 
 private fun singleChosen(chart: Chart, editing: ChartEditing): ChartNode? =
     editing.chosen.singleOrNull()?.let { chart.nodeOf(id = it) }
 
-private fun joinHandle(node: ChartNode, view: ChartView): Offset = view.screenOf(
-    x = (node.x + node.width).toFloat(),
-    y = node.y + node.height / 2f
-)
-
-// The corner to resize by, when the box is tall enough on screen that it does not cover the join dot.
+// The corner to resize by, when the box is tall enough on screen that it does not cover the side dots.
 private fun cornerHandle(node: ChartNode, view: ChartView): Offset? {
     val isRoomy = node.height * view.scale / 2 > HANDLE_RADIUS * 4
 
@@ -209,7 +212,7 @@ private fun cornerHandle(node: ChartNode, view: ChartView): Offset? {
     ).takeIf { isRoomy }
 }
 
-// What a press does, by where it starts: the corner, the join dot, a box, an arrow, or nothing.
+// What a press does, by where it starts: the corner, a side's dot, a box, an arrow, or nothing.
 private suspend fun AwaitPointerEventScope.pressed(
     chart: Chart,
     editing: ChartEditing,
@@ -225,11 +228,17 @@ private suspend fun AwaitPointerEventScope.pressed(
     }
 
     val corner = single?.let { cornerHandle(node = it, view = view) }
-    val join = single?.let { joinHandle(node = it, view = view) }
+
+    val side = single?.let { node ->
+        joinHandles(node = node, view = view)
+            .entries
+            .firstOrNull { isNear(it.value) }
+            ?.key
+    }
 
     when {
-        single != null && isNear(join) -> {
-            join(down, single, chart, editing, onEdit)
+        single != null && side != null -> {
+            join(down, single, side, chart, editing, onEdit)
         }
 
         single != null && isNear(corner) -> {
@@ -322,27 +331,8 @@ private suspend fun AwaitPointerEventScope.resize(
     onEdit(ChartEdit.Resize(id = node.id, width = width, height = height))
 }
 
-private suspend fun AwaitPointerEventScope.join(
-    down: PointerInputChange,
-    node: ChartNode,
-    chart: Chart,
-    editing: ChartEditing,
-    onEdit: (ChartEdit) -> Unit
-) {
-    var last = down.position
-
-    drag(down = down) { _, _, position ->
-        editing.joining = position.also { last = it }
-    }
-
-    val view = editing.view ?: return
-    val at = view.canvasOf(screen = last)
-    val target = ChartGeometry.nodeAt(chart = chart, x = at.x, y = at.y) ?: return
-    onEdit(ChartEdit.Join(from = node.id, to = target.id))
-}
-
 // Follows the pointer that went [down] until it is let go: [onMove] gets how far it moved, the last step and where.
-private suspend fun AwaitPointerEventScope.drag(
+internal suspend fun AwaitPointerEventScope.drag(
     down: PointerInputChange,
     onMove: (moved: Offset, delta: Offset, position: Offset) -> Unit
 ) {

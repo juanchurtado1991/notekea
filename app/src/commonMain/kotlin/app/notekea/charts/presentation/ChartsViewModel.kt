@@ -4,11 +4,15 @@ import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartCodec
 import app.notekea.charts.domain.ChartEdits
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteContentStore
+import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFileOperations
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.createUnderFreeName
+import app.notekea.core.notes.domain.links.FindLinkersUseCase
 import app.notekea.core.presentation.BaseViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -18,7 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The charts of the vault at [vaultPath]: the list of its `.canvas` files, a new chart under the first free name, and
+ * The charts of the vault at [vaultPath]: the list of its `.canvas` files, a new chart under the name given, and
  * each chart open in a tab, every change saved to its file a moment after the last ([SAVE_DELAY_MILLIS]).
  */
 class ChartsViewModel(
@@ -26,9 +30,13 @@ class ChartsViewModel(
     private val store: NoteContentStore,
     private val files: NoteFileOperations,
     private val codec: ChartCodec,
+    private val validateFileName: ValidateFileNameUseCase,
+    private val findLinkers: FindLinkersUseCase,
     private val closing: CoroutineScope
 ) : BaseViewModel<ChartsState, ChartsIntent, ChartsEffect>(initialState = ChartsState()) {
     private var isListShown = false
+    private var notes: Collection<NoteEntry> = emptyList()
+    private var attachments: Collection<RelativePath> = emptyList()
     private val saves = mutableMapOf<RelativePath, Job>()
     private val histories = mutableMapOf<RelativePath, ChartHistory>()
     private val dirty = mutableSetOf<RelativePath>()
@@ -36,7 +44,9 @@ class ChartsViewModel(
     override fun handleIntent(intent: ChartsIntent) {
         when (intent) {
             is ChartsIntent.OnFilesChange -> {
-                filesChanged(paths = intent.paths)
+                notes = intent.notes
+                attachments = intent.attachments
+                filesChanged(paths = intent.attachments.filter { it.isChart })
             }
 
             is ChartsIntent.OnShownChange -> {
@@ -44,7 +54,47 @@ class ChartsViewModel(
             }
 
             ChartsIntent.OnCreate -> {
-                create()
+                reduce { it.copy(isNaming = true, nameError = null) }
+            }
+
+            is ChartsIntent.OnCreateNamed -> {
+                create(name = intent.name)
+            }
+
+            ChartsIntent.OnNameDismiss -> {
+                reduce { it.copy(isNaming = false, nameError = null) }
+            }
+
+            is ChartsIntent.OnRenameRequest -> {
+                reduce { it.copy(renaming = intent.path, nameError = null) }
+            }
+
+            is ChartsIntent.OnRenameNamed -> {
+                rename(name = intent.name)
+            }
+
+            ChartsIntent.OnRenameDismiss -> {
+                reduce { it.copy(renaming = null, nameError = null) }
+            }
+
+            is ChartsIntent.OnDuplicate -> {
+                duplicate(intent = intent)
+            }
+
+            is ChartsIntent.OnReveal -> {
+                emit(effect = ChartsEffect.Reveal(path = intent.path))
+            }
+
+            is ChartsIntent.OnDeleteRequest -> {
+                askDelete(path = intent.path)
+            }
+
+            ChartsIntent.OnDeleteConfirm -> {
+                delete()
+            }
+
+            ChartsIntent.OnDeleteDismiss -> {
+                reduce { it.copy(deleting = null) }
             }
 
             is ChartsIntent.OnEmbed -> {
@@ -129,8 +179,40 @@ class ChartsViewModel(
                 if (chart == null) unreadable += path else listed[path] = chart
             }
 
-            reduce { it.copy(listed = listed, unreadable = unreadable, isLoading = false) }
+            val usedBy = usersOf(targets = paths.toSet())
+
+            reduce {
+                it.copy(
+                    listed = listed,
+                    unreadable = unreadable,
+                    isLoading = false,
+                    usedBy = usedBy
+                )
+            }
         }
+    }
+
+    private suspend fun usersOf(targets: Set<RelativePath>) = findLinkers(
+        vaultPath = vaultPath,
+        notes = notes,
+        attachments = attachments,
+        targets = targets
+    )
+
+    // The notes are read again when asked: one may have been changed since the list showed.
+    private fun askDelete(path: RelativePath) {
+        launchLogged(message = DELETE_FAILED) {
+            val usedBy = usersOf(targets = setOf(path))[path].orEmpty()
+            val deletion = ChartDeletion(path = path, usedBy = usedBy)
+            reduce { it.copy(deleting = deletion) }
+        }
+    }
+
+    // The vault's tree moves it to the trash, as it does any file, and drops its bookmark.
+    private fun delete() {
+        val path = state.value.deleting?.path ?: return
+        reduce { it.copy(deleting = null) }
+        emit(effect = ChartsEffect.MoveToTrash(path = path))
     }
 
     private fun embed(paths: List<RelativePath>) {
@@ -159,25 +241,26 @@ class ChartsViewModel(
         }
     }
 
-    private fun create() {
+    // A name already taken is said, not changed: the person chose it.
+    private fun create(name: String) {
         launchLogged(message = CREATE_FAILED) {
-            val created = createUnderFreeName(
-                noteFileOperations = files,
-                vaultPath = vaultPath,
-                folder = RelativePath.ROOT,
-                baseName = ChartFile.NEW_NAME,
-                extension = ChartFile.EXTENSION,
-                createAt = ::createFile
-            )
+            val trimmed = name.trim()
+            val path = RelativePath.ROOT.child(name = trimmed + ChartFile.EXTENSION)
 
-            val path = (created as? Outcome.Success)?.value ?: return@launchLogged
-            val empty = ChartFile.EMPTY
-            store.write(vaultPath = vaultPath, path = path, content = empty)
+            val refused = refusalOf(name = trimmed, path = path) ?: run {
+                val created = files.createFile(vaultPath = vaultPath, path = path)
+                (created as? Outcome.Failure)?.error
+            }
+
+            if (refused != null) return@launchLogged reduce { it.copy(nameError = refused) }
+            store.write(vaultPath = vaultPath, path = path, content = ChartFile.EMPTY)
 
             reduce { current ->
                 current.copy(
                     paths = current.paths + path,
-                    open = current.open + (path to Chart.EMPTY)
+                    open = current.open + (path to Chart.EMPTY),
+                    isNaming = false,
+                    nameError = null
                 )
             }
 
@@ -185,8 +268,51 @@ class ChartsViewModel(
         }
     }
 
-    private suspend fun createFile(path: RelativePath) =
-        files.createFile(vaultPath = vaultPath, path = path)
+    private suspend fun refusalOf(name: String, path: RelativePath): NotesError? = when {
+        !validateFileName(name = name) -> NotesError.InvalidName
+        files.exists(vaultPath = vaultPath, path = path) -> NotesError.NameTaken(name = name)
+        else -> null
+    }
+
+    // Checked here, so the tree's rename, which has no field on screen for it, only meets the disk's own refusals.
+    private fun rename(name: String) {
+        val path = state.value.renaming ?: return
+
+        launchLogged(message = RENAME_FAILED) {
+            val trimmed = name.trim()
+            val fileName = trimmed + ChartFile.EXTENSION
+            val target = (path.parent ?: RelativePath.ROOT).child(name = fileName)
+            val isSame = target == path
+            val refused = if (isSame) null else refusalOf(name = trimmed, path = target)
+            if (refused != null) return@launchLogged reduce { it.copy(nameError = refused) }
+            reduce { it.copy(renaming = null, nameError = null) }
+            if (!isSame) emit(effect = ChartsEffect.Rename(path = path, name = fileName))
+        }
+    }
+
+    // The copy is named as the tree names one ("Orders copy", then "Orders copy 1"), beside the chart.
+    private fun duplicate(intent: ChartsIntent.OnDuplicate) {
+        launchLogged(message = CREATE_FAILED) {
+            val chart = read(path = intent.path) ?: return@launchLogged
+            val name = intent.path.chartName + " " + intent.suffix
+
+            val created = createUnderFreeName(
+                noteFileOperations = files,
+                vaultPath = vaultPath,
+                folder = intent.path.parent ?: RelativePath.ROOT,
+                baseName = name,
+                extension = ChartFile.EXTENSION
+            ) { files.createFile(vaultPath = vaultPath, path = it) }
+
+            val copy = (created as? Outcome.Success)?.value ?: return@launchLogged
+
+            store.write(
+                vaultPath = vaultPath,
+                path = copy,
+                content = codec.write(chart = chart)
+            )
+        }
+    }
 
     private fun edit(intent: ChartsIntent.OnEdit) {
         val path = intent.path
@@ -261,5 +387,7 @@ class ChartsViewModel(
         private const val OPEN_FAILED = "A chart could not be opened"
         private const val CREATE_FAILED = "A chart could not be created"
         private const val SAVE_FAILED = "A chart could not be saved"
+        private const val DELETE_FAILED = "A chart could not be deleted"
+        private const val RENAME_FAILED = "A chart could not be renamed"
     }
 }

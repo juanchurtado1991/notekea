@@ -281,6 +281,15 @@ class EditorAttachments(
         null
     }
 
+    /** The vault's files other than notes, listed again: one may have been added outside Notekea. */
+    suspend fun files(): List<RelativePath> = vaultFiles(refresh = true)
+
+    /** The embed of the vault's file [path], `![[name]]` or with its path when another file has its name. */
+    suspend fun embedOf(path: RelativePath): String {
+        val embeds = EmbedText(files = vaultFiles())
+        return embeds.of(path = path)
+    }
+
     /** A pasted image, named as Obsidian names it. */
     fun pastedImage(bytes: ByteArray): AttachmentSource = attachFile.pastedImage(bytes = bytes)
 

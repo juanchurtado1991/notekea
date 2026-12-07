@@ -18,6 +18,8 @@ val chartsModule = module {
             store = get(),
             files = get(),
             codec = get(),
+            validateFileName = get(),
+            findLinkers = get(),
             // Outlives the view model, to save what it held when its window closes.
             closing = CoroutineScope(context = get<AppDispatchers>().default)
         )

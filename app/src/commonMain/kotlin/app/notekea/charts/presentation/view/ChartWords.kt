@@ -2,7 +2,9 @@ package app.notekea.charts.presentation.view
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.MaterialTheme
@@ -12,11 +14,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -35,8 +39,8 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import kotlin.math.roundToInt
 
 /**
- * The words being written, over their box or at their arrow's middle: Enter or leaving the field says them,
- * Shift+Enter starts a line, Escape keeps the words they had.
+ * The words being written, centred in their box as they are drawn, or on a label at their arrow's middle: Enter or
+ * leaving the field says them, Shift+Enter starts a line, Escape keeps the words they had.
  */
 @Composable
 internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit) -> Unit) {
@@ -44,8 +48,12 @@ internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit)
     val view = editing.view ?: return
     val target = WordsTarget.of(chart = chart, id = id, view = view) ?: return
     val density = LocalDensity.current
+    val paint = ChartPaint.current()
     val focus = remember(id) { FocusRequester() }
     var text by remember(id) { mutableStateOf(value = target.text) }
+
+    // The field says it has no focus when it first shows, before it takes it: only a focus lost ends the writing.
+    var hasHadFocus by remember(id) { mutableStateOf(value = false) }
 
     val said = {
         if (editing.writing == id) {
@@ -56,6 +64,11 @@ internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit)
 
     val width = with(density) { target.frame.width.toDp() }
     val height = with(density) { target.frame.height.toDp() }
+
+    val padding = with(density) { (WORDS_PADDING * view.scale).toDp() }
+
+    // A box keeps showing behind its words; an arrow's label covers the line, as it does drawn.
+    val behind = if (target.isBox) Color.Transparent else MaterialTheme.colorScheme.surface
 
     val corner = IntOffset(
         x = target.frame.left.roundToInt(),
@@ -68,10 +81,14 @@ internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit)
         modifier = Modifier
             .offset { corner }
             .size(width = width, height = height)
-            .background(color = MaterialTheme.colorScheme.surface)
+            .background(color = behind)
             .focusRequester(focusRequester = focus)
             .onFocusChanged {
-                if (!it.isFocused) said()
+                if (it.isFocused) {
+                    hasHadFocus = true
+                } else if (hasHadFocus) {
+                    said()
+                }
             }
             .onPreviewKeyEvent { event ->
                 val isDown = event.type == KeyEventType.KeyDown
@@ -94,11 +111,18 @@ internal fun ChartWords(chart: Chart, editing: ChartEditing, onEdit: (ChartEdit)
                     }
                 }
             },
-        textStyle = MaterialTheme.typography.bodyMedium.copy(
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center
+        textStyle = paint.textStyle.copy(
+            color = paint.text,
+            textAlign = TextAlign.Center,
+            fontSize = paint.textStyle.fontSize * (view.scale / density.density)
         ),
-        cursorBrush = SolidColor(value = MaterialTheme.colorScheme.primary)
+        cursorBrush = SolidColor(value = MaterialTheme.colorScheme.primary),
+        decorationBox = { field ->
+            Box(
+                modifier = Modifier.fillMaxSize().padding(horizontal = padding),
+                contentAlignment = Alignment.Center
+            ) { field() }
+        }
     )
 
     LaunchedEffect(id) { focus.requestFocus() }

@@ -5,10 +5,17 @@ import app.notekea.charts.data.GhostChartCodec
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
 import app.notekea.charts.domain.ChartShape
+import app.notekea.charts.presentation.view.ChartSamples
+import app.notekea.core.domain.files.ValidateFileNameUseCase
+import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.links.FindLinkersUseCase
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +29,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The vault's charts: listed while the list shows, a new one under a free name, and an edit saved to its file. */
+/** The vault's charts: listed while the list shows, a new one named, a delete asked, and an edit saved. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChartsViewModelTest : ViewModelTestBase() {
     private val codec = GhostChartCodec()
@@ -35,6 +42,11 @@ class ChartsViewModelTest : ViewModelTestBase() {
             store = store,
             files = files,
             codec = codec,
+            validateFileName = ValidateFileNameUseCase(),
+            findLinkers = FindLinkersUseCase(
+                noteTextCache = NoteTextCache(contentStore = store),
+                linkFinder = JetBrainsMarkdownLinkFinder()
+            ),
             closing = closing
         )
     }
@@ -42,17 +54,32 @@ class ChartsViewModelTest : ViewModelTestBase() {
     private var closing: CoroutineScope = CoroutineScope(context = Dispatchers.Unconfined)
 
     @Test
-    fun `a new chart takes the first free name, is written empty and opens`() =
+    fun `new chart asks a name, refuses one taken or none, and opens the chart named`() =
         runTest(testDispatcher) {
             files.existing += RelativePath(value = "Chart.canvas")
             val effect = async { viewModel.effects.first() }
             viewModel.onIntent(intent = ChartsIntent.OnCreate)
+            val asked = viewModel.state.value.isNaming
+            val taken = refusalOf(name = "Chart")
+            val none = refusalOf(name = "  ")
+            viewModel.onIntent(intent = ChartsIntent.OnCreateNamed(name = " Orders "))
             advanceUntilIdle()
-            val path = RelativePath(value = "Chart 1.canvas")
+            val path = RelativePath(value = "Orders.canvas")
+
+            val refusals = listOf(NotesError.NameTaken(name = "Chart"), NotesError.InvalidName)
+
+            assertEquals(
+                expected = listOf(true) + refusals,
+                actual = listOf(asked, taken, none)
+            )
+
             val opened = ChartsEffect.OpenChart(path = path)
-            val expected = listOf(Chart.EMPTY, opened)
-            val actual = listOf(chartIn(path = path), effect.await())
-            assertEquals(expected = expected, actual = actual)
+            val isNaming = viewModel.state.value.isNaming
+
+            assertEquals(
+                expected = listOf(Chart.EMPTY, opened, false),
+                actual = listOf(chartIn(path = path), effect.await(), isNaming)
+            )
         }
 
     @Test
@@ -60,7 +87,13 @@ class ChartsViewModelTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             store.texts[FLOW] = codec.write(chart = Chart.EMPTY)
             store.texts[BROKEN] = "not json"
-            viewModel.onIntent(intent = ChartsIntent.OnFilesChange(paths = listOf(FLOW, BROKEN)))
+
+            val files = ChartsIntent.OnFilesChange(
+                notes = emptyList(),
+                attachments = listOf(FLOW, BROKEN)
+            )
+
+            viewModel.onIntent(intent = files)
             advanceUntilIdle()
             val before = viewModel.state.value.listed.keys
             show(open = emptySet())
@@ -133,6 +166,73 @@ class ChartsViewModelTest : ViewModelTestBase() {
     private fun edited(path: RelativePath) {
         val add = ChartEdit.Add(shape = ChartShape.DIAMOND, x = 0, y = 0)
         viewModel.onIntent(intent = ChartsIntent.OnEdit(path = path, edit = add))
+    }
+
+    @Test
+    fun `delete says the notes that show the chart, and its yes sends it to the trash`() =
+        runTest(testDispatcher) {
+            store.texts[RelativePath(value = "Shop.md")] = "![[Orders.canvas]]"
+            store.texts[RelativePath(value = "Other.md")] = "No chart."
+            val orders = RelativePath(value = "Orders.canvas")
+            val notes = listOf(entry(path = "Shop.md"), entry(path = "Other.md"))
+            val files = ChartsIntent.OnFilesChange(notes = notes, attachments = listOf(orders))
+            viewModel.onIntent(intent = files)
+            viewModel.onIntent(intent = ChartsIntent.OnDeleteRequest(path = orders))
+            advanceUntilIdle()
+            val asked = viewModel.state.value.deleting
+            val effect = async { viewModel.effects.first() }
+            viewModel.onIntent(intent = ChartsIntent.OnDeleteConfirm)
+            advanceUntilIdle()
+            val shop = listOf(RelativePath(value = "Shop.md"))
+
+            assertEquals(
+                expected = listOf(
+                    ChartDeletion(path = orders, usedBy = shop),
+                    ChartsEffect.MoveToTrash(path = orders),
+                    null
+                ),
+                actual = listOf(asked, effect.await(), viewModel.state.value.deleting)
+            )
+        }
+
+    @Test
+    fun `rename refuses a name another chart has, and has the tree rename it to a free one`() =
+        runTest(testDispatcher) {
+            val orders = RelativePath(value = "Shop/Orders.canvas")
+            files.existing += RelativePath(value = "Shop/Stock.canvas")
+            val effect = async { viewModel.effects.first() }
+            viewModel.onIntent(intent = ChartsIntent.OnRenameRequest(path = orders))
+            viewModel.onIntent(intent = ChartsIntent.OnRenameNamed(name = "Stock"))
+            advanceUntilIdle()
+            val taken = viewModel.state.value.nameError
+            viewModel.onIntent(intent = ChartsIntent.OnRenameNamed(name = " Sales "))
+            advanceUntilIdle()
+
+            assertEquals(
+                expected = listOf(
+                    NotesError.NameTaken(name = "Stock"),
+                    ChartsEffect.Rename(path = orders, name = "Sales.canvas"),
+                    null
+                ),
+                actual = listOf(taken, effect.await(), viewModel.state.value.renaming)
+            )
+        }
+
+    @Test
+    fun `duplicate writes the chart again beside it, named as a copy`() = runTest(testDispatcher) {
+        val orders = RelativePath(value = "Shop/Orders.canvas")
+        val chart = Chart.EMPTY.copy(nodes = listOf(ChartSamples.ORDERS.nodes.first()))
+        store.texts[orders] = codec.write(chart = chart)
+        viewModel.onIntent(intent = ChartsIntent.OnDuplicate(path = orders, suffix = "copy"))
+        advanceUntilIdle()
+        val copy = RelativePath(value = "Shop/Orders copy.canvas")
+        assertEquals(expected = chart, actual = chartIn(path = copy))
+    }
+
+    private fun TestScope.refusalOf(name: String): NotesError? {
+        viewModel.onIntent(intent = ChartsIntent.OnCreateNamed(name = name))
+        advanceUntilIdle()
+        return viewModel.state.value.nameError
     }
 
     private fun chartIn(path: RelativePath): Chart? {

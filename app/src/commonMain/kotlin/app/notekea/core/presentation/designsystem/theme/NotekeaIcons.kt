@@ -243,7 +243,6 @@ object NotekeaIcons {
     val Undo: ImageVector get() = Lucide.Undo2
     val Redo: ImageVector get() = Lucide.Redo2
     val Shapes: ImageVector get() = Lucide.Shapes
-    val ChartText: ImageVector get() = Lucide.Type
     val ChartSticky: ImageVector get() = Lucide.StickyNote
     val Clip: ImageVector get() = Lucide.Globe
     val SyncUpToDate: ImageVector get() = Lucide.CloudCheck

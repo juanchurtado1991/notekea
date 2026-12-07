@@ -25,7 +25,9 @@ sealed interface ChartEdit {
     /** An arrow from the box [from] to the box [to]. */
     data class Join(
         val from: String,
-        val to: String
+        val to: String,
+        val fromSide: ChartSide? = null,
+        val toSide: ChartSide? = null
     ) : ChartEdit
 
     /** The boxes and arrows [ids] taken out, a box with its arrows. */

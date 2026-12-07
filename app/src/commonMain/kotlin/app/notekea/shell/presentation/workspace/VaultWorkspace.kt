@@ -168,7 +168,8 @@ private fun WorkspaceBody(
             onSearch = findNote,
             onSwitchVault = askSwitchVault,
             onDialog = { dialogs.shown = it },
-            hasSuggestionNews = suggestionNewsOf(vaultPath = state.vaultPath)
+            suggestionCount = suggestionCountOf(vaultPath = state.vaultPath),
+            dueCards = dueCardsOf(viewModels = viewModels)
         ),
         modifier = modifier,
         isSidePanelVisible = isPanelShown
@@ -312,7 +313,7 @@ private fun PaneContent(pane: Int, path: RelativePath, kind: TabKind, context: P
         }
 
         TabKind.CHARTS -> {
-            ChartsTab(vaultPath = state.vaultPath)
+            ChartsTab(vaultPath = state.vaultPath, platformConventions = state.platformConventions)
         }
 
         TabKind.CHART -> {
@@ -404,13 +405,20 @@ private fun VaultWorkspacePreview() {
     }
 }
 
-// Whether the vault's suggestions have something the tab has not shown: read where the rail's dot is drawn.
+// How many suggestions the vault has: read where the rail's badge is drawn.
 @Composable
-private fun suggestionNewsOf(vaultPath: String): () -> Boolean {
+private fun suggestionCountOf(vaultPath: String): () -> Int {
     val suggestions: SuggestionsViewModel = koinViewModel(
         key = vaultViewModelKey<SuggestionsViewModel>(vaultPath = vaultPath)
     ) { parametersOf(vaultPath) }
 
     val state = suggestions.state.collectAsState()
-    return { state.value.hasNews }
+    return { state.value.suggestions.size }
+}
+
+// How many study cards are due today: read where the rail's badge is drawn.
+@Composable
+private fun dueCardsOf(viewModels: WorkspaceViewModels): () -> Int {
+    val state = viewModels.study.state.collectAsState()
+    return { state.value.due.size }
 }

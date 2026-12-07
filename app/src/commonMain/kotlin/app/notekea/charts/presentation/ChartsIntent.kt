@@ -1,11 +1,15 @@
 package app.notekea.charts.presentation
 
 import app.notekea.charts.domain.ChartEdit
+import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 sealed interface ChartsIntent {
-    /** The vault's `.canvas` files, as its tree has them. */
-    data class OnFilesChange(val paths: List<RelativePath>) : ChartsIntent
+    /** The vault's notes and other files, as its tree has them: its charts are the `.canvas` files. */
+    data class OnFilesChange(
+        val notes: Collection<NoteEntry>,
+        val attachments: Collection<RelativePath>
+    ) : ChartsIntent
 
     /** Whether the Charts list shows, and the charts open in a tab: read only then. */
     data class OnShownChange(
@@ -13,8 +17,39 @@ sealed interface ChartsIntent {
         val open: Set<RelativePath>
     ) : ChartsIntent
 
-    /** New chart: an empty one, opened in a tab. */
+    /** New chart: its name is asked first. */
     data object OnCreate : ChartsIntent
+
+    /** The name given to the new chart: an empty one made under it at the vault's root, opened in a tab. */
+    data class OnCreateNamed(val name: String) : ChartsIntent
+
+    /** The name was not given: no chart is made. */
+    data object OnNameDismiss : ChartsIntent
+
+    /** Rename… on a chart's card: its new name is asked. */
+    data class OnRenameRequest(val path: RelativePath) : ChartsIntent
+
+    /** The new name: the vault's tree renames the chart, and the links to it follow. */
+    data class OnRenameNamed(val name: String) : ChartsIntent
+
+    data object OnRenameDismiss : ChartsIntent
+
+    /** Duplicate: a copy beside it, named with [suffix] (the localized "copy"). */
+    data class OnDuplicate(
+        val path: RelativePath,
+        val suffix: String
+    ) : ChartsIntent
+
+    /** Show in files: the vault's tree shows the chart's file. */
+    data class OnReveal(val path: RelativePath) : ChartsIntent
+
+    /** Delete on a chart's card: asked first, saying the notes that show it. */
+    data class OnDeleteRequest(val path: RelativePath) : ChartsIntent
+
+    /** The chart asked about goes to the trash. */
+    data object OnDeleteConfirm : ChartsIntent
+
+    data object OnDeleteDismiss : ChartsIntent
 
     data class OnOpen(val path: RelativePath) : ChartsIntent
 

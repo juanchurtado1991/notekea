@@ -13,6 +13,7 @@ import app.notekea.core.notes.domain.OutlineFinder
 import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.core.notes.domain.index.ChunkNoteUseCase
 import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
+import app.notekea.core.notes.domain.links.FindLinkersUseCase
 import app.notekea.core.notes.domain.links.LinkFinder
 import app.notekea.core.notes.domain.links.PlanLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
@@ -40,6 +41,7 @@ val coreNotesModule = module {
     factoryOf(::NaturalNameComparator)
     factoryOf(::NoteTextCache)
     factoryOf(::PlanLinkUpdatesUseCase)
+    factoryOf(::FindLinkersUseCase)
     factoryOf(::UpdateLinksAfterRenameUseCase)
     factoryOf(::RenameEntryUseCase)
     factoryOf(::NewNoteDefaults)

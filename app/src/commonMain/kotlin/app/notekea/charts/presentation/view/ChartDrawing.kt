@@ -22,30 +22,36 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
+/** Room between a box's edge and its words, a canvas unit a dp: drawn, and while they are written. */
+internal const val WORDS_PADDING = 10f
 private const val ARROW_HEAD = 10f
 private const val ARROW_ANGLE = 0.45f
 private const val CORNER = 8f
-private const val TEXT_PADDING = 10f
 private const val STROKE = 1.5f
 private const val CHOSEN_STROKE = 3f
 private const val TINT = 0.22f
 
-/** A chart drawn through [view]: groups behind, then arrows, then boxes with their words; [chosen] in the accent. */
+/**
+ * A chart drawn through [view]: groups behind, then arrows, then boxes with their words; [chosen] in the accent. The
+ * box or arrow [writing] is in has no words drawn: its field shows them.
+ */
 internal fun DrawScope.drawChart(
     chart: Chart,
     view: ChartView,
     paint: ChartPaint,
     measurer: TextMeasurer,
-    chosen: Set<String> = emptySet()
+    chosen: Set<String> = emptySet(),
+    writing: String? = null
 ) {
     val (groups, boxes) = chart.nodes.partition { it.kind == ChartNodeKind.GROUP }
     groups.forEach { drawGroup(node = it, view = view, paint = paint, measurer = measurer) }
 
     chart.edges.forEach { edge ->
         val ends = ChartGeometry.endsOf(chart = chart, edge = edge) ?: return@forEach
+        val shown = if (edge.id == writing) edge.copy(label = "") else edge
 
         drawEdge(
-            edge = edge,
+            edge = shown,
             ends = ends,
             view = view,
             paint = paint,
@@ -55,8 +61,10 @@ internal fun DrawScope.drawChart(
     }
 
     boxes.forEach {
+        val shown = if (it.id == writing) it.copy(text = "") else it
+
         drawBox(
-            node = it,
+            node = shown,
             view = view,
             paint = paint,
             measurer = measurer,
@@ -130,8 +138,8 @@ private fun DrawScope.drawGroup(
     drawText(
         textLayoutResult = label,
         topLeft = Offset(
-            x = topLeft.x + TEXT_PADDING * view.scale,
-            y = topLeft.y + TEXT_PADDING * view.scale
+            x = topLeft.x + WORDS_PADDING * view.scale,
+            y = topLeft.y + WORDS_PADDING * view.scale
         )
     )
 }
@@ -220,7 +228,7 @@ private fun DrawScope.drawWords(
     measurer: TextMeasurer
 ) {
     if (text.isEmpty()) return
-    val padding = TEXT_PADDING * view.scale
+    val padding = WORDS_PADDING * view.scale
     val width = (size.width - padding * 2).toInt().coerceAtLeast(minimumValue = 1)
     val height = (size.height - padding).toInt().coerceAtLeast(minimumValue = 1)
 

@@ -23,15 +23,23 @@ object ChartGeometry {
         distance(x = x, y = y, ends = ends) <= reach
     }
 
-    /** Where [edge] leaves its first box and reaches its second, each on the side facing the other; null if gone. */
+    /**
+     * Where [edge] leaves its first box and reaches its second: on the sides it names, else each on the side facing
+     * the other; null if a box is gone.
+     */
     fun endsOf(chart: Chart, edge: ChartEdge): Ends? {
         val from = chart.nodeOf(id = edge.from) ?: return null
         val to = chart.nodeOf(id = edge.to) ?: return null
+        val fromSide = ChartSide.of(written = edge.fromSide)
+        val toSide = ChartSide.of(written = edge.toSide)
 
-        return Ends(
-            start = sideOf(node = from, toward = to),
-            end = sideOf(node = to, toward = from)
-        )
+        val start = fromSide?.let { ChartSides.pointOf(node = from, side = it) }
+            ?: sideOf(node = from, toward = to)
+
+        val end = toSide?.let { ChartSides.pointOf(node = to, side = it) }
+            ?: sideOf(node = to, toward = from)
+
+        return Ends(start = start, end = end)
     }
 
     /** The smallest frame around every box; an empty chart's is a box's size at the origin. */

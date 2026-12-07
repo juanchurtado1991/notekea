@@ -24,7 +24,7 @@ internal class ChartEditing(private val chart: () -> Chart) {
         private set
     var chosen by mutableStateOf<Set<String>>(value = emptySet())
     var writing by mutableStateOf<String?>(value = null)
-    var joining by mutableStateOf<Offset?>(value = null)
+    var joining by mutableStateOf<ChartJoin?>(value = null)
     var framing by mutableStateOf<Rect?>(value = null)
     var dropping by mutableStateOf<Pair<ChartShape, Offset>?>(value = null)
     var copied: Pair<List<ChartNode>, List<ChartEdge>>? = null

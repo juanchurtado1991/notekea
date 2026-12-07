@@ -98,7 +98,15 @@ object ChartEdits {
                 edit.from != edit.to
 
         if (!isNew) return chart
-        val edge = ChartEdge(id = nextId(chart = chart), from = edit.from, to = edit.to)
+
+        val edge = ChartEdge(
+            id = nextId(chart = chart),
+            from = edit.from,
+            to = edit.to,
+            fromSide = edit.fromSide?.written,
+            toSide = edit.toSide?.written
+        )
+
         return chart.copy(edges = chart.edges + edge)
     }
 
