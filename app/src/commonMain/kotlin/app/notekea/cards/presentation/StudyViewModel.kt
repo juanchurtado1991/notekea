@@ -37,7 +37,6 @@ class StudyViewModel(
     private val clock: Clock
 ) : BaseViewModel<StudyState, StudyIntent, StudyEffect>(initialState = StudyState()) {
     private var notes: Collection<NoteEntry> = emptyList()
-    private var isShown = false
 
     // One answer written at a time: two cards of a note answered quickly would each rewrite the note's old text.
     private val writing = Mutex()
@@ -47,14 +46,14 @@ class StudyViewModel(
 
     override fun handleIntent(intent: StudyIntent) {
         when (intent) {
+            // Read whether the tab shows or not: the rail says how many cards are due.
             is StudyIntent.OnNotesChange -> {
                 notes = intent.notes
-                if (isShown) load()
+                load()
             }
 
             is StudyIntent.OnShownChange -> {
-                isShown = intent.isShown
-                if (isShown) load()
+                if (intent.isShown) load()
             }
 
             StudyIntent.OnReveal -> {
