@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The chat never reads or changes the notes of Notekea's own folder (its memory, instructions and skills) as yours.
 - The chat answers in the language of the conversation, even to a short message, and the attached file's buttons
   ask in it too.
+- The chat answers from your notes first and says so: the sources under an answer are listed apart, From your notes
+  and From the web, and an answer from the notes offers Search the web. It goes to the web only when you ask for it
+  in words, and then reads the pages it finds without asking; Settings → Chat memory → Ask before reading web pages
+  (off) lets you choose them first.
 - A chart the chat makes has its arrows: each answer of a question is an arrow with its label, read wherever the
   model writes it (`Paid? -> Ship: yes`, `Paid?: yes -> Ship`, `Paid? -> yes: Ship`); a chart drawn in a turn is
   drawn once, its first drawing kept, as the medium model's next ones came out worse.

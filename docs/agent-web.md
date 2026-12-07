@@ -11,6 +11,16 @@ developer"; `ROADMAP.md` post-MVP 13). On 2026-11-15 they set what it is for:
 This document builds that on the chat's memory (`docs/agent-memory.md`). Both are one pull request, the memory first,
 after the one agent loop is merged.
 
+**The notes first (the developer, 2026-12-07).** "que es ghost serializer" searched the web and waited for its
+pages to be approved, though a note answered it. Decided: the web only when the request asks for it in words (the
+router's web question, `TurnRouter`); otherwise the notes answer, their sources listed as From your notes, and an
+answer from them alone offers Search the web (`ChatWebOffer`). Asked for in words, the pages found are read without
+asking; Settings → Chat memory → "Ask before reading web pages" (off by default, `AppPreferences.asksBeforePages`)
+brings back the list with ticks. The pages an answer read are shown apart, From the web (`AgentStep.Finished.pages`),
+so a note's name is never given a page's address. The web exams ask facts of the world without asking for the web
+("¿Cuándo murió Simón Bolívar?"): by this rule they are offered the web instead, so their number falls by design;
+whether the exams' person accepts the offer is the developer's call.
+
 ## What can and cannot be promised
 
 The chat will not research the way Claude Code with a large model does. A 4B or 9B model does not plan ten searches
