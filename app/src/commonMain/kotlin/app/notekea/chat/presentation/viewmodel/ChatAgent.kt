@@ -61,7 +61,8 @@ internal class ChatAgent(
             openNote = openNote
         ).copy(
             history = history,
-            language = SpokenLanguage.inChat(text = message, history = history)
+            language = SpokenLanguage.inChat(text = message, history = history),
+            asksBeforePages = loop.asksBeforePages()
         )
 
         // With the memory turned off, a question back offers no Remember.
@@ -73,8 +74,7 @@ internal class ChatAgent(
             notes = loop.notesFor(notes = notes),
             context = context,
             openNote = openNote,
-            scope = scope,
-            asksBeforePages = loop.asksBeforePages()
+            scope = scope
         )
 
         val replies = mutableListOf<ChatReply>()
