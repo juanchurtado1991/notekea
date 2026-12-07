@@ -74,6 +74,8 @@ as arrows, repeated steps' names. Done so far: (1), cards and charts offered onl
 (`Skill.tools`, `TurnRoute.withheld`, #172); (3) and parts of (4) and (5): a change that fails is left out
 and said, the others proposed; a page drawn by script is clipped from its description; the writer reads the notes'
 properties; `Notekea/` never worked on; the answer in the chat's language.
+(`Skill.tools`, `TurnRoute.withheld`, #172); (2), the web asked in words, pages read at once, sources apart
+(`WebAsked.pagesOf`, `AppPreferences.asksBeforePages`, `ChatWebOffer`).
 
 How a session runs: on the Mac (E4B) a probe file, a message a line, `---` between conversations, `@confirm` to
 accept a proposal, `@open <note>`; `ChatProbeChatModelTest` over a copy of the Sample Vault, its report lists each step
