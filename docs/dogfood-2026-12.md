@@ -56,3 +56,13 @@ How a session runs: `docs/HANDOFF.md`, "Dogfooding the chat".
 | "haz bonita mi nota de Arepas y formatéala con secciones" | Sections and a numbered list, properties kept; the picture `![[plate.png|240]]` became `!240` and the block id `^dough` was lost | The draft went through the cleaning of links a new note may not make | Fixed: a rewrite keeps its own links; every link, picture and block id must survive, or nothing is written |
 | "make my Deep Work note clearer, with headings and a list" | A clear list, properties kept, nothing added | — | Right |
 | "ahora formatea esa nota con una tabla de ingredientes" (after a recipe note was written) | Rewrote `Weekly menu`, adding an ingredients table with "As needed" | "esa nota" was not taken for the note the last turn wrote; words the note does not hold are not checked, only figures | Open (the note meant across turns; facts that are no figures) |
+
+### Mac session, the web (E4B, Sample Vault, live web, this branch before its review fixes)
+
+| Request | What happened | Cause | Status |
+|---|---|---|---|
+| "¿En qué año se publicó Dune?" | Looked in the notes, said they do not hold it, offered the web | The web asked in words only | Right |
+| "search the web for where to buy Atomic Habits in Colombia" | Librería Nacional, Panamericana, MercadoLibre and Éxito, each with its page | — | Right (checked by hand: the four sell it) |
+| "busca en internet qué beneficios tiene la técnica pomodoro y hazme una nota con las fuentes" | The research appended twelve times to `Ideas/Local AI`, a note nobody named | Routed to the web's work, which had no write_note; each append, a little different, counted as new | Fixed: the web's work writes notes; text appended again, starting as before, replaces itself |
+| What it wrote | Focus, less fatigue, time management, productivity, each with its source (Asana, keepcoding, iep.edu.es…) | — | Right: matches the same research by hand; no study made up |
+| "que es Deep Work?" | "No se menciona qué es Deep Work", though the note says it | The answer read the note's one line as no definition | Open (answers) |
