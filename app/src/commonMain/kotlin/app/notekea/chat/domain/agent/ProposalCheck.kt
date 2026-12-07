@@ -76,6 +76,7 @@ class ProposalCheck(
         val isOfSeveral = checked.count { it.kind == ActionKind.MAKE_CARDS } > 1
 
         val composed = mutableListOf<ActionStep>()
+        val failures = mutableListOf<ActionProblem>()
 
         checked.forEach { step ->
             val written = composeNotes(
@@ -92,14 +93,21 @@ class ProposalCheck(
 
             when {
                 written is Outcome.Success -> composed += written.value
-                failure != null && !isLeftOut -> return AgentStep.Stopped(problem = failure)
+                failure != null && !isLeftOut -> failures += failure
             }
         }
 
-        val isNoneBacked = isOfSeveral && composed.isEmpty()
-        if (isNoneBacked) return AgentStep.Stopped(problem = ActionProblem.NoCards)
+        // A change that could not be written is left out and said; the others are still proposed (the developer's
+        // clip of two pages, 2026-12-07: one failed page lost the whole proposal). Nothing written stops the turn.
+        if (composed.isEmpty()) {
+            return AgentStep.Stopped(problem = failures.firstOrNull() ?: ActionProblem.NoCards)
+        }
 
-        return AgentStep.Proposed(steps = composed, summary = summary)
+        return AgentStep.Proposed(
+            steps = composed,
+            summary = summary,
+            leftOut = failures.firstOrNull()
+        )
     }
 
     private fun oneNoteEach(step: ActionStep): List<ActionStep> {
