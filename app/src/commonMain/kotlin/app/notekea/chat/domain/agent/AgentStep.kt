@@ -27,10 +27,14 @@ sealed interface AgentStep {
         val answer: String? = null
     ) : AgentStep
 
-    /** The changes it proposes, written out, waiting for the card's Do it, and what it found ([summary]). */
+    /**
+     * The changes it proposes, written out, waiting for the card's Do it, what it found ([summary]), and why a change
+     * it could not write was left out ([leftOut]): one that failed does not take the others with it.
+     */
     data class Proposed(
         val steps: List<ActionStep>,
-        val summary: String
+        val summary: String,
+        val leftOut: ActionProblem? = null
     ) : AgentStep
 
     /**

@@ -31,7 +31,11 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
     is AgentStep.Proposed -> {
         ended(outcome = TurnOutcome.ACTED).copy(
             answer = step.summary,
-            action = ChatAction(status = ActionStatus.PROPOSED, steps = step.steps)
+            action = ChatAction(
+                status = ActionStatus.PROPOSED,
+                steps = step.steps,
+                problem = step.leftOut
+            )
         )
     }
 
