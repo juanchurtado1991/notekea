@@ -71,7 +71,9 @@ and what else to try, and the rest is kept; the clip reads pages that are no art
 the right source, never `Notekea/`, the notes' properties kept; (5) the reply's language and the note meant across
 turns; (6) cards one per line without the note's name, a grid of cards in the editor (mockups first), chart decisions
 as arrows, repeated steps' names. Done so far: (1), cards and charts offered only to the turn whose skill makes them
-(`Skill.tools`, `TurnRoute.withheld`).
+(`Skill.tools`, `TurnRoute.withheld`, #172); (3) and parts of (4) and (5): a change that fails is left out
+and said, the others proposed; a page drawn by script is clipped from its description; the writer reads the notes'
+properties; `Notekea/` never worked on; the answer in the chat's language.
 
 How a session runs: on the Mac (E4B) a probe file, a message a line, `---` between conversations, `@confirm` to
 accept a proposal, `@open <note>`; `ChatProbeChatModelTest` over a copy of the Sample Vault, its report lists each step
