@@ -139,7 +139,8 @@ internal class TurnEnd(
                 answer = text,
                 passages = state.turn.passages,
                 read = state.turn.reads.read
-            )
+            ),
+            pages = TurnSources.pagesOf(answer = text, read = state.turn.web.pagesRead)
         )
     }
 
