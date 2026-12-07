@@ -71,12 +71,12 @@ object CardFormat {
     }
 
     /**
-     * New cards to add at a note's end, under a heading and the tag the plugin looks for, each with the note's
-     * sentence it comes from in a comment before its schedule's, where the plugin keeps it and shows nothing.
+     * New cards to add at a note's end, under a heading and the tag the plugin looks for, a blank line between them
+     * (lines one under another read as one paragraph, 2026-12-07), each with its sentence in a comment.
      */
-    fun blockOf(cards: List<ProposedCard>): String = buildString {
-        append("\n" + HEADING + TAG + "\n\n")
-        cards.forEach { append(lineOf(card = it)).append('\n') }
+    fun blockOf(cards: List<ProposedCard>): String {
+        val lines = cards.joinToString(separator = "\n\n") { lineOf(card = it) }
+        return "\n" + HEADING + TAG + "\n\n" + lines + "\n"
     }
 
     /**
@@ -87,8 +87,11 @@ object CardFormat {
         val line = clean(question) + SEPARATOR + clean(answer)
         val isLineStart = text.isEmpty() || text.endsWith(suffix = "\n")
         val start = if (isLineStart) "" else "\n"
-        if (DECK.containsMatchIn(input = text)) return start + line + "\n"
-        return start + HEADING + TAG + "\n\n" + line + "\n"
+        if (!DECK.containsMatchIn(input = text)) return start + HEADING + TAG + "\n\n" + line + "\n"
+
+        // Apart from the card above it, as the chat's are.
+        val gap = if (text.endsWith(suffix = "\n\n")) "" else "\n"
+        return start + gap + line + "\n"
     }
 
     /** [card] as it is in [text] now: at its line, or found by its question when the note moved on; null when gone. */

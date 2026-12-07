@@ -94,6 +94,20 @@ class CardFormatTest {
         )
     }
 
+    // The developer's Ghost note, 2026-12-07: cards one under another were read as one paragraph.
+    @Test
+    fun `new cards are written apart, a blank line between them`() {
+        val cards = listOf("Rent?" to "650 USD", "Term?" to "3 years").map { (question, answer) ->
+            ProposedCard(question = question, answer = answer, sentence = "")
+        }
+
+        assertEquals(
+            expected = "\n\n## Flashcards\n\n#flashcards\n\nRent?::650 USD <!--source: -->\n\n" +
+                "Term?::3 years <!--source: -->\n",
+            actual = CardFormat.blockOf(cards = cards)
+        )
+    }
+
     @Test
     fun `a card's sentence is read off its answer, kept when scheduled, and its card outdated once it is gone`() {
         val card = "Capital of Peru::Lima <!--source: The capital of Peru is Lima-->"
@@ -163,7 +177,7 @@ class CardFormatTest {
         val questions = CardFormat.cardsOf(note = note, text = twice).map { it.question }
 
         val written = "# Lease\n\nThe rent is 650 USD.\n\n## Flashcards\n\n#flashcards\n\n" +
-            "Rent?::650 USD\nTerm?::3 years\n"
+            "Rent?::650 USD\n\nTerm?::3 years\n"
 
         val expected = written to listOf("Rent?", "Term?")
         val actual = twice to questions
