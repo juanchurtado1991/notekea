@@ -50,7 +50,8 @@ internal object TurnSetup {
         openNote: RelativePath?,
         frame: TaskFrame? = null,
         sources: List<String> = emptyList(),
-        scope: Set<RelativePath>? = null
+        scope: Set<RelativePath>? = null,
+        asksFirst: Boolean = false
     ): ToolContext = ToolContext(
         vaultPath = vaultPath,
         notes = notes,
@@ -60,7 +61,8 @@ internal object TurnSetup {
         today = CalendarDate.ofIso(text = today),
         country = countryOf(task = task, remembered = remembered),
         trust = SourceTrust(sources = sources, memory = remembered),
-        frame = frame
+        frame = frame,
+        asksFirst = asksFirst
     )
 
     /**
