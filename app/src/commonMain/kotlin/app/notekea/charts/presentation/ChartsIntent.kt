@@ -5,11 +5,11 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 sealed interface ChartsIntent {
-    /** The vault's notes and other files, as its tree has them: its charts are the `.canvas` files. */
-    data class OnFilesChange(
-        val notes: Collection<NoteEntry>,
-        val attachments: Collection<RelativePath>
-    ) : ChartsIntent
+    /** The vault's files other than notes, as its tree has them: its charts are the `.canvas` files. */
+    data class OnFilesChange(val attachments: Collection<RelativePath>) : ChartsIntent
+
+    /** The vault's notes, as its tree has them: the list counts again the notes that show each chart. */
+    data class OnNotesChange(val notes: Collection<NoteEntry>) : ChartsIntent
 
     /** Whether the Charts list shows, and the charts open in a tab: read only then. */
     data class OnShownChange(

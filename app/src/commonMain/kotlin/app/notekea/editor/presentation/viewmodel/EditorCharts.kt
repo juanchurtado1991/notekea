@@ -10,6 +10,7 @@ import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.presentation.attachments.EditorAttachments
 import app.notekea.editor.presentation.model.ChartPick
 import app.notekea.editor.presentation.model.EditorIntent
+import kotlinx.coroutines.Job
 
 /**
  * More › Chart: the vault's charts to pick one from, or a new one named by the person, attached beside the note's
@@ -21,6 +22,8 @@ internal class EditorCharts(
     private val textEdits: EditorTextEdits,
     private val validateFileName: ValidateFileNameUseCase
 ) {
+    private var creating: Job? = null
+
     fun onIntent(intent: EditorIntent.ChartPicking) {
         when (intent) {
             EditorIntent.OnChartInsert -> ask()
@@ -83,7 +86,10 @@ internal class EditorCharts(
             bytes = ChartFile.EMPTY.encodeToByteArray()
         )
 
-        host.launch {
+        // Enter, then Create, would attach two charts.
+        if (creating?.isActive == true) return
+
+        creating = host.launch {
             when (val attached = attachments.attach(note = note, source = empty)) {
                 is Outcome.Failure -> {
                     val refusal = attached.error
