@@ -27,6 +27,7 @@ class ChangeAgainTest {
             WorkKind.WRITE to listOf(
                 ChangeTools.createFolder,
                 ChangeTools.createNote,
+                ChangeTools.append,
                 ProposeTool()
             )
         )
@@ -34,12 +35,36 @@ class ChangeAgainTest {
 
     @Test
     fun `a change asked again is offered the end alone`() = runTest {
+        val (prompt, schema) = thirdStepOf(
+            task = "crea una carpeta Clientes",
+            call = """{"tool":"create_folder","folder":"Clientes"}"""
+        )
+
+        val told = "it was again: its result is above. The proposal holds" in prompt
+
+        // Another change than the one made again is not offered either: the chart after the cards.
+        assertEquals(
+            expected = listOf(true, false),
+            actual = listOf(told, "create_note" in schema)
+        )
+    }
+
+    // The review of PR #167: a change refused twice is not in the proposal, and is corrected with every tool.
+    @Test
+    fun `a change refused again is offered the other changes still`() = runTest {
+        val (_, schema) = thirdStepOf(
+            task = "añade una línea a la nota Plan",
+            call = """{"tool":"append","note":"Plan","text":"Una línea."}"""
+        )
+
+        val isOffered = "create_note" in schema
+        assertEquals(expected = true, actual = isOffered)
+    }
+
+    // The prompt and the tools' schema of the third step, after [call] made twice.
+    private suspend fun thirdStepOf(task: String, call: String): Pair<String, String> {
         val calls = ArrayDeque(
-            elements = listOf(
-                """{"tool":"create_folder","folder":"Clientes"}""",
-                """{"tool":"create_folder","folder":"Clientes"}""",
-                """{"tool":"propose","summary":"A folder Clientes."}"""
-            )
+            elements = listOf(call, call, """{"tool":"propose","summary":"Done."}""")
         )
 
         engine.reply = { messages ->
@@ -47,13 +72,13 @@ class ChangeAgainTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"write","skill":"none"}"""
-                asked.startsWith(prefix = CALLS) -> calls.removeFirst()
+                asked.startsWith(prefix = CALLS) -> calls.removeFirstOrNull() ?: """{"tool":"propose"}"""
                 else -> "no"
             }
         }
 
         loopTurn(engine = engine, cache = cache, toolsets = toolsets)(
-            task = "crea una carpeta Clientes",
+            task = task,
             vaultPath = VAULT,
             notes = emptyList(),
             context = ActionContext(today = "2026-12-07"),
@@ -64,16 +89,8 @@ class ChangeAgainTest {
             engine.generated[it].first().text.startsWith(prefix = CALLS)
         }
 
-        val last = steps[2]
-        val prompt = engine.generated[last].last().text
-        val told = "it was again: its result is above. The proposal holds" in prompt
-        // Another change than the one made again is not offered either: the chart after the cards.
-        val isChangeOffered = "create_note" in engine.options[last].jsonSchema.orEmpty()
-
-        assertEquals(
-            expected = listOf(true, false),
-            actual = listOf(told, isChangeOffered)
-        )
+        val third = steps[2]
+        return engine.generated[third].last().text to engine.options[third].jsonSchema.orEmpty()
     }
 
     private companion object {

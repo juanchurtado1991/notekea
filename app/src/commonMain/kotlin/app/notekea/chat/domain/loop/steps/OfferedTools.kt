@@ -6,7 +6,6 @@ import app.notekea.chat.domain.loop.checks.UnsettledEnd
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.web.KeptPage
 import app.notekea.chat.domain.loop.web.UnreadPage
-import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.lookup.RecallTool
@@ -17,6 +16,9 @@ import app.notekea.chat.domain.tool.work.AskUserTool
 internal object OfferedTools {
     /** What a call made again is told: the last one made so is not offered next. */
     const val AGAIN = "again: its result is above."
+
+    /** What a change made again is told when the proposal holds it: refused, or of a shared name, it does not. */
+    const val IN_PROPOSAL = "is in the proposal: it was $AGAIN"
 
     // The turn's first call: nothing made or found yet.
     private fun isFirst(state: TurnState): Boolean = state.made.isEmpty() && state.found.isEmpty()
@@ -71,9 +73,10 @@ internal object OfferedTools {
         val looking =
             if (state.hidden.isEmpty()) state.tools.without(name = RecallTool.NAME) else state.tools
 
-        // A change made again is in the proposal already: the model takes its work as done, so the next call may only
-        // end it. Offered the changes still, the E4B drew a chart nobody asked for after its cards (Mac probe).
-        val isChangedAgain = again?.let { state.tools[it]?.effect } == ToolEffect.PROPOSES
+        // A change made again that the proposal holds: the model takes its work as done, so the next call may only end
+        // it. Offered the changes still, the E4B drew a chart nobody asked for after its cards (Mac probe). One refused
+        // again is not held, and is corrected with every tool.
+        val isChangedAgain = again != null && state.found.last().contains(other = IN_PROPOSAL)
 
         val offered = when {
             state.mustStop || isChangedAgain -> state.tools.ends()

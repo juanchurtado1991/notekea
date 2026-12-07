@@ -23,6 +23,7 @@ import app.notekea.chat.domain.loop.route.TurnRouter
 import app.notekea.chat.domain.loop.steps.LoopPrompt
 import app.notekea.chat.domain.loop.steps.OfferedTools
 import app.notekea.chat.domain.loop.steps.OfferedTools.AGAIN
+import app.notekea.chat.domain.loop.steps.OfferedTools.IN_PROPOSAL
 import app.notekea.chat.domain.loop.steps.StepRecall
 import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.loop.web.ReadAhead
@@ -360,8 +361,7 @@ class RunTurnUseCase(
         val isChange = tool.effect == ToolEffect.PROPOSES
 
         val again = if (isChange) {
-            "(${call.name} $target is in the proposal: it was $AGAIN The proposal holds what was asked: " +
-                "call propose.)"
+            "(${call.name} $target $IN_PROPOSAL The proposal holds what was asked: call propose.)"
         } else {
             "(${call.name} $target $AGAIN Make a different call, with another tool.)"
         }
