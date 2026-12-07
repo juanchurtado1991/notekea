@@ -88,7 +88,12 @@ class WebRouteTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"$work","skill":"none"}"""
+
+                // The web's work is asked for in words here ("online", "search the web").
+                "asks to use the web" in asked -> """{"web":"${if (work == "web") "yes" else "no"}"}"""
+
                 asked.startsWith(prefix = CALLS) -> left.removeFirstOrNull() ?: ANSWER
+
                 else -> "Done."
             }
         }
