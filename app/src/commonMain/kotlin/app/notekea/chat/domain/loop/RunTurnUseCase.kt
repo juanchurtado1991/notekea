@@ -147,12 +147,14 @@ class RunTurnUseCase(
     ): TurnState {
         val relevant = TurnSetup.relevantOf(task, remembered, route.isWeb)
 
+        val own = TurnSetup.ownOf(notes = notes)
+
         // Asked of a note or a folder, the task means only notes there.
         val looked = scope?.let { only ->
-            notes.filter {
+            own.filter {
                 it.file.path in only
             }
-        } ?: notes
+        } ?: own
 
         val frame = TurnSetup
             .frameOf(task, vaultPath, looked, relevant, route.kind, context.today, frames, openNote)
@@ -161,7 +163,7 @@ class RunTurnUseCase(
         val turn = TurnSetup.contextOf(
             task = task,
             vaultPath = vaultPath,
-            notes = notes,
+            notes = own,
             today = context.today,
             remembered = remembered,
             openNote = openNote,
