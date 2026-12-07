@@ -57,7 +57,7 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
             .take(n = MAX_SKILLS)
 
         val written = textsOf(vaultPath = vaultPath, notes = own).mapNotNull { (path, text) ->
-            skillOf(name = path.nameWithoutExtension, text = text)
+            skillOf(name = path.nameWithoutExtension, text = text)?.let { kept(skill = it) }
         }
 
         val names = written.mapTo(destination = HashSet()) { it.name.lowercase() }
@@ -65,6 +65,13 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         return BuiltInSkills.all.filter {
             it.name.lowercase() !in names
         } + written.sortedBy { it.name }
+    }
+
+    // One that replaces an app's skill keeps its work and its tools: written in the vault, study cards would have
+    // offered make_cards to every writing turn again (code review, 2026-12-07).
+    private fun kept(skill: Skill): Skill {
+        val app = BuiltInSkills.all.firstOrNull { it.name == skill.name } ?: return skill
+        return skill.copy(work = app.work, tools = app.tools)
     }
 
     private fun skillOf(name: String, text: String): Skill? {
