@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.loop.route
 
+import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.skill.Skill
 import app.notekea.chat.domain.tool.ModelJson
 import app.notekea.core.llm.domain.ChatMessage
@@ -21,15 +22,18 @@ class TurnRouter(
     suspend fun route(task: String, skills: List<Skill>): TurnRoute {
         val route = workOf(task = task, skills = skills)
         if (route.kind !in WEB_WORKS) return route
-        val isWeb = saysYes(messages = webMessagesOf(task = task), field = WEB)
-        // The web's work gets the web's tools whatever the web's question says: it is asked of a person too.
-        val mayLookUp = isWeb || route.kind == WorkKind.WEB
 
-        val isPerson = mayLookUp &&
-            saysYes(messages = personMessagesOf(task = task), field = PERSON)
+        // A page's address the person writes asks for the web by itself; otherwise the model says from the words.
+        val isWeb = WebAsked.pagesOf(task = task).isNotEmpty() ||
+            saysYes(messages = webMessagesOf(task = task), field = WEB)
 
-        if (!isPerson) return route.copy(isWeb = isWeb)
-        // A private person's life is never looked up on the web: the turn is of the notes, which hold it or do not.
+        // The web only when the person asks for it (the developer, 2026-12-07): otherwise the notes answer, and a
+        // question they do not hold offers the web.
+        val isLookedUp = isWeb &&
+            !saysYes(messages = personMessagesOf(task = task), field = PERSON)
+
+        if (isLookedUp) return route.copy(isWeb = true)
+        // A private person's life is never looked up on the web either: the notes hold it or do not.
         return route.copy(kind = if (route.kind == WorkKind.WEB) WorkKind.ASK else route.kind)
     }
 
@@ -114,21 +118,17 @@ class TurnRouter(
         ChatMessage(role = ChatRole.USER, text = "Request: $task")
     )
 
-    // The person's own first, then the world's: asked the other way, the E2B said the web for 165 of 439 requests of
-    // the notes and for 19 of 20 the notes answer. Worded against `WebNeedEvalChatModelTest`, 839 requests a model.
+    // Asked in words alone (the developer, 2026-12-07): "que es ghost serializer" went to the web, though a note
+    // answers it. A question the notes do not hold is answered so, with the web offered.
     private fun webMessagesOf(task: String): List<ChatMessage> = listOf(
         ChatMessage(
             role = ChatRole.SYSTEM,
-            text = "You say whether a request to a person's notes app needs the web. Reply with JSON. web: " +
-                "$NO when all it asks about is the person's own, which their notes hold (my, our, I, we: " +
-                "their work, clients and shifts, their money, invoices and debts, their dates, plans and " +
-                "tasks, their people and how to reach them, their things), a sum or a count of days worked " +
-                "out from it too. web: $YES when it says to search, research or look something up online, " +
-                "asks where to buy something or what a shop charges, writes a page's address, or asks a fact " +
-                "of the world that is the same for everyone and no person's notes would hold (a result, a " +
-                "record, a launch, a law, an official price, a measure of nature); and $YES too when it asks " +
-                "such a fact beside their notes (my budget against a shop's price, my time against the " +
-                "record, what the law says of my case, how tall the plant in my note grows)."
+            text = "You say whether a request to a person's notes app asks to use the web. Reply with JSON. " +
+                "web: $YES only when its words ask for it: to search, research or look something up on the " +
+                "internet, the web or online, in any language (busca en internet, investiga, look it up), or " +
+                "a page's address to read or keep. web: $NO for any other request, even a question of a fact " +
+                "of the world, a price or where to buy something: the person's notes are looked in first, " +
+                "and the web is offered to them."
         ),
         ChatMessage(role = ChatRole.USER, text = "Request: $task")
     )
