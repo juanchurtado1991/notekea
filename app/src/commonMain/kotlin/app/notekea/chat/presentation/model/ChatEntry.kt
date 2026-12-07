@@ -10,6 +10,7 @@ import app.notekea.chat.domain.conversation.TurnItem
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.plan.PageProgress
 import app.notekea.chat.domain.plan.PastedText
+import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.chat.domain.plan.SectionAsked
 import app.notekea.chat.domain.sources.SourcePage
 import app.notekea.core.notes.domain.RelativePath
@@ -49,8 +50,11 @@ data class ChatEntry(
     val options: List<String> = emptyList(),
     // What the chosen answer can be remembered as, with a checkbox under the buttons (docs/agent-memory.md).
     val remembering: Remembering? = null,
-    // The loop found nothing in the notes: the web is offered, its query the question (docs/agent-web.md).
+    // The web is offered, its query the question (docs/agent-web.md): the loop found nothing in the notes, or
+    // answered from them alone.
     val canSearchWeb: Boolean = false,
+    // The web pages the answer read, shown apart from the notes it cites.
+    val pages: List<ReadPage> = emptyList(),
     // Sources a web search found, for the person to approve (docs/agent-web.md): the ticked ones are read.
     val foundSources: List<FoundSource> = emptyList(),
     val omittedSources: Int = 0,

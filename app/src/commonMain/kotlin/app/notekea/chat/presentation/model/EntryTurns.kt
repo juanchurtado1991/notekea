@@ -17,7 +17,11 @@ internal object EntryTurns {
 
         val proposal = entry.action?.let { proposalOf(action = it) } ?: entry.proposal
 
-        val said = ChatTurn.saidOf(answer = entry.answer, sources = entry.sources)
+        val said = ChatTurn.saidOf(
+            answer = entry.answer,
+            sources = entry.sources,
+            pages = entry.pages
+        )
 
         // Still being answered when it is kept: closed there, the app shows it as stopped.
         return ChatTurn(
@@ -36,6 +40,7 @@ internal object EntryTurns {
         step = ChatStep.DONE,
         answer = turn.answer,
         sources = turn.sources,
+        pages = turn.pages,
         scopeName = turn.scopeName,
         outcome = turn.outcome,
         error = null,

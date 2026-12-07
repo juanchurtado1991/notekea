@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.notekea.chat.domain.answer.AnswerSource
+import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
@@ -23,6 +24,7 @@ class ChatSourcesTest {
             NotekeaTheme(darkTheme = false) {
                 ChatSources(
                     sources = sources,
+                    pages = emptyList(),
                     onSourceClick = { opened += it }
                 )
             }
@@ -38,6 +40,27 @@ class ChatSourcesTest {
             expected = sources.size to listOf(sources[1], sources[0]),
             actual = buttons.size to opened.toList()
         )
+    }
+
+    // The developer, 2026-12-07: a note's name was given a page's address. The notes and the pages read are listed
+    // apart, each group named.
+    @Test
+    fun `the notes and the web pages an answer is from are listed apart`() = runComposeUiTest {
+        setContent {
+            NotekeaTheme(darkTheme = false) {
+                ChatSources(
+                    sources = ChatPreviewData.sources,
+                    pages = listOf(
+                        ReadPage(address = "https://ghost.dev/start", text = "Getting started")
+                    ),
+                    onSourceClick = {}
+                )
+            }
+        }
+
+        listOf("From your notes", "From the web", "Getting started · ghost.dev").forEach {
+            onNodeWithText(text = it).assertExists()
+        }
     }
 
     private companion object {

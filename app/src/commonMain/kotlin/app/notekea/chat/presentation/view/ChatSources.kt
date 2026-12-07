@@ -14,24 +14,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.answer.AnswerSource
+import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.core.presentation.designsystem.components.NotekeaCitationChip
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.resources.Res
+import app.notekea.resources.chat_from_notes
+import app.notekea.resources.chat_from_web
 
 private const val HEADING_SEPARATOR = " › "
 
 /**
- * The notes an answer cites, one per line as a document's references (macOS redesign 7B): the citation's number, then
- * the note and the heading the passage is under; a click opens the passage.
+ * What an answer is from, one per line as a document's references (macOS redesign 7B), the notes apart from the web
+ * (the developer, 2026-12-07): each note by its citation's number and the heading the passage is under, opening the
+ * passage; each page by its title and site, opening it in the browser.
  */
 @Composable
 internal fun ChatSources(
     sources: List<AnswerSource>,
+    pages: List<ReadPage>,
     onSourceClick: (AnswerSource) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -39,13 +46,65 @@ internal fun ChatSources(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
     ) {
-        sources.forEach { source ->
-            SourceLine(
-                source = source,
-                onClick = { onSourceClick(source) }
-            )
+        if (sources.isNotEmpty()) {
+            GroupLabel(text = replyString(resource = Res.string.chat_from_notes))
+
+            sources.forEach { source ->
+                SourceLine(
+                    source = source,
+                    onClick = { onSourceClick(source) }
+                )
+            }
+        }
+
+        if (pages.isNotEmpty()) {
+            val uriHandler = LocalUriHandler.current
+
+            GroupLabel(text = replyString(resource = Res.string.chat_from_web))
+
+            pages.forEach { page ->
+                PageLine(
+                    page = page,
+                    onClick = { uriHandler.openUri(uri = page.address) }
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun GroupLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+@Composable
+private fun PageLine(page: ReadPage, onClick: () -> Unit) {
+    val site = page
+        .address
+        .substringAfter(delimiter = "://")
+        .substringBefore(delimiter = '/')
+
+    val title = page.title.ifBlank { site }
+
+    Text(
+        text = "$title · $site",
+        modifier = Modifier
+            .clip(shape = MaterialTheme.shapes.small)
+            .pointerHoverIcon(icon = PointerIcon.Hand)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(
+                horizontal = NotekeaDimensions.SpacingXs / 2,
+                vertical = NotekeaDimensions.SpacingXs / 2
+            ),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.primary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
 }
 
 @Composable
@@ -85,5 +144,11 @@ private fun SourceLine(source: AnswerSource, onClick: () -> Unit) {
 @Preview
 @Composable
 private fun ChatSourcesPreview() {
-    NotekeaPreviewThemes { ChatSources(sources = ChatPreviewData.sources, onSourceClick = {}) }
+    NotekeaPreviewThemes {
+        ChatSources(
+            sources = ChatPreviewData.sources,
+            pages = listOf(ReadPage(address = "https://ghost.dev/docs", text = "Ghost Serializer")),
+            onSourceClick = {}
+        )
+    }
 }
