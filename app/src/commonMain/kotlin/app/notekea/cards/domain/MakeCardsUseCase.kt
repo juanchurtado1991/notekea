@@ -153,8 +153,8 @@ class MakeCardsUseCase(
     }
 
     // [written] as the card it proposes, and the first check it fails, in the order they cost: the model sorts last,
-    // and only a card the code would keep. What the model wrote is judged as written (the reranker too); what
-    // compares questions sees the note's name before it.
+    // and only a card the code would keep. Its subject is judged with the note's name before the question, which is
+    // not written: Study shows the note, and in the note it was noise (the developer, 2026-12-07).
     private suspend fun judgedOf(
         written: WrittenCard,
         line: StudiedLine,
@@ -167,29 +167,29 @@ class MakeCardsUseCase(
             subject = written.subject
         )
 
-        val card = NamedCard.of(card = asked, note = judging.note)
-        val question = card.question.lowercase()
+        val named = NamedCard.of(card = asked, note = judging.note)
+        val question = asked.question.lowercase()
 
-        // A card the note has from before its cards were named, or written by hand, has no name before it.
-        val isKnown = question in judging.known || asked.question.lowercase() in judging.known
+        // A card the note has from when its cards were written named has the name before it.
+        val isKnown = question in judging.known || named.question.lowercase() in judging.known
 
         val verdict = when {
             asked.question.isBlank() || asked.answer.isBlank() -> CardVerdict.BLANK
             checks.isEcho(card = asked) -> CardVerdict.ECHO
             isKnown -> CardVerdict.KNOWN
-            !checks.isNamed(card = card) -> CardVerdict.UNNAMED
+            !checks.isNamed(card = named) -> CardVerdict.UNNAMED
             !checks.isSourced(card = asked) -> CardVerdict.UNSOURCED
             !checks.isFigured(card = asked) -> CardVerdict.UNFIGURED
             !checks.isLimited(card = asked) -> CardVerdict.UNLIMITED
             !checks.isBacked(card = asked) -> CardVerdict.UNBACKED
             question in judging.kept -> CardVerdict.REPEATED
-            !isStudied(card = card, judging = judging) -> CardVerdict.UNSTUDIED
+            !isStudied(card = named, judging = judging) -> CardVerdict.UNSTUDIED
             else -> CardVerdict.KEPT
         }
 
         if (verdict == CardVerdict.KEPT) judging.kept += question
 
-        return JudgedCard(card = card, verdict = verdict)
+        return JudgedCard(card = asked, verdict = verdict)
     }
 
     // Whether [card] asks what is worth studying, as the model sorts it; a card it could not sort stays.
