@@ -112,6 +112,7 @@ class MemorySettingsViewModel(
         reduce {
             it.copy(
                 isOn = isOn,
+                asksBeforePages = asks,
                 fields = fields,
                 lines = learnt,
                 folders = folders
