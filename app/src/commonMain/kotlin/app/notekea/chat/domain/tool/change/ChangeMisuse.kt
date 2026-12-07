@@ -47,9 +47,12 @@ internal object ChangeMisuse {
         return folderUnnamed(task = task, step = step)
     }
 
-    /** Whether every word of [value] is a word of [task], accents aside: a name the person wrote, not one made up. */
+    /**
+     * Whether every word of [value] is a word of [task]'s own, accents aside: a name the person wrote, not one made up
+     * nor one of the text pasted in it (the E4B's cards in a folder named after the attached file's title).
+     */
     fun isWritten(value: String, task: String): Boolean {
-        val written = wordsOf(text = task).toSet()
+        val written = wordsOf(text = PastedText.wordsOf(request = task)).toSet()
         val words = wordsOf(text = value)
         return words.isNotEmpty() && written.containsAll(elements = words)
     }

@@ -31,4 +31,20 @@ class PastedTextTest {
             actual = requests.map { PastedText.of(request = it) }
         )
     }
+
+    @Test
+    fun `a request's own words leave out its pasted text and keep an answer to a question back`() {
+        val asked = "crea una carpeta${PastedText.ASKED_BACK}What name?\nThe person answers: sky"
+
+        val requests = listOf(
+            "Crea una nota del archivo adjunto\n\nGuía de arepas\nLa masa lleva agua.",
+            asked,
+            "make cards of Arepas"
+        )
+
+        assertEquals(
+            expected = listOf("Crea una nota del archivo adjunto", asked, "make cards of Arepas"),
+            actual = requests.map { PastedText.wordsOf(request = it) }
+        )
+    }
 }
