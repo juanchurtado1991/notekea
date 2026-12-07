@@ -98,6 +98,19 @@ class ClipAdaptersTest {
         )
     }
 
+    // The review of 2026-12-07: a login wall, with a form, is still no article, its site's tagline not kept.
+    @Test
+    fun `a login page is no article, whatever it says of itself`() {
+        val page =
+            "<html><head><meta name='description' content='Where developers build software.'/></head>" +
+                "<body><form><input name='login'/><button>Sign in</button></form></body></html>"
+
+        assertEquals(
+            expected = Outcome.Failure(error = ClipError.NotArticle),
+            actual = extractor.extract(page = FetchedPage(url = URL, html = page))
+        )
+    }
+
     // Code review of 2026-11-11: an address checked public could turn local when looked up again to connect.
     // The Traceloop docs (2026-11-11): a short page had its menu taken for the article, and Mintlify writes paragraphs
     // as <span data-as="p">.
