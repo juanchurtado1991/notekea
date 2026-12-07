@@ -6,10 +6,13 @@ import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
 import app.notekea.charts.domain.ChartGeometry
 
-/** What is written in: a box over its frame, or an arrow's label at its middle, and the change its words make. */
+/**
+ * What is written in: a box over its frame ([isBox]), or an arrow's label at its middle, and the change its words make.
+ */
 internal class WordsTarget(
     val text: String,
     val frame: Rect,
+    val isBox: Boolean,
     val edit: (String) -> ChartEdit
 ) {
     companion object {
@@ -34,7 +37,7 @@ internal class WordsTarget(
                     )
                 )
 
-                return WordsTarget(text = node.text, frame = frame) {
+                return WordsTarget(text = node.text, frame = frame, isBox = true) {
                     ChartEdit.Write(id = id, text = it)
                 }
             }
@@ -54,7 +57,7 @@ internal class WordsTarget(
                 bottom = middle.y + LABEL_HEIGHT / 2
             )
 
-            return WordsTarget(text = edge.label, frame = frame) {
+            return WordsTarget(text = edge.label, frame = frame, isBox = false) {
                 ChartEdit.Label(id = id, text = it)
             }
         }
