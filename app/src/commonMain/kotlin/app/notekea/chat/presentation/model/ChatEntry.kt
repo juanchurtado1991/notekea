@@ -70,7 +70,7 @@ data class ChatEntry(
 ) {
     /** The request the loop works on when [reply] answers this turn's question back; [reply] alone otherwise. */
     fun taskAnswered(reply: String): String = askedBack
-        ?.let { "$task${PastedText.ASKED_BACK}$it\nThe person answers: $reply" }
+        ?.let { "$task${PastedText.ASKED_BACK}$it${PastedText.ANSWERS}$reply" }
         ?: reply
 
     /**
