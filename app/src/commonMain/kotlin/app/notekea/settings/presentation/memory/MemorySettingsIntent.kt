@@ -9,6 +9,9 @@ sealed interface MemorySettingsIntent {
 
     data object OnToggle : MemorySettingsIntent
 
+    /** Ask before reading the pages a search found, or read them when the web was asked for. */
+    data object OnPagesAskToggle : MemorySettingsIntent
+
     data class OnFieldChange(
         val field: MemoryField,
         val value: String
