@@ -60,6 +60,8 @@ import app.notekea.resources.settings_memory_new_notes
 import app.notekea.resources.settings_memory_no_vault
 import app.notekea.resources.settings_memory_on
 import app.notekea.resources.settings_memory_on_detail
+import app.notekea.resources.settings_memory_pages
+import app.notekea.resources.settings_memory_pages_detail
 import app.notekea.resources.settings_memory_where
 import app.notekea.resources.settings_section_memory
 import org.jetbrains.compose.resources.StringResource
@@ -142,14 +144,24 @@ private fun Switch(
 
     NotekeaSpotlight(shownAt = spotlight?.serialFor(place = SettingsPlace.CHAT_MEMORY_ON)) {
         NotekeaSettingsGroup(
-            rows = listOf {
-                NotekeaSettingsSwitchRow(
-                    label = label,
-                    isOn = state.isOn,
-                    onToggle = { onIntent(MemorySettingsIntent.OnToggle) },
-                    detail = stringResource(resource = Res.string.settings_memory_on_detail)
-                )
-            }
+            rows = listOf(
+                {
+                    NotekeaSettingsSwitchRow(
+                        label = label,
+                        isOn = state.isOn,
+                        onToggle = { onIntent(MemorySettingsIntent.OnToggle) },
+                        detail = stringResource(resource = Res.string.settings_memory_on_detail)
+                    )
+                },
+                {
+                    NotekeaSettingsSwitchRow(
+                        label = stringResource(resource = Res.string.settings_memory_pages),
+                        isOn = state.asksBeforePages,
+                        onToggle = { onIntent(MemorySettingsIntent.OnPagesAskToggle) },
+                        detail = stringResource(resource = Res.string.settings_memory_pages_detail)
+                    )
+                }
+            )
         )
     }
 }

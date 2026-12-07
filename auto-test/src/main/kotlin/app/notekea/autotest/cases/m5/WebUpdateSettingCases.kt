@@ -11,11 +11,12 @@ import com.testbuddy.SuiteBuilder
 import java.nio.file.Files
 
 private const val NOTE = "$PLAYGROUND/Web sources/Page 4.md"
+private const val ASK_PAGES = "Ask before reading web pages"
 
 /**
  * Settings → General, Web sources (the developer's requests of 2026-11-13 and 2026-11-14): chosen every week, a
  * clipped note whose page changed is rewritten on its own the next time the vault opens, with no dialog; Update now
- * does it at once.
+ * does it at once. And Settings → Chat memory's switch to ask before the chat reads web pages (2026-12-07).
  */
 internal fun SuiteBuilder.webUpdateSettingCases() {
     automated(
@@ -68,5 +69,23 @@ internal fun SuiteBuilder.webUpdateSettingCases() {
         expectFile(path = NOTE, containing = "Page 4 explains one part of the guide")
 
         expectText(text = "Today")
+    }
+
+    automated(
+        id = "5.2-09",
+        title = "Ask before reading web pages, in Settings → Chat memory, is off, and stays on once turned on"
+    ) {
+        openPlayground()
+
+        pressInWindow(shortcut = Mod + Key.Comma)
+        click(text = "Chat memory")
+        expectSwitchOff(label = ASK_PAGES)
+        clickIcon(label = ASK_PAGES)
+        expectSwitchOn(label = ASK_PAGES)
+        relaunch()
+
+        pressInWindow(shortcut = Mod + Key.Comma)
+        click(text = "Chat memory")
+        expectSwitchOn(label = ASK_PAGES)
     }
 }
