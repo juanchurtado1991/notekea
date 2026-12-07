@@ -1,6 +1,7 @@
 package app.notekea.editor.presentation.attachments
 
 import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.notes.domain.AttachmentStore
 import app.notekea.core.notes.domain.FileOpener
 import app.notekea.core.notes.domain.VaultSettingsReader
@@ -22,5 +23,6 @@ class AttachmentTools(
     val youTubeDetails: YouTubeDetails,
     val videoCompressor: VideoCompressor,
     val dispatchers: AppDispatchers,
-    val filePosters: FilePosters = FilePosters { _, _ -> null }
+    val filePosters: FilePosters = FilePosters { _, _ -> null },
+    val validateFileName: ValidateFileNameUseCase = ValidateFileNameUseCase()
 )
