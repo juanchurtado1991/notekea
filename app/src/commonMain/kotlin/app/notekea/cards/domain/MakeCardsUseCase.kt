@@ -13,7 +13,7 @@ import app.notekea.core.notes.domain.RelativePath
 /**
  * Flashcards made from a note (4.6), a long one part by part ([CardsParts]), each call to the model doing one thing:
  * one chooses the lines ([WorthPrompt]), one a line writes its cards ([CardsPrompt]), one a card says what kind of
- * thing it asks ([CardKinds]). The code numbers the lines, takes each card's sentence, names its note and checks it.
+ * thing it asks ([CardKinds]). The code numbers the lines, takes each card's sentence, and checks it named.
  */
 class MakeCardsUseCase(
     private val llmEngine: LlmEngine,
