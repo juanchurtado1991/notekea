@@ -10,57 +10,63 @@ object ChartScript {
     private const val QUESTION = "?"
     private const val CHAINS = ";"
     private val MARKS = Regex(pattern = "^\\s*(?:[-*•]|\\d+[.)])\\s+")
-    private val HEADING = Regex(pattern = "^\\s*#{1,6}\\s+(.+)$")
+    private val HEADING = Regex(pattern = "^\\s*(#{1,6})\\s+(.+)$")
+    private const val HASH = '#'
 
-    // Steps with no arrow follow each other; with arrows, a heading is no step. The code lays them out ([ChartLayout]).
+    // Two kinds at least, each with an idea, make groups: a title over plain steps is still a flowchart.
+    private const val MIN_GROUPS = 2
 
     /** The chart [script] describes; null when it names no step. */
     fun chartOf(script: String): Chart? {
-        val lines = script.lines()
+        val lines = script.lines().map { it.replace(regex = MARKS, replacement = "") }
         val isFlow = lines.any { ARROW.containsMatchIn(input = it) }
-        val isGrouped = !isFlow && lines.any { HEADING.matches(input = it) }
+        val groups = if (isFlow) emptyList() else groupsOf(lines = lines)
+        if (groups.size >= MIN_GROUPS) return ChartGroups.of(groups = groups)
 
-        return if (isGrouped) {
-            groupsOf(lines = lines)
-        } else {
-            flowOf(lines = lines.filterNot { HEADING.matches(it) })
-        }
+        // With arrows, or with too few kinds, a heading is no step: steps follow each other ([ChartLayout]).
+        return flowOf(lines = lines.filterNot { HEADING.matches(input = it) })
     }
 
-    // The ideas under each heading; those before the first, a group with no name. Null when no idea is written.
-    private fun groupsOf(lines: List<String>): Chart? {
-        val groups = mutableListOf<ChartGroups.Group>()
-
-        lines.forEach { line ->
-            val heading = HEADING
-                .find(input = line)
+    // The ideas under each heading of the kinds' level, the one most headings have ("##" four times under a "#"
+    // title): lines before the first, under a heading of another level, and headings with none are left out.
+    private fun groupsOf(lines: List<String>): List<ChartGroups.Group> {
+        val levels = lines.mapNotNull {
+            HEADING
+                .find(input = it)
                 ?.groupValues
                 ?.get(1)
-                ?.trim()
+                ?.length
+        }
 
-            val item = line.replace(regex = MARKS, replacement = "").trim()
+        val level = levels
+            .groupingBy { it }
+            .eachCount()
+            .maxWithOrNull(compareBy({ it.value }, { it.key }))
+            ?.key
 
-            when {
-                heading != null -> {
-                    groups += ChartGroups.Group(name = heading, items = emptyList())
+        val groups = mutableListOf<ChartGroups.Group>()
+        var isKind = false
+
+        lines.forEach { line ->
+            val heading = HEADING.find(input = line)
+            val item = line.trim()
+            val isIdea = isKind && item.any { it != HASH }
+
+            if (heading != null) {
+                isKind = heading.groupValues[1].length == level
+
+                if (isKind) {
+                    groups += ChartGroups.Group(
+                        name = heading.groupValues[2].trim(),
+                        items = emptyList()
+                    )
                 }
-
-                item.isEmpty() -> {}
-
-                groups.isEmpty() -> {
-                    groups += ChartGroups.Group(name = "", items = listOf(item))
-                }
-
-                else -> {
-                    groups[groups.lastIndex] = groups.last().let {
-                        it.copy(items = it.items + item)
-                    }
-                }
+            } else if (isIdea) {
+                groups[groups.lastIndex] = groups.last().let { it.copy(items = it.items + item) }
             }
         }
 
-        val isEmpty = groups.all { it.items.isEmpty() }
-        return if (isEmpty) null else ChartGroups.of(groups = groups)
+        return groups.filter { it.items.isNotEmpty() }
     }
 
     private fun flowOf(lines: List<String>): Chart? {

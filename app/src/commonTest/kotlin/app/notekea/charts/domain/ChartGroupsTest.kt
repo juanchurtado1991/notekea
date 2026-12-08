@@ -87,4 +87,34 @@ class ChartGroupsTest {
 
         assertNull(actual = ChartScript.chartOf(script = "## Fortalezas\n## Debilidades"))
     }
+
+    @Test
+    fun `a title over the kinds and a kind with no idea are no groups, and the colours stay in their order`() {
+        val chart = ChartScript.chartOf(script = "# Análisis FODA\nDaniela, 2026\n## Vacío\n$swot")
+        val groups = chart?.nodes.orEmpty().filter { it.kind == ChartNodeKind.GROUP }
+
+        assertEquals(
+            expected = listOf("Fortalezas 4", "Debilidades 1", "Oportunidades 5", "Amenazas 2"),
+            actual = groups.map { "${it.text} ${it.color}" }
+        )
+    }
+
+    @Test
+    fun `a title over plain steps is still a flowchart, and a heading written in a list is one`() {
+        val flow = ChartScript.chartOf(script = "## Cómo hacer arepas\nMezclar\nAmasar\nCocinar")
+        val listed = ChartScript.chartOf(script = "1. ## Pros\n- Barato\n2. ## Contras\n- Lento\n#")
+
+        assertEquals(
+            expected = Triple(
+                listOf("Mezclar", "Amasar", "Cocinar"),
+                2,
+                listOf("Pros", "Barato", "Contras", "Lento")
+            ),
+            actual = Triple(
+                flow?.nodes?.map { it.text },
+                flow?.edges?.size,
+                listed?.nodes?.map { it.text }
+            )
+        )
+    }
 }
