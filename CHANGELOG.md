@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The chat answers questions about the whole vault: "what tasks do I have pending?" lists the late and undated ones
   too, "how many notes do I have?" is counted, "summarize my book notes" summarizes them, "summarize all my notes"
   goes folder by folder, and asked for a better folder layout it proposes one (nothing is moved).
-- "Tidy my recipe" rewrites the recipe instead of asking how; a meeting note "using the meeting template" uses it.
+- "Now format that note" after a note was written works on that note, not on one whose name has "notes" in it; "tidy
+  my recipe" rewrites the recipe instead of asking how; a meeting note "using the meeting template" uses it.
 - A note written from one other note cites it once at its end, not after every line.
 - A study card asked as multiple choice no longer gives its answer away: a wrong option looks like the right one,
   with a number when the answer has one and about as many words, or the card is asked as before.
