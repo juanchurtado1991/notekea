@@ -31,14 +31,15 @@ class TalkedAboutTest {
     private suspend fun frameOf(
         alone: String,
         isChange: Boolean = true,
-        candidates: List<FrameCandidates.Candidate> = listOf(readingList, deepWork)
+        candidates: List<FrameCandidates.Candidate> = listOf(readingList, deepWork),
+        words: String = "esa nota"
     ): List<RelativePath>? {
         engine.reply = { messages ->
             val shown = messages.last().text
 
             when (messages.first().text) {
                 FramePrompts.COUNT -> {
-                    """{"count":"one","words":"esa nota","thing":"note"}"""
+                    """{"count":"one","words":"$words","thing":"note"}"""
                 }
 
                 FramePrompts.PICK -> {
@@ -69,6 +70,22 @@ class TalkedAboutTest {
     fun `that note is the one the chat is on, asked alone`() = runTest {
         assertEquals(expected = listOf(deepWork.path), actual = frameOf(alone = "N1"))
     }
+
+    // "Now format that note with a table" after a summary of Dune: "note" found the note named "Related notes".
+    @Test
+    fun `a set found by the word note alone is no name, so that note is the one the chat is on`() =
+        runTest {
+            val related = candidate(path = "Ideas/Related notes.md")
+
+            assertEquals(
+                expected = listOf(deepWork.path),
+                actual = frameOf(
+                    alone = "N1",
+                    candidates = listOf(related, deepWork),
+                    words = "that note"
+                )
+            )
+        }
 
     @Test
     fun `the note the chat is on said to be none of it leaves every note to pick from`() = runTest {
