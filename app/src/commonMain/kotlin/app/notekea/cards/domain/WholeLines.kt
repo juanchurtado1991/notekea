@@ -32,21 +32,31 @@ internal object WholeLines {
     }
 
     // A [paragraph] with its lines cut at the width joined; one narrower than any editor wraps is as its writer
-    // ended each line ("Inicio: 01/11/2022" over "Fin: 31/10/2027").
+    // ended each line ("Inicio: 01/11/2022" over "Fin: 31/10/2027"), unless a line stops mid-sentence.
     private fun whole(paragraph: List<String>): List<String> {
         val width = paragraph.maxOf { it.trimEnd().length }
-        if (width < NARROWEST) return paragraph
+        val isWrapped = width >= NARROWEST
 
         return paragraph
             .zipWithNext()
             .fold(initial = listOf(paragraph.first())) { whole, (line, next) ->
                 val text = next.trim()
                 val word = text.substringBefore(delimiter = ' ')
-                val isCut = line.trimEnd().length + 1 + word.length > width
+                val isAtWidth = isWrapped && line.trimEnd().length + 1 + word.length > width
+                val isCut = isAtWidth || goesOn(line = line, next = text)
                 val joined = "${whole.last().trimEnd()} $text"
                 if (isCut) whole.dropLast(n = 1) + joined else whole + next
             }
     }
+
+    // A line with no mark that ends a sentence, over one starting in lowercase, stops mid-sentence whatever its
+    // width: a PDF's column cut "cronogramas de todos los" from "proyectos" (dogfood 2026-12-08).
+    private fun goesOn(line: String, next: String): Boolean {
+        val last = line.trimEnd().lastOrNull() ?: return false
+        return last !in SENTENCE_ENDS && next.firstOrNull()?.isLowerCase() == true
+    }
+
+    private const val SENTENCE_ENDS = ".!?:;"
 
     // No editor wraps text narrower than this: lines that short were ended by their writer.
     private const val NARROWEST = 60

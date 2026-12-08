@@ -68,4 +68,23 @@ class WholeLinesTest {
             actual = WholeLines.of(lines = lines)
         )
     }
+
+    // A CV's PDF, in narrow columns: the card's quote and answer stopped at "de todos los" (dogfood 2026-12-08).
+    @Test
+    fun `a narrow line that stops mid-sentence goes on in the next, one that ends a sentence does not`() {
+        val lines = listOf(
+            "Business Hub gestionó los presupuestos",
+            "y cronogramas de todos los",
+            "proyectos del área.",
+            "Lideró un equipo de cinco"
+        )
+
+        assertEquals(
+            expected = listOf(
+                "Business Hub gestionó los presupuestos y cronogramas de todos los proyectos del área.",
+                "Lideró un equipo de cinco"
+            ),
+            actual = WholeLines.of(lines = lines)
+        )
+    }
 }
