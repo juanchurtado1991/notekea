@@ -26,7 +26,13 @@ class TalkedAboutTest {
     )
 
     // The model as the probe saw it: shown every note, the first; shown the talked-about one alone, [alone].
-    private suspend fun frameOf(alone: String): List<RelativePath>? {
+    private val picks = mutableListOf<String>()
+
+    private suspend fun frameOf(
+        alone: String,
+        isChange: Boolean = true,
+        candidates: List<FrameCandidates.Candidate> = listOf(readingList, deepWork)
+    ): List<RelativePath>? {
         engine.reply = { messages ->
             val shown = messages.last().text
 
@@ -36,6 +42,8 @@ class TalkedAboutTest {
                 }
 
                 FramePrompts.PICK -> {
+                    picks += shown
+
                     if ("N2" in shown) {
                         """{"pick":"N1"}"""
                     } else {
@@ -51,9 +59,9 @@ class TalkedAboutTest {
 
         return framer.frameOf(
             task = "agrégale a esa nota la etiqueta lectura",
-            candidates = listOf(readingList, deepWork),
+            candidates = candidates,
             memory = emptyList(),
-            isChange = true
+            isChange = isChange
         )?.notes
     }
 
@@ -67,6 +75,39 @@ class TalkedAboutTest {
         assertEquals(
             expected = listOf(readingList.path),
             actual = frameOf(alone = FramePrompts.NOT_SAID)
+        )
+    }
+
+    @Test
+    fun `a question is asked of every note, as before, an open note being no that-note to it`() =
+        runTest {
+            assertEquals(
+                expected = listOf(readingList.path),
+                actual = frameOf(alone = "N1", isChange = false)
+            )
+        }
+
+    @Test
+    fun `the note talked about, picked, is not asked about again with its namesakes`() = runTest {
+        val namesake = candidate(path = "Work/Deep Work.md")
+
+        assertEquals(
+            expected = listOf(deepWork.path) to 1,
+            actual = frameOf(
+                alone = "N1",
+                candidates = listOf(deepWork, namesake)
+            ) to picks.size
+        )
+    }
+
+    @Test
+    fun `every note talked about and none picked is not asked again`() = runTest {
+        assertEquals(
+            expected = emptyList<RelativePath>() to 1,
+            actual = frameOf(
+                alone = FramePrompts.NOT_SAID,
+                candidates = listOf(deepWork)
+            ) to picks.size
         )
     }
 }
