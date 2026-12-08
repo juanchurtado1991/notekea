@@ -63,6 +63,10 @@ way, its fixes and the code review's refactors in it.
 
 ## Dogfooding the chat (December 2026)
 
+**The goal (developer, 2026-12-08): the chat is reliable and does what it is asked.** Measured by the user suite,
+`smoke-data/eval/user-suite.txt`, at 90 % with the E4B, the pool never below main's, and no change nobody asked for;
+how it runs and every result in `docs/dogfood-2026-12.md`, "2026-12-08, the goal and the user suite".
+
 The developer's goal from 2026-12-07: the chat reliable for a normal user. The log, each failure with its cause, is
 `docs/dogfood-2026-12.md`. Order of work: (1) cards or a chart nobody asked for after a step made twice; (2) the web:
 the notes first and said so, local and web sources apart, the web read without asking only when the person asks for
