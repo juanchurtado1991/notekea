@@ -1,11 +1,13 @@
 package app.notekea.chat.presentation.view
 
 import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.resources.Res
 import app.notekea.resources.chat_action_add_tag
 import app.notekea.resources.chat_action_add_task
 import app.notekea.resources.chat_action_append_text
 import app.notekea.resources.chat_action_bookmark
+import app.notekea.resources.chat_action_change_chart
 import app.notekea.resources.chat_action_change_line
 import app.notekea.resources.chat_action_clip_url
 import app.notekea.resources.chat_action_close_tabs
@@ -32,8 +34,14 @@ import app.notekea.resources.chat_action_trash
 import app.notekea.resources.chat_action_write_from_notes
 import org.jetbrains.compose.resources.StringResource
 
-/** What a change card's line says it does, by the change's kind ("Create a note", "Rewrite the note"). */
-internal fun verbOf(kind: ActionKind): StringResource = when (kind) {
+/** What a change card's line says [step] does: by its kind, a chart there already drawn again being changed. */
+internal fun verbOf(step: ActionStep): StringResource {
+    val isRedrawn = step.kind == ActionKind.CREATE_CHART && step.notes.isNotEmpty()
+    return if (isRedrawn) Res.string.chat_action_change_chart else verbOf(kind = step.kind)
+}
+
+// By the change's kind ("Create a note", "Rewrite the note").
+private fun verbOf(kind: ActionKind): StringResource = when (kind) {
     ActionKind.CREATE_NOTE -> Res.string.chat_action_create_note
     ActionKind.CREATE_CHART -> Res.string.chat_action_create_chart
     ActionKind.WRITE_FROM_NOTES -> Res.string.chat_action_write_from_notes

@@ -197,7 +197,7 @@ private fun StepLine(step: ActionStep, onPlace: ((RelativePath) -> Unit)?) {
 
             Column {
                 Text(
-                    text = replyString(resource = verbOf(kind = step.kind)),
+                    text = replyString(resource = verbOf(step = step)),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface

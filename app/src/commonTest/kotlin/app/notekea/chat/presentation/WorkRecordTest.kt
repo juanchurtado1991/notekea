@@ -134,4 +134,33 @@ class WorkRecordTest {
             )
         )
     }
+
+    // "Improve the chart" made "FODA 1" (dogfood 2026-12-07): the chart is remembered by its file and by the text the
+    // chat wrote of it, not by its JSON, so it can be drawn again in its place.
+    @Test
+    fun `a chart is remembered by its file and its steps as written`() {
+        val reply = remembered(
+            entry = acted(
+                step = ActionStep(
+                    kind = ActionKind.CREATE_CHART,
+                    title = "FODA",
+                    text = "## Fortalezas\nConstancia",
+                    content = listOf(
+                        NoteDraft(
+                            path = RelativePath(value = "CV/FODA.canvas"),
+                            text = "{\"nodes\":[]}"
+                        )
+                    )
+                )
+            )
+        )
+
+        assertEquals(
+            expected = listOf(true, false),
+            actual = listOf(
+                "create_chart \"CV/FODA.canvas\". It starts: ## Fortalezas; Constancia" in reply,
+                "nodes" in reply
+            )
+        )
+    }
 }

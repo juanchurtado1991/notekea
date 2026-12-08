@@ -55,7 +55,8 @@ object ChangeTools {
             "`step -> next step`. A decision is a step ending with ?, with an arrow for each answer, the " +
             "answer after a colon: `Paid? -> Ship: yes` and `Paid? -> Remind: no`. Every step is in an arrow. " +
             "Ideas in kinds with no arrow between them (a SWOT, pros and cons) are a heading each, `## Strengths`, " +
-            "with its ideas a line each under it. The app draws it.",
+            "with its ideas a line each under it. The app draws it. A chart made is changed by drawing it " +
+            "again whole, with the same title and folder.",
         kind = ActionKind.CREATE_CHART,
         fields = listOf(ActionField.TITLE, ActionField.TEXT, ActionField.FOLDER),
         optional = setOf(ActionField.FOLDER)

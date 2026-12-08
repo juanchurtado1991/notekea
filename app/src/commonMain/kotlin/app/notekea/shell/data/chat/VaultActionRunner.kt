@@ -203,9 +203,17 @@ class VaultActionRunner(
 
         ActionKind.WRITE_FROM_NOTES,
         ActionKind.NOTES_FROM_TEXT,
-        ActionKind.CLIP_URL,
-        ActionKind.CREATE_CHART -> {
+        ActionKind.CLIP_URL -> {
             writer.createDrafts(step = step)
+        }
+
+        // A chart drawn again in its place is written over ([ChartPlace]); a new one is created.
+        ActionKind.CREATE_CHART -> {
+            if (step.notes.isEmpty()) {
+                writer.createDrafts(step = step)
+            } else {
+                writer.redrawChart(step = step)
+            }
         }
 
         ActionKind.MAKE_CARDS -> {
