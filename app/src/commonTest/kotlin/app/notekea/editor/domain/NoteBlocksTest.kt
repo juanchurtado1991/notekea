@@ -5,22 +5,30 @@ import kotlin.test.assertEquals
 
 class NoteBlocksTest {
     @Test
-    fun `study cards apart by blank lines stay one block, cut from the text around them`() {
+    fun `in a deck, study cards apart by blank lines stay one block, cut from the text around them`() {
         val cards = "Q one::A one\n\n- Q two::A two\n<!--SR:!2026-12-01,3,250-->\n\n"
 
         assertEquals(
             expected = listOf("#flashcards\n\n", cards, "After the cards.\n"),
-            actual = blocksOf(text = "#flashcards\n\n${cards}After the cards.\n")
+            actual = blocksOf(text = "#flashcards\n\n${cards}After the cards.\n", isDeck = true)
         )
     }
 
     @Test
-    fun `card lines inside a code block are no cards`() {
+    fun `lines with the card's mark stay apart in a note that is no deck, as Dataview's fields`() {
+        assertEquals(
+            expected = listOf("Owner:: Ana\n\n", "Call std::move first.\n"),
+            actual = blocksOf(text = "Owner:: Ana\n\nCall std::move first.\n")
+        )
+    }
+
+    @Test
+    fun `in a deck, a heading after the cards opens a block, and card lines in a code block are no cards`() {
         val code = "```\nkey::value\n```\n\n"
 
         assertEquals(
-            expected = listOf(code, "Q::A\n"),
-            actual = blocksOf(text = "${code}Q::A\n")
+            expected = listOf("Q::A\n", "## Setup::Linux\n\n", code, "Q::A\n"),
+            actual = blocksOf(text = "Q::A\n## Setup::Linux\n\n${code}Q::A\n", isDeck = true)
         )
     }
 
@@ -132,8 +140,8 @@ class NoteBlocksTest {
         )
     }
 
-    private fun blocksOf(text: String): List<String> {
-        val blocks = NoteBlocks.of(text = text)
+    private fun blocksOf(text: String, isDeck: Boolean = false): List<String> {
+        val blocks = NoteBlocks.of(text = text, isDeck = isDeck)
 
         return List(size = blocks.size) {
             text.substring(

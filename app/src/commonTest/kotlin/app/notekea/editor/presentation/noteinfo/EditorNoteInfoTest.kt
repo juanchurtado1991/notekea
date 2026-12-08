@@ -69,6 +69,25 @@ class EditorNoteInfoTest : ViewModelTestBase() {
             )
         }
 
+    @Test
+    fun `a note tagged as a deck in the properties form shows its cards as cards once saved`() =
+        runInfoTest {
+            send(intent = EditorIntent.OnOpen(path = NOTE))
+            val opened = viewModel.state.value.isDeck
+
+            send(
+                intent = PropertyIntent.OnValueChange(
+                    key = "tags",
+                    value = PropertyValue.Items(listOf("recipe", "flashcards"))
+                )
+            )
+
+            assertEquals(
+                expected = false to true,
+                actual = opened to viewModel.state.value.isDeck
+            )
+        }
+
     private fun moment(day: Int, hour: Int, minute: Int, second: Int = 0) = LocalMoment(
         date = CalendarDate(year = 2026, month = 10, day = day),
         hour = hour,
