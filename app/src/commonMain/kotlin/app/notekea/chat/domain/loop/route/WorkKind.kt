@@ -58,8 +58,8 @@ enum class WorkKind(
     ),
     OVERVIEW(
         written = "overview",
-        description = "what the vault holds as a whole: its folders, its topics, what is in it, or how its " +
-            "folders could be laid out better. Never what notes say, summarized (ask).",
+        description = "what the vault holds as a whole (all my notes summarized): its folders, its topics, " +
+            "what is in it, or how its folders could be laid out better. Never what some notes say (ask).",
         isReply = true
     )
 }
