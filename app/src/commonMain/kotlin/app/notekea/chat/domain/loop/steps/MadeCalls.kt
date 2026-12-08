@@ -1,0 +1,75 @@
+package app.notekea.chat.domain.loop.steps
+
+import app.notekea.chat.domain.loop.TurnState
+import app.notekea.chat.domain.loop.steps.OfferedTools.AGAIN
+import app.notekea.chat.domain.tool.ChatTool
+import app.notekea.chat.domain.tool.ToolCall
+import app.notekea.chat.domain.tool.ToolEffect
+
+/**
+ * What a call made leaves in the turn (`docs/agent-loop.md`, step 5): its result, or what the model is told of a call
+ * made again or refused, and the tools held back until another call is made.
+ */
+internal object MadeCalls {
+    /** [call] of [tool] on [target] recorded in [state]; [shared] says what a name several notes share means. */
+    suspend fun record(
+        call: ToolCall,
+        tool: ChatTool,
+        target: String,
+        state: TurnState,
+        shared: String?
+    ) {
+        val key = state.tools.keyOf(call, state.turn)
+        val isNew = state.made.add(key)
+        if (!isNew) state.repeated += key
+
+        // A shared name asked again counts as made again, or the same append to "Ideas" is made over and over.
+        if (shared != null) {
+            state.found += if (isNew) shared else "(${call.name} $target $AGAIN $shared"
+            return
+        }
+
+        // A change asked again is in the proposal already: the next one, or the end, is what is left.
+        val isChange = tool.effect == ToolEffect.PROPOSES
+
+        val again = if (isChange) {
+            "(${call.name} $target is in the proposal: it was $AGAIN Add the next change the task asks " +
+                "for, or call propose.)"
+        } else {
+            "(${call.name} $target $AGAIN Make a different call, with another tool.)"
+        }
+
+        if (!isNew) {
+            state.found += StepRecall.againOf(key, state).takeUnless { isChange } ?: again
+            return
+        }
+
+        val before = state.turn.work.changes
+        state.foundAt[key] = state.found.size
+
+        state.found += StepRecall.resultOf(call = call, tool = tool, state = state)
+
+        // A change not added (refused, or held back with a question) may be asked again as it was.
+        // The changes are compared, not their count: a change put in an earlier one's place leaves the
+        // proposal's size as it was.
+        val isRefused = tool.effect == ToolEffect.PROPOSES && state.turn.work.changes == before
+        if (isRefused) state.made.remove(element = key)
+
+        // A refused tool is not offered until another call is made: at temperature 0 a model makes the same
+        // refused call again and again.
+        if (isRefused) state.withheld += call.name
+
+        // Refused again as it was, it counts as made again and is not offered next: refused over and over, it
+        // ends the turn.
+        val isRefusedAgain = isRefused && key in state.refused
+
+        if (isRefusedAgain) {
+            state.repeated += key
+
+            state.found += "(${call.name} $target was refused the same way $AGAIN Correct what it says, or " +
+                "make another call.)"
+        }
+
+        if (isRefused) state.refused += key
+    }
+}
