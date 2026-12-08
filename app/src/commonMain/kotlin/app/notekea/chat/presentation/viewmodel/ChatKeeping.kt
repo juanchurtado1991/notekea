@@ -4,6 +4,7 @@ import app.notekea.chat.domain.ChatExchange
 import app.notekea.chat.domain.ChatHistoryStore
 import app.notekea.chat.domain.conversation.Conversation
 import app.notekea.chat.domain.conversation.ConversationMemory
+import app.notekea.chat.domain.conversation.TurnNotes
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.presentation.model.ChatEntry
@@ -52,6 +53,17 @@ internal class ChatKeeping(
         val before = host.state.value.entries.filter { it.id < id }
         return memory.historyOf(conversation = conversationOf(entries = before))
     }
+
+    /** The notes the last answer before entry [id] wrote, changed or cited: what its "that note" may mean. */
+    fun lastNotesBefore(id: Long): List<String> = host
+        .state
+        .value
+        .entries
+        .lastOrNull {
+            it.id < id && it.isKept
+        }
+        ?.let { TurnNotes.of(turn = it.toTurn()) }
+        .orEmpty()
 
     /** The language the chat replies to [message] in: its own, or the chat's before it when too short to tell. */
     fun languageOf(message: String, id: Long): ReplyLanguage = ReplyLanguage.named(

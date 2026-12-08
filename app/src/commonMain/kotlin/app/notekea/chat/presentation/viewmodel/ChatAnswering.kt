@@ -24,6 +24,7 @@ internal class ChatAnswering(
             message = entry.question,
             notes = host.notes,
             history = history,
+            lastNotes = keeping.lastNotesBefore(id = id),
             openNote = openNote,
             scope = notesOf(entry.scope, host.notes, openNote)
         ) ?: return

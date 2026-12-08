@@ -68,7 +68,7 @@ internal object TurnSetup {
     /**
      * Which notes, and which entries in them, the task means. Writing is framed too, as a change: "add a misc line
      * to the budget" means one of two budgets.
-     * A note written from nothing is counted "none" and frames nothing.
+     * A note written from nothing is counted "none" and frames nothing. The notes [nearOf] it come first.
      */
     suspend fun frameOf(
         task: String,
@@ -76,7 +76,7 @@ internal object TurnSetup {
         notes: Collection<NoteEntry>,
         memory: List<MemoryLine>,
         kind: WorkKind,
-        today: String,
+        context: ActionContext,
         frames: FrameSource?,
         openNote: RelativePath?
     ): TaskFrame? = frames?.of(
@@ -84,10 +84,32 @@ internal object TurnSetup {
         vaultPath = vaultPath,
         notes = notes,
         memory = memory,
-        openNote = openNote,
+        near = nearOf(context = context, notes = notes, openNote = openNote),
         isChange = kind == WorkKind.ORGANIZE || kind == WorkKind.WRITE,
-        today = today
+        today = context.today
     )
+
+    /**
+     * The notes a task may mean without naming them ("format that note"): the open one, then those the chat's last
+     * answer wrote, changed or cited ([ActionContext.lastNotes], by path or a new note's title).
+     */
+    fun nearOf(
+        context: ActionContext,
+        notes: Collection<NoteEntry>,
+        openNote: RelativePath?
+    ): List<RelativePath> {
+        val last = context.lastNotes.mapNotNull { named ->
+            notes
+                .firstOrNull {
+                    it.file.path.bare() == named
+                }
+                ?.file
+                ?.path
+                ?: notes.firstOrNull { it.file.path.nameWithoutExtension == named }?.file?.path
+        }
+
+        return (listOfNotNull(openNote) + last).distinct()
+    }
 
     /** The memory's lines that bear on [task]: those the frame's model and the loop's model are given. */
     fun relevantOf(

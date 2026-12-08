@@ -10,8 +10,8 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * The frame of a turn (`docs/agent-frame.md`): the notes the task may be about, found by the code, and which of them
- * it means, said by the model ([TaskFramer]). The notes the memory names for the task's words and the open note come
- * first, then those the search finds for the task.
+ * it means, said by the model ([TaskFramer]). The notes the memory names for the task's words and those [near] it (the
+ * open note, the last answer's) come first, then those the search finds for the task.
  */
 class TurnFrames(
     private val framer: TaskFramer,
@@ -24,24 +24,24 @@ class TurnFrames(
         notes: Collection<NoteEntry>,
         memory: List<MemoryLine>,
         isChange: Boolean,
-        openNote: RelativePath?,
+        near: List<RelativePath>,
         today: String?
     ): TaskFrame? {
-        val inputs = inputsOf(task, vaultPath, notes, memory, isChange, openNote, today)
+        val inputs = inputsOf(task, vaultPath, notes, memory, isChange, near, today)
 
         return FrameInputs.frameOf(framer = framer, inputs = inputs, notes = notes) { shown ->
             vaultGuide.textsOf(vaultPath, shown)
         }
     }
 
-    /** What the frame of [task] is built from: the notes the search finds, the memory's and the open note. */
+    /** What the frame of [task] is built from: the notes the search finds, the memory's and those [near] it. */
     suspend fun inputsOf(
         task: String,
         vaultPath: String,
         notes: Collection<NoteEntry>,
         memory: List<MemoryLine>,
         isChange: Boolean,
-        openNote: RelativePath?,
+        near: List<RelativePath>,
         today: String?
     ): FrameInputs {
         val found = passageSearch
@@ -51,11 +51,7 @@ class TurnFrames(
             .map { it.note }
             .distinct()
 
-        val first = rememberedOf(
-            task = task,
-            notes = notes,
-            memory = memory
-        ) + listOfNotNull(openNote)
+        val first = rememberedOf(task = task, notes = notes, memory = memory) + near
 
         return FrameInputs(
             task = task,

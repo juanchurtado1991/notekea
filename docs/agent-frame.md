@@ -19,6 +19,8 @@ expressions: `AmbiguousTask`, `SingularTask`, `ToldApart`, `SharedNames`, `Memor
 1. **The code finds the candidates** (`FrameCandidates`, `TurnFrames`). These are:
    - the notes the memory links for the task's words;
    - the open note;
+   - the notes the chat's last answer wrote, changed or cited (`TurnNotes`, `TurnSetup.nearOf`): "now format that
+     note" right after a recipe was written means the recipe (dogfood 2026-12-07);
    - the notes whose name or folder shares a word with the task;
    - the notes the hybrid search finds for it;
    - every note sharing a name with one of those.
