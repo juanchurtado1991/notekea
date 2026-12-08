@@ -5,6 +5,7 @@ import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
@@ -17,12 +18,13 @@ import kotlin.test.assertEquals
 class ChartComposeTest {
     private val codec = GhostChartCodec()
     private val store = FakeNoteContentStore()
+    private val files = FakeNoteFileOperations()
 
     private val composer = ComposeNotesUseCase(
         llmEngine = FakeLlmEngine(),
         noteTextCache = NoteTextCache(contentStore = store),
         notesReader = GhostTextNotesReader(),
-        chartMaker = ChartsForChat(codec = codec, contentStore = store)
+        chartMaker = ChartsForChat(codec = codec, contentStore = store, files = files)
     )
 
     private suspend fun drafted(text: String): Outcome<ActionStep, ActionProblem> = composer(
@@ -85,6 +87,20 @@ class ChartComposeTest {
                 )
             )
         }
+
+    // A file of the chart's name that cannot be read is no chart to change: the new one takes the next free name.
+    @Test
+    fun `a chart named as a file that cannot be read takes the next free name`() = runTest {
+        val path = RelativePath(value = "Tienda/Pedidos.canvas")
+        store.unreadable += path
+        files.existing += path
+        val step = (drafted(text = "Pedido -> Enviar") as Outcome.Success).value
+
+        assertEquals(
+            expected = listOf("Tienda/Pedidos 1.canvas", "[]"),
+            actual = listOf(step.content.single().path.value, step.notes.toString())
+        )
+    }
 
     private companion object {
         const val BEFORE = "{\"nodes\":[]}"

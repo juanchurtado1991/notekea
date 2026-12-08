@@ -133,6 +133,28 @@ class ChartsViewModel(
         reduce { it.copy(paths = sorted) }
         if (isListShown) list()
         embed(paths = state.value.embedded.keys.toList())
+        reread()
+    }
+
+    // A chart open with no change waiting to be saved shows its file as it is now, its undo starting over: drawn
+    // again by the chat or another app, the old drawing in the editor would be saved over it at the next edit.
+    private fun reread() {
+        state
+            .value
+            .open
+            .keys
+            .filter {
+                it !in dirty
+            }
+            .forEach { path ->
+                launchLogged(message = OPEN_FAILED) {
+                    val chart = read(path = path) ?: return@launchLogged
+                    val isKept = path in dirty || chart == state.value.open[path]
+                    if (isKept) return@launchLogged
+                    histories.remove(key = path)
+                    reduce { it.copy(open = it.open + (path to chart)) }
+                }
+            }
     }
 
     // A chart no pane shows is saved and let go, read again when it opens: another app may change it meanwhile.
@@ -350,8 +372,10 @@ class ChartsViewModel(
     private suspend fun saveLater(path: RelativePath) {
         delay(timeMillis = SAVE_DELAY_MILLIS)
         val latest = state.value.open[path] ?: return
-        dirty.remove(element = path)
+
+        // Waiting to be saved until written ([reread]), unless edited again meanwhile.
         write(path = path, chart = latest)
+        if (state.value.open[path] === latest) dirty.remove(element = path)
     }
 
     // Written whole, even when the window closes meanwhile; a chart whose file is gone (deleted, renamed) is not
