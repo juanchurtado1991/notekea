@@ -11,7 +11,8 @@ sealed interface TurnItem {
     /** A tool called: its [name] as the model names it, and what on ([target]). */
     data class Call(
         val name: String,
-        val target: String
+        val target: String,
+        val isChange: Boolean = false
     ) : TurnItem
 
     /** What a tool gave back, as the model read it, and whether it is the person's notes or untrusted text. */

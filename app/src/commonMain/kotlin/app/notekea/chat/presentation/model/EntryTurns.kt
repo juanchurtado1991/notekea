@@ -13,7 +13,9 @@ import app.notekea.chat.domain.plan.ActionStep
  */
 internal object EntryTurns {
     fun turnOf(entry: ChatEntry): ChatTurn {
-        val calls = entry.moves.map { TurnItem.Call(name = it.move, target = it.target) }
+        val calls = entry.moves.map { line ->
+            TurnItem.Call(name = line.move, target = line.target, isChange = line.isChange)
+        }
 
         val proposal = entry.action?.let { proposalOf(action = it) } ?: entry.proposal
 
@@ -39,7 +41,9 @@ internal object EntryTurns {
         scopeName = turn.scopeName,
         outcome = turn.outcome,
         error = null,
-        moves = turn.calls.map { AgentMoveLine(move = it.name, target = it.target) },
+        moves = turn.calls.map { call ->
+            AgentMoveLine(move = call.name, target = call.target, isChange = call.isChange)
+        },
         proposal = turn.proposal
     )
 
