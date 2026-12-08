@@ -43,7 +43,11 @@ internal class NoteRewriter(
 
         // Its figures are the note's: one more is a fact made up.
         val known = figuresOf(text = body)
-        val isAdded = figuresOf(text = written).any { it !in known }
+
+        val isAdded = figuresOf(text = written).any {
+            it !in known
+        }
+
         if (written.isEmpty() || isAdded) throw ComposeProblem(problem = ActionProblem.NotBacked)
 
         return NoteDraft(
