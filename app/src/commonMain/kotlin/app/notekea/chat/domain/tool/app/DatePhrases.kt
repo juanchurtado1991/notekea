@@ -11,9 +11,6 @@ internal object DatePhrases {
     private const val WEEK = 7L
     private val ISO = Regex(pattern = "(\\d{4})-(\\d{1,2})-(\\d{1,2})")
     private val WORDS = Regex(pattern = "\\p{L}+")
-    private val WORDS_AND_NUMBERS = Regex(pattern = "[\\p{L}\\p{N}-]+")
-    private const val PHRASE_WORDS = 4
-    private val ANY_DAY = CalendarDate(year = 2026, month = 1, day = 1)
 
     // At most five digits: further than 99,999 days, weeks, months or years is no day on a calendar.
     private val AHEAD = Regex(pattern = "(?:in|en|dentro de) (\\d{1,5}) ([a-z]+)")
@@ -71,28 +68,6 @@ internal object DatePhrases {
         return offset(said = said)
             ?: written(said = said)
             ?: today?.let { counted(said = said, today = it) }
-    }
-
-    /**
-     * Whether [text] names a day anywhere, in a phrase of up to four words: "add a task 'buy beans'" names none, so a
-     * due date the model gave it was made up (the user suite of 2026-12-08).
-     */
-    fun isNamedIn(text: String, today: CalendarDate?): Boolean {
-        // Whether a phrase names a day does not hang on which day today is.
-        val from = today ?: ANY_DAY
-
-        val words = WORDS_AND_NUMBERS
-            .findAll(input = TextFolder.fold(text = text))
-            .map { it.value }
-            .toList()
-
-        return words.indices.any { start ->
-            (1..PHRASE_WORDS).any { size ->
-                val phrase = words.drop(n = start).take(n = size)
-                val said = phrase.joinToString(separator = " ")
-                phrase.size == size && of(phrase = said, today = from) != null
-            }
-        }
     }
 
     private fun counted(said: String, today: CalendarDate): CalendarDate? {

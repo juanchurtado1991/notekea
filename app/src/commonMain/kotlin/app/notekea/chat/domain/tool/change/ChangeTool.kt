@@ -12,7 +12,6 @@ import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolResult
-import app.notekea.chat.domain.tool.app.DatePhrases
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 
@@ -316,14 +315,7 @@ class ChangeTool(
             !isAsked && !ChangeMisuse.isWritten(value = value, task = task)
         }
 
-        // A due date when the task names no day was made up: "add a task 'buy beans'" came due today.
-        val isUndated = !DatePhrases.isNamedIn(text = task, today = context.today)
-
-        val undated = listOf(ActionField.DUE).filter {
-            it in optional && isUndated
-        }
-
-        val step = called.copy(fields = called.fields - unnamed.toSet() - undated.toSet())
+        val step = called.copy(fields = called.fields - unnamed.toSet())
         val tag = step[ActionField.TAG]?.trim('#')
 
         val named = ChangeMisuse.tagNamed(task = task).takeIf { kind == ActionKind.ADD_TAG }
@@ -376,24 +368,17 @@ class ChangeTool(
 
     // What [asWritten] left out of [called], said, so the model does not ask about a folder it made up itself.
     private fun leftOutOf(step: PlannedStep, called: PlannedStep): String {
-        val due = called[ActionField.DUE]
-            ?.takeIf {
-                step[ActionField.DUE] == null
-            }
-            ?.let { " Left out, as the task names no day: the due date \"$it\"." }
-            .orEmpty()
-
         val places = listOf(ActionField.FOLDER, ActionField.TEMPLATE).mapNotNull { field ->
             val value = called[field]
             val isLeft = value != null && step[field] == null
             if (isLeft) "the ${field.written} \"$value\"" else null
         }
 
-        if (places.isEmpty()) return due
+        if (places.isEmpty()) return ""
 
         val named = places.joinToString(separator = " and ")
         val after = if (kind in PLACED) PLACED_NOTE else NAMED_NOTE
-        return " Left out, as the task does not name it: $named.$after$due"
+        return " Left out, as the task does not name it: $named.$after"
     }
 
     // A tag or a property name the task does not write, told once: the task may leave the word to the model.
