@@ -32,6 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A deck's study cards show as cards in the editor, two to a row, each its question over its answer; a click on one
+  edits its line. The note stays Markdown (`Question::Answer`), as Obsidian's Spaced Repetition plugin reads it, and
+  the same lines in a note that is no deck (Dataview's fields) stay text.
 - Suggestions with more kinds (Settings › Suggestions turns each on or off):
   - **Names written without a link** ("Abuela Rosa" in a note that does not link it), with Link them.
   - **Notes with no cards** in a folder where your other notes have them, with Make cards.

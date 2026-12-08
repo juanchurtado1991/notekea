@@ -50,6 +50,7 @@ internal fun EditorWindowItem(
     isSource: Boolean,
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit,
+    isDeck: Boolean,
     find: FindState?,
     marks: TextMarks?,
     modifier: Modifier = Modifier
@@ -102,7 +103,8 @@ internal fun EditorWindowItem(
                             underStart = underStart,
                             attachments = attachments,
                             onIntent = onIntent,
-                            marks = marks
+                            marks = marks,
+                            isDeck = isDeck
                         )
                     }
 
@@ -184,6 +186,7 @@ private fun WindowBlock(
     underStart: Int,
     attachments: List<AttachmentView>,
     onIntent: (EditorIntent) -> Unit,
+    isDeck: Boolean,
     marks: TextMarks?
 ) {
     val block = page.items.window.first
@@ -209,6 +212,8 @@ private fun WindowBlock(
         onCellClick = { row, column, x ->
             page.clickCell(block = block, row = row, column = column, x = x)
         },
+        onCardClick = { page.clickCard(block = block, start = it) },
+        isDeck = isDeck,
         marks = marks
     )
 }
@@ -302,7 +307,8 @@ private fun EditorWindowItemPreview() {
             platformConventions = EditorPreviewData.platformConventions,
             onIntent = {},
             find = null,
-            marks = null
+            marks = null,
+            isDeck = false
         )
     }
 }
