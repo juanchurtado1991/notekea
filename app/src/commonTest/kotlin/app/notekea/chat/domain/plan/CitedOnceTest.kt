@@ -31,7 +31,9 @@ class CitedOnceTest {
 
     @Test
     fun `a note written from several notes or a page keeps a citation after each point`() {
-        val cited = listOf(listOf("[[Arepas]]", "[[Pancakes]]"), listOf("[https://a.org](https://a.org)"))
+        val notes = listOf("[[Arepas]]", "[[Pancakes]]")
+        val page = listOf("[https://a.org](https://a.org)")
+        val cited = listOf(notes, page)
 
         assertEquals(
             expected = listOf(written, written),

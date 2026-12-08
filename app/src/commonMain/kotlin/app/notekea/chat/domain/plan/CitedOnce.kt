@@ -10,7 +10,9 @@ internal object CitedOnce {
         val name = cited
             .singleOrNull()
             ?.removeSurrounding(prefix = "[[", suffix = "]]")
-            ?.takeIf { it != cited.single() }
+            ?.takeIf {
+                it != cited.single()
+            }
             ?: return text
 
         // A link to it that ends a point: at a line's end or before its last mark, with or without its folder.

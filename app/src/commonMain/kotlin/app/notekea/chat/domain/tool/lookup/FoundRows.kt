@@ -30,7 +30,12 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
         }
 
         val kept = found.rows.filter(predicate = keep)
-        val isWidened = kept.isEmpty() && found.rows.isNotEmpty() && noneKept != null
+
+        val isWidened =
+            kept.isEmpty() &&
+                found.rows.isNotEmpty() &&
+                noneKept != null
+
         val rows = if (isWidened) found.rows else kept
         val lead = if (isWidened) "$noneKept\n" else ""
         if (rows.isNotEmpty()) context.tables += found.copy(rows = rows)

@@ -69,7 +69,10 @@ internal class NotesWriter(
         val first = written(messages = messages, maxTokens = maxTokens)
 
         // Its last step, as a person rereads their work: no placeholders, and no figure the notes do not hold.
-        val wrong = problemsOf(text = first, sources = sources) ?: return finished(text = first, sources = sources)
+        val wrong = problemsOf(
+            text = first,
+            sources = sources
+        ) ?: return finished(text = first, sources = sources)
 
         val again = written(
             messages = messages + WritePrompt.again(problem = wrong),
@@ -165,8 +168,10 @@ internal class NotesWriter(
     }
 
     // The body as it is kept: whole, and its one note cited once.
-    private fun finished(text: String, sources: List<Pair<String, String>>): String =
-        CitedOnce.of(text = whole(text = text), cited = sources.map { it.first })
+    private fun finished(text: String, sources: List<Pair<String, String>>): String = CitedOnce.of(
+        text = whole(text = text),
+        cited = sources.map { it.first }
+    )
 
     // A table's last row cut where the model ran out of room is left out: half a row breaks the table.
     private fun whole(text: String): String {

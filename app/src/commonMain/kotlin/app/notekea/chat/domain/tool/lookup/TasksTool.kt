@@ -67,7 +67,9 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
                 val isTo = to == null || row.date?.let { it <= to } == true
                 isFrom && isTo
             },
-            noneKept = "No open task is dated $range. Every open task of the vault:".takeIf { range.isNotEmpty() }
+            noneKept = "No open task is dated $range. Every open task of the vault:".takeIf {
+                range.isNotEmpty()
+            }
         )
     }
 

@@ -109,7 +109,8 @@ class CodeReviewToolsTest {
             )
         )
 
-        val pending = said(TasksTool(actionRunner = runner), "from" to "2026-11-14", "to" to "2027-11-14")
+        val tasks = TasksTool(actionRunner = runner)
+        val pending = said(tasks, "from" to "2026-11-14", "to" to "2027-11-14")
 
         assertEquals(
             expected = listOf(true, true),
@@ -122,18 +123,19 @@ class CodeReviewToolsTest {
 
     // The user suite of 2026-12-08: "how many notes do I have?" was asked where "none", and never answered.
     @Test
-    fun `a place the task does not write and the vault does not hold counts the whole vault`() = runTest {
-        val count = CountTool(noteTextCache = cache)
+    fun `a place the task does not write and the vault does not hold counts the whole vault`() =
+        runTest {
+            val count = CountTool(noteTextCache = cache)
 
-        val counted = listOf("none", "tomorrow").map {
-            said(count, "what" to "notes", "where" to it)
+            val counted = listOf("none", "tomorrow").map {
+                said(count, "what" to "notes", "where" to it)
+            }
+
+            assertEquals(
+                expected = listOf("count: 1 notes in the vault.", "count: no folder, tag or note \"tomorrow\"."),
+                actual = counted
+            )
         }
-
-        assertEquals(
-            expected = listOf("count: 1 notes in the vault.", "count: no folder, tag or note \"tomorrow\"."),
-            actual = counted
-        )
-    }
 
     // The code review of 2026-11-22: a model failure inside a digest was not caught, and ended the whole turn.
     @Test
