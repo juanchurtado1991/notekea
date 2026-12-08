@@ -51,6 +51,9 @@ internal class VaultNames(
                 notes = listOfNotNull(named?.let { noteOf(name = it) })
             )
 
+            // One note, the one named or open, of Markdown: a document's text is no note to write again.
+            ActionKind.REWRITE_NOTE -> StepTargets(notes = listOf(rewritten(name = named)))
+
             ActionKind.LINK_NOTES -> StepTargets(
                 notes = listOf(noteOf(name = named.orEmpty())),
                 target = noteOf(name = step[ActionField.TARGET].orEmpty())
@@ -81,6 +84,20 @@ internal class VaultNames(
                 notes = selected(step = step, isOpenByDefault = kind.isWriting)
             )
         }
+    }
+
+    private fun rewritten(name: String?): RelativePath {
+        val path = name?.let { noteOf(name = it) } ?: openNote
+
+        val missing = ActionProblem.Missing(
+            kind = ActionKind.REWRITE_NOTE,
+            field = ActionField.NOTE
+        )
+
+        if (path == null) throw ProblemFound(problem = missing)
+        val notNote = ActionProblem.UnknownNote(name = path.nameWithoutExtension)
+        if (!path.isMarkdown) throw ProblemFound(problem = notNote)
+        return path
     }
 
     // A folder's notes, its folders' included, each costing the model a few calls: a folder of more is asked of a part.

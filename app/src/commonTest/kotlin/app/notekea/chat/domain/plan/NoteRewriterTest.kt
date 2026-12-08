@@ -33,7 +33,12 @@ class NoteRewriterTest {
 
     private suspend fun rewritten(reply: String): Any = try {
         engine.reply = { reply }
-        rewriter.of(step = step, vaultPath = VAULT, notes = listOf(entry(path = cv.value))).text
+
+        rewriter
+            .of(step = step, vaultPath = VAULT, notes = listOf(entry(path = cv.value)))
+            .content
+            .single()
+            .text
     } catch (problem: ComposeProblem) {
         problem.problem
     }
@@ -46,8 +51,22 @@ class NoteRewriterTest {
         val invented = "## Perfil\n\nGestión de proyectos, 5 años, 12 clientes."
 
         assertEquals(
-            expected = listOf<Any>("$formatted\n", ActionProblem.NotBacked),
+            expected = listOf<Any>("$formatted\n", ActionProblem.NotKept),
             actual = listOf(rewritten(reply = formatted), rewritten(reply = invented))
+        )
+    }
+
+    // The Mac's probe of 2026-12-07: the Arepas written again lost its picture, "![[plate.png|240]]" made "!240".
+    @Test
+    fun `a note written again keeps its links, pictures and block ids, or fails`() = runTest {
+        store.texts[cv] = "Daniela Pérez. ^perfil\n\n![[foto.png|240]] Ver [[Proyectos]]."
+
+        val kept = "## Perfil\n\nDaniela Pérez. ^perfil\n\n![[foto.png|240]]\n\nVer [[Proyectos]]."
+        val lost = "## Perfil\n\nDaniela Pérez.\n\n!240 Ver Proyectos."
+
+        assertEquals(
+            expected = listOf<Any>("$kept\n", ActionProblem.NotKept),
+            actual = listOf(rewritten(reply = kept), rewritten(reply = lost))
         )
     }
 }
