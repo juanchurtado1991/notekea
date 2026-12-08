@@ -6,7 +6,8 @@ import app.notekea.core.notes.domain.RelativePath
 /**
  * What the plan may name in the vault, by name only (3.9): [today], the [openNote], its [folders], the [notes] closest
  * to the request (not all of a large vault), its [properties], [tags], the app's [themes], the chat so far
- * ([history]), where the person is ([working]), and whether pages found wait for them ([asksBeforePages]).
+ * ([history]), the notes its last answer worked on ([lastNotes]), where the person is ([working]), and whether pages
+ * found wait for them ([asksBeforePages]).
  */
 data class ActionContext(
     val today: String,
@@ -19,6 +20,7 @@ data class ActionContext(
     val tags: List<String> = emptyList(),
     val themes: List<String> = emptyList(),
     val history: List<ChatExchange> = emptyList(),
+    val lastNotes: List<String> = emptyList(),
     val language: String? = null,
     val working: String? = null,
     val asksBeforePages: Boolean = false
@@ -29,6 +31,7 @@ data class ActionContext(
         working,
         openNote?.let { "Open note: $it" },
         latestNote?.let { "Last changed note: $it" },
+        listed(label = "Notes of the last answer", names = lastNotes),
         "Notes changed today: ${changedToday.take(n = MAX_NAMES).joinToString().ifEmpty { "none" }}",
         listed(label = "Folders", names = folders),
         listed(label = "Notes", names = notes),

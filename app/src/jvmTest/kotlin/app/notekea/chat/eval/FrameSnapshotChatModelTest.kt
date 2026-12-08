@@ -135,7 +135,7 @@ class FrameSnapshotChatModelTest {
                                 notes = notes,
                                 memory = TurnSetup.relevantOf(case.task, remembered, route.isWeb),
                                 isChange = isChange,
-                                openNote = null,
+                                near = emptyList(),
                                 today = today
                             )
 
