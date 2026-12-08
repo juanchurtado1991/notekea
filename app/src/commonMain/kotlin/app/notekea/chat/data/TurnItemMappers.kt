@@ -17,7 +17,12 @@ internal object TurnItemMappers {
 
     fun toDto(item: TurnItem): TurnItemDto = when (item) {
         is TurnItem.Call -> {
-            TurnItemDto(type = CALL, name = item.name, target = item.target)
+            TurnItemDto(
+                type = CALL,
+                name = item.name,
+                target = item.target,
+                isChange = item.isChange
+            )
         }
 
         is TurnItem.Result -> {
@@ -60,7 +65,7 @@ internal object TurnItemMappers {
 
     fun toDomain(dto: TurnItemDto): TurnItem? = when (dto.type) {
         CALL -> {
-            TurnItem.Call(name = dto.name, target = dto.target)
+            TurnItem.Call(name = dto.name, target = dto.target, isChange = dto.isChange)
         }
 
         // Text whose origin is not known is not taken for the person's notes.
