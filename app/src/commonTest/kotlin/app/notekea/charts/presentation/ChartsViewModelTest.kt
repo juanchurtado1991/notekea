@@ -153,6 +153,40 @@ class ChartsViewModelTest : ViewModelTestBase() {
         )
     }
 
+    // A chart the chat drew again while open was saved over at the next edit with the old drawing (review of
+    // 2026-12-08): an open chart with nothing waiting to be saved shows its file again; one edited keeps its edit.
+    @Test
+    fun `a chart drawn again outside shows again when open, and one being edited keeps its edit`() =
+        runTest(testDispatcher) {
+            onDisk(path = FLOW)
+            onDisk(path = GONE)
+
+            show(
+                open = setOf(FLOW, GONE),
+                isListShown = false
+            )
+
+            edited(path = GONE)
+
+            val redrawn = Chart(
+                nodes = ChartSamples.ORDERS.nodes.take(n = 2),
+                edges = emptyList()
+            )
+
+            store.texts[FLOW] = codec.write(chart = redrawn)
+            store.texts[GONE] = codec.write(chart = redrawn)
+            val changed = ChartsIntent.OnFilesChange(attachments = listOf(FLOW, GONE))
+            viewModel.onIntent(intent = changed)
+            advanceTimeBy(delayTimeMillis = 1)
+
+            val open = viewModel.state.value.open
+
+            assertEquals(
+                expected = listOf(2, 1),
+                actual = listOf(open[FLOW]?.nodes?.size, open[GONE]?.nodes?.size)
+            )
+        }
+
     private fun onDisk(path: RelativePath) {
         store.texts[path] = codec.write(chart = Chart.EMPTY)
         files.existing += path

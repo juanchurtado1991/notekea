@@ -27,17 +27,19 @@ class VaultActionRunnerChartTest {
         content = listOf(NoteDraft(path = FODA, text = AFTER))
     )
 
+    // Followed, the chart drawn again opens as a chart made does.
     @Test
-    fun `the chart is written over, and Undo brings it back`() = runTest {
+    fun `the chart is written over and opened, and Undo brings it back`() = runTest {
         store.texts[FODA] = BEFORE
 
         val done = fixture.run(emptyList(), redrawn(before = BEFORE))
         val after = store.texts[FODA]
+        val opened = (done as Outcome.Success).value.opened
         fixture.undo(done = done)
 
         assertEquals(
-            expected = listOf(AFTER, BEFORE),
-            actual = listOf(after, store.texts[FODA])
+            expected = listOf(AFTER, FODA, BEFORE),
+            actual = listOf(after, opened, store.texts[FODA])
         )
     }
 
