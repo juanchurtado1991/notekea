@@ -29,7 +29,13 @@ class TaskFramer(
         val (targets, reason) = when (reply.count) {
             FrameCount.ONE -> {
                 val asked = reply.copy(isItem = reply.isItem && isChange)
-                oneOf(task, asked, candidates, memory, today)
+
+                // Only a change: a question about one note's content, another note open, is no "that note".
+                val talked = candidates.filter {
+                    it.isTalkedAbout && isChange
+                }
+
+                oneOf(task, asked, candidates, talked, memory, today)
             }
 
             FrameCount.SEVERAL -> {
@@ -67,6 +73,7 @@ class TaskFramer(
         task: String,
         reply: FrameCountReply,
         candidates: List<FrameCandidates.Candidate>,
+        talked: List<FrameCandidates.Candidate>,
         memory: List<MemoryLine>,
         today: String?
     ): Pair<List<FrameTarget>, FrameReason>? {
@@ -85,19 +92,30 @@ class TaskFramer(
 
         // Words that name no note ("that note") are asked first of the notes the chat is on, which the model may
         // say it is none of: with every note shown, the E4B took Reading list for "tag that note" after Deep Work.
-        val talked = candidates
-            .filter { it.isTalkedAbout }
-            .takeIf { group == null }
-            .orEmpty()
+        val isTalkedAsked =
+            group == null &&
+                fits.size != 1 &&
+                talked.isNotEmpty()
 
-        // Notes of other kinds that share a word are told apart by what the task is about: the model picks one.
+        val near = if (isTalkedAsked) asking.pickOf(task, talked, memory, today) else null
+        val isAskedOfAll = isTalkedAsked && talked.size == candidates.size
+
+        // Notes of other kinds that share a word are told apart by what the task is about: the model picks one;
+        // the same question is not asked twice when every note was talked about.
         val picked = fits.singleOrNull()
-            ?: talked.takeIf { it.isNotEmpty() }?.let { asking.pickOf(task, it, memory, today) }
-            ?: asking.pickOf(task, open.ifEmpty { candidates }, memory, today)
+            ?: near
+            ?: (
+                if (isAskedOfAll) {
+                    null
+                } else {
+                    asking.pickOf(task, open.ifEmpty { candidates }, memory, today)
+                }
+                )
             ?: return emptyList<FrameTarget>() to FrameReason.PICK
 
         val pickedBy = if (fits.size == 1) reason else FrameReason.PICK
-        val namesakes = namesakesOf(task = task, picked = picked, candidates = candidates)
+        // A note picked as the one talked about is that note: its namesakes elsewhere are not asked about.
+        val namesakes = if (picked == near) emptyList() else namesakesOf(task, picked, candidates)
 
         val (meant, by) = if (group == null && namesakes.size > 1) {
             val settled = fitsOf(task, said.telling, said.apart, namesakes, memory) ?: return null
