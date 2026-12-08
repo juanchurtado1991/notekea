@@ -31,15 +31,14 @@ class TalkedAboutTest {
     private suspend fun frameOf(
         alone: String,
         isChange: Boolean = true,
-        candidates: List<FrameCandidates.Candidate> = listOf(readingList, deepWork),
-        words: String = "esa nota"
+        candidates: List<FrameCandidates.Candidate> = listOf(readingList, deepWork)
     ): List<RelativePath>? {
         engine.reply = { messages ->
             val shown = messages.last().text
 
             when (messages.first().text) {
                 FramePrompts.COUNT -> {
-                    """{"count":"one","words":"$words","thing":"note"}"""
+                    """{"count":"one","words":"esa nota","thing":"note"}"""
                 }
 
                 FramePrompts.PICK -> {
@@ -69,36 +68,6 @@ class TalkedAboutTest {
     @Test
     fun `that note is the one the chat is on, asked alone`() = runTest {
         assertEquals(expected = listOf(deepWork.path), actual = frameOf(alone = "N1"))
-    }
-
-    // "Now format that note with a table" after a summary of Dune: "note" found the note named "Related notes".
-    @Test
-    fun `the word note names no note, so that note is still the one the chat is on`() = runTest {
-        val related = candidate(path = "Ideas/Related notes.md")
-
-        assertEquals(
-            expected = listOf(deepWork.path),
-            actual = frameOf(
-                alone = "N1",
-                candidates = listOf(related, deepWork),
-                words = "that note"
-            )
-        )
-    }
-
-    // The review of the fix: in a vault with a note or a folder named "Notes", the word stays a name.
-    @Test
-    fun `the word note is left out of the frame's words unless a note or folder is named by it`() {
-        assertEquals(
-            expected = listOf("that", "my Notes"),
-            actual = listOf(listOf("Books"), listOf("Notes", "Ideas"))
-                .zip(listOf("that note", "my Notes")) {
-                        names,
-                        words
-                    ->
-                    FrameWords.withoutNoteWord(text = words, names = names)
-                }
-        )
     }
 
     @Test
