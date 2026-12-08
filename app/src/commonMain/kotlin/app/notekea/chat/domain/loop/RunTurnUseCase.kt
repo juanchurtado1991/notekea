@@ -6,8 +6,6 @@ import app.notekea.chat.domain.agent.GroundedSteps
 import app.notekea.chat.domain.agent.ProposalCheck
 import app.notekea.chat.domain.agent.ProposalVault
 import app.notekea.chat.domain.agent.Remembering
-import app.notekea.chat.domain.context.ContextBudget
-import app.notekea.chat.domain.context.ModelProfile
 import app.notekea.chat.domain.context.StepMemory
 import app.notekea.chat.domain.loop.checks.ConditionMembers
 import app.notekea.chat.domain.loop.checks.OtherTargets
@@ -60,7 +58,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
-import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
@@ -120,6 +117,7 @@ class RunTurnUseCase(
         )
 
         if (route.kind.isReply) return@flow emit(value = AgentStep.Replied(kind = route.kind))
+        emit(value = AgentStep.Routed(kind = route.kind, skill = route.skill?.name))
 
         // The frame, the tools and the prompt: what the task is about, and what the model is given.
         val state = started(task, vaultPath, notes, context, route, remembered, openNote, scope)
@@ -185,9 +183,8 @@ class RunTurnUseCase(
 
         // A line the task matched is said as a step, so a wrong memory is seen the first time it matters.
         MemoryLines.matched(lines = memory).forEach {
-            emit(
-                value = AgentStep.Moving(number = 0, move = MemoryLines.MOVE, target = it.text)
-            )
+            val line = AgentStep.Moving(number = 0, move = MemoryLines.MOVE, target = it.text)
+            emit(value = line)
         }
 
         val system = LoopPrompt.system(
@@ -212,19 +209,17 @@ class RunTurnUseCase(
         )
     }
 
+    // The retry's room is kept as well as the work's: less overflows a small context.
     private suspend fun budgetOf(
         system: String,
         task: String,
         context: ActionContext
-    ) = ContextBudget(
+    ) = TurnBudget.of(
         llmEngine = llmEngine,
-        tokens = ModelProfile.of(llmEngine = llmEngine).loopTokens,
         fixed = LoopPrompt.fixedOf(system, task, context),
-        // The retry's room is kept as well as the work's: less overflows a small context.
         replyTokens = RETRY_TOKENS + WORK_TOKENS,
         memory = stepMemory,
         need = task,
-        space = Random.nextLong().toString(),
         wholeLast = wholeLast
     )
 
@@ -306,8 +301,7 @@ class RunTurnUseCase(
     // What the loop reads itself before the model's next call ([ReadAhead]), each made as the model's own call.
     private suspend fun FlowCollector<AgentStep>.readAhead(number: Int, state: TurnState) {
         ReadAhead.callsOf(state = state).forEach { call ->
-            val tool = state.tools[call.name]
-            if (tool != null) made(number, call, tool, state)
+            state.tools[call.name]?.let { made(number, call, it, state) }
         }
     }
 
@@ -347,7 +341,12 @@ class RunTurnUseCase(
         val shared = SharedNames.of(call = call, state = state)
 
         emit(
-            value = AgentStep.Moving(number = number, move = call.name, target = target)
+            value = AgentStep.Moving(
+                number = number,
+                move = call.name,
+                target = target,
+                isChange = tool.effect == ToolEffect.PROPOSES
+            )
         )
 
         val key = state.tools.keyOf(call, state.turn)

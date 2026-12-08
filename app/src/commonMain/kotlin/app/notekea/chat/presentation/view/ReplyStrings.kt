@@ -211,8 +211,11 @@ internal val LocalReplyLanguage = staticCompositionLocalOf { ReplyLanguage.ENGLI
 internal fun replyString(resource: StringResource, vararg arguments: Any): String {
     val isSpanish = LocalReplyLanguage.current == ReplyLanguage.SPANISH
 
-    val spanish =
-        SPANISH[resource] ?: SECTION_SPANISH[resource] ?: MEMORY_SPANISH[resource] ?: resource
+    val spanish = SPANISH[resource]
+        ?: SECTION_SPANISH[resource]
+        ?: MEMORY_SPANISH[resource]
+        ?: STEPS_SPANISH[resource]
+        ?: resource
 
     val chosen = if (isSpanish) spanish else resource
 
