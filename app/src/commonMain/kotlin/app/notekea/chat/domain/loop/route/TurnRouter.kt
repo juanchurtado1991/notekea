@@ -19,6 +19,21 @@ class TurnRouter(
     private val llmEngine: LlmEngine,
     private val modelJson: ModelJson
 ) {
+    /**
+     * The request a turn works on: [task], or the [earlier] one and [task] when [task] only goes on with it ("créala"
+     * after "…quiero guardarlas en una nota nueva" made an empty note, the dogfood round of 2026-12-08).
+     */
+    suspend fun requestOf(task: String, earlier: String?): String {
+        if (earlier.isNullOrBlank()) return task
+
+        val isFollowing = saysYes(
+            messages = followMessagesOf(task = task, earlier = earlier),
+            field = FOLLOWS
+        )
+
+        return if (isFollowing) "$earlier\n$task" else task
+    }
+
     suspend fun route(task: String, skills: List<Skill>): TurnRoute {
         val route = workOf(task = task, skills = skills)
         if (route.kind !in WEB_WORKS) return route
@@ -140,6 +155,20 @@ class TurnRouter(
         ChatMessage(role = ChatRole.USER, text = "Request: $task")
     )
 
+    // Alone, such a message says nothing of what to do: the loop, the frame and the checks read the request it
+    // goes on with as well, not only the chat's history.
+    private fun followMessagesOf(task: String, earlier: String): List<ChatMessage> = listOf(
+        ChatMessage(
+            role = ChatRole.SYSTEM,
+            text = "You say whether a person's message to a notes app goes on with their earlier request. Reply " +
+                "with JSON. follows: $YES when the message alone does not say what to do and only means " +
+                "something with the earlier request: it asks to do it, agrees to it, or adds a detail to it " +
+                "(create it, do it, yes, in my Recipes folder), in any language. follows: $NO when it asks " +
+                "for something of its own, even about the same notes."
+        ),
+        ChatMessage(role = ChatRole.USER, text = "Earlier request: $earlier\nMessage: $task")
+    )
+
     private fun messagesOf(task: String, skills: List<Skill>): List<ChatMessage> {
         val kinds =
             WorkKind.entries.joinToString(separator = "\n") { "- ${it.written}: ${it.description}" }
@@ -184,6 +213,7 @@ class TurnRouter(
         const val NO_SKILL = "none"
         const val WEB = "web"
         const val PERSON = "person"
+        const val FOLLOWS = "follows"
         const val YES = "yes"
         const val NO = "no"
         const val ROUTE_TOKENS = 40
