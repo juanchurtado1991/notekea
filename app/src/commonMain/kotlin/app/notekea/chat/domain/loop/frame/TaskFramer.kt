@@ -132,7 +132,7 @@ class TaskFramer(
     // on the garden plan", budget names the property, not the note. What tells it from another of its kind is no
     // word of its name: "Rita, the one from the book club".
     private fun saidOf(task: String, reply: FrameCountReply): Said {
-        val words = reply.words.ifBlank { task }
+        val words = FrameWords.withoutNoteWord(text = reply.words.ifBlank { task })
         val told = "$words ${reply.which}"
 
         // A thing to add is told apart by the names its request writes, never by what is added, which no note writes
