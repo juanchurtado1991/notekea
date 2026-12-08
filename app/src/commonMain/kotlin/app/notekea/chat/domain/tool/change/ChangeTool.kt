@@ -56,7 +56,7 @@ class ChangeTool(
         val empty = emptyOf(call = call)
         if (empty != null) return ToolResult(forModel = "$name: not added. $empty")
 
-        val written = asWritten(called = called, task = context.task)
+        val written = asWritten(called = called, context = context)
 
         // A change put right replaces the one it corrects, so it is checked in that one's place.
         val earlier = ChangeChecks.corrected(step = written, changes = context.work.changes)
@@ -292,8 +292,11 @@ class ChangeTool(
 
     // The tag the task writes in place of another the model wrote for it: "travel" for "con viaje", "latina" for
     // "with latin". Changed here and said, as told to change it the models wrote the same tag again.
-    private fun asWritten(called: PlannedStep, task: String): PlannedStep {
-        // A folder or a template the task does not name is left out: the new note goes where the app puts it. A
+    private fun asWritten(called: PlannedStep, context: ToolContext): PlannedStep {
+        val task = context.task
+
+        // A folder or a template the task does not name is left out: the new note goes where the app puts it; a
+        // template of the vault the task asks for, in any words, is kept. A
         // folder a change reads, as a folder's cards, is left out only beside a note it names (the E4B's cards of a
         // new note "in Biologia"); alone, the model is told to ask for it, never given the open note in its place.
         val places = when {
@@ -303,8 +306,13 @@ class ChangeTool(
         }
 
         val unnamed = (optional intersect places).filter { field ->
-            val value = called[field]
-            value != null && !ChangeMisuse.isWritten(value = value, task = task)
+            val value = called[field] ?: return@filter false
+            val isTemplate = field == ActionField.TEMPLATE
+
+            val isAsked =
+                isTemplate && ChangeChecks.isAskedTemplate(name = value, context = context)
+
+            !isAsked && !ChangeMisuse.isWritten(value = value, task = task)
         }
 
         val step = called.copy(fields = called.fields - unnamed.toSet())
