@@ -24,6 +24,8 @@ import app.notekea.core.web.domain.SourceTrust
  * trusted, the notes the task means) and the memory's lines the model is given.
  */
 internal object TurnSetup {
+    private const val MOST_LAST = 3
+
     /**
      * The person's notes of [notes]: Notekea's own folder (the memory, the instructions, the skills) is read through
      * the vault guide alone, never worked on (dogfood 2026-12-07: a page's address appended to the memory).
@@ -108,7 +110,8 @@ internal object TurnSetup {
                 ?: notes.firstOrNull { it.file.path.nameWithoutExtension == named }?.file?.path
         }
 
-        return (listOfNotNull(openNote) + last).distinct()
+        // A few: an answer that cited many notes would push out of the frame a note the next task names.
+        return (listOfNotNull(openNote) + last.take(n = MOST_LAST)).distinct()
     }
 
     /** The memory's lines that bear on [task]: those the frame's model and the loop's model are given. */
