@@ -3,7 +3,7 @@ package app.notekea.chat.domain.plan
 import app.notekea.core.domain.markdown.FenceTracker
 
 /**
- * A note written from one other note cites it once, under its text: "[[Arepas]]" after every line of a recipe written
+ * A note written from one other note cites it once, under its text: `[[Arepas]]` after every line of a recipe written
  * from it was noise (dogfood 2026-12-07, the user suite of 2026-12-08). Written from several, each point keeps its own.
  */
 internal object CitedOnce {
