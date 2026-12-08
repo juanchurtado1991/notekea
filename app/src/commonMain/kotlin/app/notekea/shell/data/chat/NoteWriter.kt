@@ -243,11 +243,13 @@ internal class NoteWriter(
         val body = step.content.firstOrNull()?.text
         if (path == null || body == null) return unknown
         val before = noteContentStore.read(vaultPath = vaultPath, path = path) ?: return unknown
+        val document = NoteDocument.fromText(text = before)
 
-        val after = NoteDocument
-            .fromText(text = before)
-            .copy(body = body)
-            .toText()
+        // Edited since the card was made, the note would lose what was written meanwhile: nothing is written.
+        val isChanged = step.line != null && document.body != step.line
+        if (isChanged) return Outcome.Failure(ActionProblem.NoteChanged(name = name))
+
+        val after = document.copy(body = body).toText()
 
         rewrite(
             rewrite = NoteRewrite(path = path, original = before, updated = after, linkCount = 0)

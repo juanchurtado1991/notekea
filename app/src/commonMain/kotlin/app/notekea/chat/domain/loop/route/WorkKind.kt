@@ -13,13 +13,14 @@ enum class WorkKind(
         written = "write",
         description = "a new note is written (a summary, a table, a comparison, a list, study cards or a " +
             "quiz) or a chart drawn (a flowchart), whatever it is written from (notes, tasks, meetings), a pasted text turned into notes, an " +
-            "empty note is created, text is added to a note, or a note is written again (formatted, tidied). " +
-            "Never a task, tag, property or link added to a note (organize)."
+            "empty note is created, text is added to a note, or a whole note is written again (formatted, " +
+            "tidied). Never a task, tag, property, link or one line of a note changed (organize)."
     ),
     ORGANIZE(
         written = "organize",
         description = "notes are tagged, given a property or a task (add a task to…), linked, moved, renamed, " +
-            "bookmarked or trashed, or a folder is created; a task is marked done; the chat is asked to remember " +
+            "bookmarked or trashed, or a folder is created; a task is marked done; one line of a note is " +
+            "changed; the chat is asked to remember " +
             "or forget something from now on (remember…, recuerda…, forget…, olvida…)."
     ),
     WEB(

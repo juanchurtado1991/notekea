@@ -316,6 +316,7 @@ internal class OtherTargets(
             ActionKind.ADD_TASK,
             ActionKind.COMPLETE_TASK,
             ActionKind.CHANGE_LINE,
+            ActionKind.REWRITE_NOTE,
             ActionKind.RENAME,
             ActionKind.MOVE,
             ActionKind.TRASH

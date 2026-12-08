@@ -52,6 +52,12 @@ sealed interface ActionProblem {
     /** The text written twice held placeholders in place of what the notes say: it is not shown as their content. */
     data object NotBacked : ActionProblem
 
+    /** A note written again lost something of its own (a link, an image, a block's id) or gained a figure. */
+    data object NotKept : ActionProblem
+
+    /** The note [name] changed since its card was made: written again from the old text, it would lose that. */
+    data class NoteChanged(val name: String) : ActionProblem
+
     /** What was done can no longer be taken back: the app was closed since, or a step of the undo failed. */
     data object CannotUndo : ActionProblem
 

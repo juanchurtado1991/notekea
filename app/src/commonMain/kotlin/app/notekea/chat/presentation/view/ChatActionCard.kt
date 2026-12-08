@@ -268,12 +268,15 @@ private fun shownOf(step: ActionStep, draft: NoteDraft): String {
             .joinToString("\n")
     }
 
+    // A note written again replaces all of it: the person sees all of it, its first line too, before Do it.
+    val isWhole = step.kind == ActionKind.REWRITE_NOTE
+
     return draft
         .text
         .lines()
         .filter { it.isNotBlank() }
-        .drop(n = 1)
-        .take(n = PREVIEW_LINES)
+        .drop(n = if (isWhole) 0 else 1)
+        .take(n = if (isWhole) Int.MAX_VALUE else PREVIEW_LINES)
         .joinToString(separator = "\n") { readable(line = it) }
 }
 

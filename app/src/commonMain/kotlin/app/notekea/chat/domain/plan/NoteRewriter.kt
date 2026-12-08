@@ -1,6 +1,8 @@
 package app.notekea.chat.domain.plan
 
+import app.notekea.chat.domain.context.ModelProfile
 import app.notekea.chat.domain.prompt.RewritePrompt
+import app.notekea.core.domain.figures.BackedFigures
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.ReplyText
@@ -8,67 +10,75 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 
 /**
- * A note's own text written again as asked (`rewrite_note`): from its body alone, its properties kept by the writer
- * at Do it. A figure the note does not write fails it ([ActionProblem.NotBacked]): written again, nothing is added.
+ * A note's own text written again as asked (`rewrite_note`), from its body, kept in [ActionStep.line] so Do it sees
+ * whether the note changed since. What the note holds survives ([RewriteKept]), or [ActionProblem.NotKept].
  */
 internal class NoteRewriter(
     private val llmEngine: LlmEngine,
     private val noteTextCache: NoteTextCache
 ) {
-    suspend fun of(step: ActionStep, vaultPath: String, notes: Collection<NoteEntry>): NoteDraft {
-        val path = step.notes.firstOrNull()
-        val note = notes.firstOrNull { it.file.path == path }
-        val unknown = ActionProblem.UnknownNote(name = path?.nameWithoutExtension.orEmpty())
-        if (note == null) throw ComposeProblem(problem = unknown)
+    suspend fun of(step: ActionStep, vaultPath: String, notes: Collection<NoteEntry>): ActionStep {
+        val note = notes.firstOrNull {
+            it.file.path == step.notes.firstOrNull()
+        }
 
-        val nothing = ActionProblem.NothingToRead(names = listOf(unknown.name))
+        val name = step.notes.firstOrNull()?.nameWithoutExtension.orEmpty()
+        if (note == null) throw ComposeProblem(problem = ActionProblem.UnknownNote(name = name))
 
         val body = noteTextCache
             .textsOf(vaultPath = vaultPath, notes = listOf(note))[note.file.path]
             ?.body
             ?.takeIf { it.isNotBlank() }
-            ?: throw ComposeProblem(problem = nothing)
+            ?: throw ComposeProblem(problem = ActionProblem.NothingToRead(names = listOf(name)))
 
-        val written = ReplyText.of(
-            llmEngine = llmEngine,
-            messages = RewritePrompt.messages(
-                text = body,
-                what = step.text.orEmpty()
-            ),
-            options = GenerationOptions(
-                maxTokens = llmEngine.countTokens(text = body) * GROWTH + ROOM_TOKENS,
-                temperature = 0f
+        // Written whole in one call, a note the context cannot hold three times over is refused, not cut.
+        val tokens = llmEngine.countTokens(text = body)
+        val room = ModelProfile.of(llmEngine = llmEngine).loopTokens / ROOM_SHARE
+
+        val tooLong = ActionProblem.TextTooLong(words = body.split(SPACE).size)
+        if (tokens > room) throw ComposeProblem(problem = tooLong)
+
+        val written = RewriteKept.unwrapped(
+            text = ReplyText.of(
+                llmEngine = llmEngine,
+                messages = RewritePrompt.messages(
+                    text = body,
+                    what = step.text.orEmpty()
+                ),
+                options = GenerationOptions(
+                    maxTokens = tokens * GROWTH + MORE_TOKENS,
+                    temperature = 0f
+                )
             )
-        ).trim()
+        )
 
-        // Its figures are the note's: one more is a fact made up.
-        val known = figuresOf(text = body)
+        // Every figure kept and none added, each link, picture, block id, tag and task as it was.
+        val isKept =
+            written.isNotEmpty() &&
+                BackedFigures.missingIn(text = written, sources = listOf(body)).isEmpty() &&
+                BackedFigures.missingIn(text = body, sources = listOf(written)).isEmpty() &&
+                RewriteKept.isKept(written = written, body = body)
 
-        val isAdded = figuresOf(text = written).any {
-            it !in known
-        }
+        if (!isKept) throw ComposeProblem(problem = ActionProblem.NotKept)
 
-        if (written.isEmpty() || isAdded) throw ComposeProblem(problem = ActionProblem.NotBacked)
-
-        return NoteDraft(
-            path = note.file.path,
-            text = written + "\n"
+        return step.copy(
+            line = body,
+            content = listOf(
+                NoteDraft(
+                    path = note.file.path,
+                    text = written + "\n"
+                )
+            )
         )
     }
-
-    // The numbers of a list the formatting makes ("1. ") are no figures of the note.
-    private fun figuresOf(text: String): Set<String> = FIGURE
-        .findAll(input = LIST_MARK.replace(input = text, replacement = ""))
-        .map { figure ->
-            figure.value.filter { it.isDigit() }
-        }
-        .toSet()
 
     private companion object {
         // Formatting adds marks and headings: room for twice the note and a little more.
         const val GROWTH = 2
-        const val ROOM_TOKENS = 200
-        val FIGURE = Regex(pattern = "\\d[\\d.,]*")
-        val LIST_MARK = Regex(pattern = "(?m)^\\s*\\d+[.)]\\s")
+        const val MORE_TOKENS = 200
+
+        // The note, twice that written, and the instructions fit in the context.
+        const val ROOM_SHARE = 4
+        val SPACE = Regex(pattern = "\\s+")
     }
 }

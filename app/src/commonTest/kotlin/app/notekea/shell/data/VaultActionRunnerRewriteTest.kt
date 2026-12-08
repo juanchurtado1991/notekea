@@ -1,8 +1,10 @@
 package app.notekea.shell.data
 
 import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.ActionProblem
 import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.plan.NoteDraft
+import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
@@ -25,6 +27,7 @@ class VaultActionRunnerRewriteTest {
                 kind = ActionKind.REWRITE_NOTE,
                 notes = listOf(CV),
                 text = "formatéala",
+                line = "Daniela. Proyectos web.\n",
                 content = listOf(NoteDraft(path = CV, text = "## Perfil\n\n- Proyectos web\n"))
             )
         )
@@ -35,6 +38,28 @@ class VaultActionRunnerRewriteTest {
         assertEquals(
             expected = listOf("---\nauthor: Daniela\n---\n## Perfil\n\n- Proyectos web\n", before),
             actual = listOf(after, store.texts[CV])
+        )
+    }
+
+    // The review of 2026-12-07: a line typed after the card was made was lost at Do it, the draft written over it.
+    @Test
+    fun `a note edited since its card is left as it is`() = runTest {
+        val edited = "Daniela. Proyectos web.\nUna línea nueva.\n"
+        store.texts[CV] = edited
+
+        val done = fixture.run(
+            listOf(entry(path = CV.value)),
+            ActionStep(
+                kind = ActionKind.REWRITE_NOTE,
+                notes = listOf(CV),
+                line = "Daniela. Proyectos web.\n",
+                content = listOf(NoteDraft(path = CV, text = "## Perfil\n"))
+            )
+        )
+
+        assertEquals(
+            expected = listOf<Any?>(Outcome.Failure(error = ActionProblem.NoteChanged(name = "CV Daniela")), edited),
+            actual = listOf(done, store.texts[CV])
         )
     }
 

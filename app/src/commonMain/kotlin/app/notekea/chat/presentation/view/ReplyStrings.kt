@@ -158,7 +158,11 @@ import app.notekea.resources.chat_problem_no_cards
 import app.notekea.resources.chat_problem_no_cards_es
 import app.notekea.resources.chat_problem_not_backed
 import app.notekea.resources.chat_problem_not_backed_es
+import app.notekea.resources.chat_problem_not_kept
+import app.notekea.resources.chat_problem_not_kept_es
 import app.notekea.resources.chat_problem_note
+import app.notekea.resources.chat_problem_note_changed
+import app.notekea.resources.chat_problem_note_changed_es
 import app.notekea.resources.chat_problem_note_es
 import app.notekea.resources.chat_problem_nothing_to_read
 import app.notekea.resources.chat_problem_nothing_to_read_es
@@ -260,6 +264,8 @@ private val SPANISH: Map<StringResource, StringResource> = mapOf(
     Res.string.chat_problem_no_cards to Res.string.chat_problem_no_cards_es,
     Res.string.chat_problem_nothing_to_read to Res.string.chat_problem_nothing_to_read_es,
     Res.string.chat_problem_not_backed to Res.string.chat_problem_not_backed_es,
+    Res.string.chat_problem_not_kept to Res.string.chat_problem_not_kept_es,
+    Res.string.chat_problem_note_changed to Res.string.chat_problem_note_changed_es,
     Res.string.chat_action_clip_url to Res.string.chat_action_clip_url_es,
     Res.string.chat_step_clipping to Res.string.chat_step_clipping_es,
     Res.string.chat_step_finding to Res.string.chat_step_finding_es,
