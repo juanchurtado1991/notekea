@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chat's steps no longer fill the conversation: they fold under one line that says what the chat sets out to do
+  (Look in your notes, Make study cards, Search the web…) with the step under way or how many it took, in your
+  language; open, a step made again shows once with how many times, and each is named by what it does.
 - The chat no longer adds study cards or a chart nobody asked for: they are offered only to a request for them, as
   the chat chooses a way of working (a new built-in way, flowchart, beside study cards).
 - Study cards are written apart, a blank line between them, so a note shows each on its own instead of one
