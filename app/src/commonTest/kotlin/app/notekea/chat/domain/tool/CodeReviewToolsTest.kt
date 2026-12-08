@@ -95,6 +95,48 @@ class CodeReviewToolsTest {
         )
     }
 
+    // The user suite of 2026-12-08: "what tasks do I have pending?" asked for a year from today found "nothing",
+    // as the open tasks were late or undated.
+    @Test
+    fun `a range that keeps no task says so, then lists every open task`() = runTest {
+        runner.found = FoundNotes(
+            isTasks = true,
+            rows = listOf(
+                row(
+                    text = "book the flights",
+                    date = CalendarDate(year = 2026, month = 11, day = 1)
+                )
+            )
+        )
+
+        val tasks = TasksTool(actionRunner = runner)
+        val pending = said(tasks, "from" to "2026-11-14", "to" to "2027-11-14")
+
+        assertEquals(
+            expected = listOf(true, true),
+            actual = listOf(
+                "No open task is dated 2026-11-14 to 2027-11-14." in pending,
+                "book the flights" in pending
+            )
+        )
+    }
+
+    // The user suite of 2026-12-08: "how many notes do I have?" was asked where "none", and never answered.
+    @Test
+    fun `a place the task does not write and the vault does not hold counts the whole vault`() =
+        runTest {
+            val count = CountTool(noteTextCache = cache)
+
+            val counted = listOf("none", "tomorrow").map {
+                said(count, "what" to "notes", "where" to it)
+            }
+
+            assertEquals(
+                expected = listOf("count: 1 notes in the vault.", "count: no folder, tag or note \"tomorrow\"."),
+                actual = counted
+            )
+        }
+
     // The code review of 2026-11-22: a model failure inside a digest was not caught, and ended the whole turn.
     @Test
     fun `a digest whose model fails says its parts were not read`() = runTest {
