@@ -26,8 +26,6 @@ import app.notekea.resources.chat_action_cards_count
 import app.notekea.resources.chat_action_cards_count_es
 import app.notekea.resources.chat_action_change_line
 import app.notekea.resources.chat_action_change_line_es
-import app.notekea.resources.chat_action_rewrite_note
-import app.notekea.resources.chat_action_rewrite_note_es
 import app.notekea.resources.chat_action_clip_url
 import app.notekea.resources.chat_action_clip_url_es
 import app.notekea.resources.chat_action_close_tabs
@@ -64,6 +62,8 @@ import app.notekea.resources.chat_action_panel
 import app.notekea.resources.chat_action_panel_es
 import app.notekea.resources.chat_action_rename
 import app.notekea.resources.chat_action_rename_es
+import app.notekea.resources.chat_action_rewrite_note
+import app.notekea.resources.chat_action_rewrite_note_es
 import app.notekea.resources.chat_action_running
 import app.notekea.resources.chat_action_running_es
 import app.notekea.resources.chat_action_search
