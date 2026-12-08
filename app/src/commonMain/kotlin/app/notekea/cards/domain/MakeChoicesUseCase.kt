@@ -8,9 +8,9 @@ import app.notekea.core.llm.domain.ReplyText
 import kotlin.random.Random
 
 /**
- * A card made a multiple choice question: three wrong answers the chat model writes ([ChoicesPrompt]), kept only
- * when they are three, different from each other and from the right answer, shuffled with it. Null when there is no
- * model or its reply is not that: the card is then asked as before, its answer shown on request.
+ * A card made a multiple choice question: three wrong answers the chat model writes ([ChoicesPrompt]), each different
+ * from the others and the right answer and shaped like it ([ChoiceShape]), asked for again once when too few are, then
+ * shuffled with it. Null otherwise: the card is then asked as before, its answer shown on request.
  */
 class MakeChoicesUseCase(
     private val llmEngine: LlmEngine,
@@ -20,6 +20,35 @@ class MakeChoicesUseCase(
     suspend operator fun invoke(card: StudyCard): CardChoices? {
         if (llmEngine.readiness() is Outcome.Failure) return null
 
+        val right = card.answer.trim()
+        val wrong = mutableListOf<String>()
+
+        repeat(times = TRIES) {
+            if (wrong.size < ChoicesPrompt.WRONG_ANSWERS) {
+                val written = writtenFor(card = card) ?: return null
+
+                wrong += written.filter { option ->
+                    ChoiceShape.isAlike(wrong = option, right = right) &&
+                        (wrong + right).none { keyOf(text = it) == keyOf(text = option) }
+                }
+            }
+        }
+
+        if (wrong.size < ChoicesPrompt.WRONG_ANSWERS) return null
+
+        val options = wrong
+            .take(n = ChoicesPrompt.WRONG_ANSWERS)
+            .plus(element = right)
+            .shuffled(random = random)
+
+        return CardChoices(
+            options = options,
+            correct = options.indexOf(element = right)
+        )
+    }
+
+    // The wrong answers of one reply, trimmed and each once; null when the model fails.
+    private suspend fun writtenFor(card: StudyCard): List<String>? {
         val json = try {
             ReplyText.of(
                 llmEngine = llmEngine,
@@ -34,30 +63,12 @@ class MakeChoicesUseCase(
             return null
         }
 
-        val rightKey = keyOf(text = card.answer)
-
-        val wrong = reader
+        return reader
             .read(json = json)
             .orEmpty()
             .map { it.trim() }
-            .filter {
-                it.isNotEmpty() && keyOf(text = it) != rightKey
-            }
+            .filter { it.isNotEmpty() }
             .distinctBy { keyOf(text = it) }
-
-        if (wrong.size < ChoicesPrompt.WRONG_ANSWERS) return null
-
-        val right = card.answer.trim()
-
-        val options = wrong
-            .take(n = ChoicesPrompt.WRONG_ANSWERS)
-            .plus(element = right)
-            .shuffled(random = random)
-
-        return CardChoices(
-            options = options,
-            correct = options.indexOf(element = right)
-        )
     }
 
     // Two answers are the same when only their case, spaces or punctuation differ.
@@ -66,5 +77,6 @@ class MakeChoicesUseCase(
     private companion object {
         const val MAX_TOKENS = 200
         const val TEMPERATURE = 0.7f
+        const val TRIES = 2
     }
 }

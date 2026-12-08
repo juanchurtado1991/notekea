@@ -46,4 +46,28 @@ class MakeChoicesUseCaseTest {
                 actual = replies + failed + noModel + engine.generated.size
             )
         }
+
+    // "más de 7 años" among three long phrases gave itself away (dogfood 2026-12-08).
+    @Test
+    fun `wrong answers shaped unlike the right one are asked for again, and kept only when alike`() =
+        runTest {
+            val years = card.copy(question = "Years of web experience", answer = "más de 7 años")
+
+            val replies = ArrayDeque(
+                elements = listOf(
+                    "{\"wrong\":[\"casi una década de interfaces dinámicas\",\"más de 3 años\",\"un historial de " +
+                        "cinco años en diseño UX\"]}",
+                    "{\"wrong\":[\"más de 12 años\",\"menos de 2 años\",\"más de 3 años\"]}"
+                )
+            )
+
+            engine.reply = { replies.removeFirst() }
+            val choices = makeChoices(card = years)
+
+            assertEquals(
+                expected = setOf("más de 3 años", "más de 12 años", "menos de 2 años", "más de 7 años") to
+                    2,
+                actual = choices?.options?.toSet() to engine.generated.size
+            )
+        }
 }
