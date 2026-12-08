@@ -56,10 +56,11 @@ class ChangeTool(
         val empty = emptyOf(call = call)
         if (empty != null) return ToolResult(forModel = "$name: not added. $empty")
 
-        val step = asWritten(called = called, task = context.task)
+        val written = asWritten(called = called, task = context.task)
 
         // A change put right replaces the one it corrects, so it is checked in that one's place.
-        val earlier = ChangeChecks.corrected(step = step, changes = context.work.changes)
+        val earlier = ChangeChecks.corrected(step = written, changes = context.work.changes)
+        val step = placedOf(step = written, earlier = earlier)
 
         // A chart is drawn once: the E4B's next calls of the same chart wrote it worse each time (a question
         // pointing at itself), so the first is kept and the model is told to finish.
@@ -93,6 +94,19 @@ class ChangeTool(
         if (held != null) return ToolResult(forModel = held)
 
         return added(step = step, called = called, earlier = earlier, context = context)
+    }
+
+    // A chart drawn again in a folder the first did not name keeps the first's drawing there: the E4B drew its pros
+    // and cons with headings, then again as one line with a folder, which took the chart's place (2026-12-08).
+    private fun placedOf(step: PlannedStep, earlier: PlannedStep?): PlannedStep {
+        val folder = step[ActionField.FOLDER] ?: return step
+
+        val first = earlier?.takeIf {
+            it.kind == ActionKind.CREATE_CHART && it[ActionField.FOLDER] == null
+        }
+
+        if (first == null || step.kind != ActionKind.CREATE_CHART) return step
+        return first.copy(fields = first.fields + (ActionField.FOLDER to folder))
     }
 
     private fun calledOf(call: ToolCall): PlannedStep = PlannedStep(
