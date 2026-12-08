@@ -143,6 +143,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dates are counted with kotlinx-datetime instead of Notekea's own calendar arithmetic, with no change in what
+  people see: daily notes, the calendar, study cards and the chat's dates fall on the same days.
 - Settings → AI model offers Gemma 4 (E2B, E4B and 12B, QAT), the family the chat is tuned and measured on since
   2026-11-23, in place of Qwen3.5 2B, 4B and 9B; each file is the one measured, pinned and checked by its SHA-256.
   The large model asks for a GPU of 10 GB (8.6 GB measured under the pool) or 32 GB of memory. A Qwen model
