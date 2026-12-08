@@ -85,6 +85,7 @@ class LoopTools(
                     changes.createNote,
                     changes.notesFromText,
                     changes.append,
+                    changes.rewriteNote,
                     // A note written often comes with a task for it; the router may also send "add a task" here.
                     changes.addTask,
                     DateTool(),

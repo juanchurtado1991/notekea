@@ -89,6 +89,13 @@ enum class ActionKind(
         needs = setOf(ActionField.NOTE, ActionField.TEXT, ActionField.LINE),
         isWriting = true
     ),
+    // A note's own text written again as asked (formatted, tidied, made clearer), every fact kept (2026-12-07).
+    REWRITE_NOTE(
+        written = "rewrite_note",
+        needs = setOf(ActionField.NOTE, ActionField.TEXT),
+        isWriting = true,
+        isComposed = true
+    ),
     LINK_NOTES(
         written = "link_notes",
         needs = setOf(ActionField.NOTE, ActionField.TARGET),

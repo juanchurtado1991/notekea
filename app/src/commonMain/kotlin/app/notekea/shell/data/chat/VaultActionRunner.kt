@@ -237,6 +237,10 @@ class VaultActionRunner(
             writer.changeLine(step = step)
         }
 
+        ActionKind.REWRITE_NOTE -> {
+            writer.rewriteNote(step = step)
+        }
+
         ActionKind.SET_PROPERTY, ActionKind.ADD_TAG -> {
             writer.setProperty(step = step)
         }

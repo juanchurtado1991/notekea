@@ -9,7 +9,8 @@ newNoteShortcut), written for the person's system. Every feature that adds or ch
 words: what can you do, help, ayuda, qué puedes hacer, que puedes hacer, para qué sirves, capabilities, chat
 Ask your notes anything and the chat answers from what they say, listing the notes it comes from; click one to open
 the passage. It also does things for you when you ask in plain words: create a note (also from a template or from
-other notes, like a summary), add text or a task to a note, tag notes, set a property, link notes, bookmark, rename,
+other notes, like a summary), write a note again (formatted with headings, lists and tables, tidied, made clearer,
+every fact kept), add text or a task to a note, tag notes, set a property, link notes, bookmark, rename,
 move or trash notes, create folders, turn a pasted text into a folder of linked notes, list notes by their properties,
 the notes with no tag, the broken links or your tasks, open a note or today's note, show a panel, and change the color
 theme. Anything that changes your notes

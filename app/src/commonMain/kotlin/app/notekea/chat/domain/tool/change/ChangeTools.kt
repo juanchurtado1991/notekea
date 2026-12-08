@@ -113,6 +113,16 @@ object ChangeTools {
         fields = listOf(ActionField.NOTE, ActionField.LINE, ActionField.TEXT)
     )
 
+    // "Make the note pretty", "format it": the developer's CV note could only be written anew (2026-12-07).
+    val rewriteNote = ChangeTool(
+        name = "rewrite_note",
+        description = "a note's own text written again as the task asks (formatted with headings, lists, tables " +
+            "or callouts, tidied, made clearer), every fact of it kept: the note, and in text what to change. The " +
+            "app writes it from the note. Never new facts (write_note) or one line (change_line).",
+        kind = ActionKind.REWRITE_NOTE,
+        fields = listOf(ActionField.NOTE, ActionField.TEXT)
+    )
+
     val link = ChangeTool(
         name = "link",
         description = "a link from one note to another: the note that gets the link, and the target it leads to.",

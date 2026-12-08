@@ -9,6 +9,7 @@ import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.core.domain.Outcome
 import app.notekea.core.memory.domain.MemoryEdit
 import app.notekea.core.memory.domain.MemorySection
+import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NewNoteDefaults
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteEntry
@@ -226,6 +227,35 @@ internal class NoteWriter(
 
         rewrite(
             rewrite = NoteRewrite(path = path, original = before, updated = after, linkCount = 0)
+        )
+
+        return Outcome.Success(value = Unit)
+    }
+
+    /**
+     * A note's text written again as the card shows it (`rewrite_note`), its properties as they are on disk now;
+     * Undo writes the note back as it was.
+     */
+    suspend fun rewriteNote(step: ActionStep): Outcome<Unit, ActionProblem> {
+        val path = step.notes.firstOrNull()
+        val name = path?.nameWithoutExtension.orEmpty()
+        val unknown = Outcome.Failure(ActionProblem.UnknownNote(name = name))
+        val body = step.content.firstOrNull()?.text
+        if (path == null || body == null) return unknown
+        val before = noteContentStore.read(vaultPath = vaultPath, path = path) ?: return unknown
+
+        val after = NoteDocument
+            .fromText(text = before)
+            .copy(body = body)
+            .toText()
+
+        rewrite(
+            rewrite = NoteRewrite(
+                path = path,
+                original = before,
+                updated = after,
+                linkCount = 0
+            )
         )
 
         return Outcome.Success(value = Unit)
