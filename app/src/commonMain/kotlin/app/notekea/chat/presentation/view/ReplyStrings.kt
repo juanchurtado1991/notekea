@@ -62,6 +62,8 @@ import app.notekea.resources.chat_action_panel
 import app.notekea.resources.chat_action_panel_es
 import app.notekea.resources.chat_action_rename
 import app.notekea.resources.chat_action_rename_es
+import app.notekea.resources.chat_action_replaced
+import app.notekea.resources.chat_action_replaced_es
 import app.notekea.resources.chat_action_rewrite_note
 import app.notekea.resources.chat_action_rewrite_note_es
 import app.notekea.resources.chat_action_running
@@ -290,6 +292,7 @@ private val SPANISH: Map<StringResource, StringResource> = mapOf(
     Res.string.chat_action_done_title to Res.string.chat_action_done_title_es,
     Res.string.chat_action_undone to Res.string.chat_action_undone_es,
     Res.string.chat_action_cancelled to Res.string.chat_action_cancelled_es,
+    Res.string.chat_action_replaced to Res.string.chat_action_replaced_es,
     Res.string.chat_action_unconfirmed to Res.string.chat_action_unconfirmed_es,
     Res.string.chat_action_not_done to Res.string.chat_action_not_done_es,
     Res.string.chat_action_confirm to Res.string.chat_action_confirm_es,

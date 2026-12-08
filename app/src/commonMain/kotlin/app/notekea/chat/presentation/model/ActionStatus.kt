@@ -11,6 +11,9 @@ enum class ActionStatus {
     UNDONE,
     CANCELLED,
 
+    /** Never done: a message that went on with its request made the card after it. */
+    REPLACED,
+
     /** Nothing to confirm: what it found or showed is all. */
     FINISHED,
     FAILED
