@@ -83,8 +83,16 @@ class TaskFramer(
         val rivals = FrameGroups.rivalsOf(group = open)
         if (rivals.isNotEmpty()) return targetsOf(rivals) to reason
 
+        // Words that name no note ("that note") are asked first of the notes the chat is on, which the model may
+        // say it is none of: with every note shown, the E4B took Reading list for "tag that note" after Deep Work.
+        val talked = candidates
+            .filter { it.isTalkedAbout }
+            .takeIf { group == null }
+            .orEmpty()
+
         // Notes of other kinds that share a word are told apart by what the task is about: the model picks one.
         val picked = fits.singleOrNull()
+            ?: talked.takeIf { it.isNotEmpty() }?.let { asking.pickOf(task, it, memory, today) }
             ?: asking.pickOf(task, open.ifEmpty { candidates }, memory, today)
             ?: return emptyList<FrameTarget>() to FrameReason.PICK
 
