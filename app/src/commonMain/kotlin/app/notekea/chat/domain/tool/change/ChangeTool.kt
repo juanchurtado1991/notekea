@@ -412,20 +412,18 @@ class ChangeTool(
         val isScript = kind == ActionKind.CREATE_CHART && field == ActionField.TEXT
         if (!isScript) return value
         val lines = value.lines().filter { it.isNotBlank() }
+        val arrows = lines.count { ARROW.containsMatchIn(input = it) }
 
-        val arrows = lines.count {
-            ARROW in it
-        }
-
-        // Ideas grouped by kind have headings and no arrow.
-        val headings = lines.count { it.trimStart().startsWith(prefix = HEADING) }
-        if (arrows == 0 && headings > 0) return "$headings groups and ${lines.size - headings} ideas"
+        // Ideas grouped by kind have headings and no arrow, as the charts' script reads them (`ChartScript`).
+        val headings = lines.count { HEADING.containsMatchIn(input = it) }
+        val isGrouped = arrows == 0 && headings >= 2
+        if (isGrouped) return "$headings groups and ${lines.size - headings} ideas"
         return "${lines.size - arrows} steps and $arrows arrows"
     }
 
     private companion object {
-        const val ARROW = "->"
-        const val HEADING = "#"
+        val ARROW = Regex(pattern = "-+>|→")
+        val HEADING = Regex(pattern = "^\\s*(?:(?:[-*•]|\\d+[.)])\\s+)?#{1,6}\\s+\\S")
         const val TARGET_CHARS = 60
 
         // Where a new note goes: left out when the task does not name it; a due date or the notes stay as written.

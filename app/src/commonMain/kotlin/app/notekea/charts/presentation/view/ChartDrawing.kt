@@ -30,6 +30,7 @@ private const val CORNER = 8f
 private const val STROKE = 1.5f
 private const val CHOSEN_STROKE = 3f
 private const val TINT = 0.22f
+private const val GROUP_TINT = 0.08f
 
 /**
  * A chart drawn through [view]: groups behind, then arrows, then boxes with their words; [chosen] in the accent. The
@@ -118,8 +119,11 @@ private fun DrawScope.drawGroup(
         height = node.height * view.scale
     )
 
+    // Its colour, as Obsidian shows it, lighter than its boxes'.
+    val tint = CanvasColors.of(written = node.color)?.copy(alpha = GROUP_TINT)
+
     drawRoundRect(
-        color = paint.group,
+        color = tint ?: paint.group,
         topLeft = topLeft,
         size = size,
         cornerRadius = CornerRadius(CORNER, CORNER)
