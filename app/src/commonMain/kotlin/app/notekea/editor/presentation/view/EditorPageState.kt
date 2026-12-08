@@ -32,12 +32,13 @@ internal class EditorPageState(
     val listState: LazyListState,
     val focusRequester: FocusRequester,
     private val isSource: () -> Boolean,
-    private val shownPassage: () -> IntRange? = { null }
+    private val shownPassage: () -> IntRange? = { null },
+    private val isDeck: () -> Boolean = { false }
 ) {
     private val shownTexts = ShownTextBuilder()
     private val formats = ActiveFormats()
 
-    private val blocks by derivedStateOf { NoteBlocks.of(text = buffer.text) }
+    private val blocks by derivedStateOf { NoteBlocks.of(text = buffer.text, isDeck = isDeck()) }
 
     val items: BlockItems by derivedStateOf {
         val selection = buffer.selection

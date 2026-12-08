@@ -6,8 +6,8 @@ import app.notekea.core.notes.domain.CardLine
 
 /**
  * A note's text cut into blocks at its blank lines and its headings, so the editor lays out only the blocks on screen;
- * study cards one after another stay one block, drawn as cards. A block holds the blank lines after it, up to the
- * next one: every character of the note is in one block.
+ * in a deck's note, study cards one after another stay one block, drawn as cards. A block holds the blank lines after
+ * it, up to the next one: every character of the note is in one block.
  */
 class NoteBlocks private constructor(
     private val starts: IntArray,
@@ -61,7 +61,7 @@ class NoteBlocks private constructor(
         private const val CARD_MARK = ':'
         private const val SCHEDULE_START = "<!--SR:"
 
-        fun of(text: CharSequence): NoteBlocks {
+        fun of(text: CharSequence, isDeck: Boolean = false): NoteBlocks {
             val starts = mutableListOf(0)
             // Fences as every other reader takes them: only a fence of the same character, as long, closes one.
             val fences = FenceTracker()
@@ -83,7 +83,11 @@ class NoteBlocks private constructor(
 
                 // An indented line after a blank one goes on with the list item or the code above it.
                 val isHeading = isHeading(text = text, start = lineStart, end = lineEnd)
-                val isCard = isCard(text = text, start = lineStart, end = lineEnd)
+
+                val isCard =
+                    isDeck &&
+                        !isHeading &&
+                        isCard(text = text, start = lineStart, end = lineEnd)
 
                 val opensBlock =
                     textStart == lineStart &&
