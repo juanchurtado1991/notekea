@@ -131,17 +131,18 @@ class ComposeNotesUseCase(
         val maker = chartMaker ?: return problem(problem = missing)
         val file = maker.fileOf(script = step.text.orEmpty()) ?: return problem(problem = missing)
 
-        val path = maker.pathOf(
+        val place = maker.placeOf(
             vaultPath = vaultPath,
             folder = step.folder ?: RelativePath.ROOT,
             baseName = NoteFileName.of(title = step.title)
         )
 
+        // A chart there already is the one changed, written over only as it is now ([ActionStep.line]).
         return Outcome.Success(
             value = step.copy(
-                content = listOf(
-                    NoteDraft(path = path, text = file)
-                )
+                notes = listOfNotNull(place.path.takeIf { place.before != null }),
+                line = place.before,
+                content = listOf(NoteDraft(path = place.path, text = file))
             )
         )
     }
