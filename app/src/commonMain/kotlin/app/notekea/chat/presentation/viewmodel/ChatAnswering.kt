@@ -17,6 +17,7 @@ internal class ChatAnswering(
     suspend fun answer(entry: ChatEntry, task: String) {
         val id = entry.id
         val asked = followedOf(entry = entry, task = task)
+        val replaced = if (asked != task) replacedBefore(id = id) else null
         val history = keeping.historyBefore(id = id)
         val openNote = entry.place ?: host.activeNote
 
@@ -29,37 +30,63 @@ internal class ChatAnswering(
             lastNotes = keeping.lastNotesBefore(id = id),
             openNote = openNote,
             scope = notesOf(entry.scope, host.notes, openNote)
-        ) ?: return
-
-        val steps = replies.stepsFor(
-            reply = reply,
-            message = entry.question,
-            history = history,
-            notes = host.notes
         )
 
-        steps.collect { step -> host.follow(id, step) }
+        if (reply != null) {
+            val steps = replies.stepsFor(
+                reply = reply,
+                message = entry.question,
+                history = history,
+                notes = host.notes
+            )
+
+            steps.collect { step -> host.follow(id, step) }
+        }
+
+        // A turn that made no card of its own leaves the card it replaced waiting, as it was.
+        val made = host.state.value.entries.firstOrNull { it.id == id }?.action
+        val isCarded = made?.status == ActionStatus.PROPOSED
+
+        if (replaced != null && !isCarded) {
+            markOf(replaced, from = ActionStatus.REPLACED, to = ActionStatus.PROPOSED)
+        }
     }
 
     // A message that only goes on with the request before it ("créala", dogfood 2026-12-08) is worked on with that
     // request, kept on the entry so the next one goes on with both; never an answer, a button's words or a file.
-    // Its card, if it still waits, is replaced by the one this turn makes: "créala" with it waiting was told it was
-    // proposed already, and nothing was made (the Mac probe, 2026-12-08).
     private suspend fun followedOf(entry: ChatEntry, task: String): String {
         if (task != entry.question) return task
         val earlier = keeping.lastKeptBefore(id = entry.id)
         val asked = agent.requestOf(message = task, earlier = earlier?.task)
-        if (asked == task) return task
+        if (asked != task) host.update(entry.id) { it.copy(task = asked) }
+        return asked
+    }
 
-        host.update(entry.id) { it.copy(task = asked) }
-        val waiting = earlier?.action?.takeIf { it.status == ActionStatus.PROPOSED }
+    // The card of the request entry [id] goes on with, if it still waits, is replaced by the one this turn makes:
+    // "créala" with it waiting was told it was proposed already, and nothing was made (the Mac probe, 2026-12-08).
+    // Its id, or null when it waits no more (done meanwhile, or none).
+    private fun replacedBefore(id: Long): Long? {
+        val earlier = keeping.lastKeptBefore(id = id) ?: return null
 
-        if (waiting != null) {
-            host.update(earlier.id) {
-                it.copy(action = waiting.copy(status = ActionStatus.REPLACED))
-            }
+        val isReplaced = markOf(
+            id = earlier.id,
+            from = ActionStatus.PROPOSED,
+            to = ActionStatus.REPLACED
+        )
+
+        return earlier.id.takeIf { isReplaced }
+    }
+
+    // Entry [id]'s card marked [to], only if it is [from] as it stands now (a Do it may have run meanwhile).
+    private fun markOf(id: Long, from: ActionStatus, to: ActionStatus): Boolean {
+        var isMarked = false
+
+        host.update(id) { now ->
+            val action = now.action?.takeIf { it.status == from }
+            isMarked = action != null
+            if (action == null) now else now.copy(action = action.copy(status = to))
         }
 
-        return asked
+        return isMarked
     }
 }
