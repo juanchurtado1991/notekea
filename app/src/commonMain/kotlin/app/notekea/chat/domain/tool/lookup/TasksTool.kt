@@ -55,6 +55,10 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
 
         val (from, to) = days
 
+        // "What tasks do I have pending?" asked with a year from today hid the late ones and those with no date, and
+        // was answered "nothing found" (the user suite, 2026-12-08): a range that keeps none says so, then lists all.
+        val range = written.filter { it.isNotEmpty() }.joinToString(separator = " to ")
+
         return foundRows.of(
             step = ActionStep(kind = ActionKind.SHOW_TASKS),
             context = context,
@@ -62,6 +66,9 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
                 val isFrom = from == null || row.date?.let { it >= from } == true
                 val isTo = to == null || row.date?.let { it <= to } == true
                 isFrom && isTo
+            },
+            noneKept = "No open task is dated $range. Every open task of the vault:".takeIf {
+                range.isNotEmpty()
             }
         )
     }

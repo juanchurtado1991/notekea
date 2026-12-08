@@ -6,6 +6,7 @@ import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolResult
+import app.notekea.chat.domain.tool.change.ChangeMisuse
 import app.notekea.chat.domain.tool.reading.TextOutline
 import app.notekea.core.domain.figures.FigureValues
 import app.notekea.core.notes.domain.NoteEntry
@@ -39,7 +40,14 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val what = call.text(name = WHAT).lowercase()
-        val where = call.text(name = WHERE)
+        val written = call.text(name = WHERE)
+
+        // A place the task does not write and the vault does not hold ("none" for "how many notes do I have?", the
+        // user suite of 2026-12-08) is left out: the whole vault is counted, as when no place is given.
+        val isMadeUp = notesIn(where = written, context = context) == null &&
+            !ChangeMisuse.isWritten(value = written, task = context.task)
+
+        val where = if (isMadeUp) "" else written
         val place = where.ifEmpty { "the vault" }
 
         val notes = notesIn(

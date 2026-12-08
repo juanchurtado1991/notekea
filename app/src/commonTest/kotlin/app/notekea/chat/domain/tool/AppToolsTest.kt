@@ -67,13 +67,20 @@ class AppToolsTest {
 
     private suspend fun said(
         tool: ChatTool,
-        vararg arguments: Pair<String, String>
+        vararg arguments: Pair<String, String>,
+        task: String = context.task
     ): String = tool.run(
         call = ToolCall(
             name = tool.name,
             arguments = arguments.toMap()
         ),
-        context = context
+        context = ToolContext(
+            vaultPath = context.vaultPath,
+            notes = context.notes,
+            task = task,
+            openNote = context.openNote,
+            today = context.today
+        )
     ).forModel
 
     @Test
@@ -167,7 +174,8 @@ class AppToolsTest {
                 said(count, "what" to "words", "where" to "Arepas"),
                 said(count, "what" to "open tasks"),
                 said(count, "what" to "done tasks"),
-                said(count, "what" to "notes", "where" to "Trips"),
+                // A place the person names that the vault lacks is said; one the model made up counts the vault.
+                said(count, "what" to "notes", "where" to "Trips", task = "how many notes are in Trips?"),
                 said(count, "what" to "servings", "where" to "Recipes")
             )
         )
