@@ -73,7 +73,8 @@ fun EditorContent(
             listState = listState,
             focusRequester = focusRequester,
             isSource = { currentState.value.isSourceMode },
-            shownPassage = { currentState.value.shownPassage }
+            shownPassage = { currentState.value.shownPassage },
+            isDeck = { currentState.value.isDeck }
         )
     }
 
