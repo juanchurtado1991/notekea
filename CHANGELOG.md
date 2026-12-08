@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A short message that goes on with your last request ("créala", "hazlo", "en Recipes") is worked on with
+  that request: after "I want them in a new note", "create it" writes the note instead of making it empty.
 - "That note" in a follow-up is the note the chat just wrote, changed or cited: "now format that note" after a
   recipe was written no longer changes another note.
 - Asked to write a note again, the chat no longer fails at Do it when it wrote it again more than once: the last

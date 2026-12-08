@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.loop.route
 
 import app.notekea.chat.domain.loop.web.WebAsked
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.skill.Skill
 import app.notekea.chat.domain.tool.ModelJson
 import app.notekea.core.llm.domain.ChatMessage
@@ -31,7 +32,7 @@ class TurnRouter(
             field = FOLLOWS
         )
 
-        return if (isFollowing) "$earlier\n$task" else task
+        return if (isFollowing) "$earlier${PastedText.GOES_ON}$task" else task
     }
 
     suspend fun route(task: String, skills: List<Skill>): TurnRoute {

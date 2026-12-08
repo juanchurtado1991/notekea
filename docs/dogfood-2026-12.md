@@ -28,7 +28,7 @@ How a session runs: `docs/HANDOFF.md`, "Dogfooding the chat".
 | "crea tarjetas de estudio sobre ghost" | Good cards, then a chart nobody asked for | make_chart offered to every writing turn (as #3) | Fixed: cards and charts only for their skill |
 | "puedes crearme un gráfico de cómo funciona bubble sort" | The chart, then cards nobody asked for | The same, the other way | Fixed |
 | "clip" of a GitHub repository and a github.io page | `NOT_ARTICLE` failed the whole proposal | The clip takes articles only; one failed step drops the rest | Fixed: the rest is proposed and the failure said; a page drawn by script is read from its description |
-| "créala" | An empty note | create_note chosen for a note the conversation said what to hold | Open (writing) |
+| "créala" | An empty note | The router, the frame and the checks saw "créala" alone, not the request it went on with | Fixed: a message that only goes on with the last request is worked on with it |
 | "crea notas con lo que encontraste" | Notes titled "Creación de Notas" | notes_from_text read the wrong text | Open (writing) |
 | "crea notas sobre ghost busca en internet" | The URL appended to `Notekea/Memory` | The chat's own note is writable as a person's | Fixed: Notekea/ is left out of the turn |
 | "viste en github?" | "Eu vi no GitHub." | The answer's language is not held to the person's | Fixed: the answer is asked in the chat's language |
