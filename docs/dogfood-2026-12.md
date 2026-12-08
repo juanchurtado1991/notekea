@@ -34,7 +34,7 @@ How a session runs: `docs/HANDOFF.md`, "Dogfooding the chat".
 | "viste en github?" | "Eu vi no GitHub." | The answer's language is not held to the person's | Fixed: the answer is asked in the chat's language |
 | "la nota no dice nada útil" | Talks about `Notekea/Memory` | "la nota" across turns is not the note of the last turn | Open (referent) |
 | "que es ghost serializer" | Searched the web and waited for approval, though a note answers it; sources unmarked | The web asked before the notes | Open (web) |
-| Cards in the Ghost note | All in one paragraph; each question starts with the note's name | One card a line with no blank line; the note's name in the prompt's question | Open (cards) |
+| Cards in the Ghost note | All in one paragraph; each question starts with the note's name | One card a line with no blank line; the note's name in the prompt's question | Fixed: cards apart and without the name (#179); a deck's cards drawn as cards in the editor, option A of three mockups |
 | Bubble sort's chart | "If yes"/"If no" as boxes, "Stop" as a label; "Miré las tareas" seven times | A chain written instead of one arrow per answer; repeated steps' names | Open (charts) |
 
 ### The developer's use, second session (a CV dropped as a PDF)

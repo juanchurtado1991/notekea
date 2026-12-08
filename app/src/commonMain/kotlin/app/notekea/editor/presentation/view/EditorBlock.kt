@@ -23,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.domain.StringPatterns.NEW_LINE_CHAR
 import app.notekea.core.presentation.designsystem.components.markdown.TextMarks
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
+import app.notekea.editor.domain.DeckBlock
 import app.notekea.editor.domain.TableText
 import app.notekea.editor.presentation.attachments.AttachmentView
 import app.notekea.editor.presentation.model.EditorIntent
@@ -31,9 +32,9 @@ import app.notekea.editor.presentation.reading.ReadingView
 private const val PREVIEW_TEXT = "Mix the **corn flour** with warm water.\n"
 
 /**
- * One block of the note the cursor is not in, drawn as it reads, with Find's [marks]; [text] starts [textStart] into
- * the note, and its last blank lines keep their height. [onClick] (where, how tall the text is drawn, whether Shift
- * was held) puts the cursor in it, or [onCellClick] in a cell of a block that is a table; links take their clicks.
+ * A block the cursor is not in, drawn as it reads with Find's [marks], [textStart] into the note. [onClick] (where,
+ * drawn how tall, with Shift) puts the cursor in it; [onCellClick] in a table's cell; [onCardClick] on a card's line,
+ * in a deck's ([isDeck]) block of cards. Its last blank lines keep their height; links take their clicks.
  */
 @Composable
 internal fun EditorBlock(
@@ -43,6 +44,8 @@ internal fun EditorBlock(
     onIntent: (EditorIntent) -> Unit,
     onClick: (position: Offset, drawnHeight: Float, isExtending: Boolean) -> Unit,
     onCellClick: (row: Int, column: Int, x: Float) -> Unit,
+    onCardClick: (start: Int) -> Unit,
+    isDeck: Boolean,
     marks: TextMarks?,
     modifier: Modifier = Modifier
 ) {
@@ -60,6 +63,10 @@ internal fun EditorBlock(
 
     val isTable = remember(content) {
         TableText.of(text = content) != null
+    }
+
+    val deck = remember(content, isDeck) {
+        if (isDeck) DeckBlock.of(text = content) else null
     }
 
     val cells = remember {
@@ -85,7 +92,9 @@ internal fun EditorBlock(
         }
 
     Column(modifier = modifier.fillMaxWidth().then(other = clicks)) {
-        if (isTable) {
+        if (deck != null) {
+            EditorDeckCards(deck = deck, onCardClick = onCardClick)
+        } else if (isTable) {
             EditorTable(
                 text = content,
                 textStart = textStart,
@@ -119,6 +128,8 @@ private fun EditorBlockPreview() {
             onIntent = {},
             onClick = { _, _, _ -> },
             onCellClick = { _, _, _ -> },
+            onCardClick = {},
+            isDeck = false,
             marks = null
         )
     }

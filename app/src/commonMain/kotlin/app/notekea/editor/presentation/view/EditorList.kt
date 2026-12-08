@@ -243,7 +243,8 @@ private fun LazyListScope.blocks(
                     platformConventions = platformConventions,
                     onIntent = onIntent,
                     find = state.find,
-                    marks = marks
+                    marks = marks,
+                    isDeck = state.isDeck
                 )
             } else {
                 EditorBlock(
@@ -262,6 +263,8 @@ private fun LazyListScope.blocks(
                     onCellClick = { row, column, x ->
                         page.clickCell(block = block, row = row, column = column, x = x)
                     },
+                    onCardClick = { page.clickCard(block = block, start = it) },
+                    isDeck = state.isDeck,
                     marks = marks
                 )
             }

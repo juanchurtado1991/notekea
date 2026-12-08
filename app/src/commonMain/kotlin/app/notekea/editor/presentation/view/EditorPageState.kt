@@ -210,6 +210,15 @@ internal class EditorPageState(
         )
     }
 
+    /** Puts the cursor at the start of the card's line, [start] characters into [block], a deck's cards. */
+    fun clickCard(block: Int, start: Int) = wait(
+        placement = Placement(
+            reference = items.blocks.start(index = block) + start,
+            position = Offset.Zero,
+            anchor = null
+        )
+    )
+
     /**
      * Where the cursor goes when it is alone in a [cell]'s row but outside its text (in the pipes or the spaces
      * around it, where an arrow, an undo or a click on the table's edge left it); null when it is in place.
