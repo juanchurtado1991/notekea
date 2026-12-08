@@ -3,12 +3,11 @@ The guide the chat answers "how do I…" and "what can you do" from (AnswerHelpU
 "# " heading; "words:" lists what people say for it, in English and Spanish; "try:" is a request the chat can do for
 them (a trailing "…" means they finish it). {name} is a shortcut of PlatformConventions (newNote for
 newNoteShortcut), written for the person's system. Every feature that adds or changes something people do updates it.
-The first topic, the tour, answers a question about using Notekea that no topic's words match.
+The first topic, the tour, answers a question about using Notekea that no topic's words match; it offers no try.
 -->
 
 # How to use Notekea: a first tour
 words: how to use notekea, how do i use notekea, how does notekea work, how does it work, guide me, show me around, tutorial, tour, where do i start, cómo usar notekea, como usar notekea, cómo se usa, como se usa, cómo funciona, como funciona, guíame, guiame, enséñame, enseñame, por dónde empiezo, por donde empiezo
-try: open today's note
 Notekea keeps your notes as Markdown files in a folder, the vault, on this computer. The sidebar lists its notes and
 folders: {newNote} creates a note, {quickSwitcher} opens one by its name, {searchNotes} searches what they say, and
 {today} opens today's note, a page for the day. Write [[ and a note's name to link two notes; the backlinks panel
@@ -91,7 +90,7 @@ looks finished as you write; the line with the cursor shows its Markdown marks. 
 of the toolbar, shows the whole note as written in Markdown.
 
 # Link notes
-words: link, enlace, enlazar, wiki link, vincular, connect notes, conectar notas, link two notes, enlazar dos notas, conectar dos notas
+words: link, enlace, enlazar, wiki link, vincular, connect notes, conectar notas, link two notes, enlazar dos notas, enlazo dos notas, conectar dos notas
 try: link … to …
 Press {noteLink} (or Link to a note in the toolbar) and choose the note: it writes [[Note]]. {webLink} adds a web link.
 The Backlinks panel lists the notes that link to the open one, and the Related panel suggests notes to link.
