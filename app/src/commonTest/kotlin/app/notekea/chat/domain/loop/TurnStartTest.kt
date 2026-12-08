@@ -4,6 +4,7 @@ import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.loop.frame.FrameSource
 import app.notekea.chat.domain.loop.route.TurnRouter
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.skill.Skill
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.memory.domain.MemoryLine
@@ -197,8 +198,8 @@ class TurnStartTest {
                     memory = emptyList(),
                     kind = kind,
                     frames = frames,
-                    openNote = null,
-                    today = "2026-11-14"
+                    context = ActionContext(today = "2026-11-14"),
+                    openNote = null
                 )
             }
 

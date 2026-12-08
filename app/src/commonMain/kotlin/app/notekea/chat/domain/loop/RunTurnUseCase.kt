@@ -161,7 +161,7 @@ class RunTurnUseCase(
         } ?: own
 
         val frame = TurnSetup
-            .frameOf(task, vaultPath, looked, relevant, route.kind, context.today, frames, openNote)
+            .frameOf(task, vaultPath, looked, relevant, route.kind, context, frames, openNote)
 
         // The vault's own web sources are trusted by definition (`docs/agent-web.md`), so the turn is given them.
         val turn = TurnSetup.contextOf(
