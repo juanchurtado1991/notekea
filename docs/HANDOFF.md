@@ -575,6 +575,10 @@ developer (Windows), each with Notekea QA and their guide (`qa/GUIDE_*.md`).
   when it decides something; files at most 350 lines of code, functions at most 60, lines at most 100 characters.
 - **Test Buddy** (`:test-buddy`, `:test-buddy-crash`) is kept generic, ready to become a library of its own: nothing
   Notekea-specific in it. Notekea's cases live in `:auto-test`. The Auto-Test is in English only.
+- **Calendar arithmetic is kotlinx-datetime's** (2026-12-08, `chore/kotlinx-datetime`): `CalendarDate` stays the
+  app's day, with its own fields so a day read from a note may not exist, and asks `LocalDate` for days since 1970,
+  weekdays, month lengths and moving by days or months. The ISO week and moment.js formats (`MomentFormat`) stay
+  Notekea's, which kotlinx-datetime does not have.
 - **Every feature keeps the Auto-Test current** (its cases, automatic or manual), so the release run only needs
   a tag. There is no quota of automatic cases: automate what is reasonable.
 - **Post-MVP repositories** (`ROADMAP.md`, post-MVP): clone the repository as it is, index it with a parser, answer
