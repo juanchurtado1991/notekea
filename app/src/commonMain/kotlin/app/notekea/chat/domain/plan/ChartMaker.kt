@@ -9,7 +9,7 @@ interface ChartMaker {
 
     /**
      * Where a chart named [baseName] goes in [folder]: that name, with the chart there when one has it, so the same
-     * chart drawn again is that chart changed ("improve the chart" made "FODA 1", the dogfood round of 2026-12-07).
+     * chart drawn again is that chart changed; the first free name after it when that file cannot be read.
      */
     suspend fun placeOf(vaultPath: String, folder: RelativePath, baseName: String): ChartPlace
 }
