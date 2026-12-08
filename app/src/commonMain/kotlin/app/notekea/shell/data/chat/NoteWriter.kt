@@ -9,6 +9,7 @@ import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.core.domain.Outcome
 import app.notekea.core.memory.domain.MemoryEdit
 import app.notekea.core.memory.domain.MemorySection
+import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NewNoteDefaults
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteDocument
@@ -255,6 +256,29 @@ internal class NoteWriter(
             rewrite = NoteRewrite(path = path, original = before, updated = after, linkCount = 0)
         )
 
+        return Outcome.Success(value = Unit)
+    }
+
+    /** A chart drawn again, written over its file as the card showed it: never over a change made since. */
+    suspend fun redrawChart(step: ActionStep): Outcome<Unit, ActionProblem> {
+        val draft = step.content.firstOrNull()
+        val before = step.line
+        val name = draft?.path?.name?.removeSuffix(suffix = ChartFile.EXTENSION).orEmpty()
+        val unknown = Outcome.Failure(ActionProblem.UnknownNote(name = name))
+        if (draft == null || before == null) return unknown
+
+        val redrawn = NoteRewrite(
+            path = draft.path,
+            original = before,
+            updated = draft.text,
+            linkCount = 0
+        )
+
+        val result = applyLinkUpdates(vaultPath = vaultPath, rewrites = listOf(redrawn))
+        val changed = Outcome.Failure(ActionProblem.NoteChanged(name = name))
+        if (draft.path !in result.updated) return changed
+
+        record(rewrite = redrawn)
         return Outcome.Success(value = Unit)
     }
 

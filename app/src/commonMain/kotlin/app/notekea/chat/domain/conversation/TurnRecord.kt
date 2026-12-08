@@ -50,7 +50,14 @@ object TurnRecord {
     }
 
     private fun changeOf(change: ProposedChange): String {
-        val name = change.title ?: change.notes.joinToString { it.nameWithoutExtension }
+        // A chart by its file, folder and all, so drawing it again changes it there.
+        val chart = change
+            .notes
+            .singleOrNull()
+            ?.value
+            ?.takeIf { change.kind == ActionKind.CREATE_CHART }
+
+        val name = chart ?: change.title ?: change.notes.joinToString { it.nameWithoutExtension }
 
         val origin = when (change.kind) {
             ActionKind.CREATE_NOTE ->

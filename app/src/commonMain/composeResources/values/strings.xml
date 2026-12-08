@@ -109,6 +109,8 @@
     <string name="charts_used_none">Not in a note yet</string>
     <string name="chat_action_create_chart">Make chart</string>
     <string name="chat_action_create_chart_es">Crear chart</string>
+    <string name="chat_action_change_chart">Change chart</string>
+    <string name="chat_action_change_chart_es">Cambiar chart</string>
     <string name="chat_attach_one_at_a_time">Only the first file was taken: one goes with each message.</string>
     <string name="chat_attach_reading">Reading the file…</string>
     <string name="chat_attach_unreadable">No text could be read from that file.</string>

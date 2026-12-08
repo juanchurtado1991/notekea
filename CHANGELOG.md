@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Asked to improve a chart it made, the chat changes that chart instead of making "FODA 1" beside it: a
+  chart drawn again under the same name and folder is shown as Change chart, written only if nobody changed it
+  since, and Undo brings it back.
 - "That note" in a follow-up is the note the chat just wrote, changed or cited: "now format that note" after a
   recipe was written no longer changes another note.
 - Asked to write a note again, the chat no longer fails at Do it when it wrote it again more than once: the last

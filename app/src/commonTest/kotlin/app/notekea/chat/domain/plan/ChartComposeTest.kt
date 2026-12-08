@@ -5,7 +5,6 @@ import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
-import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
@@ -17,13 +16,13 @@ import kotlin.test.assertEquals
 /** A chart the chat makes: its steps and arrows drawn by the app into a `.canvas` file named by its title. */
 class ChartComposeTest {
     private val codec = GhostChartCodec()
-    private val files = FakeNoteFileOperations()
+    private val store = FakeNoteContentStore()
 
     private val composer = ComposeNotesUseCase(
         llmEngine = FakeLlmEngine(),
-        noteTextCache = NoteTextCache(contentStore = FakeNoteContentStore()),
+        noteTextCache = NoteTextCache(contentStore = store),
         notesReader = GhostTextNotesReader(),
-        chartMaker = ChartsForChat(codec = codec, files = files)
+        chartMaker = ChartsForChat(codec = codec, contentStore = store)
     )
 
     private suspend fun drafted(text: String): Outcome<ActionStep, ActionProblem> = composer(
@@ -65,15 +64,29 @@ class ChartComposeTest {
         assertEquals(expected = missing, actual = problem)
     }
 
-    // The charts review: a chart named as a file already there was proposed, then failed once confirmed.
+    // "Improve the chart" made "FODA 1" beside the first (dogfood 2026-12-07): the chart of that name and place is the
+    // one changed, written over only as it is now; a new chart changes none.
     @Test
-    fun `a chart named as a file already there takes the next free name`() = runTest {
-        files.existing += RelativePath(value = "Tienda/Pedidos.canvas")
-        val step = (drafted(text = "Pedido -> Enviar") as Outcome.Success).value
+    fun `a chart drawn under the name and folder of one there changes that one, as it is now`() =
+        runTest {
+            val first = (drafted(text = "Pedido -> Enviar") as Outcome.Success).value
+            val path = RelativePath(value = "Tienda/Pedidos.canvas")
+            store.texts[path] = BEFORE
+            val again = (drafted(text = "Pedido -> Cobrar -> Enviar") as Outcome.Success).value
 
-        assertEquals(
-            expected = "Tienda/Pedidos 1.canvas",
-            actual = step.content.single().path.value
-        )
+            assertEquals(
+                expected = listOf(emptyList<RelativePath>(), null, listOf(path), BEFORE, path),
+                actual = listOf(
+                    first.notes,
+                    first.line,
+                    again.notes,
+                    again.line,
+                    again.content.single().path
+                )
+            )
+        }
+
+    private companion object {
+        const val BEFORE = "{\"nodes\":[]}"
     }
 }
