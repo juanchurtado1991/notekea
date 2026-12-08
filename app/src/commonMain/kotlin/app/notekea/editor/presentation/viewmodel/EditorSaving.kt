@@ -87,10 +87,11 @@ internal class EditorSaving(
             )
         }
 
+        // A deck tagged or untagged in the properties shows its cards as cards, or as text, at once.
         if (isHeaderChanged) {
-            noteInfo.updateStats(
-                body = host.buffer.text.toString()
-            )
+            val body = host.buffer.text.toString()
+            noteInfo.updateStats(body = body)
+            noteInfo.updateOutline(body = body)
         }
 
         // Text that changed during the write is saved again: an edit undone back to the text from before the write
