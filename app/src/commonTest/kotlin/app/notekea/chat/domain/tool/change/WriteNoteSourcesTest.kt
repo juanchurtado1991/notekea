@@ -321,4 +321,38 @@ class WriteNoteSourcesTest {
                 }
             )
         }
+
+    // The user suite of 2026-12-08: "add a task 'buy beans' to the recipe…" came due today, a day nobody named.
+    @Test
+    fun `a due date when the task names no day is left out, and said`() = runTest {
+        val context = ToolContext(
+            vaultPath = VAULT,
+            notes = listOf(entry(path = "Recipes/Black beans.md")),
+            task = "add a task 'buy beans' to the recipe that uses black beans",
+            openNote = null
+        )
+
+        val said = ChangeTools
+            .addTask
+            .run(
+                call = ToolCall(
+                    name = ChangeTools.addTask.name,
+                    arguments = mapOf(
+                        "note" to "Recipes/Black beans",
+                        "text" to "buy beans",
+                        "due" to "2026-12-08"
+                    )
+                ),
+                context = context
+            )
+            .forModel
+
+        assertEquals(
+            expected = listOf<Any?>(null, true),
+            actual = listOf(
+                context.work.changes.single()[ActionField.DUE],
+                "Left out, as the task names no day: the due date \"2026-12-08\"." in said
+            )
+        )
+    }
 }
