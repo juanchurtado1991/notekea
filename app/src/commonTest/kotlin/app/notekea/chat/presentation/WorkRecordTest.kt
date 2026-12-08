@@ -158,7 +158,8 @@ class WorkRecordTest {
         assertEquals(
             expected = listOf(true, false),
             actual = listOf(
-                "create_chart \"CV/FODA.canvas\". It starts: ## Fortalezas; Constancia" in reply,
+                "create_chart \"FODA\". Its folder: CV. It starts: ## Fortalezas; Constancia" in
+                    reply,
                 "nodes" in reply
             )
         )

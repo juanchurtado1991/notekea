@@ -59,7 +59,7 @@ val shellModule = module {
 
     single<CardMaker> { CardsForChat(makeCards = get()) }
 
-    single<ChartMaker> { ChartsForChat(codec = get(), contentStore = get()) }
+    single<ChartMaker> { ChartsForChat(codec = get(), contentStore = get(), files = get()) }
 
     // Today's daily note for the suggestions' Move to today, opened as the tree opens it.
     single<TodayNote> {
