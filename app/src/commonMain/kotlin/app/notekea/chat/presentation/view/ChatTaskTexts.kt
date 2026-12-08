@@ -1,6 +1,8 @@
 package app.notekea.chat.presentation.view
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.tool.lookup.FetchTool
 import app.notekea.chat.domain.tool.lookup.FindTool
 import app.notekea.chat.domain.tool.lookup.ReadTool
@@ -11,6 +13,7 @@ import app.notekea.chat.presentation.model.AgentMoveLine
 import app.notekea.chat.presentation.model.ChatGoal
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.core.memory.domain.MemoryLines
+import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.resources.Res
 import app.notekea.resources.chat_agent_change
 import app.notekea.resources.chat_agent_fetch
@@ -77,4 +80,28 @@ internal fun goalTextOf(goal: ChatGoal): String {
     }
 
     return replyString(resource = said)
+}
+
+@Preview
+@Composable
+private fun stepTextOfPreview() {
+    NotekeaPreviewThemes { Text(text = stepTextOf(step = ChatStep.WORKING)) }
+}
+
+@Preview
+@Composable
+private fun taskTextOfPreview() {
+    NotekeaPreviewThemes {
+        Text(
+            text = taskTextOf(
+                line = AgentMoveLine(move = "write_note", target = "Profile", isChange = true)
+            )
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun goalTextOfPreview() {
+    NotekeaPreviewThemes { Text(text = goalTextOf(goal = ChatGoal.CARDS)) }
 }
