@@ -196,7 +196,12 @@ internal object ChangeChecks {
     // it found the note changed at Do it (the E4B's three of one recipe, 2026-12-08). The last takes its place.
     private fun isRewritten(earlier: PlannedStep, step: PlannedStep): Boolean {
         val isSameKind = earlier.kind == step.kind
-        val isSameNote = earlier[ActionField.NOTE] == step[ActionField.NOTE]
+
+        val isSameNote = isSameNote(
+            one = earlier[ActionField.NOTE],
+            other = step[ActionField.NOTE]
+        )
+
         val isSameStart = startOf(earlier) == startOf(step)
 
         val isWrittenOver = when (step.kind) {
@@ -208,6 +213,24 @@ internal object ChangeChecks {
         return isSameKind &&
             isSameNote &&
             isWrittenOver
+    }
+
+    // One note however it is written: with or without its folder or ".md", in any case ("Arepas de queso" and
+    // "Recipes/Arepas de queso.md").
+    private fun isSameNote(one: String?, other: String?): Boolean {
+        val names = listOf(one, other).map {
+            it
+                ?.trim()
+                ?.removeSuffix(suffix = RelativePath.MARKDOWN_EXTENSION)
+                ?.lowercase() ?: return false
+        }
+
+        val isFoldered = names.all {
+            '/' in it
+        }
+
+        val keys = if (isFoldered) names else names.map { it.substringAfterLast(delimiter = '/') }
+        return keys[0] == keys[1]
     }
 
     private fun startOf(step: PlannedStep): String? = step[ActionField.TEXT]

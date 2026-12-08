@@ -32,6 +32,31 @@ class RewrittenNoteTest {
         )
     }
 
+    @Test
+    fun `one note however written is one, a rewrite and an append of it stay two`() {
+        val first = rewritten(note = RECIPE, text = TABLE)
+
+        val appended = PlannedStep(
+            kind = ActionKind.APPEND_TEXT,
+            fields = mapOf(ActionField.NOTE to RECIPE, ActionField.TEXT to TABLE)
+        )
+
+        assertEquals(
+            expected = listOf(first, first, null),
+            actual = listOf(
+                ChangeChecks.corrected(
+                    step = rewritten(note = "arepas de queso", text = TABLE),
+                    changes = listOf(first)
+                ),
+                ChangeChecks.corrected(
+                    step = rewritten(note = "$RECIPE.md", text = TABLE),
+                    changes = listOf(first)
+                ),
+                ChangeChecks.corrected(step = appended, changes = listOf(first))
+            )
+        )
+    }
+
     private companion object {
         const val RECIPE = "Recipes/Arepas de queso"
         const val TABLE = "Format the ingredients into a table."
