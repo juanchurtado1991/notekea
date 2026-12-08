@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A short message that goes on with your last request ("créala", "hazlo", "en Recipes") is worked on with
+  that request: after "I want them in a new note", "create it" writes the note instead of making it empty.
 - A study card asked as multiple choice no longer gives its answer away: a wrong option looks like the right one,
   with a number when the answer has one and about as many words, or the card is asked as before.
 - A study card made from a PDF or a note in narrow columns no longer stops mid-sentence: its answer and the quote

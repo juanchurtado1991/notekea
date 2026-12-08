@@ -16,7 +16,8 @@ class PastedTextTest {
             "crea una nota llamada Reunión: martes",
             "crea una nota con un resumen de: Dune",
             "create a note called Shopping list",
-            "crea una carpeta${PastedText.ASKED_BACK}What name?\nThe person answers: sky"
+            "crea una carpeta${PastedText.ASKED_BACK}What name?\nThe person answers: sky",
+            "crea una nota con:\nMartell${PastedText.GOES_ON}en Recipes"
         )
 
         assertEquals(
@@ -26,22 +27,25 @@ class PastedTextTest {
                 null,
                 null,
                 null,
-                null
+                null,
+                "Martell"
             ),
             actual = requests.map { PastedText.of(request = it) }
         )
     }
 
     @Test
-    fun `a request's own words are its first paragraph and the answers to questions back`() {
+    fun `a request's own words are its first paragraph, the messages going on with it and the answers`() {
         val back = PastedText.ASKED_BACK
         val answers = PastedText.ANSWERS
+        val goes = PastedText.GOES_ON
 
         val requests = listOf(
             "Crea una nota del archivo adjunto\n\nGuía de arepas\nLa masa lleva agua.",
             "Haz tarjetas de la nota Arepas\nguárdalas en la carpeta Recetas",
             "crea una carpeta${back}What name?${answers}sky",
-            "haz tarjetas$back¿En la carpeta Guía de arepas?${answers}sí"
+            "haz tarjetas$back¿En la carpeta Guía de arepas?${answers}sí",
+            "guárdalas en una nota nueva${goes}créala${goes}en Recipes$back¿Con qué título?${answers}Ideas"
         )
 
         assertEquals(
@@ -49,7 +53,8 @@ class PastedTextTest {
                 "Crea una nota del archivo adjunto",
                 "Haz tarjetas de la nota Arepas\nguárdalas en la carpeta Recetas",
                 "crea una carpeta\nsky",
-                "haz tarjetas\nsí"
+                "haz tarjetas\nsí",
+                "guárdalas en una nota nueva\ncréala\nen Recipes\nIdeas"
             ),
             actual = requests.map { PastedText.wordsOf(request = it) }
         )
