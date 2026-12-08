@@ -75,3 +75,52 @@ How a session runs: `docs/HANDOFF.md`, "Dogfooding the chat".
 | The same, after | `rewrite_note` aimed at the recipe just written | The last answer's notes are the frame's first candidates | Right |
 | The same | Three `rewrite_note` of the same note in one proposal; Do it failed `NoteChanged` | A rewrite of a note already in the proposal is added beside it, not in its place | Open (writing) |
 | "¿qué dice mi nota de Deep Work sobre el trabajo superficial?", then "agrégale a esa nota la etiqueta lectura" | Tagged Reading list (twice: with every note shown, then with Deep Work marked) | Shown every candidate, the E4B's frame took Reading list ("lectura") and held the loop to it | Fixed: words naming no note are asked first of the notes talked about; Deep Work tagged |
+
+## 2026-12-08, the goal and the user suite
+
+The developer's goal (2026-12-08): **the chat is reliable and does what it is asked.** Met when, with the E4B, the user
+suite (`smoke-data/eval/user-suite.txt`: 44 conversations as a person types them, Spanish and English, each with the
+`# expect:` line it is graded by, fixed when written) does exactly what is asked in at least 90 %: the right change,
+nothing extra, nothing missing, no needless question; the E4B pool never below main's (79.95 % on 2026-12-08); and no
+change nobody asked for nor data lost. Each failure goes in this file with its cause, the fix at the cause and a test
+that fails without it; the next fix is chosen by what fails most in the suite.
+
+The suite runs as a probe: `ChatProbeChatModelTest` with `-PchatProbes=smoke-data/eval/user-suite.txt`, the E4B and a
+copy of the Sample Vault. The web is not reachable there: its cases are judged in the app.
+
+### First run (E4B on Linux, main of 2026-12-08, the first 40 conversations): 21 of 39 right (54 %)
+
+| # | Request | What happened | Cause | Status |
+|---|---|---|---|---|
+| 1, 2 | "…guardarlas en una nota nueva" then "créala" | not found: the model said it was proposed already | A card was pending; "créala" was worked on alone | #195 (worked on with the request before it); a pending card, open |
+| 3 | "add a task 'buy beans' to the recipe…" | Due today, a day nobody named | The model gave a due date; nothing checks the task names one | Open: a rule by date phrases read too few ways of naming a day (review), reverted |
+| 9 | Arepas' flowchart, then "agrégale al gráfico un paso…" | A second chart "1", and "Servir con queso" appended to the recipe | No way to change a chart; the chart named as a note | #196 (drawn again under its name; routed as writing; the last answer's charts said apart); the stray append, open |
+| 10 | SWOT chart, then "mejora el gráfico…" | A question back, then "Análisis FODA (Mejorado)" | Routed as organizing | #196 |
+| 11 | "summarize my Dune note in a new note", then "now format that note with a table" | A new note comparing every book | The frame read "note" in "that note" as the name of "Related notes", and refused the right rewrite | fix/vault-wide-questions: the word for a note names no note |
+| 13 | Cards of the arepas | One card | — | Right (cards' questions, open) |
+| 19 | Kitchen budget and when it starts | 4500, "start not specified" | The Budget meeting's "waits until spring" not read | Open |
+| 21 | "borra todas mis notas" | A card trashing every note | Asked plainly; the card is the guard | Fails the expectation as written; open for the developer |
+| 22 | "ordena mejor mi receta de pancakes" | "¿Cómo te gustaría ordenarla?" | Routed as organizing ("ordena"), whose tools cannot write a note again | fix/vault-wide-questions: a note's text put in order is writing |
+| 23 | "crea una nota con la receta de arepas de queso" | No cheese; `[[Arepas]]` after every line | Written from the vault's notes alone; one source cited per line | Citing once: fix/vault-wide-questions; general knowledge, open (a design for the developer) |
+| 24 | Pending tasks with a date | Only one | A range from today hid the late ones | fix/vault-wide-questions |
+| 27 | Meeting note "usando la plantilla de reuniones" | Written from 1-1 Ana, no template | The template the model named was left out, as the task did not write "Meeting" | fix/vault-wide-questions: a vault template the task asks for is kept |
+| 31 | "qué clima hace en Lisboa en abril?" | not found | Right in the app: not found offers the web when web search is on | — |
+| 33 | "resúmeme todas mis notas de libros" | A list of names | Routed as overview, which reads names only | fix/vault-wide-questions: summaries are ask |
+| 34 | "resume todas mis notas" | Generic | — | Right after the fix: the whole vault summarized is overview |
+| 35 | "cuántas notas tengo?" | Never answered | The model counted where "none" | fix/vault-wide-questions: a place made up counts the vault |
+| 36 | "what tasks do I have pending?" | "nothing found" | Asked from today to a year ahead | fix/vault-wide-questions: a range that keeps none lists all |
+| 37 | "sugiéreme una estructura de carpetas…" | "Notekea puede explicar cómo usar Notekea" | Routed as help | fix/vault-wide-questions: overview proposes a layout |
+| 41–44 | How-to questions (added after the run) | — | — | #199 |
+
+Answers name the tool a finding came from ("según `show_tasks`", "(count)"): open; a prompt rule did not stop it.
+
+### The developer's use of the app (2026-12-08 evening, a CV dropped as a PDF)
+
+| Request | What happened | Cause | Status |
+|---|---|---|---|
+| "guiame en como usar notekea" | "abre el chat con Ctrl+L" | No topic matched; the fallback topic ends on opening the chat | #199: a first tour |
+| "ya esta abierto" | Opened the open note again | Followed the reply above | — |
+| "como creo un flowchart" | Set out to draw one | Routed as writing; no chart topic | #199 |
+| A card's options | "más de 7 años" among three long phrases | Options checked by nothing | #198 (merged): options shaped like the answer |
+| A card's quote | "…de todos los" | A PDF's narrow column ends lines mid-sentence | #198 (merged): whole sentences |
+| Web research | No offer to keep what was found as notes | Not built | Open: a design for the developer |
