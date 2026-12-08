@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A study card asked as multiple choice no longer gives its answer away: a wrong option looks like the right one,
+  with a number when the answer has one and about as many words, or the card is asked as before.
+- A study card made from a PDF or a note in narrow columns no longer stops mid-sentence: its answer and the quote
+  under it ("From the note") are the whole sentence.
 - "That note" in a follow-up is the note the chat just wrote, changed or cited: "now format that note" after a
   recipe was written no longer changes another note.
 - Asked to write a note again, the chat no longer fails at Do it when it wrote it again more than once: the last
