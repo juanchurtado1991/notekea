@@ -66,3 +66,12 @@ How a session runs: `docs/HANDOFF.md`, "Dogfooding the chat".
 | "busca en internet qué beneficios tiene la técnica pomodoro y hazme una nota con las fuentes" | The research appended twelve times to `Ideas/Local AI`, a note nobody named | Routed to the web's work, which had no write_note; each append, a little different, counted as new | Fixed: the web's work writes notes; text appended again, starting as before, replaces itself |
 | What it wrote | Focus, less fatigue, time management, productivity, each with its source (Asana, keepcoding, iep.edu.es…) | — | Right: matches the same research by hand; no study made up |
 | "que es Deep Work?" | "No se menciona qué es Deep Work", though the note says it | The answer read the note's one line as no definition | Open (answers) |
+
+### Mac sessions, the note meant across turns (E4B, Sample Vault, branch fix/chat-note-meant, 2026-12-08)
+
+| Request | What happened | Cause | Status |
+|---|---|---|---|
+| "hazme una nota con la receta de las arepas de queso", then "ahora formatea esa nota con una tabla de ingredientes" | First run: "Receta de Arepas de Queso no existe" | The probe gave the chat the vault's notes once; the app reads them again after a change | Fixed in the probe |
+| The same, after | `rewrite_note` aimed at the recipe just written | The last answer's notes are the frame's first candidates | Right |
+| The same | Three `rewrite_note` of the same note in one proposal; Do it failed `NoteChanged` | A rewrite of a note already in the proposal is added beside it, not in its place | Open (writing) |
+| "¿qué dice mi nota de Deep Work sobre el trabajo superficial?", then "agrégale a esa nota la etiqueta lectura" | Tagged Reading list (twice: with every note shown, then with Deep Work marked) | Shown every candidate, the E4B's frame took Reading list ("lectura") and held the loop to it | Fixed: words naming no note are asked first of the notes talked about; Deep Work tagged |
