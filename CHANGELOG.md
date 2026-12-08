@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- "Create it" while the card of the request before it waits no longer says it was proposed already: the card it
+  makes replaces the waiting one, which says so.
 - A short message that goes on with your last request ("créala", "hazlo", "en Recipes") is worked on with
   that request: after "I want them in a new note", "create it" writes the note instead of making it empty.
 - A study card asked as multiple choice no longer gives its answer away: a wrong option looks like the right one,
