@@ -248,6 +248,17 @@ class ChatProbeChatModelTest {
         }
 
         awaitIdle(chat = viewModel)
+
+        // As the app's index, the vault read again once a change is done: a note just written can be the next one's.
+        if (line == CONFIRM) {
+            val notes = notesOf(
+                vault = chat.first,
+                scanner = OkioNoteScanner(fileSystem, dispatchers)
+            )
+
+            viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = notes))
+            awaitIdle(chat = viewModel)
+        }
     }
 
     private suspend fun awaitIdle(chat: ChatViewModel) {

@@ -22,7 +22,9 @@ internal object FrameCandidates {
         // The keys of its frontmatter, folded: a change the task names by one ("set the status") is the note's.
         val properties: Set<String> = emptySet(),
         // The heading of the section each of its [entries] is in: "## Pendientes de envío" says each is pending.
-        val headings: Map<String, String> = emptyMap()
+        val headings: Map<String, String> = emptyMap(),
+        // The open note, or one the chat's last answer worked on: what "that note" means when no name is said.
+        val isTalkedAbout: Boolean = false
     )
 
     /**
