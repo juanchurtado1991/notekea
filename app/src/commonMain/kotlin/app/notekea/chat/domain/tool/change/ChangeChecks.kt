@@ -192,15 +192,22 @@ internal object ChangeChecks {
     }
 
     // Text added to a note again, starting as it did: the same text written over (the E4B appended a pomodoro
-    // research twelve times to one note, 2026-12-07), so the last takes its place.
+    // research twelve times to one note, 2026-12-07). Or a note written again whole once more: beside the first,
+    // it found the note changed at Do it (the E4B's three of one recipe, 2026-12-08). The last takes its place.
     private fun isRewritten(earlier: PlannedStep, step: PlannedStep): Boolean {
-        val isAppended = listOf(earlier, step).all { it.kind == ActionKind.APPEND_TEXT }
+        val isSameKind = earlier.kind == step.kind
         val isSameNote = earlier[ActionField.NOTE] == step[ActionField.NOTE]
         val isSameStart = startOf(earlier) == startOf(step)
 
-        return isAppended &&
+        val isWrittenOver = when (step.kind) {
+            ActionKind.APPEND_TEXT -> isSameStart
+            ActionKind.REWRITE_NOTE -> true
+            else -> false
+        }
+
+        return isSameKind &&
             isSameNote &&
-            isSameStart
+            isWrittenOver
     }
 
     private fun startOf(step: PlannedStep): String? = step[ActionField.TEXT]
