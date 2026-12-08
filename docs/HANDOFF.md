@@ -76,7 +76,11 @@ and said, the others proposed; a page drawn by script is clipped from its descri
 properties; `Notekea/` never worked on; the answer in the chat's language (#181); (2), the web asked in words, pages
 read at once, sources apart (`WebAsked.pagesOf`, `AppPreferences.asksBeforePages`, `ChatWebOffer`); cards written
 apart, without the note's name (#179); (6): a deck's cards are one editor block (`NoteBlocks`), drawn two to a row
-(`DeckBlock`, `EditorDeckCards`) only in a note tagged `#flashcards` (`EditorState.isDeck`, #188).
+(`DeckBlock`, `EditorDeckCards`) only in a note tagged `#flashcards` (`EditorState.isDeck`, #188); a note written
+again in place (`rewrite_note`, #186, #193); "that note" is the one the last answer wrote, changed or cited
+(`TurnNotes`, #192); a SWOT drawn as coloured groups (`ChartGroups`, #194); a message that only goes on with the
+last request is worked on with it (`TurnRouter.requestOf`, `PastedText.GOES_ON`, this PR). Still open: a recipe of
+general knowledge, chart decisions written as boxes, the PDF drop (not reproduced), cards' questions.
 
 How a session runs: on the Mac (E4B) a probe file, a message a line, `---` between conversations, `@confirm` to
 accept a proposal, `@open <note>`; `ChatProbeChatModelTest` over a copy of the Sample Vault, its report lists each step
