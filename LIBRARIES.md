@@ -18,6 +18,7 @@ shows related notes and answers questions citing the exact paragraph. Everything
 | Kotlin | `org.jetbrains.kotlin.multiplatform` | 2.4.21 | Ghost is tested up to 2.4.0; with 2.4.21 its KSP codegen works (checked with the first DTOs, the frontmatter reader of 1.4) |
 | KSP | `com.google.devtools.ksp` | 2.3.12 | Required by Ghost |
 | Coroutines | `org.jetbrains.kotlinx:kotlinx-coroutines-core` / `-swing` | 1.11.0 | Background indexing and streaming chat |
+| kotlinx-datetime | `org.jetbrains.kotlinx:kotlinx-datetime` | 0.8.0 | The calendar's arithmetic behind `CalendarDate` (days since 1970, weekdays, month lengths, moving by days or months), approved by the developer on 2026-12-08 (KMP) |
 
 ## 2. Desktop UI
 
