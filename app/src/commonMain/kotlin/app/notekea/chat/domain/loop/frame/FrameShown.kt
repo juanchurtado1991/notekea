@@ -95,6 +95,8 @@ internal class FrameShown(
 
     private fun notesText(): String = "Notes:\n" + notes
         .mapIndexed { at, note ->
+            val talked = if (note.isTalkedAbout) " $TALKED_ABOUT" else ""
+
             val gist = note
                 .gist
                 .takeIf { it.isNotEmpty() }
@@ -103,9 +105,16 @@ internal class FrameShown(
 
             val lines = note.lines.joinToString(separator = "") { "\n    | $it" }
 
-            "$NOTE_ID${at + 1} ${note.path.value}$gist$lines"
+            "$NOTE_ID${at + 1} ${note.path.value}$talked$gist$lines"
         }
-        .joinToString(separator = "\n")
+        .joinToString(separator = "\n") + talkedText()
+
+    // Said only when a note is marked: every other question is shown as before.
+    private fun talkedText(): String = if (notes.any { it.isTalkedAbout }) {
+        "\n$TALKED_ABOUT_MEANS"
+    } else {
+        ""
+    }
 
     private fun entriesText(): String = "Note: ${notes.single().path.value}\nEntries:\n" + entries
         .mapIndexed { at, entry -> "$ENTRY_ID${at + 1} $entry" }
@@ -124,5 +133,10 @@ internal class FrameShown(
         const val PICKS = "picks"
         const val NOTE_ID = "N"
         const val ENTRY_ID = "E"
+        const val TALKED_ABOUT = "(talked about)"
+
+        const val TALKED_ABOUT_MEANS =
+            "A note marked $TALKED_ABOUT is open, or the chat's last answer wrote, changed or cited it: a request " +
+                "that says this note or that note, with no name, means it."
     }
 }

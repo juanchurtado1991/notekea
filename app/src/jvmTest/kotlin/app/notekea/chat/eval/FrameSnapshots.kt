@@ -80,6 +80,7 @@ internal object FrameSnapshots {
         inputs.memory.forEach { lines += "memory\t${it.section.name}\t${escaped(it.text)}" }
         inputs.found.forEach { lines += "found\t${escaped(it.value)}" }
         inputs.first.forEach { lines += "first\t${escaped(it.value)}" }
+        inputs.near.forEach { lines += "near\t${escaped(it.value)}" }
 
         record
             .replies
@@ -132,6 +133,7 @@ internal object FrameSnapshots {
         private val memory = mutableListOf<MemoryLine>()
         private val found = mutableListOf<RelativePath>()
         private val first = mutableListOf<RelativePath>()
+        private val near = mutableListOf<RelativePath>()
         private val replies = mutableMapOf<String, String>()
 
         fun add(parts: List<String>) {
@@ -139,6 +141,7 @@ internal object FrameSnapshots {
                 "memory" -> memory += MemoryLine(MemorySection.valueOf(parts[1]), parts[2], null)
                 "found" -> found += RelativePath(value = parts[1])
                 "first" -> first += RelativePath(value = parts[1])
+                "near" -> near += RelativePath(value = parts[1])
                 "reply" -> replies[parts[1]] = parts[2]
                 else -> values[parts.first()] = parts[1]
             }
@@ -151,7 +154,8 @@ internal object FrameSnapshots {
                 first = first,
                 memory = memory,
                 isChange = values["change"] == "true",
-                today = values["today"]
+                today = values["today"],
+                near = near
             )
 
             return Record(
