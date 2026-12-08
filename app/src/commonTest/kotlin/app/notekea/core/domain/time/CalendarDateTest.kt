@@ -18,7 +18,7 @@ class CalendarDateTest {
             expected = listOf(0L, -1L, 11_016L, 20_752L, -135_080L) to dates,
             actual =
             dates.map { it.epochDay } to
-                dates.map { CalendarDate.ofEpochDay(epochDay = it.epochDay) }
+                dates.map { EPOCH.plusDays(days = it.epochDay) }
         )
     }
 
@@ -97,5 +97,9 @@ class CalendarDateTest {
                 missing.compareTo(other = first)
             )
         )
+    }
+
+    private companion object {
+        val EPOCH = CalendarDate(year = 1970, month = 1, day = 1)
     }
 }

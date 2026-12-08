@@ -11,8 +11,11 @@ internal object DatePhrases {
     private const val WEEK = 7L
     private val ISO = Regex(pattern = "(\\d{4})-(\\d{1,2})-(\\d{1,2})")
     private val WORDS = Regex(pattern = "\\p{L}+")
-    private val AHEAD = Regex(pattern = "(?:in|en|dentro de) (\\d+) ([a-z]+)")
-    private val BACK = Regex(pattern = "(\\d+) ([a-z]+) ago|hace (\\d+) ([a-z]+)")
+
+    // At most five digits: further than 99,999 days, weeks, months or years is no day on a calendar.
+    private val AHEAD = Regex(pattern = "(?:in|en|dentro de) (\\d{1,5}) ([a-z]+)")
+    private val BACK = Regex(pattern = "\\b(\\d{1,5}) ([a-z]+) ago|hace (\\d{1,5}) ([a-z]+)")
+
     private val WEEKDAYS = listOf(
         listOf("monday", "lunes"),
         listOf("tuesday", "martes"),

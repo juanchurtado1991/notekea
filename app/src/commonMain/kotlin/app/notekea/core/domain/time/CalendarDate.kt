@@ -1,6 +1,7 @@
 package app.notekea.core.domain.time
 
 import app.notekea.core.domain.StringPatterns
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
@@ -10,8 +11,8 @@ import kotlinx.datetime.plus
 import kotlin.time.Clock
 
 /**
- * A day without a time or a time zone, what a daily note is named after; [isValid] says whether it is a real day.
- * The arithmetic is kotlinx-datetime's; a day that does not exist (31 April, read from a note) is counted on from
+ * A day without a time or a time zone, as a daily note is named: [month] from 1 to 12, [day] from 1, [isValid] when
+ * the day exists. kotlinx-datetime counts; a day that does not exist (31 April, read from a note) is counted on from
  * its month's first day, as 1 May, so moving or comparing it never fails.
  */
 data class CalendarDate(
@@ -50,16 +51,19 @@ data class CalendarDate(
     val iso: String
         get() = "$year-${twoDigits(value = month)}-${twoDigits(value = day)}"
 
+    // Built directly for the days every month has, the cheap case comparisons and sorting go through.
     private val localDate: LocalDate
-        get() = LocalDate(year = year, month = 1, day = 1)
-            .plus(
-                value = month - 1,
-                unit = DateTimeUnit.MONTH
+        get() {
+            val isInEveryMonth = month in 1..MONTHS && day in 1..DAYS_IN_EVERY_MONTH
+            if (isInEveryMonth) return LocalDate(year = year, month = month, day = day)
+
+            val counted = DatePeriod(
+                months = month - 1,
+                days = day - 1
             )
-            .plus(
-                value = day - 1,
-                unit = DateTimeUnit.DAY
-            )
+
+            return LocalDate(year = year, month = 1, day = 1).plus(period = counted)
+        }
 
     fun plusDays(days: Long): CalendarDate = of(
         date = localDate.plus(value = days, unit = DateTimeUnit.DAY)
@@ -75,9 +79,10 @@ data class CalendarDate(
         const val MONTHS = 12
         const val DAYS_IN_WEEK = 7
         private const val DATE_PARTS = 3
-        private const val DAYS_IN_LEAP_YEAR = 366
+        private const val DAYS_IN_EVERY_MONTH = 28
+        private const val FEBRUARY = 2
+        private const val FEBRUARY_LEAP_DAYS = 29
         private const val ISO_WEEK_SHIFT = 10
-        private const val LAST_DAY_OF_YEAR = 31
         private const val THURSDAY = 4
         private const val WEDNESDAY = 3
         private const val WEEKS_IN_LONG_YEAR = 53
@@ -104,10 +109,6 @@ data class CalendarDate(
             ).takeIf { it.isValid }
         }
 
-        /** The day [epochDay] days after 1970-01-01. */
-        fun ofEpochDay(epochDay: Long): CalendarDate =
-            of(date = LocalDate.fromEpochDays(epochDays = epochDay))
-
         /** How many days [month] (1 to 12) of [year] has. */
         fun lengthOfMonth(year: Int, month: Int): Int =
             YearMonth(year = year, month = month).numberOfDays
@@ -126,11 +127,8 @@ data class CalendarDate(
         /** How many ISO weeks [year] has: 53 when it starts on a Thursday, or on a Wednesday in a leap year. */
         private fun weeksIn(year: Int): Int {
             val firstDay = CalendarDate(year = year, month = 1, day = 1).dayOfWeek
-            val lastDay = CalendarDate(year = year, month = MONTHS, day = LAST_DAY_OF_YEAR)
-
-            val isLong = firstDay == THURSDAY ||
-                (firstDay == WEDNESDAY && lastDay.dayOfYear == DAYS_IN_LEAP_YEAR)
-
+            val isLeap = lengthOfMonth(year = year, month = FEBRUARY) == FEBRUARY_LEAP_DAYS
+            val isLong = firstDay == THURSDAY || (firstDay == WEDNESDAY && isLeap)
             return if (isLong) WEEKS_IN_LONG_YEAR else WEEKS_IN_YEAR
         }
     }
