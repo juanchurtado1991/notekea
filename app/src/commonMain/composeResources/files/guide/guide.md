@@ -91,7 +91,7 @@ looks finished as you write; the line with the cursor shows its Markdown marks. 
 of the toolbar, shows the whole note as written in Markdown.
 
 # Link notes
-words: link, enlace, enlazar, wiki link, vincular, connect notes, conectar notas
+words: link, enlace, enlazar, wiki link, vincular, connect notes, conectar notas, link two notes, enlazar dos notas, conectar dos notas
 try: link … to …
 Press {noteLink} (or Link to a note in the toolbar) and choose the note: it writes [[Note]]. {webLink} adds a web link.
 The Backlinks panel lists the notes that link to the open one, and the Related panel suggests notes to link.
