@@ -46,6 +46,7 @@ import app.notekea.resources.chat_action_cancel
 import app.notekea.resources.chat_action_cancelled
 import app.notekea.resources.chat_action_cards_count
 import app.notekea.resources.chat_action_change_line
+import app.notekea.resources.chat_action_rewrite_note
 import app.notekea.resources.chat_action_clip_url
 import app.notekea.resources.chat_action_close_tabs
 import app.notekea.resources.chat_action_complete_task
@@ -267,7 +268,7 @@ private fun DraftPreview(draft: NoteDraft, shown: String) {
             .padding(all = NotekeaDimensions.SpacingS)
     ) {
         Text(
-            text = nameOf(path = draft.path),
+            text = draft.path.bare(),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary
         )
@@ -319,21 +320,21 @@ private fun targetOf(step: ActionStep): String {
 
     return when (step.kind) {
         ActionKind.CREATE_CHART ->
-            step.content.firstOrNull()?.path?.let { nameOf(path = it) } ?: step.title.orEmpty()
+            step.content.firstOrNull()?.path?.bare() ?: step.title.orEmpty()
 
         ActionKind.CREATE_NOTE -> listOfNotNull(
             step
                 .content
                 .firstOrNull()
                 ?.path
-                ?.let { nameOf(path = it) } ?: listOfNotNull(folder, step.title).joinToString("/"),
+                ?.bare() ?: listOfNotNull(folder, step.title).joinToString("/"),
             step.template?.let {
                 replyString(Res.string.chat_action_template, it.nameWithoutExtension)
             }
         ).joinToString(separator = "\n")
 
         ActionKind.WRITE_FROM_NOTES -> step.content.joinToString {
-            nameOf(path = it.path)
+            it.path.bare()
         } + "\n← " + notes
 
         ActionKind.NOTES_FROM_TEXT ->
@@ -350,7 +351,7 @@ private fun targetOf(step: ActionStep): String {
                 .let { replyString(Res.string.chat_action_cards_count, it) }
 
         ActionKind.CLIP_URL -> step.content.joinToString {
-            nameOf(path = it.path)
+            it.path.bare()
         } + "\n← " + step.url.orEmpty()
 
         ActionKind.APPEND_TEXT, ActionKind.ADD_TASK ->
@@ -377,8 +378,6 @@ private fun targetOf(step: ActionStep): String {
     }
 }
 
-private fun nameOf(path: RelativePath): String = path.bare()
-
 private fun verbOf(kind: ActionKind): StringResource = when (kind) {
     ActionKind.CREATE_NOTE -> Res.string.chat_action_create_note
     ActionKind.CREATE_CHART -> Res.string.chat_action_create_chart
@@ -392,6 +391,7 @@ private fun verbOf(kind: ActionKind): StringResource = when (kind) {
     ActionKind.ADD_TASK -> Res.string.chat_action_add_task
     ActionKind.COMPLETE_TASK -> Res.string.chat_action_complete_task
     ActionKind.CHANGE_LINE -> Res.string.chat_action_change_line
+    ActionKind.REWRITE_NOTE -> Res.string.chat_action_rewrite_note
     ActionKind.LINK_NOTES -> Res.string.chat_action_link_notes
     ActionKind.BOOKMARK -> Res.string.chat_action_bookmark
     ActionKind.CREATE_FOLDER -> Res.string.chat_action_create_folder
@@ -433,7 +433,7 @@ private fun iconOf(kind: ActionKind): ImageVector = when (kind) {
 
     ActionKind.CREATE_FOLDER -> NotekeaIcons.NewFolder
 
-    ActionKind.RENAME, ActionKind.CHANGE_LINE -> NotekeaIcons.Rename
+    ActionKind.RENAME, ActionKind.CHANGE_LINE, ActionKind.REWRITE_NOTE -> NotekeaIcons.Rename
 
     ActionKind.MOVE -> NotekeaIcons.FolderOpen
 

@@ -29,6 +29,7 @@ class ComposeNotesUseCase(
 ) {
     private val notesWriter = NotesWriter(llmEngine = llmEngine, noteTextCache = noteTextCache)
     private val attachedTexts = AttachedTexts(noteTextCache = noteTextCache)
+    private val rewriter = NoteRewriter(llmEngine = llmEngine, noteTextCache = noteTextCache)
 
     suspend operator fun invoke(
         step: ActionStep,
@@ -72,6 +73,10 @@ class ComposeNotesUseCase(
 
             ActionKind.NOTES_FROM_TEXT -> {
                 fromText(step = step, request = request)
+            }
+
+            ActionKind.REWRITE_NOTE -> {
+                listOf(rewriter.of(step = step, vaultPath = vaultPath, notes = notes))
             }
 
             else -> {
