@@ -70,7 +70,9 @@ class HelpGuideFileTest {
             "what do I do with a conflict copy?" to "Settle a sync conflict",
             "¿puedo buscar en mis pdf?" to "Documents: PDF, Word, Excel and more",
             "how do I clip a web page?" to "Clip a web page",
-            "¿cómo hago tarjetas de estudio?" to "Study cards"
+            "¿cómo hago tarjetas de estudio?" to "Study cards",
+            "guiame en como usar notekea" to "How to use Notekea: a first tour",
+            "como creo un flowchart" to "Charts and flowcharts"
         )
 
         assertEquals(

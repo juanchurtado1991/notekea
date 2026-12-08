@@ -3,7 +3,19 @@ The guide the chat answers "how do I…" and "what can you do" from (AnswerHelpU
 "# " heading; "words:" lists what people say for it, in English and Spanish; "try:" is a request the chat can do for
 them (a trailing "…" means they finish it). {name} is a shortcut of PlatformConventions (newNote for
 newNoteShortcut), written for the person's system. Every feature that adds or changes something people do updates it.
+The first topic, the tour, answers a question about using Notekea that no topic's words match.
 -->
+
+# How to use Notekea: a first tour
+words: how to use notekea, how do i use notekea, how does notekea work, how does it work, guide me, show me around, tutorial, tour, where do i start, cómo usar notekea, como usar notekea, cómo se usa, como se usa, cómo funciona, como funciona, guíame, guiame, enséñame, enseñame, por dónde empiezo, por donde empiezo
+try: open today's note
+Notekea keeps your notes as Markdown files in a folder, the vault, on this computer. The sidebar lists its notes and
+folders: {newNote} creates a note, {quickSwitcher} opens one by its name, {searchNotes} searches what they say, and
+{today} opens today's note, a page for the day. Write [[ and a note's name to link two notes; the backlinks panel
+shows what links to the open note. Tasks are lines that start with - [ ], gathered in the Tasks tab of the rail on
+the left. Ask this chat anything about your notes and it answers from them, citing each note; ask it in plain words
+to do something (write a summary, add a task, tag or move notes, draw a chart, make study cards) and it shows a card
+first, with Do it and Cancel. Open the chat with {chat}, and ask "how do I…" about any feature.
 
 # What the chat can do
 words: what can you do, help, ayuda, qué puedes hacer, que puedes hacer, para qué sirves, capabilities, chat
@@ -333,6 +345,16 @@ one. With them, each becomes a note in a folder named after the page, and the pa
 what each is for. A page the site also serves as Markdown (page.md) is read from it. Say "with its linked pages",
 "all its pages" or "only" in the chat to answer before it asks. A page's YouTube videos are kept under Videos, as
 cards that play. Pages that need a login or JavaScript cannot be clipped.
+
+# Charts and flowcharts
+words: chart, charts, flowchart, flowcharts, diagram, diagrama, diagrama de flujo, gráfico, grafico, gráficos, canvas, swot, foda, boxes and arrows, cajas y flechas
+try: draw a flowchart of …
+Click Charts in the tool rail on the left, then New chart, and give it a name: it is kept in the vault as a .canvas
+file that Obsidian opens too. Click a shape to add it (Step, Decision, Start or end, Document, Sticky note…),
+double-click a box to write in it, and drag a box's dot to another box to join them with an arrow; its corner resizes
+it and Undo takes a change back. In a note, Chart in the formatting toolbar inserts one of your charts, or a new one,
+drawn in place. Or ask the chat: "draw a flowchart of how I make arepas" or "make a SWOT of this note in a chart"; it
+shows a card first, and asked to change a chart it made, it draws it again.
 
 # Study cards
 words: study cards, flashcards, tarjetas, tarjetas de estudio, repaso, review, memorize, memorizar, spaced repetition
