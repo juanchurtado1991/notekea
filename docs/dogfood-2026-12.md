@@ -32,8 +32,8 @@ How a session runs: `docs/HANDOFF.md`, "Dogfooding the chat".
 | "crea notas con lo que encontraste" | Notes titled "Creación de Notas" | notes_from_text read the wrong text | Open (writing) |
 | "crea notas sobre ghost busca en internet" | The URL appended to `Notekea/Memory` | The chat's own note is writable as a person's | Fixed: Notekea/ is left out of the turn |
 | "viste en github?" | "Eu vi no GitHub." | The answer's language is not held to the person's | Fixed: the answer is asked in the chat's language |
-| "la nota no dice nada útil" | Talks about `Notekea/Memory` | "la nota" across turns is not the note of the last turn | Open (referent) |
-| "que es ghost serializer" | Searched the web and waited for approval, though a note answers it; sources unmarked | The web asked before the notes | Open (web) |
+| "la nota no dice nada útil" | Talks about `Notekea/Memory` | "la nota" across turns is not the note of the last turn | Fixed (#192): "that note" is the note the last answer wrote, changed or cited |
+| "que es ghost serializer" | Searched the web and waited for approval, though a note answers it; sources unmarked | The web asked before the notes | Fixed (#190): the notes first, the web only when asked; sources marked |
 | Cards in the Ghost note | All in one paragraph; each question starts with the note's name | One card a line with no blank line; the note's name in the prompt's question | Fixed: cards apart and without the name (#179); a deck's cards drawn as cards in the editor, option A of three mockups |
 | Bubble sort's chart | "If yes"/"If no" as boxes, "Stop" as a label; "Miré las tareas" seven times | A chain written instead of one arrow per answer; repeated steps' names | Open (charts) |
 
@@ -41,13 +41,13 @@ How a session runs: `docs/HANDOFF.md`, "Dogfooding the chat".
 
 | Request | What happened | Likely cause | Status |
 |---|---|---|---|
-| "creame una nota de este pdf" (PDF dropped) | Fetched four shopping-mall sites, then write_note failed: `Missing(NOTES)` | The addresses written inside the attached text were read as pages the person asked for (`WebAsked.pagesOf` reads the whole request, not the person's own words); the PDF is no note yet, so write_note had nothing to cite | Open (writing) |
+| "creame una nota de este pdf" (PDF dropped) | Fetched four shopping-mall sites, then write_note failed: `Missing(NOTES)` | The addresses written inside the attached text were read as pages the person asked for (`WebAsked.pagesOf` reads the whole request, not the person's own words); the PDF is no note yet, so write_note had nothing to cite | Fixed (#190): only the person's own words ask for pages |
 | "Create a note from the attached file" | Same fetches, then create_note "in the Notekea folder" | Same; the chat's own folder offered as a place for notes | Fixed: `Notekea/` left out of the turn; the button asks in the chat's language |
 | Dropping a PDF on the chat | Sometimes not taken | Not looked at yet | Open (UI) |
-| "hace bonita la nota y formateala" | write_note on the same title: `Exists` | No tool rewrites a note in place; "improve what you made" has no way | Open (writing: a rewrite tool) |
+| "hace bonita la nota y formateala" | write_note on the same title: `Exists` | No tool rewrites a note in place; "improve what you made" has no way | Fixed (#186): rewrite_note writes a note again in place, every fact kept |
 | "creame un grafico del cv de daniela con su FODA" | A flowchart with "No se mencionan" boxes shared by three branches, then cards nobody asked for | A SWOT is a 2×2 grid, which the flowchart script cannot say; the stray cards are #1, fixed | Fixed: headings with no arrow are coloured groups two to a row (option B of three mockups) |
 | "el chart … inventa algo basado en el cv" | make_chart four times, then failed with `NoCards` | No way to change a chart made; the stray make_cards failed and took the chart with it (one failed step drops the rest) | Open (charts: changing a chart); the failure part fixed |
-| The steps while it works | 15 lines, "Looked at the tasks" seven times, in English in a Spanish chat | Each repeated call is a line; the names of make_cards and make_chart steps are wrong; no summary of the goal | Open (UI: one collapsed line with the goal, in the person's language) |
+| The steps while it works | 15 lines, "Looked at the tasks" seven times, in English in a Spanish chat | Each repeated call is a line; the names of make_cards and make_chart steps are wrong; no summary of the goal | Fixed (#184): one folded line with the goal, in the person's language; a step made again counted once |
 
 ### Mac session, rewriting notes (E4B, Sample Vault, the rewrite_note branch)
 
@@ -55,7 +55,7 @@ How a session runs: `docs/HANDOFF.md`, "Dogfooding the chat".
 |---|---|---|---|
 | "haz bonita mi nota de Arepas y formatéala con secciones" | Sections and a numbered list, properties kept; the picture `![[plate.png|240]]` became `!240` and the block id `^dough` was lost | The draft went through the cleaning of links a new note may not make | Fixed: a rewrite keeps its own links; every link, picture and block id must survive, or nothing is written |
 | "make my Deep Work note clearer, with headings and a list" | A clear list, properties kept, nothing added | — | Right |
-| "ahora formatea esa nota con una tabla de ingredientes" (after a recipe note was written) | Rewrote `Weekly menu`, adding an ingredients table with "As needed" | "esa nota" was not taken for the note the last turn wrote; words the note does not hold are not checked, only figures | Open (the note meant across turns; facts that are no figures) |
+| "ahora formatea esa nota con una tabla de ingredientes" (after a recipe note was written) | Rewrote `Weekly menu`, adding an ingredients table with "As needed" | "esa nota" was not taken for the note the last turn wrote; words the note does not hold are not checked, only figures | Fixed (#192): "esa nota" is the note the last turn wrote |
 
 ### Mac session, the web (E4B, Sample Vault, live web, this branch before its review fixes)
 
@@ -73,7 +73,7 @@ How a session runs: `docs/HANDOFF.md`, "Dogfooding the chat".
 |---|---|---|---|
 | "hazme una nota con la receta de las arepas de queso", then "ahora formatea esa nota con una tabla de ingredientes" | First run: "Receta de Arepas de Queso no existe" | The probe gave the chat the vault's notes once; the app reads them again after a change | Fixed in the probe |
 | The same, after | `rewrite_note` aimed at the recipe just written | The last answer's notes are the frame's first candidates | Right |
-| The same | Three `rewrite_note` of the same note in one proposal; Do it failed `NoteChanged` | A rewrite of a note already in the proposal is added beside it, not in its place | Open (writing) |
+| The same | Three `rewrite_note` of the same note in one proposal; Do it failed `NoteChanged` | A rewrite of a note already in the proposal is added beside it, not in its place | Fixed (#193): a rewrite of a note in the proposal takes the earlier one's place |
 | "¿qué dice mi nota de Deep Work sobre el trabajo superficial?", then "agrégale a esa nota la etiqueta lectura" | Tagged Reading list (twice: with every note shown, then with Deep Work marked) | Shown every candidate, the E4B's frame took Reading list ("lectura") and held the loop to it | Fixed: words naming no note are asked first of the notes talked about; Deep Work tagged |
 
 ## 2026-12-08, the goal and the user suite
