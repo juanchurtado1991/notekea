@@ -3,6 +3,7 @@ package app.notekea.editor.presentation.noteinfo
 import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.time.LocalMoment
 import app.notekea.core.notes.domain.OutlineFinder
+import app.notekea.core.notes.domain.StudyDeck
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
@@ -30,7 +31,7 @@ internal class EditorNoteInfo(
     private var outlineJob: Job? = null
     private var statsJob: Job? = null
 
-    /** The headings of [body], found a moment after the last change. */
+    /** The headings of [body], and whether it is a deck's, found a moment after the last change. */
     fun updateOutline(body: String) {
         val note = host.state.value.notePath ?: return
         outlineJob?.cancel()
@@ -38,9 +39,11 @@ internal class EditorNoteInfo(
         outlineJob = host.launch {
             delay(duration = PAUSE)
             val outline = outlineFinder.headings(text = body)
+            val properties = host.state.value.propertiesSource
+            val isDeck = StudyDeck.isTagged(text = properties) || StudyDeck.isTagged(text = body)
 
             host.reduce {
-                if (it.notePath == note) it.copy(outline = outline) else it
+                if (it.notePath == note) it.copy(outline = outline, isDeck = isDeck) else it
             }
         }
     }

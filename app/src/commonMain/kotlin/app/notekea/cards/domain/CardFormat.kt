@@ -1,6 +1,7 @@
 package app.notekea.cards.domain
 
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.notes.domain.CardLine
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.StudyDeck
 
@@ -12,27 +13,21 @@ import app.notekea.core.notes.domain.StudyDeck
 object CardFormat {
     const val TAG = "#" + StudyDeck.TAG
 
-    // The tag in the text in any case ("#Flashcards"), or among the note's properties ("tags: [flashcards]",
-    // "- flashcards"): a deck tagged there had no cards (the code review of 2026-11-13).
-    private val DECK = Regex(
-        pattern = "#flashcards\\b|^\\s*(tags:.*|-\\s*)\\bflashcards\\b",
-        options = setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE)
-    )
     private const val HEADING = "\n## Flashcards\n\n"
-    private const val SEPARATOR = "::"
+    private const val SEPARATOR = CardLine.SEPARATOR
     private const val FENCE = "```"
-    private val SCHEDULE = Regex(pattern = "<!--SR:!(\\d{4})-(\\d{2})-(\\d{2}),(\\d+),(\\d+)-->")
+    private val SCHEDULE = CardLine.SCHEDULE
 
     // The sentence a card comes from, before its schedule: on its own line it would cost the card its schedule in
     // the plugin, which skips the line after a comment (its parser, read 2026-11-26).
     private const val SOURCE_OPEN = "<!--source: "
     private const val SOURCE_CLOSE = "-->"
-    private val SOURCE = Regex(pattern = "<!--source:(.*?)-->")
+    private val SOURCE = CardLine.SOURCE
     private const val MIN_SENTENCE = 12
 
     /** The cards of the note at [note] with [text]; none in a note without the deck's tag ([TAG]). */
     fun cardsOf(note: RelativePath, text: String): List<StudyCard> {
-        if (!DECK.containsMatchIn(input = text)) return emptyList()
+        if (!StudyDeck.isTagged(text = text)) return emptyList()
 
         val lines = text.lines()
         var inCode = false
@@ -87,7 +82,7 @@ object CardFormat {
         val line = clean(question) + SEPARATOR + clean(answer)
         val isLineStart = text.isEmpty() || text.endsWith(suffix = "\n")
         val start = if (isLineStart) "" else "\n"
-        if (!DECK.containsMatchIn(input = text)) return start + HEADING + TAG + "\n\n" + line + "\n"
+        if (!StudyDeck.isTagged(text = text)) return start + HEADING + TAG + "\n\n" + line + "\n"
 
         // Apart from the card above it, as the chat's are.
         val gap = if (text.endsWith(suffix = "\n\n")) "" else "\n"
@@ -129,9 +124,7 @@ object CardFormat {
             ) + SOURCE_CLOSE
 
     /** Whether [line] is a card's or its schedule's, as [cardsOf] reads a note. */
-    fun isCardLine(
-        line: String
-    ): Boolean = SEPARATOR in line || SCHEDULE.matches(input = line.trim())
+    fun isCardLine(line: String): Boolean = SEPARATOR in line || CardLine.isSchedule(line = line)
 
     /** Whether [text] is long enough to be a card's sentence, told from another when looked for in its note. */
     fun isSentence(text: String): Boolean = plain(text = text).length >= MIN_SENTENCE
@@ -159,20 +152,7 @@ object CardFormat {
             ?.get(1)
             ?.trim()
 
-        val content = SOURCE.replace(
-            input = SCHEDULE.replace(input = line, replacement = ""),
-            replacement = ""
-        ).trim()
-
-        val question = content
-            .substringBefore(delimiter = SEPARATOR)
-            .trim()
-            .removePrefix(prefix = "- ")
-            .trim()
-
-        val answer = content.substringAfter(delimiter = SEPARATOR).trim()
-        val isHalf = question.isEmpty() || answer.isEmpty()
-        if (isHalf) return null
+        val card = CardLine.of(line = line) ?: return null
 
         val values = schedule
             ?.groupValues
@@ -182,8 +162,8 @@ object CardFormat {
         return StudyCard(
             note = note,
             line = index,
-            question = question,
-            answer = answer,
+            question = card.question,
+            answer = card.answer,
             due = values?.let {
                 CalendarDate(
                     year = it[0],

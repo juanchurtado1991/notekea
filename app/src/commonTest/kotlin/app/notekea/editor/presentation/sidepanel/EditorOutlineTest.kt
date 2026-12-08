@@ -59,6 +59,22 @@ class EditorOutlineTest : ViewModelTestBase() {
         }
 
     @Test
+    fun `a note tagged as a deck, in its properties or its text, shows its cards as cards, and another does not`() =
+        runOutlineTest {
+            putOnDisk(path = DECK, text = "---\ntags: [flashcards]\n---\nQ::A\n")
+            open(path = DECK)
+            val tagged = viewModel.state.value.isDeck
+            open(path = PLAIN)
+            val plain = viewModel.state.value.isDeck
+            type(text = "#flashcards\n\nQ::A\n")
+
+            assertEquals(
+                expected = Triple(true, false, true),
+                actual = Triple(tagged, plain, viewModel.state.value.isDeck)
+            )
+        }
+
+    @Test
     fun `choosing a heading in edit mode puts the cursor at its end, scrolls to it and gives the text the keyboard`() =
         runOutlineTest {
             open(path = AREPAS)
@@ -247,5 +263,6 @@ class EditorOutlineTest : ViewModelTestBase() {
         private const val SETTLE_MILLIS = 400L
         private val AREPAS = RelativePath(value = "Recipes/Arepas.md")
         private val PLAIN = RelativePath(value = "Plain.md")
+        private val DECK = RelativePath(value = "Deck.md")
     }
 }

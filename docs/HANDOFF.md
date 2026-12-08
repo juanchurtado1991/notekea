@@ -73,7 +73,8 @@ turns; (6) cards one per line without the note's name, a grid of cards in the ed
 as arrows, repeated steps' names. Done so far: (1), cards and charts offered only to the turn whose skill makes them
 (`Skill.tools`, `TurnRoute.withheld`, #172); (3) and parts of (4) and (5): a change that fails is left out
 and said, the others proposed; a page drawn by script is clipped from its description; the writer reads the notes'
-properties; `Notekea/` never worked on; the answer in the chat's language.
+properties; `Notekea/` never worked on; the answer in the chat's language. (6): a deck's cards are one editor block (`NoteBlocks`), drawn
+two to a row (`DeckBlock`, `EditorDeckCards`) only in a note tagged `#flashcards` (`EditorState.isDeck`).
 
 How a session runs: on the Mac (E4B) a probe file, a message a line, `---` between conversations, `@confirm` to
 accept a proposal, `@open <note>`; `ChatProbeChatModelTest` over a copy of the Sample Vault, its report lists each step
