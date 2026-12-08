@@ -3,8 +3,10 @@ package app.notekea.chat.presentation
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.presentation.model.ChatEntry
+import app.notekea.chat.presentation.model.ChatGoal
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.chat.presentation.viewmodel.after
 import kotlin.test.Test
@@ -46,6 +48,21 @@ class AgentEntryStepsTest {
         assertEquals(
             expected = listOf(TurnOutcome.NOT_FOUND, "", TurnOutcome.NOT_FOUND, ""),
             actual = endedOn(summary = " ") + endedOn(summary = AnswerPrompt.NOT_FOUND)
+        )
+    }
+
+    // The developer, 2026-12-07: the folded steps are titled with what the turn sets out to do, told by the code.
+    @Test
+    fun `a routed turn takes its goal from its work and its skill`() {
+        val goals = listOf(
+            AgentStep.Routed(kind = WorkKind.WRITE, skill = "study cards"),
+            AgentStep.Routed(kind = WorkKind.WRITE, skill = null),
+            AgentStep.Routed(kind = WorkKind.ASK, skill = null)
+        ).map { asked.after(step = it).goal }
+
+        assertEquals(
+            expected = listOf(ChatGoal.CARDS, ChatGoal.WRITE, ChatGoal.LOOK),
+            actual = goals
         )
     }
 }

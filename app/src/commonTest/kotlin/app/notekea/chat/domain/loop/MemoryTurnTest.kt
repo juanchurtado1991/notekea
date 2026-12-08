@@ -111,7 +111,9 @@ class MemoryTurnTest {
             notes = listOf("People/Laura Castro", "People/Laura Méndez")
         ),
         openNote = null
-    ).toList()
+    ).toList().filterNot {
+        it is AgentStep.Routed
+    }
 
     @Test
     fun `a name the memory settles is answered, its line shown as a step and given to the model`() =

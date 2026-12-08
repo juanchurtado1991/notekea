@@ -11,11 +11,18 @@ import app.notekea.core.web.domain.FoundSource
 
 /** Where agent mode stands while it works, as the chat shows it. */
 sealed interface AgentStep {
-    /** Move [number] of the turn: what it does ([move]) and on what ([target]). */
+    /** Move [number] of the turn: what it does ([move]), on what ([target]), and whether it proposes a change. */
     data class Moving(
         val number: Int,
         val move: String,
-        val target: String
+        val target: String,
+        val isChange: Boolean = false
+    ) : AgentStep
+
+    /** The work the turn was routed to ([kind]) and the skill it follows, if one: what the turn sets out to do. */
+    data class Routed(
+        val kind: WorkKind,
+        val skill: String?
     ) : AgentStep
 
     /**

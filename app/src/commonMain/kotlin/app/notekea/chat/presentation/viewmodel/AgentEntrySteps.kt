@@ -8,6 +8,7 @@ import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.AgentMoveLine
 import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatEntry
+import app.notekea.chat.presentation.model.ChatGoal
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.core.web.domain.SourceTrust
 
@@ -15,8 +16,16 @@ import app.notekea.core.web.domain.SourceTrust
 internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
     is AgentStep.Moving -> {
         copy(
-            moves = moves + AgentMoveLine(move = step.move, target = step.target)
+            moves = moves + AgentMoveLine(
+                move = step.move,
+                target = step.target,
+                isChange = step.isChange
+            )
         )
+    }
+
+    is AgentStep.Routed -> {
+        copy(goal = ChatGoal.of(kind = step.kind, skill = step.skill))
     }
 
     // Its notes being written, a clip's pages counted as they come; or its answer so far.
