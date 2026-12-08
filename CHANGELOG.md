@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Asked how to use Notekea ("guíame en cómo usar Notekea"), the chat gives a short tour instead of only saying how to
+  open the chat; the guide has a topic on charts, a how-to question in any language is answered and never done for
+  you ("¿cómo creo un flowchart?" drew one), and a question finds its topic whatever form its words take ("¿cómo
+  enlazo dos notas?" was told notes cannot be linked).
 - "That note" in a follow-up is the note the chat just wrote, changed or cited: "now format that note" after a
   recipe was written no longer changes another note.
 - Asked to write a note again, the chat no longer fails at Do it when it wrote it again more than once: the last
