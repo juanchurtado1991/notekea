@@ -43,6 +43,7 @@ import app.notekea.resources.chat_action_cancelled
 import app.notekea.resources.chat_action_cards_count
 import app.notekea.resources.chat_action_confirm
 import app.notekea.resources.chat_action_done_title
+import app.notekea.resources.chat_action_replaced
 import app.notekea.resources.chat_action_running
 import app.notekea.resources.chat_action_template
 import app.notekea.resources.chat_action_today
@@ -168,6 +169,10 @@ private fun CardFooter(
 
             ActionStatus.CANCELLED -> {
                 Quiet(resource = Res.string.chat_action_cancelled)
+            }
+
+            ActionStatus.REPLACED -> {
+                Quiet(resource = Res.string.chat_action_replaced)
             }
 
             else -> {}

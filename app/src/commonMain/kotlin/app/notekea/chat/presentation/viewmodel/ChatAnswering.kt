@@ -1,5 +1,6 @@
 package app.notekea.chat.presentation.viewmodel
 
+import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEntry
 
 /**
@@ -42,11 +43,23 @@ internal class ChatAnswering(
 
     // A message that only goes on with the request before it ("créala", dogfood 2026-12-08) is worked on with that
     // request, kept on the entry so the next one goes on with both; never an answer, a button's words or a file.
+    // Its card, if it still waits, is replaced by the one this turn makes: "créala" with it waiting was told it was
+    // proposed already, and nothing was made (the Mac probe, 2026-12-08).
     private suspend fun followedOf(entry: ChatEntry, task: String): String {
         if (task != entry.question) return task
-        val earlier = keeping.lastRequestBefore(id = entry.id)
-        val asked = agent.requestOf(message = task, earlier = earlier)
-        if (asked != task) host.update(entry.id) { it.copy(task = asked) }
+        val earlier = keeping.lastKeptBefore(id = entry.id)
+        val asked = agent.requestOf(message = task, earlier = earlier?.task)
+        if (asked == task) return task
+
+        host.update(entry.id) { it.copy(task = asked) }
+        val waiting = earlier?.action?.takeIf { it.status == ActionStatus.PROPOSED }
+
+        if (waiting != null) {
+            host.update(earlier.id) {
+                it.copy(action = waiting.copy(status = ActionStatus.REPLACED))
+            }
+        }
+
         return asked
     }
 }

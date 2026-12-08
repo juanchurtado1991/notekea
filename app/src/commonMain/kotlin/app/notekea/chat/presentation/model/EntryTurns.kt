@@ -61,7 +61,7 @@ internal object EntryTurns {
             ActionStatus.DONE, ActionStatus.FINISHED -> ProposalOutcome.DONE
             ActionStatus.PROPOSED, ActionStatus.RUNNING -> ProposalOutcome.PROPOSED
             ActionStatus.UNDONE -> ProposalOutcome.UNDONE
-            ActionStatus.CANCELLED -> ProposalOutcome.CANCELLED
+            ActionStatus.CANCELLED, ActionStatus.REPLACED -> ProposalOutcome.CANCELLED
             ActionStatus.FAILED -> ProposalOutcome.FAILED
         }
 
