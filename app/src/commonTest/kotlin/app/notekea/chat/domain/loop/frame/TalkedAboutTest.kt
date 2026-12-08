@@ -86,6 +86,21 @@ class TalkedAboutTest {
         )
     }
 
+    // The review of the fix: in a vault with a note or a folder named "Notes", the word stays a name.
+    @Test
+    fun `the word note is left out of the frame's words unless a note or folder is named by it`() {
+        assertEquals(
+            expected = listOf("that", "my Notes"),
+            actual = listOf(listOf("Books"), listOf("Notes", "Ideas"))
+                .zip(listOf("that note", "my Notes")) {
+                        names,
+                        words
+                    ->
+                    FrameWords.withoutNoteWord(text = words, names = names)
+                }
+        )
+    }
+
     @Test
     fun `the note the chat is on said to be none of it leaves every note to pick from`() = runTest {
         assertEquals(

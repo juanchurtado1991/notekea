@@ -77,7 +77,7 @@ class TaskFramer(
         memory: List<MemoryLine>,
         today: String?
     ): Pair<List<FrameTarget>, FrameReason>? {
-        val said = saidOf(task = task, reply = reply)
+        val said = saidOf(task = task, reply = reply, candidates = candidates)
         val group = groupOf(said.words, said.told, reply, candidates)
 
         val (fits, reason) = group?.let {
@@ -131,8 +131,25 @@ class TaskFramer(
     // What the task says of its thing. Its own words make the set, not every word it writes: in "a property budget
     // on the garden plan", budget names the property, not the note. What tells it from another of its kind is no
     // word of its name: "Rita, the one from the book club".
-    private fun saidOf(task: String, reply: FrameCountReply): Said {
-        val words = FrameWords.withoutNoteWord(text = reply.words.ifBlank { task })
+    private fun saidOf(
+        task: String,
+        reply: FrameCountReply,
+        candidates: List<FrameCandidates.Candidate>
+    ): Said {
+        // The names of the notes and of their folders, one of which may be "Notes" itself.
+        val names = candidates.flatMap {
+            it
+                .path
+                .value
+                .removeSuffix(suffix = ".md")
+                .split('/')
+        }
+
+        val words = FrameWords.withoutNoteWord(
+            text = reply.words.ifBlank { task },
+            names = names
+        )
+
         val told = "$words ${reply.which}"
 
         // A thing to add is told apart by the names its request writes, never by what is added, which no note writes

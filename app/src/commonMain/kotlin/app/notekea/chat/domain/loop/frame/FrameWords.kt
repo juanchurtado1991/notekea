@@ -18,16 +18,29 @@ internal object FrameWords {
         .toSet()
 
     /**
-     * [text] without the word for a note itself, in the app's two languages: "that note" names no note, yet it found
-     * "Related notes" by its name (the user suite of 2026-12-08). Every other word is kept as written.
+     * [text] without the word for a note itself, in the app's two languages, unless one of [names] is that word ("my
+     * Notes"): "that note" found "Related notes" by its name (the user suite of 2026-12-08). Other words are kept.
      */
-    fun withoutNoteWord(text: String): String = WORD
-        .replace(input = text) { match ->
-            val word = TextFolder.fold(text = match.value)
-            if (NOTE_WORDS.any { isSame(one = it, other = word) }) "" else match.value
+    fun withoutNoteWord(text: String, names: Collection<String>): String {
+        val isNamed = names.any { name ->
+            NOTE_WORDS.any {
+                isSame(
+                    one = it,
+                    other = TextFolder.fold(text = name)
+                )
+            }
         }
-        .replace(regex = SPACES, replacement = " ")
-        .trim()
+
+        if (isNamed) return text
+
+        return WORD
+            .replace(input = text) { match ->
+                val word = TextFolder.fold(text = match.value)
+                if (NOTE_WORDS.any { isSame(one = it, other = word) }) "" else match.value
+            }
+            .replace(regex = SPACES, replacement = " ")
+            .trim()
+    }
 
     /** The words of three letters [text] writes in any case: one names a note only as a word of its path, "lab". */
     fun shortOf(text: String): Set<String> = WORD

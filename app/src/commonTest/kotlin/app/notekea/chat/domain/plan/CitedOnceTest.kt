@@ -40,4 +40,25 @@ class CitedOnceTest {
             actual = cited.map { CitedOnce.of(text = written, cited = it) }
         )
     }
+
+    // The review of the fix: a line of the link alone, a label, an embed and code keep what they write.
+    @Test
+    fun `a link a line needs, an embed and code are left, and a link in another case is cut`() {
+        val text = """
+            - [[Arepas]]
+            Source: [[Arepas]]
+            ![[Arepas]]
+            ```
+            val note = "x" [[Arepas]]
+            ```
+            Corn flour and water [[arepas]]
+        """.trimIndent()
+
+        val kept = text.replace(oldValue = " [[arepas]]", newValue = "")
+
+        assertEquals(
+            expected = "$kept\n\n[[Arepas]]",
+            actual = CitedOnce.of(text = text, cited = listOf("[[Arepas]]"))
+        )
+    }
 }
