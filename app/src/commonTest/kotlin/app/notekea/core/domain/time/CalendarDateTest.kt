@@ -68,4 +68,34 @@ class CalendarDateTest {
             ).map { it.isValid }
         )
     }
+
+    @Test
+    fun `moving by months keeps the day, or ends on the month's last when it has no such day`() {
+        val endOfJanuary = CalendarDate(year = 2024, month = 1, day = 31)
+
+        assertEquals(
+            expected = listOf(
+                CalendarDate(year = 2024, month = 2, day = 29),
+                CalendarDate(year = 2025, month = 1, day = 31),
+                CalendarDate(year = 2023, month = 11, day = 30),
+                CalendarDate(year = 2025, month = 2, day = 28)
+            ),
+            actual = listOf(1L, 12L, -2L, 13L).map { endOfJanuary.plusMonths(months = it) }
+        )
+    }
+
+    @Test
+    fun `a day that does not exist is counted on from its month's first day, never failing`() {
+        val missing = CalendarDate(year = 2026, month = 4, day = 31)
+        val first = CalendarDate(year = 2026, month = 5, day = 1)
+
+        assertEquals(
+            expected = Triple(first.epochDay, first, 0),
+            actual = Triple(
+                missing.epochDay,
+                missing.plusDays(days = 0),
+                missing.compareTo(other = first)
+            )
+        )
+    }
 }
