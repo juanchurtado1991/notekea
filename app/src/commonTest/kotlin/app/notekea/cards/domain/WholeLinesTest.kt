@@ -87,4 +87,25 @@ class WholeLinesTest {
             actual = WholeLines.of(lines = lines)
         )
     }
+
+    // The review of #198: a list written a line an item, fields and a break its writer put stay apart.
+    @Test
+    fun `lines that are no prose, fields or a break written on purpose stay apart`() {
+        val lines = listOf(
+            "Ingredientes",
+            "harina de maíz",
+            "agua",
+            "",
+            "autor:: Frank Herbert",
+            "género:: ciencia ficción.",
+            "",
+            "Llamar a Ana el lunes  ",
+            "para el presupuesto."
+        )
+
+        assertEquals(
+            expected = lines,
+            actual = WholeLines.of(lines = lines)
+        )
+    }
 }

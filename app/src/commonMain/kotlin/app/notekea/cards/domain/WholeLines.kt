@@ -32,10 +32,13 @@ internal object WholeLines {
     }
 
     // A [paragraph] with its lines cut at the width joined; one narrower than any editor wraps is as its writer
-    // ended each line ("Inicio: 01/11/2022" over "Fin: 31/10/2027"), unless a line stops mid-sentence.
+    // ended each line ("Inicio: 01/11/2022" over "Fin: 31/10/2027"), unless it is prose stopped mid-sentence.
     private fun whole(paragraph: List<String>): List<String> {
         val width = paragraph.maxOf { it.trimEnd().length }
         val isWrapped = width >= NARROWEST
+
+        // Prose ends a sentence somewhere: a list written a line an item ("harina de maíz", "agua") never does.
+        val isProse = paragraph.any(::endsSentence)
 
         return paragraph
             .zipWithNext()
@@ -43,20 +46,38 @@ internal object WholeLines {
                 val text = next.trim()
                 val word = text.substringBefore(delimiter = ' ')
                 val isAtWidth = isWrapped && line.trimEnd().length + 1 + word.length > width
-                val isCut = isAtWidth || goesOn(line = line, next = text)
+                val isCut = isAtWidth || (isProse && goesOn(line = line, next = text))
                 val joined = "${whole.last().trimEnd()} $text"
                 if (isCut) whole.dropLast(n = 1) + joined else whole + next
             }
     }
 
     // A line with no mark that ends a sentence, over one starting in lowercase, stops mid-sentence whatever its
-    // width: a PDF's column cut "cronogramas de todos los" from "proyectos" (dogfood 2026-12-08).
+    // width: a PDF's column cut "cronogramas de todos los" from "proyectos" (dogfood 2026-12-08). Not a line its
+    // writer broke on purpose, nor a field or a card ("autor:: Frank Herbert", "q::a").
     private fun goesOn(line: String, next: String): Boolean {
+        val isBroken = BREAK.containsMatchIn(input = line)
+        val isField = FIELD in line || FIELD in next
         val last = line.trimEnd().lastOrNull() ?: return false
-        return last !in SENTENCE_ENDS && next.firstOrNull()?.isLowerCase() == true
+        val isOpen = last !in SENTENCE_ENDS && last !in CLAUSE_ENDS
+
+        return !isBroken &&
+            !isField &&
+            isOpen &&
+            next.firstOrNull()?.isLowerCase() == true
     }
 
-    private const val SENTENCE_ENDS = ".!?:;"
+    private fun endsSentence(line: String): Boolean {
+        val last = line.trimEnd().lastOrNull() ?: return false
+        return last in SENTENCE_ENDS
+    }
+
+    private const val SENTENCE_ENDS = ".!?"
+    private const val CLAUSE_ENDS = ":;"
+    private const val FIELD = "::"
+
+    // A break its writer put: two spaces or a backslash at the end, or <br>.
+    private val BREAK = Regex(pattern = "(?: {2,}|\\\\|<br\\s*/?>)$")
 
     // No editor wraps text narrower than this: lines that short were ended by their writer.
     private const val NARROWEST = 60
