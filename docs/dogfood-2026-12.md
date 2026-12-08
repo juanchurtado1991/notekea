@@ -45,7 +45,7 @@ How a session runs: `docs/HANDOFF.md`, "Dogfooding the chat".
 | "Create a note from the attached file" | Same fetches, then create_note "in the Notekea folder" | Same; the chat's own folder offered as a place for notes | Fixed: `Notekea/` left out of the turn; the button asks in the chat's language |
 | Dropping a PDF on the chat | Sometimes not taken | Not looked at yet | Open (UI) |
 | "hace bonita la nota y formateala" | write_note on the same title: `Exists` | No tool rewrites a note in place; "improve what you made" has no way | Open (writing: a rewrite tool) |
-| "creame un grafico del cv de daniela con su FODA" | A flowchart with "No se mencionan" boxes shared by three branches, then cards nobody asked for | A SWOT is a 2×2 grid, which the flowchart script cannot say; the stray cards are #1, fixed | Open (charts) |
+| "creame un grafico del cv de daniela con su FODA" | A flowchart with "No se mencionan" boxes shared by three branches, then cards nobody asked for | A SWOT is a 2×2 grid, which the flowchart script cannot say; the stray cards are #1, fixed | Fixed: headings with no arrow are coloured groups two to a row (option B of three mockups) |
 | "el chart … inventa algo basado en el cv" | make_chart four times, then failed with `NoCards` | No way to change a chart made; the stray make_cards failed and took the chart with it (one failed step drops the rest) | Open (charts: changing a chart); the failure part fixed |
 | The steps while it works | 15 lines, "Looked at the tasks" seven times, in English in a Spanish chat | Each repeated call is a line; the names of make_cards and make_chart steps are wrong; no summary of the goal | Open (UI: one collapsed line with the goal, in the person's language) |
 
