@@ -32,6 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The chat writes a note again when you ask ("make the note pretty", "format it with sections"): its own text
+  formatted with headings, lists, tables or callouts, tidied and made clearer, every fact kept and its properties as
+  they are; the card shows the new text, and Undo brings the note back.
 - Suggestions with more kinds (Settings › Suggestions turns each on or off):
   - **Names written without a link** ("Abuela Rosa" in a note that does not link it), with Link them.
   - **Notes with no cards** in a folder where your other notes have them, with Make cards.
