@@ -22,7 +22,8 @@ expressions: `AmbiguousTask`, `SingularTask`, `ToldApart`, `SharedNames`, `Memor
    - the notes the chat's last answer wrote, changed or cited (`TurnNotes`, `TurnSetup.nearOf`): "now format that
      note" right after a recipe was written means the recipe (dogfood 2026-12-07). The open note and these are
      marked `(talked about)` to the frame's model, which is told once what the mark means; with none, the list
-     reads as before;
+     reads as before. When the task's words name no note ("that note"), the model is first asked to pick among the
+     notes talked about alone, and may say none of them (`TaskFramer`);
    - the notes whose name or folder shares a word with the task;
    - the notes the hybrid search finds for it;
    - every note sharing a name with one of those.
