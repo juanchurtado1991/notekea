@@ -110,9 +110,12 @@ class RunTurnUseCase(
     ): Flow<AgentStep> = flow {
         val remembered = vaultGuide.memoryOf(vaultPath, notes)
 
-        // The route: the kind of work, the skill that fits it, and whether it needs the web.
+        // The request, with the one before when it only goes on with it; its route: the kind of work, the skill
+        // that fits it, and whether it needs the web.
+        val asked = router.requestOf(task = task, earlier = context.lastRequest)
+
         val route = router.route(
-            task = task,
+            task = asked,
             skills = vaultGuide.skillsOf(vaultPath, notes)
         )
 
@@ -126,7 +129,7 @@ class RunTurnUseCase(
         )
 
         // The frame, the tools and the prompt: what the task is about, and what the model is given.
-        val state = started(task, vaultPath, notes, context, route, remembered, openNote, scope)
+        val state = started(asked, vaultPath, notes, context, route, remembered, openNote, scope)
 
         // The steps, each call checked before it is made, until one ends the turn.
         try {

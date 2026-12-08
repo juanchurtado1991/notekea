@@ -65,6 +65,16 @@ internal class ChatKeeping(
         ?.let { TurnNotes.of(turn = it.toTurn()) }
         .orEmpty()
 
+    /** The person's message before entry [id]: the request a message that only goes on with it completes. */
+    fun lastRequestBefore(id: Long): String? = host
+        .state
+        .value
+        .entries
+        .lastOrNull {
+            it.id < id && it.isKept
+        }
+        ?.question
+
     /** The language the chat replies to [message] in: its own, or the chat's before it when too short to tell. */
     fun languageOf(message: String, id: Long): ReplyLanguage = ReplyLanguage.named(
         language = SpokenLanguage.inChat(text = message, history = historyBefore(id = id))

@@ -4,9 +4,9 @@ import app.notekea.chat.domain.ChatExchange
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * What the plan may name, by name only (3.9): [today], the [openNote], [folders], the [notes] closest to the request,
- * [properties], [tags], [themes], the chat so far ([history]), its last answer's notes ([lastNotes]), where the person
- * is ([working]) and whether pages found wait for them ([asksBeforePages]).
+ * What the plan may name (3.9): [today], the [openNote], [folders], the [notes] closest to the request, [properties],
+ * [tags], [themes], the chat so far ([history]), its last request ([lastRequest]) and answer's notes ([lastNotes]),
+ * where the person is ([working]) and whether pages found wait for them ([asksBeforePages]).
  */
 data class ActionContext(
     val today: String,
@@ -19,6 +19,7 @@ data class ActionContext(
     val tags: List<String> = emptyList(),
     val themes: List<String> = emptyList(),
     val history: List<ChatExchange> = emptyList(),
+    val lastRequest: String? = null,
     val lastNotes: List<String> = emptyList(),
     val language: String? = null,
     val working: String? = null,
