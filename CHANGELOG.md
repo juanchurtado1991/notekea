@@ -40,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The chat draws ideas by kind as a chart of groups: a SWOT, pros and cons. Each kind is a coloured group, two to a
+  row, with a box per idea; the chart opens in Obsidian as a canvas of groups.
 - The chat writes a note again when you ask ("make the note pretty", "format it with sections"): its own text
   formatted with headings, lists, tables or callouts, tidied and made clearer, every fact kept and its properties as
   they are; the card shows the new text, and Undo brings the note back.
