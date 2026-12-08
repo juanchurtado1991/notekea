@@ -12,13 +12,15 @@ import app.notekea.core.domain.Outcome
 
 /**
  * The notes or tasks a finding step of the app lists, as a tool's result: a line each, or that none was found; only
- * the rows [of]'s `keep` keeps, when it is given.
+ * the rows [of]'s `keep` keeps, when it is given. When it keeps none of those found and [of] is given `noneKept`, every
+ * row is listed after it.
  */
 internal class FoundRows(private val actionRunner: ActionRunner) {
     suspend fun of(
         step: ActionStep,
         context: ToolContext,
-        keep: (FoundRow) -> Boolean = { true }
+        keep: (FoundRow) -> Boolean = { true },
+        noneKept: String? = null
     ): ToolResult {
         val found = when (
             val result = actionRunner.find(context.vaultPath, step, context.looked)
@@ -27,7 +29,10 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
             is Outcome.Failure -> return ToolResult(forModel = failedOf(step, result.error))
         }
 
-        val rows = found.rows.filter(predicate = keep)
+        val kept = found.rows.filter(predicate = keep)
+        val isWidened = kept.isEmpty() && found.rows.isNotEmpty() && noneKept != null
+        val rows = if (isWidened) found.rows else kept
+        val lead = if (isWidened) "$noneKept\n" else ""
         if (rows.isNotEmpty()) context.tables += found.copy(rows = rows)
 
         // The query it ran, so the next call can try other words when a tag or a property was guessed wrong.
@@ -61,7 +66,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
             ?.let { "\n($it more, ${rows.size} in all: narrow the request to see them.)" }
             .orEmpty()
 
-        return ToolResult(forModel = "${step.kind.written} ${step.request.orEmpty()}:\n$lines$more")
+        return ToolResult(forModel = "$lead${step.kind.written} ${step.request.orEmpty()}:\n$lines$more")
     }
 
     // Why it found nothing, and where else to look: "nothing found" alone had the 9B ask for "notes tagged idea"

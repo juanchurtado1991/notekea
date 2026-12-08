@@ -1,0 +1,41 @@
+package app.notekea.chat.domain.plan
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** "[[Arepas]]" after every line of a recipe written from Arepas alone (the user suite of 2026-12-08). */
+class CitedOnceTest {
+    private val written = """
+        ### Ingredientes
+        * **2 tazas** de harina de maíz [[Arepas]]
+        * **1 cucharadita** de sal [[Recipes/Arepas]].
+
+        Se trata de [[Arepas]] venezolanas.
+    """.trimIndent()
+
+    @Test
+    fun `a note written from one note cites it once at its end, a link inside a sentence stays`() {
+        assertEquals(
+            expected = """
+                ### Ingredientes
+                * **2 tazas** de harina de maíz
+                * **1 cucharadita** de sal.
+
+                Se trata de [[Arepas]] venezolanas.
+
+                [[Arepas]]
+            """.trimIndent(),
+            actual = CitedOnce.of(text = written, cited = listOf("[[Arepas]]"))
+        )
+    }
+
+    @Test
+    fun `a note written from several notes or a page keeps a citation after each point`() {
+        val cited = listOf(listOf("[[Arepas]]", "[[Pancakes]]"), listOf("[https://a.org](https://a.org)"))
+
+        assertEquals(
+            expected = listOf(written, written),
+            actual = cited.map { CitedOnce.of(text = written, cited = it) }
+        )
+    }
+}
