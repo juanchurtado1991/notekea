@@ -934,6 +934,7 @@
     <string name="chat_action_add_tag">Add tag</string>
     <string name="chat_action_add_task">Add task</string>
     <string name="chat_action_complete_task">Complete task</string>
+    <string name="chat_action_rewrite_note">Rewrite the note</string>
     <string name="chat_action_change_line">Change a line</string>
     <string name="chat_action_link_notes">Link</string>
     <string name="chat_action_bookmark">Bookmark</string>
@@ -1024,6 +1025,7 @@
     <string name="chat_action_add_tag_es">Añadir etiqueta</string>
     <string name="chat_action_add_task_es">Añadir tarea</string>
     <string name="chat_action_complete_task_es">Completar tarea</string>
+    <string name="chat_action_rewrite_note_es">Reescribir la nota</string>
     <string name="chat_action_change_line_es">Cambiar una línea</string>
     <string name="chat_action_link_notes_es">Enlazar</string>
     <string name="chat_action_bookmark_es">Añadir a marcadores</string>
