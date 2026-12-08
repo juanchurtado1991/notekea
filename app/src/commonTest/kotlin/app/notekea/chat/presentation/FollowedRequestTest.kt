@@ -2,6 +2,7 @@ package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.FakeChatHistoryStore
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.embedding.domain.FakeTextEmbedder
@@ -70,16 +71,20 @@ class FollowedRequestTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a message that goes on with the request before it is routed with that request`() =
+    fun `a message that goes on with the requests before it is routed with them, its words no pasted text`() =
         runTest(testDispatcher) {
             val viewModel = started(follows = "yes")
 
             asked(viewModel = viewModel, question = EARLIER)
             asked(viewModel = viewModel, question = "créala")
+            asked(viewModel = viewModel, question = "en Recipes")
+
+            val joined = "$EARLIER${PastedText.GOES_ON}créala"
+            val chained = "$joined${PastedText.GOES_ON}en Recipes"
 
             assertEquals(
-                expected = listOf("Request: $EARLIER", "Request: $EARLIER\ncréala"),
-                actual = routed()
+                expected = listOf(listOf("Request: $EARLIER", "Request: $joined", "Request: $chained"), null),
+                actual = listOf(routed(), PastedText.of(request = chained))
             )
         }
 

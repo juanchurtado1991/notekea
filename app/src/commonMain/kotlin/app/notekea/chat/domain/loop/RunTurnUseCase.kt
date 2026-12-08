@@ -100,6 +100,10 @@ class RunTurnUseCase(
 
     private val router = TurnRouter(llmEngine = llmEngine, modelJson = modelJson)
 
+    /** [message], or the [earlier] request going on with it when it only goes on with that one ([TurnRouter]). */
+    suspend fun requestOf(message: String, earlier: String?): String =
+        router.requestOf(task = message, earlier = earlier)
+
     operator fun invoke(
         task: String,
         vaultPath: String,
@@ -110,12 +114,9 @@ class RunTurnUseCase(
     ): Flow<AgentStep> = flow {
         val remembered = vaultGuide.memoryOf(vaultPath, notes)
 
-        // The request, with the one before when it only goes on with it; its route: the kind of work, the skill
-        // that fits it, and whether it needs the web.
-        val asked = router.requestOf(task = task, earlier = context.lastRequest)
-
+        // The route: the kind of work, the skill that fits it, and whether it needs the web.
         val route = router.route(
-            task = asked,
+            task = task,
             skills = vaultGuide.skillsOf(vaultPath, notes)
         )
 
@@ -129,7 +130,7 @@ class RunTurnUseCase(
         )
 
         // The frame, the tools and the prompt: what the task is about, and what the model is given.
-        val state = started(asked, vaultPath, notes, context, route, remembered, openNote, scope)
+        val state = started(task, vaultPath, notes, context, route, remembered, openNote, scope)
 
         // The steps, each call checked before it is made, until one ends the turn.
         try {

@@ -44,7 +44,6 @@ internal class ChatAgent(
         notes: Collection<NoteEntry>,
         history: List<ChatExchange>,
         lastNotes: List<String>,
-        lastRequest: String?,
         openNote: RelativePath?,
         scope: Set<RelativePath>?
     ): ChatReply? {
@@ -67,7 +66,6 @@ internal class ChatAgent(
             openNote = openNote
         ).copy(
             history = history,
-            lastRequest = lastRequest,
             lastNotes = lastNotes,
             language = SpokenLanguage.inChat(text = message, history = history),
             asksBeforePages = loop.asksBeforePages()
@@ -111,6 +109,10 @@ internal class ChatAgent(
 
         return replies.firstOrNull()
     }
+
+    /** [message], or the [earlier] request going on with it when it only goes on with that one. */
+    suspend fun requestOf(message: String, earlier: String?): String =
+        loop.runTurn.requestOf(message = message, earlier = earlier)
 
     // Talk asked of one note is about it ("what do you think of it?").
     private fun replyOf(
