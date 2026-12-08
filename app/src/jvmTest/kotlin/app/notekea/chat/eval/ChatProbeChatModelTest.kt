@@ -48,7 +48,6 @@ import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.data.LuceneVectorIndex
 import app.notekea.core.notes.data.NioNoteFileAttributes
 import app.notekea.core.notes.data.OkioNoteContentStore
-import app.notekea.core.notes.data.OkioNoteFileOperations
 import app.notekea.core.notes.data.OkioNoteScanner
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteMetadata
@@ -410,9 +409,10 @@ class ChatProbeChatModelTest {
                     cardMaker = cards,
                     chartMaker = ChartsForChat(
                         codec = GhostChartCodec(),
-                        files = OkioNoteFileOperations(
-                            fileSystem = fileSystem,
-                            dispatchers = dispatchers
+                        contentStore = OkioNoteContentStore(
+                            fileSystem,
+                            dispatchers,
+                            NioNoteFileAttributes()
                         )
                     )
                 )
