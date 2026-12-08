@@ -51,6 +51,11 @@ class ComposeNotesUseCase(
             withCards(step = step, vaultPath = vaultPath, notes = notes, earlier = earlier)
         }
 
+        // Its links are the note's own, kept as they are: no cleaning of names a new note may not link.
+        ActionKind.REWRITE_NOTE -> {
+            rewritten(step = step, vaultPath = vaultPath, notes = notes)
+        }
+
         else -> {
             composed(step = step, request = request, vaultPath = vaultPath, notes = notes)
         }
@@ -75,10 +80,6 @@ class ComposeNotesUseCase(
                 fromText(step = step, request = request)
             }
 
-            ActionKind.REWRITE_NOTE -> {
-                listOf(rewriter.of(step = step, vaultPath = vaultPath, notes = notes))
-            }
-
             else -> {
                 emptyList()
             }
@@ -97,6 +98,18 @@ class ComposeNotesUseCase(
                 }
             )
         )
+    } catch (exception: LlmException) {
+        Outcome.Failure(error = ActionProblem.Failed(ChatError.Model(exception.error)))
+    } catch (problem: ComposeProblem) {
+        Outcome.Failure(error = problem.problem)
+    }
+
+    private suspend fun rewritten(
+        step: ActionStep,
+        vaultPath: String,
+        notes: Collection<NoteEntry>
+    ): Outcome<ActionStep, ActionProblem> = try {
+        Outcome.Success(value = rewriter.of(step = step, vaultPath = vaultPath, notes = notes))
     } catch (exception: LlmException) {
         Outcome.Failure(error = ActionProblem.Failed(ChatError.Model(exception.error)))
     } catch (problem: ComposeProblem) {
