@@ -9,9 +9,9 @@ import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.core.domain.Outcome
 import app.notekea.core.memory.domain.MemoryEdit
 import app.notekea.core.memory.domain.MemorySection
-import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NewNoteDefaults
 import app.notekea.core.notes.domain.NoteContentStore
+import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.RelativePath
@@ -250,12 +250,7 @@ internal class NoteWriter(
             .toText()
 
         rewrite(
-            rewrite = NoteRewrite(
-                path = path,
-                original = before,
-                updated = after,
-                linkCount = 0
-            )
+            rewrite = NoteRewrite(path = path, original = before, updated = after, linkCount = 0)
         )
 
         return Outcome.Success(value = Unit)
