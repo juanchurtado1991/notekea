@@ -117,7 +117,13 @@ class RunTurnUseCase(
         )
 
         if (route.kind.isReply) return@flow emit(value = AgentStep.Replied(kind = route.kind))
-        emit(value = AgentStep.Routed(kind = route.kind, skill = route.skill?.name))
+
+        emit(
+            value = AgentStep.Routed(
+                kind = route.kind,
+                tools = route.skill?.tools.orEmpty()
+            )
+        )
 
         // The frame, the tools and the prompt: what the task is about, and what the model is given.
         val state = started(task, vaultPath, notes, context, route, remembered, openNote, scope)
@@ -229,7 +235,11 @@ class RunTurnUseCase(
         for (number in 1..MAX_STEPS) {
             if (clock.now() > deadline) break
             val isEnding = state.mustEnd || number == MAX_STEPS
-            readAhead(number = number, state = state)
+
+            // What the loop reads itself before the model's next call ([ReadAhead]), each made as the model's own.
+            ReadAhead.callsOf(state = state).forEach { call ->
+                state.tools[call.name]?.let { made(number, call, it, state) }
+            }
 
             val call = callOf(
                 state = state,
@@ -296,13 +306,6 @@ class RunTurnUseCase(
         }
 
         emit(value = turnEnd.unread(state) { emit(value = it) })
-    }
-
-    // What the loop reads itself before the model's next call ([ReadAhead]), each made as the model's own call.
-    private suspend fun FlowCollector<AgentStep>.readAhead(number: Int, state: TurnState) {
-        ReadAhead.callsOf(state = state).forEach { call ->
-            state.tools[call.name]?.let { made(number, call, it, state) }
-        }
     }
 
     // What the model is told instead of its call being made, else null: a conclusion from search results alone has
