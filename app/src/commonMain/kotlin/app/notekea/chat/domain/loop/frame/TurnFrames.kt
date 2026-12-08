@@ -59,7 +59,8 @@ class TurnFrames(
             first = first,
             memory = memory,
             isChange = isChange,
-            today = today
+            today = today,
+            near = near
         )
     }
 
