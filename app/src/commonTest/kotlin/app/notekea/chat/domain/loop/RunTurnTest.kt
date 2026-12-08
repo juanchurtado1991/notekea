@@ -103,7 +103,9 @@ class RunTurnTest {
         notes = notes,
         context = ActionContext(today = "2026-11-14", notes = listOf("Home/Lease")),
         openNote = null
-    ).toList()
+    ).toList().filterNot {
+        it is AgentStep.Routed
+    }
 
     // The loop's first call, after the router's.
     private fun firstCall(): String = engine

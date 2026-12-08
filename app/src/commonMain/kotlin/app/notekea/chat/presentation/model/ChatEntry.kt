@@ -66,7 +66,9 @@ data class ChatEntry(
     // The request the loop worked on: the question, unless a button or an earlier question back worded it.
     val task: String = question,
     // What the turn asked the person back, which the next message answers.
-    val askedBack: String? = null
+    val askedBack: String? = null,
+    // What the turn sets out to do, the title of its folded steps; null until routed, and for an earlier session.
+    val goal: ChatGoal? = null
 ) {
     /** The request the loop works on when [reply] answers this turn's question back; [reply] alone otherwise. */
     fun taskAnswered(reply: String): String = askedBack
