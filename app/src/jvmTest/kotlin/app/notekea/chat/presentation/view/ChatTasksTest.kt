@@ -2,7 +2,6 @@ package app.notekea.chat.presentation.view
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -46,12 +45,28 @@ class ChatTasksTest {
             }
         }
 
-        onNodeWithText(text = "Escribir en tus notas · 3 pasos").assertExists()
-        onNodeWithText(text = "Leí CV Daniela ×3").assertDoesNotExist()
+        onNodeWithText(text = "Escribir en tus notas · Pasos: 2").assertExists()
+        onNodeWithText(text = "Leí CV Daniela").assertDoesNotExist()
 
-        onNodeWithContentDescription(label = "Mostrar u ocultar los pasos").performClick()
+        onNodeWithText(text = "Escribir en tus notas · Pasos: 2").performClick()
 
-        onNodeWithText(text = "Leí CV Daniela ×3").assertExists()
+        onNodeWithText(text = "Leí CV Daniela").assertExists()
+        onNodeWithText(text = "×3").assertExists()
         onNodeWithText(text = "Preparé Perfil de Daniela").assertExists()
+    }
+
+    // The review of 2026-12-07: a greeting got "What I did · 2 steps". A reply that made no move folds nothing.
+    @Test
+    fun `a reply that made no move shows no steps`() = runComposeUiTest {
+        val entry = ChatPreviewData.writing.copy(
+            step = ChatStep.DONE,
+            passed = listOf(ChatStep.PLANNING, ChatStep.WRITING)
+        )
+
+        setContent {
+            NotekeaTheme(darkTheme = false) { ChatTasks(entry = entry) }
+        }
+
+        onNodeWithText(text = "Steps", substring = true).assertDoesNotExist()
     }
 }

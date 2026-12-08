@@ -19,10 +19,10 @@ sealed interface AgentStep {
         val isChange: Boolean = false
     ) : AgentStep
 
-    /** The work the turn was routed to ([kind]) and the skill it follows, if one: what the turn sets out to do. */
+    /** The work the turn was routed to ([kind]) and the tools its skill owns ([tools]): what it sets out to do. */
     data class Routed(
         val kind: WorkKind,
-        val skill: String?
+        val tools: Set<String> = emptySet()
     ) : AgentStep
 
     /**

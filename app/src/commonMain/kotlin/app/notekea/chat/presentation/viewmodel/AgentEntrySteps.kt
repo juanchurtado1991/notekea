@@ -25,7 +25,7 @@ internal fun ChatEntry.after(step: AgentStep): ChatEntry = when (step) {
     }
 
     is AgentStep.Routed -> {
-        copy(goal = ChatGoal.of(kind = step.kind, skill = step.skill))
+        copy(goal = ChatGoal.of(kind = step.kind, tools = step.tools))
     }
 
     // Its notes being written, a clip's pages counted as they come; or its answer so far.

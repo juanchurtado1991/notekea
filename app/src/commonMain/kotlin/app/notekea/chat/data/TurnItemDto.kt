@@ -11,6 +11,7 @@ data class TurnItemDto(
     val type: String,
     val name: String = "",
     val target: String = "",
+    val isChange: Boolean = false,
     val text: String = "",
     val origin: String? = null,
     val outcome: String? = null,

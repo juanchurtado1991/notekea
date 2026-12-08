@@ -53,11 +53,11 @@ class AgentEntryStepsTest {
 
     // The developer, 2026-12-07: the folded steps are titled with what the turn sets out to do, told by the code.
     @Test
-    fun `a routed turn takes its goal from its work and its skill`() {
+    fun `a routed turn takes its goal from its work and its skill's tools`() {
         val goals = listOf(
-            AgentStep.Routed(kind = WorkKind.WRITE, skill = "study cards"),
-            AgentStep.Routed(kind = WorkKind.WRITE, skill = null),
-            AgentStep.Routed(kind = WorkKind.ASK, skill = null)
+            AgentStep.Routed(kind = WorkKind.WRITE, tools = setOf("make_cards")),
+            AgentStep.Routed(kind = WorkKind.WRITE),
+            AgentStep.Routed(kind = WorkKind.ASK)
         ).map { asked.after(step = it).goal }
 
         assertEquals(
