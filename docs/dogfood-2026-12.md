@@ -48,3 +48,11 @@ How a session runs: `docs/HANDOFF.md`, "Dogfooding the chat".
 | "creame un grafico del cv de daniela con su FODA" | A flowchart with "No se mencionan" boxes shared by three branches, then cards nobody asked for | A SWOT is a 2×2 grid, which the flowchart script cannot say; the stray cards are #1, fixed | Open (charts) |
 | "el chart … inventa algo basado en el cv" | make_chart four times, then failed with `NoCards` | No way to change a chart made; the stray make_cards failed and took the chart with it (one failed step drops the rest) | Open (charts); the failure part fixed in the failures PR |
 | The steps while it works | 15 lines, "Looked at the tasks" seven times, in English in a Spanish chat | Each repeated call is a line; the names of make_cards and make_chart steps are wrong; no summary of the goal | Open (UI: one collapsed line with the goal, in the person's language) |
+
+### Mac session, rewriting notes (E4B, Sample Vault, the rewrite_note branch)
+
+| Request | What happened | Cause | Status |
+|---|---|---|---|
+| "haz bonita mi nota de Arepas y formatéala con secciones" | Sections and a numbered list, properties kept; the picture `![[plate.png|240]]` became `!240` and the block id `^dough` was lost | The draft went through the cleaning of links a new note may not make | Fixed: a rewrite keeps its own links; every link, picture and block id must survive, or nothing is written |
+| "make my Deep Work note clearer, with headings and a list" | A clear list, properties kept, nothing added | — | Right |
+| "ahora formatea esa nota con una tabla de ingredientes" (after a recipe note was written) | Rewrote `Weekly menu`, adding an ingredients table with "As needed" | "esa nota" was not taken for the note the last turn wrote; words the note does not hold are not checked, only figures | Open (the note meant across turns; facts that are no figures) |
