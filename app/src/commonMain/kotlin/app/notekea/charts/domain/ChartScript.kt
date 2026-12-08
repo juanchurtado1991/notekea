@@ -1,9 +1,8 @@
 package app.notekea.charts.domain
 
 /**
- * A chart as the chat writes it, a line each: a step alone ("Pedido recibido"), or arrows from step to step
- * ("A -> B -> C", also written `-->` or `→`), each answer of a question its arrow's label ("¿Pagó? -> Enviar: sí");
- * steps with no arrow follow each other. The code lays it out ([ChartLayout]).
+ * A chart as the chat writes it, a line each: a step alone, or arrows from step to step ("A -> B", `-->`, `→`), an
+ * answer its arrow's label ("¿Pagó? -> Enviar: sí"); with no arrow, steps under headings are groups ([ChartGroups]).
  */
 object ChartScript {
     private val ARROW = Regex(pattern = "-+>|→")
@@ -11,14 +10,64 @@ object ChartScript {
     private const val QUESTION = "?"
     private const val CHAINS = ";"
     private val MARKS = Regex(pattern = "^\\s*(?:[-*•]|\\d+[.)])\\s+")
+    private val HEADING = Regex(pattern = "^\\s*#{1,6}\\s+(.+)$")
+
+    // Steps with no arrow follow each other; with arrows, a heading is no step. The code lays them out ([ChartLayout]).
 
     /** The chart [script] describes; null when it names no step. */
     fun chartOf(script: String): Chart? {
+        val lines = script.lines()
+        val isFlow = lines.any { ARROW.containsMatchIn(input = it) }
+        val isGrouped = !isFlow && lines.any { HEADING.matches(input = it) }
+
+        return if (isGrouped) {
+            groupsOf(lines = lines)
+        } else {
+            flowOf(lines = lines.filterNot { HEADING.matches(it) })
+        }
+    }
+
+    // The ideas under each heading; those before the first, a group with no name. Null when no idea is written.
+    private fun groupsOf(lines: List<String>): Chart? {
+        val groups = mutableListOf<ChartGroups.Group>()
+
+        lines.forEach { line ->
+            val heading = HEADING
+                .find(input = line)
+                ?.groupValues
+                ?.get(1)
+                ?.trim()
+
+            val item = line.replace(regex = MARKS, replacement = "").trim()
+
+            when {
+                heading != null -> {
+                    groups += ChartGroups.Group(name = heading, items = emptyList())
+                }
+
+                item.isEmpty() -> {}
+
+                groups.isEmpty() -> {
+                    groups += ChartGroups.Group(name = "", items = listOf(item))
+                }
+
+                else -> {
+                    groups[groups.lastIndex] = groups.last().let {
+                        it.copy(items = it.items + item)
+                    }
+                }
+            }
+        }
+
+        val isEmpty = groups.all { it.items.isEmpty() }
+        return if (isEmpty) null else ChartGroups.of(groups = groups)
+    }
+
+    private fun flowOf(lines: List<String>): Chart? {
         val steps = mutableListOf<String>()
         val arrows = mutableListOf<ChartArrow>()
 
-        script
-            .lines()
+        lines
             .flatMap { chainsOf(line = it) }
             .map { it.replace(regex = MARKS, replacement = "").trim() }
             .filter { it.isNotEmpty() }

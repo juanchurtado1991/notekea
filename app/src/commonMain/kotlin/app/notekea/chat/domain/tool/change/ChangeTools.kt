@@ -51,10 +51,11 @@ object ChangeTools {
 
     val makeChart = ChangeTool(
         name = "make_chart",
-        description = "a chart (a flowchart) made as a file: its title, and in text its arrows, one a line: " +
+        description = "a chart made as a file: its title, and in text, for a flowchart, its arrows, one a line: " +
             "`step -> next step`. A decision is a step ending with ?, with an arrow for each answer, the " +
             "answer after a colon: `Paid? -> Ship: yes` and `Paid? -> Remind: no`. Every step is in an arrow. " +
-            "The app draws it.",
+            "Ideas in kinds with no arrow between them (a SWOT, pros and cons) are a heading each, `## Strengths`, " +
+            "with its ideas a line each under it. The app draws it.",
         kind = ActionKind.CREATE_CHART,
         fields = listOf(ActionField.TITLE, ActionField.TEXT, ActionField.FOLDER),
         optional = setOf(ActionField.FOLDER)

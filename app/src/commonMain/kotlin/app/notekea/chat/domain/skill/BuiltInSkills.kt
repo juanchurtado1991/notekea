@@ -38,10 +38,12 @@ object BuiltInSkills {
         ),
         Skill(
             name = "flowchart",
-            description = "draw a chart or a flowchart of steps, a process or how something works",
-            instructions = "Find the steps first, in the notes or in what the request says. Write each arrow " +
-                "from one step to the next; a decision is a step ending with ?, with one arrow for each answer. " +
-                "Propose it with make_chart.",
+            description = "draw a chart: a flowchart of steps, a process or how something works, or ideas " +
+                "grouped by kind (a SWOT, pros and cons)",
+            instructions = "Find the steps or the ideas first, in the notes or in what the request says. For " +
+                "steps, write each arrow from one step to the next; a decision is a step ending with ?, with one " +
+                "arrow for each answer. For ideas by kind, write a heading for each kind (## Strengths) and its " +
+                "ideas under it, with no arrow. Propose it with make_chart.",
             work = WorkKind.WRITE,
             // Offered to any writing, the E4B drew charts nobody asked for after a step made twice (dogfood 2026-12).
             tools = setOf(ChangeTools.makeChart.name)

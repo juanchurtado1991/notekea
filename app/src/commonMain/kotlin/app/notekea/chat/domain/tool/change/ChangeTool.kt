@@ -417,11 +417,15 @@ class ChangeTool(
             ARROW in it
         }
 
+        // Ideas grouped by kind have headings and no arrow.
+        val headings = lines.count { it.trimStart().startsWith(prefix = HEADING) }
+        if (arrows == 0 && headings > 0) return "$headings groups and ${lines.size - headings} ideas"
         return "${lines.size - arrows} steps and $arrows arrows"
     }
 
     private companion object {
         const val ARROW = "->"
+        const val HEADING = "#"
         const val TARGET_CHARS = 60
 
         // Where a new note goes: left out when the task does not name it; a due date or the notes stay as written.
