@@ -72,7 +72,8 @@ class HelpGuideFileTest {
             "how do I clip a web page?" to "Clip a web page",
             "¿cómo hago tarjetas de estudio?" to "Study cards",
             "guiame en como usar notekea" to "How to use Notekea: a first tour",
-            "como creo un flowchart" to "Charts and flowcharts"
+            "como creo un flowchart" to "Charts and flowcharts",
+            "¿cómo enlazo dos notas?" to "Link notes"
         )
 
         assertEquals(
