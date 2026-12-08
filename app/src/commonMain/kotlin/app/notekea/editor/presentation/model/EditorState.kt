@@ -43,7 +43,9 @@ data class EditorState(
     val info: NoteInfo = NoteInfo(),
     val bodyStartLine: Int = 0,
     val cardDraft: CardDraft? = null,
-    val chartPick: ChartPick? = null
+    val chartPick: ChartPick? = null,
+    // A note tagged as a deck shows its study cards as cards.
+    val isDeck: Boolean = false
 ) {
     /** Whether the text can be changed now: a note is open and loaded; one that failed to load is not. */
     val isEditable: Boolean get() =

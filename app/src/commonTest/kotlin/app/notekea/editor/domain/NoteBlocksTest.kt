@@ -5,6 +5,26 @@ import kotlin.test.assertEquals
 
 class NoteBlocksTest {
     @Test
+    fun `study cards apart by blank lines stay one block, cut from the text around them`() {
+        val cards = "Q one::A one\n\n- Q two::A two\n<!--SR:!2026-12-01,3,250-->\n\n"
+
+        assertEquals(
+            expected = listOf("#flashcards\n\n", cards, "After the cards.\n"),
+            actual = blocksOf(text = "#flashcards\n\n${cards}After the cards.\n")
+        )
+    }
+
+    @Test
+    fun `card lines inside a code block are no cards`() {
+        val code = "```\nkey::value\n```\n\n"
+
+        assertEquals(
+            expected = listOf(code, "Q::A\n"),
+            actual = blocksOf(text = "${code}Q::A\n")
+        )
+    }
+
+    @Test
     fun `a note is cut at its blank lines and each block keeps the blank lines after it`() {
         assertEquals(
             expected = listOf("# Arepas\n\n", "Mix the flour.\nAdd water.\n\n\n", "Rest the dough.\n"),
