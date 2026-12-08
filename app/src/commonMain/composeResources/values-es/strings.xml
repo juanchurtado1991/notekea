@@ -1261,7 +1261,11 @@
     <string name="chat_problem_no_cards_es">No pude crear tarjetas que la nota respalde. Prueba con una nota con más datos.</string>
     <string name="chat_problem_nothing_to_read">I could not read any text in %1$s, so I wrote nothing rather than make it up. A scanned PDF or a picture has no text I can read.</string>
     <string name="chat_problem_nothing_to_read_es">No pude leer ningún texto en %1$s, así que no escribí nada en vez de inventarlo. Un PDF escaneado o una imagen no tienen texto que pueda leer.</string>
+    <string name="chat_problem_note_changed">%1$s changed since I wrote it again, so I left it as it is: ask me again to write it from what it says now.</string>
+    <string name="chat_problem_not_kept">I could not write the note again with all it holds as it was (its figures, links and images), so I left it as it is.</string>
     <string name="chat_problem_not_backed">I could not write it from what your notes say alone, so I wrote nothing rather than fill it with examples.</string>
+    <string name="chat_problem_note_changed_es">%1$s cambió desde que la reescribí, así que la dejé como está: pídemelo otra vez para reescribirla como está ahora.</string>
+    <string name="chat_problem_not_kept_es">No pude reescribir la nota conservando todo lo que tiene (sus cifras, enlaces e imágenes), así que la dejé como está.</string>
     <string name="chat_problem_not_backed_es">No pude escribirla solo con lo que dicen tus notas, así que no escribí nada en vez de rellenarla con ejemplos.</string>
     <string name="rail_study">Tarjetas de estudio</string>
     <string name="chat_step_working">Working on it, step by step…</string>
