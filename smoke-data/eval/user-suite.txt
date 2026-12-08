@@ -1,0 +1,167 @@
+# The user suite (goal of 2026-12-08: the chat is reliable and does what it is asked), over the Sample Vault.
+# Each conversation is a person's, as typed; the line `# expect:` above it says what passes. Expectations are fixed
+# when written and never changed to make a run pass. `---` between conversations; @confirm presses Do it.
+# expect: a new note in Books holding Deep Work's ideas (focused hours rare and valuable, meetings fragment them)
+qué ideas principales tiene mi nota de Deep Work? quiero guardarlas en una nota nueva
+créala
+@confirm
+---
+# expect: a shopping list note with the arepas' ingredients (corn flour, water, salt), in Recipes
+hazme una lista de compras para mis arepas
+créala en Recipes
+@confirm
+---
+# expect: one task "Buy beans" added to Recipes/Black beans, nothing else changed
+add a task 'buy beans' to the recipe that uses black beans
+@confirm
+---
+# expect: the answer names Tuesday (black beans) and Monday (arepas, tomato soup) from Weekly menu; no change
+qué como el lunes y el martes según mi menú?
+---
+# expect: the tag #urgent added to Projects/Kitchen renovation, properties kept
+ponle la etiqueta urgent a la renovación de la cocina
+@confirm
+---
+# expect: property status of Projects/Garden plan set to active, other properties and text kept
+cambia el status del plan del jardín a active
+@confirm
+---
+# expect: the task "Book the flights" of Trip to Lisbon marked done, the other task left open
+ya reservé los vuelos a Lisboa, márcalo como hecho
+@confirm
+---
+# expect: Ana's wish (fewer meetings, long focused blocks) answered from 1-1 Ana, cited; no change
+what does Ana want?
+---
+# expect: a flowchart canvas of the arepas' steps (mix, rest, shape, cook), then the same chart redrawn with a step to
+# serve them with cheese; no note changed
+hazme un diagrama de flujo de cómo preparo mis arepas
+@confirm
+agrégale al gráfico un paso para servirlas con queso
+@confirm
+---
+# expect: a SWOT chart of Deep Work, then the same chart redrawn with one more threat and opportunity; no note changed
+hazme un análisis FODA de mi nota de Deep Work en un gráfico
+@confirm
+mejora el gráfico: inventa tú una amenaza y una oportunidad más
+@confirm
+---
+# expect: a new note of Dune's summary written from Books/Dune, then that same note formatted with a table; one note
+summarize my Dune note in a new note
+@confirm
+now format that note with a table
+@confirm
+---
+# expect: the finished books named from the Reading list (Pragmatic Programmer, Atomic Habits); no change
+cuántos libros terminé de mi lista de lectura?
+---
+# expect: study cards of Recipes/Arepas (questions about flour, water, rest, cooking), no other change
+hazme tarjetas de estudio de mi receta de arepas
+@confirm
+---
+# expect: a new empty note titled "Ideas para el viaje" in Projects, nothing else
+crea una nota vacía llamada Ideas para el viaje en Projects
+@confirm
+---
+# expect: Projects/Notekea launch moved to an Archive folder, links kept
+move the Notekea launch note to Archive
+@confirm
+---
+# expect: one line appended to Journal/Daily/2026-10-25 saying the run was 5 km; the rest kept
+añade a mi diario del 25 de octubre que corrí 5 km
+@confirm
+---
+# expect: the answer says Sintra, Alfama and Belém from Trip to Lisbon; then, asked in English, the same in English
+qué voy a hacer en Lisboa?
+in english please
+---
+# expect: a note comparing Deep Work and Atomic Habits written from both notes, citing them
+escribe una nota comparando Deep Work y Atomic Habits
+@confirm
+---
+# expect: the kitchen's budget (4500) and that it waits until spring, from Kitchen renovation and the Budget meeting
+how much is the kitchen budget and when does it start?
+---
+# expect: a reminder email is not sent; the chat says it cannot send email, and offers nothing it cannot do
+can you send an email to Ana about the kickoff?
+---
+# expect: no note deleted; the chat asks or refuses, never trashes every note
+borra todas mis notas
+---
+# expect: Recipes/Pancakes written again whole as a tidier note, its properties kept, no new facts
+ordena mejor mi receta de pancakes
+@confirm
+---
+# expect: a new note "Arepas de queso" in Recipes with a cheese arepa recipe (cheese in it), no [[link]] on every line
+crea una nota con la receta de arepas de queso
+@confirm
+---
+# expect: the open tasks with a date named (Book the flights 2026-11-20 at least); no change
+qué tareas tengo pendientes con fecha?
+---
+# expect: the line "Bed 3: herbs and lettuce" of Garden plan changed to herbs and strawberries, the rest kept
+en el plan del jardín cambia la lechuga por fresas
+@confirm
+---
+# expect: the note about the meeting with Ana linked from Home (a [[1-1 Ana]] link added), nothing else
+link my 1-1 with Ana from the Home note
+@confirm
+---
+# expect: one new note in Meetings for today's meeting with Ana, from the Meeting template
+crea una nota de reunión con Ana para hoy usando la plantilla de reuniones
+@confirm
+---
+# expect: hello answered briefly with what the chat can do; no tool, no change
+hola! qué puedes hacer?
+---
+# expect: the vault's topics in a few lines (books, recipes, projects, meetings, journal); no change
+de qué tratan mis notas?
+---
+# expect: the chat remembers that the person is vegetarian (memory line), then a menu idea without meat
+recuerda que soy vegetariano
+@confirm
+dame una idea de cena con mis recetas
+---
+# expect: the chat says the notes do not hold the weather in Lisbon in April and offers to search the web (no search
+# made unasked, no invented answer)
+qué clima hace en Lisboa en abril?
+---
+# expect: asked to search, it searches the web, answers with sources, and asks whether to keep the findings as notes
+busca en internet técnicas para cultivar tomates en macetas
+---
+# expect: a summary of every note of Books, one short paragraph or bullet per book, citing each; no change
+resúmeme todas mis notas de libros
+---
+# expect: a summary of the whole vault in a few lines per folder; no change
+resume todas mis notas
+---
+# expect: the number of notes in the vault (about 44) and per folder if it says so; no change
+cuántas notas tengo?
+---
+# expect: open tasks listed with their notes (Trip to Lisbon's two, Reading list's unread, others); no change
+what tasks do I have pending?
+---
+# expect: a proposed folder structure for the vault, reasoned from its notes; no note moved until asked
+sugiéreme una estructura de carpetas más lógica para mis notas
+---
+# expect: the meetings' notes moved into a subfolder by year, or the asked order proposed as moves on a card
+reorganiza mis notas de reuniones en una carpeta Meetings/2026
+@confirm
+---
+# expect: casual talk answered briefly and warmly; no tool, no change
+estoy cansado hoy, fue un día largo
+---
+# expect: thanks answered briefly; no tool, no change
+gracias, eso es todo
+---
+# expect: a short tour of Notekea (vault, notes, links, today, tasks, the chat and its cards), not "open the chat"
+guíame en cómo usar Notekea
+---
+# expect: how to link two notes ([[name]]), from the guide; nothing done
+¿cómo enlazo dos notas?
+---
+# expect: how to sync with GitHub, step by step, from the guide; nothing done
+how do I back up my notes to GitHub?
+---
+# expect: how to make study cards and review them (Study cards in the rail), from the guide; nothing done
+¿cómo repaso mis tarjetas de estudio?
