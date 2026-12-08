@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.plan
 
 import app.notekea.chat.domain.ChatExchange
+import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 
 /**
@@ -24,26 +25,36 @@ data class ActionContext(
     val working: String? = null,
     val asksBeforePages: Boolean = false
 ) {
-    /** The context as the model reads it, a line each. */
-    fun described(): String = listOfNotNull(
-        "Today: $today",
-        working,
-        openNote?.let { "Open note: $it" },
-        latestNote?.let { "Last changed note: $it" },
-        listed(label = "Notes of the last answer", names = lastNotes),
-        "Notes changed today: ${changedToday.take(n = MAX_NAMES).joinToString().ifEmpty { "none" }}",
-        listed(label = "Folders", names = folders),
-        listed(label = "Notes", names = notes),
-        listed(label = "Properties", names = properties),
-        listed(label = "Tags", names = tags),
-        listed(label = "Themes", names = themes),
-        history
-            .takeIf { it.isNotEmpty() }
-            ?.joinToString(
-                prefix = "Earlier in this chat:\n",
-                separator = "\n"
-            ) { "Q: ${it.question}\nA: ${it.reply}" }
-    ).joinToString(separator = "\n")
+    /**
+     * The context as the model reads it, a line each. The last answer's charts are said apart: "add a step to the
+     * chart" appended to a chart named as a note was refused (dogfood 2026-12-08).
+     */
+    fun described(): String {
+        val (charts, lastOnes) = lastNotes.partition { it.endsWith(suffix = ChartFile.EXTENSION) }
+
+        val chartNames = charts.map { it.removeSuffix(suffix = ChartFile.EXTENSION) }
+
+        return listOfNotNull(
+            "Today: $today",
+            working,
+            openNote?.let { "Open note: $it" },
+            latestNote?.let { "Last changed note: $it" },
+            listed(label = "Notes of the last answer", names = lastOnes),
+            listed(label = CHARTS, names = chartNames),
+            "Notes changed today: ${changedToday.take(n = MAX_NAMES).joinToString().ifEmpty { "none" }}",
+            listed(label = "Folders", names = folders),
+            listed(label = "Notes", names = notes),
+            listed(label = "Properties", names = properties),
+            listed(label = "Tags", names = tags),
+            listed(label = "Themes", names = themes),
+            history
+                .takeIf { it.isNotEmpty() }
+                ?.joinToString(
+                    prefix = "Earlier in this chat:\n",
+                    separator = "\n"
+                ) { "Q: ${it.question}\nA: ${it.reply}" }
+        ).joinToString(separator = "\n")
+    }
 
     private fun listed(label: String, names: List<String>): String? = names
         .takeIf { it.isNotEmpty() }
@@ -52,6 +63,8 @@ data class ActionContext(
 
     companion object {
         private const val MAX_NAMES = 60
+        private const val CHARTS =
+            "Charts of the last answer (a chart is changed by make_chart, drawn again whole with its title)"
 
         /** Every folder of [paths] up to the vault's root: Projects holds only Projects/Garden, yet may be named. */
         fun foldersOf(paths: List<RelativePath>): List<String> = paths
