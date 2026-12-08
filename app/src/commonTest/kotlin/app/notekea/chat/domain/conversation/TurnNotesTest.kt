@@ -34,6 +34,12 @@ class TurnNotesTest {
                         title = "Menu"
                     ),
                     ProposedChange(
+                        kind = ActionKind.CREATE_CHART,
+                        notes = listOf(RelativePath(value = "Menu flow.canvas")),
+                        start = "",
+                        title = "Menu flow"
+                    ),
+                    ProposedChange(
                         kind = ActionKind.REWRITE_NOTE,
                         notes = listOf(RelativePath(value = "Home/Shopping.md")),
                         start = "",
@@ -48,9 +54,10 @@ class TurnNotesTest {
     )
 
     @Test
-    fun `the notes written or changed come first, then those cited, and a change not made names none`() {
+    fun `changed notes first, a chart by its file, then cited ones, a change not made names none`() {
         assertEquals(
-            expected = listOf("Menu", "Home/Shopping", "Recipes/Arepas") to listOf("Recipes/Arepas"),
+            expected = listOf("Menu", "Menu flow.canvas", "Home/Shopping", "Recipes/Arepas") to
+                listOf("Recipes/Arepas"),
             actual = TurnNotes.of(turn = turn(ProposalOutcome.DONE)) to
                 TurnNotes.of(turn = turn(ProposalOutcome.CANCELLED))
         )
