@@ -1,0 +1,52 @@
+package app.notekea.chat.domain.tool.change
+
+import app.notekea.chat.domain.tool.ToolCall
+import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.entry
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * "Crea una nota de reunión con Ana para hoy usando la plantilla de reuniones" left Templates/Meeting out, as the task
+ * did not write its name, and the E4B wrote the note from another meeting instead (the user suite of 2026-12-08).
+ */
+class AskedTemplateTest {
+    // What the tool says of the new note the model asked for with Templates/Meeting, for [task].
+    private suspend fun saidFor(task: String): String {
+        val context = ToolContext(
+            vaultPath = VAULT,
+            notes = listOf("Templates/Meeting.md", "Meetings/1-1 Ana.md").map { entry(path = it) },
+            task = task,
+            openNote = null
+        )
+
+        return ChangeTools
+            .createNote
+            .run(
+                call = ToolCall(
+                    name = ChangeTools.createNote.name,
+                    arguments = mapOf("title" to "Reunión con Ana", "template" to "Templates/Meeting")
+                ),
+                context = context
+            )
+            .forModel
+    }
+
+    @Test
+    fun `a template of the vault the task asks for in other words is kept, never one it does not ask for`() =
+        runTest {
+            val asked = "crea una nota de reunión con Ana usando la plantilla de reuniones"
+            val unasked = "crea una nota vacía llamada Reunión semanal"
+
+            val leftOut = "the template \"Templates/Meeting\""
+
+            assertEquals(
+                expected = listOf(false, true),
+                actual = listOf(saidFor(task = asked), saidFor(task = unasked)).map {
+                    leftOut in it
+                }
+            )
+        }
+}

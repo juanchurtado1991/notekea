@@ -128,22 +128,31 @@ internal object ChangeChecks {
      */
     fun notTemplate(step: PlannedStep, context: ToolContext): String? {
         val template = step[ActionField.TEMPLATE] ?: return null
-        val task = context.task.lowercase()
-        val isAsked = TEMPLATE_WORD.containsMatchIn(input = task)
-
-        val isTemplate = context
-            .noteNamed(name = template)
-            ?.parent
-            ?.value
-            ?.split('/')
-            ?.any { TEMPLATE_FOLDER.matches(input = it.lowercase()) } == true
-
-        if (isAsked || isTemplate) return null
+        val isAsked = TEMPLATE_WORD.containsMatchIn(input = context.task.lowercase())
+        val isFine = isAsked || isTemplate(name = template, context = context)
+        if (isFine) return null
 
         return "\"$template\" is no template: create_note copies a template into the new note. When the task says " +
             "what the note holds, call write_note with the notes it is written from; else call create_note " +
             "without a template."
     }
+
+    /**
+     * Whether the task asks for a template and [name] is one of the vault's: kept though the task names it in other
+     * words ("la plantilla de reuniones" for Templates/Meeting was left out, the user suite of 2026-12-08).
+     */
+    fun isAskedTemplate(name: String, context: ToolContext): Boolean {
+        val isAsked = TEMPLATE_WORD.containsMatchIn(input = context.task.lowercase())
+        return isAsked && isTemplate(name = name, context = context)
+    }
+
+    // A note in a templates folder.
+    private fun isTemplate(name: String, context: ToolContext): Boolean = context
+        .noteNamed(name = name)
+        ?.parent
+        ?.value
+        ?.split('/')
+        ?.any { TEMPLATE_FOLDER.matches(input = it.lowercase()) } == true
 
     /**
      * A change the vault cannot take, said before the card: a new note where one is, a task no open task of the note
