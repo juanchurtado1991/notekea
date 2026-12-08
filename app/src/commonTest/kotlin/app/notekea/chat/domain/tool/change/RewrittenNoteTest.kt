@@ -1,0 +1,39 @@
+package app.notekea.chat.domain.tool.change
+
+import app.notekea.chat.domain.plan.ActionField
+import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.PlannedStep
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * The Mac's probe of 2026-12-08: rewrite_note called three times on one recipe, each asked a little differently; Do
+ * it wrote the first and found the note changed for the second. A note written again once more takes the earlier
+ * one's place; another note's is its own.
+ */
+class RewrittenNoteTest {
+    private fun rewritten(note: String, text: String) = PlannedStep(
+        kind = ActionKind.REWRITE_NOTE,
+        fields = mapOf(ActionField.NOTE to note, ActionField.TEXT to text)
+    )
+
+    @Test
+    fun `a note written again once more takes the earlier one's place, another note does not`() {
+        val first = rewritten(note = RECIPE, text = TABLE)
+        val again = rewritten(note = RECIPE, text = "A table with ingredient and quantity.")
+        val other = rewritten(note = "Recipes/Arepas", text = TABLE)
+
+        assertEquals(
+            expected = listOf(first, null),
+            actual = listOf(
+                ChangeChecks.corrected(step = again, changes = listOf(first)),
+                ChangeChecks.corrected(step = other, changes = listOf(first))
+            )
+        )
+    }
+
+    private companion object {
+        const val RECIPE = "Recipes/Arepas de queso"
+        const val TABLE = "Format the ingredients into a table."
+    }
+}

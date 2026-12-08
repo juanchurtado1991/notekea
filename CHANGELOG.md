@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - "That note" in a follow-up is the note the chat just wrote, changed or cited: "now format that note" after a
   recipe was written no longer changes another note.
+- Asked to write a note again, the chat no longer fails at Do it when it wrote it again more than once: the last
+  version takes the place of the earlier ones.
 - The chat's steps no longer fill the conversation: they fold under one line that says what the chat sets out to do
   (Look in your notes, Make study cards, Search the web…) with the step under way or how many it took, in your
   language; open, a step made again shows once with how many times, and each is named by what it does.
