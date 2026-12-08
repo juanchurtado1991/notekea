@@ -7,20 +7,15 @@ import app.notekea.core.notes.domain.TextFolder
  * lines; the topics a question is about are those whose title and words share the most with it.
  */
 class HelpGuide(val topics: List<HelpTopic>) {
-    /**
-     * Up to [max] topics about [question], the closest first; none when nothing matches. A phrase matches when each of
-     * its words is one of the question's, or shares its stem ("enlazo" is "enlazar": "¿cómo enlazo dos notas?" was
-     * told notes cannot be linked, the user suite of 2026-12-08).
-     */
+    /** Up to [max] topics about [question], the closest first; none when nothing matches. */
     fun about(question: String, max: Int = MAX_TOPICS): List<HelpTopic> {
-        val asked = wordsOf(text = question)
+        val asked = plain(text = question)
 
         return topics
             .map { topic ->
                 topic to (topic.words + topic.title).sumOf { phrase ->
-                    val words = wordsOf(text = phrase)
-                    val isAsked = words.isNotEmpty() && words.all { word -> asked.any { isSame(word, it) } }
-                    if (isAsked) words.sumOf { it.length } else 0
+                    val words = plain(text = phrase)
+                    if (words.isNotBlank() && words in asked) words.length else 0
                 }
             }
             .filter { (_, score) -> score > 0 }
@@ -34,8 +29,6 @@ class HelpGuide(val topics: List<HelpTopic>) {
         private const val WORDS = "words:"
         private const val TRY = "try:"
         private val SHORTCUT = Regex(pattern = "\\{([a-zA-Z]+)\\}")
-        private const val STEM = 5
-        private val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}+]+")
         private val COMMENT = Regex(pattern = "<!--.*?-->", option = RegexOption.DOT_MATCHES_ALL)
 
         /** The guide in [markdown]: everything before the first `# ` heading is left out. */
@@ -96,15 +89,11 @@ class HelpGuide(val topics: List<HelpTopic>) {
             )
         }
 
-        private fun wordsOf(text: String): List<String> = TextFolder
+        private fun plain(text: String): String = TextFolder
             .fold(text = text)
-            .split(NOT_WORD)
-            .filter { it.isNotEmpty() }
-
-        // One word, or two of one stem: both as long as a stem at least, and the same up to its end.
-        private fun isSame(word: String, other: String): Boolean {
-            val isLong = word.length >= STEM && other.length >= STEM
-            return word == other || (isLong && word.take(n = STEM) == other.take(n = STEM))
-        }
+            .replace(Regex(pattern = "[¿?¡!.,:;\"']"), " ")
+            .replace(Regex(pattern = "\\s+"), " ")
+            .trim()
+            .let { " $it " }
     }
 }
