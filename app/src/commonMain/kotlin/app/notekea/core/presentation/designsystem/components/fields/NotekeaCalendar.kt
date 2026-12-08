@@ -241,15 +241,8 @@ private fun weeksOf(month: CalendarDate): List<List<CalendarDate?>> {
 }
 
 /** The first day of the month [by] months after [month]. */
-private fun shifted(month: CalendarDate, by: Int): CalendarDate {
-    val index = month.year * CalendarDate.MONTHS + month.month - 1 + by
-
-    return CalendarDate(
-        year = index.floorDiv(other = CalendarDate.MONTHS),
-        month = index.mod(other = CalendarDate.MONTHS) + 1,
-        day = 1
-    )
-}
+private fun shifted(month: CalendarDate, by: Int): CalendarDate =
+    month.copy(day = 1).plusMonths(months = by.toLong())
 
 @Preview
 @Composable

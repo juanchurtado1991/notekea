@@ -218,14 +218,11 @@ internal object DatePhrases {
             }
 
             isNextMonth -> {
-                plusMonths(date = today, months = 1)
+                today.plusMonths(months = 1)
             }
 
             isNextYear -> {
-                plusMonths(
-                    date = today,
-                    months = CalendarDate.MONTHS.toLong()
-                )
+                today.plusMonths(months = CalendarDate.MONTHS.toLong())
             }
 
             else -> {
@@ -244,14 +241,11 @@ internal object DatePhrases {
         }
 
         unit.startsWith(prefix = "month") || unit.startsWith(prefix = "mes") -> {
-            plusMonths(date = today, months = count)
+            today.plusMonths(months = count)
         }
 
         unit.startsWith(prefix = "year") || unit.startsWith(prefix = "ano") -> {
-            plusMonths(
-                date = today,
-                months = count * CalendarDate.MONTHS
-            )
+            today.plusMonths(months = count * CalendarDate.MONTHS)
         }
 
         else -> {
@@ -304,7 +298,7 @@ internal object DatePhrases {
             else -> 1L
         }
 
-        val base = plusMonths(date = today, months = ahead)
+        val base = today.plusMonths(months = ahead)
 
         return when {
             !isEnd -> {
@@ -332,21 +326,6 @@ internal object DatePhrases {
         val ahead = (weekday - today.dayOfWeek).mod(other = CalendarDate.DAYS_IN_WEEK)
         val days = if (ahead == 0) WEEK else ahead.toLong()
         return today.plusDays(days = days)
-    }
-
-    // The same day [months] later, or the month's last day when it has no such day (31 January, a month on).
-    private fun plusMonths(date: CalendarDate, months: Long): CalendarDate {
-        val index = date.year * CalendarDate.MONTHS + (date.month - 1) + months
-        val year = index.floorDiv(other = CalendarDate.MONTHS).toInt()
-        val month = index.mod(other = CalendarDate.MONTHS) + 1
-
-        val length = CalendarDate.lengthOfMonth(year = year, month = month)
-
-        return CalendarDate(
-            year = year,
-            month = month,
-            day = date.day.coerceAtMost(maximumValue = length)
-        )
     }
 
     private const val LAST_DAY_OF_YEAR = 31
