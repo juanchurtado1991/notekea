@@ -4,10 +4,9 @@ import app.notekea.chat.domain.ChatExchange
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * What the plan may name in the vault, by name only (3.9): [today], the [openNote], its [folders], the [notes] closest
- * to the request (not all of a large vault), its [properties], [tags], the app's [themes], the chat so far
- * ([history]), the notes its last answer worked on ([lastNotes]), where the person is ([working]), and whether pages
- * found wait for them ([asksBeforePages]).
+ * What the plan may name, by name only (3.9): [today], the [openNote], [folders], the [notes] closest to the request,
+ * [properties], [tags], [themes], the chat so far ([history]), its last answer's notes ([lastNotes]), where the person
+ * is ([working]) and whether pages found wait for them ([asksBeforePages]).
  */
 data class ActionContext(
     val today: String,
