@@ -12,9 +12,10 @@ enum class WorkKind(
     WRITE(
         written = "write",
         description = "a new note is written (a summary, a table, a comparison, a list, study cards or a " +
-            "quiz) or a chart drawn (a flowchart), whatever it is written from (notes, tasks, meetings), a pasted text turned into notes, an " +
-            "empty note is created, text is added to a note, or a whole note is written again (formatted, " +
-            "tidied). Never a task, tag, property, link or one line of a note changed (organize)."
+            "quiz) or a chart drawn (a flowchart, a SWOT), whatever it is written from (notes, tasks, " +
+            "meetings), a pasted text turned into notes, an empty note is created, text is added to a note, " +
+            "or a whole note or chart is written again (formatted, tidied, a chart with ideas added). Never a " +
+            "task, tag, property, link or one line of a note changed (organize)."
     ),
     ORGANIZE(
         written = "organize",
