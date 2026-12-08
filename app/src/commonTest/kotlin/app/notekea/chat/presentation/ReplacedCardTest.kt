@@ -27,6 +27,9 @@ class ReplacedCardTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
     private var calls = 0
 
+    // Whether the second request's turn makes a card, or only answers.
+    private var isCarding = true
+
     private fun TestScope.started(follows: String): ChatViewModel {
         engine.scoreOf = { _, _ -> 1f }
 
@@ -36,7 +39,7 @@ class ReplacedCardTest : ViewModelTestBase() {
             when {
                 asked.startsWith(prefix = FOLLOW_ASKED) -> """{"follows":"$follows"}"""
                 asked.startsWith(prefix = ROUTE_ASKED) -> """{"work":"write","skill":"none"}"""
-                asked.startsWith(prefix = LOOP_ASKED) -> if (calls++ % 2 == 0) CREATE else PROPOSE
+                asked.startsWith(prefix = LOOP_ASKED) -> loopReply()
                 else -> "A short note."
             }
         }
@@ -55,6 +58,13 @@ class ReplacedCardTest : ViewModelTestBase() {
         viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
         advanceUntilIdle()
         return viewModel
+    }
+
+    private fun loopReply(): String {
+        val call = calls++
+        val isSecond = call >= 2
+        if (isSecond && !isCarding) return ANSWER
+        return if (call % 2 == 0) CREATE else PROPOSE
     }
 
     private fun TestScope.statusesAfter(follows: String): List<ActionStatus?> {
@@ -81,7 +91,22 @@ class ReplacedCardTest : ViewModelTestBase() {
             )
         }
 
+    // The review of the fix: the card is retired only for a card that takes its place.
+    @Test
+    fun `a follow-up whose turn makes no card leaves the waiting card as it was`() =
+        runTest(testDispatcher) {
+            isCarding = false
+
+            val (first, second) = statusesAfter(follows = "yes")
+
+            assertEquals(
+                expected = listOf(true, false),
+                actual = listOf(first == ActionStatus.PROPOSED, second == ActionStatus.PROPOSED)
+            )
+        }
+
     private companion object {
+        const val ANSWER = """{"tool":"answer","text":"Nothing to add."}"""
         const val FOLLOW_ASKED = "You say whether a person's message"
         const val ROUTE_ASKED = "You say how a request"
         const val LOOP_ASKED = "You work on a task in the person's notes"
