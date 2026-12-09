@@ -96,4 +96,43 @@ class TurnNotesTest {
             actual = TurnNotes.of(turn = summary)
         )
     }
+
+    // Review: a chart drawn from a recipe leaves the recipe meant, and a new note is named as its file is.
+    @Test
+    fun `a chart keeps the cited note meant, and a new note is named by its file`() {
+        fun proposed(change: ProposedChange) = ChatTurn(
+            question = "draw it",
+            scope = ChatScope.VAULT,
+            outcome = TurnOutcome.ACTED,
+            items = listOf(
+                TurnItem.Text(text = "Done [1].", sources = listOf(cited)),
+                TurnItem.Proposal(
+                    changes = listOf(change),
+                    outcome = ProposalOutcome.DONE,
+                    problem = null
+                )
+            ),
+            scopeName = null
+        )
+
+        val chart = ProposedChange(
+            kind = ActionKind.CREATE_CHART,
+            notes = listOf(RelativePath(value = "Arepas flow.canvas")),
+            start = "",
+            title = "Arepas flow"
+        )
+
+        val note = ProposedChange(
+            kind = ActionKind.CREATE_NOTE,
+            notes = emptyList(),
+            start = "",
+            title = "Dune: summary"
+        )
+
+        assertEquals(
+            expected = listOf("Arepas flow.canvas", "Recipes/Arepas") to listOf("Dune summary"),
+            actual = TurnNotes.of(turn = proposed(change = chart)) to
+                TurnNotes.of(turn = proposed(change = note))
+        )
+    }
 }
