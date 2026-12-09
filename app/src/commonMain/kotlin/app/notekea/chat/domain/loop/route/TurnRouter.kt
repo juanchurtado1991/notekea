@@ -177,19 +177,26 @@ class TurnRouter(
 
         val ways = skills.joinToString(separator = "\n") { "- ${it.name}: ${it.description}" }
 
-        return listOf(
-            ChatMessage(
-                role = ChatRole.SYSTEM,
-                text = "You say how a request to a notes app is worked on. Reply with JSON. A request that " +
-                    "asks to change anything at all is not ask, even when it first looks something up " +
-                    "(find my recipes and tag them: organize). A question of how to do something in the app " +
-                    "(how do I…, ¿cómo…?, is there a shortcut) or of what the chat can do is help, never done for " +
-                    "them. A request that names anything in the notes is never talk. A request with a note to write (in a " +
-                    "note X, make a note) is write, even when it compares or summarizes. Adding a task, a tag, " +
-                    "a property or a link to a note is organize, never write.\n\n" +
-                    "work, one of:\n$kinds\n\nskill, a way of doing it, or $NO_SKILL when no one fits:\n$ways"
-            ),
-            ChatMessage(role = ChatRole.USER, text = "Request: $task")
+        val system = ChatMessage(
+            role = ChatRole.SYSTEM,
+            text = "You say how a request to a notes app is worked on. Reply with JSON. A request that " +
+                "asks to change anything at all is not ask, even when it first looks something up " +
+                "(find my recipes and tag them: organize). A question of how to do something in the app " +
+                "(how do I…, ¿cómo…?, is there a shortcut) or of what the chat can do is help, never done for " +
+                "them. A request that names anything in the notes is never talk. A request with a note to write (in a " +
+                "note X, make a note) is write, even when it compares or summarizes. Adding a task, a tag, " +
+                "a property or a link to a note is organize, never write.\n\n" +
+                "work, one of:\n$kinds\n\nskill, a way of doing it, or $NO_SKILL when no one fits:\n$ways"
+        )
+
+        // The examples between the rules and the request, each answered as the router answers.
+        val examples = RouteExamples.messagesOf { work ->
+            "{\"$WORK\":\"${work.written}\",\"$SKILL\":\"$NO_SKILL\"}"
+        }
+
+        return listOf(system) + examples + ChatMessage(
+            role = ChatRole.USER,
+            text = "Request: $task"
         )
     }
 
