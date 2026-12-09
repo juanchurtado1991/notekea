@@ -54,12 +54,46 @@ class TurnNotesTest {
     )
 
     @Test
-    fun `changed notes first, a chart by its file, then cited ones, a change not made names none`() {
+    fun `changed notes, a chart by its file, and cited ones only when nothing was changed`() {
         assertEquals(
-            expected = listOf("Menu", "Menu flow.canvas", "Home/Shopping", "Recipes/Arepas") to
-                listOf("Recipes/Arepas"),
+            expected = listOf("Menu", "Menu flow.canvas", "Home/Shopping") to listOf("Recipes/Arepas"),
             actual = TurnNotes.of(turn = turn(ProposalOutcome.DONE)) to
                 TurnNotes.of(turn = turn(ProposalOutcome.CANCELLED))
+        )
+    }
+
+    // The user suite of 2026-12-09: "now format that note" after a summary of Dune rewrote Books/Dune, the note the
+    // summary was written from, and took two of its lines.
+    @Test
+    fun `a note written from another is the new one, never the one it was written from`() {
+        val summary = ChatTurn(
+            question = "summarize my Dune note in a new note",
+            scope = ChatScope.VAULT,
+            outcome = TurnOutcome.ACTED,
+            items = listOf(
+                TurnItem.Text(
+                    text = "Done [1].",
+                    sources = listOf(cited.copy(note = RelativePath(value = "Books/Dune.md")))
+                ),
+                TurnItem.Proposal(
+                    changes = listOf(
+                        ProposedChange(
+                            kind = ActionKind.WRITE_FROM_NOTES,
+                            notes = listOf(RelativePath(value = "Books/Dune.md")),
+                            start = "",
+                            title = "Summary of Dune"
+                        )
+                    ),
+                    outcome = ProposalOutcome.DONE,
+                    problem = null
+                )
+            ),
+            scopeName = null
+        )
+
+        assertEquals(
+            expected = listOf("Summary of Dune"),
+            actual = TurnNotes.of(turn = summary)
         )
     }
 }
