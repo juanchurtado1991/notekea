@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Thumbs up and down under each finished answer or card of the chat: a thumbs down asks what you expected (nothing
+  should change, wrong note, it didn't understand, something else), which you may skip. Your thumbs are kept with
+  the chat's history in your vault.
+
 ### Fixed
 
 - "Format that note with a table" no longer fails when the note ends with a link or a tag on a line of its own: a

@@ -1,6 +1,7 @@
 package app.notekea.chat.presentation.model
 
 import app.notekea.chat.domain.ChatScope
+import app.notekea.chat.domain.FeedbackExpected
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.context.WorkContext
 import app.notekea.chat.domain.plan.FoundRow
@@ -23,6 +24,18 @@ sealed interface ChatIntent {
 
     /** Asks the question of [id] again, after it failed. */
     data class OnRetry(val id: Long) : ChatIntent
+
+    /** The thumbs up ([isGood]) or down on how entry [id] went; the same thumb again takes it back. */
+    data class OnFeedback(
+        val id: Long,
+        val isGood: Boolean
+    ) : ChatIntent
+
+    /** What the person expected of entry [id], chosen under its thumbs down. */
+    data class OnFeedbackExpected(
+        val id: Long,
+        val expected: FeedbackExpected
+    ) : ChatIntent
 
     data object OnClearHistory : ChatIntent
 

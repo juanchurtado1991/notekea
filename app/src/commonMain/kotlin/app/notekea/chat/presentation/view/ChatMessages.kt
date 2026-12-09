@@ -190,6 +190,19 @@ private fun Answer(entry: ChatEntry, isSmall: Boolean, onIntent: (ChatIntent) ->
             onSourceClick = onSourceClick
         )
 
+        // A turn that failed has its Retry; one still at work has nothing to judge yet.
+        val isJudged = !entry.isAnswering && entry.outcome != TurnOutcome.FAILED
+
+        if (isJudged) {
+            ChatFeedback(
+                feedback = entry.feedback,
+                onRate = { onIntent(ChatIntent.OnFeedback(id = entry.id, isGood = it)) },
+                onExpected = {
+                    onIntent(ChatIntent.OnFeedbackExpected(id = entry.id, expected = it))
+                }
+            )
+        }
+
         if (entry.foundSources.isNotEmpty()) {
             ChatFoundSources(
                 sources = entry.foundSources,

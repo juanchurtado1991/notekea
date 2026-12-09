@@ -124,6 +124,8 @@ import com.composables.icons.lucide.TextAlignEnd
 import com.composables.icons.lucide.TextAlignStart
 import com.composables.icons.lucide.TextQuote
 import com.composables.icons.lucide.TextSearch
+import com.composables.icons.lucide.ThumbsDown
+import com.composables.icons.lucide.ThumbsUp
 import com.composables.icons.lucide.Trash2
 import com.composables.icons.lucide.TriangleAlert
 import com.composables.icons.lucide.Type
@@ -237,6 +239,8 @@ object NotekeaIcons {
     val Duplicate: ImageVector get() = Lucide.Copy
     val ChatCompact: ImageVector get() = Lucide.FoldVertical
     val ChatError: ImageVector get() = Lucide.CircleAlert
+    val ChatGood: ImageVector get() = Lucide.ThumbsUp
+    val ChatBad: ImageVector get() = Lucide.ThumbsDown
     val Study: ImageVector get() = Lucide.GraduationCap
     val Chart: ImageVector get() = Lucide.Workflow
     val Suggestions: ImageVector get() = Lucide.Lightbulb
