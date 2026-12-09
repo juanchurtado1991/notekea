@@ -204,3 +204,20 @@ nothing lost), but the E4B wrote a new note "Dune Summary Table" instead of form
 
 Open: the summary of Dune got a "Not from your notes" part with the plot (#223 let the writer add what the notes lack;
 it added it to a summary nobody asked to extend).
+
+### User suite on main with #227 and #228 (2026-12-09 evening, E4B on Linux)
+
+About 34 of 44 right; the pool 363/439 and 370/435 (seeds 10 and 11). The audit found nothing lost beyond the lines
+the asked edits replace. Still wrong: 3 (a due date nobody asked for), 11 (a new note instead of the summary
+formatted), 12 (the reading list counted against its properties), 19 (when the kitchen starts not read), 22 (a new
+note "Improved Pancakes Recipe" instead of the recipe tidied), 27 (the meeting note placed in the root), 30 (the
+dinner idea written as a note), 32 (the probe is offline), 37 (a folder layout routed to help), 38 (one meeting note
+not moved).
+
+Conversation 11: the refusal of `rewrite_note Books/Dune` named the note just written by its title only; it now
+names its path and says to rewrite that one, never a chart and never a path a name two notes share could mean. The
+probe formatted the summary in place (audit: nothing lost).
+
+Conversations 22 and 30 were routed as organizing, whose tools could not write a note again nor answer: the model's
+only way out was a new note. Organizing now has `rewrite_note` and `answer` (`OrganizingToolsTest`); the toolsets'
+limit grows to 28, as a set missing the tool a task needs costs more than the choice among more tools.
