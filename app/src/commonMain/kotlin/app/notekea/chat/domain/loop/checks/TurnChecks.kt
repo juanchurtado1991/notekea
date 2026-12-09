@@ -27,6 +27,8 @@ internal object TurnChecks {
         { call, state, _ -> emptyProposalOf(call, state) },
         // A question when the frame leaves nothing open.
         { call, state, _ -> needlessQuestionOf(call, state) },
+        // A question when the proposal already holds a change.
+        { call, state, _ -> proposedQuestionOf(call, state) },
         // The web's own: details of a person, the person's note searched, no country, pages unread.
         { call, state, tool -> WebChecks.heldOf(call, state, tool) },
         // A turn against the one note its frame says the task means.
@@ -78,6 +80,19 @@ internal object TurnChecks {
         return if (isHeld) NOT_ASKED else null
     }
 
+    // A question asked with a change in the proposal (the user suite, 2026-12-08: the SWOT chart drawn, then "which
+    // analysis do you want?"): held back once, the model told to propose; the card is where the person answers.
+    // Asked again, or asked for by a tool, it is asked.
+    private fun proposedQuestionOf(call: ToolCall, state: TurnState): String? {
+        val isProposed =
+            call.name == AskUserTool.NAME &&
+                state.turn.work.changes.isNotEmpty() &&
+                !isAskedFor(state = state)
+
+        val isHeld = isProposed && state.told.add(PROPOSED_ASKED)
+        return if (isHeld) PROPOSED_ASKED else null
+    }
+
     // A question the loop itself told the model to ask: where the person lives, which of the notes the task left
     // open, or a change tool's "ask_user when the task does not say". Holding it back leaves the model nothing to
     // do.
@@ -104,6 +119,10 @@ internal object TurnChecks {
     private const val NOT_ASKED_BACK =
         "(Not asked: the task is a question, and nothing in it is left open. Answer it with what the tools found, " +
             "and say plainly what the notes do not hold.)"
+
+    private const val PROPOSED_ASKED =
+        "(Not asked: the proposal already holds a change for the task. Add what else the task asks, if anything, " +
+            "then call propose: the person sees the changes on a card before anything is done.)"
 
     private const val NOTHING_ADDED =
         "(Nothing is added to the proposal yet, so there is nothing to confirm. Call the tool of each " +
