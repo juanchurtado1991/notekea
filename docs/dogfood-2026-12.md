@@ -112,7 +112,13 @@ copy of the Sample Vault. The web is not reachable there: its cases are judged i
 | 37 | "sugiéreme una estructura de carpetas…" | "Notekea puede explicar cómo usar Notekea" | Routed as help | fix/vault-wide-questions: overview proposes a layout |
 | 41–44 | How-to questions (added after the run) | — | — | #199 |
 
-Answers name the tool a finding came from ("según `show_tasks`", "(count)"): open; a prompt rule did not stop it.
+Answers name the tool a finding came from ("según `show_tasks`", "(count)"): open; a prompt rule did not stop it. Taking the tool's name out of
+the results of the finding tools cost the pool four sums and counts (360 vs 364, cached, 2026-12-08): left open.
+
+User suite on main f65758993 (#205, #207, #208 merged), 2026-12-08 night: 28 of 44 as expected (64 %, from 21 of 39).
+Conversation 9 again appended "Serve with cheese" to the recipe: the E4B called append on the chart, was told no
+note has its name, and appended to the recipe. Fixed: a change of a note that names a chart is told the name is a
+chart's and that a chart changes by make_chart with its title and folder (`ChartNamedTest`).
 
 ### The developer's use of the app (2026-12-08 evening, a CV dropped as a PDF)
 
