@@ -160,7 +160,7 @@ notes, a design waiting for the developer. Failing:
 | # | Request | Why | State |
 |---|---|---|---|
 | 3 | "add a task 'buy beans'…" | A due date of today nobody named | Fix in `fix/made-up-due`: −1 on the pool (a blind exam's task names its day in words the date reader misses), not merged |
-| 11 | "now format that note with a table" | The rewrite fails its keep check (NotKept) | Open: the draft is not in the probe's report yet |
+| 11 | "now format that note with a table" | The rewrite fails its keep check (NotKept): the table left out the summary's last lines, `#Dune` and `[[Dune]]`, each alone on its line (seen with a probe branch that printed the draft) | Fixed: lines that are only links, pictures or tags, left out, are put back at the end (`RewriteKept.restored`, `NoteRewriterTest`); one inside a sentence still fails it |
 | 12 | Books finished in the Reading list | Deep Work named for Atomic Habits on some runs | Open (answers) |
 | 19 | When the kitchen starts | The Budget meeting's "waits until spring" not read | Open (answers) |
 | 22 | "ordena mejor mi receta de pancakes" | Routed to ask, which cannot rewrite | Open: router |

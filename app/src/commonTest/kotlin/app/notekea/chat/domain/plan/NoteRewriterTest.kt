@@ -69,4 +69,16 @@ class NoteRewriterTest {
             actual = listOf(rewritten(reply = kept), rewritten(reply = lost))
         )
     }
+
+    // The user suite of 2026-12-09: the summary of Dune formatted as a table left out its "#Dune" and "[[Dune]]",
+    // each on a line of its own, and nothing was written. Such lines are put back at the end.
+    @Test
+    fun `lines that are only a link or a tag, left out, are put back at the end`() = runTest {
+        store.texts[cv] = "# Dune\n\nRated 5.\n\n#Dune\n\n[[Dune]]"
+
+        assertEquals(
+            expected = "| Rating | 5 |\n\n#Dune\n[[Dune]]\n",
+            actual = rewritten(reply = "| Rating | 5 |")
+        )
+    }
 }

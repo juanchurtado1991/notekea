@@ -35,6 +35,26 @@ internal object RewriteKept {
             isDone
     }
 
+    /**
+     * [written] with the lines of [body] that are only links, pictures or tags put back at its end when it left them
+     * out: the summary's `[[Dune]]` under its text was dropped from its table (the user suite, 2026-12-09).
+     */
+    fun restored(written: String, body: String): String {
+        val missing = body
+            .lines()
+            .map { it.trim() }
+            .filter { line ->
+                val isMarks =
+                    MARK.containsMatchIn(input = line) && MARK.replace(input = line, replacement = "").isBlank()
+
+                isMarks && MARK.findAll(input = line).any { it.value !in written }
+            }
+
+        if (missing.isEmpty()) return written
+
+        return written.trimEnd() + "\n\n" + missing.joinToString(separator = "\n")
+    }
+
     private fun countOf(task: Regex, text: String): Int = task.findAll(input = text).count()
 
     /** [text] out of the one fence a small model may wrap it in, and trimmed. */
