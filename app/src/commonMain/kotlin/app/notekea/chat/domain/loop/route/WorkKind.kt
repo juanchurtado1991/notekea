@@ -23,8 +23,7 @@ enum class WorkKind(
         description = "notes are tagged, given a property or a task (add a task to…), linked, moved, renamed, " +
             "bookmarked or trashed, or a folder is created; a task is marked done; one line of a note is " +
             "changed; the chat is asked to remember " +
-            "or forget something from now on (remember…, recuerda…, forget…, olvida…). Never a note's own text " +
-            "put in order, tidied or made clearer (write)."
+            "or forget something from now on (remember…, recuerda…, forget…, olvida…)."
     ),
     WEB(
         written = "web",
