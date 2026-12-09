@@ -37,16 +37,17 @@ class TrashLimitTest {
     }
 
     @Test
-    fun `a turn trashes ten notes at most, the ones it trashed already counted`() = runTest {
-        val names = notes.map { it.removeSuffix(suffix = ".md") }
+    fun `a turn trashes ten notes at most, the ones it trashed before counted and taken out too`() =
+        runTest {
+            val names = notes.map { it.removeSuffix(suffix = ".md") }
 
-        assertEquals(
-            expected = listOf(3, 0, 6),
-            actual = listOf(
-                trashedOf(names.take(n = 3)),
-                trashedOf(names),
-                trashedOf(names.take(n = 6), names.drop(n = 6))
+            assertEquals(
+                expected = listOf(3, 0, 0),
+                actual = listOf(
+                    trashedOf(names.take(n = 3)),
+                    trashedOf(names),
+                    trashedOf(names.take(n = 6), names.drop(n = 6))
+                )
             )
-        )
-    }
+        }
 }

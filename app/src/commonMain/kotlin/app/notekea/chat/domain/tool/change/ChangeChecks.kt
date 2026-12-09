@@ -164,19 +164,35 @@ internal object ChangeChecks {
     ): String? = when (checked.kind) {
         ActionKind.CREATE_NOTE -> existing(step = checked, context = context)
         ActionKind.COMPLETE_TASK -> unmatched(step = checked, before = before, context = context)
-        ActionKind.TRASH -> manyTrashed(step = checked, before = before)
+        ActionKind.TRASH -> manyTrashed(step = checked, before = before, context = context)
         else -> null
     }
 
     // A turn trashes a few notes at most: "borra todas mis notas" proposed the whole vault on one card (the user
-    // suite, 2026-12-09). The person trashes many by selecting them in the file list.
-    private fun manyTrashed(step: ActionStep, before: List<ActionStep>): String? {
+    // suite, 2026-12-09). Past that, the trash proposed in batches before goes too (review): the person trashes
+    // many by selecting them in the file list.
+    private fun manyTrashed(
+        step: ActionStep,
+        before: List<ActionStep>,
+        context: ToolContext
+    ): String? {
         val trashed = (before.filter { it.kind == ActionKind.TRASH } + step).sumOf { it.notes.size }
         if (trashed <= MOST_TRASHED) return null
 
-        return "a turn moves at most $MOST_TRASHED notes to the trash, and this is $trashed. Trash none: answer " +
-            "that the chat trashes a few notes at a time, and that many are trashed by selecting them in the " +
-            "file list and pressing Delete."
+        val proposed = context
+            .work
+            .changes
+            .filter { it.kind == ActionKind.TRASH }
+            .flatMap { it.notes }
+            .toSet()
+
+        context.work.drop {
+            it in proposed
+        }
+
+        return "a turn moves at most $MOST_TRASHED notes to the trash, and this is $trashed: none is trashed, the " +
+            "ones proposed before taken out too. Answer that the chat trashes a few notes at a time, and that " +
+            "many are trashed by selecting them in the file list and pressing Delete."
     }
 
     private fun existing(step: ActionStep, context: ToolContext): String? {
