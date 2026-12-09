@@ -76,7 +76,7 @@ class ToolsetsTest {
     }
 
     private companion object {
-        // Organizing's set in the app (`LoopTools`): 25 tools since change_line.
-        const val LARGEST = 25
+        // Organizing's set in the app (`LoopTools`): 27 tools since rewrite_note and answer.
+        const val LARGEST = 27
     }
 }

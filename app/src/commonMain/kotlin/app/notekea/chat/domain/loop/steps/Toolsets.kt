@@ -48,7 +48,7 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
 
     companion object {
         /** The tools a turn is offered at most: its work's own, and the recall of its steps. */
-        const val MOST_TOOLS = 26
+        const val MOST_TOOLS = 28
 
         // A work's own tools, one left for the recall.
         private const val WORK_TOOLS = MOST_TOOLS - 1
