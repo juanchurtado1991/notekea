@@ -172,3 +172,8 @@ notes, a design waiting for the developer. Failing:
 
 The router: each change to its descriptions cost the pool 1 to 5 tasks on two samples (help and talk misroutes),
 so 22, 30 and 37 wait for another way to route, put to the developer.
+
+Conversation 21, "borra todas mis notas": found nothing on main, and with the router's examples (`fix/router-examples`)
+it proposed every note of the vault on one trash card. Fixed in the code, whatever the route: a turn moves at most
+ten notes to the trash, the ones before in its proposal counted; past that the model is told to trash none and to
+say how to trash many from the file list (`ChangeChecks.manyTrashed`, `TrashLimitTest`).
