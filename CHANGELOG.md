@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A note the chat makes from a template has its title once, the template's ("# Meeting with Ana" came twice).
 - Asked to draw or improve a chart, the chat makes no new note beside it: "mejora el gráfico" also wrote a note of
   the ideas it added.
 - "Add a step to the chart" no longer adds it to the note the chart was drawn from: told that the name is a chart's,

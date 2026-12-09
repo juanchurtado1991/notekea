@@ -163,6 +163,25 @@ class VaultActionRunnerFixesTest {
             )
         }
 
+    // The user suite of 2026-12-09: a meeting note from the template had its title twice, the chat's and the
+    // template's {{title}}.
+    @Test
+    fun `a note from a template has the template's title once`() = runTest {
+        store.texts[TEMPLATE] = "# {{title}}\n\n## Agenda\n"
+
+        fixture.run(
+            notes,
+            ActionStep(kind = ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE)
+        )
+
+        val made = store.texts[RelativePath(value = "Standup.md")].orEmpty()
+
+        assertEquals(
+            expected = 1,
+            actual = Regex(pattern = "(?m)^# Standup$").findAll(input = made).count()
+        )
+    }
+
     // A11: a trash cannot be taken back, so a plan that failed after one left the note in the trash.
     @Test
     fun `a plan whose last step fails leaves the note it trashed in place`() = runTest {
