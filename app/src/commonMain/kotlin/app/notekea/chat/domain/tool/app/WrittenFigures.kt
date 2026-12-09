@@ -49,7 +49,7 @@ internal object WrittenFigures {
 
         val part = partOf(figures = figures, task = task, words = words)
 
-        return "count: \"$word\" is written on ${figures.ifEmpty { lines }.size} lines in $place:\n" +
+        return "\"$word\" is written on ${figures.ifEmpty { lines }.size} lines in $place:\n" +
             listed + more + total + part
     }
 

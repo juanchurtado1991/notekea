@@ -150,15 +150,15 @@ class AppToolsTest {
 
         assertEquals(
             expected = listOf(
-                "count: 3 notes in the vault.",
-                "count: 2 notes in Recipes.",
-                "count: 1 notes in #latin.",
-                "count: 5 words in Arepas.",
-                "count: 2 open tasks in the vault.",
-                "count: 1 done tasks in the vault.",
+                "3 notes in the vault.",
+                "2 notes in Recipes.",
+                "1 notes in #latin.",
+                "5 words in Arepas.",
+                "2 open tasks in the vault.",
+                "1 done tasks in the vault.",
                 "count: no folder, tag or note \"Trips\".",
                 // A property summed: the loop's fifth run answered 10 and 4 for the 16 servings of the recipes.
-                "count: servings sums 2 over 1 notes (Soup 2)."
+                "servings sums 2 over 1 notes (Soup 2)."
             ),
             actual = listOf(
                 said(count, "what" to "notes"),

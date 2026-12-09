@@ -119,7 +119,7 @@ class CodeReviewToolsTest {
         store.texts[lease] = "The rent is 950 euros a month."
 
         assertEquals(
-            expected = "count: keywords sums 3 over 1 notes (Lease 3).",
+            expected = "keywords sums 3 over 1 notes (Lease 3).",
             actual = said(CountTool(noteTextCache = cache), "what" to "keywords")
         )
     }

@@ -112,7 +112,9 @@ copy of the Sample Vault. The web is not reachable there: its cases are judged i
 | 37 | "sugiéreme una estructura de carpetas…" | "Notekea puede explicar cómo usar Notekea" | Routed as help | fix/vault-wide-questions: overview proposes a layout |
 | 41–44 | How-to questions (added after the run) | — | — | #199 |
 
-Answers name the tool a finding came from ("según `show_tasks`", "(count)"): open; a prompt rule did not stop it.
+Answers name the tool a finding came from ("según `show_tasks`", "(count)"): fixed at the cause, the results of
+the finding tools say what they found ("Open tasks:", "40 notes in the vault.") and no longer start with the tool's
+name, which the answer copied as its source; a prompt rule had not stopped it.
 
 ### The developer's use of the app (2026-12-08 evening, a CV dropped as a PDF)
 

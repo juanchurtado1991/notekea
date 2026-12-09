@@ -43,9 +43,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
                 ?.let { "\nThe notes it looked in have these properties: ${it.joinToString()}. Ask with one of them." }
                 .orEmpty()
 
-            return ToolResult(
-                forModel = "${step.kind.written} ${step.request.orEmpty()}: nothing found$query.$nearby"
-            )
+            return ToolResult(forModel = "${headingOf(step = step)}: nothing found$query.$nearby")
         }
 
         val lines = rows
@@ -61,13 +59,13 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
             ?.let { "\n($it more, ${rows.size} in all: narrow the request to see them.)" }
             .orEmpty()
 
-        return ToolResult(forModel = "${step.kind.written} ${step.request.orEmpty()}:\n$lines$more")
+        return ToolResult(forModel = "${headingOf(step = step)}:\n$lines$more")
     }
 
     // Why it found nothing, and where else to look: "nothing found" alone had the 9B ask for "notes tagged idea"
     // three times (the loop's fifth run). A query only chooses by properties.
     private fun failedOf(step: ActionStep, problem: ActionProblem): String {
-        val asked = "${step.kind.written} ${step.request.orEmpty()}".trim()
+        val asked = headingOf(step = step)
 
         val why = when (problem) {
             is ActionProblem.UnknownQuery -> {
@@ -83,6 +81,19 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
         val elsewhere = if (step.kind == ActionKind.FIND_NOTES) " $ELSEWHERE" else ""
 
         return "$asked: nothing found, as $why.$elsewhere"
+    }
+
+    // What the rows are, never the tool's name: the answer cited it, "según `show_tasks`" (the user suite, 2026-12-08).
+    private fun headingOf(step: ActionStep): String {
+        val rows = when (step.kind) {
+            ActionKind.SHOW_TASKS -> "Open tasks"
+            ActionKind.LIST_UNTAGGED -> "Notes with no tag"
+            ActionKind.LIST_BROKEN_LINKS -> "Broken links"
+            else -> "Notes"
+        }
+
+        val asked = step.request?.takeIf { it.isNotBlank() } ?: return rows
+        return "$rows for \"$asked\""
     }
 
     // "(later, due 2027-01-15 (Friday))": the Tasks tab's group and the day the task writes.

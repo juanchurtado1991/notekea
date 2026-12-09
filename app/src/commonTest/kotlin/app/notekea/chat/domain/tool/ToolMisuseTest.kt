@@ -128,7 +128,7 @@ class ToolMisuseTest {
             val all = said(tasks, "my open tasks")
 
             assertEquals(
-                expected = "show_tasks :\n- \"Projects/Move\" book the moving truck (later, due 2027-01-15 (Friday))",
+                expected = "Open tasks:\n- \"Projects/Move\" book the moving truck (later, due 2027-01-15 (Friday))",
                 actual = january
             )
 

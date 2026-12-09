@@ -43,8 +43,8 @@ class FindFailureTest {
         runTest {
             assertEquals(
                 expected = listOf(
-                    "find_notes notes tagged idea: nothing found, as no property \"tagged\" in the vault.",
-                    "find_notes notes tagged idea: nothing found, as it is not a choice by properties."
+                    "Notes for \"notes tagged idea\": nothing found, as no property \"tagged\" in the vault.",
+                    "Notes for \"notes tagged idea\": nothing found, as it is not a choice by properties."
                 ).map { "$it ${FoundRows.ELSEWHERE}" },
                 actual = listOf(
                     found(problem = ActionProblem.UnknownQuery(property = "tagged")),
