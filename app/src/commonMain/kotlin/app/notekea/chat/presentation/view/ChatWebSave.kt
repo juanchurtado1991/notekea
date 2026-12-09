@@ -17,10 +17,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
-import app.notekea.resources.chat_web_save_add
-import app.notekea.resources.chat_web_save_add_es
-import app.notekea.resources.chat_web_save_add_request
-import app.notekea.resources.chat_web_save_add_request_es
 import app.notekea.resources.chat_web_save_ask
 import app.notekea.resources.chat_web_save_ask_es
 import app.notekea.resources.chat_web_save_new
@@ -33,7 +29,8 @@ import org.jetbrains.compose.resources.StringResource
 
 /**
  * After an answer read from the web, what was found offered to keep (the developer's design C, 2026-12-09): a new note,
- * or added to one, each a request naming the pages read, so they are read again and cited; No hides it.
+ * asked with the pages read, so they are read again and cited; No hides it. Not added to a note: it chose one nobody
+ * named.
  */
 @Composable
 internal fun ChatWebSave(question: String, pages: List<ReadPage>, onSave: (String) -> Unit) {
@@ -42,7 +39,6 @@ internal fun ChatWebSave(question: String, pages: List<ReadPage>, onSave: (Strin
 
     val addresses = pages.joinToString(separator = " ") { it.address }
     val asNew = replyString(Res.string.chat_web_save_new_request, question, addresses)
-    val asAdded = replyString(Res.string.chat_web_save_add_request, question, addresses)
 
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
         NotekeaMutedText(
@@ -54,12 +50,6 @@ internal fun ChatWebSave(question: String, pages: List<ReadPage>, onSave: (Strin
             NotekeaButton(
                 text = replyString(resource = Res.string.chat_web_save_new),
                 onClick = { onSave(asNew) },
-                style = NotekeaButtonStyle.SECONDARY
-            )
-
-            NotekeaButton(
-                text = replyString(resource = Res.string.chat_web_save_add),
-                onClick = { onSave(asAdded) },
                 style = NotekeaButtonStyle.SECONDARY
             )
 
@@ -76,10 +66,8 @@ internal fun ChatWebSave(question: String, pages: List<ReadPage>, onSave: (Strin
 internal val WEB_SAVE_SPANISH: Map<StringResource, StringResource> = mapOf(
     Res.string.chat_web_save_ask to Res.string.chat_web_save_ask_es,
     Res.string.chat_web_save_new to Res.string.chat_web_save_new_es,
-    Res.string.chat_web_save_add to Res.string.chat_web_save_add_es,
     Res.string.chat_web_save_no to Res.string.chat_web_save_no_es,
-    Res.string.chat_web_save_new_request to Res.string.chat_web_save_new_request_es,
-    Res.string.chat_web_save_add_request to Res.string.chat_web_save_add_request_es
+    Res.string.chat_web_save_new_request to Res.string.chat_web_save_new_request_es
 )
 
 @Preview
