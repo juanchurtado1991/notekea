@@ -1,8 +1,6 @@
 package app.notekea.chat.presentation.view
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -15,8 +13,9 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class ChatWebSaveTest {
     @Test
-    fun `a new note is asked with the pages read, and No hides the offer`() {
+    fun `a new note is asked with the pages read, and New note and No both close the offer`() {
         val asked = mutableListOf<String>()
+        var closed = 0
 
         runComposeUiTest {
             setContent {
@@ -26,22 +25,23 @@ class ChatWebSaveTest {
                         pages = listOf(
                             ReadPage(address = "https://example.org/tomatoes", text = "Tomatoes")
                         ),
-                        onSave = { asked += it }
+                        onSave = { asked += it },
+                        onClose = { closed += 1 }
                     )
                 }
             }
 
             onNodeWithText(text = "New note").performClick()
             onNodeWithText(text = "No").performClick()
-            onAllNodesWithText(text = "Keep what I found?").assertCountEquals(expectedSize = 0)
         }
 
         assertEquals(
-            expected = listOf(
+            expected = listOf<Any>(
                 "Write a new note with what these pages say about tomatoes in pots, citing each: " +
-                    "https://example.org/tomatoes"
+                    "https://example.org/tomatoes",
+                2
             ),
-            actual = asked
+            actual = asked + closed
         )
     }
 }

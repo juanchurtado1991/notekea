@@ -5,10 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
@@ -28,17 +24,24 @@ import app.notekea.resources.chat_web_save_no_es
 import org.jetbrains.compose.resources.StringResource
 
 /**
- * After an answer read from the web, what was found offered to keep (the developer's design C, 2026-12-09): a new note,
- * asked with the pages read, so they are read again and cited; No hides it. Not added to a note: it chose one nobody
- * named.
+ * Under an answer read from the web, what it found offered to keep: a new note, asked with the pages read so they are
+ * read again and cited, or No. Each answer closes the offer ([onClose]); a note was never added to an old one.
  */
 @Composable
-internal fun ChatWebSave(question: String, pages: List<ReadPage>, onSave: (String) -> Unit) {
-    var isDismissed by remember(question) { mutableStateOf(false) }
-    if (isDismissed) return
-
+internal fun ChatWebSave(
+    question: String,
+    pages: List<ReadPage>,
+    onSave: (String) -> Unit,
+    onClose: () -> Unit
+) {
     val addresses = pages.joinToString(separator = " ") { it.address }
     val asNew = replyString(Res.string.chat_web_save_new_request, question, addresses)
+
+    // Kept: the request is sent and the offer answered.
+    fun keep(request: String) {
+        onSave(request)
+        onClose()
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
         NotekeaMutedText(
@@ -49,13 +52,13 @@ internal fun ChatWebSave(question: String, pages: List<ReadPage>, onSave: (Strin
         FlowRow(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
             NotekeaButton(
                 text = replyString(resource = Res.string.chat_web_save_new),
-                onClick = { onSave(asNew) },
+                onClick = { keep(asNew) },
                 style = NotekeaButtonStyle.SECONDARY
             )
 
             NotekeaButton(
                 text = replyString(resource = Res.string.chat_web_save_no),
-                onClick = { isDismissed = true },
+                onClick = onClose,
                 style = NotekeaButtonStyle.TEXT
             )
         }
@@ -79,7 +82,8 @@ private fun ChatWebSavePreview() {
             pages = listOf(
                 ReadPage(address = "https://example.org/tomates", text = "Tomates en macetas")
             ),
-            onSave = {}
+            onSave = {},
+            onClose = {}
         )
     }
 }

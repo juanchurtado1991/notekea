@@ -7,7 +7,10 @@ import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 
-/** An entry with the person's thumbs on it: the same thumb again takes it back, and only a thumbs down expects. */
+/**
+ * An entry with the person's thumbs on it (the same thumb again takes it back, and only a thumbs down expects), and
+ * the offer to keep what the web said answered.
+ */
 internal object EntryFeedback {
     /** [intent], when it is the thumbs or what was expected, put on its entry by [update] and [keep]t at once. */
     fun on(intent: ChatIntent, update: (Long, (ChatEntry) -> ChatEntry) -> Unit, keep: () -> Unit) {
@@ -18,6 +21,10 @@ internal object EntryFeedback {
 
             is ChatIntent.OnFeedbackExpected -> {
                 update(intent.id) { entry -> expected(entry = entry, expected = intent.expected) }
+            }
+
+            is ChatIntent.OnWebSaveClose -> {
+                update(intent.id) { it.copy(isSaveOffered = false) }
             }
 
             else -> {

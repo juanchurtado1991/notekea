@@ -286,7 +286,8 @@ private fun AnswerContent(
                 onSourceClick = onSourceClick,
                 onOfferedClick = { onIntent(ChatIntent.OnOfferedClick(id = entry.id)) },
                 onOptionChoose = { onIntent(ChatIntent.OnFollowUp(text = it)) },
-                onRemember = { onIntent(ChatIntent.OnRemember(line = it)) }
+                onRemember = { onIntent(ChatIntent.OnRemember(line = it)) },
+                onWebSaveClose = { onIntent(ChatIntent.OnWebSaveClose(id = entry.id)) }
             )
         }
     }
@@ -300,7 +301,8 @@ private fun Written(
     onSourceClick: (AnswerSource) -> Unit,
     onOfferedClick: () -> Unit,
     onOptionChoose: (String) -> Unit,
-    onRemember: (String) -> Unit
+    onRemember: (String) -> Unit,
+    onWebSaveClose: () -> Unit
 ) {
     val isDone = !entry.isAnswering && (entry.sources.isNotEmpty() || entry.pages.isNotEmpty())
 
@@ -364,12 +366,17 @@ private fun Written(
 
         // What the web said, offered to keep as a note: every search asks (the goal of 2026-12-08).
         val isSaveOffered =
-            !entry.isAnswering &&
-                entry.outcome == TurnOutcome.ANSWERED &&
-                entry.pages.isNotEmpty()
+            entry.isSaveOffered &&
+                !entry.isAnswering &&
+                entry.outcome == TurnOutcome.ANSWERED
 
         if (isSaveOffered) {
-            ChatWebSave(question = entry.question, pages = entry.pages, onSave = onOptionChoose)
+            ChatWebSave(
+                question = entry.question,
+                pages = entry.pages,
+                onSave = onOptionChoose,
+                onClose = onWebSaveClose
+            )
         }
     }
 }
