@@ -39,7 +39,7 @@ class GeneralPartTest {
         store.texts[recipe] = "# Arepas\n\n- 2 cups of corn flour\n- 1 teaspoon of salt"
 
         engine.reply = {
-            "- 2 cups of corn flour\n- 1 teaspoon of salt\n${WritePrompt.GENERAL_MARK}\n- 100 g of grated cheese"
+            "- 2 cups of corn flour\n- 1 teaspoon of salt\n${WritePrompt.GENERAL_MARK}\n- 100 g de queso rallado"
         }
 
         val written = compose(
@@ -62,7 +62,7 @@ class GeneralPartTest {
         assertEquals(
             expected = listOf(true, true, false, 1),
             actual = listOf(
-                "## No viene de tus notas\n\n- 100 g of grated cheese" in text,
+                "## No viene de tus notas\n\n- 100 g de queso rallado" in text,
                 text.indexOf(string = "[[Arepas]]") < text.indexOf(string = "## No viene"),
                 WritePrompt.GENERAL_MARK in text,
                 asked
@@ -109,6 +109,32 @@ class GeneralPartTest {
         assertEquals(
             expected = false,
             actual = "cheese" in text || "Not from your notes" in text
+        )
+    }
+
+    // The user suite, 2026-12-09: a summary of Dune got the plot "not from your notes", which nobody asked for.
+    @Test
+    fun `a part about nothing the request asks and the notes lack is left out`() = runTest {
+        val dune = RelativePath(value = "Books/Dune.md")
+        store.texts[dune] = "# Dune\n\nDesert politics, water as power."
+        engine.reply = { "Desert politics, water as power.\n${WritePrompt.GENERAL_MARK}\nThe spice melange on Arrakis." }
+
+        val written = compose(
+            ActionStep(
+                kind = ActionKind.WRITE_FROM_NOTES,
+                notes = listOf(dune),
+                title = "Summary of Dune"
+            ),
+            "summarize my Dune note in a new note",
+            VAULT,
+            listOf(entry(path = dune.value))
+        )
+
+        val text = (written as Outcome.Success).value.content.single().text
+
+        assertEquals(
+            expected = false,
+            actual = "melange" in text || "Not from your notes" in text
         )
     }
 }
