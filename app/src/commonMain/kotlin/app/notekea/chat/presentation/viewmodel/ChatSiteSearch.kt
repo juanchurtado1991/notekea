@@ -116,7 +116,9 @@ internal class ChatSiteSearch(
                 error = null,
                 step = ChatStep.COMPOSING,
                 sitePages = null,
-                sites = emptyList()
+                sites = emptyList(),
+                // The thumbs were on the answer it had; the new one is not judged yet.
+                feedback = null
             )
         }
 
