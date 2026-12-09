@@ -25,7 +25,9 @@ class ToolContext(
     val trust: SourceTrust = SourceTrust(sources = emptyList(), memory = emptyList()),
     val frame: TaskFrame? = null,
     val scope: Set<RelativePath>? = null,
-    asksFirst: Boolean = false
+    asksFirst: Boolean = false,
+    // The charts the chat's last answer drew: a chart is a file of the vault, never among its notes.
+    val charts: Set<RelativePath> = emptySet()
 ) {
     /** The notes the looking tools see: the [scope]'s, or the whole vault's. */
     val looked: Collection<NoteEntry> = scope?.let { only ->

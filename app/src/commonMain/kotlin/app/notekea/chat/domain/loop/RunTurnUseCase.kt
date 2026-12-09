@@ -178,7 +178,12 @@ class RunTurnUseCase(
             frame = frame,
             sources = sourceSites?.sitesOf(vaultPath = vaultPath).orEmpty(),
             scope = scope,
-            asksFirst = context.asksBeforePages
+            asksFirst = context.asksBeforePages,
+            charts = context
+                .lastNotes
+                .map { RelativePath(value = it) }
+                .filter { it.isChart }
+                .toSet()
         )
 
         val given = toolsets.of(kind = route.kind, task = task, isWeb = route.isWeb)
