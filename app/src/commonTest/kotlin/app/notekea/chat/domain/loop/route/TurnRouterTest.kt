@@ -119,7 +119,7 @@ class TurnRouterTest {
 
     // The router's examples (RouteExamples): a request routed for each work stands between the rules and the request.
     @Test
-    fun `the request is routed after examples of each work`() = runTest {
+    fun `the request is routed after examples of each work and of the skills`() = runTest {
         engine.reply = { messages ->
             if ("asks to use the web" in messages.first().text) WEB_NO else ASK
         }
@@ -138,13 +138,25 @@ class TurnRouterTest {
             .map { it.text }
             .toSet()
 
+        val works = WorkKind.entries.filter { work ->
+            shown.any {
+                "\"work\":\"${work.written}\"" in it
+            }
+        }
+
         assertEquals(
-            expected = WorkKind
-                .entries
-                .map { "{\"work\":\"${it.written}\",\"skill\":\"none\"}" }
-                .toSet() to
-                "Request: what do my notes say about Lisbon?",
-            actual = shown to routed.last().text
+            expected = listOf<Any>(
+                WorkKind.entries,
+                true,
+                true,
+                "Request: what do my notes say about Lisbon?"
+            ),
+            actual = listOf(
+                works,
+                CHART in shown,
+                "{\"work\":\"write\",\"skill\":\"study cards\"}" in shown,
+                routed.last().text
+            )
         )
     }
 

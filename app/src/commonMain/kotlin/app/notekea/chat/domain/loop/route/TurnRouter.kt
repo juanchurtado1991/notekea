@@ -190,9 +190,10 @@ class TurnRouter(
         )
 
         // The examples between the rules and the request, each answered as the router answers.
-        val examples = RouteExamples.messagesOf { work ->
-            "{\"$WORK\":\"${work.written}\",\"$SKILL\":\"$NO_SKILL\"}"
-        }
+        val examples = RouteExamples
+            .messagesOf(skills = skills.map { it.name }.toSet()) { work, skill ->
+                "{\"$WORK\":\"${work.written}\",\"$SKILL\":\"${skill ?: NO_SKILL}\"}"
+            }
 
         return listOf(system) + examples + ChatMessage(
             role = ChatRole.USER,
