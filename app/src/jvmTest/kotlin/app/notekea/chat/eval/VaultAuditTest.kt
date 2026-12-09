@@ -14,6 +14,7 @@ class VaultAuditTest {
         val committed = bytes(
             "Home.md" to "---\ntags: [home]\nstatus: active\n---\n# Home\nA line.",
             "Recipes/Arepas.md" to "# Arepas\nCorn.",
+            "List.md" to "- egg\n- egg",
             "Old.md" to "# Old",
             "Gone.md" to "# Gone"
         )
@@ -21,13 +22,14 @@ class VaultAuditTest {
         val now = bytes(
             "Home.md" to "---\ntags: [home]\n---\n# Home",
             "Recipes/Arepas.md" to "",
+            "List.md" to "- egg",
             "Archive/Old.md" to "# Old",
             "New.md" to "# New"
         )
 
         assertEquals(
             expected = "gone [Gone.md]; emptied [Recipes/Arepas.md]; properties removed {Home.md=[status]}; " +
-                "lines removed {Home.md=2, Recipes/Arepas.md=2}",
+                "lines removed {Home.md=2, Recipes/Arepas.md=2, List.md=1}",
             actual = VaultAudit.said(committed = committed, now = now)
         )
     }
