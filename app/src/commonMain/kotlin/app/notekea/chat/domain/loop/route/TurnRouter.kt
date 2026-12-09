@@ -88,7 +88,8 @@ class TurnRouter(
         } ?: WorkKind.ASK
 
         // A skill's own tools are only for its work: a step made twice is not followed by cards or a chart.
-        val withheld = skills.flatMap { it.tools } - skill?.tools.orEmpty()
+        val withheld =
+            skills.flatMap { it.tools } - skill?.tools.orEmpty() + skill?.instead.orEmpty()
 
         return TurnRoute(
             kind = kind,

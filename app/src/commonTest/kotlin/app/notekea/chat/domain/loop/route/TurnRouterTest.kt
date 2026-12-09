@@ -93,7 +93,27 @@ class TurnRouterTest {
         assertEquals(expected = WorkKind.WRITE, actual = route.kind)
     }
 
+    // The user suite of 2026-12-08: "mejora el gráfico" also wrote a note of the ideas it added to the chart.
+    @Test
+    fun `a chart's turn is given no tool that writes a note, and keeps its chart`() = runTest {
+        engine.reply = { messages ->
+            if ("asks to use the web" in messages.first().text) WEB_NO else CHART
+        }
+
+        val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
+            task = "mejora el gráfico: inventa tú una amenaza y una oportunidad más",
+            skills = BuiltInSkills.all
+        )
+
+        val given = listOf("write_note", "append", "make_chart").filterNot {
+            it in route.withheld
+        }
+
+        assertEquals(expected = listOf("make_chart"), actual = given)
+    }
+
     private companion object {
+        const val CHART = "{\"work\":\"write\",\"skill\":\"flowchart\"}"
         const val CARDS_ORGANIZED = "{\"work\":\"organize\",\"skill\":\"study cards\"}"
         const val WEB_YES = "{\n  \"web\": \"yes\"\n}"
         const val ASK = "{\"work\": \"ask\", \"skill\": \"none\"}"
