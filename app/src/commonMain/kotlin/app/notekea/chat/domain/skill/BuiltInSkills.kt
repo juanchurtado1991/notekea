@@ -48,12 +48,16 @@ object BuiltInSkills {
             // Offered to any writing, the E4B drew charts nobody asked for after a step made twice (dogfood 2026-12).
             tools = setOf(ChangeTools.makeChart.name),
             // A chart's turn makes no new note: "mejora el gráfico" also wrote one of the ideas added (the user suite,
-            // 2026-12-08). A note's own text stays open to it, as "put it in the recipe" embeds the chart there.
+            // 2026-12-08). Its appends only put the chart in a note: "agrégale al gráfico un paso" appended the step to
+            // the recipe as well.
             instead = setOf(
                 ChangeTools.writeNote.name,
                 ChangeTools.notesFromText.name,
-                ChangeTools.createNote.name
-            )
+                ChangeTools.createNote.name,
+                ChangeTools.changeLine.name,
+                ChangeTools.rewriteNote.name
+            ),
+            appends = Regex(pattern = "!\\[\\[[^\\]]+]]")
         ),
         Skill(
             name = "meeting notes",
