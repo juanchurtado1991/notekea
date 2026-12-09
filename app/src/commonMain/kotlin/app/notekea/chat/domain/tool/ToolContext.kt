@@ -30,7 +30,9 @@ class ToolContext(
     // The charts the chat's last answer drew: a chart is a file of the vault, never among its notes.
     val charts: Set<RelativePath> = emptySet(),
     // The skill the router chose for the turn, if one.
-    val skill: Skill? = null
+    val skill: Skill? = null,
+    // The notes the chat's last answer wrote, changed or cited ([TurnNotes]): what "that note" may mean.
+    val lastNotes: List<String> = emptyList()
 ) {
     /** The notes the looking tools see: the [scope]'s, or the whole vault's. */
     val looked: Collection<NoteEntry> = scope?.let { only ->
