@@ -284,6 +284,8 @@ tasks.register<Test>("chatModelTest") {
     systemProperty("notekea.chat.pool", providers.gradleProperty("chatPool").getOrElse("sample"))
     systemProperty("notekea.cards.judged", providers.gradleProperty("cardsJudged").getOrElse(""))
     systemProperty("notekea.chat.poolSeed", providers.gradleProperty("chatPoolSeed").getOrElse("1"))
+    // Only the first of the sample's ten exams, a quick check before the whole pool (scripts/loop-eval/check.sh).
+    systemProperty("notekea.chat.poolExams", providers.gradleProperty("chatPoolExams").getOrElse("10"))
     // The web exams (docs/eval-web-blind.md), picked as the pool's: -PwebExams=sample|all|sealed, -PwebExamsSeed.
     systemProperty("notekea.web.exams", providers.gradleProperty("webExams").getOrElse("sample"))
     systemProperty("notekea.web.examsSeed", providers.gradleProperty("webExamsSeed").getOrElse("1"))

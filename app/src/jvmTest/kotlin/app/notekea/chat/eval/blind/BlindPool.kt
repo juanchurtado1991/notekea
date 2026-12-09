@@ -11,12 +11,15 @@ internal object BlindPool {
     /** The 40 exams a round samples from, measured whole once as the reference (`docs/loop-goal-plan.md`). */
     val unsealed: List<BlindExam> get() = all.filterNot { it.isSealed }
 
-    /** Ten of the unsealed exams, the same ten for the same [seed]. */
-    fun sampleOf(seed: Long): List<BlindExam> = unsealed
+    /**
+     * Ten of the unsealed exams, the same ten for the same [seed]. Fewer [exams] are the first of those ten, so a quick
+     * check is compared with the same exams of a whole run.
+     */
+    fun sampleOf(seed: Long, exams: Int = SAMPLE): List<BlindExam> = unsealed
         .shuffled(random = kotlin.random.Random(seed = seed))
-        .take(n = SAMPLE)
+        .take(n = exams.coerceIn(minimumValue = 1, maximumValue = SAMPLE))
 
     val sealed: List<BlindExam> get() = all.filter { it.isSealed }
 
-    private const val SAMPLE = 10
+    const val SAMPLE = 10
 }
