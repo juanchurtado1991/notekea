@@ -182,6 +182,20 @@ class VaultActionRunnerFixesTest {
         )
     }
 
+    // Review of the fix: a template that cannot be read leaves the new note its title, not an empty note.
+    @Test
+    fun `a note from a template that cannot be read keeps its title`() = runTest {
+        fixture.run(
+            notes,
+            ActionStep(kind = ActionKind.CREATE_NOTE, title = "Standup", template = TEMPLATE)
+        )
+
+        assertEquals(
+            expected = "# Standup\n",
+            actual = store.texts[RelativePath(value = "Standup.md")]
+        )
+    }
+
     // A11: a trash cannot be taken back, so a plan that failed after one left the note in the trash.
     @Test
     fun `a plan whose last step fails leaves the note it trashed in place`() = runTest {

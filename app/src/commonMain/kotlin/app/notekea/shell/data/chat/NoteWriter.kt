@@ -53,7 +53,16 @@ internal class NoteWriter(
 
         val template = step.template ?: return created
 
-        applyTemplate(vaultPath = vaultPath, note = path, template = template)
+        val applied = applyTemplate(vaultPath = vaultPath, note = path, template = template)
+
+        // A template that could not be read leaves the note its title, never empty (review of #214).
+        if (applied is Outcome.Failure) {
+            noteContentStore.write(
+                vaultPath = vaultPath,
+                path = path,
+                content = "# ${step.title}\n"
+            )
+        }
 
         // Undo compares with the text the template made, or a note made from one stayed after Undo (A11).
         noteContentStore
