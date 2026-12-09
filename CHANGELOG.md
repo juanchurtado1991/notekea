@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- "Now format that note" after the chat wrote a summary works on the summary, never on the note it was written
+  from: "that note" is what the chat just wrote or changed, and what it cited only when it changed nothing.
 - A note written from your notes can hold what you asked for and your notes lack, set apart under "Not from your
   notes" ("crea una nota con la receta de arepas de queso" had no cheese, as your arepas have none).
 - The chat moves at most ten notes to the trash in one request: "borra todas mis notas" no longer proposes the whole

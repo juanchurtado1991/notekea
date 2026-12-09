@@ -186,3 +186,10 @@ Conversation 32, the web's findings kept as notes: the developer's design C (202
 pages, "Keep what I found?" offers New note (a request naming the pages read, so they are read again and cited, on a
 card) and No. "Add to a note" was dropped: in the probe the E4B appended the findings nine times to a note nobody
 named. The live probe could not clip in the test wiring (no clipper there), so the note path was not run end to end.
+
+### User suite on main with #223 (2026-12-09 afternoon), first run with the vault audit
+
+The audit caught a change nobody asked for in conversation 11: "now format that note with a table", after "summarize
+my Dune note in a new note", rewrote Books/Dune itself and took two of its lines. "That note" came from the last
+turn's notes, where a note written from others listed its sources as changed. Fixed: a note written from others counts
+as the new note only, and the notes cited count only when the turn changed none (`TurnNotes`, `TurnNotesTest`).
