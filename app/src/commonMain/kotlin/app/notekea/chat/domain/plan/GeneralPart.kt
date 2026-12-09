@@ -10,26 +10,36 @@ import app.notekea.chat.domain.prompt.WritePrompt
 internal object GeneralPart {
     private const val MARK = WritePrompt.GENERAL_MARK
 
-    /** [text] cut at [MARK]: what the notes back, and what they do not, null when there is none. */
+    /**
+     * [text] cut at [MARK]: what the notes back, and what they do not, null when there is none; every mark taken
+     * out. A note that would be general knowledge alone is all checked against the notes.
+     */
     fun split(text: String): Pair<String, String?> {
-        val at = text.indexOf(string = MARK)
-        if (at < 0) return text to null
+        val parts = text.split(MARK)
+        val backed = parts.first().trimEnd()
 
-        val general = text
-            .substring(startIndex = at + MARK.length)
-            .trim()
+        val general = parts
+            .drop(n = 1)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString(separator = "\n")
             .takeIf { it.isNotEmpty() }
 
-        return text.substring(startIndex = 0, endIndex = at).trimEnd() to general
+        val isGeneralAlone = backed.isBlank() && general != null
+        return if (isGeneralAlone) general.orEmpty() to null else backed to general
     }
 
     /** [general] under its heading, in the language of [request], to follow the part from the notes. */
     fun headed(general: String, request: String): String {
-        val heading = if (SpokenLanguage.of(text = request) == SPANISH) SPANISH_HEADING else HEADING
+        val heading = HEADINGS[SpokenLanguage.of(text = request)] ?: HEADING
         return "\n\n## $heading\n\n$general"
     }
 
-    private const val SPANISH = "Spanish"
     private const val HEADING = "Not from your notes"
-    private const val SPANISH_HEADING = "No viene de tus notas"
+
+    private val HEADINGS = mapOf(
+        "Spanish" to "No viene de tus notas",
+        "French" to "Ne vient pas de vos notes",
+        "Portuguese" to "Não vem das suas notas"
+    )
 }

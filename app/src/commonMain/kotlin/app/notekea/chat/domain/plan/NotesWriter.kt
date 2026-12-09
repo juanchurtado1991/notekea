@@ -51,11 +51,15 @@ internal class NotesWriter(
 
         val words = WritePrompt.wordsFor(notes = sources.size, chars = chars)
 
+        // Written from pages, a note holds only what they say: nothing of the model's, not even marked.
+        val isGeneral = step.pages.isEmpty()
+
         val messages = WritePrompt.fromNotes(
             request = request,
             what = step.text.orEmpty(),
             sources = given,
-            words = words
+            words = words,
+            isGeneral = isGeneral
         )
 
         // The answer's room is what the context has left after what it reads: asked for more, the model fails.
@@ -70,10 +74,11 @@ internal class NotesWriter(
 
         // Its last step, as a person rereads their work: no placeholders, and no figure the notes do not hold, in
         // the part said to be from them ([GeneralPart]).
-        val wrong = problemsOf(
-            text = GeneralPart.split(text = first).first,
-            sources = sources
-        ) ?: return finished(text = first, sources = sources, request = request)
+        val wrong = problemsOf(text = first, sources = sources) ?: return finished(
+            text = first,
+            sources = sources,
+            request = request.takeIf { isGeneral }
+        )
 
         val again = written(
             messages = messages + WritePrompt.again(problem = wrong),
@@ -81,13 +86,17 @@ internal class NotesWriter(
         )
 
         val isFilled = Placeholders.isIn(
-            text = GeneralPart.split(text = again).first,
+            text = GeneralPart.split(text = again).let { (backed, general) -> "$backed\n${general.orEmpty()}" },
             sources = sources.map { it.second }
         )
 
         if (isFilled) throw ComposeProblem(problem = ActionProblem.NotBacked)
 
-        return finished(text = again, sources = sources, request = request)
+        return finished(
+            text = again,
+            sources = sources,
+            request = request.takeIf { isGeneral }
+        )
     }
 
     // The texts of the notes and of the pages the turn read, each as the note cites it ([[a note]], [address](address)
@@ -151,15 +160,17 @@ internal class NotesWriter(
 
     // What is wrong with a body, as the model is told before it writes it again; null when nothing is. A source's
     // citation backs the figures it writes: a page cited as https://example.org/2019/arepas holds 2019.
+    // The figures are checked in the part said to be from the notes ([GeneralPart]); placeholders everywhere.
     private fun problemsOf(text: String, sources: List<Pair<String, String>>): String? {
         val texts = sources.map { it.second }
+        val (backed, general) = GeneralPart.split(text = text)
 
         val figures = BackedFigures.missingIn(
-            text = text,
+            text = backed,
             sources = sources.map { (cited, read) -> "$cited\n$read" }
         )
 
-        val isFilled = Placeholders.isIn(text = text, sources = texts)
+        val isFilled = Placeholders.isIn(text = "$backed\n${general.orEmpty()}", sources = texts)
 
         return when {
             isFilled -> WritePrompt.PLACEHOLDERS
@@ -172,7 +183,7 @@ internal class NotesWriter(
     private fun finished(
         text: String,
         sources: List<Pair<String, String>>,
-        request: String
+        request: String?
     ): String {
         val (backed, general) = GeneralPart.split(text = text)
 
@@ -181,9 +192,8 @@ internal class NotesWriter(
             cited = sources.map { it.first }
         )
 
-        return cited + general?.let {
-            GeneralPart.headed(general = whole(text = it), request = request)
-        }.orEmpty()
+        if (request == null || general == null) return cited
+        return cited + GeneralPart.headed(general = whole(text = general), request = request)
     }
 
     // A table's last row cut where the model ran out of room is left out: half a row breaks the table.
