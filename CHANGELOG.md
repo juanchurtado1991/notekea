@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- "Add a step to the chart" no longer adds it to the note the chart was drawn from: told that the name is a chart's,
+  the chat draws the chart again with the step.
 - "Create it" while the card of the request before it waits no longer says it was proposed already: the card it
   makes replaces the waiting one, which says so.
 - A short message that goes on with your last request ("créala", "hazlo", "en Recipes") is worked on with
