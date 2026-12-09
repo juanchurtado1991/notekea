@@ -195,4 +195,9 @@ request that the notes do not hold ("queso" for the cheese arepas); a summary's 
 The audit caught a change nobody asked for in conversation 11: "now format that note with a table", after "summarize
 my Dune note in a new note", rewrote Books/Dune itself and took two of its lines. "That note" came from the last
 turn's notes, where a note written from others listed its sources as changed. Fixed: a note written from others counts
-as the new note only, and the notes cited count only when the turn changed none (`TurnNotes`, `TurnNotesTest`).
+as the new note only, and the notes cited count only when the turn changed none (`TurnNotes`, `TurnNotesTest`). The probe on that fix still rewrote Books/Dune: the model chose it from the history. Fixed in
+the code as well: a whole note is written again only when the person points at it, named in the task, open, the
+frame's, or one the last answer wrote or changed (`ChangeChecks.unpointed`, `PointedRewriteTest`).
+
+Open: the summary of Dune got a "Not from your notes" part with the plot (#223 let the writer add what the notes lack;
+it added it to a summary nobody asked to extend).
