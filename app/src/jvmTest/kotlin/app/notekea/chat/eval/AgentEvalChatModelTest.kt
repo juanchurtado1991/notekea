@@ -180,10 +180,16 @@ class AgentEvalChatModelTest {
 
         val seed = System.getProperty("notekea.chat.poolSeed").orEmpty().toLongOrNull() ?: 1
 
+        // How many of the ten a quick check measures (scripts/loop-eval/check.sh).
+        val count = System
+            .getProperty("notekea.chat.poolExams")
+            .orEmpty()
+            .toIntOrNull() ?: BlindPool.SAMPLE
+
         val exams = when (System.getProperty("notekea.chat.pool")) {
             "sealed" -> BlindPool.sealed
             "all" -> BlindPool.unsealed
-            else -> BlindPool.sampleOf(seed = seed)
+            else -> BlindPool.sampleOf(seed = seed, exams = count)
         }
 
         exams.forEach { exam ->

@@ -266,6 +266,11 @@ tuned and development sets only.
   in the worktree `../notekea-measure` and copies the reports to `~/.cache/notekea-loop-runs/<label>/`. The
   evaluation reads the vaults from git HEAD, so **what is not committed is not measured**. Run it in the background
   and wait for it.
+- `check.sh <label> <branch> [exams]` measures a PR's pool on the branch's tip **when the check starts**, so a
+  queue never measures a commit a later push left behind. It keeps the model's replies (`NOTEKEA_REPLIES`, default
+  `<runs>/replies`): a branch is asked again only where it changes a prompt. Compare it only with main checked on
+  the same machine with the same folder (`NOTEKEA_BASE=<main's label>` prints both on the same exams). First a quick
+  check with `exams` 3 or 4, about half an hour; the whole pool (10) only for the commit that is merged.
 - `buckets.py <label> <tuned|fresh|dev|pool|all> <medium|large>` prints right answers by set and failures by cause.
 - `compare.py <before> <after> <set> <size>` prints how many of the same tasks were lost and won, by cause. With
   `--tasks` it lists them: tuned and development sets only (the script refuses otherwise).
