@@ -93,7 +93,7 @@ copy of the Sample Vault. The web is not reachable there: its cases are judged i
 | # | Request | What happened | Cause | Status |
 |---|---|---|---|---|
 | 1, 2 | "…guardarlas en una nota nueva" then "créala" | not found: the model said it was proposed already | A card was pending; "créala" was worked on alone | #195 (worked on with the request before it); a pending card, open |
-| 3 | "add a task 'buy beans' to the recipe…" | Due today, a day nobody named | The model gave a due date; nothing checks the task names one | Open: a rule by date phrases read too few ways of naming a day (review), reverted |
+| 3 | "add a task 'buy beans' to the recipe…" | Due today, a day nobody named | The model gave a due date; nothing checks the task names one | Fixed: a due date is kept only when the date tool gave it this turn or the task's words give it (`DueBackedTest`); else left out and said. Refused instead, the E4B added a stray tag and gave the date again |
 | 9 | Arepas' flowchart, then "agrégale al gráfico un paso…" | A second chart "1", and "Servir con queso" appended to the recipe | No way to change a chart; the chart named as a note | #196 (drawn again under its name; routed as writing; the last answer's charts said apart); the stray append, open |
 | 10 | SWOT chart, then "mejora el gráfico…" | A question back, then "Análisis FODA (Mejorado)" | Routed as organizing | #196 |
 | 11 | "summarize my Dune note in a new note", then "now format that note with a table" | A new note comparing every book | The frame read "note" in "that note" as the name of "Related notes", and refused the right rewrite | fix/vault-wide-questions: the word for a note names no note |
