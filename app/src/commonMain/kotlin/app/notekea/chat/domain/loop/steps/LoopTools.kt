@@ -95,7 +95,7 @@ class LoopTools(
                     ask,
                     propose
                 ),
-                WorkKind.ORGANIZE to linking + organizing(ask = ask, ends = listOf(propose)),
+                WorkKind.ORGANIZE to linking + organizing(ask = ask, ends = listOf(propose, answer)),
                 // Shown at once, after looking up the note or the heading the request means.
                 WorkKind.APP to looking + shows + listOf(HandTool.help, ask, answer),
                 WorkKind.WEB to listOf(
@@ -126,12 +126,14 @@ class LoopTools(
         CountTool(noteTextCache = noteTextCache)
     )
 
-    // Organizing, with a note to write as it is often asked with the tasks or tags it is about.
+    // Organizing, with a note to write as it is often asked with the tasks or tags it is about, a note's own text put
+    // in order, and an answer: without them, "ordena mejor mi receta" or a question routed here wrote a new note.
     private fun organizing(ask: AskUserTool, ends: List<ChatTool>): List<ChatTool> = listOf(
         DateTool(),
         ChangeTools.writeNote,
         ChangeTools.createNote,
         ChangeTools.append,
+        ChangeTools.rewriteNote,
         ChangeTools.addTag,
         ChangeTools.setProperty,
         ChangeTools.addTask,
