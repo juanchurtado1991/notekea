@@ -14,7 +14,7 @@ import app.notekea.core.notes.domain.freePathOf
 
 /**
  * The chat's [ChartMaker], made of the charts feature: the script laid out and written as JSON Canvas, under its
- * name, the chart of that name read as it is when there is one, so drawing it again changes it.
+ * name; a chart the chat drew under it is read as it is, so drawing it again changes it.
  */
 class ChartsForChat(
     private val codec: ChartCodec,
@@ -25,15 +25,17 @@ class ChartsForChat(
         codec.write(chart = it)
     }
 
-    // A file of that name that cannot be read (a folder, no text) is left alone: the chart takes a free name.
+    // A chart of that name the person drew, or a file that cannot be read, is left alone: the chart takes a free name.
     override suspend fun placeOf(
         vaultPath: String,
         folder: RelativePath,
-        baseName: String
+        baseName: String,
+        drawn: Set<RelativePath>
     ): ChartPlace {
         val path = folder.child(name = baseName + ChartFile.EXTENSION)
         val read = contentStore.readText(vaultPath = vaultPath, path = path)
-        if (read is Outcome.Success) return ChartPlace(path = path, before = read.value)
+        val isDrawn = read is Outcome.Success && path in drawn
+        if (isDrawn) return ChartPlace(path = path, before = read.value)
         val isMissing = (read as? Outcome.Failure)?.error is NotesError.EntryMissing
         val free = if (isMissing) path else freeOf(vaultPath, folder, baseName)
         return ChartPlace(path = free)

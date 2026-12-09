@@ -8,12 +8,15 @@ import app.notekea.chat.domain.agent.ProposalCheck
 import app.notekea.chat.domain.agent.ProposalVault
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.loop.TurnState
+import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
+import app.notekea.core.notes.domain.ChartFile
+import app.notekea.core.notes.domain.RelativePath
 
 /**
  * How a turn of the loop ends, by the call that ends it: a question, the card of its changes, or an answer written
@@ -208,11 +211,18 @@ internal class TurnEnd(
                 path = state.turn.vaultPath,
                 notes = state.turn.notes,
                 openNote = state.turn.openNote,
-                pages = state.turn.web.pagesRead
+                pages = state.turn.web.pagesRead,
+                drawn = drawnOf(context = state.context)
             ),
             report = report
         )
     }
+
+    // The charts the last answer drew: only those are changed when drawn again, never one the person drew.
+    private fun drawnOf(context: ActionContext): Set<RelativePath> = context
+        .lastNotes
+        .filter { it.endsWith(suffix = ChartFile.EXTENSION) }
+        .mapTo(destination = HashSet()) { RelativePath(value = it) }
 
     // A turn may end "Lowered the rating to 3 for Atomic Habits and Sapiens" with every set_property refused: the
     // [summary] is what the model concluded, and the answer keeps only what the found text backs.

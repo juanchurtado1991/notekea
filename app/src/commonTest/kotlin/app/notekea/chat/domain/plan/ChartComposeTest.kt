@@ -27,7 +27,10 @@ class ChartComposeTest {
         chartMaker = ChartsForChat(codec = codec, contentStore = store, files = files)
     )
 
-    private suspend fun drafted(text: String): Outcome<ActionStep, ActionProblem> = composer(
+    private suspend fun drafted(
+        text: String,
+        drawn: Set<RelativePath> = emptySet()
+    ): Outcome<ActionStep, ActionProblem> = composer(
         step = ActionStep(
             kind = ActionKind.CREATE_CHART,
             folder = RelativePath(value = "Tienda"),
@@ -36,7 +39,8 @@ class ChartComposeTest {
         ),
         request = "haz un diagrama de los pedidos",
         vaultPath = VAULT,
-        notes = emptyList()
+        notes = emptyList(),
+        drawn = drawn
     )
 
     @Test
@@ -74,7 +78,10 @@ class ChartComposeTest {
             val first = (drafted(text = "Pedido -> Enviar") as Outcome.Success).value
             val path = RelativePath(value = "Tienda/Pedidos.canvas")
             store.texts[path] = BEFORE
-            val again = (drafted(text = "Pedido -> Cobrar -> Enviar") as Outcome.Success).value
+
+            val again = (
+                drafted(text = "Pedido -> Cobrar -> Enviar", drawn = setOf(path)) as Outcome.Success
+                ).value
 
             assertEquals(
                 expected = listOf(emptyList<RelativePath>(), null, listOf(path), BEFORE, path),
@@ -87,6 +94,25 @@ class ChartComposeTest {
                 )
             )
         }
+
+    // A chart of that name the chat did not draw is the person's own: drawn over, it would be a change nobody asked for
+    // (review of #196). The new chart takes the next free name and changes none.
+    @Test
+    fun `a chart named as one the chat did not draw takes the next free name`() = runTest {
+        val path = RelativePath(value = "Tienda/Pedidos.canvas")
+        store.texts[path] = BEFORE
+        files.existing += path
+        val step = (drafted(text = "Pedido -> Enviar") as Outcome.Success).value
+
+        assertEquals(
+            expected = listOf("Tienda/Pedidos 1.canvas", "[]", "null"),
+            actual = listOf(
+                step.content.single().path.value,
+                step.notes.toString(),
+                step.line.toString()
+            )
+        )
+    }
 
     // A file of the chart's name that cannot be read is no chart to change: the new one takes the next free name.
     @Test
