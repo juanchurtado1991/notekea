@@ -44,6 +44,8 @@ replies=(); kept=""; cache=${NOTEKEA_REPLIES:-}
   web) kept=$cache-web ;;
 esac
 [ -n "$kept" ] && replies=("-PchatReplies=$kept")
+# NOTEKEA_POOL_EXAMS=<n> measures only the first n of the pool's ten exams: a quick check (check.sh).
+[ -n "${NOTEKEA_POOL_EXAMS:-}" ] && [ "$what" = pool ] && replies+=("-PchatPoolExams=$NOTEKEA_POOL_EXAMS")
 # NOTEKEA_TASKS=<file> measures only the tasks the file lists, a line each (fastset.py): a shorter round to tune with.
 [ -n "${NOTEKEA_TASKS:-}" ] && case $what in tuned|dev) replies+=("-PchatTaskFile=$NOTEKEA_TASKS") ;; esac
 
