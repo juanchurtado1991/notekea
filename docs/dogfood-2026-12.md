@@ -140,3 +140,8 @@ receta" routed to ask), 23 (general knowledge), 27 (the meeting template not use
 note), 31 and 32 (the web), 37 (folder layout routed to help). Conversation 10 fixed: the flowchart skill withholds
 the tools that make a new note, as a skill already withheld its own tools from other work; append stays, so a
 chart can still be put in a note (review of #213).
+
+Conversation 27 used the meeting template (since #211) but the note had its title twice: the chat made the note
+with "# Title" and the template, inserted into it, brought its own "# {{title}}". Fixed: a note made from a template
+is made empty, as "New note from template" does (`VaultActionRunnerFixesTest`). It still lands in the vault's root,
+as the task names no folder.
