@@ -183,7 +183,8 @@ class RunTurnUseCase(
                 .lastNotes
                 .map { RelativePath(value = it) }
                 .filter { it.isChart }
-                .toSet()
+                .toSet(),
+            skill = route.skill
         )
 
         val given = toolsets.of(kind = route.kind, task = task, isWeb = route.isWeb)

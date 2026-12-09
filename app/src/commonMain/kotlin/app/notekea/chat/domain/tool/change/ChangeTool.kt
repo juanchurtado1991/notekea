@@ -295,6 +295,15 @@ class ChangeTool(
         val refused = template ?: pasted ?: written ?: unasked(context.task, step)
         if (refused != null) return refused
 
+        // A chart's turn appends only the chart's embed ([Skill.appends]).
+        val embeds = context
+            .skill
+            ?.appends
+            ?.containsMatchIn(input = step[ActionField.TEXT].orEmpty())
+
+        val isLoose = kind == ActionKind.APPEND_TEXT && embeds == false
+        if (isLoose) return LOOSE_APPEND
+
         return misuse(context.task, step)?.takeIf { context.work.warn(about = "$name misuse") }
     }
 
@@ -455,6 +464,11 @@ class ChangeTool(
         val ARROW = Regex(pattern = "-+>|→")
         val HEADING = Regex(pattern = "^\\s*(?:(?:[-*•]|\\d+[.)])\\s+)?#{1,6}\\s+\\S")
         const val TARGET_CHARS = 60
+
+        // An append of a chart's turn that does not put the chart in a note.
+        const val LOOSE_APPEND =
+            "This turn draws a chart: append only puts the chart in a note, as ![[Chart title.canvas]]. A step or " +
+                "an idea of the chart is added by calling make_chart again, the whole chart with it."
 
         // Where a new note goes: left out when the task does not name it; a due date or the notes stay as written.
         val PLACES = setOf(ActionField.FOLDER, ActionField.TEMPLATE)

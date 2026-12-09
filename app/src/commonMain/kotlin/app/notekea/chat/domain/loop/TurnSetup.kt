@@ -4,6 +4,7 @@ import app.notekea.chat.domain.loop.frame.FrameSource
 import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.ActionContext
+import app.notekea.chat.domain.skill.Skill
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.chat.domain.tool.app.ShowTools
@@ -54,7 +55,8 @@ internal object TurnSetup {
         sources: List<String> = emptyList(),
         scope: Set<RelativePath>? = null,
         asksFirst: Boolean = false,
-        charts: Set<RelativePath> = emptySet()
+        charts: Set<RelativePath> = emptySet(),
+        skill: Skill? = null
     ): ToolContext = ToolContext(
         vaultPath = vaultPath,
         notes = notes,
@@ -66,7 +68,8 @@ internal object TurnSetup {
         trust = SourceTrust(sources = sources, memory = remembered),
         frame = frame,
         asksFirst = asksFirst,
-        charts = charts
+        charts = charts,
+        skill = skill
     )
 
     /**

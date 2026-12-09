@@ -145,3 +145,8 @@ Conversation 27 used the meeting template (since #211) but the note had its titl
 with "# Title" and the template, inserted into it, brought its own "# {{title}}". Fixed: a note made from a template
 is made empty, as "New note from template" does (`VaultActionRunnerFixesTest`). It still lands in the vault's root,
 as the task names no folder.
+
+User suite on main 57a710390's parent (#212 and #213 merged), 2026-12-09 morning: conversation 9 drew the chart again
+(the turn now knows it), and appended "Serve with cheese." to the recipe as well. Fixed: a chart's turn is told its
+skill (`ToolContext.skill`), and its appends only put the chart in a note (`Skill.appends`, an embed
+`![[…]]`); change_line and rewrite_note are withheld from it (`ChartTurnAppendTest`).
