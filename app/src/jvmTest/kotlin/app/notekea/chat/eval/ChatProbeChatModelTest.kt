@@ -210,6 +210,8 @@ class ChatProbeChatModelTest {
                 CommittedVault.writtenSince(vault = vault, started = started)
             )
 
+            report.append("\n<!-- audit: ${VaultAudit.of(vault = vault)} -->")
+
             vault.deleteRecursively()
         }
 
