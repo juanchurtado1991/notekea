@@ -34,8 +34,7 @@ enum class WorkKind(
     ASK(
         written = "ask",
         description = "only when the request changes nothing: a question answered from the notes, or " +
-            "something counted, compared, summarized or looked up in them (summarize my notes on…), or notes and " +
-            "tasks found and listed."
+            "something counted, compared or looked up in them, or notes and tasks found and listed."
     ),
     APP(
         written = "app",
