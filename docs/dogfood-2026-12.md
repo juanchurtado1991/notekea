@@ -190,3 +190,9 @@ named. The live probe could not clip in the test wiring (no clipper there), so t
 The summary of Dune with the plot "not from your notes": fixed, the part is kept only when it writes a word of the
 request that the notes do not hold ("queso" for the cheese arepas); a summary's added plot shares none and is left out
 (`GeneralPart.isAsked`, `GeneralPartTest`).
+### User suite on main with #223 (2026-12-09 afternoon), first run with the vault audit
+
+The audit caught a change nobody asked for in conversation 11: "now format that note with a table", after "summarize
+my Dune note in a new note", rewrote Books/Dune itself and took two of its lines. "That note" came from the last
+turn's notes, where a note written from others listed its sources as changed. Fixed: a note written from others counts
+as the new note only, and the notes cited count only when the turn changed none (`TurnNotes`, `TurnNotesTest`).
