@@ -10,6 +10,7 @@ import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.plan.TaskMatch
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 
 /**
@@ -71,6 +72,35 @@ internal object ChangeChecks {
 
         else -> "the vault cannot take it as written"
     }
+
+    /**
+     * A change of a note that names a chart: a chart's step is added by drawing it again, or the step went into the
+     * note the chart was drawn from (the user suite, 2026-12-08: "agrégale al gráfico un paso" appended to the recipe).
+     */
+    fun chartNamed(problem: ActionProblem, context: ToolContext): String? {
+        val named = (problem as? ActionProblem.UnknownNote)?.name ?: return null
+        val name = named.trim().removeSuffix(suffix = ChartFile.EXTENSION)
+
+        val chart = context
+            .notes
+            .map { it.file.path }
+            .filter { it.value.endsWith(suffix = ChartFile.EXTENSION) }
+            .firstOrNull { titleOf(chart = it).equals(other = name, ignoreCase = true) }
+            ?: return null
+
+        val folder = chart
+            .parent
+            ?.takeUnless { it.isRoot }
+            ?.let { " and folder \"${it.value}\"" }
+            .orEmpty()
+
+        return "\"$name\" is a chart, not a note: a chart is changed by calling make_chart again with its title " +
+            "\"${titleOf(chart = chart)}\"$folder, the whole chart written with the change. No note is changed."
+    }
+
+    private fun titleOf(
+        chart: RelativePath
+    ): String = chart.name.removeSuffix(suffix = ChartFile.EXTENSION)
 
     /**
      * create_note from a note that is no template: "Lista de compras" made from another note was a copy of it, and

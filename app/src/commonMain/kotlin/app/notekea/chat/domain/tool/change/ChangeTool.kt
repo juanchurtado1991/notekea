@@ -136,6 +136,10 @@ class ChangeTool(
         )
 
         if (checked is Outcome.Failure) {
+            ChangeChecks.chartNamed(problem = checked.error, context = context)?.let {
+                return "$name: not added. $it"
+            }
+
             val said = ChangeChecks.said(problem = checked.error, call = call)
 
             return "$name: not added, $said. Correct it and call $name again, or ask_user when the task does " +
