@@ -18,9 +18,9 @@ export NOTEKEA_REPLIES=${NOTEKEA_REPLIES:-$runs/replies} NOTEKEA_POOL_EXAMS=$exa
 
 # Checks wait for one another, so one never switches the checkout another is still measuring (measure.sh's own lock
 # is taken only after the switch, and any branch's measure.sh takes it).
-mkdir -p "$runs"
-exec 8>"$runs/.check-lock"
-flock 8
+mkdir -p "$runs" || exit 1
+exec 8>"$runs/.check-lock" || exit 1
+flock 8 || exit 1
 
 cd "$repo" || exit 1
 git fetch -q origin || exit 1
