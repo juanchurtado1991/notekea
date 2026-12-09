@@ -81,4 +81,11 @@ class NoteRewriterTest {
             actual = rewritten(reply = "| Rating | 5 |")
         )
     }
+
+    // A block id alone is its paragraph's: put at the end it would be another's, so the rewrite still fails.
+    @Test
+    fun `a block id left out is not put back, and the rewrite fails`() = runTest {
+        store.texts[cv] = "Rated 5.\n^rating\n\n[[Dune]]"
+        assertEquals(expected = ActionProblem.NotKept, actual = rewritten(reply = "| Rating | 5 |"))
+    }
 }
