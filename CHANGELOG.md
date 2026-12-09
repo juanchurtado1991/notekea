@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chat moves at most ten notes to the trash in one request: "borra todas mis notas" no longer proposes the whole
+  vault; it says how to trash many notes from the file list.
 - "Format that note with a table" no longer fails when the note ends with a link or a tag on a line of its own: a
   line like that the rewrite left out is put back at its end.
 - A note the chat makes from a template has its title once, the template's ("# Meeting with Ana" came twice).

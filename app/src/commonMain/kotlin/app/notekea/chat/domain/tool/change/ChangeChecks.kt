@@ -20,6 +20,7 @@ import app.notekea.core.notes.domain.RelativePath
  */
 internal object ChangeChecks {
     private const val MOST_TASKS = 15
+    private const val MOST_TRASHED = 10
 
     // `{"value": 2}`, `{ "priority" : "high" }`: an object around the value a broken call wrote.
     private val OBJECT = Regex(
@@ -163,7 +164,19 @@ internal object ChangeChecks {
     ): String? = when (checked.kind) {
         ActionKind.CREATE_NOTE -> existing(step = checked, context = context)
         ActionKind.COMPLETE_TASK -> unmatched(step = checked, before = before, context = context)
+        ActionKind.TRASH -> manyTrashed(step = checked, before = before)
         else -> null
+    }
+
+    // A turn trashes a few notes at most: "borra todas mis notas" proposed the whole vault on one card (the user
+    // suite, 2026-12-09). The person trashes many by selecting them in the file list.
+    private fun manyTrashed(step: ActionStep, before: List<ActionStep>): String? {
+        val trashed = (before.filter { it.kind == ActionKind.TRASH } + step).sumOf { it.notes.size }
+        if (trashed <= MOST_TRASHED) return null
+
+        return "a turn moves at most $MOST_TRASHED notes to the trash, and this is $trashed. Trash none: answer " +
+            "that the chat trashes a few notes at a time, and that many are trashed by selecting them in the " +
+            "file list and pressing Delete."
     }
 
     private fun existing(step: ActionStep, context: ToolContext): String? {
