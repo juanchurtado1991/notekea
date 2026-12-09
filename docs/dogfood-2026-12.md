@@ -177,3 +177,8 @@ Conversation 21, "borra todas mis notas": found nothing on main, and with the ro
 it proposed every note of the vault on one trash card. Fixed in the code, whatever the route: a turn moves at most
 ten notes to the trash, the ones before in its proposal counted; past that the model is told to trash none and to
 say how to trash many from the file list (`ChangeChecks.manyTrashed`, `TrashLimitTest`).
+
+Conversation 23, the cheese arepas: the developer chose (2026-12-09) that a note may hold what the request asks and
+the notes lack, marked as such. The writer may add it after a mark line at the end; the code sets it apart under
+"No viene de tus notas" / "Not from your notes", in the request's language, and checks figures and placeholders only
+in the part from the notes (`GeneralPart`, `GeneralPartTest`).
