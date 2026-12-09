@@ -113,8 +113,9 @@ copy of the Sample Vault. The web is not reachable there: its cases are judged i
 | 41–44 | How-to questions (added after the run) | — | — | #199 |
 
 Answers name the tool a finding came from ("según `show_tasks`", "(count)"): fixed at the cause, the results of
-the finding tools say what they found ("Open tasks:", "40 notes in the vault.") and no longer start with the tool's
-name, which the answer copied as its source; a prompt rule had not stopped it.
+the finding tools say what they found ("Open tasks:", "Notes for …:") and no longer start with the tool's name,
+which the answer copied as its source; a prompt rule had not stopped it. The counts keep "count:": without it the
+pool lost five sums and counts (359 vs 364, cached), so "(count)" may still be cited.
 
 User suite on main f65758993 (#205, #207, #208 merged), 2026-12-08 night: 28 of 44 as expected (64 %, from 21 of 39).
 Conversation 9 again appended "Serve with cheese" to the recipe: the E4B called append on the chart, was told no

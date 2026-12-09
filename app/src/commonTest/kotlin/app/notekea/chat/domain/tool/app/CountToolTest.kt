@@ -66,9 +66,9 @@ class CountToolTest {
     fun `tasks are counted with how many of them are open and how many done`() = runTest {
         assertEquals(
             expected = listOf(
-                "3 tasks in the vault: 2 open, 1 done.",
-                "2 open tasks in the vault.",
-                "1 done tasks in the vault."
+                "count: 3 tasks in the vault: 2 open, 1 done.",
+                "count: 2 open tasks in the vault.",
+                "count: 1 done tasks in the vault."
             ),
             actual = listOf("completed tasks", "open tasks", "done tasks").map { said(what = it) }
         )
@@ -77,7 +77,7 @@ class CountToolTest {
     @Test
     fun `a property's figures are summed as a person writes the sum`() = runTest {
         assertEquals(
-            expected = "cost sums 30.3 over 2 notes (Water 10.1, Power 20.2).",
+            expected = "count: cost sums 30.3 over 2 notes (Water 10.1, Power 20.2).",
             actual = said(what = "cost")
         )
     }

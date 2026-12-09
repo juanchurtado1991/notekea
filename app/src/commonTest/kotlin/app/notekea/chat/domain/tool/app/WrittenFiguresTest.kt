@@ -28,7 +28,7 @@ class WrittenFiguresTest {
     @Test
     fun `every line that writes the word is listed with its heading, and their figures are added`() {
         assertEquals(
-            expected = "\"spent\" is written on 3 lines in Japan journal:\n" +
+            expected = "count: \"spent\" is written on 3 lines in Japan journal:\n" +
                 "- Japan journal, under \"Day 1. Tokyo\": Spent: 6,400 yen.\n" +
                 "- Japan journal, under \"Day 2. Tokyo\": Spent: 9,800 yen.\n" +
                 "- Japan journal, under \"Day 3. Kyoto\": Spent: 19,600 yen.\n" +

@@ -82,13 +82,12 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
             )
         }
 
-        // A figure found says what it is, never the tool's name: the answer cited it, "40 notas (count)" (2026-12-08).
-        return ToolResult(forModel = "$count $what in $place.")
+        return ToolResult(forModel = "count: $count $what in $place.")
     }
 
     private fun tasksOf(tasks: List<NoteTask>, place: String): String {
         val open = tasks.count { !it.isDone }
-        return "${tasks.size} tasks in $place: $open open, ${tasks.size - open} done."
+        return "count: ${tasks.size} tasks in $place: $open open, ${tasks.size - open} done."
     }
 
     // The notes [where] names: a tag's, one note, a folder's; all of them when it names nothing; null when unknown.
@@ -136,7 +135,7 @@ class CountTool(private val noteTextCache: NoteTextCache) : ChatTool {
         val total = Arithmetic.written(value = values.sumOf { it.second })
         val each = values.joinToString { "${it.first} ${Arithmetic.written(value = it.second)}" }
 
-        return "$property sums $total over ${values.size} notes ($each)."
+        return "count: $property sums $total over ${values.size} notes ($each)."
     }
 
     private fun numberOf(value: PropertyValue): Double? = when (value) {
