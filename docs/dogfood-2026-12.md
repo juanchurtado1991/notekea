@@ -150,3 +150,25 @@ User suite on main 57a710390's parent (#212 and #213 merged), 2026-12-09 morning
 (the turn now knows it), and appended "Serve with cheese." to the recipe as well. Fixed: a chart's turn is told its
 skill (`ToolContext.skill`), and its appends only put the chart in a note (`Skill.appends`, an embed
 `![[…]]`); change_line and rewrite_note are withheld from it (`ChartTurnAppendTest`).
+
+### User suite on main 41485f2b2 (#205–#215 merged), 2026-12-09 morning
+
+34 of 44 as expected (77 %, from 21 of 39 on 2026-12-08). Conversation 31 passes: the probe shows only "not
+found", and the app shows "Search the web" under it (`ChatNotFound`); 32 needs the offer to keep web findings as
+notes, a design waiting for the developer. Failing:
+
+| # | Request | Why | State |
+|---|---|---|---|
+| 3 | "add a task 'buy beans'…" | A due date of today nobody named | Fix in `fix/made-up-due`: −1 on the pool (a blind exam's task names its day in words the date reader misses), not merged |
+| 11 | "now format that note with a table" | The rewrite fails its keep check (NotKept) | Open: the draft is not in the probe's report yet |
+| 12 | Books finished in the Reading list | Deep Work named for Atomic Habits on some runs | Open (answers) |
+| 19 | When the kitchen starts | The Budget meeting's "waits until spring" not read | Open (answers) |
+| 22 | "ordena mejor mi receta de pancakes" | Routed to ask, which cannot rewrite | Open: router |
+| 23 | A cheese arepa recipe | Notes only, no general knowledge | Decision for the developer |
+| 27 | Meeting note from the template | Template used, title once (#214); lands in the root, as the task names no folder | Open |
+| 30 | "dame una idea de cena con mis recetas" | Written as a note instead of answered | Open: router |
+| 32 | Web research | No offer to keep findings as notes | Design for the developer |
+| 37 | A better folder layout | Routed to help | Open: router |
+
+The router: each change to its descriptions cost the pool 1 to 5 tasks on two samples (help and talk misroutes),
+so 22, 30 and 37 wait for another way to route, put to the developer.
