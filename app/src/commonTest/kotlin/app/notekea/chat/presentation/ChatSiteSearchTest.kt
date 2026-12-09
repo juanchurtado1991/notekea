@@ -159,6 +159,37 @@ class ChatSiteSearchTest : ViewModelTestBase() {
             )
         }
 
+    // Review of the thumbs: a not found judged bad, then answered from the site's pages, kept the thumbs down.
+    @Test
+    fun `an answer from the site's pages is not judged as the not found before it was`() =
+        runTest(testDispatcher) {
+            val viewModel = chatViewModel(
+                engine = engine,
+                store = FakeNoteContentStore(),
+                index = FakeVectorIndex(),
+                embedder = FakeTextEmbedder(),
+                runner = FakeActionRunner(),
+                history = FakeChatHistoryStore(),
+                clipboard = FakeTextClipboard(),
+                sourceSites = sites
+            )
+
+            send(viewModel, ChatIntent.OnIndexChange(isReady = true))
+            send(viewModel, ChatIntent.OnQuestionChange(text = "how do I open a store?"))
+            send(viewModel, ChatIntent.OnSend)
+            val id = last(viewModel).id
+
+            send(viewModel, ChatIntent.OnFeedback(id = id, isGood = false))
+            val judged = last(viewModel).feedback
+            send(viewModel, ChatIntent.OnSiteSearch(id = id))
+            send(viewModel, ChatIntent.OnSiteClip(id = id))
+
+            assertEquals(
+                expected = listOf(false, null),
+                actual = listOf(judged?.isGood, last(viewModel).feedback)
+            )
+        }
+
     // The code review of 2026-11-13: a suggestion or a question's button clicked mid-answer ran two turns at once.
     @Test
     fun `a suggested question clicked while a turn is answering starts no second turn`() =

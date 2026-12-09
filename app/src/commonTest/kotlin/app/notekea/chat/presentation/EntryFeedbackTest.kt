@@ -4,6 +4,7 @@ import app.notekea.chat.domain.AnswerFeedback
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.FeedbackExpected
 import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.domain.plan.SectionAsked
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.chat.presentation.viewmodel.EntryFeedback
@@ -39,6 +40,29 @@ class EntryFeedbackTest {
                 AnswerFeedback(isGood = true)
             ),
             actual = listOf(expected.feedback, takenBack.feedback, upExpected.feedback)
+        )
+    }
+
+    // Review of the feature: thumbs where the rating would be lost or come before anything happened.
+    @Test
+    fun `a turn is judged when finished and kept, never failed, waiting on a card or on its question`() {
+        val failed = answered.copy(outcome = TurnOutcome.FAILED)
+        val asked = answered.copy(options = listOf("Recipes", "Projects"))
+
+        val pages = answered.copy(
+            sectionAsked = SectionAsked(
+                url = "https://a.example/docs",
+                prefix = "/docs",
+                count = 3,
+                more = 0
+            )
+        )
+
+        assertEquals(
+            expected = listOf(true, false, false, false),
+            actual = listOf(answered, failed, asked, pages).map {
+                EntryFeedback.isJudged(entry = it)
+            }
         )
     }
 }
