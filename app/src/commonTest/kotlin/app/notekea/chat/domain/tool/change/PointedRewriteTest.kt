@@ -20,13 +20,17 @@ import kotlin.test.assertEquals
 class PointedRewriteTest {
     private val told = mutableListOf<String>()
 
-    private suspend fun rewrittenOf(note: String): Int {
+    private suspend fun rewrittenOf(
+        note: String,
+        others: List<String> = emptyList(),
+        lastNotes: List<String> = listOf("Summary of Dune")
+    ): Int {
         val dune = RelativePath(value = "Books/Dune.md")
 
         // The frame's model guessed Dune, as in the probe: a guess is no pointing.
         val context = ToolContext(
             vaultPath = VAULT,
-            notes = listOf("Books/Dune.md", "Books/Summary of Dune.md").map { entry(path = it) },
+            notes = (listOf("Books/Dune.md", "Books/Summary of Dune.md") + others).map { entry(path = it) },
             // Joined to the request it goes on with, as the router does: Dune is named there, not in the message.
             task = "summarize my Dune note in a new note${PastedText.GOES_ON}now format that note with a table",
             openNote = null,
@@ -35,7 +39,7 @@ class PointedRewriteTest {
                 count = FrameCount.ONE,
                 candidates = listOf(dune)
             ),
-            lastNotes = listOf("Summary of Dune")
+            lastNotes = lastNotes
         )
 
         told += ChangeTools
@@ -60,6 +64,17 @@ class PointedRewriteTest {
         assertEquals(
             expected = listOf<Any>(1, 0, true),
             actual = done + ("is Books/Summary of Dune: rewrite_note that one" in told.last())
+        )
+    }
+
+    @Test
+    fun `the refusal names no chart, and no path a name two notes share could mean`() = runTest {
+        rewrittenOf(note = "Books/Dune", lastNotes = listOf("Plan.canvas", "Summary of Dune"))
+        rewrittenOf(note = "Books/Dune", others = listOf("Archive/Summary of Dune.md"))
+
+        assertEquals(
+            expected = listOf("is Books/Summary of Dune:", "is Summary of Dune:"),
+            actual = told.map { Regex(pattern = "is [^.]+:").find(it)?.value }
         )
     }
 }

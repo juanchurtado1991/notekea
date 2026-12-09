@@ -194,11 +194,12 @@ internal object ChangeChecks {
 
         if (isPointed) return null
 
+        // A chart is no note to rewrite; a name two notes share stays a name, as its path could be the other one.
         val meant = context
             .lastNotes
-            .firstOrNull()
-            ?.let {
-                context.noteNamed(name = it)?.bare() ?: it
+            .firstOrNull { !it.endsWith(suffix = ChartFile.EXTENSION) }
+            ?.let { name ->
+                context.pathOf(name = name)?.takeIf { context.sharing(name = name).isEmpty() } ?: name
             }
             ?.let { " The note the chat just wrote or changed is $it: rewrite_note that one." }
             .orEmpty()
