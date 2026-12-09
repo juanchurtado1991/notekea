@@ -5,7 +5,6 @@ import app.notekea.chat.domain.ChatHistoryStore
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.CompactChatUseCase
 import app.notekea.chat.domain.TurnOutcome
-import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.answer.ConverseUseCase
 import app.notekea.chat.domain.answer.DescribeVaultUseCase
@@ -183,7 +182,7 @@ class ChatViewModel(
             }
 
             is ChatIntent.OnSourceClick -> {
-                emit(effect = shownOf(source = intent.source))
+                emit(effect = SourceShown.of(source = intent.source))
             }
 
             is ChatIntent.OnRetry -> {
@@ -307,7 +306,9 @@ class ChatViewModel(
                 entryOf(id = intent.id)?.let { offers.offeredBy(entry = it) }
             }
 
-            else -> {}
+            else -> {
+                EntryFeedback.on(intent = intent, update = ::update, keep = keeping::keep)
+            }
         }
     }
 
@@ -479,13 +480,6 @@ class ChatViewModel(
         endTurns()
         keeping.clear()
         reduce { it.copy(entries = emptyList(), contextUsage = 0f) }
-    }
-
-    // A note the answer read whole has no passage to show: the note opens.
-    private fun shownOf(source: AnswerSource): ChatEffect = if (source.range.isEmpty()) {
-        ChatEffect.Open(note = source.note)
-    } else {
-        ChatEffect.Reveal(note = source.note, range = source.range)
     }
 
     private fun checkModel() {

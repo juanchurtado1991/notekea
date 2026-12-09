@@ -1,5 +1,6 @@
 package app.notekea.chat.presentation.model
 
+import app.notekea.chat.domain.AnswerFeedback
 import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.ChatTurn
@@ -72,7 +73,9 @@ data class ChatEntry(
     // What the turn asked the person back, which the next message answers.
     val askedBack: String? = null,
     // What the turn sets out to do, the title of its folded steps; null until routed, and for an earlier session.
-    val goal: ChatGoal? = null
+    val goal: ChatGoal? = null,
+    // The person's thumbs up or down on how it went, kept with the turn.
+    val feedback: AnswerFeedback? = null
 ) {
     /** The request the loop works on when [reply] answers this turn's question back; [reply] alone otherwise. */
     fun taskAnswered(reply: String): String = askedBack

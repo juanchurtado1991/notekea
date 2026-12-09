@@ -14,5 +14,8 @@ data class ChatTurnDto(
     val outcome: String? = null,
     val answer: String = "",
     val sources: List<AnswerSourceDto> = emptyList(),
-    val items: List<TurnItemDto> = emptyList()
+    val items: List<TurnItemDto> = emptyList(),
+    // The person's thumbs, "good" or "bad", and what they expected instead (FeedbackExpected's name).
+    val feedback: String? = null,
+    val expected: String? = null
 )
