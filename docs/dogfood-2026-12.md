@@ -138,4 +138,5 @@ due date), 9 (the chart step appended to the recipe: fixed by #212), 10 ("mejora
 the ideas), 11 (formatting the summary note as a table: NotKept), 19 (when the kitchen starts), 22 ("ordena mejor mi
 receta" routed to ask), 23 (general knowledge), 27 (the meeting template not used), 30 (a dinner idea written as a
 note), 31 and 32 (the web), 37 (folder layout routed to help). Conversation 10 fixed: the flowchart skill withholds
-the tools that write a note's text, as a skill already withheld its own tools from other work.
+the tools that make a new note, as a skill already withheld its own tools from other work; append stays, so a
+chart can still be put in a note (review of #213).

@@ -47,15 +47,12 @@ object BuiltInSkills {
             work = WorkKind.WRITE,
             // Offered to any writing, the E4B drew charts nobody asked for after a step made twice (dogfood 2026-12).
             tools = setOf(ChangeTools.makeChart.name),
-            // A chart's turn writes the chart: "mejora el gráfico" also wrote a note of the ideas added, and
-            // "agrégale al gráfico un paso" appended it to the recipe (the user suite, 2026-12-08).
+            // A chart's turn makes no new note: "mejora el gráfico" also wrote one of the ideas added (the user suite,
+            // 2026-12-08). A note's own text stays open to it, as "put it in the recipe" embeds the chart there.
             instead = setOf(
                 ChangeTools.writeNote.name,
                 ChangeTools.notesFromText.name,
-                ChangeTools.createNote.name,
-                ChangeTools.append.name,
-                ChangeTools.changeLine.name,
-                ChangeTools.rewriteNote.name
+                ChangeTools.createNote.name
             )
         ),
         Skill(
