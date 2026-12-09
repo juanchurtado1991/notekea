@@ -73,8 +73,11 @@ case $what in
 esac
 
 mkdir -p "$out"
-exec 9>"$runs/.lock"
-flock -n 9 || { echo "Another measurement is running."; exit 1; }
+# check.sh holds the lock already, taken before it switches the checkout (NOTEKEA_LOCKED).
+if [ -z "${NOTEKEA_LOCKED:-}" ]; then
+  exec 9>"$runs/.lock"
+  flock -n 9 || { echo "Another measurement is running."; exit 1; }
+fi
 
 commit=$(git -C "$repo" rev-parse HEAD)
 git -C "$worktree" checkout --quiet --detach "$commit" || exit 1
