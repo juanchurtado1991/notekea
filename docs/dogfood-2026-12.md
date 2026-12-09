@@ -132,3 +132,10 @@ chart. Fixed: the turn's tools know the charts the last answer drew (`ToolContex
 | A card's options | "más de 7 años" among three long phrases | Options checked by nothing | #198 (merged): options shaped like the answer |
 | A card's quote | "…de todos los" | A PDF's narrow column ends lines mid-sentence | #198 (merged): whole sentences |
 | Web research | No offer to keep what was found as notes | Not built | Open: a design for the developer |
+
+User suite on main e2bbd946a (#210 and #211 merged), 2026-12-09: 32 of 44 as expected (73 %). Failing: 3 (made-up
+due date), 9 (the chart step appended to the recipe: fixed by #212), 10 ("mejora el gráfico" also wrote a note of
+the ideas), 11 (formatting the summary note as a table: NotKept), 19 (when the kitchen starts), 22 ("ordena mejor mi
+receta" routed to ask), 23 (general knowledge), 27 (the meeting template not used), 30 (a dinner idea written as a
+note), 31 and 32 (the web), 37 (folder layout routed to help). Conversation 10 fixed: the flowchart skill withholds
+the tools that write a note's text, as a skill already withheld its own tools from other work.

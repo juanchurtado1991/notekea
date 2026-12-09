@@ -46,7 +46,17 @@ object BuiltInSkills {
                 "ideas under it, with no arrow. Propose it with make_chart.",
             work = WorkKind.WRITE,
             // Offered to any writing, the E4B drew charts nobody asked for after a step made twice (dogfood 2026-12).
-            tools = setOf(ChangeTools.makeChart.name)
+            tools = setOf(ChangeTools.makeChart.name),
+            // A chart's turn writes the chart: "mejora el gráfico" also wrote a note of the ideas added, and
+            // "agrégale al gráfico un paso" appended it to the recipe (the user suite, 2026-12-08).
+            instead = setOf(
+                ChangeTools.writeNote.name,
+                ChangeTools.notesFromText.name,
+                ChangeTools.createNote.name,
+                ChangeTools.append.name,
+                ChangeTools.changeLine.name,
+                ChangeTools.rewriteNote.name
+            )
         ),
         Skill(
             name = "meeting notes",
