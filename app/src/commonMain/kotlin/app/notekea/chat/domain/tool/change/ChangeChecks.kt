@@ -197,7 +197,10 @@ internal object ChangeChecks {
         val meant = context
             .lastNotes
             .firstOrNull()
-            ?.let { " The note the chat just wrote or changed is $it." }
+            ?.let {
+                context.noteNamed(name = it)?.bare() ?: it
+            }
+            ?.let { " The note the chat just wrote or changed is $it: rewrite_note that one." }
             .orEmpty()
 
         return "the task does not name ${note.bare()}, and it is neither open nor the last answer's.$meant Write " +
