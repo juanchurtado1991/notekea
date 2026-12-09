@@ -11,6 +11,19 @@ import java.nio.file.Files
 internal object CommittedVault {
     private const val VAULT = "Sample Vault"
 
+    /** The committed vault's files, by their path in it, with their bytes: what a probe's copy started as. */
+    fun committed(): Map<String, ByteArray> {
+        val root = "smoke-data/vaults/$VAULT/"
+
+        return git("ls-files", "-z", "--", root)
+            .decodeToString()
+            .split('\u0000')
+            .filter { it.isNotEmpty() }
+            .associate {
+                it.removePrefix(prefix = root) to git("show", "HEAD:$it")
+            }
+    }
+
     fun copy(): File {
         val vault = Files
             .createTempDirectory("notekea-probe")
