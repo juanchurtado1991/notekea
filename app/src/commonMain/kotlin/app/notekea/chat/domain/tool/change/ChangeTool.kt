@@ -299,7 +299,7 @@ class ChangeTool(
         val embeds = context
             .skill
             ?.appends
-            ?.containsMatchIn(input = step[ActionField.TEXT].orEmpty())
+            ?.matches(input = step[ActionField.TEXT].orEmpty().trim())
 
         val isLoose = kind == ActionKind.APPEND_TEXT && embeds == false
         if (isLoose) return LOOSE_APPEND

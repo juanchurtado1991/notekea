@@ -37,9 +37,10 @@ class ChartTurnAppendTest {
     @Test
     fun `a chart's turn appends the chart's embed, never a step of it`() = runTest {
         assertEquals(
-            expected = listOf(0, 1),
+            expected = listOf(0, 0, 1),
             actual = listOf(
                 addedOf(text = "Serve with cheese."),
+                addedOf(text = "Serve with cheese.\n![[Cómo preparar Arepas.canvas]]"),
                 addedOf(text = "![[Cómo preparar Arepas.canvas]]")
             )
         )
