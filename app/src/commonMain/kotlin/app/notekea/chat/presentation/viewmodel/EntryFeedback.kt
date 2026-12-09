@@ -2,6 +2,8 @@ package app.notekea.chat.presentation.viewmodel
 
 import app.notekea.chat.domain.AnswerFeedback
 import app.notekea.chat.domain.FeedbackExpected
+import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 
@@ -24,6 +26,19 @@ internal object EntryFeedback {
         }
 
         keep()
+    }
+
+    /**
+     * Whether [entry] can be judged: finished, not failed (it has Retry), kept in the history, and not waiting on the
+     * person (a card before Do it, a question back with its answers to choose).
+     */
+    fun isJudged(entry: ChatEntry): Boolean {
+        val isWaiting = entry.action?.status == ActionStatus.PROPOSED || entry.options.isNotEmpty()
+
+        return !entry.isAnswering &&
+            entry.outcome != TurnOutcome.FAILED &&
+            entry.isKept &&
+            !isWaiting
     }
 
     fun rated(entry: ChatEntry, isGood: Boolean): ChatEntry {

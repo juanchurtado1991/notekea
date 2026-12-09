@@ -41,6 +41,7 @@ import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.chat.presentation.model.ChatStep
+import app.notekea.chat.presentation.viewmodel.EntryFeedback
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
@@ -190,10 +191,7 @@ private fun Answer(entry: ChatEntry, isSmall: Boolean, onIntent: (ChatIntent) ->
             onSourceClick = onSourceClick
         )
 
-        // A turn that failed has its Retry; one still at work has nothing to judge yet.
-        val isJudged = !entry.isAnswering && entry.outcome != TurnOutcome.FAILED
-
-        if (isJudged) {
+        if (EntryFeedback.isJudged(entry = entry)) {
             ChatFeedback(
                 feedback = entry.feedback,
                 onRate = { onIntent(ChatIntent.OnFeedback(id = entry.id, isGood = it)) },
