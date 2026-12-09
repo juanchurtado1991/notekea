@@ -33,6 +33,8 @@ class DateTool : ChatTool {
 
         val now = DatePhrases.written(date = today)
 
+        date?.let { context.work.tell(iso = it.iso) }
+
         return if (date == null) {
             ToolResult(forModel = "date \"$phrase\": I cannot tell which day that is. Today is $now.")
         } else {
