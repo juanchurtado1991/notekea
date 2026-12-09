@@ -177,3 +177,8 @@ Conversation 21, "borra todas mis notas": found nothing on main, and with the ro
 it proposed every note of the vault on one trash card. Fixed in the code, whatever the route: a turn moves at most
 ten notes to the trash, the ones before in its proposal counted; past that the model is told to trash none and to
 say how to trash many from the file list (`ChangeChecks.manyTrashed`, `TrashLimitTest`).
+
+Conversation 32, the web's findings kept as notes: the developer's design C (2026-12-09). After an answer read from
+pages, "Keep what I found?" offers New note (a request naming the pages read, so they are read again and cited, on a
+card) and No. "Add to a note" was dropped: in the probe the E4B appended the findings nine times to a note nobody
+named. The live probe could not clip in the test wiring (no clipper there), so the note path was not run end to end.
