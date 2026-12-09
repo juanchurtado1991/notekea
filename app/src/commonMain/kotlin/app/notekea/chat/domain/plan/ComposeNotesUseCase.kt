@@ -37,6 +37,7 @@ class ComposeNotesUseCase(
         vaultPath: String,
         notes: Collection<NoteEntry>,
         earlier: List<ActionStep> = emptyList(),
+        drawn: Set<RelativePath> = emptySet(),
         onProgress: suspend (PageProgress) -> Unit = {}
     ): Outcome<ActionStep, ActionProblem> = when (step.kind) {
         ActionKind.CLIP_URL -> {
@@ -44,7 +45,7 @@ class ComposeNotesUseCase(
         }
 
         ActionKind.CREATE_CHART -> {
-            charted(step = step, vaultPath = vaultPath)
+            charted(step = step, vaultPath = vaultPath, drawn = drawn)
         }
 
         ActionKind.MAKE_CARDS -> {
@@ -125,7 +126,8 @@ class ComposeNotesUseCase(
     // A chart's file, drawn by the app from the steps and arrows the step's text writes, named by its title.
     private suspend fun charted(
         step: ActionStep,
-        vaultPath: String
+        vaultPath: String,
+        drawn: Set<RelativePath>
     ): Outcome<ActionStep, ActionProblem> {
         val missing = ActionProblem.Missing(step.kind, ActionField.TEXT)
         val maker = chartMaker ?: return problem(problem = missing)
@@ -134,7 +136,8 @@ class ComposeNotesUseCase(
         val place = maker.placeOf(
             vaultPath = vaultPath,
             folder = step.folder ?: RelativePath.ROOT,
-            baseName = NoteFileName.of(title = step.title)
+            baseName = NoteFileName.of(title = step.title),
+            drawn = drawn
         )
 
         // A chart there already is the one changed, written over only as it is now ([ActionStep.line]).

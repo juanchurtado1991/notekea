@@ -115,6 +115,7 @@ class ProposalCheck(
                 vaultPath = vault.path,
                 notes = vault.notes,
                 earlier = composed,
+                drawn = vault.drawn,
                 onProgress = { report(AgentStep.Writing(progress = it)) }
             )
 
