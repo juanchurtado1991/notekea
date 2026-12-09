@@ -4,6 +4,7 @@ import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.plan.FoundNotes
 import app.notekea.chat.domain.plan.VaultNames
+import app.notekea.chat.domain.skill.Skill
 import app.notekea.chat.domain.tool.work.TurnWork
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteEntry
@@ -27,7 +28,9 @@ class ToolContext(
     val scope: Set<RelativePath>? = null,
     asksFirst: Boolean = false,
     // The charts the chat's last answer drew: a chart is a file of the vault, never among its notes.
-    val charts: Set<RelativePath> = emptySet()
+    val charts: Set<RelativePath> = emptySet(),
+    // The skill the router chose for the turn, if one.
+    val skill: Skill? = null
 ) {
     /** The notes the looking tools see: the [scope]'s, or the whole vault's. */
     val looked: Collection<NoteEntry> = scope?.let { only ->
