@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- "Format that note with a table" no longer fails when the note ends with a link or a tag on a line of its own: a
+  line like that the rewrite left out is put back at its end.
 - A note the chat makes from a template has its title once, the template's ("# Meeting with Ana" came twice).
 - Asked to draw or improve a chart, the chat changes the chart only: "mejora el gráfico" also wrote a note of the
   ideas it added, and "agrégale al gráfico un paso" appended the step to the recipe; it can still put the chart in a
