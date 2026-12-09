@@ -10,8 +10,11 @@ import java.io.File
 internal object VaultAudit {
     private val PROPERTY = Regex(pattern = "(?m)^([A-Za-z][\\w -]*):")
 
+    // Read from Git once for a run: a conversation's copy starts as it.
+    private val committed by lazy { CommittedVault.committed() }
+
     fun of(vault: File): String = said(
-        committed = CommittedVault.committed(),
+        committed = committed,
         now = vault
             .walkTopDown()
             .filter { it.isFile }
@@ -49,11 +52,7 @@ internal object VaultAudit {
             .filterValues { it.isNotEmpty() }
 
         val lines = texts
-            .mapValues { (_, it) ->
-                linesOf(text = it.first).count { line ->
-                    line !in linesOf(text = it.second)
-                }
-            }
+            .mapValues { (_, it) -> removedOf(before = it.first, after = it.second) }
             .filterValues { it > 0 }
 
         val losses = listOfNotNull(
@@ -81,6 +80,16 @@ internal object VaultAudit {
                 }
                 .toSet()
         }.orEmpty()
+    }
+
+    // Lines counted each time they are written: one of two alike taken out is a line removed.
+    private fun removedOf(before: String, after: String): Int {
+        val left = linesOf(text = after).groupingBy { it }.eachCount()
+        val written = linesOf(text = before).groupingBy { it }.eachCount()
+
+        return written.entries.sumOf { (line, count) ->
+            (count - left.getOrElse(line) { 0 }).coerceAtLeast(0)
+        }
     }
 
     private fun linesOf(text: String): List<String> = text

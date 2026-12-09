@@ -210,7 +210,8 @@ class ChatProbeChatModelTest {
                 CommittedVault.writtenSince(vault = vault, started = started)
             )
 
-            report.append("\n<!-- audit: ${VaultAudit.of(vault = vault)} -->")
+            // The audit compares with the committed Sample Vault: a vault of one's own has nothing to compare with.
+            if (CommittedVault.own() == null) report.append("\n<!-- audit: ${VaultAudit.of(vault = vault)} -->")
 
             vault.deleteRecursively()
         }
