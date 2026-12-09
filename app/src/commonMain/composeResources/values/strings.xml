@@ -1533,4 +1533,16 @@
     <string name="chat_feedback_other_es">Otra cosa</string>
     <string name="chat_feedback_noted">Thanks, noted.</string>
     <string name="chat_feedback_noted_es">Gracias, anotado.</string>
+    <string name="chat_web_save_ask">Keep what I found?</string>
+    <string name="chat_web_save_ask_es">¿Guardo lo que encontré?</string>
+    <string name="chat_web_save_new">New note</string>
+    <string name="chat_web_save_new_es">Nota nueva</string>
+    <string name="chat_web_save_add">Add to a note</string>
+    <string name="chat_web_save_add_es">Añadir a una nota</string>
+    <string name="chat_web_save_no">No</string>
+    <string name="chat_web_save_no_es">No</string>
+    <string name="chat_web_save_new_request">Write a new note with what these pages say about %1$s, citing each: %2$s</string>
+    <string name="chat_web_save_new_request_es">Escribe una nota nueva con lo que dicen estas páginas sobre %1$s, citando cada una: %2$s</string>
+    <string name="chat_web_save_add_request">Add to a note what these pages say about %1$s, citing each: %2$s</string>
+    <string name="chat_web_save_add_request_es">Añade a una nota lo que dicen estas páginas sobre %1$s, citando cada una: %2$s</string>
 </resources>
