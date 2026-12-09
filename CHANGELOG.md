@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- After an answer read from the web, the chat asks whether to keep what it found: "New note" writes a note from those
+  pages, citing each, on a card you confirm; "No" hides the question.
 - Thumbs up and down under each finished answer or card of the chat: a thumbs down asks what you expected (nothing
   should change, wrong note, it didn't understand, something else), which you may skip. Your thumbs are kept with
   the chat's history in your vault.
