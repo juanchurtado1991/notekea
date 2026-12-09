@@ -23,8 +23,7 @@ enum class WorkKind(
         description = "notes are tagged, given a property or a task (add a task to…), linked, moved, renamed, " +
             "bookmarked or trashed, or a folder is created; a task is marked done; one line of a note is " +
             "changed; the chat is asked to remember " +
-            "or forget something from now on (remember…, recuerda…, forget…, olvida…). Never a note's own text " +
-            "put in order, tidied or made clearer (write)."
+            "or forget something from now on (remember…, recuerda…, forget…, olvida…)."
     ),
     WEB(
         written = "web",
@@ -34,8 +33,7 @@ enum class WorkKind(
     ASK(
         written = "ask",
         description = "only when the request changes nothing: a question answered from the notes, or " +
-            "something counted, compared, summarized or looked up in them (summarize my notes on…), or notes and " +
-            "tasks found and listed."
+            "something counted, compared or looked up in them, or notes and tasks found and listed."
     ),
     APP(
         written = "app",
@@ -62,8 +60,7 @@ enum class WorkKind(
     ),
     OVERVIEW(
         written = "overview",
-        description = "what the vault holds as a whole (all my notes summarized): its folders, its topics, " +
-            "what is in it, or how its folders could be laid out better. Never what some notes say (ask).",
+        description = "what the vault holds as a whole: its folders, its topics, what is in it.",
         isReply = true
     )
 }
