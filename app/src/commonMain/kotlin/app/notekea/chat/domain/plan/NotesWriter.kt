@@ -195,7 +195,14 @@ internal class NotesWriter(
         // Not about anything the request asks and the notes lack: left out, never added as if asked.
         if (general == null || request == null) return cited
         val read = sources.map { it.second }
-        val isAsked = GeneralPart.isAsked(general = general, request = request, sources = read)
+
+        val isAsked = GeneralPart.isAsked(
+            general = general,
+            backed = backed,
+            request = request,
+            sources = read
+        )
+
         if (!isAsked) return cited
         return cited + GeneralPart.headed(general = whole(text = general), request = request)
     }

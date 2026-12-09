@@ -31,16 +31,27 @@ internal object GeneralPart {
     }
 
     /**
-     * Whether [general] is about what [request] asks and the [sources] lack: a word of the request, not in them, it
-     * writes too ("queso" for cheese arepas). The plot added to a summary nobody asked to extend is not (2026-12-09).
+     * Whether [general] is about what [request] asks and the notes lack: a word of the request that neither the
+     * [sources] nor the part from them ([backed]) write, and [general] does ("queso" for cheese arepas).
      */
-    fun isAsked(general: String, request: String, sources: List<String>): Boolean {
-        val held = wordsOf(text = sources.joinToString(separator = " "))
-        val lacked = wordsOf(text = request) - held
+    fun isAsked(general: String, backed: String, request: String, sources: List<String>): Boolean {
+        val held = wordsOf(text = sources.joinToString(separator = " ") + " " + backed)
 
-        return lacked.any {
-            it in wordsOf(text = general)
+        val lacked = wordsOf(text = request).filterNot { word ->
+            held.any { isSame(it, word) }
         }
+
+        val written = wordsOf(text = general)
+
+        return lacked.any { word ->
+            written.any { isSame(it, word) }
+        }
+    }
+
+    // One word, or its plural: "queso" and "quesos".
+    private fun isSame(one: String, other: String): Boolean {
+        val (short, long) = if (one.length <= other.length) one to other else other to one
+        return long.startsWith(prefix = short) && long.length - short.length <= PLURAL_LETTERS
     }
 
     private fun wordsOf(text: String): Set<String> = WORD
@@ -51,6 +62,7 @@ internal object GeneralPart {
 
     private val WORD = Regex(pattern = "\\p{L}+")
     private const val MIN_LETTERS = 4
+    private const val PLURAL_LETTERS = 2
 
     /** [general] under its heading, in the language of [request], to follow the part from the notes. */
     fun headed(general: String, request: String): String {
