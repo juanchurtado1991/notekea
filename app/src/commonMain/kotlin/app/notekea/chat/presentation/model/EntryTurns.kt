@@ -32,7 +32,8 @@ internal object EntryTurns {
             scope = entry.scope,
             outcome = entry.outcome ?: TurnOutcome.STOPPED,
             items = calls + listOfNotNull(proposal) + said,
-            scopeName = entry.scopeName
+            scopeName = entry.scopeName,
+            feedback = entry.feedback
         )
     }
 
@@ -50,7 +51,8 @@ internal object EntryTurns {
         moves = turn.calls.map { call ->
             AgentMoveLine(move = call.name, target = call.target, isChange = call.isChange)
         },
-        proposal = turn.proposal
+        proposal = turn.proposal,
+        feedback = turn.feedback
     )
 
     // Nothing proposed and nothing refused is no proposal: what it found or showed is all.
