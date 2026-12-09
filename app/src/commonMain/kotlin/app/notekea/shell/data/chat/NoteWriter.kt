@@ -41,7 +41,8 @@ internal class NoteWriter(
             name = NoteFileName.of(title = step.title) + RelativePath.MARKDOWN_EXTENSION
         )
 
-        val text = draft?.text ?: "# ${step.title}\n"
+        // Made empty for a template, which brings its own title: "# Meeting with Ana" came twice (the user suite).
+        val text = draft?.text ?: if (step.template != null) "" else "# ${step.title}\n"
 
         val created = create(
             path = path,
