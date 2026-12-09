@@ -230,6 +230,7 @@ internal fun replyString(resource: StringResource, vararg arguments: Any): Strin
         ?: MEMORY_SPANISH[resource]
         ?: STEPS_SPANISH[resource]
         ?: FEEDBACK_SPANISH[resource]
+        ?: WEB_SAVE_SPANISH[resource]
         ?: resource
 
     val chosen = if (isSpanish) spanish else resource

@@ -361,6 +361,16 @@ private fun Written(
         }
 
         if (isWebOffered) ChatWebOffer(question = entry.question, onSearch = onOptionChoose)
+
+        // What the web said, offered to keep as a note: every search asks (the goal of 2026-12-08).
+        val isSaveOffered =
+            !entry.isAnswering &&
+                entry.outcome == TurnOutcome.ANSWERED &&
+                entry.pages.isNotEmpty()
+
+        if (isSaveOffered) {
+            ChatWebSave(question = entry.question, pages = entry.pages, onSave = onOptionChoose)
+        }
     }
 }
 
