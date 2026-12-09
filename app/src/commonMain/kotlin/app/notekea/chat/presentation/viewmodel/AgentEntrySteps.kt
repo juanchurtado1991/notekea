@@ -116,7 +116,8 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
         sources = step.sources,
         pages = step.pages,
         canSearchWeb = isFromNotes,
-        action = found
+        action = found,
+        isSaveOffered = step.pages.isNotEmpty()
     )
 }
 
