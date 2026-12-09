@@ -18,6 +18,8 @@ import kotlin.test.assertEquals
  * Books/Dune itself. A whole note is written again only when the person points at it.
  */
 class PointedRewriteTest {
+    private val told = mutableListOf<String>()
+
     private suspend fun rewrittenOf(note: String): Int {
         val dune = RelativePath(value = "Books/Dune.md")
 
@@ -36,22 +38,28 @@ class PointedRewriteTest {
             lastNotes = listOf("Summary of Dune")
         )
 
-        ChangeTools.rewriteNote.run(
-            call = ToolCall(
-                name = ChangeTools.rewriteNote.name,
-                arguments = mapOf("note" to note, "text" to "a table of its points")
-            ),
-            context = context
-        )
+        told += ChangeTools
+            .rewriteNote
+            .run(
+                call = ToolCall(
+                    name = ChangeTools.rewriteNote.name,
+                    arguments = mapOf("note" to note, "text" to "a table of its points")
+                ),
+                context = context
+            )
+            .forModel
 
         return context.work.changes.size
     }
 
     @Test
     fun `the note just written is rewritten, never the one it was written from`() = runTest {
+        val done =
+            listOf(rewrittenOf(note = "Books/Summary of Dune"), rewrittenOf(note = "Books/Dune"))
+
         assertEquals(
-            expected = listOf(1, 0),
-            actual = listOf(rewrittenOf(note = "Books/Summary of Dune"), rewrittenOf(note = "Books/Dune"))
+            expected = listOf<Any>(1, 0, true),
+            actual = done + ("is Books/Summary of Dune: rewrite_note that one" in told.last())
         )
     }
 }
