@@ -16,11 +16,13 @@ internal object RouteExamples {
         "move my 2025 journal entries to Archive" to WorkKind.ORGANIZE,
         "what did I write about the budget of the boat trip?" to WorkKind.ASK,
         "¿qué le podría regalar a Marta según mis notas?" to WorkKind.ASK,
+        "resume mis notas de viajes" to WorkKind.ASK,
         "how would you group my notes into folders?" to WorkKind.OVERVIEW,
         "how do I pin a note?" to WorkKind.HELP,
         "search the web for train times from Lisbon to Porto" to WorkKind.WEB,
         "open the settings" to WorkKind.APP,
-        "hola, ¿qué tal tu día?" to WorkKind.TALK
+        "hola, ¿qué tal tu día?" to WorkKind.TALK,
+        "send an email to Luis about the review" to WorkKind.TALK
     )
 
     /** The examples as turns of the chat, each request with the reply [replyOf] writes for its work. */
