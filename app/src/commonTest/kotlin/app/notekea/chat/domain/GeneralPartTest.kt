@@ -117,7 +117,11 @@ class GeneralPartTest {
     fun `a part about nothing the request asks and the notes lack is left out`() = runTest {
         val dune = RelativePath(value = "Books/Dune.md")
         store.texts[dune] = "# Dune\n\nDesert politics, water as power."
-        engine.reply = { "Desert politics, water as power.\n${WritePrompt.GENERAL_MARK}\nThe spice melange on Arrakis." }
+
+        engine.reply = {
+            "This note sums up Dune: desert politics, water as power.\n${WritePrompt.GENERAL_MARK}\n" +
+                "This note adds the spice melange on Arrakis."
+        }
 
         val written = compose(
             ActionStep(
