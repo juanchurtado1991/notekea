@@ -54,7 +54,7 @@ internal object DatePhrases {
         listOf("day after tomorrow", "pasado manana") to 2L,
         listOf("tomorrow", "manana") to 1L,
         listOf("yesterday", "ayer") to -1L,
-        listOf("today", "hoy") to 0L,
+        listOf("today", "tonight", "hoy", "esta noche") to 0L,
         listOf("next week", "proxima semana", "semana que viene") to WEEK
     )
 

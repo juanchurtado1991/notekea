@@ -122,15 +122,17 @@ internal object ChangeChecks {
     )
 
     /**
-     * The due date no day of the task gives, or null: "add a task 'buy beans'" came due today (the user suite,
-     * 2026-12-08). A due is the date tool's for the task's words, or written in the task as it is.
+     * The due date of today no day of the task gives, or null: "add a task 'buy beans'" came due today (the user
+     * suite, 2026-12-08). A due is the date tool's for the task's words, or written in the task as it is.
      */
     fun unbackedDue(step: PlannedStep, context: ToolContext): String? {
         val due = step[ActionField.DUE] ?: return null
         val date = DatePhrases.of(phrase = due, today = null) ?: return null
 
-        // With no today, the task's words for a day cannot be read as a date to compare.
+        // With no today, the task's words for a day cannot be read as a date to compare. Only today is checked:
+        // the day a model gives when none is said, while a day the reader misses ("Dec 15") is the task's.
         val today = context.today ?: return null
+        if (date != today) return null
 
         val isBacked =
             context.work.isTold(iso = date.iso) ||
