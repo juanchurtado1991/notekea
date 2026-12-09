@@ -10,6 +10,7 @@ import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.plan.TaskMatch
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.chat.domain.tool.app.DatePhrases
 import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.RelativePath
 
@@ -119,6 +120,28 @@ internal object ChangeChecks {
         ActionKind.CHANGE_LINE,
         ActionKind.REWRITE_NOTE
     )
+
+    /**
+     * A due date no day of the task gives: "add a task 'buy beans'" came due today (the user suite, 2026-12-08). A due
+     * is the date tool's for the task's words, or written in the task as it is.
+     */
+    fun unbackedDue(step: PlannedStep, context: ToolContext): String? {
+        val due = step[ActionField.DUE] ?: return null
+        val date = DatePhrases.of(phrase = due, today = null) ?: return null
+
+        // With no today, the task's words for a day cannot be read as a date to compare.
+        val today = context.today ?: return null
+
+        val isBacked =
+            context.work.isTold(iso = date.iso) ||
+                date.iso in context.task ||
+                DatePhrases.of(phrase = context.task, today = today) == date
+
+        if (isBacked) return null
+
+        return "the due date \"$due\" is no day the task names. A due date is the date tool's, called with the " +
+            "task's own words for the day; when the task names no day, leave due out."
+    }
 
     /**
      * create_note from a note that is no template: "Lista de compras" made from another note was a copy of it, and

@@ -295,6 +295,10 @@ class ChangeTool(
         val refused = template ?: pasted ?: written ?: unasked(context.task, step)
         if (refused != null) return refused
 
+        // Told once: the task may name its day in words the date tool does not read.
+        val due = ChangeChecks.unbackedDue(step = step, context = context)
+        if (due != null && context.work.warn(about = "$name due")) return due
+
         return misuse(context.task, step)?.takeIf { context.work.warn(about = "$name misuse") }
     }
 

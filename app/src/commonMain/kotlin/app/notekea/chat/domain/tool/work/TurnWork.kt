@@ -8,12 +8,20 @@ import app.notekea.chat.domain.plan.PlannedStep
 class TurnWork {
     private val proposed = mutableListOf<PlannedStep>()
     private val warned = mutableSetOf<String>()
+    private val days = mutableSetOf<String>()
 
     /** The changes the turn has added to its proposal, in order: what the card shows when it ends on `propose`. */
     val changes: List<PlannedStep> get() = proposed.toList()
 
     /** Whether the turn is warned [about] something for the first time: a warning is given once. */
     fun warn(about: String): Boolean = warned.add(about)
+
+    /** A day the date tool gave ([iso], 2026-12-09), so a due date given from it is known to be the task's. */
+    fun tell(iso: String) {
+        days += iso
+    }
+
+    fun isTold(iso: String): Boolean = iso in days
 
     fun change(step: PlannedStep) {
         proposed += step
