@@ -118,7 +118,9 @@ the results of the finding tools cost the pool four sums and counts (360 vs 364,
 User suite on main f65758993 (#205, #207, #208 merged), 2026-12-08 night: 28 of 44 as expected (64 %, from 21 of 39).
 Conversation 9 again appended "Serve with cheese" to the recipe: the E4B called append on the chart, was told no
 note has its name, and appended to the recipe. Fixed: a change of a note that names a chart is told the name is a
-chart's and that a chart changes by make_chart with its title and folder (`ChartNamedTest`).
+chart's and that a chart changes by make_chart with its title and folder (`ChartNamedTest`). On main after #210 the suite
+still appended it: a chart is a file of the vault, never among the notes the chat is given, so the check found no
+chart. Fixed: the turn's tools know the charts the last answer drew (`ToolContext.charts`, `LastChartTest`).
 
 ### The developer's use of the app (2026-12-08 evening, a CV dropped as a PDF)
 

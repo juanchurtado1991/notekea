@@ -85,9 +85,7 @@ internal object ChangeChecks {
 
         val name = named.trim().removeSuffix(suffix = ChartFile.EXTENSION).lowercase()
 
-        val chart = context
-            .notes
-            .map { it.file.path }
+        val chart = (context.notes.map { it.file.path } + context.charts)
             .filter { it.isChart }
             .firstOrNull {
                 name == bareOf(chart = it).lowercase() || name == titleOf(chart = it).lowercase()
