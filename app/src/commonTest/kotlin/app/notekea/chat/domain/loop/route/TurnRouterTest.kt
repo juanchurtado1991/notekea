@@ -2,6 +2,7 @@ package app.notekea.chat.domain.loop.route
 
 import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.domain.skill.BuiltInSkills
+import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -115,6 +116,37 @@ class TurnRouterTest {
                 actual = given
             )
         }
+
+    // The router's examples (RouteExamples): a request routed for each work stands between the rules and the request.
+    @Test
+    fun `the request is routed after examples of each work`() = runTest {
+        engine.reply = { messages ->
+            if ("asks to use the web" in messages.first().text) WEB_NO else ASK
+        }
+
+        TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
+            task = "what do my notes say about Lisbon?",
+            skills = BuiltInSkills.all
+        )
+
+        val routed = engine.generated.first {
+            it.first().text.startsWith(prefix = "You say how a request")
+        }
+
+        val shown = routed
+            .filter { it.role == ChatRole.ASSISTANT }
+            .map { it.text }
+            .toSet()
+
+        assertEquals(
+            expected = WorkKind
+                .entries
+                .map { "{\"work\":\"${it.written}\",\"skill\":\"none\"}" }
+                .toSet() to
+                "Request: what do my notes say about Lisbon?",
+            actual = shown to routed.last().text
+        )
+    }
 
     private companion object {
         const val CHART = "{\"work\":\"write\",\"skill\":\"flowchart\"}"
