@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- "Add a step to the chart" no longer adds it to the note the chart was drawn from: told that the name is a chart's,
+  the chat draws the chart again with the step.
 - An answer no longer names the app's tools as its source ("según `show_tasks`", "40 notas (count)"): the tasks,
   counts and notes it found are shown to it as what they are.
 - "Create it" while the card of the request before it waits no longer says it was proposed already: the card it

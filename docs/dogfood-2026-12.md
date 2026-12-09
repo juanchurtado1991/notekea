@@ -116,6 +116,11 @@ Answers name the tool a finding came from ("según `show_tasks`", "(count)"): fi
 the finding tools say what they found ("Open tasks:", "40 notes in the vault.") and no longer start with the tool's
 name, which the answer copied as its source; a prompt rule had not stopped it.
 
+User suite on main f65758993 (#205, #207, #208 merged), 2026-12-08 night: 28 of 44 as expected (64 %, from 21 of 39).
+Conversation 9 again appended "Serve with cheese" to the recipe: the E4B called append on the chart, was told no
+note has its name, and appended to the recipe. Fixed: a change of a note that names a chart is told the name is a
+chart's and that a chart changes by make_chart with its title and folder (`ChartNamedTest`).
+
 ### The developer's use of the app (2026-12-08 evening, a CV dropped as a PDF)
 
 | Request | What happened | Cause | Status |
