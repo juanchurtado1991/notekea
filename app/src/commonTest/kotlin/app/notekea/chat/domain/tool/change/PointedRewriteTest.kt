@@ -1,9 +1,13 @@
 package app.notekea.chat.domain.tool.change
 
+import app.notekea.chat.domain.loop.frame.FrameCount
+import app.notekea.chat.domain.loop.frame.FrameTarget
+import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,11 +18,19 @@ import kotlin.test.assertEquals
  */
 class PointedRewriteTest {
     private suspend fun rewrittenOf(note: String): Int {
+        val dune = RelativePath(value = "Books/Dune.md")
+
+        // The frame's model guessed Dune, as in the probe: a guess is no pointing.
         val context = ToolContext(
             vaultPath = VAULT,
             notes = listOf("Books/Dune.md", "Books/Summary of Dune.md").map { entry(path = it) },
             task = "now format that note with a table",
             openNote = null,
+            frame = TaskFrame(
+                targets = listOf(FrameTarget(note = dune)),
+                count = FrameCount.ONE,
+                candidates = listOf(dune)
+            ),
             lastNotes = listOf("Summary of Dune")
         )
 
