@@ -186,3 +186,7 @@ Conversation 32, the web's findings kept as notes: the developer's design C (202
 pages, "Keep what I found?" offers New note (a request naming the pages read, so they are read again and cited, on a
 card) and No. "Add to a note" was dropped: in the probe the E4B appended the findings nine times to a note nobody
 named. The live probe could not clip in the test wiring (no clipper there), so the note path was not run end to end.
+
+The summary of Dune with the plot "not from your notes": fixed, the part is kept only when it writes a word of the
+request that the notes do not hold ("queso" for the cheese arepas); a summary's added plot shares none and is left out
+(`GeneralPart.isAsked`, `GeneralPartTest`).
