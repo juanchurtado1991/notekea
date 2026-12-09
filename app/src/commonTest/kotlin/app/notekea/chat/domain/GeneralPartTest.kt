@@ -4,6 +4,8 @@ import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.plan.ComposeNotesUseCase
+import app.notekea.chat.domain.plan.GeneralPart
+import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.chat.domain.prompt.WritePrompt
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -65,6 +67,48 @@ class GeneralPartTest {
                 WritePrompt.GENERAL_MARK in text,
                 asked
             )
+        )
+    }
+
+    // Review: a mark written twice is not kept, and a note of general knowledge alone is all checked as the notes'.
+    @Test
+    fun `every mark is taken out, and general knowledge alone is no part of its own`() {
+        val mark = WritePrompt.GENERAL_MARK
+
+        assertEquals(
+            expected = listOf<Any?>(
+                "From the notes." to "Cheese.\nMore cheese.",
+                "Only cheese." to null
+            ),
+            actual = listOf(
+                GeneralPart.split(text = "From the notes.\n$mark\nCheese.\n$mark\nMore cheese."),
+                GeneralPart.split(text = "$mark\nOnly cheese.")
+            )
+        )
+    }
+
+    // Review: written from a page, a note holds nothing of the model's, not even under its heading.
+    @Test
+    fun `a note written from a page has no part of general knowledge`() = runTest {
+        val page = ReadPage(
+            address = "https://example.org/arepas",
+            text = "Arepas: corn flour and salt."
+        )
+
+        engine.reply = { "Corn flour and salt.\n${WritePrompt.GENERAL_MARK}\n- 100 g of cheese" }
+
+        val written = compose(
+            ActionStep(kind = ActionKind.WRITE_FROM_NOTES, pages = listOf(page), title = "Arepas"),
+            "write a note of this page",
+            VAULT,
+            emptyList()
+        )
+
+        val text = (written as Outcome.Success).value.content.single().text
+
+        assertEquals(
+            expected = false,
+            actual = "cheese" in text || "Not from your notes" in text
         )
     }
 }
