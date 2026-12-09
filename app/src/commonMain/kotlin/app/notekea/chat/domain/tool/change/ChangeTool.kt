@@ -295,10 +295,6 @@ class ChangeTool(
         val refused = template ?: pasted ?: written ?: unasked(context.task, step)
         if (refused != null) return refused
 
-        // Told once: the task may name its day in words the date tool does not read.
-        val due = ChangeChecks.unbackedDue(step = step, context = context)
-        if (due != null && context.work.warn(about = "$name due")) return due
-
         return misuse(context.task, step)?.takeIf { context.work.warn(about = "$name misuse") }
     }
 
@@ -327,7 +323,12 @@ class ChangeTool(
             !isAsked && !ChangeMisuse.isWritten(value = value, task = task)
         }
 
-        val step = called.copy(fields = called.fields - unnamed.toSet())
+        // A due date no day of the task gives was made up: left out, and said ([leftOutOf]).
+        val undated = listOf(ActionField.DUE).filter {
+            ChangeChecks.unbackedDue(step = called, context = context) != null
+        }
+
+        val step = called.copy(fields = called.fields - unnamed.toSet() - undated.toSet())
         val tag = step[ActionField.TAG]?.trim('#')
 
         val named = ChangeMisuse.tagNamed(task = task).takeIf { kind == ActionKind.ADD_TAG }
@@ -380,17 +381,24 @@ class ChangeTool(
 
     // What [asWritten] left out of [called], said, so the model does not ask about a folder it made up itself.
     private fun leftOutOf(step: PlannedStep, called: PlannedStep): String {
+        val due = called[ActionField.DUE]
+            ?.takeIf {
+                step[ActionField.DUE] == null
+            }
+            ?.let { " Left out, as no day of the task gives it: the due date \"$it\"." }
+            .orEmpty()
+
         val places = listOf(ActionField.FOLDER, ActionField.TEMPLATE).mapNotNull { field ->
             val value = called[field]
             val isLeft = value != null && step[field] == null
             if (isLeft) "the ${field.written} \"$value\"" else null
         }
 
-        if (places.isEmpty()) return ""
+        if (places.isEmpty()) return due
 
         val named = places.joinToString(separator = " and ")
         val after = if (kind in PLACED) PLACED_NOTE else NAMED_NOTE
-        return " Left out, as the task does not name it: $named.$after"
+        return " Left out, as the task does not name it: $named.$after$due"
     }
 
     // A tag or a property name the task does not write, told once: the task may leave the word to the model.

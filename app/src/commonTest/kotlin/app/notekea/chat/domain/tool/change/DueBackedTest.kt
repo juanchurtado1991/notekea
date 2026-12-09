@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tool.change
 
+import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.app.DateTool
@@ -23,7 +24,7 @@ class DueBackedTest {
         today = CalendarDate(year = 2026, month = 12, day = 8)
     )
 
-    private suspend fun added(context: ToolContext, due: String): Int {
+    private suspend fun added(context: ToolContext, due: String): String? {
         ChangeTools.addTask.run(
             call = ToolCall(
                 name = ChangeTools.addTask.name,
@@ -36,11 +37,11 @@ class DueBackedTest {
             context = context
         )
 
-        return context.work.changes.size
+        return context.work.changes.single()[ActionField.DUE]
     }
 
     @Test
-    fun `a due date the task names no day for is refused once, one the date tool gave is added`() =
+    fun `a due date the task names no day for is left out, one the date tool gave is kept`() =
         runTest {
             val undated =
                 contextOf(task = "add a task 'buy beans' to the recipe that uses black beans")
@@ -57,7 +58,7 @@ class DueBackedTest {
             )
 
             assertEquals(
-                expected = listOf(0, 1),
+                expected = listOf(null, "2026-12-09"),
                 actual = listOf(
                     added(context = undated, due = "2026-12-08"),
                     added(context = dated, due = "2026-12-09")
@@ -67,12 +68,12 @@ class DueBackedTest {
 
     // A day the task writes in words is kept without the date tool: "para mañana" is the 9th, worked out by the app.
     @Test
-    fun `a due date the task names in words is added without the date tool`() = runTest {
+    fun `a due date the task names in words is kept without the date tool`() = runTest {
         val context =
             contextOf(task = "añade la tarea comprar frijoles a la receta de frijoles para mañana")
 
         assertEquals(
-            expected = 1,
+            expected = "2026-12-09",
             actual = added(context = context, due = "2026-12-09")
         )
     }
