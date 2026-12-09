@@ -8,8 +8,13 @@ interface ChartMaker {
     fun fileOf(script: String): String?
 
     /**
-     * Where a chart named [baseName] goes in [folder]: that name, with the chart there when one has it, so the same
-     * chart drawn again is that chart changed; the first free name after it when that file cannot be read.
+     * Where a chart named [baseName] goes in [folder]: a chart the chat [drawn] there is changed, drawn again; any
+     * other file of that name is left alone and the chart takes the first free name after it.
      */
-    suspend fun placeOf(vaultPath: String, folder: RelativePath, baseName: String): ChartPlace
+    suspend fun placeOf(
+        vaultPath: String,
+        folder: RelativePath,
+        baseName: String,
+        drawn: Set<RelativePath>
+    ): ChartPlace
 }
