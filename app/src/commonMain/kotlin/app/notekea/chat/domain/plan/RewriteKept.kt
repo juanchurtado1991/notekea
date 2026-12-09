@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.plan
 
+import app.notekea.core.domain.markdown.FenceTracker
+
 /**
  * What a note written again must keep of its own as written (the developer's Arepas lost its picture, 2026-12-07):
  * its links and pictures, block ids, tags, addresses, and how many of its tasks are open and done.
@@ -11,6 +13,7 @@ internal object RewriteKept {
         option = RegexOption.MULTILINE
     )
 
+    private val BLOCK_ID = Regex(pattern = "\\^[\\w-]+")
     private val OPEN_TASK = Regex(pattern = "(?m)^\\s*[-*+] \\[ ]")
     private val DONE_TASK = Regex(pattern = "(?m)^\\s*[-*+] \\[[xX]]")
     private val FENCE = Regex(pattern = "^```[a-zA-Z]*\\n([\\s\\S]*?)\\n```$")
@@ -40,15 +43,24 @@ internal object RewriteKept {
      * out: the summary's `[[Dune]]` under its text was dropped from its table (the user suite, 2026-12-09).
      */
     fun restored(written: String, body: String): String {
+        val fences = FenceTracker()
+
+        // A block id is its paragraph's, never one at the end; a line of code stays in its block.
         val missing = body
             .lines()
+            .filterNot { fences.read(text = it) }
             .map { it.trim() }
             .filter { line ->
+                val left = MARK.replace(input = line, replacement = "")
+
                 val isMarks =
-                    MARK.containsMatchIn(input = line) && MARK.replace(input = line, replacement = "").isBlank()
+                    MARK.containsMatchIn(input = line) &&
+                        left.isBlank() &&
+                        !BLOCK_ID.matches(input = line)
 
                 isMarks && MARK.findAll(input = line).any { it.value !in written }
             }
+            .distinct()
 
         if (missing.isEmpty()) return written
 
