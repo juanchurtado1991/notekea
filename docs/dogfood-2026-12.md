@@ -197,7 +197,10 @@ my Dune note in a new note", rewrote Books/Dune itself and took two of its lines
 turn's notes, where a note written from others listed its sources as changed. Fixed: a note written from others counts
 as the new note only, and the notes cited count only when the turn changed none (`TurnNotes`, `TurnNotesTest`). The probe on that fix still rewrote Books/Dune: the model chose it from the history. Fixed in
 the code as well: a whole note is written again only when the person points at it, named in the task, open, the
-frame's, or one the last answer wrote or changed (`ChangeChecks.unpointed`, `PointedRewriteTest`).
+frame's, or one the last answer wrote or changed (`ChangeChecks.unpointed`, `PointedRewriteTest`). Two more probes:
+the frame's guess was Dune, and the router had joined the message to the request before it, which names Dune; the
+guard now takes no guess, and after a change only the message as said. Last probe: Books/Dune untouched (audit:
+nothing lost), but the E4B wrote a new note "Dune Summary Table" instead of formatting the summary: open.
 
 Open: the summary of Dune got a "Not from your notes" part with the plot (#223 let the writer add what the notes lack;
 it added it to a summary nobody asked to extend).
