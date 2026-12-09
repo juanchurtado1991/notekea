@@ -31,6 +31,9 @@ sealed interface ChatIntent {
         val isGood: Boolean
     ) : ChatIntent
 
+    /** The offer to keep what the web said under entry [id], answered: it goes. */
+    data class OnWebSaveClose(val id: Long) : ChatIntent
+
     /** What the person expected of entry [id], chosen under its thumbs down. */
     data class OnFeedbackExpected(
         val id: Long,

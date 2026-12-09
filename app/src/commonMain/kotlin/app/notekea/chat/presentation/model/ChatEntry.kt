@@ -75,7 +75,10 @@ data class ChatEntry(
     // What the turn sets out to do, the title of its folded steps; null until routed, and for an earlier session.
     val goal: ChatGoal? = null,
     // The person's thumbs up or down on how it went, kept with the turn.
-    val feedback: AnswerFeedback? = null
+    val feedback: AnswerFeedback? = null,
+    // Keeping what the web said is offered: a turn of this session that read pages, until kept or declined. Never
+    // kept in the history, so an old answer does not ask again.
+    val isSaveOffered: Boolean = false
 ) {
     /** The request the loop works on when [reply] answers this turn's question back; [reply] alone otherwise. */
     fun taskAnswered(reply: String): String = askedBack
