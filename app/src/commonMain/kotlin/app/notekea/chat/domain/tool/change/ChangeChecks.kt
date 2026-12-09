@@ -169,9 +169,9 @@ internal object ChangeChecks {
         else -> null
     }
 
-    // A whole note written again only when the person points at it: named in the task, open, the frame's, or one
-    // the last answer wrote or changed (the user suite, 2026-12-09: "now format that note" after a summary of Dune
-    // rewrote Books/Dune, the note it was written from).
+    // A whole note written again only when the person points at it: named in the task, open, or one the last answer
+    // wrote or changed, never the frame's guess (the user suite, 2026-12-09: "now format that note" after a summary
+    // of Dune rewrote Books/Dune, the note it was written from).
     private fun unpointed(step: ActionStep, context: ToolContext): String? {
         val note = step.notes.singleOrNull() ?: return null
         val task = context.task.lowercase()
@@ -180,12 +180,11 @@ internal object ChangeChecks {
             .nameWithoutExtension
             .lowercase()
             .split(' ', '-', '_')
-            .filter { it.length > 2 }
+            .filter { it.length > 1 }
 
         val isPointed =
             note == context.openNote ||
                 words.any { it in task } ||
-                context.frame?.targets.orEmpty().any { it.note == note } ||
                 note.bare() in context.lastNotes ||
                 note.nameWithoutExtension in context.lastNotes
 
