@@ -6,6 +6,7 @@ import app.notekea.chat.domain.plan.ActionProblem
 import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.plan.CheckPlanUseCase
 import app.notekea.chat.domain.plan.NoteFileName
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.plan.TaskMatch
 import app.notekea.chat.domain.tool.ToolCall
@@ -174,7 +175,10 @@ internal object ChangeChecks {
     // of Dune rewrote Books/Dune, the note it was written from).
     private fun unpointed(step: ActionStep, context: ToolContext): String? {
         val note = step.notes.singleOrNull() ?: return null
-        val task = context.task.lowercase()
+
+        // The message as said: the request it goes on with names its notes only when the last answer named none.
+        val said = context.task.substringAfterLast(delimiter = PastedText.GOES_ON)
+        val task = (if (context.lastNotes.isEmpty()) context.task else said).lowercase()
 
         val words = note
             .nameWithoutExtension

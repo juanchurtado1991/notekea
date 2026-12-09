@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tool.change
 import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.frame.FrameTarget
 import app.notekea.chat.domain.loop.frame.TaskFrame
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -24,7 +25,8 @@ class PointedRewriteTest {
         val context = ToolContext(
             vaultPath = VAULT,
             notes = listOf("Books/Dune.md", "Books/Summary of Dune.md").map { entry(path = it) },
-            task = "now format that note with a table",
+            // Joined to the request it goes on with, as the router does: Dune is named there, not in the message.
+            task = "summarize my Dune note in a new note${PastedText.GOES_ON}now format that note with a table",
             openNote = null,
             frame = TaskFrame(
                 targets = listOf(FrameTarget(note = dune)),
