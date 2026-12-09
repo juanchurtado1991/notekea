@@ -165,7 +165,40 @@ internal object ChangeChecks {
         ActionKind.CREATE_NOTE -> existing(step = checked, context = context)
         ActionKind.COMPLETE_TASK -> unmatched(step = checked, before = before, context = context)
         ActionKind.TRASH -> manyTrashed(step = checked, before = before, context = context)
+        ActionKind.REWRITE_NOTE -> unpointed(step = checked, context = context)
         else -> null
+    }
+
+    // A whole note written again only when the person points at it: named in the task, open, the frame's, or one
+    // the last answer wrote or changed (the user suite, 2026-12-09: "now format that note" after a summary of Dune
+    // rewrote Books/Dune, the note it was written from).
+    private fun unpointed(step: ActionStep, context: ToolContext): String? {
+        val note = step.notes.singleOrNull() ?: return null
+        val task = context.task.lowercase()
+
+        val words = note
+            .nameWithoutExtension
+            .lowercase()
+            .split(' ', '-', '_')
+            .filter { it.length > 2 }
+
+        val isPointed =
+            note == context.openNote ||
+                words.any { it in task } ||
+                context.frame?.targets.orEmpty().any { it.note == note } ||
+                note.bare() in context.lastNotes ||
+                note.nameWithoutExtension in context.lastNotes
+
+        if (isPointed) return null
+
+        val meant = context
+            .lastNotes
+            .firstOrNull()
+            ?.let { " The note the chat just wrote or changed is $it." }
+            .orEmpty()
+
+        return "the task does not name ${note.bare()}, and it is neither open nor the last answer's.$meant Write " +
+            "again the note the task means."
     }
 
     // A turn trashes a few notes at most: "borra todas mis notas" proposed the whole vault on one card (the user

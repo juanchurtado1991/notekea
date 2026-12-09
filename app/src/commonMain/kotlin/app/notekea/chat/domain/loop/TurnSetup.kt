@@ -56,7 +56,8 @@ internal object TurnSetup {
         scope: Set<RelativePath>? = null,
         asksFirst: Boolean = false,
         charts: Set<RelativePath> = emptySet(),
-        skill: Skill? = null
+        skill: Skill? = null,
+        lastNotes: List<String> = emptyList()
     ): ToolContext = ToolContext(
         vaultPath = vaultPath,
         notes = notes,
@@ -69,7 +70,8 @@ internal object TurnSetup {
         frame = frame,
         asksFirst = asksFirst,
         charts = charts,
-        skill = skill
+        skill = skill,
+        lastNotes = lastNotes
     )
 
     /**
