@@ -19,11 +19,16 @@ object WritePrompt {
             "> quotes, callouts like > [!note] or > [!tip] for what stands out, | tables | for comparisons and data, " +
             "[[Note name]] links to notes of the vault and #tags. Do not use every format at once."
 
+    /** The line before the part of a note that the notes do not hold, which the request asked for. */
+    const val GENERAL_MARK = "@@general@@"
+
     private const val FROM_NOTES =
         "You write the body of a Markdown note for a notes app, in the language of the request. Use only what the " +
             "notes below say; never invent: every fact, name, number and table row comes from them, never an " +
             "example or a row to fill in later, and never tell the reader to read the document themselves. What " +
-            "the notes do not say, leave out. Write what the request asks for and little else: a " +
+            "the notes do not say, leave out; only what the request itself asks for and the notes lack (an " +
+            "ingredient, a step) may be added from what you know, at the very end, after a line with " +
+            "$GENERAL_MARK alone. Write what the request asks for and little else: a " +
             "table asked for is the note, with at most two sentences before it. Write about %d words, with short headings and lists where they help, " +
             "in your own words (do not paste whole paragraphs). After each point, name the note or page it comes " +
             "from as its heading links it, like [[Note name]] or [https://…](https://…). Do not write a title. " +
