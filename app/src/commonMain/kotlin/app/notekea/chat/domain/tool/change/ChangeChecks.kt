@@ -77,15 +77,21 @@ internal object ChangeChecks {
      * A change of a note that names a chart: a chart's step is added by drawing it again, or the step went into the
      * note the chart was drawn from (the user suite, 2026-12-08: "agrégale al gráfico un paso" appended to the recipe).
      */
-    fun chartNamed(problem: ActionProblem, context: ToolContext): String? {
+    fun chartNamed(problem: ActionProblem, kind: ActionKind, context: ToolContext): String? {
         val named = (problem as? ActionProblem.UnknownNote)?.name ?: return null
-        val name = named.trim().removeSuffix(suffix = ChartFile.EXTENSION)
+
+        // Only a change of a note's text: a chart is moved, renamed, linked or trashed as a file (review of #210).
+        if (kind !in TEXT_CHANGES) return null
+
+        val name = named.trim().removeSuffix(suffix = ChartFile.EXTENSION).lowercase()
 
         val chart = context
             .notes
             .map { it.file.path }
-            .filter { it.value.endsWith(suffix = ChartFile.EXTENSION) }
-            .firstOrNull { titleOf(chart = it).equals(other = name, ignoreCase = true) }
+            .filter { it.isChart }
+            .firstOrNull {
+                name == bareOf(chart = it).lowercase() || name == titleOf(chart = it).lowercase()
+            }
             ?: return null
 
         val folder = chart
@@ -94,13 +100,27 @@ internal object ChangeChecks {
             ?.let { " and folder \"${it.value}\"" }
             .orEmpty()
 
-        return "\"$name\" is a chart, not a note: a chart is changed by calling make_chart again with its title " +
-            "\"${titleOf(chart = chart)}\"$folder, the whole chart written with the change. No note is changed."
+        return "\"$named\" is a chart, not a note: a chart is changed by calling make_chart again with its " +
+            "title \"${titleOf(chart = chart)}\"$folder, the whole chart written with the change. No note is changed."
     }
+
+    // The chart's path without its extension, as a name given with its folder writes it.
+    private fun bareOf(
+        chart: RelativePath
+    ): String = chart.value.dropLast(n = ChartFile.EXTENSION.length)
 
     private fun titleOf(
         chart: RelativePath
-    ): String = chart.name.removeSuffix(suffix = ChartFile.EXTENSION)
+    ): String = chart.name.dropLast(n = ChartFile.EXTENSION.length)
+
+    // The changes of a note's text, the ones a chart takes only drawn again.
+    private val TEXT_CHANGES = setOf(
+        ActionKind.APPEND_TEXT,
+        ActionKind.ADD_TASK,
+        ActionKind.COMPLETE_TASK,
+        ActionKind.CHANGE_LINE,
+        ActionKind.REWRITE_NOTE
+    )
 
     /**
      * create_note from a note that is no template: "Lista de compras" made from another note was a copy of it, and
