@@ -38,7 +38,7 @@ internal class NoteRewriter(
         val tooLong = ActionProblem.TextTooLong(words = body.split(SPACE).size)
         if (tokens > room) throw ComposeProblem(problem = tooLong)
 
-        val written = RewriteKept.unwrapped(
+        val drafted = RewriteKept.unwrapped(
             text = ReplyText.of(
                 llmEngine = llmEngine,
                 messages = RewritePrompt.messages(
@@ -51,6 +51,9 @@ internal class NoteRewriter(
                 )
             )
         )
+
+        // The lines that were only links or tags are put back: a table of the note kept its text, not its "[[Dune]]".
+        val written = RewriteKept.restored(written = drafted, body = body)
 
         // Every figure kept and none added, each link, picture, block id, tag and task as it was.
         val isKept =
