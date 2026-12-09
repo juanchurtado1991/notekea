@@ -53,7 +53,8 @@ internal object TurnSetup {
         frame: TaskFrame? = null,
         sources: List<String> = emptyList(),
         scope: Set<RelativePath>? = null,
-        asksFirst: Boolean = false
+        asksFirst: Boolean = false,
+        charts: Set<RelativePath> = emptySet()
     ): ToolContext = ToolContext(
         vaultPath = vaultPath,
         notes = notes,
@@ -64,7 +65,8 @@ internal object TurnSetup {
         country = countryOf(task = task, remembered = remembered),
         trust = SourceTrust(sources = sources, memory = remembered),
         frame = frame,
-        asksFirst = asksFirst
+        asksFirst = asksFirst,
+        charts = charts
     )
 
     /**
