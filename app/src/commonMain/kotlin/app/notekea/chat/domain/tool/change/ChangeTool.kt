@@ -136,7 +136,11 @@ class ChangeTool(
         )
 
         if (checked is Outcome.Failure) {
-            ChangeChecks.chartNamed(problem = checked.error, context = context)?.let {
+            ChangeChecks.chartNamed(
+                problem = checked.error,
+                kind = step.kind,
+                context = context
+            )?.let {
                 return "$name: not added. $it"
             }
 

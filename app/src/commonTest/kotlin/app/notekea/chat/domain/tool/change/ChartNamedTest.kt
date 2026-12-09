@@ -40,4 +40,43 @@ class ChartNamedTest {
                 actual = result.forModel to context.work.changes.size
             )
         }
+
+    // A chart is moved, renamed or linked as a file: told to draw it again, the model drew a second one (review).
+    @Test
+    fun `a chart named with its folder is told the same, and a move of it is not`() = runTest {
+        val appended = runOf(
+            tool = ChangeTools.append,
+            arguments = mapOf("text" to "Servir con queso")
+        )
+
+        val moved = runOf(
+            tool = ChangeTools.move,
+            arguments = mapOf("target" to "Archive")
+        )
+
+        val chart = "is a chart, not a note"
+
+        assertEquals(
+            expected = true to false,
+            actual = (chart in appended) to (chart in moved)
+        )
+    }
+
+    private suspend fun runOf(tool: ChangeTool, arguments: Map<String, String>): String {
+        val context = ToolContext(
+            vaultPath = VAULT,
+            notes = listOf("Recipes/Arepas.md", "Recipes/Cómo preparar Arepas.canvas").map {
+                entry(path = it)
+            },
+            task = "agrégale al gráfico un paso",
+            openNote = null
+        )
+
+        val call = ToolCall(
+            name = tool.name,
+            arguments = arguments + ("note" to "Recipes/Cómo preparar Arepas")
+        )
+
+        return tool.run(call = call, context = context).forModel
+    }
 }
