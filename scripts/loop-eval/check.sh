@@ -16,11 +16,11 @@ repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 runs=${NOTEKEA_RUNS:-$HOME/.cache/notekea-loop-runs}
 export NOTEKEA_REPLIES=${NOTEKEA_REPLIES:-$runs/replies} NOTEKEA_POOL_EXAMS=$exams
 
-# Waits for the measurement running, before it switches the checkout that one may still read.
+# Checks wait for one another, so one never switches the checkout another is still measuring (measure.sh's own lock
+# is taken only after the switch, and any branch's measure.sh takes it).
 mkdir -p "$runs"
-exec 9>"$runs/.lock"
-flock 9
-export NOTEKEA_LOCKED=yes
+exec 8>"$runs/.check-lock"
+flock 8
 
 cd "$repo" || exit 1
 git fetch -q origin || exit 1
