@@ -43,12 +43,12 @@ object TurnNotes {
         return (if (isNoteChanged) changed else changed + cited).distinct()
     }
 
-    /** The properties the turn's proposal set, written or proposed: a follow-up's "also" carries on their values. */
+    /**
+     * The properties the turn's proposal sets, whatever became of its card: a follow-up's "also" carries on their
+     * values, and the card it goes on with is replaced, cancelled or failed.
+     */
     fun propertiesOf(turn: ChatTurn): List<String> = turn
         .proposal
-        ?.takeIf {
-            it.outcome in WRITTEN
-        }
         ?.changes
         .orEmpty()
         .filter { it.kind == ActionKind.SET_PROPERTY }
