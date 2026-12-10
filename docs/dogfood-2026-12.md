@@ -367,3 +367,7 @@ The developer's thumbs, "conecta el grafico Ecosistema Qwen y Study Cards con la
 on this branch (2026-12-11): the chart was put in the note, and so was a link to the contract, as the 12B searched
 "Study Cards" and got a passage of the contract, never the chart. A search now names first the notes and charts whose
 name writes all its words (`SearchTool.named`, `SearchEveryNoteTest`).
+Third held-out batch 25 and 26, with the 12B at 3 bits: "resúmeme todas las notas de reuniones" and "can u summarize
+all my book notes" proposed a new note: the router's write named "a summary" among the notes written, and ask did not
+name summing up. Write is now a note the request asks for, and notes summarized in the answer are ask. Measured by the
+suites and the pool's paired test; the route is the model's choice, so no unit test.
