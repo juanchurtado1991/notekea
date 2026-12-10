@@ -333,3 +333,6 @@ decision of 2026-12-10: a typed request to keep the answer does what Save as not
 finished answer (no question back, no web page's) is asked whether it asks to keep that answer; if so the turn works on
 the request Save as note words, the answer word for word (`ChatAnswering`, `TurnRouter.isSaveAsked`,
 `SavedAnswer.isKeepable`, `TypedSaveTest`). An overview cites no note and is kept all the same.
+The developer's use of 2026-12-10: "ok podes hacer busquedas en internet?" was answered that the chat cannot. No
+topic of the help guide matched those words, and its topic on what the chat can do left out the web, study cards
+and charts. That topic now says them, and the guide's words take how people ask it (`HelpWebTopicTest`).
