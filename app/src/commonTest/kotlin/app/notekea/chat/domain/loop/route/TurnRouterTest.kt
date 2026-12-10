@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.loop.route
 
 import app.notekea.chat.data.GhostModelJson
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.skill.BuiltInSkills
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
@@ -116,7 +117,31 @@ class TurnRouterTest {
             )
         }
 
+    // The held-out suite of 2026-12-09: "ponle la etiqueta urgente", after a question about the launch, was routed
+    // as the question it went on with, ask, and tagged nothing. The message is the request; the earlier one, what it is
+    // about.
+    @Test
+    fun `a message that goes on with an earlier request is routed as the message asks`() = runTest {
+        engine.reply = { messages ->
+            val request = messages.last().text.substringAfterLast(delimiter = "Request: ")
+
+            when {
+                "asks to use the web" in messages.first().text -> WEB_NO
+                request == "ponle la etiqueta urgente" -> ORGANIZE
+                else -> ASK
+            }
+        }
+
+        val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
+            task = "quien lleva el lanzamiento?${PastedText.GOES_ON}ponle la etiqueta urgente",
+            skills = emptyList()
+        )
+
+        assertEquals(expected = WorkKind.ORGANIZE, actual = route.kind)
+    }
+
     private companion object {
+        const val ORGANIZE = "{\"work\": \"organize\", \"skill\": \"none\"}"
         const val CHART = "{\"work\":\"write\",\"skill\":\"flowchart\"}"
         const val CARDS_ORGANIZED = "{\"work\":\"organize\",\"skill\":\"study cards\"}"
         const val WEB_YES = "{\n  \"web\": \"yes\"\n}"

@@ -189,8 +189,17 @@ class TurnRouter(
                     "a property or a link to a note is organize, never write.\n\n" +
                     "work, one of:\n$kinds\n\nskill, a way of doing it, or $NO_SKILL when no one fits:\n$ways"
             ),
-            ChatMessage(role = ChatRole.USER, text = "Request: $task")
+            ChatMessage(role = ChatRole.USER, text = requestTextOf(task = task))
         )
+    }
+
+    // A message that goes on with an earlier request is worked on as the message says, the earlier one saying what it
+    // is about: "ponle la etiqueta urgente" after a question was routed as the question, ask, and tagged nothing.
+    private fun requestTextOf(task: String): String {
+        if (PastedText.GOES_ON !in task) return "Request: $task"
+        val earlier = task.substringBeforeLast(delimiter = PastedText.GOES_ON)
+        val said = task.substringAfterLast(delimiter = PastedText.GOES_ON)
+        return "Earlier request, what it is about: $earlier\nRequest: $said"
     }
 
     private fun yesOrNoOf(field: String): String =

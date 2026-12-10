@@ -82,8 +82,15 @@ class FollowedRequestTest : ViewModelTestBase() {
             val joined = "$EARLIER${PastedText.GOES_ON}créala"
             val chained = "$joined${PastedText.GOES_ON}en Recipes"
 
+            // The message is the request; the ones before it, what it is about.
+            val routes = listOf(
+                "Request: $EARLIER",
+                "$ABOUT$EARLIER\nRequest: créala",
+                "$ABOUT$joined\nRequest: en Recipes"
+            )
+
             assertEquals(
-                expected = listOf(listOf("Request: $EARLIER", "Request: $joined", "Request: $chained"), null),
+                expected = listOf(routes, null),
                 actual = listOf(routed(), PastedText.of(request = chained))
             )
         }
@@ -103,6 +110,7 @@ class FollowedRequestTest : ViewModelTestBase() {
         }
 
     private companion object {
+        const val ABOUT = "Earlier request, what it is about: "
         const val EARLIER =
             "qué ideas principales tiene mi nota de Deep Work? quiero guardarlas en una nota nueva"
         const val FOLLOW_ASKED = "You say whether a person's message"
