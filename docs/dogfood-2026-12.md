@@ -258,4 +258,5 @@ asked; the router's overview now names it. Only that description changes: changi
 
 Third held-out batch, web 5: "actually add it to my garden plan instead" appended "Basil care tips to prevent
 flowering: …" five times, each line a little different. Text added again to a note counted as written over only when
-its whole first line was the same; now when the label before the first line's colon is (`RewrittenAppendTest`).
+its whole first line was the same; now also when its label is, three words or more before a colon and a space:
+never a link, a time, a date or a "Note:", which stay lines of their own (`RewrittenAppendTest`).
