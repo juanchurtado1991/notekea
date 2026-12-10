@@ -24,7 +24,10 @@ class CardChecks(private val llmEngine: LlmEngine) {
 
     /** [card]'s question writes its subject, studied without the note: "the rent of the flat at Toledo 14". */
     fun isNamed(card: ProposedCard): Boolean {
-        val subject = CardWords.namingOf(text = card.subject)
+        // A subject written as the line's headings is named by the first, what the line is of: "Arepas ›
+        // Ingredients" by "arepas", as every ingredient's card was left out (the held-out suites, 2026-12-10).
+        val first = card.subject.substringBefore(delimiter = HEADINGS)
+        val subject = CardWords.namingOf(text = first)
         val isWritten = subject.all { CardWords.writes(text = card.question, word = it) }
         return subject.isNotEmpty() && isWritten
     }
@@ -55,5 +58,6 @@ class CardChecks(private val llmEngine: LlmEngine) {
 
     private companion object {
         const val SUPPORT = -3f
+        const val HEADINGS = " › "
     }
 }

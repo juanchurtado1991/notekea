@@ -265,3 +265,9 @@ Third held-out batch 13 and 14, held-out 7: "hazme un FODA del lanzamiento" was 
 "mind map of all my recipes" got no chart. One skill described both shapes, steps with arrows and ideas grouped by
 kind, and no mind map. Now a skill each: the flowchart's steps and a mind map's branches as arrows, and a grouped
 chart's kinds as headings (`BuiltInSkills`, `SkillToolsTest`).
+
+Held-out 6 and third held-out batch 16: the arepas' cards were one, on the dough's rest; "how much water" had none.
+The cards of the ingredients were written ("What is the amount of warm water needed for Arepas?") and left out as
+unnamed: the model wrote their subject as the line's headings, "Arepas › Ingredients", and the question had to
+write every word of it. A subject of headings is named by the first, what the line is of (`CardChecks.isNamed`,
+`CardChecksTest`).
