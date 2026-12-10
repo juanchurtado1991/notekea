@@ -12,6 +12,7 @@ import app.notekea.chat.domain.tool.ToolResult
 import app.notekea.chat.domain.tool.lookup.FoundRows
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
 /**
  * What is in a folder or under a tag, by name, the notes with no tag ([NO_TAG]), or the notes changed last when
@@ -98,16 +99,20 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
         )
     }
 
-    // A note's name with its properties' names, its tags and its open tasks, so a task about the notes "with a
-    // status", "tagged idea" or "with open tasks" is seen in the list, not read note by note.
+    // A note's name with its properties' names, a date's with its day, its tags and its open tasks, so a task about
+    // the notes "with a status", "in October", "tagged idea" or "with open tasks" is seen in the list, not read note
+    // by note: "how many meetings in October?" left out the one whose date only its property wrote (2026-12-10).
     private fun nameOf(note: NoteEntry): String {
         val name = note.file.path.bare()
 
         val keys = note
             .metadata
             .properties
-            .map { it.key }
-            .filter { it != TAGS }
+            .filter { it.key != TAGS }
+            .map { property ->
+                val day = (property.value as? PropertyValue.Date)?.date?.iso
+                if (day == null) property.key else "${property.key} $day"
+            }
 
         val open = note.metadata.tasks.count { !it.isDone }
 

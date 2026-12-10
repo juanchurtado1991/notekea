@@ -273,3 +273,7 @@ with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
 **The person's thumbs.** A turn marked with a thumbs down in the app is a case: `scripts/chat-feedback.py` prints
 each, from every vault's chat history (Linux: `~/.local/share/notekea/chat`), with the turn before it, what the chat
 looked at, said and proposed, and what the person expected. Each becomes a row here and a case of the suites.
+
+Third held-out batch 31, with the 12B at 3 bits: "how many meetings did I have in october?" counted four, leaving out
+the Vendor call, whose date only its property wrote (`date: 2026-10-22`): a folder's list gave a property by its name
+alone. A date property is listed with its day now (`ListTool`, `ListDatesTest`).
