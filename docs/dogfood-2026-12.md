@@ -273,3 +273,7 @@ with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
 **The person's thumbs.** A turn marked with a thumbs down in the app is a case: `scripts/chat-feedback.py` prints
 each, from every vault's chat history (Linux: `~/.local/share/notekea/chat`), with the turn before it, what the chat
 looked at, said and proposed, and what the person expected. Each becomes a row here and a case of the suites.
+
+Third held-out batch 33, with the 12B at 3 bits: "sugiéreme una mejor forma de organizar Meetings" was answered for
+the whole vault: the overview always mapped every folder. A question that names one folder of the vault, by its name,
+is answered from that folder's map (`DescribeVaultUseCase`, `OverviewFolderTest`).
