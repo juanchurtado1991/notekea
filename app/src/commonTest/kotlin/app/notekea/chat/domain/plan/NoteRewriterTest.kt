@@ -88,4 +88,33 @@ class NoteRewriterTest {
         store.texts[cv] = "Rated 5.\n^rating\n\n[[Dune]]"
         assertEquals(expected = ActionProblem.NotKept, actual = rewritten(reply = "| Rating | 5 |"))
     }
+
+    // The developer's use of 2026-12-10: a contract of 2,444 words was refused whole. A note the context cannot hold is
+    // written again part by part, its sections in order.
+    @Test
+    fun `a note too long for one call is written again part by part`() = runTest {
+        val first = "# Terms\n\n" + "The freelancer works for the client. ".repeat(n = 18).trim()
+        val second = "# Payment\n\n" + "The client pays through the site. ".repeat(n = 18).trim()
+        store.texts[cv] = "$first\n\n$second"
+        engine.tokensOf = { it.length }
+
+        engine.reply = { it.last().text.substringAfter(delimiter = "The note:\n") }
+
+        assertEquals(
+            expected = listOf<Any>("$first\n\n$second\n", 2),
+            actual = listOf(written(), engine.generated.size)
+        )
+    }
+
+    private suspend fun written(): Any = try {
+        engine.generated.clear()
+
+        rewriter
+            .of(step = step, vaultPath = VAULT, notes = listOf(entry(path = cv.value)))
+            .content
+            .single()
+            .text
+    } catch (problem: ComposeProblem) {
+        problem.problem
+    }
 }

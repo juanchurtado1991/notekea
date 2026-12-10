@@ -269,3 +269,8 @@ chart's kinds as headings (`BuiltInSkills`, `SkillToolsTest`).
 Third held-out batch 11: "add a task to the notekea launch: send the beta to Luis by nov 5 2026" went at the note's
 end, under "## Risks", away from its tasks. A task now goes after the note's last task, never one in a code block;
 with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
+
+The developer's use of 2026-12-10: "reformatéala para que se vea bonita" of a contract of 2,444 words failed as text
+too long: a note was written again in one call, and one the context could not hold was refused. It is written again
+part by part now, its sections in order as many in a part as fit, each part kept as the whole was (`NoteRewriter`;
+the cards' `CardsParts` became `NoteParts` in the notes' core, for both; `NoteRewriterTest`).
