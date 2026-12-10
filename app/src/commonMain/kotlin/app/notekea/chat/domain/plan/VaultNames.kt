@@ -56,9 +56,9 @@ internal class VaultNames(
             // One note, the one named or open, of Markdown: a document's text is no note to write again.
             ActionKind.REWRITE_NOTE -> StepTargets(notes = listOf(rewritten(name = named)))
 
-            ActionKind.LINK_NOTES -> StepTargets(
-                notes = listOf(noteOf(name = named.orEmpty())),
-                target = linkedOf(name = step[ActionField.TARGET].orEmpty())
+            ActionKind.LINK_NOTES -> linked(
+                note = named.orEmpty(),
+                target = step[ActionField.TARGET].orEmpty()
             )
 
             ActionKind.MOVE -> StepTargets(
@@ -235,19 +235,42 @@ internal class VaultNames(
         return listOfNotNull(openNote)
     }
 
-    // What a link leads to: a note, or one of the vault's charts by its name ("conéctalo con el gráfico", the
-    // developer's use of 2026-12-10: the chart was not found, as the chat knew only notes).
-    private fun linkedOf(name: String): RelativePath {
+    // A link from a note to a note or one of the vault's charts ("conéctalo con el gráfico", the developer's use of
+    // 2026-12-10: the chart was not found, as the chat knew only notes). A chart holds no link: one named as the
+    // note that gets it is put in the other, the note.
+    private fun linked(note: String, target: String): StepTargets {
+        val chart = chartOf(name = note)
+
+        return if (chart != null) {
+            StepTargets(notes = listOf(noteOf(name = target)), target = chart)
+        } else {
+            StepTargets(
+                notes = listOf(noteOf(name = note)),
+                target = chartOf(name = target) ?: noteOf(name = target)
+            )
+        }
+    }
+
+    // The vault's chart [name] names, by its path or name, or by the start of its name when one chart's alone starts
+    // so: the E4B wrote "Ecosistema Qwen" for "Ecosistema Qwen y Study Cards".
+    private fun chartOf(name: String): RelativePath? {
         val wanted = name
             .trim()
             .removeSurrounding(prefix = "[[", suffix = "]]")
             .removeSuffix(ChartFile.EXTENSION)
+            .lowercase()
 
-        return charts.firstOrNull {
-            val path = it.value.removeSuffix(suffix = ChartFile.EXTENSION)
-            val bare = it.name.removeSuffix(suffix = ChartFile.EXTENSION)
-            path.equals(wanted, ignoreCase = true) || bare.equals(wanted, ignoreCase = true)
-        } ?: noteOf(name = name)
+        if (wanted.isEmpty()) return null
+
+        val named = charts.firstOrNull {
+            val path = it.value.removeSuffix(suffix = ChartFile.EXTENSION).lowercase()
+            val bare = it.name.removeSuffix(suffix = ChartFile.EXTENSION).lowercase()
+            path == wanted || bare == wanted
+        }
+
+        return named ?: charts
+            .filter { it.name.lowercase().startsWith(prefix = wanted) }
+            .singleOrNull()
     }
 
     fun noteOf(name: String): RelativePath {

@@ -30,4 +30,29 @@ class ChartLinkTargetTest {
         val target = (checked as? Outcome.Success)?.value?.single()?.target
         assertEquals(expected = chart, actual = target)
     }
+
+    // The developer's vault, 2026-12-10: the chart named as the note that gets the link, its name cut short.
+    @Test
+    fun `a chart named as the note that gets the link, its name cut short, is put in the note`() {
+        val chart = RelativePath(value = "Ecosistema Qwen y Study Cards.canvas")
+
+        val checked = CheckPlanUseCase()(
+            steps = listOf(
+                PlannedStep(
+                    kind = ActionKind.LINK_NOTES,
+                    fields = mapOf(ActionField.NOTE to "Ecosistema Qwen", ActionField.TARGET to "Qwen 4")
+                )
+            ),
+            notes = listOf(entry(path = "Qwen 4.md")),
+            openNote = null,
+            charts = listOf(chart)
+        )
+
+        val step = (checked as? Outcome.Success)?.value?.single()
+
+        assertEquals(
+            expected = listOf(RelativePath(value = "Qwen 4.md")) to chart,
+            actual = step?.notes to step?.target
+        )
+    }
 }
