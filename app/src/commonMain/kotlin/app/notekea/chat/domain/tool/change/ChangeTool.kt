@@ -182,7 +182,7 @@ class ChangeTool(
                 "say which, ask_user with them as the options; if it does, call $name again."
         }
 
-        return unwrittenOf(step = step, context = context)
+        return UnwrittenValues.of(tool = name, step = step, context = context)
     }
 
     private fun added(
@@ -396,22 +396,6 @@ class ChangeTool(
         val named = places.joinToString(separator = " and ")
         val after = if (kind in PLACED) PLACED_NOTE else NAMED_NOTE
         return " Left out, as the task does not name it: $named.$after"
-    }
-
-    // A tag or a property name the task does not write, told once: the task may leave the word to the model.
-    private fun unwrittenOf(step: PlannedStep, context: ToolContext): String? {
-        val words = context.task.lowercase()
-
-        val unwritten = listOf(ActionField.TAG, ActionField.PROPERTY)
-            .mapNotNull { step[it]?.trim('#') }
-            .firstOrNull {
-                it.lowercase() !in words
-            } ?: return null
-
-        if (!context.work.warn(about = "$name words")) return null
-
-        return "$name: not added yet. The task does not write \"$unwritten\". When the task names it, use its " +
-            "words as the task writes them; if the task leaves it to you, call $name again."
     }
 
     // A tag, a property or a value as written, without the braces and quotes of a call that broke: "{2}", "}".

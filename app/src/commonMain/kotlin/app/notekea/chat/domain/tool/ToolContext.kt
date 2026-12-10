@@ -52,6 +52,9 @@ class ToolContext(
     /** The passages the turn's searches gave the model: an answer's sources, with the notes it read. */
     val passages = mutableListOf<AnswerSource>()
 
+    /** The days the date tool gave the model, as ISO dates: the due dates the turn can back. */
+    val dates = mutableSetOf<String>()
+
     private val names = VaultNames(notes = notes, openNote = openNote)
 
     /** The note [name] names (its name, its path, "this note"); null when the vault has none. */
