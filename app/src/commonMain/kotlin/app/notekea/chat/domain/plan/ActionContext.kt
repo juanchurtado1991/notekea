@@ -21,6 +21,8 @@ data class ActionContext(
     val themes: List<String> = emptyList(),
     val history: List<ChatExchange> = emptyList(),
     val lastNotes: List<String> = emptyList(),
+    // The properties the last answer set, given to its tools only.
+    val lastProperties: List<String> = emptyList(),
     val language: String? = null,
     val working: String? = null,
     val asksBeforePages: Boolean = false
