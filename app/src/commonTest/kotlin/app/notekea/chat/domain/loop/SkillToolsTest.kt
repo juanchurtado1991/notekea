@@ -36,16 +36,18 @@ class SkillToolsTest {
 
     @Test
     fun `cards and charts are offered only to the skill that makes them`() = runTest {
-        val offered = listOf("study cards", "flowchart", "none").associateWith { skill ->
-            listOf(ChangeTools.makeCards.name, ChangeTools.makeChart.name).filter {
-                it in promptOf(skill = skill)
+        val offered =
+            listOf("study cards", "flowchart", "grouped chart", "none").associateWith { skill ->
+                listOf(ChangeTools.makeCards.name, ChangeTools.makeChart.name).filter {
+                    it in promptOf(skill = skill)
+                }
             }
-        }
 
         assertEquals(
             expected = mapOf(
                 "study cards" to listOf(ChangeTools.makeCards.name),
                 "flowchart" to listOf(ChangeTools.makeChart.name),
+                "grouped chart" to listOf(ChangeTools.makeChart.name),
                 "none" to emptyList()
             ),
             actual = offered

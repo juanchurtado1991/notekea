@@ -250,3 +250,8 @@ property too, which the history now keeps (`FollowedValue`, `FollowedValueTest`)
 Third held-out batch, the web cases: a copied chat, which the probes' reports are, did not say whether a web search
 or keeping the web's answer was offered, so "offers to keep it as a note" could not be checked. The transcript now
 names the buttons left under an answer (`TranscriptOffersTest`).
+
+Third held-out batch 13 and 14, held-out 7: "hazme un FODA del lanzamiento" was drawn as arrows, with "?" steps, and
+"mind map of all my recipes" got no chart. One skill described both shapes, steps with arrows and ideas grouped by
+kind, and no mind map. Now a skill each: the flowchart's steps and a mind map's branches as arrows, and a grouped
+chart's kinds as headings (`BuiltInSkills`, `SkillToolsTest`).
