@@ -36,28 +36,22 @@ object BuiltInSkills {
             // Offered to any writing, the E4B added cards nobody asked for after a step made twice (dogfood 2026-12).
             tools = setOf(ChangeTools.makeCards.name)
         ),
-        Skill(
+        chart(
             name = "flowchart",
-            description = "draw a chart: a flowchart of steps, a process or how something works, or ideas " +
-                "grouped by kind (a SWOT, pros and cons)",
-            instructions = "Find the steps or the ideas first, in the notes or in what the request says. For " +
-                "steps, write each arrow from one step to the next; a decision is a step ending with ?, with one " +
-                "arrow for each answer. For ideas by kind, write a heading for each kind (## Strengths) and its " +
-                "ideas under it, with no arrow. Propose it with make_chart.",
-            work = WorkKind.WRITE,
-            // Offered to any writing, the E4B drew charts nobody asked for after a step made twice (dogfood 2026-12).
-            tools = setOf(ChangeTools.makeChart.name),
-            // A chart's turn makes no new note: "mejora el gráfico" also wrote one of the ideas added (the user suite,
-            // 2026-12-08). Its appends only put the chart in a note: "agrégale al gráfico un paso" appended the step to
-            // the recipe as well.
-            instead = setOf(
-                ChangeTools.writeNote.name,
-                ChangeTools.notesFromText.name,
-                ChangeTools.createNote.name,
-                ChangeTools.changeLine.name,
-                ChangeTools.rewriteNote.name
-            ),
-            appends = Regex(pattern = "!\\[\\[[^\\]]+]]")
+            description = "draw a chart of steps: a flowchart, a process or how something works, or a mind map " +
+                "(a centre with its branches)",
+            instructions = "Find the steps first, in the notes or in what the request says. Write each arrow " +
+                "from one step to the next; a decision is a step ending with ?, with one arrow for each " +
+                "answer. A mind map is an arrow from its centre to each branch. Propose it with make_chart."
+        ),
+        // Apart from the steps: with both in one skill, the E4B drew a FODA as arrows (the third held-out batch,
+        // 2026-12-10).
+        chart(
+            name = "grouped chart",
+            description = "draw ideas grouped by kind in a chart: a SWOT or FODA, pros and cons",
+            instructions = "Find the ideas first, in the notes or in what the request says. Write a heading for " +
+                "each kind (## Strengths, ## Fortalezas) and its ideas under it, a line each, with no arrow. " +
+                "Propose it with make_chart."
         ),
         Skill(
             name = "meeting notes",
@@ -67,5 +61,24 @@ object BuiltInSkills {
                 "date for a day named as a phrase); Open questions. Keep every name and figure as written " +
                 "and leave out a section that would be empty."
         )
+    )
+
+    // A chart's skill: only make_chart offered, as offered to any writing the E4B drew charts nobody asked for after
+    // a step made twice (dogfood 2026-12). A chart's turn makes no new note: "mejora el gráfico" also wrote one of
+    // the ideas added (the user suite, 2026-12-08); its appends only put the chart in a note.
+    private fun chart(name: String, description: String, instructions: String) = Skill(
+        name = name,
+        description = description,
+        instructions = instructions,
+        work = WorkKind.WRITE,
+        tools = setOf(ChangeTools.makeChart.name),
+        instead = setOf(
+            ChangeTools.writeNote.name,
+            ChangeTools.notesFromText.name,
+            ChangeTools.createNote.name,
+            ChangeTools.changeLine.name,
+            ChangeTools.rewriteNote.name
+        ),
+        appends = Regex(pattern = "!\\[\\[[^\\]]+]]")
     )
 }

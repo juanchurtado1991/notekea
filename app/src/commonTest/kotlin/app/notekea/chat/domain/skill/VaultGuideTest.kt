@@ -96,6 +96,7 @@ class VaultGuideTest {
                         "comparison table",
                         "study cards",
                         "flowchart",
+                        "grouped chart",
                         "meeting notes",
                         "document summary",
                         "recipe card"

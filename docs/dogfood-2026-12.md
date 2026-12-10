@@ -260,3 +260,8 @@ Third held-out batch, web 5: "actually add it to my garden plan instead" appende
 flowering: …" five times, each line a little different. Text added again to a note counted as written over only when
 its whole first line was the same; now also when its label is, three words or more before a colon and a space:
 never a link, a time, a date or a "Note:", which stay lines of their own (`RewrittenAppendTest`).
+
+Third held-out batch 13 and 14, held-out 7: "hazme un FODA del lanzamiento" was drawn as arrows, with "?" steps, and
+"mind map of all my recipes" got no chart. One skill described both shapes, steps with arrows and ideas grouped by
+kind, and no mind map. Now a skill each: the flowchart's steps and a mind map's branches as arrows, and a grouped
+chart's kinds as headings (`BuiltInSkills`, `SkillToolsTest`).

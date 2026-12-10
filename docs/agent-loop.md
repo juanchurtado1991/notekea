@@ -488,9 +488,9 @@ weeks", "end of month", in English and Spanish, from `ToolContext.today`).
 answers. A list argument reaches a tool one item a line (`ToolCall.list`).
 
 **Skills and the vault's instructions** (`chat/domain/skill`). `BuiltInSkills`: a comparison table, a document
-summary, study cards, meeting notes and, since 2026-12-07, a flowchart, each a few lines. A skill may own tools
-(`Skill.tools`: study cards make_cards, flowchart make_chart), given to a turn only when the router chose it
-(`TurnRoute.withheld`): offered to every writing turn, the E4B added cards or a chart nobody asked for after a step
+summary, study cards, meeting notes and, since 2026-12-07, a flowchart (since 2026-12-10 also a grouped chart),
+each a few lines. A skill may own tools (`Skill.tools`: study cards make_cards, the charts make_chart), given to a
+turn only when the router chose it (`TurnRoute.withheld`): offered to every writing turn, the E4B added cards or a chart nobody asked for after a step
 made twice (`docs/dogfood-2026-12.md`). `VaultGuide` reads the vault's instructions (one note,
 `Notekea/Notekea.md` until a setting says otherwise; at the vault's root until 2026-11-15, when the developer put
 it in a folder of Notekea's own, where the chat's memory goes too) and the person's own skills (the notes of
