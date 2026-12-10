@@ -135,4 +135,35 @@ class TurnNotesTest {
                 TurnNotes.of(turn = proposed(change = note))
         )
     }
+
+    // Review of #233: "ponle rating 5 a dune", its card still waiting, then "sapiens también", which replaces it.
+    @Test
+    fun `the properties a proposal sets, its card replaced or not`() {
+        val rated = ChatTurn(
+            question = "ponle rating 5 a dune",
+            scope = ChatScope.VAULT,
+            outcome = TurnOutcome.ACTED,
+            items = listOf(
+                TurnItem.Proposal(
+                    changes = listOf(
+                        ProposedChange(
+                            kind = ActionKind.SET_PROPERTY,
+                            notes = listOf(RelativePath(value = "Books/Dune.md")),
+                            start = "",
+                            title = null,
+                            property = "rating"
+                        )
+                    ),
+                    outcome = ProposalOutcome.CANCELLED,
+                    problem = null
+                )
+            ),
+            scopeName = null
+        )
+
+        assertEquals(
+            expected = listOf("rating"),
+            actual = TurnNotes.propertiesOf(turn = rated)
+        )
+    }
 }
