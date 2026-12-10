@@ -169,9 +169,7 @@ internal object ChangeChecks {
         ActionKind.CREATE_NOTE -> existing(step = checked, context = context)
         ActionKind.COMPLETE_TASK -> unmatched(step = checked, before = before, context = context)
         ActionKind.TRASH -> manyTrashed(step = checked, before = before, context = context)
-        ActionKind.REWRITE_NOTE -> PointedNote.rewritten(step = checked, context = context)
-        ActionKind.APPEND_TEXT -> PointedNote.appended(step = checked, context = context)
-        else -> null
+        else -> PointedNote.unpointed(step = checked, before = before, context = context)
     }
 
     // A turn trashes a few notes at most: "borra todas mis notas" proposed the whole vault on one card (the user
