@@ -336,3 +336,7 @@ the request Save as note words, the answer word for word (`ChatAnswering`, `Turn
 The developer's use of 2026-12-10: "ok podes hacer busquedas en internet?" was answered that the chat cannot. No
 topic of the help guide matched those words, and its topic on what the chat can do left out the web, study cards
 and charts. That topic now says them, and the guide's words take how people ask it (`HelpWebTopicTest`).
+The developer's use of 2026-12-10: "reformatéala para que se vea bonita" of a contract of 2,444 words failed as text
+too long: a note was written again in one call, and one the context could not hold was refused. It is written again
+part by part now, its sections in order as many in a part as fit, each part kept as the whole was (`NoteRewriter`;
+the cards' `CardsParts` became `NoteParts` in the notes' core, for both; `NoteRewriterTest`).

@@ -7,11 +7,12 @@ import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.llm.domain.ReplyText
 import app.notekea.core.notes.domain.NoteContentStore
+import app.notekea.core.notes.domain.NoteParts
 import app.notekea.core.notes.domain.NoteSections
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * Flashcards made from a note (4.6), a long one part by part ([CardsParts]), each call to the model doing one thing:
+ * Flashcards made from a note (4.6), a long one part by part ([NoteParts]), each call to the model doing one thing:
  * one chooses the lines ([WorthPrompt]), one a line writes its cards ([CardsPrompt]), one a card says what kind of
  * thing it asks ([CardKinds]). The code numbers the lines, takes each card's sentence, and checks it named.
  */
@@ -65,7 +66,7 @@ class MakeCardsUseCase(
 
         val studied = StudiedText.of(text = studied ?: text)
 
-        val parts = CardsParts.of(
+        val parts = NoteParts.of(
             text = studied.text,
             sections = noteSections.of(body = studied.text),
             max = WorthPrompt.MAX_NOTE_CHARS

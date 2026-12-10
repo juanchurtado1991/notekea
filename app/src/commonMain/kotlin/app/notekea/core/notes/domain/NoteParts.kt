@@ -1,13 +1,10 @@
-package app.notekea.cards.domain
-
-import app.notekea.core.notes.domain.NoteSection
+package app.notekea.core.notes.domain
 
 /**
- * A note cut into the parts its cards are made from, none longer than the model is given: its sections in order, as
- * many in a part as fit, and a section too long for one cut at its paragraphs, then at [max]. A long note's cards
- * all came from its first part (the cards' set, 2026-11-26).
+ * A note cut into parts none longer than the model is given, for its cards or its text written again: its sections in
+ * order, as many in a part as fit, and a section too long for one cut at its paragraphs, then at [max].
  */
-object CardsParts {
+object NoteParts {
     fun of(text: String, sections: List<NoteSection>, max: Int): List<String> {
         if (text.length <= max) return listOf(text)
 

@@ -1,16 +1,14 @@
-package app.notekea.cards.domain
+package app.notekea.core.notes.domain
 
-import app.notekea.core.notes.domain.NoteSections
-import app.notekea.core.notes.domain.OutlineFinder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** A long note's cards are made part by part: its sections in order, as many as fit, a long one cut at paragraphs. */
-class CardsPartsTest {
+class NotePartsTest {
     private val sections = NoteSections(outlineFinder = OutlineFinder())
 
-    private fun partsOf(text: String, max: Int): List<String> = CardsParts.of(
+    private fun partsOf(text: String, max: Int): List<String> = NoteParts.of(
         text = text,
         sections = sections.of(body = text),
         max = max
