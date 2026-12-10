@@ -65,10 +65,12 @@ internal class TurnEnd(
             else -> {
                 val summary = call.text(name = AnswerTool.TEXT)
 
-                if (isRefused) {
-                    unchanged(state = state, summary = summary, report = report)
-                } else {
-                    answered(state = state, summary = summary, report = report)
+                // An answer never drops what the turn added: "recuerda que soy vegetariano" remembered, then answered
+                // twice when told to propose (the user suite, 2026-12-09). The changes go on the card.
+                when {
+                    !isEmpty -> reviewed(summary = summary, state = state, report = report)
+                    isRefused -> unchanged(state = state, summary = summary, report = report)
+                    else -> answered(state = state, summary = summary, report = report)
                 }
             }
         }
