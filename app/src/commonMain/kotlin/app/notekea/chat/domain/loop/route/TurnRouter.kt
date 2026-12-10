@@ -186,7 +186,7 @@ class TurnRouter(
                     "(how do I…, ¿cómo…?, is there a shortcut) or of what the chat can do is help, never done for " +
                     "them. A request that names anything in the notes is never talk. A request with a note to write (in a " +
                     "note X, make a note) is write, even when it compares or summarizes. Adding a task, a tag, " +
-                    "a property or a link to a note is organize, never write.\n\n" +
+                    "a property or a link to a note is organize, never write. $GOES_ON_TOLD\n\n" +
                     "work, one of:\n$kinds\n\nskill, a way of doing it, or $NO_SKILL when no one fits:\n$ways"
             ),
             ChatMessage(role = ChatRole.USER, text = "Request: $task")
@@ -216,6 +216,12 @@ class TurnRouter(
         const val WEB = "web"
         const val PERSON = "person"
         const val FOLLOWS = "follows"
+
+        // A question and then "créala como nota en Meetings" was routed as the question again, answered and not
+        // written: the router was never told what the earlier request's part is (the held-out suites, 2026-12-10).
+        val GOES_ON_TOLD =
+            "A request may go on with an earlier one after \"${PastedText.GOES_ON.trim()}\": its work is what " +
+                "the whole asks now, its last part too (a question, then make it a note: write)."
         const val YES = "yes"
         const val NO = "no"
         const val ROUTE_TOKENS = 40

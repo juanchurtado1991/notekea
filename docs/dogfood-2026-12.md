@@ -269,3 +269,8 @@ chart's kinds as headings (`BuiltInSkills`, `SkillToolsTest`).
 Third held-out batch 11: "add a task to the notekea launch: send the beta to Luis by nov 5 2026" went at the note's
 end, under "## Risks", away from its tasks. A task now goes after the note's last task, never one in a code block;
 with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
+
+Third held-out batch 9 and held-out 12: a question, then "creala como nota en Meetings" or "ok save that", was routed
+as the question again, answered and not written. The router read the request joined with the earlier one and was
+never told what its "Going on with it:" part is. It is told now: the work is what the whole asks, its last part too
+(`TurnRouter`, `GoesOnRouteTest`).
