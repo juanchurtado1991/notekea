@@ -19,7 +19,7 @@ import kotlin.test.assertEquals
 
 /**
  * The user suite of 2026-12-09: "recuerda que soy vegetariano" remembered, then answered, and the turn kept nothing.
- * A change added is proposed, never dropped by an answer.
+ * A change added goes on the card, never dropped by an answer.
  */
 class DroppedChangesTest {
     private val engine = FakeLlmEngine()
@@ -35,15 +35,15 @@ class DroppedChangesTest {
     )
 
     @Test
-    fun `an answer after a change is held, and the change is proposed`() = runTest {
-        val calls = ArrayDeque(elements = listOf(SET, ANSWER, PROPOSE))
+    fun `a turn that answers after a change ends with the change on the card`() = runTest {
+        val calls = ArrayDeque(elements = listOf(SET, ANSWER, ANSWER))
 
         engine.reply = { messages ->
             val asked = messages.first().text
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"organize","skill":"none"}"""
-                asked.startsWith(prefix = CALLS) -> calls.removeFirstOrNull() ?: PROPOSE
+                asked.startsWith(prefix = CALLS) -> calls.removeFirstOrNull() ?: ANSWER
                 else -> "Done."
             }
         }
@@ -69,6 +69,5 @@ class DroppedChangesTest {
         const val SET =
             """{"tool":"set_property","notes":["Books/Sapiens"],"property":"status","value":"read"}"""
         const val ANSWER = """{"tool":"answer","text":"The status of Sapiens is now read."}"""
-        const val PROPOSE = """{"tool":"propose","summary":"Set the status of Sapiens to read."}"""
     }
 }

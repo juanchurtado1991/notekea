@@ -7,7 +7,6 @@ import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.change.ProposeTool
-import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 
 /**
@@ -26,8 +25,6 @@ internal object TurnChecks {
         { call, _, tool -> noToolOf(call, tool) },
         // A proposal with no change added.
         { call, state, _ -> emptyProposalOf(call, state) },
-        // An answer that would drop the changes the proposal holds.
-        { call, state, _ -> droppedChangesOf(call, state) },
         // A question when the frame leaves nothing open.
         { call, state, _ -> needlessQuestionOf(call, state) },
         // The web's own: details of a person, the person's note searched, no country, pages unread.
@@ -58,14 +55,6 @@ internal object TurnChecks {
 
         val isHeld = isEmpty && state.told.add(NOTHING_ADDED)
         return if (isHeld) NOTHING_ADDED else null
-    }
-
-    // An answer ends the turn with nothing proposed: "recuerda que soy vegetariano" remembered, then answered, kept
-    // nothing (the user suite, 2026-12-09). Told once to propose what it added.
-    private fun droppedChangesOf(call: ToolCall, state: TurnState): String? {
-        val isDropped = call.name == AnswerTool.NAME && state.turn.work.changes.isNotEmpty()
-        val isHeld = isDropped && state.told.add(CHANGES_DROPPED)
-        return if (isHeld) CHANGES_DROPPED else null
     }
 
     // A question asked when the frame says the task leaves nothing open (my two budgets, the Venezuelan recipes,
@@ -115,10 +104,6 @@ internal object TurnChecks {
     private const val NOT_ASKED_BACK =
         "(Not asked: the task is a question, and nothing in it is left open. Answer it with what the tools found, " +
             "and say plainly what the notes do not hold.)"
-
-    private const val CHANGES_DROPPED =
-        "(Not answered: the proposal holds the changes added, and an answer drops them. Call propose, saying what " +
-            "they do.)"
 
     private const val NOTHING_ADDED =
         "(Nothing is added to the proposal yet, so there is nothing to confirm. Call the tool of each " +
