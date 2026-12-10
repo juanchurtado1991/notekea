@@ -28,6 +28,7 @@ internal class ChatAnswering(
             notes = host.notes,
             history = history,
             lastNotes = keeping.lastNotesBefore(id = id),
+            lastProperties = keeping.lastPropertiesBefore(id = id),
             openNote = openNote,
             scope = notesOf(entry.scope, host.notes, openNote)
         )
