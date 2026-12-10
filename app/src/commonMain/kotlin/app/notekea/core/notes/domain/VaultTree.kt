@@ -31,6 +31,11 @@ data class VaultTree(
         notes.values + documents
     }
 
+    /** The vault's charts (`.canvas`): files beside its notes, which the chat may draw, change and put in a note. */
+    val charts: List<RelativePath> by lazy {
+        attachments.keys.filter { it.isChart }
+    }
+
     /** Whether [path] is one of the vault's notes, other files or folders. */
     operator fun contains(path: RelativePath): Boolean =
         path in notes ||

@@ -269,3 +269,9 @@ chart's kinds as headings (`BuiltInSkills`, `SkillToolsTest`).
 Third held-out batch 11: "add a task to the notekea launch: send the beta to Luis by nov 5 2026" went at the note's
 end, under "## Risks", away from its tasks. A task now goes after the note's last task, never one in a code block;
 with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
+
+The developer's use of 2026-12-10: a chart drawn from a note was not put in it, and then "conecta el gráfico con la
+nota de Qwen" found no chart. The chat knew only the vault's notes: a chart is a file apart (the tree's attachments),
+so it knew one only when its last answer drew it. The app now gives the chat the vault's charts, the model reads
+their names, and a link may lead to one, put in the note as `![[Chart.canvas]]` (`ChartLinkTargetTest`,
+`ChartLinkEmbedTest`; the probe feeds the charts as the app does).

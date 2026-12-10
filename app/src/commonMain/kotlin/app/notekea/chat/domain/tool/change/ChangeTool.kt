@@ -132,7 +132,8 @@ class ChangeTool(
             steps = before + step,
             notes = context.notes,
             openNote = context.openNote,
-            pages = context.web.pagesRead
+            pages = context.web.pagesRead,
+            charts = context.charts
         )
 
         if (checked is Outcome.Failure) {
@@ -291,7 +292,7 @@ class ChangeTool(
             ?.takeIf { kind == ActionKind.CREATE_NOTE }
 
         val pasted = pastedTwiceOf(step = step, context = context)
-        val written = writtenAlreadyOf(step = step, context = context)
+        val written = ChangeChecks.writtenAlready(step = step, context = context)
         val refused = template ?: pasted ?: written ?: unasked(context.task, step)
         if (refused != null) return refused
 
@@ -365,18 +366,6 @@ class ChangeTool(
                 }
 
         return if (isAnother) PASTED_TWICE else null
-    }
-
-    // An empty new note where the proposal writes one of that title already: it would take the written one's place.
-    private fun writtenAlreadyOf(step: PlannedStep, context: ToolContext): String? {
-        val title = step[ActionField.TITLE]
-
-        val isWritten = kind == ActionKind.CREATE_NOTE && context.work.changes.any { other ->
-            val isSame = other[ActionField.TITLE].equals(other = title, ignoreCase = true)
-            other.kind == ActionKind.WRITE_FROM_NOTES && isSame
-        }
-
-        return if (isWritten) WRITTEN_ALREADY else null
     }
 
     // A new note that takes the text the task gives ([PastedText]): appended again, the E4B wrote it twice.
@@ -484,7 +473,6 @@ class ChangeTool(
         )
         const val PLACED_NOTE = " Notekea places the note; nothing to ask about it."
         const val NAMED_NOTE = " The change is of the note named alone."
-        const val WRITTEN_ALREADY = "The proposal writes this note already. Call propose."
         const val PASTED_TWICE =
             "The text the task gives goes into one note, which the proposal holds already. Call propose; for " +
                 "notes by topic, notes_from_text."

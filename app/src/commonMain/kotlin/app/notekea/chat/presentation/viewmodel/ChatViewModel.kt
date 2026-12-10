@@ -64,6 +64,7 @@ class ChatViewModel(
             }
         ) {
         override val notes: Collection<NoteEntry> get() = this@ChatViewModel.notes
+        override val charts: Collection<RelativePath> get() = this@ChatViewModel.charts
         override val activeNote: RelativePath? get() = this@ChatViewModel.activeNote
         override val working: WorkContext? get() = state.value.shared
 
@@ -142,6 +143,7 @@ class ChatViewModel(
     )
 
     private var notes: Collection<NoteEntry> = emptyList()
+    private var charts: Collection<RelativePath> = emptyList()
     private var activeNote: RelativePath? = null
     private var nextId = 0L
 
@@ -211,6 +213,7 @@ class ChatViewModel(
 
             is ChatIntent.OnNotesChange -> {
                 notes = actions.holding(notes = intent.notes)
+                charts = intent.charts
             }
 
             is ChatIntent.OnActionPlace -> {

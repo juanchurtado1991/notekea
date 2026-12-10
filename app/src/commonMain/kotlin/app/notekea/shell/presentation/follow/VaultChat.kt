@@ -89,7 +89,9 @@ internal fun FollowChat(
     val isIndexReady = !indexState.isRunning && indexState.readyNotes != null
 
     LaunchedEffect(chat, tree.tree.notes, tree.tree.attachments) {
-        chat.onIntent(intent = ChatIntent.OnNotesChange(notes = tree.tree.readable))
+        chat.onIntent(
+            intent = ChatIntent.OnNotesChange(notes = tree.tree.readable, charts = tree.tree.charts)
+        )
     }
 
     val models = koinInject<ActiveModelStore>()

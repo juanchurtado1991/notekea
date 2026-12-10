@@ -27,7 +27,7 @@ class ToolContext(
     val frame: TaskFrame? = null,
     val scope: Set<RelativePath>? = null,
     asksFirst: Boolean = false,
-    // The charts the chat's last answer drew: a chart is a file of the vault, never among its notes.
+    // The vault's charts and the ones the last answer drew: a chart is a file of the vault, never among its notes.
     val charts: Set<RelativePath> = emptySet(),
     // The skill the router chose for the turn, if one.
     val skill: Skill? = null,

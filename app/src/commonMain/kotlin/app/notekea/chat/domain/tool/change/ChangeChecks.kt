@@ -21,6 +21,7 @@ import app.notekea.core.notes.domain.RelativePath
 internal object ChangeChecks {
     private const val MOST_TASKS = 15
     private const val MOST_TRASHED = 10
+    private const val WRITTEN_ALREADY = "The proposal writes this note already. Call propose."
 
     // `{"value": 2}`, `{ "priority" : "high" }`: an object around the value a broken call wrote.
     private val OBJECT = Regex(
@@ -351,6 +352,18 @@ internal object ChangeChecks {
         }
 
         return isSameTitle && folders.distinct().size <= 1
+    }
+
+    /** An empty new note where the proposal writes one of that title already: it would take the written one's place. */
+    fun writtenAlready(step: PlannedStep, context: ToolContext): String? {
+        val title = step[ActionField.TITLE]
+
+        val isWritten = step.kind == ActionKind.CREATE_NOTE && context.work.changes.any { other ->
+            val isSame = other[ActionField.TITLE].equals(other = title, ignoreCase = true)
+            other.kind == ActionKind.WRITE_FROM_NOTES && isSame
+        }
+
+        return if (isWritten) WRITTEN_ALREADY else null
     }
 
     private fun nameOf(path: RelativePath): String = path.bare()
