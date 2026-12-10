@@ -166,7 +166,9 @@ internal object ChangeChecks {
         before: List<ActionStep>,
         context: ToolContext
     ): String? = when (checked.kind) {
-        ActionKind.CREATE_NOTE -> existing(step = checked, context = context)
+        // A note written from others under a taken title failed only when applied (held-out case 20).
+        ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES ->
+            existing(step = checked, context = context)
         ActionKind.COMPLETE_TASK -> unmatched(step = checked, before = before, context = context)
         ActionKind.TRASH -> manyTrashed(step = checked, before = before, context = context)
         ActionKind.SET_PROPERTY -> FollowedValue.unasked(step = checked, context = context)
@@ -211,8 +213,8 @@ internal object ChangeChecks {
 
         if (!isThere) return null
 
-        return "A note \"${nameOf(path = path)}\" is already there. To change it, use append, add_task or " +
-            "set_property on it; for a new note, call create_note with another title."
+        return "A note \"${nameOf(path = path)}\" is already there. To change it, use append, add_task, " +
+            "set_property or rewrite_note on it; for a new note, give it another title."
     }
 
     private fun unmatched(

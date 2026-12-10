@@ -273,3 +273,9 @@ with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
 **The person's thumbs.** A turn marked with a thumbs down in the app is a case: `scripts/chat-feedback.py` prints
 each, from every vault's chat history (Linux: `~/.local/share/notekea/chat`), with the turn before it, what the chat
 looked at, said and proposed, and what the person expected. Each becomes a row here and a case of the suites.
+
+**A note written under a taken title (held-out case 20, 12B at 3 bits, 2026-12-10).** After a meeting note was made
+from the template, "agenda: go over the inspector panel" called write_note with the same title five times; the check
+let each through and the card failed when applied. A note written from others is now checked like a new note: a
+title already in the vault is refused, pointed at append, add_task, set_property or rewrite_note on that note
+(`ChangeChecks.impossible`, `WrittenNoteTakenTest`).
