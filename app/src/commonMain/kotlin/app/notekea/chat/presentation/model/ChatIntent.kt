@@ -65,7 +65,10 @@ sealed interface ChatIntent {
     /** Another model was put in use, or an installation ended: the model in use is looked at again. */
     data object OnModelChange : ChatIntent
 
-    data class OnNotesChange(val notes: Collection<NoteEntry>) : ChatIntent
+    data class OnNotesChange(
+        val notes: Collection<NoteEntry>,
+        val charts: Collection<RelativePath> = emptyList()
+    ) : ChatIntent
 
     data class OnIndexChange(val isReady: Boolean) : ChatIntent
 

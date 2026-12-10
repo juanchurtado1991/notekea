@@ -6,12 +6,14 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * The vault a proposal is checked against: its [path], its [notes], the note open in the window, the [pages] the
- * turn read, which a note it writes may be written from, and the charts the chat's last answer [drawn].
+ * turn read, which a note it writes may be written from, the charts the chat's last answer [drawn], and the vault's
+ * [charts], which a link may lead to.
  */
 class ProposalVault(
     val path: String,
     val notes: Collection<NoteEntry>,
     val openNote: RelativePath?,
     val pages: List<ReadPage> = emptyList(),
-    val drawn: Set<RelativePath> = emptySet()
+    val drawn: Set<RelativePath> = emptySet(),
+    val charts: Collection<RelativePath> = emptySet()
 )
