@@ -260,3 +260,7 @@ Third held-out batch, web 5: "actually add it to my garden plan instead" appende
 flowering: …" five times, each line a little different. Text added again to a note counted as written over only when
 its whole first line was the same; now also when its label is, three words or more before a colon and a space:
 never a link, a time, a date or a "Note:", which stay lines of their own (`RewrittenAppendTest`).
+
+Third held-out batch 11: "add a task to the notekea launch: send the beta to Luis by nov 5 2026" went at the note's
+end, under "## Risks", away from its tasks. A task now goes after the note's last task, never one in a code block;
+with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).

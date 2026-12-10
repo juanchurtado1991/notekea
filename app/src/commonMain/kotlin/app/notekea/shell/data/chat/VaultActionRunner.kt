@@ -231,9 +231,12 @@ class VaultActionRunner(
         }
 
         ActionKind.ADD_TASK -> {
+            // After the note's last task, where its list is: at the end, it went under "## Risks" (the third
+            // held-out batch, 2026-12-10).
             writer.append(
                 notes = notesOrToday(vaultPath, step, writer.journal),
-                text = taskLine(step = step)
+                text = taskLine(step = step),
+                placed = TaskInserted::of
             )
         }
 
