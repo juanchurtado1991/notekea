@@ -11,8 +11,9 @@ enum class WorkKind(
 ) {
     WRITE(
         written = "write",
-        description = "a new note is written (a summary, a table, a comparison, a list, study cards or a " +
-            "quiz) or a chart drawn (a flowchart, a SWOT), whatever it is written from (notes, tasks, " +
+        description = "a new note is written when the request asks for a note (a summary, a table, a " +
+            "comparison or a list in a note), study cards or a quiz, or a chart drawn (a flowchart, a SWOT), " +
+            "whatever it is written from (notes, tasks, " +
             "meetings), what the person says written down (note this:, anota esto:), a pasted text turned into " +
             "notes, an empty note is created, text is added to a note, " +
             "or a whole note or chart is written again (formatted, tidied, a chart with ideas added). Never a " +
@@ -35,7 +36,7 @@ enum class WorkKind(
     ASK(
         written = "ask",
         description = "only when the request changes nothing: a question answered from the notes, or " +
-            "something counted, compared or looked up in them, or notes and tasks found and listed."
+            "something counted, compared, summarized or looked up in them, or notes and tasks found and listed."
     ),
     APP(
         written = "app",
