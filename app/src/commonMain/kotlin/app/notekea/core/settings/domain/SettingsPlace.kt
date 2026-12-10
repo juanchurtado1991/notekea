@@ -91,7 +91,9 @@ enum class SettingsPlace(
     ),
     AI_MODEL_OTHER_SIZES(
         topic = SettingsTopic.AI_MODEL,
-        words = listOf("other sizes", "small", "large", "otros tamaños", "pequeño", "grande", "tamaños")
+        words = listOf(
+            "other sizes", "compact", "standard", "powerful", "otros tamaños", "compacto", "estándar", "potentes", "tamaños"
+        )
     ),
     AI_MODEL_FOLDER(
         topic = SettingsTopic.AI_MODEL,

@@ -28,13 +28,13 @@ tip=$(git rev-parse --short "origin/$branch") || exit 1
 git checkout -q --detach "$tip" || exit 1
 rm -rf "${NOTEKEA_MEASURE:-$repo/../notekea-measure}/app/build/kotlin"
 
-rm -f "$runs/$label"/pool-*-medium.md
+rm -f "$runs/$label"/pool-*-compact.md
 scripts/loop-eval/measure.sh "$label" pool compact "${NOTEKEA_SEED:-10}" > "$runs/$label.log" 2>&1
 # A busy lock or a failed build leaves no report: say so instead of printing nothing.
-compgen -G "$runs/$label/pool-*-medium.md" > /dev/null || { echo "== $label $tip failed: $runs/$label.log"; exit 1; }
+compgen -G "$runs/$label/pool-*-compact.md" > /dev/null || { echo "== $label $tip failed: $runs/$label.log"; exit 1; }
 # Right answers over tasks of the given label's reports, only of the exams both this check and the base measured.
 count() {
-  for f in "$runs/$label"/pool-*-medium.md; do
+  for f in "$runs/$label"/pool-*-compact.md; do
     base=${NOTEKEA_BASE:+$runs/$NOTEKEA_BASE/${f##*/}}
     [ -z "$base" ] || [ -f "$base" ] && grep -ho "[0-9]* of [0-9]* right" "$runs/$1/${f##*/}"
   done |

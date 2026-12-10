@@ -37,9 +37,9 @@ class ModelSetupTest {
     // The developer's choice of 2026-12-10: the 12B on 8 and 6 GB cards, part of its layers on the CPU, measured
     // 1.24 and 1.64 times slower. A GPU that holds half the model or more takes that share of its layers.
     @Test
-    fun `a GPU that holds half the model or more takes its share of the layers, below half none`() {
+    fun `a GPU that holds half the model or more, past what no share makes smaller, takes its share`() {
         assertEquals(
-            expected = listOf(1f, 0.75f, 0.5f, 0f),
+            expected = listOf(1f, 2f / 3, 0f, 0f),
             actual = listOf(4, 3, 2, 1).map { setup(memoryGb = 16, videoMemoryGb = it).gpuShare }
         )
     }

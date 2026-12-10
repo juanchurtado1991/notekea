@@ -18,7 +18,7 @@ import app.notekea.resources.chat_model_largest
 import app.notekea.resources.chat_model_standard
 import org.jetbrains.compose.resources.stringResource
 
-/** The model in use under the question field ("Medium"), as in Claude Code. */
+/** The model in use under the question field ("Compact"), as in Claude Code. */
 @Composable
 internal fun ChatModelLabel(tier: ModelTier, modifier: Modifier = Modifier) {
     val name = when (tier) {

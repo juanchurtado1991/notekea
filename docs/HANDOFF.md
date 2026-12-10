@@ -4,7 +4,7 @@
 at 3 bits (Compact, Unsloth's UD-Q3_K_XL of the normal weights: no 3-bit QAT exists), the 12B QAT at 4 bits
 (Standard), and for powerful computers the 26B A4B and 31B QAT, offered but not measured nor recommended. A GPU that
 holds half a model or more runs it with the rest of its layers on the CPU. The measurements' sizes follow:
-`-PchatSize=compact|standard|large|largest`, Compact the default. On 60 held-out cases: E4B 32, 12B 4-bit 39,
+`-PchatSize=compact|standard|26b|31b`, Compact the default. On 60 held-out cases: E4B 32, 12B 4-bit 39,
 12B 3-bit 41, the 3-bit variant IQ3_XXS 36.
 
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
@@ -317,7 +317,7 @@ what was measured"), each with what it changes in the design:
 - **The wider agent evaluation:** 21 tasks over `smoke-data/vaults/Agent Eval` (`AgentWideCases`: documents, long
   notes, requests that can be read two ways, several notes). Today's agent does 7 of them (33 %; none of the five
   ambiguous ones, since it cannot ask): the mark the loop is measured against from step 4. Run it with
-  `./gradlew :app:chatModelTest -PchatSize=medium --tests '*AgentEvalChatModelTest.agent mode is measured*'`
+  `./gradlew :app:chatModelTest -PchatSize=compact --tests '*AgentEvalChatModelTest.agent mode is measured*'`
   (the vault is read as committed).
 
 **For the developer to decide before step 1** (the report of 2026-11-14 says why): the engine sharing its context

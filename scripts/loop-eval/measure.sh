@@ -23,7 +23,7 @@
 # evaluation reads the vaults from git HEAD: what is not committed is not measured. Never run another Gradle build
 # while it runs, and never commit meanwhile (the commit hook runs Gradle).
 set -u
-label=${1:?label}; what=${2:?frame, webneed, tuned, dev, pool, reference, sealed, cards, kinds, judge, web or webjudge}; size=${3:?small, medium or large}; seed=${4:-1}
+label=${1:?label}; what=${2:?frame, webneed, tuned, dev, pool, reference, sealed, cards, kinds, judge, web or webjudge}; size=${3:?compact, standard, 26b or 31b}; seed=${4:-1}
 repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 worktree=${NOTEKEA_MEASURE:-$repo/../notekea-measure}
 runs=${NOTEKEA_RUNS:-$HOME/.cache/notekea-loop-runs}

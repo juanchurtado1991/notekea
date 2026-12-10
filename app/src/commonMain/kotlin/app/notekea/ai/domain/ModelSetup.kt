@@ -20,9 +20,6 @@ data class ModelSetup(
         private const val LARGE_MEMORY_GB = 16
         private const val LARGE_MEMORY_SLOTS = 2
 
-        /** The least of a model's layers on the GPU worth it: below half, the CPU's layers set the pace. */
-        const val LEAST_GPU_SHARE = 0.5f
-
         /**
          * The setup of [model] on [hardware]: on its GPU with 4 slots when the GPU holds half the model or more,
          * the rest of its layers on the CPU (Apple silicon's GPU shares the RAM, [sharesMemoryWithGpu]); on the CPU
@@ -39,7 +36,7 @@ data class ModelSetup(
                 sharesMemoryWithGpu && hardware.memoryGb >= model.minimumMemoryWithGpuGb
 
             // A GPU that holds part of the model takes that share of its layers, the rest on the CPU.
-            val share = if (isSharedGpu) 1f else gpuShareOf(model = model, hardware = hardware)
+            val share = if (isSharedGpu) 1f else model.gpuShareOn(hardware = hardware)
             val onGpu = share > 0f
 
             val slots = when {
@@ -57,11 +54,6 @@ data class ModelSetup(
                 onGpu = onGpu,
                 gpuShare = share
             )
-        }
-
-        private fun gpuShareOf(model: ChatModel, hardware: Hardware): Float {
-            val share = (hardware.videoMemoryGb ?: 0).toFloat() / model.minimumVideoMemoryGb
-            return if (share < LEAST_GPU_SHARE) 0f else share.coerceAtMost(maximumValue = 1f)
         }
     }
 }

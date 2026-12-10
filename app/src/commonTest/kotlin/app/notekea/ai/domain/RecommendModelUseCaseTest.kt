@@ -8,7 +8,7 @@ class RecommendModelUseCaseTest {
     private val recommend = RecommendModelUseCase()
 
     @Test
-    fun `the memory alone picks Small on 8 GB, Medium on 16 GB and Large on 32 GB`() {
+    fun `the memory alone picks the smallest on 8 GB, the next on 16 GB and the largest on 32 GB`() {
         val sizes = listOf(8, 16, 32, 64).map {
             recommend(
                 catalog = ModelCatalogs.catalog,

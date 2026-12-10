@@ -11,8 +11,15 @@ import kotlin.test.assertEquals
 class GgufLayersTest {
     @Test
     fun `the block count is read past the keys before it, and a file not GGUF has none`() {
-        val gguf = File.createTempFile("model", ".gguf").apply { writeBytes(header()) }
-        val other = File.createTempFile("other", ".gguf").apply { writeText("not a model") }
+        val gguf = File.createTempFile("model", ".gguf").apply {
+            deleteOnExit()
+            writeBytes(header())
+        }
+
+        val other = File.createTempFile("other", ".gguf").apply {
+            deleteOnExit()
+            writeText("not a model")
+        }
 
         assertEquals(
             expected = listOf<Int?>(48, null),
