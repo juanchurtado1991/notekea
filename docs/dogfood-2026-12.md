@@ -241,3 +241,7 @@ template, where most notes with all the template's tags are, never a templates' 
 Held-out 2: "ok ponle un total a la tabla" appended `| Total | 5050 | 760 |` to Budget 2026, whose planned column
 sums to 7050: writing had no calculator, so the model did the sum itself. Writing is now given `calculate`, as the
 toolsets' design says (`WritingToolsTest`).
+Held-out 15: "pasa los libros de 5 estrellas a una carpeta favoritos", then "sapiens también", moved Sapiens and set
+its rating to 5 to fit the condition, a change nobody asked. A follow-up carries on the earlier change, not the
+value it chose notes by: a property's value that only the earlier request writes is set only when that turn set the
+property too, which the history now keeps (`FollowedValue`, `FollowedValueTest`).
