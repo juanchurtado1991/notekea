@@ -32,7 +32,9 @@ class ToolContext(
     // The skill the router chose for the turn, if one.
     val skill: Skill? = null,
     // The notes the chat's last answer wrote, changed or cited ([TurnNotes]): what "that note" may mean.
-    val lastNotes: List<String> = emptyList()
+    val lastNotes: List<String> = emptyList(),
+    // The folder Settings → Chat memory says new notes go in, if the person set one.
+    val newNotes: String? = null
 ) {
     /** The notes the looking tools see: the [scope]'s, or the whole vault's. */
     val looked: Collection<NoteEntry> = scope?.let { only ->

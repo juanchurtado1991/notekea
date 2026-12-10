@@ -233,5 +233,7 @@ routed to help), 38 (1-1 Ana not moved with the dated meetings). Open: the tidie
 Spanish, the request's language.
 
 Conversation 27: the model gave the Meetings folder, which the task does not write, so it was left out and the note
-went to the root. A note made from a template now goes where most notes with the template's tags are, when the task
-names no folder (`TemplateFolder`, `TemplateFolderTest`).
+went to the root. When the task names no folder, a new note now goes to the folder set in Settings → Chat memory
+(that setting was only a line of the prompt, and the folder the model took from it was left out), else, made from a
+template, where most notes with all the template's tags are, never a templates' folder or the root
+(`NewNoteFolder`, `NewNoteFolderTest`).

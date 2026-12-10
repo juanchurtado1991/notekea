@@ -150,9 +150,13 @@ internal object ChangeChecks {
     private fun isTemplate(name: String, context: ToolContext): Boolean = context
         .noteNamed(name = name)
         ?.parent
-        ?.value
-        ?.split('/')
-        ?.any { TEMPLATE_FOLDER.matches(input = it.lowercase()) } == true
+        ?.let { isTemplateFolder(folder = it) } == true
+
+    /** Whether [folder] or one it is in is a templates' folder ("Templates", "_plantillas"). */
+    fun isTemplateFolder(folder: RelativePath): Boolean = folder
+        .value
+        .split('/')
+        .any { TEMPLATE_FOLDER.matches(input = it.lowercase()) }
 
     /**
      * A change the vault cannot take, said before the card: a new note where one is, a task no open task of the note
