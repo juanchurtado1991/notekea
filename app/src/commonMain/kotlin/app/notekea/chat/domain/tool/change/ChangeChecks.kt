@@ -194,18 +194,23 @@ internal object ChangeChecks {
 
         if (isPointed) return null
 
-        // A chart is no note to rewrite; a name two notes share stays a name, as its path could be the other one.
-        val meant = context
-            .lastNotes
-            .firstOrNull { !it.endsWith(suffix = ChartFile.EXTENSION) }
-            ?.let { name ->
-                context.pathOf(name = name)?.takeIf { context.sharing(name = name).isEmpty() } ?: name
-            }
+        val meant = writtenOf(context = context)
             ?.let { " The note the chat just wrote or changed is $it: rewrite_note that one." }
             .orEmpty()
 
         return "the task does not name ${note.bare()}, and it is neither open nor the last answer's.$meant Write " +
             "again the note the task means."
+    }
+
+    // The note the last answer wrote, by its path: never a chart, and a name two notes share stays a name, as its
+    // path could be the other one.
+    private fun writtenOf(context: ToolContext): String? {
+        val name = context.lastNotes.firstOrNull {
+            !it.endsWith(suffix = ChartFile.EXTENSION)
+        } ?: return null
+
+        val isShared = context.sharing(name = name).isNotEmpty()
+        return context.pathOf(name = name)?.takeIf { !isShared } ?: name
     }
 
     // A turn trashes a few notes at most: "borra todas mis notas" proposed the whole vault on one card (the user

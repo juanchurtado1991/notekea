@@ -28,9 +28,11 @@ class PointedRewriteTest {
         val dune = RelativePath(value = "Books/Dune.md")
 
         // The frame's model guessed Dune, as in the probe: a guess is no pointing.
+        val paths = listOf("Books/Dune.md", "Books/Summary of Dune.md") + others
+
         val context = ToolContext(
             vaultPath = VAULT,
-            notes = (listOf("Books/Dune.md", "Books/Summary of Dune.md") + others).map { entry(path = it) },
+            notes = paths.map { entry(path = it) },
             // Joined to the request it goes on with, as the router does: Dune is named there, not in the message.
             task = "summarize my Dune note in a new note${PastedText.GOES_ON}now format that note with a table",
             openNote = null,
@@ -69,7 +71,11 @@ class PointedRewriteTest {
 
     @Test
     fun `the refusal names no chart, and no path a name two notes share could mean`() = runTest {
-        rewrittenOf(note = "Books/Dune", lastNotes = listOf("Plan.canvas", "Summary of Dune"))
+        rewrittenOf(
+            note = "Books/Dune",
+            lastNotes = listOf("Plan.canvas", "Summary of Dune")
+        )
+
         rewrittenOf(note = "Books/Dune", others = listOf("Archive/Summary of Dune.md"))
 
         assertEquals(
