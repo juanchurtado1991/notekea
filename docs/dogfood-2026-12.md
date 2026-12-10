@@ -246,3 +246,7 @@ Held-out 15: "pasa los libros de 5 estrellas a una carpeta favoritos", then "sap
 its rating to 5 to fit the condition, a change nobody asked. A follow-up carries on the earlier change, not the
 value it chose notes by: a property's value that only the earlier request writes is set only when that turn set the
 property too, which the history now keeps (`FollowedValue`, `FollowedValueTest`).
+
+Third held-out batch, the web cases: a copied chat, which the probes' reports are, did not say whether a web search
+or keeping the web's answer was offered, so "offers to keep it as a note" could not be checked. The transcript now
+names the buttons left under an answer (`TranscriptOffersTest`).
