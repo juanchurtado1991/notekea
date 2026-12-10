@@ -61,7 +61,7 @@ class ModelLooks(
         onAnswer: suspend () -> Unit
     ): ModelLook {
         val model = (llmEngine.readiness() as? Outcome.Success)?.value
-        if (model == null || model.isSmall) return ModelLook.NO_MODEL
+        if (model == null) return ModelLook.NO_MODEL
         val questions = questionsOf(look = look, kinds = kinds)
 
         return try {

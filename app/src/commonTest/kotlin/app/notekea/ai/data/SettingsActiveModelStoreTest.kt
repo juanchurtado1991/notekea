@@ -24,10 +24,10 @@ class SettingsActiveModelStoreTest {
         context = testDispatcher
     ) {
         val firstRun = store().observe().first()
-        store().save(size = ModelSize.MEDIUM)
+        store().save(size = ModelSize.STANDARD)
 
         assertEquals(
-            expected = listOf(null, ModelSize.MEDIUM),
+            expected = listOf(null, ModelSize.STANDARD),
             actual = listOf(firstRun, store().observe().first())
         )
     }

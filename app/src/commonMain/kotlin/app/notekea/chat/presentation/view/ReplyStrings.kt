@@ -196,8 +196,6 @@ import app.notekea.resources.chat_shown_split
 import app.notekea.resources.chat_shown_split_es
 import app.notekea.resources.chat_shown_theme
 import app.notekea.resources.chat_shown_theme_es
-import app.notekea.resources.chat_small_hint
-import app.notekea.resources.chat_small_hint_es
 import app.notekea.resources.chat_sources
 import app.notekea.resources.chat_sources_es
 import app.notekea.resources.chat_step_clipping
@@ -288,7 +286,6 @@ private val SPANISH: Map<StringResource, StringResource> = mapOf(
     Res.string.chat_failed_search to Res.string.chat_failed_search_es,
     Res.string.chat_retry to Res.string.chat_retry_es,
     Res.string.chat_sources to Res.string.chat_sources_es,
-    Res.string.chat_small_hint to Res.string.chat_small_hint_es,
     Res.string.chat_step_writing to Res.string.chat_step_writing_es,
     Res.string.chat_step_planning to Res.string.chat_step_planning_es,
     Res.string.chat_step_composing to Res.string.chat_step_composing_es,

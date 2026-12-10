@@ -59,16 +59,13 @@ class ModelLooksTest {
         }
 
     @Test
-    fun `the small model is not asked, and a failing one keeps nothing`() = runTest {
-        engine.readiness = Outcome.Success(value = LlmModelInfo(isSmall = true))
-        val small = looks.ask(look = look, kinds = kinds) {}
-        engine.readiness = Outcome.Success(value = LlmModelInfo(isSmall = false))
+    fun `a failing model keeps nothing`() = runTest {
         engine.failure = LlmError.NoModel
         val failed = looks.ask(look = look, kinds = kinds) {}
 
         assertEquals(
-            expected = listOf<Any>(ModelLook.NO_MODEL, ModelLook.FAILED, true),
-            actual = listOf(small, failed, looks.hasQuestions(look = look, kinds = kinds))
+            expected = listOf<Any>(ModelLook.FAILED, true),
+            actual = listOf(failed, looks.hasQuestions(look = look, kinds = kinds))
         )
     }
 

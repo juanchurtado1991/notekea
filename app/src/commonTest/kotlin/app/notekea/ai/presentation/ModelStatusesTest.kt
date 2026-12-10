@@ -14,7 +14,7 @@ class ModelStatusesTest {
     fun `a failure belongs to its size, and the others can still be downloaded`() {
         val state = ModelManagerSamples.notInstalled.copy(
             session = InstallSession(
-                size = ModelSize.MEDIUM,
+                size = ModelSize.STANDARD,
                 progress = InstallProgress.Failed(error = ModelError.Network)
             )
         )
@@ -23,6 +23,7 @@ class ModelStatusesTest {
             expected = listOf(
                 ModelStatus.NotInstalled,
                 ModelStatus.Failed(error = ModelError.Network),
+                ModelStatus.NotInstalled,
                 ModelStatus.NotInstalled
             ),
             actual = ModelSize.entries.map { state.statusOf(size = it) }

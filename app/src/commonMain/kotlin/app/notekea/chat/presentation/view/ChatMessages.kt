@@ -57,20 +57,17 @@ import app.notekea.resources.chat_failed
 import app.notekea.resources.chat_failed_search
 import app.notekea.resources.chat_page_offline
 import app.notekea.resources.chat_retry
-import app.notekea.resources.chat_small_hint
 import app.notekea.resources.chat_stopped
 
 private const val RISE_DP = 12f
 private const val ENTRY = "entry"
 
 /**
- * The chat's questions and answers, oldest first, the newest kept in view while it is written. With the small model
- * ([isSmall]) an answer's sources come before it, with a line asking to check them (decided on 2026-11-08).
+ * The chat's questions and answers, oldest first, the newest kept in view while it is written.
  */
 @Composable
 internal fun ChatMessages(
     entries: List<ChatEntry>,
-    isSmall: Boolean,
     onIntent: (ChatIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -96,7 +93,7 @@ internal fun ChatMessages(
                 // A thin line between turns, as between a document's sections (7B).
                 if (index > 0) TurnDivider()
 
-                ChatEntryView(entry = entry, isSmall = isSmall, onIntent = onIntent)
+                ChatEntryView(entry = entry, onIntent = onIntent)
 
                 // What to ask next, under the newest answer only.
                 if (index == entries.lastIndex) {
@@ -113,7 +110,7 @@ internal fun ChatMessages(
 
 /** One question and its answer, rising into place when it is new. */
 @Composable
-private fun ChatEntryView(entry: ChatEntry, isSmall: Boolean, onIntent: (ChatIntent) -> Unit) {
+private fun ChatEntryView(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     val reduceMotion = LocalReduceMotion.current
 
     // Saved with the list's items: an entry scrolled back to does not rise a second time.
@@ -136,7 +133,7 @@ private fun ChatEntryView(entry: ChatEntry, isSmall: Boolean, onIntent: (ChatInt
         QuestionBubble(text = entry.question)
 
         CompositionLocalProvider(LocalReplyLanguage provides entry.language) {
-            Answer(entry = entry, isSmall = isSmall, onIntent = onIntent)
+            Answer(entry = entry, onIntent = onIntent)
         }
     }
 }
@@ -169,7 +166,7 @@ private fun QuestionBubble(text: String) {
 }
 
 @Composable
-private fun Answer(entry: ChatEntry, isSmall: Boolean, onIntent: (ChatIntent) -> Unit) {
+private fun Answer(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
     val onSourceClick = { source: AnswerSource ->
         onIntent(ChatIntent.OnSourceClick(source = source))
     }
@@ -186,7 +183,6 @@ private fun Answer(entry: ChatEntry, isSmall: Boolean, onIntent: (ChatIntent) ->
         AnswerContent(
             entry = entry,
             isWriting = isWriting,
-            isSmall = isSmall,
             onIntent = onIntent,
             onSourceClick = onSourceClick
         )
@@ -224,7 +220,6 @@ private fun Answer(entry: ChatEntry, isSmall: Boolean, onIntent: (ChatIntent) ->
 private fun AnswerContent(
     entry: ChatEntry,
     isWriting: Boolean,
-    isSmall: Boolean,
     onIntent: (ChatIntent) -> Unit,
     onSourceClick: (AnswerSource) -> Unit
 ) {
@@ -282,7 +277,6 @@ private fun AnswerContent(
             Written(
                 entry = entry,
                 isWriting = isWriting,
-                isSourcesFirst = isSmall,
                 onSourceClick = onSourceClick,
                 onOfferedClick = { onIntent(ChatIntent.OnOfferedClick(id = entry.id)) },
                 onOptionChoose = { onIntent(ChatIntent.OnFollowUp(text = it)) },
@@ -297,7 +291,6 @@ private fun AnswerContent(
 private fun Written(
     entry: ChatEntry,
     isWriting: Boolean,
-    isSourcesFirst: Boolean,
     onSourceClick: (AnswerSource) -> Unit,
     onOfferedClick: () -> Unit,
     onOptionChoose: (String) -> Unit,
@@ -314,15 +307,6 @@ private fun Written(
     val isOffered = !entry.isAnswering && entry.offered != null
 
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
-        if (isSourcesFirst && isDone) {
-            ChatSources(sources = entry.sources, pages = entry.pages, onSourceClick = onSourceClick)
-
-            NotekeaMutedText(
-                text = replyString(resource = Res.string.chat_small_hint),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
-
         ChatAnswerText(
             text = entry.answer,
             sources = entry.sources,
@@ -355,7 +339,7 @@ private fun Written(
         }
 
         AnimatedVisibility(
-            visible = !isSourcesFirst && isDone,
+            visible = isDone,
             enter = fadeIn(animationSpec = motionTween(NotekeaDimensions.MOTION_PANEL_MILLIS)) +
                 expandVertically(animationSpec = motionTween(NotekeaDimensions.MOTION_PANEL_MILLIS))
         ) {
@@ -434,7 +418,7 @@ private fun ChatMessagesPreview() {
     NotekeaPreviewThemes {
         Box(
             modifier = Modifier.size(width = 320.dp, height = 420.dp)
-        ) { ChatMessages(entries = ChatPreviewData.state.entries, isSmall = false, onIntent = {}) }
+        ) { ChatMessages(entries = ChatPreviewData.state.entries, onIntent = {}) }
     }
 }
 

@@ -29,7 +29,7 @@ git checkout -q --detach "$tip" || exit 1
 rm -rf "${NOTEKEA_MEASURE:-$repo/../notekea-measure}/app/build/kotlin"
 
 rm -f "$runs/$label"/pool-*-medium.md
-scripts/loop-eval/measure.sh "$label" pool medium "${NOTEKEA_SEED:-10}" > "$runs/$label.log" 2>&1
+scripts/loop-eval/measure.sh "$label" pool compact "${NOTEKEA_SEED:-10}" > "$runs/$label.log" 2>&1
 # A busy lock or a failed build leaves no report: say so instead of printing nothing.
 compgen -G "$runs/$label/pool-*-medium.md" > /dev/null || { echo "== $label $tip failed: $runs/$label.log"; exit 1; }
 # Right answers over tasks of the given label's reports, only of the exams both this check and the base measured.

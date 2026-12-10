@@ -85,7 +85,7 @@ class ContextBudgetTest {
     fun `a model's profile gives the loop its tokens, never more than is read in some seconds`() =
         runTest {
             engine.readiness = Outcome.Success(
-                value = LlmModelInfo(isSmall = false, contextTokens = 16_384)
+                value = LlmModelInfo(contextTokens = 16_384)
             )
 
             val wide = ModelProfile.of(llmEngine = engine)

@@ -203,7 +203,7 @@ private fun AiStatusOfPreview() {
             ModelDownloadStatus(
                 state = ModelDownloadState(
                     session = InstallSession(
-                        size = ModelSize.MEDIUM,
+                        size = ModelSize.STANDARD,
                         progress = InstallProgress.Downloading(
                             doneBytes = PREVIEW_DONE_BYTES,
                             totalBytes = PREVIEW_TOTAL_BYTES

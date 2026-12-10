@@ -168,7 +168,7 @@ class LlamaLlmEngineChatModelTest {
         assumeTrue(Files.isRegularFile(folder.resolve(SMALL_FILE)) && Files.isRegularFile(reranker))
 
         val setup = ModelSetup(
-            size = ModelSize.SMALL,
+            size = ModelSize.COMPACT,
             modelPath = model.toString(),
             rerankerPath = reranker.toString(),
             slots = 4,
@@ -193,7 +193,7 @@ class LlamaLlmEngineChatModelTest {
 
     private companion object {
         const val MODELS_PROPERTY = "notekea.chat.models"
-        val SMALL_FILE = EvalModels.FILES.getValue(ModelSize.SMALL)
+        val SMALL_FILE = EvalModels.FILES.getValue(ModelSize.COMPACT)
         const val WAIT_MILLIS = 120_000L
         const val QUESTION = "¿Cuánta agua lleva la masa de las arepas? Responde en una frase."
         const val RECIPE =

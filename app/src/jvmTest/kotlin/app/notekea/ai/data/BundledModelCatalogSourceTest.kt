@@ -7,10 +7,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The bundled catalog has the three sizes, pinned to a commit and with their SHA-256. */
+/** The bundled catalog has the four sizes, pinned to a commit and with their SHA-256. */
 class BundledModelCatalogSourceTest {
     @Test
-    fun `the catalog reads the three sizes and the reranker, each pinned and checked`() =
+    fun `the catalog reads the four sizes and the reranker, each pinned and checked`() =
         runBlocking {
             val catalog = BundledModelCatalogSource(dispatchers = JvmAppDispatchers()).load()
             val files = catalog.models.map { it.file } + catalog.reranker
@@ -34,7 +34,7 @@ class BundledModelCatalogSourceTest {
             )
 
             assertEquals(
-                expected = listOf(8, 16, 32),
+                expected = listOf(16, 32, 48, 64),
                 actual = catalog.models.map { it.minimumMemoryGb }
             )
         }

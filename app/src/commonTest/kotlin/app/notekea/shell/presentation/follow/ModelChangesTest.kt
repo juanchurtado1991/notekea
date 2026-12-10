@@ -32,7 +32,7 @@ class ModelChangesTest {
         installer.current.value = session(progress = InstallProgress.Installed)
         val whileInstalling = changes
         installer.current.value = null
-        models.save(size = ModelSize.MEDIUM)
+        models.save(size = ModelSize.STANDARD)
 
         assertEquals(
             expected = listOf(0, 0, 2),
@@ -41,7 +41,7 @@ class ModelChangesTest {
     }
 
     private fun session(progress: InstallProgress) = InstallSession(
-        size = ModelSize.MEDIUM,
+        size = ModelSize.STANDARD,
         progress = progress
     )
 }

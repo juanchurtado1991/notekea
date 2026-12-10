@@ -39,7 +39,7 @@ class InstallModelUseCaseTest {
             )
 
             assertEquals(
-                expected = setOf("reranker.gguf", "medium.gguf"),
+                expected = setOf("reranker.gguf", "standard.gguf"),
                 actual = storage.installed
             )
         }
@@ -51,7 +51,7 @@ class InstallModelUseCaseTest {
         install(model = ModelCatalogs.small, reranker = ModelCatalogs.reranker).toList()
 
         assertEquals(
-            expected = listOf("small.gguf" to 0L),
+            expected = listOf("compact.gguf" to 0L),
             actual = downloader.calls
         )
     }
@@ -67,7 +67,7 @@ class InstallModelUseCaseTest {
         ).toList()
 
         assertEquals(
-            expected = listOf("small.gguf" to 60L),
+            expected = listOf("compact.gguf" to 60L),
             actual = downloader.calls
         )
 
@@ -180,7 +180,7 @@ class InstallModelUseCaseTest {
             )
 
             assertEquals(
-                expected = listOf("small.gguf" to 60L),
+                expected = listOf("compact.gguf" to 60L),
                 actual = downloader.calls
             )
         }

@@ -268,7 +268,7 @@ tasks.register<Test>("chatModelTest") {
     useJUnit()
     filter { includeTestsMatching(chatModelTestPattern) }
     systemProperty(chatModelsSystemProperty, providers.gradleProperty(chatModelsGradleProperty).getOrElse(""))
-    systemProperty("notekea.chat.size", providers.gradleProperty("chatSize").getOrElse("small"))
+    systemProperty("notekea.chat.size", providers.gradleProperty("chatSize").getOrElse("compact"))
     systemProperty("notekea.chat.gpu", providers.gradleProperty("chatGpu").getOrElse("true"))
     systemProperty("notekea.chat.agent", providers.gradleProperty("chatAgent").getOrElse("false"))
     systemProperty("notekea.chat.probes", providers.gradleProperty("chatProbes").getOrElse(""))

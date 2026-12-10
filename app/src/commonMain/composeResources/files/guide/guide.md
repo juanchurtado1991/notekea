@@ -170,13 +170,14 @@ and lists change at once, without sliding; it is also on when your computer asks
 the theme too.
 
 # AI model
-words: model, modelo, download, descargar, ai model, modelo de ia, llm, small, medium, large, pequeño, mediano, grande, memory, memoria, gpu
-Open Settings, then AI model: Notekea checks this computer's memory and recommends a size. Small is fast and light
-but gets more answers wrong, so check its sources; Medium gives good answers on most computers; Large gives the best
-answers and needs a GPU or 32 GB of memory. Click Download (it can be paused and goes on where it stopped), then Use.
-The first download also brings the model search uses. The model runs on your computer and works without internet;
-your notes never leave it. Delete frees its space on the disk. Other sizes, folded under the recommended one, lists
-the rest; the line at the bottom says which folder keeps the models.
+words: model, modelo, download, descargar, ai model, modelo de ia, llm, compact, standard, large, largest, compacto, estándar, grande, máximo, memory, memoria, gpu
+Open Settings, then AI model: Notekea checks this computer's memory and graphics card and recommends a size. Compact
+gives the same answers in less memory, for 6–8 GB graphics cards and 16 GB Macs; Standard needs a 10 GB graphics card
+or 32 GB of memory. A graphics card that holds part of the model runs the rest on the processor, a little slower.
+Click Download (it can be paused and goes on where it stopped), then Use. The first download also brings the model
+search uses. The model runs on your computer and works without internet; your notes never leave it. Delete frees its
+space on the disk. Other sizes, folded under the recommended one, lists the rest; For powerful computers offers two
+larger models Notekea has not tested; the line at the bottom says which folder keeps the models.
 
 # First-run welcome
 words: welcome, bienvenida, onboarding, getting started, primeros pasos, sample vault, vault de ejemplo, start, empezar

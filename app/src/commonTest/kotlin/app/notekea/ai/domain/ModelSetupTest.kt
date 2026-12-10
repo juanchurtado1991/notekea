@@ -5,8 +5,8 @@ import kotlin.test.assertEquals
 
 class ModelSetupTest {
     private val medium = ChatModel(
-        size = ModelSize.MEDIUM,
-        name = "Gemma 4 E4B",
+        size = ModelSize.STANDARD,
+        name = "Gemma 4 12B",
         file = ModelFile(
             fileName = "m.gguf",
             url = "https://example.com/m.gguf",
@@ -24,13 +24,23 @@ class ModelSetupTest {
             expected = listOf(true to 4, false to 2, false to 1, true to 4, false to 1),
             actual = listOf(
                 setup(memoryGb = 16, videoMemoryGb = 8),
-                setup(memoryGb = 32, videoMemoryGb = 2),
+                setup(memoryGb = 32, videoMemoryGb = 1),
                 setup(memoryGb = 8, videoMemoryGb = null),
                 setup(memoryGb = 16, videoMemoryGb = null, sharesMemoryWithGpu = true),
                 setup(memoryGb = 4, videoMemoryGb = null, sharesMemoryWithGpu = true)
             ).map {
                 it.onGpu to it.slots
             }
+        )
+    }
+
+    // The developer's choice of 2026-12-10: the 12B on 8 and 6 GB cards, part of its layers on the CPU, measured
+    // 1.24 and 1.64 times slower. A GPU that holds half the model or more takes that share of its layers.
+    @Test
+    fun `a GPU that holds half the model or more takes its share of the layers, below half none`() {
+        assertEquals(
+            expected = listOf(1f, 0.75f, 0.5f, 0f),
+            actual = listOf(4, 3, 2, 1).map { setup(memoryGb = 16, videoMemoryGb = it).gpuShare }
         )
     }
 

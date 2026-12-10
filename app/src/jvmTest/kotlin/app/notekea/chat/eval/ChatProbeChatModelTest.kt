@@ -94,7 +94,7 @@ import kotlin.time.Clock
 class ChatProbeChatModelTest {
     private val folder = Path.of(System.getProperty("notekea.chat.models").orEmpty())
     private val size =
-        ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.MEDIUM
+        ModelSize.fromId(id = System.getProperty("notekea.chat.size")) ?: ModelSize.STANDARD
     private val dispatchers = JvmAppDispatchers()
     private val natives = Files.createTempDirectory("notekea-natives").toString()
     private val fileSystem = FileSystem.SYSTEM

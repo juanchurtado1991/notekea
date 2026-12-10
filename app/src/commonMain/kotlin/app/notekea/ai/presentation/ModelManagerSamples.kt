@@ -7,7 +7,7 @@ import app.notekea.ai.domain.ModelSize
 /** Sample states of Settings → AI model for the previews, on a 16 GB computer. */
 internal object ModelManagerSamples {
     val small = ModelRow(
-        size = ModelSize.SMALL,
+        size = ModelSize.COMPACT,
         name = "Gemma 4 E2B",
         downloadBytes = 2_620_370_976,
         isInstalled = false,
@@ -15,7 +15,7 @@ internal object ModelManagerSamples {
         minimumMemoryGb = 8
     )
     val medium = small.copy(
-        size = ModelSize.MEDIUM,
+        size = ModelSize.STANDARD,
         name = "Gemma 4 E4B",
         downloadBytes = 4_215_695_776,
         minimumMemoryGb = 16
@@ -32,13 +32,13 @@ internal object ModelManagerSamples {
         isLoading = false,
         memoryGb = 16,
         models = listOf(small, medium, large),
-        recommended = ModelSize.MEDIUM,
+        recommended = ModelSize.STANDARD,
         rerankerBytes = 438_376_864,
         folder = "/home/me/.local/share/notekea/models"
     )
     val downloading = notInstalled.copy(
         session = InstallSession(
-            size = ModelSize.MEDIUM,
+            size = ModelSize.STANDARD,
             progress = InstallProgress.Downloading(
                 doneBytes = 1_940_000_000,
                 totalBytes = 3_179_314_752,
@@ -48,7 +48,7 @@ internal object ModelManagerSamples {
     )
     val inUse = notInstalled.copy(
         models = listOf(small, medium.copy(isInstalled = true), large),
-        active = ModelSize.MEDIUM,
+        active = ModelSize.STANDARD,
         isRerankerInstalled = true,
         isOtherSizesShown = true
     )

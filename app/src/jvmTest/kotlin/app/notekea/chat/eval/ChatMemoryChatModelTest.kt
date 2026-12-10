@@ -32,8 +32,8 @@ class ChatMemoryChatModelTest {
     private val natives = Files.createTempDirectory("notekea-natives").toString()
 
     private val setup = ModelSetup(
-        size = ModelSize.SMALL,
-        modelPath = folder.resolve(EvalModels.FILES.getValue(ModelSize.SMALL)).toString(),
+        size = ModelSize.COMPACT,
+        modelPath = folder.resolve(EvalModels.FILES.getValue(ModelSize.COMPACT)).toString(),
         rerankerPath = folder.resolve(EvalModels.RERANKER_FILE).toString(),
         slots = 1,
         contextTokens = ModelSetup.CONTEXT_TOKENS,

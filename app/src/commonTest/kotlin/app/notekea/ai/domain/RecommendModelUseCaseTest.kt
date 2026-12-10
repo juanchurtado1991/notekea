@@ -17,7 +17,12 @@ class RecommendModelUseCaseTest {
         }
 
         assertEquals(
-            expected = listOf(ModelSize.SMALL, ModelSize.MEDIUM, ModelSize.LARGE, ModelSize.LARGE),
+            expected = listOf(
+                ModelSize.COMPACT,
+                ModelSize.STANDARD,
+                ModelSize.LARGE,
+                ModelSize.LARGE
+            ),
             actual = sizes
         )
     }
@@ -33,7 +38,7 @@ class RecommendModelUseCaseTest {
         }
 
         assertEquals(
-            expected = listOf(ModelSize.LARGE, ModelSize.MEDIUM),
+            expected = listOf(ModelSize.LARGE, ModelSize.STANDARD),
             actual = sizes
         )
     }
@@ -45,7 +50,7 @@ class RecommendModelUseCaseTest {
             hardware = Hardware(memoryGb = 4, videoMemoryGb = null)
         ).size
 
-        assertEquals(expected = ModelSize.SMALL, actual = size)
+        assertEquals(expected = ModelSize.COMPACT, actual = size)
     }
 
     @Test
@@ -58,8 +63,23 @@ class RecommendModelUseCaseTest {
         ).map { ModelCatalogs.large.fits(hardware = it) }
 
         assertEquals(
-            expected = listOf(true, true, false, false),
+            // Half of it on a 6 GB GPU, the rest in 24 GB of memory: the model runs, more slowly.
+            expected = listOf(true, true, false, true),
             actual = fits
         )
+    }
+
+    // The developer, 2026-12-10: the 26B and 31B are offered for powerful computers, not measured, never recommended.
+    @Test
+    fun `a model Notekea did not measure is never recommended`() {
+        val untested = ModelCatalogs.large.copy(size = ModelSize.LARGEST, isTested = false)
+        val catalog = ModelCatalogs.catalog.copy(models = ModelCatalogs.catalog.models + untested)
+
+        val size = recommend(
+            catalog = catalog,
+            hardware = Hardware(memoryGb = 128, videoMemoryGb = 80)
+        ).size
+
+        assertEquals(expected = ModelSize.LARGE, actual = size)
     }
 }

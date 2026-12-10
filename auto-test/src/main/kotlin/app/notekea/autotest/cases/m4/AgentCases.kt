@@ -31,7 +31,7 @@ private fun SuiteBuilder.agentWorks() {
         id = "4.7-01",
         title = "The agent lists its steps, ends on the card, and changes nothing before Do it",
         timeout = MODEL_CASE_TIMEOUT,
-        precondition = ChatModels.medium
+        precondition = ChatModels.any
     ) {
         openChat()
         ask(question = TASK)
@@ -67,7 +67,7 @@ private fun SuiteBuilder.overviewByTheLoop() {
         id = "4.7-03",
         title = "What the notes are about is told from the vault's folders, not searched",
         timeout = MODEL_CASE_TIMEOUT,
-        precondition = ChatModels.medium
+        precondition = ChatModels.any
     ) {
         openChat(withArepas = false)
         ask(question = NOTES_ABOUT)

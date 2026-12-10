@@ -1,33 +1,21 @@
 {
   "models": [
     {
-      "size": "small",
-      "name": "Gemma 4 E2B",
+      "size": "compact",
+      "name": "Gemma 4 12B · 3 bits",
       "file": {
-        "fileName": "gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf",
-        "url": "https://huggingface.co/unsloth/gemma-4-E2B-it-qat-GGUF/resolve/66a399f68ddd113b06dff02fca9523e55465d11d/gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf",
-        "sizeBytes": 2620370976,
-        "sha256": "e531007218dfab990486a5de7676a6932d6ea8dea233d1f698d7c21cf8a16889"
-      },
-      "minimumMemoryGb": 8,
-      "minimumMemoryWithGpuGb": 8,
-      "minimumVideoMemoryGb": 2
-    },
-    {
-      "size": "medium",
-      "name": "Gemma 4 E4B",
-      "file": {
-        "fileName": "gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf",
-        "url": "https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF/resolve/8c5a9e4fd5482e2be20fe0bf013b4c262a8f4265/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf",
-        "sizeBytes": 4215695776,
-        "sha256": "df0fd4ee07072c607c29a0a1cb4f98918426cca12f45a2776bdd6ee6d09a4de3"
+        "fileName": "gemma-4-12b-it-UD-Q3_K_XL.gguf",
+        "url": "https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/resolve/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-UD-Q3_K_XL.gguf",
+        "sizeBytes": 6022684480,
+        "sha256": "30adc491834f9e57625331b5ae2a51d59a817458d6d9406eca4fd71ff88b9295"
       },
       "minimumMemoryGb": 16,
-      "minimumMemoryWithGpuGb": 8,
-      "minimumVideoMemoryGb": 4
+      "minimumMemoryWithGpuGb": 16,
+      "minimumVideoMemoryGb": 8,
+      "isTested": true
     },
     {
-      "size": "large",
+      "size": "standard",
       "name": "Gemma 4 12B",
       "file": {
         "fileName": "gemma-4-12B-it-qat-UD-Q4_K_XL.gguf",
@@ -37,7 +25,36 @@
       },
       "minimumMemoryGb": 32,
       "minimumMemoryWithGpuGb": 16,
-      "minimumVideoMemoryGb": 10
+      "minimumVideoMemoryGb": 10,
+      "isTested": true
+    },
+    {
+      "size": "large",
+      "name": "Gemma 4 26B A4B",
+      "file": {
+        "fileName": "gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf",
+        "url": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-qat-GGUF/resolve/7b92b5b28818151e8669af2e45e88d6086f490dd/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf",
+        "sizeBytes": 14249047104,
+        "sha256": "a7c5bc715f5ff8e99a3e8901ce7d2b42b402c669bf24f7c5250747633d0f5891"
+      },
+      "minimumMemoryGb": 48,
+      "minimumMemoryWithGpuGb": 32,
+      "minimumVideoMemoryGb": 18,
+      "isTested": false
+    },
+    {
+      "size": "largest",
+      "name": "Gemma 4 31B",
+      "file": {
+        "fileName": "gemma-4-31B-it-qat-UD-Q4_K_XL.gguf",
+        "url": "https://huggingface.co/unsloth/gemma-4-31B-it-qat-GGUF/resolve/43cc1aeb31adf47ec06a854507ce552cd9862e6f/gemma-4-31B-it-qat-UD-Q4_K_XL.gguf",
+        "sizeBytes": 17287670048,
+        "sha256": "00b5a7c497f0c8934033088c10a7fa9a4c015e46ee6d89e9c6890650ba5d0e71"
+      },
+      "minimumMemoryGb": 64,
+      "minimumMemoryWithGpuGb": 48,
+      "minimumVideoMemoryGb": 22,
+      "isTested": false
     }
   ],
   "reranker": {

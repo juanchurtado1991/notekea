@@ -15,7 +15,7 @@ internal class ChatModelCheck(
         val status = when (val ready = llmEngine.readiness()) {
             is Outcome.Success -> {
                 val info = ready.value
-                host.reduce { it.copy(isSmall = info.isSmall, tier = info.tier) }
+                host.reduce { it.copy(tier = info.tier) }
                 ModelStatus.READY
             }
 

@@ -131,11 +131,7 @@ private fun ChatColumn(
         Box(modifier = Modifier.weight(weight = 1f).fillMaxWidth()) {
             if (isReady && state.entries.isNotEmpty()) {
                 CompositionLocalProvider(LocalVaultFolders provides state.folders) {
-                    ChatMessages(
-                        entries = state.entries,
-                        isSmall = state.isSmall,
-                        onIntent = onIntent
-                    )
+                    ChatMessages(entries = state.entries, onIntent = onIntent)
                 }
             } else {
                 ChatNotice(

@@ -48,7 +48,7 @@ private fun SuiteBuilder.spanishFollowUp() {
         id = "4.7-05",
         title = "The chat answers a Spanish question and its follow-up in Spanish, and refuses a reminder plainly",
         timeout = MODEL_CASE_TIMEOUT,
-        precondition = ChatModels.medium
+        precondition = ChatModels.any
     ) {
         openChat(withArepas = false)
         ask(question = WATER_ES)
@@ -67,7 +67,7 @@ private fun SuiteBuilder.memoryRing() {
         id = "4.7-06",
         title = "The chat's memory ring fills as it talks, and Compact chat writes a summary without filling it more",
         timeout = MODEL_CASE_TIMEOUT,
-        precondition = ChatModels.medium
+        precondition = ChatModels.any
     ) {
         openChat(withArepas = false)
 

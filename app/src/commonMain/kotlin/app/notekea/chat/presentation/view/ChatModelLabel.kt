@@ -12,18 +12,20 @@ import app.notekea.core.llm.domain.ModelTier
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
+import app.notekea.resources.chat_model_compact
 import app.notekea.resources.chat_model_large
-import app.notekea.resources.chat_model_medium
-import app.notekea.resources.chat_model_small
+import app.notekea.resources.chat_model_largest
+import app.notekea.resources.chat_model_standard
 import org.jetbrains.compose.resources.stringResource
 
 /** The model in use under the question field ("Medium"), as in Claude Code. */
 @Composable
 internal fun ChatModelLabel(tier: ModelTier, modifier: Modifier = Modifier) {
     val name = when (tier) {
-        ModelTier.SMALL -> Res.string.chat_model_small
-        ModelTier.MEDIUM -> Res.string.chat_model_medium
+        ModelTier.COMPACT -> Res.string.chat_model_compact
+        ModelTier.STANDARD -> Res.string.chat_model_standard
         ModelTier.LARGE -> Res.string.chat_model_large
+        ModelTier.LARGEST -> Res.string.chat_model_largest
     }
 
     Text(
@@ -41,7 +43,7 @@ internal fun ChatModelLabel(tier: ModelTier, modifier: Modifier = Modifier) {
 private fun ChatModelLabelPreview() {
     NotekeaPreviewThemes {
         Box(modifier = Modifier.padding(all = NotekeaDimensions.SpacingS)) {
-            ChatModelLabel(tier = ModelTier.MEDIUM)
+            ChatModelLabel(tier = ModelTier.STANDARD)
         }
     }
 }
