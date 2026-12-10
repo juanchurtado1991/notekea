@@ -353,6 +353,43 @@ internal object ChangeChecks {
         return isSameTitle && folders.distinct().size <= 1
     }
 
+    /**
+     * A note written from others when the proposal makes it from a template already, its title the same but for a
+     * word: "use my meeting template" made the note, then wrote "Call with Marta" beside it in the root (2026-12-10).
+     */
+    fun madeFromTemplate(step: PlannedStep, context: ToolContext): String? {
+        if (step.kind != ActionKind.WRITE_FROM_NOTES) return null
+        val words = wordsOf(title = step[ActionField.TITLE]) ?: return null
+
+        val made = context.work.changes.firstOrNull { other ->
+            val isTemplated =
+                other.kind == ActionKind.CREATE_NOTE && other[ActionField.TEMPLATE] != null
+
+            val others = wordsOf(title = other[ActionField.TITLE])
+
+            isTemplated &&
+                others != null &&
+                isAlmost(one = words, other = others)
+        } ?: return null
+
+        return "The proposal makes this note from its template already, \"${made[ActionField.TITLE]}\": no " +
+            "second note. Call propose."
+    }
+
+    // The words of a title, lowercase, letters and digits only; null for a title of fewer than two.
+    private fun wordsOf(title: String?): Set<String>? = title
+        ?.lowercase()
+        ?.split(NOT_WORD)
+        ?.filter { it.isNotEmpty() }
+        ?.toSet()
+        ?.takeIf { it.size >= 2 }
+
+    // One title's words all in the other's, which has one more at most ("Meeting: Call with Marta").
+    private fun isAlmost(one: Set<String>, other: Set<String>): Boolean {
+        val (short, long) = if (one.size <= other.size) one to other else other to one
+        return long.containsAll(elements = short) && long.size - short.size <= 1
+    }
+
     private fun nameOf(path: RelativePath): String = path.bare()
 
     // A chart called again by its title is that chart written again (the E4B's ten calls of one flowchart).
@@ -363,6 +400,7 @@ internal object ChangeChecks {
     // or a "Note:", whose lines are each their own.
     private val LABEL = Regex(pattern = "^(\\p{L}+(?:\\s+\\p{L}+){2,}):\\s")
 
+    private val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
     private val TEMPLATE_WORD = Regex(pattern = "\\b(templates?|plantillas?)\\b")
     private val TEMPLATE_FOLDER = Regex(pattern = "(_)?(templates?|plantillas?)")
 }

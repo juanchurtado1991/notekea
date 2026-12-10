@@ -273,3 +273,9 @@ with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
 **The person's thumbs.** A turn marked with a thumbs down in the app is a case: `scripts/chat-feedback.py` prints
 each, from every vault's chat history (Linux: `~/.local/share/notekea/chat`), with the turn before it, what the chat
 looked at, said and proposed, and what the person expected. Each becomes a row here and a case of the suites.
+
+Third held-out batch 2, with the 12B at 3 bits: "new meeting note for a call with Marta about the sidebar, use my
+meeting template" made the note from the template in Meetings, then wrote a second one beside it in the root, its
+title but for a word ("Meeting: Call with …" and "Call with …"). A note written from others when the proposal makes
+one of almost its title from a template is refused, and the model told to propose (`ChangeChecks.madeFromTemplate`,
+`TemplateNoteOnceTest`).

@@ -291,7 +291,9 @@ class ChangeTool(
             ?.takeIf { kind == ActionKind.CREATE_NOTE }
 
         val pasted = pastedTwiceOf(step = step, context = context)
+
         val written = writtenAlreadyOf(step = step, context = context)
+
         val refused = template ?: pasted ?: written ?: unasked(context.task, step)
         if (refused != null) return refused
 
@@ -376,7 +378,7 @@ class ChangeTool(
             other.kind == ActionKind.WRITE_FROM_NOTES && isSame
         }
 
-        return if (isWritten) WRITTEN_ALREADY else null
+        return if (isWritten) WRITTEN_ALREADY else ChangeChecks.madeFromTemplate(step, context)
     }
 
     // A new note that takes the text the task gives ([PastedText]): appended again, the E4B wrote it twice.
