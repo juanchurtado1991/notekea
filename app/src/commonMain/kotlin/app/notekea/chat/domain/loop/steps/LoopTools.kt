@@ -89,6 +89,8 @@ class LoopTools(
                     // A note written often comes with a task for it; the router may also send "add a task" here.
                     changes.addTask,
                     DateTool(),
+                    // A total or a figure written into a note is worked out by the app, never made up.
+                    CalculateTool(),
                     changes.makeCards,
                     changes.makeChart,
                     MemoryTool.remember,

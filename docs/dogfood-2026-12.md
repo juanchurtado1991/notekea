@@ -237,3 +237,7 @@ went to the root. When the task names no folder, a new note now goes to the fold
 (that setting was only a line of the prompt, and the folder the model took from it was left out), else, made from a
 template, where most notes with all the template's tags are, never a templates' folder or the root
 (`NewNoteFolder`, `NewNoteFolderTest`).
+
+Held-out 2: "ok ponle un total a la tabla" appended `| Total | 5050 | 760 |` to Budget 2026, whose planned column
+sums to 7050: writing had no calculator, so the model did the sum itself. Writing is now given `calculate`, as the
+toolsets' design says (`WritingToolsTest`).
