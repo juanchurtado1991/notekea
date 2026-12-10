@@ -272,8 +272,12 @@ tuned and development sets only.
   the same machine with the same folder (`NOTEKEA_BASE=<main's label>` prints both on the same exams). First a quick
   check with `exams` 3 or 4, about half an hour; the whole pool (10) only for the commit that is merged.
 - `buckets.py <label> <tuned|fresh|dev|pool|all> <medium|large>` prints right answers by set and failures by cause.
-- `compare.py <before> <after> <set> <size>` prints how many of the same tasks were lost and won, by cause. With
-  `--tasks` it lists them: tuned and development sets only (the script refuses otherwise).
+- `compare.py <before> <after> <set> <size>` prints how many of the same tasks were lost and won, by cause, each
+  rate with its 95 % interval, and whether the change is more than chance. With `--tasks` it lists them: tuned and
+  development sets only (the script refuses otherwise).
+- `stats.py interval <right> <total>` prints a rate's 95 % interval (Wilson); `stats.py paired <lost> <won>` the
+  exact McNemar test of a change. A difference within chance (p ≥ 0.05) is no win and no loss: one pool task up or
+  down is noise, and 18 of 20 right is only "between 70 and 97 %".
 - `show.py <report.md> <start of a task>` prints every call of one task. Tuned and development sets only.
 - `holds.py <label> <set> <size>` counts what the loop held back in the failed tasks, and how many of those ran
   out of steps. It prints no note and no task, so it may be used on every set.
