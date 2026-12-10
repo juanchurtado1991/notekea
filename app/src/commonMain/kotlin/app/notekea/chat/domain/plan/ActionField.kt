@@ -18,5 +18,6 @@ enum class ActionField(val written: String) {
     PANEL(written = "panel"),
     THEME(written = "theme"),
     REQUEST(written = "request"),
-    URL(written = "url")
+    URL(written = "url"),
+    HEADING(written = "heading")
 }

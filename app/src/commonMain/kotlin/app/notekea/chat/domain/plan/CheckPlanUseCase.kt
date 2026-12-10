@@ -77,7 +77,8 @@ class CheckPlanUseCase {
                 template = found.template,
                 title = step[ActionField.TITLE],
                 text = step[ActionField.TEXT],
-                line = step[ActionField.LINE],
+                // A line to change, or the heading text is added under.
+                line = step[ActionField.LINE] ?: step[ActionField.HEADING],
                 property = step[ActionField.PROPERTY],
                 value = step[ActionField.VALUE],
                 tag = step[ActionField.TAG]?.let { tagOf(written = it) },

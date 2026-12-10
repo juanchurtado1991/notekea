@@ -226,7 +226,8 @@ class VaultActionRunner(
         ActionKind.APPEND_TEXT -> {
             writer.append(
                 notes = notesOrToday(vaultPath, step, writer.journal),
-                text = step.text.orEmpty()
+                text = step.text.orEmpty(),
+                heading = step.line
             )
         }
 

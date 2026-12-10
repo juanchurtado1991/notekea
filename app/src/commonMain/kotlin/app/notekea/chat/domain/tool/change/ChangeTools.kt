@@ -42,10 +42,12 @@ object ChangeTools {
 
     val append = ChangeTool(
         name = "append",
-        description = "text added at the end of a note: the note and the text, as it will be written. Never a " +
-            "task (add_task), a tag (add_tag), a property (set_property) or a line changed (change_line).",
+        description = "text added to a note: the note and the text, as it will be written, at the note's end, or " +
+            "under one of its headings when the task says where (heading, as the note writes it). Never a task " +
+            "(add_task), a tag (add_tag), a property (set_property) or a line changed (change_line).",
         kind = ActionKind.APPEND_TEXT,
-        fields = listOf(ActionField.NOTE, ActionField.TEXT),
+        fields = listOf(ActionField.NOTE, ActionField.TEXT, ActionField.HEADING),
+        optional = setOf(ActionField.HEADING),
         misuse = ChangeMisuse::taskAppended
     )
 
