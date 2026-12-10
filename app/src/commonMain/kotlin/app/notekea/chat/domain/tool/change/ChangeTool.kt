@@ -332,7 +332,11 @@ class ChangeTool(
             !isAsked && !ChangeMisuse.isWritten(value = value, task = task)
         }
 
-        val step = called.copy(fields = called.fields - unnamed.toSet())
+        val step = TemplateFolder.placed(
+            step = called.copy(fields = called.fields - unnamed.toSet()),
+            context = context
+        )
+
         val tag = step[ActionField.TAG]?.trim('#')
 
         val named = ChangeMisuse.tagNamed(task = task).takeIf { kind == ActionKind.ADD_TAG }
