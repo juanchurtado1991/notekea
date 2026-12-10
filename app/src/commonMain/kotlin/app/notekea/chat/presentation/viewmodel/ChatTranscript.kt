@@ -1,14 +1,16 @@
 package app.notekea.chat.presentation.viewmodel
 
+import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.presentation.model.ChatAction
+import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatState
 
 /**
  * The chat as Markdown for Copy chat: every question, how it ended, the answer, the passages it read and what an
- * action planned and did, so a wrong answer can be reported with all it was given. A report, in English like the
- * crash report, not the chat's own words.
+ * action planned and did and the buttons left under it, so a wrong answer can be reported with all it was given. A
+ * report, in English like the crash report, not the chat's own words.
  */
 internal object ChatTranscript {
     private const val SNIPPET_CHARS = 200
@@ -41,7 +43,26 @@ internal object ChatTranscript {
             sources(sources = entry.sources)
             entry.pages.forEach { appendLine("Page: ${it.title} ${it.address}") }
             entry.action?.let { action(action = it) }
+            offers(entry = entry)
         }
+    }
+
+    // The buttons the turn left under its answer: what the person could press next.
+    private fun StringBuilder.offers(entry: ChatEntry) {
+        val isAnswered = entry.outcome == TurnOutcome.ANSWERED
+
+        val offers = listOfNotNull(
+            "search the web".takeIf { entry.canSearchWeb },
+            "keep what the web said as a note".takeIf {
+                entry.isSaveOffered && isAnswered
+            },
+            entry.offered?.let { "try \"$it\"" }
+        ) + entry.options.map { "\"$it\"" }
+
+        if (offers.isEmpty()) return
+
+        appendLine()
+        appendLine("Offered: ${offers.joinToString(separator = "; ")}")
     }
 
     private fun StringBuilder.sources(sources: List<AnswerSource>) {
