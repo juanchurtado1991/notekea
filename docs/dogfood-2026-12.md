@@ -269,3 +269,9 @@ chart's kinds as headings (`BuiltInSkills`, `SkillToolsTest`).
 Third held-out batch 11: "add a task to the notekea launch: send the beta to Luis by nov 5 2026" went at the note's
 end, under "## Risks", away from its tasks. A task now goes after the note's last task, never one in a code block;
 with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
+
+Held-out 6 and third held-out batch 16: the arepas' cards were one, on the dough's rest; "how much water" had none.
+The cards of the ingredients were written ("What is the amount of warm water needed for Arepas?") and left out as
+unnamed: the model wrote their subject as the line's headings, "Arepas › Ingredients", and the question had to
+write every word of it. A subject of headings is named by the first, what the line is of (`CardChecks.isNamed`,
+`CardChecksTest`).
