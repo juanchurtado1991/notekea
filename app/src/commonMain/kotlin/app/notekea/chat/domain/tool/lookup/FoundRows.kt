@@ -20,7 +20,8 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
         step: ActionStep,
         context: ToolContext,
         keep: (FoundRow) -> Boolean = { true },
-        noneKept: String? = null
+        noneKept: String? = null,
+        counted: (List<FoundRow>) -> String = { "" }
     ): ToolResult {
         val found = when (
             val result = actionRunner.find(context.vaultPath, step, context.looked)
@@ -37,7 +38,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
                 noneKept != null
 
         val rows = if (isWidened) found.rows else kept
-        val lead = if (isWidened) "$noneKept\n" else ""
+        val lead = (if (isWidened) "$noneKept\n" else "") + counted(rows)
         if (rows.isNotEmpty()) context.tables += found.copy(rows = rows)
 
         // The query it ran, so the next call can try other words when a tag or a property was guessed wrong.

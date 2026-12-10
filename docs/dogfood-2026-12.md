@@ -273,3 +273,7 @@ with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
 **The person's thumbs.** A turn marked with a thumbs down in the app is a case: `scripts/chat-feedback.py` prints
 each, from every vault's chat history (Linux: `~/.local/share/notekea/chat`), with the turn before it, what the chat
 looked at, said and proposed, and what the person expected. Each becomes a row here and a case of the suites.
+
+Third held-out batch 29, with the 12B at 3 bits: "tengo algo pendiente con fecha?" listed every open task, each
+with its date, and was answered "none", the late ones read as done with. The tasks now say how many of them are
+dated and how many of those are late, still open (`TasksTool`, `TasksDatedTest`).

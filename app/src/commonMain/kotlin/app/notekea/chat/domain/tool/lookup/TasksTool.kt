@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tool.lookup
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionRunner
 import app.notekea.chat.domain.plan.ActionStep
+import app.notekea.chat.domain.plan.FoundRow
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolArgument
 import app.notekea.chat.domain.tool.ToolCall
@@ -69,8 +70,23 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             },
             noneKept = "No open task is dated $range. Every open task of the vault:".takeIf {
                 range.isNotEmpty()
-            }
+            },
+            counted = { datedOf(rows = it, today = context.today) }
         )
+    }
+
+    // How many of the tasks listed carry a date, and how many of those are late, counted for the model: "tengo algo
+    // pendiente con fecha?" listed 18 tasks and was answered "none", the late ones read as done with (the third
+    // held-out batch, 2026-12-10).
+    private fun datedOf(rows: List<FoundRow>, today: CalendarDate?): String {
+        val dated = rows.mapNotNull { it.date }
+        if (dated.isEmpty()) return ""
+
+        val late = today?.let { day ->
+            dated.count { it < day }
+        } ?: 0
+
+        return "${dated.size} of these ${rows.size} open tasks are dated, $late of them late (still open).\n"
     }
 
     // A day as the date tool reads it: written whole, or a phrase counted from today ("tomorrow").
