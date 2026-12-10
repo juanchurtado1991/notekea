@@ -894,7 +894,7 @@
     <string name="models_error_storage">The models folder could not be written.</string>
     <string name="models_fits">%1$s fits this computer, with %2$d GB of memory.</string>
     <string name="models_folder">Models are kept in %1$s</string>
-    <string name="models_hint_large">A large model that answers fast. For 24 GB graphics cards or Macs with 32 GB. Not tested by Notekea.</string>
+    <string name="models_hint_large">A large model that answers fast. For 24 GB graphics cards or Macs with 48 GB. Not tested by Notekea.</string>
     <string name="models_in_use">In use</string>
     <string name="models_intro">Chat answers from your notes with a model that runs on this computer. Once downloaded, it works without internet.</string>
     <string name="models_load_failed">The AI models could not be read.</string>
@@ -1537,8 +1537,8 @@
     <string name="models_size_standard">Standard</string>
     <string name="models_size_largest">Largest</string>
     <string name="models_hint_compact">The same answers in less memory. For 6–8 GB graphics cards and 16 GB Macs.</string>
-    <string name="models_hint_standard">Accurate answers. Needs a 10 GB graphics card or 32 GB of memory.</string>
-    <string name="models_hint_largest">The most capable. For 24 GB graphics cards or Macs with 48 GB. Not tested by Notekea.</string>
+    <string name="models_hint_standard">Accurate answers. Best with a 10 GB graphics card; runs slower on a smaller one, or with 32 GB of memory.</string>
+    <string name="models_hint_largest">The most capable. For 24 GB graphics cards or Macs with 64 GB. Not tested by Notekea.</string>
     <string name="models_powerful">For powerful computers</string>
     <string name="chat_model_compact">Compact</string>
     <string name="chat_model_standard">Standard</string>
