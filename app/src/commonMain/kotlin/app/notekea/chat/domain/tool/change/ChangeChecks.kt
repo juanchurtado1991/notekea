@@ -324,9 +324,12 @@ internal object ChangeChecks {
         return keys[0] == keys[1]
     }
 
+    // The first line up to its colon, the label text is added under: "Basil care tips to prevent flowering: …" was
+    // appended five times, each line a little different (the third held-out batch, 2026-12-10).
     private fun startOf(step: PlannedStep): String? = step[ActionField.TEXT]
         ?.lineSequence()
         ?.firstOrNull { it.isNotBlank() }
+        ?.substringBefore(delimiter = ':')
         ?.trim()
         ?.lowercase()
 
