@@ -223,3 +223,15 @@ only way out was a new note. Organizing now has `rewrite_note` and `answer` (`Or
 limit grows to 28, as a set missing the tool a task needs costs more than the choice among more tools. The probe
 then showed "recuerda que soy vegetariano" remembered and answered, twice even when told to propose: the line was never
 kept. A turn that ends on an answer with changes added now puts them on the card (`TurnEnd`, `DroppedChangesTest`).
+
+### User suite on #230 (2026-12-09 night, E4B on Linux)
+
+About 37 of 44 right (84 %): 11, 22 and 30 now right, none that was right before went wrong; the audit found nothing
+lost. Still wrong: 3 (a due date nobody asked for), 12 (the reading list counted against its properties), 19 (when
+the kitchen starts not read), 27 (the meeting note in the root), 32 (the probe is offline), 37 (a folder layout
+routed to help), 38 (1-1 Ana not moved with the dated meetings). Open: the tidied English recipe of 22 came back in
+Spanish, the request's language.
+
+Conversation 27: the model gave the Meetings folder, which the task does not write, so it was left out and the note
+went to the root. A note made from a template now goes where most notes with the template's tags are, when the task
+names no folder (`TemplateFolder`, `TemplateFolderTest`).
