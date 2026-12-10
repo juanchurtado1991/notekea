@@ -269,3 +269,7 @@ chart's kinds as headings (`BuiltInSkills`, `SkillToolsTest`).
 Third held-out batch 11: "add a task to the notekea launch: send the beta to Luis by nov 5 2026" went at the note's
 end, under "## Risks", away from its tasks. A task now goes after the note's last task, never one in a code block;
 with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
+
+The developer's use of 2026-12-10: "ok podes hacer busquedas en internet?" was answered that the chat cannot. No
+topic of the help guide matched those words, and its topic on what the chat can do left out the web, study cards
+and charts. That topic now says them, and the guide's words take how people ask it (`HelpWebTopicTest`).
