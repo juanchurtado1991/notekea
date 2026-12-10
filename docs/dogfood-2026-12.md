@@ -273,3 +273,8 @@ with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
 **The person's thumbs.** A turn marked with a thumbs down in the app is a case: `scripts/chat-feedback.py` prints
 each, from every vault's chat history (Linux: `~/.local/share/notekea/chat`), with the turn before it, what the chat
 looked at, said and proposed, and what the person expected. Each becomes a row here and a case of the suites.
+
+Third held-out batch 25 and 26, with the 12B at 3 bits: "resúmeme todas las notas de reuniones" and "can u summarize
+all my book notes" proposed a new note: the router's write named "a summary" among the notes written, and ask did not
+name summing up. Write is now a note the request asks for, and notes summarized in the answer are ask. Measured by the
+suites and the pool's paired test; the route is the model's choice, so no unit test.
