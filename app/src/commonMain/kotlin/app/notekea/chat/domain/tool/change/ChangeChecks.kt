@@ -324,14 +324,20 @@ internal object ChangeChecks {
         return keys[0] == keys[1]
     }
 
-    // The first line up to its colon, the label text is added under: "Basil care tips to prevent flowering: …" was
-    // appended five times, each line a little different (the third held-out batch, 2026-12-10).
-    private fun startOf(step: PlannedStep): String? = step[ActionField.TEXT]
-        ?.lineSequence()
-        ?.firstOrNull { it.isNotBlank() }
-        ?.substringBefore(delimiter = ':')
-        ?.trim()
-        ?.lowercase()
+    // The first line, or its label when it has one: "Basil care tips to prevent flowering: …" was appended five
+    // times, each line a little different (the third held-out batch, 2026-12-10).
+    private fun startOf(step: PlannedStep): String? {
+        val line = step[ActionField.TEXT]
+            ?.lineSequence()
+            ?.firstOrNull { it.isNotBlank() }
+            ?.trim()
+            ?.lowercase() ?: return null
+
+        return LABEL
+            .find(input = line)
+            ?.groupValues
+            ?.get(index = 1) ?: line
+    }
 
     // The same title, in the same folder or with one of them naming none.
     private fun isSamePlace(one: PlannedStep, other: PlannedStep): Boolean {
@@ -352,6 +358,10 @@ internal object ChangeChecks {
     // A chart called again by its title is that chart written again (the E4B's ten calls of one flowchart).
     private val NEW_NOTES =
         setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.CREATE_CHART)
+
+    // A label of three words or more, its colon then a space: never a link's "https:", a time's "10:30", a date
+    // or a "Note:", whose lines are each their own.
+    private val LABEL = Regex(pattern = "^(\\p{L}+(?:\\s+\\p{L}+){2,}):\\s")
 
     private val TEMPLATE_WORD = Regex(pattern = "\\b(templates?|plantillas?)\\b")
     private val TEMPLATE_FOLDER = Regex(pattern = "(_)?(templates?|plantillas?)")

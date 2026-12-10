@@ -42,4 +42,27 @@ class RewrittenAppendTest {
             actual = ChangeChecks.corrected(step = again, changes = listOf(first))
         )
     }
+
+    // Review of #240: links, times, dates and a one-word label are each their own line.
+    @Test
+    fun `lines whose start is a link, a time, a date or a short label stay apart`() {
+        val pairs = listOf(
+            "https://a.com/x" to "https://b.com/y",
+            "10:30 call with Ana" to "10:45 standup",
+            "2026-12-10: bought milk" to "2026-12-10: called Ana",
+            "Note: buy soil" to "Note: water the basil"
+        )
+
+        val replaced = pairs.map { (one, other) ->
+            ChangeChecks.corrected(
+                step = appended(text = other),
+                changes = listOf(appended(text = one))
+            )
+        }
+
+        assertEquals(
+            expected = listOf(null, null, null, null),
+            actual = replaced
+        )
+    }
 }
