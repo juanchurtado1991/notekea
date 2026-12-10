@@ -255,3 +255,7 @@ Third held-out batch 32 and 33, and the fixed suite's 37: "suggest a folder stru
 forma de organizar Meetings" went to help, which said the chat cannot. The overview already proposes a layout when
 asked; the router's overview now names it. Only that description changes: changing three at once cost the pool
 (2026-12-09). Measured by the suites and the pool's paired test; the router is the model's choice, so no unit test.
+
+Third held-out batch, web 5: "actually add it to my garden plan instead" appended "Basil care tips to prevent
+flowering: …" five times, each line a little different. Text added again to a note counted as written over only when
+its whole first line was the same; now when the label before the first line's colon is (`RewrittenAppendTest`).

@@ -30,4 +30,16 @@ class RewrittenAppendTest {
             )
         )
     }
+
+    // The third held-out batch, 2026-12-10: one line each time, the label the same and the rest a little different.
+    @Test
+    fun `a line added again under the same label takes the earlier one's place`() {
+        val first = appended(text = "Basil care tips: Provide adequate light")
+        val again = appended(text = "Basil care tips: Maintain optimal temperature")
+
+        assertEquals(
+            expected = first,
+            actual = ChangeChecks.corrected(step = again, changes = listOf(first))
+        )
+    }
 }
