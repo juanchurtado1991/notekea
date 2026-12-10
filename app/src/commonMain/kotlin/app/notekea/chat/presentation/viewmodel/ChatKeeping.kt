@@ -65,6 +65,11 @@ internal class ChatKeeping(
         ?.let { TurnNotes.of(turn = it.toTurn()) }
         .orEmpty()
 
+    /** The properties the last answer before entry [id] set: what a follow-up's "also" carries on. */
+    fun lastPropertiesBefore(id: Long): List<String> = lastKeptBefore(id = id)
+        ?.let { TurnNotes.propertiesOf(turn = it.toTurn()) }
+        .orEmpty()
+
     /** The entry before entry [id]: its request is the one a message that only goes on with it completes. */
     fun lastKeptBefore(id: Long): ChatEntry? = host.state.value.entries.lastOrNull {
         it.id < id && it.isKept

@@ -44,6 +44,7 @@ internal class ChatAgent(
         notes: Collection<NoteEntry>,
         history: List<ChatExchange>,
         lastNotes: List<String>,
+        lastProperties: List<String>,
         openNote: RelativePath?,
         scope: Set<RelativePath>?
     ): ChatReply? {
@@ -67,6 +68,7 @@ internal class ChatAgent(
         ).copy(
             history = history,
             lastNotes = lastNotes,
+            lastProperties = lastProperties,
             language = SpokenLanguage.inChat(text = message, history = history),
             asksBeforePages = loop.asksBeforePages()
         )

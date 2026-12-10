@@ -33,6 +33,8 @@ class ToolContext(
     val skill: Skill? = null,
     // The notes the chat's last answer wrote, changed or cited ([TurnNotes]): what "that note" may mean.
     val lastNotes: List<String> = emptyList(),
+    // The properties the chat's last answer set: a follow-up's "also" carries on their values.
+    val lastProperties: List<String> = emptyList(),
     // The folder Settings → Chat memory says new notes go in, if the person set one.
     val newNotes: String? = null
 ) {

@@ -169,6 +169,7 @@ internal object ChangeChecks {
         ActionKind.CREATE_NOTE -> existing(step = checked, context = context)
         ActionKind.COMPLETE_TASK -> unmatched(step = checked, before = before, context = context)
         ActionKind.TRASH -> manyTrashed(step = checked, before = before, context = context)
+        ActionKind.SET_PROPERTY -> FollowedValue.unasked(step = checked, context = context)
         else -> PointedNote.unpointed(step = checked, before = before, context = context)
     }
 

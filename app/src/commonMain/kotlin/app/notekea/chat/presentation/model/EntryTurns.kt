@@ -90,7 +90,8 @@ internal object EntryTurns {
                 .orEmpty()
                 .take(n = ProposedChange.START_CHARS)
                 .replace(oldValue = "\n", newValue = lineBreak),
-            title = step.title
+            title = step.title,
+            property = step.property
         )
     }
 
