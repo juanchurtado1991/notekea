@@ -124,8 +124,12 @@ internal class NoteWriter(
         return Outcome.Success(value = Unit)
     }
 
-    /** Adds [text] as a paragraph at the end of each of [notes]. */
-    suspend fun append(notes: List<RelativePath>, text: String): Outcome<Unit, ActionProblem> {
+    /** Adds [text] to each of [notes] where [placed] puts it: as a paragraph at the end, unless told otherwise. */
+    suspend fun append(
+        notes: List<RelativePath>,
+        text: String,
+        placed: (before: String, added: String) -> String = AppendedText::of
+    ): Outcome<Unit, ActionProblem> {
         if (notes.isEmpty()) return Outcome.Failure(error = ActionProblem.UnknownNote(name = ""))
 
         notes.forEach { path ->
@@ -134,7 +138,7 @@ internal class NoteWriter(
                 path = path
             ) ?: return Outcome.Failure(ActionProblem.UnknownNote(path.nameWithoutExtension))
 
-            val after = AppendedText.of(before = before, added = text)
+            val after = placed(before, text)
 
             rewrite(
                 rewrite = NoteRewrite(

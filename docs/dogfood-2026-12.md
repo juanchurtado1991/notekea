@@ -265,3 +265,7 @@ Third held-out batch 13 and 14, held-out 7: "hazme un FODA del lanzamiento" was 
 "mind map of all my recipes" got no chart. One skill described both shapes, steps with arrows and ideas grouped by
 kind, and no mind map. Now a skill each: the flowchart's steps and a mind map's branches as arrows, and a grouped
 chart's kinds as headings (`BuiltInSkills`, `SkillToolsTest`).
+
+Third held-out batch 11: "add a task to the notekea launch: send the beta to Luis by nov 5 2026" went at the note's
+end, under "## Risks", away from its tasks. A task now goes after the note's last task, never one in a code block;
+with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
