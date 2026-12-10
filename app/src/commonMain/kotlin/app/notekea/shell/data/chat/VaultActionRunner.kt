@@ -354,7 +354,15 @@ class VaultActionRunner(
         links: LinkResolver
     ): Outcome<Unit, ActionProblem> {
         val target = step.target ?: return Outcome.Success(value = Unit)
-        return writer.append(notes = step.notes, text = "[[${links.wikiTarget(path = target)}]]")
+
+        // A chart is put in the note as it is drawn, by its file's name: "[[name]]" would lead to a note of that name.
+        val text = if (target.isChart) {
+            "![[${target.name}]]"
+        } else {
+            "[[${links.wikiTarget(path = target)}]]"
+        }
+
+        return writer.append(notes = step.notes, text = text)
     }
 
     private suspend fun bookmark(

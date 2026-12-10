@@ -23,6 +23,8 @@ data class ActionContext(
     val lastNotes: List<String> = emptyList(),
     // The properties the last answer set, given to its tools only.
     val lastProperties: List<String> = emptyList(),
+    // The vault's charts by path: files apart from its notes, never among them.
+    val charts: List<String> = emptyList(),
     val language: String? = null,
     val working: String? = null,
     val asksBeforePages: Boolean = false
@@ -43,6 +45,10 @@ data class ActionContext(
             latestNote?.let { "Last changed note: $it" },
             listed(label = "Notes of the last answer", names = lastOnes),
             listed(label = CHARTS, names = chartNames),
+            listed(
+                label = VAULT_CHARTS,
+                names = charts.map { it.removeSuffix(suffix = ChartFile.EXTENSION) }
+            ),
             "Notes changed today: ${changedToday.take(n = MAX_NAMES).joinToString().ifEmpty { "none" }}",
             listed(label = "Folders", names = folders),
             listed(label = "Notes", names = notes),
@@ -65,6 +71,7 @@ data class ActionContext(
 
     companion object {
         private const val MAX_NAMES = 60
+        private const val VAULT_CHARTS = "Charts (put in a note by link, changed by make_chart)"
         private const val CHARTS =
             "Charts of the last answer (a chart is changed by make_chart, drawn again whole with its title)"
 

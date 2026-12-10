@@ -2,6 +2,7 @@ package app.notekea.chat.domain.plan
 
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.percentDecoded
@@ -14,7 +15,8 @@ import app.notekea.core.notes.domain.links.percentDecoded
 internal class VaultNames(
     private val notes: Collection<NoteEntry>,
     private val openNote: RelativePath?,
-    private val pages: List<ReadPage> = emptyList()
+    private val pages: List<ReadPage> = emptyList(),
+    private val charts: Collection<RelativePath> = emptyList()
 ) {
     private val paths = notes.map { it.file.path }.toMutableList()
     private val folders = paths.flatMap { ancestorsOf(path = it) }.toMutableSet()
@@ -56,7 +58,7 @@ internal class VaultNames(
 
             ActionKind.LINK_NOTES -> StepTargets(
                 notes = listOf(noteOf(name = named.orEmpty())),
-                target = noteOf(name = step[ActionField.TARGET].orEmpty())
+                target = linkedOf(name = step[ActionField.TARGET].orEmpty())
             )
 
             ActionKind.MOVE -> StepTargets(
@@ -231,6 +233,21 @@ internal class VaultNames(
         if (all.isNotEmpty() || !isOpenByDefault) return all
 
         return listOfNotNull(openNote)
+    }
+
+    // What a link leads to: a note, or one of the vault's charts by its name ("conéctalo con el gráfico", the
+    // developer's use of 2026-12-10: the chart was not found, as the chat knew only notes).
+    private fun linkedOf(name: String): RelativePath {
+        val wanted = name
+            .trim()
+            .removeSurrounding(prefix = "[[", suffix = "]]")
+            .removeSuffix(ChartFile.EXTENSION)
+
+        return charts.firstOrNull {
+            val path = it.value.removeSuffix(suffix = ChartFile.EXTENSION)
+            val bare = it.name.removeSuffix(suffix = ChartFile.EXTENSION)
+            path.equals(wanted, ignoreCase = true) || bare.equals(wanted, ignoreCase = true)
+        } ?: noteOf(name = name)
     }
 
     fun noteOf(name: String): RelativePath {
