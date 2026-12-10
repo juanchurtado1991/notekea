@@ -220,4 +220,6 @@ probe formatted the summary in place (audit: nothing lost).
 
 Conversations 22 and 30 were routed as organizing, whose tools could not write a note again nor answer: the model's
 only way out was a new note. Organizing now has `rewrite_note` and `answer` (`OrganizingToolsTest`); the toolsets'
-limit grows to 28, as a set missing the tool a task needs costs more than the choice among more tools.
+limit grows to 28, as a set missing the tool a task needs costs more than the choice among more tools. The probe
+then showed "recuerda que soy vegetariano" remembered and answered, twice even when told to propose: the line was never
+kept. A turn that ends on an answer with changes added now puts them on the card (`TurnEnd`, `DroppedChangesTest`).

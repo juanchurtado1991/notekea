@@ -521,9 +521,10 @@ and written by `ProposalCheck`, shared with today's agent). `TurnState` holds a 
 fixed in general, not for its task:
 - A set that lacked the tool a task needed failed far more than a larger set chose wrong: sets hold what their
   work needs (`rewrite_note`, 2026-12-07: a note's own text written again as asked, its figures checked against the
-  note's), up to 25 tools since `change_line` (4.2), 24 before (the developer lifted step 0's limit of ten: "if
-  more tools work better, so be it").
-  Looking (search, read, find, tasks, list) is in every set, and write_note in organize too.
+  note's), up to 27 tools since organizing writes a note again and answers (2026-12-09), 25 since `change_line`
+  (4.2), 24 before (the developer lifted step 0's limit of ten: "if more tools work better, so be it").
+  Looking (search, read, find, tasks, list) is in every set, and write_note, rewrite_note and answer in organize too.
+- An answer never drops what the turn added: a turn that ends on an answer with changes added puts them on the card.
 - The model made the same call again and again: a call made again is told, and its tool is withdrawn for the next
   call; three repeats and only changing or ending tools are left. A change asked again is told it is already in
   the proposal.
