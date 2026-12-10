@@ -20,7 +20,7 @@ object ChatModels {
     private const val FOLDER_PROPERTY = "notekea.autotest.chatModels"
     private const val QA_MODELS = "models"
     private const val MISSING =
-        "un modelo de chat: descarga Mediano en Ajustes → Modelo de IA de Notekea QA"
+        "un modelo de chat: descarga Compacto en Ajustes → Modelo de IA de Notekea QA"
 
     private val catalog: ModelCatalog by lazy {
         runBlocking { BundledModelCatalogSource(dispatchers = JvmAppDispatchers()).load() }

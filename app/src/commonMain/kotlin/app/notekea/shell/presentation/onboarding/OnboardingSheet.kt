@@ -58,8 +58,8 @@ import org.jetbrains.compose.resources.stringResource
 private const val LOGO_DP = 56
 private const val STEP_ICON_DP = 36
 private const val FEATURE_ICON_DP = 24
-private const val PREVIEW_MODEL = "Medium"
-private const val PREVIEW_SIZE = "2.7 GB"
+private const val PREVIEW_MODEL = "Compact"
+private const val PREVIEW_SIZE = "6.4 GB"
 
 /**
  * The first-run welcome's sheet (5.1), as Apple's welcome windows: a big mark, a title, the step's rows, and its

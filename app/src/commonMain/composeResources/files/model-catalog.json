@@ -29,7 +29,7 @@
       "isTested": true
     },
     {
-      "size": "large",
+      "size": "26b",
       "name": "Gemma 4 26B A4B",
       "file": {
         "fileName": "gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf",
@@ -43,7 +43,7 @@
       "isTested": false
     },
     {
-      "size": "largest",
+      "size": "31b",
       "name": "Gemma 4 31B",
       "file": {
         "fileName": "gemma-4-31B-it-qat-UD-Q4_K_XL.gguf",

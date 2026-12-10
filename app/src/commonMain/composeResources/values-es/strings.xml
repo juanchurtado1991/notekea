@@ -894,7 +894,7 @@
     <string name="models_error_storage">No se pudo escribir en la carpeta de modelos.</string>
     <string name="models_fits">%1$s cabe en esta computadora, con %2$d GB de memoria.</string>
     <string name="models_folder">Los modelos se guardan en %1$s</string>
-    <string name="models_hint_large">Un modelo grande que responde rápido. Para tarjetas de 24 GB o Macs de 32 GB. Notekea no lo probó.</string>
+    <string name="models_hint_large">Un modelo grande que responde rápido. Para tarjetas de 24 GB o Macs de 48 GB. Notekea no lo probó.</string>
     <string name="models_in_use">En uso</string>
     <string name="models_intro">El chat responde con tus notas usando un modelo que funciona en esta computadora. Una vez descargado, funciona sin internet.</string>
     <string name="models_load_failed">No se pudieron leer los modelos de IA.</string>
@@ -1535,8 +1535,8 @@
     <string name="models_size_standard">Estándar</string>
     <string name="models_size_largest">Máximo</string>
     <string name="models_hint_compact">Las mismas respuestas en menos memoria. Para tarjetas de 6–8 GB y Macs de 16 GB.</string>
-    <string name="models_hint_standard">Respuestas precisas. Necesita una tarjeta de 10 GB o 32 GB de memoria.</string>
-    <string name="models_hint_largest">El más capaz. Para tarjetas de 24 GB o Macs de 48 GB. Notekea no lo probó.</string>
+    <string name="models_hint_standard">Respuestas precisas. Mejor con una tarjeta de 10 GB; más lento con una menor, o con 32 GB de memoria.</string>
+    <string name="models_hint_largest">El más capaz. Para tarjetas de 24 GB o Macs de 64 GB. Notekea no lo probó.</string>
     <string name="models_powerful">Para equipos potentes</string>
     <string name="chat_model_compact">Compacto</string>
     <string name="chat_model_standard">Estándar</string>

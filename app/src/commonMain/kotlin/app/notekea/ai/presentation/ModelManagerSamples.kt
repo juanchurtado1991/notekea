@@ -8,24 +8,25 @@ import app.notekea.ai.domain.ModelSize
 internal object ModelManagerSamples {
     val small = ModelRow(
         size = ModelSize.COMPACT,
-        name = "Gemma 4 E2B",
-        downloadBytes = 2_620_370_976,
+        name = "Gemma 4 12B · 3 bits",
+        downloadBytes = 6_022_684_480,
         isInstalled = false,
         fits = true,
-        minimumMemoryGb = 8
+        minimumMemoryGb = 16
     )
     val medium = small.copy(
         size = ModelSize.STANDARD,
-        name = "Gemma 4 E4B",
-        downloadBytes = 4_215_695_776,
-        minimumMemoryGb = 16
+        name = "Gemma 4 12B",
+        downloadBytes = 6_716_356_800,
+        minimumMemoryGb = 32
     )
     val large = small.copy(
         size = ModelSize.LARGE,
-        name = "Gemma 4 12B",
-        downloadBytes = 6_716_356_800,
+        name = "Gemma 4 26B A4B",
+        downloadBytes = 14_249_047_104,
         fits = false,
-        minimumMemoryGb = 32
+        isTested = false,
+        minimumMemoryGb = 48
     )
 
     val notInstalled = ModelManagerState(

@@ -112,7 +112,7 @@ class ModelManagerScreenTest {
         }
 
         assertTrue(actual = "Standard · Model standard" in texts[0] && "Recommended" in texts[0])
-        assertTrue(actual = "Model large" !in texts[0].joinToString())
+        assertTrue(actual = "Model 26b" !in texts[0].joinToString())
         assertTrue(actual = texts[1].none { "0 MB" in it } && PAUSE !in texts[1])
         assertTrue(actual = "1.2 GB of 3.0 GB · 24.5 MB/s" in texts[2])
 
@@ -133,7 +133,7 @@ class ModelManagerScreenTest {
             texts = scene.texts()
         }
 
-        assertTrue(actual = "Large · Model large" in texts && "Compact · Model compact" in texts)
+        assertTrue(actual = "Large · Model 26b" in texts && "Compact · Model compact" in texts)
         assertTrue(actual = "Needs 32 GB of memory; this computer has 16 GB." in texts)
     }
 
