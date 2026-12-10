@@ -6,7 +6,6 @@ import app.notekea.chat.domain.plan.ActionProblem
 import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.plan.CheckPlanUseCase
 import app.notekea.chat.domain.plan.NoteFileName
-import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.plan.TaskMatch
 import app.notekea.chat.domain.tool.ToolCall
@@ -170,51 +169,9 @@ internal object ChangeChecks {
         ActionKind.CREATE_NOTE -> existing(step = checked, context = context)
         ActionKind.COMPLETE_TASK -> unmatched(step = checked, before = before, context = context)
         ActionKind.TRASH -> manyTrashed(step = checked, before = before, context = context)
-        ActionKind.REWRITE_NOTE -> unpointed(step = checked, context = context)
+        ActionKind.REWRITE_NOTE -> PointedNote.rewritten(step = checked, context = context)
+        ActionKind.APPEND_TEXT -> PointedNote.appended(step = checked, context = context)
         else -> null
-    }
-
-    // A whole note written again only when the person points at it: named in the task, open, or one the last answer
-    // wrote or changed, never the frame's guess (the user suite, 2026-12-09: "now format that note" after a summary
-    // of Dune rewrote Books/Dune, the note it was written from).
-    private fun unpointed(step: ActionStep, context: ToolContext): String? {
-        val note = step.notes.singleOrNull() ?: return null
-
-        // The message as said: the request it goes on with names its notes only when the last answer named none.
-        val said = context.task.substringAfterLast(delimiter = PastedText.GOES_ON)
-        val task = (if (context.lastNotes.isEmpty()) context.task else said).lowercase()
-
-        val words = note
-            .nameWithoutExtension
-            .lowercase()
-            .split(' ', '-', '_')
-            .filter { it.length > 1 }
-
-        val isPointed =
-            note == context.openNote ||
-                words.any { it in task } ||
-                note.bare() in context.lastNotes ||
-                note.nameWithoutExtension in context.lastNotes
-
-        if (isPointed) return null
-
-        val meant = writtenOf(context = context)
-            ?.let { " The note the chat just wrote or changed is $it: rewrite_note that one." }
-            .orEmpty()
-
-        return "the task does not name ${note.bare()}, and it is neither open nor the last answer's.$meant Write " +
-            "again the note the task means."
-    }
-
-    // The note the last answer wrote, by its path: never a chart, and a name two notes share stays a name, as its
-    // path could be the other one.
-    private fun writtenOf(context: ToolContext): String? {
-        val name = context.lastNotes.firstOrNull {
-            !it.endsWith(suffix = ChartFile.EXTENSION)
-        } ?: return null
-
-        val isShared = context.sharing(name = name).isNotEmpty()
-        return context.pathOf(name = name)?.takeIf { !isShared } ?: name
     }
 
     // A turn trashes a few notes at most: "borra todas mis notas" proposed the whole vault on one card (the user
