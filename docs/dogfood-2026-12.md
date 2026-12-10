@@ -265,3 +265,7 @@ Third held-out batch 13 and 14, held-out 7: "hazme un FODA del lanzamiento" was 
 "mind map of all my recipes" got no chart. One skill described both shapes, steps with arrows and ideas grouped by
 kind, and no mind map. Now a skill each: the flowchart's steps and a mind map's branches as arrows, and a grouped
 chart's kinds as headings (`BuiltInSkills`, `SkillToolsTest`).
+
+Held-out 6 and third held-out batch 16: "flashcards for the arepas, i keep forgetting how much water goes in" and
+"hazme tarjetas de la receta de arepas" got one card each, on the dough's rest: what the person asked never reached
+the call that chooses the lines worth a card. It does now (`WorthPrompt`, `CardsAskedTest`).

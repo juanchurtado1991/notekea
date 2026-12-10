@@ -49,7 +49,13 @@ class ComposeNotesUseCase(
         }
 
         ActionKind.MAKE_CARDS -> {
-            withCards(step = step, vaultPath = vaultPath, notes = notes, earlier = earlier)
+            withCards(
+                step = step,
+                request = request,
+                vaultPath = vaultPath,
+                notes = notes,
+                earlier = earlier
+            )
         }
 
         // Its links are the note's own, kept as they are: no cleaning of names a new note may not link.
@@ -152,10 +158,12 @@ class ComposeNotesUseCase(
 
     /**
      * The study cards of the step's note, to add at its end (4.6), made from it with the documents it attaches (a
-     * pasted PDF has its cards in the PDF), or from what an [earlier] step of the turn writes it with.
+     * pasted PDF has its cards in the PDF), or from what an [earlier] step of the turn writes it with; the [request]
+     * says what the person wants to study.
      */
     private suspend fun withCards(
         step: ActionStep,
+        request: String,
         vaultPath: String,
         notes: Collection<NoteEntry>,
         earlier: List<ActionStep>
@@ -173,7 +181,7 @@ class ComposeNotesUseCase(
         val studied = attached ?: drafted
 
         return maker
-            .cardsFor(vaultPath = vaultPath, note = note, studied = studied)
+            .cardsFor(vaultPath = vaultPath, note = note, studied = studied, asked = request)
             .map { step.copy(text = it) }
     }
 

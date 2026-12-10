@@ -28,7 +28,7 @@ class ProposalWritingTest {
     private val hosting = RelativePath(value = "Work/Hosting.md")
 
     // Only the WordPress note backs a card.
-    private val cards = CardMaker { _, note, _ ->
+    private val cards = CardMaker { _, note, _, _ ->
         if (note == wordpress) {
             Outcome.Success(value = "What powers the blog?::WordPress")
         } else {

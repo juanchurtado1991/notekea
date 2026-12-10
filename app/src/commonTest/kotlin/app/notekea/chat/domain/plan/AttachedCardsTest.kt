@@ -26,7 +26,7 @@ class AttachedCardsTest {
         llmEngine = FakeLlmEngine(),
         noteTextCache = NoteTextCache(contentStore = store),
         notesReader = GhostTextNotesReader(),
-        cardMaker = CardMaker { _, _, text ->
+        cardMaker = CardMaker { _, _, text, _ ->
             studied += text
             Outcome.Success(value = "Q::A")
         }

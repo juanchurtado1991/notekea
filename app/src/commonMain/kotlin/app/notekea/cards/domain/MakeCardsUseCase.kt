@@ -27,13 +27,15 @@ class MakeCardsUseCase(
     suspend operator fun invoke(
         vaultPath: String,
         note: RelativePath,
-        studied: String? = null
+        studied: String? = null,
+        asked: String? = null
     ): Outcome<List<ProposedCard>, CardsProblem> {
         val judged = when (
             val made = judged(
                 vaultPath = vaultPath,
                 note = note,
-                studied = studied
+                studied = studied,
+                asked = asked
             )
         ) {
             is Outcome.Success -> made.value
@@ -51,12 +53,14 @@ class MakeCardsUseCase(
 
     /**
      * Every card the model wrote for [note], each with what became of it; or why the model gave none. [studied] is
-     * the text to make them from when it is more than the note's own: the documents it attaches, read.
+     * the text to make them from when it is more than the note's own: the documents it attaches, read. [asked] is
+     * what the person asked to study, if they said.
      */
     suspend fun judged(
         vaultPath: String,
         note: RelativePath,
-        studied: String? = null
+        studied: String? = null,
+        asked: String? = null
     ): Outcome<List<JudgedCard>, CardsProblem> {
         // A note the turn writes is not there yet: what it will be written with is what it has.
         val text = noteContentStore.read(vaultPath = vaultPath, path = note)
@@ -78,7 +82,8 @@ class MakeCardsUseCase(
             chosenOf(
                 title = title,
                 part = part,
-                place = if (parts.size == 1) null else "part ${index + 1} of ${parts.size}"
+                place = if (parts.size == 1) null else "part ${index + 1} of ${parts.size}",
+                asked = asked
             )
         }
 
@@ -109,9 +114,19 @@ class MakeCardsUseCase(
 
     // The lines the model finds worth a card in one [part] of the note, at its [place] when the note has several;
     // null when its reply is not their JSON.
-    private suspend fun chosenOf(title: String, part: String, place: String?): ChosenLines? {
+    private suspend fun chosenOf(
+        title: String,
+        part: String,
+        place: String?,
+        asked: String?
+    ): ChosenLines? {
         val json = replyOf(
-            messages = WorthPrompt.messages(title = title, text = part, place = place),
+            messages = WorthPrompt.messages(
+                title = title,
+                text = part,
+                place = place,
+                asked = asked
+            ),
             maxTokens = WORTH_TOKENS,
             schema = WorthPrompt.SCHEMA
         )

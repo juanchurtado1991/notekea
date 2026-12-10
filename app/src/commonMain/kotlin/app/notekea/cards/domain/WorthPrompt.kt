@@ -41,13 +41,26 @@ object WorthPrompt {
 
     /**
      * [title] is the note's folders and title ("Trips/Norway 2023/Budget"); [text] is the note with its lines
-     * numbered, or the part of it at [place] ("part 2 of 5") when it is cut into several.
+     * numbered, or the part of it at [place] ("part 2 of 5"); [asked], what the person asked to study.
      */
-    fun messages(title: String, text: String, place: String? = null): List<ChatMessage> = listOf(
+    fun messages(
+        title: String,
+        text: String,
+        place: String? = null,
+        asked: String? = null
+    ): List<ChatMessage> = listOf(
         ChatMessage(role = ChatRole.SYSTEM, text = INSTRUCTIONS),
         ChatMessage(
             role = ChatRole.USER,
-            text = "Note \"$title\"${place?.let { ", $it" }.orEmpty()}:\n${text.take(n = MAX_NOTE_CHARS)}"
+            text = "Note \"$title\"${place?.let { ", $it" }.orEmpty()}:\n${text.take(n = MAX_NOTE_CHARS)}" +
+                askedOf(asked = asked)
         )
     )
+
+    // What the person asked, when they said: "flashcards de las arepas, siempre olvido cuánta agua" got one card, the
+    // rest, and none of the water (the held-out suite, 2026-12-09). The lines it names are worth a card.
+    private fun askedOf(asked: String?): String = asked
+        ?.takeIf { it.isNotBlank() }
+        ?.let { "\n\nThe person asked: \"${it.trim()}\". The lines with what they ask about are worth a card." }
+        .orEmpty()
 }

@@ -73,7 +73,7 @@ class ProposalLeftOutTest {
             noteTextCache = NoteTextCache(contentStore = store),
             notesReader = GhostTextNotesReader(),
             clipper = clipper,
-            cardMaker = CardMaker { _, _, _ -> Outcome.Failure(error = failed) }
+            cardMaker = CardMaker { _, _, _, _ -> Outcome.Failure(error = failed) }
         )
     )
 
