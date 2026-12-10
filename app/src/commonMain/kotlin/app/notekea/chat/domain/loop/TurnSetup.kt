@@ -71,7 +71,8 @@ internal object TurnSetup {
         asksFirst = asksFirst,
         charts = charts,
         skill = skill,
-        lastNotes = lastNotes
+        lastNotes = lastNotes,
+        newNotes = newNotesOf(remembered = remembered)
     )
 
     /**
@@ -155,6 +156,18 @@ internal object TurnSetup {
     // The country a search is made in: the one the task names, else the one the memory says the person lives in.
     // The line Settings writes for it ("I live in …") says so before one that names a country in passing ("a
     // teacher from Bristol, England").
+    // The folder Settings → Chat memory says new notes go in, as its line writes it.
+    private fun newNotesOf(remembered: List<MemoryLine>): String? {
+        val prefix = MemoryField.NEW_NOTES.prefix
+        val line = remembered.firstOrNull { it.text.startsWith(prefix = prefix) } ?: return null
+
+        return line
+            .text
+            .removePrefix(prefix = prefix)
+            .trim()
+            .ifEmpty { null }
+    }
+
     private fun countryOf(
         task: String,
         remembered: List<MemoryLine>
