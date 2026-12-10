@@ -246,3 +246,7 @@ Held-out 15: "pasa los libros de 5 estrellas a una carpeta favoritos", then "sap
 its rating to 5 to fit the condition, a change nobody asked. A follow-up carries on the earlier change, not the
 value it chose notes by: a property's value that only the earlier request writes is set only when that turn set the
 property too, which the history now keeps (`FollowedValue`, `FollowedValueTest`).
+
+Third held-out batch, web 5: "actually add it to my garden plan instead" appended "Basil care tips to prevent
+flowering: …" five times, each line a little different. Text added again to a note counted as written over only when
+its whole first line was the same; now when the label before the first line's colon is (`RewrittenAppendTest`).
