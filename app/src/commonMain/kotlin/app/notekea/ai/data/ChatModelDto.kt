@@ -10,5 +10,6 @@ data class ChatModelDto(
     val file: ModelFileDto,
     val minimumMemoryGb: Int,
     val minimumMemoryWithGpuGb: Int,
-    val minimumVideoMemoryGb: Int
+    val minimumVideoMemoryGb: Int,
+    val isTested: Boolean = true
 )

@@ -10,6 +10,5 @@ object NotekeaSuiteParts {
      * Whether [case] asks a chat model: those run one after another in part 1, since four apps loading the model at
      * once ran out of GPU memory (2026-11-13, `kIOGPUCommandBufferCallbackErrorOutOfMemory`).
      */
-    fun asksModel(case: AutomatedCase): Boolean =
-        case.precondition === ChatModels.any || case.precondition === ChatModels.medium
+    fun asksModel(case: AutomatedCase): Boolean = case.precondition === ChatModels.any
 }

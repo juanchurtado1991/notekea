@@ -44,7 +44,6 @@ class ChatFollowingTest {
                     Box(modifier = Modifier.size(size = PANEL_DP.dp)) {
                         ChatMessages(
                             entries = listOf(ChatPreviewData.answered, entry.copy(answer = answer)),
-                            isSmall = false,
                             onIntent = {}
                         )
                     }

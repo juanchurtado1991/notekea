@@ -49,7 +49,7 @@ class CoroutineModelInstallerTest {
     ) {
         installer.start(model = ModelCatalogs.medium)
         advanceUntilIdle()
-        assertEquals(expected = ModelSize.MEDIUM, actual = activeModelStore.kept.value)
+        assertEquals(expected = ModelSize.STANDARD, actual = activeModelStore.kept.value)
         assertNull(actual = installer.session.value)
     }
 
@@ -70,7 +70,7 @@ class CoroutineModelInstallerTest {
 
         assertEquals(
             expected = InstallSession(
-                size = ModelSize.SMALL,
+                size = ModelSize.COMPACT,
                 progress = InstallProgress.Downloading(doneBytes = 50, totalBytes = 100),
                 isPaused = true
             ),
@@ -78,11 +78,11 @@ class CoroutineModelInstallerTest {
         )
 
         assertEquals(
-            expected = listOf("small.gguf" to 0L, "small.gguf" to 50L),
+            expected = listOf("compact.gguf" to 0L, "compact.gguf" to 50L),
             actual = downloader.calls
         )
 
-        assertEquals(expected = ModelSize.SMALL, actual = activeModelStore.kept.value)
+        assertEquals(expected = ModelSize.COMPACT, actual = activeModelStore.kept.value)
     }
 
     @Test
@@ -96,7 +96,7 @@ class CoroutineModelInstallerTest {
         installer.cancel()
         advanceUntilIdle()
         assertNull(actual = installer.session.value)
-        assertEquals(expected = listOf("small.gguf"), actual = storage.deleted)
+        assertEquals(expected = listOf("compact.gguf"), actual = storage.deleted)
         assertNull(actual = activeModelStore.kept.value)
     }
 
@@ -160,11 +160,11 @@ class CoroutineModelInstallerTest {
             advanceUntilIdle()
 
             assertEquals(
-                expected = listOf("reranker.gguf", "small.gguf"),
+                expected = listOf("reranker.gguf", "compact.gguf"),
                 actual = firstCancel
             )
 
-            assertEquals(expected = listOf("small.gguf"), actual = storage.deleted)
+            assertEquals(expected = listOf("compact.gguf"), actual = storage.deleted)
 
             assertEquals(expected = setOf("reranker.gguf"), actual = storage.installed)
         }

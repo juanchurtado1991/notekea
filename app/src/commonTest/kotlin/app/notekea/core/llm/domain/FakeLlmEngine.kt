@@ -22,8 +22,7 @@ class FakeLlmEngine : LlmEngine {
         (it.length + 3) / 4
     }
     var failure: LlmError? = null
-    var readiness: Outcome<LlmModelInfo, LlmError> =
-        Outcome.Success(value = LlmModelInfo(isSmall = false))
+    var readiness: Outcome<LlmModelInfo, LlmError> = Outcome.Success(value = LlmModelInfo())
 
     override fun generate(
         messages: List<ChatMessage>,

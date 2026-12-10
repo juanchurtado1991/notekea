@@ -30,7 +30,7 @@ import kotlin.test.Test
  */
 class WebNeedEvalChatModelTest {
     private val folder = Path.of(System.getProperty(MODELS_PROPERTY).orEmpty())
-    private val size = ModelSize.fromId(id = System.getProperty(SIZE_PROPERTY)) ?: ModelSize.SMALL
+    private val size = ModelSize.fromId(id = System.getProperty(SIZE_PROPERTY)) ?: ModelSize.COMPACT
 
     private val setup = ModelSetup(
         size = size,

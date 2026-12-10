@@ -49,7 +49,7 @@ class ChatLoopTest : ViewModelTestBase() {
     @BeforeTest
     fun setUp() {
         engine.readiness = Outcome.Success(
-            value = LlmModelInfo(isSmall = false)
+            value = LlmModelInfo()
         )
 
         engine.reply = { messages ->

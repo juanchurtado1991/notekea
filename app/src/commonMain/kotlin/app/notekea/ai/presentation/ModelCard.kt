@@ -20,13 +20,15 @@ import app.notekea.core.presentation.designsystem.components.NotekeaChip
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
+import app.notekea.resources.models_hint_compact
 import app.notekea.resources.models_hint_large
-import app.notekea.resources.models_hint_medium
-import app.notekea.resources.models_hint_small
+import app.notekea.resources.models_hint_largest
+import app.notekea.resources.models_hint_standard
 import app.notekea.resources.models_recommended
+import app.notekea.resources.models_size_compact
 import app.notekea.resources.models_size_large
-import app.notekea.resources.models_size_medium
-import app.notekea.resources.models_size_small
+import app.notekea.resources.models_size_largest
+import app.notekea.resources.models_size_standard
 import app.notekea.resources.models_title
 import app.notekea.resources.models_too_big
 import org.jetbrains.compose.resources.StringResource
@@ -128,15 +130,17 @@ private fun ModelHeading(row: ModelRow, isRecommended: Boolean) {
 
 /** The name of [size] as the person reads it. */
 internal fun nameOf(size: ModelSize): StringResource = when (size) {
-    ModelSize.SMALL -> Res.string.models_size_small
-    ModelSize.MEDIUM -> Res.string.models_size_medium
+    ModelSize.COMPACT -> Res.string.models_size_compact
+    ModelSize.STANDARD -> Res.string.models_size_standard
     ModelSize.LARGE -> Res.string.models_size_large
+    ModelSize.LARGEST -> Res.string.models_size_largest
 }
 
 private fun hintOf(size: ModelSize): StringResource = when (size) {
-    ModelSize.SMALL -> Res.string.models_hint_small
-    ModelSize.MEDIUM -> Res.string.models_hint_medium
+    ModelSize.COMPACT -> Res.string.models_hint_compact
+    ModelSize.STANDARD -> Res.string.models_hint_standard
     ModelSize.LARGE -> Res.string.models_hint_large
+    ModelSize.LARGEST -> Res.string.models_hint_largest
 }
 
 @Preview

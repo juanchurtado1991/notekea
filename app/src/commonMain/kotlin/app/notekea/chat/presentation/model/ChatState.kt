@@ -18,7 +18,6 @@ data class ChatState(
     val question: String = "",
     val scope: ChatScope = ChatScope.VAULT,
     val model: ModelStatus = ModelStatus.CHECKING,
-    val isSmall: Boolean = false,
     val tier: ModelTier? = null,
     val contextUsage: Float = 0f,
     val isCompacting: Boolean = false,

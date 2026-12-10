@@ -48,7 +48,7 @@ internal class ReplayedReplies(private val replies: Map<String, String>) : LlmEn
     override suspend fun countTokens(text: String): Int = (text.length + 3) / 4
 
     override suspend fun readiness(): Outcome<LlmModelInfo, LlmError> =
-        Outcome.Success(value = LlmModelInfo(isSmall = false))
+        Outcome.Success(value = LlmModelInfo())
 
     override suspend fun rerank(
         query: String,

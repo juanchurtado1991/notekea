@@ -202,7 +202,7 @@ class GroundedWorkTest {
             val narrow = engine.generated.size
 
             engine.readiness = Outcome.Success(
-                value = LlmModelInfo(isSmall = false, contextTokens = 16_384)
+                value = LlmModelInfo(contextTokens = 16_384)
             )
 
             compose(step, "summarize it", VAULT, listOf(entry(path = long.value)))

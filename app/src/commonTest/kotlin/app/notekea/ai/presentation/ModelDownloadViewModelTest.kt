@@ -30,7 +30,7 @@ class ModelDownloadViewModelTest : ViewModelTestBase() {
         val idle = viewModel.state.value.fraction
 
         installer.current.value = InstallSession(
-            size = ModelSize.MEDIUM,
+            size = ModelSize.STANDARD,
             progress = InstallProgress.Downloading(doneBytes = 250, totalBytes = 1_000)
         )
 

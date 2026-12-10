@@ -59,7 +59,7 @@ class ChatAgentTest : ViewModelTestBase() {
 
     private fun TestScope.started(): ChatViewModel {
         engine.readiness = Outcome.Success(
-            value = LlmModelInfo(isSmall = false)
+            value = LlmModelInfo()
         )
 
         val viewModel = chatViewModel(

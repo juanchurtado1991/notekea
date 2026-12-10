@@ -2,8 +2,8 @@ package app.notekea.ai.domain
 
 /**
  * A chat model of the catalog: its [size], the [name] shown and its [file]. A machine can chat with it when it has
- * [minimumMemoryGb] of RAM, or [minimumMemoryWithGpuGb] with a GPU of [minimumVideoMemoryGb]; the numbers include the
- * editor and the reranker, as measured in `docs/spikes/2026-11-07-llm-parallel.md`.
+ * [minimumMemoryGb] of RAM, or [minimumMemoryWithGpuGb] with a GPU of [minimumVideoMemoryGb], or of half that with its
+ * other layers on the CPU. Only a model Notekea measured ([isTested]) is recommended.
  */
 data class ChatModel(
     val size: ModelSize,
@@ -11,12 +11,15 @@ data class ChatModel(
     val file: ModelFile,
     val minimumMemoryGb: Int,
     val minimumMemoryWithGpuGb: Int,
-    val minimumVideoMemoryGb: Int
+    val minimumVideoMemoryGb: Int,
+    val isTested: Boolean = true
 ) {
     /** Whether [hardware] can chat with this model, on the CPU or on its GPU. */
     fun fits(hardware: Hardware): Boolean {
-        val fitsGpu = (hardware.videoMemoryGb ?: 0) >= minimumVideoMemoryGb &&
-            hardware.memoryGb >= minimumMemoryWithGpuGb
+        // Half of it on the GPU, the rest in RAM, is 1.6 times slower than all of it there (the 12B, 2026-12-10).
+        val fitsGpu =
+            (hardware.videoMemoryGb ?: 0) >= minimumVideoMemoryGb * ModelSetup.LEAST_GPU_SHARE &&
+                hardware.memoryGb >= minimumMemoryWithGpuGb
 
         return hardware.memoryGb >= minimumMemoryGb || fitsGpu
     }
