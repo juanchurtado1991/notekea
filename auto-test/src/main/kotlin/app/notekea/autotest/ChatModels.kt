@@ -31,12 +31,8 @@ object ChatModels {
         preferred() != null
     }
 
-    /** What a case that needs Medium needs (agent mode). */
-    val medium = Precondition(missing = MISSING) { has(size = ModelSize.MEDIUM) }
-
-    /** The size a case uses: Medium, as recommended, else the one there is. */
-    fun preferred(): ModelSize? =
-        listOf(ModelSize.MEDIUM, ModelSize.SMALL, ModelSize.LARGE).firstOrNull { has(size = it) }
+    /** The size a case uses: the smallest there is, as small computers get it, else a larger one. */
+    fun preferred(): ModelSize? = ModelSize.entries.firstOrNull { has(size = it) }
 
     /** Puts the files of [size] and the reranker in [folder], as a download would, without copying when it can. */
     fun install(size: ModelSize, folder: Path) {

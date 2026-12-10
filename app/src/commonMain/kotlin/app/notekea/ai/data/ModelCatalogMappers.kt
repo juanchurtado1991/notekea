@@ -19,7 +19,8 @@ fun ChatModelDto.toDomain(): ChatModel? = ModelSize.fromId(id = size)?.let {
         file = file.toDomain(),
         minimumMemoryGb = minimumMemoryGb,
         minimumMemoryWithGpuGb = minimumMemoryWithGpuGb,
-        minimumVideoMemoryGb = minimumVideoMemoryGb
+        minimumVideoMemoryGb = minimumVideoMemoryGb,
+        isTested = isTested
     )
 }
 

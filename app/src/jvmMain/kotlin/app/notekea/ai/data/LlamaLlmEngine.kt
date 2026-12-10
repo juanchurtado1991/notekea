@@ -106,11 +106,8 @@ class LlamaLlmEngine(
     override suspend fun readiness(): Outcome<LlmModelInfo, LlmError> =
         when (val found = setupSource.current()) {
             is Outcome.Success -> {
-                val isSmall = found.value.size == ModelSize.SMALL
-
                 Outcome.Success(
                     value = LlmModelInfo(
-                        isSmall = isSmall,
                         tier = TIERS.getValue(found.value.size),
                         contextTokens = found.value.contextTokens * found.value.slots
                     )
@@ -324,9 +321,10 @@ class LlamaLlmEngine(
         private val CLOSE_POLL = 50.milliseconds
 
         val TIERS = mapOf(
-            ModelSize.SMALL to ModelTier.SMALL,
-            ModelSize.MEDIUM to ModelTier.MEDIUM,
-            ModelSize.LARGE to ModelTier.LARGE
+            ModelSize.COMPACT to ModelTier.COMPACT,
+            ModelSize.STANDARD to ModelTier.STANDARD,
+            ModelSize.LARGE to ModelTier.LARGE,
+            ModelSize.LARGEST to ModelTier.LARGEST
         )
 
         private const val ALL_LAYERS = -1
@@ -364,10 +362,27 @@ class LlamaLlmEngine(
             .setParallel(setup.slots)
             .setCtxSize(setup.contextTokens * setup.slots)
             .setKvUnified(true)
-            .setGpuLayers(if (setup.onGpu) ALL_LAYERS else 0)
+            .setGpuLayers(gpuLayersOf(setup = setup))
             .setLoadMode(if (setup.onGpu) LoadMode.AUTO else LoadMode.NONE)
             .cpuOnlyUnless(isOnGpu = setup.onGpu)
             .setLogVerbosity(ERRORS_ONLY)
+
+        // Every layer when the GPU holds the model, else its share of them, the others on the CPU.
+        private fun gpuLayersOf(setup: ModelSetup): Int = when {
+            !setup.onGpu -> {
+                0
+            }
+
+            setup.gpuShare >= 1f -> {
+                ALL_LAYERS
+            }
+
+            else -> {
+                GgufLayers.of(path = setup.modelPath)?.let {
+                    (it * setup.gpuShare).toInt()
+                } ?: ALL_LAYERS
+            }
+        }
 
         private fun rerankerParameters(setup: ModelSetup): ModelParameters = ModelParameters()
             .setModel(setup.rerankerPath)

@@ -1,5 +1,12 @@
 # Handoff — where Notekea stands
 
+**2026-12-10, the models change (the developer's decision):** the E2B and E4B leave the app. The catalog is the 12B
+at 3 bits (Compact, Unsloth's UD-Q3_K_XL of the normal weights: no 3-bit QAT exists), the 12B QAT at 4 bits
+(Standard), and for powerful computers the 26B A4B and 31B QAT, offered but not measured nor recommended. A GPU that
+holds half a model or more runs it with the rest of its layers on the CPU. The measurements' sizes follow:
+`-PchatSize=compact|standard|large|largest`, Compact the default. On 60 held-out cases: E4B 32, 12B 4-bit 39,
+12B 3-bit 41, the 3-bit variant IQ3_XXS 36.
+
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
 

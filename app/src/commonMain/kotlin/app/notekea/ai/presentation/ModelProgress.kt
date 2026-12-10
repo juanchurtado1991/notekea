@@ -153,7 +153,7 @@ private fun ModelProgressPreview() {
         Column(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) {
             listOf(false, true).forEach { isPaused ->
                 ModelProgress(
-                    size = ModelSize.MEDIUM,
+                    size = ModelSize.STANDARD,
                     status = ModelStatus.Installing(
                         progress = InstallProgress.Downloading(
                             doneBytes = PREVIEW_DONE,
@@ -166,7 +166,7 @@ private fun ModelProgressPreview() {
             }
 
             ModelProgress(
-                size = ModelSize.MEDIUM,
+                size = ModelSize.STANDARD,
                 status = ModelStatus.Installing(
                     progress = InstallProgress.Verifying,
                     isPaused = false

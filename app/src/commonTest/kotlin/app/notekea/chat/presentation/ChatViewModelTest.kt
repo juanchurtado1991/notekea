@@ -15,6 +15,7 @@ import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.llm.domain.LlmError
 import app.notekea.core.llm.domain.LlmModelInfo
+import app.notekea.core.llm.domain.ModelTier
 import app.notekea.core.logging.domain.FakeTextClipboard
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVectorIndex
@@ -135,13 +136,13 @@ class ChatViewModelTest : ViewModelTestBase() {
                 actual = viewModel.effects.first()
             )
 
-            engine.readiness = Outcome.Success(value = LlmModelInfo(isSmall = true))
+            engine.readiness = Outcome.Success(value = LlmModelInfo(tier = ModelTier.COMPACT))
             viewModel.onIntent(intent = ChatIntent.OnShown)
             advanceUntilIdle()
 
             assertEquals(
-                expected = ModelStatus.READY to true,
-                actual = viewModel.state.value.model to viewModel.state.value.isSmall
+                expected = ModelStatus.READY to ModelTier.COMPACT,
+                actual = viewModel.state.value.model to viewModel.state.value.tier
             )
         }
 

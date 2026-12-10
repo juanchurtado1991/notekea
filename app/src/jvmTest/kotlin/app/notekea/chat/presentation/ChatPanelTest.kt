@@ -121,13 +121,13 @@ class ChatPanelTest {
     @Test
     fun `the model in use shows at the field's bottom`() = runComposeUiTest {
         show(
-            state = ChatPreviewData.state.copy(tier = ModelTier.MEDIUM),
+            state = ChatPreviewData.state.copy(tier = ModelTier.STANDARD),
             intents = mutableListOf()
         )
 
         assertEquals(
             expected = 1,
-            actual = onAllNodesWithText(text = "Medium").fetchSemanticsNodes().size
+            actual = onAllNodesWithText(text = "Standard").fetchSemanticsNodes().size
         )
     }
 

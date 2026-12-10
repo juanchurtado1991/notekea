@@ -20,4 +20,6 @@ sealed interface ModelManagerIntent {
     data object OnDeleteDismiss : ModelManagerIntent
 
     data object OnOtherSizesToggle : ModelManagerIntent
+
+    data object OnPowerfulToggle : ModelManagerIntent
 }

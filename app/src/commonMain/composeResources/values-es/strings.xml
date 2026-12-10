@@ -731,7 +731,6 @@
     <string name="chat_scope_note">Esta nota (%1$s)</string>
     <string name="chat_scope_vault">Toda la bóveda</string>
     <string name="chat_send">Enviar</string>
-    <string name="chat_small_hint">The small model is wrong now and then: check its answers against the sources.</string>
     <string name="chat_sources">Sources</string>
     <string name="chat_step_writing">Writing the answer…</string>
     <string name="chat_stop">Detener</string>
@@ -895,9 +894,7 @@
     <string name="models_error_storage">No se pudo escribir en la carpeta de modelos.</string>
     <string name="models_fits">%1$s cabe en esta computadora, con %2$d GB de memoria.</string>
     <string name="models_folder">Los modelos se guardan en %1$s</string>
-    <string name="models_hint_large">Las mejores respuestas. Necesita una GPU o 32 GB de memoria.</string>
-    <string name="models_hint_medium">Buenas respuestas en la mayoría de las computadoras.</string>
-    <string name="models_hint_small">Rápido y ligero. Revisa sus fuentes: se equivoca en más respuestas.</string>
+    <string name="models_hint_large">Un modelo grande que responde rápido. Para tarjetas de 24 GB o Macs de 32 GB. Notekea no lo probó.</string>
     <string name="models_in_use">En uso</string>
     <string name="models_intro">El chat responde con tus notas usando un modelo que funciona en esta computadora. Una vez descargado, funciona sin internet.</string>
     <string name="models_load_failed">No se pudieron leer los modelos de IA.</string>
@@ -911,8 +908,6 @@
     <string name="models_resume">Reanudar</string>
     <string name="models_retry">Reintentar</string>
     <string name="models_size_large">Grande</string>
-    <string name="models_size_medium">Mediano</string>
-    <string name="models_size_small">Pequeño</string>
     <string name="models_status_downloading">Modelo de IA · %1$d %</string>
     <string name="models_status_failed">La descarga del modelo de IA se detuvo</string>
     <string name="models_status_paused">Modelo de IA en pausa · %1$d %</string>
@@ -1007,7 +1002,6 @@
     <string name="chat_failed_search_es">No se pudieron buscar tus notas. Inténtalo de nuevo en un momento.</string>
     <string name="chat_retry_es">Reintentar</string>
     <string name="chat_sources_es">Fuentes</string>
-    <string name="chat_small_hint_es">El modelo pequeño se equivoca a veces: compara sus respuestas con las fuentes.</string>
     <string name="chat_step_writing_es">Escribiendo la respuesta…</string>
     <string name="chat_step_planning_es">Entendiendo tu petición…</string>
     <string name="chat_step_composing_es">Escribiendo las notas…</string>
@@ -1283,8 +1277,6 @@
     <string name="chat_problem_not_backed_es">No pude escribirla solo con lo que dicen tus notas, así que no escribí nada en vez de rellenarla con ejemplos.</string>
     <string name="rail_study">Tarjetas de estudio</string>
     <string name="chat_step_working">Working on it, step by step…</string>
-    <string name="chat_model_small">Pequeño</string>
-    <string name="chat_model_medium">Mediano</string>
     <string name="chat_model_large">Grande</string>
     <string name="chat_agent_change">Preparé %1$s</string>
     <string name="chat_agent_look">Miré %1$s</string>
@@ -1539,4 +1531,14 @@
     <string name="chat_web_save_no_es">No</string>
     <string name="chat_web_save_new_request">Write a new note with what these pages say about %1$s, citing each: %2$s</string>
     <string name="chat_web_save_new_request_es">Escribe una nota nueva con lo que dicen estas páginas sobre %1$s, citando cada una: %2$s</string>
+    <string name="models_size_compact">Compacto</string>
+    <string name="models_size_standard">Estándar</string>
+    <string name="models_size_largest">Máximo</string>
+    <string name="models_hint_compact">Las mismas respuestas en menos memoria. Para tarjetas de 6–8 GB y Macs de 16 GB.</string>
+    <string name="models_hint_standard">Respuestas precisas. Necesita una tarjeta de 10 GB o 32 GB de memoria.</string>
+    <string name="models_hint_largest">El más capaz. Para tarjetas de 24 GB o Macs de 48 GB. Notekea no lo probó.</string>
+    <string name="models_powerful">Para equipos potentes</string>
+    <string name="chat_model_compact">Compacto</string>
+    <string name="chat_model_standard">Estándar</string>
+    <string name="chat_model_largest">Máximo</string>
 </resources>

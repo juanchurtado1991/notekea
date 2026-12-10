@@ -119,7 +119,7 @@ class RawChatModel(
 
         private val FILE = Path
             .of(System.getProperty("notekea.chat.models").orEmpty())
-            .resolve(EvalModels.FILES.getValue(ModelSize.MEDIUM))
+            .resolve(EvalModels.FILES.getValue(ModelSize.STANDARD))
 
         private val TIMES = listOf("/timings/prompt_ms", "/timings/predicted_ms")
         private const val ALL_LAYERS = -1

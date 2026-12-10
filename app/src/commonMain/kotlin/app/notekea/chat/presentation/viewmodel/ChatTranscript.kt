@@ -19,10 +19,7 @@ internal object ChatTranscript {
         appendLine("# Notekea chat")
         appendLine()
 
-        val model = state
-            .tier
-            ?.name
-            ?.lowercase() ?: if (state.isSmall) "small" else "medium or large"
+        val model = state.tier?.name?.lowercase() ?: "unknown"
 
         appendLine("Model: $model")
 

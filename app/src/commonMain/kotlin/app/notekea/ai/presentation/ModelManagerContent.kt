@@ -38,6 +38,7 @@ import app.notekea.resources.models_folder
 import app.notekea.resources.models_intro
 import app.notekea.resources.models_load_failed
 import app.notekea.resources.models_other_sizes
+import app.notekea.resources.models_powerful
 import app.notekea.resources.settings_section_ai
 import org.jetbrains.compose.resources.stringResource
 
@@ -110,7 +111,11 @@ private fun Models(
 ) {
     val featured = state.models.firstOrNull { it.size == state.featured }
 
-    val others = state.models.filterNot { it == featured }
+    // The models Notekea did not measure are offered apart, for computers that hold them (the developer, 2026-12-10).
+    val (others, powerful) = state
+        .models
+        .filterNot { it == featured }
+        .partition { it.isTested }
 
     Text(
         text = stringResource(resource = Res.string.models_intro),
@@ -149,7 +154,27 @@ private fun Models(
 
     NotekeaSpotlight(
         shownAt = spotlight?.serialFor(place = SettingsPlace.AI_MODEL_OTHER_SIZES)
-    ) { OtherSizes(others = others, state = state, onIntent = onIntent) }
+    ) {
+        ModelFold(
+            title = stringResource(resource = Res.string.models_other_sizes),
+            models = others,
+            isOpen = state.isOtherSizesShown,
+            onToggle = { onIntent(ModelManagerIntent.OnOtherSizesToggle) },
+            state = state,
+            onIntent = onIntent
+        )
+    }
+
+    if (powerful.isNotEmpty()) {
+        ModelFold(
+            title = stringResource(resource = Res.string.models_powerful),
+            models = powerful,
+            isOpen = state.isPowerfulShown,
+            onToggle = { onIntent(ModelManagerIntent.OnPowerfulToggle) },
+            state = state,
+            onIntent = onIntent
+        )
+    }
 
     NotekeaSpotlight(
         shownAt = spotlight?.serialFor(place = SettingsPlace.AI_MODEL_FOLDER)
@@ -162,27 +187,30 @@ private fun Models(
     }
 }
 
-/** "Other sizes" and, once opened, the sizes not featured, as plain rows. */
+/** Models folded under a heading: the sizes not featured, or those for powerful computers; plain rows once open. */
 @Composable
-private fun OtherSizes(
-    others: List<ModelRow>,
+private fun ModelFold(
+    title: String,
+    models: List<ModelRow>,
+    isOpen: Boolean,
+    onToggle: () -> Unit,
     state: ModelManagerState,
     onIntent: (ModelManagerIntent) -> Unit
 ) {
     Column {
         NotekeaSectionHeader(
-            title = stringResource(resource = Res.string.models_other_sizes),
-            isOpen = state.isOtherSizesShown,
-            onToggle = { onIntent(ModelManagerIntent.OnOtherSizesToggle) },
-            count = others.size
+            title = title,
+            isOpen = isOpen,
+            onToggle = onToggle,
+            count = models.size
         )
 
-        NotekeaFold(isOpen = state.isOtherSizesShown) {
+        NotekeaFold(isOpen = isOpen) {
             Column(
                 modifier = Modifier.padding(top = NotekeaDimensions.SpacingS),
                 verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)
             ) {
-                others.forEach {
+                models.forEach {
                     ModelCard(row = it, state = state, isFeatured = false, onIntent = onIntent)
                 }
             }

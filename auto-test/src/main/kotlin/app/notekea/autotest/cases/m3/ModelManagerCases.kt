@@ -29,9 +29,11 @@ private fun SuiteBuilder.recommendedSize() {
         expectText(text = "Recommended")
         expectText(text = "Other sizes")
         click(text = "Other sizes")
-        expectText(text = "Small · Gemma 4 E2B")
-        expectText(text = "Medium · Gemma 4 E4B")
-        expectText(text = "Large · Gemma 4 12B")
+        expectText(text = "Compact · Gemma 4 12B · 3 bits")
+        expectText(text = "Standard · Gemma 4 12B")
+        click(text = "For powerful computers")
+        expectText(text = "Large · Gemma 4 26B A4B")
+        expectText(text = "Largest · Gemma 4 31B")
     }
 }
 

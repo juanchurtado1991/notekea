@@ -64,7 +64,7 @@ fun ModelDownloadStatus(state: ModelDownloadState, onIntent: (ModelDownloadInten
 @Composable
 private fun ModelDownloadStatusPreview() {
     val downloading = InstallSession(
-        size = ModelSize.MEDIUM,
+        size = ModelSize.STANDARD,
         progress = InstallProgress.Downloading(doneBytes = PREVIEW_DONE, totalBytes = PREVIEW_TOTAL)
     )
 

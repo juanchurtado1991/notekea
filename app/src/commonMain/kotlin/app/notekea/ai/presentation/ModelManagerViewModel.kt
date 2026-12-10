@@ -82,6 +82,10 @@ class ModelManagerViewModel(
                 reduce { it.copy(pendingDelete = null) }
             }
 
+            ModelManagerIntent.OnPowerfulToggle -> {
+                reduce { it.copy(isPowerfulShown = !it.isPowerfulShown) }
+            }
+
             ModelManagerIntent.OnOtherSizesToggle -> {
                 reduce { it.copy(isOtherSizesShown = !it.isOtherSizesShown) }
             }
@@ -99,7 +103,8 @@ class ModelManagerViewModel(
                 downloadBytes = model.file.sizeBytes,
                 isInstalled = storage.isInstalled(file = model.file),
                 fits = model.fits(hardware = hardware),
-                minimumMemoryGb = model.minimumMemoryGb
+                minimumMemoryGb = model.minimumMemoryGb,
+                isTested = model.isTested
             )
         }
 
