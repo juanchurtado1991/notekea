@@ -214,7 +214,8 @@ internal class TurnEnd(
                 notes = state.turn.notes,
                 openNote = state.turn.openNote,
                 pages = state.turn.web.pagesRead,
-                drawn = drawnOf(context = state.context)
+                drawn = drawnOf(context = state.context),
+                charts = state.turn.charts
             ),
             report = report
         )

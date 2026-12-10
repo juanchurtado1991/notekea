@@ -352,3 +352,8 @@ part is told it is one of several, so "add a summary at the top" is not done onc
 shows the first twelve figures left out (`NoteRewriterTest`, `NotePartsTest`).
 
 **A sentence lost in a rewrite (held-out 16 on the winners together, 2026-12-11).** Café con leche made a recipe lost "Mornings in Lisbon taste like this too.": the rewrite's checks read marks and figures, never prose. A rewrite now keeps every sentence of three words or more of four letters, written in other words or marks as it likes; one it leaves out refuses it, and a rewrite into another language is not read so (`KeptSentences`, `KeptSentencesTest`).
+The developer's use of 2026-12-10: a chart drawn from a note was not put in it, and then "conecta el gráfico con la
+nota de Qwen" found no chart. The chat knew only the vault's notes: a chart is a file apart (the tree's attachments),
+so it knew one only when its last answer drew it. The app now gives the chat the vault's charts, the model reads
+their names, and a link may lead to one, put in the note as `![[Chart.canvas]]` (`ChartLinkTargetTest`,
+`ChartLinkEmbedTest`; the probe feeds the charts as the app does).

@@ -14,9 +14,10 @@ class CheckPlanUseCase {
         steps: List<PlannedStep>,
         notes: Collection<NoteEntry>,
         openNote: RelativePath?,
-        pages: List<ReadPage> = emptyList()
+        pages: List<ReadPage> = emptyList(),
+        charts: Collection<RelativePath> = emptyList()
     ): Outcome<List<ActionStep>, ActionProblem> {
-        val vault = VaultNames(notes = notes, openNote = openNote, pages = pages)
+        val vault = VaultNames(notes = notes, openNote = openNote, pages = pages, charts = charts)
 
         val checked = mutableListOf<ActionStep>()
 
