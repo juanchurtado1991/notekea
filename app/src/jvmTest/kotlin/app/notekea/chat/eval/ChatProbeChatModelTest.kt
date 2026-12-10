@@ -256,7 +256,10 @@ class ChatProbeChatModelTest {
                 scanner = OkioNoteScanner(fileSystem, dispatchers)
             )
 
-            viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = notes))
+            viewModel.onIntent(
+                intent = CommittedVault.notesChange(notes = notes, vault = chat.first)
+            )
+
             awaitIdle(chat = viewModel)
         }
     }
@@ -322,7 +325,9 @@ class ChatProbeChatModelTest {
         )
 
         viewModel.onIntent(intent = ChatIntent.OnShown)
-        viewModel.onIntent(intent = ChatIntent.OnNotesChange(notes = notes))
+
+        viewModel.onIntent(intent = CommittedVault.notesChange(notes = notes, vault = vault))
+
         viewModel.onIntent(intent = ChatIntent.OnIndexChange(isReady = true))
         awaitIdle(chat = viewModel)
 

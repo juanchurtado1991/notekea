@@ -4,6 +4,10 @@ import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.ChatTurn
 import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.presentation.model.ChatIntent
+import app.notekea.core.notes.domain.ChartFile
+import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.notes.domain.RelativePath
 import java.io.File
 import java.nio.file.Files
 
@@ -52,7 +56,23 @@ internal object CommittedVault {
         return vault
     }
 
+    /** What the app's tree tells the chat of [vault]: its [notes], and its charts beside them. */
+    fun notesChange(
+        notes: Collection<NoteEntry>,
+        vault: File
+    ): ChatIntent = ChatIntent.OnNotesChange(
+        notes = notes,
+        charts = vault
+            .walkTopDown()
+            .filter {
+                it.isFile && it.name.endsWith(suffix = ChartFile.EXTENSION)
+            }
+            .map { RelativePath(value = it.relativeTo(vault).invariantSeparatorsPath) }
+            .toList()
+    )
+
     /** `-PchatVault=<folder>` probes a copy of that vault instead of the Sample Vault (a PDF pasted in a note). */
+
     fun own(): File? = System
         .getProperty(VAULT_PROPERTY)
         ?.takeIf { it.isNotBlank() }

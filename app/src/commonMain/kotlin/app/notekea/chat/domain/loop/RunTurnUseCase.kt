@@ -183,8 +183,7 @@ class RunTurnUseCase(
             sources = sourceSites?.sitesOf(vaultPath = vaultPath).orEmpty(),
             scope = scope,
             asksFirst = context.asksBeforePages,
-            charts = context
-                .lastNotes
+            charts = (context.lastNotes + context.charts)
                 .map { RelativePath(value = it) }
                 .filter { it.isChart }
                 .toSet(),

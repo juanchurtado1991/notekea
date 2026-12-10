@@ -53,7 +53,8 @@ class ProposalCheck(
                 steps = confirmed,
                 notes = vault.notes,
                 openNote = vault.openNote,
-                pages = vault.pages
+                pages = vault.pages,
+                charts = vault.charts
             )
         ) {
             is Outcome.Success -> plan.value
