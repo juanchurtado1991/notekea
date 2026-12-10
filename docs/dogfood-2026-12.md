@@ -269,3 +269,7 @@ chart's kinds as headings (`BuiltInSkills`, `SkillToolsTest`).
 Third held-out batch 11: "add a task to the notekea launch: send the beta to Luis by nov 5 2026" went at the note's
 end, under "## Risks", away from its tasks. A task now goes after the note's last task, never one in a code block;
 with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
+
+**The person's thumbs.** A turn marked with a thumbs down in the app is a case: `scripts/chat-feedback.py` prints
+each, from every vault's chat history (Linux: `~/.local/share/notekea/chat`), with the turn before it, what the chat
+looked at, said and proposed, and what the person expected. Each becomes a row here and a case of the suites.
