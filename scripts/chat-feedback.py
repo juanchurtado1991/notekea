@@ -3,8 +3,8 @@
 
 The turns the person marked with a thumbs down in the app, each a case to look into (docs/dogfood-2026-12.md): the
 request and the turn before it, what the chat looked at, what it said and proposed, and what they expected instead.
-With no file, every vault's history in the app's data folder (Linux: ~/.local/share/notekea/chat; macOS and Windows:
-pass the files). Reads only; prints Markdown.
+With no file, every vault's history in the app's data folder, as the app finds it on Linux, macOS and Windows. A file
+it cannot read is left out with a line on stderr, as the app reads it as an empty chat. Reads only; prints Markdown.
 """
 import glob
 import json
@@ -19,10 +19,28 @@ EXPECTED = {
 }
 
 
+def data_folder():
+    """The app's data folder (PlatformConventions.appDataDirectory)."""
+    if sys.platform == "darwin":
+        return os.path.expanduser("~/Library/Application Support/Notekea")
+    if sys.platform.startswith("win"):
+        return os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~/AppData/Roaming"), "Notekea")
+    base = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+    return os.path.join(base, "notekea")
+
+
 def files_of(args):
     if args:
         return args
-    return sorted(glob.glob(os.path.expanduser("~/.local/share/notekea/chat/*.json")))
+    return sorted(glob.glob(os.path.join(data_folder(), "chat", "*.json")))
+
+
+def turns_of(path):
+    try:
+        return json.load(open(path, encoding="utf-8")).get("turns", [])
+    except (OSError, ValueError) as problem:
+        print("Left out %s: %s" % (path, problem), file=sys.stderr)
+        return []
 
 
 def said_of(turn):
@@ -61,7 +79,7 @@ def lines_of(turn, before):
 def main():
     good = bad = 0
     for path in files_of(sys.argv[1:]):
-        turns = json.load(open(path, encoding="utf-8")).get("turns", [])
+        turns = turns_of(path)
         for index, turn in enumerate(turns):
             feedback = turn.get("feedback")
             good += feedback == "good"
