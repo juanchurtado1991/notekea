@@ -250,3 +250,8 @@ property too, which the history now keeps (`FollowedValue`, `FollowedValueTest`)
 Third held-out batch, the web cases: a copied chat, which the probes' reports are, did not say whether a web search
 or keeping the web's answer was offered, so "offers to keep it as a note" could not be checked. The transcript now
 names the buttons left under an answer (`TranscriptOffersTest`).
+
+Third held-out batch 32 and 33, and the fixed suite's 37: "suggest a folder structure" and "sugiéreme una mejor
+forma de organizar Meetings" went to help, which said the chat cannot. The overview already proposes a layout when
+asked; the router's overview now names it. Only that description changes: changing three at once cost the pool
+(2026-12-09). Measured by the suites and the pool's paired test; the router is the model's choice, so no unit test.
