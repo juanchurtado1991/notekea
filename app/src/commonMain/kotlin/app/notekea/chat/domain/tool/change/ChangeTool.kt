@@ -332,7 +332,7 @@ class ChangeTool(
             !isAsked && !ChangeMisuse.isWritten(value = value, task = task)
         }
 
-        val step = TemplateFolder.placed(
+        val step = NewNoteFolder.placed(
             step = called.copy(fields = called.fields - unnamed.toSet()),
             context = context
         )
