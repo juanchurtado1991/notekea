@@ -1,46 +1,69 @@
 package app.notekea.shell.data.chat
 
-import app.notekea.core.domain.markdown.FenceTracker
+import app.notekea.core.domain.lineEndAt
+import app.notekea.core.domain.lineStartAt
+import app.notekea.core.notes.domain.tasks.TaskFinder
 
 /**
- * A note's text with a task added after its last task, where its list is, in the note's own line endings; at its end
- * ([AppendedText]) when it has no task outside a code block.
+ * A note's text with a task added after its last open task (else its last task) and the lines of that item, in its
+ * quote or callout; every other line as it was. At the note's end ([AppendedText]) when it has no task.
  */
 internal object TaskInserted {
-    private val TASK = Regex(pattern = "^\\s*(?:>\\s*)*[-*+]\\s\\[[ xX]]\\s")
-    private val LINE_END = Regex(pattern = "\\r?\\n")
+    // What is before a line's text: its indent and the quote marks of a quote or callout.
+    private val LEAD = Regex(pattern = "^[ \\t]*(?:>[ \\t]*)*")
+    private val ITEM_START = Regex(pattern = "^(?:[-*+]|\\d+[.)])\\s|^#{1,6}\\s")
 
     fun of(before: String, added: String): String {
-        val end = if ("\r\n" in before) "\r\n" else "\n"
-        val lines = before.split(regex = LINE_END)
+        val tasks = TaskFinder().tasks(text = before)
+        val anchor = tasks.lastOrNull { !it.isDone } ?: tasks.lastOrNull()
 
-        val last = lastTaskOf(lines = lines) ?: return AppendedText.of(
-            before = before,
-            added = added
+        if (anchor == null) return AppendedText.of(before = before, added = added)
+
+        val start = before.lineStartAt(index = anchor.stateIndex)
+        val lead = LEAD.find(input = before.substring(startIndex = start))?.value.orEmpty()
+
+        val at = itemEndOf(
+            text = before,
+            from = before.lineEndAt(index = anchor.stateIndex),
+            lead = lead
         )
 
-        val task = added.trim().replace(regex = LINE_END, replacement = end)
-        val kept = lines.take(n = last + 1) + task + lines.drop(n = last + 1)
-        return kept.joinToString(separator = end)
+        // Before the item's last line break, in that line's own ending: no other line of the note changes.
+        val isCrlf = at > 0 && before[at - 1] == '\r'
+        val cut = if (isCrlf) at - 1 else at
+        val end = if (isCrlf) "\r\n" else "\n"
+
+        return before.substring(startIndex = 0, endIndex = cut) + end + lead + added.trim() +
+            before.substring(startIndex = cut)
     }
 
-    // The index of the last task line outside a code block; null when the note has none.
-    private fun lastTaskOf(lines: List<String>): Int? {
-        val fences = FenceTracker()
-        var last: Int? = null
+    // Where the item whose line ends at [from] ends: past the lines under it, indented deeper than [lead] or carrying
+    // on its text, in the same quote; never past a blank line, a heading or another item of its list.
+    private fun itemEndOf(text: String, from: Int, lead: String): Int {
+        var end = from
 
-        lines.forEachIndexed { index, line ->
-            val wasOpen = fences.isOpen
-            fences.read(text = line)
+        while (end < text.length) {
+            val next = text.lineEndAt(index = end + 1)
 
-            val isTask =
-                !wasOpen &&
-                    !fences.isOpen &&
-                    TASK.containsMatchIn(input = line)
+            val line = text.substring(
+                startIndex = end + 1,
+                endIndex = next
+            ).removeSuffix(suffix = "\r")
 
-            if (isTask) last = index
+            val own = LEAD.find(input = line)?.value.orEmpty()
+            val rest = line.substring(startIndex = own.length)
+            val isSameQuote = own.count { it == '>' } == lead.count { it == '>' }
+            val isDeeper = own.length > lead.length
+
+            val isUnder =
+                isSameQuote &&
+                    rest.isNotBlank() &&
+                    (isDeeper || !ITEM_START.containsMatchIn(input = rest))
+
+            if (!isUnder) return end
+            end = next
         }
 
-        return last
+        return end
     }
 }

@@ -40,6 +40,27 @@ class TaskAfterTasksTest {
         )
     }
 
+    // Review of #244: a callout stays whole, an item keeps its lines, an open task goes with the open ones, and
+    // the note's other line endings stay as they were.
+    @Test
+    fun `a task joins the last open item whole, in its callout, other lines as they were`() =
+        runTest {
+            assertEquals(
+                expected = listOf(
+                    "> [!todo] Week\n> - [ ] a\n> - [ ] Send the beta\n>\n> Notes\n",
+                    "- [ ] Report\n  ask Ana\n  - note\n- [ ] Send the beta\n\nEnd\n",
+                    "## Todo\n- [ ] a\n- [ ] Send the beta\n## Done\n- [x] b\n",
+                    "# A\r\n- [ ] a\r\n- [ ] Send the beta\r\n\r\nlast\n"
+                ),
+                actual = listOf(
+                    added(text = "> [!todo] Week\n> - [ ] a\n>\n> Notes\n"),
+                    added(text = "- [ ] Report\n  ask Ana\n  - note\n\nEnd\n"),
+                    added(text = "## Todo\n- [ ] a\n## Done\n- [x] b\n"),
+                    added(text = "# A\r\n- [ ] a\r\n\r\nlast\n")
+                )
+            )
+        }
+
     private companion object {
         val LAUNCH = RelativePath(value = "Projects/Launch.md")
     }
