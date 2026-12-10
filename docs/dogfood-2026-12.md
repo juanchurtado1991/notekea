@@ -246,3 +246,8 @@ Held-out 15: "pasa los libros de 5 estrellas a una carpeta favoritos", then "sap
 its rating to 5 to fit the condition, a change nobody asked. A follow-up carries on the earlier change, not the
 value it chose notes by: a property's value that only the earlier request writes is set only when that turn set the
 property too, which the history now keeps (`FollowedValue`, `FollowedValueTest`).
+
+Third held-out batch 32 and 33, and the fixed suite's 37: "suggest a folder structure" and "sugiéreme una mejor
+forma de organizar Meetings" went to help, which said the chat cannot. The overview already proposes a layout when
+asked; the router's overview now names it. Only that description changes: changing three at once cost the pool
+(2026-12-09). Measured by the suites and the pool's paired test; the router is the model's choice, so no unit test.
