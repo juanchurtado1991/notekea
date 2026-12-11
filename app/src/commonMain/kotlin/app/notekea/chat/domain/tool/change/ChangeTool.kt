@@ -81,17 +81,16 @@ class ChangeTool(
         return added(step = step, called = called, earlier = earlier, context = context)
     }
 
-    // A chart drawn again in a folder the first did not name keeps the first's drawing there: the E4B drew its pros
-    // and cons with headings, then again as one line with a folder, which took the chart's place (2026-12-08).
+    // A chart drawn again keeps its new drawing, in the folder the first named when it names none (review of the
+    // redraw fix): the drawing put right in the task's folder never lands where the app puts charts.
     private fun placedOf(step: PlannedStep, earlier: PlannedStep?): PlannedStep {
-        val folder = step[ActionField.FOLDER] ?: return step
+        if (step.kind != ActionKind.CREATE_CHART || step[ActionField.FOLDER] != null) return step
 
-        val first = earlier?.takeIf {
-            it.kind == ActionKind.CREATE_CHART && it[ActionField.FOLDER] == null
-        }
+        val folder = earlier?.takeIf {
+            it.kind == ActionKind.CREATE_CHART
+        }?.get(ActionField.FOLDER) ?: return step
 
-        if (first == null || step.kind != ActionKind.CREATE_CHART) return step
-        return first.copy(fields = first.fields + (ActionField.FOLDER to folder))
+        return step.copy(fields = step.fields + (ActionField.FOLDER to folder))
     }
 
     private fun calledOf(call: ToolCall): PlannedStep = PlannedStep(
