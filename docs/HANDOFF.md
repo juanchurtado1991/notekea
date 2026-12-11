@@ -7,6 +7,9 @@ holds half a model or more runs it with the rest of its layers on the CPU. The m
 `-PchatSize=compact|standard|26b|31b`, Compact the default. On 60 held-out cases: E4B 32, 12B 4-bit 39,
 12B 3-bit 41, the 3-bit variant IQ3_XXS 36.
 
+**2026-12-11, a whole review of main:** 74 defects found by area, 66 fixed with a test each; what is left waits for the
+developer in `docs/code-review-2026-12-11.md`.
+
 **2026-12-11, the Compact model on small cards (PR #251):** all its layers need 9 GB, not 8: an 8 GB card runs 42 of
 48 (1.19× the time of all on the GPU), a 6 GB card 30 (1.58×), both with room for the desktop. The goal's speed
 limits (2× and 3×) hold.
