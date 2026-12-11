@@ -279,3 +279,8 @@ overview, or "créala como nota" after a list of decisions, had no text to keep:
 design B (2026-12-10): **Save as note** beside the thumbs of an answer from the notes asks for a note of that answer,
 written under the request as the new note's text, its citations as links (`SavedAnswer`, `SavedAnswerTest`). Typed
 "guárdalo" does not use it yet.
+
+Third held-out batch 6 (12B at 3 bits): the arepas' flowchart had a "Serve" step the recipe has not. The 12B drew it,
+then drew it again twice without it, and the turn kept the first: a chart was drawn once, its first drawing kept,
+since the E4B's redrawings were worse (2026-12-06). The E4B has left the app; a chart drawn again now replaces its
+first drawing, as any change put right does, one chart kept (`ChangeTool`, `ChangeArgumentsTest`).
