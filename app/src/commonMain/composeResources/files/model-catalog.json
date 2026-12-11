@@ -11,7 +11,7 @@
       },
       "minimumMemoryGb": 16,
       "minimumMemoryWithGpuGb": 16,
-      "minimumVideoMemoryGb": 8,
+      "minimumVideoMemoryGb": 9,
       "isTested": true
     },
     {
