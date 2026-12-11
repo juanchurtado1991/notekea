@@ -362,3 +362,8 @@ their names, and a link may lead to one, put in the note as `![[Chart.canvas]]` 
 Study Cards con la nota…" became two links, the second to "Study Cards", which named nothing, and the chat asked which
 note. A part of one chart's name, in whole words, now leads to that chart, after a note of the name
 (`VaultNames.namedOf`, `ChartLinkTargetTest`).
+
+The developer's thumbs, "conecta el grafico Ecosistema Qwen y Study Cards con la nota de Informacion sobre Qwen 4",
+on this branch (2026-12-11): the chart was put in the note, and so was a link to the contract, as the 12B searched
+"Study Cards" and got a passage of the contract, never the chart. A search now names first the notes and charts whose
+name writes all its words (`SearchTool.named`, `SearchEveryNoteTest`).

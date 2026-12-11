@@ -78,6 +78,9 @@ class ChartLinkTargetTest {
             (checked as? Outcome.Success)?.value?.single()?.target
         }
 
-        assertEquals(expected = listOf(chart, RelativePath(value = "Qwen.md")), actual = targets)
+        assertEquals(
+            expected = listOf(chart, RelativePath(value = "Qwen.md")),
+            actual = targets
+        )
     }
 }
