@@ -318,3 +318,7 @@ the note to copy (`ConversePrompt`). Its review (2026-12-11): the rule named "a 
 alarm. It now names what is outside the app (send, post, deliver, call, pay, an alarm), still writes a message or an
 email asked for, and offers a dated task for a reminder (`ConversePrompt`, `ChatProbeRulesTest`). Measured on the
 held-out case it was found on, so the next fresh batch is its real test.
+**A line to remember left on a card (third batch cases 3 and 38, 12B at 3 bits, 2026-12-10).** "anota esto: el
+dentista me dijo q vuelva en marzo" proposed the memory line and waited for Do it; the person had asked for it
+already. The developer's decision (2026-12-10): a proposal of lines to remember only is kept at once, its card done
+with Undo; every other change still waits (`ChatAgent`, `RememberKeptTest`, `docs/agent-memory.md`).
