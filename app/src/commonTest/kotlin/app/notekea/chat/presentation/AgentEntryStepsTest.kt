@@ -102,4 +102,30 @@ class AgentEntryStepsTest {
             }
         )
     }
+
+    // The developer, 2026-12-10: notes that answer all the task asks offer no web; notes that lack part of it do.
+    @Test
+    fun `an answer the notes give whole offers no web, one they give in part does`() {
+        val note = AnswerSource(
+            number = 1,
+            note = RelativePath(value = "Trip to Lisbon.md"),
+            headingPath = emptyList(),
+            range = IntRange.EMPTY,
+            text = ""
+        )
+
+        val offered = listOf(true, false).map { isWhole ->
+            asked
+                .after(
+                    step = AgentStep.Finished(
+                        summary = "A day in Sintra.",
+                        sources = listOf(note),
+                        isWhole = isWhole
+                    )
+                )
+                .canSearchWeb
+        }
+
+        assertEquals(expected = listOf(false, true), actual = offered)
+    }
 }

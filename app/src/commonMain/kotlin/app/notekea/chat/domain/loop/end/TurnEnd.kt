@@ -129,7 +129,7 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit,
         found: List<String>? = null
     ): AgentStep {
-        val text = finalAnswer.written(
+        val written = finalAnswer.written(
             task = state.task,
             found = found ?: fittedOf(state = state),
             summary = summary,
@@ -137,6 +137,8 @@ internal class TurnEnd(
             onText = { report(AgentStep.Writing(answer = it)) },
             language = state.context.language
         )
+
+        val text = written.text
 
         return AgentStep.Finished(
             summary = text,
@@ -146,7 +148,8 @@ internal class TurnEnd(
                 passages = state.turn.passages,
                 read = state.turn.reads.read
             ),
-            pages = TurnSources.pagesOf(answer = text, read = state.turn.web.pagesRead)
+            pages = TurnSources.pagesOf(answer = text, read = state.turn.web.pagesRead),
+            isWhole = written.isWhole
         )
     }
 

@@ -27,12 +27,14 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         memory: List<String>,
         onText: suspend (String) -> Unit,
         language: String? = null
-    ): String {
+    ): WrittenAnswer {
         // "(search … again: its result is above)" is no result.
         val looked = found.filter { isResult(entry = it) }
-        if (looked.isEmpty()) return summary
+        if (looked.isEmpty()) return WrittenAnswer(text = summary)
         val found = saidOf(memory = memory) + looked
-        if (!isBacked(task = task, looked = looked, found = found, summary = summary)) return ""
+        val covered = coveredOf(task = task, looked = looked, found = found, summary = summary)
+        if (covered == Covered.NONE) return WrittenAnswer(text = "")
+        val isWhole = covered == Covered.WHOLE
 
         // Shown as it is written, as an answer from the notes always was.
         val written = StringBuilder()
@@ -56,18 +58,20 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
                     if (isShown) onText(written.toString())
                 }
         } catch (_: LlmException) {
-            return summary
+            return WrittenAnswer(text = summary, isWhole = isWhole)
         }
 
         // Sums written out are done again: a small model adds badly.
         val text = SumsChecked.corrected(text = written.toString())
 
-        return AnswerLinks
+        val kept = AnswerLinks
             .kept(
                 answer = text,
                 known = (looked + task).joinToString(separator = "\n")
             )
             .ifEmpty { summary }
+
+        return WrittenAnswer(text = kept, isWhole = isWhole)
     }
 
     /**
@@ -83,31 +87,33 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val looked = found.filter { isResult(entry = it) }
         if (looked.isEmpty()) return true
         val backing = saidOf(memory = memory) + looked
-        return isBacked(task = task, looked = looked, found = backing, summary = summary)
+        val covered = coveredOf(task = task, looked = looked, found = backing, summary = summary)
+        return covered != Covered.NONE
     }
 
-    // Whether anything [looked] up answers the task: not when every search came back empty; else asked as a yes or
-    // no, never read from how the answer is worded (a "Lo siento, no encuentro…" of the model's own was taken for an
-    // answer, and the web never offered: the web exams' first run, 2026-12-01).
-    private suspend fun isBacked(
+    // How much of the task what was [looked] up answers: none when every search came back empty; else asked, never
+    // read from how the answer is worded (a "Lo siento, no encuentro…" of the model's own was taken for an answer,
+    // and the web never offered: the web exams' first run, 2026-12-01).
+    private suspend fun coveredOf(
         task: String,
         looked: List<String>,
         found: List<String>,
         summary: String
-    ): Boolean {
+    ): Covered {
         val isEmptyHanded = looked.all {
             NOTHING in it
         }
 
-        return !isEmptyHanded && isAnswered(task = task, found = found, conclusion = summary)
+        if (isEmptyHanded) return Covered.NONE
+        return answeredOf(task = task, found = found, conclusion = summary)
     }
 
-    // A failed or unreadable reply leaves it to the answer, as before the question was asked.
-    private suspend fun isAnswered(
+    // A failed or unreadable reply leaves it to the answer, in part, as before the question was asked.
+    private suspend fun answeredOf(
         task: String,
         found: List<String>,
         conclusion: String
-    ): Boolean = try {
+    ): Covered = try {
         val reply = llmEngine
             .generate(
                 messages = FoundAnswerPrompt.answers(
@@ -124,9 +130,13 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             .toList()
             .joinToString(separator = "")
 
-        !NOT_ANSWERED.containsMatchIn(input = reply)
+        when {
+            NOT_ANSWERED.containsMatchIn(input = reply) -> Covered.NONE
+            WHOLE.containsMatchIn(input = reply) -> Covered.WHOLE
+            else -> Covered.PART
+        }
     } catch (_: LlmException) {
-        true
+        Covered.PART
     }
 
     private fun saidOf(memory: List<String>): List<String> = if (memory.isEmpty()) {
@@ -137,6 +147,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
                 memory.joinToString(separator = "\n") { "- $it" }
         )
     }
+
+    private enum class Covered { WHOLE, PART, NONE }
 
     companion object {
         private const val AGAIN = "("
@@ -157,6 +169,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         private const val NOTHING = "nothing found"
         private const val ANSWER_TOKENS = 700
         private const val ANSWERS_TOKENS = 16
-        private val NOT_ANSWERED = Regex(pattern = "\"answers\"\\s*:\\s*false")
+        private val NOT_ANSWERED = Regex(pattern = "\"answers\"\\s*:\\s*(false|\"none\")")
+        private val WHOLE = Regex(pattern = "\"answers\"\\s*:\\s*\"whole\"")
     }
 }

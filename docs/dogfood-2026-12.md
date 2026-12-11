@@ -273,3 +273,9 @@ with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
 **The person's thumbs.** A turn marked with a thumbs down in the app is a case: `scripts/chat-feedback.py` prints
 each, from every vault's chat history (Linux: `~/.local/share/notekea/chat`), with the turn before it, what the chat
 looked at, said and proposed, and what the person expected. Each becomes a row here and a case of the suites.
+
+**The web offered under every answer from the notes (third batch, 2026-12-10).** Cases written without the code
+expect no offer when the notes answer it all; the developer chose so on 2026-12-10, in place of always (2026-12-07).
+Whether what was found answers the task is now asked as whole, part or none; the web is offered under an answer
+only for part, and with the not found reply for none (`AgentFinalAnswer`, `FinalAnswerTest`,
+`AgentEntryStepsTest`).

@@ -41,7 +41,7 @@ class AnswerLanguageTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"ask","skill":"none"}"""
-                asked.startsWith(prefix = "Say whether what was found") -> """{"answers":true}"""
+                asked.startsWith(prefix = "Say how much of the task") -> """{"answers":true}"""
                 asked.startsWith(prefix = WRITE) -> "Sí, está en GitHub."
                 !asked.startsWith(prefix = CALLS) -> "no"
                 calls++ == 0 -> """{"tool":"read","note":"Ghost"}"""

@@ -108,8 +108,9 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
         .takeIf { it.isNotEmpty() }
         ?.let { ChatAction(status = ActionStatus.FINISHED, found = it) }
 
-    // An answer from the notes alone offers the web as well (the developer, 2026-12-07): the web only when asked.
-    val isFromNotes = step.sources.isNotEmpty() && step.pages.isEmpty()
+    // An answer from the notes alone offers the web when they lack part of what was asked (the developer,
+    // 2026-12-10, in place of always, 2026-12-07): the notes that answer it all need no web.
+    val isFromNotes = step.sources.isNotEmpty() && step.pages.isEmpty() && !step.isWhole
 
     return ended(outcome = TurnOutcome.ANSWERED).copy(
         answer = step.summary,

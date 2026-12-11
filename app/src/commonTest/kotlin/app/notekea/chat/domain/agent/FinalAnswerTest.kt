@@ -30,7 +30,7 @@ class FinalAnswerTest {
                     summary = SUMMARY,
                     memory = emptyList(),
                     onText = {}
-                )
+                ).text
             }
 
             assertEquals(
@@ -44,7 +44,7 @@ class FinalAnswerTest {
         runTest {
             // Asked whether it answers, the model says no; asked for the answer, it would apologize in its own words.
             engine.reply = { messages ->
-                val isQuestion = messages.first().text.startsWith(prefix = "Say whether")
+                val isQuestion = messages.first().text.startsWith(prefix = "Say how much")
 
                 if (isQuestion) {
                     "{\"answers\": false}"
@@ -59,7 +59,7 @@ class FinalAnswerTest {
                 summary = SUMMARY,
                 memory = emptyList(),
                 onText = {}
-            )
+            ).text
 
             assertEquals(expected = "", actual = answer)
         }
@@ -84,6 +84,27 @@ class FinalAnswerTest {
             expected = true,
             actual = "There is no Archive folder" in asked
         )
+    }
+
+    // The developer, 2026-12-10: the web is offered under an answer only when the notes lack part of what was asked.
+    @Test
+    fun `an answer is whole only when what was found answers all the task asks`() = runTest {
+        val covered = listOf("whole", "part").map { how ->
+            engine.reply = { messages ->
+                val isQuestion = messages.first().text.startsWith(prefix = "Say how much")
+                if (isQuestion) "{\"answers\": \"$how\"}" else "The rent is 950 euros."
+            }
+
+            finalAnswer.written(
+                task = "how much is the rent?",
+                found = listOf("read Lease:\nThe rent is 950 euros."),
+                summary = SUMMARY,
+                memory = emptyList(),
+                onText = {}
+            ).isWhole
+        }
+
+        assertEquals(expected = listOf(true, false), actual = covered)
     }
 
     private companion object {

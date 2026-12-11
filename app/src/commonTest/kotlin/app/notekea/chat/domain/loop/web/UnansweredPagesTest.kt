@@ -124,7 +124,7 @@ class UnansweredPagesTest {
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"
-        const val ANSWERS = "Say whether what was found below answers the task"
+        const val ANSWERS = "Say how much of the task what was found below answers"
         const val CLUB = "https://runclub.example.org/news"
         const val RULES = "https://athletics.example.org/rules"
         const val NEWS = "The club meets on Tuesdays."

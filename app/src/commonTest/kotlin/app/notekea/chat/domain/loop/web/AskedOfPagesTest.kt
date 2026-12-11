@@ -106,7 +106,7 @@ class AskedOfPagesTest {
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"
-        const val ANSWERS = "Say whether what was found below answers the task"
+        const val ANSWERS = "Say how much of the task what was found below answers"
         const val HELD = "Not asked: the pages are read"
         const val PAGE = "https://marathon.example.org/qualify"
         const val TASK = "what is the qualifying time for my age group?\n\n$PAGE"
