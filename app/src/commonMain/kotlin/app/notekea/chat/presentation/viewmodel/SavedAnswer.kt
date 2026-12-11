@@ -1,5 +1,7 @@
 package app.notekea.chat.presentation.viewmodel
 
+import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.presentation.model.ChatEntry
 
 /**
@@ -7,7 +9,18 @@ import app.notekea.chat.presentation.model.ChatEntry
  * somewhere ("ok save that" saved nothing, the held-out suite of 2026-12-10).
  */
 internal object SavedAnswer {
-    /** [request] with [entry]'s answer under it, the lines a new note is made of (`PastedText`). */
+    /** Whether [entry] is an answer from the notes, finished: no question back, no choice, no web page's answer. */
+    fun isSavable(entry: ChatEntry): Boolean {
+        val isAnswer = entry.outcome == TurnOutcome.ANSWERED && entry.answer.isNotBlank()
+        val isAsked = entry.askedBack != null || entry.options.isNotEmpty()
+        val isFromNotes = entry.sources.isNotEmpty() && entry.pages.isEmpty()
+        return isAnswer && !isAsked && isFromNotes && !entry.isAnswering
+    }
+
+    /**
+     * [request] with [entry]'s answer under it after a blank line, the text a new note is made of (`PastedText`) and
+     * none of the person's own words; the request's markers it may hold lose their blank line, so none cuts it.
+     */
     fun requestOf(request: String, entry: ChatEntry): String {
         val sources = entry
             .sources
@@ -15,6 +28,13 @@ internal object SavedAnswer {
             .joinToString(separator = "\n") { "[${it.number}] [[${it.note.nameWithoutExtension}]]" }
 
         val cited = if (sources.isEmpty()) "" else "\n\n$sources"
-        return "$request\n${entry.answer.trim()}$cited"
+
+        val answer = MARKERS.fold(initial = entry.answer.trim()) { text, marker ->
+            text.replace(oldValue = marker, newValue = marker.removePrefix(prefix = "\n"))
+        }
+
+        return "$request\n\n$answer$cited"
     }
+
+    private val MARKERS = listOf(PastedText.ASKED_BACK, PastedText.GOES_ON)
 }
