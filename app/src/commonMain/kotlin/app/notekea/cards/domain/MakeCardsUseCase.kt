@@ -173,11 +173,13 @@ class MakeCardsUseCase(
         // A card the note has from when its cards were written named has the name before it.
         val isKnown = question in judging.known || named.question.lowercase() in judging.known
 
+        val isNamed = checks.isNamed(card = named, headings = line.headings, asked = asked.question)
+
         val verdict = when {
             asked.question.isBlank() || asked.answer.isBlank() -> CardVerdict.BLANK
             checks.isEcho(card = asked) -> CardVerdict.ECHO
             isKnown -> CardVerdict.KNOWN
-            !checks.isNamed(card = named, headings = line.headings) -> CardVerdict.UNNAMED
+            !isNamed -> CardVerdict.UNNAMED
             !checks.isSourced(card = asked) -> CardVerdict.UNSOURCED
             !checks.isFigured(card = asked) -> CardVerdict.UNFIGURED
             !checks.isLimited(card = asked) -> CardVerdict.UNLIMITED
