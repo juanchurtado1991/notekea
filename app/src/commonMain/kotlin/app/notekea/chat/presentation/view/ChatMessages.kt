@@ -39,6 +39,7 @@ import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
+import app.notekea.chat.presentation.viewmodel.SavedAnswer
 import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.chat.presentation.viewmodel.EntryFeedback
@@ -190,11 +191,7 @@ private fun Answer(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
 
         if (EntryFeedback.isJudged(entry = entry)) {
             // An answer from the notes may be kept as a note; the web's has its own offer.
-            val isSavable =
-                entry.outcome == TurnOutcome.ANSWERED &&
-                    entry.answer.isNotBlank() &&
-                    entry.pages.isEmpty()
-
+            val isSavable = SavedAnswer.isSavable(entry = entry)
             val request = replyString(resource = Res.string.chat_answer_save_request)
 
             ChatFeedback(
