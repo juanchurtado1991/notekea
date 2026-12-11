@@ -104,6 +104,10 @@ class RunTurnUseCase(
     suspend fun requestOf(message: String, earlier: String?): String =
         router.requestOf(task = message, earlier = earlier)
 
+    /** Whether [message] asks to keep the chat's last [answer] as a note, word for word ([TurnRouter]). */
+    suspend fun isSaveAsked(message: String, answer: String): Boolean =
+        router.isSaveAsked(task = message, answer = answer)
+
     operator fun invoke(
         task: String,
         vaultPath: String,
