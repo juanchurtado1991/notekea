@@ -17,7 +17,7 @@ to do something (write a summary, add a task, tag or move notes, draw a chart, m
 first, with Do it and Cancel. Open the chat with {chat}, and ask "how do I…" about any feature.
 
 # What the chat can do
-words: what can you do, can you, help, ayuda, qué puedes hacer, que puedes hacer, qué podés hacer, que podes hacer, puedes, podés, podes, para qué sirves, capabilities, chat
+words: what can you do, help, ayuda, qué puedes hacer, qué podés hacer, para qué sirves, capabilities, chat
 Ask your notes anything and the chat answers from what they say, listing the notes it comes from; click one to open
 the passage. It also does things for you when you ask in plain words: create a note (also from a template or from
 other notes, like a summary), write a note again (formatted with headings, lists and tables, tidied, made clearer,
@@ -315,7 +315,7 @@ In Settings → Chat memory:
 - **Forget everything…** moves Notekea/Memory.md to the vault's trash, where you can still restore it.
 
 # Search the web
-words: search the web, look it up online, internet, busca en internet, buscar en internet, búsquedas en internet, google, web search, búsqueda web, sources, fuentes, where can I buy, dónde comprar, research, investiga, trusted sources, fuentes confiables
+words: search the web, look it up online, search the internet, busca en internet, buscar en internet, búsquedas en internet, google, web search, búsqueda web, sources, fuentes, where can I buy, dónde comprar, research, investiga, trusted sources, fuentes confiables
 try: search the web: …
 Ask "search the web for …" or "research … and make notes", or click Search the web under an answer or when
 your notes don't hold one. The chat never searches by itself: a question is answered from your notes first, and the
