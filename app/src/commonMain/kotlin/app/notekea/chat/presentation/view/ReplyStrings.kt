@@ -44,6 +44,8 @@ import app.notekea.resources.chat_action_create_note
 import app.notekea.resources.chat_action_create_note_es
 import app.notekea.resources.chat_action_done_title
 import app.notekea.resources.chat_action_done_title_es
+import app.notekea.resources.chat_action_dropped
+import app.notekea.resources.chat_action_dropped_es
 import app.notekea.resources.chat_action_from
 import app.notekea.resources.chat_action_from_es
 import app.notekea.resources.chat_action_link_notes
@@ -80,8 +82,6 @@ import app.notekea.resources.chat_action_split
 import app.notekea.resources.chat_action_split_es
 import app.notekea.resources.chat_action_template
 import app.notekea.resources.chat_action_template_es
-import app.notekea.resources.chat_action_dropped
-import app.notekea.resources.chat_action_dropped_es
 import app.notekea.resources.chat_action_theme
 import app.notekea.resources.chat_action_theme_es
 import app.notekea.resources.chat_action_today
