@@ -12,20 +12,27 @@ class FrontmatterMerge {
     fun merge(noteHeader: String, templateHeader: String): String {
         val template = FrontmatterBlocks.of(header = templateHeader) ?: return noteHeader
 
+        // A note with a byte order mark and no frontmatter kept no mark (code review 2026-12-11).
+        val mark = if (noteHeader.startsWith(prefix = BYTE_ORDER_MARK)) BYTE_ORDER_MARK else NO_MARK
+
         val note = FrontmatterBlocks.of(header = noteHeader)
-            ?: return templateHeader.removePrefix(prefix = BYTE_ORDER_MARK)
+            ?: return mark + templateHeader.removePrefix(prefix = BYTE_ORDER_MARK)
 
         val blocks = note.blocks.toMutableList()
 
         template
             .blocks
-            .filter { it.key != null }
-            .forEach { added ->
+            .withIndex()
+            .filter { it.value.key != null }
+            .forEach { (position, added) ->
                 val index = blocks.indexOfFirst { it.key == added.key }
 
                 when {
+                    // The comment lines under a property come with it, as they did before they were blocks of their
+                    // own (code review 2026-12-11).
                     index < 0 -> {
-                        blocks += added
+                        val notes = notesAfter(template = template, position = position)
+                        blocks += listOfNotNull(added, notes)
                     }
 
                     added.key?.lowercase() in LIST_KEYS -> {
@@ -70,6 +77,15 @@ class FrontmatterMerge {
         return block.copy(lines = lines)
     }
 
+    /** The block of comment and blank lines that follows the property at [position] of [template], or null. */
+    private fun notesAfter(
+        template: FrontmatterBlocks,
+        position: Int
+    ): FrontmatterBlocks.Block? = template
+        .blocks
+        .getOrNull(index = position + 1)
+        ?.takeIf { it.key == null }
+
     /** The items of a list [block], each once; null when it holds anything else, which only the source can edit. */
     private fun itemsOf(block: FrontmatterBlocks.Block): List<String>? = (
         reader.valueOf(block = block) as? PropertyValue.Items
@@ -77,6 +93,7 @@ class FrontmatterMerge {
 
     companion object {
         private const val BYTE_ORDER_MARK = "\uFEFF"
+        private const val NO_MARK = ""
         private const val ITEM_PREFIX = "  - "
         private val LIST_KEYS = setOf("tags", "aliases", "cssclasses")
     }

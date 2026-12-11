@@ -124,4 +124,33 @@ class MemoryEditTest {
             )
         )
     }
+
+    // The code review of 2026-12-11: clearing a field of Settings took the same words out of every section.
+    @Test
+    fun `a field cleared is taken out of its section only`() {
+        val withFields = """
+            # Memory
+
+            ## About me
+            - Country: Spain <!-- settings -->
+
+            ## Notes
+            - Country: Spain <!-- chat: you said -->
+        """.trimIndent() + "\n"
+
+        val cleared = MemoryEdit.withField(
+            note = withFields,
+            section = MemorySection.ABOUT,
+            prefix = "Country: ",
+            value = "",
+            origin = "settings"
+        )
+
+        assertEquals(
+            expected = listOf("", "Spain"),
+            actual = listOf(MemorySection.ABOUT, MemorySection.OTHER).map {
+                MemoryEdit.fieldOf(note = cleared, section = it, prefix = "Country: ")
+            }
+        )
+    }
 }

@@ -6,6 +6,7 @@ import app.notekea.core.notes.domain.AttachmentStore
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.withContext
+import okio.BufferedSink
 import okio.FileSystem
 import okio.IOException
 import okio.Path
@@ -79,8 +80,8 @@ class OkioAttachmentStore(
         vaultPath: String,
         path: RelativePath,
         bytes: ByteArray
-    ): Outcome<Unit, NotesError> = create(vaultPath = vaultPath, path = path) { target ->
-        fileSystem.write(file = target, mustCreate = true) { write(source = bytes) }
+    ): Outcome<Unit, NotesError> = create(vaultPath = vaultPath, path = path) { sink ->
+        sink.write(source = bytes)
     }
 
     override suspend fun folders(vaultPath: String): List<RelativePath> =
@@ -110,11 +111,8 @@ class OkioAttachmentStore(
         vaultPath: String,
         absolutePath: String,
         path: RelativePath
-    ): Outcome<Unit, NotesError> = create(vaultPath = vaultPath, path = path) { target ->
-        fileSystem.read(file = absolutePath.toPath()) {
-            val source = this
-            fileSystem.write(file = target, mustCreate = true) { writeAll(source = source) }
-        }
+    ): Outcome<Unit, NotesError> = create(vaultPath = vaultPath, path = path) { sink ->
+        fileSystem.read(file = absolutePath.toPath()) { sink.writeAll(source = this) }
     }
 
     override fun pathInVault(vaultPath: String, absolutePath: String): RelativePath? {
@@ -142,13 +140,17 @@ class OkioAttachmentStore(
         path: RelativePath
     ): String = resolve(vaultPath = vaultPath, path = path).toString()
 
-    /** Creates [path]'s folders, then the file with [writeFile]; a path in use is [NotesError.NameTaken]. */
+    /** Creates [path]'s folders, then the file, written by [writeFile]; a path in use is [NotesError.NameTaken]. */
     private suspend fun create(
         vaultPath: String,
         path: RelativePath,
-        writeFile: (Path) -> Unit
+        writeFile: (BufferedSink) -> Unit
     ): Outcome<Unit, NotesError> = withContext(context = dispatchers.io) {
         val target = resolve(vaultPath = vaultPath, path = path)
+
+        // Only a file this call created is removed on failure: one that appeared after the check above made
+        // `mustCreate` fail, and removing it deleted another writer's picture (the code review of 2026-12-11).
+        var isCreated = false
 
         try {
             if (fileSystem.exists(path = target)) {
@@ -157,18 +159,27 @@ class OkioAttachmentStore(
 
             target.parent?.let { fileSystem.createDirectories(dir = it) }
 
-            writeFile(target)
-            Outcome.Success(value = Unit)
-        } catch (_: IOException) {
-            // What was written before it failed is no file to keep: half a picture, and its name taken for good
-            // (the code review of 2026-11-13). Nothing was there before, so nothing of the person's is removed.
-            try {
-                fileSystem.delete(path = target, mustExist = false)
-            } catch (_: IOException) {
-                // It could not be written, nor removed: the failure below is what is told.
+            fileSystem.write(file = target, mustCreate = true) {
+                isCreated = true
+                writeFile(this)
             }
 
+            Outcome.Success(value = Unit)
+        } catch (_: IOException) {
+            if (isCreated) removeHalfWritten(target = target)
             Outcome.Failure(error = NotesError.OperationFailed(path = path.value))
+        }
+    }
+
+    /**
+     * What was written before it failed is no file to keep: half a picture, and its name taken for good (the code
+     * review of 2026-11-13). This call created [target], so nothing of the person's is removed.
+     */
+    private fun removeHalfWritten(target: Path) {
+        try {
+            fileSystem.delete(path = target, mustExist = false)
+        } catch (_: IOException) {
+            // It could not be written, nor removed: the failure the caller returns is what is told.
         }
     }
 

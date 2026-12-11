@@ -57,4 +57,20 @@ class TemplateInsertionTest {
             actual = result.edit to result.header
         )
     }
+
+    // The code review of 2026-12-11: a note with a byte order mark and no frontmatter lost the mark, and took the
+    // template's line breaks instead of its own.
+    @Test
+    fun `a note with a byte order mark and no frontmatter keeps the mark and its own line breaks`() {
+        val note = NoteDocument.fromText(text = "\uFEFFHello\r\nWorld\r\n")
+
+        val result = insertion.insert(
+            note = note,
+            selectionStart = 0,
+            selectionEnd = 0,
+            template = template
+        )
+
+        assertEquals(expected = "\uFEFF---\r\ntags: meeting\r\n---\r\n", actual = result.header)
+    }
 }

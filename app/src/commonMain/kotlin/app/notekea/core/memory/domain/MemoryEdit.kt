@@ -52,7 +52,9 @@ object MemoryEdit {
                 it.section == section && it.text.startsWith(prefix = prefix)
             }
 
-        val cleared = old?.let { forgotten(note = note, line = it.text) } ?: note
+        // Only [section]'s line is cleared: the same words kept under another heading went too (the code review of
+        // 2026-12-11).
+        val cleared = old?.let { forgotten(note = note, line = it.text, section = section) } ?: note
 
         if (value.isBlank()) return cleared
 
@@ -74,15 +76,23 @@ object MemoryEdit {
         ?.removePrefix(prefix = prefix)
         .orEmpty()
 
-    /** [note] without the line whose text is [line], its origin aside; [note] as it was when none is. */
-    fun forgotten(note: String, line: String): String {
+    /**
+     * [note] without the line whose text is [line], its origin aside, in any section or only in [section]; [note] as
+     * it was when none is.
+     */
+    fun forgotten(note: String, line: String, section: MemorySection? = null): String {
         val lines = note.lines()
+        val sections = sectionsOf(lines = lines)
 
-        val kept = lines.filterNot { written ->
-            textOf(written = written)?.equals(
+        val kept = lines.filterIndexed { index, written ->
+            val isInSection = section == null || sections[index] == section
+
+            val isLine = textOf(written = written)?.equals(
                 other = line.trim(),
                 ignoreCase = true
             ) == true
+
+            !isInSection || !isLine
         }
 
         return if (kept.size == lines.size) note else kept.joined()
@@ -93,16 +103,19 @@ object MemoryEdit {
      * clash: a line of another section was overwritten when it happened to read like one of [section] (bug hunt S9).
      */
     private fun clashOf(lines: List<String>, new: String, section: MemorySection): Int? {
-        val sections = lines
-            .runningFold(initial = MemorySection.OTHER) { current, written ->
-                MemorySection.ofHeadingLine(line = written) ?: current
-            }
-            .drop(n = 1)
+        val sections = sectionsOf(lines = lines)
 
         return lines.indices.firstOrNull {
             sections[it] == section && isClash(old = lines[it], new = new, section = section)
         }
     }
+
+    /** The section each of [lines] is under. */
+    private fun sectionsOf(lines: List<String>): List<MemorySection> = lines
+        .runningFold(initial = MemorySection.OTHER) { current, written ->
+            MemorySection.ofHeadingLine(line = written) ?: current
+        }
+        .drop(n = 1)
 
     // A name said again in People and names, whichever of a line's names it is, or the same site again in Sources.
     private fun isClash(old: String, new: String, section: MemorySection): Boolean {

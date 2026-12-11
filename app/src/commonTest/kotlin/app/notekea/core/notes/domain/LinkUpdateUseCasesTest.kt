@@ -201,6 +201,29 @@ class LinkUpdateUseCasesTest {
         )
     }
 
+    // The code review of 2026-12-11: in angle brackets the "#" of the new name started the heading, so the link
+    // led to "C".
+    @Test
+    fun `an angle link to a note renamed with a hash is written encoded, its heading kept`() =
+        runTest {
+            store.texts[path(SOURCE)] =
+                "[see](<Recipes/Arepas.md>) [h](<Recipes/Arepas.md#Dough step> \"T\")"
+
+            val rewrites = planLinkUpdates(
+                vaultPath = VAULT,
+                notesBefore = setOf(path(AREPAS), path(SOURCE)),
+                attachmentsBefore = emptySet(),
+                from = path(AREPAS),
+                to = path("Recipes/C# basics.md")
+            )
+
+            assertEquals(
+                expected =
+                "[see](Recipes/C%23%20basics.md) [h](Recipes/C%23%20basics.md#Dough%20step \"T\")",
+                actual = rewrites.single().updated
+            )
+        }
+
     private suspend fun renameArepas(
         source: String,
         sourcePath: String = SOURCE,

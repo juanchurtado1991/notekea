@@ -79,8 +79,13 @@ class FrontmatterPatch {
         value: PropertyValue,
         lineBreak: String = StringPatterns.NEW_LINE
     ): String {
+        // A note without frontmatter keeps its byte order mark: the new one was made without it (code review
+        // 2026-12-11).
+        val mark = BYTE_ORDER_MARK.takeIf { header.startsWith(prefix = it) } ?: StringPatterns.EMPTY
+
         val frontmatter = FrontmatterBlocks.of(header = header) ?: FrontmatterBlocks(
             blocks = emptyList(),
+            prefix = mark,
             lineBreak = lineBreak
         )
 
@@ -266,6 +271,7 @@ class FrontmatterPatch {
     }
 
     private companion object {
+        const val BYTE_ORDER_MARK = "\uFEFF"
         const val DEFAULT_INDENT = "  "
         const val ITEM_SEPARATOR = ", "
         const val MIN_LIST_ITEMS = 2

@@ -10,6 +10,7 @@ internal object YamlValues {
     const val TRUE = "true"
     private const val APOSTROPHE = '\''
     private const val ESCAPE = '\\'
+    private const val FLOW_INDICATORS = ",[]{}"
     private const val ITEM_SEPARATOR = ','
     private const val ITEM_STARTS = "[,"
     private const val KEY_END = ':'
@@ -38,7 +39,6 @@ internal object YamlValues {
 
         while (index < text.length) {
             val char = text[index]
-            val isEscaped = index > 0 && text[index - 1] == ESCAPE
 
             // `''` inside single quotes is one apostrophe, not the end of the quote.
             val isDoubledApostrophe =
@@ -46,10 +46,14 @@ internal object YamlValues {
                     char == APOSTROPHE &&
                     text.getOrNull(index = index + 1) == APOSTROPHE
 
-            when {
-                isDoubledApostrophe -> index++
+            // Only double quotes have escapes, and `\\` is one of them: `'C:\'` and `"C:\\"` never closed, so
+            // their comment stayed in the value (the code review of 2026-12-11).
+            val isEscape = quote == QUOTE && char == ESCAPE
 
-                quote != null -> if (char == quote && !isEscaped) quote = null
+            when {
+                isDoubledApostrophe || isEscape -> index++
+
+                quote != null -> if (char == quote) quote = null
 
                 opensQuote(text = text, index = index) -> quote = char
 
@@ -170,11 +174,16 @@ internal object YamlValues {
         end: Int
     ): Boolean = (start until end).all { text[it].isWhitespace() }
 
-    /** [text] as an item of an inline list, where a comma that is not in quotes would split it in two. */
+    /**
+     * [text] as an item of an inline list, where a comma that is not in quotes would split it in two and a bracket or
+     * brace would open or close a list: `see [[Note]]` was written bare, no YAML (the code review of 2026-12-11).
+     */
     fun writtenInline(text: String, quote: Char? = null): String = written(
         text = text,
         quote = quote ?: QUOTE.takeIf {
-            ITEM_SEPARATOR in text
+            text.any {
+                it in FLOW_INDICATORS
+            }
         }
     )
 
