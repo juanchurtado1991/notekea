@@ -350,3 +350,5 @@ token limit was joined to the others, with no figure to show it. Of a note in pa
 its length is now refused; a code block is never cut and a long table is cut between its rows (`NoteParts`); each
 part is told it is one of several, so "add a summary at the top" is not done once a part (`RewritePrompt`); the card
 shows the first twelve figures left out (`NoteRewriterTest`, `NotePartsTest`).
+
+**A sentence lost in a rewrite (held-out 16 on the winners together, 2026-12-11).** Café con leche made a recipe lost "Mornings in Lisbon taste like this too.": the rewrite's checks read marks and figures, never prose. A rewrite now keeps every sentence of three words or more of four letters, written in other words or marks as it likes; one it leaves out refuses it, and a rewrite into another language is not read so (`KeptSentences`, `KeptSentencesTest`).

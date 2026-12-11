@@ -67,7 +67,8 @@ internal class NoteRewriter(
         val isKept =
             written.isNotEmpty() &&
                 BackedFigures.missingIn(text = written, sources = listOf(body)).isEmpty() &&
-                RewriteKept.isKept(written = written, body = body)
+                RewriteKept.isKept(written = written, body = body) &&
+                KeptSentences.lostIn(written = written, body = body).isEmpty()
 
         if (!isKept) throw ComposeProblem(problem = ActionProblem.NotKept)
 
