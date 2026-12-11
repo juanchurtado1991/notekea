@@ -273,3 +273,8 @@ with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
 **The person's thumbs.** A turn marked with a thumbs down in the app is a case: `scripts/chat-feedback.py` prints
 each, from every vault's chat history (Linux: `~/.local/share/notekea/chat`), with the turn before it, what the chat
 looked at, said and proposed, and what the person expected. Each becomes a row here and a case of the suites.
+
+**A line to remember left on a card (third batch cases 3 and 38, 12B at 3 bits, 2026-12-10).** "anota esto: el
+dentista me dijo q vuelva en marzo" proposed the memory line and waited for Do it; the person had asked for it
+already. The developer's decision (2026-12-10): a proposal of lines to remember only is kept at once, its card done
+with Undo; every other change still waits (`ChatAgent`, `RememberKeptTest`, `docs/agent-memory.md`).
