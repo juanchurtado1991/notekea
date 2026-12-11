@@ -17,6 +17,10 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.resources.Res
+import app.notekea.resources.chat_answer_save
+import app.notekea.resources.chat_answer_save_es
+import app.notekea.resources.chat_answer_save_request
+import app.notekea.resources.chat_answer_save_request_es
 import app.notekea.resources.chat_feedback_bad
 import app.notekea.resources.chat_feedback_bad_es
 import app.notekea.resources.chat_feedback_expected
@@ -43,7 +47,8 @@ import org.jetbrains.compose.resources.StringResource
 internal fun ChatFeedback(
     onRate: (Boolean) -> Unit,
     onExpected: (FeedbackExpected) -> Unit,
-    feedback: AnswerFeedback?
+    feedback: AnswerFeedback?,
+    onSave: (() -> Unit)? = null
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
         Row {
@@ -60,6 +65,15 @@ internal fun ChatFeedback(
                 onClick = { onRate(false) },
                 isMarked = feedback?.isGood == false
             )
+
+            // Beside the thumbs, quiet (the developer's design B, 2026-12-10).
+            if (onSave != null) {
+                NotekeaButton(
+                    text = replyString(resource = Res.string.chat_answer_save),
+                    onClick = onSave,
+                    style = NotekeaButtonStyle.TEXT
+                )
+            }
         }
 
         val isBad = feedback?.isGood == false
@@ -107,7 +121,9 @@ internal val FEEDBACK_SPANISH: Map<StringResource, StringResource> = mapOf(
     Res.string.chat_feedback_wrong_note to Res.string.chat_feedback_wrong_note_es,
     Res.string.chat_feedback_not_understood to Res.string.chat_feedback_not_understood_es,
     Res.string.chat_feedback_other to Res.string.chat_feedback_other_es,
-    Res.string.chat_feedback_noted to Res.string.chat_feedback_noted_es
+    Res.string.chat_feedback_noted to Res.string.chat_feedback_noted_es,
+    Res.string.chat_answer_save to Res.string.chat_answer_save_es,
+    Res.string.chat_answer_save_request to Res.string.chat_answer_save_request_es
 )
 
 @Preview

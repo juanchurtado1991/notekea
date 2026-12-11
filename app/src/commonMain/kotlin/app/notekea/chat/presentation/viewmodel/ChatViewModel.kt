@@ -306,6 +306,13 @@ class ChatViewModel(
                 entryOf(id = intent.id)?.let { offers.offeredBy(entry = it) }
             }
 
+            is ChatIntent.OnAnswerSave -> {
+                entryOf(id = intent.id)?.let {
+                    val request = SavedAnswer.requestOf(request = intent.request, entry = it)
+                    askAfter(from = it, request = request, message = intent.request)
+                }
+            }
+
             else -> {
                 EntryFeedback.on(intent = intent, update = ::update, keep = keeping::keep)
             }
