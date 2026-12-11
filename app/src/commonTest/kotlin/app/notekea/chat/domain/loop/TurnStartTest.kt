@@ -82,7 +82,12 @@ class TurnStartTest {
                 engine.reply = { messages ->
                     val isWorkAsked = "work, one of" in messages.first().text
                     val routed = """{"work":"$work","skill":"none"}"""
-                    if (isWorkAsked) routed else """{"web":"$web","person":"no"}"""
+
+                    if (isWorkAsked) {
+                        routed
+                    } else {
+                        """{"words":"research","web":"$web","person":"no"}"""
+                    }
                 }
 
                 router.route(task = "research compost", skills = emptyList()).isWeb
