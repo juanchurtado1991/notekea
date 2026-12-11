@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The Compact model fits 8 GB and 6 GB graphics cards: it ran all its layers on an 8 GB card, which cannot hold them
+  beside the desktop. It now runs 42 of 48 there and 30 on a 6 GB card, 1.2 and 1.6 times slower than all on the GPU.
 - "Now format that note" after the chat wrote a summary works on the summary, never on the note it was written
   from: "that note" is what the chat just wrote or changed, and what it cited only when it changed nothing.
 - A note written from your notes can hold what you asked for and your notes lack, set apart under "Not from your
