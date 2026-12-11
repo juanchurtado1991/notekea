@@ -284,3 +284,6 @@ Third held-out batch 6 (12B at 3 bits): the arepas' flowchart had a "Serve" step
 then drew it again twice without it, and the turn kept the first: a chart was drawn once, its first drawing kept,
 since the E4B's redrawings were worse (2026-12-06). The E4B has left the app; a chart drawn again now replaces its
 first drawing, as any change put right does, one chart kept (`ChangeTool`, `ChangeArgumentsTest`).
+Review of the fix: a drawing put right in the task's folder was still thrown away for the first one (`placedOf`, from
+the E4B), and one put right without the folder lost the folder the first drawing named. A chart drawn again keeps its
+new drawing, in the folder either drawing names (`ChangeTool.placedOf`, `ChartPlacedTest`).
