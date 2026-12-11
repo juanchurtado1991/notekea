@@ -40,8 +40,7 @@ class TurnRouter(
         if (route.kind !in WEB_WORKS) return route
 
         // A page's address the person writes asks for the web by itself; otherwise the model says from the words.
-        val isWeb = WebAsked.pagesOf(task = task).isNotEmpty() ||
-            saysYes(messages = webMessagesOf(task = task), field = WEB)
+        val isWeb = WebAsked.pagesOf(task = task).isNotEmpty() || asksWeb(task = task)
 
         // The web only when the person asks for it (the developer, 2026-12-07): otherwise the notes answer, and a
         // question they do not hold offers the web.
@@ -144,15 +143,44 @@ class TurnRouter(
 
     // Asked in words alone (the developer, 2026-12-07): "que es ghost serializer" went to the web, though a note
     // answers it. A question the notes do not hold is answered so, with the web offered.
+    /**
+     * Whether [task] asks for the web in its own words. A bare yes was not enough: the 12B at 3 bits said yes to "a q
+     * hora abre el castillo de sintra?" (held-out case 10), so the words that ask are copied too, and must be there.
+     */
+    private suspend fun asksWeb(task: String): Boolean {
+        val reply = "{\n  \"$WORDS\": \"${"x".repeat(n = MOST_WORDS)}\",\n  \"$WEB\": \"$YES\"\n}"
+
+        val json = try {
+            ReplyText.of(
+                llmEngine = llmEngine,
+                messages = webMessagesOf(task = task),
+                options = GenerationOptions(
+                    maxTokens = llmEngine.countTokens(text = reply) + SPARE_TOKENS,
+                    temperature = 0f,
+                    jsonSchema = WEB_SCHEMA
+                )
+            )
+        } catch (_: LlmException) {
+            return false
+        }
+
+        val fields = modelJson.fields(json = json) ?: return false
+        val words = fields[WORDS]?.trim().orEmpty()
+        val isCopied = words.isNotEmpty() && task.contains(other = words, ignoreCase = true)
+
+        return isCopied && fields[WEB] == YES
+    }
+
     private fun webMessagesOf(task: String): List<ChatMessage> = listOf(
         ChatMessage(
             role = ChatRole.SYSTEM,
             text = "You say whether a request to a person's notes app asks to use the web. Reply with JSON. " +
-                "web: $YES only when its words ask for it: to search, research or look something up on the " +
-                "internet, the web or online, in any language (busca en internet, investiga, look it up), or " +
-                "a page's address to read or keep. web: $NO for any other request, even a question of a fact " +
-                "of the world, a price or where to buy something: the person's notes are looked in first, " +
-                "and the web is offered to them."
+                "words: the request's own words that ask to search, research or look something up on the " +
+                "internet, the web or online, in any language (busca en internet, investiga, look it up), " +
+                "copied as written; \"\" when no words of it ask that. web: $YES only when words holds them, " +
+                "or the request writes a page's address to read or keep. web: $NO for any other request, even " +
+                "a question of a fact of the world, a price or where to buy something: the person's notes " +
+                "are looked in first, and the web is offered to them."
         ),
         ChatMessage(role = ChatRole.USER, text = "Request: $task")
     )
@@ -214,6 +242,8 @@ class TurnRouter(
         const val SKILL = "skill"
         const val NO_SKILL = "none"
         const val WEB = "web"
+        const val WORDS = "words"
+        const val MOST_WORDS = 60
         const val PERSON = "person"
         const val FOLLOWS = "follows"
         const val YES = "yes"
@@ -223,6 +253,10 @@ class TurnRouter(
 
         // The works that can use the web: only they are asked whether the request needs it.
         val WEB_WORKS = setOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.WEB)
+
+        val WEB_SCHEMA =
+            "{\"type\":\"object\",\"properties\":{\"$WORDS\":{\"type\":\"string\",\"maxLength\":$MOST_WORDS}," +
+                "\"$WEB\":{\"enum\":[\"$YES\",\"$NO\"]}},\"required\":[\"$WORDS\",\"$WEB\"]}"
 
         val NONE = TurnRoute(kind = WorkKind.ASK, skill = null)
     }

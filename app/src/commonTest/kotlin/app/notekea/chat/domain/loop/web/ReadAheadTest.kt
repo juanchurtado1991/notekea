@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.loop.web
 
+import app.notekea.chat.domain.loop.WebAskedReply
 import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.frame.FrameSource
 import app.notekea.chat.domain.loop.frame.FrameTarget
@@ -75,7 +76,7 @@ class ReadAheadTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
-                "asks to use the web" in asked -> """{"web":"yes"}"""
+                "asks to use the web" in asked -> WebAskedReply.yesOf(messages = messages)
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"Brisbane won."}"""
                 else -> "Brisbane won."

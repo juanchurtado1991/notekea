@@ -273,3 +273,8 @@ with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
 **The person's thumbs.** A turn marked with a thumbs down in the app is a case: `scripts/chat-feedback.py` prints
 each, from every vault's chat history (Linux: `~/.local/share/notekea/chat`), with the turn before it, what the chat
 looked at, said and proposed, and what the person expected. Each becomes a row here and a case of the suites.
+
+**The web searched unasked (held-out case 10 and third batch case 19, 12B at 3 bits, 2026-12-10).** "a q hora
+abre el castillo de sintra? voy en abril" was said to ask for the web, though its words do not, and the web was
+searched before the notes. The web question now copies the request's own words that ask for the web, and the code
+takes the web only when they are there, written in the request (`TurnRouter.asksWeb`, `TurnRouterTest`).
