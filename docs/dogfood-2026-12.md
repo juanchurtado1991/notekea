@@ -279,3 +279,8 @@ overview, or "créala como nota" after a list of decisions, had no text to keep:
 design B (2026-12-10): **Save as note** beside the thumbs of an answer from the notes asks for a note of that answer,
 written under the request as the new note's text, its citations as links (`SavedAnswer`, `SavedAnswerTest`). Typed
 "guárdalo" does not use it yet.
+
+Held-out 18 (12B at 3 bits): "send the budget table to luis by email" got "I did not understand it". The talk prompt
+said what to do with a message it cannot make sense of, never with one it understands but Notekea cannot do. It now
+says plainly that Notekea cannot (an email, a message, a call, a payment, an alarm) and offers what it can, as showing
+the note to copy (`ConversePrompt`). Checked by the suite's case and the pool, as a prompt's words are.
