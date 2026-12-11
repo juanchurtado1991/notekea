@@ -6,6 +6,7 @@ import app.notekea.ai.domain.InstallModelUseCase
 import app.notekea.ai.domain.InstallProgress
 import app.notekea.ai.domain.InstallSession
 import app.notekea.ai.domain.ModelCatalogSource
+import app.notekea.ai.domain.ModelError
 import app.notekea.ai.domain.ModelFile
 import app.notekea.ai.domain.ModelInstaller
 import app.notekea.ai.domain.ModelSize
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import okio.IOException
 import kotlin.time.Clock
 
 /**
@@ -56,27 +58,40 @@ class CoroutineModelInstaller(
 
         job.value = scope.launch {
             previous?.cancelAndJoin()
-            val reranker = catalogSource.load().reranker
 
-            val files =
-                resumed ?: listOf(reranker, model.file).filterNot { storage.isInstalled(file = it) }
-
-            counted.value = Counted(size = model.size, files = files)
-
-            val speed = DownloadSpeedMeter(clock = clock)
-
-            install(model = model, reranker = reranker, counted = files).collect { progress ->
-                val measured = (progress as? InstallProgress.Downloading)
-                    ?.let { it.copy(bytesPerSecond = speed.measure(doneBytes = it.doneBytes)) }
-                    ?: progress
-
-                current.update { it?.copy(progress = measured) }
-
-                if (progress == InstallProgress.Installed) {
-                    activeModelStore.save(size = model.size)
-                    counted.value = null
-                    current.value = null
+            // Review 2026-12-11: a disk error outside the download (the models folder not writable) ended the job
+            // with no Failed, and the installation showed 0 % for ever.
+            try {
+                installWithSpeed(model = model, resumed = resumed)
+            } catch (_: IOException) {
+                current.update {
+                    it?.copy(progress = InstallProgress.Failed(error = ModelError.Storage))
                 }
+            }
+        }
+    }
+
+    private suspend fun installWithSpeed(model: ChatModel, resumed: List<ModelFile>?) {
+        val reranker = catalogSource.load().reranker
+
+        val files =
+            resumed ?: listOf(reranker, model.file).filterNot { storage.isInstalled(file = it) }
+
+        counted.value = Counted(size = model.size, files = files)
+
+        val speed = DownloadSpeedMeter(clock = clock)
+
+        install(model = model, reranker = reranker, counted = files).collect { progress ->
+            val measured = (progress as? InstallProgress.Downloading)
+                ?.let { it.copy(bytesPerSecond = speed.measure(doneBytes = it.doneBytes)) }
+                ?: progress
+
+            current.update { it?.copy(progress = measured) }
+
+            if (progress == InstallProgress.Installed) {
+                activeModelStore.save(size = model.size)
+                counted.value = null
+                current.value = null
             }
         }
     }

@@ -143,7 +143,7 @@ class ChatViewModel(
 
     private var notes: Collection<NoteEntry> = emptyList()
     private var activeNote: RelativePath? = null
-    private var nextId = 0L
+    private var nextId = ChatKeeping.FIRST_NEW_ID
 
     // The work of the turns, answers and clips alike, which Stop and Clear end: a clip of an older turn runs beside
     // a new question (the code review of 2026-12-01).
@@ -153,10 +153,7 @@ class ChatViewModel(
 
     init {
         launchLogged(message = UNEXPECTED_ERROR_MESSAGE) {
-            val entries = keeping.load {
-                nextId++
-            }
-
+            val entries = keeping.load()
             reduce { it.copy(entries = entries + it.entries) }
         }
 

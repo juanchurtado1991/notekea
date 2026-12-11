@@ -12,15 +12,14 @@ import kotlinx.coroutines.flow.first
 
 /**
  * [ModelSetupSource] on what the model manager installed (3.1): the size in use, its file and the reranker's in the
- * models [folder], and how the machine runs it. [sharesMemoryWithGpu] is true on Apple silicon.
+ * models [folder], and how the machine runs it.
  */
 class InstalledModelSetupSource(
     private val activeModelStore: ActiveModelStore,
     private val catalogSource: ModelCatalogSource,
     private val storage: ModelStorage,
     private val hardwareProbe: HardwareProbe,
-    private val folder: ModelFolder,
-    private val sharesMemoryWithGpu: Boolean
+    private val folder: ModelFolder
 ) : ModelSetupSource {
     override suspend fun current(): Outcome<ModelSetup, LlmError> {
         val size =
@@ -44,7 +43,6 @@ class InstalledModelSetupSource(
             value = ModelSetup.of(
                 model = model,
                 hardware = hardware,
-                sharesMemoryWithGpu = sharesMemoryWithGpu,
                 modelPath = folder.installed(file = model.file).toString(),
                 rerankerPath = folder.installed(file = catalog.reranker).toString()
             )

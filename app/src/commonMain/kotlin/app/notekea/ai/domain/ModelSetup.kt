@@ -22,18 +22,17 @@ data class ModelSetup(
 
         /**
          * The setup of [model] on [hardware]: on its GPU with 4 slots when the GPU holds half the model or more,
-         * the rest of its layers on the CPU (Apple silicon's GPU shares the RAM, [sharesMemoryWithGpu]); on the CPU
-         * otherwise, with 2 slots from 16 GB of RAM and 1 below.
+         * the rest of its layers on the CPU (Apple silicon's GPU shares the RAM, [Hardware.sharesMemoryWithGpu]); on
+         * the CPU otherwise, with 2 slots from 16 GB of RAM and 1 below.
          */
         fun of(
             model: ChatModel,
             hardware: Hardware,
-            sharesMemoryWithGpu: Boolean,
             modelPath: String,
             rerankerPath: String
         ): ModelSetup {
             val isSharedGpu =
-                sharesMemoryWithGpu && hardware.memoryGb >= model.minimumMemoryWithGpuGb
+                hardware.sharesMemoryWithGpu && hardware.memoryGb >= model.minimumMemoryWithGpuGb
 
             // A GPU that holds part of the model takes that share of its layers, the rest on the CPU.
             val share = if (isSharedGpu) 1f else model.gpuShareOn(hardware = hardware)

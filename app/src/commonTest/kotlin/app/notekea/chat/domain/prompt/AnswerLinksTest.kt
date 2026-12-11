@@ -44,6 +44,21 @@ class AnswerLinksTest {
         )
     }
 
+    // Review 2026-12-11: every "[ ]" and "()" of an answer went, a task's box and a call's brackets too.
+    @Test
+    fun `only the brackets a dropped link left behind go, a task's box and a call's stay`() {
+        assertEquals(
+            expected = listOf(
+                "- [ ] Buy milk\n- [ ] Call `save()`",
+                "The status is active."
+            ),
+            actual = listOf(
+                "- [ ] Buy milk\n- [ ] Call `save()`",
+                "The status is active ([site](https://example.com/greenhouse))."
+            ).map { AnswerLinks.kept(answer = it, known = "") }
+        )
+    }
+
     @Test
     fun `an answer from the notes alone is not asked for links, and one from a page is`() {
         val asked = listOf(

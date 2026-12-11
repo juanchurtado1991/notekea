@@ -2,11 +2,14 @@ package app.notekea.chat.presentation.viewmodel
 
 import app.notekea.chat.domain.ChatError
 import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.domain.answer.AnswerStep
 import app.notekea.chat.domain.prompt.AnswerPrompt
+import app.notekea.chat.domain.sources.ClippedPage
 import app.notekea.chat.domain.sources.SourcePage
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatStep
+import app.notekea.core.llm.domain.LlmException
 import kotlinx.coroutines.Job
 
 /**
@@ -137,18 +140,30 @@ internal class ChatSiteSearch(
             host.update(id) { it.copy(progress = null, step = ChatStep.WRITING) }
 
             if (clipped.isNotEmpty()) {
-                answer = ""
-
-                answerFromPages(question = entry.question, pages = clipped).collect { text ->
-                    answer = text
-                    host.update(id) { it.copy(answer = text) }
-                }
+                answer = answerFrom(id = id, question = entry.question, pages = clipped)
             }
         } finally {
             ended(id = id, answer = answer, pages = entry.sitePages)
         }
 
         onAnswered()
+    }
+
+    // Turn [id] answered from [pages], its text at the end. A model that fails ends the turn failed, with Retry,
+    // and tells the chat (review 2026-12-11: it ended as not found, with no error).
+    private suspend fun answerFrom(id: Long, question: String, pages: List<ClippedPage>): String {
+        var answer = ""
+
+        try {
+            answerFromPages(question = question, pages = pages).collect { text ->
+                answer = text
+                host.update(id) { it.copy(answer = text) }
+            }
+        } catch (failed: LlmException) {
+            host.follow(id, AnswerStep.Failed(error = ChatError.Model(error = failed.error)))
+        }
+
+        return answer
     }
 
     // The turn ends on [answer], while it still answers. The code review of 2026-11-22: a clip answer

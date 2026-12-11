@@ -14,7 +14,6 @@ import app.notekea.ai.domain.ModelSetupSource
 import app.notekea.ai.domain.ModelStorage
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.platform.data.readCommand
-import app.notekea.core.platform.domain.OperatingSystem
 import app.notekea.core.platform.domain.PlatformConventions
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -68,9 +67,7 @@ val jvmModelsModule = module {
             catalogSource = get(),
             storage = get(),
             hardwareProbe = get(),
-            folder = get(),
-            sharesMemoryWithGpu = get<PlatformConventions>()
-                .operatingSystem == OperatingSystem.MACOS
+            folder = get()
         )
     }
 

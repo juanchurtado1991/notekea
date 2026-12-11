@@ -1,7 +1,9 @@
 package app.notekea.chat.presentation.viewmodel
 
+import app.notekea.chat.domain.ChatExchange
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEntry
+import app.notekea.core.notes.domain.RelativePath
 
 /**
  * A question answered for [ChatViewModel]: worked on by the agent's loop, of the whole vault or of the note or folder
@@ -21,9 +23,26 @@ internal class ChatAnswering(
         val history = keeping.historyBefore(id = id)
         val openNote = entry.place ?: host.activeNote
 
+        // Review 2026-12-11: put back in a finally, so a Stop or a failed turn does not leave the card replaced by
+        // one never made.
+        try {
+            workOn(entry = entry, task = asked, history = history, openNote = openNote)
+        } finally {
+            if (replaced != null) putBackUnlessCarded(id = id, replaced = replaced)
+        }
+    }
+
+    private suspend fun workOn(
+        entry: ChatEntry,
+        task: String,
+        history: List<ChatExchange>,
+        openNote: RelativePath?
+    ) {
+        val id = entry.id
+
         val reply = agent.takeOver(
             id = id,
-            task = asked,
+            task = task,
             message = entry.question,
             notes = host.notes,
             history = history,
@@ -43,14 +62,13 @@ internal class ChatAnswering(
 
             steps.collect { step -> host.follow(id, step) }
         }
+    }
 
-        // A turn that made no card of its own leaves the card it replaced waiting, as it was.
+    // A turn that made no card of its own leaves the card it replaced waiting, as it was.
+    private fun putBackUnlessCarded(id: Long, replaced: Long) {
         val made = host.state.value.entries.firstOrNull { it.id == id }?.action
         val isCarded = made?.status == ActionStatus.PROPOSED
-
-        if (replaced != null && !isCarded) {
-            markOf(replaced, from = ActionStatus.REPLACED, to = ActionStatus.PROPOSED)
-        }
+        if (!isCarded) markOf(replaced, from = ActionStatus.REPLACED, to = ActionStatus.PROPOSED)
     }
 
     // A message that only goes on with the request before it ("créala", dogfood 2026-12-08) is worked on with that

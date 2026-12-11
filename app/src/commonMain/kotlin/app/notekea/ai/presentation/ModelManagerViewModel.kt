@@ -154,16 +154,18 @@ class ModelManagerViewModel(
         }
     }
 
-    /** The reranker only serves the chat models, so it goes with the last of them. */
+    /**
+     * The reranker only serves the chat models, so it goes with the last of them, unless one is installing: its
+     * download skips a reranker already there and would finish without it.
+     */
     private suspend fun deleteRerankerIfAlone() {
         val catalog = loadedCatalog ?: return
 
-        if (catalog.models.none {
-                storage.isInstalled(file = it.file)
-            }
-        ) {
-            storage.delete(file = catalog.reranker)
-        }
+        // Review 2026-12-11: deleting the last model during another size's download left it installed without
+        // the reranker, and the chat found no model.
+        val isInstalling = installer.session.value != null
+        val isAlone = catalog.models.none { storage.isInstalled(file = it.file) }
+        if (isAlone && !isInstalling) storage.delete(file = catalog.reranker)
     }
 
     private fun modelOf(size: ModelSize) = loadedCatalog?.models?.firstOrNull { it.size == size }
