@@ -2,6 +2,7 @@ package app.notekea.cards.domain
 
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -23,6 +24,41 @@ class CardChecksTest {
         val none = card(question = "¿Cuándo nació Ana?", subject = "")
         assertTrue(actual = checks.isNamed(card = short))
         assertFalse(actual = checks.isNamed(card = none))
+    }
+
+    // The held-out suites of 2026-12-10: the 12B wrote the arepas' ingredients as "Arepas (Ingredients)", and every
+    // ingredient's card was left out as unnamed.
+    @Test
+    fun `a subject that adds its line's section is named by the rest, written as asked`() {
+        val headings = listOf("Arepas", "Ingredients")
+        val subject = "Arepas (Ingredients)"
+        val written = "How much warm water is needed for Arepas?"
+        val bare = "How much warm water is needed?"
+        val named = card(question = "Recipes/Arepas: $written", subject = subject)
+        val prefixed = card(question = "Recipes/Arepas: $bare", subject = subject)
+
+        assertEquals(
+            expected = listOf(true, false),
+            actual = listOf(
+                checks.isNamed(card = named, headings = headings, asked = written),
+                checks.isNamed(card = prefixed, headings = headings, asked = bare)
+            )
+        )
+    }
+
+    // Review of the fix: a section that names the thing itself is not where in the note, but what.
+    @Test
+    fun `a section heading never stands for the thing an aspect is of`() {
+        val rent = card(question = "Flats: How much is the rent?", subject = "Delicias 40 rent")
+        val headings = listOf("Flats", "Delicias 40")
+
+        assertFalse(
+            actual = checks.isNamed(
+                card = rent,
+                headings = headings,
+                asked = "How much is the rent?"
+            )
+        )
     }
 
     @Test
