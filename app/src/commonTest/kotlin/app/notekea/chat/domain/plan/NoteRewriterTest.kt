@@ -88,4 +88,71 @@ class NoteRewriterTest {
         store.texts[cv] = "Rated 5.\n^rating\n\n[[Dune]]"
         assertEquals(expected = ActionProblem.NotKept, actual = rewritten(reply = "| Rating | 5 |"))
     }
+
+    // The developer's use of 2026-12-10: a contract of 2,444 words was refused whole. A note the context cannot hold is
+    // written again part by part, its sections in order.
+    @Test
+    fun `a note too long for one call is written again part by part`() = runTest {
+        val first = "# Terms\n\n" + "The freelancer works for the client. ".repeat(n = 18).trim()
+        val second = "# Payment\n\n" + "The client pays through the site. ".repeat(n = 18).trim()
+        store.texts[cv] = "$first\n\n$second"
+        engine.tokensOf = { it.length }
+
+        engine.reply = { it.last().text.substringAfter(delimiter = "The note:\n") }
+
+        assertEquals(
+            expected = listOf<Any>("$first\n\n$second\n", 2),
+            actual = listOf(written(), engine.generated.size)
+        )
+    }
+
+    // The review of 2026-12-11: a part that came back empty or cut short was joined to the others, its text lost.
+    @Test
+    fun `of a note in parts, one written back short is refused`() = runTest {
+        val first = "# Terms\n\n" + "The freelancer works for the client. ".repeat(n = 18).trim()
+        val second = "# Payment\n\n" + "The client pays through the site. ".repeat(n = 18).trim()
+        store.texts[cv] = "$first\n\n$second"
+        engine.tokensOf = { it.length }
+
+        engine.reply = {
+            val part = it.last().text.substringAfter(delimiter = "The note:\n")
+            if (part.startsWith(prefix = "# Payment")) "# Payment" else part
+        }
+
+        assertEquals(expected = ActionProblem.NotKept, actual = written())
+    }
+
+    private suspend fun written(): Any = try {
+        engine.generated.clear()
+
+        rewriter
+            .of(step = step, vaultPath = VAULT, notes = listOf(entry(path = cv.value)))
+            .content
+            .single()
+            .text
+    } catch (problem: ComposeProblem) {
+        problem.problem
+    }
+
+    // The developer's feedback, 2026-12-10: "sin los números de página" took "13" out of "Page 2 of 13", and the
+    // contract was refused. A figure left out is said on the card; one added still fails it.
+    @Test
+    fun `a figure left out is kept to show on the card, and one added still fails`() = runTest {
+        store.texts[cv] = "## Page 2\n\nContract Page 2 of 13\n\nThe fee is 450 a month."
+
+        val dropped = try {
+            engine.reply = { "## Fees\n\nThe fee is 450 a month." }
+
+            rewriter
+                .of(step = step, vaultPath = VAULT, notes = listOf(entry(path = cv.value)))
+                .dropped
+        } catch (problem: ComposeProblem) {
+            problem.problem
+        }
+
+        assertEquals(
+            expected = listOf<Any>(listOf("13"), ActionProblem.NotKept),
+            actual = listOf(dropped, rewritten(reply = "## Fees\n\nThe fee is 450 a month, 99 clients."))
+        )
+    }
 }

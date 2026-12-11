@@ -1,16 +1,14 @@
-package app.notekea.cards.domain
+package app.notekea.core.notes.domain
 
-import app.notekea.core.notes.domain.NoteSections
-import app.notekea.core.notes.domain.OutlineFinder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** A long note's cards are made part by part: its sections in order, as many as fit, a long one cut at paragraphs. */
-class CardsPartsTest {
+class NotePartsTest {
     private val sections = NoteSections(outlineFinder = OutlineFinder())
 
-    private fun partsOf(text: String, max: Int): List<String> = CardsParts.of(
+    private fun partsOf(text: String, max: Int): List<String> = NoteParts.of(
         text = text,
         sections = sections.of(body = text),
         max = max
@@ -51,5 +49,30 @@ class CardsPartsTest {
         )
 
         assertTrue(actual = "## Two" in parts.first())
+    }
+
+    // The review of 2026-12-11: a code block with a blank line in it was cut in two, a long table in a row's middle.
+    @Test
+    fun `a code block is never cut, and a long table is cut between its rows`() {
+        val code = "```\nval a = 1\n\nval b = 2\n```"
+        val rows = (1..8).joinToString(separator = "\n") { "| row $it | value |" }
+        val text = "## Code\n\n" + "x".repeat(n = 30) + "\n\n" + code + "\n\n## Table\n\n" + rows
+
+        val parts = partsOf(text = text, max = 60)
+
+        assertTrue(
+            actual = parts.any {
+                code in it
+            },
+            message = parts.toString()
+        )
+
+        assertTrue(
+            actual = parts
+                .flatMap { it.lines() }
+                .filter { it.startsWith(prefix = "| row") }
+                .size == 8,
+            message = parts.toString()
+        )
     }
 }

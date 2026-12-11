@@ -43,6 +43,7 @@ import app.notekea.resources.chat_action_cancelled
 import app.notekea.resources.chat_action_cards_count
 import app.notekea.resources.chat_action_confirm
 import app.notekea.resources.chat_action_done_title
+import app.notekea.resources.chat_action_dropped
 import app.notekea.resources.chat_action_replaced
 import app.notekea.resources.chat_action_running
 import app.notekea.resources.chat_action_template
@@ -56,6 +57,9 @@ import org.jetbrains.compose.resources.StringResource
 
 private const val PREVIEW_LINES = 4
 private const val ARROW = " → "
+
+// The figures a rewrite left out, the first ones: a long list would push the card's buttons out of sight.
+private const val DROPPED_SHOWN = 12
 private val MARKS = Regex(pattern = "^\\s*(#+|>\\s*\\[![^]]*]|>)\\s*")
 private val WIKI_LINK = Regex(pattern = "\\[\\[([^\\]]+)]]")
 private val EMPHASIS = Regex(pattern = "\\*\\*|__")
@@ -229,6 +233,15 @@ private fun StepLine(step: ActionStep, onPlace: ((RelativePath) -> Unit)?) {
             DraftPreview(
                 draft = it,
                 shown = shownOf(step = step, draft = it)
+            )
+        }
+
+        // What a note written again no longer holds, said before Do it: nothing leaves it unseen.
+        if (step.dropped.isNotEmpty()) {
+            Text(
+                text = replyString(Res.string.chat_action_dropped, step.dropped.joinToString(limit = DROPPED_SHOWN)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
             )
         }
     }
