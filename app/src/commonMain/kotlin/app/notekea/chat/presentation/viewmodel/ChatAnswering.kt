@@ -54,13 +54,24 @@ internal class ChatAnswering(
     }
 
     // A message that only goes on with the request before it ("créala", dogfood 2026-12-08) is worked on with that
-    // request, kept on the entry so the next one goes on with both; never an answer, a button's words or a file.
+    // request, kept on the entry so the next one goes on with both; never an answer, a button's words or a file. One
+    // that asks to keep the answer before it ("ok save that") does what Save as note does (the developer, 2026-12-10).
     private suspend fun followedOf(entry: ChatEntry, task: String): String {
         if (task != entry.question) return task
         val earlier = keeping.lastKeptBefore(id = entry.id)
-        val asked = agent.requestOf(message = task, earlier = earlier?.task)
+
+        val asked = savedOf(task = task, earlier = earlier)
+            ?: agent.requestOf(message = task, earlier = earlier?.task)
+
         if (asked != task) host.update(entry.id) { it.copy(task = asked) }
         return asked
+    }
+
+    // The request Save as note words for [earlier]'s answer, when [task] asks to keep it; else null.
+    private suspend fun savedOf(task: String, earlier: ChatEntry?): String? {
+        val kept = earlier?.takeIf { SavedAnswer.isKeepable(entry = it) } ?: return null
+        val isAsked = agent.isSaveAsked(message = task, answer = kept.answer)
+        return SavedAnswer.requestOf(request = task, entry = kept).takeIf { isAsked }
     }
 
     // The card of the request entry [id] goes on with, if it still waits, is replaced by the one this turn makes:
