@@ -41,7 +41,7 @@ class SearchTool(
         val shown = passages.take(n = PASSAGES)
         context.passages += shown
 
-        val lines = shown.map {
+        val lines = named(query = query, context = context) + shown.map {
             "- ${it.note.nameWithoutExtension}: ${it.text.take(n = PASSAGE_CHARS).replace('\n', ' ')}"
         } + propertiesMatching(query = query, context = context) + writing(
             query = query,
@@ -86,6 +86,32 @@ class SearchTool(
         val said = words.joinToString(separator = " ")
 
         return listOf("Every note that writes \"$said\" (${names.size}): $shown$more")
+    }
+
+    // The notes and charts whose name writes every word of the query: "Study Cards" found a contract's passage, and
+    // the 12B linked the contract, not the chart "Ecosistema Qwen y Study Cards" (the developer's thumbs, 2026-12-10).
+    private fun named(query: String, context: ToolContext): List<String> {
+        val words = wordsOf(text = query)
+        if (words.isEmpty()) return emptyList()
+
+        val paths = context.looked.map { it.file.path } + context.charts
+
+        val names = paths.distinct().filter { path ->
+            val name = TextFolder.fold(text = path.nameWithoutExtension)
+            words.all { wholeWord(word = it).containsMatchIn(input = name) }
+        }
+
+        if (names.isEmpty()) return emptyList()
+
+        val said = names.take(n = WRITING_NOTES).joinToString { path ->
+            if (path.isChart) {
+                "${path.value.substringBeforeLast(delimiter = '.')} (a chart)"
+            } else {
+                path.bare()
+            }
+        }
+
+        return listOf("Named so: $said")
     }
 
     // A word as a folded text writes it, whole, in its singular or its plural: "invoice" is written by "invoices" and
