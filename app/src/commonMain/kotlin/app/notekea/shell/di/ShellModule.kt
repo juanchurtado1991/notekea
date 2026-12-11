@@ -10,6 +10,7 @@ import app.notekea.chat.domain.sources.SourceSites
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.templates.TodayNote
 import app.notekea.editor.domain.HandCards
+import app.notekea.settings.domain.NoteTrash
 import app.notekea.settings.domain.SettingsHelpSource
 import app.notekea.shell.data.SettingsWorkspaceStore
 import app.notekea.shell.data.SyncVaultImporter
@@ -20,6 +21,7 @@ import app.notekea.shell.data.chat.SettingsHelpFromGuide
 import app.notekea.shell.data.chat.SourceSitesForChat
 import app.notekea.shell.data.chat.VaultActionFinder
 import app.notekea.shell.data.chat.VaultActionRunner
+import app.notekea.shell.domain.ChatVaultChanges
 import app.notekea.shell.domain.GetNoteCoverUseCase
 import app.notekea.shell.domain.GetSidePanelUseCase
 import app.notekea.shell.domain.GetWorkspaceUseCase
@@ -31,6 +33,7 @@ import app.notekea.shell.presentation.workspace.WorkspaceViewModel
 import app.notekea.sync.domain.VaultEdits
 import app.notekea.tree.domain.FileWatcher
 import app.notekea.tree.domain.OpenDailyNoteUseCase
+import app.notekea.tree.domain.Trash
 import app.notekea.vault.domain.VaultImporter
 import kotlinx.coroutines.flow.map
 import org.koin.core.module.dsl.factoryOf
@@ -87,6 +90,15 @@ val shellModule = module {
 
     single<SettingsHelpSource> { SettingsHelpFromGuide(answerHelp = get(), conventions = get()) }
 
+    // Settings → Chat memory's Forget everything trashes Memory.md as the vault tree trashes a note.
+    single<NoteTrash> {
+        val trash = get<Trash>()
+
+        NoteTrash { vaultPath, path ->
+            trash.moveToTrash(vaultPath = vaultPath, path = path) is Outcome.Success
+        }
+    }
+
     single {
         ClipsForChat(
             fetcher = get(),
@@ -102,11 +114,14 @@ val shellModule = module {
 
     single<VaultImporter> { SyncVaultImporter(vaultSyncs = get()) }
 
+    // One for the app, as the runner is: the chat's moves reach the window of their vault (code review 2026-12-11).
+    single { ChatVaultChanges() }
+
     single<ActionRunner> {
         VaultActionRunner(
             get(), get(), get(), get(), get(), get(),
             get(), get(), get(), get(), get(), get(),
-            get()
+            get(), get()
         )
     }
 

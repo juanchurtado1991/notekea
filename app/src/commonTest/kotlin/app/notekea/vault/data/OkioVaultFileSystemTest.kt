@@ -116,13 +116,31 @@ class OkioVaultFileSystemTest {
         writeFile(path = "$imported/Brought.md")
         writeFile(path = "$DOCUMENTS/Mine.md")
 
-        vaultFileSystem().discardImport(path = imported)
+        vaultFileSystem().discardImport(path = imported, keepFolder = false)
 
         assertEquals(
             expected = listOf(false, true),
             actual = listOf(
                 fakeFileSystem.exists(path = imported.toPath()),
                 fakeFileSystem.exists(path = "$DOCUMENTS/Mine.md".toPath())
+            )
+        )
+    }
+
+    // Code review 2026-12-11: a folder that was there before the import is emptied, never removed.
+    @Test
+    fun `a folder that was there before the import keeps existing, emptied`() = runVaultTest {
+        val imported = "$DOCUMENTS/Imported"
+        writeFile(path = "$imported/.git/config")
+        writeFile(path = "$imported/Brought.md")
+
+        vaultFileSystem().discardImport(path = imported, keepFolder = true)
+
+        assertEquals(
+            expected = listOf<Any?>(true, emptyList<okio.Path>()),
+            actual = listOf<Any?>(
+                fakeFileSystem.metadataOrNull(path = imported.toPath())?.isDirectory,
+                fakeFileSystem.list(dir = imported.toPath())
             )
         )
     }

@@ -46,6 +46,8 @@ internal fun FollowAssistants(
 ) {
     FollowChat(chat, state, viewModels, editors, searchIndex)
 
+    FollowChatVaultChanges(vaultPath = state.vaultPath, viewModels = viewModels)
+
     FollowSuggestions(chat = chat, viewModels = viewModels, state = state)
 
     ReportLoaded(vaultPath = state.vaultPath, isLoading = state.isLoading)
