@@ -284,3 +284,11 @@ Speed of the 12B at 3 bits (2026-12-11, RTX 5060 Ti, the speed suite): all 48 la
 desktop's 0.4 GB, which an 8 GB card cannot hold, though the catalog gave the Compact model 8 GB for all of them; the
 6 GB card's share, 34 layers, took 6.0 GB. The Compact model now needs 9 GB for all its layers: an 8 GB card takes 42,
 a 6 GB one 30, each with room for the desktop (`model-catalog.json`, `BundledModelCatalogSourceTest`).
+
+**Decisions of the October meetings (third batch case 9, the Budget meeting of user suite 19, 2026-12-11).** The 12B
+listed the six meetings by their tag, read the Design review twice, the Kickoff and the Retro, and never the Budget
+one: its "the kitchen waits until spring" was missing from the answer and from the note made of it. The notes on the
+same topic as one read are pointed at only when they write the task's words, and the Spanish question shares none
+with the English meetings. A folder's or a tag's list now shows the text of its short notes under their names (12
+notes at most, 80 words each, 600 in all) and counts them read; a long note stays a name (`ListTool.shortOf`,
+`ReadingToolsTest`).

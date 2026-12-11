@@ -51,7 +51,7 @@ class LoopSkillsTest {
             runner.found = table
             val context = contextOf()
 
-            ListTool(actionRunner = runner).run(
+            ListTool(actionRunner = runner, noteTextCache = cache).run(
                 call = callOf(ListTool.TAG to ListTool.NO_TAG),
                 context = context
             )

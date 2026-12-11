@@ -143,7 +143,7 @@ class ReadingToolsTest {
     @Test
     fun `a folder or a tag is listed by name with its properties, and with neither the last changed first`() =
         runTest {
-            val list = ListTool(actionRunner = FakeActionRunner())
+            val list = ListTool(actionRunner = FakeActionRunner(), noteTextCache = cache)
 
             assertEquals(
                 expected = listOf(
@@ -162,6 +162,23 @@ class ReadingToolsTest {
                     said(list, "folder" to "Trips"),
                     said(list, "folder" to "Tags/latin")
                 )
+            )
+        }
+
+    // The third held-out suite, 2026-12-11: the October meetings listed, the 12B read one twice and the Budget one
+    // never. A folder's short notes come with their text, and count as read; a long one stays a name.
+    @Test
+    fun `a folder's short notes are listed with their text and read, a long one by its name`() =
+        runTest {
+            store.texts[arepas] = "# Arepas\n\nCorn flour and warm water."
+            store.texts[soup] = List(size = 100) { "word" }.joinToString(separator = " ")
+            val list = ListTool(actionRunner = FakeActionRunner(), noteTextCache = cache)
+            val listed = said(list, "folder" to "recipes")
+
+            assertEquals(
+                expected = "list, 2 notes in \"recipes\":\nRecipes/Arepas (#latin)\n  # Arepas Corn flour and warm " +
+                    "water.\nRecipes/Soup (serves)" to listOf(arepas),
+                actual = listed to context.reads.read
             )
         }
 

@@ -53,7 +53,7 @@ class LoopTools(
 
         val read = ReadTool(noteTextCache = noteTextCache)
         val outline = OutlineTool(noteTextCache = noteTextCache)
-        val list = ListTool(actionRunner = actionRunner)
+        val list = ListTool(actionRunner = actionRunner, noteTextCache = noteTextCache)
         val find = FindTool(actionRunner = actionRunner)
         val tasks = TasksTool(actionRunner = actionRunner)
         val ask = AskUserTool()
