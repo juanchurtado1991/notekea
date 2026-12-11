@@ -284,3 +284,9 @@ Speed of the 12B at 3 bits (2026-12-11, RTX 5060 Ti, the speed suite): all 48 la
 desktop's 0.4 GB, which an 8 GB card cannot hold, though the catalog gave the Compact model 8 GB for all of them; the
 6 GB card's share, 34 layers, took 6.0 GB. The Compact model now needs 9 GB for all its layers: an 8 GB card takes 42,
 a 6 GB one 30, each with room for the desktop (`model-catalog.json`, `BundledModelCatalogSourceTest`).
+
+**The big picture of the vault (held-out 12, 2026-12-11).** "whats in here? give me the big picture of my notes"
+named three of the six projects and gave the journal as "October 2026": the overview's model was told to name "a few
+notes of each" folder. It now names every note the map gives of each (eight a folder at most, the rest counted), a
+line a folder, in up to 600 tokens; a folder of daily notes is mapped by its first and last date, worked out by the
+code (`OverviewPrompt.namesOf`, `ChatComparisonTest`).
