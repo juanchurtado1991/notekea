@@ -279,3 +279,9 @@ overview, or "créala como nota" after a list of decisions, had no text to keep:
 design B (2026-12-10): **Save as note** beside the thumbs of an answer from the notes asks for a note of that answer,
 written under the request as the new note's text, its citations as links (`SavedAnswer`, `SavedAnswerTest`). Typed
 "guárdalo" does not use it yet.
+
+Third held-out batch 3 (12B at 3 bits): "anota esto: el dentista me dijo q vuelva en marzo…" became a line of the
+chat's memory, not a note. The router read it as organizing, whose work holds remembering; writing never said that
+what the person says can be written down. Writing now names it (note this:, anota esto:), organizing and the
+`remember` tool say what is to be written down is a note (`WorkKind`, `MemoryTool`). Checked by the suite's case and
+the pool, as a router's words are (a unit test of them would only read them back).
