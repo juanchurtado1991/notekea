@@ -146,8 +146,9 @@ would take it as settled. Six layers, each with its test:
    - no hedge ("seems", "probably", "parece");
    - one fact, 160 characters at most.
    Anything else is refused, and the refusal is said.
-3. **Read word for word before it is kept.** The card shows the line exactly as it will be written; Do it writes
-   it, through `VaultActionRunner`, into the journal, where Undo undoes it.
+3. **Read word for word once it is kept.** A line the person asked to remember is written at once, through
+   `VaultActionRunner`, into the journal; its card shows the line exactly as written, with Undo (the developer,
+   2026-12-10: a card to confirm left what they asked to remember unkept). Every other change waits for Do it.
 4. **Where it came from, on every line.** The hidden comment says when it was learnt and how (asked back, you
    said, you corrected, you undid).
 5. **Seen whenever it is used.** A turn that a line shaped says so in its steps ("From your memory: 'Laura' is
@@ -155,7 +156,7 @@ would take it as settled. Six layers, each with its test:
    click. A wrong memory is seen the first time it matters and fixed in one place.
 6. **The memory grants no permissions.** It holds meanings and preferences, never leave to act. "Delete without
    asking" or "search the web without telling me" in the memory is ignored, and said to be ignored. Permissions
-   live in Settings only, where they are seen. The card before any change is never skipped.
+   live in Settings only, where they are seen. The card before a change to the notes is never skipped.
 
 And four rules for the lines once kept:
 
@@ -177,13 +178,13 @@ a line proposed.
 
 ## How a line is written
 
-Three ways, each ending on a card:
+Three ways, each shown on a card:
 
 1. **After a question back is answered.** The person picks "Laura Castro" from the buttons; a box under the answer
    offers **☐ Remember: "Laura" is Laura Castro**. The app builds that line from the question and the button, not
    the model. It is the most common case and the clearest signal.
 2. **When the person asks**: "remember that recipes go in Cocina", "recuerda que…", "from now on answer shortly".
-   `remember(line, section)` is in every toolset; the line is checked (above) and shows on the card.
+   `remember(line, section)` is in every toolset; the line is checked (above) and kept at once, its card done.
 3. **After a correction or an undo said in words**: "no, I meant the work budget", "the list note is not tagged".
    The same Remember box, the line built from what was corrected.
 
@@ -211,7 +212,7 @@ The rule: **the notes are what is kept, not what is used.** Whoever wants to ope
 to.
 
 - **In the chat, in plain words:**
-  - "remember that I live in Bogotá" → card → Do it;
+  - "remember that I live in Bogotá" → kept, its card with Undo;
   - "forget that about Laura" → card → Do it;
   - "what do you know about me?" → the lines, each with Edit and Forget;
   - "how do I set up the chat?" → the help answers from the guide.

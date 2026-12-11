@@ -9,6 +9,7 @@ import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.loop.ChatLoop
 import app.notekea.chat.domain.loop.TurnSetup
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionProblem
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.presentation.model.ActionStatus
@@ -107,6 +108,17 @@ internal class ChatAgent(
             val shown = if (isForgetful) step.copy(remembering = null) else step
 
             host.update(id) { entry -> entry.after(step = shown) }
+
+            // What the person asks the chat to remember is kept at once, its card done with its Undo: a card to
+            // confirm left it unkept (the developer, 2026-12-10). Any other change waits for Do it.
+            val isKept =
+                shown is AgentStep.Proposed && shown.steps.all { it.kind == ActionKind.REMEMBER }
+
+            if (isKept) {
+                host.state.value.entries.firstOrNull { it.id == id }?.let {
+                    actions.confirm(entry = it, notes = notes)
+                }
+            }
         }
 
         return replies.firstOrNull()
