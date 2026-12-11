@@ -26,5 +26,7 @@ data class ActionStep(
     val request: String? = null,
     val url: String? = null,
     val pages: List<ReadPage> = emptyList(),
-    val content: List<NoteDraft> = emptyList()
+    val content: List<NoteDraft> = emptyList(),
+    // The figures a note written again no longer holds, shown on the card.
+    val dropped: List<String> = emptyList()
 )
