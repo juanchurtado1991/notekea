@@ -306,3 +306,8 @@ The review of that rule found two holes: a section that names a thing among like
 no outer heading to name, so its water card was still dropped. A section that shares a line's label with a sibling is
 now named by every card of it, told by the code (`ParallelSections`), and the note's name is the outermost heading
 (`CardSectionsTest`).
+Third held-out batch 3 (12B at 3 bits): "anota esto: el dentista me dijo q vuelva en marzo…" became a line of the
+chat's memory, not a note. The router read it as organizing, whose work holds remembering; writing never said that
+what the person says can be written down. Writing now names it (note this:, anota esto:), organizing and the
+`remember` tool say what is to be written down is a note (`WorkKind`, `MemoryTool`). Checked by the suite's case and
+the pool, as a router's words are (a unit test of them would only read them back).
