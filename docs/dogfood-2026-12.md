@@ -311,3 +311,7 @@ chat's memory, not a note. The router read it as organizing, whose work holds re
 what the person says can be written down. Writing now names it (note this:, anota esto:), organizing and the
 `remember` tool say what is to be written down is a note (`WorkKind`, `MemoryTool`). Checked by the suite's case and
 the pool, as a router's words are (a unit test of them would only read them back).
+Held-out 18 (12B at 3 bits): "send the budget table to luis by email" got "I did not understand it". The talk prompt
+said what to do with a message it cannot make sense of, never with one it understands but Notekea cannot do. It now
+says plainly that Notekea cannot (an email, a message, a call, a payment, an alarm) and offers what it can, as showing
+the note to copy (`ConversePrompt`). Checked by the suite's case and the pool, as a prompt's words are.
