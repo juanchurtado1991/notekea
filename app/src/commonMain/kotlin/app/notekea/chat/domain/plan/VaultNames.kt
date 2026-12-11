@@ -2,6 +2,7 @@ package app.notekea.chat.domain.plan
 
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.links.percentDecoded
@@ -14,7 +15,8 @@ import app.notekea.core.notes.domain.links.percentDecoded
 internal class VaultNames(
     private val notes: Collection<NoteEntry>,
     private val openNote: RelativePath?,
-    private val pages: List<ReadPage> = emptyList()
+    private val pages: List<ReadPage> = emptyList(),
+    private val charts: Collection<RelativePath> = emptyList()
 ) {
     private val paths = notes.map { it.file.path }.toMutableList()
     private val folders = paths.flatMap { ancestorsOf(path = it) }.toMutableSet()
@@ -54,9 +56,9 @@ internal class VaultNames(
             // One note, the one named or open, of Markdown: a document's text is no note to write again.
             ActionKind.REWRITE_NOTE -> StepTargets(notes = listOf(rewritten(name = named)))
 
-            ActionKind.LINK_NOTES -> StepTargets(
-                notes = listOf(noteOf(name = named.orEmpty())),
-                target = noteOf(name = step[ActionField.TARGET].orEmpty())
+            ActionKind.LINK_NOTES -> linked(
+                note = named.orEmpty(),
+                target = step[ActionField.TARGET].orEmpty()
             )
 
             ActionKind.MOVE -> StepTargets(
@@ -231,6 +233,56 @@ internal class VaultNames(
         if (all.isNotEmpty() || !isOpenByDefault) return all
 
         return listOfNotNull(openNote)
+    }
+
+    // A link from a note to a note or one of the vault's charts ("conéctalo con el gráfico", the developer's use of
+    // 2026-12-10: the chart was not found, as the chat knew only notes). A chart holds no link: one named as the
+    // note that gets it is put in the other, the note.
+    private fun linked(note: String, target: String): StepTargets {
+        val chart = namedOf(name = note).takeIf { it.isChart }
+
+        return if (chart != null) {
+            StepTargets(notes = listOf(noteOf(name = target)), target = chart)
+        } else {
+            StepTargets(notes = listOf(noteOf(name = note)), target = namedOf(name = target))
+        }
+    }
+
+    // The chart or note [name] names. A note of the name comes before a chart whose name only holds it: "Qwen" is
+    // the note Qwen, not the chart "Ecosistema Qwen y Study Cards".
+    private fun namedOf(name: String): RelativePath {
+        val chart = chartOf(name = name, isWhole = true)
+        if (chart != null) return chart
+        val note = runCatching { noteOf(name = name) }
+        return note.getOrNull() ?: chartOf(name = name) ?: note.getOrThrow()
+    }
+
+    // The vault's chart [name] names, by its path or name; unless [isWhole], also by a part of its name in whole
+    // words when one chart's alone holds it: the E4B wrote "Ecosistema Qwen" for "Ecosistema Qwen y Study Cards",
+    // and the 12B at 3 bits split it at its "y" into two links, the second "Study Cards" (the feedback suite).
+    private fun chartOf(name: String, isWhole: Boolean = false): RelativePath? {
+        val wanted = name
+            .trim()
+            .removeSurrounding(prefix = "[[", suffix = "]]")
+            .removeSuffix(ChartFile.EXTENSION)
+            .lowercase()
+
+        if (wanted.isEmpty()) return null
+
+        val named = charts.firstOrNull {
+            val path = it.value.removeSuffix(suffix = ChartFile.EXTENSION).lowercase()
+            val bare = it.name.removeSuffix(suffix = ChartFile.EXTENSION).lowercase()
+            path == wanted || bare == wanted
+        }
+
+        if (named != null || isWhole) return named
+
+        return charts
+            .filter {
+                val bare = it.name.removeSuffix(suffix = ChartFile.EXTENSION).lowercase()
+                " $wanted " in " $bare "
+            }
+            .singleOrNull()
     }
 
     fun noteOf(name: String): RelativePath {
