@@ -13,9 +13,9 @@ import app.notekea.editor.presentation.model.SaveStatus
 import kotlinx.coroutines.Job
 
 /**
- * The open note's file, watched: the editor's own saves are recognized; an outside change reloads a note without
- * unsaved edits and otherwise asks; a deleted file offers Restore ([onDeleted] stops a pending autosave); a note moved
- * in Notekea is followed. Only a file that is really gone counts as deleted: one that cannot be read is a failed save.
+ * The open note's file, watched: the editor's own saves are recognized; an outside change reloads a note with nothing
+ * unsaved and otherwise asks; a deleted file offers Restore ([onDeleted] stops a pending autosave); a note moved in
+ * Notekea is followed. Only a file that is really gone counts as deleted: one that cannot be read is a failed save.
  */
 internal class EditorDisk(
     private val host: EditorHost,
@@ -23,6 +23,7 @@ internal class EditorDisk(
     private val openNote: OpenNoteUseCase,
     private val observeNoteOnDisk: ObserveNoteOnDiskUseCase,
     private val saving: EditorSaving,
+    private val hasPendingProperties: () -> Boolean,
     private val onDeleted: () -> Unit
 ) {
     private var watchJob: Job? = null
@@ -209,7 +210,12 @@ internal class EditorDisk(
                 if (isSameText) return
                 if (holdsLastSave()) return
 
-                val hasUnsavedWork = saving.hasEdits() || host.state.value.hasConflict
+                // Code review 2026-12-11: YAML typed in the properties' source and not written yet is unsaved work
+                // too; reloading under it let its write replace the outside change to the frontmatter unasked.
+                val hasUnsavedWork =
+                    saving.hasEdits() ||
+                        hasPendingProperties() ||
+                        host.state.value.hasConflict
 
                 if (hasUnsavedWork) {
                     // A conflict a failed save raised has no text yet: the watcher's first look gives it one.

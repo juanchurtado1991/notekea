@@ -74,6 +74,23 @@ class EditorSaveSplitTest : EditorViewModelTestBase() {
         )
     }
 
+    // The code review of 2026-12-11: a body with no line break was read back as `\n`, and so was every later save.
+    @Test
+    fun `a windows note joined into one line keeps its windows line breaks`() = runEditorTest {
+        putOnDisk(path = TASKS, text = "a\r\nb")
+
+        open(path = TASKS)
+        type(text = "ab")
+        autosave()
+        type(text = "ab\nc")
+        autosave()
+
+        assertEquals(
+            expected = "ab\r\nc",
+            actual = store.texts[TASKS]
+        )
+    }
+
     private fun TestScope.autosave() {
         advanceTimeBy(delayTimeMillis = SECOND_MILLIS + 1)
         runCurrent()

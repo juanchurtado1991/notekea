@@ -12,6 +12,7 @@ internal class EditorRenaming(
     private val host: EditorHost,
     private val vaultPath: String,
     private val renameAndUpdateLinks: RenameAndUpdateLinksUseCase,
+    private val saving: EditorSaving,
     private val disk: EditorDisk,
     private val saveNow: suspend () -> Unit
 ) {
@@ -19,6 +20,9 @@ internal class EditorRenaming(
         val from = host.state.value.notePath ?: return
         if (name.trim() == from.nameWithoutExtension) return
         saveNow()
+        // Code review 2026-12-11: the text the link updates start from, so what is typed while they run is kept on
+        // top of the new links instead of writing the old ones back.
+        val original = saving.onDisk
 
         when (
             val outcome = renameAndUpdateLinks(
@@ -38,7 +42,7 @@ internal class EditorRenaming(
                 host.reduce { it.copy(notePath = renamed.path, titleError = null) }
 
                 if (renamed.path in renamed.links?.updated.orEmpty()) {
-                    disk.followRewrite(path = renamed.path)
+                    disk.followRewrite(path = renamed.path, original = original)
                 }
 
                 disk.watch(path = renamed.path)
