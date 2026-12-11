@@ -58,9 +58,15 @@ internal class StudiedText private constructor(
                 if (sentences.isEmpty()) line else "[${lines.size}] $row"
             }
 
+            val parallel = ParallelSections.of(
+                read = lines.values.map {
+                    it.headings to it.shown
+                }
+            )
+
             return StudiedText(
                 text = numbered.joinToString(separator = "\n"),
-                lines = lines
+                lines = lines.mapValues { (_, read) -> read.among(parallel = parallel) }
             )
         }
 
