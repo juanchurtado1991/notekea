@@ -23,16 +23,23 @@ class CardChecks(private val llmEngine: LlmEngine) {
         .all { CardWords.writes(text = card.question, word = it) }
 
     /**
-     * [card]'s question writes its subject, studied without the note: "the rent of the flat at Toledo 14". A word of
-     * the line's [headings] says where in the note, not what: "Arepas (Ingredients)" is named by "arepas" alone, but
-     * some word of the subject is always written.
+     * [card]'s question writes its subject, studied without the note: "the rent of the flat at Toledo 14". A subject
+     * that adds the line's own section ("Arepas (Ingredients)") is named when [asked], the question as the model wrote
+     * it, writes the rest, and the rest is what an outer heading names: the arepas, never the rent of "Delicias 40".
      */
-    fun isNamed(card: ProposedCard, headings: List<String> = emptyList()): Boolean {
+    fun isNamed(
+        card: ProposedCard,
+        headings: List<String> = emptyList(),
+        asked: String = card.question
+    ): Boolean {
         val subject = CardWords.namingOf(text = card.subject)
-        val placed = headings.flatMap { CardWords.namingOf(text = it) }.toSet()
-        val written = subject.filter { CardWords.writes(text = card.question, word = it) }
-        val unwritten = subject - written.toSet() - placed
-        return written.isNotEmpty() && unwritten.isEmpty()
+        if (subject.isEmpty()) return false
+        if (subject.all { CardWords.writes(text = card.question, word = it) }) return true
+        val section = headings.lastOrNull() ?: return false
+        val outer = headings.dropLast(n = 1).joinToString(separator = " ")
+        val rest = subject.filterNot { CardWords.writes(text = section, word = it) }
+        val isOuter = rest.any { CardWords.writes(text = outer, word = it) }
+        return isOuter && rest.all { CardWords.writes(text = asked, word = it) }
     }
 
     /** [card]'s answer says nothing its sentence or subject does not: "paved" is not in "Cherry Creek path". */
