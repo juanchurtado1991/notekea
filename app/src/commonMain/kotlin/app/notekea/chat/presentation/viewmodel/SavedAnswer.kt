@@ -14,7 +14,11 @@ internal object SavedAnswer {
         val isAnswer = entry.outcome == TurnOutcome.ANSWERED && entry.answer.isNotBlank()
         val isAsked = entry.askedBack != null || entry.options.isNotEmpty()
         val isFromNotes = entry.sources.isNotEmpty() && entry.pages.isEmpty()
-        return isAnswer && !isAsked && isFromNotes && !entry.isAnswering
+
+        return isAnswer &&
+            !isAsked &&
+            isFromNotes &&
+            !entry.isAnswering
     }
 
     /**
@@ -30,7 +34,10 @@ internal object SavedAnswer {
         val cited = if (sources.isEmpty()) "" else "\n\n$sources"
 
         val answer = MARKERS.fold(initial = entry.answer.trim()) { text, marker ->
-            text.replace(oldValue = marker, newValue = marker.removePrefix(prefix = "\n"))
+            text.replace(
+                oldValue = marker,
+                newValue = marker.removePrefix(prefix = "\n")
+            )
         }
 
         return "$request\n\n$answer$cited"
