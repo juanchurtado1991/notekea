@@ -3,6 +3,7 @@ package app.notekea.core.notes.domain.templates
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.TextEdit
+import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 import app.notekea.core.notes.domain.frontmatter.FrontmatterMerge
 
 /**
@@ -46,7 +47,11 @@ class TemplateInsertion {
             templateHeader = template.header
         )
 
-        val header = if (note.header.isEmpty()) {
+        // A note with only a byte order mark has no frontmatter either, and takes its line breaks too (code review
+        // 2026-12-11).
+        val hasNoFrontmatter = FrontmatterBlocks.of(header = note.header) == null
+
+        val header = if (hasNoFrontmatter) {
             withLineBreaksOf(note = note, header = merged)
         } else {
             merged

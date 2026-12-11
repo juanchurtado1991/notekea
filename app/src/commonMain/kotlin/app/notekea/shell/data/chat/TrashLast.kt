@@ -58,7 +58,19 @@ internal object TrashLast {
     // The vault's root holds everything, so naming it says nothing about the trashed entry.
     private fun namedBy(step: ActionStep): List<RelativePath> {
         val drafts = step.content.map { it.path }
-        val named = step.notes + drafts + listOfNotNull(step.folder, step.target, step.template)
-        return named.filterNot { it.isRoot }
+        val places = listOfNotNull(step.folder, step.target, step.template, renamedTo(step = step))
+        return (step.notes + drafts + places).filterNot { it.isRoot }
+    }
+
+    // A rename names the path it makes too: "trash Ideas, rename Draft to Ideas" needs the old Ideas gone before the
+    // rename, which failed on the name taken (code review 2026-12-11).
+    private fun renamedTo(step: ActionStep): RelativePath? {
+        if (step.kind != ActionKind.RENAME) return null
+        val from = step.folder ?: step.notes.singleOrNull() ?: return null
+        val title = step.title?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val extension = RelativePath.MARKDOWN_EXTENSION
+        val hasExtension = title.endsWith(suffix = extension, ignoreCase = true)
+        val name = if (from.isMarkdown && !hasExtension) title + extension else title
+        return (from.parent ?: RelativePath.ROOT).child(name = name)
     }
 }

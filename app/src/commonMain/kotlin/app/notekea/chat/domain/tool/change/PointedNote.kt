@@ -69,17 +69,29 @@ internal object PointedNote {
         val said = context.task.substringAfterLast(delimiter = PastedText.GOES_ON)
         val task = (if (context.lastNotes.isEmpty()) context.task else said).lowercase()
 
-        val words = note
-            .nameWithoutExtension
-            .lowercase()
-            .split(' ', '-', '_')
-            .filter { it.length > 1 }
-
         return note == context.openNote ||
-            words.any { it in task } ||
+            isNamedIn(note = note, task = task) ||
             note.bare() in context.lastNotes ||
             note.nameWithoutExtension in context.lastNotes
     }
+
+    // The note's name, or a word of it of three letters or more, written as whole words: a part of a word
+    // ("Home" in "homework") or a two-letter word ("de" of "Ideas de negocio" in "verde") named every note
+    // that had one (the code review of 2026-12-11).
+    private fun isNamedIn(note: RelativePath, task: String): Boolean {
+        val name = note.nameWithoutExtension.lowercase()
+
+        val words = name
+            .split(' ', '-', '_')
+            .filter { it.length >= NAME_WORD_CHARS }
+
+        return (words + name).any { word ->
+            Regex(pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(literal = word)}(?![\\p{L}\\p{N}])")
+                .containsMatchIn(input = task)
+        }
+    }
+
+    private const val NAME_WORD_CHARS = 3
 
     // The note the last answer wrote, by its path: never a chart, and a name two notes share stays a name, as its
     // path could be the other one.

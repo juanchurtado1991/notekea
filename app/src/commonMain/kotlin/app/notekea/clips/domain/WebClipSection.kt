@@ -29,13 +29,16 @@ object WebClipSection {
         levels = levels
     )
 
+    /** Whether a section of [pages] pages, its index included, is enough to tell the site's repeated text apart. */
+    fun isCleanable(pages: Int): Boolean = pages >= MIN_SHARED
+
     /**
      * [done] without what every page repeats (the site's menu, read as text on some sites) and without the site's
      * name after each title ("Axiom - traceloop"): both found on the Traceloop docs (2026-11-11).
      */
     fun cleaned(done: SectionStep.Done): SectionStep.Done {
         val clips = listOf(done.main) + done.pages
-        if (clips.size < MIN_SHARED) return done
+        if (!isCleanable(pages = clips.size)) return done
 
         val shared = clips
             .flatMap { it.article.paragraphs.distinct() }

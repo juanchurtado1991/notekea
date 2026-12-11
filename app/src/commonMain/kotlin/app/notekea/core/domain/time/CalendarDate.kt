@@ -82,6 +82,7 @@ data class CalendarDate(
         private const val DAYS_IN_EVERY_MONTH = 28
         private const val FEBRUARY = 2
         private const val FEBRUARY_LEAP_DAYS = 29
+        private val DATE_PART = Regex(pattern = "[0-9]+")
         private const val ISO_WEEK_SHIFT = 10
         private const val THURSDAY = 4
         private const val WEDNESDAY = 3
@@ -96,11 +97,15 @@ data class CalendarDate(
 
         /** The day [text] writes as year, month and day joined by hyphens (`2026-11-22`); null when it is no day. */
         fun ofIso(text: String): CalendarDate? {
-            val parts = text
-                .split(StringPatterns.HYPHEN)
-                .mapNotNull { it.toIntOrNull() }
+            // Every part is digits alone: dropping the ones that were not read "2026--11-22" and "2026-11-22-" as
+            // days, and a sign read "+2026-1-5" as one (the code review of 2026-12-11).
+            val written = text.split(StringPatterns.HYPHEN)
+            val isDigits = written.all { DATE_PART.matches(input = it) }
+            if (written.size != DATE_PARTS || !isDigits) return null
 
-            if (parts.size != DATE_PARTS) return null
+            val parts = written.map {
+                it.toIntOrNull() ?: return null
+            }
 
             return CalendarDate(
                 year = parts[0],

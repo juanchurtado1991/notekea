@@ -58,8 +58,16 @@ data class NoteDocument(
 
             val body = text.substring(startIndex = headerEnd)
 
-            val usesCrLf = body.contains(other = CRLF) &&
-                body.count { it == NEW_LINE_CHAR } == countOf(text = body, part = CRLF)
+            val header = text.substring(startIndex = 0, endIndex = headerEnd)
+            val lineBreaks = body.count { it == NEW_LINE_CHAR }
+
+            // A body without a line break of its own follows the header's: a CRLF note with a one-line body got LF
+            // lines typed after it, mixed line endings (code review 2026-12-11).
+            val usesCrLf = if (lineBreaks == 0) {
+                header.contains(other = CRLF)
+            } else {
+                lineBreaks == countOf(text = body, part = CRLF)
+            }
 
             val bodyWithLf = if (usesCrLf) {
                 body.replace(oldValue = CRLF, newValue = LF)
@@ -67,11 +75,7 @@ data class NoteDocument(
                 body
             }
 
-            return NoteDocument(
-                header = text.substring(startIndex = 0, endIndex = headerEnd),
-                body = bodyWithLf,
-                usesCrLf = usesCrLf
-            )
+            return NoteDocument(header = header, body = bodyWithLf, usesCrLf = usesCrLf)
         }
 
         // How many times the part occurs in the text, counted without splitting it.

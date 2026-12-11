@@ -55,6 +55,9 @@ internal class EditorProperties(
         }
     }
 
+    /** Whether YAML typed in the source waits to be written: an outside change then asks instead of reloading. */
+    fun hasPendingSource(): Boolean = pendingSource != null
+
     /** Writes the YAML typed in the source and not written yet, before any other save. */
     suspend fun writePendingSource() {
         sourceJob?.cancel()

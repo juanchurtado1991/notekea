@@ -5,6 +5,7 @@ import app.notekea.charts.domain.ChartEdge
 import app.notekea.charts.domain.ChartNode
 import app.notekea.charts.domain.ChartNodeKind
 import app.notekea.charts.domain.ChartShape
+import com.ghost.serialization.Ghost
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -44,6 +45,23 @@ class GhostChartCodecTest {
         assertEquals(expected = expected, actual = kinds)
         assertEquals(expected = chart, actual = read)
         assertEquals(expected = KEPT, actual = kept)
+    }
+
+    // The code review of 2026-12-11: a node of an unknown kind lost its file, address and label on any save.
+    @Test
+    fun `a node of an unknown kind keeps its file, address and label after its text is edited`() {
+        val json = """{"nodes":[{"id":"w","type":"widget","text":"Old","file":"a.md",""" +
+            """"url":"https://notekea.app","label":"Board","x":0,"y":0,"width":10,"height":10}],"edges":[]}"""
+
+        val chart = codec.read(json = json)
+        val edited = chart?.copy(nodes = chart.nodes.map { it.copy(text = "New") })
+        val written = edited?.let { codec.write(chart = it) }.orEmpty()
+        val node = Ghost.deserialize<CanvasDto>(written.encodeToByteArray()).nodes.single()
+
+        assertEquals(
+            expected = listOf("widget", "New", "a.md", "https://notekea.app", "Board"),
+            actual = listOf(node.type, node.text, node.file, node.url, node.label)
+        )
     }
 
     @Test

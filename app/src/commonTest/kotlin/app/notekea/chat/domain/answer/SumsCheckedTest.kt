@@ -27,6 +27,25 @@ class SumsCheckedTest {
         )
     }
 
+    // Review 2026-12-11: a decimal with three digits after the point was read as thousands and "corrected".
+    @Test
+    fun `a decimal with three digits is no thousands when the sum reads it as a decimal`() {
+        assertEquals(
+            expected = listOf(
+                "Flour: 1.250 + 0.750 = 2 kg",
+                "0.5 + 0.250 = 0.75",
+                "1.250 + 0.750 = 2",
+                "4,500 + 300 = 4800"
+            ),
+            actual = listOf(
+                "Flour: 1.250 + 0.750 = 2 kg",
+                "0.5 + 0.250 = 0.75",
+                "1.250 + 0.750 = 3",
+                "4,500 + 300 = 5,000"
+            ).map { SumsChecked.corrected(text = it) }
+        )
+    }
+
     // The code review of 2026-12-01: only an answer stopped by the person had its sums done again.
     @Test
     fun `an answer the loop writes has its sums done again`() = runTest {

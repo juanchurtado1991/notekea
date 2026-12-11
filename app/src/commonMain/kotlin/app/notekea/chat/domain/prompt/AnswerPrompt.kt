@@ -36,7 +36,12 @@ object AnswerPrompt {
 
     private val CITED = Regex(pattern = "\\[\\d+]")
 
+    // [NOT_FOUND] as a word of its own outside code: "HttpStatusCode.NOT_FOUND", or `NOT_FOUND` quoted, is what a
+    // code vault's notes say (review 2026-12-11: such an answer was thrown away as not found).
+    private val NOT_FOUND_WORD = Regex(pattern = "(?<![\\w.])$NOT_FOUND(?![\\w(])")
+
     private const val SHORT_REPLY = 320
+    private const val WORD_MARK = '_'
 
     /** Whether [text], an answer written from excerpts, says they do not answer the question. */
     fun isNotFound(text: String): Boolean {
@@ -46,7 +51,16 @@ object AnswerPrompt {
     }
 
     /** Whether [text] is no answer at all, or the [NOT_FOUND] reply, never read from how an answer is worded. */
-    fun isNotFoundReply(text: String): Boolean = text.isBlank() || NOT_FOUND in text
+    fun isNotFoundReply(text: String): Boolean {
+        if (text.isBlank()) return true
+
+        val bare = text.trim {
+            !it.isLetterOrDigit() && it != WORD_MARK
+        }
+
+        if (bare == NOT_FOUND) return true
+        return NOT_FOUND_WORD.containsMatchIn(input = CodeSpans.withoutCode(text = text))
+    }
 
     private fun saysSo(text: String): Boolean {
         val isUncited = !CITED.containsMatchIn(input = text)

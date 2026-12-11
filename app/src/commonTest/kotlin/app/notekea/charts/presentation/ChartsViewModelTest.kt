@@ -258,6 +258,27 @@ class ChartsViewModelTest : ViewModelTestBase() {
         assertEquals(expected = chart, actual = chartIn(path = copy))
     }
 
+    // The code review of 2026-12-11: a change still waiting to be saved was lost by a rename, and missing in a copy.
+    @Test
+    fun `a rename saves the change waiting first, and a copy has it`() = runTest(testDispatcher) {
+        onDisk(path = FLOW)
+        show(open = setOf(FLOW), isListShown = false)
+        edited(path = FLOW)
+        viewModel.onIntent(intent = ChartsIntent.OnDuplicate(path = FLOW, suffix = "copy"))
+        viewModel.onIntent(intent = ChartsIntent.OnRenameRequest(path = FLOW))
+        val effect = async { viewModel.effects.first() }
+        viewModel.onIntent(intent = ChartsIntent.OnRenameNamed(name = "Sales"))
+        testDispatcher.scheduler.runCurrent()
+        val savedWhenRenamed = chartIn(path = FLOW)?.nodes?.size
+        effect.await()
+        val copy = RelativePath(value = "Flows/Orders copy.canvas")
+
+        assertEquals(
+            expected = listOf(1, 1),
+            actual = listOf(savedWhenRenamed, chartIn(path = copy)?.nodes?.size)
+        )
+    }
+
     private fun TestScope.refusalOf(name: String): NotesError? {
         viewModel.onIntent(intent = ChartsIntent.OnCreateNamed(name = name))
         advanceUntilIdle()

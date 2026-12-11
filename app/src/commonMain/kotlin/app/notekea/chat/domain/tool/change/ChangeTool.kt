@@ -51,7 +51,8 @@ class ChangeTool(
         .joinToString(separator = ", ")
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        val called = NewNoteTitle.placed(step = calledOf(call = call), notes = context.notes)
+        val asCalled = calledOf(call = call, task = context.task)
+        val called = NewNoteTitle.placed(step = asCalled, notes = context.notes)
 
         val empty = emptyOf(call = call)
         if (empty != null) return ToolResult(forModel = "$name: not added. $empty")
@@ -109,14 +110,12 @@ class ChangeTool(
         return first.copy(fields = first.fields + (ActionField.FOLDER to folder))
     }
 
-    private fun calledOf(call: ToolCall): PlannedStep = PlannedStep(
+    private fun calledOf(call: ToolCall, task: String): PlannedStep = PlannedStep(
         kind = kind,
         fields = fields
             .filter { it != ActionField.NOTES }
             .associateWith { writtenOf(call = call, field = it) }
-            .filterValues {
-                it.isNotEmpty() && it.lowercase() !in NONE
-            },
+            .filterValues { ChangeChecks.isFilled(value = it, task = task) },
         notes = call.list(name = ActionField.NOTES.written)
     )
 
@@ -491,8 +490,6 @@ class ChangeTool(
         const val PASTED_NOTE =
             " It holds the text the task gives, under its title: add nothing more to it."
 
-        // What a model writes in a field it leaves empty: the field is left out.
-        val NONE = setOf("none", "null", "n/a")
         val BARE = setOf(ActionField.TAG, ActionField.PROPERTY, ActionField.VALUE)
     }
 }

@@ -50,6 +50,10 @@ class SyncEngine(
     private val notice = Mutex()
     private var jobs: List<Job> = emptyList()
 
+    // The token typed this run, by remote: a keychain that cannot keep it (Linux without a Secret Service) read as
+    // none, so connecting went out without it and its refusal deleted a good token (code review 2026-12-11).
+    private var typedToken: Pair<String, String>? = null
+
     override val status: StateFlow<SyncStatus> = mutableStatus.asStateFlow()
 
     override val leftOut: StateFlow<List<RelativePath>> = mutableLeftOut.asStateFlow()
@@ -120,9 +124,12 @@ class SyncEngine(
 
         val typed = token?.takeIf { it.isNotBlank() } ?: address.secret
 
-        typed?.let { tokens.save(remoteUrl = settings.remoteUrl, token = it) }
+        typed?.let {
+            tokens.save(remoteUrl = settings.remoteUrl, token = it)
+            typedToken = settings.remoteUrl to it
+        }
 
-        val saved = tokens.read(remoteUrl = settings.remoteUrl)
+        val saved = tokenOf(remoteUrl = settings.remoteUrl)
 
         val connected = repository.connect(vaultPath, settings.remoteUrl, saved)
         readLeftOut()
@@ -138,7 +145,7 @@ class SyncEngine(
                 // A token just typed that the remote refused is not kept: left there it was sent again when the
                 // field was later left empty, for a repository that needs none (code review, 2026-11-14).
                 val isRefused = typed != null && connected.error == SyncError.AuthFailed
-                if (isRefused) tokens.delete(remoteUrl = settings.remoteUrl)
+                if (isRefused) forget(remoteUrl = settings.remoteUrl)
                 mutableStatus.value = statusOf(error = connected.error)
                 Outcome.Failure(error = connected.error)
             }
@@ -149,7 +156,7 @@ class SyncEngine(
 
     override suspend fun disconnect() {
         stop()
-        settingsStore.read(vaultPath = vaultPath)?.let { tokens.delete(remoteUrl = it.remoteUrl) }
+        settingsStore.read(vaultPath = vaultPath)?.let { forget(remoteUrl = it.remoteUrl) }
         settingsStore.write(vaultPath = vaultPath, settings = null)
         mutableStatus.value = NOT_SET
     }
@@ -215,13 +222,22 @@ class SyncEngine(
         // Whatever ends the cycle (stopped half way, or something thrown), the ring stops turning.
         try {
             if (isInterrupted()) return@withLock
-            val token = tokens.read(remoteUrl = settings.remoteUrl)
+            val token = tokenOf(remoteUrl = settings.remoteUrl)
             val error = SyncCycle.run(repository = repository, vaultPath = vaultPath, token = token)
             mutableStatus.value = error?.let { statusOf(error = it) } ?: settled()
         } finally {
             if (mutableStatus.value == SyncStatus.Syncing) mutableStatus.value = before
             readLeftOut()
         }
+    }
+
+    // The keychain's token, or the one typed this run when the keychain keeps none.
+    private suspend fun tokenOf(remoteUrl: String): String? =
+        tokens.read(remoteUrl = remoteUrl) ?: typedToken?.takeIf { it.first == remoteUrl }?.second
+
+    private suspend fun forget(remoteUrl: String) {
+        tokens.delete(remoteUrl = remoteUrl)
+        typedToken = null
     }
 
     /**

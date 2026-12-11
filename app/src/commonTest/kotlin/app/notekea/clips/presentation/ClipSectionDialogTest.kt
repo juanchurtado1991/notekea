@@ -1,6 +1,7 @@
 package app.notekea.clips.presentation
 
 import app.notekea.clips.domain.Article
+import app.notekea.clips.domain.ClipError
 import app.notekea.clips.domain.ClipSectionUseCase
 import app.notekea.clips.domain.ClipWebPageUseCase
 import app.notekea.clips.domain.DescribeSectionUseCase
@@ -39,8 +40,15 @@ class ClipSectionDialogTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
     private val files = FakeNoteFileOperations()
 
+    // The search for a section fails while this is on, as without a network.
+    private var isOffline = false
+
+    private val links =
+        "<a href=\"/docs/integrations/axiom\">Axiom</a><a href=\"/docs/integrations/datadog\">Datadog</a>"
+
     private val pages = mapOf(
-        URL to "<a href=\"/docs/integrations/axiom\">Axiom</a><a href=\"/docs/integrations/datadog\">Datadog</a>",
+        URL to links,
+        LONG_URL to links,
         "https://x.com/docs/integrations/axiom" to "",
         "https://x.com/docs/integrations/datadog" to ""
     )
@@ -75,7 +83,11 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         vaultPath = VAULT,
         clipWebPage = clip,
         findSection = FindSectionUseCase(fetcher = { url ->
-            Outcome.Success(FetchedPage(url, pages[url].orEmpty()))
+            if (isOffline) {
+                Outcome.Failure(error = ClipError.Offline)
+            } else {
+                Outcome.Success(FetchedPage(url, pages[url].orEmpty()))
+            }
         }),
         clipSection = ClipSectionUseCase(clipWebPage = clip),
         describeSection = DescribeSectionUseCase(llmEngine = engine),
@@ -94,10 +106,12 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         clock = FakeClock(currentTime = Instant.parse("2026-11-11T09:00:00Z"))
     )
 
-    private fun kotlinx.coroutines.test.TestScope.asked(): ClipViewModel {
-        val viewModel = viewModel()
+    private fun kotlinx.coroutines.test.TestScope.asked(
+        url: String = URL,
+        viewModel: ClipViewModel = viewModel()
+    ): ClipViewModel {
         viewModel.onIntent(intent = ClipIntent.OnOpen)
-        viewModel.onIntent(intent = ClipIntent.OnUrlChange(url = URL))
+        viewModel.onIntent(intent = ClipIntent.OnUrlChange(url = url))
         viewModel.onIntent(intent = ClipIntent.OnClip)
         advanceUntilIdle()
         return viewModel
@@ -171,6 +185,48 @@ class ClipSectionDialogTest : ViewModelTestBase() {
                 )
             )
         }
+
+    // The code review of 2026-12-11: " 2" added after a title of 80 characters or more was cut off with it, so every
+    // number gave the same name and the search for a free one never ended.
+    @Test
+    fun `a section with a long title clipped twice is written the second time under a numbered name`() =
+        runTest(testDispatcher) {
+            repeat(times = 2) {
+                asked(url = LONG_URL).onIntent(intent = ClipIntent.OnClipSection)
+                advanceUntilIdle()
+            }
+
+            val name = LONG_URL
+                .substringAfterLast(delimiter = '/')
+                .replaceFirstChar { it.uppercase() }
+                .take(n = 78)
+
+            assertEquals(
+                expected = true,
+                actual = RelativePath(value = "Web sources/$name 2.md") in store.texts
+            )
+        }
+
+    // The code review of 2026-12-11: a deeper clip whose search failed left its depth to the next ordinary section,
+    // whose updates then followed links three levels down.
+    @Test
+    fun `a section clipped after a deeper clip failed keeps one level`() = runTest(testDispatcher) {
+        val viewModel = asked()
+
+        isOffline = true
+        viewModel.onIntent(intent = ClipIntent.OnClipDeep(levels = 3))
+        advanceUntilIdle()
+        isOffline = false
+        asked(viewModel = viewModel).onIntent(intent = ClipIntent.OnClipSection)
+        advanceUntilIdle()
+
+        val index = store.texts.getValue(RelativePath(value = "Web sources/Introduction.md"))
+
+        assertEquals(
+            expected = false,
+            actual = "levels:" in index
+        )
+    }
 
     // The code review of 2026-11-22: a section with a page the vault refused was opened on notes left empty.
     @Test
@@ -252,6 +308,8 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         const val CLIPPED = "---\nsource: \"https://x.com/docs/integrations/axiom\"\n" +
             "clipped: 2026-10-01\n---\n\n# Title\n\n## Original text\n\nOld text.\n"
         const val URL = "https://x.com/docs/integrations/introduction"
+        const val LONG_URL = "https://x.com/docs/integrations/" +
+            "connecting-the-observability-pipeline-to-every-supported-backend-in-production-clusters"
         const val PREFIX = "https://x.com/docs/integrations/"
     }
 }

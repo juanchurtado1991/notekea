@@ -9,23 +9,26 @@ import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.notes.domain.AttachmentStore
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteFileOperations
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
+import app.notekea.settings.domain.NoteTrash
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Settings → Chat memory (`docs/agent-memory.md`, "How the person sets it up") for the vault at [vaultPath]: the
  * memory read from `Notekea/Memory.md` and written back to it, so the note stays what is kept and this page only
- * shows it. A field is saved a moment after it is typed; Forget everything moves the note to the vault's trash.
+ * shows it. A field is saved a moment after it is typed; Forget everything moves the note to the trash.
  */
 class MemorySettingsViewModel(
     private val noteContentStore: NoteContentStore,
     private val noteFileOperations: NoteFileOperations,
+    private val noteTrash: NoteTrash,
     private val attachmentStore: AttachmentStore,
     private val preferencesStore: AppPreferencesStore,
     private val localCalendar: LocalCalendar,
@@ -37,6 +40,10 @@ class MemorySettingsViewModel(
 
     // Each field waits for its own pause, so typing in one never drops another's write (as Settings → Files does).
     private val saving = mutableMapOf<MemoryField, Job>()
+
+    // The code review of 2026-12-11: a field's save and a Forget each read, change and write the whole note; taken
+    // one at a time, neither writes over the other's change.
+    private val writing = Mutex()
 
     init {
         launchGuarded(onError = ::logError) { load() }
@@ -95,11 +102,13 @@ class MemorySettingsViewModel(
 
         val vault = vaultPath ?: return reduce { it.copy(isOn = isOn, asksBeforePages = asks) }
 
+        val jobs = saving.toMap()
+        val unsaved = jobs.filterValues { it.isActive }.keys
         val note = noteContentStore.read(vaultPath = vault, path = MemoryNote.PATH).orEmpty()
 
         val folders = attachmentStore.folders(vaultPath = vault)
 
-        val fields = MemoryField.entries.associateWith {
+        val read = MemoryField.entries.associateWith {
             MemoryEdit.fieldOf(note = note, section = it.section, prefix = it.prefix)
         }
 
@@ -109,11 +118,19 @@ class MemorySettingsViewModel(
             }
         }
 
+        // The code review of 2026-12-11 (as Settings → Files, 2026-11-22): a load over a field not saved yet put the
+        // old value back. A field waiting to be saved, or typed in while the load ran, keeps what the person typed.
         reduce {
+            val kept = unsaved + MemoryField.entries.filter { field ->
+                saving[field] !== jobs[field]
+            }
+
             it.copy(
                 isOn = isOn,
                 asksBeforePages = asks,
-                fields = fields,
+                fields = read.mapValues { (field, value) ->
+                    if (field in kept) it.valueOf(field = field) else value
+                },
                 lines = learnt,
                 folders = folders
                     .map { folder -> folder.value }
@@ -157,6 +174,10 @@ class MemorySettingsViewModel(
 
     // The memory's note read, changed and written whole; made when missing, with its folder.
     private suspend fun write(change: (String) -> String) {
+        writing.withLock { writeUnlocked(change = change) }
+    }
+
+    private suspend fun writeUnlocked(change: (String) -> String) {
         val vault = vaultPath ?: return
 
         val before = noteContentStore.read(vaultPath = vault, path = MemoryNote.PATH)
@@ -177,19 +198,21 @@ class MemorySettingsViewModel(
         if (written is Outcome.Failure) reduce { it.copy(hasFailed = true) }
     }
 
+    // The code review of 2026-12-11: a bare move to `.trash/Memory <date>.md` failed when the vault had no `.trash`
+    // folder, or the day's name was taken; the trash makes the folder and picks a free name. A field still waiting
+    // to be saved is dropped, so it does not write the note back.
     private suspend fun forgetAll() {
         val vault = vaultPath ?: return
+        saving.values.forEach { it.cancel() }
 
-        val moved = noteFileOperations.move(
-            vaultPath = vault,
-            from = MemoryNote.PATH,
-            to = RelativePath(value = "$TRASH/Memory ${originOf().substringBefore(delimiter = ',')}.md")
-        )
+        val isTrashed = writing.withLock {
+            noteTrash.moveToTrash(vaultPath = vault, path = MemoryNote.PATH)
+        }
 
         reduce {
             it.copy(
                 isForgetting = false,
-                hasFailed = moved is Outcome.Failure
+                hasFailed = !isTrashed
             )
         }
 
@@ -210,7 +233,6 @@ class MemorySettingsViewModel(
 
     private companion object {
         const val FAILED_MESSAGE = "The chat's memory could not be read or written"
-        const val TRASH = ".trash"
         val PAUSE = 600.milliseconds
     }
 }

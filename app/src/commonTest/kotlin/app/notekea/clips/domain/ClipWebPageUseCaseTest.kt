@@ -57,6 +57,42 @@ class ClipWebPageUseCaseTest {
             )
         }
 
+    // The code review of 2026-12-11: a site's root asked for its ".md" copy after the host, "https://github.com.md",
+    // which is another party's domain; a page's path still gets one.
+    @Test
+    fun `the Markdown copy is asked for after a page's path, never after a site's host`() =
+        runTest {
+            val asked = mutableListOf<String>()
+
+            val clipPage = ClipWebPageUseCase(
+                fetcher = { url ->
+                    asked += url
+                    Outcome.Success(value = FetchedPage(url = url, html = "<p/>"))
+                },
+                extractor = { Outcome.Success(value = ARTICLE) },
+                llmEngine = engine.apply { readiness = Outcome.Failure(error = LlmError.NoModel) },
+                supportCheck = SupportCheck(llmEngine = engine)
+            )
+
+            val urls = listOf(
+                "https://github.com/",
+                "https://github.com/?tab=1",
+                "https://x.com/docs/a/"
+            )
+
+            urls.forEach { clipPage(url = it).toList() }
+
+            assertEquals(
+                expected = listOf(
+                    "https://github.com/",
+                    "https://github.com/?tab=1",
+                    "https://x.com/docs/a.md",
+                    "https://x.com/docs/a/"
+                ),
+                actual = asked
+            )
+        }
+
     @Test
     fun `the note keeps the source, the date, the notes and the original text, under a safe name`() {
         val clip = WebClip(

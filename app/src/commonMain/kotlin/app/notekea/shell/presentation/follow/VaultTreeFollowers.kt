@@ -154,8 +154,8 @@ private fun FollowTree(state: VaultTreeState, viewModels: WorkspaceViewModels) {
     }
 }
 
-/** What the tree did that the tabs, the editors and the template picker follow. */
-private fun followTreeEffect(effect: VaultTreeEffect, viewModels: WorkspaceViewModels) {
+/** What the tree did that the tabs, the editors and the template picker follow; the chat's moves too. */
+internal fun followTreeEffect(effect: VaultTreeEffect, viewModels: WorkspaceViewModels) {
     val workspace = viewModels.workspace
 
     when (effect) {

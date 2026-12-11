@@ -24,6 +24,9 @@ class OkioVaultFileSystem(
         context = dispatchers.io
     ) { accessOf(folder = path.toPath()) }
 
+    override fun childPath(parentPath: String, name: String): String =
+        (parentPath.toPath() / name).toString()
+
     override suspend fun createFolder(
         parentPath: String,
         name: String
@@ -45,13 +48,23 @@ class OkioVaultFileSystem(
         }
     }
 
-    override suspend fun discardImport(path: String) = withContext(context = dispatchers.io) {
+    override suspend fun discardImport(
+        path: String,
+        keepFolder: Boolean
+    ) = withContext(context = dispatchers.io) {
         val folder = path.toPath()
 
         try {
             // All of it: notes already checked out without their Git folder would be a vault that no longer syncs,
-            // and would take the folder's name from the next try (code review, 2026-11-14).
-            fileSystem.deleteRecursively(fileOrDirectory = folder)
+            // and would take the folder's name from the next try (code review, 2026-11-14). A folder that was there
+            // before keeps existing, emptied again (code review 2026-12-11).
+            if (keepFolder) {
+                listOrEmpty(folder = folder).forEach { brought ->
+                    fileSystem.deleteRecursively(fileOrDirectory = brought)
+                }
+            } else {
+                fileSystem.deleteRecursively(fileOrDirectory = folder)
+            }
         } catch (_: IOException) {
             // What could not be removed stays: the next import names the folder as taken.
         }

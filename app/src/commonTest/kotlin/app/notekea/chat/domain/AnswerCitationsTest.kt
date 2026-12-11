@@ -44,4 +44,18 @@ class AnswerCitationsTest {
             actual = answer.text to answer.sources.size
         )
     }
+
+    // Review 2026-12-11: in a stopped answer, "args[1]" became "args [1]" with a source, and "list[0]" lost its "[0]".
+    @Test
+    fun `an index glued to a name or in code is no citation`() {
+        val answer = AnswerCitations.of(
+            text = "Use args[1] and list[0], or `read[2]`, as the steps say [2].",
+            read = read
+        )
+
+        assertEquals(
+            expected = "Use args[1] and list[0], or `read[2]`, as the steps say [1]." to listOf("Steps"),
+            actual = answer.text to answer.sources.map { it.text }
+        )
+    }
 }

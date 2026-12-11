@@ -168,12 +168,18 @@ internal object ChangeMisuse {
     fun tagNamed(task: String): String? {
         if (!TAGS.containsMatchIn(input = task.lowercase())) return null
 
-        val named = TAG_AS.find(input = task) ?: TAG_NAMED.findAll(input = task).lastOrNull()
+        // Each "as X" in order, then each "with X" from the last: "Tag them with travel, as I asked" is travel, its
+        // "as I" no tag (the code review of 2026-12-11).
+        val named = TAG_AS.findAll(input = task) + TAG_NAMED
+            .findAll(input = task)
+            .toList()
+            .asReversed()
 
         return named
-            ?.groupValues
-            ?.get(index = 1)
-            ?.takeIf {
+            .map {
+                it.groupValues[1]
+            }
+            .firstOrNull {
                 it.lowercase() !in NO_TAG
             }
     }

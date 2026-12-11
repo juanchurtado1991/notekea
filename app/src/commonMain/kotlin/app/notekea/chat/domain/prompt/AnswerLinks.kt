@@ -30,12 +30,13 @@ internal object AnswerLinks {
 
                 when {
                     isKnown -> link.value
-                    isEmpty -> ""
+                    isEmpty -> DROPPED
                     else -> link.groupValues[BEFORE] + words
                 }
             }
-            .replace(regex = LEFT_OPEN, replacement = "")
+            .replace(regex = LEFT_OPEN, replacement = DROPPED)
             .replace(regex = BEFORE_STOP, replacement = "$1")
+            .replace(oldValue = DROPPED, newValue = "")
             .trim()
     }
 
@@ -45,9 +46,13 @@ internal object AnswerLinks {
 
     private val LINK = Regex(pattern = "([ \\t]*)\\[([^\\]]*)]\\((https?://[^)\\s]*)\\)")
 
-    // "()" and "[]" a link left behind, and the space before a full stop.
-    private val LEFT_OPEN = Regex(pattern = "[ \\t]*(\\(\\s*\\)|\\[\\s*])")
-    private val BEFORE_STOP = Regex(pattern = "[ \\t]+([.,;:])")
+    // Where a link was dropped, so that only what it left behind goes (review 2026-12-11: every "[ ]" and "()" of
+    // the answer went, a task's box and a call's brackets too).
+    private const val DROPPED = "\uE000"
+
+    // "()" and "[]" a dropped link left behind, and the space between it and a full stop.
+    private val LEFT_OPEN = Regex(pattern = "[ \\t]*(\\(\\s*$DROPPED\\s*\\)|\\[\\s*$DROPPED\\s*])")
+    private val BEFORE_STOP = Regex(pattern = "[ \\t]*$DROPPED[ \\t]*([.,;:])")
 
     private val READ = Regex(
         pattern = "^(read|search|find|list|leer|buscar)\\b",

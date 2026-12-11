@@ -15,9 +15,9 @@ import kotlin.io.path.listDirectoryEntries
 import kotlin.math.ceil
 
 /**
- * [HardwareProbe] on the JVM. The RAM the system shows is a little under what is installed, so it is rounded up to the
- * next usual size. A dedicated GPU's video memory comes from `nvidia-smi` (NVIDIA, on Linux and Windows) or
- * `/sys/class/drm` (AMD, on Linux); macOS reports none, since Apple Silicon shares the RAM. Other GPUs are not read.
+ * [HardwareProbe] on the JVM: the RAM rounded up to the next usual size, and a GPU's video memory from `nvidia-smi`
+ * (NVIDIA, Linux and Windows) or `/sys/class/drm` (AMD, Linux). A Mac (Apple silicon, the only one the natives run
+ * on) reports none: its GPU shares the RAM. Other GPUs are not read.
  */
 class JvmHardwareProbe(
     private val operatingSystem: OperatingSystem,
@@ -35,7 +35,8 @@ class JvmHardwareProbe(
 
             Hardware(
                 memoryGb = installedGb(visibleBytes = bean.totalMemorySize),
-                videoMemoryGb = videoMemoryGb()
+                videoMemoryGb = videoMemoryGb(),
+                sharesMemoryWithGpu = operatingSystem == OperatingSystem.MACOS
             )
         }.also { probed = it }
     }

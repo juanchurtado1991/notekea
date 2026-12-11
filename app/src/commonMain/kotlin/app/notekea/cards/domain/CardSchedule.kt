@@ -4,9 +4,9 @@ import app.notekea.core.domain.time.CalendarDate
 import kotlin.math.roundToInt
 
 /**
- * When a card comes back (4.6), as Obsidian's Spaced Repetition plugin schedules it (SM-2 with its defaults): Good
- * multiplies the interval by the ease, Easy also by 1.3 and raises the ease, Hard halves the interval and lowers the
- * ease; a new card starts at one day (Hard), three (Good) or four (Easy).
+ * When a card comes back (4.6), after the SM-2 rules of the Spaced Repetition plugin: Good times the ease, Easy also
+ * 1.3, Hard half; a new card at one, three or four days. Not the plugin's exact dates, which it spreads at random and
+ * moves for a late review (code review of 2026-12-11).
  */
 object CardSchedule {
     const val START_EASE = 250

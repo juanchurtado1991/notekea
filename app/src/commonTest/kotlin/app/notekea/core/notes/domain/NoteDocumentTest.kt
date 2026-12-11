@@ -138,4 +138,15 @@ class NoteDocumentTest {
             actual = texts.map { NoteDocument.fromText(text = it).toText() }
         )
     }
+
+    // The code review of 2026-12-11: a CRLF note whose body had no line break got LF lines typed after it.
+    @Test
+    fun `a body without a line break of its own takes the header's windows line breaks`() {
+        val document = NoteDocument.fromText(text = "---\r\ntitle: x\r\n---\r\nHello")
+
+        assertEquals(
+            expected = "---\r\ntitle: x\r\n---\r\nHello\r\nmore\r\n",
+            actual = document.copy(body = "Hello\nmore\n").toText()
+        )
+    }
 }

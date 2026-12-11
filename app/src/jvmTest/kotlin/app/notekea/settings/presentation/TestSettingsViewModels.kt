@@ -41,6 +41,7 @@ fun testSettingsViewModels(
     memory = MemorySettingsViewModel(
         noteContentStore = FakeNoteContentStore(),
         noteFileOperations = FakeNoteFileOperations(),
+        noteTrash = { _, _ -> true },
         attachmentStore = FakeAttachmentStore(),
         preferencesStore = FakeAppPreferencesStore(),
         localCalendar = FakeLocalCalendar(),

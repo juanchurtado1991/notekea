@@ -373,7 +373,7 @@
     <string name="settings_memory_cancel">Cancelar</string>
     <string name="settings_memory_forget_all">Olvidar todo…</string>
     <string name="settings_memory_forget_all_title">¿Olvidar todo lo que recuerda el chat?</string>
-    <string name="settings_memory_forget_all_message">Notekea/Memory.md pasa a la papelera de la bóveda, donde aún puedes recuperarla.</string>
+    <string name="settings_memory_forget_all_message">Notekea/Memory.md pasa a la papelera, donde aún puedes recuperarla.</string>
     <string name="settings_close">Cerrar</string>
     <string name="settings_section_about">Acerca de</string>
     <string name="settings_language">Idioma</string>
@@ -923,6 +923,7 @@
     <string name="chat_action_done_title">Done:</string>
     <string name="chat_action_undone">Undone.</string>
     <string name="chat_action_cancelled">Cancelled. Nothing was changed.</string>
+    <string name="chat_action_replaced">Replaced by the card below. Nothing was changed.</string>
     <string name="chat_action_unconfirmed">Proposed, not confirmed. Nothing was changed.</string>
     <string name="chat_action_not_done">It could not be done.</string>
     <string name="chat_action_confirm">Do it</string>
@@ -1013,6 +1014,7 @@
     <string name="chat_action_done_title_es">Hecho:</string>
     <string name="chat_action_undone_es">Deshecho.</string>
     <string name="chat_action_cancelled_es">Cancelado. No se cambió nada.</string>
+    <string name="chat_action_replaced_es">Reemplazada por la tarjeta de abajo. No se cambió nada.</string>
     <string name="chat_action_unconfirmed_es">Propuesto, sin confirmar. No se cambió nada.</string>
     <string name="chat_action_not_done_es">No se pudo hacer.</string>
     <string name="chat_action_confirm_es">Hacerlo</string>

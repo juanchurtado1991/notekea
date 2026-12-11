@@ -95,7 +95,8 @@ private fun SuiteBuilder.memorySettings() {
             "Una sección de la barra lateral como en los Ajustes del Sistema de macOS: el interruptor, " +
                 "los campos de Sobre ti y lo aprendido con su fecha. El país pasa a ser \"I live in " +
                 "Colombia\" en Notekea/Memory.md un momento después de escribirlo. Olvidar saca su " +
-                "línea. Olvidar todo mueve la nota a .trash después de confirmar."
+                "línea. Olvidar todo mueve la nota a la papelera (la del sistema, o .trash de la " +
+                "bóveda) después de confirmar."
         )
     }
 }

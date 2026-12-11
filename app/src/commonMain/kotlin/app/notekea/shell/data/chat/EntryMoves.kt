@@ -5,22 +5,26 @@ import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NoteScanner
+import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.RenameEntryUseCase
 import app.notekea.core.notes.domain.VaultListing
+import app.notekea.core.notes.domain.links.LinkUpdateResult
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
 import app.notekea.tree.domain.Trash
 
 /**
  * The plan's steps that move what is in the vault: renames and moves, which update the links to what moved as the
- * tree does and are taken back by Undo, and trashing, which is not, so the runner trashes last ([TrashLast]).
+ * tree does and are taken back by Undo, and trashing, which is not, so the runner trashes last ([TrashLast]). Each
+ * move or trash done is reported ([ChatChangeReporter]), so the bookmarks and the window follow it.
  */
 internal class EntryMoves(
     private val noteFileOperations: NoteFileOperations,
     private val noteScanner: NoteScanner,
     private val renameEntry: RenameEntryUseCase,
     private val updateLinksAfterRename: UpdateLinksAfterRenameUseCase,
-    private val trash: Trash
+    private val trash: Trash,
+    private val reporter: ChatChangeReporter
 ) {
     suspend fun rename(
         vaultPath: String,
@@ -34,10 +38,13 @@ internal class EntryMoves(
         val renamed =
             when (val result = renameEntry(vaultPath = vaultPath, path = from, newName = newName)) {
                 is Outcome.Success -> result.value
-                is Outcome.Failure -> return Outcome.Failure(ActionProblem.UnknownNote(from.value))
+                is Outcome.Failure -> return Outcome.Failure(error = problemOf(from, result.error))
             }
 
-        updateLinks(vaultPath = vaultPath, before = before, from = from, to = renamed)
+        if (renamed == from) return Outcome.Success(value = Unit)
+
+        val links = updateLinks(vaultPath = vaultPath, before = before, from = from, to = renamed)
+        reporter.moved(vaultPath = vaultPath, from = from, to = renamed, links = links)
 
         journal.moved += from to renamed
 
@@ -49,21 +56,21 @@ internal class EntryMoves(
     suspend fun move(
         vaultPath: String,
         step: ActionStep,
-        journal: ActionJournal
+        writer: NoteWriter
     ): Outcome<Unit, ActionProblem> {
         val folder = step.target ?: return Outcome.Success(value = Unit)
 
-        // "Move it to .." would take the note out of the vault.
-        if (!folder.isInside) return Outcome.Failure(ActionProblem.UnknownFolder(folder.value))
-
-        noteFileOperations.createFolder(vaultPath = vaultPath, path = folder)
+        // "Move it to .." would take the note out of the vault (createFolder refuses it). A folder that could not be
+        // made fails as the folder, where the move said the note was not found (code review 2026-12-11).
+        val made = if (folder.isRoot) null else writer.createFolder(folder = folder)
+        if (made is Outcome.Failure) return made
 
         listOfNotNull(step.folder).ifEmpty { step.notes }.forEach { from ->
             val moved = moved(
                 vaultPath = vaultPath,
                 from = from,
                 to = folder.child(name = from.name),
-                journal = journal
+                journal = writer.journal
             )
 
             if (moved is Outcome.Failure) return moved
@@ -85,7 +92,8 @@ internal class EntryMoves(
         val before = listingOf(vaultPath = vaultPath)
         val moved = noteFileOperations.move(vaultPath = vaultPath, from = from, to = to)
         if (moved is Outcome.Failure) return Outcome.Failure(ActionProblem.UnknownNote(from.value))
-        updateLinks(vaultPath = vaultPath, before = before, from = from, to = to)
+        val links = updateLinks(vaultPath = vaultPath, before = before, from = from, to = to)
+        reporter.moved(vaultPath = vaultPath, from = from, to = to, links = links)
         journal.moved += from to to
         journal.undoSteps += { path -> movedBack(vaultPath = path, from = to, to = from) }
         return Outcome.Success(value = Unit)
@@ -96,7 +104,8 @@ internal class EntryMoves(
         val before = listingOf(vaultPath = vaultPath)
         val moved = noteFileOperations.move(vaultPath = vaultPath, from = from, to = to)
         if (moved is Outcome.Failure) throw UndoFailed()
-        updateLinks(vaultPath = vaultPath, before = before, from = from, to = to)
+        val links = updateLinks(vaultPath = vaultPath, before = before, from = from, to = to)
+        reporter.moved(vaultPath = vaultPath, from = from, to = to, links = links)
     }
 
     // A note the trash refuses fails the plan, as it was said trashed (A11). The trash cannot be taken back, so
@@ -119,6 +128,7 @@ internal class EntryMoves(
             val moved = trash.moveToTrash(vaultPath = vaultPath, path = path)
             val refused = ActionProblem.UnknownNote(name = path.value)
             if (moved is Outcome.Failure) return Outcome.Failure(error = refused)
+            reporter.trashed(vaultPath = vaultPath, path = path)
             journal.trashed += path
         }
 
@@ -131,14 +141,24 @@ internal class EntryMoves(
         before: VaultListing,
         from: RelativePath,
         to: RelativePath
-    ) {
-        updateLinksAfterRename(
-            vaultPath = vaultPath,
-            notesBefore = before.files.mapTo(destination = HashSet()) { it.path },
-            attachmentsBefore = before.attachments.mapTo(destination = HashSet()) { it.path },
-            from = from,
-            to = to
-        )
+    ): LinkUpdateResult? = updateLinksAfterRename(
+        vaultPath = vaultPath,
+        notesBefore = before.files.mapTo(destination = HashSet()) { it.path },
+        attachmentsBefore = before.attachments.mapTo(destination = HashSet()) { it.path },
+        from = from,
+        to = to
+    )
+
+    // A name taken says so, and names what is in the way, where every failure said the renamed note was not found
+    // (code review 2026-12-11).
+    private fun problemOf(from: RelativePath, error: NotesError): ActionProblem = when (error) {
+        is NotesError.NameTaken -> {
+            ActionProblem.Exists(path = (from.parent ?: RelativePath.ROOT).child(name = error.name))
+        }
+
+        else -> {
+            ActionProblem.UnknownNote(name = from.value)
+        }
     }
 
     // A vault that cannot be listed updates no links, as there is nothing to read them from.

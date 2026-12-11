@@ -7,6 +7,8 @@ import app.notekea.core.notes.domain.RelativePath
  * as a Markdown link when the note it names can no longer be named by one.
  */
 
+private const val ANGLE_CLOSE = '>'
+private val ANGLE_BREAKING = setOf('#', '>')
 private const val BAR = "|"
 private const val BLOCK = '^'
 private const val EMBED = '!'
@@ -76,6 +78,31 @@ fun wikiAsMarkdown(
     )
 
     return if (body[span.first] == EMBED) EMBED + markdown else markdown
+}
+
+/** Whether an angle-bracket link can hold [target] as it is: none of its characters ends the target. */
+fun isAngleLinkable(target: String): Boolean = target.none {
+    it in ANGLE_BREAKING
+}
+
+/** The angle-bracket [link]'s target in [body] with its brackets and heading: `<Note.md#Steps>`. */
+fun angleSpan(body: String, link: NoteLink): IntRange =
+    (link.targetStart - 1)..body.indexOf(char = ANGLE_CLOSE, startIndex = link.targetEnd)
+
+/**
+ * What replaces [angleSpan] when the target [written] cannot stand in angle brackets: the target and its heading
+ * encoded, with no brackets, so `<Old.md#My steps>` becomes `C%23%20basics.md#My%20steps`.
+ */
+fun angleAsEncoded(body: String, link: NoteLink, written: String): String {
+    val span = angleSpan(body = body, link = link)
+
+    val anchor = body
+        .substring(startIndex = link.targetEnd, endIndex = span.last)
+        .removePrefix(prefix = HEADING)
+
+    val fragment = if (anchor.isEmpty()) "" else HEADING + spacesEncoded(target = anchor)
+
+    return spacesEncoded(target = written) + fragment
 }
 
 /** The `[` that opens a Markdown link's text ending [before], skipping brackets escaped inside the text. */

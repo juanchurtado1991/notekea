@@ -140,9 +140,21 @@ class PlanLinkUpdatesUseCase(
         // A wiki link cannot name a note whose name holds `#`, `^`, `|` or brackets: it becomes a Markdown link.
         val isUnwritableWiki = link.kind == LinkKind.WIKI && !isWikiLinkable(target = written)
 
+        // In angle brackets a `#` starts the heading and a `>` ends the target, so such a name is written encoded
+        // without them: `<C# basics.md>` led to "C" (the code review of 2026-12-11).
+        val isUnwritableAngle =
+            link.kind == LinkKind.MARKDOWN_ANGLE && !isAngleLinkable(target = written)
+
         return when {
             written == link.target -> {
                 null
+            }
+
+            isUnwritableAngle -> {
+                Edit(
+                    range = angleSpan(body = text, link = link),
+                    replacement = angleAsEncoded(body = text, link = link, written = written)
+                )
             }
 
             isUnwritableWiki -> {

@@ -74,6 +74,9 @@ class SupportCheck(private val llmEngine: LlmEngine) {
         private const val PASSAGE_CHARS = 700
         private const val MAX_PASSAGES = 40
         private val MARKER = Regex(pattern = "^\\s*([-*+] |\\d+[.)] )")
-        private val SENTENCE = Regex(pattern = "[^.!?]+[.!?]*")
+
+        // A sentence ends at a '.', '!' or '?' before a space or the line's end. The code review of 2026-12-11: split
+        // at every dot, "Node.js 3.5" came back as "Node. js 3. 5", and links and file names broke the same way.
+        private val SENTENCE = Regex(pattern = "\\S.*?(?:[.!?]+(?=\\s|$)|$)")
     }
 }

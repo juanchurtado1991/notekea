@@ -10,6 +10,8 @@ object LineEdit {
         Regex(pattern = "^\\s*(?:>\\s*)*(?:#{1,6}\\s+|(?:[-*+]|\\d+[.)])\\s+(?:\\[.]\\s+)?)?")
     private val INDENT = Regex(pattern = "^\\s*")
     private val BOX = Regex(pattern = "^\\s*(?:[-*+]\\s+|\\d+[.)]\\s+)?\\[([ xX])]")
+    private val BARE_BOX = Regex(pattern = "^\\[[ xX]]\\s")
+    private val MARKS_BOX = Regex(pattern = "\\[.]\\s+$")
 
     /** The marks [line] is written after, its indent first; empty when it has none. */
     fun marksOf(line: String): String = MARKS.find(input = line)?.value.orEmpty()
@@ -30,7 +32,15 @@ object LineEdit {
         val trimmed = new.trim()
         val isBare = marksOf(line = trimmed).isBlank()
         val indent = INDENT.find(input = old)?.value.orEmpty()
-        return if (isBare) marksOf(line = old) + trimmed else indent + trimmed
+        return if (isBare) keptMarksOf(old = old, new = trimmed) + trimmed else indent + trimmed
+    }
+
+    // [old]'s marks, without its task box when [new] writes one: "[x] Restock gloves" ticks "- [ ] Restock gloves",
+    // never "- [ ] [x] Restock gloves" (the code review of 2026-12-11).
+    private fun keptMarksOf(old: String, new: String): String {
+        val marks = marksOf(line = old)
+        val isBoxed = BARE_BOX.containsMatchIn(input = new)
+        return if (isBoxed) marks.replace(regex = MARKS_BOX, replacement = "") else marks
     }
 
     /**

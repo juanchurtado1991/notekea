@@ -7,6 +7,7 @@ import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.FrontmatterReader
+import app.notekea.editor.domain.CarriedEdit
 import app.notekea.editor.domain.SaveNoteUseCase
 import app.notekea.editor.presentation.model.EditorState
 import app.notekea.editor.presentation.model.SaveStatus
@@ -61,7 +62,12 @@ internal class EditorSaving(
     private fun onWritten(document: NoteDocument, written: String) {
         val isCurrent = host.buffer.text.toString() == document.body
 
-        val reread = NoteDocument.fromText(text = written)
+        // Code review 2026-12-11: a body with no line break left says nothing of the file's breaks, so it keeps the
+        // ones it was written with; a Windows note no longer turns to `\n` on the next line typed.
+        val reread = NoteDocument.fromText(text = written).let {
+            if (NEW_LINE_CHAR in it.body) it else it.copy(usesCrLf = document.usesCrLf)
+        }
+
         val isSplitMoved = reread.body != document.body
         // Text typed during the write is kept on the split it was typed against, so the next save does not write
         // the moved lines twice; that save is current and splits the file again.
@@ -106,11 +112,15 @@ internal class EditorSaving(
         host.reduce { describeFile(state = it, document = document) }
     }
 
-    /** Shows [document] as the saved state of the note; a new note starts at the top with a fresh undo history. */
+    /** Shows [document] as the saved state of the note, with a fresh undo history; a new note starts at the top. */
+    @OptIn(ExperimentalFoundationApi::class)
     fun show(document: NoteDocument, isNewNote: Boolean) {
         rebase(document = document)
         noteInfo.readTimes()
         replaceBuffer(body = document.body, isNewNote = isNewNote)
+        // Code review 2026-12-11: an undo across a reload brought back the text from before the file changed, and
+        // the next autosave wrote it over that change with no conflict, as the file held what the save expected.
+        host.buffer.undoState.clearHistory()
     }
 
     /** Forgets the open note's file before another opens. */
@@ -124,18 +134,21 @@ internal class EditorSaving(
     fun replaceBuffer(body: String, isNewNote: Boolean) {
         val buffer = host.buffer
 
-        val cursor = buffer.selection.start.coerceAtMost(maximumValue = body.length)
+        // Code review 2026-12-11: the cursor follows the change, so text added above it does not move it into
+        // another word.
+        val cursor = if (isNewNote) {
+            0
+        } else {
+            CarriedEdit.offsetAfter(
+                offset = buffer.selection.start,
+                before = buffer.text.toString(),
+                after = body
+            )
+        }
 
         buffer.edit {
             replace(start = 0, end = length, text = body)
-
-            if (isNewNote) {
-                placeCursorBeforeCharAt(
-                    index = 0
-                )
-            } else {
-                placeCursorBeforeCharAt(index = cursor)
-            }
+            placeCursorBeforeCharAt(index = cursor)
         }
 
         if (isNewNote) buffer.undoState.clearHistory()

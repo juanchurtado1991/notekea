@@ -32,6 +32,22 @@ object WebClipNote {
         .take(n = MAX_NAME)
         .ifEmpty { "Web page" }
 
+    /**
+     * [title] with " [number]" after it ("Overview 2"). A title too long for a name is cut first, so the number always
+     * reaches the name: cut after it, every number gave one name and the search for a free one never ended.
+     */
+    fun numberedTitleOf(title: String, number: Int): String {
+        val suffix = " $number"
+        val numbered = title + suffix
+        val isNumberKept = nameOf(title = numbered) == nameOf(title = title) + suffix
+
+        return if (isNumberKept) {
+            numbered
+        } else {
+            nameOf(title = title).take(n = MAX_NAME - suffix.length).trimEnd() + suffix
+        }
+    }
+
     /** The note's text; [today] is the date it was clipped (YYYY-MM-DD); [before] goes above the original text. */
     fun textOf(
         clip: WebClip,

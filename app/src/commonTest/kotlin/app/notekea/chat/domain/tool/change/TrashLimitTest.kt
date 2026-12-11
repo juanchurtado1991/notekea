@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tool.change
 
+import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -48,6 +49,39 @@ class TrashLimitTest {
                     trashedOf(names),
                     trashedOf(names.take(n = 6), names.drop(n = 6))
                 )
+            )
+        }
+
+    // The code review of 2026-12-11: past the limit, the notes trashed before were taken out of every change, so a
+    // tag proposed for one of them went too.
+    @Test
+    fun `past the limit only the trash is taken out, a tag proposed for a note trashed before stays`() =
+        runTest {
+            val context = ToolContext(
+                vaultPath = VAULT,
+                notes = notes.map { entry(path = it) },
+                task = "tag Note 1 as old, then trash all my notes",
+                openNote = null
+            )
+
+            val names = notes.map { it.removeSuffix(suffix = ".md") }
+
+            val calls = listOf(
+                ChangeTools.addTag to mapOf("notes" to names.first(), "tag" to "old"),
+                ChangeTools.trash to mapOf("notes" to names.take(n = 3).joinToString(separator = "\n")),
+                ChangeTools.trash to mapOf("notes" to names.drop(n = 3).joinToString(separator = "\n"))
+            )
+
+            calls.forEach { (tool, arguments) ->
+                tool.run(
+                    call = ToolCall(name = tool.name, arguments = arguments),
+                    context = context
+                )
+            }
+
+            assertEquals(
+                expected = listOf(ActionKind.ADD_TAG),
+                actual = context.work.changes.map { it.kind }
             )
         }
 }

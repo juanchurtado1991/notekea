@@ -1,5 +1,6 @@
 package app.notekea.shell.data.chat
 
+import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionProblem
 import app.notekea.chat.domain.plan.ActionRunner
@@ -22,6 +23,7 @@ import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.LinkResolver
 import app.notekea.core.notes.domain.links.NoteRewrite
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
+import app.notekea.shell.domain.ChatVaultChanges
 import app.notekea.tree.domain.ApplyTemplateUseCase
 import app.notekea.tree.domain.BookmarkStore
 import app.notekea.tree.domain.OpenDailyNoteUseCase
@@ -47,20 +49,24 @@ class VaultActionRunner(
     private val applyLinkUpdates: ApplyLinkUpdatesUseCase,
     private val applyTemplate: ApplyTemplateUseCase,
     private val openDailyNote: OpenDailyNoteUseCase,
-    private val bookmarkStore: BookmarkStore,
+    bookmarkStore: BookmarkStore,
     private val trash: Trash,
     private val finder: VaultActionFinder,
     private val appearanceStore: AppearanceStore,
-    private val newNoteDefaults: NewNoteDefaults? = null
+    private val newNoteDefaults: NewNoteDefaults? = null,
+    vaultChanges: ChatVaultChanges = ChatVaultChanges()
 ) : ActionRunner {
     private val lock = Mutex()
+
+    private val reporter = ChatChangeReporter(bookmarkStore = bookmarkStore, changes = vaultChanges)
 
     private val moves = EntryMoves(
         noteFileOperations = noteFileOperations,
         noteScanner = noteScanner,
         renameEntry = renameEntry,
         updateLinksAfterRename = updateLinksAfterRename,
-        trash = trash
+        trash = trash,
+        reporter = reporter
     )
 
     private val journals = mutableMapOf<Long, ActionJournal>()
@@ -261,7 +267,7 @@ class VaultActionRunner(
         }
 
         ActionKind.BOOKMARK -> {
-            bookmark(vaultPath = vaultPath, step = step, journal = writer.journal)
+            reporter.bookmarked(vaultPath = vaultPath, step = step, journal = writer.journal)
         }
 
         ActionKind.CREATE_FOLDER -> {
@@ -273,16 +279,18 @@ class VaultActionRunner(
         }
 
         ActionKind.MOVE -> {
-            moves.move(vaultPath = vaultPath, step = step, journal = writer.journal)
+            moves.move(vaultPath = vaultPath, step = step, writer = writer)
         }
 
         ActionKind.TRASH -> {
             moves.trashed(vaultPath = vaultPath, step = step, journal = writer.journal)
         }
 
+        // A theme it does not know fails the step, which said done and changed nothing (code review 2026-12-11).
         ActionKind.SET_THEME -> {
-            setTheme(theme = step.theme.orEmpty())
-            Outcome.Success(value = Unit)
+            val isSet = setTheme(theme = step.theme.orEmpty())
+            val unknown = ActionProblem.Missing(kind = step.kind, field = ActionField.THEME)
+            if (isSet) Outcome.Success(value = Unit) else Outcome.Failure(error = unknown)
         }
 
         else -> {
@@ -355,38 +363,6 @@ class VaultActionRunner(
     ): Outcome<Unit, ActionProblem> {
         val target = step.target ?: return Outcome.Success(value = Unit)
         return writer.append(notes = step.notes, text = "[[${links.wikiTarget(path = target)}]]")
-    }
-
-    private suspend fun bookmark(
-        vaultPath: String,
-        step: ActionStep,
-        journal: ActionJournal
-    ): Outcome<Unit, ActionProblem> {
-        val before = bookmarkStore.read(vaultPath = vaultPath)
-
-        val wanted = (step.notes + listOfNotNull(step.folder)).filterNot {
-            it in before
-        }
-
-        bookmarkStore.write(
-            vaultPath = vaultPath,
-            bookmarks = wanted.fold(before) { marks, path -> marks.toggled(path) }
-        )
-
-        journal.undoSteps += { path ->
-            val now = bookmarkStore.read(vaultPath = path)
-
-            val added = wanted.filter {
-                it in now
-            }
-
-            bookmarkStore.write(
-                vaultPath = path,
-                bookmarks = added.fold(now) { marks, mark -> marks.toggled(mark) }
-            )
-        }
-
-        return Outcome.Success(value = Unit)
     }
 
     private companion object {

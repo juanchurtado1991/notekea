@@ -83,11 +83,18 @@ internal class NoteWriter(
 
     suspend fun createFolder(folder: RelativePath): Outcome<Unit, ActionProblem> {
         // A folder named "../.." would be made outside the vault.
-        val outside = ActionProblem.UnknownFolder(folder.value)
-        if (!folder.isInside) return Outcome.Failure(error = outside)
+        val failed = Outcome.Failure(error = ActionProblem.UnknownFolder(folder.value))
+        if (!folder.isInside) return failed
         val isNew = !noteFileOperations.exists(vaultPath = vaultPath, path = folder)
-        noteFileOperations.createFolder(vaultPath = vaultPath, path = folder)
-        if (isNew) journal.createdFolders += folder
+        if (!isNew) return Outcome.Success(value = Unit)
+
+        // Its parents first, as a folder is made only in one that exists; a folder not made fails the step, which
+        // said done with no folder (code review 2026-12-11).
+        val parent = folder.parent?.takeUnless { it.isRoot }
+        if (parent != null && createFolder(folder = parent) is Outcome.Failure) return failed
+        val made = noteFileOperations.createFolder(vaultPath = vaultPath, path = folder)
+        if (made is Outcome.Failure) return failed
+        journal.createdFolders += folder
         return Outcome.Success(value = Unit)
     }
 
@@ -140,7 +147,7 @@ internal class NoteWriter(
 
             val after = placed(before, text)
 
-            rewrite(
+            val written = rewrite(
                 rewrite = NoteRewrite(
                     path = path,
                     original = before,
@@ -148,6 +155,8 @@ internal class NoteWriter(
                     linkCount = 0
                 )
             )
+
+            if (written is Outcome.Failure) return written
         }
 
         return Outcome.Success(value = Unit)
@@ -186,18 +195,11 @@ internal class NoteWriter(
             return create(path = path, text = after)
         }
 
-        if (after != before) {
-            rewrite(
-                rewrite = NoteRewrite(
-                    path = path,
-                    original = before,
-                    updated = after,
-                    linkCount = 0
-                )
-            )
-        }
+        if (after == before) return Outcome.Success(value = Unit)
 
-        return Outcome.Success(value = Unit)
+        return rewrite(
+            rewrite = NoteRewrite(path = path, original = before, updated = after, linkCount = 0)
+        )
     }
 
     // The note's tasks as they are now, not as the plan's index saw them: a task added before is found (T15).
@@ -240,11 +242,9 @@ internal class NoteWriter(
             new = step.text.orEmpty()
         ) ?: return unknown
 
-        rewrite(
+        return rewrite(
             rewrite = NoteRewrite(path = path, original = before, updated = after, linkCount = 0)
         )
-
-        return Outcome.Success(value = Unit)
     }
 
     /**
@@ -266,11 +266,9 @@ internal class NoteWriter(
 
         val after = document.copy(body = body).toText()
 
-        rewrite(
+        return rewrite(
             rewrite = NoteRewrite(path = path, original = before, updated = after, linkCount = 0)
         )
-
-        return Outcome.Success(value = Unit)
     }
 
     /** A chart drawn again, written over its file as the card showed it: never over a change made since. */
@@ -297,38 +295,62 @@ internal class NoteWriter(
     }
 
     // A note that cannot be read fails the plan: a tag on a note moved away was written nowhere, and said done (A6).
+    // A property not written (the note changed meanwhile, or the disk refused) fails it too (code review 2026-12-11);
+    // a tag gives no answer for that, as it gives none for a tag the note already had.
     suspend fun setProperty(step: ActionStep): Outcome<Unit, ActionProblem> {
         step.notes.forEach { path ->
+            val name = path.nameWithoutExtension
+
             noteContentStore.read(
                 vaultPath = vaultPath,
                 path = path
-            ) ?: return Outcome.Failure(ActionProblem.UnknownNote(name = path.nameWithoutExtension))
+            ) ?: return Outcome.Failure(ActionProblem.UnknownNote(name = name))
 
-            finder.setProperty(
+            val written = finder.setProperty(
                 vaultPath = vaultPath,
                 step = step,
                 path = path,
                 notes = notes
-            )?.let { record(rewrite = it) }
+            )
+
+            when {
+                written != null -> {
+                    record(rewrite = written)
+                }
+
+                step.kind != ActionKind.ADD_TAG -> {
+                    return Outcome.Failure(error = ActionProblem.NoteChanged(name = name))
+                }
+            }
         }
 
         return Outcome.Success(value = Unit)
     }
 
-    private suspend fun rewrite(rewrite: NoteRewrite) {
+    // A note that changed between its read and its write, or that the disk refused, is not written: the step fails,
+    // where it said done (code review 2026-12-11).
+    private suspend fun rewrite(rewrite: NoteRewrite): Outcome<Unit, ActionProblem> {
         val result = applyLinkUpdates(vaultPath = vaultPath, rewrites = listOf(rewrite))
-        if (rewrite.path in result.updated) record(rewrite = rewrite)
+        val name = rewrite.path.nameWithoutExtension
+        if (rewrite.path !in result.updated) return Outcome.Failure(ActionProblem.NoteChanged(name))
+        record(rewrite = rewrite)
+        return Outcome.Success(value = Unit)
     }
 
-    /** Keeps a change already written, so Undo writes it back unless the note changed again. */
+    /**
+     * Keeps a change already written, so Undo writes it back unless the note changed again; one not written back is
+     * a step of Undo that failed, never counted as done (code review 2026-12-11).
+     */
     private fun record(rewrite: NoteRewrite) {
         journal.changed += rewrite.path
 
         journal.undoSteps += { vault ->
-            applyLinkUpdates(
+            val result = applyLinkUpdates(
                 vaultPath = vault,
                 rewrites = listOf(rewrite.reversed())
             )
+
+            if (rewrite.path !in result.updated) throw UndoFailed()
         }
     }
 }

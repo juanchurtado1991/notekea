@@ -224,4 +224,25 @@ class ModelManagerViewModelTest : ViewModelTestBase() {
 
         assertEquals(expected = listOf("standard.gguf"), actual = storage.deleted)
     }
+
+    @Test
+    fun `deleting the last model while another size installs keeps the reranker`() = runTest(
+        context = testDispatcher
+    ) {
+        storage.installed += listOf(ModelCatalogs.small.file.fileName, "reranker.gguf")
+
+        installer.current.value = InstallSession(
+            size = ModelSize.STANDARD,
+            progress = InstallProgress.Downloading(doneBytes = 10, totalBytes = 240)
+        )
+
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(intent = ModelManagerIntent.OnDeleteAsk(size = ModelSize.COMPACT))
+        viewModel.onIntent(intent = ModelManagerIntent.OnDeleteConfirm)
+        advanceUntilIdle()
+
+        assertEquals(expected = listOf("compact.gguf"), actual = storage.deleted)
+    }
 }

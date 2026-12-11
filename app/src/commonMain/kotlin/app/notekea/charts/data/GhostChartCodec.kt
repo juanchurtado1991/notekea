@@ -9,7 +9,10 @@ import app.notekea.charts.domain.ChartShape
 import com.ghost.serialization.Ghost
 import com.ghost.serialization.exception.GhostJsonException
 
-/** [ChartCodec] over Ghost: a node of another kind than text keeps its file, address or label as it was. */
+/**
+ * [ChartCodec] over Ghost: a node of another kind than text keeps its file, address or label as it was, and so does one
+ * of a kind Notekea does not know, edited as text.
+ */
 class GhostChartCodec : ChartCodec {
     override fun read(json: String): Chart? {
         if (json.isBlank()) return Chart.EMPTY
@@ -43,8 +46,14 @@ class GhostChartCodec : ChartCodec {
             ChartNodeKind.GROUP -> dto.label
         }
 
+        // What the node writes besides its own text: a node of an unknown kind, read as text, lost its file, address
+        // and label on the next save (code review of 2026-12-11).
         val kept = mapOf(
             TYPE to dto.type.takeIf { it != kind.written },
+            TEXT to dto.text.takeIf { kind != ChartNodeKind.TEXT },
+            FILE to dto.file.takeIf { kind != ChartNodeKind.FILE },
+            URL to dto.url.takeIf { kind != ChartNodeKind.LINK },
+            LABEL to dto.label.takeIf { kind != ChartNodeKind.GROUP },
             SUBPATH to dto.subpath,
             BACKGROUND to dto.background,
             BACKGROUND_STYLE to dto.backgroundStyle
@@ -71,10 +80,10 @@ class GhostChartCodec : ChartCodec {
         y = node.y,
         width = node.width,
         height = node.height,
-        text = node.text.takeIf { node.kind == ChartNodeKind.TEXT },
-        file = node.text.takeIf { node.kind == ChartNodeKind.FILE },
-        url = node.text.takeIf { node.kind == ChartNodeKind.LINK },
-        label = node.text.takeIf { node.kind == ChartNodeKind.GROUP },
+        text = node.text.takeIf { node.kind == ChartNodeKind.TEXT } ?: node.kept[TEXT],
+        file = node.text.takeIf { node.kind == ChartNodeKind.FILE } ?: node.kept[FILE],
+        url = node.text.takeIf { node.kind == ChartNodeKind.LINK } ?: node.kept[URL],
+        label = node.text.takeIf { node.kind == ChartNodeKind.GROUP } ?: node.kept[LABEL],
         color = node.color,
         shape = node.shape.takeIf { node.kind == ChartNodeKind.TEXT }?.written,
         subpath = node.kept[SUBPATH],
@@ -113,6 +122,10 @@ class GhostChartCodec : ChartCodec {
 
     private companion object {
         const val TYPE = "type"
+        const val TEXT = "text"
+        const val FILE = "file"
+        const val URL = "url"
+        const val LABEL = "label"
         const val SUBPATH = "subpath"
         const val BACKGROUND = "background"
         const val BACKGROUND_STYLE = "backgroundStyle"

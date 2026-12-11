@@ -118,6 +118,20 @@ class CoroutineModelInstallerTest {
         assertNull(actual = installer.session.value)
     }
 
+    // Review 2026-12-11: a disk error outside the download left the installation at 0 % for ever.
+    @Test
+    fun `a disk that cannot be written ends the installation failed`() =
+        runTest(context = testDispatcher) {
+            storage.broken = okio.IOException("The models folder cannot be written.")
+            installer.start(model = ModelCatalogs.small)
+            advanceUntilIdle()
+
+            assertEquals(
+                expected = InstallProgress.Failed(error = ModelError.Storage),
+                actual = installer.session.value?.progress
+            )
+        }
+
     @Test
     fun `a resumed installation keeps its total after the reranker finished`() = runTest(
         context = testDispatcher

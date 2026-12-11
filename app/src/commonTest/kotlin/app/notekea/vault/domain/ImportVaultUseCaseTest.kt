@@ -5,6 +5,7 @@ import app.notekea.core.domain.files.ValidateFileNameUseCase
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.time.Clock
 
 /** A vault brought from a Git repository, from the welcome screen (the developer's request of 2026-11-14). */
@@ -13,6 +14,7 @@ class ImportVaultUseCaseTest {
     private val recents = FakeRecentVaultsStore()
     private val imports = mutableListOf<List<String?>>()
     private var failure: VaultError? = null
+    private var crash: Throwable? = null
 
     private val import = ImportVaultUseCase(
         vaultFileSystem = fileSystem,
@@ -27,6 +29,11 @@ class ImportVaultUseCaseTest {
                 token: String?
             ): Outcome<Unit, VaultError> {
                 imports += listOf(vaultPath, remoteUrl, token)
+
+                crash?.let {
+                    throw it
+                }
+
                 return failure?.let { Outcome.Failure(error = it) } ?: Outcome.Success(value = Unit)
             }
         },
@@ -76,6 +83,44 @@ class ImportVaultUseCaseTest {
                 listOf(folder)
             ),
             actual = listOf<Any?>(run(), fileSystem.discarded)
+        )
+    }
+
+    // Code review 2026-12-11: an empty folder the person already had was removed when the import failed.
+    @Test
+    fun `a failed import into a folder that was already there empties it and never removes it`() =
+        runTest {
+            failure = VaultError.RepositoryRefused
+            val folder = "${FakeVaultFileSystem.DEFAULT_PARENT}/notes"
+            fileSystem.folders[folder] = FolderAccess.AVAILABLE
+
+            run()
+
+            assertEquals(
+                expected = listOf<Any?>(
+                    listOf(folder),
+                    emptyList<String>(),
+                    FolderAccess.AVAILABLE
+                ),
+                actual = listOf<Any?>(
+                    fileSystem.emptied,
+                    fileSystem.discarded,
+                    fileSystem.access(path = folder)
+                )
+            )
+        }
+
+    // Code review 2026-12-11: only a cancellation took the half-made folder away; any other throw left it.
+    @Test
+    fun `an importer that throws leaves no folder behind`() = runTest {
+        crash = IllegalStateException("broken")
+        val folder = "${FakeVaultFileSystem.DEFAULT_PARENT}/notes"
+
+        val thrown = assertFailsWith<IllegalStateException> { run() }
+
+        assertEquals(
+            expected = listOf<Any?>("broken", listOf(folder)),
+            actual = listOf<Any?>(thrown.message, fileSystem.discarded)
         )
     }
 

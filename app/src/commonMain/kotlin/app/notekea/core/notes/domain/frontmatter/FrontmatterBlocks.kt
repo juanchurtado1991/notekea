@@ -111,7 +111,33 @@ data class FrontmatterBlocks(
                 }
             }
 
-            return blocks
+            return blocks.flatMap { withTrailingNotesApart(block = it) }
+        }
+
+        /**
+         * [block] with its ending blank and comment lines in a keyless block of their own, so a property set, removed
+         * or merged leaves them (they were lost, code review 2026-12-11). In a block scalar (`|`, `>`) an indented `#`
+         * line is text: only lines at the margin are set apart.
+         */
+        private fun withTrailingNotesApart(block: Block): List<Block> {
+            if (block.key == null) return listOf(block)
+            val isScalar = block.inlineValue in YamlValues.BLOCK_SCALARS
+            val kept = block.lines.dropLastWhile { isNote(line = it, isScalar = isScalar) }
+            if (kept.size == block.lines.size) return listOf(block)
+
+            return listOf(
+                block.copy(lines = kept),
+                Block(
+                    lines = block.lines.drop(n = kept.size),
+                    key = null
+                )
+            )
+        }
+
+        private fun isNote(line: String, isScalar: Boolean): Boolean {
+            val text = if (isScalar) line else line.trimStart()
+            val isComment = text.startsWith(prefix = YamlValues.COMMENT_MARK)
+            return text.isEmpty() || isComment
         }
     }
 }

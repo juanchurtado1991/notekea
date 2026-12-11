@@ -81,13 +81,26 @@ class PdfBoxPagesTest {
             )
         }
 
+    // The code review of 2026-12-11: a PDF changed on disk opened as a new one, and the old version stayed open.
+    @Test
+    fun `a PDF changed on disk closes its earlier version`() = runBlocking {
+        val file = File(vault, path.value)
+        DocumentFixtures.pdf(file = file)
+        pages.count(vaultPath = vault.path, path = path)
+        file.appendBytes(byteArrayOf('\n'.code.toByte()))
+        file.setLastModified(file.lastModified() + CHANGED_MILLIS)
+        pages.count(vaultPath = vault.path, path = path)
+        assertEquals(expected = 1, actual = pages.openCount)
+    }
+
     // Whether the PDF is open once the release, done in the background, has run.
     private suspend fun settledOpen(): Boolean {
         delay(timeMillis = SETTLE_MILLIS)
-        return pages.isOpen
+        return pages.openCount > 0
     }
 
     private companion object {
         const val SETTLE_MILLIS = 300L
+        const val CHANGED_MILLIS = 2_000L
     }
 }

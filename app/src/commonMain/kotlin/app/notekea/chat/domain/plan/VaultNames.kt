@@ -234,10 +234,14 @@ internal class VaultNames(
     }
 
     fun noteOf(name: String): RelativePath {
+        // A link's brackets and its shown text first: "[[Ideas.md]]" and "[[Ideas|my ideas]]" are Ideas (the code
+        // review of 2026-12-11).
         val wanted = name
             .trim()
-            .removeSuffix(suffix = MARKDOWN)
             .removeSurrounding(prefix = "[[", suffix = "]]")
+            .substringBefore(delimiter = '|')
+            .trim()
+            .removeSuffix(suffix = MARKDOWN)
 
         val isOpen = wanted.lowercase() in THIS_NOTE
         if (isOpen) return openNote ?: throw ProblemFound(ActionProblem.UnknownNote(name = name))
@@ -284,17 +288,33 @@ internal class VaultNames(
         target = address.substringBefore(delimiter = '#')
     ).trimEnd('/').lowercase()
 
+    // A folder by its path, else by its last name when one folder has it: with Work/Archive and Personal/Archive,
+    // "Archive" is neither, as the first in the notes' order was taken (the code review of 2026-12-11).
     private fun folderOf(name: String): RelativePath {
         val wanted = name.trim().trim('/')
 
-        return folders.firstOrNull { it.value.equals(wanted, ignoreCase = true) }
-            ?: folders.firstOrNull { it.name.equals(wanted, ignoreCase = true) }
-            ?: throw ProblemFound(problem = ActionProblem.UnknownFolder(name = name))
+        val atPath = folders.firstOrNull { it.value.equals(wanted, ignoreCase = true) }
+        if (atPath != null) return atPath
+
+        val named = folders.filter { it.name.equals(wanted, ignoreCase = true) }
+
+        return named.singleOrNull() ?: throw ProblemFound(
+            problem = ActionProblem.UnknownFolder(
+                name = name,
+                shared = named.sortedBy { it.value }
+            )
+        )
     }
 
     /** Where a move or a new note goes: a folder of the vault, by its path or name, or a new one it makes. */
-    private fun movedTo(name: String): RelativePath = runCatching { folderOf(name = name) }
-        .getOrElse { newFolder(name = name) }
+    private fun movedTo(name: String): RelativePath = try {
+        folderOf(name = name)
+    } catch (problem: ProblemFound) {
+        // A name several folders share is asked, never a new folder beside them.
+        val shared = (problem.problem as? ActionProblem.UnknownFolder)?.shared.orEmpty()
+        if (shared.isNotEmpty()) throw problem
+        newFolder(name = name)
+    }
 
     /** A folder a step creates: an existing one is fine, and later steps may use it. */
     private fun newFolder(name: String): RelativePath {

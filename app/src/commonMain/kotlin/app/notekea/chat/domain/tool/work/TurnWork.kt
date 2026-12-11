@@ -25,6 +25,11 @@ class TurnWork {
         if (at < 0) proposed += step else proposed[at] = step
     }
 
+    /** The changes of [kind] taken out of the proposal, the others kept whole. */
+    fun dropAll(kind: ActionKind) {
+        proposed.removeAll { it.kind == kind }
+    }
+
     /**
      * The notes [isDropped] picks taken out of the changes; a change left with none goes. A new note's sources are
      * not what it changes: it is kept as it is.

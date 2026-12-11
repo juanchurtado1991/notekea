@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -182,6 +183,7 @@ internal class EditorFiles(
      */
     private suspend fun pasteYouTube(note: RelativePath, id: String, address: String) {
         val embed = "![]($address)"
+        val pastedAt = host.buffer.selection.min
         textEdits.format(action = FormatAction.Embed(markdown = embed))
 
         val title = tools.youTubeDetails.fetch(id = id) ?: return
@@ -189,7 +191,9 @@ internal class EditorFiles(
         val titled = "![${title.replace(BRACKETS, " ").trim()}]($address)"
 
         host.buffer.edit {
-            val at = toString().indexOf(string = embed)
+            // Code review 2026-12-11: the same untitled embed can be in the note already (its title never came);
+            // the title goes to the copy nearest to where this one was pasted, not to the first.
+            val at = nearestIndexOf(text = toString(), part = embed, near = pastedAt)
 
             if (at >= 0) {
                 replace(
@@ -199,6 +203,24 @@ internal class EditorFiles(
                 )
             }
         }
+    }
+
+    /** Where the copy of [part] in [text] nearest to [near] starts, or -1 when [text] has none. */
+    private fun nearestIndexOf(text: String, part: String, near: Int): Int {
+        var nearest = -1
+        var at = text.indexOf(string = part)
+
+        while (at >= 0) {
+            val isNearer = nearest < 0 || abs(at - near) < abs(nearest - near)
+            if (isNearer) nearest = at
+
+            at = text.indexOf(
+                string = part,
+                startIndex = at + 1
+            )
+        }
+
+        return nearest
     }
 
     private fun drop(paths: List<String>) {

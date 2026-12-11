@@ -6,14 +6,18 @@ import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.notes.domain.FakeAttachmentStore
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.presentation.ViewModelTestBase
+import app.notekea.settings.domain.NoteTrash
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 /** Settings → Chat memory reads and writes `Notekea/Memory.md` (`docs/agent-memory.md`). */
@@ -22,6 +26,14 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
     private val files = FakeNoteFileOperations()
     private val preferences = FakeAppPreferencesStore()
+
+    // The trash as the vault tree's: the note leaves its place, every time it is there to move.
+    private val trashed = mutableListOf<RelativePath>()
+    private val trash = NoteTrash { _, path ->
+        val isThere = store.texts.remove(path) != null
+        if (isThere) trashed += path
+        isThere
+    }
 
     private val note = """
         ## People and names
@@ -34,6 +46,7 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
     private fun viewModelOf() = MemorySettingsViewModel(
         noteContentStore = store,
         noteFileOperations = files,
+        noteTrash = trash,
         attachmentStore = FakeAttachmentStore(),
         preferencesStore = preferences,
         localCalendar = FakeLocalCalendar(),
@@ -92,7 +105,56 @@ class MemorySettingsViewModelTest : ViewModelTestBase() {
                 actual = listOf(
                     "Laura" in forgotten,
                     preferences.saved.chatMemory,
-                    files.moves.single().first
+                    trashed.single()
+                )
+            )
+        }
+
+    // The code review of 2026-12-11: Forget everything moved the note to `.trash/Memory <date>.md` by hand, which
+    // failed without a `.trash` folder and on the second forget of a day; it now goes through the trash.
+    @Test
+    fun `Forget everything twice in a day trashes the note both times`() = runTest(testDispatcher) {
+        val viewModel = viewModelOf()
+
+        repeat(times = 2) {
+            store.texts[MemoryNote.PATH] = note
+            viewModel.onIntent(intent = MemorySettingsIntent.OnForgetAll)
+            viewModel.onIntent(intent = MemorySettingsIntent.OnForgetAllConfirm)
+            advanceUntilIdle()
+        }
+
+        assertEquals(
+            expected = listOf<Any?>(listOf(MemoryNote.PATH, MemoryNote.PATH), false, null),
+            actual = listOf(
+                trashed,
+                viewModel.state.value.hasFailed,
+                store.texts[MemoryNote.PATH]
+            )
+        )
+    }
+
+    // The code review of 2026-12-11: a Forget within the pause after typing reloaded the note over the field, which
+    // snapped back to the old value; both edits also read and wrote the whole note at once, so one was lost.
+    @Test
+    fun `a learnt line forgotten while a field waits to be saved keeps both changes`() =
+        runTest(testDispatcher) {
+            store.texts[MemoryNote.PATH] = note
+            store.suspendsLikeDisk = true
+            val viewModel = viewModelOf()
+            advanceUntilIdle()
+
+            viewModel.onIntent(intent = MemorySettingsIntent.OnFieldChange(MemoryField.COUNTRY, "Colombia"))
+            advanceTimeBy(delayTime = 600.milliseconds)
+            viewModel.onIntent(intent = MemorySettingsIntent.OnForget(text = "\"Laura\" is [[Laura Castro]]"))
+            advanceUntilIdle()
+            val written = store.texts.getValue(MemoryNote.PATH)
+
+            assertEquals(
+                expected = listOf<Any?>("Colombia", true, false),
+                actual = listOf(
+                    viewModel.state.value.valueOf(field = MemoryField.COUNTRY),
+                    "- I live in Colombia <!--" in written,
+                    "Laura" in written
                 )
             )
         }

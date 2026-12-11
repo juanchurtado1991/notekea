@@ -24,8 +24,10 @@ internal object SumsChecked {
     private val BEFORE = Regex(pattern = "(?:[×*/÷·^+\\-–]|(?<!\\p{L})[xX])\\s*$")
     private const val LOOK_BACK = 8
 
-    // Groups of three after a mark are thousands ("4,500", "1.250.000"), in English or Spanish.
-    private val THOUSANDS = Regex(pattern = "^\\d{1,3}(?:[.,]\\d{3})+$")
+    // Groups of three after a mark are thousands ("4,500", "1.250.000"), in English or Spanish; never after a 0.
+    private val THOUSANDS = Regex(pattern = "^[1-9]\\d{0,2}(?:[.,]\\d{3})+$")
+    private const val MARKS = ".,"
+    private val EVERY_MARK = MARKS.toSet()
     private const val CLOSE = 0.000_001
     private const val DECIMALS = 1_000_000.0
 
@@ -52,17 +54,58 @@ internal object SumsChecked {
     }
 
     // The result as it was written when it is right, or when a number cannot be read; else the sum done again.
+    // Review 2026-12-11: "1.250 + 0.750 = 2" was read in thousands and became 2000. A mark a number of the sum can
+    // only use as a decimal ("0.750") is one in the whole sum, and a sum right with its marks as decimals is right.
     private fun rightResult(terms: String, written: String): String {
-        val total = totalOf(terms = terms) ?: return written
-        val given = valueOf(number = written) ?: return written
-        return if (abs(x = total - given) < CLOSE) written else writtenOf(total = total)
+        val numbers = TERM
+            .findAll(input = terms)
+            .map {
+                it.groupValues[2]
+            }
+            .toList() + written
+
+        val decimalMarks = decimalMarksOf(numbers = numbers)
+        val total = totalOf(terms = terms, decimalMarks = decimalMarks) ?: return written
+        val given = valueOf(number = written, decimalMarks = decimalMarks) ?: return written
+        val isRight = isSame(total, given) || isRightIn(terms, written, decimalMarks = EVERY_MARK)
+        return if (isRight) written else writtenOf(total = total)
     }
 
-    private fun totalOf(terms: String): Double? {
+    private fun isRightIn(terms: String, written: String, decimalMarks: Set<Char>): Boolean {
+        val total = totalOf(terms = terms, decimalMarks = decimalMarks) ?: return false
+        val given = valueOf(number = written, decimalMarks = decimalMarks) ?: return false
+        return isSame(total, given)
+    }
+
+    private fun isSame(total: Double, given: Double): Boolean = abs(x = total - given) < CLOSE
+
+    // The marks [numbers] use as decimals: one mark not before a group of three, or after a 0 ("2.5", "0.750").
+    private fun decimalMarksOf(numbers: List<String>): Set<Char> = numbers
+        .filter { isDecimal(number = it) }
+        .mapNotNull { number ->
+            number.firstOrNull {
+                it in MARKS
+            }
+        }
+        .toSet()
+
+    private fun isDecimal(number: String): Boolean {
+        val hasOneMark = number.count {
+            it in MARKS
+        } == 1
+
+        return hasOneMark && !THOUSANDS.matches(input = number)
+    }
+
+    private fun totalOf(terms: String, decimalMarks: Set<Char>): Double? {
         val values = TERM
             .findAll(input = terms)
             .map { part ->
-                val value = valueOf(number = part.groupValues[2])
+                val value = valueOf(
+                    number = part.groupValues[2],
+                    decimalMarks = decimalMarks
+                )
+
                 if (part.groupValues[1] == "-") value?.unaryMinus() else value
             }
             .toList()
@@ -70,8 +113,14 @@ internal object SumsChecked {
         return if (values.any { it == null }) null else values.filterNotNull().sum()
     }
 
-    private fun valueOf(number: String): Double? {
-        val plain = if (THOUSANDS.matches(input = number)) {
+    private fun valueOf(number: String, decimalMarks: Set<Char>): Double? {
+        val mark = number.firstOrNull {
+            it in MARKS
+        }
+
+        val isThousands = THOUSANDS.matches(input = number) && mark !in decimalMarks
+
+        val plain = if (isThousands) {
             number.filter { it.isDigit() }
         } else {
             number.replace(oldChar = ',', newChar = '.')

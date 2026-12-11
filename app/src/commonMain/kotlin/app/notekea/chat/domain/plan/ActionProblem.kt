@@ -7,7 +7,11 @@ import app.notekea.core.notes.domain.RelativePath
 sealed interface ActionProblem {
     data class UnknownNote(val name: String) : ActionProblem
 
-    data class UnknownFolder(val name: String) : ActionProblem
+    /** No folder [name] names, or several end in it ([shared]), so the one meant is named by its path. */
+    data class UnknownFolder(
+        val name: String,
+        val shared: List<RelativePath> = emptyList()
+    ) : ActionProblem
 
     /** A web page named as a note's source that the turn did not read: a note is never written from an address. */
     data class PageUnread(val url: String) : ActionProblem

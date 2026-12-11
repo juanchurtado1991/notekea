@@ -29,6 +29,7 @@ import app.notekea.query.domain.SetPropertyUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
 import app.notekea.shell.data.chat.VaultActionFinder
 import app.notekea.shell.data.chat.VaultActionRunner
+import app.notekea.shell.domain.ChatVaultChanges
 import app.notekea.tasks.domain.ListTasksUseCase
 import app.notekea.tasks.domain.SetTaskDoneUseCase
 import app.notekea.tree.domain.ApplyTemplateUseCase
@@ -42,6 +43,8 @@ class ChatRunnerFixture {
     val store = FakeNoteContentStore()
     val operations = FakeNoteFileOperations()
     val trash = FakeTrash()
+    val bookmarks = FakeBookmarkStore()
+    val changes = ChatVaultChanges()
     private val settings = FakeVaultSettingsReader()
     private val calendar = FakeLocalCalendar()
     private val clock = FakeClock(currentTime = Instant.parse(input = "2026-11-10T09:00:00Z"))
@@ -68,7 +71,7 @@ class ChatRunnerFixture {
             noteContentStore = store
         ),
         openDailyNote = OpenDailyNoteUseCase(settings, operations, store, calendar, clock),
-        bookmarkStore = FakeBookmarkStore(),
+        bookmarkStore = bookmarks,
         trash = trash,
         finder = VaultActionFinder(
             translateQuery = TranslateQueryUseCase(
@@ -89,7 +92,8 @@ class ChatRunnerFixture {
             localCalendar = calendar,
             clock = clock
         ),
-        appearanceStore = FakeAppearanceStore()
+        appearanceStore = FakeAppearanceStore(),
+        vaultChanges = changes
     )
 
     suspend fun run(
@@ -101,12 +105,11 @@ class ChatRunnerFixture {
         notes = notes
     )
 
-    suspend fun undo(done: Outcome<DonePlan, ActionProblem>) {
+    suspend fun undo(done: Outcome<DonePlan, ActionProblem>): Outcome<Unit, ActionProblem> =
         runner.undo(
             vaultPath = VAULT,
             done = (done as Outcome.Success).value
         )
-    }
 
     companion object {
         const val VAULT = "/vault"
