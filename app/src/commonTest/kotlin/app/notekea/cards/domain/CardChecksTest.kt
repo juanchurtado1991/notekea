@@ -25,6 +25,27 @@ class CardChecksTest {
         assertFalse(actual = checks.isNamed(card = none))
     }
 
+    // The held-out suites of 2026-12-10: every ingredient's card of the arepas was left out as unnamed.
+    @Test
+    fun `a subject's words from the line's headings need not be asked, its own do`() {
+        val named = card(
+            question = "How much warm water is needed for Arepas?",
+            subject = "Arepas ingredients"
+        )
+
+        val unnamed = card(
+            question = "How much warm water is needed?",
+            subject = "Arepas ingredients"
+        )
+
+        val headed = card(question = "What goes in?", subject = "Ingredients")
+        val headings = listOf("Ingredients")
+        assertTrue(actual = checks.isNamed(card = named, headings = headings))
+        assertFalse(actual = checks.isNamed(card = unnamed, headings = headings))
+        assertFalse(actual = checks.isNamed(card = headed, headings = headings))
+        assertFalse(actual = checks.isNamed(card = named))
+    }
+
     @Test
     fun `an answer with a word its sentence does not write is not sourced`() {
         val added = card(answer = "paved out-and-back", sentence = "Cherry Creek path out-and-back")
