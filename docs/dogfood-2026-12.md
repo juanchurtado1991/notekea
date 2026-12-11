@@ -400,3 +400,7 @@ is filled with now. A note from a template is now dated the day the date tool re
 words, when it is one day, not today and no task's due date, set once the turn's changes are known (`TurnEnd`); reading the whole request for a day was refused in review ("layer" holds
 "ayer", "hoy por la mañana" read as tomorrow) (`TurnWork.days`, `TemplateNote.dated`, `FillTemplateUseCase` `on`,
 `TemplateNoteTest`, `TemplateUseCasesTest`, `VaultActionRunnerFixesTest`).
+**The web searched unasked (held-out case 10 and third batch case 19, 12B at 3 bits, 2026-12-10).** "a q hora
+abre el castillo de sintra? voy en abril" was said to ask for the web, though its words do not, and the web was
+searched before the notes. The web question now copies the request's own words that ask for the web, and the code
+takes the web only when they are there, written in the request (`TurnRouter.asksWeb`, `TurnRouterTest`).
