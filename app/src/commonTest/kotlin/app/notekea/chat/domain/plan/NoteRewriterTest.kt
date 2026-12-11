@@ -117,4 +117,25 @@ class NoteRewriterTest {
     } catch (problem: ComposeProblem) {
         problem.problem
     }
+
+    // The developer's feedback, 2026-12-10: "sin los números de página" took "13" out of "Page 2 of 13", and the
+    // contract was refused. A figure left out is said on the card; one added still fails it.
+    @Test
+    fun `a figure left out is kept to show on the card, and one added still fails`() = runTest {
+        store.texts[cv] = "## Page 2\n\nContract Page 2 of 13\n\nThe fee is 450 a month."
+
+        val dropped = try {
+            engine.reply = { "## Fees\n\nThe fee is 450 a month." }
+            rewriter
+                .of(step = step, vaultPath = VAULT, notes = listOf(entry(path = cv.value)))
+                .dropped
+        } catch (problem: ComposeProblem) {
+            problem.problem
+        }
+
+        assertEquals(
+            expected = listOf<Any>(listOf("13"), ActionProblem.NotKept),
+            actual = listOf(dropped, rewritten(reply = "## Fees\n\nThe fee is 450 a month, 99 clients."))
+        )
+    }
 }

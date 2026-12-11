@@ -38,6 +38,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.designsystem.theme.motionTween
 import app.notekea.resources.Res
+import app.notekea.resources.chat_action_dropped
 import app.notekea.resources.chat_action_cancel
 import app.notekea.resources.chat_action_cancelled
 import app.notekea.resources.chat_action_cards_count
@@ -229,6 +230,15 @@ private fun StepLine(step: ActionStep, onPlace: ((RelativePath) -> Unit)?) {
             DraftPreview(
                 draft = it,
                 shown = shownOf(step = step, draft = it)
+            )
+        }
+
+        // What a note written again no longer holds, said before Do it: nothing leaves it unseen.
+        if (step.dropped.isNotEmpty()) {
+            Text(
+                text = replyString(Res.string.chat_action_dropped, step.dropped.joinToString()),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
             )
         }
     }
