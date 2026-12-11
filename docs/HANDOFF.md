@@ -7,6 +7,11 @@ holds half a model or more runs it with the rest of its layers on the CPU. The m
 `-PchatSize=compact|standard|26b|31b`, Compact the default. On 60 held-out cases: E4B 32, 12B 4-bit 39,
 12B 3-bit 41, the 3-bit variant IQ3_XXS 36.
 
+**2026-12-11, the chat reliable on Compact (the developer's goal):** the 60 held-out cases, the live web cases and
+the developer's thumbs down, fixed by what fails most, each fix with its dogfood row in `docs/dogfood-2026-12.md`,
+a test that fails without it, the pool and a review. Merged: a chart drawn again in a turn replaces its first
+drawing, in the folder either drawing names (`ChangeTool.placedOf`).
+
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
 

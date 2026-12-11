@@ -25,7 +25,7 @@ class ChartPlacedTest {
                 openNote = null
             )
 
-            val drawings = listOf(first to "## Pros\n- No commute\n- Serve", second to DRAWN)
+            val drawings = listOf(first to "## Pros\n- No commute", second to DRAWN)
 
             drawings.forEach { (folder, text) ->
                 val arguments = mapOf("title" to "Working from home", "text" to text) +
