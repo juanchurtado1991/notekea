@@ -312,7 +312,8 @@ In Settings → Chat memory:
 - **About you** holds your country, your currency, the language of the answers and where new notes go. The chat reads
   them in every chat.
 - **What the chat learnt** lists every line with when it learnt it. Hover over a line, or right-click it, to forget it.
-- **Forget everything…** moves Notekea/Memory.md to the vault's trash, where you can still restore it.
+- **Forget everything…** moves Notekea/Memory.md to the trash (the system's, else the vault's .trash folder), where
+  you can still restore it.
 
 # Search the web
 words: search the web, look it up online, busca en internet, buscar en internet, google, web search, búsqueda web, sources, fuentes, where can I buy, dónde comprar, research, investiga, trusted sources, fuentes confiables

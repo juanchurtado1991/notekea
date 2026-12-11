@@ -38,6 +38,23 @@ class RobustClipTest {
             )
         }
 
+    // The code review of 2026-12-11: a quoted link with an anchor was dropped whole, and a ':' anywhere after the
+    // scheme, a port's or a REST method's, was taken for a wiki's own page.
+    @Test
+    fun `links with anchors, a site on a port and a method's colon are pages`() = runTest {
+        val html = "<a href=\"/docs/install#linux\">I</a><a href='/docs/b#x'>B</a>" +
+            "<a href=\"/docs/v1/projects.locations:list\">L</a>"
+
+        assertEquals(
+            expected = listOf(
+                "https://x.com:8443/docs/install",
+                "https://x.com:8443/docs/b",
+                "https://x.com:8443/docs/v1/projects.locations:list"
+            ),
+            actual = found(url = "https://x.com:8443/docs/", html = html)
+        )
+    }
+
     @Test
     fun `an encyclopedia's article has no section, a docs folder of many pages beside it has`() =
         runTest {

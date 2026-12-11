@@ -31,8 +31,8 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
     // Where a release closes the PDF, after any page being drawn: a closed tab does not wait for it.
     private val scope = CoroutineScope(context = SupervisorJob() + dispatchers.io)
 
-    /** Whether a PDF is open now. */
-    internal val isOpen: Boolean get() = open.isNotEmpty()
+    /** How many PDFs are open now. */
+    internal val openCount: Int get() = open.size
 
     // The few PDFs last read, by file, size and date: two tabs side by side closed each other's at every page
     // (the code review of 2026-11-13). The one read longest ago is closed when another is asked for.
@@ -80,12 +80,7 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
         val file = File(vaultPath, path.value).absolutePath
 
         scope.launch {
-            lock.withLock {
-                open
-                    .keys
-                    .filter { it.startsWith(prefix = "$file|") }
-                    .forEach { open.remove(it)?.close() }
-            }
+            lock.withLock { close(file = file) }
         }
     }
 
@@ -112,6 +107,10 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
             return it
         }
 
+        // The code review of 2026-12-11: the file's earlier version, changed since, stayed open (and its file locked
+        // on Windows) until two other PDFs were read.
+        close(file = file.absolutePath)
+
         if (open.size >= MOST_OPEN) {
             val oldest = open.keys.first()
             open.remove(oldest)?.close()
@@ -122,6 +121,14 @@ class PdfBoxPages(private val dispatchers: AppDispatchers) : PdfPages {
         open[key] = document
 
         return document
+    }
+
+    // Every version of the PDF at the absolute path [file] that is open.
+    private fun close(file: String) {
+        open
+            .keys
+            .filter { it.startsWith(prefix = "$file|") }
+            .forEach { open.remove(it)?.close() }
     }
 
     private companion object {

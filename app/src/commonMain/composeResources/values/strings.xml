@@ -373,7 +373,7 @@
     <string name="settings_memory_cancel">Cancel</string>
     <string name="settings_memory_forget_all">Forget everything…</string>
     <string name="settings_memory_forget_all_title">Forget everything the chat remembers?</string>
-    <string name="settings_memory_forget_all_message">Notekea/Memory.md moves to the vault’s trash, where you can still restore it.</string>
+    <string name="settings_memory_forget_all_message">Notekea/Memory.md moves to the trash, where you can still restore it.</string>
     <string name="settings_close">Close</string>
     <string name="settings_section_about">About</string>
     <string name="settings_language">Language</string>

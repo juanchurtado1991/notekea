@@ -72,12 +72,37 @@ class ClipWebPageUseCase(
         val isCopy = COPIED.containsMatchIn(input = url)
         val isFile = FILE.containsMatchIn(input = url.substringAfterLast(delimiter = '/'))
         val isOtherFile = isFile && !url.endsWith(suffix = ".html")
-        if (isCopy || isOtherFile) return null
+
+        val isNoPage =
+            isCopy ||
+                isOtherFile ||
+                !hasPagePath(url = url)
+
+        if (isNoPage) {
+            return null
+        }
+
         val copy = url.trimEnd('/').removeSuffix(suffix = ".html") + ".md"
         val fetched = fetcher.fetch(url = copy).valueOrNull() ?: return null
         if (!MarkdownArticle.isMarkdown(text = fetched.html)) return null
         val article = MarkdownArticle.of(text = fetched.html) ?: return null
         return fetched.copy(url = url) to article
+    }
+
+    // The code review of 2026-12-11: ".md" goes after a page's path, never after the host. A site's root
+    // ("https://github.com/") has none, and its copy "https://github.com.md" was another party's domain.
+    private fun hasPagePath(url: String): Boolean {
+        val schemeEnd = url.indexOf(string = SCHEME_END)
+        val authorityStart = if (schemeEnd < 0) 0 else schemeEnd + SCHEME_END.length
+        val pathStart = url.indexOf(char = '/', startIndex = authorityStart)
+        if (pathStart < 0) return false
+
+        return url
+            .substring(startIndex = pathStart)
+            .substringBefore(delimiter = '?')
+            .substringBefore(delimiter = '#')
+            .trim('/')
+            .isNotEmpty()
     }
 
     // The model's notes, or none when it failed: the article is still worth keeping.
@@ -103,6 +128,7 @@ class ClipWebPageUseCase(
 
     private companion object {
         const val MAX_TOKENS = 700
+        const val SCHEME_END = "://"
         val COPIED = Regex(pattern = "\\.(md|txt)$", option = RegexOption.IGNORE_CASE)
         val FILE = Regex(pattern = "\\.[a-z0-9]{2,5}$", option = RegexOption.IGNORE_CASE)
     }

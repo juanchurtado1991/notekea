@@ -71,9 +71,10 @@ data class SectionLinks(
         const val MAX_PAGES = 30
 
         // A link of the page, never a stylesheet's or a font's address in its head (Wikipedia's "auth.wikimedia.org").
-        // Quoted or not: Node.js's minified docs write href=assert.html.
+        // Quoted or not: Node.js's minified docs write href=assert.html. The address ends at its '#': the code review
+        // of 2026-12-11 found href="/docs/install#linux" dropped whole, as the quote had to follow the address.
         private val HREF = Regex(
-            pattern = "<a\\b[^>]*?\\bhref\\s*=\\s*(?:\"([^\"#]*)\"|'([^'#]*)'|([^\\s>#\"']+))",
+            pattern = "<a\\b[^>]*?\\bhref\\s*=\\s*(?:\"([^\"#]*)[^\"]*\"|'([^'#]*)[^']*'|([^\\s>#\"']+))",
             option = RegexOption.IGNORE_CASE
         )
 
@@ -88,6 +89,8 @@ data class SectionLinks(
         )
 
         // What a site's software serves beside its pages (WordPress's feeds and API, 2026-11-13): never a page to clip.
+        private val NAMESPACE = Regex(pattern = "(^|/)[A-Z][A-Za-z_]*:")
+
         private val MACHINE = Regex(
             pattern = "/(feed|wp-json|wp-includes|wp-content|wp-admin|xmlrpc\\.php|cdn-cgi)(/|$)|\\.php$",
             option = RegexOption.IGNORE_CASE
@@ -236,8 +239,14 @@ data class SectionLinks(
 
         // An address of a page, not of a file or of something the site's software serves to programs.
         private fun isPage(url: String): Boolean {
-            // "Special:Random", "Help:Contents": a wiki's own pages, never an article.
-            val isNamespace = ':' in url.substringAfter(delimiter = "://")
+            // "Special:Random", "Help:Contents": a wiki's own pages, never an article. Looked for in the path only and
+            // as a capitalized word before the ':' (the code review of 2026-12-11): a port ("x.com:8443") or a REST
+            // method ("projects.locations:list") dropped every page.
+            val path = url
+                .substringAfter(delimiter = "://")
+                .substringAfter(delimiter = '/', missingDelimiterValue = "")
+
+            val isNamespace = NAMESPACE.containsMatchIn(input = path)
 
             return !isNamespace &&
                 !FILES.containsMatchIn(input = url) &&
