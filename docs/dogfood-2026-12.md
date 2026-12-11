@@ -279,3 +279,8 @@ overview, or "créala como nota" after a list of decisions, had no text to keep:
 design B (2026-12-10): **Save as note** beside the thumbs of an answer from the notes asks for a note of that answer,
 written under the request as the new note's text, its citations as links (`SavedAnswer`, `SavedAnswerTest`). Typed
 "guárdalo" does not use it yet.
+
+Third held-out batch 4 (12B at 3 bits): "ponle 5 estrellas a sapiens" called set_property Sapiens rating 5, was told
+the task does not write "rating", and asked the person which property. A property every note of the step already has
+is the notes' own name, not a word the model chose: it is no longer told as unwritten (`UnwrittenWords`, moved out of
+`ChangeTool`, `UnwrittenWordsTest`). A property a note has not is still told once.
