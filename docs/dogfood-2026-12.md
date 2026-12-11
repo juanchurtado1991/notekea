@@ -322,3 +322,7 @@ held-out case it was found on, so the next fresh batch is its real test.
 dentista me dijo q vuelva en marzo" proposed the memory line and waited for Do it; the person had asked for it
 already. The developer's decision (2026-12-10): a proposal of lines to remember only is kept at once, its card done
 with Undo; every other change still waits (`ChatAgent`, `RememberKeptTest`, `docs/agent-memory.md`).
+Third held-out batch 4 (12B at 3 bits): "ponle 5 estrellas a sapiens" called set_property Sapiens rating 5, was told
+the task does not write "rating", and asked the person which property. A property every note of the step already has
+is the notes' own name, not a word the model chose: it is no longer told as unwritten (`UnwrittenWords`, moved out of
+`ChangeTool`, `UnwrittenWordsTest`). A property a note has not is still told once.
