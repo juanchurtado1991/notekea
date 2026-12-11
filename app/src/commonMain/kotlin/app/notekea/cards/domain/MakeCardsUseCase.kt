@@ -173,7 +173,14 @@ class MakeCardsUseCase(
         // A card the note has from when its cards were written named has the name before it.
         val isKnown = question in judging.known || named.question.lowercase() in judging.known
 
-        val isNamed = checks.isNamed(card = named, headings = line.headings, asked = asked.question)
+        // The note's name is its outermost heading, written as a "# " line or not; a section among like ones is named.
+        val headings = if (line.isParallel) {
+            emptyList()
+        } else {
+            listOf(judging.note.nameWithoutExtension) + line.headings
+        }
+
+        val isNamed = checks.isNamed(card = named, headings = headings, asked = asked.question)
 
         val verdict = when {
             asked.question.isBlank() || asked.answer.isBlank() -> CardVerdict.BLANK
