@@ -6,7 +6,7 @@ import com.testbuddy.SuiteBuilder
 
 /**
  * The one loop (`docs/agent-loop.md`, step 5), which works every request of the whole vault. By hand: it needs the
- * Medium model.
+ * Compact model.
  */
 
 internal fun SuiteBuilder.loopCases() {

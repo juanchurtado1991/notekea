@@ -8,7 +8,7 @@ private const val AGENT_EVAL = "Agent Eval"
 
 /**
  * The chat's memory and the web with the one loop (`docs/agent-memory.md`): a choice remembered and forgotten, what
- * may be remembered, and a search of the web. By hand: they need the Medium model.
+ * may be remembered, and a search of the web. By hand: they need a chat model (Compact).
  */
 internal fun SuiteBuilder.chatMemoryCases() {
     remembered()
