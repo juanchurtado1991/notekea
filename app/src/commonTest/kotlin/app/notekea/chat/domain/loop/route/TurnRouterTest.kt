@@ -24,11 +24,44 @@ class TurnRouterTest {
             }
 
             val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
-                task = "¿En qué estadio se jugó la final de la Eurocopa 2024?",
+                task = "Busca en internet en qué estadio se jugó la final de la Eurocopa 2024",
                 skills = emptyList()
             )
 
             assertTrue(actual = route.isWeb)
+        }
+
+    // Held-out case 10, the 12B at 3 bits: "a q hora abre el castillo de sintra?" was said to ask for the web, and
+    // searched it unasked. The words that ask must be the request's own; none, or words it does not write, is no.
+    @Test
+    fun `a yes without the request's own words asking for the web leaves it to the notes`() =
+        runTest {
+            val replies = listOf(
+                "{\"words\": \"\", \"web\": \"yes\"}",
+                "{\"words\": \"search the web\", \"web\": \"yes\"}",
+                "{\"words\": \"a q hora abre\", \"web\": \"no\"}"
+            )
+
+            val routed = replies.map { web ->
+                engine.reply = { messages ->
+                    if ("asks to use the web" in messages.first().text) web else WEB_WORK
+                }
+
+                val task = "a q hora abre el castillo de sintra? voy en abril"
+
+                TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
+                    .route(task = task, skills = emptyList())
+                    .let {
+                        it.kind to it.isWeb
+                    }
+            }
+
+            assertEquals(
+                expected = List(size = 3) {
+                    WorkKind.ASK to false
+                },
+                actual = routed
+            )
         }
 
     // The code review of 2026-12-03: the person's question was asked only after the web's yes, and the web's work
@@ -144,7 +177,7 @@ class TurnRouterTest {
         const val CHART = "{\"work\":\"write\",\"skill\":\"flowchart\"}"
         const val SUMMARY_WRITTEN = "{\"work\":\"write\",\"skill\":\"document summary\"}"
         const val CARDS_ORGANIZED = "{\"work\":\"organize\",\"skill\":\"study cards\"}"
-        const val WEB_YES = "{\n  \"web\": \"yes\"\n}"
+        const val WEB_YES = "{\n  \"words\": \"Busca en internet\",\n  \"web\": \"yes\"\n}"
         const val ASK = "{\"work\": \"ask\", \"skill\": \"none\"}"
         const val WEB_WORK = "{\"work\": \"web\", \"skill\": \"none\"}"
         const val WEB_NO = "{\"web\": \"no\"}"

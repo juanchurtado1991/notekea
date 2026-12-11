@@ -423,3 +423,7 @@ the task asks for is now made from that template, as `create_note` with it, its 
 (`TemplateNote`, `TemplateNoteTest`). Only when no other source is a note the task names, by its name or its
 folder, and no text is pasted: "summarize Dune with the Book template" is still written from Dune. Left: details
 the person types on the same line ("we'll discuss budget and hiring") are not carried into the template's note.
+**The web searched unasked (held-out case 10 and third batch case 19, 12B at 3 bits, 2026-12-10).** "a q hora
+abre el castillo de sintra? voy en abril" was said to ask for the web, though its words do not, and the web was
+searched before the notes. The web question now copies the request's own words that ask for the web, and the code
+takes the web only when they are there, written in the request (`TurnRouter.asksWeb`, `TurnRouterTest`).
