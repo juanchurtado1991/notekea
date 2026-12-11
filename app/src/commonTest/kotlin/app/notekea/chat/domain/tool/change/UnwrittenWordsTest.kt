@@ -56,4 +56,41 @@ class UnwrittenWordsTest {
                 actual = added
             )
         }
+
+    // The review of 2026-12-11: "rating" beside a note's "Rating" was added as a second key, the old value kept.
+    @Test
+    fun `a property spelt otherwise than the note spells it is asked, never a second key`() =
+        runTest {
+            val capital = NoteMetadata.NONE.copy(
+                properties = listOf(
+                    NoteProperty(
+                        key = "Rating",
+                        value = PropertyValue.Number(text = "4")
+                    )
+                )
+            )
+
+            val context = ToolContext(
+                vaultPath = VAULT,
+                notes = listOf(entry(path = "Books/Sapiens.md", metadata = capital)),
+                task = "ponle 5 estrellas a sapiens",
+                openNote = null
+            )
+
+            val said = ChangeTools
+                .setProperty
+                .run(
+                    call = ToolCall(
+                        name = "set_property",
+                        arguments = mapOf("notes" to "Books/Sapiens", "property" to "rating", "value" to "5")
+                    ),
+                    context = context
+                )
+                .forModel
+
+            assertEquals(
+                expected = false,
+                actual = said.startsWith(prefix = "set_property: added")
+            )
+        }
 }

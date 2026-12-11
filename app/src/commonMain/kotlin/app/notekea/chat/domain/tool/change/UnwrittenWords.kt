@@ -27,27 +27,20 @@ internal object UnwrittenWords {
             "words as the task writes them; if the task leaves it to you, call $tool again."
     }
 
-    // Whether the step's property is one each note it names has, whatever its case.
+    // Whether the step's property is one each note it names has, spelt as the note spells it (a "rating" beside a
+    // note's "Rating" would be a second key), each note found as the change will find it (the review of 2026-12-11).
     private fun isHeld(step: PlannedStep, context: ToolContext): Boolean {
         val property = step[ActionField.PROPERTY] ?: return false
 
         return step.notes.isNotEmpty() && step.notes.all { name ->
+            val path = context.noteNamed(name = name)
+
             context
                 .notes
-                .firstOrNull { isNamed(path = it.file.path.value, name = name) }
+                .firstOrNull { it.file.path == path }
                 ?.metadata
                 ?.properties
-                ?.any { it.key.equals(other = property, ignoreCase = true) } == true
+                ?.any { it.key == property } == true
         }
     }
-
-    // A note named by its path, with or without its extension, or by its name alone.
-    private fun isNamed(path: String, name: String): Boolean {
-        val bare = path.removeSuffix(suffix = MARKDOWN)
-        val isPath = bare.equals(other = name, ignoreCase = true)
-        val title = bare.substringAfterLast(delimiter = '/')
-        return isPath || title.equals(other = name, ignoreCase = true)
-    }
-
-    private const val MARKDOWN = ".md"
 }
