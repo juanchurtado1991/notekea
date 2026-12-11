@@ -633,7 +633,7 @@ Run on the Playground Vault.
 ### 4.7 The agent
 
 Every request is worked on by the one loop, on every model (`docs/agent-loop.md`, "Step 6, finished"). Run on the
-Playground Vault with the Medium model.
+Playground Vault with the Compact model, the smallest the app offers.
 
 | ID | Steps | Expected | Testable from | Checked by | Automated | Win | macOS | Linux |
 |---|---|---|---|---|---|---|---|---|
