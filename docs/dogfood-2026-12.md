@@ -301,3 +301,8 @@ Review of the fix: any heading word taken as where let "How much is the rent?" t
 "## Delicias 40", and the note's name put before the question could be the only word written. Only the line's own
 section is left unwritten now, when the question as the model wrote it writes the rest and the rest is what an outer
 heading names (`CardChecks.isNamed`, `CardChecksTest`).
+The review of that rule found two holes: a section that names a thing among like ones ("## Toledo 14" and "## Delicias
+40" under "# Flats", each with a "Rent:" line) let "the rent of the flats" pass, and a note with no "# " heading had
+no outer heading to name, so its water card was still dropped. A section that shares a line's label with a sibling is
+now named by every card of it, told by the code (`ParallelSections`), and the note's name is the outermost heading
+(`CardSectionsTest`).
