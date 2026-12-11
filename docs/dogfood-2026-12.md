@@ -279,3 +279,9 @@ overview, or "créala como nota" after a list of decisions, had no text to keep:
 design B (2026-12-10): **Save as note** beside the thumbs of an answer from the notes asks for a note of that answer,
 written under the request as the new note's text, its citations as links (`SavedAnswer`, `SavedAnswerTest`). Typed
 "guárdalo" does not use it yet.
+
+Held-out 12 (12B at 3 bits): "ok save that" under the vault's overview answered the overview again. The developer's
+decision of 2026-12-10: a typed request to keep the answer does what Save as note does. A message right after a
+finished answer (no question back, no web page's) is asked whether it asks to keep that answer; if so the turn works on
+the request Save as note words, the answer word for word (`ChatAnswering`, `TurnRouter.isSaveAsked`,
+`SavedAnswer.isKeepable`, `TypedSaveTest`). An overview cites no note and is kept all the same.

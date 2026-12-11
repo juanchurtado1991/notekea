@@ -116,6 +116,10 @@ internal class ChatAgent(
     suspend fun requestOf(message: String, earlier: String?): String =
         loop.runTurn.requestOf(message = message, earlier = earlier)
 
+    /** Whether [message] asks to keep the last [answer] as a note, word for word: "ok save that", "guárdalo". */
+    suspend fun isSaveAsked(message: String, answer: String): Boolean =
+        loop.runTurn.isSaveAsked(message = message, answer = answer)
+
     // Talk asked of one note is about it ("what do you think of it?").
     private fun replyOf(
         kind: WorkKind,
