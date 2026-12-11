@@ -68,11 +68,16 @@ import app.notekea.tree.data.OkioNoteMetadataReader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import okio.FileSystem
@@ -114,18 +119,21 @@ class ChatProbeChatModelTest {
         onGpu = true
     )
 
-    private val engine = LlamaLlmEngine(
+    private val llama = LlamaLlmEngine(
         setupSource = { Outcome.Success(value = setup) },
         nativeFolder = natives,
         dispatchers = dispatchers
     )
 
-    // The calls the loop's model wrote for each conversation, written under it in the report to tell why a reply went
-    // wrong.
-    private val calls = mutableListOf<String>()
-    private val replies = StepReplies()
+    // -PchatReplies keeps the model's replies and reads them back, as the pools do: a branch run asks the model only
+    // what its code changed (it was passed and never read, 2026-12-11).
+    private val engine = ReplyCache.around(engine = llama, modelPath = setup.modelPath)
 
-    private val calling = object : LlmEngine by engine {
+    // The loop's engine for one conversation, its calls kept in [calls] to write under it: why a reply went wrong.
+    // Each conversation has its own, as they run side by side (the calls of every earlier one were written under each).
+    private fun callingOf(calls: MutableList<String>): LlmEngine = object : LlmEngine by engine {
+        private val replies = StepReplies()
+
         override fun generate(
             messages: List<ChatMessage>,
             options: GenerationOptions
@@ -146,7 +154,8 @@ class ChatProbeChatModelTest {
 
     @AfterTest
     fun tearDown() {
-        engine.close()
+        (engine as? ReplyCache)?.note()
+        llama.close()
         embedder.close()
         Dispatchers.resetMain()
         main.close()
@@ -165,61 +174,73 @@ class ChatProbeChatModelTest {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
 
-        val report = StringBuilder("# Chat probe (${size.id})\n")
+        // One conversation at a time: side by side the 12B took as long on a GPU its prompts already fill (777 s for
+        // the held-out 20, serial about 720 s) and wrote 13 of 20 differently, as batches round otherwise (2026-12-11).
+        val slots = Semaphore(permits = 1)
 
-        probes.forEachIndexed { index, probe ->
-            val vault = CommittedVault.own() ?: CommittedVault.copy()
-
-            val lines = probe
-                .lines()
-                .map { it.trim() }
-                .filter {
-                    it.isNotEmpty() && !it.startsWith("#")
+        val written = coroutineScope {
+            probes
+                .mapIndexed { index, probe ->
+                    async {
+                        slots.withPermit { conversationOf(index = index, probe = probe) }
+                    }
                 }
-
-            val earlier = lines
-                .firstOrNull { it.startsWith(HISTORY) }
-                ?.removePrefix(HISTORY)
-                ?.trim()
-                ?.toInt() ?: 0
-
-            val chat = chatOf(vault = vault, earlier = earlier)
-
-            val started = System.currentTimeMillis()
-            val start = System.nanoTime()
-
-            lines.filterNot { it.startsWith(HISTORY) }.forEach { line ->
-                play(chat = chat, line = line)
-            }
-
-            val seconds = (System.nanoTime() - start) / NANOS_PER_SECOND
-
-            chat.second.onIntent(intent = ChatIntent.OnCopyChat)
-            awaitIdle(chat = chat.second)
-
-            report.append("\n\n<!-- probe ${index + 1}, $seconds s -->\n")
-
-            report.append(
-                chat.third.copied.lastOrNull().orEmpty()
-            )
-
-            report.append("\n<!-- ${ProbeMemory.of(chat = chat.second)} -->")
-            calls.forEach { report.append("\n<!-- call: $it -->") }
-
-            report.append(
-                CommittedVault.writtenSince(vault = vault, started = started)
-            )
-
-            // The audit compares with the committed Sample Vault: a vault of one's own has nothing to compare with.
-            if (CommittedVault.own() == null) report.append("\n<!-- audit: ${VaultAudit.of(vault = vault)} -->")
-
-            vault.deleteRecursively()
+                .awaitAll()
         }
+
+        val report = StringBuilder("# Chat probe (${size.id})\n")
+        written.forEach { report.append(it) }
 
         File("build/reports/chat-probe-${size.id}.md").run {
             parentFile.mkdirs()
             writeText(text = report.toString())
         }
+    }
+
+    // One conversation of the probe file played on its own copy of the vault, as the report writes it.
+    private suspend fun conversationOf(index: Int, probe: String): String {
+        val report = StringBuilder()
+        val calls = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val vault = CommittedVault.own() ?: CommittedVault.copy()
+
+        val lines = probe
+            .lines()
+            .map { it.trim() }
+            .filter {
+                it.isNotEmpty() && !it.startsWith("#")
+            }
+
+        val earlier = lines
+            .firstOrNull { it.startsWith(HISTORY) }
+            ?.removePrefix(HISTORY)
+            ?.trim()
+            ?.toInt() ?: 0
+
+        val chat = chatOf(vault = vault, earlier = earlier, calling = callingOf(calls = calls))
+
+        val started = System.currentTimeMillis()
+        val start = System.nanoTime()
+
+        lines.filterNot { it.startsWith(HISTORY) }.forEach { line ->
+            play(chat = chat, line = line)
+        }
+
+        val seconds = (System.nanoTime() - start) / NANOS_PER_SECOND
+
+        chat.second.onIntent(intent = ChatIntent.OnCopyChat)
+        awaitIdle(chat = chat.second)
+
+        report.append("\n\n<!-- probe ${index + 1}, $seconds s -->\n")
+        report.append(chat.third.copied.lastOrNull().orEmpty())
+        report.append("\n<!-- ${ProbeMemory.of(chat = chat.second)} -->")
+        calls.toList().forEach { report.append("\n<!-- call: $it -->") }
+        report.append(CommittedVault.writtenSince(vault = vault, started = started))
+
+        // The audit compares with the committed Sample Vault: a vault of one's own has nothing to compare with.
+        if (CommittedVault.own() == null) report.append("\n<!-- audit: ${VaultAudit.of(vault = vault)} -->")
+
+        vault.deleteRecursively()
+        return report.toString()
     }
 
     private suspend fun play(chat: Triple<File, ChatViewModel, FakeTextClipboard>, line: String) {
@@ -269,7 +290,8 @@ class ChatProbeChatModelTest {
 
     private suspend fun chatOf(
         vault: File,
-        earlier: Int
+        earlier: Int,
+        calling: LlmEngine
     ): Triple<File, ChatViewModel, FakeTextClipboard> {
         val store = OkioNoteContentStore(fileSystem, dispatchers, NioNoteFileAttributes())
         val scanner = OkioNoteScanner(fileSystem, dispatchers)
@@ -318,7 +340,8 @@ class ChatProbeChatModelTest {
                 )
             ),
             clipboard = clipboard,
-            history = CommittedVault.earlierChat(vault = vault, earlier = earlier)
+            history = CommittedVault.earlierChat(vault = vault, earlier = earlier),
+            calling = calling
         )
 
         viewModel.onIntent(intent = ChatIntent.OnShown)
@@ -336,7 +359,8 @@ class ChatProbeChatModelTest {
         cache: NoteTextCache,
         cards: CardMaker,
         clipboard: FakeTextClipboard,
-        history: FakeChatHistoryStore
+        history: FakeChatHistoryStore,
+        calling: LlmEngine
     ): ChatViewModel {
         val guide = HelpGuide.of(markdown = File(GUIDE).readText())
 
@@ -361,7 +385,13 @@ class ChatProbeChatModelTest {
                 sourceSites = null
             ),
             loop = ChatLoop(
-                runTurn = loopOf(runner = runner, answer = answer, cache = cache, cards = cards),
+                runTurn = loopOf(
+                    runner = runner,
+                    answer = answer,
+                    cache = cache,
+                    cards = cards,
+                    calling = calling
+                ),
                 preferencesStore = FakeAppPreferencesStore()
             )
         )
@@ -372,7 +402,8 @@ class ChatProbeChatModelTest {
         runner: VaultActionRunner,
         answer: PassageSearch,
         cache: NoteTextCache,
-        cards: CardMaker
+        cards: CardMaker,
+        calling: LlmEngine
     ): RunTurnUseCase {
         val vaultGuide = VaultGuide(noteTextCache = cache)
 
