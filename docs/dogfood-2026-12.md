@@ -283,4 +283,7 @@ written under the request as the new note's text, its citations as links (`Saved
 Held-out 18 (12B at 3 bits): "send the budget table to luis by email" got "I did not understand it". The talk prompt
 said what to do with a message it cannot make sense of, never with one it understands but Notekea cannot do. It now
 says plainly that Notekea cannot (an email, a message, a call, a payment, an alarm) and offers what it can, as showing
-the note to copy (`ConversePrompt`). Checked by the suite's case and the pool, as a prompt's words are.
+the note to copy (`ConversePrompt`). Its review (2026-12-11): the rule named "a message" and could refuse to write one, and offered a note to copy for an
+alarm. It now names what is outside the app (send, post, deliver, call, pay, an alarm), still writes a message or an
+email asked for, and offers a dated task for a reminder (`ConversePrompt`, `ChatProbeRulesTest`). Measured on the
+held-out case it was found on, so the next fresh batch is its real test.
