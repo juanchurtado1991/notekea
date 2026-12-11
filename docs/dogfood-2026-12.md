@@ -377,3 +377,7 @@ named three of the six projects and gave the journal as "October 2026": the over
 notes of each" folder. It now names every note the map gives of each (eight a folder at most, the rest counted), a
 line a folder, in up to 600 tokens; a folder of daily notes is mapped by its first and last date, worked out by the
 code (`OverviewPrompt.namesOf`, `ChatComparisonTest`).
+**The web searched unasked (held-out case 10 and third batch case 19, 12B at 3 bits, 2026-12-10).** "a q hora
+abre el castillo de sintra? voy en abril" was said to ask for the web, though its words do not, and the web was
+searched before the notes. The web question now copies the request's own words that ask for the web, and the code
+takes the web only when they are there, written in the request (`TurnRouter.asksWeb`, `TurnRouterTest`).
