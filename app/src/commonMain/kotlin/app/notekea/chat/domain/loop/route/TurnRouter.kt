@@ -53,6 +53,12 @@ class TurnRouter(
         return route.copy(kind = if (route.kind == WorkKind.WEB) WorkKind.ASK else route.kind)
     }
 
+    /** Whether [task] asks to keep the chat's last [answer] as a note, word for word: "ok save that", "guárdalo". */
+    suspend fun isSaveAsked(task: String, answer: String): Boolean = saysYes(
+        messages = saveMessagesOf(task = task, answer = answer),
+        field = SAVE
+    )
+
     private suspend fun workOf(task: String, skills: List<Skill>): TurnRoute {
         // Room for the longest skill name as well: one longer than the reply's room was cut, and the reply unread.
         val longest = skills
@@ -171,6 +177,22 @@ class TurnRouter(
         ChatMessage(role = ChatRole.USER, text = "Earlier request: $earlier\nMessage: $task")
     )
 
+    // The answer's start is enough to say what "that" is; the whole of a long one only costs time.
+    private fun saveMessagesOf(task: String, answer: String): List<ChatMessage> = listOf(
+        ChatMessage(
+            role = ChatRole.SYSTEM,
+            text = "You say whether a message to a notes app asks to keep the chat's last answer as a " +
+                "note. Reply with JSON. save: $YES when it asks to save or keep that answer as it is, as a note " +
+                "(save that, keep it, guárdalo, hazlo una nota), in any language. save: $NO when it asks " +
+                "anything else: a question, a change, a note of something else, or the answer written again " +
+                "another way."
+        ),
+        ChatMessage(
+            role = ChatRole.USER,
+            text = "Last answer: ${answer.take(n = ANSWER_SHOWN)}\nMessage: $task"
+        )
+    )
+
     private fun messagesOf(task: String, skills: List<Skill>): List<ChatMessage> {
         val kinds =
             WorkKind.entries.joinToString(separator = "\n") { "- ${it.written}: ${it.description}" }
@@ -216,6 +238,8 @@ class TurnRouter(
         const val WEB = "web"
         const val PERSON = "person"
         const val FOLLOWS = "follows"
+        const val SAVE = "save"
+        const val ANSWER_SHOWN = 300
         const val YES = "yes"
         const val NO = "no"
         const val ROUTE_TOKENS = 40

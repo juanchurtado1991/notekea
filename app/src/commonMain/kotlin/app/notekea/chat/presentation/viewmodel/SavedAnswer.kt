@@ -22,6 +22,20 @@ internal object SavedAnswer {
     }
 
     /**
+     * Whether a typed message can ask to keep [entry] as a note: an answer finished, with no question back or choice,
+     * and no web page's, which its own offer keeps. An overview of the vault cites no note, and is kept all the same.
+     */
+    fun isKeepable(entry: ChatEntry): Boolean {
+        val isAnswer = entry.outcome == TurnOutcome.ANSWERED && entry.answer.isNotBlank()
+        val isAsked = entry.askedBack != null || entry.options.isNotEmpty()
+
+        return isAnswer &&
+            !isAsked &&
+            entry.pages.isEmpty() &&
+            !entry.isAnswering
+    }
+
+    /**
      * [request] with [entry]'s answer under it after a blank line, the text a new note is made of (`PastedText`) and
      * none of the person's own words; the request's markers it may hold lose their blank line, so none cuts it.
      */

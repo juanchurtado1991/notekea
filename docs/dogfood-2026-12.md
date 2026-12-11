@@ -328,3 +328,8 @@ is the notes' own name, not a word the model chose: it is no longer told as unwr
 `ChangeTool`, `UnwrittenWordsTest`). A property a note has not is still told once.
 
 The review of that rule (2026-12-11): a property spelt otherwise than the note spells it (`rating` beside `Rating`) was added as a second key, and the note was found by its own matching, not the one the change uses. The key must be the note's own, and the note is found as the change finds it (`UnwrittenWordsTest`).
+Held-out 12 (12B at 3 bits): "ok save that" under the vault's overview answered the overview again. The developer's
+decision of 2026-12-10: a typed request to keep the answer does what Save as note does. A message right after a
+finished answer (no question back, no web page's) is asked whether it asks to keep that answer; if so the turn works on
+the request Save as note words, the answer word for word (`ChatAnswering`, `TurnRouter.isSaveAsked`,
+`SavedAnswer.isKeepable`, `TypedSaveTest`). An overview cites no note and is kept all the same.
