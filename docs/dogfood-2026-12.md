@@ -284,3 +284,5 @@ Third held-out batch 4 (12B at 3 bits): "ponle 5 estrellas a sapiens" called set
 the task does not write "rating", and asked the person which property. A property every note of the step already has
 is the notes' own name, not a word the model chose: it is no longer told as unwritten (`UnwrittenWords`, moved out of
 `ChangeTool`, `UnwrittenWordsTest`). A property a note has not is still told once.
+
+The review of that rule (2026-12-11): a property spelt otherwise than the note spells it (`rating` beside `Rating`) was added as a second key, and the note was found by its own matching, not the one the change uses. The key must be the note's own, and the note is found as the change finds it (`UnwrittenWordsTest`).
