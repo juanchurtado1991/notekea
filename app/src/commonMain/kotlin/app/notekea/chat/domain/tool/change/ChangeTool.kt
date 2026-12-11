@@ -62,24 +62,9 @@ class ChangeTool(
         val earlier = ChangeChecks.corrected(step = written, changes = context.work.changes)
         val step = placedOf(step = written, earlier = earlier)
 
-        // A chart is drawn once: the E4B's next calls of the same chart wrote it worse each time (a question
-        // pointing at itself), so the first is kept and the model is told to finish.
-        // Only a drawing that puts the chart in a folder the first did not name replaces it.
-        val drawn = earlier?.takeIf {
-            val isPlaced = it[ActionField.FOLDER] == null && step[ActionField.FOLDER] != null
-
-            it.kind == ActionKind.CREATE_CHART &&
-                step.kind == ActionKind.CREATE_CHART &&
-                !isPlaced
-        }
-
-        if (drawn != null) {
-            return ToolResult(
-                forModel = "$name: not added again. The proposal holds ${describedOf(step = drawn)} already; " +
-                    "it is kept. Go on with the rest of the task, or call propose when it is done."
-            )
-        }
-
+        // A chart drawn again in the turn replaces its first drawing, one chart kept, as any change put right
+        // does: the 12B redrew the arepas without the step it had made up (third held-out batch 6, 2026-12-10).
+        // The E4B's redrawings were worse (2026-12-06); it has left the app.
         val refused = notAddedOf(
             call = call,
             step = step,
@@ -96,17 +81,16 @@ class ChangeTool(
         return added(step = step, called = called, earlier = earlier, context = context)
     }
 
-    // A chart drawn again in a folder the first did not name keeps the first's drawing there: the E4B drew its pros
-    // and cons with headings, then again as one line with a folder, which took the chart's place (2026-12-08).
+    // A chart drawn again keeps its new drawing, in the folder the first named when it names none (review of the
+    // redraw fix): the drawing put right in the task's folder never lands where the app puts charts.
     private fun placedOf(step: PlannedStep, earlier: PlannedStep?): PlannedStep {
-        val folder = step[ActionField.FOLDER] ?: return step
+        if (step.kind != ActionKind.CREATE_CHART || step[ActionField.FOLDER] != null) return step
 
-        val first = earlier?.takeIf {
-            it.kind == ActionKind.CREATE_CHART && it[ActionField.FOLDER] == null
-        }
+        val folder = earlier?.takeIf {
+            it.kind == ActionKind.CREATE_CHART
+        }?.get(ActionField.FOLDER) ?: return step
 
-        if (first == null || step.kind != ActionKind.CREATE_CHART) return step
-        return first.copy(fields = first.fields + (ActionField.FOLDER to folder))
+        return step.copy(fields = step.fields + (ActionField.FOLDER to folder))
     }
 
     private fun calledOf(call: ToolCall): PlannedStep = PlannedStep(
