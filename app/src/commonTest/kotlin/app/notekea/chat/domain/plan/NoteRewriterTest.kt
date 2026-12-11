@@ -106,6 +106,22 @@ class NoteRewriterTest {
         )
     }
 
+    // The review of 2026-12-11: a part that came back empty or cut short was joined to the others, its text lost.
+    @Test
+    fun `of a note in parts, one written back short is refused`() = runTest {
+        val first = "# Terms\n\n" + "The freelancer works for the client. ".repeat(n = 18).trim()
+        val second = "# Payment\n\n" + "The client pays through the site. ".repeat(n = 18).trim()
+        store.texts[cv] = "$first\n\n$second"
+        engine.tokensOf = { it.length }
+
+        engine.reply = {
+            val part = it.last().text.substringAfter(delimiter = "The note:\n")
+            if (part.startsWith(prefix = "# Payment")) "# Payment" else part
+        }
+
+        assertEquals(expected = ActionProblem.NotKept, actual = written())
+    }
+
     private suspend fun written(): Any = try {
         engine.generated.clear()
 
@@ -126,6 +142,7 @@ class NoteRewriterTest {
 
         val dropped = try {
             engine.reply = { "## Fees\n\nThe fee is 450 a month." }
+
             rewriter
                 .of(step = step, vaultPath = VAULT, notes = listOf(entry(path = cv.value)))
                 .dropped
