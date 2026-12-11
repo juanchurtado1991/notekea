@@ -279,3 +279,8 @@ expect no offer when the notes answer it all; the developer chose so on 2026-12-
 Whether what was found answers the task is now asked as whole, part or none; the web is offered under an answer
 only for part, and with the not found reply for none (`AgentFinalAnswer`, `FinalAnswerTest`,
 `AgentEntryStepsTest`).
+
+The developer's decision of 2026-12-10, its second half: the web is never offered for a private person's details,
+"where does Marta from the arepas night work?" the notes lack included. A question the notes answer only in part, or
+not at all, now asks the router's person question before it offers the web; asked only then, so other turns cost no
+call (`TurnEnd`, `AgentStep.Finished.isPrivate`, `LoopEndTest`).

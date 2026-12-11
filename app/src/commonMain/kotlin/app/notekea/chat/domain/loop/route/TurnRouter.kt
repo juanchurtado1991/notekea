@@ -45,13 +45,16 @@ class TurnRouter(
 
         // The web only when the person asks for it (the developer, 2026-12-07): otherwise the notes answer, and a
         // question they do not hold offers the web.
-        val isLookedUp = isWeb &&
-            !saysYes(messages = personMessagesOf(task = task), field = PERSON)
+        val isLookedUp = isWeb && !isAboutPerson(task = task)
 
         if (isLookedUp) return route.copy(isWeb = true)
         // A private person's life is never looked up on the web either: the notes hold it or do not.
         return route.copy(kind = if (route.kind == WorkKind.WEB) WorkKind.ASK else route.kind)
     }
+
+    /** Whether [task] asks to find out about a private person, whose details the web is never offered for. */
+    suspend fun isAboutPerson(task: String): Boolean =
+        saysYes(messages = personMessagesOf(task = task), field = PERSON)
 
     private suspend fun workOf(task: String, skills: List<Skill>): TurnRoute {
         // Room for the longest skill name as well: one longer than the reply's room was cut, and the reply unread.

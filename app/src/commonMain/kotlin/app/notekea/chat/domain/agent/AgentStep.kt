@@ -48,14 +48,15 @@ sealed interface AgentStep {
     /**
      * Nothing to change: what it found, the [tables] of notes or tasks its finding calls made, the [sources] of the
      * notes its answer names, and the web [pages] it read, by their title alone; [isWhole] when what was found
-     * answers all the task asks, so the web is not offered.
+     * answers all the task asks, [isPrivate] when the task is about a private person: neither offers the web.
      */
     data class Finished(
         val summary: String,
         val tables: List<FoundNotes> = emptyList(),
         val sources: List<AnswerSource> = emptyList(),
         val pages: List<ReadPage> = emptyList(),
-        val isWhole: Boolean = false
+        val isWhole: Boolean = false,
+        val isPrivate: Boolean = false
     ) : AgentStep
 
     /** A question to the person in place of a guess, with the [options] to choose from as buttons. */

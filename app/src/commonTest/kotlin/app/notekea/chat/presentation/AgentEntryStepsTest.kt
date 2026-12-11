@@ -126,6 +126,9 @@ class AgentEntryStepsTest {
                 .canSearchWeb
         }
 
-        assertEquals(expected = listOf(false, true), actual = offered)
+        assertEquals(
+            expected = listOf(false, true),
+            actual = offered
+        )
     }
 }

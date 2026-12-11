@@ -8,8 +8,10 @@ import app.notekea.chat.domain.agent.ProposalCheck
 import app.notekea.chat.domain.agent.ProposalVault
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.loop.TurnState
+import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionField
+import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.change.ProposeTool
@@ -25,7 +27,8 @@ import app.notekea.core.notes.domain.RelativePath
 internal class TurnEnd(
     private val finalAnswer: AgentFinalAnswer,
     private val proposal: ProposalCheck,
-    private val review: ProposalReview
+    private val review: ProposalReview,
+    private val isAboutPerson: suspend (task: String) -> Boolean = { false }
 ) {
     /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
     suspend fun stepOf(
@@ -139,17 +142,29 @@ internal class TurnEnd(
         )
 
         val text = written.text
+        val pages = TurnSources.pagesOf(answer = text, read = state.turn.web.pagesRead)
+
+        val sources = TurnSources.of(
+            answer = text,
+            passages = state.turn.passages,
+            read = state.turn.reads.read
+        )
+
+        // A question the notes fall short on offers the web, never for a private person's details (the developer,
+        // 2026-12-10): asked only of such an answer, as it costs a call.
+        val isLacking =
+            (state.kind ?: WorkKind.ASK) == WorkKind.ASK &&
+                !written.isWhole &&
+                pages.isEmpty() &&
+                (sources.isNotEmpty() || AnswerPrompt.isNotFoundReply(text = text))
 
         return AgentStep.Finished(
             summary = text,
             tables = TurnSources.tablesOf(answer = text, tables = state.turn.tables),
-            sources = TurnSources.of(
-                answer = text,
-                passages = state.turn.passages,
-                read = state.turn.reads.read
-            ),
-            pages = TurnSources.pagesOf(answer = text, read = state.turn.web.pagesRead),
-            isWhole = written.isWhole
+            sources = sources,
+            pages = pages,
+            isWhole = written.isWhole,
+            isPrivate = isLacking && isAboutPerson(state.task)
         )
     }
 

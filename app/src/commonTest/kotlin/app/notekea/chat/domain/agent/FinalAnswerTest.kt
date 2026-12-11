@@ -104,7 +104,10 @@ class FinalAnswerTest {
             ).isWhole
         }
 
-        assertEquals(expected = listOf(true, false), actual = covered)
+        assertEquals(
+            expected = listOf(true, false),
+            actual = covered
+        )
     }
 
     private companion object {

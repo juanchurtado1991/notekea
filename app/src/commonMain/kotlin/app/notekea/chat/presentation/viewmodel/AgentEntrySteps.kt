@@ -100,7 +100,10 @@ private fun ChatEntry.ended(outcome: TurnOutcome): ChatEntry = copy(
 // under the answer, each row opening its note.
 private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
     if (AnswerPrompt.isNotFoundReply(text = step.summary)) {
-        return ended(outcome = TurnOutcome.NOT_FOUND).copy(answer = "", canSearchWeb = true)
+        return ended(outcome = TurnOutcome.NOT_FOUND).copy(
+            answer = "",
+            canSearchWeb = !step.isPrivate
+        )
     }
 
     val found = step
@@ -109,8 +112,12 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
         ?.let { ChatAction(status = ActionStatus.FINISHED, found = it) }
 
     // An answer from the notes alone offers the web when they lack part of what was asked (the developer,
-    // 2026-12-10, in place of always, 2026-12-07): the notes that answer it all need no web.
-    val isFromNotes = step.sources.isNotEmpty() && step.pages.isEmpty() && !step.isWhole
+    // 2026-12-10, in place of always, 2026-12-07), as the turn says.
+    val isFromNotes =
+        step.sources.isNotEmpty() &&
+            step.pages.isEmpty() &&
+            !step.isWhole &&
+            !step.isPrivate
 
     return ended(outcome = TurnOutcome.ANSWERED).copy(
         answer = step.summary,
