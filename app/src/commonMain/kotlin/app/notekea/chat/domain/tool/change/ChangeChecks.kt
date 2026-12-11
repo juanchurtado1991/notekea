@@ -141,9 +141,13 @@ internal object ChangeChecks {
      * words ("la plantilla de reuniones" for Templates/Meeting was left out, the user suite of 2026-12-08).
      */
     fun isAskedTemplate(name: String, context: ToolContext): Boolean {
-        val isAsked = TEMPLATE_WORD.containsMatchIn(input = context.task.lowercase())
+        val isAsked = isTemplateAsked(task = context.task)
         return isAsked && isTemplate(name = name, context = context)
     }
+
+    /** Whether [task] asks for a template, in English or Spanish. */
+    fun isTemplateAsked(task: String): Boolean =
+        TEMPLATE_WORD.containsMatchIn(input = task.lowercase())
 
     // A note in a templates folder.
     private fun isTemplate(name: String, context: ToolContext): Boolean = context

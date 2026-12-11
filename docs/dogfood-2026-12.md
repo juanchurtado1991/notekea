@@ -273,3 +273,9 @@ with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
 **The person's thumbs.** A turn marked with a thumbs down in the app is a case: `scripts/chat-feedback.py` prints
 each, from every vault's chat history (Linux: `~/.local/share/notekea/chat`), with the turn before it, what the chat
 looked at, said and proposed, and what the person expected. Each becomes a row here and a case of the suites.
+
+**A template asked for, given as its text (held-out case 20, 12B at 3 bits, 2026-12-10).** "make a meeting note for
+my call w marta tomorrow, use the template" read Templates/Meeting and passed its text as the template; the check
+left it out as a template the task does not name, and with it the folder, so the note was made empty at the root.
+A template the task asks for that names no note is now refused, the vault's templates named
+(`TemplateNamed`, `TemplateNamedTest`).
