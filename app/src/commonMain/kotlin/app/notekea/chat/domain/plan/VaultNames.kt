@@ -253,7 +253,6 @@ internal class VaultNames(
     private fun namedOf(name: String): RelativePath {
         val chart = chartOf(name = name, isWhole = true)
         if (chart != null) return chart
-
         val note = runCatching { noteOf(name = name) }
         return note.getOrNull() ?: chartOf(name = name) ?: note.getOrThrow()
     }

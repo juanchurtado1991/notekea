@@ -63,6 +63,33 @@ class SearchEveryNoteTest {
         )
     }
 
+    // The developer's thumbs (2026-12-10): "Study Cards" found a contract's passage, which the 12B linked, and not the
+    // chart whose name writes it.
+    @Test
+    fun `the notes and charts whose name writes the words are named first`() = runTest {
+        val chart = RelativePath(value = "Ecosistema Qwen y Study Cards.canvas")
+        store.texts[days[0]] = "Watered the Garden after work."
+
+        val said = search.run(
+            call = ToolCall(
+                name = SearchTool.NAME,
+                arguments = mapOf(SearchTool.QUERY to "study cards")
+            ),
+            context = ToolContext(
+                vaultPath = VAULT,
+                notes = days.map { entry(path = it.value) },
+                task = "conecta el grafico Ecosistema Qwen y Study Cards con la nota de Qwen 4",
+                openNote = null,
+                charts = setOf(chart)
+            )
+        ).forModel
+
+        assertEquals(
+            expected = "search \"study cards\":\nNamed so: Ecosistema Qwen y Study Cards (a chart)",
+            actual = said
+        )
+    }
+
     // The code review of 2026-11-22: a word in quotes, in brackets or after "¿" kept its mark and matched no note.
     @Test
     fun `a word written in quotes, in brackets or after an opening question mark is still found`() =
