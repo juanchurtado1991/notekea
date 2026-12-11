@@ -340,3 +340,8 @@ The developer's use of 2026-12-10: "reformatéala para que se vea bonita" of a c
 too long: a note was written again in one call, and one the context could not hold was refused. It is written again
 part by part now, its sections in order as many in a part as fit, each part kept as the whole was (`NoteRewriter`;
 the cards' `CardsParts` became `NoteParts` in the notes' core, for both; `NoteRewriterTest`).
+
+**Page numbers asked out, the rewrite refused (feedback suite, 12B at 3 bits, 2026-12-10).** "reformatea la nota UTG…
+no es necesario especificar el numero de pagina" took "13" out of "Page 2 of 13", and the figure check refused the
+whole rewrite (NotKept). A figure a rewrite leaves out is now said on the card ("No longer in the note: 13"); one it
+adds, and any link, picture, tag or task lost, still refuse it (`NoteRewriter`, `NoteRewriterTest`).

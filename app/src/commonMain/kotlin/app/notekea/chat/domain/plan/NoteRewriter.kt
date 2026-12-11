@@ -48,16 +48,18 @@ internal class NoteRewriter(
         // The lines that were only links or tags are put back: a table of the note kept its text, not its "[[Dune]]".
         val written = RewriteKept.restored(written = drafted, body = body)
 
-        // Every figure kept and none added, each link, picture, block id, tag and task as it was.
+        // No figure added, each link, picture, block id, tag and task as it was. A figure left out is shown on the
+        // card, as the person may have asked for it: "sin los números de página" took "13" out of "Page 2 of 13",
+        // and the contract was refused (the developer's feedback, 2026-12-10).
         val isKept =
             written.isNotEmpty() &&
                 BackedFigures.missingIn(text = written, sources = listOf(body)).isEmpty() &&
-                BackedFigures.missingIn(text = body, sources = listOf(written)).isEmpty() &&
                 RewriteKept.isKept(written = written, body = body)
 
         if (!isKept) throw ComposeProblem(problem = ActionProblem.NotKept)
 
         return step.copy(
+            dropped = BackedFigures.missingIn(text = body, sources = listOf(written)),
             line = body,
             content = listOf(
                 NoteDraft(
