@@ -81,8 +81,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in words, and then reads the pages it finds without asking; Settings → Chat memory → Ask before reading web pages
   (off) lets you choose them first.
 - A chart the chat makes has its arrows: each answer of a question is an arrow with its label, read wherever the
-  model writes it (`Paid? -> Ship: yes`, `Paid?: yes -> Ship`, `Paid? -> yes: Ship`); a chart drawn in a turn is
-  drawn once, its first drawing kept, as the medium model's next ones came out worse.
+  model writes it (`Paid? -> Ship: yes`, `Paid?: yes -> Ship`, `Paid? -> yes: Ship`); a chart drawn again in a
+  turn replaces its first drawing, in the folder either drawing names.
 - A change card's line in another language than yours is left out; the card says the changes itself.
 
 ### Added
