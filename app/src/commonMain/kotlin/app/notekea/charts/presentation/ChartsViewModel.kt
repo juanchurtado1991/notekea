@@ -318,14 +318,27 @@ class ChartsViewModel(
             val refused = if (isOwnName) null else refusalOf(name = trimmed, path = target)
             if (refused != null) return@launchLogged reduce { it.copy(nameError = refused) }
             reduce { it.copy(renaming = null, nameError = null) }
-            if (!isSame) emit(effect = ChartsEffect.Rename(path = path, name = fileName))
+            if (isSame) return@launchLogged
+            saveNow(path = path)
+            emit(effect = ChartsEffect.Rename(path = path, name = fileName))
         }
     }
 
-    // The copy is named as the tree names one ("Orders copy", then "Orders copy 1"), beside the chart.
+    // Saved before the tree renames it: a change still waiting was written to the old path, gone by then, and lost
+    // (code review of 2026-12-11).
+    private suspend fun saveNow(path: RelativePath) {
+        val chart = state.value.open[path] ?: return
+        if (!dirty.remove(element = path)) return
+        saves.remove(key = path)?.cancel()
+        write(path = path, chart = chart)
+    }
+
+    // The copy is named as the tree names one ("Orders copy", then "Orders copy 1"), beside the chart. An open chart
+    // is copied as it shows: read from its file, the copy lacked the change not saved yet (code review of 2026-12-11).
     private fun duplicate(intent: ChartsIntent.OnDuplicate) {
         launchLogged(message = CREATE_FAILED) {
-            val chart = read(path = intent.path) ?: return@launchLogged
+            val open = state.value.open[intent.path]
+            val chart = open ?: read(path = intent.path) ?: return@launchLogged
             val name = intent.path.chartName + " " + intent.suffix
 
             val created = createUnderFreeName(
