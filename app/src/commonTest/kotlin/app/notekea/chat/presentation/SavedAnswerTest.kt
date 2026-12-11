@@ -1,9 +1,11 @@
 package app.notekea.chat.presentation
 
+import app.notekea.chat.domain.ChatScope
+import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.plan.PastedText
+import app.notekea.chat.domain.plan.ReadPage
 import app.notekea.chat.presentation.model.ChatEntry
-import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.chat.presentation.viewmodel.SavedAnswer
 import app.notekea.core.notes.domain.RelativePath
@@ -15,32 +17,62 @@ import kotlin.test.assertEquals
  * its citations leading to their notes; "ok save that" had saved nothing (the held-out suite).
  */
 class SavedAnswerTest {
+    private val answered = ChatEntry(
+        id = 1,
+        question = "q libros tengo?",
+        scope = ChatScope.VAULT,
+        step = ChatStep.DONE,
+        answer = "Tienes 2 libros: Dune [1] y Sapiens [2].",
+        sources = listOf(
+            source(number = 1, note = "Books/Dune.md"),
+            source(number = 2, note = "Books/Sapiens.md")
+        ),
+        scopeName = null,
+        outcome = TurnOutcome.ANSWERED,
+        error = null
+    )
+
     @Test
     fun `the answer under the request is the new note's text, its citations named as links`() {
-        val entry = ChatEntry(
-            id = 1,
-            question = "q libros tengo?",
-            scope = ChatScope.VAULT,
-            step = ChatStep.DONE,
-            answer = "Tienes 2 libros: Dune [1] y Sapiens [2].",
-            sources = listOf(
-                source(number = 1, note = "Books/Dune.md"),
-                source(number = 2, note = "Books/Sapiens.md")
-            ),
-            scopeName = null,
-            outcome = null,
-            error = null
-        )
-
-        val request = SavedAnswer.requestOf(
-            request = "Guarda esta respuesta como nota",
-            entry = entry
-        )
+        val request = SavedAnswer.requestOf(request = REQUEST, entry = answered)
 
         assertEquals(
-            expected = "Tienes 2 libros: Dune [1] y Sapiens [2].\n\n" +
-                "[1] [[Dune]]\n[2] [[Sapiens]]",
-            actual = PastedText.of(request = request)
+            expected = listOf(
+                "Tienes 2 libros: Dune [1] y Sapiens [2].\n\n[1] [[Dune]]\n[2] [[Sapiens]]",
+                REQUEST
+            ),
+            actual = listOf(PastedText.of(request = request), PastedText.wordsOf(request = request))
+        )
+    }
+
+    // The review of #249: an answer holding the request's own markers was cut at them.
+    @Test
+    fun `an answer with no sources, or one holding the request's markers, is kept whole`() {
+        val marked = "Uno.${PastedText.GOES_ON}dos.${PastedText.ASKED_BACK}tres."
+        val entry = answered.copy(answer = marked, sources = emptyList())
+
+        val kept = PastedText.of(request = SavedAnswer.requestOf(request = REQUEST, entry = entry))
+
+        assertEquals(
+            expected = marked.replace(oldValue = "\n\n", newValue = "\n"),
+            actual = kept
+        )
+    }
+
+    // The review of #249: a question back is no answer to keep, nor a web page's answer or a reply of no note.
+    @Test
+    fun `only a finished answer from the notes may be saved`() {
+        val page = ReadPage(address = "https://example.org", text = "Dune")
+
+        assertEquals(
+            expected = listOf(true, false, false, false, false),
+            actual = listOf(
+                answered,
+                answered.copy(askedBack = "Which note?"),
+                answered.copy(options = listOf("Dune", "Sapiens")),
+                answered.copy(pages = listOf(page)),
+                answered.copy(sources = emptyList())
+            ).map { SavedAnswer.isSavable(entry = it) }
         )
     }
 
@@ -51,4 +83,8 @@ class SavedAnswerTest {
         range = IntRange.EMPTY,
         text = ""
     )
+
+    private companion object {
+        const val REQUEST = "Guarda esta respuesta como nota"
+    }
 }
