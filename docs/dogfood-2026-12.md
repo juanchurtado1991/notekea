@@ -371,3 +371,9 @@ Third held-out batch 25 and 26, with the 12B at 3 bits: "resúmeme todas las not
 all my book notes" proposed a new note: the router's write named "a summary" among the notes written, and ask did not
 name summing up. Write is now a note the request asks for, and notes summarized in the answer are ask. Measured by the
 suites and the pool's paired test; the route is the model's choice, so no unit test.
+
+**The big picture of the vault (held-out 12, 2026-12-11).** "whats in here? give me the big picture of my notes"
+named three of the six projects and gave the journal as "October 2026": the overview's model was told to name "a few
+notes of each" folder. It now names every note the map gives of each (eight a folder at most, the rest counted), a
+line a folder, in up to 600 tokens; a folder of daily notes is mapped by its first and last date, worked out by the
+code (`OverviewPrompt.namesOf`, `ChatComparisonTest`).
