@@ -105,19 +105,41 @@ internal class ChatAgent(
             }
 
             val isForgetful = step is AgentStep.Asked && !isRemembering
-            val shown = if (isForgetful) step.copy(remembering = null) else step
+
+            // What the person asks the chat to remember is kept at once, its card done with its Undo: a card to
+            // confirm left it unkept (the developer, 2026-12-10). Any other change waits for Do it. Its reply is
+            // the code's, as the model's still asked to confirm (third batch case 38, 2026-12-11).
+            val isKept =
+                step is AgentStep.Proposed && step.steps.all { it.kind == ActionKind.REMEMBER }
+
+            val shown = when {
+                isForgetful -> {
+                    step.copy(remembering = null)
+                }
+
+                isKept -> {
+                    step.copy(
+                        summary = RememberedReply.of(
+                            steps = step.steps,
+                            language = context.language
+                        )
+                    )
+                }
+
+                else -> {
+                    step
+                }
+            }
 
             host.update(id) { entry -> entry.after(step = shown) }
 
-            // What the person asks the chat to remember is kept at once, its card done with its Undo: a card to
-            // confirm left it unkept (the developer, 2026-12-10). Any other change waits for Do it.
-            val isKept =
-                shown is AgentStep.Proposed && shown.steps.all { it.kind == ActionKind.REMEMBER }
-
             if (isKept) {
-                host.state.value.entries.firstOrNull { it.id == id }?.let {
-                    actions.confirm(entry = it, notes = notes)
-                }
+                host
+                    .state
+                    .value
+                    .entries
+                    .firstOrNull { it.id == id }
+                    ?.let { actions.confirm(entry = it, notes = notes) }
             }
         }
 

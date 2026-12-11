@@ -11,8 +11,8 @@ import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.presentation.ViewModelTestBase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -61,8 +61,11 @@ class RememberKeptTest : ViewModelTestBase() {
         viewModel.onIntent(intent = ChatIntent.OnSend)
         advanceUntilIdle()
 
+        replies += viewModel.state.value.entries.last().answer
         return viewModel.state.value.entries.last().action?.status
     }
+
+    private val replies = mutableListOf<String>()
 
     @Test
     fun `a line to remember is kept at once, and a new note still waits for Do it`() =
@@ -80,13 +83,14 @@ class RememberKeptTest : ViewModelTestBase() {
             )
 
             assertEquals(
-                expected = listOf<Any?>(ActionStatus.DONE, ActionStatus.PROPOSED, 1),
-                actual = listOf(remembered, created, runner.ran.size)
+                expected = listOf<Any?>(ActionStatus.DONE, ActionStatus.PROPOSED, 1, "I'll remember that: my dentist is Dr. Ruiz."),
+                actual = listOf(remembered, created, runner.ran.size, replies.first())
             )
         }
 
     private companion object {
-        const val REMEMBER = """{"tool":"remember","line":"my dentist is Dr. Ruiz","section":"people"}"""
+        const val REMEMBER =
+            """{"tool":"remember","line":"my dentist is Dr. Ruiz","section":"people"}"""
         const val CREATE = """{"tool":"create_note","title":"Groceries"}"""
         const val PROPOSE = """{"tool":"propose","summary":"Done."}"""
     }
