@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.loop.web
 
 import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.loop.WebAskedReply
 import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.frame.FrameReason
 import app.notekea.chat.domain.loop.frame.FrameSource
@@ -93,7 +94,7 @@ class KeptPageTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
-                "asks to use the web" in asked -> """{"web":"yes"}"""
+                "asks to use the web" in asked -> WebAskedReply.yesOf(messages = messages)
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 !asked.startsWith(prefix = CALLS) -> "Kept."
                 isClipped -> """{"tool":"propose","summary":"Kept."}"""
