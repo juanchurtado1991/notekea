@@ -239,21 +239,29 @@ internal class VaultNames(
     // 2026-12-10: the chart was not found, as the chat knew only notes). A chart holds no link: one named as the
     // note that gets it is put in the other, the note.
     private fun linked(note: String, target: String): StepTargets {
-        val chart = chartOf(name = note)
+        val chart = namedOf(name = note).takeIf { it.isChart }
 
         return if (chart != null) {
             StepTargets(notes = listOf(noteOf(name = target)), target = chart)
         } else {
-            StepTargets(
-                notes = listOf(noteOf(name = note)),
-                target = chartOf(name = target) ?: noteOf(name = target)
-            )
+            StepTargets(notes = listOf(noteOf(name = note)), target = namedOf(name = target))
         }
     }
 
-    // The vault's chart [name] names, by its path or name, or by the start of its name when one chart's alone starts
-    // so: the E4B wrote "Ecosistema Qwen" for "Ecosistema Qwen y Study Cards".
-    private fun chartOf(name: String): RelativePath? {
+    // The chart or note [name] names. A note of the name comes before a chart whose name only holds it: "Qwen" is
+    // the note Qwen, not the chart "Ecosistema Qwen y Study Cards".
+    private fun namedOf(name: String): RelativePath {
+        val chart = chartOf(name = name, isWhole = true)
+        if (chart != null) return chart
+
+        val note = runCatching { noteOf(name = name) }
+        return note.getOrNull() ?: chartOf(name = name) ?: note.getOrThrow()
+    }
+
+    // The vault's chart [name] names, by its path or name; unless [isWhole], also by a part of its name in whole
+    // words when one chart's alone holds it: the E4B wrote "Ecosistema Qwen" for "Ecosistema Qwen y Study Cards",
+    // and the 12B at 3 bits split it at its "y" into two links, the second "Study Cards" (the feedback suite).
+    private fun chartOf(name: String, isWhole: Boolean = false): RelativePath? {
         val wanted = name
             .trim()
             .removeSurrounding(prefix = "[[", suffix = "]]")
@@ -268,8 +276,13 @@ internal class VaultNames(
             path == wanted || bare == wanted
         }
 
-        return named ?: charts
-            .filter { it.name.lowercase().startsWith(prefix = wanted) }
+        if (named != null || isWhole) return named
+
+        return charts
+            .filter {
+                val bare = it.name.removeSuffix(suffix = ChartFile.EXTENSION).lowercase()
+                " $wanted " in " $bare "
+            }
             .singleOrNull()
     }
 
