@@ -284,3 +284,7 @@ Speed of the 12B at 3 bits (2026-12-11, RTX 5060 Ti, the speed suite): all 48 la
 desktop's 0.4 GB, which an 8 GB card cannot hold, though the catalog gave the Compact model 8 GB for all of them; the
 6 GB card's share, 34 layers, took 6.0 GB. The Compact model now needs 9 GB for all its layers: an 8 GB card takes 42,
 a 6 GB one 30, each with room for the desktop (`model-catalog.json`, `BundledModelCatalogSourceTest`).
+Third held-out batch 6 (12B at 3 bits): the arepas' flowchart had a "Serve" step the recipe has not. The 12B drew it,
+then drew it again twice without it, and the turn kept the first: a chart was drawn once, its first drawing kept,
+since the E4B's redrawings were worse (2026-12-06). The E4B has left the app; a chart drawn again now replaces its
+first drawing, as any change put right does, one chart kept (`ChangeTool`, `ChangeArgumentsTest`).

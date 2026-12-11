@@ -182,31 +182,31 @@ class ChangeArgumentsTest {
         )
     }
 
-    // The chart probe of the arrows fix: the E4B called make_chart four times, each worse.
+    // Third held-out batch 6 (12B at 3 bits): the arepas were drawn with a "Serve" step the recipe has not, then
+    // drawn again without it, and the first drawing was kept.
     @Test
-    fun `a chart called again by its title is kept as first drawn, and the model told to finish`() =
-        runTest {
-            val context = contextOf(task = "make a flowchart of my morning")
+    fun `a chart drawn again by its title replaces its first drawing, one chart kept`() = runTest {
+        val context = contextOf(task = "make a flowchart of the arepas recipe")
 
-            val answers = listOf("Wake up -> Rain? -> Bus: yes", "Wake up -> Rain? -> Rain?").map {
-                said(
-                    context = context,
-                    arguments = mapOf("title" to "Morning", "text" to it),
-                    tool = ChangeTools.makeChart
-                )
-            }
-
-            assertEquals(
-                expected = listOf<Any>(false, true, listOf("Wake up -> Rain? -> Bus: yes")),
-                actual = listOf(
-                    "not added again" in answers.first(),
-                    "not added again" in answers.last(),
-                    context.work.changes.map {
-                        it[ActionField.TEXT]
-                    }
-                )
+        val answers = listOf("Mix -> Rest -> Cook -> Serve", "Mix -> Rest -> Cook").map {
+            said(
+                context = context,
+                arguments = mapOf("title" to "Arepas", "text" to it),
+                tool = ChangeTools.makeChart
             )
         }
+
+        assertEquals(
+            expected = listOf<Any>(false, true, listOf("Mix -> Rest -> Cook")),
+            actual = listOf(
+                "It replaces" in answers.first(),
+                "It replaces" in answers.last(),
+                context.work.changes.map {
+                    it[ActionField.TEXT]
+                }
+            )
+        )
+    }
 
     private companion object {
         const val REPLACED = "It replaces the earlier set_property, Home, status, done."

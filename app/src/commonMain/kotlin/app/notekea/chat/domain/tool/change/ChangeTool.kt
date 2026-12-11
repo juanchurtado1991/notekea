@@ -62,24 +62,9 @@ class ChangeTool(
         val earlier = ChangeChecks.corrected(step = written, changes = context.work.changes)
         val step = placedOf(step = written, earlier = earlier)
 
-        // A chart is drawn once: the E4B's next calls of the same chart wrote it worse each time (a question
-        // pointing at itself), so the first is kept and the model is told to finish.
-        // Only a drawing that puts the chart in a folder the first did not name replaces it.
-        val drawn = earlier?.takeIf {
-            val isPlaced = it[ActionField.FOLDER] == null && step[ActionField.FOLDER] != null
-
-            it.kind == ActionKind.CREATE_CHART &&
-                step.kind == ActionKind.CREATE_CHART &&
-                !isPlaced
-        }
-
-        if (drawn != null) {
-            return ToolResult(
-                forModel = "$name: not added again. The proposal holds ${describedOf(step = drawn)} already; " +
-                    "it is kept. Go on with the rest of the task, or call propose when it is done."
-            )
-        }
-
+        // A chart drawn again in the turn replaces its first drawing, one chart kept, as any change put right
+        // does: the 12B redrew the arepas without the step it had made up (third held-out batch 6, 2026-12-10).
+        // The E4B's redrawings were worse (2026-12-06); it has left the app.
         val refused = notAddedOf(
             call = call,
             step = step,
