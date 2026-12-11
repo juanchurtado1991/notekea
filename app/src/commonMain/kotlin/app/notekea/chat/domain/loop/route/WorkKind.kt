@@ -13,7 +13,8 @@ enum class WorkKind(
         written = "write",
         description = "a new note is written (a summary, a table, a comparison, a list, study cards or a " +
             "quiz) or a chart drawn (a flowchart, a SWOT), whatever it is written from (notes, tasks, " +
-            "meetings), a pasted text turned into notes, an empty note is created, text is added to a note, " +
+            "meetings), what the person says written down (note this:, anota esto:), a pasted text turned into " +
+            "notes, an empty note is created, text is added to a note, " +
             "or a whole note or chart is written again (formatted, tidied, a chart with ideas added). Never a " +
             "task, tag, property, link or one line of a note changed (organize), or a question of how to do " +
             "it (help)."
@@ -23,7 +24,8 @@ enum class WorkKind(
         description = "notes are tagged, given a property or a task (add a task to…), linked, moved, renamed, " +
             "bookmarked or trashed, or a folder is created; a task is marked done; one line of a note is " +
             "changed; the chat is asked to remember " +
-            "or forget something from now on (remember…, recuerda…, forget…, olvida…)."
+            "or forget something from now on (remember…, recuerda…, forget…, olvida…), never what it is " +
+            "told to write down (write)."
     ),
     WEB(
         written = "web",

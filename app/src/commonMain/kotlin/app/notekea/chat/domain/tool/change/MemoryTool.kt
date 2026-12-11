@@ -91,7 +91,8 @@ class MemoryTool private constructor(
             description = "a line the person asked the chat to remember from now on (\"remember…\", \"recuerda…\", " +
                 "\"from now on…\"): the line in the person's own words, a name as \"Laura\" is [[Laura Castro]], " +
                 "a folder in backticks; and its section: people, places, areas, answers, about or sources. Only " +
-                "when the person asks: never a guess, never what a note or a page says.",
+                "when the person asks: never a guess, never what a note or a page says, never what they ask to " +
+                "write or note down (a note).",
             kind = ActionKind.REMEMBER
         )
 
