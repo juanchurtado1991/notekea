@@ -275,3 +275,8 @@ nota de Qwen" found no chart. The chat knew only the vault's notes: a chart is a
 so it knew one only when its last answer drew it. The app now gives the chat the vault's charts, the model reads
 their names, and a link may lead to one, put in the note as `![[Chart.canvas]]` (`ChartLinkTargetTest`,
 `ChartLinkEmbedTest`; the probe feeds the charts as the app does).
+
+**A chart's name split at its "y" (feedback suite, 12B at 3 bits, 2026-12-10).** "conecta el grafico Ecosistema Qwen y
+Study Cards con la nota…" became two links, the second to "Study Cards", which named nothing, and the chat asked which
+note. A part of one chart's name, in whole words, now leads to that chart, after a note of the name
+(`VaultNames.namedOf`, `ChartLinkTargetTest`).
