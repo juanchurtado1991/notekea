@@ -273,3 +273,8 @@ with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
 **The person's thumbs.** A turn marked with a thumbs down in the app is a case: `scripts/chat-feedback.py` prints
 each, from every vault's chat history (Linux: `~/.local/share/notekea/chat`), with the turn before it, what the chat
 looked at, said and proposed, and what the person expected. Each becomes a row here and a case of the suites.
+
+Held-out 6 and third held-out batch 16 (12B at 3 bits): the arepas' ingredients got no card. The model wrote their
+subject from the note and the line's heading, "Arepas ingredients", as its prompt asks, and the question had to write
+"ingredients" too. A subject's words from the line's headings say where in the note, not what: the question need not
+write them, unless they are the whole subject (`CardChecks.isNamed`, `CardChecksTest`).
