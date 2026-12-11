@@ -291,3 +291,7 @@ first drawing, as any change put right does, one chart kept (`ChangeTool`, `Chan
 Review of the fix: a drawing put right in the task's folder was still thrown away for the first one (`placedOf`, from
 the E4B), and one put right without the folder lost the folder the first drawing named. A chart drawn again keeps its
 new drawing, in the folder either drawing names (`ChangeTool.placedOf`, `ChartPlacedTest`).
+Held-out 6 and third held-out batch 16 (12B at 3 bits): the arepas' ingredients got no card. The model wrote their
+subject from the note and the line's heading, "Arepas ingredients", as its prompt asks, and the question had to write
+"ingredients" too. A subject's words from the line's headings say where in the note, not what: the question need not
+write them, unless they are the whole subject (`CardChecks.isNamed`, `CardChecksTest`).

@@ -177,7 +177,7 @@ class MakeCardsUseCase(
             asked.question.isBlank() || asked.answer.isBlank() -> CardVerdict.BLANK
             checks.isEcho(card = asked) -> CardVerdict.ECHO
             isKnown -> CardVerdict.KNOWN
-            !checks.isNamed(card = named) -> CardVerdict.UNNAMED
+            !checks.isNamed(card = named, headings = line.headings) -> CardVerdict.UNNAMED
             !checks.isSourced(card = asked) -> CardVerdict.UNSOURCED
             !checks.isFigured(card = asked) -> CardVerdict.UNFIGURED
             !checks.isLimited(card = asked) -> CardVerdict.UNLIMITED
