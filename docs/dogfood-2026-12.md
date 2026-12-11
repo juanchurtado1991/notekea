@@ -280,3 +280,7 @@ subject from the note and the line's heading, "Arepas ingredients", as its promp
 write them, unless they are the whole subject (`CardChecks.isNamed`, `CardChecksTest`).
 The 12B wrote the subject "Arepas (Ingredients)" under the headings "Arepas" (the note's own) and "Ingredients": all of
 it from headings, so the question writes some word of the subject, as "How much warm water is needed for Arepas?" does.
+Review of the fix: any heading word taken as where let "How much is the rent?" through for "Delicias 40 rent" under
+"## Delicias 40", and the note's name put before the question could be the only word written. Only the line's own
+section is left unwritten now, when the question as the model wrote it writes the rest and the rest is what an outer
+heading names (`CardChecks.isNamed`, `CardChecksTest`).
