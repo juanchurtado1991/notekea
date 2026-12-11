@@ -284,3 +284,9 @@ Speed of the 12B at 3 bits (2026-12-11, RTX 5060 Ti, the speed suite): all 48 la
 desktop's 0.4 GB, which an 8 GB card cannot hold, though the catalog gave the Compact model 8 GB for all of them; the
 6 GB card's share, 34 layers, took 6.0 GB. The Compact model now needs 9 GB for all its layers: an 8 GB card takes 42,
 a 6 GB one 30, each with room for the desktop (`model-catalog.json`, `BundledModelCatalogSourceTest`).
+
+**A meeting note put in the root (third batch case 2, held-out 20, 2026-12-11).** "new meeting note for a call with
+Marta about the sidebar, use my meeting template": the 12B gave the folder Meetings, which was left out as the task
+does not write it, and the note went to the root. A new note's folder is now named by its word in the singular or the
+plural ("meeting" names Meetings); a folder a change reads, as a folder's cards, is still named only as written
+(`ChangeMisuse.isWritten`, `FolderNameTest`).

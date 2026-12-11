@@ -29,4 +29,18 @@ class FolderNameTest {
             actual = held
         )
     }
+
+    // Third batch case 2 (2026-12-11): "a meeting note" names Meetings, which was left out and the note put in the root.
+    @Test
+    fun `a new note's folder is named by its word in the singular or the plural`() {
+        val task =
+            "new meeting note for a call with Marta about the sidebar, use my meeting template"
+
+        assertEquals(
+            expected = listOf(true, true, false),
+            actual = listOf("Meetings", "Meeting", "Recipes").map {
+                ChangeMisuse.isWritten(value = it, task = task, isPlural = true)
+            }
+        )
+    }
 }

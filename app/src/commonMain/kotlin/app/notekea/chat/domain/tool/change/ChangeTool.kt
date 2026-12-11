@@ -329,7 +329,7 @@ class ChangeTool(
             val isAsked =
                 isTemplate && ChangeChecks.isAskedTemplate(name = value, context = context)
 
-            !isAsked && !ChangeMisuse.isWritten(value = value, task = task)
+            !isAsked && !ChangeMisuse.isWritten(value = value, task = task, isPlural = kind in PLACED)
         }
 
         val step = NewNoteFolder.placed(

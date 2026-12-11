@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tool.change
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.PlannedStep
+import app.notekea.core.notes.domain.PluralForms
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -49,13 +50,34 @@ internal object ChangeMisuse {
 
     /**
      * Whether every word of [value] is a word of [task]'s own, accents aside: a name the person wrote, not one made up
-     * nor one of the text pasted in it (the E4B's cards in a folder named after the attached file's title).
+     * nor one of the text pasted in it (the E4B's cards in a folder named after the attached file's title). With
+     * [isPlural], a word is written in its singular or its plural: "a meeting note" places the new note in Meetings
+     * (third batch case 2, the 12B's Meetings left out and the note put in the root, 2026-12-11).
      */
-    fun isWritten(value: String, task: String): Boolean {
-        val written = wordsOf(text = PastedText.wordsOf(request = task)).toSet()
+    fun isWritten(value: String, task: String, isPlural: Boolean = false): Boolean {
+        val said = wordsOf(text = PastedText.wordsOf(request = task))
+
+        val written = if (isPlural) {
+            said.flatMapTo(destination = HashSet(), ::formsOf)
+        } else {
+            said.toSet()
+        }
+
         val words = wordsOf(text = value)
-        return words.isNotEmpty() && written.containsAll(elements = words)
+
+        return words.isNotEmpty() && words.all { word ->
+            val forms = if (isPlural) formsOf(word = word) else listOf(word)
+
+            forms.any {
+                it in written
+            }
+        }
     }
+
+    private fun formsOf(word: String): List<String> = PluralForms.of(
+        word = word,
+        shortest = SHORTEST_FORM
+    )
 
     private fun wordsOf(text: String): List<String> = WRITTEN_WORD
         .findAll(input = TextFolder.fold(text = text))
@@ -219,6 +241,7 @@ internal object ChangeMisuse {
     )
 
     private val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
+    private const val SHORTEST_FORM = 3
     private val WRITTEN_WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
 
     private val TAGS =
