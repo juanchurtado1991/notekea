@@ -80,6 +80,8 @@ import app.notekea.resources.chat_action_split
 import app.notekea.resources.chat_action_split_es
 import app.notekea.resources.chat_action_template
 import app.notekea.resources.chat_action_template_es
+import app.notekea.resources.chat_action_dropped
+import app.notekea.resources.chat_action_dropped_es
 import app.notekea.resources.chat_action_theme
 import app.notekea.resources.chat_action_theme_es
 import app.notekea.resources.chat_action_today
@@ -326,6 +328,7 @@ private val SPANISH: Map<StringResource, StringResource> = mapOf(
     Res.string.chat_action_today to Res.string.chat_action_today_es,
     Res.string.chat_action_from to Res.string.chat_action_from_es,
     Res.string.chat_action_template to Res.string.chat_action_template_es,
+    Res.string.chat_action_dropped to Res.string.chat_action_dropped_es,
     Res.string.chat_action_open to Res.string.chat_action_open_es,
     Res.string.chat_action_search to Res.string.chat_action_search_es,
     Res.string.chat_action_split to Res.string.chat_action_split_es,

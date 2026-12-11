@@ -958,6 +958,7 @@
     <string name="chat_action_today">today's note</string>
     <string name="chat_action_from">from %1$s</string>
     <string name="chat_action_template">from the template %1$s</string>
+    <string name="chat_action_dropped">No longer in the note: %1$s</string>
     <string name="chat_shown_open_note">Opened %1$s</string>
     <string name="chat_shown_open_today">Opened today's note</string>
     <string name="chat_shown_search">Searched for “%1$s”</string>
@@ -1050,6 +1051,7 @@
     <string name="chat_action_today_es">la nota de hoy</string>
     <string name="chat_action_from_es">desde %1$s</string>
     <string name="chat_action_template_es">con la plantilla %1$s</string>
+    <string name="chat_action_dropped_es">Ya no estará en la nota: %1$s</string>
     <string name="chat_action_open_es">Abrir</string>
     <string name="chat_action_search_es">Buscar</string>
     <string name="chat_action_split_es">Dividir el panel</string>
