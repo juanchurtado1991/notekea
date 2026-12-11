@@ -29,9 +29,12 @@ class PointedAppendTest {
 
         val context = ToolContext(
             vaultPath = VAULT,
-            notes = listOf("Home.md", "Journal/2026-10-25.md", "Projects/Garden.md").map {
-                entry(path = it)
-            },
+            notes = listOf(
+                "Home.md",
+                "Journal/2026-10-25.md",
+                "Projects/Garden.md",
+                "Ideas de negocio.md"
+            ).map { entry(path = it) },
             task = task,
             openNote = null,
             frame = target?.let {
@@ -87,4 +90,25 @@ class PointedAppendTest {
             )
         )
     }
+
+    // The code review of 2026-12-11: a note counted as named by a part of a word ("Home" in "homework") or a word
+    // of two letters ("de", also inside "verde").
+    @Test
+    fun `a note is named by whole words of its name, never by a part of a word or a two-letter one`() =
+        runTest {
+            assertEquals(
+                expected = listOf(0, 0, 1),
+                actual = listOf(
+                    addedTo(note = "Home", task = "add to my homework that the essay is due"),
+                    addedTo(
+                        note = "Ideas de negocio",
+                        task = "recuerda que mi color favorito es el verde"
+                    ),
+                    addedTo(
+                        note = "Ideas de negocio",
+                        task = "agrega a mis ideas de negocio una tienda de café"
+                    )
+                )
+            )
+        }
 }

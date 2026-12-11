@@ -130,6 +130,18 @@ class UnaskedChangeTest {
         )
     }
 
+    // The code review of 2026-12-11: "as I asked" was taken for the tag, refused as no tag, and the task's lost.
+    @Test
+    fun `a word after as that is no tag leaves the tag the task writes after with`() {
+        assertEquals(
+            expected = listOf("travel", "work"),
+            actual = listOf(
+                "Tag them with travel, as I asked",
+                "tag the notes with work as you said"
+            ).map { ChangeMisuse.tagNamed(task = it) }
+        )
+    }
+
     private fun lastOf(context: ToolContext): String = context
         .work
         .changes

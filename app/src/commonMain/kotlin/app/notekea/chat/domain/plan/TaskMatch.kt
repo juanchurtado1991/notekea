@@ -90,8 +90,9 @@ sealed interface TaskMatch {
             }
 
             // A line saying only some of what a card showed is another ("Pay rent" for "Pay rent and utilities").
+            // Held as whole words: "art" is no line "party ideas" means (the code review of 2026-12-11).
             val held = plains.filter { (_, text) ->
-                !isShown && text in words
+                !isShown && isWholeWordsIn(part = text, text = words)
             }
 
             val longest = held.maxOfOrNull { (_, text) -> text.length }
@@ -103,6 +104,10 @@ sealed interface TaskMatch {
                 }
                 .map { (item, _) -> item }
         }
+
+        private fun isWholeWordsIn(part: String, text: String): Boolean = Regex(
+            pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(literal = part)}(?![\\p{L}\\p{N}])"
+        ).containsMatchIn(input = text)
 
         /** [text] as its words alone: no Markdown marks, no link targets, no task dates, lower case. */
         fun plain(text: String): String = text

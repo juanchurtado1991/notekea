@@ -95,4 +95,16 @@ class LineEditTest {
             )
         )
     }
+
+    // The code review of 2026-12-11: "[x] Restock gloves" for "- [ ] Restock gloves" was "- [ ] [x] Restock gloves".
+    @Test
+    fun `a task box written alone takes the old line's box, its list mark kept`() {
+        assertEquals(
+            expected = listOf("- [x] Restock gloves", "  1. [ ] Sweep"),
+            actual = listOf(
+                LineEdit.written(old = "- [ ] Restock gloves", new = "[x] Restock gloves"),
+                LineEdit.written(old = "  1. [x] Sweep", new = "[ ] Sweep")
+            )
+        )
+    }
 }

@@ -234,4 +234,41 @@ class ChangeLineToolTest {
             actual = saids
         )
     }
+
+    // The code review of 2026-12-11: "change Coffee to Green tea" in a note with no Coffee proposed "- Tea" changed
+    // to "- Coffee", as the new text holds "tea"; and "art" was a line "Party ideas" means.
+    @Test
+    fun `a line the new text or a part of a word holds is not the line changed`() = runTest {
+        store.texts[day] = "# Friday\n- Tea\n- Art\n- Milk\n"
+        val context = contextOf()
+
+        val saids = listOf(
+            said(context = context, line = "Coffee", text = "Green tea"),
+            said(context = context, line = "Party ideas", text = "Party ideas for May")
+        )
+
+        assertEquals(
+            expected = listOf(
+                "change_line: not added. No line of Journal/2026-11-20 reads like \"Coffee\".",
+                "change_line: not added. No line of Journal/2026-11-20 reads like \"Party ideas\"."
+            ),
+            actual = saids.map { it.substringBefore(delimiter = " Its lines") }
+        )
+
+        assertEquals(expected = emptyList(), actual = context.work.changes)
+    }
+
+    // The code review of 2026-12-11: the new line written as line, of several lines, replaced one line with them.
+    @Test
+    fun `a new line of several lines is refused whichever argument holds it`() = runTest {
+        store.texts[day] = "# Friday\n- Tea\n- Milk\n"
+        val context = contextOf()
+
+        val said = said(context = context, line = "- Green tea\n- Lemons", text = "- Tea")
+
+        assertEquals(
+            expected = listOf("change_line: not added. text is the one line that takes the line's place", 0),
+            actual = listOf(said.substringBefore(delimiter = ". To add"), context.work.changes.size)
+        )
+    }
 }

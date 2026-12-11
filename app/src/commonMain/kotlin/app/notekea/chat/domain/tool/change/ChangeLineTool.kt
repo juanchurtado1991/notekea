@@ -29,6 +29,8 @@ class ChangeLineTool(
             .map { call.text(name = it.written) }
             .filter { it.isNotEmpty() }
 
+        val text = call.text(name = ActionField.TEXT.written)
+
         val entry = context.notes.firstOrNull { it.file.path == path }
 
         // What is missing or unknown the change itself says.
@@ -40,7 +42,8 @@ class ChangeLineTool(
         }
 
         // One line takes one line's place: lines added under it are append's or add_task's, a date set_property's.
-        if ('\n' in call.text(name = ActionField.TEXT.written)) {
+        // Either argument may be the new line, so neither writes several (the code review of 2026-12-11).
+        if (said.any { '\n' in it }) {
             return ToolResult(
                 forModel = "$name: not added. text is the one line that takes the line's place. To add lines, " +
                     "call append or add_task; to set a property, set_property."
@@ -57,7 +60,7 @@ class ChangeLineTool(
         val settled = context.frame?.takeIf { it.meant == path }?.entry
 
         val found = (listOfNotNull(settled) + said.reversed()).firstNotNullOfOrNull {
-            LineMatch.of(lines = lines, wanted = it) as? LineMatch.One
+            matchOf(lines = lines, wanted = it, text = text) as? LineMatch.One
         } ?: return propertyOf(entry = entry, said = said) ?: unfound(
             path = path,
             lines = lines,
@@ -67,7 +70,7 @@ class ChangeLineTool(
         // The new line is the one written that does not mean the line found; when both do ("Call mom tonight"
         // holds "Call mom"), the one that does not read as it.
         val meaning = said.filter {
-            val match = LineMatch.of(lines = lines, wanted = it)
+            val match = matchOf(lines = lines, wanted = it, text = text)
             (match as? LineMatch.One)?.at == found.at
         }
 
@@ -77,6 +80,16 @@ class ChangeLineTool(
 
         return changed(call = call, old = found.line, new = new, context = context)
     }
+
+    // The line of [lines] [wanted] means. The new [text] holds words of the line it changes, so as the line it
+    // means only one written as it, never a line whose words it holds: "Green tea" in a note with no "Coffee" was
+    // its "- Tea", and the card changed it to "- Coffee" (the code review of 2026-12-11).
+    private fun matchOf(lines: List<String>, wanted: String, text: String): LineMatch =
+        LineMatch.of(
+            lines = lines,
+            wanted = wanted,
+            isShown = wanted == text
+        )
 
     // A line written as a property of the note ("rating: 4"): the frontmatter is set_property's, never a line's.
     private fun propertyOf(entry: NoteEntry, said: List<String>): ToolResult? {

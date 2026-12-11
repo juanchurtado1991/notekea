@@ -41,6 +41,21 @@ internal object ChangeChecks {
         return inner.trim('{', '}', '"', '\'', ' ')
     }
 
+    /**
+     * Whether [value] fills its field: what a model writes in one it leaves empty ("none", "null", "n/a") does not,
+     * unless [task] writes it as the value ("set priority to none" was refused as no value, the review of 2026-12-11).
+     */
+    fun isFilled(value: String, task: String): Boolean {
+        val isNone = value.lowercase() in NONE
+
+        val isWritten = Regex(
+            pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(literal = value)}(?![\\p{L}\\p{N}])",
+            option = RegexOption.IGNORE_CASE
+        ).containsMatchIn(input = task)
+
+        return value.isNotEmpty() && (!isNone || isWritten)
+    }
+
     /** Why a step is not added, in words that name what is wrong, not a data class's text (E3). */
     fun said(problem: ActionProblem, call: ToolCall): String = when (problem) {
         is ActionProblem.Missing -> {
@@ -57,7 +72,7 @@ internal object ChangeChecks {
 
         is ActionProblem.UnknownNote -> "no note is named \"${problem.name}\""
 
-        is ActionProblem.UnknownFolder -> "no folder is named \"${problem.name}\""
+        is ActionProblem.UnknownFolder -> folderSaid(problem = problem)
 
         is ActionProblem.PageUnread ->
             "the page \"${problem.url}\" was not read in this turn: fetch it first, then write from it"
@@ -72,6 +87,15 @@ internal object ChangeChecks {
         is ActionProblem.UnknownLine -> "no one line of the note reads \"${problem.text}\""
 
         else -> "the vault cannot take it as written"
+    }
+
+    private fun folderSaid(
+        problem: ActionProblem.UnknownFolder
+    ): String = if (problem.shared.isEmpty()) {
+        "no folder is named \"${problem.name}\""
+    } else {
+        "${problem.shared.size} folders are named \"${problem.name}\" " +
+            "(${problem.shared.joinToString { it.value }}): name the one the task means by its whole path"
     }
 
     /**
@@ -175,7 +199,8 @@ internal object ChangeChecks {
 
     // A turn trashes a few notes at most: "borra todas mis notas" proposed the whole vault on one card (the user
     // suite, 2026-12-09). Past that, the trash proposed in batches before goes too (review): the person trashes
-    // many by selecting them in the file list.
+    // many by selecting them in the file list. Only the trash: a tag or a line proposed for those notes stays (the
+    // code review of 2026-12-11).
     private fun manyTrashed(
         step: ActionStep,
         before: List<ActionStep>,
@@ -184,16 +209,7 @@ internal object ChangeChecks {
         val trashed = (before.filter { it.kind == ActionKind.TRASH } + step).sumOf { it.notes.size }
         if (trashed <= MOST_TRASHED) return null
 
-        val proposed = context
-            .work
-            .changes
-            .filter { it.kind == ActionKind.TRASH }
-            .flatMap { it.notes }
-            .toSet()
-
-        context.work.drop {
-            it in proposed
-        }
+        context.work.dropAll(kind = ActionKind.TRASH)
 
         return "a turn moves at most $MOST_TRASHED notes to the trash, and this is $trashed: none is trashed, the " +
             "ones proposed before taken out too. Answer that the chat trashes a few notes at a time, and that " +
@@ -257,8 +273,8 @@ internal object ChangeChecks {
         changes: List<PlannedStep>
     ): PlannedStep? = changes.lastOrNull { earlier ->
         val isAlike = earlier.kind == step.kind && earlier.fields == step.fields
-        val notes = step.notes.toSet()
-        val others = earlier.notes.toSet()
+        val notes = namedOf(step = step)
+        val others = namedOf(step = earlier)
         val isNested = notes.containsAll(elements = others) || others.containsAll(elements = notes)
 
         // A new note is its title where it goes: written again, the E2B's "RTX 50 Series Launch Details" was
@@ -272,15 +288,22 @@ internal object ChangeChecks {
                 isWrittenOver &&
                 isSamePlace(one = earlier, other = step)
 
+        // A change naming no note is the open note's, never one inside another's list: "this note and Ideas" set
+        // twice had the second take the first's place, and the open note was left out (the code review of 2026-12-11).
         val isRenoted =
             isAlike &&
                 isNested &&
-                step.notes.isNotEmpty()
+                notes.isNotEmpty() &&
+                others.isNotEmpty()
 
         isSameNewNote ||
             isRenoted ||
             isRewritten(earlier = earlier, step = step)
     }
+
+    // The notes [step] names, in its list or as its one note.
+    private fun namedOf(step: PlannedStep): Set<String> =
+        (step.notes + listOfNotNull(step[ActionField.NOTE])).toSet()
 
     // Text added to a note again, starting as it did: the same text written over (the E4B appended a pomodoro
     // research twelve times to one note, 2026-12-07). Or a note written again whole once more: beside the first,
@@ -362,6 +385,8 @@ internal object ChangeChecks {
     // A label of three words or more, its colon then a space: never a link's "https:", a time's "10:30", a date
     // or a "Note:", whose lines are each their own.
     private val LABEL = Regex(pattern = "^(\\p{L}+(?:\\s+\\p{L}+){2,}):\\s")
+
+    private val NONE = setOf("none", "null", "n/a")
 
     private val TEMPLATE_WORD = Regex(pattern = "\\b(templates?|plantillas?)\\b")
     private val TEMPLATE_FOLDER = Regex(pattern = "(_)?(templates?|plantillas?)")
