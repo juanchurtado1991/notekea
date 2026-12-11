@@ -2,6 +2,7 @@ package app.notekea.cards.domain
 
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -25,44 +26,39 @@ class CardChecksTest {
         assertFalse(actual = checks.isNamed(card = none))
     }
 
-    // The held-out suites of 2026-12-10: every ingredient's card of the arepas was left out as unnamed.
+    // The held-out suites of 2026-12-10: the 12B wrote the arepas' ingredients as "Arepas (Ingredients)", and every
+    // ingredient's card was left out as unnamed.
     @Test
-    fun `a subject's words from the line's headings need not be asked, its own do`() {
-        val named = card(
-            question = "How much warm water is needed for Arepas?",
-            subject = "Arepas ingredients"
-        )
+    fun `a subject that adds its line's section is named by the rest, written as asked`() {
+        val headings = listOf("Arepas", "Ingredients")
+        val subject = "Arepas (Ingredients)"
+        val written = "How much warm water is needed for Arepas?"
+        val bare = "How much warm water is needed?"
+        val named = card(question = "Recipes/Arepas: $written", subject = subject)
+        val prefixed = card(question = "Recipes/Arepas: $bare", subject = subject)
 
-        val unnamed = card(
-            question = "How much warm water is needed?",
-            subject = "Arepas ingredients"
+        assertEquals(
+            expected = listOf(true, false),
+            actual = listOf(
+                checks.isNamed(card = named, headings = headings, asked = written),
+                checks.isNamed(card = prefixed, headings = headings, asked = bare)
+            )
         )
-
-        val headed = card(question = "What goes in?", subject = "Ingredients")
-        val headings = listOf("Ingredients")
-        assertTrue(actual = checks.isNamed(card = named, headings = headings))
-        assertFalse(actual = checks.isNamed(card = unnamed, headings = headings))
-        assertFalse(actual = checks.isNamed(card = headed, headings = headings))
-        assertFalse(actual = checks.isNamed(card = named))
     }
 
-    // The 12B at 3 bits wrote "Arepas (Ingredients)" under the note's own heading "Arepas" and "Ingredients".
+    // Review of the fix: a section that names the thing itself is not where in the note, but what.
     @Test
-    fun `a subject all of headings is named by any of its words`() {
-        val headings = listOf("Arepas", "Ingredients")
+    fun `a section heading never stands for the thing an aspect is of`() {
+        val rent = card(question = "Flats: How much is the rent?", subject = "Delicias 40 rent")
+        val headings = listOf("Flats", "Delicias 40")
 
-        val named = card(
-            question = "How much warm water is needed for Arepas?",
-            subject = "Arepas (Ingredients)"
+        assertFalse(
+            actual = checks.isNamed(
+                card = rent,
+                headings = headings,
+                asked = "How much is the rent?"
+            )
         )
-
-        val unnamed = card(
-            question = "How much warm water is needed?",
-            subject = "Arepas (Ingredients)"
-        )
-
-        assertTrue(actual = checks.isNamed(card = named, headings = headings))
-        assertFalse(actual = checks.isNamed(card = unnamed, headings = headings))
     }
 
     @Test
