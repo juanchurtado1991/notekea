@@ -178,4 +178,26 @@ class ChatProbeRulesTest {
             actual = talk.first().text.endsWith("Today is 2026-11-11.")
         )
     }
+
+    // Held-out 18 (2026-12-11): "send the budget table to luis by email" was answered "I did not understand it"; its
+    // review: writing the message is still done, and a reminder is offered as a dated task, not a note to copy.
+    @Test
+    fun `the talk says what the app cannot do outside it, and offers what it can`() {
+        val talk = ConversePrompt.messages(
+            message = "send the budget table to luis by email",
+            history = emptyList(),
+            note = null
+        )
+
+        val said = talk.first().text
+
+        assertEquals(
+            expected = listOf(true, true, true),
+            actual = listOf(
+                "say plainly that Notekea cannot" in said,
+                "asked to write a message or an email, write it" in said,
+                "a task with a due date in place of a reminder" in said
+            )
+        )
+    }
 }
