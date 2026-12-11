@@ -115,6 +115,7 @@ internal object ChatTranscript {
         step.period?.let { "period=$it" },
         step.text?.let { "text=${it.take(n = SNIPPET_CHARS)}" },
         step.due?.let { "due=$it" },
+        step.date?.let { "date=$it" },
         step
             .content
             .takeIf { it.isNotEmpty() }

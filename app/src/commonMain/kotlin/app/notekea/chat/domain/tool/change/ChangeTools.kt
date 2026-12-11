@@ -32,11 +32,17 @@ object ChangeTools {
     val createNote = ChangeTool(
         name = "create_note",
         description = "a new note: one note of the text pasted in the task, kept as written; an empty note; " +
-            "or one from a template. Its title, and the folder or the template when the task names one. Never " +
-            "a note the task says what to hold: that is write_note.",
+            "or one from a template. Its title, and the folder or the template when the task names one; from " +
+            "a template, the day the note is for when the task names one, as the task says it (tomorrow, el " +
+            "viernes, 2026-12-12). Never a note the task says what to hold: that is write_note.",
         kind = ActionKind.CREATE_NOTE,
-        fields = listOf(ActionField.TITLE, ActionField.FOLDER, ActionField.TEMPLATE),
-        optional = setOf(ActionField.FOLDER, ActionField.TEMPLATE),
+        fields = listOf(
+            ActionField.TITLE,
+            ActionField.FOLDER,
+            ActionField.TEMPLATE,
+            ActionField.DATE
+        ),
+        optional = setOf(ActionField.FOLDER, ActionField.TEMPLATE, ActionField.DATE),
         misuse = ChangeMisuse::emptyNote
     )
 

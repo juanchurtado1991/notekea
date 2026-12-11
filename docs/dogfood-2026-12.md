@@ -279,3 +279,10 @@ overview, or "créala como nota" after a list of decisions, had no text to keep:
 design B (2026-12-10): **Save as note** beside the thumbs of an answer from the notes asks for a note of that answer,
 written under the request as the new note's text, its citations as links (`SavedAnswer`, `SavedAnswerTest`). Typed
 "guárdalo" does not use it yet.
+
+Held-out 20 (12B at 3 bits): "make a meeting note for my call w marta tomorrow, use the template" made a note dated
+the day it was made: the template's `{{date}}` is today, and create_note had no way to say the note is for another
+day. create_note takes the day as the task says it ("tomorrow", "el viernes"); the code makes it a day
+(`DatePhrases`), refused when the task does not say it, and the template is filled with it (`NoteDate`,
+`FillTemplateUseCase`, `NoteDateTest`, `VaultActionRunnerFixesTest`). Its turn 2, an agenda item written as a whole
+new note, is left for its own fix.

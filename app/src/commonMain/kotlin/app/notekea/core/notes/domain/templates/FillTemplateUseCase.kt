@@ -1,6 +1,7 @@
 package app.notekea.core.notes.domain.templates
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteDocument
@@ -10,8 +11,8 @@ import app.notekea.core.notes.domain.VaultSettingsReader
 import kotlin.time.Clock
 
 /**
- * Reads the `template` note and fills it in for a note named `title`: `{{date}}` and `{{time}}` are
- * now, where the user is, in the vault's Templates formats ([TemplateSettings]); the result is split into frontmatter
+ * Fills the `template` note in for a note named `title`: `{{date}}` and `{{time}}` are now where the user is (the
+ * date the `day` the note is for, if another), in the vault's formats ([TemplateSettings]), split into frontmatter
  * and body. A template that cannot be read fails with [NotesError.EntryMissing].
  */
 class FillTemplateUseCase(
@@ -25,7 +26,8 @@ class FillTemplateUseCase(
     suspend operator fun invoke(
         vaultPath: String,
         template: RelativePath,
-        title: String
+        title: String,
+        day: CalendarDate? = null
     ): Outcome<NoteDocument, NotesError> {
         val text = noteContentStore.read(vaultPath = vaultPath, path = template)
             ?: return Outcome.Failure(error = NotesError.EntryMissing(path = template.value))
@@ -35,7 +37,9 @@ class FillTemplateUseCase(
 
         val filled = filler.fill(
             template = text,
-            moment = localCalendar.momentOf(instant = clock.now()),
+            moment = localCalendar.momentOf(instant = clock.now()).let { now ->
+                day?.let { now.copy(date = it) } ?: now
+            },
             title = title,
             dateFormat = settings.dateFormat,
             timeFormat = settings.timeFormat

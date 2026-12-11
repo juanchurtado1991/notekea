@@ -182,6 +182,31 @@ class VaultActionRunnerFixesTest {
         )
     }
 
+    // The held-out suite's 20: "my call w marta tomorrow" made a meeting note dated the day it was made.
+    @Test
+    fun `a note from a template for another day has that day as its date`() = runTest {
+        store.texts[TEMPLATE] = "date: {{date}}\n"
+
+        listOf("2026-11-11", null).forEach { day ->
+            fixture.run(
+                notes,
+                ActionStep(
+                    kind = ActionKind.CREATE_NOTE,
+                    title = "Call $day",
+                    template = TEMPLATE,
+                    date = day
+                )
+            )
+        }
+
+        assertEquals(
+            expected = listOf("date: 2026-11-11\n", "date: 2026-11-10\n"),
+            actual = listOf("Call 2026-11-11.md", "Call null.md").map {
+                store.texts[RelativePath(value = it)]
+            }
+        )
+    }
+
     // Review of the fix: a template that cannot be read leaves the new note its title, not an empty note.
     @Test
     fun `a note from a template that cannot be read keeps its title`() = runTest {

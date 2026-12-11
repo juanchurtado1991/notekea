@@ -53,7 +53,7 @@ class ChangeTool(
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val called = NewNoteTitle.placed(step = calledOf(call = call), notes = context.notes)
 
-        val empty = emptyOf(call = call)
+        val empty = emptyOf(call = call) ?: NoteDate.unsaid(call = call, context = context)
         if (empty != null) return ToolResult(forModel = "$name: not added. $empty")
 
         val written = asWritten(called = called, context = context)
@@ -346,7 +346,7 @@ class ChangeTool(
                 named != null &&
                 tag.lowercase() !in task.lowercase()
 
-        if (!isOther) return step
+        if (!isOther) return NoteDate.dated(step = step, context = context)
 
         return step.copy(fields = step.fields + (ActionField.TAG to named.orEmpty()))
     }

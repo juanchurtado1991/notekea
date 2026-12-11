@@ -82,6 +82,7 @@ class CheckPlanUseCase {
                 value = step[ActionField.VALUE],
                 tag = step[ActionField.TAG]?.let { tagOf(written = it) },
                 due = step[ActionField.DUE],
+                date = step[ActionField.DATE],
                 period = step[ActionField.PERIOD],
                 panel = step[ActionField.PANEL],
                 theme = step[ActionField.THEME],
