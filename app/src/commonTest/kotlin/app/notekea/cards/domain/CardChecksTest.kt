@@ -46,6 +46,25 @@ class CardChecksTest {
         assertFalse(actual = checks.isNamed(card = named))
     }
 
+    // The 12B at 3 bits wrote "Arepas (Ingredients)" under the note's own heading "Arepas" and "Ingredients".
+    @Test
+    fun `a subject all of headings is named by any of its words`() {
+        val headings = listOf("Arepas", "Ingredients")
+
+        val named = card(
+            question = "How much warm water is needed for Arepas?",
+            subject = "Arepas (Ingredients)"
+        )
+
+        val unnamed = card(
+            question = "How much warm water is needed?",
+            subject = "Arepas (Ingredients)"
+        )
+
+        assertTrue(actual = checks.isNamed(card = named, headings = headings))
+        assertFalse(actual = checks.isNamed(card = unnamed, headings = headings))
+    }
+
     @Test
     fun `an answer with a word its sentence does not write is not sourced`() {
         val added = card(answer = "paved out-and-back", sentence = "Cherry Creek path out-and-back")

@@ -24,18 +24,15 @@ class CardChecks(private val llmEngine: LlmEngine) {
 
     /**
      * [card]'s question writes its subject, studied without the note: "the rent of the flat at Toledo 14". A word of
-     * the line's [headings] says where in the note, not what: "Arepas ingredients" is named by "arepas".
+     * the line's [headings] says where in the note, not what: "Arepas (Ingredients)" is named by "arepas" alone, but
+     * some word of the subject is always written.
      */
     fun isNamed(card: ProposedCard, headings: List<String> = emptyList()): Boolean {
         val subject = CardWords.namingOf(text = card.subject)
         val placed = headings.flatMap { CardWords.namingOf(text = it) }.toSet()
-
-        val asked = subject.filterNot {
-            it in placed
-        }.ifEmpty { subject }
-
-        val isWritten = asked.all { CardWords.writes(text = card.question, word = it) }
-        return subject.isNotEmpty() && isWritten
+        val written = subject.filter { CardWords.writes(text = card.question, word = it) }
+        val unwritten = subject - written.toSet() - placed
+        return written.isNotEmpty() && unwritten.isEmpty()
     }
 
     /** [card]'s answer says nothing its sentence or subject does not: "paved" is not in "Cherry Creek path". */
