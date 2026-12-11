@@ -12,9 +12,9 @@ import app.notekea.core.notes.domain.NoteEntry
 object OverviewPrompt {
     private const val INSTRUCTIONS =
         "You are the assistant of Notekea, a notes app. Say what the user's notes are about, from the map of the " +
-            "vault below: group them by folder, name a few notes of each, and say what they seem to be for. Use " +
-            "only the names given and never claim what a note says. Reply in the language of the user's message, " +
-            "in four to seven sentences or a short list, and end by offering to answer a question about any of them. " +
+            "vault below: group them by folder, name every note the map names of each (a folder of dated notes by its " +
+            "first and last date), and say what they seem to be for. Use only the names given and never claim what " +
+            "a note says. Reply in the language of the user's message, in a short list, a line a folder, and end by offering to answer a question about any of them. " +
             "Asked which notes matter most, name the ones marked with a priority, a status or a due date, and why. " +
             "Asked how its folders could be laid out better, propose a structure from the map as a short list: the " +
             "folders to keep, merge or add, and which notes go where; say nothing is moved until they ask."
@@ -23,6 +23,7 @@ object OverviewPrompt {
     private const val MAX_FOLDERS = 25
     private const val MAX_TAGS = 15
     private val MARKS = setOf("priority", "status", "due")
+    private val DATED = Regex(pattern = "\\d{4}-\\d{2}-\\d{2}")
 
     fun messages(question: String, notes: Collection<NoteEntry>): List<ChatMessage> = listOf(
         ChatMessage(
@@ -85,8 +86,12 @@ object OverviewPrompt {
         return lines.joinToString(separator = "\n")
     }
 
+    // A folder's names, the first ones; a folder of daily notes by its first and last date, as the 12B gave the
+    // journal as "October 2026" and named three of six projects when told to name a few (held-out 12, 2026-12-11).
     private fun namesOf(notes: List<NoteEntry>): String {
         val names = notes.map { it.file.path.nameWithoutExtension }.sorted()
+        val isDated = names.size > 1 && names.all { DATED.matches(input = it) }
+        if (isDated) return "dated ${names.first()} to ${names.last()}"
         val more = names.size - NAMES_PER_FOLDER
         val rest = if (more > 0) " and $more more" else ""
         return names.take(n = NAMES_PER_FOLDER).joinToString() + rest

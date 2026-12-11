@@ -60,6 +60,19 @@ class ChatComparisonTest {
         )
     }
 
+    // Held-out 12 (2026-12-11): the journal said as "October 2026", not from its first day to its last.
+    @Test
+    fun `a folder of daily notes is mapped by its first and last date`() {
+        val days = listOf("2026-10-22", "2026-10-20", "2026-10-25").map {
+            app.notekea.core.notes.domain.NoteFixtures.entry(path = "Journal/Daily/$it.md")
+        }
+
+        assertEquals(
+            expected = true,
+            actual = "- Journal/Daily (3): dated 2026-10-20 to 2026-10-25" in OverviewPrompt.mapOf(notes = days)
+        )
+    }
+
     @Test
     fun `how many books asked in Spanish is answered in Spanish`() {
         assertEquals(

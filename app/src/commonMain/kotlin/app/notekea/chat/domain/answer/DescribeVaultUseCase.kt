@@ -22,6 +22,6 @@ class DescribeVaultUseCase(private val llmEngine: LlmEngine) {
     )
 
     private companion object {
-        const val MAX_TOKENS = 350
+        const val MAX_TOKENS = 600
     }
 }
