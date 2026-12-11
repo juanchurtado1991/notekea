@@ -55,4 +55,29 @@ class ChartLinkTargetTest {
             actual = step?.notes to step?.target
         )
     }
+
+    // The feedback suite, 12B at 3 bits: "Ecosistema Qwen y Study Cards" was split at its "y" into two links, and the
+    // second, "Study Cards", named nothing. A part of one chart's name leads to it; a note of the name comes first.
+    @Test
+    fun `a part of one chart's name leads to that chart, and a note of the name to the note`() {
+        val chart = RelativePath(value = "Ecosistema Qwen y Study Cards.canvas")
+
+        val targets = listOf("Study Cards", "Qwen").map { target ->
+            val checked = CheckPlanUseCase()(
+                steps = listOf(
+                    PlannedStep(
+                        kind = ActionKind.LINK_NOTES,
+                        fields = mapOf(ActionField.NOTE to "Qwen 4", ActionField.TARGET to target)
+                    )
+                ),
+                notes = listOf(entry(path = "Qwen 4.md"), entry(path = "Qwen.md")),
+                openNote = null,
+                charts = listOf(chart)
+            )
+
+            (checked as? Outcome.Success)?.value?.single()?.target
+        }
+
+        assertEquals(expected = listOf(chart, RelativePath(value = "Qwen.md")), actual = targets)
+    }
 }
