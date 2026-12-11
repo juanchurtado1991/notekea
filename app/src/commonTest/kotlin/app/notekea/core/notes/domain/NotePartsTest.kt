@@ -50,4 +50,29 @@ class NotePartsTest {
 
         assertTrue(actual = "## Two" in parts.first())
     }
+
+    // The review of 2026-12-11: a code block with a blank line in it was cut in two, a long table in a row's middle.
+    @Test
+    fun `a code block is never cut, and a long table is cut between its rows`() {
+        val code = "```\nval a = 1\n\nval b = 2\n```"
+        val rows = (1..8).joinToString(separator = "\n") { "| row $it | value |" }
+        val text = "## Code\n\n" + "x".repeat(n = 30) + "\n\n" + code + "\n\n## Table\n\n" + rows
+
+        val parts = partsOf(text = text, max = 60)
+
+        assertTrue(
+            actual = parts.any {
+                code in it
+            },
+            message = parts.toString()
+        )
+
+        assertTrue(
+            actual = parts
+                .flatMap { it.lines() }
+                .filter { it.startsWith(prefix = "| row") }
+                .size == 8,
+            message = parts.toString()
+        )
+    }
 }
