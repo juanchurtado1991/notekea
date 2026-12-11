@@ -52,6 +52,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.designsystem.theme.motionTween
 import app.notekea.resources.Res
+import app.notekea.resources.chat_answer_save_request
 import app.notekea.resources.chat_do_it_for_me
 import app.notekea.resources.chat_failed
 import app.notekea.resources.chat_failed_search
@@ -188,12 +189,23 @@ private fun Answer(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
         )
 
         if (EntryFeedback.isJudged(entry = entry)) {
+            // An answer from the notes may be kept as a note; the web's has its own offer.
+            val isSavable =
+                entry.outcome == TurnOutcome.ANSWERED &&
+                    entry.answer.isNotBlank() &&
+                    entry.pages.isEmpty()
+
+            val request = replyString(resource = Res.string.chat_answer_save_request)
+
             ChatFeedback(
                 feedback = entry.feedback,
                 onRate = { onIntent(ChatIntent.OnFeedback(id = entry.id, isGood = it)) },
                 onExpected = {
                     onIntent(ChatIntent.OnFeedbackExpected(id = entry.id, expected = it))
-                }
+                },
+                onSave = {
+                    onIntent(ChatIntent.OnAnswerSave(id = entry.id, request = request))
+                }.takeIf { isSavable }
             )
         }
 

@@ -1511,6 +1511,10 @@
     <string name="suggestions_model_failed">The model couldn't answer. Try again later.</string>
     <string name="chat_feedback_good">Good answer</string>
     <string name="chat_feedback_good_es">Buena respuesta</string>
+    <string name="chat_answer_save">Save as note</string>
+    <string name="chat_answer_save_es">Guardar como nota</string>
+    <string name="chat_answer_save_request">Save this answer as a note</string>
+    <string name="chat_answer_save_request_es">Guarda esta respuesta como nota</string>
     <string name="chat_feedback_bad">Bad answer</string>
     <string name="chat_feedback_bad_es">Mala respuesta</string>
     <string name="chat_feedback_expected">What did you expect?</string>

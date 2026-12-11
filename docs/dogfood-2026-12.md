@@ -273,3 +273,9 @@ with none, at the end as before (`TaskInserted`, `TaskAfterTasksTest`).
 **The person's thumbs.** A turn marked with a thumbs down in the app is a case: `scripts/chat-feedback.py` prints
 each, from every vault's chat history (Linux: `~/.local/share/notekea/chat`), with the turn before it, what the chat
 looked at, said and proposed, and what the person expected. Each becomes a row here and a case of the suites.
+
+**An answer could not be saved (held-out case 12 and third batch case 9, 2026-12-10).** "ok save that" after an
+overview, or "créala como nota" after a list of decisions, had no text to keep: an answer is no note. The developer's
+design B (2026-12-10): **Save as note** beside the thumbs of an answer from the notes asks for a note of that answer,
+written under the request as the new note's text, its citations as links (`SavedAnswer`, `SavedAnswerTest`). Typed
+"guárdalo" does not use it yet.
