@@ -279,3 +279,8 @@ the cards' `CardsParts` became `NoteParts` in the notes' core, for both; `NoteRe
 no es necesario especificar el numero de pagina" took "13" out of "Page 2 of 13", and the figure check refused the
 whole rewrite (NotKept). A figure a rewrite leaves out is now said on the card ("No longer in the note: 13"); one it
 adds, and any link, picture, tag or task lost, still refuse it (`NoteRewriter`, `NoteRewriterTest`).
+The review of that branch (2026-12-11) found text could be lost: a part the model gave back empty or cut short by its
+token limit was joined to the others, with no figure to show it. Of a note in parts, a part written in under half
+its length is now refused; a code block is never cut and a long table is cut between its rows (`NoteParts`); each
+part is told it is one of several, so "add a summary at the top" is not done once a part (`RewritePrompt`); the card
+shows the first twelve figures left out (`NoteRewriterTest`, `NotePartsTest`).

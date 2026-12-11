@@ -36,12 +36,25 @@ internal class NoteRewriter(
             ?.takeIf { it.isNotBlank() }
             ?: throw ComposeProblem(problem = ActionProblem.NothingToRead(names = listOf(name)))
 
-        val drafted = partsOf(body = body)
-            .map {
-                rewrittenOf(
-                    text = it,
-                    what = step.text.orEmpty()
+        val parts = partsOf(body = body)
+
+        val drafted = parts
+            .mapIndexed { index, part ->
+                val place = if (parts.size > 1) index + 1 to parts.size else null
+
+                val rewritten = rewrittenOf(
+                    text = part,
+                    what = step.text.orEmpty(),
+                    place = place
                 )
+
+                // A part left out or cut short by the reply's limit is text lost, which no figure may show: of a note
+                // in parts, one written in under half its length is refused (the review of 2026-12-11).
+                val isWhole =
+                    place == null || rewritten.length * SHORTEST_SHARE >= part.trim().length
+
+                if (!isWhole) throw ComposeProblem(problem = ActionProblem.NotKept)
+                rewritten
             }
             .joinToString(separator = PARAGRAPH)
 
@@ -86,16 +99,21 @@ internal class NoteRewriter(
         )
     }
 
-    private suspend fun rewrittenOf(text: String, what: String): String = RewriteKept.unwrapped(
-        text = ReplyText.of(
+    // A part's text written again; [place] is its number and the parts' count when the note has several. A part that
+    // is a code block keeps its fence.
+    private suspend fun rewrittenOf(text: String, what: String, place: Pair<Int, Int>?): String {
+        val reply = ReplyText.of(
             llmEngine = llmEngine,
-            messages = RewritePrompt.messages(text = text, what = what),
+            messages = RewritePrompt.messages(text = text, what = what, place = place),
             options = GenerationOptions(
                 maxTokens = llmEngine.countTokens(text = text) * GROWTH + MORE_TOKENS,
                 temperature = 0f
             )
         )
-    )
+
+        val isFenced = RewriteKept.unwrapped(text = text) != text.trim()
+        return if (isFenced) reply.trim() else RewriteKept.unwrapped(text = reply)
+    }
 
     private companion object {
         // Formatting adds marks and headings: room for twice the note and a little more.
@@ -105,5 +123,8 @@ internal class NoteRewriter(
         // The note, twice that written, and the instructions fit in the context.
         const val ROOM_SHARE = 4
         const val PARAGRAPH = "\n\n"
+
+        // A part written in less than half its length lost some of it.
+        const val SHORTEST_SHARE = 2
     }
 }
