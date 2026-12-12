@@ -1,6 +1,7 @@
 package app.notekea.autotest
 
 import java.io.File
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -13,20 +14,35 @@ class SmokeDataTest {
     fun `the test data a process built is gone when it ends`() {
         val java = File(System.getProperty("java.home"), "bin/java").path
 
-        val process = ProcessBuilder(
-            java,
-            "-cp",
-            System.getProperty("java.class.path"),
-            SmokeDataBuilt::class.java.name
-        ).redirectErrorStream(true).start()
+        // The classpath in a file: on Windows a command line holds 32,000 characters, fewer than it has.
+        val classpath = File.createTempFile("smoke-data-classpath", ".txt").apply {
+            writeText(text = "-cp \"${System.getProperty("java.class.path").replace("\\", "/")}\"")
+            deleteOnExit()
+        }
 
-        val built = process.inputStream.bufferedReader().readLines().last()
-        process.waitFor()
+        val process = ProcessBuilder(java, "@${classpath.path}", SmokeDataBuilt::class.java.name)
+            .redirectErrorStream(true)
+            .start()
+
+        val isDone = process.waitFor(BUILT_SECONDS, TimeUnit.SECONDS)
+        val printed = process.inputStream.bufferedReader().readLines()
+
+        // Its folder is the one printed under the temp folder, so a line printed after it is never taken for it.
+        val temp = File(System.getProperty("java.io.tmpdir")).canonicalPath
+
+        val built = printed.last {
+            it.startsWith(prefix = temp) || it.contains(other = TEMP_PREFIX)
+        }
 
         assertEquals(
-            expected = listOf(0, false),
-            actual = listOf(process.exitValue(), File(built).parentFile.exists())
+            expected = listOf(true, 0, false),
+            actual = listOf(isDone, process.exitValue(), File(built).parentFile.exists())
         )
+    }
+
+    private companion object {
+        const val BUILT_SECONDS = 120L
+        const val TEMP_PREFIX = "notekea-auto-test"
     }
 }
 
