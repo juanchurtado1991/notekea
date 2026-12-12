@@ -14,7 +14,8 @@ after the one agent loop is merged.
 **The notes first (the developer, 2026-12-07).** "que es ghost serializer" searched the web and waited for its
 pages to be approved, though a note answered it. Decided: the web only when the request asks for it in words (the
 router's web question, `TurnRouter`); otherwise the notes answer, their sources listed as From your notes, and an
-answer from them alone offers Search the web (`ChatWebOffer`). Asked for in words, the pages found are read without
+answer that says what they lack offers Search the web (the developer, 2026-12-10: never one they answer whole, nor
+for a private person's details; `AnswerPrompt.saysLack`, `AgentStep.Finished.isWebOffered`). Asked for in words, the pages found are read without
 asking; Settings → Chat memory → "Ask before reading web pages" (off by default, `AppPreferences.asksBeforePages`)
 brings back the list with ticks. The pages an answer read are shown apart, From the web (`AgentStep.Finished.pages`),
 so a note's name is never given a page's address. The web exams ask facts of the world without asking for the web

@@ -69,10 +69,10 @@ class AgentEntryStepsTest {
         )
     }
 
-    // The developer, 2026-12-10 (reversing 2026-12-07): an answer that says what the notes lack offers the web, one
-    // they answer whole does not (held-out web 1 and 2); one from pages lists them apart, and offers nothing more.
+    // The developer, 2026-12-10 (reversing 2026-12-07): the turn's end decides the web offer ([LoopEndTest]); the
+    // entry shows it, and lists the pages an answer read apart from the notes.
     @Test
-    fun `an answer saying what the notes lack offers the web, a whole one or one from pages does not`() {
+    fun `an answer shows the web offer its turn decided, and keeps its pages apart`() {
         val note = AnswerSource(
             number = 1,
             note = RelativePath(value = "Ghost.md"),
@@ -83,64 +83,35 @@ class AgentEntryStepsTest {
 
         val page = ReadPage(address = "https://ghost.dev", text = "Ghost")
 
-        val fromNotes = asked.after(
-            step = AgentStep.Finished(summary = "A serializer.", sources = listOf(note))
-        )
-
-        val lacking = listOf(
-            "The notes do not contain how many days San Marzano tomatoes take.",
-            "Ghost is a serializer [1]. The notes do not say who wrote it.",
-            "Las notas no indican el precio del tren."
-        ).map { asked.after(step = AgentStep.Finished(summary = it)) }
-
-        val fromPages = asked.after(
-            step = AgentStep.Finished(
+        val entries = listOf(
+            AgentStep.Finished(summary = "A serializer.", sources = listOf(note)),
+            AgentStep.Finished(summary = "The notes do not say who wrote it.", isWebOffered = true),
+            AgentStep.Finished(
                 summary = "A serializer.",
                 sources = listOf(note),
                 pages = listOf(page)
             )
-        )
+        ).map { asked.after(step = it) }
 
         assertEquals(
-            expected = listOf(
-                false to emptyList(),
-                false to listOf(page),
-                true to emptyList(),
-                true to emptyList(),
-                true to emptyList()
-            ),
-            actual = (listOf(fromNotes, fromPages) + lacking).map {
+            expected = listOf(false to emptyList(), true to emptyList(), false to listOf(page)),
+            actual = entries.map {
                 it.canSearchWeb to it.pages
             }
         )
     }
 
-    // Holdout web 6 (2026-12-12): a private person's details get no web offer, found in part or not at all.
+    // Holdout web 6 (2026-12-12): a private person's details the notes lack get no web offer; an answer's offer is
+    // decided where the turn ends ([LoopEndTest]).
     @Test
-    fun `an answer about a private person offers no web, found or not`() {
-        val note = AnswerSource(
-            number = 1,
-            note = RelativePath(value = "Garden plan.md"),
-            headingPath = emptyList(),
-            range = IntRange.EMPTY,
-            text = ""
-        )
-
+    fun `the not found reply offers the web, never for a private person`() {
         val offered = listOf(
-            AgentStep.Finished(
-                summary = "Marta helped with the beds.",
-                sources = listOf(note),
-                isPrivate = true
-            ),
             AgentStep.Finished(summary = AnswerPrompt.NOT_FOUND, isPrivate = true),
-            AgentStep.Finished(
-                summary = "The notes do not give Marta's number.",
-                sources = listOf(note)
-            )
+            AgentStep.Finished(summary = AnswerPrompt.NOT_FOUND)
         ).map { asked.after(step = it).canSearchWeb }
 
         assertEquals(
-            expected = listOf(false, false, true),
+            expected = listOf(false, true),
             actual = offered
         )
     }
