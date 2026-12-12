@@ -39,7 +39,6 @@ internal object WebChecks {
     private val SEARCH: List<(ToolCall, TurnState) -> String?> = listOf(
         { call, state -> detailsSearched(call, state) },
         { call, state -> ownNoteSearched(call, state) },
-        { call, state -> noteSearched(call, state) },
         { call, state -> countryUnknown(call, state) }
     )
 
@@ -145,35 +144,6 @@ internal object WebChecks {
                 "which country with ${AskUserTool.NAME}, or search once more to look anywhere.)"
 
         return held.takeIf { state.told.add(element = COUNTRY_UNKNOWN) }
-    }
-
-    // Held when the person did not ask for the web: asked in words, "look up online what the 4 rules in Deep Work
-    // are" was held for the book's note, and the turn ended without searching (suite3 web s6, 2026-12-12).
-    private fun noteSearched(call: ToolCall, state: TurnState): String? {
-        if (state.isWeb) return null
-
-        val query = folded(text = call.text(name = WebSearchTool.QUERY))
-
-        val read = state.turn.reads.read.toSet()
-
-        val named = noteNamedIn(
-            query = query,
-            notes = state
-                .turn
-                .notes
-                .map { it.file.path }
-                .filter {
-                    it !in read
-                }
-        ) ?: return null
-
-        val note = named.bare()
-
-        val held =
-            "(Not searched: \"${titleOf(path = named)}\" is a note of the vault, $note. Read it first: the web is " +
-                "searched only for what the notes do not hold, and never for a person's phone, address or email.)"
-
-        return held.takeIf { state.told.add(element = NOTE_SEARCHED) }
     }
 
     private fun pagesUnread(state: TurnState): String? {
@@ -296,7 +266,6 @@ internal object WebChecks {
         "(Not asked: the pages are read, and the person waits for what they say. Do the task with what the " +
             "tools found, and say plainly what the pages do not hold.)"
 
-    private const val NOTE_SEARCHED = "note searched"
     const val COUNTRY_UNKNOWN = "country unknown"
 
     // "search the web for", "look up online", "busca en la web": what follows is what is searched.

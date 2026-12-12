@@ -474,6 +474,6 @@ gives to keep, an answer typed to be saved, is written (`Skill.isAnswer`, kept b
 
 **Asked for the web, held for a note (suite3 web s6 on batch 8, 2026-12-12).** "look up online what the 4 rules in
 Deep Work are" searched "4 rules in Deep Work"; the search was held because Books/Deep Work is a note, the model read
-it twice and ended with "I cannot look up information online", never searching. The hold that keeps the web from
-what a note holds now waits for a request that did not ask for the web: asked in words, the search goes out
-(`WebChecks.noteSearched`, `WebChecksTest`). A search for the person's own note ("my weekly review") is still refused.
+it twice and ended with "I cannot look up information online", never searching. The hold is gone: the web is searched
+only when the person asked for it, so it could only hold a search they asked for (`WebChecks`, `WebChecksTest`). A
+search for the person's own note ("my weekly review") or a person's details is still refused.

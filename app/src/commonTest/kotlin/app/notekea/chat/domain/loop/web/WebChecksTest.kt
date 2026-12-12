@@ -160,42 +160,23 @@ class WebChecksTest {
 
     // Suite3 web s6 (2026-12-12): "look up online" was held for the book's note, and the turn ended unsearched.
     @Test
-    fun `a search naming a note goes out when the person asked for the web, and is held when they did not`() =
-        runTest {
-            store.texts[RelativePath(value = "Books/Deep Work.md")] = "# Deep Work\n\nFocused hours are rare."
+    fun `a search naming a note goes out when the person asked for the web`() = runTest {
+        store.texts[RelativePath(value = "Books/Deep Work.md")] = "# Deep Work\n\nFocused hours are rare."
 
-            val asked = (1..2).map { turn ->
-                engine.reply = { messages ->
-                    val first = messages.first().text
+        // Held, the model answers as the 2026-12-12 run did; searched, it answers from the page.
+        script(
+            first = """{"tool":"web_search","query":"4 rules in Deep Work"}""",
+            told = "Not searched",
+            then = """{"tool":"answer","text":"$DONE"}"""
+        )
 
-                    val isHeld = messages.any {
-                        "is a note of the vault" in it.text
-                    }
+        run(
+            task = "look up online what the 4 rules in Deep Work are",
+            paths = listOf("Books/Deep Work.md")
+        )
 
-                    when {
-                        first.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
-                        "asks to use the web" in first && turn == 1 -> WebAskedReply.yesOf(messages = messages)
-                        "asks to use the web" in first -> """{"words":"","web":"no"}"""
-                        first.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
-                        !first.startsWith(prefix = CALLS) -> DONE
-                        isHeld || searched.size == turn -> """{"tool":"answer","text":"$DONE"}"""
-                        else -> """{"tool":"web_search","query":"4 rules in Deep Work"}"""
-                    }
-                }
-
-                run(
-                    task = if (turn == 1) "look up online what the 4 rules in Deep Work are" else "4 rules in Deep Work",
-                    paths = listOf("Books/Deep Work.md")
-                )
-
-                searched.size
-            }
-
-            assertEquals(
-                expected = listOf(1, 1),
-                actual = asked
-            )
-        }
+        assertEquals(expected = listOf("4 rules in Deep Work"), actual = searched)
+    }
 
     // The web's third run: the 4B read its weekly review, then searched "weekly review template" and appended it.
     @Test
