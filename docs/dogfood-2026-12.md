@@ -397,6 +397,6 @@ the person types on the same line ("we'll discuss budget and hiring") are not ca
 **A note from a template for tomorrow dated today (held-out case 20, 2026-12-12).** "Make a meeting note for my call
 w marta tomorrow, use the template": the note came from Templates/Meeting, but its `date` was today's, as a template
 is filled with now. A note from a template is now dated the day the date tool read this turn from the person's own
-words, when it is one day and not today; reading the whole request for a day was refused in review ("layer" holds
+words, when it is one day, not today and no task's due date, set once the turn's changes are known (`TurnEnd`); reading the whole request for a day was refused in review ("layer" holds
 "ayer", "hoy por la mañana" read as tomorrow) (`TurnWork.days`, `TemplateNote.dated`, `FillTemplateUseCase` `on`,
 `TemplateNoteTest`, `TemplateUseCasesTest`, `VaultActionRunnerFixesTest`).
