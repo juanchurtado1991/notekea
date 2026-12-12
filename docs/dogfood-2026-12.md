@@ -412,3 +412,7 @@ gives to keep, an answer typed to be saved, is written (`Skill.isAnswer`, kept b
 vuelva en marzo y que use hilo dental todos los dias" called `remember`, and the chat kept it in its memory at once:
 no note was written. What the person asks written down ("note this", "write it down", "anota", "apunta") is refused
 by `remember`, the model told to call `create_note` with their words (`MemoryTool`, `MemoryToolTest`).
+**"Ok save that" asked where to save (held-out case 12, 2026-12-11).** After an overview of the notes, "ok save that"
+made the note, then called `create_folder` with the note's title; told the task names no folder and to ask the
+person, the model asked where to save the note. A folder no one named beside the changes asked is now left out, the
+model told to propose; alone, its name is still asked (`ChangeTool.unaskedOf`, `FolderLeftOutTest`).
