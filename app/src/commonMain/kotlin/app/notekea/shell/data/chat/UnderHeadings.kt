@@ -1,0 +1,162 @@
+package app.notekea.shell.data.chat
+
+import app.notekea.core.domain.markdown.FenceTracker
+
+/**
+ * Text added under a heading the note has goes at the end of that section, its heading not written twice: "## Agenda"
+ * went below a meeting template's own empty Agenda (held-out 20, 2026-12-12). The first section of a title wins.
+ */
+internal object UnderHeadings {
+    // An ATX heading, indented at most three spaces; closing #s only after a space, so "## C#" is not "## C".
+    private val ATX = Regex(pattern = "^ {0,3}(#{1,6})[ \\t]+(.+?)(?:[ \\t]+#+)?[ \\t]*$")
+    private val SETEXT_ONE = Regex(pattern = "^ {0,3}=+[ \\t]*$")
+    private val SETEXT_TWO = Regex(pattern = "^ {0,3}-+[ \\t]*$")
+    private val NOT_PARAGRAPH = Regex(pattern = "^\\s*(?:[-*+>]|\\d+[.)]|#)")
+
+    // The empty list items a template leaves under a heading for what is written there.
+    private val EMPTY_ITEMS = setOf("-", "*", "+", "- [ ]")
+
+    /**
+     * [added] after [before]: each of its top parts headed as a section of [before] at that section's end, the rest
+     * by [atEnd] at the note's end, as all of it was before when none is.
+     */
+    fun placed(before: String, added: String, atEnd: (String, String) -> String): String {
+        val parts = partsOf(text = added.trim())
+        var text = before
+        val left = mutableListOf<String>()
+
+        parts.forEach { part ->
+            text = under(before = text, part = part, atEnd = atEnd) ?: text.also { left += part }
+        }
+
+        return when {
+            left.size == parts.size -> atEnd(before, added)
+            left.isEmpty() -> text
+            else -> atEnd(text, left.joinToString(separator = "\n\n"))
+        }
+    }
+
+    // The added text cut at its top headings, each part keeping the headings under it; text before the first is one.
+    private fun partsOf(text: String): List<String> {
+        val lines = text.lines()
+        val levels = levelsOf(lines = lines)
+        val top = levels.filter { it > 0 }.minOrNull() ?: return listOf(text)
+        val parts = mutableListOf<MutableList<String>>()
+
+        lines.forEachIndexed { index, line ->
+            val isTop = levels[index] in 1..top
+            if (parts.isEmpty() || isTop) parts += mutableListOf<String>()
+            parts.last() += line
+        }
+
+        return parts.map { it.joinToString(separator = "\n").trim() }.filter { it.isNotEmpty() }
+    }
+
+    // [before] with [part]'s body at the end of the section its heading names; null when it names none of the note's.
+    private fun under(before: String, part: String, atEnd: (String, String) -> String): String? {
+        val partLines = part.lines()
+        val level = levelOf(line = partLines.first()) ?: return null
+        val title = titleOf(line = partLines.first())
+
+        val body = partLines
+            .drop(n = 1)
+            .dropWhile { it.isBlank() }
+            .dropLastWhile { it.isBlank() }
+
+        if (body.isEmpty()) return null
+
+        val end = if ("\r\n" in before) "\r\n" else "\n"
+        val lines = before.split(end)
+        val levels = levelsOf(lines = lines)
+
+        val start = lines.indices.firstOrNull { index ->
+            val isHeading = levels[index] == level && levelOf(line = lines[index]) == level
+            isHeading && titleOf(line = lines[index]).equals(other = title, ignoreCase = true)
+        } ?: return null
+
+        val next = (start + 1 until lines.size).firstOrNull {
+            levels[it] in 1..level
+        } ?: lines.size
+
+        val section = keptOf(
+            lines = lines.subList(fromIndex = 0, toIndex = next),
+            levels = levels
+        )
+
+        val sectionText = section.joinToString(separator = end)
+        val written = atEnd(sectionText, body.joinToString(separator = "\n")).trimEnd()
+
+        val rest = lines.subList(fromIndex = next, toIndex = lines.size)
+
+        return if (rest.isEmpty()) {
+            written + end
+        } else {
+            written + end + end + rest.joinToString(separator = end)
+        }
+    }
+
+    // The section without the blank lines and empty template items at its end; a setext heading's line is kept.
+    private fun keptOf(lines: List<String>, levels: List<Int>): List<String> {
+        var last = lines.size
+
+        while (last > 0) {
+            val line = lines[last - 1]
+
+            val isUnderline =
+                last >= 2 &&
+                    levels[last - 2] > 0 &&
+                    levelOf(line = lines[last - 2]) == null
+
+            val isEmpty = line.isBlank() || (line.trim() in EMPTY_ITEMS && !isUnderline)
+            if (!isEmpty) break
+            last--
+        }
+
+        return lines.subList(fromIndex = 0, toIndex = last)
+    }
+
+    // Each line's heading level, 0 when it is none: an ATX heading or a setext heading's text, never in code.
+    private fun levelsOf(lines: List<String>): List<Int> {
+        val fences = FenceTracker()
+        val isCode = lines.map { fences.read(text = it) }
+
+        return lines.indices.map { index ->
+            if (isCode[index]) {
+                0
+            } else {
+                levelOf(line = lines[index]) ?: setextOf(lines, isCode, index) ?: 0
+            }
+        }
+    }
+
+    // The level of the setext heading whose text is the line at [index], under it its = or - line.
+    private fun setextOf(lines: List<String>, isCode: List<Boolean>, index: Int): Int? {
+        val line = lines[index]
+        val under = lines.getOrNull(index = index + 1) ?: return null
+
+        val isText =
+            line.isNotBlank() &&
+                !NOT_PARAGRAPH.containsMatchIn(input = line) &&
+                !isCode[index + 1]
+
+        if (!isText) return null
+
+        return when {
+            SETEXT_ONE.matches(input = under) -> 1
+            SETEXT_TWO.matches(input = under) -> 2
+            else -> null
+        }
+    }
+
+    private fun levelOf(line: String): Int? = ATX
+        .matchEntire(input = line)
+        ?.groupValues
+        ?.get(index = 1)
+        ?.length
+
+    private fun titleOf(line: String): String? = ATX
+        .matchEntire(input = line)
+        ?.groupValues
+        ?.get(index = 2)
+        ?.trim()
+}
