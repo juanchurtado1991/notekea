@@ -151,7 +151,8 @@ internal class TurnEnd(
         val pages = TurnSources.pagesOf(answer = text, read = state.turn.web.pagesRead)
 
         // The web is offered under an answer from the notes alone, never for a private person's details (holdout
-        // web 6, 2026-12-12: a neighbour's phone offered twice); asked only of a question's answer: it costs a call.
+        // web 6, 2026-12-12: a neighbour's phone offered twice). The router knows when the web was asked; else asked
+        // of a question's answer alone, as it costs a call.
         val isOffered =
             (state.kind ?: WorkKind.ASK) == WorkKind.ASK &&
                 pages.isEmpty() &&
@@ -162,7 +163,11 @@ internal class TurnEnd(
             tables = TurnSources.tablesOf(answer = text, tables = state.turn.tables),
             sources = sources,
             pages = pages,
-            isPrivate = isOffered && isAboutPerson(state.task)
+            isPrivate = state.isPrivate || (
+                isOffered &&
+                    !state.isWeb &&
+                    isAboutPerson(state.task)
+                )
         )
     }
 

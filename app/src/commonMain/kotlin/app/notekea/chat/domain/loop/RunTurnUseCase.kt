@@ -230,6 +230,7 @@ class RunTurnUseCase(
             frame = frame,
             kind = route.kind,
             isWeb = route.isWeb,
+            isPrivate = route.isPrivate,
             budget = budgetOf(system, task, named)
         )
     }
