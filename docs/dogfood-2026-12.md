@@ -445,6 +445,6 @@ by sentence (`AnswerPrompt.saysLack`, `AgentEntryStepsTest`).
 inspector panel" appended "## Agenda" and the item at the end of the meeting note, below the template's own empty
 Agenda. Text added under a heading the note has now goes at the end of that section, in the empty item a template
 left there, the heading not written again; parts under headings the note lacks still go at its end
-(`AppendedText`, `AppendedTextTest`). Decided by the code: the append tool and its description are unchanged (the
+(`UnderHeadings`, `AppendedTextTest`; never cut at a "#" line in code, a subheading kept with its heading). Decided by the code: the append tool and its description are unchanged (the
 lesson of 2026-12-09, when a heading argument moved the model's appends everywhere). The decisions and tasks it
 invented beside the item stay open.
