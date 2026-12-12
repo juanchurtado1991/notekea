@@ -19,7 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Adding a line to a meeting note no longer fills in decisions, tasks or questions from other meetings.
+- A note for a meeting still to come, or a line added to one, is no longer filled with decisions, tasks or
+  questions nobody gave.
 - Asking the chat to look something up online searches the web even when a note shares the name of what
   you asked about.
 - Copy chat includes the "I couldn't find this in your notes" line the chat shows.
