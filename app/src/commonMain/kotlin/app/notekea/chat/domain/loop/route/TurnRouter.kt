@@ -10,6 +10,7 @@ import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.llm.domain.ReplyText
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * The first call of a turn, a cheap one: which kind of work the request is, so the loop is given only that work's
@@ -168,7 +169,10 @@ class TurnRouter(
      * hora abre el castillo de sintra?" (held-out case 10), so the words that ask are copied too, and must be there.
      */
     private suspend fun asksWeb(task: String): Boolean {
-        val reply = "{\n  \"$WORDS\": \"${"x".repeat(n = MOST_WORDS)}\",\n  \"$WEB\": \"$YES\"\n}"
+        // The person's own words, without a question back, a file attached or an earlier answer kept: the words
+        // copied are looked for there, and the reply is sized from them, not from a run of one letter.
+        val said = PastedText.wordsOf(request = task)
+        val reply = "{\n  \"$WORDS\": \"${said.take(n = MOST_WORDS)}\",\n  \"$WEB\": \"$YES\"\n}"
 
         val json = try {
             ReplyText.of(
@@ -186,10 +190,19 @@ class TurnRouter(
 
         val fields = modelJson.fields(json = json) ?: return false
         val words = fields[WORDS]?.trim().orEmpty()
-        val isCopied = words.isNotEmpty() && task.contains(other = words, ignoreCase = true)
+
+        val isCopied =
+            words.isNotEmpty() && foldedOf(text = said).contains(other = foldedOf(text = words))
 
         return isCopied && fields[WEB] == YES
     }
+
+    // Accents, case and spacing aside: "buscalo en internet" written, "búscalo en internet" copied.
+    private fun foldedOf(text: String): String = TextFolder
+        .fold(text = text)
+        .lowercase()
+        .replace(regex = SPACES, replacement = " ")
+        .trim()
 
     private fun webMessagesOf(task: String): List<ChatMessage> = listOf(
         ChatMessage(
@@ -280,6 +293,7 @@ class TurnRouter(
         const val WEB = "web"
         const val WORDS = "words"
         const val MOST_WORDS = 60
+        val SPACES = Regex(pattern = "\\s+")
         const val PERSON = "person"
         const val FOLLOWS = "follows"
         const val SAVE = "save"
