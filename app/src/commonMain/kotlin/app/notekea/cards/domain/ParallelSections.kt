@@ -1,13 +1,11 @@
 package app.notekea.cards.domain
 
 /**
- * The sections of a note that tell the same kind of fact as a sibling section, each about its own thing: "## Toledo
- * 14" and "## Delicias 40" under "# Flats", both with a "Rent:" line. Such a section's title is what tells its facts
- * apart, so a card of one of its lines names it; "## Ingredients" beside "## Steps" names an aspect of the arepas and
- * may be left out (the review of 2026-12-11). Told by the code from the labels the lines write, never by the model.
+ * The sections that tell the same kind of fact as a sibling, each about its own thing ("## Toledo 14" and "## Delicias
+ * 40", both with "Rent:"): a card of their lines names the section; "## Ingredients" beside "## Steps" may be left out.
  */
 internal object ParallelSections {
-    /** The headings, outermost first, of every section among [read] (each line's headings and its text) that shares a label with a sibling. */
+    // The headings, outermost first, of every section among the lines read (headings and text) sharing a label.
     fun of(read: List<Pair<List<String>, String>>): Set<List<String>> {
         val labelled = read.mapNotNull { (headings, line) ->
             val label = LABEL
