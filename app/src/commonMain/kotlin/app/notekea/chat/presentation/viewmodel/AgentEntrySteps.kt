@@ -102,7 +102,8 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
     if (AnswerPrompt.isNotFoundReply(text = step.summary)) {
         return ended(outcome = TurnOutcome.NOT_FOUND).copy(
             answer = "",
-            canSearchWeb = step.isWebOffered
+            canSearchWeb = step.isWebOffered,
+            isPersonWithheld = step.isPersonWithheld
         )
     }
 
@@ -116,6 +117,7 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
         sources = step.sources,
         pages = step.pages,
         canSearchWeb = step.isWebOffered,
+        isPersonWithheld = step.isPersonWithheld,
         action = found,
         isSaveOffered = step.pages.isNotEmpty()
     )

@@ -177,12 +177,13 @@ class LoopEndTest {
                     }
                 }
 
-                val last = stepsOf(task = "how do I make the arepas?").last()
-                (last as AgentStep.Finished).isWebOffered
+                val last = stepsOf(task = "how do I make the arepas?").last() as AgentStep.Finished
+                last.isWebOffered to last.isPersonWithheld
             }
 
+            // Holdout web 6, 2026-12-12: the person's turn says it does not search for them.
             assertEquals(
-                expected = listOf(false, true, false),
+                expected = listOf(false to false, true to false, false to true),
                 actual = offered
             )
         }
@@ -227,8 +228,12 @@ class LoopEndTest {
             }
 
             assertEquals(
-                expected = listOf<Any>(false, 1),
-                actual = listOf((last as AgentStep.Finished).isWebOffered, asked)
+                expected = listOf<Any>(false, true, 1),
+                actual = listOf(
+                    (last as AgentStep.Finished).isWebOffered,
+                    last.isPersonWithheld,
+                    asked
+                )
             )
         }
 
