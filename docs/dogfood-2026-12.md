@@ -527,4 +527,6 @@ the flights 2026-11-20, and the answer written from it said no task is dated. Th
 fact of the conclusion the found text backs; the 12B still dropped them. The code now checks: the dates and figures
 the conclusion writes that the found text writes too, missing from the answer, are asked for once and the answer
 written again (`AnswerFacts`, `AgentFinalAnswer`, `FoundAnswerPrompt.again`, `AnswerFactsTest`). Names and phrases
-("Ana: draft the announcement") are not checked. Rerun on the 12B: batch 14.
+("Ana: draft the announcement") are not checked; figures are compared by their digits, a date as its day too ("30
+de octubre"). The second answer stands only when it loses fewer and is no not found reply; a not found first answer
+is never written again. One more generation on such turns. Rerun on the 12B: batch 14.
