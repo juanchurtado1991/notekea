@@ -186,8 +186,31 @@ class TurnRouterTest {
             )
         }
 
+    // Suite3 25 (2026-12-11): "resúmeme todas las notas de reuniones" was routed to write, and a note of the summary
+    // proposed. A summary is answered in the chat; written only when the request asks for a note.
+    @Test
+    fun `a summary is answered unless the request asks for a note`() = runTest {
+        engine.reply = { messages ->
+            if ("asks to use the web" in messages.first().text) WEB_NO else SUMMARY_WRITTEN
+        }
+
+        val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
+
+        val kinds = listOf(
+            "resúmeme todas las notas de reuniones",
+            "resume las reuniones en una nota",
+            "make a summary note of my meetings"
+        ).map { router.route(task = it, skills = BuiltInSkills.all).kind }
+
+        assertEquals(
+            expected = listOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.WRITE),
+            actual = kinds
+        )
+    }
+
     private companion object {
         const val CHART = "{\"work\":\"write\",\"skill\":\"flowchart\"}"
+        const val SUMMARY_WRITTEN = "{\"work\":\"write\",\"skill\":\"document summary\"}"
         const val CARDS_ORGANIZED = "{\"work\":\"organize\",\"skill\":\"study cards\"}"
         const val WEB_YES = "{\n  \"words\": \"Busca en internet\",\n  \"web\": \"yes\"\n}"
         const val ASK = "{\"work\": \"ask\", \"skill\": \"none\"}"

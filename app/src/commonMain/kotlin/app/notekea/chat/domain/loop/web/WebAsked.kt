@@ -11,10 +11,11 @@ import app.notekea.core.notes.domain.TextFolder
  */
 internal object WebAsked {
     // A note asked for: "write a note", "make detailed notes of", "add it to my trip note", "hazme una nota", "guarda
-    // esta página como nota", "add them to my reading list".
+    // esta página como nota", "add them to my reading list"; or what is done put in one, "resúmelo en una nota".
     private val NOTE_ASKED = Regex(
         pattern = "\\b(make|write|take|save|keep|turn|add|put|haz|hazme|hacer|guarda|guardar|agrega|agregar|añade|" +
-            "añadir|crea|crear|escribe|pon)\\b[^.?!\\n]{0,80}\\b(notes?|notas?|reading list|lista de lectura)\\b",
+            "añadir|crea|crear|escribe|pon)\\b[^.?!\\n]{0,80}\\b(notes?|notas?|reading list|lista de lectura)\\b|" +
+            "\\b(in|into|as|en|como) (a |an |una |un )?(new |nueva )?(note|nota)\\b",
         option = RegexOption.IGNORE_CASE
     )
 

@@ -465,3 +465,7 @@ again, the rewrite is refused there (`NoteRewriter.keptOf`, `RewritePrompt.messa
 all my book notes" summarized each book with `digest`, which gave the model what the note's text says and not its
 properties, where its author, rating and whether it is finished are. A digest now gives the properties as written,
 as `read` does (`DigestTool`, `ReadingToolsTest`).
+**The summary of the meetings proposed as a note (suite3 case 25, 2026-12-11).** "Resúmeme todas las notas de
+reuniones" was routed to write with the document summary skill, on main and with the router's words changed: a note
+of the summary was proposed. The skill's work is now an answer unless the request asks for a note, which the code
+reads (`Skill.isAnswer`, `WebAsked.isNoteAsked`, now also "en una nota", "as a note"; `TurnRouterTest`).
