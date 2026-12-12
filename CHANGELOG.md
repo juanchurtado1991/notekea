@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The Auto-Test no longer leaves a copy of its test data, 10,000 files, in the temp folder each time it runs; Linux
+  spent 12 s emptying them while it started.
 - The Compact model fits 8 GB and 6 GB graphics cards: it ran all its layers on an 8 GB card, which cannot hold them
   beside the desktop. It now runs 42 of 48 there and 30 on a 6 GB card, 1.2 and 1.6 times slower than all on the GPU.
 - "Now format that note" after the chat wrote a summary works on the summary, never on the note it was written
