@@ -501,3 +501,10 @@ chat showed only "I couldn't find this in your notes": nothing said it does not 
 a private person's now carries that to the chat, which shows "I don't search the web for a person's phone, address
 or email." in the reply's language, and Copy chat writes it (`AgentStep.Finished.isPersonWithheld`, `TurnEnd`,
 `ChatNotFound`, `LoopEndTest`, `TranscriptOffersTest`).
+
+**A new meeting note held to another meeting's (held-out 20, batch 12, 2026-12-12).** "make a meeting note for my
+call w marta tomorrow, use the template": the words made no set of notes, so the frame's model guessed Vendor call,
+which writes no Marta. The turn was then held back each time it named another note ("Not added: the task means
+Vendor call"), and the new note was written from the vendor's call. `FrameChoice` holds a turn to the note meant
+only as the words or the memory settled it, its own rule; a guess (`FrameReason.PICK`) now holds nothing
+(`FrameChoice`, `FrameChoiceTest`). Rerun on the 12B: batch 13.
