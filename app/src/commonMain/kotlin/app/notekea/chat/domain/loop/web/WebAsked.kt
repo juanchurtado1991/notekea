@@ -18,12 +18,21 @@ internal object WebAsked {
         option = RegexOption.IGNORE_CASE
     )
 
-    // Labelled word list (the person's own verb is the only sign), accents folded: a research asked to be kept or
-    // added somewhere. "Keep" alone is no ask: "how to keep basil from flowering".
-    private val KEEP_ASKED = Regex(
-        pattern = "\\b((save|keep|store|put) (it|this|that|them|what)|save|add|append|write|clip\\w*|recort\\w*|guard\\w*|agreg\\w*|" +
-            "anad\\w*|ponlo|ponla|ponlos|escrib\\w*|apunt\\w*|anot\\w*)\\b",
-        option = RegexOption.IGNORE_CASE
+    // Labelled word lists, accents folded. Writing is asked by where it goes, never by a verb alone: "how to add a
+    // column in excel" asks nothing kept. A verb kept somewhere the person owns ("add them to my trip", "resume esta
+    // página en una nota"), one with the thing as its object ("guárdalo", "save it"), or an own note updated.
+    private val KEPT_SOMEWHERE = Regex(
+        pattern = "\\b(add|append|put|save|store|write|clip|include|insert|summari[sz]e|agreg\\w*|anad\\w*|pon\\w*|" +
+            "guard\\w*|met\\w*|inclu\\w*|escrib\\w*|resum\\w*|recort\\w*)\\b[^.?!\\n]{0,60}" +
+            "\\b(to|into|in|on|onto|as|en|a|al|para|como)( a| an| una| un| la| el| the)? " +
+            "(my|mi|mis|your|tu|tus|notes?|notas?|new|nueva)\\b"
+    )
+
+    private val KEPT_IT = Regex(
+        pattern = "\\b((save|store|clip) (it|this|that|them|these|those)|" +
+            "(clip|recorta|save|guarda|keep) (this |the |esta |la )?(page|pagina|https?://)|" +
+            "(guarda|apunta|anota|recorta|agrega|anade|mete)(lo|la|los|las|me|melo|mela|melos|melas)|" +
+            "(update|actualiza|edit|edita) (my|mi|mis))\\b"
     )
 
     /**
@@ -32,9 +41,11 @@ internal object WebAsked {
      */
     fun isWritingAsked(task: String): Boolean {
         val words = PastedText.wordsOf(request = task)
+        val folded = TextFolder.fold(text = words)
 
         return isNoteAsked(task = words) ||
-            KEEP_ASKED.containsMatchIn(input = TextFolder.fold(text = words)) ||
+            KEPT_SOMEWHERE.containsMatchIn(input = folded) ||
+            KEPT_IT.containsMatchIn(input = folded) ||
             isPageKept(task = task)
     }
 
