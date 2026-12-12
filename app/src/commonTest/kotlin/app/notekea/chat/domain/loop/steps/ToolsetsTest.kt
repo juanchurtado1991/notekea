@@ -73,7 +73,13 @@ class ToolsetsTest {
             "look it up online: how do you clean quartz countertops",
             "research pomodoro online and make me a note",
             "busca en internet cómo podar albahaca y guárdalo",
-            "look up things to do in Sintra and add them to my trip"
+            "look up things to do in Sintra and add them to my trip",
+            // Review: the topic's own verbs ask nothing kept; where the research goes does.
+            "search online the best way to write a cover letter",
+            "look up how to add a column in excel",
+            "busca en internet cómo guardar semillas",
+            "busca en internet cómo podar y actualiza mi plan de jardín",
+            "look it up online and resume it en una nota"
         ).map { task ->
             toolsets
                 .of(kind = WorkKind.WEB, task = task, isWeb = true)
@@ -82,7 +88,7 @@ class ToolsetsTest {
         }
 
         assertEquals(
-            expected = listOf(false, false, true, true, true),
+            expected = listOf(false, false, true, true, true, false, false, false, true, true),
             actual = named
         )
     }
