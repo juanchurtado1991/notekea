@@ -64,6 +64,35 @@ class TurnRouterTest {
             )
         }
 
+    // The review of 2026-12-12: the words are the person's own, not the chat's question back; and an ask typed
+    // without its accents is an ask still.
+    @Test
+    fun `words found only in the question back are no ask, an ask typed without accents is one`() =
+        runTest {
+            val routed = listOf(
+                "horario del castillo de sintra\n\nAsked back: ¿Lo busco en internet?\nThe person answers: en mis notas" to
+                    "busco en internet",
+                "buscalo en internet: horario del castillo de sintra" to "búscalo en internet"
+            ).map { (task, words) ->
+                engine.reply = { messages ->
+                    if ("asks to use the web" in messages.first().text) {
+                        "{\"words\": \"$words\", \"web\": \"yes\"}"
+                    } else {
+                        WEB_WORK
+                    }
+                }
+
+                TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
+                    .route(task = task, skills = emptyList())
+                    .isWeb
+            }
+
+            assertEquals(
+                expected = listOf(false, true),
+                actual = routed
+            )
+        }
+
     // The code review of 2026-12-03: the person's question was asked only after the web's yes, and the web's work
     // keeps the web's tools after a no: "busca el teléfono de mi vecino Carlos" went out to the web.
     @Test
