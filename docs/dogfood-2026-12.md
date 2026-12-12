@@ -377,3 +377,8 @@ named three of the six projects and gave the journal as "October 2026": the over
 notes of each" folder. It now names every note the map gives of each (eight a folder at most, the rest counted), a
 line a folder, in up to 600 tokens; a folder of daily notes is mapped by its first and last date, worked out by the
 code (`OverviewPrompt.namesOf`, `ChatComparisonTest`).
+
+**A page's link retyped in a written note (live web s4, 2026-12-12).** "si, guárdalo" after a flight price wrote a
+note whose links led to `…/madrid-barajas-a-lisbo.html`: the model that writes the note retypes the page's address
+and dropped a letter (held-out web 3 changed a letter's case the same way). An address a tenth or less off a page the
+note is written from is now set back to that page's own (`PageLinks`, `PageLinksTest`).
