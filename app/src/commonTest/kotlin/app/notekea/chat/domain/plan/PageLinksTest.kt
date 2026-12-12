@@ -5,24 +5,40 @@ import kotlin.test.assertEquals
 
 /** A note's link to a page the model retyped as `…-a-lisbo.html` (the live web suite, 2026-12-12). */
 class PageLinksTest {
-    private val page = "https://www.skyscanner.es/rutas-aereas/mad/lis/madrid-barajas-a-lisboa.html"
-    private val cited = listOf("[$page]($page)", "[[Trip to Lisbon]]")
+    private val flights =
+        "https://www.skyscanner.es/rutas-aereas/mad/lis/madrid-barajas-a-lisboa.html"
+    private val train = "https://www.viajeroscallejeros.com/como-ir-de-lisboa-a-sintra/"
+    private val next = "https://www.viajeroscallejeros.com/como-ir-de-lisboa-a-sintra/2"
+
+    private val pages = listOf(
+        ReadPage(address = flights, text = "Vuelos desde 25 €."),
+        ReadPage(address = train, text = "Tren desde Rossio. Sigue en $next")
+    )
 
     @Test
-    fun `an address a letter off the page's is set back to it, the right one and another stay`() {
+    fun `an address a letter off a page's is set back to it, its case too`() {
         val texts = listOf(
             "Vuelo a 25 € [fuente](https://www.skyscanner.es/rutas-aereas/mad/lis/madrid-barajas-a-lisbo.html).",
-            "Vuelo a 25 € ($page).",
+            "Tren: https://www.viajeroscallejeros.com/como-ir-de-lisboa-a-Sintra/"
+        )
+
+        assertEquals(
+            expected = listOf("Vuelo a 25 € [fuente]($flights).", "Tren: $train"),
+            actual = texts.map { PageLinks.kept(text = it, pages = pages) }
+        )
+    }
+
+    @Test
+    fun `a right address keeps the marks around it, and one a page writes or far from all stays`() {
+        val texts = listOf(
+            "`$flights` y **$train**, | $flights|",
+            "Sigue en $next",
             "Más en https://www.example.org/otra-pagina."
         )
 
         assertEquals(
-            expected = listOf(
-                "Vuelo a 25 € [fuente]($page).",
-                "Vuelo a 25 € ($page).",
-                "Más en https://www.example.org/otra-pagina."
-            ),
-            actual = texts.map { PageLinks.kept(text = it, cited = cited) }
+            expected = texts,
+            actual = texts.map { PageLinks.kept(text = it, pages = pages) }
         )
     }
 
@@ -32,7 +48,7 @@ class PageLinksTest {
 
         assertEquals(
             expected = text,
-            actual = PageLinks.kept(text = text, cited = listOf("[[Trip to Lisbon]]"))
+            actual = PageLinks.kept(text = text, pages = emptyList())
         )
     }
 }

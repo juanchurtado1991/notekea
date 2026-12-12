@@ -5,30 +5,36 @@ package app.notekea.chat.domain.plan
  * link led nowhere (the live web suite, 2026-12-12). An address a few letters off a page's is set back to it.
  */
 internal object PageLinks {
-    /** [text] with each web address near one cited in [cited], but not it, replaced by that one. */
-    fun kept(text: String, cited: List<String>): String {
-        val addresses = cited.flatMap { citation ->
-            ADDRESS.findAll(input = citation).map { it.value }
-        }.distinct()
-
-        if (addresses.isEmpty()) return text
+    /** [text] with each web address that no page holds, but is a tenth or less off one of [pages], set back to it. */
+    fun kept(text: String, pages: List<ReadPage>): String {
+        if (pages.isEmpty()) return text
 
         return ADDRESS.replace(input = text) { found ->
             val written = found.value
-            val nearest = addresses.minBy { distance(one = written, other = it) }
 
-            // Far from every page it is another address, the model's own: left as it is written.
-            val isRetyped = distance(
-                one = written,
-                other = nearest
-            ) <= nearest.length / RETYPED_PART
+            // An address a page writes, a link to its next page say, is one the model copied, not retyped.
+            val isCopied = pages.any {
+                written == it.address || it.text.contains(other = written)
+            }
 
-            if (isRetyped) nearest else written
+            if (isCopied) return@replace written
+
+            val nearest = pages
+                .map {
+                    it.address to distance(one = written, other = it.address)
+                }
+                .minBy { it.second }
+
+            val isRetyped = nearest.second <= nearest.first.length / RETYPED_PART
+            if (isRetyped) nearest.first else written
         }
     }
 
-    // The letters to add, drop or change to turn one into the other.
+    // The letters to add, drop or change to turn one into the other; past the most a retyping changes, that most + 1.
     private fun distance(one: String, other: String): Int {
+        val most = other.length / RETYPED_PART
+        if (kotlin.math.abs(one.length - other.length) > most) return most + 1
+
         var previous = IntArray(size = other.length + 1) { it }
 
         for (i in one.indices) {
@@ -46,8 +52,9 @@ internal object PageLinks {
         return previous[other.length]
     }
 
-    // A web address, without the brackets around it or the stop after it.
-    private val ADDRESS = Regex(pattern = "https?://[^\\s<>()\\[\\]]*[^\\s<>()\\[\\].,;:!?'\"]")
+    // A web address, without the brackets, quotes or marks around it (`code`, **bold**, a table's |) or the stop after.
+    private val ADDRESS =
+        Regex(pattern = "https?://[^\\s<>()\\[\\]`|]*[^\\s<>()\\[\\]`|*~_.,;:!?'\"]")
 
     // An address is retyped when at most a tenth of it differs from the page's.
     private const val RETYPED_PART = 10
