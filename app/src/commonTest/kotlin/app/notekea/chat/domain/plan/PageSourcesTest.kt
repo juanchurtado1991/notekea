@@ -1,7 +1,6 @@
 package app.notekea.chat.domain.plan
 
 import app.notekea.chat.data.GhostTextNotesReader
-import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -37,9 +36,27 @@ class PageSourcesTest {
                 "No pages."
             ),
             actual = listOf(
-                PageSources.listed(written, pages, ReplyLanguage.SPANISH),
-                PageSources.listed("Hello.", pages, ReplyLanguage.ENGLISH),
-                PageSources.listed("No pages.", emptyList(), ReplyLanguage.ENGLISH)
+                listed(written, pages, "haz una nota de cómo ir a Sintra"),
+                listed("Hello.", pages, "write a note on Sintra"),
+                listed("No pages.", emptyList(), "write a note")
+            )
+        )
+    }
+
+    // Review: the model's own sources list, its sites as plain words, goes on with the links, under no second heading.
+    @Test
+    fun `a note ending with its own sources list has the pages added to it, a link a page longer is no link to it`() {
+        val written = "Abre a las 9:30 ($sintra/es).\n\n### Fuentes:\n- Rome2rio.com"
+        val untitled = listOf(ReadPage(address = train, text = ""))
+
+        assertEquals(
+            expected = listOf(
+                "$written\n- [Palacio da Pena: horarios]($sintra)\n- [Lisboa a Sintra en tren]($train)",
+                "Hi.\n\n## Fontes\n- [www.rome2rio.com]($train)"
+            ),
+            actual = listOf(
+                listed(written, pages, "haz una nota de Sintra"),
+                listed("Hi.", untitled, "você pode escrever uma nota sobre o trem para Sintra? não sei qual")
             )
         )
     }
@@ -78,4 +95,7 @@ class PageSourcesTest {
                 .trim()
         )
     }
+
+    private fun listed(text: String, pages: List<ReadPage>, request: String): String =
+        PageSources.listed(text = text, pages = pages, request = request)
 }
