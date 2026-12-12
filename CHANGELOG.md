@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Text the chat adds under a heading your note already has goes into that section instead of a second copy of
+  the heading at the end.
 - The chat offers to search the web only under an answer that says what your notes lack, not under every answer
   from them.
 - A follow-up such as "agenda: …" changes the note the chat just made instead of making a second one of its name.
