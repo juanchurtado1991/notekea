@@ -207,8 +207,6 @@ internal class TurnEnd(
                 // A note from a template dated once every change is known: the day read may be a task's.
                 steps = TemplateNote.dated(changes = state.turn.work.changes, context = state.turn)
             ),
-            read = state.turn.reads.read
-            proposal = AgentProposal(summary = summary, steps = state.turn.work.changes),
             read = state.turn.reads.sources
         )
 
