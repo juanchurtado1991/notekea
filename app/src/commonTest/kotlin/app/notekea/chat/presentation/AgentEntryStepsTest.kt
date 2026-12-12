@@ -104,10 +104,10 @@ class AgentEntryStepsTest {
     // Holdout web 6 (2026-12-12): a private person's details the notes lack get no web offer; an answer's offer is
     // decided where the turn ends ([LoopEndTest]).
     @Test
-    fun `the not found reply offers the web, never for a private person`() {
+    fun `the not found reply shows the web offer its turn decided`() {
         val offered = listOf(
-            AgentStep.Finished(summary = AnswerPrompt.NOT_FOUND, isPrivate = true),
-            AgentStep.Finished(summary = AnswerPrompt.NOT_FOUND)
+            AgentStep.Finished(summary = AnswerPrompt.NOT_FOUND),
+            AgentStep.Finished(summary = AnswerPrompt.NOT_FOUND, isWebOffered = true)
         ).map { asked.after(step = it).canSearchWeb }
 
         assertEquals(

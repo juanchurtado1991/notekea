@@ -319,8 +319,8 @@ In Settings → Chat memory:
 words: search the web, look it up online, search the internet, busca en internet, buscar en internet, búsquedas en internet, google, web search, búsqueda web, sources, fuentes, where can I buy, dónde comprar, research, investiga, trusted sources, fuentes confiables
 try: search the web: …
 Ask "search the web for …" or "research … and make notes", or click Search the web under an answer that says
-what your notes lack, or when they don't hold it. The chat never searches by itself: a question is answered from your notes first, and the
-sources are listed under it apart, From your notes and From the web.
+what your notes lack, or when they don't hold it. The chat never searches by itself: a question is answered from
+your notes first, and the sources are listed under it apart, From your notes and From the web.
 - **The search:** each search shows as a step with what was searched. It never carries your notes' text, only your
   words and, when it helps, your country (from the request, or Settings → Chat memory).
 - **Approving sources:** as you asked for the web, the pages found are read. To choose them first, turn on Settings →

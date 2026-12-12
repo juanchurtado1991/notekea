@@ -102,7 +102,7 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
     if (AnswerPrompt.isNotFoundReply(text = step.summary)) {
         return ended(outcome = TurnOutcome.NOT_FOUND).copy(
             answer = "",
-            canSearchWeb = !step.isPrivate
+            canSearchWeb = step.isWebOffered
         )
     }
 
