@@ -15,6 +15,9 @@ import app.notekea.chat.presentation.model.ChatState
 internal object ChatTranscript {
     private const val SNIPPET_CHARS = 200
 
+    // What the chat shows for a turn that ended not found (chat_not_found): a report read as answerless had it.
+    private const val NOT_FOUND_SHOWN = "Shown: I couldn't find this in your notes."
+
     fun of(state: ChatState): String = buildString {
         appendLine("# Notekea chat")
         appendLine()
@@ -35,6 +38,9 @@ internal object ChatTranscript {
             if (entry.answer.isNotBlank()) {
                 appendLine()
                 appendLine(entry.answer)
+            } else if (entry.outcome == TurnOutcome.NOT_FOUND) {
+                appendLine()
+                appendLine(NOT_FOUND_SHOWN)
             }
 
             sources(sources = entry.sources)
