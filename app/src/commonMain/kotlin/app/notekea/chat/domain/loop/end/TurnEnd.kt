@@ -208,6 +208,8 @@ internal class TurnEnd(
                 steps = TemplateNote.dated(changes = state.turn.work.changes, context = state.turn)
             ),
             read = state.turn.reads.read
+            proposal = AgentProposal(summary = summary, steps = state.turn.work.changes),
+            read = state.turn.reads.sources
         )
 
         return proposal.stepOf(
