@@ -18,9 +18,17 @@ object NewNotePlace {
         ?: step.folder
         ?: RelativePath.ROOT
 
-    /** The folder [step]'s note is written in unless one is chosen: the one asked for, else the one its sources share. */
+    /**
+     * The folder [step]'s note is written in unless one is chosen on the card: the one asked for, else, written from
+     * notes, the one its sources share.
+     */
     fun writtenIn(step: ActionStep): RelativePath? = step.folder
-        ?: step.notes.map { it.parent }.distinct().singleOrNull().takeIf { step.kind == ActionKind.WRITE_FROM_NOTES }
+        ?: step
+            .notes
+            .map { it.parent }
+            .distinct()
+            .singleOrNull()
+            .takeIf { step.kind == ActionKind.WRITE_FROM_NOTES }
 
     /** [step] creating its note in [folder] instead. */
     fun placed(step: ActionStep, folder: RelativePath): ActionStep = step.copy(

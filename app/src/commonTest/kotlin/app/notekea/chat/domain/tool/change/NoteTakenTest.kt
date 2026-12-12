@@ -14,13 +14,16 @@ import kotlin.test.assertEquals
  * whose path is taken is refused: beside its sources, in the folder asked for, or at the root.
  */
 class NoteTakenTest {
-    private fun contextOf(
-        task: String = "the cafe con leche note is one line, make it a proper recipe"
-    ) = ToolContext(
+    private val notes = listOf(
+        "Recipes/Café con leche.md",
+        "Drinks/Iced tea.md",
+        "Journal/Monday.md",
+        "Home.md"
+    )
+
+    private fun contextOf(task: String) = ToolContext(
         vaultPath = VAULT,
-        notes = listOf("Recipes/Café con leche.md", "Drinks/Iced tea.md", "Journal/Monday.md").map {
-            entry(path = it)
-        },
+        notes = notes.map { entry(path = it) },
         task = task,
         openNote = null
     )
@@ -28,36 +31,51 @@ class NoteTakenTest {
     private suspend fun written(
         title: String,
         sources: String,
-        folder: String? = null,
-        context: ToolContext
+        context: ToolContext,
+        folder: String? = null
     ): String {
         val placed = folder?.let { mapOf("folder" to it) }.orEmpty()
 
-        return ChangeTools.writeNote.run(
-            call = ToolCall(
-                name = ChangeTools.writeNote.name,
-                arguments = placed + mapOf(
-                    "title" to title,
-                    "notes" to sources,
-                    "text" to "A proper recipe: ingredients and steps."
-                )
-            ),
-            context = context
-        ).forModel
+        val call = ToolCall(
+            name = ChangeTools.writeNote.name,
+            arguments = placed + mapOf(
+                "title" to title,
+                "notes" to sources,
+                "text" to "A proper recipe: ingredients and steps."
+            )
+        )
+
+        return ChangeTools.writeNote.run(call = call, context = context).forModel
     }
 
     @Test
-    fun `a note written beside its sources or in the folder asked, where one of its title is, is refused`() =
+    fun `a note written where one of its title is, beside its sources, in the folder asked or at the root, is refused`() =
         runTest {
-            val context = contextOf()
+            val context =
+                contextOf(task = "make the cafe con leche note a proper recipe, in Drinks the iced tea")
 
             val results = listOf(
-                written(title = "Café con leche", sources = "Recipes/Café con leche", context = context),
-                written(title = "monday", sources = "Journal/Monday", context = context)
+                written(
+                    title = "Café con leche",
+                    sources = "Recipes/Café con leche",
+                    context = context
+                ),
+                written(title = "monday", sources = "Journal/Monday", context = context),
+                written(
+                    title = "Iced tea",
+                    sources = "Recipes/Café con leche",
+                    context = context,
+                    folder = "Drinks"
+                ),
+                written(
+                    title = "Home",
+                    sources = "Recipes/Café con leche\nJournal/Monday",
+                    context = context
+                )
             )
 
             assertEquals(
-                expected = listOf(true, true, 0),
+                expected = listOf(true, true, true, true, 0),
                 actual = results.map {
                     " is already there" in it && ChangeTools.rewriteNote.name in it
                 } + context.work.changes.size
@@ -66,21 +84,28 @@ class NoteTakenTest {
 
     @Test
     fun `a note of a title another folder holds, written where none is, is added`() = runTest {
-        val context = contextOf(task = "write the café con leche recipe in Drinks, and a note Iced tea")
+        val context =
+            contextOf(task = "write the café con leche recipe in Drinks, and a note Iced tea")
 
         val results = listOf(
             written(
                 title = "Café con leche",
                 sources = "Recipes/Café con leche",
-                folder = "Drinks",
-                context = context
+                context = context,
+                folder = "Drinks"
             ),
-            written(title = "Iced tea", sources = "Recipes/Café con leche\nJournal/Monday", context = context)
+            written(
+                title = "Iced tea",
+                sources = "Recipes/Café con leche\nJournal/Monday",
+                context = context
+            )
         )
 
         assertEquals(
             expected = listOf(true, true, 2),
-            actual = results.map { it.startsWith(prefix = "write_note: added") } + context.work.changes.size
+            actual = results.map {
+                it.startsWith(prefix = "write_note: added")
+            } + context.work.changes.size
         )
     }
 }
