@@ -1,6 +1,7 @@
 package app.notekea.core.notes.domain.templates
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteDocument
@@ -25,7 +26,8 @@ class FillTemplateUseCase(
     suspend operator fun invoke(
         vaultPath: String,
         template: RelativePath,
-        title: String
+        title: String,
+        on: CalendarDate? = null
     ): Outcome<NoteDocument, NotesError> {
         val text = noteContentStore.read(vaultPath = vaultPath, path = template)
             ?: return Outcome.Failure(error = NotesError.EntryMissing(path = template.value))
@@ -35,7 +37,10 @@ class FillTemplateUseCase(
 
         val filled = filler.fill(
             template = text,
-            moment = localCalendar.momentOf(instant = clock.now()),
+            // The day the note is for, when it is not today: a meeting note made for tomorrow is dated tomorrow.
+            moment = localCalendar.momentOf(instant = clock.now()).let { now ->
+                on?.let { now.copy(date = it) } ?: now
+            },
             title = title,
             dateFormat = settings.dateFormat,
             timeFormat = settings.timeFormat

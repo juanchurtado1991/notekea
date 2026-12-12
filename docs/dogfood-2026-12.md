@@ -385,3 +385,8 @@ the task asks for is now made from that template, as `create_note` with it, its 
 (`TemplateNote`, `TemplateNoteTest`). Only when no other source is a note the task names, by its name or its
 folder, and no text is pasted: "summarize Dune with the Book template" is still written from Dune. Left: details
 the person types on the same line ("we'll discuss budget and hiring") are not carried into the template's note.
+
+**A note from a template for tomorrow dated today (held-out case 20, 2026-12-12).** "Make a meeting note for my call
+w marta tomorrow, use the template": the note came from Templates/Meeting, but its `date` was today's, as a template
+is filled with now. A note from a template is now dated the day the person's words name, read by the app as the date
+tool reads it (`TemplateNote.dated`, `FillTemplateUseCase` `on`, `TemplateNoteTest`, `TemplateUseCasesTest`).
