@@ -473,6 +473,6 @@ gives to keep, an answer typed to be saved, is written (`Skill.isAnswer`, kept b
 `TurnRouter.isAnswered`, `TurnRouterTest`). The web's own check of a note asked is left as it was.
 
 **A turn not found read as silent (held-out 10 on batch 8, 2026-12-12).** "a q hora abre el castillo de sintra?"
-ended not found with the web offered; the chat shows "I couldn't find this in your notes." above the offer, but Copy
+ended not found with the web offered; the chat shows "No encontré esto en tus notas." above the offer, but Copy
 chat, and so every probe report, wrote nothing there, and the turn was judged as saying nothing. The transcript now
-writes the line the chat shows (`ChatTranscript`, `TranscriptOffersTest`).
+writes the line the chat shows, in the reply's language (`ChatTranscript`, `TranscriptOffersTest`).
