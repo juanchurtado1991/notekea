@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Asking the chat to look something up online searches the web even when a note shares the name of what
   you asked about.
 - Copy chat includes the "I couldn't find this in your notes" line the chat shows.
+- Copy chat includes the "I couldn't find this in your notes" line the chat shows, in the chat's language.
 - Text the chat adds under a heading your note already has goes into that section instead of a second copy of
   the heading at the end.
 - The chat offers to search the web only under an answer that says what your notes lack, not under every answer
