@@ -67,11 +67,11 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
         } + written.sortedBy { it.name }
     }
 
-    // One that replaces an app's skill keeps its work and its tools: written in the vault, study cards would have
-    // offered make_cards to every writing turn again (code review, 2026-12-07).
+    // One that replaces an app's skill keeps its work, its tools and whether it answers: written in the vault, study
+    // cards would have offered make_cards to every writing turn again (code review, 2026-12-07).
     private fun kept(skill: Skill): Skill {
         val app = BuiltInSkills.all.firstOrNull { it.name == skill.name } ?: return skill
-        return skill.copy(work = app.work, tools = app.tools)
+        return skill.copy(work = app.work, tools = app.tools, isAnswer = app.isAnswer)
     }
 
     private fun skillOf(name: String, text: String): Skill? {
