@@ -1,7 +1,6 @@
 package app.notekea.chat.domain.plan
 
 import app.notekea.chat.domain.context.ModelProfile
-import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.prompt.WritePrompt
 import app.notekea.core.domain.figures.BackedFigures
 import app.notekea.core.llm.domain.ChatMessage
@@ -83,8 +82,8 @@ internal class NotesWriter(
             text = first,
             sources = sources,
             pages = step.pages,
-            language = ReplyLanguage.of(text = request),
-            request = request.takeIf { isGeneral }
+            request = request,
+            isGeneral = isGeneral
         )
 
         val again = PageLinks.kept(
@@ -106,8 +105,8 @@ internal class NotesWriter(
             text = again,
             sources = sources,
             pages = step.pages,
-            language = ReplyLanguage.of(text = request),
-            request = request.takeIf { isGeneral }
+            request = request,
+            isGeneral = isGeneral
         )
     }
 
@@ -191,20 +190,24 @@ internal class NotesWriter(
         }
     }
 
-    // The body as it is kept: whole, its one note cited once, and what is not from the notes set apart after it.
-    // The body checked, then the pages it was written from that it does not link listed under it by the code.
+    // The body kept, then the pages it was written from that it does not link listed under it by the code.
     private fun finished(
         text: String,
         sources: List<Pair<String, String>>,
         pages: List<ReadPage>,
-        language: ReplyLanguage,
-        request: String?
+        request: String,
+        isGeneral: Boolean
     ): String = PageSources.listed(
-        text = checked(text = text, sources = sources, request = request),
+        text = checked(
+            text = text,
+            sources = sources,
+            request = request.takeIf { isGeneral }
+        ),
         pages = pages,
-        language = language
+        request = request
     )
 
+    // The body as it is kept: whole, its one note cited once, and what is not from the notes set apart after it.
     private fun checked(
         text: String,
         sources: List<Pair<String, String>>,

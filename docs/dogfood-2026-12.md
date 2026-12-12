@@ -525,5 +525,5 @@ backs, its names, dates and figures (`FoundAnswerPrompt`, `FoundAnswerPromptTest
 for a note of a trip or a price from the web, the note named its sites as plain words ("Rome2rio.com") or linked only
 one of the pages it was written from, and the reader could not open where a figure came from. The writing prompt asks
 for a link after each point; the small model does not always write one, and no code made sure. The code now lists,
-under the note, every page it was written from that its text does not link, by title and address, under "Sources" or
-"Fuentes" in the request's language (`PageSources`, `NotesWriter`, `PageSourcesTest`). Rerun on the 12B: batch 14.
+under the note, every page it was written from that its text does not link, by title and address: under the note's
+own sources heading when it ends with one, else under a new one in the request's language (`PageSources`, `NotesWriter`, `PageSourcesTest`). Rerun on the 12B: batch 14.
