@@ -116,7 +116,7 @@ class LoopEndTest {
     fun `an answer the notes lack asks if it is of a private person, who gets no web`() = runTest {
         store.texts[arepas] = "Mix the flour with water. Marta brings the cheese."
 
-        val isPrivate = listOf("no", "yes").map { person ->
+        val offered = listOf("no", "yes").map { person ->
             var calls = 0
 
             engine.reply = { messages ->
@@ -139,12 +139,12 @@ class LoopEndTest {
             }
 
             val last = stepsOf(task = "where does Marta from the arepas night work?").last()
-            (last as AgentStep.Finished).isPrivate
+            (last as AgentStep.Finished).isWebOffered
         }
 
         assertEquals(
-            expected = listOf(false, true),
-            actual = isPrivate
+            expected = listOf(true, false),
+            actual = offered
         )
     }
 
@@ -227,8 +227,8 @@ class LoopEndTest {
             }
 
             assertEquals(
-                expected = listOf<Any>(true, 1),
-                actual = listOf((last as AgentStep.Finished).isPrivate, asked)
+                expected = listOf<Any>(false, 1),
+                actual = listOf((last as AgentStep.Finished).isWebOffered, asked)
             )
         }
 
