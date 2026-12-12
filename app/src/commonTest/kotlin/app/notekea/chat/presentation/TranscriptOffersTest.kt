@@ -91,7 +91,7 @@ class TranscriptOffersTest {
 
         val transcript = ChatTranscript.of(state = ChatState(entries = listOf(entry)))
 
-        val shown = "Shown: I don't search the web for a person's phone, address or email."
+        val shown = "Shown: I don't look up private people on the web."
         assertTrue(actual = shown in transcript)
     }
 }

@@ -115,4 +115,20 @@ class AgentEntryStepsTest {
             actual = offered
         )
     }
+
+    // Holdout web 6 (2026-12-12): the turn's word that a private person was not searched reaches the chat, under the
+    // not found reply and under an answer from the notes.
+    @Test
+    fun `a turn whose web was a private person's carries that to the chat`() {
+        val withheld = listOf(
+            AgentStep.Finished(summary = AnswerPrompt.NOT_FOUND, isPersonWithheld = true),
+            AgentStep.Finished(summary = "A serializer.", isPersonWithheld = true),
+            AgentStep.Finished(summary = "A serializer.")
+        ).map { asked.after(step = it).isPersonWithheld }
+
+        assertEquals(
+            expected = listOf(true, true, false),
+            actual = withheld
+        )
+    }
 }

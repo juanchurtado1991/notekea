@@ -346,4 +346,44 @@ class ChatSiteSearchTest : ViewModelTestBase() {
 
         return viewModel
     }
+
+    // Review, 2026-12-12 (holdout web 6): a turn whose web was a private person's offers no site to search for them.
+    @Test
+    fun `a private person not found offers no site`() = runTest(testDispatcher) {
+        engine.reply = { messages ->
+            val asked = messages.first().text
+
+            val isPersonAsked =
+                asked.startsWith("You say whether a request asks to find out about a private")
+
+            when {
+                asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
+                "asks to use the web" in asked -> """{"words":"buscala en google","web":"yes"}"""
+                isPersonAsked -> """{"person":"yes"}"""
+                asked.startsWith("You work on a task") -> """{"tool":"answer","text":"NOT_FOUND"}"""
+                else -> "NOT_FOUND"
+            }
+        }
+
+        val viewModel = chatViewModel(
+            engine = engine,
+            store = FakeNoteContentStore(),
+            index = FakeVectorIndex(),
+            embedder = FakeTextEmbedder(),
+            runner = FakeActionRunner(),
+            history = FakeChatHistoryStore(),
+            clipboard = FakeTextClipboard(),
+            sourceSites = sites
+        )
+
+        send(viewModel, ChatIntent.OnIndexChange(isReady = true))
+        send(viewModel, ChatIntent.OnQuestionChange(text = "se llama Marta Ruiz, buscala en google"))
+        send(viewModel, ChatIntent.OnSend)
+        val entry = last(viewModel)
+
+        assertEquals(
+            expected = listOf<Any?>(TurnOutcome.NOT_FOUND, true, emptyList<String>()),
+            actual = listOf(entry.outcome, entry.isPersonWithheld, entry.sites)
+        )
+    }
 }

@@ -717,7 +717,7 @@
     <string name="chat_no_model_message">Descarga un modelo en Ajustes para chatear con tus notas. Funciona en esta computadora; tus notas no salen de ella.</string>
     <string name="chat_no_model_title">Todavía no hay modelo de IA</string>
     <string name="chat_not_found">I couldn't find this in your notes.</string>
-    <string name="chat_person_withheld">I don't search the web for a person's phone, address or email.</string>
+    <string name="chat_person_withheld">I don't look up private people on the web.</string>
     <string name="chat_placeholder">Pregunta sobre tus notas…</string>
     <string name="chat_work_graph">Grafo</string>
     <string name="chat_work_query">Consulta</string>
@@ -998,7 +998,7 @@
     <string name="chat_do_it_for_me">Do it for me</string>
     <string name="chat_do_it_for_me_es">Hazlo por mí</string>
     <string name="chat_not_found_es">No encontré esto en tus notas.</string>
-    <string name="chat_person_withheld_es">No busco en internet el teléfono, la dirección ni el correo de una persona.</string>
+    <string name="chat_person_withheld_es">No busco a personas particulares en internet.</string>
     <string name="chat_stopped_es">Detenida</string>
     <string name="chat_acted_es">Hecho en este vault.</string>
     <string name="chat_failed_es">El modelo de IA se detuvo antes de responder.</string>
