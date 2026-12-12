@@ -404,3 +404,8 @@ words, when it is one day, not today and no task's due date, set once the turn's
 abre el castillo de sintra? voy en abril" was said to ask for the web, though its words do not, and the web was
 searched before the notes. The web question now copies the request's own words that ask for the web, and the code
 takes the web only when they are there, written in the request (`TurnRouter.asksWeb`, `TurnRouterTest`).
+**A web question written into a new note (third web suite 5, held-out web 4, 2026-12-12).** "Search the web for how to
+keep basil from flowering" and "look it up online: how do you clean quartz countertops" each became a `write_note`: no
+answer with links, a note nobody asked for. A web turn whose person's words ask for no note, nothing kept, added or
+clipped (a labelled verb list, accents folded) is given no tool that writes; the app offers the note after the answer
+(`WebAsked.isWritingAsked`, `Toolsets.of`, `ToolsetsTest`).
