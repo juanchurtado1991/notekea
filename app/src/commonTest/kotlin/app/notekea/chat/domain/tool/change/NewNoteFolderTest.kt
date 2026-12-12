@@ -67,4 +67,44 @@ class NewNoteFolderTest {
                 )
             )
         }
+
+    // The folder of the note written from [sources] with write_note.
+    private suspend fun writtenFolderOf(sources: List<String>): String? {
+        val context = ToolContext(
+            vaultPath = VAULT,
+            notes = notes,
+            task = "write a note for my new dish, use the recipe template",
+            openNote = null
+        )
+
+        val call = ToolCall(
+            name = ChangeTools.writeNote.name,
+            arguments = mapOf(
+                "title" to "Pupusas",
+                "notes" to sources.joinToString(separator = "\n"),
+                "text" to "A recipe for pupusas."
+            )
+        )
+
+        ChangeTools.writeNote.run(call = call, context = context)
+
+        return context.work.changes.singleOrNull()?.get(field = ActionField.FOLDER)
+    }
+
+    // Suite3 2 and held-out 20 (2026-12-11): write_note from the meeting template and other notes went to the root.
+    // Written from no template, from two, or from one without tags, the folder is not chosen here.
+    @Test
+    fun `a note written from a template and other notes goes where the notes with its tags are`() =
+        runTest {
+            assertEquals(
+                expected = listOf("Baking", "Baking", null, null, null),
+                actual = listOf(
+                    writtenFolderOf(sources = listOf("Templates/Recipe", "Ideas/A")),
+                    writtenFolderOf(sources = listOf("Templates/Recipe", "Templates/Recipe", "Ideas/A")),
+                    writtenFolderOf(sources = listOf("Ideas/A", "Ideas/B")),
+                    writtenFolderOf(sources = listOf("Templates/Recipe", "Templates/Blank")),
+                    writtenFolderOf(sources = listOf("Templates/Blank", "Ideas/A"))
+                )
+            )
+        }
 }
