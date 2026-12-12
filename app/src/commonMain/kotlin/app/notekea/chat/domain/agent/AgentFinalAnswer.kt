@@ -44,18 +44,13 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
         val first = streamed(messages = messages, onText = onText) ?: return summary
 
-        // The dates and figures of the conclusion the found text backs, lost in the answer, are asked for once: told
-        // to keep them, the 12B still answered "no dated task" over the two it had drafted (batch 13, 2026-12-12).
-        val lost = AnswerFacts.lost(conclusion = summary, found = looked, answer = first)
-
-        val kept = if (lost.isEmpty()) {
-            first
-        } else {
-            streamed(
-                messages = messages + FoundAnswerPrompt.again(answer = first, lost = lost),
-                onText = onText
-            ) ?: first
-        }
+        val kept = keptOf(
+            first = first,
+            messages = messages,
+            conclusion = summary,
+            looked = looked,
+            onText = onText
+        )
 
         // Sums written out are done again: a small model adds badly.
         val text = SumsChecked.corrected(text = kept)
@@ -66,6 +61,33 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
                 known = (looked + task).joinToString(separator = "\n")
             )
             .ifEmpty { summary }
+    }
+
+    // The dates and figures of the conclusion the found text backs, lost in the answer, are asked for once: told to
+    // keep them, the 12B still answered "no dated task" over the two it had drafted (batch 13, 2026-12-12). The
+    // second answer stands only when it is one and loses fewer; a not found reply is never pushed into an answer, and
+    // a second that does not fit the context leaves the first.
+    private suspend fun keptOf(
+        first: String,
+        messages: List<ChatMessage>,
+        conclusion: String,
+        looked: List<String>,
+        onText: suspend (String) -> Unit
+    ): String {
+        if (AnswerPrompt.isNotFoundReply(text = first)) return first
+        val lost = AnswerFacts.lost(conclusion = conclusion, found = looked, answer = first)
+        if (lost.isEmpty()) return first
+
+        val second = streamed(
+            messages = messages + FoundAnswerPrompt.again(answer = first, lost = lost),
+            onText = onText
+        ) ?: return first
+
+        val lostAgain = AnswerFacts.lost(conclusion = conclusion, found = looked, answer = second)
+        val isBetter = !AnswerPrompt.isNotFoundReply(text = second) && lostAgain.size < lost.size
+
+        if (!isBetter) onText(first)
+        return if (isBetter) second else first
     }
 
     // The answer [messages] ask for, shown as it is written, as an answer from the notes always was; null when the

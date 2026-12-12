@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.agent
 
+import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -12,37 +13,75 @@ import kotlin.test.assertEquals
 class AnswerFactsTest {
     private val found = listOf(
         "tasks:\n- \"Projects/Notekea launch\" Write the announcement 2026-10-30 (overdue)\n" +
-            "- \"Projects/Trip to Lisbon\" Book the flights (overdue, due 2026-11-20)"
+            "- \"Projects/Trip to Lisbon\" Book the flights (overdue, due 2026-11-20), 1550 left of 12 tasks"
     )
 
     private val conclusion =
-        "Two dated tasks, both overdue: Write the announcement 2026-10-30, Book the flights 2026-11-20. The trip " +
-            "is in 2027 and lasts 7 days."
+        "Two dated tasks, both overdue: Write the announcement 2026-10-30, Book the flights 2026-11-20, with " +
+            "1,550 left. The trip is in 2027 and lasts 7 days."
 
     @Test
-    fun `the dates and figures drafted and found, missing from the answer, are lost, and no others`() {
+    fun `the dates and figures drafted and found, missing from the answer, are lost, said in other words they are not`() {
         assertEquals(
-            expected = listOf(listOf("2026-11-20"), emptyList()),
+            expected = listOf(listOf("2026-11-20", "1,550"), emptyList()),
             actual = listOf(
                 AnswerFacts.lost(conclusion, found, "Write the announcement 2026-10-30 is overdue."),
-                AnswerFacts.lost(conclusion, found, "Overdue: 2026-10-30 and 2026-11-20.")
+                AnswerFacts.lost(conclusion, found, SPANISH)
             )
         )
     }
 
     @Test
-    fun `an answer that lost a drafted date is written again once, with it`() = runTest {
+    fun `an answer that lost a drafted date is written again once, a not found or worse second keeping the first`() =
+        runTest {
+            val seconds = listOf(BETTER, AnswerPrompt.NOT_FOUND, "No task is dated at all.")
+
+            val answers = seconds.map { second ->
+                answerOf(first = "No task is dated.", second = second)
+            }
+
+            assertEquals(
+                expected = listOf(
+                    BETTER to 1,
+                    "No task is dated." to 1,
+                    "No task is dated." to 1
+                ),
+                actual = answers
+            )
+        }
+
+    @Test
+    fun `a not found answer, or one that keeps every fact, is not written again`() = runTest {
+        assertEquals(
+            expected = listOf(AnswerPrompt.NOT_FOUND to 0, BETTER to 0),
+            actual = listOf(
+                answerOf(first = AnswerPrompt.NOT_FOUND, second = BETTER),
+                answerOf(first = BETTER, second = "No task is dated.")
+            )
+        )
+    }
+
+    // The answer written when the model answers [first], then [second] when told what it lost; and how often told.
+    private suspend fun answerOf(first: String, second: String): Pair<String, Int> {
         val engine = FakeLlmEngine()
-        val asked = mutableListOf<String>()
+        var told = 0
 
         engine.reply = { messages ->
             val last = messages.last().text
-            asked += last.take(n = AGAIN.length)
 
             when {
-                messages.first().text.startsWith(prefix = "Say whether") -> "{\"answers\": true}"
-                last.startsWith(prefix = AGAIN) -> "Overdue: Write the announcement (2026-10-30), Book the flights (2026-11-20)."
-                else -> "No task is dated."
+                messages.first().text.startsWith(prefix = "Say whether") -> {
+                    "{\"answers\": true}"
+                }
+
+                last.startsWith(prefix = AGAIN) -> {
+                    told++
+                    second
+                }
+
+                else -> {
+                    first
+                }
             }
         }
 
@@ -54,16 +93,13 @@ class AnswerFactsTest {
             onText = {}
         )
 
-        assertEquals(
-            expected = listOf(
-                "Overdue: Write the announcement (2026-10-30), Book the flights (2026-11-20).",
-                1
-            ),
-            actual = listOf(answer, asked.count { it == AGAIN })
-        )
+        return answer to told
     }
 
     private companion object {
         const val AGAIN = "Your answer left out"
+        const val SPANISH = "Vencidas: el 30 de octubre y el 20 de noviembre; quedan 1.550."
+        const val BETTER =
+            "Overdue: the announcement (2026-10-30), the flights (2026-11-20); 1,550 left."
     }
 }
