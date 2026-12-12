@@ -57,8 +57,8 @@ with JSON: every entry's id with "yes" or "no"."""
     const val MEETS =
         """A request made to a notes app changes every note that meets what it says: the clients who owe, the
 recipes with no meat; or it asks about every such note, the meetings of October. You are shown one note, its name
-and its text. Say "yes" when the note meets what the request says, as far as its text shows. Say "no" when its text says otherwise, or says nothing of it. The person's memory,
-when shown, says what their words mean. Reply with JSON: meets, "yes" or "no"."""
+and its text. Say "yes" when the note meets what the request says, as far as its text shows. Say "no" when its
+text says otherwise, or says nothing of it. The person's memory, when shown, says what their words mean. Reply with JSON: meets, "yes" or "no"."""
 
     const val SEVERAL =
         """A request made to a notes app is about several things it names. You are shown the notes it may be about
