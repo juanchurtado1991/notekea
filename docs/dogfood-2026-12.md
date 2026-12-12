@@ -284,3 +284,8 @@ Speed of the 12B at 3 bits (2026-12-11, RTX 5060 Ti, the speed suite): all 48 la
 desktop's 0.4 GB, which an 8 GB card cannot hold, though the catalog gave the Compact model 8 GB for all of them; the
 6 GB card's share, 34 layers, took 6.0 GB. The Compact model now needs 9 GB for all its layers: an 8 GB card takes 42,
 a 6 GB one 30, each with room for the desktop (`model-catalog.json`, `BundledModelCatalogSourceTest`).
+
+**The summary of the book notes without their authors and ratings (suite3 case 26, 2026-12-11).** "Can u summarize
+all my book notes" summarized each book with `digest`, which gave the model what the note's text says and not its
+properties, where its author, rating and whether it is finished are. A digest now gives the properties as written,
+as `read` does (`DigestTool`, `ReadingToolsTest`).
