@@ -154,7 +154,7 @@ class FrameTurnTest {
         }
 
     // Third suite 26 (2026-12-12): "summarize all my book notes" answered Dune from its headings alone, "a book in the
-    // collection". An outline shows headings, not what a note says: every note meant is read before the answer.
+    // collection". An outline shows headings, not what a note says: the one read is no outline, and is not named.
     @Test
     fun `an answer about every note with one only outlined is held, and the loop is told to read it`() =
         runTest {
@@ -210,17 +210,18 @@ class FrameTurnTest {
                 .flatten()
                 .map { it.text }
                 .filter {
-                    "you have not read" in it
+                    "(Not done" in it
                 }
+                .map { it.substringAfter(delimiter = "(Not done").substringBefore(delimiter = ")") }
 
             assertEquals(
                 expected = listOf(true, false),
                 actual = listOf(
                     told.any {
-                        "you have not read Home/Budget" in it
+                        "you only outlined Home/Budget:" in it
                     },
                     told.any {
-                        "read Home/Budget, Work/Budget" in it || "read Work/Budget" in it
+                        "outlined Work/Budget" in it || "Home/Budget, Work/Budget" in it
                     }
                 )
             )
