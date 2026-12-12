@@ -178,10 +178,17 @@ class TurnRouter(
         val fields = modelJson.fields(json = json) ?: return false
         val words = fields[WORDS]?.trim().orEmpty()
 
-        val isCopied =
-            words.isNotEmpty() && foldedOf(text = said).contains(other = foldedOf(text = words))
+        val copied = foldedOf(text = words)
+        val isCopied = copied.isNotEmpty() && foldedOf(text = said).contains(other = copied)
 
-        return isCopied && fields[WEB] == YES
+        // The words copied must name the web or a search of it: the 12B at 3 bits copied the whole question "a q
+        // hora abre el palacio da pena en sintra?" as its asking words (third web suite 1, 2026-12-12).
+        val isNotes = NOTES_NAMED.containsMatchIn(input = copied)
+        val isWebNamed = WEB_NAMED.containsMatchIn(input = copied) && !isNotes
+
+        return isCopied &&
+            isWebNamed &&
+            fields[WEB] == YES
     }
 
     // Accents, case and spacing aside: "buscalo en internet" written, "búscalo en internet" copied.
@@ -281,6 +288,15 @@ class TurnRouter(
         const val WORDS = "words"
         const val MOST_WORDS = 60
         val SPACES = Regex(pattern = "\\s+")
+
+        // Labelled word lists (the person's own words are the rule: the web only when asked in them), accents folded:
+        // the web named, or a search ("busca", "look it up", "investiga"); a search of the person's notes is none.
+        val WEB_NAMED = Regex(
+            pattern = "\\b(internet|web|online|en linea|google|busc\\w*|search\\w*|look (it |this |that )?up|" +
+                "investig\\w*|research\\w*)\\b"
+        )
+
+        val NOTES_NAMED = Regex(pattern = "\\b(mis|my|tus|your|las|the) (notas|notes)\\b")
         const val PERSON = "person"
         const val FOLLOWS = "follows"
         const val SAVE = "save"

@@ -67,12 +67,15 @@ class TurnRouterTest {
     // The review of 2026-12-12: the words are the person's own, not the chat's question back; and an ask typed
     // without its accents is an ask still.
     @Test
-    fun `words found only in the question back are no ask, an ask typed without accents is one`() =
+    fun `words only in the question back or naming no web are no ask, one typed without accents is`() =
         runTest {
             val routed = listOf(
                 "horario del castillo de sintra\n\nAsked back: ¿Lo busco en internet?\nThe person answers: en mis notas" to
                     "busco en internet",
-                "buscalo en internet: horario del castillo de sintra" to "búscalo en internet"
+                "buscalo en internet: horario del castillo de sintra" to "búscalo en internet",
+                // Third web suite 1 (2026-12-12): the whole question copied as its asking words.
+                "a q hora abre el palacio da pena en sintra?" to "a q hora abre el palacio da pena en sintra?",
+                "busca en mis notas el horario del palacio" to "busca en mis notas"
             ).map { (task, words) ->
                 engine.reply = { messages ->
                     if ("asks to use the web" in messages.first().text) {
@@ -88,7 +91,7 @@ class TurnRouterTest {
             }
 
             assertEquals(
-                expected = listOf(false, true),
+                expected = listOf(false, true, false, false),
                 actual = routed
             )
         }
