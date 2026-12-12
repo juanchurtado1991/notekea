@@ -269,6 +269,14 @@ class ChangeTool(
         }
     }
 
+    // A folder no one named, beside the changes the proposal holds, is left out, not asked about: "ok save that"
+    // made the note, then asked where to put a folder of its title (held-out 12, 2026-12-11).
+    private fun unaskedOf(step: PlannedStep, context: ToolContext): String? {
+        val refused = unasked(context.task, step) ?: return null
+        val isBeside = kind == ActionKind.CREATE_FOLDER && context.work.changes.isNotEmpty()
+        return if (isBeside) FOLDER_LEFT_OUT else refused
+    }
+
     // A change the task does not ask, every time; a call another tool is for, once.
     private fun refusedOf(step: PlannedStep, context: ToolContext): String? {
         val template = ChangeChecks
@@ -277,7 +285,7 @@ class ChangeTool(
 
         val pasted = pastedTwiceOf(step = step, context = context)
         val written = ChangeChecks.writtenAlready(step = step, context = context)
-        val refused = template ?: pasted ?: written ?: unasked(context.task, step)
+        val refused = template ?: pasted ?: written ?: unaskedOf(step = step, context = context)
         if (refused != null) return refused
 
         // A chart's turn appends only the chart's embed ([Skill.appends]).
@@ -425,6 +433,11 @@ class ChangeTool(
         val ARROW = Regex(pattern = "-+>|→")
         val HEADING = Regex(pattern = "^\\s*(?:(?:[-*•]|\\d+[.)])\\s+)?#{1,6}\\s+\\S")
         const val TARGET_CHARS = 60
+
+        // A folder no one named, beside the changes asked: nothing to ask about.
+        const val FOLDER_LEFT_OUT =
+            "create_folder: not added. The task names no folder, and the proposal holds what it asks: " +
+                "Notekea places the note. Call propose."
 
         // An append of a chart's turn that does not put the chart in a note.
         const val LOOSE_APPEND =

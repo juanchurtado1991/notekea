@@ -377,3 +377,8 @@ named three of the six projects and gave the journal as "October 2026": the over
 notes of each" folder. It now names every note the map gives of each (eight a folder at most, the rest counted), a
 line a folder, in up to 600 tokens; a folder of daily notes is mapped by its first and last date, worked out by the
 code (`OverviewPrompt.namesOf`, `ChatComparisonTest`).
+
+**"Ok save that" asked where to save (held-out case 12, 2026-12-11).** After an overview of the notes, "ok save that"
+made the note, then called `create_folder` with the note's title; told the task names no folder and to ask the
+person, the model asked where to save the note. A folder no one named beside the changes asked is now left out, the
+model told to propose; alone, its name is still asked (`ChangeTool.unaskedOf`, `FolderLeftOutTest`).
