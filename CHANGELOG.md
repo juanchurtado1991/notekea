@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A chat answer that drops dates or figures it had found is written again with them.
 - A chat turn is no longer held to a note the chat only guessed the request meant.
 - A chat answer no longer drops names, dates or figures from the notes that it had while working.
 - A note for a meeting still to come, or a line added to one, is no longer filled with decisions, tasks or

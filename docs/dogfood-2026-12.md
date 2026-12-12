@@ -520,3 +520,11 @@ loop's draft named Stone & Co, each meeting's date, Ana's task to draft the anno
 spring; the answer written from what was found left them out. The writer was told the draft only as what to drop
 ("keeps only what the found text backs"), never what to keep. It now keeps every fact of the draft the found text
 backs, its names, dates and figures (`FoundAnswerPrompt`, `FoundAnswerPromptTest`). Rerun on the 12B: batch 13.
+
+**A drafted answer's dates lost when written, with the keep clause (batch 13, 2026-12-12; suite3 29).** "tengo algo
+pendiente con fecha?": the loop's conclusion named the two overdue tasks, Write the announcement 2026-10-30 and Book
+the flights 2026-11-20, and the answer written from it said no task is dated. The writer had been told to keep every
+fact of the conclusion the found text backs; the 12B still dropped them. The code now checks: the dates and figures
+the conclusion writes that the found text writes too, missing from the answer, are asked for once and the answer
+written again (`AnswerFacts`, `AgentFinalAnswer`, `FoundAnswerPrompt.again`, `AnswerFactsTest`). Names and phrases
+("Ana: draft the announcement") are not checked. Rerun on the 12B: batch 14.
