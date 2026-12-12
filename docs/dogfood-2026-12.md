@@ -550,3 +550,10 @@ de octubre"). The second answer stands only when it loses fewer and is no not fo
 is never written again. One more generation on such turns. Batch 14 showed the turn itself ended on what it had,
 its answers held, and the writer was given no conclusion at all: the last drafted answer is now kept as it
 (`TurnState.drafts`, `TurnEnd.unread`, `DraftedConclusionTest`). Rerun on the 12B: batch 15.
+
+**Two new notes for one meeting note (batch 13, 2026-12-12; suite3 2).** "new meeting note for a call with Marta about
+the sidebar, use my meeting template" made "Meeting: Call with Marta about the sidebar" and "Call with Marta about the
+sidebar": the model called create_note again under another title, and a new note of another title is another note.
+The frame said the task means one note. A second new note beside the first, the task meaning one, is now held once
+with the first named, so the model writes that one again or says it wants another (`SecondNewNote`, `ChangeTool`,
+`SecondNewNoteTest`). Rerun on the 12B: batch 15.
