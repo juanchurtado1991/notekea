@@ -91,8 +91,9 @@ expressions: `AmbiguousTask`, `SingularTask`, `ToldApart`, `SharedNames`, `Memor
    read alone, and the model says whether it meets the request; the code compares. A choice they do not agree with is
    held once, the model told which notes meet it and which do not. On the E4B's blind pool (seed 12), such tags were
    the largest group of wrong changes: 7 of 28, notes that met the request left out or others tagged. An answer about
-   every such note gets the same look (2026-12-12): the unread notes of each folder where two or more were read are
-   marked one by one, and those that meet the request are named once, to be read before the answer. "The decisions
+   every such note gets the same look (2026-12-12): the unread notes of each folder where two or more were read (one
+   read note may be the context; two of a kind make the folder the condition's place), 24 at most, are marked one by
+   one, and those that meet the request are named once, to be read before the answer. "The decisions
    of the October meetings" was answered from the meetings whose text says "decisions", the Budget meeting unread.
 
    The loop's prompt says the frame in one line. A memory line naming a note the frame says the task does not mean

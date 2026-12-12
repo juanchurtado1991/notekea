@@ -24,7 +24,7 @@ internal class ConditionMembers(
 ) {
     private val asking = FrameQuestions(llmEngine = llmEngine, modelJson = modelJson)
 
-    /** What the model is told when [call] changes others than the notes meeting the request, or answers leaving one. */
+    /** The model told when [call] changes notes other than those meeting the request, or answers without one. */
     suspend fun heldOf(call: ToolCall, state: TurnState): String? {
         val isEvery = state.frame?.count == FrameCount.EVERY
         if (!isEvery) return null
@@ -50,8 +50,8 @@ internal class ConditionMembers(
 
     // An answer about every note a condition picks out, from the notes the loop found by their words: "the decisions of
     // the October meetings" read in the meetings that write "decisions", the Budget meeting's never read (batch 13,
-    // 2026-12-12). The notes beside two or more of those read, in their folder, are each marked; those that meet the
-    // request, unread, are named once, to be read before the answer.
+    // 2026-12-12). The unread notes of a folder where two or more were read are each marked (one read note may be the
+    // context; two of a kind make the folder the condition's place), 24 at most; those that meet it are named once.
     private suspend fun answeredOf(state: TurnState): String? {
         if (ANSWER_LOOKED in state.told) return null
         val read = state.turn.reads.read.toSet()
@@ -81,8 +81,10 @@ internal class ConditionMembers(
         val meeting = meetingOf(candidates = unread, state = state) ?: return null
         if (meeting.isEmpty()) return null
 
-        return "(Not answered: the task is about every note that meets it, and ${namesOf(paths = meeting)} " +
-            "meet it too, unread. Read them, then answer from all of them.)"
+        val (meets, them) = if (meeting.size == 1) "meets" to "it" else "meet" to "them"
+
+        return "(Not done: the task is about every note that meets the request, and ${namesOf(paths = meeting)} " +
+            "$meets it too, unread. Read $them, then answer from all of them.)"
     }
 
     // The notes the proposal changes, when every change is to whole notes (a tag, a property); else none to look at.
