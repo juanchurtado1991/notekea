@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.plan
 
 import app.notekea.chat.domain.context.ModelProfile
+import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.prompt.WritePrompt
 import app.notekea.core.domain.figures.BackedFigures
 import app.notekea.core.llm.domain.ChatMessage
@@ -81,6 +82,8 @@ internal class NotesWriter(
         val wrong = problemsOf(text = first, sources = sources) ?: return finished(
             text = first,
             sources = sources,
+            pages = step.pages,
+            language = ReplyLanguage.of(text = request),
             request = request.takeIf { isGeneral }
         )
 
@@ -102,6 +105,8 @@ internal class NotesWriter(
         return finished(
             text = again,
             sources = sources,
+            pages = step.pages,
+            language = ReplyLanguage.of(text = request),
             request = request.takeIf { isGeneral }
         )
     }
@@ -187,7 +192,20 @@ internal class NotesWriter(
     }
 
     // The body as it is kept: whole, its one note cited once, and what is not from the notes set apart after it.
+    // The body checked, then the pages it was written from that it does not link listed under it by the code.
     private fun finished(
+        text: String,
+        sources: List<Pair<String, String>>,
+        pages: List<ReadPage>,
+        language: ReplyLanguage,
+        request: String?
+    ): String = PageSources.listed(
+        text = checked(text = text, sources = sources, request = request),
+        pages = pages,
+        language = language
+    )
+
+    private fun checked(
         text: String,
         sources: List<Pair<String, String>>,
         request: String?

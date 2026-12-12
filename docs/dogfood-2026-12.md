@@ -520,3 +520,10 @@ loop's draft named Stone & Co, each meeting's date, Ana's task to draft the anno
 spring; the answer written from what was found left them out. The writer was told the draft only as what to drop
 ("keeps only what the found text backs"), never what to keep. It now keeps every fact of the draft the found text
 backs, its names, dates and figures (`FoundAnswerPrompt`, `FoundAnswerPromptTest`). Rerun on the 12B: batch 13.
+
+**A note written from web pages with no link to them (batch 12, 2026-12-12; live held-out 3, 5, suite3 5).** Asked
+for a note of a trip or a price from the web, the note named its sites as plain words ("Rome2rio.com") or linked only
+one of the pages it was written from, and the reader could not open where a figure came from. The writing prompt asks
+for a link after each point; the small model does not always write one, and no code made sure. The code now lists,
+under the note, every page it was written from that its text does not link, by title and address, under "Sources" or
+"Fuentes" in the request's language (`PageSources`, `NotesWriter`, `PageSourcesTest`). Rerun on the 12B: batch 14.
