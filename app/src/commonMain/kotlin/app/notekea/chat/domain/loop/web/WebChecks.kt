@@ -34,8 +34,7 @@ internal object WebChecks {
         return checks.firstNotNullOfOrNull { check -> check(call, state) }
     }
 
-    // A search, in order: for a person's details, for the person's own note, for a note of the vault unread, for
-    // shops with no country known.
+    // A search, in order: for a person's details, for the person's own note, for shops with no country known.
     private val SEARCH: List<(ToolCall, TurnState) -> String?> = listOf(
         { call, state -> detailsSearched(call, state) },
         { call, state -> ownNoteSearched(call, state) },
