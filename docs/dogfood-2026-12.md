@@ -481,3 +481,10 @@ search for the person's own note ("my weekly review") or a person's details is s
 ended not found with the web offered; the chat shows "No encontré esto en tus notas." above the offer, but Copy
 chat, and so every probe report, wrote nothing there, and the turn was judged as saying nothing. The transcript now
 writes the line the chat shows, in the reply's language (`ChatTranscript`, `TranscriptOffersTest`).
+
+**A meeting's sections filled unasked (held-out 20 on batch 9, 2026-12-12).** With the line now under the template's
+Agenda, "agenda: go over the inspector panel" still appended a decision copied from the design review, an invented
+one, a task with an owner and date, and open questions. The router gave the turn the "meeting notes" skill, whose
+instructions list those sections; it read every meeting and filled them. The skill now writes only from the rough
+notes the request writes or names, and for a meeting to come or a line added, only what the request says
+(`BuiltInSkills`, `MeetingSkillTest`).
