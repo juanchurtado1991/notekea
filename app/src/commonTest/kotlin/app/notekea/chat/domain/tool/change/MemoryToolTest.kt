@@ -75,6 +75,14 @@ class MemoryToolTest {
                 context = inText
             )
 
+            // Without a colon, the words after the asking phrase are the note's too.
+            val noColon = contextOf(task = "jot down that I should remember to call mom")
+
+            val noColonSaid = MemoryTool.remember.run(
+                call = call(MemoryTool.remember, "I should remember to call mom"),
+                context = noColon
+            )
+
             MemoryTool.remember.run(
                 call = call(MemoryTool.remember, "prefiero notas cortas"),
                 context = both
@@ -86,13 +94,14 @@ class MemoryToolTest {
             )
 
             assertEquals(
-                expected = listOf(true, emptyList<Any>(), 1, 1, true),
+                expected = listOf(true, emptyList<Any>(), 1, 1, true, true),
                 actual = listOf(
                     "create_note" in result.forModel,
                     context.work.changes,
                     both.work.changes.size,
                     noteThat.work.changes.size,
-                    "create_note" in inTextSaid.forModel
+                    "create_note" in inTextSaid.forModel,
+                    "create_note" in noColonSaid.forModel
                 )
             )
         }
