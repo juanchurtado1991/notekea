@@ -385,3 +385,10 @@ Mac. The check that refused an empty note at a taken path now covers a note writ
 gives it (the folder asked for, else the one its sources share, else the root: `NewNotePlace.writtenIn`), and names
 `rewrite_note` (`ChangeChecks.existing`, `NoteTakenTest`). The independent review dropped a first rule of its own,
 which refused a title any folder held.
+
+**The meeting note written from the template, at the root (suite3 case 2 and held-out case 20, 2026-12-11).** "New
+meeting note for a call with Marta, use my meeting template" called `write_note` with `Templates/Meeting` among its
+sources and the folder Meetings, which the task does not name and the tool leaves out: the note went to the root. The
+folder of a note made from a template, where the notes with all its tags are, was found only for `create_note`'s
+template; it is now found for the one templates' note `write_note` writes from too (`NewNoteFolder.templateOf`,
+`NewNoteFolderTest`).
