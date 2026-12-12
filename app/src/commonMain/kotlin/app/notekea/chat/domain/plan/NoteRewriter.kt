@@ -42,7 +42,7 @@ internal class NoteRewriter(
             .mapIndexed { index, part ->
                 val place = if (parts.size > 1) index + 1 to parts.size else null
 
-                val rewritten = rewrittenOf(
+                val rewritten = keptOf(
                     text = part,
                     what = step.text.orEmpty(),
                     place = place
@@ -97,6 +97,21 @@ internal class NoteRewriter(
             text = body,
             sections = sections.of(body = body),
             max = chars.toInt()
+        )
+    }
+
+    // A part's text written again, and once more when it left sentences out, named this time: Café con leche made a
+    // recipe lost "Mornings in Lisbon taste like this too." and was refused (held-out 16, 2026-12-11).
+    private suspend fun keptOf(text: String, what: String, place: Pair<Int, Int>?): String {
+        val first = rewrittenOf(text = text, what = what, place = place)
+
+        val lost = KeptSentences.lostIn(written = first, body = text)
+        if (lost.isEmpty()) return first
+
+        return rewrittenOf(
+            text = text,
+            what = RewritePrompt.withLost(what = what, lost = lost),
+            place = place
         )
     }
 
