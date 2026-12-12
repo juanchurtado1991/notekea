@@ -38,8 +38,10 @@ class MemoryTool private constructor(
 
         // Written down, not remembered: "anota esto: el dentista me dijo q vuelva en marzo" went to the chat's
         // memory, and no note was made (suite3 3, 2026-12-11).
-        val isWrittenDown = kind == ActionKind.REMEMBER &&
-            WRITTEN_DOWN.containsMatchIn(input = context.task)
+        val isWrittenDown =
+            kind == ActionKind.REMEMBER &&
+                WRITTEN_DOWN.containsMatchIn(input = context.task) &&
+                !REMEMBER_ASKED.containsMatchIn(input = context.task)
 
         if (isWrittenDown) return ToolResult(forModel = WRITE_IT)
 
@@ -93,10 +95,20 @@ class MemoryTool private constructor(
         const val SECTION = "section"
         private const val HOW = "chat: you said"
 
-        // The person asks for what they say written down: "note this:", "write this down", "anota esto:", "apunta".
+        // Labelled word lists (an exception to the no-word-list rule: the person's own verb is the only sign). Asked
+        // written down: "note this:", "write it down", "jot down", "take a note", "anota esto:", "apúntalo", "toma
+        // nota". "Note that" and a bare "apunta" are left out: "note that he moved", "el proyecto apunta a marzo".
         private val WRITTEN_DOWN = Regex(
-            pattern = "\\b(note|jot) (this|that|it)\\b|\\bwrite (this|that|it) down\\b|\\b(anota|apunta|anótalo|apúntalo|" +
-                "anótame|apúntame)\\b",
+            pattern = "\\b(note (this|it|down)|jot (this |that |it )?down|write (this |that |it )?down|" +
+                "(take|make) (a )?note|anota esto|apunta esto|anótalo|apúntalo|anótame|apúntame|toma nota|" +
+                "anotar|apuntar)(?![\\p{L}\\p{N}])",
+            option = RegexOption.IGNORE_CASE
+        )
+
+        // Asked remembered as well: "anota esto: …, y recuerda que prefiero notas cortas" keeps its memory line.
+        private val REMEMBER_ASKED = Regex(
+            pattern = "\\b(remember|recuerda|recuérdalo|don't forget|no olvides|from now on|de ahora en adelante)" +
+                "(?![\\p{L}\\p{N}])",
             option = RegexOption.IGNORE_CASE
         )
 
