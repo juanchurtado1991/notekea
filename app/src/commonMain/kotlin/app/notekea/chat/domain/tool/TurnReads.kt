@@ -15,6 +15,9 @@ class TurnReads {
     /** The notes read so far that held text. */
     val read: List<RelativePath> get() = held.distinct()
 
+    /** The notes a note written may be written from: read, or outlined (the writer reads them whole). */
+    val sources: List<RelativePath> get() = (held + outlined).distinct()
+
     /** The notes only outlined, their headings seen and not what they say. */
     val glanced: List<RelativePath> get() = outlined.distinct().filterNot {
         it in held
