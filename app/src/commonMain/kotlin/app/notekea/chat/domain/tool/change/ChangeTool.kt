@@ -53,10 +53,7 @@ class ChangeTool(
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val titled = NewNoteTitle.placed(step = calledOf(call = call), notes = context.notes)
 
-        val called = TemplateNote.dated(
-            step = TemplateNote.of(step = titled, context = context),
-            context = context
-        )
+        val called = TemplateNote.of(step = titled, context = context)
 
         val empty = emptyOf(call = call)
         if (empty != null) return ToolResult(forModel = "$name: not added. $empty")
