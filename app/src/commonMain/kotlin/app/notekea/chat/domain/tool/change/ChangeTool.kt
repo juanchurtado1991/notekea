@@ -142,7 +142,8 @@ class ChangeTool(
         val refused = refusedOf(step = step, context = context) ?: ChangeChecks.impossible(
             checked = found.last(),
             before = found.dropLast(n = 1),
-            context = context
+            context = context,
+            tool = name
         )
 
         return refused?.let { "$name: not added. $it" }

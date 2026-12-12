@@ -160,15 +160,16 @@ internal object ChangeChecks {
 
     /**
      * A change the vault cannot take, said before the card: a new note where one is, a task no open task of the note
-     * reads like (T7). [checked] is the step as the plan's check found it; [before] the proposal's steps before it.
+     * reads like (T7). [checked] is the step the plan's check found, [before] the steps before it, [tool] the tool.
      */
     fun impossible(
         checked: ActionStep,
         before: List<ActionStep>,
-        context: ToolContext
+        context: ToolContext,
+        tool: String
     ): String? = when (checked.kind) {
         ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES -> {
-            existing(step = checked, context = context)
+            existing(step = checked, context = context, tool = tool)
         }
 
         ActionKind.COMPLETE_TASK -> {
@@ -215,17 +216,32 @@ internal object ChangeChecks {
             "many are trashed by selecting them in the file list and pressing Delete."
     }
 
-    // A vault holds one note of a name, in any folder: "agenda: …" after a meeting note made one more of its name at
-    // the root, and [[Meeting with Marta]] then stood for either (held-out 20, 2026-12-12).
-    private fun existing(step: ActionStep, context: ToolContext): String? {
+    // A new note where one is, or of the name of one the last answer wrote, changed or cited: "agenda: …" after a
+    // meeting note made a second "Meeting with Marta" at the root (held-out 20, 2026-12-12). Notes of one name in two
+    // folders are otherwise two notes, and a template is never the note its name stands for.
+    private fun existing(step: ActionStep, context: ToolContext, tool: String): String? {
         val name = NoteFileName.of(title = step.title) + RelativePath.MARKDOWN_EXTENSION
+        val path = (step.folder ?: RelativePath.ROOT).child(name = name)
 
-        val there = context.notes.firstOrNull {
-            it.file.path.name.equals(other = name, ignoreCase = true)
+        val there = context.notes.firstOrNull { note ->
+            val file = note.file.path
+            val isHere = file.value.equals(other = path.value, ignoreCase = true)
+            val isNamed = file.name.equals(other = name, ignoreCase = true)
+
+            val isLast =
+                file.bare() in context.lastNotes || file.nameWithoutExtension in context.lastNotes
+
+            val isTemplate = file.parent?.let { isTemplateFolder(folder = it) } == true
+
+            isHere || (
+                isNamed &&
+                    isLast &&
+                    !isTemplate
+                )
         } ?: return null
 
         return "A note \"${nameOf(path = there.file.path)}\" is already there. To change it, use append, add_task " +
-            "or set_property on it; for a new note, call ${step.kind.written} with another title."
+            "or set_property on it; for a new note, call $tool with another title."
     }
 
     private fun unmatched(

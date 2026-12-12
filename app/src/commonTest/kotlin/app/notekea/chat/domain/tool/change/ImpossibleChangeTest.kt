@@ -24,21 +24,23 @@ class ImpossibleChangeTest {
         )
     )
 
-    private fun contextOf(task: String) = ToolContext(
+    private fun contextOf(task: String, lastNotes: List<String> = emptyList()) = ToolContext(
         vaultPath = VAULT,
         notes = listOf(home) + OTHERS.map { entry(path = it) },
         task = task,
-        openNote = null
+        openNote = null,
+        lastNotes = lastNotes
     )
 
     private suspend fun said(
         tool: ChangeTool,
         task: String,
-        arguments: Map<String, String>
+        arguments: Map<String, String>,
+        lastNotes: List<String> = emptyList()
     ): String = tool
         .run(
             call = ToolCall(name = tool.name, arguments = arguments),
-            context = contextOf(task = task)
+            context = contextOf(task = task, lastNotes = lastNotes)
         )
         .forModel
         .substringBefore(delimiter = ".")
@@ -63,17 +65,36 @@ class ImpossibleChangeTest {
         }
 
     @Test
-    fun `a new note of a name a note has in another folder is refused, another name is added`() =
+    fun `a new note of the name of the last answer's note is refused, by the tool called`() =
         runTest {
-            val elsewhere = mapOf("title" to "Shopping list", "folder" to "Lists")
-            val another = mapOf("title" to "Groceries", "folder" to "Lists")
+            val made = mapOf("title" to "Shopping list", "folder" to "Lists")
+            val written = made + mapOf("notes" to "Home", "text" to "Milk and eggs.")
+            val template = mapOf("title" to "Meeting", "folder" to "Meetings")
+            val last = listOf("Shopping list", "Templates/Meeting")
 
             assertEquals(
-                expected = listOf("create_note: not added", "create_note: added"),
+                expected = listOf(
+                    "create_note: not added",
+                    "write_note: not added",
+                    "create_note: added",
+                    "create_note: added"
+                ),
                 actual = listOf(
-                    said(ChangeTools.createNote, "make a shopping list in Lists", elsewhere),
-                    said(ChangeTools.createNote, "make a groceries note in Lists", another)
+                    said(ChangeTools.createNote, "add milk to it", made, lastNotes = last),
+                    said(ChangeTools.writeNote, "add milk to it", written, lastNotes = last),
+                    said(ChangeTools.createNote, "a shopping list in Lists too", made),
+                    said(ChangeTools.createNote, "a meeting note", template, lastNotes = last)
                 )
+            )
+
+            val again = ChangeTools.writeNote.run(
+                call = ToolCall(name = "write_note", arguments = written),
+                context = contextOf(task = "add milk to it", lastNotes = last)
+            )
+
+            assertEquals(
+                expected = true,
+                actual = "call write_note with another title" in again.forModel
             )
         }
 
