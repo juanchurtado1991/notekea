@@ -1,6 +1,7 @@
 package app.notekea.tree.domain
 
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteContentStore
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.NotesError
@@ -22,13 +23,15 @@ class ApplyTemplateUseCase(
     suspend operator fun invoke(
         vaultPath: String,
         note: RelativePath,
-        template: RelativePath
+        template: RelativePath,
+        on: CalendarDate? = null
     ): Outcome<Unit, NotesError> {
         val filled = when (
             val outcome = fillTemplate(
                 vaultPath,
                 template,
-                title = note.nameWithoutExtension
+                title = note.nameWithoutExtension,
+                on = on
             )
         ) {
             is Outcome.Failure -> return outcome

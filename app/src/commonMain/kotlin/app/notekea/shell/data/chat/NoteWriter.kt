@@ -7,6 +7,7 @@ import app.notekea.chat.domain.plan.LineEdit
 import app.notekea.chat.domain.plan.NoteFileName
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.core.domain.Outcome
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.memory.domain.MemoryEdit
 import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.ChartFile
@@ -53,7 +54,12 @@ internal class NoteWriter(
 
         val template = step.template ?: return created
 
-        val applied = applyTemplate(vaultPath = vaultPath, note = path, template = template)
+        val applied = applyTemplate(
+            vaultPath = vaultPath,
+            note = path,
+            template = template,
+            on = step.due?.let { CalendarDate.ofIso(text = it) }
+        )
 
         // A template that could not be read leaves the note its title, never empty (review of #214).
         if (applied is Outcome.Failure) {
