@@ -161,12 +161,14 @@ class NoteRewriterTest {
     @Test
     fun `a sentence left out is named in one more writing, and left out again the rewrite fails`() =
         runTest {
-            store.texts[cv] = "Half strong coffee, half hot milk. Mornings in Lisbon taste like this too."
+            store.texts[cv] =
+                "Half strong coffee, half hot milk. Mornings in Lisbon taste like this too."
+
             val recipe = "## Ingredients\n\n- Half strong coffee\n- Half hot milk"
             val kept = "$recipe\n\nMornings in Lisbon taste like this too."
 
             engine.reply = {
-                if ("left these out" in it.last().text) kept else recipe
+                if ("left out" in it.last().text) kept else recipe
             }
 
             val named = written()

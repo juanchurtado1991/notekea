@@ -108,19 +108,27 @@ internal class NoteRewriter(
         val lost = KeptSentences.lostIn(written = first, body = text)
         if (lost.isEmpty()) return first
 
-        return rewrittenOf(
-            text = text,
-            what = RewritePrompt.withLost(what = what, lost = lost),
-            place = place
-        )
+        val second = rewrittenOf(text = text, what = what, place = place, lost = lost)
+
+        // Left out again, the rest of the note is not written: the rewrite is refused.
+        if (KeptSentences.lostIn(written = second, body = text).isNotEmpty()) {
+            throw ComposeProblem(problem = ActionProblem.NotKept)
+        }
+
+        return second
     }
 
     // A part's text written again; [place] is its number and the parts' count when the note has several. A part that
     // is a code block keeps its fence.
-    private suspend fun rewrittenOf(text: String, what: String, place: Pair<Int, Int>?): String {
+    private suspend fun rewrittenOf(
+        text: String,
+        what: String,
+        place: Pair<Int, Int>?,
+        lost: List<String> = emptyList()
+    ): String {
         val reply = ReplyText.of(
             llmEngine = llmEngine,
-            messages = RewritePrompt.messages(text = text, what = what, place = place),
+            messages = RewritePrompt.messages(text = text, what = what, place = place, lost = lost),
             options = GenerationOptions(
                 maxTokens = llmEngine.countTokens(text = text) * GROWTH + MORE_TOKENS,
                 temperature = 0f
