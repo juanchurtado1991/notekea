@@ -48,7 +48,7 @@ class FolderLeftOutTest {
             val beside = ChangeTools.createFolder.run(call = folder(), context = context).forModel
 
             // A folder the person asks for without its name is still asked about, beside the note.
-            val asked = contextOf(task = "make a note of that and put it in a new folder")
+            val asked = contextOf(task = "make a note of that and put it in a new subfolder")
 
             ChangeTools.createNote.run(
                 call = ToolCall(
