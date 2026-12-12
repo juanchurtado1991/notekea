@@ -63,6 +63,21 @@ class ImpossibleChangeTest {
         }
 
     @Test
+    fun `a new note of a name a note has in another folder is refused, another name is added`() =
+        runTest {
+            val elsewhere = mapOf("title" to "Shopping list", "folder" to "Lists")
+            val another = mapOf("title" to "Groceries", "folder" to "Lists")
+
+            assertEquals(
+                expected = listOf("create_note: not added", "create_note: added"),
+                actual = listOf(
+                    said(ChangeTools.createNote, "make a shopping list in Lists", elsewhere),
+                    said(ChangeTools.createNote, "make a groceries note in Lists", another)
+                )
+            )
+        }
+
+    @Test
     fun `a task no open task reads like is answered with the note's open tasks`() = runTest {
         val answer = ChangeTools
             .completeTask
