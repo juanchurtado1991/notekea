@@ -89,9 +89,17 @@ class TurnRouter(
         }
 
         // A skill that needs one work's tools has them, whatever work the model said.
-        val kind = skill?.work ?: WorkKind.entries.firstOrNull {
+        val said = skill?.work ?: WorkKind.entries.firstOrNull {
             it.written == fields[WORK]
         } ?: WorkKind.ASK
+
+        // A skill whose work is an answer writes a note only when the request asks for one.
+        val isAnswered =
+            said == WorkKind.WRITE &&
+                skill?.isAnswer == true &&
+                !WebAsked.isNoteAsked(task = task)
+
+        val kind = if (isAnswered) WorkKind.ASK else said
 
         // A skill's own tools are only for its work: a step made twice is not followed by cards or a chart.
         val withheld =

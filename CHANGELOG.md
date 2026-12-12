@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - "Make the café con leche note a proper recipe" keeps the note's "Mornings in Lisbon" line: a rewrite that leaves a
   sentence out is written once more with that sentence named, and refused only if it leaves it out again.
+- "Resúmeme todas las notas de reuniones" answers with the summary in the chat; it proposed a note of it. A summary
+  is written in a note only when the request asks for one ("resúmelas en una nota").
 - "Note this: …" writes a note, never a line of the chat's memory.
 - Asked for something outside the app (send a message, call, pay, set an alarm), the chat says plainly that Notekea
   cannot, and offers what it can: the text written, the note shown, a task with a due date for a reminder.
