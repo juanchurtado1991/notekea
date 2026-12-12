@@ -528,3 +528,10 @@ a link after each point; the small model does not always write one, and no code 
 the note, every page it was written from that its text does not link, by title and address: under the note's own
 sources heading when it ends with one, else under a new one in the request's language (`PageSources`, `NotesWriter`,
 `PageSourcesTest`). Rerun on the 12B: batch 14.
+**An answer about every note of a kind, one left unread (batch 13, 2026-12-12; suite3 9, 27).** "q decisiones se
+tomaron en las reuniones de octubre?" was framed as every note a condition picks out, and the loop searched
+"decisiones": it read the meetings whose text writes "Decisions" and answered without the Budget meeting, whose
+decision (the kitchen waits until spring) was the one asked for. The look at a condition's notes ran only before a
+change. It now runs before such an answer too: the unread notes of each folder where two or more were read are marked
+one by one, and those that meet the request are named once, to be read first (`ConditionMembers`,
+`ConditionMembersTest`). Rerun on the 12B: batch 14.

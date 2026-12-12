@@ -10,6 +10,8 @@ import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.change.ProposeTool
+import app.notekea.chat.domain.tool.lookup.ReadTool
+import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -121,7 +123,99 @@ class ConditionMembersTest {
         )
     }
 
+    private val meetings = listOf("Kickoff", "Design review", "Budget", "1-1 Ana").map { name ->
+        RelativePath(value = "Meetings/$name.md")
+    }
+
+    // The model reads [reads], answers, and reads and answers again when told; a meeting of October meets the request.
+    private suspend fun heldAnswering(vararg reads: String): String {
+        val texts = listOf(OCTOBER, OCTOBER, OCTOBER, "Ana wants focused time.")
+        store.texts.putAll(meetings.zip(texts).toMap())
+
+        val read = reads.map { readOf(name = it) }
+        val calls = ArrayDeque(elements = read + ANSWER + readOf(name = "Budget") + ANSWER)
+
+        engine.reply = { messages ->
+            val asked = messages.first().text
+            val shown = messages.last().text
+
+            when {
+                asked.startsWith(prefix = "You say how a request") -> ROUTE
+                asked.startsWith(prefix = MEETS) && OCTOBER in shown -> """{"meets":"yes"}"""
+                asked.startsWith(prefix = MEETS) -> """{"meets":"no"}"""
+                asked.startsWith(prefix = CALLS) -> calls.removeFirstOrNull() ?: ANSWER
+                else -> "Done."
+            }
+        }
+
+        loopTurn(
+            engine = engine,
+            cache = cache,
+            toolsets = Toolsets(
+                byKind = mapOf(
+                    WorkKind.ORGANIZE to listOf(
+                        ReadTool(noteTextCache = cache),
+                        AnswerTool(),
+                        ProposeTool()
+                    )
+                )
+            ),
+            frames = FrameSource { _, _, _, _, _, _, _ -> october }
+        )(
+            task = "what was decided in the October meetings?",
+            vaultPath = VAULT,
+            notes = meetings.map { entry(path = it.value) },
+            context = ActionContext(
+                today = "2026-12-12",
+                notes = meetings.map { it.bare() }
+            ),
+            openNote = null
+        ).toList()
+
+        return engine
+            .generated
+            .map { it.last().text }
+            .filter {
+                ANSWER_HELD in it
+            }
+            .map { shown ->
+                val said = shown
+                    .substringAfter(delimiter = ANSWER_HELD)
+                    .substringBefore(delimiter = ")")
+
+                "$ANSWER_HELD$said)"
+            }
+            .distinct()
+            .joinToString()
+    }
+
+    private val october = every.copy(words = "the October meetings")
+
+    private fun readOf(name: String): String = """{"tool":"read","note":"Meetings/$name"}"""
+
+    // Batch 13, 2026-12-12: "the decisions of the October meetings" answered from the meetings that write "decisions",
+    // the Budget meeting never read.
+    @Test
+    fun `an answer about every note leaving one unread that meets it is held once, naming that one`() =
+        runTest {
+            assertEquals(
+                expected = "(Not answered: the task is about every note that meets it, and Meetings/Budget meet " +
+                    "it too, unread. Read them, then answer from all of them.)",
+                actual = heldAnswering("Kickoff", "Design review")
+            )
+        }
+
+    @Test
+    fun `an answer about every note is not held when one note alone of its folder was read`() =
+        runTest {
+            val held = heldAnswering("Kickoff")
+            assertEquals(expected = "", actual = held)
+        }
+
     private companion object {
+        const val ANSWER = """{"tool":"answer","text":"The launch is in November."}"""
+        const val ANSWER_HELD = "(Not answered"
+        const val OCTOBER = "date: 2026-10-21. A meeting of October."
         const val CALLS = "You work on a task in the person's notes"
         const val HELD = "(Not proposed"
         const val MEETS = "A request made to a notes app changes every note"
