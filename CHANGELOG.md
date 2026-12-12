@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A chat turn is no longer held to a note the chat only guessed the request meant.
+- A chat answer no longer drops names, dates or figures from the notes that it had while working.
 - A note for a meeting still to come, or a line added to one, is no longer filled with decisions, tasks or
   questions nobody gave.
 - Asked to find a private person's phone, address or email online, the chat now says it does not search for
