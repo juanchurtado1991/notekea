@@ -44,6 +44,9 @@ data class TaskFrame(
     /** The one note the task means, when its words fit that one alone. */
     val meant: RelativePath? = notes.singleOrNull()?.takeIf { isOne }
 
+    /** Whether [meant] is the model's own guess, no set of the task's words ([FrameTarget.isGuessed]). */
+    val isGuessed: Boolean = meant != null && targets.all { it.isGuessed }
+
     /** The one entry of [meant] the task means, when it is about one entry and fits that one alone. */
     val entry: String? = entries.singleOrNull()?.takeIf { meant != null }
 
