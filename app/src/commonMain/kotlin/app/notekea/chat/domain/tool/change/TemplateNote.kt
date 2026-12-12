@@ -5,7 +5,6 @@ import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.tool.ToolContext
-import app.notekea.chat.domain.tool.app.DatePhrases
 import app.notekea.core.notes.domain.RelativePath
 
 // "A meeting note for my call with Marta, use the template" was written from the template and five meetings the model
@@ -60,8 +59,8 @@ internal object TemplateNote {
     }
 
     /**
-     * [step], a note from a template, dated the day the person's words name when it is not today ("my call with
-     * Marta tomorrow"): the app reads the day, as the date tool does, and the template's date is filled with it.
+     * [step], a note from a template, dated the day the date tool read this turn from the person's own words ("my
+     * call with Marta tomorrow"), when that is one day and not today: the template's date is filled with it.
      */
     fun dated(step: PlannedStep, context: ToolContext): PlannedStep {
         val isUndated =
@@ -69,15 +68,17 @@ internal object TemplateNote {
                 step[ActionField.TEMPLATE] != null &&
                 step[ActionField.DUE] == null
 
-        val today = context.today
-        if (!isUndated || today == null) return step
+        if (!isUndated) return step
 
-        val day = DatePhrases.of(
-            phrase = PastedText.wordsOf(request = context.task),
-            today = today
-        )
+        val day = context
+            .work
+            .days
+            .filterKeys { ChangeMisuse.isWritten(value = it, task = context.task) }
+            .values
+            .distinct()
+            .singleOrNull()
 
-        if (day == null || day == today) return step
+        if (day == null || day == context.today) return step
 
         return step.copy(fields = step.fields + (ActionField.DUE to day.iso))
     }
