@@ -48,4 +48,23 @@ class FoundAnswerPromptTest {
             )
         )
     }
+
+    // Batch 12 (2026-12-12): "resumen rapido" of the October meetings, drafted with Stone & Co and each date, was
+    // written again without them; the answer keeps every fact of the conclusion the found text backs.
+    @Test
+    fun `the answer keeps every fact of the conclusion the found text backs`() {
+        val asked = FoundAnswerPrompt
+            .answer(
+                task = "de que hablamos en las reuniones de octubre?",
+                found = listOf("read Meetings/Vendor call: date: 2026-10-22, vendor: Stone & Co."),
+                conclusion = "Vendor call (2026-10-22): Stone & Co, quartz counters."
+            ).joinToString(separator = "\n") { it.text }
+
+        val rule = "keeps every fact of it the found text backs, its names, dates and figures"
+
+        assertEquals(
+            expected = true,
+            actual = rule in asked
+        )
+    }
 }
