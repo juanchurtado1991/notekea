@@ -196,11 +196,11 @@ class ConditionMembersTest {
     // Batch 13, 2026-12-12: "the decisions of the October meetings" answered from the meetings that write "decisions",
     // the Budget meeting never read.
     @Test
-    fun `an answer about every note leaving one unread that meets it is held once, naming that one`() =
+    fun `an answer about every note leaving one unread that meets it is held, naming that one`() =
         runTest {
             assertEquals(
-                expected = "(Not answered: the task is about every note that meets it, and Meetings/Budget meet " +
-                    "it too, unread. Read them, then answer from all of them.)",
+                expected = "(Not done: the task is about every note that meets the request, and Meetings/Budget " +
+                    "meets it too, unread. Read it, then answer from all of them.)",
                 actual = heldAnswering("Kickoff", "Design review")
             )
         }
@@ -214,7 +214,7 @@ class ConditionMembersTest {
 
     private companion object {
         const val ANSWER = """{"tool":"answer","text":"The launch is in November."}"""
-        const val ANSWER_HELD = "(Not answered"
+        const val ANSWER_HELD = "(Not done: the task is about every note"
         const val OCTOBER = "date: 2026-10-21. A meeting of October."
         const val CALLS = "You work on a task in the person's notes"
         const val HELD = "(Not proposed"
