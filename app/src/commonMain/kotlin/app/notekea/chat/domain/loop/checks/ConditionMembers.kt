@@ -7,14 +7,15 @@ import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tool.ModelJson
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.change.ProposeTool
+import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * The last look before a change to every note a condition picks out ("tag the clients who owe"): the model chose the
- * notes at once; here each note it chose and each beside them in their folders is read alone and marked, and the code
- * compares. A choice the marks do not agree with is held once, the model told which notes meet the request.
+ * The last look before a change to, or an answer about, every note a condition picks out ("tag the clients who owe",
+ * "the decisions of the October meetings"): each note beside those chosen or read in their folders is read alone and
+ * marked, and the code compares. A choice the marks disagree with, or an answer leaving one out, is held once.
  */
 internal class ConditionMembers(
     llmEngine: LlmEngine,
@@ -23,11 +24,20 @@ internal class ConditionMembers(
 ) {
     private val asking = FrameQuestions(llmEngine = llmEngine, modelJson = modelJson)
 
-    /** What the model is told when [call] proposes to change notes other than those meeting the request. */
+    /** What the model is told when [call] changes others than the notes meeting the request, or answers leaving one. */
     suspend fun heldOf(call: ToolCall, state: TurnState): String? {
         val isEvery = state.frame?.count == FrameCount.EVERY
-        val isLooked = call.name != ProposeTool.NAME || LOOKED in state.told
-        if (!isEvery || isLooked) return null
+        if (!isEvery) return null
+
+        return when (call.name) {
+            ProposeTool.NAME -> proposedOf(state = state)
+            AnswerTool.NAME -> answeredOf(state = state)
+            else -> null
+        }
+    }
+
+    private suspend fun proposedOf(state: TurnState): String? {
+        if (LOOKED in state.told) return null
         val chosen = chosenOf(state = state) ?: return null
         val candidates = candidatesOf(chosen = chosen, state = state) ?: return null
         state.told += LOOKED
@@ -36,6 +46,43 @@ internal class ConditionMembers(
         val left = chosen - meeting
         val isAgreed = meeting.isEmpty() || (added.isEmpty() && left.isEmpty())
         return if (isAgreed) null else heldWith(meeting = meeting, left = left)
+    }
+
+    // An answer about every note a condition picks out, from the notes the loop found by their words: "the decisions of
+    // the October meetings" read in the meetings that write "decisions", the Budget meeting's never read (batch 13,
+    // 2026-12-12). The notes beside two or more of those read, in their folder, are each marked; those that meet the
+    // request, unread, are named once, to be read before the answer.
+    private suspend fun answeredOf(state: TurnState): String? {
+        if (ANSWER_LOOKED in state.told) return null
+        val read = state.turn.reads.read.toSet()
+
+        val folders = read
+            .groupingBy { it.parent }
+            .eachCount()
+            .filterValues { it >= MIN_READ_BESIDE }
+            .keys
+
+        val unread = state
+            .turn
+            .looked
+            .filter { note ->
+                val path = note.file.path
+
+                path.isMarkdown &&
+                    path.parent in folders &&
+                    path !in read
+            }
+            .takeIf { notes ->
+                notes.isNotEmpty() && notes.size <= MOST_NOTES
+            }
+            ?: return null
+
+        state.told += ANSWER_LOOKED
+        val meeting = meetingOf(candidates = unread, state = state) ?: return null
+        if (meeting.isEmpty()) return null
+
+        return "(Not answered: the task is about every note that meets it, and ${namesOf(paths = meeting)} " +
+            "meet it too, unread. Read them, then answer from all of them.)"
     }
 
     // The notes the proposal changes, when every change is to whole notes (a tag, a property); else none to look at.
@@ -106,6 +153,10 @@ internal class ConditionMembers(
 
     private companion object {
         const val LOOKED = "condition members"
+        const val ANSWER_LOOKED = "condition members answered"
+
+        // The notes read in a folder before its others are looked at: one alone is no condition's place.
+        const val MIN_READ_BESIDE = 2
 
         // One call a note: past this many, the look costs more than it saves.
         const val MOST_NOTES = 24
