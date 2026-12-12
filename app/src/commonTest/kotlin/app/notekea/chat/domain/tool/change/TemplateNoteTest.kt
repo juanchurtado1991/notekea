@@ -82,45 +82,71 @@ class TemplateNoteTest {
         }
 
     // Held-out 20 (2026-12-12): "my call w marta tomorrow" made from the template was dated today. The day is the
-    // one the date tool read from the person's words; a phrase they did not write, or none, leaves it now.
+    // one the date tool read from the person's words, whichever was called first; a phrase they did not write, a day
+    // a task is due, or today leave it now.
     @Test
     fun `a note from a template is dated the day the date tool read from the person's words`() =
         runTest {
-            val dated = listOf("tomorrow", "next week", null).map { phrase ->
-                val context = ToolContext(
-                    vaultPath = VAULT,
-                    notes = NOTES.map { entry(path = it) },
-                    task = "make a meeting note for my call w marta tomorrow, use the template",
-                    openNote = null,
-                    today = CalendarDate(year = 2026, month = 12, day = 11)
-                )
+            val marta = "make a meeting note for my call w marta tomorrow, use the template"
 
-                phrase?.let {
-                    DateTool().run(
-                        call = ToolCall(
-                            name = DateTool.NAME,
-                            arguments = mapOf(DateTool.PHRASE to it)
-                        ),
-                        context = context
-                    )
-                }
+            val slides =
+                "make a meeting note from the template and add a task: send the slides tomorrow"
 
-                ChangeTools.createNote.run(
-                    call = ToolCall(
-                        name = ChangeTools.createNote.name,
-                        arguments = mapOf("title" to "Call with Marta", "template" to "Templates/Meeting")
-                    ),
-                    context = context
-                )
-
-                context.work.changes.single()[ActionField.DUE]
+            val dated = listOf(
+                Triple(marta, "tomorrow", true),
+                Triple(marta, "tomorrow", false),
+                Triple(marta, "next week", true),
+                Triple(slides, "tomorrow", true),
+                Triple("make today's meeting note from the template", "today", true)
+            ).map { (task, phrase, isDateFirst) ->
+                datedFor(task = task, phrase = phrase, isDateFirst = isDateFirst)
             }
 
             assertEquals(
-                expected = listOf("2026-12-12", null, null),
+                expected = listOf("2026-12-12", "2026-12-12", null, null, null),
                 actual = dated
             )
         }
+
+    // The DUE of the turn's note from the template, the date tool called with [phrase] before or after it.
+    private suspend fun datedFor(task: String, phrase: String, isDateFirst: Boolean): String? {
+        val context = ToolContext(
+            vaultPath = VAULT,
+            notes = NOTES.map { entry(path = it) },
+            task = task,
+            openNote = null,
+            today = CalendarDate(year = 2026, month = 12, day = 11)
+        )
+
+        val date = ToolCall(
+            name = DateTool.NAME,
+            arguments = mapOf(DateTool.PHRASE to phrase)
+        )
+
+        val note = ToolCall(
+            name = ChangeTools.createNote.name,
+            arguments = mapOf("title" to "Call with Marta", "template" to "Templates/Meeting")
+        )
+
+        if (isDateFirst) DateTool().run(call = date, context = context)
+        ChangeTools.createNote.run(call = note, context = context)
+        if (!isDateFirst) DateTool().run(call = date, context = context)
+
+        // A task due the day read: "send the slides tomorrow".
+        if ("slides" in task) {
+            ChangeTools.addTask.run(
+                call = ToolCall(
+                    name = ChangeTools.addTask.name,
+                    arguments = mapOf("note" to "Home", "text" to "send the slides", "due" to "2026-12-12")
+                ),
+                context = context
+            )
+        }
+
+        return TemplateNote
+            .dated(changes = context.work.changes, context = context)
+            .first { it.kind == ActionKind.CREATE_NOTE }[ActionField.DUE]
+    }
 
     private companion object {
         val NOTES = listOf(
@@ -128,7 +154,8 @@ class TemplateNoteTest {
             "Templates/Daily.md",
             "Meetings/Design review.md",
             "Books/Dune.md",
-            "Journal/Daily/2026-12-10.md"
+            "Journal/Daily/2026-12-10.md",
+            "Home.md"
         )
     }
 }
