@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.loop.checks
 
 import app.notekea.chat.domain.loop.TurnState
+import app.notekea.chat.domain.loop.frame.FrameReason
 import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
@@ -15,7 +16,9 @@ import app.notekea.core.notes.domain.RelativePath
  */
 internal object FrameChoice {
     fun heldOf(call: ToolCall, state: TurnState, tool: ChatTool?): String? {
-        val frame = state.frame ?: return null
+        // A frame the model picked when the task's words made no set is a guess: the turn may go against it
+        // (held-out 20: "my call w marta" guessed as Vendor call kept the turn off the design review, where Marta is).
+        val frame = state.frame?.takeIf { it.reason != FrameReason.PICK } ?: return null
         val meant = frame.meant ?: return null
 
         return when {

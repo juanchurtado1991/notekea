@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A new note asked for in the chat is no longer written from another note the chat only guessed the request meant.
 - A note for a meeting still to come, or a line added to one, is no longer filled with decisions, tasks or
   questions nobody gave.
 - Asked to find a private person's phone, address or email online, the chat now says it does not search for
