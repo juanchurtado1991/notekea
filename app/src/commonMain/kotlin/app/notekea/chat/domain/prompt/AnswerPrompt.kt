@@ -47,7 +47,10 @@ object AnswerPrompt {
 
     /** Whether [text] says the notes do not answer, or in one of its sentences what they lack beside what they hold. */
     fun saysLack(text: String): Boolean = isNotFound(text = text) ||
-        text.split(SENTENCE_END).any { NOTES_LACK.containsMatchIn(input = it) }
+        text
+            .split(SENTENCE_END)
+            .filter { it.isNotBlank() }
+            .any { saysSo(text = it.trim()) }
 
     // Where a sentence ends: after its stop, or at a line's end.
     private val SENTENCE_END = Regex(pattern = "(?<=[.!?])\\s+|\\n+")

@@ -54,7 +54,9 @@ sealed interface AgentStep {
         val tables: List<FoundNotes> = emptyList(),
         val sources: List<AnswerSource> = emptyList(),
         val pages: List<ReadPage> = emptyList(),
-        val isPrivate: Boolean = false
+        val isPrivate: Boolean = false,
+        // Whether the answer offers Search the web: it says what the notes lack, and asks nothing private.
+        val isWebOffered: Boolean = false
     ) : AgentStep
 
     /** A question to the person in place of a guess, with the [options] to choose from as buttons. */

@@ -148,6 +148,45 @@ class LoopEndTest {
         )
     }
 
+    // The developer, 2026-12-10 (held-out web 1 and 2): the web is offered under an answer that says what the notes
+    // lack, not under one they answer whole, and never for a private person.
+    @Test
+    fun `an answer offers the web when it says what the notes lack, never whole or for a person`() =
+        runTest {
+            store.texts[arepas] = "Mix the flour with water. Marta brings the cheese."
+
+            val answers = listOf(
+                "Mix the flour with water [1]." to "no",
+                "Mix the flour with water [1]. The notes do not say how long it rests." to "no",
+                "Marta brings the cheese [1]. The notes do not give her number." to "yes"
+            )
+
+            val offered = answers.map { (answer, person) ->
+                var calls = 0
+
+                engine.reply = { messages ->
+                    val asked = messages.first().text
+
+                    when {
+                        asked.startsWith(prefix = "You say how a request") -> """{"work":"ask","skill":"none"}"""
+                        asked.startsWith(prefix = PERSON_ASKED) -> """{"person":"$person"}"""
+                        asked.startsWith(prefix = CALLS) && calls++ == 0 -> """{"tool":"read","note":"Arepas"}"""
+                        asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"Found."}"""
+                        asked.startsWith(prefix = "Write the answer") -> answer
+                        else -> ""
+                    }
+                }
+
+                val last = stepsOf(task = "how do I make the arepas?").last()
+                (last as AgentStep.Finished).isWebOffered
+            }
+
+            assertEquals(
+                expected = listOf(false, true, false),
+                actual = offered
+            )
+        }
+
     // Review, 2026-12-12: "busca en internet el teléfono de Marta y guárdalo en una nota" stays a write, its web a
     // private person's: the router's answer carries to the end, asked once, and no web is offered.
     @Test
