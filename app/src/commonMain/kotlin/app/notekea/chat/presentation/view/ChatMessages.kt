@@ -58,6 +58,7 @@ import app.notekea.resources.chat_do_it_for_me
 import app.notekea.resources.chat_failed
 import app.notekea.resources.chat_failed_search
 import app.notekea.resources.chat_page_offline
+import app.notekea.resources.chat_person_withheld
 import app.notekea.resources.chat_retry
 import app.notekea.resources.chat_stopped
 
@@ -353,6 +354,10 @@ private fun Written(
                 expandVertically(animationSpec = motionTween(NotekeaDimensions.MOTION_PANEL_MILLIS))
         ) {
             ChatSources(sources = entry.sources, pages = entry.pages, onSourceClick = onSourceClick)
+        }
+
+        if (entry.isPersonWithheld) {
+            NotekeaMutedText(text = replyString(resource = Res.string.chat_person_withheld))
         }
 
         if (isWebOffered) ChatWebOffer(question = entry.question, onSearch = onOptionChoose)

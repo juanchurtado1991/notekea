@@ -23,6 +23,7 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
 import app.notekea.resources.chat_not_found
+import app.notekea.resources.chat_person_withheld
 import app.notekea.resources.chat_site_clip
 import app.notekea.resources.chat_site_found
 import app.notekea.resources.chat_site_looking
@@ -42,6 +43,10 @@ internal fun ChatNotFound(entry: ChatEntry, onIntent: (ChatIntent) -> Unit) {
 
     Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
         NotekeaMutedText(text = replyString(resource = Res.string.chat_not_found))
+
+        if (entry.isPersonWithheld) {
+            NotekeaMutedText(text = replyString(resource = Res.string.chat_person_withheld))
+        }
 
         when {
             entry.isLookingInSites -> {
