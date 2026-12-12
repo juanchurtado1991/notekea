@@ -183,8 +183,11 @@ class TurnRouter(
 
         // The words copied must name the web or a search of it: the 12B at 3 bits copied the whole question "a q
         // hora abre el palacio da pena en sintra?" as its asking words (third web suite 1, 2026-12-12).
-        val isNotes = NOTES_NAMED.containsMatchIn(input = copied)
-        val isWebNamed = WEB_NAMED.containsMatchIn(input = copied) && !isNotes
+        // The web named always asks; a search verb asks unless what it searches is the person's notes.
+        val isSearch = WEB_SEARCHED.containsMatchIn(input = copied)
+        val isNotes = NOTES_SEARCHED.containsMatchIn(input = copied)
+
+        val isWebNamed = WEB_NAMED.containsMatchIn(input = copied) || (isSearch && !isNotes)
 
         return isCopied &&
             isWebNamed &&
@@ -290,13 +293,18 @@ class TurnRouter(
         val SPACES = Regex(pattern = "\\s+")
 
         // Labelled word lists (the person's own words are the rule: the web only when asked in them), accents folded:
-        // the web named, or a search ("busca", "look it up", "investiga"); a search of the person's notes is none.
-        val WEB_NAMED = Regex(
-            pattern = "\\b(internet|web|online|en linea|google|busc\\w*|search\\w*|look (it |this |that )?up|" +
-                "investig\\w*|research\\w*)\\b"
+        // the web named ("internet", "online", "google"), or a search ("busca", "look it up") not of the notes.
+        val WEB_NAMED = Regex(pattern = "\\b(internet|web|online|en linea|en la red|googl\\w*)\\b")
+
+        val WEB_SEARCHED = Regex(
+            pattern = "\\b(busc\\w*|search\\w*|look (it |this |that )?up|investig\\w*|research\\w*)\\b"
         )
 
-        val NOTES_NAMED = Regex(pattern = "\\b(mis|my|tus|your|las|the) (notas|notes)\\b")
+        val NOTES_SEARCHED = Regex(
+            pattern = "\\b(busc\\w*|search\\w*|look (it |this |that )?up)( \\w+){0,3} " +
+                "(notes?|notas?|vault|apuntes|journal|diario)\\b"
+        )
+
         const val PERSON = "person"
         const val FOLLOWS = "follows"
         const val SAVE = "save"
