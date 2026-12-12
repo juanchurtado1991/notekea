@@ -63,7 +63,7 @@ expressions: `AmbiguousTask`, `SingularTask`, `ToldApart`, `SharedNames`, `Memor
    | Frame | What the loop does |
    |---|---|
    | Open: one meant, several fit | An end that does not ask is held, and the next call may only ask, with the frame's options (`UnsettledEnd`) |
-   | Settled: one meant, one fits | A question is held once (`TurnChecks`). A change to another note it was shown is held once, and so is an answer from another note while the one meant is unread (`FrameChoice`) |
+   | Settled: one meant, one fits | A question is held once (`TurnChecks`). A change to another note it was shown is held once, and so is an answer from another note while the one meant is unread (`FrameChoice`); never when the one meant is the model's guess (`FrameReason.PICK`) |
    | Several | An answer with one of them unread is held once (`SeveralUnread`). A shared name is read as each of them (`SharedNames`, `ChangeTool`) |
    | Every | Never asked which |
    | None, or no frame | Nothing is held back for it |
