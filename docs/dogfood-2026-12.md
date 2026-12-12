@@ -382,4 +382,6 @@ code (`OverviewPrompt.namesOf`, `ChatComparisonTest`).
 12B called `write_note` from Templates/Meeting and another meeting: the app wrote a body from them, so the note had
 no date or tags, no Agenda heading, and tasks and a question of the other meeting. A `write_note` from the template
 the task asks for is now made from that template, as `create_note` with it, its title and folder kept
-(`TemplateNote`, `TemplateNoteTest`).
+(`TemplateNote`, `TemplateNoteTest`). Only when no other source is a note the task names, by its name or its
+folder, and no text is pasted: "summarize Dune with the Book template" is still written from Dune. Left: details
+the person types on the same line ("we'll discuss budget and hiring") are not carried into the template's note.

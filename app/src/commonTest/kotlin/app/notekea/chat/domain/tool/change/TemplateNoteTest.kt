@@ -15,10 +15,6 @@ import kotlin.test.assertEquals
  * write_note from Templates/Meeting and another meeting; the note lost the template's properties and made up an agenda.
  */
 class TemplateNoteTest {
-    private companion object {
-        val NOTES = listOf("Templates/Meeting.md", "Meetings/Design review.md", "Books/Dune.md")
-    }
-
     // The change kept for a write_note from the template and another meeting, for [task]: its kind and template.
     private suspend fun keptFor(
         task: String,
@@ -60,13 +56,23 @@ class TemplateNoteTest {
                 notes = "Templates/Meeting\nBooks/Dune"
             )
 
+            val byFolder = keptFor(
+                task = "summarize the notes in my Books folder, use the template",
+                notes = "Templates/Meeting\nBooks/Dune"
+            )
+
             assertEquals(
                 expected = listOf(
                     listOf(ActionKind.CREATE_NOTE, "Templates/Meeting"),
                     listOf(ActionKind.WRITE_FROM_NOTES, null),
+                    listOf(ActionKind.WRITE_FROM_NOTES, null),
                     listOf(ActionKind.WRITE_FROM_NOTES, null)
                 ),
-                actual = listOf(asked, unasked, named)
+                actual = listOf(asked, unasked, named, byFolder)
             )
         }
+
+    private companion object {
+        val NOTES = listOf("Templates/Meeting.md", "Meetings/Design review.md", "Books/Dune.md")
+    }
 }
