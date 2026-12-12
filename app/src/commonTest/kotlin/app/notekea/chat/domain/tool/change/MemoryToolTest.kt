@@ -67,6 +67,14 @@ class MemoryToolTest {
 
             val noteThat = contextOf(task = "Laura is Laura Castro, note that she moved")
 
+            // A note whose own text says "recuerda" is still a note.
+            val inText = contextOf(task = "anota: recuerda llamar al dentista en marzo")
+
+            val inTextSaid = MemoryTool.remember.run(
+                call = call(MemoryTool.remember, "llamar al dentista en marzo"),
+                context = inText
+            )
+
             MemoryTool.remember.run(
                 call = call(MemoryTool.remember, "prefiero notas cortas"),
                 context = both
@@ -78,12 +86,13 @@ class MemoryToolTest {
             )
 
             assertEquals(
-                expected = listOf(true, emptyList<Any>(), 1, 1),
+                expected = listOf(true, emptyList<Any>(), 1, 1, true),
                 actual = listOf(
                     "create_note" in result.forModel,
                     context.work.changes,
                     both.work.changes.size,
-                    noteThat.work.changes.size
+                    noteThat.work.changes.size,
+                    "create_note" in inTextSaid.forModel
                 )
             )
         }

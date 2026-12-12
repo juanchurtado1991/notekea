@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tool.change
 
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolArgument
@@ -40,8 +41,8 @@ class MemoryTool private constructor(
         // memory, and no note was made (suite3 3, 2026-12-11).
         val isWrittenDown =
             kind == ActionKind.REMEMBER &&
-                WRITTEN_DOWN.containsMatchIn(input = context.task) &&
-                !REMEMBER_ASKED.containsMatchIn(input = context.task)
+                WRITTEN_DOWN.containsMatchIn(input = askingOf(task = context.task)) &&
+                !isRememberAsked(task = context.task)
 
         if (isWrittenDown) return ToolResult(forModel = WRITE_IT)
 
@@ -95,19 +96,42 @@ class MemoryTool private constructor(
         const val SECTION = "section"
         private const val HOW = "chat: you said"
 
+        // The person's asking words: before the text to note ("anota esto: recuerda llamar al dentista" asks a note),
+        // without a pasted text or the model's question back.
+        private fun askingOf(task: String): String {
+            val words = PastedText.wordsOf(request = task)
+            val colon = words.indexOf(char = ':')
+            return if (colon < 0) words else words.take(n = colon + 1)
+        }
+
+        // Remembering asked in the asking words, or joined to them after the text: "anota esto: vuelvo en marzo, y
+        // recuerda que prefiero notas cortas". A "recuerda" the noted text starts with is the note's own.
+        private fun isRememberAsked(task: String): Boolean {
+            val words = PastedText.wordsOf(request = task)
+
+            val isJoined = Regex(
+                pattern = "\\b(y|and|also|también),? ${REMEMBER_ASKED.pattern}",
+                option = RegexOption.IGNORE_CASE
+            )
+                .containsMatchIn(input = words)
+
+            return isJoined || REMEMBER_ASKED.containsMatchIn(input = askingOf(task = task))
+        }
+
         // Labelled word lists (an exception to the no-word-list rule: the person's own verb is the only sign). Asked
         // written down: "note this:", "write it down", "jot down", "take a note", "anota esto:", "apúntalo", "toma
         // nota". "Note that" and a bare "apunta" are left out: "note that he moved", "el proyecto apunta a marzo".
         private val WRITTEN_DOWN = Regex(
             pattern = "\\b(note (this|it|down)|jot (this |that |it )?down|write (this |that |it )?down|" +
-                "(take|make) (a )?note|anota esto|apunta esto|anótalo|apúntalo|anótame|apúntame|toma nota|" +
+                "(take|make) (a )?note|note:|anota esto|anota:|anota que|apunta esto|anótalo|apúntalo|anótame|apúntame|toma nota|" +
                 "anotar|apuntar)(?![\\p{L}\\p{N}])",
             option = RegexOption.IGNORE_CASE
         )
 
         // Asked remembered as well: "anota esto: …, y recuerda que prefiero notas cortas" keeps its memory line.
         private val REMEMBER_ASKED = Regex(
-            pattern = "\\b(remember|recuerda|recuérdalo|don't forget|no olvides|from now on|de ahora en adelante)" +
+            pattern = "\\b(remember|recuerda|recuérdalo|acuérdate|don't forget|no olvides|keep in mind|ten en cuenta|" +
+                "memoriza|from now on|de ahora en adelante)" +
                 "(?![\\p{L}\\p{N}])",
             option = RegexOption.IGNORE_CASE
         )
