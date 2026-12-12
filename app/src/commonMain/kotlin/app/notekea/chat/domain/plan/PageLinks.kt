@@ -53,8 +53,7 @@ internal object PageLinks {
     }
 
     /** A web address, without the brackets, quotes or marks around it (`code`, **bold**, a table's |) or the stop. */
-    val ADDRESS =
-        Regex(pattern = "https?://[^\\s<>()\\[\\]`|]*[^\\s<>()\\[\\]`|*~_.,;:!?'\"]")
+    val ADDRESS = Regex(pattern = "https?://[^\\s<>()\\[\\]`|]*[^\\s<>()\\[\\]`|*~_.,;:!?'\"]")
 
     // An address is retyped when at most a tenth of it differs from the page's.
     private const val RETYPED_PART = 10
