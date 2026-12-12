@@ -223,7 +223,7 @@ class ReadingToolsTest {
         }
 
     // Suite3 26 (2026-12-11): "summarize all my book notes" gave no book its author nor its rating, which only the
-    // properties hold. A digest gives them as written, as read does.
+    // properties hold. A digest gives them as written, as read does, its text empty too.
     @Test
     fun `a digest gives the note's properties as written`() = runTest {
         store.texts[soup] = "Tomatoes roasted with garlic."
@@ -235,9 +235,21 @@ class ReadingToolsTest {
             "question" to "summarize it"
         )
 
+        store.texts[soup] = ""
+
+        // Read afresh: the cache keeps the text it read.
+        val empty = said(
+            DigestTool(llmEngine = engine, noteTextCache = NoteTextCache(contentStore = store)),
+            "notes" to "Soup",
+            "question" to "summarize it"
+        )
+
         assertEquals(
-            expected = "digest \"Soup\" (1 parts read):\nserves: 4\nRoasted tomatoes.",
-            actual = digest
+            expected = listOf(
+                "digest \"Soup\" (1 parts read):\nserves: 4\nRoasted tomatoes.",
+                "digest \"Soup\": it holds no text.\nserves: 4\n"
+            ),
+            actual = listOf(digest, empty)
         )
     }
 

@@ -69,7 +69,7 @@ class DigestTool(
         val digests = opened.map { (name, note) ->
             when {
                 note == null -> "digest \"$name\": no note of that name."
-                note.read.text.isBlank() -> "digest \"${note.shown}\": it holds no text."
+                note.read.text.isBlank() -> "digest \"${note.shown}\": it holds no text.\n${propertiesOf(note = note)}"
                 else -> digestOf(note = note, question = question, parts = parts)
             }
         }
@@ -103,15 +103,15 @@ class DigestTool(
             ?.let { "\n(Its last $it parts were not read: digest it alone to read them.)" }
             .orEmpty()
 
-        // Its properties as written, as read gives them: "summarize all my book notes" gave no book its author nor its
-        // rating, which only the properties hold (suite3 26, 2026-12-11).
-        val properties = NoteProperties
-            .of(note = note.note)
-            .joinToString(separator = "") { "$it\n" }
-
-        "digest \"${note.shown}\" (${read.size} parts read):\n$properties" +
+        "digest \"${note.shown}\" (${read.size} parts read):\n${propertiesOf(note = note)}" +
             read.filter { it.isNotBlank() }.joinToString(separator = "\n") + failed + unread
     }
+
+    // Its properties as written, as read gives them: "summarize all my book notes" gave no book its author nor its
+    // rating, which only the properties hold (suite3 26, 2026-12-11).
+    private fun propertiesOf(note: OpenedNote): String = NoteProperties
+        .of(note = note.note)
+        .joinToString(separator = "") { "$it\n" }
 
     // What a part says; null when the model failed on it. The code review of 2026-11-22: the failure
     // was not caught, and one part that failed ended the whole turn.
