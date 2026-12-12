@@ -170,7 +170,8 @@ internal class TurnEnd(
             tables = TurnSources.tablesOf(answer = text, tables = state.turn.tables),
             sources = sources,
             pages = pages,
-            isWebOffered = isOffered && !isPrivate
+            isWebOffered = isOffered && !isPrivate,
+            isPersonWithheld = isPrivate
         )
     }
 

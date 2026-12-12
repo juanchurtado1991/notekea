@@ -72,4 +72,26 @@ class TranscriptOffersTest {
             actual = shown
         )
     }
+
+    // Holdout web 6, 2026-12-12: the chat says it does not search for a private person, and the report says so too.
+    @Test
+    fun `the transcript writes the line the chat shows for a private person not searched`() {
+        val entry = ChatEntry(
+            id = 1,
+            question = "find my neighbour's phone number online",
+            scope = ChatScope.VAULT,
+            step = ChatStep.DONE,
+            answer = "",
+            sources = emptyList(),
+            scopeName = null,
+            outcome = TurnOutcome.NOT_FOUND,
+            error = null,
+            isPersonWithheld = true
+        )
+
+        val transcript = ChatTranscript.of(state = ChatState(entries = listOf(entry)))
+
+        val shown = "Shown: I don't search the web for a person's phone, address or email."
+        assertTrue(actual = shown in transcript)
+    }
 }

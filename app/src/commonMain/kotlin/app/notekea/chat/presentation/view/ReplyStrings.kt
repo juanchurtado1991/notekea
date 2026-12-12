@@ -144,6 +144,8 @@ import app.notekea.resources.chat_page_refused
 import app.notekea.resources.chat_page_refused_es
 import app.notekea.resources.chat_page_slow
 import app.notekea.resources.chat_page_slow_es
+import app.notekea.resources.chat_person_withheld
+import app.notekea.resources.chat_person_withheld_es
 import app.notekea.resources.chat_problem_agent_stopped
 import app.notekea.resources.chat_problem_agent_stopped_es
 import app.notekea.resources.chat_problem_exists
@@ -255,6 +257,7 @@ private fun replyStringPreview() {
 // The chat's replies in Spanish, the other language its models are evaluated in (docs/answer-quality.md).
 private val SPANISH: Map<StringResource, StringResource> = mapOf(
     Res.string.chat_not_found to Res.string.chat_not_found_es,
+    Res.string.chat_person_withheld to Res.string.chat_person_withheld_es,
     Res.string.chat_stopped to Res.string.chat_stopped_es,
     Res.string.chat_acted to Res.string.chat_acted_es,
     Res.string.chat_do_it_for_me to Res.string.chat_do_it_for_me_es,
