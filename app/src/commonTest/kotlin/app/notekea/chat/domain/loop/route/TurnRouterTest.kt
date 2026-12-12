@@ -117,7 +117,7 @@ class TurnRouterTest {
         }
 
     // Suite3 25 (2026-12-11): "resúmeme todas las notas de reuniones" was routed to write, and a note of the summary
-    // proposed. A summary is answered in the chat; written only when the request asks for a note.
+    // proposed. A summary is answered in the chat; written when the request asks for a note or gives the text kept.
     @Test
     fun `a summary is answered unless the request asks for a note`() = runTest {
         engine.reply = { messages ->
@@ -129,11 +129,13 @@ class TurnRouterTest {
         val kinds = listOf(
             "resúmeme todas las notas de reuniones",
             "resume las reuniones en una nota",
-            "make a summary note of my meetings"
+            "make a summary note of my meetings",
+            "resume las reuniones y guárdalo",
+            "guárdalo\n\nLas reuniones: el kickoff fija el lanzamiento."
         ).map { router.route(task = it, skills = BuiltInSkills.all).kind }
 
         assertEquals(
-            expected = listOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.WRITE),
+            expected = listOf(WorkKind.ASK) + List(size = 4) { WorkKind.WRITE },
             actual = kinds
         )
     }
