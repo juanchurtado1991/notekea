@@ -31,9 +31,11 @@ class OutlineTool(noteTextCache: NoteTextCache) : ChatTool {
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val name = call.text(name = NOTE)
 
+        // Its headings are no reading of what it says (third suite 26, 2026-12-12: Dune outlined, summarized "a book").
         val note = opener.open(
             name = name,
-            context = context
+            context = context,
+            isRead = false
         ) ?: return ToolResult(forModel = "outline \"$name\": no note of that name.")
 
         val text = note.read.text

@@ -411,3 +411,8 @@ clipped is given no tool that writes; the app offers the note after the answer (
 `Toolsets.of`, `ToolsetsTest`). Writing is asked by where it goes ("add them to my trip", "en una nota"), by the thing
 as its object ("guárdalo", "clip this page") or an own note updated, never by a verb alone: "look up how to add a
 column in excel" asks nothing kept (review, 2026-12-12).
+**A note outlined counted as read (third suite 26, 2026-12-12).** "Can u summarize all my book notes": Dune was only
+outlined, and the summary gave it as "a book in the collection". `outline` marked the note read, though it shows its
+headings alone; it also made the note a source of one written from it. An outline now only glances at a note
+(`TurnReads.glanced`), and an answer about several notes, or every one a condition picks, is held once until each one
+meant or outlined is read (`SeveralUnread`, `FrameTurnTest`).

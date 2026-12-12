@@ -10,9 +10,15 @@ class TurnReads {
     private val held = mutableListOf<RelativePath>()
     private val empty = mutableListOf<String>()
     private val topic = mutableListOf<RelativePath>()
+    private val outlined = mutableListOf<RelativePath>()
 
     /** The notes read so far that held text. */
     val read: List<RelativePath> get() = held.distinct()
+
+    /** The notes only outlined, their headings seen and not what they say. */
+    val glanced: List<RelativePath> get() = outlined.distinct().filterNot {
+        it in held
+    }
 
     /** The notes read that held no text, when none read held any: what a note would be written blind from. */
     val blind: List<String> get() = empty.distinct().takeIf { held.isEmpty() }.orEmpty()
@@ -28,6 +34,10 @@ class TurnReads {
 
     fun add(note: RelativePath) {
         held += note
+    }
+
+    fun glance(note: RelativePath) {
+        outlined += note
     }
 
     fun addEmpty(name: String) {
