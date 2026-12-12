@@ -61,18 +61,31 @@ class TemplateNoteTest {
                 notes = "Templates/Meeting\nBooks/Dune"
             )
 
+            // A folder named as the template is names no source: the note is still made from the template.
+            val daily = keptFor(
+                task = "make today's daily note with the Daily template",
+                notes = "Templates/Daily\nJournal/Daily/2026-12-10"
+            )
+
             assertEquals(
                 expected = listOf(
                     listOf(ActionKind.CREATE_NOTE, "Templates/Meeting"),
                     listOf(ActionKind.WRITE_FROM_NOTES, null),
                     listOf(ActionKind.WRITE_FROM_NOTES, null),
-                    listOf(ActionKind.WRITE_FROM_NOTES, null)
+                    listOf(ActionKind.WRITE_FROM_NOTES, null),
+                    listOf(ActionKind.CREATE_NOTE, "Templates/Daily")
                 ),
-                actual = listOf(asked, unasked, named, byFolder)
+                actual = listOf(asked, unasked, named, byFolder, daily)
             )
         }
 
     private companion object {
-        val NOTES = listOf("Templates/Meeting.md", "Meetings/Design review.md", "Books/Dune.md")
+        val NOTES = listOf(
+            "Templates/Meeting.md",
+            "Templates/Daily.md",
+            "Meetings/Design review.md",
+            "Books/Dune.md",
+            "Journal/Daily/2026-12-10.md"
+        )
     }
 }
