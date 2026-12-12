@@ -81,8 +81,10 @@ object FoundAnswerPrompt {
                     conclusion
                         .takeIf { it.isNotBlank() }
                         ?.let {
-                            "\n\nYour conclusion while working (the answer keeps only what the found text backs, " +
-                                "and leaves the rest out without saying so): $it"
+                            // Batch 12 (2026-12-12): drafts that named Stone & Co, a meeting's date or Ana's task
+                            // were rewritten shorter and lost them; a fact the found text backs is kept.
+                            "\n\nYour conclusion while working (the answer keeps every fact of it the found text " +
+                                "backs, its names, dates and figures, and leaves the rest out without saying so): $it"
                         }
                         .orEmpty()
             )

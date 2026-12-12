@@ -515,3 +515,8 @@ only as the words, the memory or the model's marks settled it, its own rule; a n
 notes is a guess (`FrameTarget.isGuessed`, kept through its entries) and holds neither a change nor an answer
 (`TaskFramer`, `FrameChoice`, `FrameChoiceTest`). The loop's prompt still names the guessed note. Rerun on the 12B:
 batch 13.
+**An answer drafted whole, then written short (batch 12, 2026-12-12; held-out 11, suite3 18, 26, 28, 30, 40).** The
+loop's draft named Stone & Co, each meeting's date, Ana's task to draft the announcement, the kitchen waiting until
+spring; the answer written from what was found left them out. The writer was told the draft only as what to drop
+("keeps only what the found text backs"), never what to keep. It now keeps every fact of the draft the found text
+backs, its names, dates and figures (`FoundAnswerPrompt`, `FoundAnswerPromptTest`). Rerun on the 12B: batch 13.
