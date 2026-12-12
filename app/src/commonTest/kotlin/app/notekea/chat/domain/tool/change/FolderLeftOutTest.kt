@@ -1,0 +1,54 @@
+package app.notekea.chat.domain.tool.change
+
+import app.notekea.chat.domain.tool.ToolCall
+import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.entry
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * Held-out 12 (2026-12-11): "ok save that" made the note of the overview, then called create_folder of its title, was
+ * told to ask the person its name, and asked where to save the note. Beside a change asked, it is left out.
+ */
+class FolderLeftOutTest {
+    private fun contextOf() = ToolContext(
+        vaultPath = VAULT,
+        notes = listOf(entry(path = "Home.md")),
+        task = "ok save that\n\nYour notes: Books, Meetings and Recipes.",
+        openNote = null
+    )
+
+    private fun folder() = ToolCall(
+        name = ChangeTools.createFolder.name,
+        arguments = mapOf("folder" to "Note Overview")
+    )
+
+    @Test
+    fun `a folder no one named is asked for alone, and left out beside the note asked`() = runTest {
+        val alone = ChangeTools.createFolder.run(call = folder(), context = contextOf()).forModel
+
+        val context = contextOf()
+
+        ChangeTools.createNote.run(
+            call = ToolCall(
+                name = ChangeTools.createNote.name,
+                arguments = mapOf("title" to "Note Overview")
+            ),
+            context = context
+        )
+
+        val beside = ChangeTools.createFolder.run(call = folder(), context = context).forModel
+
+        assertEquals(
+            expected = listOf(true, false, true, 1),
+            actual = listOf(
+                "ask_user" in alone,
+                "ask_user" in beside,
+                "propose" in beside,
+                context.work.changes.size
+            )
+        )
+    }
+}
