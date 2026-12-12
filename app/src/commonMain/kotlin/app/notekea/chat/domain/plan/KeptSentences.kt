@@ -45,6 +45,7 @@ internal object KeptSentences {
         .toList()
 
     private const val SHORTEST = 4
+
     // A sentence of three such words or more: a running header ("Contract Page 2 of 13") is no sentence to keep.
     private const val LEAST_WORDS = 3
     private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
