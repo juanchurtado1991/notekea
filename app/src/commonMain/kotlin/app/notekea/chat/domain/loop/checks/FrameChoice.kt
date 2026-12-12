@@ -1,7 +1,6 @@
 package app.notekea.chat.domain.loop.checks
 
 import app.notekea.chat.domain.loop.TurnState
-import app.notekea.chat.domain.loop.frame.FrameReason
 import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
@@ -11,14 +10,12 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * A turn that goes against the one note its frame says the task means (`docs/agent-frame.md`): a change to another
- * note it was shown, or an answer from another one with the note meant unread, or from both. Held back once each,
- * with the note meant: the frame was settled by the task's words or the person's memory, which win over a guess.
+ * note it was shown, or an answer from another one with the note meant unread. Held back once each, as the task's
+ * words, the memory or the model's marks settled it; never a frame that is the model's guess ([TaskFrame.isGuessed]).
  */
 internal object FrameChoice {
     fun heldOf(call: ToolCall, state: TurnState, tool: ChatTool?): String? {
-        // A frame the model picked when the task's words made no set is a guess: the turn may go against it
-        // (held-out 20: "my call w marta" guessed as Vendor call kept the turn off the design review, where Marta is).
-        val frame = state.frame?.takeIf { it.reason != FrameReason.PICK } ?: return null
+        val frame = state.frame?.takeIf { !it.isGuessed } ?: return null
         val meant = frame.meant ?: return null
 
         return when {
