@@ -440,9 +440,9 @@ class ChangeTool(
         val HEADING = Regex(pattern = "^\\s*(?:(?:[-*•]|\\d+[.)])\\s+)?#{1,6}\\s+\\S")
         const val TARGET_CHARS = 60
 
-        // A folder the task asks for in no word ("a new folder", "una carpeta" are asked, the name to ask).
+        // A folder the task asks for in no word ("a new subfolder", "una carpeta" are asked, the name to ask).
         val FOLDER_WORD = Regex(
-            pattern = "\\b(folders?|carpetas?)\\b",
+            pattern = "\\b(sub)?(folders?|carpetas?|director(y|ies|io|ios))\\b",
             option = RegexOption.IGNORE_CASE
         )
 
