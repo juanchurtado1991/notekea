@@ -5,6 +5,7 @@ import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.core.notes.domain.RelativePath
 
 // "A meeting note for my call with Marta, use the template" was written from the template and five meetings the model
 // picked: no frontmatter, an agenda made up (suite3 2 and held-out 20, 2026-12-11). "Summarize Dune with the Book
@@ -40,11 +41,17 @@ internal object TemplateNote {
         )
     }
 
-    // A note the task names by its name, its folder aside: "my Dune notes" names Books/Dune.
-    private fun isNamed(note: String, task: String): Boolean = ChangeMisuse.isWritten(
-        value = note.substringAfterLast(delimiter = '/'),
-        task = task
-    )
+    // A note the task names by its name or by a folder it is in: "my Dune notes" names Books/Dune, "the notes in my
+    // Books folder" Books/Dune too. The template's own folder names no source.
+    private fun isNamed(note: String, task: String): Boolean {
+        val parts = note.split('/')
+
+        val folders = parts.dropLast(n = 1).filterNot {
+            ChangeChecks.isTemplateFolder(folder = RelativePath(it))
+        }
+
+        return (folders + parts.last()).any { ChangeMisuse.isWritten(value = it, task = task) }
+    }
 
     private val KEPT = setOf(ActionField.TITLE, ActionField.FOLDER)
 }
