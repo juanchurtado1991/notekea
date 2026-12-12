@@ -15,13 +15,18 @@ import kotlin.test.assertEquals
  * write_note from Templates/Meeting and another meeting; the note lost the template's properties and made up an agenda.
  */
 class TemplateNoteTest {
+    private companion object {
+        val NOTES = listOf("Templates/Meeting.md", "Meetings/Design review.md", "Books/Dune.md")
+    }
+
     // The change kept for a write_note from the template and another meeting, for [task]: its kind and template.
-    private suspend fun keptFor(task: String): List<Any?> {
+    private suspend fun keptFor(
+        task: String,
+        notes: String = "Templates/Meeting\nMeetings/Design review"
+    ): List<Any?> {
         val context = ToolContext(
             vaultPath = VAULT,
-            notes = listOf("Templates/Meeting.md", "Meetings/Design review.md").map {
-                entry(path = it)
-            },
+            notes = NOTES.map { entry(path = it) },
             task = task,
             openNote = null
         )
@@ -31,7 +36,7 @@ class TemplateNoteTest {
                 name = ChangeTools.writeNote.name,
                 arguments = mapOf(
                     "title" to "Call with Marta",
-                    "notes" to "Templates/Meeting\nMeetings/Design review",
+                    "notes" to notes,
                     "text" to "a meeting note for the call with Marta"
                 )
             ),
@@ -43,19 +48,25 @@ class TemplateNoteTest {
     }
 
     @Test
-    fun `a note written from the template the task asks for is made from it, one written from notes stays so`() =
+    fun `a note written from the template the task asks for is made from it, one from notes it names stays so`() =
         runTest {
             val asked =
                 keptFor(task = "make a meeting note for my call w marta tomorrow, use the template")
 
             val unasked = keptFor(task = "write a note about my call w marta from my meeting notes")
 
+            val named = keptFor(
+                task = "summarize Dune for my call w marta, use the template",
+                notes = "Templates/Meeting\nBooks/Dune"
+            )
+
             assertEquals(
                 expected = listOf(
                     listOf(ActionKind.CREATE_NOTE, "Templates/Meeting"),
+                    listOf(ActionKind.WRITE_FROM_NOTES, null),
                     listOf(ActionKind.WRITE_FROM_NOTES, null)
                 ),
-                actual = listOf(asked, unasked)
+                actual = listOf(asked, unasked, named)
             )
         }
 }
