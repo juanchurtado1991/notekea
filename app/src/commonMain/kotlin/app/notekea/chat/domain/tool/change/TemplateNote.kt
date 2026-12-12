@@ -59,16 +59,13 @@ internal object TemplateNote {
     }
 
     /**
-     * [step], a note from a template, dated the day the date tool read this turn from the person's own words ("my
-     * call with Marta tomorrow"), when that is one day and not today: the template's date is filled with it.
+     * [changes], the proposal at the turn's end, with each note from a template dated the day the date tool read
+     * this turn from the person's own words, when that is one day, not today and no task's due date.
      */
-    fun dated(step: PlannedStep, context: ToolContext): PlannedStep {
-        val isUndated =
-            step.kind == ActionKind.CREATE_NOTE &&
-                step[ActionField.TEMPLATE] != null &&
-                step[ActionField.DUE] == null
-
-        if (!isUndated) return step
+    fun dated(changes: List<PlannedStep>, context: ToolContext): List<PlannedStep> {
+        val due = changes.mapNotNull { step ->
+            step[ActionField.DUE]
+        }.toSet()
 
         val day = context
             .work
@@ -77,10 +74,19 @@ internal object TemplateNote {
             .values
             .distinct()
             .singleOrNull()
+            ?.takeIf {
+                it != context.today && it.iso !in due
+            }
+            ?: return changes
 
-        if (day == null || day == context.today) return step
+        return changes.map { step ->
+            val isUndated =
+                step.kind == ActionKind.CREATE_NOTE &&
+                    step[ActionField.TEMPLATE] != null &&
+                    step[ActionField.DUE] == null
 
-        return step.copy(fields = step.fields + (ActionField.DUE to day.iso))
+            if (isUndated) step.copy(fields = step.fields + (ActionField.DUE to day.iso)) else step
+        }
     }
 
     private val KEPT = setOf(ActionField.TITLE, ActionField.FOLDER)

@@ -13,6 +13,7 @@ import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.change.ProposeTool
+import app.notekea.chat.domain.tool.change.TemplateNote
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.core.notes.domain.ChartFile
@@ -201,7 +202,11 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit
     ): AgentStep {
         val grounded = GroundedSteps.of(
-            proposal = AgentProposal(summary = summary, steps = state.turn.work.changes),
+            proposal = AgentProposal(
+                summary = summary,
+                // A note from a template dated once every change is known: the day read may be a task's.
+                steps = TemplateNote.dated(changes = state.turn.work.changes, context = state.turn)
+            ),
             read = state.turn.reads.read
         )
 
