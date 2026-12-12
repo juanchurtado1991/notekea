@@ -377,3 +377,9 @@ named three of the six projects and gave the journal as "October 2026": the over
 notes of each" folder. It now names every note the map gives of each (eight a folder at most, the rest counted), a
 line a folder, in up to 600 tokens; a folder of daily notes is mapped by its first and last date, worked out by the
 code (`OverviewPrompt.namesOf`, `ChatComparisonTest`).
+
+**The rewrite refused for a sentence it left out (held-out case 16, 2026-12-11).** With the check of kept sentences,
+"make the café con leche note a proper recipe" no longer lost "Mornings in Lisbon taste like this too." but failed on
+Do it with `NotKept`: the model wrote the recipe without it. A part written again that leaves sentences out is written
+once more, those sentences named in what to change; left out again, the rewrite is still refused
+(`NoteRewriter.keptOf`, `RewritePrompt.withLost`, `NoteRewriterTest`).
