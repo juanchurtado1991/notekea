@@ -6,6 +6,7 @@ import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.steps.LoopPrompt
 import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.ActionContext
+import app.notekea.chat.domain.tool.app.DateTool
 import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.lookup.ReadTool
@@ -59,6 +60,12 @@ class TurnEndTest {
     private val toolsets = Toolsets(
         byKind = mapOf(
             WorkKind.ASK to listOf(ReadTool(noteTextCache = cache), AnswerTool()),
+            WorkKind.WRITE to listOf(
+                DateTool(),
+                ChangeTools.createNote,
+                ProposeTool(),
+                AnswerTool()
+            ),
             WorkKind.ORGANIZE to listOf(
                 ReadTool(noteTextCache = cache),
                 ChangeTools.addTag,
@@ -87,11 +94,12 @@ class TurnEndTest {
     private suspend fun run(
         task: String,
         model: LlmEngine = engine,
-        language: String? = null
+        language: String? = null,
+        notes: List<String> = listOf("Books/Dune.md", "Books/Sapiens.md")
     ): List<AgentStep> = loopTurn(engine = model, cache = cache, toolsets = toolsets)(
         task = task,
         vaultPath = VAULT,
-        notes = listOf("Books/Dune.md", "Books/Sapiens.md").map { entry(path = it) },
+        notes = notes.map { entry(path = it) },
         context = ActionContext(
             today = "2026-12-01",
             notes = listOf("Books/Dune", "Books/Sapiens"),
@@ -121,6 +129,31 @@ class TurnEndTest {
             actual = card.steps.single().notes.map { it.nameWithoutExtension }
         )
     }
+
+    // Held-out 20 (2026-12-12): the card's note from a template is dated the day the date tool read, though the
+    // note was proposed before the date was read.
+    @Test
+    fun `the card's note from a template is dated the day read, whatever the order of the calls`() =
+        runTest {
+            script(
+                work = "write",
+                calls = listOf(
+                    """{"tool":"create_note","title":"Call with Marta","template":"Templates/Meeting"}""",
+                    """{"tool":"date","phrase":"tomorrow"}"""
+                ),
+                last = """{"tool":"propose","summary":""}"""
+            )
+
+            val card = run(
+                task = "make a meeting note for my call w marta tomorrow, use the template",
+                notes = listOf("Templates/Meeting.md")
+            ).last() as AgentStep.Proposed
+
+            assertEquals(
+                expected = "2026-12-02",
+                actual = card.steps.single().due
+            )
+        }
 
     // The chart probe: a Spanish request's card said "The flowchart … has been created" in English.
     @Test
