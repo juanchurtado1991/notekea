@@ -13,8 +13,12 @@ internal object KeptSentences {
     fun lostIn(written: String, body: String): List<String> {
         val language = SpokenLanguage.of(text = body)
 
+        val writtenIn = SpokenLanguage.of(text = written)
+
         val isTranslated =
-            language != null && SpokenLanguage.of(text = written).let { it != null && it != language }
+            language != null &&
+                writtenIn != null &&
+                writtenIn != language
 
         if (isTranslated) return emptyList()
 

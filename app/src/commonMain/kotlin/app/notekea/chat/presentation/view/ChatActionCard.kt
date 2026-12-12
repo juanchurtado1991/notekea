@@ -239,7 +239,10 @@ private fun StepLine(step: ActionStep, onPlace: ((RelativePath) -> Unit)?) {
         // What a note written again no longer holds, said before Do it: nothing leaves it unseen.
         if (step.dropped.isNotEmpty()) {
             Text(
-                text = replyString(Res.string.chat_action_dropped, step.dropped.joinToString(limit = DROPPED_SHOWN)),
+                text = replyString(
+                    Res.string.chat_action_dropped,
+                    step.dropped.joinToString(limit = DROPPED_SHOWN)
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error
             )

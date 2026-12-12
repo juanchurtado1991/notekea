@@ -64,7 +64,7 @@ class ChatViewModel(
             }
         ) {
         override val notes: Collection<NoteEntry> get() = this@ChatViewModel.notes
-        override val charts: Collection<RelativePath> get() = this@ChatViewModel.charts
+        override var charts: Collection<RelativePath> = emptyList()
         override val activeNote: RelativePath? get() = this@ChatViewModel.activeNote
         override val working: WorkContext? get() = state.value.shared
 
@@ -143,7 +143,6 @@ class ChatViewModel(
     )
 
     private var notes: Collection<NoteEntry> = emptyList()
-    private var charts: Collection<RelativePath> = emptyList()
     private var activeNote: RelativePath? = null
     private var nextId = 0L
 
@@ -213,7 +212,7 @@ class ChatViewModel(
 
             is ChatIntent.OnNotesChange -> {
                 notes = actions.holding(notes = intent.notes)
-                charts = intent.charts
+                host.charts = intent.charts
             }
 
             is ChatIntent.OnActionPlace -> {
@@ -247,12 +246,7 @@ class ChatViewModel(
     private fun handleActionIntent(intent: ChatIntent) {
         when (intent) {
             is ChatIntent.OnActionConfirm -> {
-                entryOf(id = intent.id)?.let {
-                    launchLogged(message = UNEXPECTED_ERROR_MESSAGE) {
-                        actions.confirm(entry = it, notes = notes)
-                        keeping.save()
-                    }
-                }
+                changeKept(id = intent.id) { actions.confirm(entry = it, notes = notes) }
             }
 
             is ChatIntent.OnActionCancel -> {
@@ -260,12 +254,7 @@ class ChatViewModel(
             }
 
             is ChatIntent.OnActionUndo -> {
-                entryOf(id = intent.id)?.let {
-                    launchLogged(message = UNEXPECTED_ERROR_MESSAGE) {
-                        actions.undo(entry = it)
-                        keeping.save()
-                    }
-                }
+                changeKept(id = intent.id) { actions.undo(entry = it) }
             }
 
             is ChatIntent.OnFoundClick -> {
@@ -337,6 +326,15 @@ class ChatViewModel(
         // A button of an older turn clicked while one is answering starts no second turn beside it.
         if (state.value.isAnswering) return
         askAgainOf(entry = from, task = request, message = message)
+    }
+
+    private fun changeKept(id: Long, change: suspend (ChatEntry) -> Unit) {
+        val entry = entryOf(id = id) ?: return
+
+        launchLogged(message = UNEXPECTED_ERROR_MESSAGE) {
+            change(entry)
+            keeping.save()
+        }
     }
 
     private fun entryOf(id: Long): ChatEntry? = state.value.entries.firstOrNull { it.id == id }

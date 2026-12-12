@@ -69,7 +69,8 @@ class ChatComparisonTest {
 
         assertEquals(
             expected = true,
-            actual = "- Journal/Daily (3): dated 2026-10-20 to 2026-10-25" in OverviewPrompt.mapOf(notes = days)
+            actual = "- Journal/Daily (3): dated 2026-10-20 to 2026-10-25" in
+                OverviewPrompt.mapOf(notes = days)
         )
     }
 

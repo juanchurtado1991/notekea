@@ -105,32 +105,16 @@ internal class ChatAgent(
                 return@collect host.follow(id, failed)
             }
 
-            val isForgetful = step is AgentStep.Asked && !isRemembering
-
             // What the person asks the chat to remember is kept at once, its card done with its Undo: a card to
-            // confirm left it unkept (the developer, 2026-12-10). Any other change waits for Do it. Its reply is
-            // the code's, as the model's still asked to confirm (third batch case 38, 2026-12-11).
+            // confirm left it unkept (the developer, 2026-12-10). Any other change waits for Do it.
             val isKept =
                 step is AgentStep.Proposed && step.steps.all { it.kind == ActionKind.REMEMBER }
 
-            val shown = when {
-                isForgetful -> {
-                    step.copy(remembering = null)
-                }
-
-                isKept -> {
-                    step.copy(
-                        summary = RememberedReply.of(
-                            steps = step.steps,
-                            language = context.language
-                        )
-                    )
-                }
-
-                else -> {
-                    step
-                }
-            }
+            val shown = shownOf(
+                step = step,
+                isRemembering = isRemembering,
+                language = context.language
+            )
 
             host.update(id) { entry -> entry.after(step = shown) }
 
@@ -154,6 +138,26 @@ internal class ChatAgent(
     /** Whether [message] asks to keep the last [answer] as a note, word for word: "ok save that", "guárdalo". */
     suspend fun isSaveAsked(message: String, answer: String): Boolean =
         loop.runTurn.isSaveAsked(message = message, answer = answer)
+
+    // With the memory off, a question back offers no Remember. A line kept at once is answered by the code, as the
+    // model's reply still asked to confirm (third batch case 38, 2026-12-11).
+    private fun shownOf(
+        step: AgentStep,
+        isRemembering: Boolean,
+        language: String?
+    ): AgentStep = when {
+        step is AgentStep.Asked && !isRemembering -> {
+            step.copy(remembering = null)
+        }
+
+        step is AgentStep.Proposed && step.steps.all { it.kind == ActionKind.REMEMBER } -> {
+            step.copy(summary = RememberedReply.of(steps = step.steps, language = language))
+        }
+
+        else -> {
+            step
+        }
+    }
 
     // Talk asked of one note is about it ("what do you think of it?").
     private fun replyOf(
