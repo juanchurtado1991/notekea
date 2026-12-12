@@ -4,6 +4,7 @@ import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -78,6 +79,38 @@ class TemplateNoteTest {
                 actual = listOf(asked, unasked, named, byFolder, daily)
             )
         }
+
+    // Held-out 20 (2026-12-12): "my call w marta tomorrow" made from the template was dated today.
+    @Test
+    fun `a note from a template is dated the day the person names, not today`() = runTest {
+        val dated = listOf(
+            "make a meeting note for my call w marta tomorrow, use the template",
+            "make a meeting note for my call w marta, use the template"
+        ).map { task ->
+            val context = ToolContext(
+                vaultPath = VAULT,
+                notes = NOTES.map { entry(path = it) },
+                task = task,
+                openNote = null,
+                today = CalendarDate(year = 2026, month = 12, day = 11)
+            )
+
+            ChangeTools.createNote.run(
+                call = ToolCall(
+                    name = ChangeTools.createNote.name,
+                    arguments = mapOf("title" to "Call with Marta", "template" to "Templates/Meeting")
+                ),
+                context = context
+            )
+
+            context.work.changes.single()[ActionField.DUE]
+        }
+
+        assertEquals(
+            expected = listOf("2026-12-12", null),
+            actual = dated
+        )
+    }
 
     private companion object {
         val NOTES = listOf(
