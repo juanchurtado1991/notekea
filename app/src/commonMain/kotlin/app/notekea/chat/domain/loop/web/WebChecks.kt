@@ -147,7 +147,11 @@ internal object WebChecks {
         return held.takeIf { state.told.add(element = COUNTRY_UNKNOWN) }
     }
 
+    // Held when the person did not ask for the web: asked in words, "look up online what the 4 rules in Deep Work
+    // are" was held for the book's note, and the turn ended without searching (suite3 web s6, 2026-12-12).
     private fun noteSearched(call: ToolCall, state: TurnState): String? {
+        if (state.isWeb) return null
+
         val query = folded(text = call.text(name = WebSearchTool.QUERY))
 
         val read = state.turn.reads.read.toSet()
