@@ -13,10 +13,12 @@ import kotlin.test.assertEquals
  * told to ask the person its name, and asked where to save the note. Beside a change asked, it is left out.
  */
 class FolderLeftOutTest {
-    private fun contextOf() = ToolContext(
+    private fun contextOf(
+        task: String = "ok save that\n\nYour notes: Books, Meetings and Recipes."
+    ) = ToolContext(
         vaultPath = VAULT,
         notes = listOf(entry(path = "Home.md")),
-        task = "ok save that\n\nYour notes: Books, Meetings and Recipes.",
+        task = task,
         openNote = null
     )
 
@@ -26,29 +28,50 @@ class FolderLeftOutTest {
     )
 
     @Test
-    fun `a folder no one named is asked for alone, and left out beside the note asked`() = runTest {
-        val alone = ChangeTools.createFolder.run(call = folder(), context = contextOf()).forModel
+    fun `a folder no one named is asked for alone, and left out beside the note asked unless a folder is`() =
+        runTest {
+            val alone = ChangeTools
+                .createFolder
+                .run(call = folder(), context = contextOf())
+                .forModel
 
-        val context = contextOf()
+            val context = contextOf()
 
-        ChangeTools.createNote.run(
-            call = ToolCall(
-                name = ChangeTools.createNote.name,
-                arguments = mapOf("title" to "Note Overview")
-            ),
-            context = context
-        )
-
-        val beside = ChangeTools.createFolder.run(call = folder(), context = context).forModel
-
-        assertEquals(
-            expected = listOf(true, false, true, 1),
-            actual = listOf(
-                "ask_user" in alone,
-                "ask_user" in beside,
-                "propose" in beside,
-                context.work.changes.size
+            ChangeTools.createNote.run(
+                call = ToolCall(
+                    name = ChangeTools.createNote.name,
+                    arguments = mapOf("title" to "Note Overview")
+                ),
+                context = context
             )
-        )
-    }
+
+            val beside = ChangeTools.createFolder.run(call = folder(), context = context).forModel
+
+            // A folder the person asks for without its name is still asked about, beside the note.
+            val asked = contextOf(task = "make a note of that and put it in a new folder")
+
+            ChangeTools.createNote.run(
+                call = ToolCall(
+                    name = ChangeTools.createNote.name,
+                    arguments = mapOf("title" to "Note Overview")
+                ),
+                context = asked
+            )
+
+            val askedFolder = ChangeTools
+                .createFolder
+                .run(call = folder(), context = asked)
+                .forModel
+
+            assertEquals(
+                expected = listOf(true, false, true, 1, true),
+                actual = listOf(
+                    "ask_user" in alone,
+                    "ask_user" in beside,
+                    "propose" in beside,
+                    context.work.changes.size,
+                    "ask_user" in askedFolder
+                )
+            )
+        }
 }
