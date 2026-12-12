@@ -39,10 +39,12 @@ class MemoryTool private constructor(
 
         // Written down, not remembered: "anota esto: el dentista me dijo q vuelva en marzo" went to the chat's
         // memory, and no note was made (suite3 3, 2026-12-11).
+        val asking = askingOf(task = context.task)
+
         val isWrittenDown =
             kind == ActionKind.REMEMBER &&
-                WRITTEN_DOWN.containsMatchIn(input = askingOf(task = context.task)) &&
-                !isRememberAsked(task = context.task)
+                asking != null &&
+                !isRememberAsked(task = context.task, asking = asking)
 
         if (isWrittenDown) return ToolResult(forModel = WRITE_IT)
 
@@ -96,34 +98,37 @@ class MemoryTool private constructor(
         const val SECTION = "section"
         private const val HOW = "chat: you said"
 
-        // The person's asking words: before the text to note ("anota esto: recuerda llamar al dentista" asks a note),
-        // without a pasted text or the model's question back.
-        private fun askingOf(task: String): String {
+        // The person's asking words when they ask written down, up to the asking phrase: what follows is the text to
+        // note ("anota esto: recuerda llamar al dentista", "jot down that I should remember to call mom"). Null when
+        // they do not ask it. A pasted text and the model's question back are left out.
+        private fun askingOf(task: String): String? {
             val words = PastedText.wordsOf(request = task)
-            val colon = words.indexOf(char = ':')
-            return if (colon < 0) words else words.take(n = colon + 1)
+            val head = words.substringBefore(delimiter = ':') + ":"
+            val asked = WRITTEN_DOWN.find(input = head) ?: return null
+            return words.take(n = asked.range.last + 1)
         }
 
-        // Remembering asked in the asking words, or joined to them after the text: "anota esto: vuelvo en marzo, y
-        // recuerda que prefiero notas cortas". A "recuerda" the noted text starts with is the note's own.
-        private fun isRememberAsked(task: String): Boolean {
+        // Remembering asked in the asking words, or after the text as a sentence or a clause of its own: "anota esto:
+        // vuelvo en marzo, y recuerda que prefiero notas cortas", "… en marzo. Recuérdalo."
+        private fun isRememberAsked(task: String, asking: String): Boolean {
             val words = PastedText.wordsOf(request = task)
 
             val isJoined = Regex(
-                pattern = "\\b(y|and|also|también),? ${REMEMBER_ASKED.pattern}",
+                pattern = "(\\b(y|and|also|también),?|[.!?]) +${REMEMBER_ASKED.pattern}",
                 option = RegexOption.IGNORE_CASE
             )
                 .containsMatchIn(input = words)
 
-            return isJoined || REMEMBER_ASKED.containsMatchIn(input = askingOf(task = task))
+            return isJoined || REMEMBER_ASKED.containsMatchIn(input = asking)
         }
 
         // Labelled word lists (an exception to the no-word-list rule: the person's own verb is the only sign). Asked
         // written down: "note this:", "write it down", "jot down", "take a note", "anota esto:", "apúntalo", "toma
-        // nota". "Note that" and a bare "apunta" are left out: "note that he moved", "el proyecto apunta a marzo".
+        // nota". "Note that", "note:" and a bare "apunta" are left out: "note that he moved", "Note: I'm vegetarian",
+        // "el proyecto apunta a marzo".
         private val WRITTEN_DOWN = Regex(
             pattern = "\\b(note (this|it|down)|jot (this |that |it )?down|write (this |that |it )?down|" +
-                "(take|make) (a )?note|note:|anota esto|anota:|anota que|apunta esto|anótalo|apúntalo|anótame|apúntame|toma nota|" +
+                "(take|make) (a )?note|anota esto|anota:|anota que|apunta esto|anótalo|apúntalo|anótame|apúntame|toma nota|" +
                 "anotar|apuntar)(?![\\p{L}\\p{N}])",
             option = RegexOption.IGNORE_CASE
         )
