@@ -4,6 +4,7 @@ import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.chat.domain.tool.app.DateTool
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -80,37 +81,46 @@ class TemplateNoteTest {
             )
         }
 
-    // Held-out 20 (2026-12-12): "my call w marta tomorrow" made from the template was dated today.
+    // Held-out 20 (2026-12-12): "my call w marta tomorrow" made from the template was dated today. The day is the
+    // one the date tool read from the person's words; a phrase they did not write, or none, leaves it now.
     @Test
-    fun `a note from a template is dated the day the person names, not today`() = runTest {
-        val dated = listOf(
-            "make a meeting note for my call w marta tomorrow, use the template",
-            "make a meeting note for my call w marta, use the template"
-        ).map { task ->
-            val context = ToolContext(
-                vaultPath = VAULT,
-                notes = NOTES.map { entry(path = it) },
-                task = task,
-                openNote = null,
-                today = CalendarDate(year = 2026, month = 12, day = 11)
-            )
+    fun `a note from a template is dated the day the date tool read from the person's words`() =
+        runTest {
+            val dated = listOf("tomorrow", "next week", null).map { phrase ->
+                val context = ToolContext(
+                    vaultPath = VAULT,
+                    notes = NOTES.map { entry(path = it) },
+                    task = "make a meeting note for my call w marta tomorrow, use the template",
+                    openNote = null,
+                    today = CalendarDate(year = 2026, month = 12, day = 11)
+                )
 
-            ChangeTools.createNote.run(
-                call = ToolCall(
-                    name = ChangeTools.createNote.name,
-                    arguments = mapOf("title" to "Call with Marta", "template" to "Templates/Meeting")
-                ),
-                context = context
-            )
+                phrase?.let {
+                    DateTool().run(
+                        call = ToolCall(
+                            name = DateTool.NAME,
+                            arguments = mapOf(DateTool.PHRASE to it)
+                        ),
+                        context = context
+                    )
+                }
 
-            context.work.changes.single()[ActionField.DUE]
+                ChangeTools.createNote.run(
+                    call = ToolCall(
+                        name = ChangeTools.createNote.name,
+                        arguments = mapOf("title" to "Call with Marta", "template" to "Templates/Meeting")
+                    ),
+                    context = context
+                )
+
+                context.work.changes.single()[ActionField.DUE]
+            }
+
+            assertEquals(
+                expected = listOf("2026-12-12", null, null),
+                actual = dated
+            )
         }
-
-        assertEquals(
-            expected = listOf("2026-12-12", null),
-            actual = dated
-        )
-    }
 
     private companion object {
         val NOTES = listOf(

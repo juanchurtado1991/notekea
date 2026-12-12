@@ -3,11 +3,20 @@ package app.notekea.chat.domain.tool.work
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.PlannedStep
+import app.notekea.core.domain.time.CalendarDate
 
 /** A turn's work (`docs/agent-loop.md`): the changes it adds to its proposal, and the warnings it was given once. */
 class TurnWork {
     private val proposed = mutableListOf<PlannedStep>()
     private val warned = mutableSetOf<String>()
+    private val dated = mutableMapOf<String, CalendarDate>()
+
+    /** The days the date tool read this turn, by the phrase it was given: the app's, never the model's guess. */
+    val days: Map<String, CalendarDate> get() = dated.toMap()
+
+    fun date(phrase: String, day: CalendarDate) {
+        dated[phrase] = day
+    }
 
     /** The changes the turn has added to its proposal, in order: what the card shows when it ends on `propose`. */
     val changes: List<PlannedStep> get() = proposed.toList()
