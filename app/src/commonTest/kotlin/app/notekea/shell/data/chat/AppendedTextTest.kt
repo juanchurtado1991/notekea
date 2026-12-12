@@ -78,7 +78,9 @@ class AppendedTextTest {
             "## Agenda\n- a\n\n## Decisions\n- b\n" to "## Agenda\n### Demo\n- y",
             "## C#\n- a\n\n## C\n- b\n" to "## C\n- c",
             "## Agenda\n- a\n\n## Agenda\n- b\n" to "## Agenda\n- c",
-            "---\r\ndate: 1\r\n---\r\n## Agenda\r\n-\r\n" to "## Agenda\n- c"
+            "---\r\ndate: 1\r\n---\r\n## Agenda\r\n-\r\n" to "## Agenda\n- c",
+            "## Agenda\r\n-\r\n" to "## Agenda\n- c",
+            "## Agenda\n${FENCE}\n-\n" to "## Agenda\n- c"
         )
 
         assertEquals(
@@ -89,7 +91,9 @@ class AppendedTextTest {
                 "## Agenda\n- a\n\n### Demo\n- y\n\n## Decisions\n- b\n",
                 "## C#\n- a\n\n## C\n- b\n- c\n",
                 "## Agenda\n- a\n- c\n\n## Agenda\n- b\n",
-                "---\r\ndate: 1\r\n---\r\n## Agenda\r\n\r\n- c\r\n"
+                "---\r\ndate: 1\r\n---\r\n## Agenda\r\n\r\n- c\r\n",
+                "## Agenda\r\n\r\n- c\r\n",
+                "## Agenda\n${FENCE}\n-\n${FENCE}\n\n- c\n"
             ),
             actual = cases.map { (note, added) -> AppendedText.of(before = note, added = added) }
         )
