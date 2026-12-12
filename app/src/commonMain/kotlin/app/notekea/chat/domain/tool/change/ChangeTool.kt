@@ -76,6 +76,15 @@ class ChangeTool(
 
         if (refused != null) return ToolResult(forModel = refused)
 
+        val second = SecondNewNote.heldOf(
+            step = step,
+            context = context,
+            tool = name,
+            earlier = earlier
+        )
+
+        if (second != null) return ToolResult(forModel = second)
+
         val held = heldOf(step = step, context = context)
 
         if (held != null) return ToolResult(forModel = held)
