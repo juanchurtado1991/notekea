@@ -427,3 +427,9 @@ offers none either, and the question is not asked twice (review).
 note whose links led to `…/madrid-barajas-a-lisbo.html`: the model that writes the note retypes the page's address
 and dropped a letter (held-out web 3 changed a letter's case the same way). An address a tenth or less off a page the
 note is written from is now set back to that page's own (`PageLinks`, `PageLinksTest`).
+
+**Two notes of one name (held-out 20, 2026-12-12).** "agenda: go over the inspector panel" after "make a meeting
+note for my call w marta tomorrow" wrote a second "Meeting with Marta" at the vault's root: a new note was refused only
+where its exact path was taken. A new note, made or written, is now refused when any folder holds a note of its name,
+so [[Meeting with Marta]] stands for one note and the model is told to change that one (`ChangeChecks.existing`,
+`ImpossibleChangeTest`).

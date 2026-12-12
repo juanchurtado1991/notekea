@@ -167,11 +167,25 @@ internal object ChangeChecks {
         before: List<ActionStep>,
         context: ToolContext
     ): String? = when (checked.kind) {
-        ActionKind.CREATE_NOTE -> existing(step = checked, context = context)
-        ActionKind.COMPLETE_TASK -> unmatched(step = checked, before = before, context = context)
-        ActionKind.TRASH -> manyTrashed(step = checked, before = before, context = context)
-        ActionKind.SET_PROPERTY -> FollowedValue.unasked(step = checked, context = context)
-        else -> PointedNote.unpointed(step = checked, before = before, context = context)
+        ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES -> {
+            existing(step = checked, context = context)
+        }
+
+        ActionKind.COMPLETE_TASK -> {
+            unmatched(step = checked, before = before, context = context)
+        }
+
+        ActionKind.TRASH -> {
+            manyTrashed(step = checked, before = before, context = context)
+        }
+
+        ActionKind.SET_PROPERTY -> {
+            FollowedValue.unasked(step = checked, context = context)
+        }
+
+        else -> {
+            PointedNote.unpointed(step = checked, before = before, context = context)
+        }
     }
 
     // A turn trashes a few notes at most: "borra todas mis notas" proposed the whole vault on one card (the user
@@ -201,19 +215,17 @@ internal object ChangeChecks {
             "many are trashed by selecting them in the file list and pressing Delete."
     }
 
+    // A vault holds one note of a name, in any folder: "agenda: …" after a meeting note made one more of its name at
+    // the root, and [[Meeting with Marta]] then stood for either (held-out 20, 2026-12-12).
     private fun existing(step: ActionStep, context: ToolContext): String? {
-        val path = (step.folder ?: RelativePath.ROOT).child(
-            name = NoteFileName.of(title = step.title) + RelativePath.MARKDOWN_EXTENSION
-        )
+        val name = NoteFileName.of(title = step.title) + RelativePath.MARKDOWN_EXTENSION
 
-        val isThere = context.notes.any {
-            it.file.path.value.equals(other = path.value, ignoreCase = true)
-        }
+        val there = context.notes.firstOrNull {
+            it.file.path.name.equals(other = name, ignoreCase = true)
+        } ?: return null
 
-        if (!isThere) return null
-
-        return "A note \"${nameOf(path = path)}\" is already there. To change it, use append, add_task or " +
-            "set_property on it; for a new note, call create_note with another title."
+        return "A note \"${nameOf(path = there.file.path)}\" is already there. To change it, use append, add_task " +
+            "or set_property on it; for a new note, call ${step.kind.written} with another title."
     }
 
     private fun unmatched(

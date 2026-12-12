@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chat never makes a second note of a name a note already has in another folder; it changes that one.
 - The Auto-Test no longer leaves a copy of its test data, 10,000 files, in the temp folder each time it runs; Linux
   spent 12 s emptying them while it started.
 - "Anota esto: el dentista me dijo que vuelva en marzo" makes a note of it; it was kept in the chat's memory
