@@ -222,6 +222,25 @@ class ReadingToolsTest {
             )
         }
 
+    // Suite3 26 (2026-12-11): "summarize all my book notes" gave no book its author nor its rating, which only the
+    // properties hold. A digest gives them as written, as read does.
+    @Test
+    fun `a digest gives the note's properties as written`() = runTest {
+        store.texts[soup] = "Tomatoes roasted with garlic."
+        engine.reply = { "Roasted tomatoes." }
+
+        val digest = said(
+            DigestTool(llmEngine = engine, noteTextCache = cache),
+            "notes" to "Soup",
+            "question" to "summarize it"
+        )
+
+        assertEquals(
+            expected = "digest \"Soup\" (1 parts read):\nserves: 4\nRoasted tomatoes.",
+            actual = digest
+        )
+    }
+
     // The code review of 2026-11-22: the same notes asked another question had the same key, and were not read.
     @Test
     fun `a digest of the same notes with another question is another call`() {

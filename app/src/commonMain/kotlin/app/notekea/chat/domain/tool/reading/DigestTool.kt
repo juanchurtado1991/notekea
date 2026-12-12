@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tool.reading
 
+import app.notekea.chat.domain.plan.NoteProperties
 import app.notekea.chat.domain.plan.TextParts
 import app.notekea.chat.domain.prompt.WritePrompt
 import app.notekea.chat.domain.tool.ChatTool
@@ -102,7 +103,13 @@ class DigestTool(
             ?.let { "\n(Its last $it parts were not read: digest it alone to read them.)" }
             .orEmpty()
 
-        "digest \"${note.shown}\" (${read.size} parts read):\n" +
+        // Its properties as written, as read gives them: "summarize all my book notes" gave no book its author nor its
+        // rating, which only the properties hold (suite3 26, 2026-12-11).
+        val properties = NoteProperties
+            .of(note = note.note)
+            .joinToString(separator = "") { "$it\n" }
+
+        "digest \"${note.shown}\" (${read.size} parts read):\n$properties" +
             read.filter { it.isNotBlank() }.joinToString(separator = "\n") + failed + unread
     }
 
