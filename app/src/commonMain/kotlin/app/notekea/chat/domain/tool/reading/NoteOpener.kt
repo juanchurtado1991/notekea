@@ -11,8 +11,11 @@ import app.notekea.core.notes.domain.NoteTextCache
 internal class NoteOpener(noteTextCache: NoteTextCache) {
     private val attachedTexts = AttachedTexts(noteTextCache = noteTextCache)
 
-    /** The note [name] names, noted as read; null when the vault has none or the name is a folder or a view. */
-    suspend fun open(name: String, context: ToolContext): OpenedNote? {
+    /**
+     * The note [name] names, noted as read, or only glanced at when [isRead] is false (an outline shows headings, not
+     * what the note says); null when the vault has none or the name is a folder or a view.
+     */
+    suspend fun open(name: String, context: ToolContext, isRead: Boolean = true): OpenedNote? {
         val path = context.lookedNamed(name = name) ?: return null
 
         val note = context.notes.firstOrNull { it.file.path == path } ?: return null
@@ -25,7 +28,12 @@ internal class NoteOpener(noteTextCache: NoteTextCache) {
 
         val shown = path.nameWithoutExtension
         val reads = context.reads
-        if (read.text.isBlank()) reads.addEmpty(name = shown) else reads.add(note = path)
+
+        when {
+            read.text.isBlank() -> reads.addEmpty(name = shown)
+            isRead -> reads.add(note = path)
+            else -> reads.glance(note = path)
+        }
 
         return OpenedNote(note = note, shown = shown, read = read)
     }

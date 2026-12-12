@@ -14,6 +14,7 @@ import app.notekea.chat.domain.plan.CheckPlanUseCase
 import app.notekea.chat.domain.plan.ComposeNotesUseCase
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tool.lookup.ReadTool
+import app.notekea.chat.domain.tool.reading.OutlineTool
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -149,6 +150,79 @@ class FrameTurnTest {
                         "you have not read Home/Budget" in it.text
                     }
                 }
+            )
+        }
+
+    // Third suite 26 (2026-12-12): "summarize all my book notes" answered Dune from its headings alone, "a book in the
+    // collection". An outline shows headings, not what a note says: every note meant is read before the answer.
+    @Test
+    fun `an answer about every note with one only outlined is held, and the loop is told to read it`() =
+        runTest {
+            store.texts[home] = "# Budget\n\n## Rent\n\nRent is 900."
+            store.texts[work] = "# Budget\n\nLaptop 1200."
+
+            val calls = ArrayDeque(
+                elements = listOf(
+                    """{"tool":"outline","note":"Home/Budget"}""",
+                    """{"tool":"read","note":"Work/Budget"}""",
+                    ANSWER
+                )
+            )
+
+            engine.reply = { messages ->
+                val asked = messages.first().text
+
+                when {
+                    asked.startsWith(prefix = "You say how a request") -> """{"work":"ask","skill":"none"}"""
+                    asked.startsWith(prefix = CALLS) -> calls.removeFirstOrNull() ?: ANSWER
+                    else -> "The total is 900."
+                }
+            }
+
+            loopTurn(
+                engine = engine,
+                cache = cache,
+                toolsets = Toolsets(
+                    byKind = mapOf(
+                        WorkKind.ASK to listOf(
+                            OutlineTool(noteTextCache = cache),
+                            ReadTool(noteTextCache = cache),
+                            AnswerTool()
+                        )
+                    )
+                ),
+                frames = FrameSource { _, _, _, _, _, _, _ ->
+                    frameOf(FrameCount.EVERY, emptyList())
+                }
+            )(
+                task = "summarize all my budgets",
+                vaultPath = VAULT,
+                notes = listOf(entry(path = home.value), entry(path = work.value)),
+                context = ActionContext(
+                    today = "2026-11-17",
+                    notes = listOf("Home/Budget", "Work/Budget")
+                ),
+                openNote = null
+            ).toList()
+
+            val told = engine
+                .generated
+                .flatten()
+                .map { it.text }
+                .filter {
+                    "you have not read" in it
+                }
+
+            assertEquals(
+                expected = listOf(true, false),
+                actual = listOf(
+                    told.any {
+                        "you have not read Home/Budget" in it
+                    },
+                    told.any {
+                        "read Home/Budget, Work/Budget" in it || "read Work/Budget" in it
+                    }
+                )
             )
         }
 
