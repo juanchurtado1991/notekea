@@ -179,13 +179,19 @@ internal class NotesWriter(
         }
     }
 
-    // The body as it is kept: whole, its one note cited once, and what is not from the notes set apart after it.
+    // The body as it is kept: its pages linked by their own address, whole, its one note cited once, and what is not
+    // from the notes set apart after it.
     private fun finished(
         text: String,
         sources: List<Pair<String, String>>,
         request: String?
     ): String {
-        val (backed, general) = GeneralPart.split(text = text)
+        val linked = PageLinks.kept(
+            text = text,
+            cited = sources.map { it.first }
+        )
+
+        val (backed, general) = GeneralPart.split(text = linked)
 
         val cited = CitedOnce.of(
             text = whole(text = backed),
