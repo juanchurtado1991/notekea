@@ -457,4 +457,33 @@ class TaskFramerTest {
 
         assertEquals(expected = kitchen.path, actual = frame?.meant)
     }
+
+    // Held-out 20, batch 12 (2026-12-12): a note the model picked stays its guess when its entries are then settled,
+    // so the turn is not held to it; a note the task's words name is no guess.
+    @Test
+    fun `a picked note is a guess through its entries, a named one is not`() = runTest {
+        val replies = mapOf(
+            FramePrompts.PICK to """{"pick":"N1"}""",
+            FramePrompts.MARK_ENTRIES to """{"E1":"no","E2":"yes"}"""
+        )
+
+        val picked = frameOf(
+            task = "move the appointment to 11:00",
+            candidates = listOf(dentist, home),
+            replies = replies + (FramePrompts.COUNT to appointment)
+        )
+
+        val named = frameOf(
+            task = "move the dentist appointment to 11:00",
+            candidates = listOf(dentist, home),
+            replies = replies + (
+                FramePrompts.COUNT to """{"count":"one","words":"the dentist appointment","thing":"item"}"""
+                )
+        )
+
+        assertEquals(
+            expected = listOf(FrameReason.ENTRY, true, FrameReason.ENTRY, false),
+            actual = listOf(picked?.reason, picked?.isGuessed, named?.reason, named?.isGuessed)
+        )
+    }
 }
