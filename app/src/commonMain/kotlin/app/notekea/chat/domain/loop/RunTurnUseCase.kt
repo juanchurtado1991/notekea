@@ -81,7 +81,8 @@ class RunTurnUseCase(
     private val turnEnd = TurnEnd(
         finalAnswer = AgentFinalAnswer(llmEngine = llmEngine),
         proposal = proposal,
-        review = ProposalReview(llmEngine = llmEngine, modelJson = modelJson)
+        review = ProposalReview(llmEngine = llmEngine, modelJson = modelJson),
+        isAboutPerson = { router.isAboutPerson(task = it) }
     )
 
     private val unanswered = UnansweredPages(turnEnd = turnEnd)

@@ -110,6 +110,44 @@ class LoopEndTest {
         )
     }
 
+    // Holdout web 6 (2026-12-12): a neighbour's phone the notes lack was offered to the web twice. An answer that
+    // would offer the web asks whether the task is about a private person, who gets none.
+    @Test
+    fun `an answer the notes lack asks if it is of a private person, who gets no web`() = runTest {
+        store.texts[arepas] = "Mix the flour with water. Marta brings the cheese."
+
+        val isPrivate = listOf("no", "yes").map { person ->
+            var calls = 0
+
+            engine.reply = { messages ->
+                val asked = messages.first().text
+
+                when {
+                    asked.startsWith(prefix = "You say how a request") -> """{"work":"ask","skill":"none"}"""
+
+                    asked.startsWith(prefix = "You say whether a request asks to find out about a private") ->
+                        """{"person":"$person"}"""
+
+                    asked.startsWith(prefix = CALLS) && calls++ == 0 -> """{"tool":"read","note":"Arepas"}"""
+
+                    asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"Not there."}"""
+
+                    asked.startsWith(prefix = "Write the answer") -> "NOT_FOUND"
+
+                    else -> ""
+                }
+            }
+
+            val last = stepsOf(task = "where does Marta from the arepas night work?").last()
+            (last as AgentStep.Finished).isPrivate
+        }
+
+        assertEquals(
+            expected = listOf(false, true),
+            actual = isPrivate
+        )
+    }
+
     @Test
     fun `a model that cannot be run ends the turn as its failure`() = runTest {
         engine.failure = LlmError.EngineFailed
