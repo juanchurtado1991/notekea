@@ -5,6 +5,7 @@ import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.prompt.AnswerLinks
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.FoundAnswerPrompt
+import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
@@ -34,18 +35,51 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val found = saidOf(memory = memory) + looked
         if (!isBacked(task = task, looked = looked, found = found, summary = summary)) return ""
 
-        // Shown as it is written, as an answer from the notes always was.
+        val messages = FoundAnswerPrompt.answer(
+            task = task,
+            found = found,
+            conclusion = summary,
+            language = language
+        )
+
+        val first = streamed(messages = messages, onText = onText) ?: return summary
+
+        // The dates and figures of the conclusion the found text backs, lost in the answer, are asked for once: told
+        // to keep them, the 12B still answered "no dated task" over the two it had drafted (batch 13, 2026-12-12).
+        val lost = AnswerFacts.lost(conclusion = summary, found = looked, answer = first)
+
+        val kept = if (lost.isEmpty()) {
+            first
+        } else {
+            streamed(
+                messages = messages + FoundAnswerPrompt.again(answer = first, lost = lost),
+                onText = onText
+            ) ?: first
+        }
+
+        // Sums written out are done again: a small model adds badly.
+        val text = SumsChecked.corrected(text = kept)
+
+        return AnswerLinks
+            .kept(
+                answer = text,
+                known = (looked + task).joinToString(separator = "\n")
+            )
+            .ifEmpty { summary }
+    }
+
+    // The answer [messages] ask for, shown as it is written, as an answer from the notes always was; null when the
+    // model fails.
+    private suspend fun streamed(
+        messages: List<ChatMessage>,
+        onText: suspend (String) -> Unit
+    ): String? {
         val written = StringBuilder()
 
         try {
             llmEngine
                 .generate(
-                    messages = FoundAnswerPrompt.answer(
-                        task = task,
-                        found = found,
-                        conclusion = summary,
-                        language = language
-                    ),
+                    messages = messages,
                     options = GenerationOptions(maxTokens = ANSWER_TOKENS, temperature = 0f)
                 )
                 .collect { piece ->
@@ -56,18 +90,10 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
                     if (isShown) onText(written.toString())
                 }
         } catch (_: LlmException) {
-            return summary
+            return null
         }
 
-        // Sums written out are done again: a small model adds badly.
-        val text = SumsChecked.corrected(text = written.toString())
-
-        return AnswerLinks
-            .kept(
-                answer = text,
-                known = (looked + task).joinToString(separator = "\n")
-            )
-            .ifEmpty { summary }
+        return written.toString()
     }
 
     /**
