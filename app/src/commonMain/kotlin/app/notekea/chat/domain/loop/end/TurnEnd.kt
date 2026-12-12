@@ -159,6 +159,8 @@ internal class TurnEnd(
                 pages.isEmpty() &&
                 AnswerPrompt.saysLack(text = text)
 
+        // The person is said not to be searched only when the web was asked for them; an answer that merely names
+        // someone gets no offer and no word on it.
         val isPrivate = state.isPrivate || (
             isOffered &&
                 !state.isWeb &&
@@ -171,7 +173,7 @@ internal class TurnEnd(
             sources = sources,
             pages = pages,
             isWebOffered = isOffered && !isPrivate,
-            isPersonWithheld = isPrivate
+            isPersonWithheld = state.isPrivate
         )
     }
 

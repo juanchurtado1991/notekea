@@ -22,10 +22,8 @@ internal object ChatTranscript {
     private const val NOT_FOUND_SHOWN_ES = "Shown: No encontré esto en tus notas."
 
     // The line shown when the web asked for was a private person's (chat_person_withheld, chat_person_withheld_es).
-    private const val PERSON_SHOWN =
-        "Shown: I don't search the web for a person's phone, address or email."
-    private const val PERSON_SHOWN_ES =
-        "Shown: No busco en internet el teléfono, la dirección ni el correo de una persona."
+    private const val PERSON_SHOWN = "Shown: I don't look up private people on the web."
+    private const val PERSON_SHOWN_ES = "Shown: No busco a personas particulares en internet."
 
     fun of(state: ChatState): String = buildString {
         appendLine("# Notekea chat")
