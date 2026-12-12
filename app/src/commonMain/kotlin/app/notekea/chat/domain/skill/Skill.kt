@@ -14,5 +14,7 @@ data class Skill(
     val work: WorkKind? = null,
     val tools: Set<String> = emptySet(),
     val instead: Set<String> = emptySet(),
-    val appends: Regex? = null
+    val appends: Regex? = null,
+    // Its work is an answer in the chat unless the request asks for a note: a summary of the meetings, written.
+    val isAnswer: Boolean = false
 )
