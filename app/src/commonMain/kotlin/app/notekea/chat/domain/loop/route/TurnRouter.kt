@@ -45,11 +45,15 @@ class TurnRouter(
 
         // The web only when the person asks for it (the developer, 2026-12-07): otherwise the notes answer, and a
         // question they do not hold offers the web.
-        val isLookedUp = isWeb && !isAboutPerson(task = task)
+        val isPrivate = isWeb && isAboutPerson(task = task)
 
-        if (isLookedUp) return route.copy(isWeb = true)
-        // A private person's life is never looked up on the web either: the notes hold it or do not.
-        return route.copy(kind = if (route.kind == WorkKind.WEB) WorkKind.ASK else route.kind)
+        if (isWeb && !isPrivate) return route.copy(isWeb = true)
+
+        // A private person's life is never looked up on the web either, nor offered: the notes hold it or do not.
+        return route.copy(
+            kind = if (route.kind == WorkKind.WEB) WorkKind.ASK else route.kind,
+            isPrivate = isPrivate
+        )
     }
 
     /** Whether [task] asks to find out about a private person: the web is never searched nor offered for one. */

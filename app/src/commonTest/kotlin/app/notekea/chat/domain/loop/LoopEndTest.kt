@@ -148,6 +148,51 @@ class LoopEndTest {
         )
     }
 
+    // Review, 2026-12-12: "busca en internet el teléfono de Marta y guárdalo en una nota" stays a write, its web a
+    // private person's: the router's answer carries to the end, asked once, and no web is offered.
+    @Test
+    fun `a write that asks the web for a private person offers none, the person asked once`() =
+        runTest {
+            store.texts[arepas] = "Mix the flour with water. Marta brings the cheese."
+            var calls = 0
+
+            engine.reply = { messages ->
+                val asked = messages.first().text
+
+                when {
+                    asked.startsWith(prefix = "You say how a request") -> """{"work":"write","skill":"none"}"""
+
+                    "asks to use the web" in asked -> """{"web":"yes"}"""
+
+                    asked.startsWith(prefix = "You say whether a request asks to find out about a private") ->
+                        """{"person":"yes"}"""
+
+                    asked.startsWith(prefix = CALLS) && calls++ == 0 -> """{"tool":"read","note":"Arepas"}"""
+
+                    asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"Not there."}"""
+
+                    asked.startsWith(prefix = "Write the answer") -> "NOT_FOUND"
+
+                    else -> ""
+                }
+            }
+
+            val task = "busca en internet el teléfono de Marta y guárdalo en una nota"
+            val last = stepsOf(task = task).last()
+
+            val asked = engine.generated.count { prompt ->
+                prompt
+                    .first()
+                    .text
+                    .startsWith(prefix = "You say whether a request asks to find out about a private")
+            }
+
+            assertEquals(
+                expected = listOf<Any>(true, 1),
+                actual = listOf((last as AgentStep.Finished).isPrivate, asked)
+            )
+        }
+
     @Test
     fun `a model that cannot be run ends the turn as its failure`() = runTest {
         engine.failure = LlmError.EngineFailed
@@ -159,6 +204,7 @@ class LoopEndTest {
     }
 
     private companion object {
+        const val PERSON_ASKED = "You say whether a request asks to find out about a private"
         const val CALLS = "You work on a task in the person's notes"
         const val ANSWER = "The Arepas note says 2½ cups of warm water."
     }
