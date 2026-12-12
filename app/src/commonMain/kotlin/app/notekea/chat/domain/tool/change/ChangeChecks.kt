@@ -167,10 +167,15 @@ internal object ChangeChecks {
         before: List<ActionStep>,
         context: ToolContext
     ): String? = when (checked.kind) {
-        ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES -> existing(step = checked, context = context)
+        ActionKind.CREATE_NOTE,
+        ActionKind.WRITE_FROM_NOTES -> existing(step = checked, context = context)
+
         ActionKind.COMPLETE_TASK -> unmatched(step = checked, before = before, context = context)
+
         ActionKind.TRASH -> manyTrashed(step = checked, before = before, context = context)
+
         ActionKind.SET_PROPERTY -> FollowedValue.unasked(step = checked, context = context)
+
         else -> PointedNote.unpointed(step = checked, before = before, context = context)
     }
 
