@@ -35,4 +35,25 @@ class TranscriptOffersTest {
         val offered = "Offered: search the web; keep what the web said as a note"
         assertTrue(actual = offered in transcript)
     }
+
+    // Held-out 10, 2026-12-12: a not found turn read as one that said nothing, though the chat shows its line.
+    @Test
+    fun `the transcript writes the line the chat shows for a turn not found`() {
+        val entry = ChatEntry(
+            id = 1,
+            question = "a q hora abre el castillo de sintra?",
+            scope = ChatScope.VAULT,
+            step = ChatStep.DONE,
+            answer = "",
+            sources = emptyList(),
+            scopeName = null,
+            outcome = TurnOutcome.NOT_FOUND,
+            error = null,
+            canSearchWeb = true
+        )
+
+        val transcript = ChatTranscript.of(state = ChatState(entries = listOf(entry)))
+
+        assertTrue(actual = "Shown: I couldn't find this in your notes." in transcript)
+    }
 }
