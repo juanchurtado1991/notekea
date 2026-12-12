@@ -116,7 +116,10 @@ class ChatProbeChatModelTest {
         rerankerPath = folder.resolve("bge-reranker-v2-m3-Q4_K_M.gguf").toString(),
         slots = GPU_SLOTS,
         contextTokens = ModelSetup.CONTEXT_TOKENS,
-        onGpu = true
+        onGpu = true,
+        // NOTEKEA_GPU_SHARE puts only that share of the layers on the GPU, as the app does on a smaller card (goal
+        // point 6: 0.875 for 8 GB, 0.625 for 6 GB, from ChatModel.gpuShareOn); all of them when unset.
+        gpuShare = System.getenv("NOTEKEA_GPU_SHARE")?.toFloatOrNull() ?: 1f
     )
 
     private val llama = LlamaLlmEngine(
