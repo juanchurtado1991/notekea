@@ -430,6 +430,6 @@ note is written from is now set back to that page's own (`PageLinks`, `PageLinks
 
 **Two notes of one name (held-out 20, 2026-12-12).** "agenda: go over the inspector panel" after "make a meeting
 note for my call w marta tomorrow" wrote a second "Meeting with Marta" at the vault's root: a new note was refused only
-where its exact path was taken. A new note, made or written, is now refused when any folder holds a note of its name,
-so [[Meeting with Marta]] stands for one note and the model is told to change that one (`ChangeChecks.existing`,
-`ImpossibleChangeTest`).
+where its exact path was taken. A new note, made or written, is now also refused when it has the name of a note the
+last answer wrote, changed or cited (never a template), and the model is told to change that one; notes of one name in
+two folders the person asks for stay two notes (`ChangeChecks.existing`, `ImpossibleChangeTest`).
