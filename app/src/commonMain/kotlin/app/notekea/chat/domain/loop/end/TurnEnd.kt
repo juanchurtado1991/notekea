@@ -202,7 +202,7 @@ internal class TurnEnd(
     ): AgentStep {
         val grounded = GroundedSteps.of(
             proposal = AgentProposal(summary = summary, steps = state.turn.work.changes),
-            read = state.turn.reads.read
+            read = state.turn.reads.sources
         )
 
         return proposal.stepOf(

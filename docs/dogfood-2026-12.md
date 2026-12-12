@@ -380,6 +380,6 @@ code (`OverviewPrompt.namesOf`, `ChatComparisonTest`).
 
 **A note outlined counted as read (third suite 26, 2026-12-12).** "Can u summarize all my book notes": Dune was only
 outlined, and the summary gave it as "a book in the collection". `outline` marked the note read, though it shows its
-headings alone; it also made the note a source of one written from it. An outline now only glances at a note
-(`TurnReads.glanced`), and an answer about several notes, or every one a condition picks, is held once until each one
-meant or outlined is read (`SeveralUnread`, `FrameTurnTest`).
+headings alone. An outline now only glances at a note (`TurnReads.glanced`; still a source of a note written from it,
+as the writer reads it whole), and an answer about every note a condition picks is held once while some were only
+outlined (`SeveralUnread`, `FrameTurnTest`).
