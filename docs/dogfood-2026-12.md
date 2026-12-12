@@ -520,3 +520,11 @@ loop's draft named Stone & Co, each meeting's date, Ana's task to draft the anno
 spring; the answer written from what was found left them out. The writer was told the draft only as what to drop
 ("keeps only what the found text backs"), never what to keep. It now keeps every fact of the draft the found text
 backs, its names, dates and figures (`FoundAnswerPrompt`, `FoundAnswerPromptTest`). Rerun on the 12B: batch 13.
+
+**An answer about every note of a kind, one left unread (batch 13, 2026-12-12; suite3 9, 27).** "q decisiones se
+tomaron en las reuniones de octubre?" was framed as every note a condition picks out, and the loop searched
+"decisiones": it read the meetings whose text writes "Decisions" and answered without the Budget meeting, whose
+decision (the kitchen waits until spring) was the one asked for. The look at a condition's notes ran only before a
+change. It now runs before such an answer too: the unread notes of each folder where two or more were read are marked
+one by one, and those that meet the request are named once, to be read first (`ConditionMembers`,
+`ConditionMembersTest`). Rerun on the 12B: batch 14.
