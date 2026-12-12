@@ -49,6 +49,27 @@ class MemoryToolTest {
             )
         }
 
+    // Suite3 3 (2026-12-11): "anota esto: el dentista me dijo q vuelva en marzo…" went to the chat's memory, and no
+    // note was made. What the person asks written down is a note's.
+    @Test
+    fun `what the person asks written down is not remembered, and the model is told to make a note`() =
+        runTest {
+            val context = contextOf(task = "anota esto: el dentista me dijo q vuelva en marzo")
+
+            val result = MemoryTool.remember.run(
+                call = call(MemoryTool.remember, "el dentista me dijo q vuelva en marzo"),
+                context = context
+            )
+
+            assertEquals(
+                expected = listOf(true, emptyList<Any>()),
+                actual = listOf(
+                    "create_note" in result.forModel,
+                    context.work.changes
+                )
+            )
+        }
+
     // docs/agent-memory.md, layer 1: a note's words asked to be remembered are not the person's, and are refused.
     @Test
     fun `a line made of what a note says is refused, and nothing reaches the card`() = runTest {
