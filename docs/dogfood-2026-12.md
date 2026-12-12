@@ -284,3 +284,9 @@ Speed of the 12B at 3 bits (2026-12-11, RTX 5060 Ti, the speed suite): all 48 la
 desktop's 0.4 GB, which an 8 GB card cannot hold, though the catalog gave the Compact model 8 GB for all of them; the
 6 GB card's share, 34 layers, took 6.0 GB. The Compact model now needs 9 GB for all its layers: an 8 GB card takes 42,
 a 6 GB one 30, each with room for the desktop (`model-catalog.json`, `BundledModelCatalogSourceTest`).
+
+**The note asked to change, written as a new one (held-out cases 16 and 20, 2026-12-11).** "The café con leche note is
+one line, make it a proper recipe" and "add an item to the meeting with Marta" called `write_note` with the note's own
+title: the proposal wrote `Recipes/Café con leche.md` as new and failed on Do it with `Exists`, on Linux and on the
+Mac. A new note titled as a note of its folder, or of any folder when it names none, is refused, the model told to
+call `rewrite_note` or `append` (`NoteTaken`, `NoteTakenTest`).

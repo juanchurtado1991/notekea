@@ -292,7 +292,8 @@ class ChangeTool(
 
         val pasted = pastedTwiceOf(step = step, context = context)
         val written = writtenAlreadyOf(step = step, context = context)
-        val refused = template ?: pasted ?: written ?: unasked(context.task, step)
+        val taken = NoteTaken.of(step = step, notes = context.notes)
+        val refused = template ?: pasted ?: written ?: taken ?: unasked(context.task, step)
         if (refused != null) return refused
 
         // A chart's turn appends only the chart's embed ([Skill.appends]).
