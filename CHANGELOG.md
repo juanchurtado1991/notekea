@@ -54,6 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "What's in my vault" names every note, a dated folder by its first and last day.
 - Study cards from a note with sections alike ("Rent:" under each month) name the section they come from.
 - The help says the chat searches the internet, makes study cards and draws charts.
+- "A meeting note for my call with Marta, use the template" goes to Meetings, beside the other meeting notes, when
+  the chat writes it from the template and other notes; it went to the vault's root.
 - The Compact model fits 8 GB and 6 GB graphics cards: it ran all its layers on an 8 GB card, which cannot hold them
   beside the desktop. It now runs 42 of 48 there and 30 on a 6 GB card, 1.2 and 1.6 times slower than all on the GPU.
 - "Now format that note" after the chat wrote a summary works on the summary, never on the note it was written
