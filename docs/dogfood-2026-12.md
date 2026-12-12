@@ -535,3 +535,10 @@ decision (the kitchen waits until spring) was the one asked for. The look at a c
 change. It now runs before such an answer too: the unread notes of each folder where two or more were read are marked
 one by one, and those that meet the request are named once, to be read first (`ConditionMembers`,
 `ConditionMembersTest`). Rerun on the 12B: batch 14.
+**A drafted answer's dates lost when written, with the keep clause (batch 13, 2026-12-12; suite3 29).** "tengo algo
+pendiente con fecha?": the loop's conclusion named the two overdue tasks, Write the announcement 2026-10-30 and Book
+the flights 2026-11-20, and the answer written from it said no task is dated. The writer had been told to keep every
+fact of the conclusion the found text backs; the 12B still dropped them. The code now checks: the dates and figures
+the conclusion writes that the found text writes too, missing from the answer, are asked for once and the answer
+written again (`AnswerFacts`, `AgentFinalAnswer`, `FoundAnswerPrompt.again`, `AnswerFactsTest`). Names and phrases
+("Ana: draft the announcement") are not checked. Rerun on the 12B: batch 14.
