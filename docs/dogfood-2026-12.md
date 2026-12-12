@@ -397,3 +397,8 @@ template; it is now found for the one templates' note `write_note` writes from t
 Do it with `NotKept`: the model wrote the recipe without it. A part written again that leaves sentences out is written
 once more, those sentences named after the note as its data, kept unless what to change takes them out; left out
 again, the rewrite is refused there (`NoteRewriter.keptOf`, `RewritePrompt.messages`, `NoteRewriterTest`).
+
+**The summary of the book notes without their authors and ratings (suite3 case 26, 2026-12-11).** "Can u summarize
+all my book notes" summarized each book with `digest`, which gave the model what the note's text says and not its
+properties, where its author, rating and whether it is finished are. A digest now gives the properties as written,
+as `read` does (`DigestTool`, `ReadingToolsTest`).
