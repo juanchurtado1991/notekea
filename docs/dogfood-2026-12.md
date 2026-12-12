@@ -395,5 +395,5 @@ template; it is now found for the one templates' note `write_note` writes from t
 **The rewrite refused for a sentence it left out (held-out case 16, 2026-12-11).** With the check of kept sentences,
 "make the café con leche note a proper recipe" no longer lost "Mornings in Lisbon taste like this too." but failed on
 Do it with `NotKept`: the model wrote the recipe without it. A part written again that leaves sentences out is written
-once more, those sentences named in what to change; left out again, the rewrite is still refused
-(`NoteRewriter.keptOf`, `RewritePrompt.withLost`, `NoteRewriterTest`).
+once more, those sentences named after the note as its data, kept unless what to change takes them out; left out
+again, the rewrite is refused there (`NoteRewriter.keptOf`, `RewritePrompt.messages`, `NoteRewriterTest`).
