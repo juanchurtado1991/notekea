@@ -386,3 +386,8 @@ by `remember`, the model told to call `create_note` with their words (`MemoryToo
 made the note, then called `create_folder` with the note's title; told the task names no folder and to ask the
 person, the model asked where to save the note. A folder no one named beside the changes asked is now left out, the
 model told to propose; alone, its name is still asked (`ChangeTool.unaskedOf`, `FolderLeftOutTest`).
+**A meeting note "use the template" written from other notes (suite3 case 2, held-out case 20, 2026-12-11).** The
+12B called `write_note` from Templates/Meeting and another meeting: the app wrote a body from them, so the note had
+no date or tags, no Agenda heading, and tasks and a question of the other meeting. A `write_note` from the template
+the task asks for is now made from that template, as `create_note` with it, its title and folder kept
+(`TemplateNote`, `TemplateNoteTest`).
