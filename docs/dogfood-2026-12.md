@@ -484,7 +484,9 @@ writes the line the chat shows, in the reply's language (`ChatTranscript`, `Tran
 
 **A meeting's sections filled unasked (held-out 20 on batch 9, 2026-12-12).** With the line now under the template's
 Agenda, "agenda: go over the inspector panel" still appended a decision copied from the design review, an invented
-one, a task with an owner and date, and open questions. The router gave the turn the "meeting notes" skill, whose
-instructions list those sections; it read every meeting and filled them. The skill now writes only from the rough
-notes the request writes or names, and for a meeting to come or a line added, only what the request says
-(`BuiltInSkills`, `MeetingSkillTest`).
+one, a task with an owner and date, and open questions. The follow-up goes to the router joined to "make a note for
+my call w marta tomorrow", and the router, which reads only a skill's description, matched "turn rough notes of a
+meeting into tidy ones" to a call still to come, with no rough notes; the skill's instructions list those sections,
+and it filled them from every meeting it read. The description now names a meeting that was held and its rough notes,
+written in the request or a note it names, and the instructions write nothing from other notes (`BuiltInSkills`,
+`MeetingSkillTest`). Rerun on the 12B: see the batch after 11.

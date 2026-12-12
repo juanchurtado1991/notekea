@@ -1,27 +1,30 @@
 package app.notekea.chat.domain.skill
 
 import kotlin.test.Test
-import kotlin.test.assertTrue
+import kotlin.test.assertEquals
 
 /**
- * Held-out 20 on batch 9 (2026-12-12): "agenda: go over the inspector panel" added the sections this skill lists,
- * filled from other meetings and invented, to the call's note. The skill writes only from the request's rough notes.
+ * Held-out 20 on batch 9 (2026-12-12): a call still to come was routed to the meeting skill, which filled its
+ * sections from other meetings and invented. The router reads only a skill's description: it names a meeting held
+ * and its rough notes; the instructions write only from those notes.
  */
 class MeetingSkillTest {
     @Test
-    fun `the meeting skill writes from the request's notes only, never from other notes`() {
-        val instructions = BuiltInSkills.all.first { it.name == "meeting notes" }.instructions
+    fun `the meeting skill is for the notes of a meeting held, and writes from them only`() {
+        val skill = BuiltInSkills.all.first { it.name == "meeting notes" }
 
         val rules = listOf(
-            "the ones the request writes or names",
-            "Nothing comes from other notes",
-            "write only what the request says"
+            skill.description to "a meeting that was held",
+            skill.description to "written in the request or in a note it names",
+            skill.instructions to "the ones the request writes or names",
+            skill.instructions to "Nothing comes from other notes"
         )
 
-        assertTrue(
-            actual = rules.all {
-                it in instructions
-            }
+        assertEquals(
+            expected = rules.map { it.second },
+            actual = rules.filter { (text, rule) ->
+                rule in text
+            }.map { it.second }
         )
     }
 }
