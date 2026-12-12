@@ -61,11 +61,29 @@ class MemoryToolTest {
                 context = context
             )
 
+            // Asked remembered too, the memory line is kept; "note that" is no asking to write down.
+            val both =
+                contextOf(task = "anota esto: vuelvo en marzo, y recuerda que prefiero notas cortas")
+
+            val noteThat = contextOf(task = "Laura is Laura Castro, note that she moved")
+
+            MemoryTool.remember.run(
+                call = call(MemoryTool.remember, "prefiero notas cortas"),
+                context = both
+            )
+
+            MemoryTool.remember.run(
+                call = call(MemoryTool.remember, "Laura is Laura Castro"),
+                context = noteThat
+            )
+
             assertEquals(
-                expected = listOf(true, emptyList<Any>()),
+                expected = listOf(true, emptyList<Any>(), 1, 1),
                 actual = listOf(
                     "create_note" in result.forModel,
-                    context.work.changes
+                    context.work.changes,
+                    both.work.changes.size,
+                    noteThat.work.changes.size
                 )
             )
         }
