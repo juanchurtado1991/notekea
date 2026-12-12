@@ -377,3 +377,8 @@ named three of the six projects and gave the journal as "October 2026": the over
 notes of each" folder. It now names every note the map gives of each (eight a folder at most, the rest counted), a
 line a folder, in up to 600 tokens; a folder of daily notes is mapped by its first and last date, worked out by the
 code (`OverviewPrompt.namesOf`, `ChatComparisonTest`).
+
+**The summary of the meetings proposed as a note (suite3 case 25, 2026-12-11).** "Resúmeme todas las notas de
+reuniones" was routed to write with the document summary skill, on main and with the router's words changed: a note
+of the summary was proposed. The skill's work is now an answer unless the request asks for a note, which the code
+reads (`Skill.isAnswer`, `WebAsked.isNoteAsked`, now also "en una nota", "as a note"; `TurnRouterTest`).
