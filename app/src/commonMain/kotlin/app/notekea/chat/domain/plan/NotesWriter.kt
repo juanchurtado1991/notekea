@@ -70,7 +70,11 @@ internal class NotesWriter(
 
         val maxTokens = (words * TOKENS_PER_WORD).coerceAtMost(maximumValue = room)
 
-        val first = written(messages = messages, maxTokens = maxTokens)
+        // Its pages linked by their own address before it is checked: a retyped one is no figure to write again.
+        val first = PageLinks.kept(
+            text = written(messages = messages, maxTokens = maxTokens),
+            pages = step.pages
+        )
 
         // Its last step, as a person rereads their work: no placeholders, and no figure the notes do not hold, in
         // the part said to be from them ([GeneralPart]).
@@ -80,9 +84,12 @@ internal class NotesWriter(
             request = request.takeIf { isGeneral }
         )
 
-        val again = written(
-            messages = messages + WritePrompt.again(problem = wrong),
-            maxTokens = maxTokens
+        val again = PageLinks.kept(
+            text = written(
+                messages = messages + WritePrompt.again(problem = wrong),
+                maxTokens = maxTokens
+            ),
+            pages = step.pages
         )
 
         val isFilled = Placeholders.isIn(
@@ -179,19 +186,13 @@ internal class NotesWriter(
         }
     }
 
-    // The body as it is kept: its pages linked by their own address, whole, its one note cited once, and what is not
-    // from the notes set apart after it.
+    // The body as it is kept: whole, its one note cited once, and what is not from the notes set apart after it.
     private fun finished(
         text: String,
         sources: List<Pair<String, String>>,
         request: String?
     ): String {
-        val linked = PageLinks.kept(
-            text = text,
-            cited = sources.map { it.first }
-        )
-
-        val (backed, general) = GeneralPart.split(text = linked)
+        val (backed, general) = GeneralPart.split(text = text)
 
         val cited = CitedOnce.of(
             text = whole(text = backed),
