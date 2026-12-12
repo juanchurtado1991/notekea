@@ -405,4 +405,6 @@ as `read` does (`DigestTool`, `ReadingToolsTest`).
 **The summary of the meetings proposed as a note (suite3 case 25, 2026-12-11).** "Resúmeme todas las notas de
 reuniones" was routed to write with the document summary skill, on main and with the router's words changed: a note
 of the summary was proposed. The skill's work is now an answer unless the request asks for a note, which the code
-reads (`Skill.isAnswer`, `WebAsked.isNoteAsked`, now also "en una nota", "as a note"; `TurnRouterTest`).
+reads in the person's own words (`WebAsked.isNoteAsked`, or "en una nota", "y guárdalo"), and a text the request
+gives to keep, an answer typed to be saved, is written (`Skill.isAnswer`, kept by a vault's skill of its name;
+`TurnRouter.isAnswered`, `TurnRouterTest`). The web's own check of a note asked is left as it was.
