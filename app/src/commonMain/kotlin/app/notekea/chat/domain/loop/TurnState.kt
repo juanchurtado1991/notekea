@@ -25,8 +25,9 @@ internal class TurnState(
     val memory: List<MemoryLine> = emptyList(),
     val frame: TaskFrame? = null,
     val kind: WorkKind? = null,
-    // The router said the request asks for the web.
-    val isWeb: Boolean = false
+    // The router said the request asks for the web; or for a private person's, which is neither searched nor offered.
+    val isWeb: Boolean = false,
+    val isPrivate: Boolean = false
 ) {
     val found = mutableListOf<String>()
     val made = mutableSetOf<String>()
