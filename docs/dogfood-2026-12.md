@@ -381,5 +381,7 @@ code (`OverviewPrompt.namesOf`, `ChatComparisonTest`).
 **A web question written into a new note (third web suite 5, held-out web 4, 2026-12-12).** "Search the web for how to
 keep basil from flowering" and "look it up online: how do you clean quartz countertops" each became a `write_note`: no
 answer with links, a note nobody asked for. A web turn whose person's words ask for no note, nothing kept, added or
-clipped (a labelled verb list, accents folded) is given no tool that writes; the app offers the note after the answer
-(`WebAsked.isWritingAsked`, `Toolsets.of`, `ToolsetsTest`).
+clipped is given no tool that writes; the app offers the note after the answer (`WebAsked.isWritingAsked`,
+`Toolsets.of`, `ToolsetsTest`). Writing is asked by where it goes ("add them to my trip", "en una nota"), by the thing
+as its object ("guárdalo", "clip this page") or an own note updated, never by a verb alone: "look up how to add a
+column in excel" asks nothing kept (review, 2026-12-12).
