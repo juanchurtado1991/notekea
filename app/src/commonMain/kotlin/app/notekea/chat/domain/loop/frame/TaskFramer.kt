@@ -132,11 +132,14 @@ class TaskFramer(
 
         val one = meant.singleOrNull() ?: return targetsOf(meant) to by
 
-        // The model's own pick among all the notes, not the one talked about: a guess, whatever settles its entries.
+        // The model's own pick, which neither the task's words, the memory nor its marks settled (not the note talked
+        // about, not one told from its namesakes): a guess, whatever settles its entries.
+        val isNamesakesSettled = group == null && namesakes.size > 1
+
         val isGuessed =
             fits.size != 1 &&
                 picked != near &&
-                meant == listOf(picked)
+                !isNamesakesSettled
 
         return entriesOf(task, reply, one, memory, by, today)?.let { (targets, reason) ->
             targets.map { it.copy(isGuessed = isGuessed) } to reason
