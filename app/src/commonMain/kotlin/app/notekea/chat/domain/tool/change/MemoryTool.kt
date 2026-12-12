@@ -36,6 +36,13 @@ class MemoryTool private constructor(
         val line = call.text(name = LINE).trim()
         val section = sectionOf(written = call.text(name = SECTION))
 
+        // Written down, not remembered: "anota esto: el dentista me dijo q vuelva en marzo" went to the chat's
+        // memory, and no note was made (suite3 3, 2026-12-11).
+        val isWrittenDown = kind == ActionKind.REMEMBER &&
+            WRITTEN_DOWN.containsMatchIn(input = context.task)
+
+        if (isWrittenDown) return ToolResult(forModel = WRITE_IT)
+
         val problem = if (kind == ActionKind.REMEMBER) {
             MemoryCheck.problemOf(
                 line = line,
@@ -85,6 +92,18 @@ class MemoryTool private constructor(
         const val LINE = "line"
         const val SECTION = "section"
         private const val HOW = "chat: you said"
+
+        // The person asks for what they say written down: "note this:", "write this down", "anota esto:", "apunta".
+        private val WRITTEN_DOWN = Regex(
+            pattern = "\\b(note|jot) (this|that|it)\\b|\\bwrite (this|that|it) down\\b|\\b(anota|apunta|anótalo|apúntalo|" +
+                "anótame|apúntame)\\b",
+            option = RegexOption.IGNORE_CASE
+        )
+
+        private const val WRITE_IT =
+            "remember: not added, the person asks for it written down in a note, not remembered. " +
+                "Call create_note " +
+                "with a short title and their words as its text."
 
         val remember = MemoryTool(
             name = "remember",
