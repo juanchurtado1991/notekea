@@ -273,7 +273,12 @@ class ChangeTool(
     // made the note, then asked where to put a folder of its title (held-out 12, 2026-12-11).
     private fun unaskedOf(step: PlannedStep, context: ToolContext): String? {
         val refused = unasked(context.task, step) ?: return null
-        val isBeside = kind == ActionKind.CREATE_FOLDER && context.work.changes.isNotEmpty()
+
+        val isBeside =
+            kind == ActionKind.CREATE_FOLDER &&
+                context.work.changes.isNotEmpty() &&
+                !FOLDER_WORD.containsMatchIn(input = context.task)
+
         return if (isBeside) FOLDER_LEFT_OUT else refused
     }
 
@@ -433,6 +438,12 @@ class ChangeTool(
         val ARROW = Regex(pattern = "-+>|→")
         val HEADING = Regex(pattern = "^\\s*(?:(?:[-*•]|\\d+[.)])\\s+)?#{1,6}\\s+\\S")
         const val TARGET_CHARS = 60
+
+        // A folder the task asks for in no word ("a new folder", "una carpeta" are asked, the name to ask).
+        val FOLDER_WORD = Regex(
+            pattern = "\\b(folders?|carpetas?)\\b",
+            option = RegexOption.IGNORE_CASE
+        )
 
         // A folder no one named, beside the changes asked: nothing to ask about.
         const val FOLDER_LEFT_OUT =
