@@ -217,7 +217,9 @@ class WebChecksTest {
                 }
             }
 
-            run(task = "where can I buy a soil moisture sensor?")
+            // Asked of the web in words: a bare "where can I buy" is answered from the notes, the web offered
+            // (the developer, 2026-12-07; held since 2026-12-12 by the words that ask, which must name the web).
+            run(task = "search online where I can buy a soil moisture sensor")
 
             val told = engine.generated.any { prompt ->
                 prompt.any {
