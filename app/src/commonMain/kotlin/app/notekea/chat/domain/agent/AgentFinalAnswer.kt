@@ -81,7 +81,12 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val second = streamed(
             messages = messages + FoundAnswerPrompt.again(answer = first, lost = lost),
             onText = onText
-        ) ?: return first
+        )
+
+        if (second == null) {
+            onText(first)
+            return first
+        }
 
         val lostAgain = AnswerFacts.lost(conclusion = conclusion, found = looked, answer = second)
         val isBetter = !AnswerPrompt.isNotFoundReply(text = second) && lostAgain.size < lost.size
