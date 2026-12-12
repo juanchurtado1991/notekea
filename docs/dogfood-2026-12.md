@@ -420,4 +420,6 @@ outlined (`SeveralUnread`, `FrameTurnTest`).
 "se llama Marta Ruiz, búscala en google" were kept off the web by the router's person question, yet both answers
 offered "search the web". An answer to a question that would offer the web now asks that same question of the task,
 and a private person's gets no offer (`TurnRouter.isAboutPerson`, `TurnEnd`, `AgentStep.Finished.isPrivate`,
-`LoopEndTest`, `AgentEntryStepsTest`). Ported alone from the parked `fix/web-offered-when-lacking`.
+`LoopEndTest`, `AgentEntryStepsTest`). Ported alone from the parked `fix/web-offered-when-lacking`. The router's own
+answer, when the web was asked, carries to the end (`TurnRoute.isPrivate`): a write asking the web for a person's phone
+offers none either, and the question is not asked twice (review).
