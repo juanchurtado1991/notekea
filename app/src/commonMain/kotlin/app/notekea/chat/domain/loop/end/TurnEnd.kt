@@ -150,13 +150,13 @@ internal class TurnEnd(
 
         val pages = TurnSources.pagesOf(answer = text, read = state.turn.web.pagesRead)
 
-        // The web is offered under an answer from the notes alone, never for a private person's details (holdout
-        // web 6, 2026-12-12: a neighbour's phone offered twice). The router knows when the web was asked; else asked
-        // of a question's answer alone, as it costs a call.
+        // The web is offered under an answer that says what the notes lack, never for a private person's details
+        // (holdout web 6, 2026-12-12: a neighbour's phone offered twice). The router knows when the web was asked;
+        // else asked of a question's answer alone, as it costs a call.
         val isOffered =
             (state.kind ?: WorkKind.ASK) == WorkKind.ASK &&
                 pages.isEmpty() &&
-                (sources.isNotEmpty() || AnswerPrompt.isNotFoundReply(text = text))
+                AnswerPrompt.saysLack(text = text)
 
         return AgentStep.Finished(
             summary = text,
