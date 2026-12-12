@@ -545,3 +545,6 @@ written again (`AnswerFacts`, `AgentFinalAnswer`, `FoundAnswerPrompt.again`, `An
 `ConditionMembersTest`). Batch 14: the look ran, but asked whether each note meets the question ("what was decided"), the
 model marked the Budget meeting no; it is asked now by the frame's words for the notes, "las reuniones de octubre".
 Rerun on the 12B: batch 15.
+("Ana: draft the announcement") are not checked; figures are compared by their digits, a date as its day too ("30
+de octubre"). The second answer stands only when it loses fewer and is no not found reply; a not found first answer
+is never written again. One more generation on such turns. Rerun on the 12B: batch 14.
