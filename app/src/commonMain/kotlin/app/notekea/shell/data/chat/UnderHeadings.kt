@@ -11,6 +11,7 @@ internal object UnderHeadings {
     private val ATX = Regex(pattern = "^ {0,3}(#{1,6})[ \\t]+(.+?)(?:[ \\t]+#+)?[ \\t]*$")
     private val SETEXT_ONE = Regex(pattern = "^ {0,3}=+[ \\t]*$")
     private val SETEXT_TWO = Regex(pattern = "^ {0,3}-+[ \\t]*$")
+    private val LINE_END = Regex(pattern = "\\r?\\n")
     private val NOT_PARAGRAPH = Regex(pattern = "^\\s*(?:[-*+>]|\\d+[.)]|#)")
 
     // The empty list items a template leaves under a heading for what is written there.
@@ -67,6 +68,7 @@ internal object UnderHeadings {
 
         val end = if ("\r\n" in before) "\r\n" else "\n"
         val lines = before.split(end)
+        val isCode = codeOf(lines = lines)
         val levels = levelsOf(lines = lines)
 
         val start = lines.indices.firstOrNull { index ->
@@ -80,11 +82,16 @@ internal object UnderHeadings {
 
         val section = keptOf(
             lines = lines.subList(fromIndex = 0, toIndex = next),
-            levels = levels
+            levels = levels,
+            isCode = isCode
         )
 
         val sectionText = section.joinToString(separator = end)
-        val written = atEnd(sectionText, body.joinToString(separator = "\n")).trimEnd()
+
+        // In the note's own line ending: a section of one line holds none for [atEnd] to take.
+        val written = atEnd(sectionText, body.joinToString(separator = "\n"))
+            .trimEnd()
+            .replace(regex = LINE_END, replacement = end)
 
         val rest = lines.subList(fromIndex = next, toIndex = lines.size)
 
@@ -95,8 +102,12 @@ internal object UnderHeadings {
         }
     }
 
-    // The section without the blank lines and empty template items at its end; a setext heading's line is kept.
-    private fun keptOf(lines: List<String>, levels: List<Int>): List<String> {
+    // The section without the blank lines and empty template items at its end; a setext underline and code kept.
+    private fun keptOf(
+        lines: List<String>,
+        levels: List<Int>,
+        isCode: List<Boolean>
+    ): List<String> {
         var last = lines.size
 
         while (last > 0) {
@@ -107,7 +118,8 @@ internal object UnderHeadings {
                     levels[last - 2] > 0 &&
                     levelOf(line = lines[last - 2]) == null
 
-            val isEmpty = line.isBlank() || (line.trim() in EMPTY_ITEMS && !isUnderline)
+            val isTemplateItem = line.trim() in EMPTY_ITEMS && !isUnderline
+            val isEmpty = !isCode[last - 1] && (line.isBlank() || isTemplateItem)
             if (!isEmpty) break
             last--
         }
@@ -117,8 +129,7 @@ internal object UnderHeadings {
 
     // Each line's heading level, 0 when it is none: an ATX heading or a setext heading's text, never in code.
     private fun levelsOf(lines: List<String>): List<Int> {
-        val fences = FenceTracker()
-        val isCode = lines.map { fences.read(text = it) }
+        val isCode = codeOf(lines = lines)
 
         return lines.indices.map { index ->
             if (isCode[index]) {
@@ -146,6 +157,12 @@ internal object UnderHeadings {
             SETEXT_TWO.matches(input = under) -> 2
             else -> null
         }
+    }
+
+    // Whether each line is in code.
+    private fun codeOf(lines: List<String>): List<Boolean> {
+        val fences = FenceTracker()
+        return lines.map { fences.read(text = it) }
     }
 
     private fun levelOf(line: String): Int? = ATX
