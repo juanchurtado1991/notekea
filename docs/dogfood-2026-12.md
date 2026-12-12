@@ -377,3 +377,11 @@ named three of the six projects and gave the journal as "October 2026": the over
 notes of each" folder. It now names every note the map gives of each (eight a folder at most, the rest counted), a
 line a folder, in up to 600 tokens; a folder of daily notes is mapped by its first and last date, worked out by the
 code (`OverviewPrompt.namesOf`, `ChatComparisonTest`).
+
+**The note asked to change, written as a new one (held-out cases 16 and 20, 2026-12-11).** "The café con leche note is
+one line, make it a proper recipe" and "add an item to the meeting with Marta" called `write_note` with the note's own
+title: the proposal wrote `Recipes/Café con leche.md` as new and failed on Do it with `Exists`, on Linux and on the
+Mac. The check that refused an empty note at a taken path now covers a note written from notes, at the path compose
+gives it (the folder asked for, else the one its sources share, else the root: `NewNotePlace.writtenIn`), and names
+`rewrite_note` (`ChangeChecks.existing`, `NoteTakenTest`). The independent review dropped a first rule of its own,
+which refused a title any folder held.

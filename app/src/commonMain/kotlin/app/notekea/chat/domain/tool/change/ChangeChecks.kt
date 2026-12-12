@@ -5,6 +5,7 @@ import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionProblem
 import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.plan.CheckPlanUseCase
+import app.notekea.chat.domain.plan.NewNotePlace
 import app.notekea.chat.domain.plan.NoteFileName
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.plan.TaskMatch
@@ -167,7 +168,7 @@ internal object ChangeChecks {
         before: List<ActionStep>,
         context: ToolContext
     ): String? = when (checked.kind) {
-        ActionKind.CREATE_NOTE -> existing(step = checked, context = context)
+        ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES -> existing(step = checked, context = context)
         ActionKind.COMPLETE_TASK -> unmatched(step = checked, before = before, context = context)
         ActionKind.TRASH -> manyTrashed(step = checked, before = before, context = context)
         ActionKind.SET_PROPERTY -> FollowedValue.unasked(step = checked, context = context)
@@ -202,7 +203,9 @@ internal object ChangeChecks {
     }
 
     private fun existing(step: ActionStep, context: ToolContext): String? {
-        val path = (step.folder ?: RelativePath.ROOT).child(
+        // Written from notes, it goes beside them: "make the café con leche note a proper recipe" wrote a new
+        // Recipes/Café con leche.md, which failed on Do it (held-out 16 and 20, 2026-12-11).
+        val path = (NewNotePlace.writtenIn(step = step) ?: RelativePath.ROOT).child(
             name = NoteFileName.of(title = step.title) + RelativePath.MARKDOWN_EXTENSION
         )
 
@@ -212,8 +215,8 @@ internal object ChangeChecks {
 
         if (!isThere) return null
 
-        return "A note \"${nameOf(path = path)}\" is already there. To change it, use append, add_task or " +
-            "set_property on it; for a new note, call create_note with another title."
+        return "A note \"${nameOf(path = path)}\" is already there. To change it, use rewrite_note (its text " +
+            "written again), append, add_task or set_property on it; for a new note, another title."
     }
 
     private fun unmatched(

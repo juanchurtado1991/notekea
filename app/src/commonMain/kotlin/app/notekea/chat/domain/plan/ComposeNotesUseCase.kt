@@ -303,7 +303,7 @@ class ComposeNotesUseCase(
         val title = step.title.orEmpty()
 
         // The note goes to the folder asked for, else beside the notes it comes from when they share one.
-        val folder = step.folder ?: step.notes.map { it.parent }.distinct().singleOrNull()
+        val folder = NewNotePlace.writtenIn(step = step)
 
         return listOf(
             NoteDraft(
