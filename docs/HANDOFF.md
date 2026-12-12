@@ -13,7 +13,13 @@ limits (2× and 3×) hold.
 **2026-12-11, the chat reliable on Compact (the developer's goal):** the 60 held-out cases, the live web cases and
 the developer's thumbs down, fixed by what fails most, each fix with its dogfood row in `docs/dogfood-2026-12.md`,
 a test that fails without it, the pool and a review. Merged: a chart drawn again in a turn replaces its first
-drawing, in the folder either drawing names (`ChangeTool.placedOf`).
+drawing, in the folder either drawing names (`ChangeTool.placedOf`); with it, as one batch measured
+against main (the developer's rule of 2026-12-11: one pool per batch): study cards name a section among like ones
+(`ParallelSections`), "note this" writes a note, what Notekea cannot do is said so (`ConversePrompt`), "remember"
+is kept at once (`RememberedReply`), a note's own property is never asked (`UnwrittenWords.isHeld`), "ok save that"
+keeps the answer, the help names the web, long notes are rewritten in parts with no sentence lost (`NoteParts`,
+`KeptSentences`), the chat finds charts by name (`SearchTool.named`), a summary in the answer is ask (`WorkKind`) and
+the overview names every note (`OverviewPrompt`). The offline probe went from 36 to 41 of 60.
 
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
