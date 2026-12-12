@@ -54,10 +54,12 @@ internal class ChatSiteSearch(
         host.launch { clipAndAnswer(id = id) }
     }
 
-    /** Offers the sites to turn [id] when it ended on not found. */
+    /** Offers the sites to turn [id] when it ended on not found, unless its web was a private person's. */
     suspend fun offer(id: Long) {
         val sites = sourceSites ?: return
-        if (entryOf(id = id)?.outcome != TurnOutcome.NOT_FOUND) return
+        val entry = entryOf(id = id)
+        val isOfferable = entry?.outcome == TurnOutcome.NOT_FOUND && !entry.isPersonWithheld
+        if (!isOfferable) return
         val found = sites.sitesOf(vaultPath = vaultPath)
         host.update(id) { it.copy(sites = found) }
     }

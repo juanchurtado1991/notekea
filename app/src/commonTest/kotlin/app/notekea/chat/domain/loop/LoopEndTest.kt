@@ -181,9 +181,9 @@ class LoopEndTest {
                 last.isWebOffered to last.isPersonWithheld
             }
 
-            // Holdout web 6, 2026-12-12: the person's turn says it does not search for them.
+            // Holdout web 6, 2026-12-12: no web was asked, so nothing says a person is not searched.
             assertEquals(
-                expected = listOf(false to false, true to false, false to true),
+                expected = listOf(false to false, true to false, false to false),
                 actual = offered
             )
         }
