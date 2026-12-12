@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- "Remember that …" is kept at once: the chat answers "I'll remember that: …" and its card is done, with Undo.
+- "Ok save that" typed under an answer keeps it as a new note, as the Save as note button does.
 - After an answer read from the web, the chat asks whether to keep what it found: "New note" writes a note from those
   pages, citing each, on a card you confirm; "No" hides the question.
 - Thumbs up and down under each finished answer or card of the chat: a thumbs down asks what you expected (nothing
@@ -17,6 +19,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- "Note this: …" writes a note, never a line of the chat's memory.
+- Asked for something outside the app (send a message, call, pay, set an alarm), the chat says plainly that Notekea
+  cannot, and offers what it can: the text written, the note shown, a task with a due date for a reminder.
+- A summary asked in the chat is answered in the chat; a note is written only when you ask for one.
+- A property a note already has ("Rating", as the note spells it) is never asked about as one the request did not
+  name.
+- A note too long for one call is written again part by part, each part told where it sits; a part written back far
+  shorter, or a rewrite that leaves out a sentence of the note, is refused, and a figure it leaves out is named on
+  the card.
+- The chat finds the vault's charts by name, and a link to a chart puts it in the note.
+- "What's in my vault" names every note, a dated folder by its first and last day.
+- Study cards from a note with sections alike ("Rent:" under each month) name the section they come from.
+- The help says the chat searches the internet, makes study cards and draws charts.
 - The Compact model fits 8 GB and 6 GB graphics cards: it ran all its layers on an 8 GB card, which cannot hold them
   beside the desktop. It now runs 42 of 48 there and 30 on a 6 GB card, 1.2 and 1.6 times slower than all on the GPU.
 - "Now format that note" after the chat wrote a summary works on the summary, never on the note it was written
