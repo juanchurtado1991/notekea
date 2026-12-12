@@ -220,7 +220,7 @@ one part of two):
     ticked were never read; an end with the request's or the approved pages unread is held once;
   - *a note searched on the web:* "the phone number of Laura Castro" was searched on people-finder sites by all
     three, and "my weekly review" online; a search naming a note of the vault is held once, the note read first,
-    and a person's details are never searched; since 2026-12-03 the router asks of a request that would use the
+    unless the request asks for the web in words (2026-12-12), and a person's details are never searched; since 2026-12-03 the router asks of a request that would use the
     web whether it is to find out about a private person's own life, and such a turn is left to the notes;
   - *the country:* DuckDuckGo's region alone brought United States shops ("buy soil moisture sensor"); a search for
     where to buy now names the country, shown in the query;
