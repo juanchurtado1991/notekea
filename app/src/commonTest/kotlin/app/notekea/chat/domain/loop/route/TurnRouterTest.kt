@@ -75,7 +75,12 @@ class TurnRouterTest {
                 "buscalo en internet: horario del castillo de sintra" to "búscalo en internet",
                 // Third web suite 1 (2026-12-12): the whole question copied as its asking words.
                 "a q hora abre el palacio da pena en sintra?" to "a q hora abre el palacio da pena en sintra?",
-                "busca en mis notas el horario del palacio" to "busca en mis notas"
+                "busca en mis notas el horario del palacio" to "busca en mis notas",
+                "busca en mi nota de recetas el horno" to "busca en mi nota de recetas",
+                // The web named asks even beside the notes: the offer's button, and "not in my notes".
+                "Busca en internet: ¿tengo algo en mis notas sobre el palacio?" to "Busca en internet: ¿tengo algo en mis notas",
+                "búscalo en internet, no en mis notas" to "búscalo en internet, no en mis notas",
+                "look up online what my notes miss about basil" to "look up online what my notes miss"
             ).map { (task, words) ->
                 engine.reply = { messages ->
                     if ("asks to use the web" in messages.first().text) {
@@ -91,7 +96,7 @@ class TurnRouterTest {
             }
 
             assertEquals(
-                expected = listOf(false, true, false, false),
+                expected = listOf(false, true, false, false, false, true, true, true),
                 actual = routed
             )
         }
