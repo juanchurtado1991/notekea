@@ -58,6 +58,35 @@ class ToolsetsTest {
         )
     }
 
+    // Third web suite 5 and held-out web 4 (2026-12-12): a research asked only as a question was written into a new
+    // note. Its turn is given no tool that writes; one asked to be kept, added or made a note keeps them.
+    @Test
+    fun `a research asked only as a question gets no tool that writes, one asked as a note does`() {
+        val toolsets = Toolsets(
+            byKind = mapOf(
+                WorkKind.WEB to listOf(NamedTool(name = WebSearchTool.NAME), ChangeTools.writeNote)
+            )
+        )
+
+        val named = listOf(
+            "search the web for how to keep basil from flowering",
+            "look it up online: how do you clean quartz countertops",
+            "research pomodoro online and make me a note",
+            "busca en internet cómo podar albahaca y guárdalo",
+            "look up things to do in Sintra and add them to my trip"
+        ).map { task ->
+            toolsets
+                .of(kind = WorkKind.WEB, task = task, isWeb = true)
+                .tools
+                .any { it.name == ChangeTools.writeNote.name }
+        }
+
+        assertEquals(
+            expected = listOf(false, false, true, true, true),
+            actual = named
+        )
+    }
+
     private fun toolsNamed(count: Int): List<ChatTool> = (1..count).map {
         NamedTool(name = "tool_$it")
     }

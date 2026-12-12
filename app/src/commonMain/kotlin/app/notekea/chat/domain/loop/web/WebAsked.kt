@@ -3,6 +3,7 @@ package app.notekea.chat.domain.loop.web
 import app.notekea.chat.domain.loop.frame.FrameWords
 import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.UrlsNamed
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * What a request asks of the web by what it writes (`docs/agent-web.md`): the pages whose address it writes, and
@@ -16,6 +17,26 @@ internal object WebAsked {
             "añadir|crea|crear|escribe|pon)\\b[^.?!\\n]{0,80}\\b(notes?|notas?|reading list|lista de lectura)\\b",
         option = RegexOption.IGNORE_CASE
     )
+
+    // Labelled word list (the person's own verb is the only sign), accents folded: a research asked to be kept or
+    // added somewhere. "Keep" alone is no ask: "how to keep basil from flowering".
+    private val KEEP_ASKED = Regex(
+        pattern = "\\b((save|keep|store|put) (it|this|that|them|what)|save|add|append|write|clip\\w*|recort\\w*|guard\\w*|agreg\\w*|" +
+            "anad\\w*|ponlo|ponla|ponlos|escrib\\w*|apunt\\w*|anot\\w*)\\b",
+        option = RegexOption.IGNORE_CASE
+    )
+
+    /**
+     * Whether the person's own words ask for what the web says to be written: a note, or kept or added somewhere.
+     * "Search the web for how to keep basil from flowering" asks only for an answer, the note offered after it.
+     */
+    fun isWritingAsked(task: String): Boolean {
+        val words = PastedText.wordsOf(request = task)
+
+        return isNoteAsked(task = words) ||
+            KEEP_ASKED.containsMatchIn(input = TextFolder.fold(text = words)) ||
+            isPageKept(task = task)
+    }
 
     /** Whether [task] asks for a note to be written or added to, not only for an answer. */
     fun isNoteAsked(task: String): Boolean = NOTE_ASKED.containsMatchIn(

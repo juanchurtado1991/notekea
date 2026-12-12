@@ -29,7 +29,14 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
      * the router says so ([isWeb]) or [task] writes a page's address.
      */
     fun of(kind: WorkKind, task: String, isWeb: Boolean): ToolRegistry {
-        val tools = byKind[kind] ?: byKind[WorkKind.ASK].orEmpty()
+        // A research the person asks only an answer of is not written: with write_note at hand, the 12B at 3 bits
+        // wrote "search the web for how to keep basil from flowering" into a new note (third web suite 5, 2026-12-12).
+        val isAnswerOnly = kind == WorkKind.WEB && !WebAsked.isWritingAsked(task = task)
+
+        val tools = (byKind[kind] ?: byKind[WorkKind.ASK].orEmpty()).filterNot {
+            isAnswerOnly && it.effect == ToolEffect.PROPOSES
+        }
+
         val isWebAsked = isWeb || WebAsked.pagesOf(task = task).isNotEmpty()
         val webNames = WEB_TOOLS[kind].orEmpty()
         if (!isWebAsked || webNames.isEmpty()) return ToolRegistry(tools = tools)
