@@ -21,6 +21,12 @@ internal object ChatTranscript {
     private const val NOT_FOUND_SHOWN = "Shown: I couldn't find this in your notes."
     private const val NOT_FOUND_SHOWN_ES = "Shown: No encontré esto en tus notas."
 
+    // The line shown when the web asked for was a private person's (chat_person_withheld, chat_person_withheld_es).
+    private const val PERSON_SHOWN =
+        "Shown: I don't search the web for a person's phone, address or email."
+    private const val PERSON_SHOWN_ES =
+        "Shown: No busco en internet el teléfono, la dirección ni el correo de una persona."
+
     fun of(state: ChatState): String = buildString {
         appendLine("# Notekea chat")
         appendLine()
@@ -47,6 +53,11 @@ internal object ChatTranscript {
                 val isSpanish = entry.language == ReplyLanguage.SPANISH
                 appendLine()
                 appendLine(if (isSpanish) NOT_FOUND_SHOWN_ES else NOT_FOUND_SHOWN)
+            }
+
+            if (entry.isPersonWithheld) {
+                val isSpanish = entry.language == ReplyLanguage.SPANISH
+                appendLine(if (isSpanish) PERSON_SHOWN_ES else PERSON_SHOWN)
             }
 
             sources(sources = entry.sources)

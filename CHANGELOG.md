@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Asked to find a private person's phone, address or email online, the chat now says it does not search for
+  them instead of only saying the notes lack it.
 - Adding a line to a meeting note no longer fills in decisions, tasks or questions from other meetings.
 - Asking the chat to look something up online searches the web even when a note shares the name of what
   you asked about.
