@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   instead.
 - "Ok save that" after an overview makes the note without asking where: the chat no longer asks for the name of a
   folder nobody asked for.
+- A meeting note made from a template "for tomorrow" is dated tomorrow; it was dated the day it was made.
 - "A meeting note for my call with Marta tomorrow, use the template" makes the note from the template, with its date,
   tags and headings; it was written from other meetings, with no properties and an agenda made up.
 - "Note this: …" writes a note, never a line of the chat's memory.
