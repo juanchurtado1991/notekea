@@ -55,13 +55,17 @@ object BuiltInSkills {
                 "each kind (## Strengths, ## Fortalezas) and its ideas under it, a line each, with no arrow. " +
                 "Propose it with make_chart."
         ),
+        // Held-out 20 on batch 9 (2026-12-12): "agenda: go over the inspector panel" added a decision from another
+        // meeting, an invented one, a task and open questions, the sections this skill lists, to the call's note.
         Skill(
             name = "meeting notes",
             description = "turn rough notes of a meeting into tidy ones",
-            instructions = "Read the rough notes. Write: the date and who was there, if written; Decisions, " +
-                "one a line; Tasks, as open tasks with who does each and its date when one is said (ask " +
-                "date for a day named as a phrase); Open questions. Keep every name and figure as written " +
-                "and leave out a section that would be empty."
+            instructions = "The rough notes are the ones the request writes or names. Read them and write: the " +
+                "date and who was there, if written; Decisions, one a line; Tasks, as open tasks with who does " +
+                "each and its date when one is said (ask date for a day named as a phrase); Open questions. Keep " +
+                "every name and figure as written and leave out a section that would be empty. Nothing comes " +
+                "from other notes: for a meeting still to come, or a line added to a meeting's note, write only " +
+                "what the request says."
         )
     )
 
