@@ -9,7 +9,8 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * Where a new note goes when the task names no folder: the folder the person set for new notes, else, for a note made
- * from a template, where most notes with all its tags are, as the meeting notes are in Meetings.
+ * from a template (create_note's, or a templates' note write_note writes from), where most notes with all its
+ * tags are, as the meeting notes are in Meetings.
  */
 internal object NewNoteFolder {
     /** [step] placed, when it creates a note and names no folder; as it is otherwise. */
@@ -25,8 +26,7 @@ internal object NewNoteFolder {
     }
 
     private fun templateFolderOf(step: PlannedStep, context: ToolContext): RelativePath? {
-        val template = step[ActionField.TEMPLATE]?.takeIf { step.kind == ActionKind.CREATE_NOTE }
-        val path = template?.let { context.noteNamed(name = it) } ?: return null
+        val path = templateOf(step = step, context = context) ?: return null
         val tags = context.notes.firstOrNull { it.file.path == path }?.metadata?.tags.orEmpty()
         if (tags.isEmpty()) return null
 
@@ -50,6 +50,29 @@ internal object NewNoteFolder {
             .keys
             .sortedBy { it.value }
             .maxByOrNull { counts.getValue(key = it) }
+    }
+
+    // The template the note is made from: create_note's, or the one note of a templates' folder write_note writes
+    // from ("a meeting note for my call with Marta, use the template" went to the root, suite3 2 and held-out 20).
+    private fun templateOf(step: PlannedStep, context: ToolContext): RelativePath? {
+        val template = step[ActionField.TEMPLATE]
+
+        if (step.kind == ActionKind.CREATE_NOTE) {
+            return template?.let { context.noteNamed(name = it) }
+        }
+
+        if (step.kind != ActionKind.WRITE_FROM_NOTES) return null
+
+        return step
+            .notes
+            .mapNotNull { context.noteNamed(name = it) }
+            .distinct()
+            .singleOrNull { isTemplate(path = it) }
+    }
+
+    private fun isTemplate(path: RelativePath): Boolean {
+        val folder = path.parent ?: return false
+        return ChangeChecks.isTemplateFolder(folder = folder)
     }
 
     // The tag as written: a tag nested under it is another one.
