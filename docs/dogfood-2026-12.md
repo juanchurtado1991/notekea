@@ -471,3 +471,9 @@ of the summary was proposed. The skill's work is now an answer unless the reques
 reads in the person's own words (`WebAsked.isNoteAsked`, or "en una nota", "y guárdalo"), and a text the request
 gives to keep, an answer typed to be saved, is written (`Skill.isAnswer`, kept by a vault's skill of its name;
 `TurnRouter.isAnswered`, `TurnRouterTest`). The web's own check of a note asked is left as it was.
+
+**Asked for the web, held for a note (suite3 web s6 on batch 8, 2026-12-12).** "look up online what the 4 rules in
+Deep Work are" searched "4 rules in Deep Work"; the search was held because Books/Deep Work is a note, the model read
+it twice and ended with "I cannot look up information online", never searching. The hold that keeps the web from
+what a note holds now waits for a request that did not ask for the web: asked in words, the search goes out
+(`WebChecks.noteSearched`, `WebChecksTest`). A search for the person's own note ("my weekly review") is still refused.

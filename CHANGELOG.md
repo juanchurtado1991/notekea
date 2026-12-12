@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Asking the chat to look something up online searches the web even when a note shares the name of what
+  you asked about.
 - Text the chat adds under a heading your note already has goes into that section instead of a second copy of
   the heading at the end.
 - The chat offers to search the web only under an answer that says what your notes lack, not under every answer
