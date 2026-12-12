@@ -471,3 +471,8 @@ of the summary was proposed. The skill's work is now an answer unless the reques
 reads in the person's own words (`WebAsked.isNoteAsked`, or "en una nota", "y guárdalo"), and a text the request
 gives to keep, an answer typed to be saved, is written (`Skill.isAnswer`, kept by a vault's skill of its name;
 `TurnRouter.isAnswered`, `TurnRouterTest`). The web's own check of a note asked is left as it was.
+
+**A turn not found read as silent (held-out 10 on batch 8, 2026-12-12).** "a q hora abre el castillo de sintra?"
+ended not found with the web offered; the chat shows "I couldn't find this in your notes." above the offer, but Copy
+chat, and so every probe report, wrote nothing there, and the turn was judged as saying nothing. The transcript now
+writes the line the chat shows (`ChatTranscript`, `TranscriptOffersTest`).
