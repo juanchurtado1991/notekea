@@ -90,4 +90,14 @@ object FoundAnswerPrompt {
             )
         )
     }
+
+    /** Said after an [answer] that left out [lost], dates and figures the conclusion wrote and the found text backs. */
+    fun again(answer: String, lost: List<String>): List<ChatMessage> = listOf(
+        ChatMessage(role = ChatRole.ASSISTANT, text = answer),
+        ChatMessage(
+            role = ChatRole.USER,
+            text = "Your answer left out ${lost.joinToString()}, which your conclusion wrote and the found text " +
+                "backs. Write the whole answer again, with them where they belong."
+        )
+    )
 }
