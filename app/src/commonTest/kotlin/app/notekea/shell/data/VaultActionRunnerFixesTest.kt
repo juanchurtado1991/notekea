@@ -182,6 +182,27 @@ class VaultActionRunnerFixesTest {
         )
     }
 
+    // Held-out 20 (2026-12-12): the day a note from a template is for reaches the template's date.
+    @Test
+    fun `a note from a template for another day is dated that day`() = runTest {
+        store.texts[TEMPLATE] = "date: {{date}}\n# {{title}}\n"
+
+        fixture.run(
+            notes,
+            ActionStep(
+                kind = ActionKind.CREATE_NOTE,
+                title = "Standup",
+                template = TEMPLATE,
+                due = "2027-03-04"
+            )
+        )
+
+        assertEquals(
+            expected = true,
+            actual = "date: 2027-03-04" in store.texts[RelativePath(value = "Standup.md")].orEmpty()
+        )
+    }
+
     // Review of the fix: a template that cannot be read leaves the new note its title, not an empty note.
     @Test
     fun `a note from a template that cannot be read keeps its title`() = runTest {
