@@ -162,7 +162,7 @@ class LoopEndTest {
                 when {
                     asked.startsWith(prefix = "You say how a request") -> """{"work":"write","skill":"none"}"""
 
-                    "asks to use the web" in asked -> """{"web":"yes"}"""
+                    "asks to use the web" in asked -> """{"words":"busca en internet","web":"yes"}"""
 
                     asked.startsWith(prefix = "You say whether a request asks to find out about a private") ->
                         """{"person":"yes"}"""
