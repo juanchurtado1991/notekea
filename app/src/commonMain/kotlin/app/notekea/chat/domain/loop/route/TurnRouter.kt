@@ -45,13 +45,16 @@ class TurnRouter(
 
         // The web only when the person asks for it (the developer, 2026-12-07): otherwise the notes answer, and a
         // question they do not hold offers the web.
-        val isLookedUp = isWeb &&
-            !saysYes(messages = personMessagesOf(task = task), field = PERSON)
+        val isLookedUp = isWeb && !isAboutPerson(task = task)
 
         if (isLookedUp) return route.copy(isWeb = true)
         // A private person's life is never looked up on the web either: the notes hold it or do not.
         return route.copy(kind = if (route.kind == WorkKind.WEB) WorkKind.ASK else route.kind)
     }
+
+    /** Whether [task] asks to find out about a private person: the web is never searched nor offered for one. */
+    suspend fun isAboutPerson(task: String): Boolean =
+        saysYes(messages = personMessagesOf(task = task), field = PERSON)
 
     /** Whether [task] asks to keep the chat's last [answer] as a note, word for word: "ok save that", "guárdalo". */
     suspend fun isSaveAsked(task: String, answer: String): Boolean = saysYes(

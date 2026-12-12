@@ -102,4 +102,31 @@ class AgentEntryStepsTest {
             }
         )
     }
+
+    // Holdout web 6 (2026-12-12): a private person's details get no web offer, found in part or not at all.
+    @Test
+    fun `an answer about a private person offers no web, found or not`() {
+        val note = AnswerSource(
+            number = 1,
+            note = RelativePath(value = "Garden plan.md"),
+            headingPath = emptyList(),
+            range = IntRange.EMPTY,
+            text = ""
+        )
+
+        val offered = listOf(
+            AgentStep.Finished(
+                summary = "Marta helped with the beds.",
+                sources = listOf(note),
+                isPrivate = true
+            ),
+            AgentStep.Finished(summary = AnswerPrompt.NOT_FOUND, isPrivate = true),
+            AgentStep.Finished(summary = "Marta helped with the beds.", sources = listOf(note))
+        ).map { asked.after(step = it).canSearchWeb }
+
+        assertEquals(
+            expected = listOf(false, false, true),
+            actual = offered
+        )
+    }
 }
