@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The Auto-Test no longer leaves a copy of its test data, 10,000 files, in the temp folder each time it runs; Linux
   spent 12 s emptying them while it started.
+- "Anota esto: el dentista me dijo que vuelva en marzo" makes a note of it; it was kept in the chat's memory
+  instead.
 - "Note this: …" writes a note, never a line of the chat's memory.
 - Asked for something outside the app (send a message, call, pay, set an alarm), the chat says plainly that Notekea
   cannot, and offers what it can: the text written, the note shown, a task with a due date for a reminder.
