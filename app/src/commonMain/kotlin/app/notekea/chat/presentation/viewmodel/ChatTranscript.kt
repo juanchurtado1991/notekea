@@ -2,6 +2,7 @@ package app.notekea.chat.presentation.viewmodel
 
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.answer.AnswerSource
+import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatEntry
@@ -15,8 +16,10 @@ import app.notekea.chat.presentation.model.ChatState
 internal object ChatTranscript {
     private const val SNIPPET_CHARS = 200
 
-    // What the chat shows for a turn that ended not found (chat_not_found): a report read as answerless had it.
+    // The line the chat shows for a turn not found, in its reply's language (chat_not_found, chat_not_found_es):
+    // without it a turn that showed it was read as silent.
     private const val NOT_FOUND_SHOWN = "Shown: I couldn't find this in your notes."
+    private const val NOT_FOUND_SHOWN_ES = "Shown: No encontré esto en tus notas."
 
     fun of(state: ChatState): String = buildString {
         appendLine("# Notekea chat")
@@ -38,9 +41,12 @@ internal object ChatTranscript {
             if (entry.answer.isNotBlank()) {
                 appendLine()
                 appendLine(entry.answer)
-            } else if (entry.outcome == TurnOutcome.NOT_FOUND) {
+            }
+
+            if (entry.outcome == TurnOutcome.NOT_FOUND) {
+                val isSpanish = entry.language == ReplyLanguage.SPANISH
                 appendLine()
-                appendLine(NOT_FOUND_SHOWN)
+                appendLine(if (isSpanish) NOT_FOUND_SHOWN_ES else NOT_FOUND_SHOWN)
             }
 
             sources(sources = entry.sources)

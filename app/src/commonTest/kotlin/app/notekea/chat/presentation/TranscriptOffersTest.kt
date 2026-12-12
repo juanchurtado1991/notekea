@@ -7,6 +7,7 @@ import app.notekea.chat.presentation.model.ChatState
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.chat.presentation.viewmodel.ChatTranscript
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -36,24 +37,39 @@ class TranscriptOffersTest {
         assertTrue(actual = offered in transcript)
     }
 
-    // Held-out 10, 2026-12-12: a not found turn read as one that said nothing, though the chat shows its line.
+    // Held-out 10, 2026-12-12: a not found turn read as one that said nothing, though the chat shows its line, in
+    // the reply's language.
     @Test
-    fun `the transcript writes the line the chat shows for a turn not found`() {
-        val entry = ChatEntry(
-            id = 1,
-            question = "a q hora abre el castillo de sintra?",
-            scope = ChatScope.VAULT,
-            step = ChatStep.DONE,
-            answer = "",
-            sources = emptyList(),
-            scopeName = null,
-            outcome = TurnOutcome.NOT_FOUND,
-            error = null,
-            canSearchWeb = true
+    fun `the transcript writes the line the chat shows for a turn not found, in its language`() {
+        val questions =
+            listOf("a q hora abre el castillo de sintra?", "when does the castle in Sintra open?")
+
+        val shown = questions.map { question ->
+            val entry = ChatEntry(
+                id = 1,
+                question = question,
+                scope = ChatScope.VAULT,
+                step = ChatStep.DONE,
+                answer = "",
+                sources = emptyList(),
+                scopeName = null,
+                outcome = TurnOutcome.NOT_FOUND,
+                error = null,
+                canSearchWeb = true
+            )
+
+            ChatTranscript
+                .of(state = ChatState(entries = listOf(entry)))
+                .lines()
+                .single { it.startsWith(prefix = "Shown:") }
+        }
+
+        assertEquals(
+            expected = listOf(
+                "Shown: No encontré esto en tus notas.",
+                "Shown: I couldn't find this in your notes."
+            ),
+            actual = shown
         )
-
-        val transcript = ChatTranscript.of(state = ChatState(entries = listOf(entry)))
-
-        assertTrue(actual = "Shown: I couldn't find this in your notes." in transcript)
     }
 }
