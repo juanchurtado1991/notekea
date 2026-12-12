@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   instead.
 - "Ok save that" after an overview makes the note without asking where: the chat no longer asks for the name of a
   folder nobody asked for.
+- "A meeting note for my call with Marta tomorrow, use the template" makes the note from the template, with its date,
+  tags and headings; it was written from other meetings, with no properties and an agenda made up.
 - "Note this: …" writes a note, never a line of the chat's memory.
 - Asked for something outside the app (send a message, call, pay, set an alarm), the chat says plainly that Notekea
   cannot, and offers what it can: the text written, the note shown, a task with a due date for a reminder.
