@@ -408,3 +408,7 @@ of the summary was proposed. The skill's work is now an answer unless the reques
 reads in the person's own words (`WebAsked.isNoteAsked`, or "en una nota", "y guárdalo"), and a text the request
 gives to keep, an answer typed to be saved, is written (`Skill.isAnswer`, kept by a vault's skill of its name;
 `TurnRouter.isAnswered`, `TurnRouterTest`). The web's own check of a note asked is left as it was.
+**"Anota esto:" kept in the memory, no note made (suite3 case 3, 2026-12-11).** "Anota esto: el dentista me dijo q
+vuelva en marzo y que use hilo dental todos los dias" called `remember`, and the chat kept it in its memory at once:
+no note was written. What the person asks written down ("note this", "write it down", "anota", "apunta") is refused
+by `remember`, the model told to call `create_note` with their words (`MemoryTool`, `MemoryToolTest`).
