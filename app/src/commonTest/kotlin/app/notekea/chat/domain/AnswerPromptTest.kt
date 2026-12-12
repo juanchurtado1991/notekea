@@ -35,4 +35,22 @@ class AnswerPromptTest {
             )
         )
     }
+
+    // Held-out web 1 and 2 (2026-12-12): an answer says what the notes lack in any of its sentences, as a not found
+    // reply says it alone; a whole answer does not.
+    @Test
+    fun `an answer says what the notes lack in one of its sentences`() {
+        val answers = listOf(
+            "Ghost is a serializer [1]. The notes do not say who wrote it.",
+            "Ghost is a serializer [1].\nI could not find who wrote it in your notes.",
+            "Las notas no indican el precio del tren.",
+            "Ghost is a serializer [1]. It reads YAML [2].",
+            "NOT_FOUND"
+        )
+
+        assertEquals(
+            expected = listOf(true, true, true, false, true),
+            actual = answers.map { AnswerPrompt.saysLack(text = it) }
+        )
+    }
 }

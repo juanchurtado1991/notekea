@@ -111,15 +111,11 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
         .takeIf { it.isNotEmpty() }
         ?.let { ChatAction(status = ActionStatus.FINISHED, found = it) }
 
-    // The web is offered under an answer that says what the notes lack, never under one they answer whole (the
-    // developer, 2026-12-10, reversing 2026-12-07's offer under every answer from the notes; held-out web 1 and 2).
-    val isLacking = step.pages.isEmpty() && AnswerPrompt.saysLack(text = step.summary)
-
     return ended(outcome = TurnOutcome.ANSWERED).copy(
         answer = step.summary,
         sources = step.sources,
         pages = step.pages,
-        canSearchWeb = isLacking && !step.isPrivate,
+        canSearchWeb = step.isWebOffered,
         action = found,
         isSaveOffered = step.pages.isNotEmpty()
     )
