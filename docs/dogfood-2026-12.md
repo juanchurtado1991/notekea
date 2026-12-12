@@ -440,3 +440,11 @@ answered whole from Trip to Lisbon and still offered the web; "how many days do 
 decided on 2026-12-07; the developer reversed that on 2026-12-10: the web is offered when the notes lack the answer or
 the answer says what they lack. It now follows that, read by the not-found wording the answers already use, sentence
 by sentence (`AnswerPrompt.saysLack`, `AgentEntryStepsTest`).
+
+**A section written twice (held-out 20 on batch 7, 2026-12-12).** With the second note refused, "agenda: go over the
+inspector panel" appended "## Agenda" and the item at the end of the meeting note, below the template's own empty
+Agenda. Text added under a heading the note has now goes at the end of that section, in the empty item a template
+left there, the heading not written again; parts under headings the note lacks still go at its end
+(`AppendedText`, `AppendedTextTest`). Decided by the code: the append tool and its description are unchanged (the
+lesson of 2026-12-09, when a heading argument moved the model's appends everywhere). The decisions and tasks it
+invented beside the item stay open.
