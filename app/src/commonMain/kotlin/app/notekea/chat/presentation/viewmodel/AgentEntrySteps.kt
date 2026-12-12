@@ -100,7 +100,10 @@ private fun ChatEntry.ended(outcome: TurnOutcome): ChatEntry = copy(
 // under the answer, each row opening its note.
 private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
     if (AnswerPrompt.isNotFoundReply(text = step.summary)) {
-        return ended(outcome = TurnOutcome.NOT_FOUND).copy(answer = "", canSearchWeb = true)
+        return ended(outcome = TurnOutcome.NOT_FOUND).copy(
+            answer = "",
+            canSearchWeb = !step.isPrivate
+        )
     }
 
     val found = step
@@ -115,7 +118,7 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
         answer = step.summary,
         sources = step.sources,
         pages = step.pages,
-        canSearchWeb = isFromNotes,
+        canSearchWeb = isFromNotes && !step.isPrivate,
         action = found,
         isSaveOffered = step.pages.isNotEmpty()
     )

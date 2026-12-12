@@ -8,8 +8,10 @@ import app.notekea.chat.domain.agent.ProposalCheck
 import app.notekea.chat.domain.agent.ProposalVault
 import app.notekea.chat.domain.language.SpokenLanguage
 import app.notekea.chat.domain.loop.TurnState
+import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionField
+import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.change.ProposeTool
@@ -25,7 +27,8 @@ import app.notekea.core.notes.domain.RelativePath
 internal class TurnEnd(
     private val finalAnswer: AgentFinalAnswer,
     private val proposal: ProposalCheck,
-    private val review: ProposalReview
+    private val review: ProposalReview,
+    private val isAboutPerson: suspend (task: String) -> Boolean = { false }
 ) {
     /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
     suspend fun stepOf(
@@ -138,15 +141,27 @@ internal class TurnEnd(
             language = state.context.language
         )
 
+        val sources = TurnSources.of(
+            answer = text,
+            passages = state.turn.passages,
+            read = state.turn.reads.read
+        )
+
+        val pages = TurnSources.pagesOf(answer = text, read = state.turn.web.pagesRead)
+
+        // The web is offered under an answer from the notes alone, never for a private person's details (holdout
+        // web 6, 2026-12-12: a neighbour's phone offered twice); asked only of a question's answer: it costs a call.
+        val isOffered =
+            (state.kind ?: WorkKind.ASK) == WorkKind.ASK &&
+                pages.isEmpty() &&
+                (sources.isNotEmpty() || AnswerPrompt.isNotFoundReply(text = text))
+
         return AgentStep.Finished(
             summary = text,
             tables = TurnSources.tablesOf(answer = text, tables = state.turn.tables),
-            sources = TurnSources.of(
-                answer = text,
-                passages = state.turn.passages,
-                read = state.turn.reads.read
-            ),
-            pages = TurnSources.pagesOf(answer = text, read = state.turn.web.pagesRead)
+            sources = sources,
+            pages = pages,
+            isPrivate = isOffered && isAboutPerson(state.task)
         )
     }
 

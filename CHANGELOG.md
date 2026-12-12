@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A question about a private person's details, a neighbour's phone, no longer offers to search the web for them.
 - "Note this: …" writes a note, never a line of the chat's memory.
 - Asked for something outside the app (send a message, call, pay, set an alarm), the chat says plainly that Notekea
   cannot, and offers what it can: the text written, the note shown, a task with a due date for a reminder.
