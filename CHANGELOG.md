@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chat offers to search the web only under an answer that says what your notes lack, not under every answer
+  from them.
 - A follow-up such as "agenda: …" changes the note the chat just made instead of making a second one of its name.
 - The Auto-Test no longer leaves a copy of its test data, 10,000 files, in the temp folder each time it runs; Linux
   spent 12 s emptying them while it started.
