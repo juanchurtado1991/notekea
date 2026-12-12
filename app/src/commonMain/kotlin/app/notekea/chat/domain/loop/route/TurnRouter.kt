@@ -100,13 +100,7 @@ class TurnRouter(
             it.written == fields[WORK]
         } ?: WorkKind.ASK
 
-        // A skill whose work is an answer writes a note only when the request asks for one.
-        val isAnswered =
-            said == WorkKind.WRITE &&
-                skill?.isAnswer == true &&
-                !WebAsked.isNoteAsked(task = task)
-
-        val kind = if (isAnswered) WorkKind.ASK else said
+        val kind = if (isAnswered(said = said, task = task, skill = skill)) WorkKind.ASK else said
 
         // A skill's own tools are only for its work: a step made twice is not followed by cards or a chart.
         val withheld =
@@ -117,6 +111,17 @@ class TurnRouter(
             skill = skill,
             withheld = withheld.toSet()
         )
+    }
+
+    // A skill whose work is an answer writes a note only when the person's words ask for one; a text the request
+    // gives (an answer typed to be saved, "guárdalo" and the summary) is written.
+    private fun isAnswered(said: WorkKind, task: String, skill: Skill?): Boolean {
+        val isWrittenAnswer = said == WorkKind.WRITE && skill?.isAnswer == true
+        if (!isWrittenAnswer) return false
+        if (PastedText.of(request = task) != null) return false
+        val words = PastedText.wordsOf(request = task)
+        if (WebAsked.isNoteAsked(task = words)) return false
+        return !PUT_IN_NOTE.containsMatchIn(input = words)
     }
 
     // A question of yes or no, asked apart from the work and from each other: beside the work, a small model takes
@@ -337,5 +342,12 @@ class TurnRouter(
                 "\"$WEB\":{\"enum\":[\"$YES\",\"$NO\"]}},\"required\":[\"$WORDS\",\"$WEB\"]}"
 
         val NONE = TurnRoute(kind = WorkKind.ASK, skill = null)
+
+        // What is done put in a note, or kept: "resúmelas en una nota", "into my notes", "y guárdalo", "save it".
+        private val PUT_IN_NOTE = Regex(
+            pattern = "\\b(in|into|as|en|como) (a |an |una |un )?(new |nueva )?(note|nota)\\b|\\binto my notes\\b|" +
+                "\\bguárd|\\bguard[ae]|\\bsave\\b",
+            option = RegexOption.IGNORE_CASE
+        )
     }
 }
