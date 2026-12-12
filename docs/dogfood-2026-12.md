@@ -433,3 +433,10 @@ note for my call w marta tomorrow" wrote a second "Meeting with Marta" at the va
 where its exact path was taken. A new note, made or written, is now also refused when it has the name of a note the
 last answer wrote, changed or cited (never a template), and the model is told to change that one; notes of one name in
 two folders the person asks for stay two notes (`ChangeChecks.existing`, `ImpossibleChangeTest`).
+
+**The web offered by what the answer says (held-out web 1 and 2, 2026-12-12).** "cuando es el viaje a lisboa…" was
+answered whole from Trip to Lisbon and still offered the web; "how many days do san marzano tomatoes take…" answered
+"The notes do not contain…" with no note cited, and offered nothing. The offer followed the answer's citations, as
+decided on 2026-12-07; the developer reversed that on 2026-12-10: the web is offered when the notes lack the answer or
+the answer says what they lack. It now follows that, read by the not-found wording the answers already use, sentence
+by sentence (`AnswerPrompt.saysLack`, `AgentEntryStepsTest`).

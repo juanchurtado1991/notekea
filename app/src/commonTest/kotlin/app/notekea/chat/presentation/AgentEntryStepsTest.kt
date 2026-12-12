@@ -69,10 +69,10 @@ class AgentEntryStepsTest {
         )
     }
 
-    // The developer, 2026-12-07: an answer from the notes says so and offers the web; one from pages lists them
-    // apart from the notes, and offers nothing more.
+    // The developer, 2026-12-10 (reversing 2026-12-07): an answer that says what the notes lack offers the web, one
+    // they answer whole does not (held-out web 1 and 2); one from pages lists them apart, and offers nothing more.
     @Test
-    fun `an answer from the notes offers the web, and one from pages keeps them apart`() {
+    fun `an answer saying what the notes lack offers the web, a whole one or one from pages does not`() {
         val note = AnswerSource(
             number = 1,
             note = RelativePath(value = "Ghost.md"),
@@ -87,6 +87,12 @@ class AgentEntryStepsTest {
             step = AgentStep.Finished(summary = "A serializer.", sources = listOf(note))
         )
 
+        val lacking = listOf(
+            "The notes do not contain how many days San Marzano tomatoes take.",
+            "Ghost is a serializer [1]. The notes do not say who wrote it.",
+            "Las notas no indican el precio del tren."
+        ).map { asked.after(step = AgentStep.Finished(summary = it)) }
+
         val fromPages = asked.after(
             step = AgentStep.Finished(
                 summary = "A serializer.",
@@ -96,8 +102,14 @@ class AgentEntryStepsTest {
         )
 
         assertEquals(
-            expected = listOf(true to emptyList(), false to listOf(page)),
-            actual = listOf(fromNotes, fromPages).map {
+            expected = listOf(
+                false to emptyList(),
+                false to listOf(page),
+                true to emptyList(),
+                true to emptyList(),
+                true to emptyList()
+            ),
+            actual = (listOf(fromNotes, fromPages) + lacking).map {
                 it.canSearchWeb to it.pages
             }
         )
@@ -121,7 +133,10 @@ class AgentEntryStepsTest {
                 isPrivate = true
             ),
             AgentStep.Finished(summary = AnswerPrompt.NOT_FOUND, isPrivate = true),
-            AgentStep.Finished(summary = "Marta helped with the beds.", sources = listOf(note))
+            AgentStep.Finished(
+                summary = "The notes do not give Marta's number.",
+                sources = listOf(note)
+            )
         ).map { asked.after(step = it).canSearchWeb }
 
         assertEquals(
