@@ -511,5 +511,7 @@ or email." in the reply's language, and Copy chat writes it (`AgentStep.Finished
 call w marta tomorrow, use the template": the words made no set of notes, so the frame's model guessed Vendor call,
 which writes no Marta. The turn was then held back each time it named another note ("Not added: the task means
 Vendor call"), and the new note was written from the vendor's call. `FrameChoice` holds a turn to the note meant
-only as the words or the memory settled it, its own rule; a guess (`FrameReason.PICK`) now holds nothing
-(`FrameChoice`, `FrameChoiceTest`). Rerun on the 12B: batch 13.
+only as the words, the memory or the model's marks settled it, its own rule; a note the model picked among all the
+notes is a guess (`FrameTarget.isGuessed`, kept through its entries) and holds neither a change nor an answer
+(`TaskFramer`, `FrameChoice`, `FrameChoiceTest`). The loop's prompt still names the guessed note. Rerun on the 12B:
+batch 13.
