@@ -2,13 +2,18 @@ package app.notekea.chat.domain.agent
 
 /**
  * The dates and figures an answer lost: written in the loop's conclusion and in what was found, missing from the
- * answer written from them. Figures are compared by their digits (1,550 and 1.550 are one), dates by day and year too.
+ * answer written from them. Figures are compared by their digits (1,550 and 1.550 are one), a date by its day as well.
  */
 internal object AnswerFacts {
     /** The dates and figures of [conclusion] that [found] writes as well and [answer] does not. */
     fun lost(conclusion: String, found: List<String>, answer: String): List<String> {
         val backed = digitsOf(facts = factsOf(text = found.joinToString(separator = "\n")))
-        val said = factsOf(text = answer)
+
+        val said = FACT
+            .findAll(input = answer)
+            .map { it.value.trimStart('0') }
+            .toList()
+
         val saidDigits = digitsOf(facts = said)
 
         return factsOf(text = conclusion)
@@ -28,6 +33,7 @@ internal object AnswerFacts {
             ?.get(1)
             ?.trimStart('0')
 
+        // Every number the answer writes, one digit too: "5 de octubre" for 2026-10-05.
         val isDay = day != null && day in said
         return digitsOf(fact = fact) in saidDigits || isDay
     }

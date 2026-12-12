@@ -13,17 +13,18 @@ import kotlin.test.assertEquals
 class AnswerFactsTest {
     private val found = listOf(
         "tasks:\n- \"Projects/Notekea launch\" Write the announcement 2026-10-30 (overdue)\n" +
-            "- \"Projects/Trip to Lisbon\" Book the flights (overdue, due 2026-11-20), 1550 left of 12 tasks"
+            "- \"Projects/Trip to Lisbon\" Book the flights (overdue, due 2026-11-20, from 2026-11-05), " +
+            "1550 left of 12 tasks"
     )
 
     private val conclusion =
-        "Two dated tasks, both overdue: Write the announcement 2026-10-30, Book the flights 2026-11-20, with " +
-            "1,550 left. The trip is in 2027 and lasts 7 days."
+        "Two dated tasks, both overdue: Write the announcement 2026-10-30, Book the flights 2026-11-20 (from " +
+            "2026-11-05), with 1,550 left. The trip is in 2027 and lasts 7 days."
 
     @Test
     fun `the dates and figures drafted and found, missing from the answer, are lost, said in other words they are not`() {
         assertEquals(
-            expected = listOf(listOf("2026-11-20", "1,550"), emptyList()),
+            expected = listOf(listOf("2026-11-20", "2026-11-05", "1,550"), emptyList()),
             actual = listOf(
                 AnswerFacts.lost(conclusion, found, "Write the announcement 2026-10-30 is overdue."),
                 AnswerFacts.lost(conclusion, found, SPANISH)
@@ -98,8 +99,9 @@ class AnswerFactsTest {
 
     private companion object {
         const val AGAIN = "Your answer left out"
-        const val SPANISH = "Vencidas: el 30 de octubre y el 20 de noviembre; quedan 1.550."
+        const val SPANISH =
+            "Vencidas: el 30 de octubre y el 20 de noviembre, desde el 5; quedan 1.550."
         const val BETTER =
-            "Overdue: the announcement (2026-10-30), the flights (2026-11-20); 1,550 left."
+            "Overdue: the announcement (2026-10-30), the flights (2026-11-20, from 2026-11-05); 1,550 left."
     }
 }
