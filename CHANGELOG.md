@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A note the chat writes from web pages lists, under it, every page it came from that its text does not link.
+- A chat answer about every note of a kind (the October meetings) reads the ones its search missed.
 - A chat turn is no longer held to a note the chat only guessed the request meant.
 - A chat answer no longer drops names, dates or figures from the notes that it had while working.
 - A note for a meeting still to come, or a line added to one, is no longer filled with decisions, tasks or
