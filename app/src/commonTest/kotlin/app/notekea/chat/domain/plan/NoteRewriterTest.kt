@@ -155,4 +155,27 @@ class NoteRewriterTest {
             actual = listOf(dropped, rewritten(reply = "## Fees\n\nThe fee is 450 a month, 99 clients."))
         )
     }
+
+    // Held-out 16 (2026-12-11): Café con leche made a recipe left out "Mornings in Lisbon taste like this too." and
+    // was refused. It is written once more with the sentence named; left out again, it is still refused.
+    @Test
+    fun `a sentence left out is named in one more writing, and left out again the rewrite fails`() =
+        runTest {
+            store.texts[cv] = "Half strong coffee, half hot milk. Mornings in Lisbon taste like this too."
+            val recipe = "## Ingredients\n\n- Half strong coffee\n- Half hot milk"
+            val kept = "$recipe\n\nMornings in Lisbon taste like this too."
+
+            engine.reply = {
+                if ("left these out" in it.last().text) kept else recipe
+            }
+
+            val named = written()
+
+            engine.reply = { recipe }
+
+            assertEquals(
+                expected = listOf<Any>("$kept\n", ActionProblem.NotKept, 2),
+                actual = listOf(named, written(), engine.generated.size)
+            )
+        }
 }
