@@ -527,4 +527,6 @@ tomaron en las reuniones de octubre?" was framed as every note a condition picks
 decision (the kitchen waits until spring) was the one asked for. The look at a condition's notes ran only before a
 change. It now runs before such an answer too: the unread notes of each folder where two or more were read are marked
 one by one, and those that meet the request are named once, to be read first (`ConditionMembers`,
-`ConditionMembersTest`). Rerun on the 12B: batch 14.
+`ConditionMembersTest`). Batch 14: the look ran, but asked whether each note meets the question ("what was decided"), the
+model marked the Budget meeting no; it is asked now by the frame's words for the notes, "las reuniones de octubre".
+Rerun on the 12B: batch 15.
