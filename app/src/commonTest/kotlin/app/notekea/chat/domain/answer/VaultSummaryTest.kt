@@ -25,11 +25,17 @@ class VaultSummaryTest {
     )
 
     @Test
-    fun `a small vault is mapped with each note's first words`() = runTest {
+    fun `a small vault is mapped with each note's first words, its marks left out`() = runTest {
         val plan =
             "---\nstatus: planning\n---\n# Garden plan\n\n> [!info] Beds\n> Three raised beds by the fence."
 
         val budget = "# Budget 2026\n\n| Item | Planned |\n|---|---|\n| Kitchen | 4500 |"
+
+        val idea =
+            "![[Pasted image.png]]\n```kotlin\nfun main() {}\n```\n**Run** models <b>offline</b> with " +
+                "[llama.cpp](https://github.com/ggml-org/llama.cpp).\n\n---"
+
+        store.texts[RelativePath(value = "Ideas/Local AI.md")] = idea
         store.texts[RelativePath(value = "Projects/Garden plan.md")] = plan
         store.texts[RelativePath(value = "Projects/Budget 2026.md")] = budget
 
@@ -37,7 +43,8 @@ class VaultSummaryTest {
             entry(path = "Projects/Garden plan.md"),
             entry(path = "Projects/Budget 2026.md"),
             entry(path = "Journal/2026-10-20.md"),
-            entry(path = "Journal/2026-10-21.md")
+            entry(path = "Journal/2026-10-21.md"),
+            entry(path = "Ideas/Local AI.md")
         )
 
         describeVault(question = "summarize my vault", vaultPath = VAULT, notes = notes).toList()
@@ -47,13 +54,15 @@ class VaultSummaryTest {
             "- Projects (2):",
             "  - Budget 2026: Item, Planned Kitchen, 4500",
             "  - Garden plan: Beds Three raised beds by the fence.",
-            "- Journal (2): dated 2026-10-20 to 2026-10-21"
+            "- Journal (2): dated 2026-10-20 to 2026-10-21",
+            "- Ideas (1):",
+            "  - Local AI: Run models offline with llama.cpp."
         )
 
         val folders = map
             .lines()
             .drop(n = 1)
-            .take(n = 4)
+            .take(n = 6)
 
         assertEquals(expected = expected, actual = folders)
     }

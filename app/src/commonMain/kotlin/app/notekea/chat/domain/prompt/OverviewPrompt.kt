@@ -30,6 +30,9 @@ object OverviewPrompt {
 
     private const val NAMES_PER_FOLDER = 8
     private const val SAID_LENGTH = 120
+    private const val SHORTEST_SAID = 40
+    private const val SAID_IN_ALL = 3600
+    private const val MOST_LINES = 12
     private const val MAX_FOLDERS = 25
     private const val MAX_TAGS = 15
     private val MARKS = setOf("priority", "status", "due")
@@ -38,6 +41,12 @@ object OverviewPrompt {
         Regex(pattern = "^(?:>\\s*)*(?:\\[![^\\]]*][+-]?\\s*)?(?:[-*+]\\s+|\\d+[.)]\\s+)?(?:\\[.]\\s+)?")
     private val TABLE_RULE = Regex(pattern = "^[\\s:|-]*-[\\s:|-]*$")
     private val CELL_EDGE = Regex(pattern = "\\s*\\|\\s*")
+    private val DROPPED = Regex(
+        pattern = "(?s)```.*?(?:```|$)|%%.*?%%|<%.*?%>|<[^>\\n]+>|!\\[\\[[^\\]]*]]|!\\[[^\\]]*]\\([^)]*\\)"
+    )
+    private val WEB_LINK = Regex(pattern = "\\[([^\\]]+)]\\([^)]*\\)")
+    private val EMPHASIS = Regex(pattern = "\\*{2,}|_{2,}|~~|==")
+    private val RULE = Regex(pattern = "^[-*_\\s]{3,}$")
     private val LINK = Regex(pattern = "!?\\[\\[([^\\]|#]+)[^\\]]*]]")
 
     fun messages(
@@ -51,6 +60,13 @@ object OverviewPrompt {
         ),
         ChatMessage(role = ChatRole.USER, text = question)
     )
+
+    /** The notes a map gives the first words of: all but those of a folder of daily notes, kept by their dates. */
+    fun saidNotes(notes: Collection<NoteEntry>): List<NoteEntry> = notes
+        .groupBy { it.file.path.parent }
+        .values
+        .filterNot { isDated(notes = it) }
+        .flatten()
 
     /** The vault as the model reads it: a line per folder, the root's notes, the tags; each note's [texts] begun. */
     fun mapOf(notes: Collection<NoteEntry>, texts: Map<RelativePath, String> = emptyMap()): String {
@@ -114,24 +130,32 @@ object OverviewPrompt {
         notes: List<NoteEntry>,
         texts: Map<RelativePath, String>
     ): String {
-        val names = namesOf(notes = notes)
-        val isNamed = texts.isEmpty() || names.startsWith(prefix = "dated ")
-        if (isNamed) return "- $title (${notes.size}): $names"
+        val isNamed = texts.isEmpty() || isDated(notes = notes)
+        if (isNamed) return "- $title (${notes.size}): ${namesOf(notes = notes)}"
+
+        // Each note's words fewer as the notes are more, so the map fits a small model's window.
+        val length = (SAID_IN_ALL / texts.size).coerceIn(
+            minimumValue = SHORTEST_SAID,
+            maximumValue = SAID_LENGTH
+        )
 
         val said = notes
             .sortedBy { it.file.path.nameWithoutExtension }
             .map { note ->
                 val name = note.file.path.nameWithoutExtension
-                val words = texts[note.file.path]?.let { saidOf(text = it) }.orEmpty()
+                val text = texts[note.file.path].orEmpty()
+                val words = saidOf(text = text, length = length)
                 if (words.isEmpty()) "  - $name" else "  - $name: $words"
             }
 
         return (listOf("- $title (${notes.size}):") + said).joinToString(separator = "\n")
     }
 
-    // What a note's text says first, its marks left out: no headings, no table rules, a link by its note's name.
-    private fun saidOf(text: String): String {
-        val words = text
+    // What a note's text says first, its marks left out: no headings, rules, code, comments, markup or embeds, a link
+    // by its words.
+    private fun saidOf(text: String, length: Int): String {
+        val words = DROPPED
+            .replace(input = text, replacement = "\n")
             .lineSequence()
             .map { line ->
                 LINE_MARKS.replace(
@@ -140,6 +164,7 @@ object OverviewPrompt {
                 )
             }
             .filter { line -> isSaid(line = line) }
+            .take(n = MOST_LINES)
             .map { line ->
                 line
                     .trim('|', ' ')
@@ -147,14 +172,17 @@ object OverviewPrompt {
             }
             .joinToString(separator = " ")
             .replace(regex = LINK, replacement = "$1")
+            .replace(regex = WEB_LINK, replacement = "$1")
+            .replace(regex = EMPHASIS, replacement = "")
 
-        if (words.length <= SAID_LENGTH) return words
-        return words.take(n = SAID_LENGTH).substringBeforeLast(delimiter = ' ') + "…"
+        if (words.length <= length) return words
+        return words.take(n = length).substringBeforeLast(delimiter = ' ') + "…"
     }
 
     // A line that says something: not blank, not a heading or a tag, not a table's rule.
     private fun isSaid(line: String): Boolean {
-        val isMark = line.startsWith(prefix = "#") || TABLE_RULE.matches(input = line)
+        val isRule = TABLE_RULE.matches(input = line) || RULE.matches(input = line)
+        val isMark = line.startsWith(prefix = "#") || isRule
         return line.isNotBlank() && !isMark
     }
 
@@ -162,10 +190,13 @@ object OverviewPrompt {
     // journal as "October 2026" and named three of six projects when told to name a few (held-out 12, 2026-12-11).
     private fun namesOf(notes: List<NoteEntry>): String {
         val names = notes.map { it.file.path.nameWithoutExtension }.sorted()
-        val isDated = names.size > 1 && names.all { DATED.matches(input = it) }
-        if (isDated) return "dated ${names.first()} to ${names.last()}"
+        if (isDated(notes = notes)) return "dated ${names.first()} to ${names.last()}"
         val more = names.size - NAMES_PER_FOLDER
         val rest = if (more > 0) " and $more more" else ""
         return names.take(n = NAMES_PER_FOLDER).joinToString() + rest
     }
+
+    // A folder of daily notes: two or more, each named by its date.
+    private fun isDated(notes: List<NoteEntry>): Boolean =
+        notes.size > 1 && notes.all { DATED.matches(input = it.file.path.nameWithoutExtension) }
 }
