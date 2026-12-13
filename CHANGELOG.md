@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Text the chat adds to a note is no longer added in broken pieces on the standard model.
 - Asked to make a note or study cards, the chat makes them where the app puts them instead of asking you where.
 - A task the chat adds gets a due day only when you name one; it no longer puts today on it.
 - Text the chat adds to a note from its last answer keeps the links to the web pages that answer cited.
