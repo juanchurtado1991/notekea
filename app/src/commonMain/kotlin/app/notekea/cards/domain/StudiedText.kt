@@ -17,9 +17,14 @@ internal class StudiedText private constructor(
     fun lineOf(number: Int): StudiedLine? = lines[number]
 
     companion object {
-        fun of(text: String): StudiedText {
+        /**
+         * [subject] is the note's title: a property's line is numbered after it ("[2] Arepas, time: 30 min"), as
+         * the fact of what the note is about it is, not a line about the note itself.
+         */
+        fun of(text: String, subject: String? = null): StudiedText {
             val written = WholeLines.of(lines = text.lines())
             val own = OwnProperties.of(lines = written)
+            val properties = 1 until OwnProperties.endOf(lines = written)
             val fences = FenceTracker()
 
             val code = written.indices.filter { fences.read(text = written[it]) }.toSet()
@@ -54,8 +59,11 @@ internal class StudiedText private constructor(
                     sentences = sentences
                 )
 
+                val isProperty = subject != null && kept[index] in properties
+                val named = if (isProperty) "$subject, $row" else row
+
                 if (sentences.isNotEmpty()) lines[lines.size + 1] = read
-                if (sentences.isEmpty()) line else "[${lines.size}] $row"
+                if (sentences.isEmpty()) line else "[${lines.size}] $named"
             }
 
             val parallel = ParallelSections.of(

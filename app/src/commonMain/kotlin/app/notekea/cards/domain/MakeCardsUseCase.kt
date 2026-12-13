@@ -64,16 +64,19 @@ class MakeCardsUseCase(
             ?: studied
             ?: return Outcome.Failure(error = CardsProblem.NOTE_UNREADABLE)
 
-        val studied = StudiedText.of(text = studied ?: text)
+        // Its folders too: "Itinerary" alone does not say it is the Scotland 2027 trip's.
+        val title = note.bare()
+
+        val studied = StudiedText.of(
+            text = studied ?: text,
+            subject = note.nameWithoutExtension
+        )
 
         val parts = NoteParts.of(
             text = studied.text,
             sections = noteSections.of(body = studied.text),
             max = WorthPrompt.MAX_NOTE_CHARS
         )
-
-        // Its folders too: "Itinerary" alone does not say it is the Scotland 2027 trip's.
-        val title = note.bare()
 
         val chosen = parts.mapIndexed { index, part ->
             chosenOf(
