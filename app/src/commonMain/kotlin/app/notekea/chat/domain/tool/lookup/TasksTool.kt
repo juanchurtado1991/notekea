@@ -75,8 +75,8 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
                 range.isNotEmpty()
             },
             leftOut = { count ->
-                "($count more open tasks are dated outside $range or have no date: tasks with no from or to " +
-                    "lists every one.)"
+                "($count more open tasks are left out, dated outside it or with no date: tasks with no from or " +
+                    "to lists every one.)"
             }
         )
     }
