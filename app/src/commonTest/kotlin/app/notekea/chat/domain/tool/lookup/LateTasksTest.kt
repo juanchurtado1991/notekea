@@ -40,7 +40,8 @@ class LateTasksTest {
     }
 
     // Batch 17 (2026-12-12): "q tareas tengo pendientes?" asked for today listed the two late tasks, and the
-    // answer took them for all 18 open; the rows the range leaves out are counted.
+    // answer took them for all 18 open; the rows the range leaves out are counted. Suite3 29 (batch 17g): "dated
+    // outside it or with no date" had the 12B at 4 bits look on for dated tasks when none was left; the two told apart.
     @Test
     fun `the open tasks a range leaves out are counted after those it keeps`() = runTest {
         runner.found = FoundNotes(
@@ -56,7 +57,7 @@ class LateTasksTest {
 
         assertEquals(
             expected = true,
-            actual = "(2 more open tasks are left out, dated outside it or with no date" in said
+            actual = "(Left out: 1 open tasks with no date, 1 dated outside it." in said
         )
     }
 
