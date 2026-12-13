@@ -557,3 +557,10 @@ sidebar": the model called create_note again under another title, and a new note
 frame's count was one (one thing). A second new note beside the first, the frame about one thing or none, is now held
 once with the first named, so the model writes that one again or calls again for another (`SecondNewNote`,
 `ChangeTool`, `SecondNewNoteTest`). Rerun on the 12B: batch 15.
+
+**The meeting skill's new description cost the pool a task (batches 12 to 14, 2026-12-12).** Worded "tidy the rough
+notes of a meeting that was held, written in the request or in a note it names", it drew requests that only tidy
+("turn the pancakes note into a proper recipe format" was routed to it), and the pool lost one task each seed, routed
+to talk. With the description as in main and the instructions kept, the pool came back level with main (seed 11,
+383 of 435, the same tasks). The held-out 20 case it was for still routed to it. Reverted; the instructions that
+write only from the request's notes stay (`BuiltInSkills`, `MeetingSkillTest`).
