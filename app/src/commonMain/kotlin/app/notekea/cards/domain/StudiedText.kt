@@ -11,7 +11,9 @@ import app.notekea.core.notes.domain.tasks.TaskFinder
 internal class StudiedText private constructor(
     /** The note as the model reads it: "[3] Renta: 870 € al mes". */
     val text: String,
-    private val lines: Map<Int, StudiedLine>
+    private val lines: Map<Int, StudiedLine>,
+    /** The numbers of the note's own properties' lines ("[2] Garden plan, season: spring"), each a fact of it. */
+    val properties: List<Int> = emptyList()
 ) {
     /** The line numbered [number]; null when the note numbers no such line. */
     fun lineOf(number: Int): StudiedLine? = lines[number]
@@ -45,6 +47,7 @@ internal class StudiedText private constructor(
             val tables = TableLines.of(lines = studied)
             val lines = mutableMapOf<Int, StudiedLine>()
             var headings = emptyList<Heading>()
+            val facts = mutableListOf<Int>()
 
             val numbered = studied.mapIndexed { index, line ->
                 if (!isCode[index]) headings = headingsAt(line = line, above = headings)
@@ -63,6 +66,7 @@ internal class StudiedText private constructor(
                 val named = if (isProperty) "$subject, $row" else row
 
                 if (sentences.isNotEmpty()) lines[lines.size + 1] = read
+                if (sentences.isNotEmpty() && isProperty) facts += lines.size
                 if (sentences.isEmpty()) line else "[${lines.size}] $named"
             }
 
@@ -74,7 +78,8 @@ internal class StudiedText private constructor(
 
             return StudiedText(
                 text = numbered.joinToString(separator = "\n"),
-                lines = lines.mapValues { (_, read) -> read.among(parallel = parallel) }
+                lines = lines.mapValues { (_, read) -> read.among(parallel = parallel) },
+                properties = facts
             )
         }
 
