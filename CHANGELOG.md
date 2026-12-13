@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A note the chat writes from web pages links each point to the page it comes from, so none is left without its source.
 - A flowchart the chat draws keeps to the steps your notes or your request give, with no decision of its own.
 - Asking to make a note "a proper recipe" rewrites that note instead of failing because it already exists.
 - Asking how to organize one folder suggests a layout for that folder, not the whole vault.

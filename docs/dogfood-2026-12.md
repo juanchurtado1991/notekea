@@ -682,3 +682,11 @@ Continue cooking"; the recipe writes no such question. make_chart's description 
 (`Paid? -> Ship: yes`) and never said where steps come from. It now says each step is one the notes or the task write,
 never the model's, and a decision only where they write one (`ChangeTools`, `ChartStepsWrittenTest`). Rerun on the
 12B: batch 17f.
+
+**A note of web research with points no page was linked to (held-out web 5, batches 13 to 17b, 2026-12-12).**
+"investiga que plantas van bien al lado de pimientos y albahaca y hazme una nota con fuentes" wrote a table that
+linked its page on each row, then a callout of plants to avoid (corn, eggplant, fennel) with no link at all; the pages
+were read and the claims were theirs. The code listed the unlinked pages under the note, but nothing tied a point to
+its page. Now each line of the note that links nothing and whose words are two thirds on one read page gets that
+page's link by the code; headings, table rows, lines naming a site and lines no page backs stay as written
+(`PageCited`, `PageCitedTest`). Rerun on the 12B: batch 17f.
