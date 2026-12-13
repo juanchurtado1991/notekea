@@ -46,6 +46,18 @@ showed a change's text listed to the model cut mid-word and finished in pieces; 
 at least). Batch 17x: 62 of 68 on 3-bit (91.2 %, 82.1–95.9 %), the pool at or above main (17w: 384 and 389). That
 batch has been seen, so a later batch for point 2 must be new. Left on 3-bit: suite3 6, 9, 15, 17, 40, held-out web 5.
 
+**2026-12-13, evening, batches 18b to 18h (#261 merged 18b and 18c):** the copied chat writes a proposed note's
+text whole; an answer about every note is held when it leaves out a note it read; a note's own properties are
+studied when they say a fact (words or a short number; no time, id, address, flag or link alone); the vault's
+overview gives each note's first words (60 notes at most, daily folders by their dates, a task's box kept) beside
+the folder's names; a note written from web pages cites each page by its site and has room for its links. On 18g:
+suite 62/68 (91.2 %), fresh batch 23/32 (point 2 open), 4-bit 59/68 (point 3 open: s26 a filter the request never
+named, h2 total row, h11 and s17 facts left out), pools 385/435 and 390/439 against main's 383 and 386. Still
+failing at 3 bits: s6, s9 (Retro read, judged no decision), s17, s40, hw5 (a callout no page backs by its words),
+fresh 2, 9, 13 (status: planning, the developer's rule), 16, 24, 25 and web 2, 3. The probe on
+`chore/probe-parallel-cache` builds DescribeVaultUseCase with the text cache; `tools/dog.sh` and the Mac's
+`macq4.sh` set it back for older refs.
+
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
 
