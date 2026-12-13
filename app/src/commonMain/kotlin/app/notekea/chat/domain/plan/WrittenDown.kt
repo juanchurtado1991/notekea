@@ -13,14 +13,18 @@ object WrittenDown {
         return words.take(n = asked.range.last + 1)
     }
 
-    /** The text [task] asks written down, after its asking phrase, or null when there is none. */
+    /**
+     * The text [task] dictates after its asking words and a colon ("anota esto: …"), or null: "make a note of
+     * Monday's decisions" and "anota que … en el diario" name what to write from or where, not the text.
+     */
     fun textOf(task: String): String? {
         val asking = askingOf(task = task) ?: return null
+        val rest = PastedText.wordsOf(request = task).drop(n = asking.length)
+        val isDictated = asking.endsWith(suffix = ":") || rest.trimStart().startsWith(prefix = ":")
+        if (!isDictated) return null
 
-        return PastedText
-            .wordsOf(request = task)
-            .drop(n = asking.length)
-            .trimStart(':', ',', ' ')
+        return rest
+            .trimStart(':', ' ')
             .trim()
             .takeIf { it.isNotEmpty() }
     }
