@@ -810,3 +810,9 @@ rewrite can make a right conclusion worse.
 vault's root called Trip to Lisbon, the name of Projects/Trip to Lisbon, so `[[Trip to Lisbon]]` meant either. A new
 note with no folder of its own is held when any note of the vault has its name, read or not; it is told to rewrite
 that note or give the new one a name of its own.
+
+**Experiment 18j, measured and dropped:** keeping the loop's own answer instead of writing it again from what was
+read lost 4 cases and won none (held-out 2, suite3 18, suite3 web 5, fresh 17): the loop's answers are bare ("450"
+without the 2000 planned), carry no citations or page links, and leave the next turn without context. The final
+answer stays written from the found text; fresh 20's mixed rows are to be fixed inside that rewrite, not by
+skipping it.
