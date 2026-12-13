@@ -24,4 +24,32 @@ class DatePhrasesTest {
             ).map { DatePhrases.of(phrase = it, today = today) }
         )
     }
+
+    // Suite3 27 and its review (2026-12-13): a request names a time by its whole words, "player" no "ayer" and
+    // "may I" no May; a year and "con fecha" do.
+    @Test
+    fun `a request names a day, a period or dates by its whole words`() {
+        val named = listOf(
+            "what is due next week?",
+            "tareas de hoy",
+            "tasks for the weekend",
+            "what did I plan for Friday",
+            "tareas de 2027",
+            "tengo algo pendiente con fecha?",
+            "what's overdue?",
+            "anything on may 3?"
+        )
+
+        val unnamed = listOf(
+            "q tareas tengo pendientes?",
+            "pending tasks for the layer refactor",
+            "May I see my pending tasks?",
+            "any tasks in the Garden plan?"
+        )
+
+        assertEquals(
+            expected = named.map { true } + unnamed.map { false },
+            actual = (named + unnamed).map { DatePhrases.isTimeNamed(text = it) }
+        )
+    }
 }
