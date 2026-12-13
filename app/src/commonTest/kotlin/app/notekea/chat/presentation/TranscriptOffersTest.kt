@@ -122,6 +122,6 @@ class TranscriptOffersTest {
         )
 
         val transcript = ChatTranscript.of(state = ChatState(entries = listOf(entry)))
-        assertTrue(actual = "Question 12?::Answer 12" in transcript)
+        assertTrue(actual = "\n    Question 12?::Answer 12" in transcript)
     }
 }
