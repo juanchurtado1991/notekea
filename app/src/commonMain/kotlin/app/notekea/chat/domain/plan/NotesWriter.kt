@@ -190,7 +190,7 @@ internal class NotesWriter(
         }
     }
 
-    // The body kept, then the pages it was written from that it does not link listed under it by the code.
+    // The body kept, each line a page backs citing it, then the pages it does not link listed under it by the code.
     private fun finished(
         text: String,
         sources: List<Pair<String, String>>,
@@ -198,10 +198,13 @@ internal class NotesWriter(
         request: String,
         isGeneral: Boolean
     ): String = PageSources.listed(
-        text = checked(
-            text = text,
-            sources = sources,
-            request = request.takeIf { isGeneral }
+        text = PageCited.of(
+            text = checked(
+                text = text,
+                sources = sources,
+                request = request.takeIf { isGeneral }
+            ),
+            pages = pages
         ),
         pages = pages,
         request = request
