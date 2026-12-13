@@ -10,6 +10,7 @@ import app.notekea.chat.domain.tool.lookup.ReadTool
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteTextCache
@@ -64,6 +65,66 @@ class UnreadConclusionTest {
         assertEquals(
             expected = listOf(null, true),
             actual = listOf(read, took < 1.seconds)
+        )
+    }
+
+    @Test
+    fun `a word that is a note's name in lower case names no note, the name as written does`() {
+        val notes = listOf(
+            entry(path = "Templates/Meeting.md"),
+            entry(path = "Projects/Garden.md")
+        )
+
+        val state = stateOf(notes = notes)
+
+        val reads = listOf(
+            "The 2026-10-24 Budget meeting note says the kitchen waits.",
+            "Meeting says the kitchen waits.",
+            "The garden plan waits."
+        ).map { readOf(state = state, answer = it) }
+
+        assertEquals(
+            expected = listOf(null, "Templates/Meeting", null),
+            actual = reads
+        )
+    }
+
+    // The note the loop reads before [answer], if any.
+    private fun readOf(state: TurnState, answer: String): String? {
+        val call = ToolCall(
+            name = AnswerTool.NAME,
+            arguments = mapOf(AnswerTool.TEXT to answer)
+        )
+
+        return UnreadConclusion
+            .readOf(call = call, state = state)
+            ?.call
+            ?.arguments
+            ?.get(ReadTool.NOTE)
+    }
+
+    private fun stateOf(notes: List<NoteEntry>): TurnState {
+        val turn = TurnSetup.contextOf(
+            task = TASK,
+            vaultPath = VAULT,
+            notes = notes,
+            today = "2026-12-01",
+            remembered = emptyList(),
+            openNote = null
+        )
+
+        return TurnState(
+            task = TASK,
+            context = ActionContext(today = "2026-12-01"),
+            system = "",
+            tools = ToolRegistry(tools = listOf(ReadTool(noteTextCache = cache), AnswerTool())),
+            turn = turn,
+            budget = ContextBudget(
+                llmEngine = FakeLlmEngine(),
+                tokens = TOKENS,
+                fixed = "",
+                replyTokens = 0
+            )
         )
     }
 
