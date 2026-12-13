@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.loop.end
 
+import app.notekea.chat.domain.agent.AgentStep
 import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.frame.FrameReason
 import app.notekea.chat.domain.loop.frame.FrameSource
@@ -37,61 +38,7 @@ class DraftedConclusionTest {
     @Test
     fun `an answer held, then no readable call, is written with the held draft as its conclusion`() =
         runTest {
-            store.texts[launch] = "- [ ] Write the announcement 2026-10-30"
-            store.texts[trip] = "- [ ] Book the flights 2026-11-20"
-
-            // Read the trip, answer (held: the launch is the note meant, unread), answer blank, then nothing readable.
-            val calls = ArrayDeque(elements = listOf(READ, ANSWER, BLANK))
-
-            engine.reply = { messages ->
-                val asked = messages.first().text
-
-                when {
-                    asked.startsWith(prefix = "You say how a request") -> {
-                        """{"work":"ask","skill":"none"}"""
-                    }
-
-                    asked.startsWith(prefix = CALLS) -> {
-                        calls.removeFirstOrNull() ?: "not a call"
-                    }
-
-                    asked.startsWith(prefix = "Say whether") -> {
-                        """{"answers": true}"""
-                    }
-
-                    else -> {
-                        "Overdue: the announcement."
-                    }
-                }
-            }
-
-            val frame = TaskFrame(
-                targets = listOf(FrameTarget(note = launch)),
-                count = FrameCount.ONE,
-                candidates = listOf(launch, trip),
-                words = "the launch",
-                reason = FrameReason.WORDS
-            )
-
-            loopTurn(
-                engine = engine,
-                cache = cache,
-                toolsets = Toolsets(
-                    byKind = mapOf(
-                        WorkKind.ASK to listOf(ReadTool(noteTextCache = cache), AnswerTool())
-                    )
-                ),
-                frames = FrameSource { _, _, _, _, _, _, _ -> frame }
-            )(
-                task = "what is pending for the launch?",
-                vaultPath = VAULT,
-                notes = listOf(launch, trip).map { entry(path = it.value) },
-                context = ActionContext(
-                    today = "2026-12-12",
-                    notes = listOf(launch, trip).map { it.bare() }
-                ),
-                openNote = null
-            ).toList()
+            turnOf(written = "Overdue: the announcement.")
 
             val isConcluded = engine.generated.any { prompt ->
                 prompt.last().text.contains(other = "Your conclusion while working") &&
@@ -100,6 +47,76 @@ class DraftedConclusionTest {
 
             assertEquals(expected = true, actual = isConcluded)
         }
+
+    @Test
+    fun `a held draft is never shown as the answer when the writer fails`() = runTest {
+        val shown = turnOf(written = "")
+            .filterIsInstance<AgentStep.Finished>()
+            .map { it.summary }
+
+        val isShown = DRAFT in shown
+
+        assertEquals(expected = false, actual = isShown)
+    }
+
+    // Read the trip, answer (held: the launch is the note meant, unread), answer blank, then nothing readable; the
+    // answer's writer replies [written].
+    private suspend fun turnOf(written: String): List<AgentStep> {
+        store.texts[launch] = "- [ ] Write the announcement 2026-10-30"
+        store.texts[trip] = "- [ ] Book the flights 2026-11-20"
+
+        val calls = ArrayDeque(elements = listOf(READ, ANSWER, BLANK))
+
+        engine.reply = { messages ->
+            val asked = messages.first().text
+
+            when {
+                asked.startsWith(prefix = "You say how a request") -> {
+                    """{"work":"ask","skill":"none"}"""
+                }
+
+                asked.startsWith(prefix = CALLS) -> {
+                    calls.removeFirstOrNull() ?: "not a call"
+                }
+
+                asked.startsWith(prefix = "Say whether") -> {
+                    """{"answers": true}"""
+                }
+
+                else -> {
+                    written
+                }
+            }
+        }
+
+        val frame = TaskFrame(
+            targets = listOf(FrameTarget(note = launch)),
+            count = FrameCount.ONE,
+            candidates = listOf(launch, trip),
+            words = "the launch",
+            reason = FrameReason.WORDS
+        )
+
+        return loopTurn(
+            engine = engine,
+            cache = cache,
+            toolsets = Toolsets(
+                byKind = mapOf(
+                    WorkKind.ASK to listOf(ReadTool(noteTextCache = cache), AnswerTool())
+                )
+            ),
+            frames = FrameSource { _, _, _, _, _, _, _ -> frame }
+        )(
+            task = "what is pending for the launch?",
+            vaultPath = VAULT,
+            notes = listOf(launch, trip).map { entry(path = it.value) },
+            context = ActionContext(
+                today = "2026-12-12",
+                notes = listOf(launch, trip).map { it.bare() }
+            ),
+            openNote = null
+        ).toList()
+    }
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"
