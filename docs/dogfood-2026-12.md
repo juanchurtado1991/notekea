@@ -565,3 +565,10 @@ to talk. With the description as in main and the instructions kept, the pool cam
 of 435, the same tasks) and within chance on seed 10 (384 against 386). Held-out 20, the case it was for, failed with
 it too (batches 13 and 14). Reverted; the instructions that write only from the request's notes stay (`BuiltInSkills`,
 `MeetingSkillTest`).
+
+**A meeting still to come filled from other meetings again (held-out 20, batch 17, 2026-12-12).** "make a meeting note
+for my call w marta tomorrow, use the template" went to the meeting skill, made the note from Templates/Meeting, then
+replaced it with a note written from Vendor call and Design review, their decisions as Marta's. The skill said to
+write only from the notes the request writes or names, but not what to do when it names none. It now says: with none
+(a meeting still to come), write nothing in it and make the note asked with create_note, from the template named
+(`BuiltInSkills`, `MeetingSkillTest`). Rerun on the 12B: batch 17c.
