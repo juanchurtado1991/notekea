@@ -242,7 +242,8 @@ internal class TurnEnd(
                             changes = state.turn.work.changes,
                             context = state.turn
                         ),
-                        task = state.turn.task
+                        task = state.turn.task,
+                        today = state.turn.today
                     ),
                     answer = state.turn.lastAnswer
                 )
