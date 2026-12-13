@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 class ClipUnwrittenTest {
     @Test
     fun `a clip of an address the task does not write goes to write_note`() = runTest {
-        val said = listOf("si, guárdalo", "clip $PAGE please").map { task ->
+        val said = listOf("si, guárdalo", "clip $PAGE please", "clip $PAGE/ please").map { task ->
             val context = ToolContext(
                 vaultPath = VAULT,
                 notes = listOf(entry(path = "Projects/Trip to Lisbon.md")),
@@ -32,7 +32,7 @@ class ClipUnwrittenTest {
         }
 
         assertEquals(
-            expected = listOf(true, false),
+            expected = listOf(true, false, false),
             actual = said
         )
     }
