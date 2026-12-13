@@ -30,5 +30,5 @@ internal object PlaceAsked {
 
     private const val PLACED =
         "(Not asked yet: where a new note, cards or a chart go is the app's to decide when the request names no " +
-            "place. Make the change without a folder; ask only what the request leaves open.)"
+            "place: make it without a folder. A note to move with no folder named is asked where.)"
 }
