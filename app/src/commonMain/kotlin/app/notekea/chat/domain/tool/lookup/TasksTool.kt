@@ -53,7 +53,11 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             )
         }
 
-        val (from, to) = days
+        val (asked, to) = days
+
+        // From today is from now on: a task late is still open, so it is kept too. "tengo algo pendiente con fecha?"
+        // asked from 2026-12-12 kept none, and the two late ones were answered as none (batches 13 to 16).
+        val from = asked?.takeIf { it != context.today }
 
         // "What tasks do I have pending?" asked with a year from today hid the late ones and those with no date, and
         // was answered "nothing found" (the user suite, 2026-12-08): a range that keeps none says so, then lists all.

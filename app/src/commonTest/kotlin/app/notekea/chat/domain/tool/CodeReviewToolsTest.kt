@@ -95,8 +95,8 @@ class CodeReviewToolsTest {
         )
     }
 
-    // The user suite of 2026-12-08: "what tasks do I have pending?" asked for a year from today found "nothing",
-    // as the open tasks were late or undated.
+    // The user suite of 2026-12-08: "what tasks do I have pending?" asked for a year found "nothing", as the open
+    // tasks were late or undated. From today itself, late ones are kept (LateTasksTest); from another day, said so.
     @Test
     fun `a range that keeps no task says so, then lists every open task`() = runTest {
         runner.found = FoundNotes(
@@ -110,12 +110,12 @@ class CodeReviewToolsTest {
         )
 
         val tasks = TasksTool(actionRunner = runner)
-        val pending = said(tasks, "from" to "2026-11-14", "to" to "2027-11-14")
+        val pending = said(tasks, "from" to "2026-11-15", "to" to "2027-11-15")
 
         assertEquals(
             expected = listOf(true, true),
             actual = listOf(
-                "No open task is dated 2026-11-14 to 2027-11-14." in pending,
+                "No open task is dated 2026-11-15 to 2027-11-15." in pending,
                 "book the flights" in pending
             )
         )
