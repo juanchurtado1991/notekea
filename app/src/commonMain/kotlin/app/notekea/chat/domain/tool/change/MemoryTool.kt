@@ -86,8 +86,10 @@ class MemoryTool private constructor(
     }
 
     // One fact however it is written: the same words, case and accents aside.
-    private fun sameFact(one: String, other: String): Boolean =
-        MemoryLines.wordsOf(text = one).toSet() == MemoryLines.wordsOf(text = other).toSet()
+    private fun sameFact(one: String, other: String): Boolean {
+        val words = MemoryLines.wordsOf(text = other).toSet()
+        return words.isNotEmpty() && MemoryLines.wordsOf(text = one).toSet() == words
+    }
 
     // When and how the line was learnt, kept as its hidden comment: "2026-11-16, chat: you said".
     private fun originOf(context: ToolContext): String {

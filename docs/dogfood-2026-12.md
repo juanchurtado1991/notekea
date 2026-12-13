@@ -717,4 +717,6 @@ holds already, the same words with case and accents aside, is not added: the mod
 **"Move the ideas" answered with which ideas (suite3 34, 4-bit batch 17e, 2026-12-12).** "mueve las ideas a la carpeta
 Projects" was framed as one note, and the move of Ideas/Local AI and Ideas/Related notes was held as several notes for
 one, so the 4-bit asked which. When the notes are every note of one folder, and no other, and the task writes that
-folder's name, they are what it means: the move is not held (`FolderWhole`, `FolderWholeTest`). Rerun: batch 17f.
+folder's name as a run of its words (accents and case aside: "diseno" for Diseño, "recetas de cocina"), and the folder
+is not where they go, they are what it means: the move is not held (`FolderWhole`, `FolderWholeTest`). Rerun: batch
+17f.

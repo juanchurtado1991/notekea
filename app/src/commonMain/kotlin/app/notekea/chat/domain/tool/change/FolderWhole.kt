@@ -1,13 +1,16 @@
 package app.notekea.chat.domain.tool.change
 
+import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.notes.domain.RelativePath
 
 /**
  * Every note of a folder the task names: "mueve las ideas a la carpeta Projects" means all of Ideas, one folder read
- * as one note by the task's frame (suite3 34, 4-bit batch 17e, 2026-12-12: it asked which of the two).
+ * as one note by the task's frame (suite3 34, 4-bit batch 17e, 2026-12-12: it asked which of the two). Its own
+ * notes, not its subfolders'. A task whose words only happen to write the folder's name is a gap still open.
  */
 internal object FolderWhole {
     /**
@@ -43,10 +46,17 @@ internal object FolderWhole {
             .map { it.bare() }
             .toSet()
 
-        val name = Regex.escape(literal = folder.substringAfterLast(delimiter = '/').lowercase())
-        val word = Regex(pattern = "\\b$name\\b")
-        val isWritten = word.containsMatchIn(input = context.task.lowercase())
+        // Its name, in the task's words as a run of them, accents and case aside: "Diseño", "Recetas de cocina".
+        val name = MemoryLines.wordsOf(text = folder.substringAfterLast(delimiter = '/'))
+        val said = MemoryLines.wordsOf(text = context.task)
+        val isWritten = said.windowed(size = name.size).any { it == name }
 
-        return named == inFolder && isWritten
+        // A folder the notes go to is no folder they are taken from: "move the note to Ideas".
+        val target = step[ActionField.TARGET]?.trim('/')?.lowercase()
+        val isSource = target != folder.lowercase()
+
+        return named == inFolder &&
+            isWritten &&
+            isSource
     }
 }
