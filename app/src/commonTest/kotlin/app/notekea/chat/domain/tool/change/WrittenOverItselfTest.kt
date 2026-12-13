@@ -48,20 +48,23 @@ class WrittenOverItselfTest {
     }
 
     @Test
-    fun `a new note with no folder titled as any note goes to rewrite_note`() = runTest {
+    fun `a note titled as another goes to rewrite_note unless asked`() = runTest {
         val said = listOf(
-            "Trip to Lisbon" to "",
-            "Flights to Lisbon" to "",
-            "Trip to Lisbon" to "Travel"
-        ).map { (title, folder) ->
+            Triple("Trip to Lisbon", "", "si, guárdalo"),
+            Triple("Flights to Lisbon", "", "si, guárdalo"),
+            Triple("Trip to Lisbon", "Travel", "si, guárdalo en Travel"),
+            Triple("Trip to Lisbon", "", "make a new note called Trip to Lisbon")
+        ).map { (title, folder, task) ->
             val context = ToolContext(
                 vaultPath = VAULT,
                 notes = listOf(
                     entry(path = "Projects/Trip to Lisbon.md"),
-                    entry(path = "Books/Dune.md")
+                    entry(path = "Books/Dune.md"),
+                    entry(path = "Travel/Packing.md")
                 ),
-                task = "si, guárdalo en Travel",
-                openNote = null
+                task = task,
+                openNote = null,
+                newNotes = "Travel"
             )
 
             val call = ToolCall(
@@ -79,7 +82,7 @@ class WrittenOverItselfTest {
         }
 
         assertEquals(
-            expected = listOf(true, false, false),
+            expected = listOf(true, false, true, false),
             actual = said
         )
     }
