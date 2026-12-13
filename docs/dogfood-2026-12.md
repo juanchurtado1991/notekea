@@ -377,3 +377,11 @@ named three of the six projects and gave the journal as "October 2026": the over
 notes of each" folder. It now names every note the map gives of each (eight a folder at most, the rest counted), a
 line a folder, in up to 600 tokens; a folder of daily notes is mapped by its first and last date, worked out by the
 code (`OverviewPrompt.namesOf`, `ChatComparisonTest`).
+
+**Late tasks answered as none (suite3 29, batches 13 to 16, 2026-12-12).** "tengo algo pendiente con fecha?" was
+looked up with the tasks tool from today, 2026-12-12, to the end of 2027. It kept none, so it said "No open task is
+dated 2026-12-12 to 2027-12-31" and listed all; the 12B's drafts named the two late tasks, yet the answer, written
+from that line, said there was none. Neither the drafts kept as the conclusion nor the facts check moved it. From
+today is from now on, and a late task is still open: a range from today keeps the late ones too; a range from another
+day is as asked (`TasksTool`, `LateTasksTest`; the earlier range test now starts the day after). Rerun on the 12B:
+batch 17.
