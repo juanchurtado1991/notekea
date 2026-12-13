@@ -65,6 +65,9 @@ class FoundAnswerPromptTest {
         assertEquals(
             expected = true,
             actual = rule in asked
+        )
+    }
+
     // Batch 15 (2026-12-12): "cuanto llevo gastado en viajes" was answered 450 without the 2000 planned beside it,
     // and "is the kitchen still on hold" without what it waits for; the answer gives what the same lines say of it.
     @Test
