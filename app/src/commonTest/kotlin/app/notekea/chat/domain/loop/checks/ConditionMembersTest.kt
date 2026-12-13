@@ -141,7 +141,7 @@ class ConditionMembersTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> ROUTE
-                asked.startsWith(prefix = MEETS) && OCTOBER in shown -> """{"meets":"yes"}"""
+                asked.startsWith(prefix = MEETS) && "$OCTOBER\n\n$CONDITION" in shown -> """{"meets":"yes"}"""
                 asked.startsWith(prefix = MEETS) -> """{"meets":"no"}"""
                 asked.startsWith(prefix = CALLS) -> calls.removeFirstOrNull() ?: ANSWER
                 else -> "Done."
@@ -189,6 +189,7 @@ class ConditionMembersTest {
             .joinToString()
     }
 
+    // Asked by the frame's words, the meetings of October are marked; asked the question, none is.
     private val october = every.copy(words = "the October meetings")
 
     private fun readOf(name: String): String = """{"tool":"read","note":"Meetings/$name"}"""
@@ -214,6 +215,7 @@ class ConditionMembersTest {
 
     private companion object {
         const val ANSWER = """{"tool":"answer","text":"The launch is in November."}"""
+        const val CONDITION = "Request: the October meetings"
         const val ANSWER_HELD = "(Not done: the task is about every note"
         const val OCTOBER = "date: 2026-10-21. A meeting of October."
         const val CALLS = "You work on a task in the person's notes"
