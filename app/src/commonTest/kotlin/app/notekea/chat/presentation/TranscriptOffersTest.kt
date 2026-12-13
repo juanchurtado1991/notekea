@@ -4,12 +4,14 @@ import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionStep
+import app.notekea.chat.domain.plan.NoteDraft
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatState
 import app.notekea.chat.presentation.model.ChatStep
 import app.notekea.chat.presentation.viewmodel.ChatTranscript
+import app.notekea.core.notes.domain.RelativePath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -123,5 +125,36 @@ class TranscriptOffersTest {
 
         val transcript = ChatTranscript.of(state = ChatState(entries = listOf(entry)))
         assertTrue(actual = "\n    Question 12?::Answer 12" in transcript)
+    }
+
+    // A fresh batch, 2026-12-13: a note written from notes showed as "writes Focus.md", its text nowhere.
+    @Test
+    fun `the transcript writes a new note's text whole`() {
+        val draft = NoteDraft(
+            path = RelativePath(value = "Focus.md"),
+            text = "# Focus\n\nMeetings fragment deep work."
+        )
+
+        val entry = ChatEntry(
+            id = 1,
+            question = "write a new note called Focus",
+            scope = ChatScope.VAULT,
+            step = ChatStep.DONE,
+            answer = "",
+            sources = emptyList(),
+            scopeName = null,
+            outcome = TurnOutcome.ACTED,
+            error = null,
+            action = ChatAction(
+                status = ActionStatus.PROPOSED,
+                steps = listOf(
+                    ActionStep(kind = ActionKind.WRITE_FROM_NOTES, content = listOf(draft))
+                )
+            )
+        )
+
+        val transcript = ChatTranscript.of(state = ChatState(entries = listOf(entry)))
+        val written = "writes Focus.md:\n    # Focus\n    \n    Meetings fragment deep work."
+        assertTrue(actual = written in transcript)
     }
 }
