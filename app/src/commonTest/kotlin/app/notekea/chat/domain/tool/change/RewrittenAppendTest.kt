@@ -43,6 +43,29 @@ class RewrittenAppendTest {
         )
     }
 
+    // Suite3 web 5 (batch 17b, 2026-12-12): one tip added twice, worded twice; a tip of its own stays apart.
+    @Test
+    fun `text that says again what the earlier said takes its place, text of its own does not`() {
+        val first = appended(
+            text = "Add a note about preventing basil from flowering: pinch off the top cluster of leaves to " +
+                "encourage a bushier, more compact plant."
+        )
+
+        val again = appended(
+            text = "Pinch off the top cluster of leaves to prevent basil from flowering."
+        )
+
+        val other = appended(text = "Water basil early in the morning and keep the soil moist.")
+
+        assertEquals(
+            expected = listOf(first, null),
+            actual = listOf(
+                ChangeChecks.corrected(step = again, changes = listOf(first)),
+                ChangeChecks.corrected(step = other, changes = listOf(first))
+            )
+        )
+    }
+
     // Review of #240: links, times, dates and a one-word label are each their own line.
     @Test
     fun `lines whose start is a link, a time, a date or a short label stay apart`() {

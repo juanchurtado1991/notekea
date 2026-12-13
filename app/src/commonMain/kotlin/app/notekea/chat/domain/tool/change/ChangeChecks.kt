@@ -325,7 +325,7 @@ internal object ChangeChecks {
         val isSameStart = startOf(earlier) == startOf(step)
 
         val isWrittenOver = when (step.kind) {
-            ActionKind.APPEND_TEXT -> isSameStart
+            ActionKind.APPEND_TEXT -> isSameStart || isRepeated(one = earlier, other = step)
             ActionKind.REWRITE_NOTE -> true
             else -> false
         }
@@ -334,6 +334,26 @@ internal object ChangeChecks {
             isSameNote &&
             isWrittenOver
     }
+
+    // Text that says again what the other says: two thirds of the shorter's words in the longer. The 12B added
+    // "Pinch off the top cluster of leaves to prevent basil from flowering." after the same tip worded as a note
+    // to add (suite3 web 5, batch 17b, 2026-12-12).
+    private fun isRepeated(one: PlannedStep, other: PlannedStep): Boolean {
+        val (shorter, longer) = listOf(one, other)
+            .map { wordsOf(step = it) }
+            .sortedBy { it.size }
+
+        val shared = shorter.count(predicate = longer::contains)
+
+        return shorter.size >= REPEATED_WORDS &&
+            shared * REPEATED_PARTS >= shorter.size * REPEATED_SHARE
+    }
+
+    private fun wordsOf(step: PlannedStep): Set<String> = REPEATED_WORD
+        .findAll(input = step[ActionField.TEXT].orEmpty().lowercase())
+        .map { it.value }
+        .filter { it.length >= REPEATED_LETTERS }
+        .toSet()
 
     // One note however it is written: with or without its folder or ".md", in any case ("Arepas de queso" and
     // "Recipes/Arepas de queso.md").
@@ -404,6 +424,11 @@ internal object ChangeChecks {
     // or a "Note:", whose lines are each their own.
     private val LABEL = Regex(pattern = "^(\\p{L}+(?:\\s+\\p{L}+){2,}):\\s")
 
+    private const val REPEATED_WORDS = 4
+    private const val REPEATED_LETTERS = 4
+    private const val REPEATED_PARTS = 3
+    private const val REPEATED_SHARE = 2
+    private val REPEATED_WORD = Regex(pattern = "\\p{L}+")
     private val TEMPLATE_WORD = Regex(pattern = "\\b(templates?|plantillas?)\\b")
     private val TEMPLATE_FOLDER = Regex(pattern = "(_)?(templates?|plantillas?)")
 }
