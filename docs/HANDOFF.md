@@ -21,7 +21,7 @@ keeps the answer, the help names the web, long notes are rewritten in parts with
 `KeptSentences`), the chat finds charts by name (`SearchTool.named`), a summary in the answer is ask (`WorkKind`) and
 the overview names every note (`OverviewPrompt`). The offline probe went from 36 to 41 of 60.
 
-**2026-12-13, batches 16 to 17m (one pull request):** the suite on the 12B at 3 bits (held-out 20, suite3 36 graded,
+**2026-12-13, batches 16 to 17k (one pull request):** the suite on the 12B at 3 bits (held-out 20, suite3 36 graded,
 the 12 live web cases, judged by `~/.cache/notekea-loop-runs/suites/judge.md`) went from 52 of 68 (batch 16b) to 59 of
 68, 86.8 % (95 %: 76.7–92.9 %), measured on fresh replies after the day changed (the date is in the prompt, so the
 reply cache missed: one run's noise is about 3 cases). The pool stayed at or above main on both seeds every batch
@@ -35,9 +35,9 @@ from the note an organizing turn means goes to that note (`NewNoteOfTarget`); te
 decisions only where given; a web note's lines cite their page (`PageCited`); a named fact is a card's line and a
 property may be worth a card; prose appended again replaces the first; a fact the memory holds is not remembered
 again; every note of a folder the task names is moved without asking; Copy chat writes an action's text whole.
-Reverted after measuring: the in-turn chart idea hold (`DroppedIdeas`). Still failing on 3-bit: suite3 6 (a made-up
+Reverted after measuring: the in-turn chart idea hold (`DroppedIdeas`), and the tasks tool's range only when the request names a day or a period (17l: 56 of 68, three below, suite3 27 still failing, the pool 380 of 435 on seed 11). Still failing on 3-bit: suite3 6 (a made-up
 decision, flaky), 15 and 16 (cards leave out a season or a time property), 17 and 40 (an answer leaves out a detail
-its note or its draft has), 27 (pending tasks asked with a range, rerun on 17l), live web 5 of both (a tip with no
+its note or its draft has), 27 (pending tasks asked with a range), live web 5 of both (a tip with no
 page link).
 
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
