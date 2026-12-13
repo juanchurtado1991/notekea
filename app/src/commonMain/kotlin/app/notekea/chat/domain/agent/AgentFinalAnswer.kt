@@ -33,7 +33,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val looked = found.filter { isResult(entry = it) }
         if (looked.isEmpty()) return summary
         val found = saidOf(memory = memory) + looked
-        if (!isBacked(task = task, looked = looked, found = found, summary = conclusion)) return ""
+        val isBacked = backedOf(task = task, looked = looked, found = found, summary = conclusion)
+        if (isBacked == false) return ""
 
         val messages = FoundAnswerPrompt.answer(
             task = task,
@@ -42,7 +43,18 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             language = language
         )
 
-        val first = streamed(messages = messages, onText = onText) ?: return summary
+        val written = streamed(messages = messages, onText = onText) ?: return summary
+
+        // Said to answer, a not found reply written from it is a slip, and the move's own answer from the same results
+        // stands (never a held draft): "summarize all my book notes" read the five books and answered each, then the
+        // answer written from them was NOT_FOUND (suite3 26, batch 17h, 2026-12-13).
+        val isSlip =
+            isBacked == true &&
+                AnswerPrompt.isNotFoundReply(text = written) &&
+                !AnswerPrompt.isNotFoundReply(text = summary)
+
+        if (isSlip) onText(summary)
+        val first = if (isSlip) summary else written
 
         val kept = keptOf(
             first = first,
@@ -136,31 +148,33 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val looked = found.filter { isResult(entry = it) }
         if (looked.isEmpty()) return true
         val backing = saidOf(memory = memory) + looked
-        return isBacked(task = task, looked = looked, found = backing, summary = summary)
+        return backedOf(task = task, looked = looked, found = backing, summary = summary) != false
     }
 
     // Whether anything [looked] up answers the task: not when every search came back empty; else asked as a yes or
     // no, never read from how the answer is worded (a "Lo siento, no encuentro…" of the model's own was taken for an
-    // answer, and the web never offered: the web exams' first run, 2026-12-01).
-    private suspend fun isBacked(
+    // answer, and the web never offered: the web exams' first run, 2026-12-01). Null when the reply says neither.
+    private suspend fun backedOf(
         task: String,
         looked: List<String>,
         found: List<String>,
         summary: String
-    ): Boolean {
+    ): Boolean? {
         val isEmptyHanded = looked.all {
             NOTHING in it
         }
 
-        return !isEmptyHanded && isAnswered(task = task, found = found, conclusion = summary)
+        if (isEmptyHanded) return false
+
+        return answeredOf(task = task, found = found, conclusion = summary)
     }
 
-    // A failed or unreadable reply leaves it to the answer, as before the question was asked.
-    private suspend fun isAnswered(
+    // A failed or unreadable reply is null, which leaves it to the answer, as before the question was asked.
+    private suspend fun answeredOf(
         task: String,
         found: List<String>,
         conclusion: String
-    ): Boolean = try {
+    ): Boolean? = try {
         val reply = llmEngine
             .generate(
                 messages = FoundAnswerPrompt.answers(
@@ -177,9 +191,13 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             .toList()
             .joinToString(separator = "")
 
-        !NOT_ANSWERED.containsMatchIn(input = reply)
+        when {
+            NOT_ANSWERED.containsMatchIn(input = reply) -> false
+            ANSWERED.containsMatchIn(input = reply) -> true
+            else -> null
+        }
     } catch (_: LlmException) {
-        true
+        null
     }
 
     private fun saidOf(memory: List<String>): List<String> = if (memory.isEmpty()) {
@@ -211,5 +229,6 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         private const val ANSWER_TOKENS = 700
         private const val ANSWERS_TOKENS = 16
         private val NOT_ANSWERED = Regex(pattern = "\"answers\"\\s*:\\s*false")
+        private val ANSWERED = Regex(pattern = "\"answers\"\\s*:\\s*true")
     }
 }
