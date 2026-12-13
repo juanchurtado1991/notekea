@@ -56,10 +56,11 @@ class AnswerFactsTest {
             )
         }
 
+    // A not found answer from what was said to answer leaves the move's own (suite3 26, batch 17h), never asked again.
     @Test
     fun `a not found answer, or one that keeps every fact, is not written again`() = runTest {
         assertEquals(
-            expected = listOf(AnswerPrompt.NOT_FOUND to 0, BETTER to 0),
+            expected = listOf(conclusion to 0, BETTER to 0),
             actual = listOf(
                 answerOf(first = AnswerPrompt.NOT_FOUND, second = BETTER),
                 answerOf(first = BETTER, second = "No task is dated.")
