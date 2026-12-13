@@ -380,30 +380,35 @@ code (`OverviewPrompt.namesOf`, `ChatComparisonTest`).
 
 **"Anota esto:" kept in the memory, no note made (suite3 case 3, 2026-12-11).** "Anota esto: el dentista me dijo q
 vuelva en marzo y que use hilo dental todos los dias" called `remember`, and the chat kept it in its memory at once:
-no note was written. What the person asks written down ("note this", "write it down", "anota", "apunta") is refused
-by `remember`, the model told to call `create_note` with their words (`MemoryTool`, `MemoryToolTest`).
-**"Ok save that" asked where to save (held-out case 12, 2026-12-11).** After an overview of the notes, "ok save that"
-made the note, then called `create_folder` with the note's title; told the task names no folder and to ask the
-person, the model asked where to save the note. A folder no one named beside the changes asked is now left out, the
-model told to propose; alone, its name is still asked (`ChangeTool.unaskedOf`, `FolderLeftOutTest`).
-**A meeting note "use the template" written from other notes (suite3 case 2, held-out case 20, 2026-12-11).** The
-12B called `write_note` from Templates/Meeting and another meeting: the app wrote a body from them, so the note had
-no date or tags, no Agenda heading, and tasks and a question of the other meeting. A `write_note` from the template
-the task asks for is now made from that template, as `create_note` with it, its title and folder kept
-(`TemplateNote`, `TemplateNoteTest`). Only when no other source is a note the task names, by its name or its
-folder, and no text is pasted: "summarize Dune with the Book template" is still written from Dune. Left: details
-the person types on the same line ("we'll discuss budget and hiring") are not carried into the template's note.
+no note was written. What the person asks written down ("note this", "write it down", "anota", "apunta") is refused by
+`remember`, the model told to call `create_note` with their words (`MemoryTool`, `MemoryToolTest`).
 
-**A note from a template for tomorrow dated today (held-out case 20, 2026-12-12).** "Make a meeting note for my call
-w marta tomorrow, use the template": the note came from Templates/Meeting, but its `date` was today's, as a template
-is filled with now. A note from a template is now dated the day the date tool read this turn from the person's own
-words, when it is one day, not today and no task's due date, set once the turn's changes are known (`TurnEnd`); reading the whole request for a day was refused in review ("layer" holds
-"ayer", "hoy por la mañana" read as tomorrow) (`TurnWork.days`, `TemplateNote.dated`, `FillTemplateUseCase` `on`,
-`TemplateNoteTest`, `TemplateUseCasesTest`, `VaultActionRunnerFixesTest`).
-**The web searched unasked (held-out case 10 and third batch case 19, 12B at 3 bits, 2026-12-10).** "a q hora
-abre el castillo de sintra? voy en abril" was said to ask for the web, though its words do not, and the web was
-searched before the notes. The web question now copies the request's own words that ask for the web, and the code
-takes the web only when they are there, written in the request (`TurnRouter.asksWeb`, `TurnRouterTest`).
+**"Ok save that" asked where to save (held-out case 12, 2026-12-11).** After an overview of the notes, "ok save that"
+made the note, then called `create_folder` with the note's title; told the task names no folder and to ask the person,
+the model asked where to save the note. A folder no one named beside the changes asked is now left out, the model told
+to propose; alone, its name is still asked (`ChangeTool.unaskedOf`, `FolderLeftOutTest`).
+
+**A meeting note "use the template" written from other notes (suite3 case 2, held-out case 20, 2026-12-11).** The 12B
+called `write_note` from Templates/Meeting and another meeting: the app wrote a body from them, so the note had no
+date or tags, no Agenda heading, and tasks and a question of the other meeting. A `write_note` from the template the
+task asks for is now made from that template, as `create_note` with it, its title and folder kept (`TemplateNote`,
+`TemplateNoteTest`). Only when no other source is a note the task names, by its name or its folder, and no text is
+pasted: "summarize Dune with the Book template" is still written from Dune. Left: details the person types on the same
+line ("we'll discuss budget and hiring") are not carried into the template's note.
+
+**A note from a template for tomorrow dated today (held-out case 20, 2026-12-12).** "Make a meeting note for my call w
+marta tomorrow, use the template": the note came from Templates/Meeting, but its `date` was today's, as a template is
+filled with now. A note from a template is now dated the day the date tool read this turn from the person's own words,
+when it is one day, not today and no task's due date, set once the turn's changes are known (`TurnEnd`); reading the
+whole request for a day was refused in review ("layer" holds "ayer", "hoy por la mañana" read as tomorrow)
+(`TurnWork.days`, `TemplateNote.dated`, `FillTemplateUseCase` `on`, `TemplateNoteTest`, `TemplateUseCasesTest`,
+`VaultActionRunnerFixesTest`).
+
+**The web searched unasked (held-out case 10 and third batch case 19, 12B at 3 bits, 2026-12-10).** "a q hora abre el
+castillo de sintra? voy en abril" was said to ask for the web, though its words do not, and the web was searched
+before the notes. The web question now copies the request's own words that ask for the web, and the code takes the web
+only when they are there, written in the request (`TurnRouter.asksWeb`, `TurnRouterTest`).
+
 **A web question written into a new note (third web suite 5, held-out web 4, 2026-12-12).** "Search the web for how to
 keep basil from flowering" and "look it up online: how do you clean quartz countertops" each became a `write_note`: no
 answer with links, a note nobody asked for. A web turn whose person's words ask for no note, nothing kept, added or
@@ -411,22 +416,25 @@ clipped is given no tool that writes; the app offers the note after the answer (
 `Toolsets.of`, `ToolsetsTest`). Writing is asked by where it goes ("add them to my trip", "en una nota"), by the thing
 as its object ("guárdalo", "clip this page") or an own note updated, never by a verb alone: "look up how to add a
 column in excel" asks nothing kept (review, 2026-12-12).
+
 **A note outlined counted as read (third suite 26, 2026-12-12).** "Can u summarize all my book notes": Dune was only
 outlined, and the summary gave it as "a book in the collection". `outline` marked the note read, though it shows its
 headings alone. An outline now only glances at a note (`TurnReads.glanced`; still a source of a note written from it,
 as the writer reads it whole), and an answer about every note a condition picks is held once while some were only
 outlined (`SeveralUnread`, `FrameTurnTest`).
+
 **A private person offered to the web (held-out web 6, 2026-12-12).** "Find my neighbour's phone number online" and
 "se llama Marta Ruiz, búscala en google" were kept off the web by the router's person question, yet both answers
 offered "search the web". An answer to a question that would offer the web now asks that same question of the task,
 and a private person's gets no offer (`TurnRouter.isAboutPerson`, `TurnEnd`, `AgentStep.Finished.isPrivate`,
 `LoopEndTest`, `AgentEntryStepsTest`). Ported alone from the parked `fix/web-offered-when-lacking`. The router's own
-answer, when the web was asked, carries to the end (`TurnRoute.isPrivate`): a write asking the web for a person's phone
-offers none either, and the question is not asked twice (review).
+answer, when the web was asked, carries to the end (`TurnRoute.isPrivate`): a write asking the web for a person's
+phone offers none either, and the question is not asked twice (review).
+
 **A page's link retyped in a written note (live web s4, 2026-12-12).** "si, guárdalo" after a flight price wrote a
-note whose links led to `…/madrid-barajas-a-lisbo.html`: the model that writes the note retypes the page's address
-and dropped a letter (held-out web 3 changed a letter's case the same way). An address a tenth or less off a page the
-note is written from is now set back to that page's own (`PageLinks`, `PageLinksTest`).
+note whose links led to `…/madrid-barajas-a-lisbo.html`: the model that writes the note retypes the page's address and
+dropped a letter (held-out web 3 changed a letter's case the same way). An address a tenth or less off a page the note
+is written from is now set back to that page's own (`PageLinks`, `PageLinksTest`).
 
 **Two notes of one name (held-out 20, 2026-12-12).** "agenda: go over the inspector panel" after "make a meeting
 note for my call w marta tomorrow" wrote a second "Meeting with Marta" at the vault's root: a new note was refused only
@@ -455,21 +463,23 @@ sources and the folder Meetings, which the task does not name and the tool leave
 folder of a note made from a template, where the notes with all its tags are, was found only for `create_note`'s
 template; it is now found for the one templates' note `write_note` writes from too (`NewNoteFolder.templateOf`,
 `NewNoteFolderTest`).
+
 **The rewrite refused for a sentence it left out (held-out case 16, 2026-12-11).** With the check of kept sentences,
 "make the café con leche note a proper recipe" no longer lost "Mornings in Lisbon taste like this too." but failed on
 Do it with `NotKept`: the model wrote the recipe without it. A part written again that leaves sentences out is written
 once more, those sentences named after the note as its data, kept unless what to change takes them out; left out
 again, the rewrite is refused there (`NoteRewriter.keptOf`, `RewritePrompt.messages`, `NoteRewriterTest`).
 
-**The summary of the book notes without their authors and ratings (suite3 case 26, 2026-12-11).** "Can u summarize
-all my book notes" summarized each book with `digest`, which gave the model what the note's text says and not its
-properties, where its author, rating and whether it is finished are. A digest now gives the properties as written,
-as `read` does (`DigestTool`, `ReadingToolsTest`).
+**The summary of the book notes without their authors and ratings (suite3 case 26, 2026-12-11).** "Can u summarize all
+my book notes" summarized each book with `digest`, which gave the model what the note's text says and not its
+properties, where its author, rating and whether it is finished are. A digest now gives the properties as written, as
+`read` does (`DigestTool`, `ReadingToolsTest`).
+
 **The summary of the meetings proposed as a note (suite3 case 25, 2026-12-11).** "Resúmeme todas las notas de
-reuniones" was routed to write with the document summary skill, on main and with the router's words changed: a note
-of the summary was proposed. The skill's work is now an answer unless the request asks for a note, which the code
-reads in the person's own words (`WebAsked.isNoteAsked`, or "en una nota", "y guárdalo"), and a text the request
-gives to keep, an answer typed to be saved, is written (`Skill.isAnswer`, kept by a vault's skill of its name;
+reuniones" was routed to write with the document summary skill, on main and with the router's words changed: a note of
+the summary was proposed. The skill's work is now an answer unless the request asks for a note, which the code reads
+in the person's own words (`WebAsked.isNoteAsked`, or "en una nota", "y guárdalo"), and a text the request gives to
+keep, an answer typed to be saved, is written (`Skill.isAnswer`, kept by a vault's skill of its name;
 `TurnRouter.isAnswered`, `TurnRouterTest`). The web's own check of a note asked is left as it was.
 
 **Asked for the web, held for a note (suite3 web s6 on batch 8, 2026-12-12).** "look up online what the 4 rules in
@@ -477,10 +487,11 @@ Deep Work are" searched "4 rules in Deep Work"; the search was held because Book
 it twice and ended with "I cannot look up information online", never searching. The hold is gone: the web is searched
 only when the person asked for it, so it could only hold a search they asked for (`WebChecks`, `WebChecksTest`). A
 search for the person's own note ("my weekly review") or a person's details is still refused.
-**A turn not found read as silent (held-out 10 on batch 8, 2026-12-12).** "a q hora abre el castillo de sintra?"
-ended not found with the web offered; the chat shows "No encontré esto en tus notas." above the offer, but Copy
-chat, and so every probe report, wrote nothing there, and the turn was judged as saying nothing. The transcript now
-writes the line the chat shows, in the reply's language (`ChatTranscript`, `TranscriptOffersTest`).
+
+**A turn not found read as silent (held-out 10 on batch 8, 2026-12-12).** "a q hora abre el castillo de sintra?" ended
+not found with the web offered; the chat shows "No encontré esto en tus notas." above the offer, but Copy chat, and so
+every probe report, wrote nothing there, and the turn was judged as saying nothing. The transcript now writes the line
+the chat shows, in the reply's language (`ChatTranscript`, `TranscriptOffersTest`).
 
 **A meeting's sections filled unasked (held-out 20 on batch 9, 2026-12-12).** With the line now under the template's
 Agenda, "agenda: go over the inspector panel" still appended a decision copied from the design review, an invented
@@ -556,16 +567,10 @@ the sidebar, use my meeting template" made "Meeting: Call with Marta about the s
 sidebar": the model called create_note again under another title, and a new note of another title is another note. The
 frame's count was one (one thing). A second new note beside the first, the frame about one thing or none, is now held
 once with the first named, so the model writes that one again or calls again for another (`SecondNewNote`,
-`ChangeTool`, `SecondNewNoteTest`). Rerun on the 12B: batch 15.
-(`TurnState.drafts`, `DraftedConclusionTest`). Batch 15 left s29 as it was: the turn ended on an empty
-propose, another way to an answer with no conclusion; any answer written with none now takes the last draft
-(`TurnEnd.answered`), and a blank answer call is no draft. Rerun on the 12B: batch 16.
-**A FODA of the kitchen answered "not found" (held-out 7, batches 13 to 15, 2026-12-12).** "hazme un foda de lo de
-la cocina" was routed to the grouped chart; the 12B read the kitchen note and the vendor call, searched for "SWOT",
-and proposed nothing: "no specific SWOT data was found in the notes". The skill said "find the ideas first, in the
-notes", read as ideas written as strengths and threats. It now says the ideas are the facts of the notes the request
-is about, sorted under each kind by the model, as no note names the kinds (`BuiltInSkills`,
-`GroupedChartSkillTest`). Rerun on the 12B: batch 16.
+`ChangeTool`, `SecondNewNoteTest`). Rerun on the 12B: batch 15. (`TurnState.drafts`, `DraftedConclusionTest`). Batch
+15 left s29 as it was: the turn ended on an empty propose, another way to an answer with no conclusion; any answer
+written with none now takes the last draft (`TurnEnd.answered`), and a blank answer call is no draft. Rerun on the
+12B: batch 16.
 
 **A FODA of the kitchen answered "not found" (held-out 7, batches 13 to 15, 2026-12-12).** "hazme un foda de lo de la
 cocina" was routed to the grouped chart; the 12B read the kitchen note and the vendor call, searched for "SWOT", and
@@ -580,27 +585,37 @@ notes of a meeting that was held, written in the request or in a note it names",
 to talk. With the description as in main and the instructions kept, the pool came back level with main on seed 11 (383
 of 435, the same tasks) and within chance on seed 10 (384 against 386). Held-out 20, the case it was for, failed with
 it too (batches 13 and 14). Reverted; the instructions that write only from the request's notes stay (`BuiltInSkills`,
-`MeetingSkillTest`). **Answers gave the fact asked alone (suite3 18 and 40, batches 13 to 15, 2026-12-12).** "cuanto
-llevo gastado en viajes este año?" was answered 450, right, without the 2000 planned on the same row of Budget 2026;
-"is the kitchen renovation still on hold?" was answered yes without what it waits for. The writer was told to give the
-figures an answer is worked out from, not what the same line or row writes of the fact asked. It is now told to give
-that too, only when that line writes it, so no second question is needed (`FoundAnswerPrompt`,
-`FoundAnswerPromptTest`). Measured by the pool, as every answer is written with it. Rerun on the 12B: batch 16b.
+`MeetingSkillTest`).
+
+**Answers gave the fact asked alone (suite3 18 and 40, batches 13 to 15, 2026-12-12).** "cuanto llevo gastado en
+viajes este año?" was answered 450, right, without the 2000 planned on the same row of Budget 2026; "is the kitchen
+renovation still on hold?" was answered yes without what it waits for. The writer was told to give the figures an
+answer is worked out from, not what the same line or row writes of the fact asked. It is now told to give that too,
+only when that line writes it, so no second question is needed (`FoundAnswerPrompt`, `FoundAnswerPromptTest`).
+Measured by the pool, as every answer is written with it. Rerun on the 12B: batch 16b.
+
 **Late tasks answered as none (suite3 29, batches 13 to 16, 2026-12-12).** "tengo algo pendiente con fecha?" was
 looked up with the tasks tool from today, 2026-12-12, to the end of 2027. It kept none, so it said "No open task is
 dated 2026-12-12 to 2027-12-31" and listed all; the 12B's drafts named the two late tasks, yet the answer, written
 from that line, said there was none. Neither the drafts kept as the conclusion nor the facts check moved it. From
 today is from now on, and a late task is still open: a range from today keeps the late ones too; a range from another
 day is as asked (`TasksTool`, `LateTasksTest`; the earlier range test now starts the day after). Rerun on the 12B:
-batch 17. **A chart redrawn until it lost ideas (held-out 7 turn 2, batch 16, 2026-12-12).** "ponle en amenazas q el
-proveedor no confirme las encimeras": the 12B drew the kitchen's FODA whole with the new threat, then drew it five
-times more, each replacing the one before, and the last one, kept, had lost five ideas and the new threat. A chart
-drawn again in a turn now is held once when it leaves out ideas the earlier drawing had that the notes read or the
-task back, two thirds of an idea's words counting as kept, with them named (an idea made up, the arepas' "Serve", is
-still drawn out freely; ideas are the app's own chart nodes, so a step put between two loses none); called again as it
-is, it is added, as the task may drop them (`DroppedIdeas`, `TurnReads.texts`, `DroppedIdeasTest`). Rerun on the 12B:
-batch 17. **A "no thanks" answered as a task outside the app (suite3 web 6, batches 13 to 16, 2026-12-12).** After the
-four rules of Deep Work found on the web, with the offer to keep them as a note, "no thanks, just wanted to know" was
+batch 17.
+
+**A chart redrawn until it lost ideas (held-out 7 turn 2, batch 16, 2026-12-12).** "ponle en amenazas q el proveedor
+no confirme las encimeras": the 12B drew the kitchen's FODA whole with the new threat, then drew it five times more,
+each replacing the one before, and the last one, kept, had lost five ideas and the new threat. A chart drawn again in
+a turn now is held once when it leaves out ideas the earlier drawing had that the notes read or the task back, two
+thirds of an idea's words counting as kept, with them named (an idea made up, the arepas' "Serve", is still drawn out
+freely; ideas are the app's own chart nodes, so a step put between two loses none); called again as it is, it is
+added, as the task may drop them (`DroppedIdeas`, `TurnReads.texts`, `DroppedIdeasTest`). Rerun on the 12B: batch 17.
+Reverted after batch 17b: held-out 8 drew out a step it had made up ("Serve with Black beans or Tomato soup"), was
+held because other recipes read wrote those words, and drew it back; and held-out 7 brought back ideas of a first
+draft it had dropped on purpose. A drawing put right in the turn is the model correcting itself; what the turn lost
+against the chart of an earlier turn is still to be measured.
+
+**A "no thanks" answered as a task outside the app (suite3 web 6, batches 13 to 16, 2026-12-12).** After the four
+rules of Deep Work found on the web, with the offer to keep them as a note, "no thanks, just wanted to know" was
 routed to talk and answered "I cannot perform actions outside the app, but I can write the text for you to send". The
 talk's instructions said what to do with requests outside the app and with messages it cannot make sense of, not with
 a thanks or a no; the 12B took the nearest rule. They now say a thanks, a no to what was offered, or a goodbye is
@@ -615,6 +630,7 @@ rule now applies when the task asks for one fact, and gives what the fact's note
 when it writes it" gone: suite3 40 had read the kitchen's callout "Nothing starts before the vendor confirms the
 counters" and left it out, as it was not on the status line (`FoundAnswerPrompt`, `FoundAnswerPromptTest`). Rerun on
 the 12B: batch 17b.
+
 **A total for a table written as a new note (held-out 2, batches 13 to 16b, 2026-12-12).** "ok ponle un total a la
 tabla", after the spending of Budget 2026 was answered, made a new note Budget Summary instead of a total row in the
 table. No change tool could add a row to a table: append put any text after a blank line, so a row after a table
