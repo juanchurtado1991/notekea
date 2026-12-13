@@ -88,7 +88,7 @@ class WrittenOverItselfTest {
     }
 
     @Test
-    fun `a note held as already there is told text is added to it with append`() = runTest {
+    fun `a note already there is told append takes the words as they read`() = runTest {
         val context = ToolContext(
             vaultPath = VAULT,
             notes = listOf(entry(path = "Projects/Garden plan.md")),
@@ -110,7 +110,7 @@ class WrittenOverItselfTest {
 
         assertEquals(
             expected = true,
-            actual = "call append with it" in reply.forModel
+            actual = "call append with it and the words as they will read there" in reply.forModel
         )
     }
 }

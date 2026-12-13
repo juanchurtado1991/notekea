@@ -53,9 +53,11 @@ internal object WrittenOverItself {
         val what = if (isItself) "is already there" else "is the name of a note already there"
 
         // Sent to rewrite_note alone, "actually add it to my garden plan instead" rewrote the whole plan for one tip
-        // (suite3 23, batch 18k): text added to it goes at its end.
+        // (suite3 23, batch 18k): text added to it goes at its end, as it will read, not "Add a note to pinch off…"
+        // (batch 18l).
         return "$tool: not added. \"$title\" $what, and a new note cannot take its name. To add text to that " +
-            "note, call ${ChangeTools.append.name} with it; to write it again, call ${ChangeTools.rewriteNote.name} " +
+            "note, call ${ChangeTools.append.name} with it and the words as they will read there, never what to do; " +
+            "to write it again, call ${ChangeTools.rewriteNote.name} " +
             "with it and what to change; for a new note, give it a name of its own."
     }
 
