@@ -138,10 +138,11 @@ internal class TurnEnd(
         val text = finalAnswer.written(
             task = state.task,
             found = found ?: fittedOf(state = state),
-            summary = summary.ifBlank { state.drafts.lastOrNull().orEmpty() },
+            summary = summary,
             memory = state.memory.map { it.text },
             onText = { report(AgentStep.Writing(answer = it)) },
-            language = state.context.language
+            language = state.context.language,
+            conclusion = summary.ifBlank { state.drafts.lastOrNull().orEmpty() }
         )
 
         val sources = TurnSources.of(
