@@ -80,7 +80,7 @@ class FoundAnswerPromptTest {
 
         assertEquals(
             expected = true,
-            actual = "asks for one fact, give with it what the same line or row writes" in asked
+            actual = "asks for one fact, give with it what its note writes of it" in asked
         )
     }
 }
