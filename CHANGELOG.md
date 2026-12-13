@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chat no longer saves to its memory again a fact it already holds, as when you thank it after it remembered one.
+- Moving "the ideas" moves every note of the Ideas folder without asking which.
 - Text the chat adds to a note twice in one reply, worded a little differently, is added once.
 - Study cards made by the chat include a note's short named facts, such as a recipe's servings and time.
 - A note the chat writes from web pages links each point to the page it comes from, so none is left without its source.

@@ -12,6 +12,7 @@ import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolResult
 import app.notekea.core.memory.domain.MemoryCheck
+import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.RelativePath
 
@@ -49,6 +50,14 @@ class MemoryTool private constructor(
 
         if (isWrittenDown) return ToolResult(forModel = WRITE_IT)
 
+        // Held already: "gracias!!" after "recuerda que soy alergico al mani" remembered it again (held-out 17,
+        // 4-bit batch 17e, 2026-12-12).
+        val held = context.remembered.firstOrNull { sameFact(one = it, other = line) }
+
+        if (kind == ActionKind.REMEMBER && held != null) {
+            return ToolResult(forModel = "$name: not added, the memory already holds \"$held\". Nothing to do for it.")
+        }
+
         val problem = if (kind == ActionKind.REMEMBER) {
             MemoryCheck.problemOf(
                 line = line,
@@ -75,6 +84,10 @@ class MemoryTool private constructor(
 
         return ToolResult(forModel = "$name: added to the proposal. Call propose when the task asks nothing more.")
     }
+
+    // One fact however it is written: the same words, case and accents aside.
+    private fun sameFact(one: String, other: String): Boolean =
+        MemoryLines.wordsOf(text = one).toSet() == MemoryLines.wordsOf(text = other).toSet()
 
     // When and how the line was learnt, kept as its hidden comment: "2026-11-16, chat: you said".
     private fun originOf(context: ToolContext): String {
