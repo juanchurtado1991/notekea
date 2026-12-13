@@ -34,7 +34,7 @@ object WritePrompt {
             "the notes do not say, leave out.%g Write what the request asks for and little else: a " +
             "table asked for is the note, with at most two sentences before it. Write about %d words, with short headings and lists where they help, " +
             "in your own words (do not paste whole paragraphs). After each point, name the note or page it comes " +
-            "from as its heading links it, like [[Note name]] or [https://…](https://…). Do not write a title. " +
+            "from as its heading links it, like [[Note name]] or [site](https://…). Do not write a title. " +
             "$FORMATTING"
 
     private const val FROM_REQUEST =
