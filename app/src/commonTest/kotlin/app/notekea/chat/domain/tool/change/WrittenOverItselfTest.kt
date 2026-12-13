@@ -86,4 +86,31 @@ class WrittenOverItselfTest {
             actual = said
         )
     }
+
+    @Test
+    fun `a note held as already there is told text is added to it with append`() = runTest {
+        val context = ToolContext(
+            vaultPath = VAULT,
+            notes = listOf(entry(path = "Projects/Garden plan.md")),
+            task = "actually add it to my garden plan instead",
+            openNote = null
+        )
+
+        val call = ToolCall(
+            name = ChangeTools.writeNote.name,
+            arguments = mapOf(
+                "title" to "Garden plan",
+                "notes" to "Projects/Garden plan",
+                "text" to "pinch off the flower heads",
+                "folder" to "Projects"
+            )
+        )
+
+        val reply = ChangeTools.writeNote.run(call = call, context = context)
+
+        assertEquals(
+            expected = true,
+            actual = "call append with it" in reply.forModel
+        )
+    }
 }
