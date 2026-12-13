@@ -17,6 +17,7 @@ import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.change.TemplateNote
+import app.notekea.chat.domain.tool.change.UnaskedDue
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.core.notes.domain.ChartFile
@@ -236,9 +237,12 @@ internal class TurnEnd(
                 summary = summary,
                 // A note from a template dated once every change is known: the day read may be a task's.
                 steps = AnswerCited.of(
-                    steps = TemplateNote.dated(
-                        changes = state.turn.work.changes,
-                        context = state.turn
+                    steps = UnaskedDue.of(
+                        steps = TemplateNote.dated(
+                            changes = state.turn.work.changes,
+                            context = state.turn
+                        ),
+                        task = state.turn.task
                     ),
                     answer = state.turn.lastAnswer
                 )
