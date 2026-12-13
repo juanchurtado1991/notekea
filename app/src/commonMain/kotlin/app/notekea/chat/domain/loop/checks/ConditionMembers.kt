@@ -11,6 +11,7 @@ import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * The last look before a change to, or an answer about, every note a condition picks out ("tag the clients who owe",
@@ -62,7 +63,7 @@ internal class ConditionMembers(
     private suspend fun answeredOf(call: ToolCall, state: TurnState): String? {
         if (ANSWER_LOOKED in state.told) return null
         val read = state.turn.reads.read.toSet()
-        val answer = call.text(name = AnswerTool.TEXT).lowercase()
+        val answer = call.text(name = AnswerTool.TEXT)
 
         val folders = read
             .groupingBy { it.parent }
@@ -79,14 +80,15 @@ internal class ConditionMembers(
             note.file.path in read && !isNamed(path = note.file.path, answer = answer)
         }
 
-        val unanswered = (unread + left)
+        // The unread first, as before; the left out fill what is left of the most marked.
+        val first = inFoldersOf(notes = unread, folders = folders)
+        if (first.size > MOST_NOTES) return null
+
+        val second = inFoldersOf(notes = left, folders = folders).take(n = MOST_NOTES - first.size)
+
+        val unanswered = (first + second)
             .distinctBy { it.file.path }
-            .filter { note ->
-                note.file.path.isMarkdown && note.file.path.parent in folders
-            }
-            .takeIf { notes ->
-                notes.isNotEmpty() && notes.size <= MOST_NOTES
-            }
+            .takeIf { it.isNotEmpty() }
             ?: return null
 
         state.told += ANSWER_LOOKED
@@ -127,12 +129,30 @@ internal class ConditionMembers(
             "${namesOf(paths = left)}.$toRead Answer from all of them, each named.)"
     }
 
-    // Whether [answer] names the note at [path]: by its name, or the name after its date ("Design review").
+    // Whether [answer] names the note at [path]: by its name without its date ("Design review" of "2026-10-23 Design
+    // review"), punctuation and accents aside. A note named by its date alone (a daily note) is taken as named.
     private fun isNamed(path: RelativePath, answer: String): Boolean {
-        val name = path.bare().substringAfterLast(delimiter = '/').lowercase()
-        val undated = name.replace(regex = DATED, replacement = "")
-        return name in answer || undated in answer
+        val file = path
+            .bare()
+            .substringAfterLast(delimiter = '/')
+            .replace(regex = DATED, replacement = " ")
+
+        val name = plainOf(text = file)
+        return name.isBlank() || name in plainOf(text = answer)
     }
+
+    private fun inFoldersOf(notes: List<NoteEntry>, folders: Set<RelativePath?>): List<NoteEntry> =
+        notes.filter { note ->
+            note.file.path.isMarkdown && note.file.path.parent in folders
+        }
+
+    private fun plainOf(text: String): String = TextFolder
+        .fold(text = text)
+        .lowercase()
+        .replace(regex = NOT_WORD, replacement = " ")
+        .split(' ')
+        .filter { it.isNotEmpty() }
+        .joinToString(separator = " ")
 
     // The notes the proposal changes, when every change is to whole notes (a tag, a property); else none to look at.
     private fun chosenOf(state: TurnState): Set<RelativePath>? {
@@ -205,7 +225,8 @@ internal class ConditionMembers(
         const val LOOKED = "condition members"
         const val ANSWER_LOOKED = "condition members answered"
 
-        val DATED = Regex(pattern = "^\\d{4}-\\d{2}-\\d{2}\\s+")
+        val DATED = Regex(pattern = "\\d{4}-\\d{2}-\\d{2}")
+        val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
 
         // The notes read in a folder before its others are looked at: one alone is no condition's place.
         const val MIN_READ_BESIDE = 2
