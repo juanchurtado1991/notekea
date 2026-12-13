@@ -797,3 +797,8 @@ The review of the properties studied (same day): every line of the front matter 
 The fresh batch's cases 19 and 25 ("resúmeme todo el vault en pocas líneas", "dame buenas sugerencias para mejorar mi vault"): the vault's overview was answered from its map of names alone, so the summary said the recipes "seem to be recipes" and the suggestions were folder moves, no word of what the notes hold. A vault of 60 notes or fewer is now mapped with each note's first words (marks, headings and table rules left out, a link by its note's name), and suggestions are told to rest on those words. A bigger vault keeps the map of names.
 
 The live web suite's 5 at 4 bits ("investiga que plantas van bien al lado de pimientos y albahaca y hazme una nota con fuentes"): the note stopped in the middle of a link, before any word of basil. Each page was given to the writer as "[address](address)", so every point cited its long address twice, wrapped as a note's link besides ("[[address](address)]"), and the writer's room, counted in words, ran out. A page is now given as "[site](address)", the room has 200 tokens more a page for its links, and a page's link wrapped as a note's is set back to the link alone.
+
+**Batch 18i (suite3 40 on 18h):** the right answer ("nothing starts before the vendor confirms the counters") was
+turned back because "the Budget meeting note" named Templates/Meeting, unread; the second answer lost the fact. A
+template holds blanks, no fact to conclude from, so naming one asks no read; a first fix that matched one-word names
+by case alone was dropped in review, as it let "pending with suppliers" through with Suppliers unread.
