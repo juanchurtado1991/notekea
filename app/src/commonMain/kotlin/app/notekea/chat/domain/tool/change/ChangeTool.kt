@@ -76,23 +76,14 @@ class ChangeTool(
 
         if (refused != null) return ToolResult(forModel = refused)
 
-        val dropped = DroppedIdeas.heldOf(
+        val again = ChangeAgain.heldOf(
             step = step,
             context = context,
             tool = name,
             earlier = earlier
         )
 
-        if (dropped != null) return ToolResult(forModel = dropped)
-
-        val second = SecondNewNote.heldOf(
-            step = step,
-            context = context,
-            tool = name,
-            earlier = earlier
-        )
-
-        if (second != null) return ToolResult(forModel = second)
+        if (again != null) return ToolResult(forModel = again)
 
         val held = heldOf(step = step, context = context)
 
