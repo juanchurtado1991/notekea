@@ -2,6 +2,10 @@ package app.notekea.chat.presentation
 
 import app.notekea.chat.domain.ChatScope
 import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.ActionStep
+import app.notekea.chat.presentation.model.ActionStatus
+import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatState
 import app.notekea.chat.presentation.model.ChatStep
@@ -93,5 +97,31 @@ class TranscriptOffersTest {
 
         val shown = "Shown: I don't look up private people on the web."
         assertTrue(actual = shown in transcript)
+    }
+
+    // Suite3 16 (batch 17f, 2026-12-12): the cards an action proposed were cut at 200 characters, so a report showed
+    // two of them and no one could tell whether the rest were right.
+    @Test
+    fun `the transcript writes an action's text whole`() {
+        val cards = (1..12).joinToString(separator = "\n") { "Question $it?::Answer $it" }
+
+        val entry = ChatEntry(
+            id = 1,
+            question = "hazme tarjetas de la receta de arepas",
+            scope = ChatScope.VAULT,
+            step = ChatStep.DONE,
+            answer = "",
+            sources = emptyList(),
+            scopeName = null,
+            outcome = TurnOutcome.ACTED,
+            error = null,
+            action = ChatAction(
+                status = ActionStatus.DONE,
+                steps = listOf(ActionStep(kind = ActionKind.MAKE_CARDS, text = cards))
+            )
+        )
+
+        val transcript = ChatTranscript.of(state = ChatState(entries = listOf(entry)))
+        assertTrue(actual = "Question 12?::Answer 12" in transcript)
     }
 }
