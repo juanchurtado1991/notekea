@@ -70,7 +70,8 @@ object BuiltInSkills {
                 "date and who was there, if written; Decisions, one a line; Tasks, as open tasks with who does " +
                 "each and its date when one is said (ask date for a day named as a phrase); Open questions. Keep " +
                 "every name and figure as written and leave out a section that would be empty. Nothing comes " +
-                "from other notes."
+                "from other notes. When the request writes or names none (a meeting still to come), write " +
+                "nothing in it: make the note it asks with create_note, from the template it names."
         )
     )
 
