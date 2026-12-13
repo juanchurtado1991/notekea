@@ -389,5 +389,7 @@ Measured by the pool, as every answer is written with it. Rerun on the 12B: batc
 digested the five books and drafted the summary, then the writer replied only "The book notes do not hold a summary of
 all books." The rule added for answers in full said to give "what the same line or row writes of the fact asked, only
 when it writes it ... nothing from other lines", and the writer read a summary as a fact the notes must write. The
-rule now applies when the task asks for one fact, and the ambiguous "only when it writes it" is gone
-(`FoundAnswerPrompt`, `FoundAnswerPromptTest`). Rerun on the 12B: batch 17b.
+rule now applies when the task asks for one fact, and gives what the fact's note writes of it, the ambiguous "only
+when it writes it" gone: suite3 40 had read the kitchen's callout "Nothing starts before the vendor confirms the
+counters" and left it out, as it was not on the status line (`FoundAnswerPrompt`, `FoundAnswerPromptTest`). Rerun on
+the 12B: batch 17b.
