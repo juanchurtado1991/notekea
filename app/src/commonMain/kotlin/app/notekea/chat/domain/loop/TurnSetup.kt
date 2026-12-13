@@ -59,7 +59,8 @@ internal object TurnSetup {
         skill: Skill? = null,
         lastNotes: List<String> = emptyList(),
         lastProperties: List<String> = emptyList(),
-        routed: WorkKind? = null
+        routed: WorkKind? = null,
+        lastAnswer: String? = null
     ): ToolContext = ToolContext(
         vaultPath = vaultPath,
         notes = notes,
@@ -77,7 +78,8 @@ internal object TurnSetup {
         lastProperties = lastProperties,
         newNotes = newNotesOf(remembered = remembered),
         remembered = remembered.map { it.text },
-        routed = routed
+        routed = routed,
+        lastAnswer = lastAnswer
     )
 
     /**
