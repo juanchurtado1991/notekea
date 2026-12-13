@@ -74,7 +74,8 @@ internal object TurnSetup {
         skill = skill,
         lastNotes = lastNotes,
         lastProperties = lastProperties,
-        newNotes = newNotesOf(remembered = remembered)
+        newNotes = newNotesOf(remembered = remembered),
+        remembered = remembered.map { it.text }
     )
 
     /**

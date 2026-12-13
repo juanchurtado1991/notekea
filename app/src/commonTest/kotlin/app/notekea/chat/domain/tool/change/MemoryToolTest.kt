@@ -14,12 +14,13 @@ import kotlin.test.assertEquals
 
 /** `remember` and `forget` as tools of the loop (`docs/agent-memory.md`, "How a line is written"). */
 class MemoryToolTest {
-    private fun contextOf(task: String) = ToolContext(
+    private fun contextOf(task: String, remembered: List<String> = emptyList()) = ToolContext(
         vaultPath = VAULT,
         notes = listOf("People/Laura Castro.md", "Clips/Tomato tips.md").map { entry(path = it) },
         task = task,
         openNote = null,
-        today = CalendarDate(year = 2026, month = 11, day = 16)
+        today = CalendarDate(year = 2026, month = 11, day = 16),
+        remembered = remembered
     )
 
     private fun call(tool: MemoryTool, line: String, section: String = "") = ToolCall(
@@ -140,4 +141,30 @@ class MemoryToolTest {
                 actual = context.work.changes.map { it.kind }
             )
         }
+
+    // Held-out 17 (4-bit batch 17e, 2026-12-12): "gracias!!" after the allergy was remembered remembered it again.
+    @Test
+    fun `a fact the memory holds is not added again, another fact is`() = runTest {
+        val said =
+            listOf("soy alérgico al maní", "Soy alergico al mani.", "soy alergico a las nueces")
+
+        val added = said.map { line ->
+            val context = contextOf(
+                task = "recuerda que $line",
+                remembered = listOf("soy alergico al mani")
+            )
+
+            MemoryTool.remember.run(
+                call = call(MemoryTool.remember, line),
+                context = context
+            )
+
+            context.work.changes.size
+        }
+
+        assertEquals(
+            expected = listOf(0, 0, 1),
+            actual = added
+        )
+    }
 }

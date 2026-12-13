@@ -221,7 +221,7 @@ class ChangeTool(
     private fun manyOf(step: PlannedStep, context: ToolContext): String? {
         val frame = context.frame?.takeIf { it.count == FrameCount.ONE } ?: return null
 
-        val isMany = step.notes.size > 1 && kind != ActionKind.WRITE_FROM_NOTES
+        val isMany = FolderWhole.isSeveral(step = step, context = context)
         val isWarned = isMany && context.work.warn(about = name)
         if (!isWarned) return null
 
