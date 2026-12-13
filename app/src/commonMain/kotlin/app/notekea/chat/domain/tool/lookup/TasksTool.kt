@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tool.lookup
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionRunner
 import app.notekea.chat.domain.plan.ActionStep
+import app.notekea.chat.domain.plan.FoundRow
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolArgument
 import app.notekea.chat.domain.tool.ToolCall
@@ -74,11 +75,17 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             noneKept = "No open task is dated $range. Every open task of the vault:".takeIf {
                 range.isNotEmpty()
             },
-            leftOut = { count ->
-                "($count more open tasks are left out, dated outside it or with no date: tasks with no from or " +
-                    "to lists every one.)"
-            }
+            leftOut = { rows -> leftOutOf(rows = rows) }
         )
+    }
+
+    // Which the range left out, told apart: "16 left out, dated outside it or with no date" had the E4B and the 12B
+    // at 4 bits look on for dated tasks (suite3 29, batch 17g), when all 16 had no date.
+    private fun leftOutOf(rows: List<FoundRow>): String {
+        val undated = rows.count { it.date == null }
+
+        return "(Left out: $undated open tasks with no date, ${rows.size - undated} dated outside it. Tasks " +
+            "with no from or to lists every one.)"
     }
 
     // A day as the date tool reads it: written whole, or a phrase counted from today ("tomorrow").
