@@ -51,4 +51,15 @@ class PageLinksTest {
             actual = PageLinks.kept(text = text, pages = emptyList())
         )
     }
+
+    // Review: an address with brackets of its own, as Wikipedia's, is unwrapped too.
+    @Test
+    fun `a page's link wrapped as a note's is unwrapped, brackets in its address and all`() {
+        val address = "https://es.wikipedia.org/wiki/Ocimum_(planta)"
+        val page = ReadPage(address = address, text = "Ocimum.")
+        val text = "- Albahaca [[es.wikipedia.org]($address)]."
+        val expected = "- Albahaca [es.wikipedia.org]($address)."
+        val kept = PageLinks.kept(text = text, pages = listOf(page))
+        assertEquals(expected = expected, actual = kept)
+    }
 }
