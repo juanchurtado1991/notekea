@@ -601,3 +601,10 @@ a turn now is held once when it leaves out ideas the earlier drawing had that th
 thirds of an idea's words counting as kept, with them named (an idea made up, the arepas' "Serve", is still drawn out
 freely; ideas are the app's own chart nodes, so a step put between two loses none); called again as it is, it is
 added, as the task may drop them (`DroppedIdeas`, `TurnReads.texts`, `DroppedIdeasTest`). Rerun on the 12B: batch 17.
+**A "no thanks" answered as a task outside the app (suite3 web 6, batches 13 to 16, 2026-12-12).** After the four
+rules of Deep Work found on the web, with the offer to keep them as a note, "no thanks, just wanted to know" was
+routed to talk and answered "I cannot perform actions outside the app, but I can write the text for you to send". The
+talk's instructions said what to do with requests outside the app and with messages it cannot make sense of, not with
+a thanks or a no; the 12B took the nearest rule. They now say a thanks, a no to what was offered, or a goodbye is
+acknowledged in a few words and nothing else (`ConversePrompt`, `TalkAcknowledgesTest`). Measured by the pool, as
+every talk turn reads it. Rerun on the 12B: batch 17b.

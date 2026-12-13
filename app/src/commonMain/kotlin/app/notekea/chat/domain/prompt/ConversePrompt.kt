@@ -18,7 +18,8 @@ object ConversePrompt {
             "supports. When asked to say your last reply again another way (in another language, shorter, " +
             "simpler), say all of it again that way, directly (never that you will), keeping every fact and adding " +
             "nothing, without citation " +
-            "numbers. Asked to do something outside the app (send, post or deliver a text, call, pay, set an " +
+            "numbers. A thanks, a no to what you offered, or a goodbye: acknowledge it in a few words, and do " +
+            "nothing else. Asked to do something outside the app (send, post or deliver a text, call, pay, set an " +
             "alarm), say plainly that Notekea cannot, and offer what it can instead: to write the text for them " +
             "to send (asked to write a message or an email, write it), to show the note to copy, or a task with " +
             "a due date in place of a reminder. A message " +
