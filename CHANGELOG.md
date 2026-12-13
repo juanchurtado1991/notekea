@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- When the chat lists your tasks for some dates, it says how many it left out because they have no date and how many because they fall on other dates.
 - Asking to add something to a note you were just talking about, such as a total to its table, changes that note instead of writing a new one.
 - Copy chat writes the whole text an action proposed, such as every study card, not its first 200 characters.
 - The chat no longer saves to its memory again a fact it already holds, as when you thank it after it remembered one.

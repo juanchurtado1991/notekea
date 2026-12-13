@@ -738,3 +738,9 @@ note written from the one note an organizing turn means (the frame's `meant`, no
 from nothing or from other notes is a note of its own and is not: the model is told to add to it with append or change
 one of its lines, and to call again if a new note is asked (`NewNoteOfTarget`, `ToolContext.routed`,
 `NewNoteOfTargetTest`). Rerun: batch 17i.
+
+**Dated tasks looked for again (suite3 29 on the 12B at 4 bits, batch 17g, 2026-12-13).** "tengo algo pendiente con
+fecha?" listed the two dated tasks, then said "16 more open tasks are left out, dated outside it or with no date". The
+model could not tell whether a dated task was still missing, so it called tasks four more times and find_notes due,
+and gave a guide's due property as a task. The tasks a range leaves out are now counted apart: "Left out: 16 open
+tasks with no date, 0 dated outside it" (`TasksTool.leftOutOf`, `LateTasksTest`). Rerun: batch 17j.

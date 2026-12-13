@@ -21,7 +21,7 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
         context: ToolContext,
         keep: (FoundRow) -> Boolean = { true },
         noneKept: String? = null,
-        leftOut: ((Int) -> String)? = null
+        leftOut: ((List<FoundRow>) -> String)? = null
     ): ToolResult {
         val found = when (
             val result = actionRunner.find(context.vaultPath, step, context.looked)
@@ -73,8 +73,8 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
             .orEmpty()
 
         // What the range left out, counted: the two late tasks alone were taken for all 18 open (batch 17).
-        val outside = (found.rows.size - rows.size)
-            .takeIf { it > 0 }
+        val outside = (found.rows - rows.toSet())
+            .takeIf { it.isNotEmpty() }
             ?.let { leftOut?.invoke(it) }
             ?.let { "\n$it" }
             .orEmpty()
