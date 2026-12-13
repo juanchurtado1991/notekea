@@ -50,6 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A chart the chat draws again in the same reply no longer loses ideas of the earlier drawing unless asked.
 - Saying "no thanks" to something the chat offered gets a short acknowledgement, not a note that it cannot
   act outside the app.
+- A row the chat adds after the table that ends a note joins the table instead of starting a broken one
+  after a blank line.
 - The Auto-Test no longer leaves a copy of its test data, 10,000 files, in the temp folder each time it runs; Linux
   spent 12 s emptying them while it started.
 - "Anota esto: el dentista me dijo que vuelva en marzo" makes a note of it; it was kept in the chat's memory
