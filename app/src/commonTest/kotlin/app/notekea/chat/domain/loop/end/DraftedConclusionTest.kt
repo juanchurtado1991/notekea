@@ -40,8 +40,8 @@ class DraftedConclusionTest {
             store.texts[launch] = "- [ ] Write the announcement 2026-10-30"
             store.texts[trip] = "- [ ] Book the flights 2026-11-20"
 
-            // Read the trip, answer (held: the launch is the note meant, unread), then nothing readable.
-            val calls = ArrayDeque(elements = listOf(READ, ANSWER))
+            // Read the trip, answer (held: the launch is the note meant, unread), answer blank, then nothing readable.
+            val calls = ArrayDeque(elements = listOf(READ, ANSWER, BLANK))
 
             engine.reply = { messages ->
                 val asked = messages.first().text
@@ -94,7 +94,8 @@ class DraftedConclusionTest {
             ).toList()
 
             val isConcluded = engine.generated.any { prompt ->
-                prompt.last().text.contains(other = DRAFT)
+                prompt.last().text.contains(other = "Your conclusion while working") &&
+                    prompt.last().text.contains(other = DRAFT)
             }
 
             assertEquals(expected = true, actual = isConcluded)
@@ -105,5 +106,6 @@ class DraftedConclusionTest {
         const val DRAFT = "Write the announcement 2026-10-30 is overdue."
         const val READ = """{"tool":"read","note":"Projects/Trip"}"""
         const val ANSWER = """{"tool":"answer","text":"$DRAFT"}"""
+        const val BLANK = """{"tool":"answer","text":""}"""
     }
 }
