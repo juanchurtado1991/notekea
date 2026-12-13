@@ -86,6 +86,31 @@ class FinalAnswerTest {
         )
     }
 
+    // Suite3 26 (batch 17h, 2026-12-13): the five books read and answered, the answer from them came back NOT_FOUND.
+    @Test
+    fun `a not found answer from what was said to answer leaves the move's own answer`() = runTest {
+        engine.reply = { messages ->
+            val isQuestion = messages.first().text.startsWith(prefix = "Say whether")
+            if (isQuestion) "{\"answers\": true}" else "NOT_FOUND"
+        }
+
+        val answers = listOf("Dune, by Frank Herbert, rated 5.", "").map { summary ->
+            finalAnswer.written(
+                task = "summarize my book notes",
+                found = listOf("read Books/Dune:\nauthor: Frank Herbert\nrating: 5"),
+                summary = summary,
+                memory = emptyList(),
+                onText = {},
+                conclusion = summary.ifEmpty { "A held draft." }
+            )
+        }
+
+        assertEquals(
+            expected = listOf("Dune, by Frank Herbert, rated 5.", "NOT_FOUND"),
+            actual = answers
+        )
+    }
+
     private companion object {
         const val SUMMARY = "The summary."
     }

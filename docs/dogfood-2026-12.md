@@ -744,3 +744,11 @@ fecha?" listed the two dated tasks, then said "16 more open tasks are left out, 
 model could not tell whether a dated task was still missing, so it called tasks four more times and find_notes due,
 and gave a guide's due property as a task. The tasks a range leaves out are now counted apart: "Left out: 16 open
 tasks with no date, 0 dated outside it" (`TasksTool.leftOutOf`, `LateTasksTest`). Rerun: batch 17j.
+
+**A summary of every book shown as not found (suite3 26, batch 17h, 2026-12-13).** "can u summarize all my book notes"
+read the five books and answered each with author, rating and whether finished; asked, the model said what was found
+answers; then the answer written from the same results came back NOT_FOUND, and "I couldn't find this in your notes"
+was shown. A not found reply after a yes is now taken for the writer's slip, and the move's own answer stands. A held
+draft is still never shown, and an unreadable yes or no does not count as a yes (`AgentFinalAnswer.backedOf`,
+`FinalAnswerTest`; `AnswerFactsTest` now expects the move's answer where it expected NOT_FOUND, its point that a not
+found reply is not asked again kept). Rerun: batch 17j.
