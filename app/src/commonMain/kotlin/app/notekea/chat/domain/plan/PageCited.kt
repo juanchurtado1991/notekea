@@ -80,6 +80,8 @@ internal object PageCited {
     }
 
     // The page with two thirds of the line's words in one stretch of it, the one with most when more than one has.
+    // Four of them at least: words are cut to their first letters, so two of a short line ("companion planting",
+    // "compact plant") would share them by chance (the review of the cut, 2026-12-13).
     // A stretch, not the whole page: a long page on the subject holds any line's words somewhere.
     private fun backingOf(line: String, read: List<Pair<ReadPage, List<Set<String>>>>): ReadPage? {
         val words = wordsOf(text = line).toSet()
@@ -89,7 +91,7 @@ internal object PageCited {
                 page to windows.maxOf { words.count(predicate = it::contains) }
             }
             .filter { (_, count) ->
-                count * SHARE_PARTS >= words.size * SHARE
+                count >= SHARED && count * SHARE_PARTS >= words.size * SHARE
             }
             .maxByOrNull { (_, count) -> count }
             ?.first
@@ -133,6 +135,7 @@ internal object PageCited {
     private const val LONG = 4
     private const val WINDOW = 40
     private const val STEM = 5
+    private const val SHARED = 4
     private const val SHARE_PARTS = 3
     private const val SHARE = 2
     private val WORD = Regex(pattern = "\\p{L}+")
