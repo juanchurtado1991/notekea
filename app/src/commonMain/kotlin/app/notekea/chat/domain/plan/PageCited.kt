@@ -57,10 +57,20 @@ internal object PageCited {
         return if (end < 0) 0 else end + 2
     }
 
-    // A line of its own words: not a heading, a table's row, a tag line, nor one that links already.
+    // A line of its own words: not a heading, a table's row, a tag line, nor one that links already; nor a task,
+    // whose date ends it, nor a line a block id ends ("^tip"), whose link would cut either off (the review of
+    // AnswerCited, 2026-12-13).
     private fun isClaim(line: String): Boolean {
         val trimmed = line.trim()
-        val isFrame = trimmed.startsWith(prefix = "#") || trimmed.startsWith(prefix = "|")
+        val isTask = TASK.containsMatchIn(input = trimmed)
+        val isBlock = BLOCK_ID.containsMatchIn(input = trimmed)
+
+        val isFrame =
+            trimmed.startsWith(prefix = "#") ||
+                trimmed.startsWith(prefix = "|") ||
+                isTask ||
+                isBlock
+
         val isLinked = "http" in trimmed || "[[" in trimmed
         val isLong = wordsOf(text = trimmed).size >= WORDS
 
@@ -112,6 +122,9 @@ internal object PageCited {
         .map { it.value }
         .filter { it.length >= LONG }
         .toList()
+
+    private val TASK = Regex(pattern = "^(?:[-*+]|\\d+[.)])\\s+\\[.]\\s")
+    private val BLOCK_ID = Regex(pattern = "\\s\\^[\\w-]+$")
 
     private const val FENCE = "---"
     private const val WORDS = 3
