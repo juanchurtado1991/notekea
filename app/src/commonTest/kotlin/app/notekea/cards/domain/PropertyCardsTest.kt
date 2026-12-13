@@ -35,7 +35,7 @@ class PropertyCardsTest {
     }
 
     @Test
-    fun `a time, an id, a link or a list item alone is not studied by the code`() = runTest {
+    fun `a time, an id, a link, a flag or a list item alone is not studied`() = runTest {
         val properties = listOf(
             "created: 2026-11-02T10:00",
             "id: 20261102103000",
@@ -43,10 +43,16 @@ class PropertyCardsTest {
             "cssclasses: wide page",
             "aliases:",
             "  - Vegetable patch",
-            "season: spring"
+            "source: https://example.com/beds",
+            "uid: 3f2a9bc4-1d2e-4f5a-8b6c-7d8e9f0a1b2c",
+            "publish: true",
+            "planted: 2026-04-02 10:00 AM",
+            "season: spring",
+            "beds: 3",
+            "categoría: huerto"
         )
 
-        val expected = listOf("season: spring", BODY)
+        val expected = listOf("season: spring", "beds: 3", "categoría: huerto", BODY)
         assertEquals(expected = expected, actual = writtenOf(properties = properties))
     }
 

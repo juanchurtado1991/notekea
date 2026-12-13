@@ -25,11 +25,12 @@ class DescribeVaultUseCase(
         language: String? = null
     ): Flow<AnswerStep> = flow {
         // "resúmeme todo el vault" was told from the names alone, "they seem to be recipes" (fresh 19, 2026-12-13).
-        val isSaid = notes.size <= OverviewPrompt.MOST_SAID
+        val said = OverviewPrompt.saidNotes(notes = notes)
+        val isSaid = said.size <= OverviewPrompt.MOST_SAID
 
         val texts = if (isSaid) {
             noteTextCache
-                .textsOf(vaultPath = vaultPath, notes = notes)
+                .textsOf(vaultPath = vaultPath, notes = said)
                 .mapValues { it.value.body }
         } else {
             emptyMap()
