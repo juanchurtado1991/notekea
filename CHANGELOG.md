@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Asked for study cards of a recipe, the chat makes them instead of asking which ingredient to change.
 - A web tip added to a note links its page even when the note words it a little differently.
 - Text the chat adds to a note is no longer added in broken pieces on the standard model.
 - Asked to make a note or study cards, the chat makes them where the app puts them instead of asking you where.
