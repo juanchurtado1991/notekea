@@ -20,44 +20,74 @@ import kotlin.test.assertEquals
 class NewNoteOfTargetTest {
     private val budget = RelativePath(value = "Projects/Budget 2026.md")
 
-    private suspend fun said(routed: WorkKind, notes: String): String {
-        val context = ToolContext(
-            vaultPath = VAULT,
-            notes = listOf("Projects/Budget 2026.md", "Books/Deep Work.md").map { path ->
-                entry(path = path)
-            },
-            task = "ok ponle un total a la tabla",
-            openNote = null,
-            frame = TaskFrame(
-                targets = listOf(FrameTarget(note = budget)),
-                count = FrameCount.ONE,
-                candidates = listOf(budget)
-            ),
-            routed = routed
-        )
+    private fun contextOf(
+        routed: WorkKind,
+        frame: TaskFrame = meaning(isGuessed = false)
+    ) = ToolContext(
+        vaultPath = VAULT,
+        notes = listOf("Projects/Budget 2026.md", "Books/Deep Work.md").map { path ->
+            entry(path = path)
+        },
+        task = "ok ponle un total a la tabla",
+        openNote = null,
+        frame = frame,
+        routed = routed
+    )
 
+    private fun meaning(isGuessed: Boolean) = TaskFrame(
+        targets = listOf(FrameTarget(note = budget, isGuessed = isGuessed)),
+        count = FrameCount.ONE,
+        candidates = listOf(budget)
+    )
+
+    private suspend fun said(
+        context: ToolContext,
+        notes: String,
+        tool: ChangeTool = ChangeTools.writeNote
+    ): String {
         val call = ToolCall(
-            name = ChangeTools.writeNote.name,
+            name = tool.name,
             arguments = mapOf("title" to "Budget Summary", "notes" to notes, "text" to "the totals")
         )
 
-        return ChangeTools
-            .writeNote
+        return tool
             .run(call = call, context = context)
             .forModel
             .substringBefore(delimiter = ".")
     }
 
     @Test
-    fun `a new note from the note an organizing turn means is held, one asked to write or of other notes is not`() =
-        runTest {
-            assertEquals(
-                expected = listOf("write_note: not added yet", "write_note: added", "write_note: added"),
-                actual = listOf(
-                    said(routed = WorkKind.ORGANIZE, notes = "Projects/Budget 2026"),
-                    said(routed = WorkKind.WRITE, notes = "Projects/Budget 2026"),
-                    said(routed = WorkKind.ORGANIZE, notes = "Books/Deep Work")
+    fun `a note from the one an organizing turn means is held once, no other`() = runTest {
+        val budgetNote = "Projects/Budget 2026"
+        val organizing = contextOf(routed = WorkKind.ORGANIZE)
+
+        assertEquals(
+            expected = listOf(
+                "write_note: not added yet",
+                "write_note: added",
+                "write_note: added",
+                "write_note: added",
+                "create_note: added",
+                "write_note: added"
+            ),
+            actual = listOf(
+                said(context = organizing, notes = budgetNote),
+                said(context = organizing, notes = budgetNote),
+                said(context = contextOf(routed = WorkKind.WRITE), notes = budgetNote),
+                said(context = contextOf(routed = WorkKind.ORGANIZE), notes = "Books/Deep Work"),
+                said(
+                    context = contextOf(routed = WorkKind.ORGANIZE),
+                    notes = "",
+                    tool = ChangeTools.createNote
+                ),
+                said(
+                    context = contextOf(
+                        routed = WorkKind.ORGANIZE,
+                        frame = meaning(isGuessed = true)
+                    ),
+                    notes = budgetNote
                 )
             )
-        }
+        )
+    }
 }
