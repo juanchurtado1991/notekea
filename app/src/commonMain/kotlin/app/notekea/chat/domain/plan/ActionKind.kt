@@ -12,7 +12,7 @@ enum class ActionKind(
     val isOrganizing: Boolean = false,
     val isComposed: Boolean = false,
     val isMemory: Boolean = false,
-    // A change to the note as a whole (its properties, tags, name or place), to none of the entries in it.
+    // A change to the note as a whole (its properties, tags, name, place or cards), to none of the entries in it.
     val isOnNote: Boolean = false
 ) {
     FIND_NOTES(written = "find_notes", needs = setOf(ActionField.REQUEST)),
@@ -53,7 +53,8 @@ enum class ActionKind(
     ),
 
     // Study cards made from a note and added to it (4.6); the open note when none is named.
-    MAKE_CARDS(written = "make_cards", isWriting = true, isComposed = true),
+    // Cards study the note whole: an entry the task left open is no question for them (suite3 16, 2026-12-13).
+    MAKE_CARDS(written = "make_cards", isWriting = true, isComposed = true, isOnNote = true),
 
     // A web page the request names, clipped into Web sources with notes about it (4.4).
     CLIP_URL(
