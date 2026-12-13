@@ -72,19 +72,24 @@ class SecondNewNoteTest {
     }
 
     @Test
-    fun `a second new note is held once when the task means one, so the first is titled again`() =
+    fun `a second new note is held once when the frame is of one thing or none, so the first is titled again`() =
         runTest {
             val first = createOf(title = "Sidebar call")
             val calls = listOf(first, createOf(title = "Call with Marta"))
             val again = calls + first
+            val twice = calls + calls.last()
 
             assertEquals(
                 expected = listOf(
                     listOf("Sidebar call"),
+                    listOf("Sidebar call"),
+                    listOf("Sidebar call", "Call with Marta"),
                     listOf("Sidebar call", "Call with Marta")
                 ),
                 actual = listOf(
                     proposedOf(count = FrameCount.ONE, calls = again),
+                    proposedOf(count = FrameCount.NONE, calls = again),
+                    proposedOf(count = FrameCount.ONE, calls = twice),
                     proposedOf(count = FrameCount.SEVERAL, calls = calls)
                 )
             )
