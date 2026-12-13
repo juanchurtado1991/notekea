@@ -116,11 +116,13 @@ internal object PageCited {
         .substringBefore(delimiter = '/')
         .removePrefix(prefix = "www.")
 
-    // Its words of four letters or more, in order, the ones that say what it is about.
+    // Its words of four letters or more, in order, the ones that say what it is about; each by its first letters,
+    // so "pinch" is the page's "pinching" (suite3 web 5, batch 17w, 2026-12-13).
     private fun wordsOf(text: String): List<String> = WORD
         .findAll(input = text.lowercase())
         .map { it.value }
         .filter { it.length >= LONG }
+        .map { it.take(n = STEM) }
         .toList()
 
     private val TASK = Regex(pattern = "^(?:[-*+]|\\d+[.)])\\s+\\[.]\\s")
@@ -130,6 +132,7 @@ internal object PageCited {
     private const val WORDS = 3
     private const val LONG = 4
     private const val WINDOW = 40
+    private const val STEM = 5
     private const val SHARE_PARTS = 3
     private const val SHARE = 2
     private val WORD = Regex(pattern = "\\p{L}+")
