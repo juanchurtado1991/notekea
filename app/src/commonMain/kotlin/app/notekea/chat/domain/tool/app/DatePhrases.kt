@@ -47,6 +47,15 @@ internal object DatePhrases {
     private val MONTH_DAY =
         Regex(pattern = "\\b([a-z]+) (\\d{1,2})(?:st|nd|rd|th)?\\b(?:,? (\\d{4}))?")
 
+    // The words of a period or of dates as such, folded: what "of" reads names one day, these a stretch of them.
+    private val PERIODS = setOf(
+        "week", "weeks", "weekend", "month", "months", "year", "years", "quarter", "date", "dates", "dated",
+        "due", "deadline", "deadlines", "overdue", "late", "soon", "upcoming", "next", "tonight", "semana",
+        "semanas", "finde", "mes", "meses", "ano", "anos", "trimestre", "fecha", "fechas", "plazo", "plazos",
+        "pronto"
+    )
+    private val PERIOD_STARTS = listOf("vence", "vencid", "atrasad", "proxim")
+
     private val NAMES =
         listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
@@ -128,6 +137,23 @@ internal object DatePhrases {
                 it + 1
             }
             .toSet()
+    }
+
+    /**
+     * Whether [text] names a day, a period or dates at all ("next week", "en diciembre", "con fecha", "overdue"):
+     * "q tareas tengo pendientes?" names none, and asks for every open task.
+     */
+    fun isTimeNamed(text: String, today: CalendarDate?): Boolean {
+        val words = WORDS
+            .findAll(input = TextFolder.fold(text = text))
+            .map { it.value }
+            .toList()
+
+        val isPeriod = words.any { word ->
+            word in PERIODS || PERIOD_STARTS.any { word.startsWith(prefix = it) }
+        }
+
+        return isPeriod || monthsOf(text = text).isNotEmpty() || of(phrase = text, today = today) != null
     }
 
     /** [date] as `2026-11-20 (Friday)`. */

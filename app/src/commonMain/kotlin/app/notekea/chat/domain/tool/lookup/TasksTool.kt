@@ -38,7 +38,13 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
         .joinToString(separator = " to ")
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
-        val written = listOf(call.text(name = FROM), call.text(name = TO))
+        // A range only when the request names a day or a period: asked "q tareas tengo pendientes?", the 12B gave
+        // one anyway, a year or today, and every task with no date was left out (suite3 27, batches 13 to 17o).
+        val isRanged = DatePhrases.isTimeNamed(text = context.task, today = context.today)
+
+        val written = listOf(call.text(name = FROM), call.text(name = TO)).map { day ->
+            day.takeIf { isRanged }.orEmpty()
+        }
 
         val days = written.map { dayOf(written = it, context = context) }
 

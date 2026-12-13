@@ -61,6 +61,39 @@ class LateTasksTest {
         )
     }
 
+    // Suite3 27 (batches 13 to 17o): "q tareas tengo pendientes?" was asked for today or a year, and the 16 tasks
+    // with no date were left out of the answer. A request that names no day nor period lists every open task.
+    @Test
+    fun `a range is kept only when the request names a day or a period`() = runTest {
+        runner.found = FoundNotes(
+            isTasks = true,
+            rows = listOf(
+                row(text = "write the announcement", day = LATE),
+                row(text = "call the printer", day = WEEK_AHEAD),
+                row(text = "water the plants", day = null)
+            )
+        )
+
+        val pending = saidOf(
+            from = "2026-12-12",
+            to = "2026-12-12",
+            task = "q tareas tengo pendientes?"
+        )
+
+        val nextWeek = saidOf(
+            from = "2026-12-14",
+            to = "2026-12-20",
+            task = "what is due next week?"
+        )
+
+        assertEquals(
+            expected = listOf(true, false),
+            actual = listOf(pending, nextWeek).map { said ->
+                "water the plants" in said
+            }
+        )
+    }
+
     // The tasks kept from [from] to the end of 2027, none listed when a "no open task" line leads.
     private suspend fun keptOf(from: String): Int {
         val said = saidOf(from = from, to = "2027-12-31")
@@ -68,11 +101,15 @@ class LateTasksTest {
         return said.lines().count { it.startsWith(prefix = "- ") }
     }
 
-    private suspend fun saidOf(from: String, to: String): String {
+    private suspend fun saidOf(
+        from: String,
+        to: String,
+        task: String = "tengo algo pendiente con fecha?"
+    ): String {
         val context = ToolContext(
             vaultPath = VAULT,
             notes = emptyList(),
-            task = "tengo algo pendiente con fecha?",
+            task = task,
             openNote = null,
             today = today
         )
@@ -97,5 +134,6 @@ class LateTasksTest {
     private companion object {
         val LATE = CalendarDate(year = 2026, month = 10, day = 30)
         val NEXT = CalendarDate(year = 2027, month = 2, day = 3)
+        val WEEK_AHEAD = CalendarDate(year = 2026, month = 12, day = 16)
     }
 }
