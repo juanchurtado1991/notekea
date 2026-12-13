@@ -128,12 +128,12 @@ class ConditionMembersTest {
     }
 
     // The model reads [reads], answers, and reads and answers again when told; a meeting of October meets the request.
-    private suspend fun heldAnswering(vararg reads: String): String {
+    private suspend fun heldAnswering(vararg reads: String, answer: String = ANSWER): String {
         val texts = listOf(OCTOBER, OCTOBER, OCTOBER, "Ana wants focused time.")
         store.texts.putAll(meetings.zip(texts).toMap())
 
         val read = reads.map { readOf(name = it) }
-        val calls = ArrayDeque(elements = read + ANSWER + readOf(name = "Budget") + ANSWER)
+        val calls = ArrayDeque(elements = read + answer + readOf(name = "Budget") + answer)
 
         engine.reply = { messages ->
             val asked = messages.first().text
@@ -143,7 +143,7 @@ class ConditionMembersTest {
                 asked.startsWith(prefix = "You say how a request") -> ROUTE
                 asked.startsWith(prefix = MEETS) && "$OCTOBER\n\n$CONDITION" in shown -> """{"meets":"yes"}"""
                 asked.startsWith(prefix = MEETS) -> """{"meets":"no"}"""
-                asked.startsWith(prefix = CALLS) -> calls.removeFirstOrNull() ?: ANSWER
+                asked.startsWith(prefix = CALLS) -> calls.removeFirstOrNull() ?: answer
                 else -> "Done."
             }
         }
@@ -206,15 +206,32 @@ class ConditionMembersTest {
             )
         }
 
+    // Suite3 9, 2026-12-13: the Design review and the retro were read, and the answer named only the kickoff and the
+    // budget meeting.
+    @Test
+    fun `an answer about every note leaving out one it read that meets it is held, naming that one`() =
+        runTest {
+            assertEquals(
+                expected = "(Not done: the task is about every note that meets the request. Read and left out of " +
+                    "the answer: Meetings/Design review. Unread, they meet it too: Meetings/Budget; read them. " +
+                    "Answer from all of them, each named.)",
+                actual = heldAnswering("Kickoff", "Design review", answer = KICKOFF_ONLY)
+            )
+        }
+
     @Test
     fun `an answer about every note is not held when one note alone of its folder was read`() =
         runTest {
-            val held = heldAnswering("Kickoff")
+            val held = heldAnswering("Kickoff", answer = KICKOFF_ONLY)
             assertEquals(expected = "", actual = held)
         }
 
     private companion object {
-        const val ANSWER = """{"tool":"answer","text":"The launch is in November."}"""
+        const val ANSWER =
+            """{"tool":"answer","text":"Kickoff: the launch is in November. Design review: none."}"""
+
+        const val KICKOFF_ONLY =
+            """{"tool":"answer","text":"Kickoff: the launch is in November."}"""
         const val CONDITION = "Request: the October meetings"
         const val ANSWER_HELD = "(Not done: the task is about every note"
         const val OCTOBER = "date: 2026-10-21. A meeting of October."

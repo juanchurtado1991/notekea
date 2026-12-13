@@ -31,7 +31,7 @@ internal class ConditionMembers(
 
         return when (call.name) {
             ProposeTool.NAME -> proposedOf(state = state)
-            AnswerTool.NAME -> answeredOf(state = state)
+            AnswerTool.NAME -> answeredOf(call = call, state = state)
             else -> null
         }
     }
@@ -56,11 +56,13 @@ internal class ConditionMembers(
 
     // An answer about every note a condition picks out, from the notes the loop found by their words: "the decisions of
     // the October meetings" read in the meetings that write "decisions", the Budget meeting's never read (batch 13,
-    // 2026-12-12). The unread notes of a folder where two or more were read are each marked (one read note may be the
-    // context; two of a kind make the folder the condition's place), 24 at most; those that meet it are named once.
-    private suspend fun answeredOf(state: TurnState): String? {
+    // 2026-12-12). The notes of a folder where two or more were read, unread or read and left out of the answer (the
+    // Design review and the retro read, then not named, suite3 9, 2026-12-13), are each marked, 24 at most; those
+    // that meet it are named once.
+    private suspend fun answeredOf(call: ToolCall, state: TurnState): String? {
         if (ANSWER_LOOKED in state.told) return null
         val read = state.turn.reads.read.toSet()
+        val answer = call.text(name = AnswerTool.TEXT).lowercase()
 
         val folders = read
             .groupingBy { it.parent }
@@ -68,15 +70,19 @@ internal class ConditionMembers(
             .filterValues { it >= MIN_READ_BESIDE }
             .keys
 
-        val unread = state
-            .turn
-            .looked
-            .filter { note ->
-                val path = note.file.path
+        // The unread among those the loop looked at, and the read the answer does not name.
+        val unread = state.turn.looked.filter { note ->
+            note.file.path !in read
+        }
 
-                path.isMarkdown &&
-                    path.parent in folders &&
-                    path !in read
+        val left = state.turn.notes.filter { note ->
+            note.file.path in read && !isNamed(path = note.file.path, answer = answer)
+        }
+
+        val unanswered = (unread + left)
+            .distinctBy { it.file.path }
+            .filter { note ->
+                note.file.path.isMarkdown && note.file.path.parent in folders
             }
             .takeIf { notes ->
                 notes.isNotEmpty() && notes.size <= MOST_NOTES
@@ -90,17 +96,42 @@ internal class ConditionMembers(
         val condition = state.frame?.words?.takeIf { it.isNotBlank() } ?: state.task
 
         val meeting = meetingOf(
-            candidates = unread,
+            candidates = unanswered,
             state = state,
             request = condition
         ) ?: return null
 
         if (meeting.isEmpty()) return null
 
-        val (meets, them) = if (meeting.size == 1) "meets" to "it" else "meet" to "them"
+        return answerHeldOf(
+            unread = meeting - read,
+            left = meeting intersect read
+        )
+    }
 
-        return "(Not done: the task is about every note that meets the request, and ${namesOf(paths = meeting)} " +
-            "$meets it too, unread. Read $them, then answer from all of them.)"
+    private fun answerHeldOf(unread: Set<RelativePath>, left: Set<RelativePath>): String {
+        if (left.isEmpty()) {
+            val (meets, them) = if (unread.size == 1) "meets" to "it" else "meet" to "them"
+
+            return "(Not done: the task is about every note that meets the request, and " +
+                "${namesOf(paths = unread)} $meets it too, unread. Read $them, then answer from all of them.)"
+        }
+
+        val toRead = if (unread.isEmpty()) {
+            ""
+        } else {
+            " Unread, they meet it too: ${namesOf(paths = unread)}; read them."
+        }
+
+        return "(Not done: the task is about every note that meets the request. Read and left out of the answer: " +
+            "${namesOf(paths = left)}.$toRead Answer from all of them, each named.)"
+    }
+
+    // Whether [answer] names the note at [path]: by its name, or the name after its date ("Design review").
+    private fun isNamed(path: RelativePath, answer: String): Boolean {
+        val name = path.bare().substringAfterLast(delimiter = '/').lowercase()
+        val undated = name.replace(regex = DATED, replacement = "")
+        return name in answer || undated in answer
     }
 
     // The notes the proposal changes, when every change is to whole notes (a tag, a property); else none to look at.
@@ -173,6 +204,8 @@ internal class ConditionMembers(
     private companion object {
         const val LOOKED = "condition members"
         const val ANSWER_LOOKED = "condition members answered"
+
+        val DATED = Regex(pattern = "^\\d{4}-\\d{2}-\\d{2}\\s+")
 
         // The notes read in a folder before its others are looked at: one alone is no condition's place.
         const val MIN_READ_BESIDE = 2
