@@ -531,4 +531,6 @@ written again (`AnswerFacts`, `AgentFinalAnswer`, `FoundAnswerPrompt.again`, `An
 de octubre"). The second answer stands only when it loses fewer and is no not found reply; a not found first answer
 is never written again. One more generation on such turns. Batch 14 showed the turn itself ended on what it had,
 its answers held, and the writer was given no conclusion at all: the last drafted answer is now kept as it
-(`TurnState.drafts`, `TurnEnd.unread`, `DraftedConclusionTest`). Rerun on the 12B: batch 15.
+(`TurnState.drafts`, `DraftedConclusionTest`). Batch 15 left s29 as it was: the turn ended on an empty
+propose, another way to an answer with no conclusion; any answer written with none now takes the last draft
+(`TurnEnd.answered`), and a blank answer call is no draft. Rerun on the 12B: batch 16.
