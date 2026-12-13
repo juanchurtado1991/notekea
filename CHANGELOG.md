@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Asking to add something to a note you were just talking about, such as a total to its table, changes that note instead of writing a new one.
 - Copy chat writes the whole text an action proposed, such as every study card, not its first 200 characters.
 - The chat no longer saves to its memory again a fact it already holds, as when you thank it after it remembered one.
 - Moving "the ideas" moves every note of the Ideas folder without asking which.

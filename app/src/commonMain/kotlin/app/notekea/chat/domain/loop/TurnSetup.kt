@@ -58,7 +58,8 @@ internal object TurnSetup {
         charts: Set<RelativePath> = emptySet(),
         skill: Skill? = null,
         lastNotes: List<String> = emptyList(),
-        lastProperties: List<String> = emptyList()
+        lastProperties: List<String> = emptyList(),
+        routed: WorkKind? = null
     ): ToolContext = ToolContext(
         vaultPath = vaultPath,
         notes = notes,
@@ -75,7 +76,8 @@ internal object TurnSetup {
         lastNotes = lastNotes,
         lastProperties = lastProperties,
         newNotes = newNotesOf(remembered = remembered),
-        remembered = remembered.map { it.text }
+        remembered = remembered.map { it.text },
+        routed = routed
     )
 
     /**
