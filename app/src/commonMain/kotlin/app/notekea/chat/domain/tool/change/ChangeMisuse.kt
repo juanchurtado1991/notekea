@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tool.change
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.PlannedStep
+import app.notekea.chat.domain.plan.UrlsNamed
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -92,6 +93,19 @@ internal object ChangeMisuse {
         } else {
             null
         }
+
+    /**
+     * clip of an address the task does not write: a page is clipped only from one the person wrote (`GUIDELINES.md`
+     * §13), so its card would ask for it. "si, guárdalo" under flight prices clipped the page read, and the card
+     * failed with no address (suite3 web 4, the 12B at 4 bits, batch 18n).
+     */
+    fun unwrittenClipped(task: String, step: PlannedStep): String? {
+        val url = step[ActionField.URL] ?: return null
+        if (url in UrlsNamed.writtenIn(text = task)) return null
+
+        return "clip saves an address the task writes, and the task writes none: to keep what a page said, call " +
+            "write_note with the page's address in notes and a title of its own."
+    }
 
     /** complete_task where nothing is asked to be done: a status set or a task added. */
     fun doneUnasked(task: String, step: PlannedStep): String? {

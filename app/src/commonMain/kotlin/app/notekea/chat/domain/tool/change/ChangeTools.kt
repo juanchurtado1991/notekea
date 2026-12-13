@@ -175,6 +175,7 @@ object ChangeTools {
         name = "clip",
         description = "a web page saved into the vault's web sources: its address, only one the task itself wrote.",
         kind = ActionKind.CLIP_URL,
-        fields = listOf(ActionField.URL)
+        fields = listOf(ActionField.URL),
+        misuse = ChangeMisuse::unwrittenClipped
     )
 }
