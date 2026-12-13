@@ -695,5 +695,6 @@ page's link by the code; headings, table rows, lines naming a site and lines no 
 tarjetas d estudio de la receta de arepas" made cards of the ingredients and steps but none of "servings: 6" or "time:
 30 min", which the expected cards name. The model never saw them as lines to choose: a card's line needs twelve
 letters or digits, so it can be found again in its note, and "servings6" has nine. A fact by its name (a name of three
-letters or more, a colon, a space and its value) is found again by its name, so it is now a card's line however short;
-a short line with no name still is not (`CardFormat`, `StudiedTextTest`). Rerun on the 12B: batch 17f.
+letters or more, a colon, a space and a value that says something: no link, address, yes or no) is now a card's line
+however short, and a card of it is found again in its note by its whole words ("servings: 6" is not in "servings:
+60"); a short line with no name still is not (`CardFormat`, `StudiedTextTest`). Rerun on the 12B: batch 17f.
