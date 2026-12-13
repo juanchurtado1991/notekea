@@ -36,6 +36,16 @@ summary leaves two meetings out), 15 (no card for a `season` property), 17 and 4
 note or its draft has), held-out web 5 (a tip with no page link). Next: goal point 2 (a new batch by an agent with no
 context), point 3 (4-bit), point 6 (speed).
 
+**2026-12-13, afternoon, batches 17u to 17x (merged: the 17s round as #257 and #258, split because GitHub will not
+rebase-merge more than 100 commits):** a new batch of 32 real requests, written by an agent with no context
+(`suites/fresh-2026-12-13.txt` and `fresh-web-2026-12-13.txt` in the runs cache), scored 18 of 32 on 17t: goal point 2
+is not met. Its causes were fixed in general: a task's due day of today is left out when the request names no time
+(`UnaskedDue`); a question of where a change goes is held back once (`PlaceAsked`). The 4-bit run of 17t (57 of 68)
+showed a change's text listed to the model cut mid-word and finished in pieces; it is now cut at a word and said whole
+(`ShownText`). A line cites a page that writes its words in another form (`PageCited`, five-letter stems, four shared
+at least). Batch 17x: 62 of 68 on 3-bit (91.2 %, 82.1–95.9 %), the pool at or above main (17w: 384 and 389). That
+batch has been seen, so a later batch for point 2 must be new. Left on 3-bit: suite3 6, 9, 15, 17, 40, held-out web 5.
+
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
 
