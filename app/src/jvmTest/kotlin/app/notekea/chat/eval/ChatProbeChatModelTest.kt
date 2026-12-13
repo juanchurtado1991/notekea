@@ -374,7 +374,7 @@ class ChatProbeChatModelTest {
                 llmEngine = engine,
                 guideSource = { guide }
             ),
-            describeVault = DescribeVaultUseCase(llmEngine = engine),
+            describeVault = DescribeVaultUseCase(llmEngine = engine, noteTextCache = cache),
             conventions = PreviewPlatformConventions.linux,
             compactChat = CompactChatUseCase(llmEngine = engine),
             actionRunner = runner,
