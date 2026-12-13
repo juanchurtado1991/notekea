@@ -13,9 +13,10 @@ class GroupedChartSkillTest {
         val skill = BuiltInSkills.all.first { it.name == "grouped chart" }
 
         val rules = listOf(
-            "the facts of the notes the request is about",
-            "sort each under the kind it fits yourself",
-            "no note names the kinds"
+            "the facts written in the notes the request is about",
+            "Sort each fact that fits under its kind yourself",
+            "even when no note names the kinds",
+            "never add a fact the notes do not give"
         )
 
         assertEquals(
