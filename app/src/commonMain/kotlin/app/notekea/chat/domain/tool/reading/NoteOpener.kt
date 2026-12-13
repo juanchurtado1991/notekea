@@ -31,7 +31,7 @@ internal class NoteOpener(noteTextCache: NoteTextCache) {
 
         when {
             read.text.isBlank() -> reads.addEmpty(name = shown)
-            isRead -> reads.add(note = path, text = read.text)
+            isRead -> reads.add(note = path)
             else -> reads.glance(note = path)
         }
 

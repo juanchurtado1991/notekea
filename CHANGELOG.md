@@ -50,7 +50,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A chat answer gives what the notes say beside the fact asked, such as the amount planned next to the
   amount spent, or what a project on hold waits for.
 - Asked what is pending from today on, the chat counts late tasks too: they are still open.
-- A chart the chat draws again in the same reply no longer loses ideas of the earlier drawing unless asked.
 - Saying "no thanks" to something the chat offered gets a short acknowledgement, not a note that it cannot
   act outside the app.
 - A row the chat adds after the table that ends a note joins the table instead of starting a broken one
