@@ -39,8 +39,35 @@ class LateTasksTest {
         )
     }
 
+    // Batch 17 (2026-12-12): "q tareas tengo pendientes?" asked for today listed the two late tasks, and the
+    // answer took them for all 18 open; the rows the range leaves out are counted.
+    @Test
+    fun `the open tasks a range leaves out are counted after those it keeps`() = runTest {
+        runner.found = FoundNotes(
+            isTasks = true,
+            rows = listOf(
+                row(text = "write the announcement", day = LATE),
+                row(text = "renew the passport", day = NEXT),
+                row(text = "water the plants", day = null)
+            )
+        )
+
+        val said = saidOf(from = "2026-12-12", to = "2026-12-12")
+
+        assertEquals(
+            expected = true,
+            actual = "(2 more open tasks are dated outside 2026-12-12 to 2026-12-12 or have no date" in said
+        )
+    }
+
     // The tasks kept from [from] to the end of 2027, none listed when a "no open task" line leads.
     private suspend fun keptOf(from: String): Int {
+        val said = saidOf(from = from, to = "2027-12-31")
+        if (said.startsWith(prefix = "No open task")) return 0
+        return said.lines().count { it.startsWith(prefix = "- ") }
+    }
+
+    private suspend fun saidOf(from: String, to: String): String {
         val context = ToolContext(
             vaultPath = VAULT,
             notes = emptyList(),
@@ -49,29 +76,25 @@ class LateTasksTest {
             today = today
         )
 
-        val said = TasksTool(actionRunner = runner)
+        return TasksTool(actionRunner = runner)
             .run(
                 call = ToolCall(
                     name = TasksTool.NAME,
-                    arguments = mapOf("from" to from, "to" to "2027-12-31")
+                    arguments = mapOf("from" to from, "to" to to)
                 ),
                 context = context
             ).forModel
-
-        if (said.startsWith(prefix = "No open task")) return 0
-
-        return said.lines().count { it.startsWith(prefix = "- ") }
     }
 
-    private companion object {
-        val LATE = CalendarDate(year = 2026, month = 10, day = 30)
-        val NEXT = CalendarDate(year = 2027, month = 2, day = 3)
-    }
-
-    private fun row(text: String, day: CalendarDate) = FoundRow(
+    private fun row(text: String, day: CalendarDate?) = FoundRow(
         note = RelativePath(value = "Projects/Launch.md"),
         cells = listOf(text),
         due = null,
         date = day
     )
+
+    private companion object {
+        val LATE = CalendarDate(year = 2026, month = 10, day = 30)
+        val NEXT = CalendarDate(year = 2027, month = 2, day = 3)
+    }
 }

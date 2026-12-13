@@ -385,3 +385,9 @@ from that line, said there was none. Neither the drafts kept as the conclusion n
 today is from now on, and a late task is still open: a range from today keeps the late ones too; a range from another
 day is as asked (`TasksTool`, `LateTasksTest`; the earlier range test now starts the day after). Rerun on the 12B:
 batch 17.
+
+**Two late tasks taken for all the open ones (suite3 27, batch 17, 2026-12-12).** With late tasks kept from today, "q
+tareas tengo pendientes?" asked tasks from 2026-12-12 to 2026-12-12, got the two late ones, and answered with them
+alone while saying 18 were open: a range's result listed what it kept with no word of what it left out, the dated
+outside it and the undated. It now ends with how many open tasks the range left out and that tasks with no from or to
+lists every one (`FoundRows`, `TasksTool`, `LateTasksTest`). Rerun on the 12B: batch 17c.
