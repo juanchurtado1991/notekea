@@ -63,10 +63,11 @@ expressions: `AmbiguousTask`, `SingularTask`, `ToldApart`, `SharedNames`, `Memor
    | Frame | What the loop does |
    |---|---|
    | Open: one meant, several fit | An end that does not ask is held, and the next call may only ask, with the frame's options (`UnsettledEnd`) |
-   | Settled: one meant, one fits | A question is held once (`TurnChecks`). A change to another note it was shown is held once, and so is an answer from another note while the one meant is unread (`FrameChoice`); never when the note meant is the model's own pick, which neither the words, the memory nor its marks settled (`TaskFrame.isGuessed`), which the prompt still names |
+   | Settled: one meant, one fits | A question is held once (`TurnChecks`). A change to another note it was shown is held once, and so is an answer from another note while the one meant is unread (`FrameChoice`); never when the note meant is the model's own pick, which neither the words, the memory nor its marks settled (`TaskFrame.isGuessed`), which the prompt still names. A second new note under another title is held once, the first named (`SecondNewNote`) |
    | Several | An answer with one of them unread is held once (`SeveralUnread`). A shared name is read as each of them (`SharedNames`, `ChangeTool`) |
    | Every | Never asked which |
-   | None, or no frame | Nothing is held back for it |
+   | None | A second new note under another title is held once, the first named (`SecondNewNote`), as for one |
+   | No frame | Nothing is held back for it |
 
    **Only rivals are left open** (`FrameGroups.rivalsOf`, 2026-11-25): the notes left open are those of one folder or
    one name, two things of one kind. A meeting with Marco and the note on Marco, or an experiment and a paper about
