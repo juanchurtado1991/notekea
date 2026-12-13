@@ -68,7 +68,10 @@ internal class NotesWriter(
         val room = (tokens - PROMPT_TOKENS - givenTokens)
             .coerceAtLeast(minimumValue = MIN_OUTPUT_TOKENS)
 
-        val maxTokens = (words * TOKENS_PER_WORD).coerceAtMost(maximumValue = room)
+        // A page's links are long and its every point cites it: a note of companion plants with fifteen links was cut
+        // before its basil (the live web suite's 5, 2026-12-13).
+        val linksTokens = step.pages.size * LINKS_TOKENS
+        val maxTokens = (words * TOKENS_PER_WORD + linksTokens).coerceAtMost(maximumValue = room)
 
         // Its pages linked by their own address before it is checked: a retyped one is no figure to write again.
         val first = PageLinks.kept(
@@ -110,7 +113,7 @@ internal class NotesWriter(
         )
     }
 
-    // The texts of the notes and of the pages the turn read, each as the note cites it ([[a note]], [address](address)
+    // The texts of the notes and of the pages the turn read, each as the note cites it ([[a note]], [site](address)
     // for a page), and the documents the notes attach; a document named beside the note that attaches it is read
     // once, with that note. None to read stops the step and says which.
     private suspend fun sourcesOf(
@@ -150,7 +153,7 @@ internal class NotesWriter(
             }
 
         val pageSources = step.pages.map {
-            "[${it.address}](${it.address})" to it.text
+            "[${it.host}](${it.address})" to it.text
         }
 
         val sources = (noteSources + pageSources).filter { it.second.isNotBlank() }
@@ -297,6 +300,7 @@ internal class NotesWriter(
     private companion object {
         const val TEMPERATURE = 0.3f
         const val TOKENS_PER_WORD = 3
+        const val LINKS_TOKENS = 200
         const val DIGEST_TOKENS = 220
         const val MIN_DIGEST_TOKENS = 60
 

@@ -98,7 +98,7 @@ class PageSourcesTest {
             // Once the note is written, the card keeps the page by its address, not its text.
             assertEquals(
                 expected = listOf(
-                    listOf("# Dulce de leche\n\n$TEXT [$PAGE]($PAGE)\n"),
+                    listOf("# Dulce de leche\n\n$TEXT [example.org]($PAGE)\n"),
                     1,
                     listOf(ReadPage(address = PAGE, text = ""))
                 ),

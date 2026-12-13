@@ -38,12 +38,12 @@ internal object PageCited {
         val lower = line.lowercase()
 
         val isNamed = read.any { (page, _) ->
-            hostOf(page = page) in lower
+            page.host in lower
         }
 
         if (isNamed || !isClaim(line = line)) return line
         val page = backingOf(line = line, read = read) ?: return line
-        return "${line.trimEnd()} ([${hostOf(page = page)}](${page.address}))"
+        return "${line.trimEnd()} ([${page.host}](${page.address}))"
     }
 
     // The line after the properties a note opens with, between two "---"; 0 when it opens with none.
@@ -111,12 +111,6 @@ internal object PageCited {
                 .toSet()
         } + listOf(words.takeLast(n = WINDOW).toSet())
     }
-
-    private fun hostOf(page: ReadPage): String = page
-        .address
-        .substringAfter(delimiter = "://")
-        .substringBefore(delimiter = '/')
-        .removePrefix(prefix = "www.")
 
     // Its words of four letters or more, in order, the ones that say what it is about; each by its first letters,
     // so "pinch" is the page's "pinching" (suite3 web 5, batch 17w, 2026-12-13).
