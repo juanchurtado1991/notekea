@@ -41,20 +41,29 @@ class DroppedIdeasTest {
             )
         }
 
-    // The review of the fix: a step put between two keeps both, and is not taken for an arrow lost.
+    // The review of the fix: a step put between two keeps both; a step of the recipe drawn out is held; an idea of
+    // the task's own drawn out is held.
     @Test
-    fun `a step put between two of a flowchart drops nothing`() = runTest {
-        val context = ToolContext(
-            vaultPath = VAULT,
-            notes = listOf("Recipes/Arepas.md").map { entry(path = it) },
-            task = "add a resting step to the arepas chart",
-            openNote = null
-        )
+    fun `a step put between drops nothing, a step or an asked idea drawn out is held`() = runTest {
+        val held = listOf(
+            listOf(STEPS, MORE_STEPS),
+            listOf(STEPS, NO_COOK),
+            listOf(WHOLE, NO_THREAT)
+        ).map { (first, second) ->
+            val context = ToolContext(
+                vaultPath = VAULT,
+                notes = listOf("Recipes/Arepas.md").map { entry(path = it) },
+                task = "add a step to the chart: vendor does not confirm the counters",
+                openNote = null
+            )
 
-        val held = listOf(STEPS, MORE_STEPS).map { isHeld(text = it, context = context) }
+            context.reads.add(note = AREPAS, text = RECIPE)
+            isHeld(text = first, context = context)
+            isHeld(text = second, context = context)
+        }
 
         assertEquals(
-            expected = listOf(false, false),
+            expected = listOf(false, true, true),
             actual = held
         )
     }
@@ -72,6 +81,10 @@ class DroppedIdeasTest {
 
     private companion object {
         val KITCHEN = RelativePath(value = "Projects/Kitchen.md")
+        val AREPAS = RelativePath(value = "Recipes/Arepas.md")
+        const val RECIPE = "Mix flour and water. Rest. Shape the discs. Cook them."
+        const val NO_COOK = "Mix flour and water -> Shape the discs"
+        const val NO_THREAT = "## Fortalezas\n- Budget of 4500 allocated\n- Wider sink planned"
         const val NOTE = "Budget 4500 allocated. Wider sink planned. Vendor confirms the counters."
         const val THREAT = "## Amenazas\n- Vendor does not confirm the counters"
         const val WHOLE = "## Fortalezas\n- Budget of 4500 allocated\n- Wider sink planned\n$THREAT"
