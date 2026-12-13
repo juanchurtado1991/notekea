@@ -690,3 +690,10 @@ were read and the claims were theirs. The code listed the unlinked pages under t
 its page. Now each line of the note that links nothing and whose words are two thirds within one stretch of forty words of a read page gets that
 page's link by the code; headings, table rows, lines naming a site and lines no page backs stay as written; the part set apart as not from the sources and the note's properties get none
 (`PageCited`, `PageCitedTest`). Rerun on the 12B: batch 17f.
+
+**Cards that left out a recipe's servings and time (suite3 16 and 15, batches 13 to 17b, 2026-12-12).** "hazme
+tarjetas d estudio de la receta de arepas" made cards of the ingredients and steps but none of "servings: 6" or "time:
+30 min", which the expected cards name. The model never saw them as lines to choose: a card's line needs twelve
+letters or digits, so it can be found again in its note, and "servings6" has nine. A fact by its name (a name of three
+letters or more, a colon, a space and its value) is found again by its name, so it is now a card's line however short;
+a short line with no name still is not (`CardFormat`, `StudiedTextTest`). Rerun on the 12B: batch 17f.
