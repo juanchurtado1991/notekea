@@ -115,7 +115,8 @@ internal class StudiedText private constructor(
         }
 
         // The sentences of [line] a card can come from, its mark left out: none of a heading, and none too short to
-        // be found in the note again; a line of short pieces only ("Dr. Paz. Sala 2. 9:00.") is one.
+        // be found in the note again; a line of short pieces only ("Dr. Paz. Sala 2. 9:00.") is one, and a short
+        // fact by its name whole ("servings: 6").
         private fun sentencesOf(line: String): List<String> {
             if (HEADING.containsMatchIn(input = line)) return emptyList()
 
@@ -125,7 +126,11 @@ internal class StudiedText private constructor(
             return written
                 .split(SENTENCE_END)
                 .filter(CardFormat::isSentence)
-                .ifEmpty { listOf(written).filter(CardFormat::isSentence) }
+                .ifEmpty {
+                    listOf(written).filter { whole ->
+                        CardFormat.isSentence(text = whole) || CardFormat.isNamedFact(text = whole)
+                    }
+                }
         }
 
         private const val TABLE_EDGE = '|'

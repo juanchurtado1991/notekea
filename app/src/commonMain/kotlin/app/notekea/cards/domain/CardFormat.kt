@@ -26,7 +26,10 @@ object CardFormat {
     private const val MIN_SENTENCE = 12
 
     // A name of three letters or more, a colon and a space, and its value: "time: 30 min"; never "https://".
-    private val NAMED_FACT = Regex(pattern = "\\p{L}[\\p{L}\\d _-]{2,}:\\s+\\S.*")
+    private val NAMED_FACT = Regex(pattern = "\\p{L}[\\p{L}\\d _-]{2,}:\\s+(\\S.*)")
+    private val LINKS = Regex(pattern = "!?\\[\\[[^\\]]*]]|\\[[^\\]]*]\\([^)]*\\)|\\w+://\\S+")
+    private val WORD = Regex(pattern = "[\\p{L}\\d]+")
+    private val FLAGS = setOf("true", "false", "yes", "no", "sí", "si")
 
     /** The cards of the note at [note] with [text]; none in a note without the deck's tag ([TAG]). */
     fun cardsOf(note: RelativePath, text: String): List<StudyCard> {
@@ -129,19 +132,32 @@ object CardFormat {
     /** Whether [line] is a card's or its schedule's, as [cardsOf] reads a note. */
     fun isCardLine(line: String): Boolean = SEPARATOR in line || CardLine.isSchedule(line = line)
 
+    /** Whether [text] is long enough to be a card's sentence, told from another when looked for in its note. */
+    fun isSentence(text: String): Boolean = plain(text = text).length >= MIN_SENTENCE
+
     /**
-     * Whether [text] is long enough to be a card's sentence, told from another when looked for in its note: a fact
-     * by its name is, however short ("servings: 6"; suite3 16, batch 17b, 2026-12-12: no card of it was made).
+     * Whether [text] is a fact by its name, a card's sentence however short ("servings: 6"; suite3 16, batch 17b,
+     * 2026-12-12: no card of it was made): a value that says something, not a link, an address or a yes or no.
      */
-    fun isSentence(text: String): Boolean {
-        val isLong = plain(text = text).length >= MIN_SENTENCE
-        return isLong || NAMED_FACT.matches(input = text.trim())
+    fun isNamedFact(text: String): Boolean {
+        val value = NAMED_FACT
+            .matchEntire(input = text.trim())
+            ?.groupValues
+            ?.get(index = 1)
+            ?: return false
+
+        val said = LINKS.replace(input = value, replacement = "")
+        val isSaid = said.any { it.isLetterOrDigit() }
+        return isSaid && said.trim().trimEnd('.').lowercase() !in FLAGS
     }
 
     /** Whether [sentence] is written in [text], case, spaces and marks aside, the cards' own comments left out. */
     fun isQuoted(sentence: String, text: String): Boolean {
-        val written = plain(text = SOURCE.replace(input = text, replacement = ""))
-        return isSentence(text = sentence) && plain(text = sentence) in written
+        val unsourced = SOURCE.replace(input = text, replacement = "")
+        if (isSentence(text = sentence)) return plain(text = sentence) in plain(text = unsourced)
+
+        // A short fact is found by its whole words: "servings: 6" is not in "servings: 60".
+        return isNamedFact(text = sentence) && " ${wordsOf(text = sentence)} " in " ${wordsOf(text = unsourced)} "
     }
 
     private fun cardOf(
@@ -188,6 +204,10 @@ object CardFormat {
     }
 
     private fun plain(text: String): String = text.lowercase().filter { it.isLetterOrDigit() }
+
+    private fun wordsOf(text: String): String = WORD
+        .findAll(input = text.lowercase())
+        .joinToString(separator = " ") { it.value }
 
     private fun clean(text: String): String = text
         .replace(SEPARATOR, ":")

@@ -171,11 +171,14 @@ class StudiedTextTest {
 
     // Suite3 16 (batch 17b, 2026-12-12): no card of a recipe's servings or time, as "servings: 6" was too short.
     @Test
-    fun `a fact by its name is a card's line however short, a short line with no name is none`() {
-        val text = "---\nservings: 6\ntime: 30 min\n---\n# Arepas\n- Lima"
+    fun `a fact by its name is a card's line however short, a link, a yes or a short line with no name none`() {
+        val text =
+            "---\nservings: 6\ntime: 30 min\nurl: https://x.io\nfavorite: yes\n---\n# Arepas\n- Lima\n" +
+                "- Ver: [[Maíz]]\nDr. Paz. Sala: 2. 9:00."
 
         assertEquals(
-            expected = "---\n[1] servings: 6\n[2] time: 30 min\n---\n# Arepas\n- Lima",
+            expected = "---\n[1] servings: 6\n[2] time: 30 min\nurl: https://x.io\nfavorite: yes\n---\n# Arepas\n" +
+                "- Lima\n- Ver: [[Maíz]]\n[3] Dr. Paz. Sala: 2. 9:00.",
             actual = StudiedText.of(text = text).text
         )
     }

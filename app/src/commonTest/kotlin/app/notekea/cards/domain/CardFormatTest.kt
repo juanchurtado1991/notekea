@@ -186,4 +186,17 @@ class CardFormatTest {
 
     private fun hand(text: String, question: String, answer: String): String =
         CardFormat.handAdded(text = text, question = question, answer = answer)
+
+    // The review of the named facts (2026-12-12): "servings: 6" was found in "servings: 60" as letters run together.
+    @Test
+    fun `a short fact by its name is quoted only by its whole words`() {
+        val notes = listOf("servings: 6", "servings: 60", "servings: 8")
+
+        assertEquals(
+            expected = listOf(true, false, false),
+            actual = notes.map { note ->
+                CardFormat.isQuoted(sentence = "servings: 6", text = "# Arepas\n$note")
+            }
+        )
+    }
 }
