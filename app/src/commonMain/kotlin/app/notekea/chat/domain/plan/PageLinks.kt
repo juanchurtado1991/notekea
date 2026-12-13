@@ -9,7 +9,10 @@ internal object PageLinks {
     fun kept(text: String, pages: List<ReadPage>): String {
         if (pages.isEmpty()) return text
 
-        return ADDRESS.replace(input = text) { found ->
+        // A page's link wrapped as a note's, "[[site](address)]", is the page's link alone.
+        val unwrapped = WRAPPED.replace(input = text, replacement = "$1")
+
+        return ADDRESS.replace(input = unwrapped) { found ->
             val written = found.value
 
             // An address a page writes, a link to its next page say, is one the model copied, not retyped.
@@ -54,6 +57,8 @@ internal object PageLinks {
 
     /** A web address, without the brackets, quotes or marks around it (`code`, **bold**, a table's |) or the stop. */
     val ADDRESS = Regex(pattern = "https?://[^\\s<>()\\[\\]`|]*[^\\s<>()\\[\\]`|*~_.,;:!?'\"]")
+
+    private val WRAPPED = Regex(pattern = "\\[(\\[[^\\[\\]]+]\\([^()\\s]+\\))]")
 
     // An address is retyped when at most a tenth of it differs from the page's.
     private const val RETYPED_PART = 10
