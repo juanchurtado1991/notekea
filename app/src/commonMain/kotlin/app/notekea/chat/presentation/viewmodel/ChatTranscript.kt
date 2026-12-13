@@ -4,6 +4,7 @@ import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.language.ReplyLanguage
 import app.notekea.chat.domain.plan.ActionStep
+import app.notekea.chat.domain.plan.NoteDraft
 import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatState
@@ -143,6 +144,15 @@ internal object ChatTranscript {
         step
             .content
             .takeIf { it.isNotEmpty() }
-            ?.joinToString { "writes ${it.path.value}" }
+            ?.joinToString { draft -> writtenOf(draft = draft, step = step) }
     ).joinToString(separator = " ")
+
+    // A new note's text, whole and indented, unless the step's text already wrote it: "writes Focus.md" alone hid
+    // what the card proposes to write (a fresh batch, 2026-12-13).
+    private fun writtenOf(draft: NoteDraft, step: ActionStep): String {
+        val isShown = draft.text.isBlank() || draft.text == step.text
+        if (isShown) return "writes ${draft.path.value}"
+        val indented = draft.text.replace(oldValue = "\n", newValue = "\n    ")
+        return "writes ${draft.path.value}:\n    $indented"
+    }
 }
