@@ -5,6 +5,7 @@ import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.RelativePath
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,6 +25,8 @@ class DroppedIdeasTest {
                 openNote = null
             )
 
+            context.reads.add(note = KITCHEN, text = NOTE)
+
             val held = listOf(WHOLE, REWORDED, SHORT, SHORT).map { text ->
                 isHeld(text = text, context = context)
             }
@@ -38,6 +41,24 @@ class DroppedIdeasTest {
             )
         }
 
+    // The review of the fix: a step put between two keeps both, and is not taken for an arrow lost.
+    @Test
+    fun `a step put between two of a flowchart drops nothing`() = runTest {
+        val context = ToolContext(
+            vaultPath = VAULT,
+            notes = listOf("Recipes/Arepas.md").map { entry(path = it) },
+            task = "add a resting step to the arepas chart",
+            openNote = null
+        )
+
+        val held = listOf(STEPS, MORE_STEPS).map { isHeld(text = it, context = context) }
+
+        assertEquals(
+            expected = listOf(false, false),
+            actual = held
+        )
+    }
+
     private suspend fun isHeld(text: String, context: ToolContext): Boolean {
         val call = ToolCall(
             name = ChangeTools.makeChart.name,
@@ -50,9 +71,14 @@ class DroppedIdeasTest {
     }
 
     private companion object {
+        val KITCHEN = RelativePath(value = "Projects/Kitchen.md")
+        const val NOTE = "Budget 4500 allocated. Wider sink planned. Vendor confirms the counters."
         const val THREAT = "## Amenazas\n- Vendor does not confirm the counters"
         const val WHOLE = "## Fortalezas\n- Budget of 4500 allocated\n- Wider sink planned\n$THREAT"
         const val REWORDED = "## Fortalezas\n- Budget of 4500\n- Wider sink planned\n$THREAT"
+        const val STEPS = "Mix flour and water -> Shape the discs\nShape the discs -> Cook them"
+        const val RESTED = "Mix flour and water -> Rest\nRest -> Shape the discs"
+        const val MORE_STEPS = "$RESTED\nShape the discs -> Cook them"
         const val SHORT = "## Fortalezas\n- Budget of 4500\n$THREAT"
     }
 }

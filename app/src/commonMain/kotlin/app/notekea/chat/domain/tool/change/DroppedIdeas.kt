@@ -1,14 +1,14 @@
 package app.notekea.chat.domain.tool.change
 
+import app.notekea.charts.domain.ChartScript
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.tool.ToolContext
 
 /**
- * A chart drawn again in the turn that leaves out ideas its [earlier] drawing had, held once with them named: the
- * 12B drew the kitchen's FODA whole, then drew it five times more, and the last, kept, had lost five ideas
- * (held-out 7, batch 16).
+ * A chart drawn again in the turn without ideas of its [earlier] drawing that the notes read back, held once: the
+ * 12B drew the kitchen's FODA whole, then five times more, and the last, kept, had lost five ideas (held-out 7).
  */
 internal object DroppedIdeas {
     /** What [tool] says when [step] draws the [earlier] chart again without some of its ideas, else null. */
@@ -23,8 +23,13 @@ internal object DroppedIdeas {
 
         val drawn = ideasOf(script = step[ActionField.TEXT].orEmpty()).map { wordsOf(idea = it) }
 
+        // Only what the notes read back: an idea made up and drawn out again is put right, not lost (the arepas'
+        // "Serve", third held-out batch 6).
+        val backing = listOf(context.reads.texts.flatMap { wordsOf(idea = it) }.toSet())
+
         val dropped = ideasOf(script = earlier[ActionField.TEXT].orEmpty()).filter { idea ->
-            !isKept(words = wordsOf(idea = idea), drawn = drawn)
+            val words = wordsOf(idea = idea)
+            !isKept(words = words, drawn = drawn) && isKept(words = words, drawn = backing)
         }
 
         val isHeld = dropped.isNotEmpty() && context.work.warn(about = WARNED)
@@ -44,15 +49,14 @@ internal object DroppedIdeas {
         held * KEPT_PARTS >= words.size * KEPT_SHARE
     }
 
-    // The ideas of a chart's script: its lines that are not headings, their marks left out.
-    private fun ideasOf(script: String): List<String> = script
-        .lines()
-        .map { it.trim() }
-        .filter { line ->
-            line.isNotEmpty() && !line.startsWith(prefix = "#")
-        }
-        .map { it.trimStart('-', '*', '•', ' ') }
-        .filter { it.isNotEmpty() }
+    // The ideas of a chart's script as the app draws it (`ChartScript`): its groups and ideas, or its steps, an
+    // arrow's two steps two ideas, so a step put between them loses none.
+    private fun ideasOf(script: String): List<String> = ChartScript
+        .chartOf(script = script)
+        ?.nodes
+        ?.map { it.text.trim() }
+        ?.filter { it.isNotEmpty() }
+        .orEmpty()
 
     private fun wordsOf(idea: String): Set<String> = WORD
         .findAll(input = idea.lowercase())

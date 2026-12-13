@@ -597,6 +597,7 @@ batch 17.
 **A chart redrawn until it lost ideas (held-out 7 turn 2, batch 16, 2026-12-12).** "ponle en amenazas q el proveedor
 no confirme las encimeras": the 12B drew the kitchen's FODA whole with the new threat, then drew it five times more,
 each replacing the one before, and the last one, kept, had lost five ideas and the new threat. A chart drawn again in
-a turn now is held once when it leaves out ideas the earlier drawing had, two thirds of an idea's words counting as
-kept, with them named; called again as it is, it is added, as the task may drop them (`DroppedIdeas`,
-`DroppedIdeasTest`). Rerun on the 12B: batch 17.
+a turn now is held once when it leaves out ideas the earlier drawing had that the notes read back, two thirds of an
+idea's words counting as kept, with them named (an idea made up, the arepas' "Serve", is still drawn out freely; ideas
+are the app's own chart nodes, so a step put between two loses none); called again as it is, it is added, as the task
+may drop them (`DroppedIdeas`, `TurnReads.texts`, `DroppedIdeasTest`). Rerun on the 12B: batch 17.
