@@ -34,12 +34,16 @@ class FolderNameTest {
     @Test
     fun `the new note's title names no folder, a folder written besides it does`() {
         val written = listOf(
-            "write a new note called Focus from my notes",
-            "write a new note called Focus in my Focus folder"
-        ).map { ChangeMisuse.isPlaceWritten(value = "Focus", title = "Focus", task = it) }
+            Triple("write a new note called Focus from my notes", "Focus", "Focus"),
+            Triple("write a new note called Focus in my Focus folder", "Focus", "Focus"),
+            Triple("Start a new note called Art", "Art", "Art"),
+            Triple("in my Artwork folder, write a note called Art", "Artwork", "Art")
+        ).map { (task, folder, title) ->
+            ChangeMisuse.isPlaceWritten(value = folder, title = title, task = task)
+        }
 
         assertEquals(
-            expected = listOf(false, true),
+            expected = listOf(false, true, false, true),
             actual = written
         )
     }

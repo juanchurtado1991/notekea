@@ -62,12 +62,22 @@ internal object ChangeMisuse {
      * "a new note called Focus" names no folder "Focus" (a fresh batch, 2026-12-13).
      */
     fun isPlaceWritten(value: String, task: String, title: String?): Boolean {
-        val said = title
-            ?.takeIf { it.isNotBlank() }
-            ?.let { task.replaceFirst(oldValue = it, newValue = " ", ignoreCase = true) }
-            ?: task
+        val written = wordsOf(text = PastedText.wordsOf(request = task))
+        val named = wordsOf(text = title.orEmpty())
 
-        return isWritten(value = value, task = said)
+        // The title's words, whole and in their order, taken out once: "Art" is not the "art" of "Start".
+        val at = written
+            .windowed(size = named.size.coerceAtLeast(minimumValue = 1))
+            .indexOf(element = named)
+
+        val said = if (named.isEmpty() || at < 0) {
+            written
+        } else {
+            written.take(n = at) + written.drop(n = at + named.size)
+        }
+
+        val words = wordsOf(text = value)
+        return words.isNotEmpty() && said.containsAll(elements = words)
     }
 
     private fun wordsOf(text: String): List<String> = WRITTEN_WORD
