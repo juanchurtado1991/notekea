@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tool.change
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.NewNotePlace
 import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * Whether the task names the place a change goes. A folder the vault does not have is named only when the task asks
@@ -24,8 +25,11 @@ internal object PlaceNamed {
             listOf(folder.value, folder.name).any { it.equals(wanted, ignoreCase = true) }
         }
 
+        // Accents aside: "en Biología" says the folder the model writes "Biologia".
+        val place = placeOf(wanted = TextFolder.fold(text = wanted))
+
         val isAskedFor = FOLDER_WORD.containsMatchIn(input = task) ||
-            placeOf(wanted = wanted).containsMatchIn(input = task)
+            place.containsMatchIn(input = TextFolder.fold(text = task))
 
         val isUnasked =
             field == ActionField.FOLDER &&
@@ -40,7 +44,7 @@ internal object PlaceNamed {
     // The folder said as a place: "in Drinks", "a shopping list in Lists", "en Recetas", "into my Archive".
     private fun placeOf(wanted: String): Regex = Regex(
         pattern = "\\b(?:in|into|to|under|en|dentro de)\\s+(?:(?:the|my|a|la|el|mi|mis)\\s+)?" +
-            Regex.escape(literal = wanted) + "\\b",
+            Regex.escape(literal = wanted) + "(?![\\p{L}\\p{N}_])",
         option = RegexOption.IGNORE_CASE
     )
 

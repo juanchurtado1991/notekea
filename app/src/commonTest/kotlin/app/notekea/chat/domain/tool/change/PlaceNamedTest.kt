@@ -18,7 +18,9 @@ class PlaceNamedTest {
             "make me some flashcards from my garden plan" to "Flashcards",
             "make flashcards of my garden plan in a new Flashcards folder" to "Flashcards",
             "make flashcards of my garden plan in Projects" to "Projects",
-            "make it a proper recipe, in Drinks" to "Drinks"
+            "make it a proper recipe, in Drinks" to "Drinks",
+            "guarda la receta en Biología" to "Biologia",
+            "pon el menú en Café" to "Café"
         ).map { (task, folder) ->
             PlaceNamed.of(
                 field = ActionField.FOLDER,
@@ -30,7 +32,7 @@ class PlaceNamedTest {
         }
 
         assertEquals(
-            expected = listOf(false, true, true, true),
+            expected = listOf(false, true, true, true, true, true),
             actual = named
         )
     }
