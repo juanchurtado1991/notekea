@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Asked to add the chat's last answer to a note, such as tips it found on the web, the chat has that answer whole, with its links, not only its first lines.
 - Study cards made from a note can ask about a property that says a fact of what the note is about, such as a recipe's time or a garden plan's season: the property is shown to the model after the note's name.
 - Something you ask the chat to add to a note is added once, not a second time further down.
 - An answer the chat had already found, such as a summary of all your book notes, is no longer replaced by "I couldn't find this in your notes".
