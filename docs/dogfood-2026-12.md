@@ -584,6 +584,6 @@ it too (batches 13 and 14). Reverted; the instructions that write only from the 
 **Answers gave the fact asked alone (suite3 18 and 40, batches 13 to 15, 2026-12-12).** "cuanto llevo gastado en
 viajes este año?" was answered 450, right, without the 2000 planned on the same row of Budget 2026; "is the kitchen
 renovation still on hold?" was answered yes without what it waits for. The writer was told to give the figures an
-answer is worked out from, not what the same line or row writes of the fact asked. It is now told to give that too, only when that line writes it, so no
-second question is needed (`FoundAnswerPrompt`, `FoundAnswerPromptTest`). Measured by the pool, as every answer is
-written with it. Rerun on the 12B: batch 16b.
+answer is worked out from, not what the same line or row writes of the fact asked. It is now told to give that too,
+only when that line writes it, so no second question is needed (`FoundAnswerPrompt`, `FoundAnswerPromptTest`).
+Measured by the pool, as every answer is written with it. Rerun on the 12B: batch 16b.
