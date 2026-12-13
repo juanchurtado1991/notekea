@@ -29,45 +29,63 @@ class PropertyCardsTest {
 
     @Test
     fun `a note's own properties are studied though the model chose its body alone`() = runTest {
-        val note = RelativePath(value = "Projects/Garden plan.md")
+        val properties = listOf("status: planning", "season: spring", "tags: [garden]")
+        val expected = listOf("status: planning", "season: spring", BODY)
+        assertEquals(expected = expected, actual = writtenOf(properties = properties))
+    }
 
-        store.texts[note] =
-            "---\nstatus: planning\nseason: spring\ntags: [garden]\n---\n# Garden plan\n\nTomatoes go by the fence."
+    @Test
+    fun `a time, an id, a link or a list item alone is not studied by the code`() = runTest {
+        val properties = listOf(
+            "created: 2026-11-02T10:00",
+            "id: 20261102103000",
+            "related: \"[[Mortgage]]\"",
+            "cssclasses: wide page",
+            "aliases:",
+            "  - Vegetable patch",
+            "season: spring"
+        )
+
+        val expected = listOf("season: spring", BODY)
+        assertEquals(expected = expected, actual = writtenOf(properties = properties))
+    }
+
+    // The lines the cards were asked of, when the model chose the body's line alone.
+    private suspend fun writtenOf(properties: List<String>): List<String> {
+        val note = RelativePath(value = "Projects/Garden plan.md")
+        val front = properties.joinToString(separator = "\n")
+        store.texts[note] = "---\n$front\n---\n# Garden plan\n\n$BODY"
 
         val written = mutableListOf<String>()
         engine.scoreOf = { _, _ -> 2f }
 
         engine.reply = { messages ->
             val task = messages.first().text
-
-            val line = messages
-                .last()
-                .text
-                .substringAfter(delimiter = "Line: ")
-                .lineSequence()
-                .first()
+            val asked = messages.last().text
+            val line = asked.substringAfter(delimiter = "Line: ").substringBefore(delimiter = "\n")
+            val chosen = "{\"language\":\"English\",\"lines\":[${numberOf(asked = asked)}]}"
 
             when {
-                task.startsWith(prefix = CHOOSING) -> "{\"language\":\"English\",\"lines\":[3]}"
+                task.startsWith(prefix = CHOOSING) -> chosen
                 task.startsWith(prefix = SORTING) -> "{\"kind\":\"${CardKind.KNOWLEDGE.id}\"}"
                 else -> "{\"cards\":[]}".also { written += line }
             }
         }
 
         makeCards.judged(vaultPath = VAULT, note = note)
+        return written
+    }
 
-        assertEquals(
-            expected = listOf(
-                "status: planning",
-                "season: spring",
-                "Tomatoes go by the fence."
-            ),
-            actual = written
-        )
+    // The number the body's line is shown with.
+    private fun numberOf(asked: String): String {
+        val match = NUMBERED.find(input = asked)
+        return match?.groupValues?.get(index = 1) ?: "0"
     }
 
     private companion object {
         const val CHOOSING = "You choose the lines"
         const val SORTING = "You sort a study flashcard"
+        const val BODY = "Tomatoes go by the fence."
+        val NUMBERED = Regex(pattern = "\\[(\\d+)] Tomatoes")
     }
 }
