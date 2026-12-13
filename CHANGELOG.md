@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Saying "no thanks" to something the chat offered gets a short acknowledgement, not a note that it cannot
+  act outside the app.
 - The Auto-Test no longer leaves a copy of its test data, 10,000 files, in the temp folder each time it runs; Linux
   spent 12 s emptying them while it started.
 - "Note this: …" writes a note, never a line of the chat's memory.
