@@ -169,6 +169,17 @@ class StudiedTextTest {
         )
     }
 
+    // Suite3 16 (batch 17b, 2026-12-12): no card of a recipe's servings or time, as "servings: 6" was too short.
+    @Test
+    fun `a fact by its name is a card's line however short, a short line with no name is none`() {
+        val text = "---\nservings: 6\ntime: 30 min\n---\n# Arepas\n- Lima"
+
+        assertEquals(
+            expected = "---\n[1] servings: 6\n[2] time: 30 min\n---\n# Arepas\n- Lima",
+            actual = StudiedText.of(text = text).text
+        )
+    }
+
     // The code review of 2026-12-03: a code block's lines were numbered and its "# comment" read as a heading; a
     // skipped level kept the heading before; the note's own cards and an image alone were lines to make cards of.
     @Test

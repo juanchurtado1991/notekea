@@ -25,6 +25,9 @@ object CardFormat {
     private val SOURCE = CardLine.SOURCE
     private const val MIN_SENTENCE = 12
 
+    // A name of three letters or more, a colon and a space, and its value: "time: 30 min"; never "https://".
+    private val NAMED_FACT = Regex(pattern = "\\p{L}[\\p{L}\\d _-]{2,}:\\s+\\S.*")
+
     /** The cards of the note at [note] with [text]; none in a note without the deck's tag ([TAG]). */
     fun cardsOf(note: RelativePath, text: String): List<StudyCard> {
         if (!StudyDeck.isTagged(text = text)) return emptyList()
@@ -126,8 +129,14 @@ object CardFormat {
     /** Whether [line] is a card's or its schedule's, as [cardsOf] reads a note. */
     fun isCardLine(line: String): Boolean = SEPARATOR in line || CardLine.isSchedule(line = line)
 
-    /** Whether [text] is long enough to be a card's sentence, told from another when looked for in its note. */
-    fun isSentence(text: String): Boolean = plain(text = text).length >= MIN_SENTENCE
+    /**
+     * Whether [text] is long enough to be a card's sentence, told from another when looked for in its note: a fact
+     * by its name is, however short ("servings: 6"; suite3 16, batch 17b, 2026-12-12: no card of it was made).
+     */
+    fun isSentence(text: String): Boolean {
+        val isLong = plain(text = text).length >= MIN_SENTENCE
+        return isLong || NAMED_FACT.matches(input = text.trim())
+    }
 
     /** Whether [sentence] is written in [text], case, spaces and marks aside, the cards' own comments left out. */
     fun isQuoted(sentence: String, text: String): Boolean {
