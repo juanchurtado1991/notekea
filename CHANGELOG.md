@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- A right answer is no longer turned back because a word in it is a note's name in lower case ("the budget meeting note").
+- A right answer is no longer turned back because a word in it is a note's name in lower case ("the Budget meeting note" named the meeting template).
 - Study cards of a note cover its properties too, such as a recipe's servings or a plan's season. A date, an id or a link alone is not made a card unless chosen.
 - Asked to sum up or improve the vault, the chat tells what the notes say, not only their names.
 - A note written from web pages is no longer cut short by its links, and cites each page by its site.
