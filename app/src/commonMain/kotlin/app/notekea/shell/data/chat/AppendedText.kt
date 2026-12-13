@@ -5,12 +5,14 @@ import app.notekea.core.domain.markdown.MarkdownSyntax
 
 /**
  * A note's text with text added at its end, in the note's own line endings: after a blank line, after one line break
- * when a list item follows a list, never inside a code block left open; under its headings as [UnderHeadings] says.
+ * when a list item follows a list or a row a table, never inside a code block left open; under its headings as [UnderHeadings] says.
  */
 internal object AppendedText {
     private const val FENCE = "```"
     private val LINE_END = Regex(pattern = "\\r?\\n")
     private val LIST_ITEM = Regex(pattern = "^\\s*(?:>\\s*)*(?:[-*+]|\\d+[.)])\\s")
+    private val TABLE_ROW = Regex(pattern = "^\\s*\\|.*\\|\\s*$")
+
     fun of(before: String, added: String): String = UnderHeadings.placed(
         before = before,
         added = added,
@@ -36,9 +38,13 @@ internal object AppendedText {
         val isListed =
             LIST_ITEM.containsMatchIn(input = last) && LIST_ITEM.containsMatchIn(input = text)
 
+        // A total row after the budget table joined it no more after a blank line (held-out 2, 2026-12-12).
+        val isRow =
+            TABLE_ROW.matches(input = last) && TABLE_ROW.matches(input = text.lines().first())
+
         val gap = when {
             fence != null -> end + fence + end + end
-            isListed -> end
+            isListed || isRow -> end
             else -> end + end
         }
 
