@@ -44,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   saying the notes have none.
 - When asked for a SWOT or pros and cons of something in your notes, the chat sorts the notes' facts itself
   instead of saying they have none.
+- A chat answer gives what the notes say beside the fact asked, such as the amount planned next to the
+  amount spent, or what a project on hold waits for.
 - The Auto-Test no longer leaves a copy of its test data, 10,000 files, in the temp folder each time it runs; Linux
   spent 12 s emptying them while it started.
 - "Anota esto: el dentista me dijo que vuelva en marzo" makes a note of it; it was kept in the chat's memory
