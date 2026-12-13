@@ -48,7 +48,7 @@ class WrittenOverItselfTest {
     }
 
     @Test
-    fun `a note titled as another goes to rewrite_note unless asked`() = runTest {
+    fun `a note titled as another is told to take a name of its own unless asked`() = runTest {
         val said = listOf(
             Triple("Trip to Lisbon", "", "si, guárdalo"),
             Triple("Flights to Lisbon", "", "si, guárdalo"),
