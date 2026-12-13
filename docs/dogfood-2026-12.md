@@ -646,3 +646,10 @@ dictates after its asking words (the memory tool's own list of them) and a colon
 way pasted lines are; "make a note of …" or "anota que … en el diario" still name what to write from or where
 (`WrittenDown`, `PastedText`, `WrittenDownTest`); a colon with no asking words, "Reunión: martes", still names none.
 Rerun on the 12B: batch 17d.
+
+**A layout for one folder answered for the whole vault (suite3 33, batches 13 to 17, 2026-12-12).** "sugiéreme una
+mejor forma de organizar Meetings, está todo revuelto" went to the overview, which proposed folders for the whole
+vault (a Finance folder, Budget into Projects) and moved Vendor call into Meetings, where it already was. Its
+instructions only knew a layout of every folder. They now say that when the message names one folder, the layout is of
+that folder only: subfolders for its notes by kind, person or project, each note the map names placed by name
+(`OverviewPrompt`, `OverviewOneFolderTest`). Rerun on the 12B: batch 17e.
