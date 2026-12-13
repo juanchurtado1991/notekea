@@ -116,10 +116,8 @@ internal class TurnEnd(
                 AgentStep.Stopped(problem = null)
             }
 
-            // Its last drafted answer is its conclusion: written from what was found with none, the 12B answered "no
-            // dated task" over the two its held drafts named (batch 14, 2026-12-12).
             else -> {
-                answered(state, state.drafts.lastOrNull().orEmpty(), report)
+                answered(state, "", report)
             }
         }
     }
@@ -135,10 +133,12 @@ internal class TurnEnd(
         report: suspend (AgentStep) -> Unit,
         found: List<String>? = null
     ): AgentStep {
+        // With no conclusion of its own, the last answer drafted is it: written from what was found with none, the 12B
+        // answered "no dated task" over the two its held drafts named (batch 14, 2026-12-12).
         val text = finalAnswer.written(
             task = state.task,
             found = found ?: fittedOf(state = state),
-            summary = summary,
+            summary = summary.ifBlank { state.drafts.lastOrNull().orEmpty() },
             memory = state.memory.map { it.text },
             onText = { report(AgentStep.Writing(answer = it)) },
             language = state.context.language

@@ -557,3 +557,6 @@ sidebar": the model called create_note again under another title, and a new note
 frame's count was one (one thing). A second new note beside the first, the frame about one thing or none, is now held
 once with the first named, so the model writes that one again or calls again for another (`SecondNewNote`,
 `ChangeTool`, `SecondNewNoteTest`). Rerun on the 12B: batch 15.
+(`TurnState.drafts`, `DraftedConclusionTest`). Batch 15 left s29 as it was: the turn ended on an empty
+propose, another way to an answer with no conclusion; any answer written with none now takes the last draft
+(`TurnEnd.answered`), and a blank answer call is no draft. Rerun on the 12B: batch 16.
