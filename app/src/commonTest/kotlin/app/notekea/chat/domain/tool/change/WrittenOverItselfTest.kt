@@ -10,16 +10,20 @@ import kotlin.test.assertEquals
 
 /**
  * Held-out 16 (batch 17b, 2026-12-12): "can u make it a proper recipe" of the café con leche note was a new note of
- * its name written from it, which failed as already there. A note written from itself is sent to rewrite_note.
+ * its name written from it, which failed as already there. A note written over itself is sent to rewrite_note.
  */
 class WrittenOverItselfTest {
     @Test
-    fun `a new note titled as its source goes to rewrite_note, another title does not`() = runTest {
-        val said = listOf("Café con leche", "Coffee guide").map { title ->
+    fun `a note over its source goes to rewrite_note, another title or folder not`() = runTest {
+        val said = listOf(
+            "Café con leche" to "",
+            "Coffee guide" to "",
+            "Café con leche" to "Drinks"
+        ).map { (title, folder) ->
             val context = ToolContext(
                 vaultPath = VAULT,
                 notes = listOf(entry(path = "Recipes/Café con leche.md")),
-                task = "the cafe con leche note is like one line, can u make it a proper recipe",
+                task = "the cafe con leche note is like one line, can u make it a proper recipe, in Drinks",
                 openNote = null
             )
 
@@ -28,7 +32,8 @@ class WrittenOverItselfTest {
                 arguments = mapOf(
                     "title" to title,
                     "notes" to "Recipes/Café con leche",
-                    "text" to "a proper recipe"
+                    "text" to "a proper recipe",
+                    "folder" to folder
                 )
             )
 
@@ -37,7 +42,7 @@ class WrittenOverItselfTest {
         }
 
         assertEquals(
-            expected = listOf(true, false),
+            expected = listOf(true, false, false),
             actual = said
         )
     }
