@@ -57,7 +57,7 @@ class LateTasksTest {
 
         assertEquals(
             expected = true,
-            actual = "(Left out: 1 open tasks with no date, 1 dated outside it." in said
+            actual = "(Left out: 1 open task with no date, 1 dated outside it." in said
         )
     }
 
