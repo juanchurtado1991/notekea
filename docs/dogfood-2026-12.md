@@ -707,3 +707,14 @@ takes the earlier one's place when it has six words or more and four fifths of t
 other: the same thing said again. Table rows, tasks, links and close tips of their own stay apart (`ChangeChecks`,
 `RewrittenAppendTest`). The first text, written as a note about what to add, is still the model's wording. Rerun on
 the 12B: batch 17f.
+
+**A thanks that remembered the allergy again (held-out 17 turn 2, 4-bit batch 17e, 2026-12-12).** After "ojo recuerda
+que soy alergico al mani", "gracias!!" called remember with "soy alergico al mani" once more, and a card was shown
+where a short reply was due. Nothing told the tool what the memory held. It now has the memory's lines, and a fact it
+holds already, the same words with case and accents aside, is not added: the model is told the memory holds it
+(`MemoryTool`, `ToolContext.remembered`, `MemoryToolTest`). Rerun: batch 17f.
+
+**"Move the ideas" answered with which ideas (suite3 34, 4-bit batch 17e, 2026-12-12).** "mueve las ideas a la carpeta
+Projects" was framed as one note, and the move of Ideas/Local AI and Ideas/Related notes was held as several notes for
+one, so the 4-bit asked which. When the notes are every note of one folder, and no other, and the task writes that
+folder's name, they are what it means: the move is not held (`FolderWhole`, `FolderWholeTest`). Rerun: batch 17f.

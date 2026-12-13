@@ -36,7 +36,9 @@ class ToolContext(
     // The properties the chat's last answer set: a follow-up's "also" carries on their values.
     val lastProperties: List<String> = emptyList(),
     // The folder Settings → Chat memory says new notes go in, if the person set one.
-    val newNotes: String? = null
+    val newNotes: String? = null,
+    // The lines the chat's memory holds: a fact it has is not remembered again.
+    val remembered: List<String> = emptyList()
 ) {
     /** The notes the looking tools see: the [scope]'s, or the whole vault's. */
     val looked: Collection<NoteEntry> = scope?.let { only ->
