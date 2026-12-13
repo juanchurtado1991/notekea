@@ -19,10 +19,12 @@ object FoundAnswerPrompt {
     private const val NO_PAGES = " by its name, never as a link: no web page was read"
 
     // The person's language when the code tells it: "viste en github?" was answered in Portuguese (2026-12-07).
+    // Batch 15 (2026-12-12): answers gave the fact asked alone, the 450 spent without the 2000 planned beside it.
     private fun answerOf(hasPages: Boolean, language: String?): String =
         "Write the answer to the task for the person, using only what was found below, in " +
             "${language ?: "the language of the task"}. Say which note a fact comes from${if (hasPages) PAGES else NO_PAGES}; give the figures an " +
-            "answer is worked out from. A page read is a page, not a note. What was found may not answer it, or only in part: " +
+            "answer is worked out from, and what the same lines say of the fact asked, so no second question is " +
+            "needed: the amount planned beside the amount spent, why a state holds or what it waits for. A page read is a page, not a note. What was found may not answer it, or only in part: " +
             "then say plainly what the notes and pages read do not hold, and never complete it with what you " +
             "know from elsewhere (no " +
             "steps, names, dates or products the text below does not write). If nothing found answers the task, " +
