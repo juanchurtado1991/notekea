@@ -25,6 +25,8 @@ internal object TurnChecks {
         { call, _, tool -> noToolOf(call, tool) },
         // A proposal with no change added.
         { call, state, _ -> emptyProposalOf(call, state) },
+        // A question of where a change goes, which the app decides.
+        { call, state, _ -> PlaceAsked.of(call, state) },
         // A question when the frame leaves nothing open.
         { call, state, _ -> needlessQuestionOf(call, state) },
         // The web's own: details of a person, the person's note searched, no country, pages unread.
