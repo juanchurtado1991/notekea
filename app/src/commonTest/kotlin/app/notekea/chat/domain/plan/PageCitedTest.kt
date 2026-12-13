@@ -77,19 +77,24 @@ class PageCitedTest {
 
     // Suite3 web 5 (batch 17w, 2026-12-13): "Pinch… encourage" of a page's "Pinching… encourages" was left uncited.
     @Test
-    fun `a line cites the page that writes its words in another form`() {
+    fun `a line cites the page that writes its words in another form, a short one sharing two does not`() {
         val page = ReadPage(
             address = "https://www.gardeningknowhow.com/basil",
             text = "Pinching the top cluster of leaves on young plants encourages a bushier, more compact plant."
         )
 
+        val text = listOf(
+            "- Pinch the top cluster of leaves on young plants to encourage a bushier growth.",
+            "- Consider companion planting."
+        ).joinToString(separator = "\n")
+
         assertEquals(
-            expected = "- Pinch the top cluster of leaves on young plants to encourage a bushier growth. " +
-                "([gardeningknowhow.com](https://www.gardeningknowhow.com/basil))",
-            actual = PageCited.of(
-                text = "- Pinch the top cluster of leaves on young plants to encourage a bushier growth.",
-                pages = listOf(page)
-            )
+            expected = listOf(
+                "- Pinch the top cluster of leaves on young plants to encourage a bushier growth. " +
+                    "([gardeningknowhow.com](https://www.gardeningknowhow.com/basil))",
+                "- Consider companion planting."
+            ),
+            actual = PageCited.of(text = text, pages = listOf(page)).lines()
         )
     }
 }
