@@ -33,10 +33,10 @@ object WorthPrompt {
             "lines that say knowledge to use again or a reference that stays (a definition, a parameter, a rate " +
             "or a finding; a rule or how something is done; a fixed price, a term of a contract, a legal date or " +
             "a warranty's end; a dose; who has which role; a lasting fact of a person, a place or a thing), " +
-            "$MAX_CARDS at most. A property at the note's top that says such a fact of its thing is a line like " +
-            "any other (pages: 320, altitude: 2600 m). Leave out the notes' own data (when a note was made or " +
-            "changed, its tags, which note holds what, a passing state such as pending or paid), stock or a " +
-            "rota that changes by the week " +
+            "$MAX_CARDS at most. A property at the note's top (a name, a colon, a value) is a line like any " +
+            "other when it says such a fact of what the note is about (pages: 320, altitude: 2600 m). Leave out " +
+            "the notes' own data (when a note was made or changed, its tags or what kind of note it is, which " +
+            "note holds what, a passing state such as pending or paid), stock or a rota that changes by the week " +
             "(what is left, who has a shift), a record of a day gone by (a receipt, a purchase, a sale, a row of " +
             "a log or of a trip's diary), a trivial preference or a passing remark, an open question, and what " +
             "one only looks up (a phone number, one amount of a budget). A note may have no such line. $AT_ONCE"

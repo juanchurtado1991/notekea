@@ -11,11 +11,11 @@ class WorthPropertiesTest {
     @Test
     fun `a property that says a lasting fact of the note's thing is worth a card like a line`() {
         val instructions = WorthPrompt
-            .messages(title = "Recipes/Arepas", text = "[1] servings: 6", place = null)
+            .messages(title = "Books/Atlas", text = "[1] pages: 320", place = null)
             .first()
             .text
 
-        val rule = "A property at the note's top that says such a fact of its thing"
+        val rule = "is a line like any other when it says such a fact of what the note is about"
         assertTrue(actual = rule in instructions)
     }
 }
