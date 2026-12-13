@@ -384,3 +384,10 @@ renovation still on hold?" was answered yes without what it waits for. The write
 answer is worked out from, not what the same line or row writes of the fact asked. It is now told to give that too,
 only when that line writes it, so no second question is needed (`FoundAnswerPrompt`, `FoundAnswerPromptTest`).
 Measured by the pool, as every answer is written with it. Rerun on the 12B: batch 16b.
+
+**A summary of all the books answered "the notes do not hold a summary" (suite3 26, batch 16b, 2026-12-12).** The 12B
+digested the five books and drafted the summary, then the writer replied only "The book notes do not hold a summary of
+all books." The rule added for answers in full said to give "what the same line or row writes of the fact asked, only
+when it writes it ... nothing from other lines", and the writer read a summary as a fact the notes must write. The
+rule now applies when the task asks for one fact, and the ambiguous "only when it writes it" is gone
+(`FoundAnswerPrompt`, `FoundAnswerPromptTest`). Rerun on the 12B: batch 17b.
