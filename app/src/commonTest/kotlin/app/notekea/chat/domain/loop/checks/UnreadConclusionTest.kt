@@ -69,7 +69,7 @@ class UnreadConclusionTest {
     }
 
     @Test
-    fun `a word that is a note's name in lower case names no note, the name as written does`() {
+    fun `a template named unread asks no read, another note named in lower case does`() {
         val notes = listOf(
             entry(path = "Templates/Meeting.md"),
             entry(path = "Projects/Garden.md")
@@ -79,12 +79,11 @@ class UnreadConclusionTest {
 
         val reads = listOf(
             "The 2026-10-24 Budget meeting note says the kitchen waits.",
-            "Meeting says the kitchen waits.",
             "The garden plan waits."
         ).map { readOf(state = state, answer = it) }
 
         assertEquals(
-            expected = listOf(null, "Templates/Meeting", null),
+            expected = listOf(null, "Projects/Garden"),
             actual = reads
         )
     }
