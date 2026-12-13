@@ -20,7 +20,7 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
         val before = remembered(conversation = conversation)
         val recent = before.takeLast(n = TURNS)
         val start = before.take(n = (before.size - TURNS).coerceIn(0, 1))
-        return listOfNotNull(earlier) + (start + recent).map { exchangeOf(turn = it) }
+        return listOfNotNull(earlier) + exchangesOf(turns = start + recent)
     }
 
     /** How full the memory is, from 0 to 1 and over: the summary and every exchange since, against its budget. */
@@ -28,7 +28,7 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
         val used = conversation
             .summary
             .orEmpty()
-            .length + remembered(conversation = conversation).sumOf { exchangeOf(turn = it).size }
+            .length + exchangesOf(turns = remembered(conversation = conversation)).sumOf { it.size }
 
         return used.toFloat() / BUDGET_CHARS
     }
@@ -87,9 +87,11 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
         .filter { repliedOf(turn = it).isNotBlank() }
 
     // What it said, and under it what it did: an agent's proposal has a summary of its own, which alone would
-    // leave out what it read and how the note's text was written (code review, 2026-11-14).
-    private fun repliedOf(turn: ChatTurn): String {
-        val said = turn.answer.take(n = REPLY_CHARS)
+    // leave out what it read and how the note's text was written (code review, 2026-11-14). The last answer is
+    // given whole, as a follow-up may take it: "add it to my garden plan" of a web answer had its first 400
+    // characters, one tip and no link of five (suite3 web 5, 2026-12-13).
+    private fun repliedOf(turn: ChatTurn, isLast: Boolean = false): String {
+        val said = turn.answer.take(n = if (isLast) LAST_REPLY_CHARS else REPLY_CHARS)
 
         val did = TurnRecord
             .of(turn = turn)
@@ -99,9 +101,18 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
         return listOf(said, did).filter { it.isNotBlank() }.joinToString(separator = "\n")
     }
 
-    private fun exchangeOf(turn: ChatTurn) = ChatExchange(
+    // The exchanges of [turns], the last one's answer whole.
+    private fun exchangesOf(turns: List<ChatTurn>): List<ChatExchange> =
+        turns.mapIndexed { index, turn ->
+            exchangeOf(
+                turn = turn,
+                isLast = index == turns.lastIndex
+            )
+        }
+
+    private fun exchangeOf(turn: ChatTurn, isLast: Boolean = false) = ChatExchange(
         question = turn.question,
-        reply = repliedOf(turn = turn)
+        reply = repliedOf(turn = turn, isLast = isLast)
     )
 
     private val ChatExchange.size: Int get() = question.length + reply.length
@@ -111,6 +122,7 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
         val SENTENCE_ENDS = charArrayOf('.', '!', '?')
         const val KEPT = 2
         const val REPLY_CHARS = 400
+        const val LAST_REPLY_CHARS = 2_000
         const val RECORD_CHARS = 900
         const val BUDGET_CHARS = 6_000
         const val EARLIER = "(Earlier in this chat)"
