@@ -64,12 +64,12 @@ class LateTasksTest {
     // Suite3 27 (batch 17j, 2026-12-13): "q tareas tengo pendientes?" was asked with a range six times, and the 16
     // open tasks with no date were never listed.
     @Test
-    fun `the range is given only when the request names a day or a period`() {
+    fun `the range is given only when the task names a day or a period`() {
         val description = TasksTool(actionRunner = runner).description
 
         assertEquals(
             expected = true,
-            actual = "give them only when the request names a day or a period" in description
+            actual = "give them only when the task names a day or a period" in description
         )
     }
 

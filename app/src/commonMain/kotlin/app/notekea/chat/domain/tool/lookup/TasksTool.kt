@@ -22,7 +22,7 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
     override val description =
         "the open tasks of the vault, each with when it is due and its date: look here for what is late, " +
             "overdue, due or next. from and to (2027-01-01), both optional, keep only the tasks dated between them: " +
-            "give them only when the request names a day or a period; without them it lists every open task, dated " +
+            "give them only when the task names a day or a period; without them it lists every open task, dated " +
             "or not."
 
     override val arguments = listOf(
