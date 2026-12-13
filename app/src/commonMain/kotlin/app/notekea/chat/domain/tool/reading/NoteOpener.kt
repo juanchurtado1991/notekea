@@ -25,7 +25,12 @@ internal class NoteOpener(noteTextCache: NoteTextCache) {
 
         val shown = path.nameWithoutExtension
         val reads = context.reads
-        if (read.text.isBlank()) reads.addEmpty(name = shown) else reads.add(note = path)
+
+        if (read.text.isBlank()) {
+            reads.addEmpty(name = shown)
+        } else {
+            reads.add(note = path, text = read.text)
+        }
 
         return OpenedNote(note = note, shown = shown, read = read)
     }
