@@ -641,7 +641,8 @@ write only from the notes the request writes or names, but not what to do when i
 q vuelva en marzo y que use hilo dental todos los dias" was turned away from the memory to create_note, told there to
 take "their words as its text"; create_note was then turned away, as its task said what the note holds, to write_note;
 write_note named the note it was making as its source, and the change failed (Missing notes). The words were dictated
-on one line, and only lines under the first were a note's given text, so no tool could carry them. What a request asks
-written down, after its asking words (the memory tool's own list of them), is now its note's text as said, the way
-pasted lines are (`WrittenDown`, `PastedText`, `WrittenDownTest`); a colon with no asking words, "Reunión: martes",
-still names none. Rerun on the 12B: batch 17d.
+on one line, and only lines under the first were a note's given text, so no tool could carry them. What a request
+dictates after its asking words (the memory tool's own list of them) and a colon is now its note's text as said, the
+way pasted lines are; "make a note of …" or "anota que … en el diario" still name what to write from or where
+(`WrittenDown`, `PastedText`, `WrittenDownTest`); a colon with no asking words, "Reunión: martes", still names none.
+Rerun on the 12B: batch 17d.
