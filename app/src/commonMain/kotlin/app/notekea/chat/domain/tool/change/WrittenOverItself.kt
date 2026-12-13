@@ -52,9 +52,11 @@ internal object WrittenOverItself {
 
         val what = if (isItself) "is already there" else "is the name of a note already there"
 
-        return "$tool: not added. \"$title\" $what, and a new note cannot take its name. To write " +
-            "that note again, call rewrite_note with it and what to change; for a new note, give it a name of " +
-            "its own."
+        // Sent to rewrite_note alone, "actually add it to my garden plan instead" rewrote the whole plan for one tip
+        // (suite3 23, batch 18k): text added to it goes at its end.
+        return "$tool: not added. \"$title\" $what, and a new note cannot take its name. To add text to that " +
+            "note, call ${ChangeTools.append.name} with it; to write it again, call ${ChangeTools.rewriteNote.name} " +
+            "with it and what to change; for a new note, give it a name of its own."
     }
 
     private fun pathOf(written: String): String = written.removeSuffix(suffix = ".md").lowercase()
