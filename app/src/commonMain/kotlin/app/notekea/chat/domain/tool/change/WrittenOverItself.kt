@@ -50,15 +50,19 @@ internal object WrittenOverItself {
 
         if (!isHeld) return null
 
-        val what = if (isItself) "is already there" else "is the name of a note already there"
+        // Another note of its name was never asked about: told it could add to it, "si, guárdalo" under flight prices
+        // was appended to Projects/Trip to Lisbon (suite3 web 4, the 12B at 4 bits, batch 18k).
+        if (isNamesake) {
+            return "$tool: not added. \"$title\" is the name of a note already there, which the task does not ask " +
+                "to change; give the new note a name of its own."
+        }
 
         // Sent to rewrite_note alone, "actually add it to my garden plan instead" rewrote the whole plan for one tip
         // (suite3 23, batch 18k): text added to it goes at its end, as it will read, not "Add a note to pinch off…"
         // (batch 18l).
-        return "$tool: not added. \"$title\" $what, and a new note cannot take its name. To add text to that " +
-            "note, call ${ChangeTools.append.name} with it and the words as they will read there, never what to do; " +
-            "to write it again, call ${ChangeTools.rewriteNote.name} " +
-            "with it and what to change; for a new note, give it a name of its own."
+        return "$tool: not added. \"$title\" is already there, and a new note cannot take its name. To add text to " +
+            "that note, call ${ChangeTools.append.name} with it and the words as they will read there, never what to " +
+            "do; to write it again, call ${ChangeTools.rewriteNote.name} with it and what to change."
     }
 
     private fun pathOf(written: String): String = written.removeSuffix(suffix = ".md").lowercase()
