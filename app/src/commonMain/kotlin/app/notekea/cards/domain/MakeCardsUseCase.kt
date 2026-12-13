@@ -97,7 +97,15 @@ class MakeCardsUseCase(
                 .toSet()
         )
 
-        val judged = chosen.filterNotNull().flatMap { part ->
+        // A property of the note's own (servings, season, status) is a fact of it, studied by the code's choice: the
+        // model left "season: spring" and "status: planning" out (suite3 15, a fresh batch's 13, 2026-12-13).
+        val read = chosen.filterNotNull()
+
+        val withFacts = read.mapIndexed { index, part ->
+            if (index == 0) part.copy(lines = studied.properties + part.lines) else part
+        }
+
+        val judged = withFacts.flatMap { part ->
             part
                 .lines
                 .distinct()
