@@ -100,11 +100,12 @@ internal object ChangeMisuse {
      * failed with no address (suite3 web 4, the 12B at 4 bits, batch 18n).
      */
     fun unwrittenClipped(task: String, step: PlannedStep): String? {
-        val url = step[ActionField.URL] ?: return null
-        if (url in UrlsNamed.writtenIn(text = task)) return null
+        // Any address the task writes stands for the clip's, written a little otherwise ("…/a/" for "…/a").
+        val isWritten = UrlsNamed.writtenIn(text = task).isNotEmpty()
+        if (step[ActionField.URL] == null || isWritten) return null
 
-        return "clip saves an address the task writes, and the task writes none: to keep what a page said, call " +
-            "write_note with the page's address in notes and a title of its own."
+        return "clip saves an address the task writes, and the task writes none: to keep what a page read said, " +
+            "call write_note with the page's address in notes, a title of its own and text, what the note holds."
     }
 
     /** complete_task where nothing is asked to be done: a status set or a task added. */
