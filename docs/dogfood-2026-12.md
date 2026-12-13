@@ -805,3 +805,8 @@ by case alone was dropped in review, as it let "pending with suppliers" through 
 Measured: suite3 40 passes (suite 63/68); fresh 20 now fails because the final answer, rewritten from what was
 read, put the budget's rows under the Kickoff though the loop's own answer had them right. Next cause: the final
 rewrite can make a right conclusion worse.
+
+**Batch 18k (suite3 web 4 at 4 bits, 18f and 18h):** "si, guárdalo" under flight prices wrote a new note at the
+vault's root called Trip to Lisbon, the name of Projects/Trip to Lisbon, so `[[Trip to Lisbon]]` meant either. A new
+note with no folder of its own is held when any note of the vault has its name, read or not; it is told to rewrite
+that note or give the new one a name of its own.
