@@ -43,7 +43,16 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             language = language
         )
 
-        val written = streamed(messages = messages, onText = onText) ?: return summary
+        // The loop's own answer, backed by what it read, stands as it is: written again from the found text, a right
+        // answer put the budget's rows under the Kickoff (fresh 20, batch 18i). Only a held draft is written again.
+        val isOwn =
+            isBacked == true &&
+                summary.isNotBlank() &&
+                !AnswerPrompt.isNotFoundReply(text = summary)
+
+        if (isOwn) onText(summary)
+
+        val written = if (isOwn) summary else streamed(messages = messages, onText = onText) ?: return summary
 
         // Said to answer, a not found reply written from it is a slip, and the move's own answer from the same results
         // stands (never a held draft): "summarize all my book notes" read the five books and answered each, then the
