@@ -16,10 +16,18 @@ import kotlin.test.assertEquals
  * move of both notes of Ideas was held to ask which. A folder the task names means all of its notes.
  */
 class FolderWholeTest {
-    private val notes =
-        listOf("Ideas/Local AI.md", "Ideas/Related notes.md", "Ideas2/Other.md", "Home.md")
+    private val notes = listOf(
+        "Ideas/Local AI.md",
+        "Ideas/Related notes.md",
+        "Ideas2/Other.md",
+        "Home.md",
+        "Diseño/Logo.md",
+        "Diseño/Colores.md",
+        "Recetas de cocina/Arepas.md",
+        "Recetas de cocina/Sopa.md"
+    )
 
-    private suspend fun said(task: String, moved: String): String {
+    private suspend fun said(task: String, moved: String, target: String = "Projects"): String {
         val context = ToolContext(
             vaultPath = VAULT,
             notes = notes.map { entry(path = it) },
@@ -34,7 +42,7 @@ class FolderWholeTest {
 
         val call = ToolCall(
             name = ChangeTools.move.name,
-            arguments = mapOf("notes" to moved, "target" to "Projects")
+            arguments = mapOf("notes" to moved, "target" to target)
         )
 
         return ChangeTools
@@ -49,15 +57,28 @@ class FolderWholeTest {
         runTest {
             val both = "Ideas/Local AI\nIdeas/Related notes"
 
+            val logo = "Diseño/Logo\nDiseño/Colores"
+            val recipes = "Recetas de cocina/Arepas\nRecetas de cocina/Sopa"
+
             assertEquals(
-                expected = listOf("move: added", "move: not added yet", "move: not added yet"),
+                expected = listOf(
+                    "move: added",
+                    "move: not added yet",
+                    "move: not added yet",
+                    "move: added",
+                    "move: added",
+                    "move: not added yet"
+                ),
                 actual = listOf(
                     said(task = "mueve las ideas a la carpeta Projects", moved = both),
                     said(task = "mueve la idea a la carpeta Projects", moved = both),
                     said(
                         task = "mueve las ideas a la carpeta Projects",
                         moved = "Ideas/Local AI\nHome"
-                    )
+                    ),
+                    said(task = "mueve lo de diseno a Projects", moved = logo),
+                    said(task = "mueve las recetas de cocina a Projects", moved = recipes),
+                    said(task = "pon la nota en ideas", moved = both, target = "Ideas")
                 )
             )
         }
