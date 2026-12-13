@@ -729,3 +729,11 @@ the suite reports are, wrote an action's text cut at 200 characters: of the arep
 line, so neither a report nor the judge could tell whether the servings and time cards were there. Copy chat is for
 reporting a wrong answer with all it was given; the text an action proposes is now written whole (`ChatTranscript`,
 `TranscriptOffersTest`).
+
+**A total for a table written as a new note, again (held-out 2 turn 3, batches 13 to 17g, 2026-12-13).** After the row
+fix, "ok ponle un total a la tabla" still wrote a note Budget Summary from Budget 2026, five calls of write_note and
+create_note. The router sent it to organizing, the frame meant Budget 2026 alone, and organizing has write_note, as a
+note is often asked with the tasks it is about; nothing told the model the task meant the note that was there. A new
+note where the turn is routed to organizing and its frame means one note that is there, written from that note or from
+none, is now held once: the model is told to add to it with append or change one of its lines, and to call again if a
+new note is asked (`NewNoteOfTarget`, `ToolContext.routed`, `NewNoteOfTargetTest`). Rerun: batch 17i.

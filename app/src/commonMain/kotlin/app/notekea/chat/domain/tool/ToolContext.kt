@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tool
 
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.loop.frame.TaskFrame
+import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.FoundNotes
 import app.notekea.chat.domain.plan.VaultNames
 import app.notekea.chat.domain.skill.Skill
@@ -38,7 +39,9 @@ class ToolContext(
     // The folder Settings → Chat memory says new notes go in, if the person set one.
     val newNotes: String? = null,
     // The lines the chat's memory holds: a fact it has is not remembered again.
-    val remembered: List<String> = emptyList()
+    val remembered: List<String> = emptyList(),
+    // The work the router sent the turn to: organizing changes notes that are there.
+    val routed: WorkKind? = null
 ) {
     /** The notes the looking tools see: the [scope]'s, or the whole vault's. */
     val looked: Collection<NoteEntry> = scope?.let { only ->
