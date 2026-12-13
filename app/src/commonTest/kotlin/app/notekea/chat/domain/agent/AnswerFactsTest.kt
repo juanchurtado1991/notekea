@@ -60,16 +60,21 @@ class AnswerFactsTest {
     @Test
     fun `a not found answer, or one that keeps every fact, is not written again`() = runTest {
         assertEquals(
-            expected = listOf(conclusion to 0, BETTER to 0),
+            expected = listOf(conclusion to 0, AnswerPrompt.NOT_FOUND to 0, BETTER to 0),
             actual = listOf(
                 answerOf(first = AnswerPrompt.NOT_FOUND, second = BETTER),
+                answerOf(first = AnswerPrompt.NOT_FOUND, second = BETTER, answers = "maybe"),
                 answerOf(first = BETTER, second = "No task is dated.")
             )
         )
     }
 
     // The answer written when the model answers [first], then [second] when told what it lost; and how often told.
-    private suspend fun answerOf(first: String, second: String): Pair<String, Int> {
+    private suspend fun answerOf(
+        first: String,
+        second: String,
+        answers: String = "{\"answers\": true}"
+    ): Pair<String, Int> {
         val engine = FakeLlmEngine()
         var told = 0
 
@@ -78,7 +83,7 @@ class AnswerFactsTest {
 
             when {
                 messages.first().text.startsWith(prefix = "Say whether") -> {
-                    "{\"answers\": true}"
+                    answers
                 }
 
                 last.startsWith(prefix = AGAIN) -> {

@@ -84,7 +84,9 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
     private fun leftOutOf(rows: List<FoundRow>): String {
         val undated = rows.count { it.date == null }
 
-        return "(Left out: $undated open tasks with no date, ${rows.size - undated} dated outside it. Tasks " +
+        val tasks = if (undated == 1) "task" else "tasks"
+
+        return "(Left out: $undated open $tasks with no date, ${rows.size - undated} dated outside it. Tasks " +
             "with no from or to lists every one.)"
     }
 

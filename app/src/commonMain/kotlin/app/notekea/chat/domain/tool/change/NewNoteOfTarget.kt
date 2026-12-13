@@ -29,10 +29,11 @@ internal object NewNoteOfTarget {
         val isHeld = isFromTarget && context.work.warn(about = WARNED)
         if (!isHeld) return null
 
-        val title = step[ActionField.TITLE].orEmpty()
+        val named = step[ActionField.TITLE].orEmpty()
+        val title = if (named.isBlank()) "" else " \"$named\""
 
         return "$tool: not added yet. The request changes ${target.bare()}, which is there: add what it asks to " +
-            "it with append, or change one line of it with change_line. If it asks for a new note \"$title\", " +
+            "it with append, or change one line of it with change_line. If it asks for a new note$title, " +
             "call $tool again with it."
     }
 

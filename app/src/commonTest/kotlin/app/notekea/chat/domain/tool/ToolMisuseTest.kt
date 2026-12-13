@@ -129,7 +129,7 @@ class ToolMisuseTest {
 
             assertEquals(
                 expected = "show_tasks :\n- \"Projects/Move\" book the moving truck (later, due 2027-01-15 (Friday))" +
-                    "\n(Left out: 1 open tasks with no date, 1 dated outside it. Tasks with no from or to " +
+                    "\n(Left out: 1 open task with no date, 1 dated outside it. Tasks with no from or to " +
                     "lists every one.)",
                 actual = january
             )
