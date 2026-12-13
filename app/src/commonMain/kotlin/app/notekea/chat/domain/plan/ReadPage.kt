@@ -11,6 +11,12 @@ data class ReadPage(
     /** The page's title: what its text begins with. */
     val title: String get() = text.substringBefore(delimiter = '\n')
 
+    /** The site it is on, as a note names it: "ecojardinmagico.com" of https://www.ecojardinmagico.com/17-plantas. */
+    val host: String get() = address
+        .substringAfter(delimiter = "://")
+        .substringBefore(delimiter = '/')
+        .removePrefix(prefix = "www.")
+
     /** The page by its address alone: once a note is written from it, its text is not kept with the card. */
     fun named(): ReadPage = copy(text = "")
 
