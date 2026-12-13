@@ -675,3 +675,10 @@ note titled as a note of the vault it is written from is now held once and sent 
 its source (a folder of its own makes another note) (`WrittenOverItself`, in `ChangeAgain`, `WrittenOverItselfTest`);
 a source of that name that is not a note yet, the dictated diary of the dev exam, is still dropped as before. Rerun on
 the 12B: batch 17e.
+
+**A flowchart given a decision nobody wrote (suite3 6, batches 13 to 17b, 2026-12-12).** "agregale un paso al final:
+servir con frijoles negros" drew the arepas again as "Cook on hot pan -> Cooked? -> Yes: Serve with black beans -> No:
+Continue cooking"; the recipe writes no such question. make_chart's description taught a decision by its example
+(`Paid? -> Ship: yes`) and never said where steps come from. It now says each step is one the notes or the task write,
+never the model's, and a decision only where they write one (`ChangeTools`, `ChartStepsWrittenTest`). Rerun on the
+12B: batch 17f.
