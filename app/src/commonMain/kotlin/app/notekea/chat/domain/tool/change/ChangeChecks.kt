@@ -363,7 +363,7 @@ internal object ChangeChecks {
 
     // One note however it is written: with or without its folder or ".md", in any case ("Arepas de queso" and
     // "Recipes/Arepas de queso.md").
-    private fun isSameNote(one: String?, other: String?): Boolean {
+    fun isSameNote(one: String?, other: String?): Boolean {
         val names = listOf(one, other).map {
             it
                 ?.trim()
@@ -381,7 +381,7 @@ internal object ChangeChecks {
 
     // The first line, or its label when it has one: "Basil care tips to prevent flowering: …" was appended five
     // times, each line a little different (the third held-out batch, 2026-12-10).
-    private fun startOf(step: PlannedStep): String? {
+    fun startOf(step: PlannedStep): String? {
         val line = step[ActionField.TEXT]
             ?.lineSequence()
             ?.firstOrNull { it.isNotBlank() }

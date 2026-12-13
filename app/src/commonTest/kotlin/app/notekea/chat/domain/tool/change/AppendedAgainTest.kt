@@ -42,14 +42,25 @@ class AppendedAgainTest {
                 "append: added",
                 "append: not added",
                 "append: added",
+                "append: added",
+                "append: added",
+                "append: not added",
                 "append: added"
             ),
             actual = listOf(
                 appended(note = marta, text = "## Agenda\n\n- Go over the inspector panel"),
                 appended(note = marta, text = "\n- Go over the inspector panel"),
-                appended(note = marta, text = "- Ask about the sidebar"),
-                appended(note = "Meetings/Kickoff", text = "- Go over the inspector panel")
+                appended(note = marta, text = "- Ask about the sidebar\n\n---"),
+                appended(note = "Meetings/Kickoff", text = "- Go over the inspector panel"),
+                appended(note = marta, text = "## Notes\n\n$REVIEW"),
+                appended(note = marta, text = REVIEW),
+                appended(note = marta, text = "---")
             )
         )
+    }
+
+    private companion object {
+        // Long enough to be taken for prose said again, so the earlier append is the one it puts right.
+        const val REVIEW = "- Review the panel layout before the release review"
     }
 }
