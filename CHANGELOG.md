@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- An answer the chat had already found, such as a summary of all your book notes, is no longer replaced by "I couldn't find this in your notes".
 - When the chat lists your tasks for some dates, it says how many it left out because they have no date and how many because they fall on other dates.
 - Asking to add something to a note you were just talking about, such as a total to its table, changes that note instead of writing a new one.
 - Copy chat writes the whole text an action proposed, such as every study card, not its first 200 characters.
