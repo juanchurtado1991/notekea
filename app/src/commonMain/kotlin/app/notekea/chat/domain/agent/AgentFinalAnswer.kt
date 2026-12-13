@@ -17,9 +17,8 @@ import kotlinx.coroutines.flow.toList
  */
 internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     /**
-     * The answer to [task] from [found]; the move's own [summary] when it looked nothing up or the model fails. What
-     * the person's [memory] says is true as the notes are: "my sister" is Rosa Quesada, so her phone is the sister's
-     * (the loop's seventh run answered that no note says who Rosa is).
+     * The answer to [task] from [found], kept to its [conclusion]; the move's own [summary], never a held draft, when
+     * it looked nothing up or the model fails. The person's [memory] is true as the notes are: "my sister" is Rosa.
      */
     suspend fun written(
         task: String,
@@ -27,18 +26,19 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         summary: String,
         memory: List<String>,
         onText: suspend (String) -> Unit,
-        language: String? = null
+        language: String? = null,
+        conclusion: String = summary
     ): String {
         // "(search … again: its result is above)" is no result.
         val looked = found.filter { isResult(entry = it) }
         if (looked.isEmpty()) return summary
         val found = saidOf(memory = memory) + looked
-        if (!isBacked(task = task, looked = looked, found = found, summary = summary)) return ""
+        if (!isBacked(task = task, looked = looked, found = found, summary = conclusion)) return ""
 
         val messages = FoundAnswerPrompt.answer(
             task = task,
             found = found,
-            conclusion = summary,
+            conclusion = conclusion,
             language = language
         )
 
@@ -47,7 +47,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val kept = keptOf(
             first = first,
             messages = messages,
-            conclusion = summary,
+            conclusion = conclusion,
             looked = looked,
             onText = onText
         )
