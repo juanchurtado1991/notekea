@@ -29,4 +29,18 @@ class FolderNameTest {
             actual = held
         )
     }
+
+    // A fresh batch, 2026-12-13: "write a new note called Focus" put the note in a folder "Focus", then asked where.
+    @Test
+    fun `the new note's title names no folder, a folder written besides it does`() {
+        val written = listOf(
+            "write a new note called Focus from my notes",
+            "write a new note called Focus in my Focus folder"
+        ).map { ChangeMisuse.isPlaceWritten(value = "Focus", title = "Focus", task = it) }
+
+        assertEquals(
+            expected = listOf(false, true),
+            actual = written
+        )
+    }
 }

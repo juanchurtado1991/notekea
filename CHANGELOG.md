@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Asked for a new note called, say, Focus, the chat no longer looks for a folder named Focus and asks you where to put it.
 - Asked for study cards of a recipe, the chat makes them instead of asking which ingredient to change.
 - A web tip added to a note links its page even when the note words it a little differently.
 - Text the chat adds to a note is no longer added in broken pieces on the standard model.
