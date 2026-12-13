@@ -50,9 +50,9 @@ class FoundAnswerPromptTest {
     }
 
     // Batch 15 (2026-12-12): "cuanto llevo gastado en viajes" was answered 450 without the 2000 planned beside it,
-    // and "is the kitchen still on hold" without what it waits for; the answer gives what the same lines say of it.
+    // and "is the kitchen still on hold" without what it waits for; the answer gives what its note writes of it.
     @Test
-    fun `the answer gives what the same lines say of the fact asked`() {
+    fun `the answer gives what the note of the fact asked writes of it`() {
         val asked = FoundAnswerPrompt
             .answer(
                 task = "how much have I spent on travel?",
