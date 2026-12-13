@@ -427,7 +427,7 @@ class ChangeTool(
             .fields
             .map { (field, value) -> shownOf(field = field, value = value) }
             .filter { it.isNotBlank() }
-            .map { it.take(n = TARGET_CHARS) }
+            .map { ShownText.of(text = it, max = TARGET_CHARS) }
 
         return (listOf(step.kind.written) + step.notes + fields).joinToString(separator = ", ")
     }
