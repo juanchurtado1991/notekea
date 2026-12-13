@@ -216,4 +216,18 @@ class StudiedTextTest {
             )
         )
     }
+
+    // Suite3 15 and 16 of 2026-12-13: "time: 30 min" and "season: spring" were never chosen; alone, a property reads
+    // as a line about the note, not a fact of what it is about.
+    @Test
+    fun `a property's line is numbered after the note's name, the note's own lines as they are`() {
+        val text =
+            "---\nservings: 6\ntime: 30 min\ntags: [recipe]\n---\n# Arepas\n\nCook them five minutes a side."
+
+        assertEquals(
+            expected = "---\n[1] Arepas, servings: 6\n[2] Arepas, time: 30 min\n---\n# Arepas\n\n" +
+                "[3] Cook them five minutes a side.",
+            actual = StudiedText.of(text = text, subject = "Arepas").text
+        )
+    }
 }
