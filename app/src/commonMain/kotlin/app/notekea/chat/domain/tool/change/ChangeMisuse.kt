@@ -57,6 +57,19 @@ internal object ChangeMisuse {
         return words.isNotEmpty() && written.containsAll(elements = words)
     }
 
+    /**
+     * Whether the task names [value] as a place, its words written once more than the new note's [title] writes them:
+     * "a new note called Focus" names no folder "Focus" (a fresh batch, 2026-12-13).
+     */
+    fun isPlaceWritten(value: String, task: String, title: String?): Boolean {
+        val said = title
+            ?.takeIf { it.isNotBlank() }
+            ?.let { task.replaceFirst(oldValue = it, newValue = " ", ignoreCase = true) }
+            ?: task
+
+        return isWritten(value = value, task = said)
+    }
+
     private fun wordsOf(text: String): List<String> = WRITTEN_WORD
         .findAll(input = TextFolder.fold(text = text))
         .map { it.value }
