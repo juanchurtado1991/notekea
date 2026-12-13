@@ -138,4 +138,21 @@ class ChatMemoryTest {
         const val LONG_SUMMARY =
             "They asked about the arepas, their water, their dough and how long it rests. "
     }
+
+    // Suite3 web 5 of 2026-12-13: "add it to my garden plan" of a web answer of five tips had its first 400
+    // characters, one tip and no link; the answer before it may stay cut.
+    @Test
+    fun `the last answer is given whole, the ones before it cut`() {
+        val memory = ConversationMemory(compactChat = CompactChatUseCase(llmEngine = engine))
+        val answer = "A tip with its page ([site.org](https://site.org/tip)). ".repeat(n = 15)
+
+        val history = memory.historyOf(conversation = chatOf(count = 2, answer = answer))
+
+        assertEquals(
+            expected = listOf(false, true),
+            actual = history.map { exchange ->
+                answer.trim() in exchange.reply
+            }
+        )
+    }
 }
