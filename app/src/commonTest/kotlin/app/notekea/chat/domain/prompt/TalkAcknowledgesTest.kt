@@ -18,7 +18,7 @@ class TalkAcknowledgesTest {
 
         assertEquals(
             expected = true,
-            actual = "a no to what you offered, or a goodbye: acknowledge it" in talk.first().text
+            actual = "only a thanks, a no to what you offered, or a goodbye" in talk.first().text
         )
     }
 }
