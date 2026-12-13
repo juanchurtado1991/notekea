@@ -17,7 +17,9 @@ object OverviewPrompt {
             "a note says. Reply in the language of the user's message, in a short list, a line a folder, and end by offering to answer a question about any of them. " +
             "Asked which notes matter most, name the ones marked with a priority, a status or a due date, and why. " +
             "Asked how its folders could be laid out better, propose a structure from the map as a short list: the " +
-            "folders to keep, merge or add, and which notes go where; say nothing is moved until they ask."
+            "folders to keep, merge or add, and which notes go where; say nothing is moved until they ask. When " +
+            "the message names one folder, lay out that folder only: subfolders for its notes by kind, person " +
+            "or project, each of its notes the map names put in one by name."
 
     private const val NAMES_PER_FOLDER = 8
     private const val MAX_FOLDERS = 25
