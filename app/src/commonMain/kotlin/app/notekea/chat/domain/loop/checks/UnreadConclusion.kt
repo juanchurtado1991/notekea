@@ -8,6 +8,7 @@ import app.notekea.chat.domain.tool.app.CalculateTool
 import app.notekea.chat.domain.tool.app.DaysTool
 import app.notekea.chat.domain.tool.app.FigureReason
 import app.notekea.chat.domain.tool.app.TallyTool
+import app.notekea.chat.domain.tool.change.ChangeChecks
 import app.notekea.chat.domain.tool.lookup.ReadTool
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.core.domain.figures.FigureValues
@@ -63,12 +64,15 @@ internal object UnreadConclusion {
             .filter {
                 it.isMarkdown &&
                     it !in read &&
-                    it.nameWithoutExtension.length >= MIN_NAME
+                    it.nameWithoutExtension.length >= MIN_NAME &&
+                    !isTemplate(path = it)
             }
             .mapNotNull { path ->
-                namedAt(written = written, name = path.nameWithoutExtension)?.let {
-                    path to it
-                }
+                TurnSources
+                    .namedAt(written, path.nameWithoutExtension)
+                    ?.let {
+                        path to it
+                    }
             }
             .filterNot { (path, _) ->
                 isQuoted(name = path.nameWithoutExtension, written = written, readLines = readLines)
@@ -78,17 +82,10 @@ internal object UnreadConclusion {
             .firstOrNull { state.told.add(element = "$NAMED $it") }
     }
 
-    // Where [written] names [name]: a name of one word as the note writes it, for "the Budget meeting note" names
-    // no note called Meeting (suite3 40 on 18h, its right answer refused); a longer name in any case.
-    private fun namedAt(written: String, name: String): Int? {
-        val isOneWord = name.none { it.isWhitespace() }
-        if (!isOneWord) return TurnSources.namedAt(written, name)
-
-        return Regex(pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(literal = name)}(?![\\p{L}\\p{N}])")
-            .find(input = written)
-            ?.range
-            ?.first
-    }
+    // A template holds blanks, no fact to conclude from: "the Budget meeting note" named Templates/Meeting, unread,
+    // and a right answer was turned back (suite3 40 on 18h).
+    private fun isTemplate(path: RelativePath): Boolean =
+        path.parent?.let { ChangeChecks.isTemplateFolder(folder = it) } == true
 
     // A name quoted from a note read: a line of it writes the name and a figure the call writes with it. So
     // "Deposits" rows, each linking a client, need no client read; a link of Home's, with no figure, leaves
