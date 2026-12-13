@@ -134,11 +134,6 @@ class ChatMemoryTest {
         )
     }
 
-    private companion object {
-        const val LONG_SUMMARY =
-            "They asked about the arepas, their water, their dough and how long it rests. "
-    }
-
     // Suite3 web 5 of 2026-12-13: "add it to my garden plan" of a web answer of five tips had its first 400
     // characters, one tip and no link; the answer before it may stay cut.
     @Test
@@ -154,5 +149,10 @@ class ChatMemoryTest {
                 answer.trim() in exchange.reply
             }
         )
+    }
+
+    private companion object {
+        const val LONG_SUMMARY =
+            "They asked about the arepas, their water, their dough and how long it rests. "
     }
 }
