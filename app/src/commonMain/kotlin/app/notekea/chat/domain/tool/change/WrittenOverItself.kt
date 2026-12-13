@@ -15,12 +15,20 @@ internal object WrittenOverItself {
         val title = step[ActionField.TITLE] ?: return null
         if (step.kind != ActionKind.WRITE_FROM_NOTES) return null
 
+        // A folder of its own other than its source's makes another note: "Projects/Budget" from "Meetings/Budget".
+        val folder = step[ActionField.FOLDER]?.trim('/')?.lowercase()
+
         val vault = context.notes.map { pathOf(written = it.file.path.value) }
 
         val isItself = step.notes.any { note ->
             val path = pathOf(written = note)
             val isNamed = path.substringAfterLast(delimiter = '/') == title.lowercase()
-            isNamed && path in vault
+            val parent = path.substringBeforeLast(delimiter = '/', missingDelimiterValue = "")
+            val isBeside = folder == null || parent == folder
+
+            isNamed &&
+                isBeside &&
+                path in vault
         }
 
         val isHeld = isItself && context.work.warn(about = WARNED)
