@@ -63,15 +63,15 @@ class LateTasksTest {
         return said.lines().count { it.startsWith(prefix = "- ") }
     }
 
-    private companion object {
-        val LATE = CalendarDate(year = 2026, month = 10, day = 30)
-        val NEXT = CalendarDate(year = 2027, month = 2, day = 3)
-    }
-
     private fun row(text: String, day: CalendarDate) = FoundRow(
         note = RelativePath(value = "Projects/Launch.md"),
         cells = listOf(text),
         due = null,
         date = day
     )
+
+    private companion object {
+        val LATE = CalendarDate(year = 2026, month = 10, day = 30)
+        val NEXT = CalendarDate(year = 2027, month = 2, day = 3)
+    }
 }
