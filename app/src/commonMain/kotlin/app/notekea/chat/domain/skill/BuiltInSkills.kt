@@ -62,7 +62,8 @@ object BuiltInSkills {
         // Held-out 20 on batch 9 (2026-12-12): a call still to come ("make a note for my call w marta tomorrow",
         // then "agenda: ...") was routed here with no rough notes, and the sections below were filled from other
         // meetings and invented: written only from the request's notes. Its description stays as it was: worded for
-        // a meeting held, it drew a recipe's rewrite and cost the pool a task (batches 12 to 14).
+        // a meeting held, it drew a recipe's rewrite and cost the pool a task (batches 12 to 14). With no notes at
+        // all, still filled from others in batch 17, the note is made from its template and nothing written in it.
         Skill(
             name = "meeting notes",
             description = "turn rough notes of a meeting into tidy ones",
