@@ -73,6 +73,10 @@ class RewrittenAppendTest {
             "Water basil daily in the morning" to "Harvest basil leaves in the morning daily",
             "| Tomato | Water daily | Full sun |" to "| Basil | Water daily | Full sun |",
             "- [ ] Water the tomatoes every morning" to "- [ ] Water the peppers every morning",
+            "1. [ ] Water the tomatoes every single morning before work" to
+                "1. [ ] Water the peppers every single morning before work",
+            "Basil grows best with steady warmth, rich soil and morning light" to
+                "Basil grows best with steady warmth, sandy soil and evening shade",
             "Basil needs full sun and regular watering." to
                 "[Basil needs full sun](https://x.com/basil-needs-full-sun) regular watering"
         )
@@ -85,7 +89,7 @@ class RewrittenAppendTest {
         }
 
         assertEquals(
-            expected = listOf(null, null, null, null),
+            expected = listOf(null, null, null, null, null, null),
             actual = replaced
         )
     }
