@@ -607,7 +607,10 @@ routed to talk and answered "I cannot perform actions outside the app, but I can
 talk's instructions said what to do with requests outside the app and with messages it cannot make sense of, not with
 a thanks or a no; the 12B took the nearest rule. They now say a thanks, a no to what was offered, or a goodbye is
 acknowledged in a few words and nothing else (`ConversePrompt`, `TalkAcknowledgesTest`). Measured by the pool, as
-every talk turn reads it. Rerun on the 12B: batch 17b.
+every talk turn reads it. Rerun on the 12B: batch 17b. Reverted after batch 17b: held-out 8 drew out a step it had
+made up ("Serve with Black beans or Tomato soup"), was held because other recipes read wrote those words, and drew it
+back; and held-out 7 brought back ideas of a first draft it had dropped on purpose. A drawing put right in the turn is
+the model correcting itself; what the turn lost against the chart of an earlier turn is still to be measured.
 
 **A summary of all the books answered "the notes do not hold a summary" (suite3 26, batch 16b, 2026-12-12).** The 12B
 digested the five books and drafted the summary, then the writer replied only "The book notes do not hold a summary of
