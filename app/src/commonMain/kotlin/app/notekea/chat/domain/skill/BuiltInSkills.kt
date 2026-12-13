@@ -60,8 +60,7 @@ object BuiltInSkills {
         // meetings and invented. Chosen only for notes of a meeting held, and written only from them.
         Skill(
             name = "meeting notes",
-            description = "tidy the rough notes of a meeting that was held, written in the request or in a " +
-                "note it names",
+            description = "turn rough notes of a meeting into tidy ones",
             instructions = "The rough notes are the ones the request writes or names. Read them and write: the " +
                 "date and who was there, if written; Decisions, one a line; Tasks, as open tasks with who does " +
                 "each and its date when one is said (ask date for a day named as a phrase); Open questions. Keep " +
