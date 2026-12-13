@@ -4,6 +4,7 @@ import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.PlannedStep
+import app.notekea.core.domain.time.CalendarDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -26,13 +27,32 @@ class UnaskedDueTest {
         val unnamed = "añade a mi nota 1-1: Ask about the demo video" + PastedText.GOES_ON +
             "ponlo también en la otra"
 
-        val named = "add to my 1-1 note: ask about the demo video, for tomorrow"
+        val named = "add to my 1-1 note: ask about the demo video, today please"
 
         assertEquals(
             expected = listOf(null, "2026-12-13"),
             actual = listOf(unnamed, named).map { request ->
-                UnaskedDue.of(steps = listOf(task), task = request).single()[ActionField.DUE]
+                UnaskedDue
+                    .of(steps = listOf(task), task = request, today = TODAY)
+                    .single()[ActionField.DUE]
             }
         )
+    }
+
+    // A due day other than today came from somewhere: a task copied with its date, "on the 15th".
+    @Test
+    fun `a due day other than today is kept`() {
+        val copied = task.copy(fields = task.fields + (ActionField.DUE to "2026-12-20"))
+
+        assertEquals(
+            expected = "2026-12-20",
+            actual = UnaskedDue
+                .of(steps = listOf(copied), task = "copia las tareas", today = TODAY)
+                .single()[ActionField.DUE]
+        )
+    }
+
+    private companion object {
+        val TODAY = CalendarDate(year = 2026, month = 12, day = 13)
     }
 }
