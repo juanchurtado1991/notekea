@@ -816,3 +816,10 @@ read lost 4 cases and won none (held-out 2, suite3 18, suite3 web 5, fresh 17): 
 without the 2000 planned), carry no citations or page links, and leave the next turn without context. The final
 answer stays written from the found text; fresh 20's mixed rows are to be fixed inside that rewrite, not by
 skipping it.
+
+**Batches 18l to 18o (suite3 23, suite3 web 4):** held as already there, the garden plan was rewritten whole for
+one tip: the message now names append, with the words as they will read ("Add a note to pinch off…" was added as
+written). Told it could add to a note of the same name, the 4-bit model appended flight prices to Projects/Trip to
+Lisbon, which no one asked to change: a namesake is now told only to take a name of its own. It then clipped the
+page read, an address the task never wrote, and the card failed with none: clip of an unwritten address is sent to
+write_note with the page.
