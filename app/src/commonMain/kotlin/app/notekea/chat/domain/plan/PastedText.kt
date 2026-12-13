@@ -2,7 +2,8 @@ package app.notekea.chat.domain.plan
 
 /**
  * The text a request gives a new note, written as the person wrote it by the code, never by the model: the lines under
- * the request's first one ("crea una nota con:\nTríptico\nMembrete…"). A colon on one line names no text.
+ * the request's first one ("crea una nota con:\nTríptico\nMembrete…"), else what it asks written down ([WrittenDown]).
+ * A colon on one line names no text otherwise ("Reunión: martes").
  */
 object PastedText {
     /** Where an answer to a question back is written after the request it answers (`ChatEntry.taskAnswered`). */
@@ -19,6 +20,7 @@ object PastedText {
         .substringAfter(delimiter = '\n', missingDelimiterValue = "")
         .trim()
         .takeIf { it.isNotEmpty() }
+        ?: WrittenDown.textOf(task = request)
 
     /** What the person answered a question back, after the question in [ASKED_BACK]. */
     const val ANSWERS = "\nThe person answers: "

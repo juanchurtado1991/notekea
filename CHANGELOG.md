@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- "Anota esto: …" makes a note with the words you dictated, instead of failing.
 - A chat about to make a second new note under another title is first asked whether it meant the first.
 - A note the chat writes from web pages lists, under it, every page it came from that its text does not link.
 - A chat answer about every note of a kind (the October meetings) reads the ones its search missed.
