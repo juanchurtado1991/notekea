@@ -702,7 +702,8 @@ however short, and a card of it is found again in its note by its whole words ("
 **A tip added twice to the garden plan (suite3 web 5 turn 2, batches 13 to 17b, 2026-12-12).** "actually add it to my
 garden plan instead" appended "Add a note about preventing basil from flowering: pinch off the top cluster of leaves…"
 and then "Pinch off the top cluster of leaves to prevent basil from flowering."; both were kept, as text added again
-took the earlier one's place only when it started the same way. Text added to the same note in the turn now also takes
-the earlier one's place when two thirds of the shorter one's words are in the other: the same thing said again. Text
-of its own, a source list or another tip, stays apart (`ChangeChecks`, `RewrittenAppendTest`). The first text, written
-as a note about what to add, is still the model's wording. Rerun on the 12B: batch 17f.
+took the earlier one's place only when it started the same way. Prose added to the same note in the turn now also
+takes the earlier one's place when it has six words or more and four fifths of the shorter one's words are in the
+other: the same thing said again. Table rows, tasks, links and close tips of their own stay apart (`ChangeChecks`,
+`RewrittenAppendTest`). The first text, written as a note about what to add, is still the model's wording. Rerun on
+the 12B: batch 17f.

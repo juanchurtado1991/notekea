@@ -335,10 +335,16 @@ internal object ChangeChecks {
             isWrittenOver
     }
 
-    // Text that says again what the other says: two thirds of the shorter's words in the longer. The 12B added
+    // Prose that says again what the other says: four fifths of the shorter's words in the longer. The 12B added
     // "Pinch off the top cluster of leaves to prevent basil from flowering." after the same tip worded as a note
-    // to add (suite3 web 5, batch 17b, 2026-12-12).
+    // to add (suite3 web 5, batch 17b, 2026-12-12). Rows, tasks and links are items of their own (review of #240).
     private fun isRepeated(one: PlannedStep, other: PlannedStep): Boolean {
+        val isProse = listOf(one, other).none { step ->
+            ITEMS.containsMatchIn(input = step[ActionField.TEXT].orEmpty())
+        }
+
+        if (!isProse) return false
+
         val (shorter, longer) = listOf(one, other)
             .map { wordsOf(step = it) }
             .sortedBy { it.size }
@@ -424,10 +430,15 @@ internal object ChangeChecks {
     // or a "Note:", whose lines are each their own.
     private val LABEL = Regex(pattern = "^(\\p{L}+(?:\\s+\\p{L}+){2,}):\\s")
 
-    private const val REPEATED_WORDS = 4
+    private const val REPEATED_WORDS = 6
     private const val REPEATED_LETTERS = 4
-    private const val REPEATED_PARTS = 3
-    private const val REPEATED_SHARE = 2
+    private const val REPEATED_PARTS = 5
+    private const val REPEATED_SHARE = 4
+
+    // A table's row, a task, a link or an address anywhere in the text: an item of its own.
+    private val ITEMS = Regex(
+        pattern = "(?m)^\\s*(?:>\\s*)*(?:\\||[-*+]\\s+\\[.])|\\]\\(|\\[\\[|://"
+    )
     private val REPEATED_WORD = Regex(pattern = "\\p{L}+")
     private val TEMPLATE_WORD = Regex(pattern = "\\b(templates?|plantillas?)\\b")
     private val TEMPLATE_FOLDER = Regex(pattern = "(_)?(templates?|plantillas?)")
