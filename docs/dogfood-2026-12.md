@@ -752,3 +752,10 @@ was shown. A not found reply after a yes is now taken for the writer's slip, and
 draft is still never shown, and an unreadable yes or no does not count as a yes (`AgentFinalAnswer.backedOf`,
 `FinalAnswerTest`; `AnswerFactsTest` now expects the move's answer where it expected NOT_FOUND, its point that a not
 found reply is not asked again kept). Rerun: batch 17j.
+
+**An agenda item added twice (held-out 20 turn 2, batch 17h, 2026-12-13).** "agenda: go over the inspector panel"
+appended "## Agenda" with the item, which went under the template's Agenda, then the item alone, which went at the
+note's end under Decisions. A change asked again was only caught when written the same; prose said again was caught,
+but not a list item. Text whose every line an earlier append to the same note in the turn already holds is now not
+added, and the model is told where it is (`AppendedAgain`, `AppendedAgainTest`); an append put right in an earlier
+one's place is not counted against it. Rerun: batch 17k.

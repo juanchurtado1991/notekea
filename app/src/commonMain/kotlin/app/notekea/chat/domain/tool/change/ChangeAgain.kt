@@ -4,8 +4,8 @@ import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.tool.ToolContext
 
 /**
- * A change made again, held once: a second new note for one, a new note over the note it is written from, or a new
- * note written from the note an organizing turn means.
+ * A change made again: text appended again, held each time; and held once, a second new note for one, a new note
+ * over the note it is written from, or a new note written from the note an organizing turn means.
  */
 internal object ChangeAgain {
     /** What [tool] says instead of adding [step], an [earlier] change put right or one beside it, else null. */
@@ -15,8 +15,14 @@ internal object ChangeAgain {
         tool: String,
         earlier: PlannedStep?
     ): String? {
-        // One after the other: each holds once, and a hold not given keeps its warning for the call after.
-        return SecondNewNote.heldOf(
+        // Text appended again is held each time; the others one after the other, each once, and a hold not given
+        // keeps its warning for the call after.
+        return AppendedAgain.heldOf(
+            step = step,
+            context = context,
+            tool = tool,
+            earlier = earlier
+        ) ?: SecondNewNote.heldOf(
             step = step,
             context = context,
             tool = tool,
