@@ -578,5 +578,5 @@ added and notes on other subjects left out (`BuiltInSkills`, `GroupedChartSkillT
 notes of a meeting that was held, written in the request or in a note it names", it drew requests that only tidy
 ("turn the pancakes note into a proper recipe format" was routed to it), and the pool lost one task each seed, routed
 to talk. With the description as in main and the instructions kept, the pool came back level with main (seed 11,
-383 of 435, the same tasks). The held-out 20 case it was for still routed to it. Reverted; the instructions that
+383 of 435, the same tasks). Held-out 20, the case it was for, failed with it too (batches 13 and 14). Reverted; the instructions that
 write only from the request's notes stay (`BuiltInSkills`, `MeetingSkillTest`).
