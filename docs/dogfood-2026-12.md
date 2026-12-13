@@ -697,7 +697,10 @@ tarjetas d estudio de la receta de arepas" made cards of the ingredients and ste
 letters or digits, so it can be found again in its note, and "servings6" has nine. A fact by its name (a name of three
 letters or more, a colon, a space and a value that says something: no link, address, yes or no) is now a card's line
 however short, and a card of it is found again in its note by its whole words ("servings: 6" is not in "servings:
-60"); a short line with no name still is not (`CardFormat`, `StudiedTextTest`). Rerun on the 12B: batch 17f.
+60"); a short line with no name still is not (`CardFormat`, `StudiedTextTest`). Batch 17g, the cards now shown whole:
+the lines were offered, and still no card was made of them, as the choosing call leaves out "the notes' own data" and
+took properties for it. Its rule now says a property that tells a lasting fact of the note's thing is a line like any
+other, and names the note's tags among its own data (`WorthPrompt`, `WorthPropertiesTest`). Rerun: batch 17h.
 
 **A tip added twice to the garden plan (suite3 web 5 turn 2, batches 13 to 17b, 2026-12-12).** "actually add it to my
 garden plan instead" appended "Add a note about preventing basil from flowering: pinch off the top cluster of leaves…"
