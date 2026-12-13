@@ -130,8 +130,11 @@ object OverviewPrompt {
         notes: List<NoteEntry>,
         texts: Map<RelativePath, String>
     ): String {
+        // The folder's line names its notes as before, so a layout still sees where each note is (holdout 14 moved
+        // notes to the folder they were in when the names stood only under it, 2026-12-13).
+        val folder = "- $title (${notes.size}): ${namesOf(notes = notes)}"
         val isNamed = texts.isEmpty() || isDated(notes = notes)
-        if (isNamed) return "- $title (${notes.size}): ${namesOf(notes = notes)}"
+        if (isNamed) return folder
 
         // Each note's words fewer as the notes are more, so the map fits a small model's window.
         val length = (SAID_IN_ALL / texts.size).coerceIn(
@@ -148,7 +151,7 @@ object OverviewPrompt {
                 if (words.isEmpty()) "  - $name" else "  - $name: $words"
             }
 
-        return (listOf("- $title (${notes.size}):") + said).joinToString(separator = "\n")
+        return (listOf(folder) + said).joinToString(separator = "\n")
     }
 
     // What a note's text says first, its marks left out: no headings, rules, code, comments, markup or embeds, a link
