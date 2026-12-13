@@ -11,6 +11,7 @@ import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionField
+import app.notekea.chat.domain.plan.AnswerCited
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
@@ -234,7 +235,13 @@ internal class TurnEnd(
             proposal = AgentProposal(
                 summary = summary,
                 // A note from a template dated once every change is known: the day read may be a task's.
-                steps = TemplateNote.dated(changes = state.turn.work.changes, context = state.turn)
+                steps = AnswerCited.of(
+                    steps = TemplateNote.dated(
+                        changes = state.turn.work.changes,
+                        context = state.turn
+                    ),
+                    answer = state.turn.lastAnswer
+                )
             ),
             read = state.turn.reads.sources
         )

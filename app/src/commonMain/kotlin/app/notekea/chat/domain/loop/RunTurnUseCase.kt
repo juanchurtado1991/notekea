@@ -191,7 +191,8 @@ class RunTurnUseCase(
             skill = route.skill,
             lastNotes = context.lastNotes,
             lastProperties = context.lastProperties,
-            routed = route.kind
+            routed = route.kind,
+            lastAnswer = context.history.lastOrNull()?.reply
         )
 
         val given = toolsets.of(kind = route.kind, task = task, isWeb = route.isWeb)

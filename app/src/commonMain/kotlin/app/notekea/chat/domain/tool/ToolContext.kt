@@ -41,7 +41,9 @@ class ToolContext(
     // The lines the chat's memory holds: a fact it has is not remembered again.
     val remembered: List<String> = emptyList(),
     // The work the router sent the turn to: organizing changes notes that are there.
-    val routed: WorkKind? = null
+    val routed: WorkKind? = null,
+    // The chat's last answer as the model was given it: text appended from it cites its pages ([AnswerCited]).
+    val lastAnswer: String? = null
 ) {
     /** The notes the looking tools see: the [scope]'s, or the whole vault's. */
     val looked: Collection<NoteEntry> = scope?.let { only ->
