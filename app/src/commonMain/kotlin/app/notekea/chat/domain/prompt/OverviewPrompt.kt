@@ -38,7 +38,7 @@ object OverviewPrompt {
     private val MARKS = setOf("priority", "status", "due")
     private val DATED = Regex(pattern = "\\d{4}-\\d{2}-\\d{2}")
     private val LINE_MARKS =
-        Regex(pattern = "^(?:>\\s*)*(?:\\[![^\\]]*][+-]?\\s*)?(?:[-*+]\\s+|\\d+[.)]\\s+)?(?:\\[.]\\s+)?")
+        Regex(pattern = "^(?:>\\s*)*(?:\\[![^\\]]*][+-]?\\s*)?(?:[-*+]\\s+|\\d+[.)]\\s+)?")
     private val TABLE_RULE = Regex(pattern = "^[\\s:|-]*-[\\s:|-]*$")
     private val CELL_EDGE = Regex(pattern = "\\s*\\|\\s*")
     private val DROPPED = Regex(
@@ -155,7 +155,7 @@ object OverviewPrompt {
     }
 
     // What a note's text says first, its marks left out: no headings, rules, code, comments, markup or embeds, a link
-    // by its words.
+    // by its words. A task keeps its box, done or open: "A done task" was read as one to do (fresh 25, 2026-12-13).
     private fun saidOf(text: String, length: Int): String {
         val words = DROPPED
             .replace(input = text, replacement = "\n")

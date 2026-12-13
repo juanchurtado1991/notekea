@@ -33,7 +33,7 @@ class VaultSummaryTest {
 
         val idea =
             "![[Pasted image.png]]\n```kotlin\nfun main() {}\n```\n**Run** models <b>offline</b> with " +
-                "[llama.cpp](https://github.com/ggml-org/llama.cpp).\n\n---"
+                "[llama.cpp](https://github.com/ggml-org/llama.cpp).\n\n---\n- [x] Try a 3-bit model"
 
         store.texts[RelativePath(value = "Ideas/Local AI.md")] = idea
         store.texts[RelativePath(value = "Projects/Garden plan.md")] = plan
@@ -56,7 +56,7 @@ class VaultSummaryTest {
             "  - Garden plan: Beds Three raised beds by the fence.",
             "- Journal (2): dated 2026-10-20 to 2026-10-21",
             "- Ideas (1): Local AI",
-            "  - Local AI: Run models offline with llama.cpp."
+            "  - Local AI: Run models offline with llama.cpp. [x] Try a 3-bit model"
         )
 
         val folders = map
