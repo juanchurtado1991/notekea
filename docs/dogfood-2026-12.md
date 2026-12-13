@@ -763,5 +763,5 @@ one's place is not counted against it. Rerun: batch 17k.
 **Open tasks asked for with a range (suite3 27, batch 17j, 2026-12-13).** "q tareas tengo pendientes?" names no day,
 yet the 12B called tasks six times with a range (today, 2024 to today, the year), and the reply that 16 open tasks
 with no date were left out did not bring the call without one: those 16 were never listed. The tool said its from and
-to were optional but not when to leave them out; it now says to give them only when the task names a day or a period,
+to were optional but not when to leave them out; it now says to give them only when the request names a day or a period,
 as without them it lists every open task (`TasksTool`, `LateTasksTest`). Rerun: batch 17l.
