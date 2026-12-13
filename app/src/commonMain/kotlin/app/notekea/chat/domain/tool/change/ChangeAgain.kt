@@ -5,7 +5,7 @@ import app.notekea.chat.domain.tool.ToolContext
 
 /**
  * A change made again, held once: a second new note for one, a new note over the note it is written from, or a new
- * note where the turn organizes a note that is there.
+ * note written from the note an organizing turn means.
  */
 internal object ChangeAgain {
     /** What [tool] says instead of adding [step], an [earlier] change put right or one beside it, else null. */
