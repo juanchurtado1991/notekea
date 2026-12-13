@@ -734,6 +734,7 @@ reporting a wrong answer with all it was given; the text an action proposes is n
 fix, "ok ponle un total a la tabla" still wrote a note Budget Summary from Budget 2026, five calls of write_note and
 create_note. The router sent it to organizing, the frame meant Budget 2026 alone, and organizing has write_note, as a
 note is often asked with the tasks it is about; nothing told the model the task meant the note that was there. A new
-note where the turn is routed to organizing and its frame means one note that is there, written from that note or from
-none, is now held once: the model is told to add to it with append or change one of its lines, and to call again if a
-new note is asked (`NewNoteOfTarget`, `ToolContext.routed`, `NewNoteOfTargetTest`). Rerun: batch 17i.
+note written from the one note an organizing turn means (the frame's `meant`, not guessed) is now held once; a note
+from nothing or from other notes is a note of its own and is not: the model is told to add to it with append or change
+one of its lines, and to call again if a new note is asked (`NewNoteOfTarget`, `ToolContext.routed`,
+`NewNoteOfTargetTest`). Rerun: batch 17i.
