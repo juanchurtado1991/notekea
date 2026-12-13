@@ -594,3 +594,9 @@ from that line, said there was none. Neither the drafts kept as the conclusion n
 today is from now on, and a late task is still open: a range from today keeps the late ones too; a range from another
 day is as asked (`TasksTool`, `LateTasksTest`; the earlier range test now starts the day after). Rerun on the 12B:
 batch 17.
+**A chart redrawn until it lost ideas (held-out 7 turn 2, batch 16, 2026-12-12).** "ponle en amenazas q el proveedor
+no confirme las encimeras": the 12B drew the kitchen's FODA whole with the new threat, then drew it five times more,
+each replacing the one before, and the last one, kept, had lost five ideas and the new threat. A chart drawn again in
+a turn now is held once when it leaves out ideas the earlier drawing had, two thirds of an idea's words counting as
+kept, with them named; called again as it is, it is added, as the task may drop them (`DroppedIdeas`,
+`DroppedIdeasTest`). Rerun on the 12B: batch 17.
