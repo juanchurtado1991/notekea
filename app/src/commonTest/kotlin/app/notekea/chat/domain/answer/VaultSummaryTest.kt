@@ -51,11 +51,11 @@ class VaultSummaryTest {
         val map = engine.generated.single().first().text.substringAfter(delimiter = "Vault:\n")
 
         val expected = listOf(
-            "- Projects (2):",
+            "- Projects (2): Budget 2026, Garden plan",
             "  - Budget 2026: Item, Planned Kitchen, 4500",
             "  - Garden plan: Beds Three raised beds by the fence.",
             "- Journal (2): dated 2026-10-20 to 2026-10-21",
-            "- Ideas (1):",
+            "- Ideas (1): Local AI",
             "  - Local AI: Run models offline with llama.cpp."
         )
 
