@@ -759,3 +759,5 @@ note's end under Decisions. A change asked again was only caught when written th
 but not a list item. Text whose every line an earlier append to the same note in the turn already holds is now not
 added, and the model is told where it is (`AppendedAgain`, `AppendedAgainTest`); an append put right in an earlier
 one's place is not counted against it. Rerun: batch 17k.
+
+The tasks tool's description told to give from and to only when the request names a day or a period (batches 17l and 17m) was reverted: on 17l the suite fell from 59 to 56 of 68, suite3 27 still listed only part of the open tasks, suite3 29 now listed `due` properties as tasks, and the pool on seed 11 was 380 of 435 against main's 383. A tool's description is in every prompt, so a wording change moves every turn; this one bought nothing.
