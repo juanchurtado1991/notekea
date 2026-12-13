@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Asked about every meeting of a month, the chat no longer leaves out meetings it read.
 - A copied chat shows the whole text of a note the chat proposes to write.
 - Asked for flashcards, the chat no longer invents a Flashcards folder and asks you where to save them.
 - Asked for a new note called, say, Focus, the chat no longer looks for a folder named Focus and asks you where to put it.
