@@ -61,7 +61,7 @@ class FoundAnswerPromptTest {
 
         assertEquals(
             expected = true,
-            actual = "what the same lines say of the fact asked" in asked
+            actual = "same line or row writes of the fact asked, only when it writes it" in asked
         )
     }
 }
