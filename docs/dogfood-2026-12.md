@@ -577,6 +577,7 @@ added and notes on other subjects left out (`BuiltInSkills`, `GroupedChartSkillT
 **The meeting skill's new description cost the pool a task (batches 12 to 14, 2026-12-12).** Worded "tidy the rough
 notes of a meeting that was held, written in the request or in a note it names", it drew requests that only tidy
 ("turn the pancakes note into a proper recipe format" was routed to it), and the pool lost one task each seed, routed
-to talk. With the description as in main and the instructions kept, the pool came back level with main (seed 11,
-383 of 435, the same tasks). Held-out 20, the case it was for, failed with it too (batches 13 and 14). Reverted; the instructions that
-write only from the request's notes stay (`BuiltInSkills`, `MeetingSkillTest`).
+to talk. With the description as in main and the instructions kept, the pool came back level with main on seed 11 (383
+of 435, the same tasks) and within chance on seed 10 (384 against 386). Held-out 20, the case it was for, failed with
+it too (batches 13 and 14). Reverted; the instructions that write only from the request's notes stay (`BuiltInSkills`,
+`MeetingSkillTest`).
