@@ -542,3 +542,6 @@ fact of the conclusion the found text backs; the 12B still dropped them. The cod
 the conclusion writes that the found text writes too, missing from the answer, are asked for once and the answer
 written again (`AnswerFacts`, `AgentFinalAnswer`, `FoundAnswerPrompt.again`, `AnswerFactsTest`). Names and phrases
 ("Ana: draft the announcement") are not checked. Rerun on the 12B: batch 14.
+`ConditionMembersTest`). Batch 14: the look ran, but asked whether each note meets the question ("what was decided"), the
+model marked the Budget meeting no; it is asked now by the frame's words for the notes, "las reuniones de octubre".
+Rerun on the 12B: batch 15.

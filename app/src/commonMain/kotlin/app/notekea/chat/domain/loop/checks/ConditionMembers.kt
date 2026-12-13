@@ -41,7 +41,13 @@ internal class ConditionMembers(
         val chosen = chosenOf(state = state) ?: return null
         val candidates = candidatesOf(chosen = chosen, state = state) ?: return null
         state.told += LOOKED
-        val meeting = meetingOf(candidates = candidates, state = state) ?: return null
+
+        val meeting = meetingOf(
+            candidates = candidates,
+            state = state,
+            request = state.task
+        ) ?: return null
+
         val added = meeting - chosen
         val left = chosen - meeting
         val isAgreed = meeting.isEmpty() || (added.isEmpty() && left.isEmpty())
@@ -78,7 +84,17 @@ internal class ConditionMembers(
             ?: return null
 
         state.told += ANSWER_LOOKED
-        val meeting = meetingOf(candidates = unread, state = state) ?: return null
+
+        // Asked by the frame's words for the notes ("las reuniones de octubre"), not the question: asked "what was
+        // decided in them", the Budget meeting, whose text never says "decided", was marked no (batch 14).
+        val condition = state.frame?.words?.takeIf { it.isNotBlank() } ?: state.task
+
+        val meeting = meetingOf(
+            candidates = unread,
+            state = state,
+            request = condition
+        ) ?: return null
+
         if (meeting.isEmpty()) return null
 
         val (meets, them) = if (meeting.size == 1) "meets" to "it" else "meet" to "them"
@@ -122,7 +138,8 @@ internal class ConditionMembers(
     // The candidates the model says meet the request, each read alone; null when a reply cannot be read.
     private suspend fun meetingOf(
         candidates: List<NoteEntry>,
-        state: TurnState
+        state: TurnState,
+        request: String
     ): Set<RelativePath>? {
         val texts = vaultGuide.textsOf(vaultPath = state.turn.vaultPath, notes = candidates)
         val meeting = mutableSetOf<RelativePath>()
@@ -131,7 +148,7 @@ internal class ConditionMembers(
             val path = note.file.path
 
             val meets = asking.meetsOf(
-                task = state.task,
+                task = request,
                 name = path.value,
                 text = texts[path].orEmpty(),
                 memory = state.memory
