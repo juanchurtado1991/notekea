@@ -289,7 +289,7 @@ class ChangeTool(
         val isBeside =
             kind == ActionKind.CREATE_FOLDER &&
                 context.work.changes.isNotEmpty() &&
-                !FOLDER_WORD.containsMatchIn(input = context.task)
+                !PlaceNamed.FOLDER_WORD.containsMatchIn(input = context.task)
 
         return if (isBeside) FOLDER_LEFT_OUT else refused
     }
@@ -339,7 +339,7 @@ class ChangeTool(
             val isAsked =
                 isTemplate && ChangeChecks.isAskedTemplate(name = value, context = context)
 
-            !isAsked && !ChangeMisuse.isPlaceWritten(value, task, called[ActionField.TITLE])
+            !isAsked && !PlaceNamed.of(field, value, task, context.notes, called[ActionField.TITLE])
         }
 
         val step = NewNoteFolder.placed(
@@ -450,12 +450,6 @@ class ChangeTool(
         val ARROW = Regex(pattern = "-+>|→")
         val HEADING = Regex(pattern = "^\\s*(?:(?:[-*•]|\\d+[.)])\\s+)?#{1,6}\\s+\\S")
         const val TARGET_CHARS = 60
-
-        // A folder the task asks for in no word ("a new subfolder", "una carpeta" are asked, the name to ask).
-        val FOLDER_WORD = Regex(
-            pattern = "\\b(sub)?(folders?|carpetas?|director(y|ies|io|ios))\\b",
-            option = RegexOption.IGNORE_CASE
-        )
 
         // A folder no one named, beside the changes asked: nothing to ask about.
         const val FOLDER_LEFT_OUT =
