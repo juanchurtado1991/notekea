@@ -1,0 +1,60 @@
+package app.notekea.chat.domain.answer
+
+import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.RelativePath
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * A fresh batch's 19, 2026-12-13: "resúmeme todo el vault en pocas líneas" was told from the names alone, "they seem
+ * to be recipes", as the map gave the model no note's words. A small vault's map gives each note's first words.
+ */
+class VaultSummaryTest {
+    private val store = FakeNoteContentStore()
+    private val engine = FakeLlmEngine()
+
+    private val describeVault = DescribeVaultUseCase(
+        llmEngine = engine,
+        noteTextCache = NoteTextCache(contentStore = store)
+    )
+
+    @Test
+    fun `a small vault is mapped with each note's first words`() = runTest {
+        val plan =
+            "---\nstatus: planning\n---\n# Garden plan\n\n> [!info] Beds\n> Three raised beds by the fence."
+
+        val budget = "# Budget 2026\n\n| Item | Planned |\n|---|---|\n| Kitchen | 4500 |"
+        store.texts[RelativePath(value = "Projects/Garden plan.md")] = plan
+        store.texts[RelativePath(value = "Projects/Budget 2026.md")] = budget
+
+        val notes = listOf(
+            entry(path = "Projects/Garden plan.md"),
+            entry(path = "Projects/Budget 2026.md"),
+            entry(path = "Journal/2026-10-20.md"),
+            entry(path = "Journal/2026-10-21.md")
+        )
+
+        describeVault(question = "summarize my vault", vaultPath = VAULT, notes = notes).toList()
+        val map = engine.generated.single().first().text.substringAfter(delimiter = "Vault:\n")
+
+        val expected = listOf(
+            "- Projects (2):",
+            "  - Budget 2026: Item, Planned Kitchen, 4500",
+            "  - Garden plan: Beds Three raised beds by the fence.",
+            "- Journal (2): dated 2026-10-20 to 2026-10-21"
+        )
+
+        val folders = map
+            .lines()
+            .drop(n = 1)
+            .take(n = 4)
+
+        assertEquals(expected = expected, actual = folders)
+    }
+}

@@ -68,7 +68,12 @@ internal class ChatReplies(
         }
 
         ChatReply.Overview -> {
-            describeVault(question = message, notes = notes, language = language)
+            describeVault(
+                question = message,
+                vaultPath = vaultPath,
+                notes = notes,
+                language = language
+            )
         }
     }
 }
