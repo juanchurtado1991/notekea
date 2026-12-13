@@ -134,7 +134,8 @@ internal object ChatTranscript {
         step.property?.let { "$it=${step.value}" },
         step.tag?.let { "#$it" },
         step.period?.let { "period=$it" },
-        step.text?.let { "text=${it.take(n = SNIPPET_CHARS)}" },
+        // Whole: the text is what the card proposes to write, and cut it hid half the cards (suite3 16, 2026-12-12).
+        step.text?.let { "text=$it" },
         step.due?.let { "due=$it" },
         step
             .content

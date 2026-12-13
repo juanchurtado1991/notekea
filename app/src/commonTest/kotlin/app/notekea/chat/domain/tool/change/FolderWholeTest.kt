@@ -24,7 +24,9 @@ class FolderWholeTest {
         "Diseño/Logo.md",
         "Diseño/Colores.md",
         "Recetas de cocina/Arepas.md",
-        "Recetas de cocina/Sopa.md"
+        "Recetas de cocina/Sopa.md",
+        "___/One.md",
+        "___/Two.md"
     )
 
     private suspend fun said(task: String, moved: String, target: String = "Projects"): String {
@@ -67,6 +69,8 @@ class FolderWholeTest {
                     "move: not added yet",
                     "move: added",
                     "move: added",
+                    "move: not added yet",
+                    "move: not added yet",
                     "move: not added yet"
                 ),
                 actual = listOf(
@@ -78,7 +82,9 @@ class FolderWholeTest {
                     ),
                     said(task = "mueve lo de diseno a Projects", moved = logo),
                     said(task = "mueve las recetas de cocina a Projects", moved = recipes),
-                    said(task = "pon la nota en ideas", moved = both, target = "Ideas")
+                    said(task = "pon la nota en ideas", moved = both, target = "Ideas"),
+                    said(task = "pon la nota en diseno", moved = logo, target = "Diseno"),
+                    said(task = "mueve las de ___ a Projects", moved = "___/One\n___/Two")
                 )
             )
         }

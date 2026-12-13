@@ -49,11 +49,11 @@ internal object FolderWhole {
         // Its name, in the task's words as a run of them, accents and case aside: "Diseño", "Recetas de cocina".
         val name = MemoryLines.wordsOf(text = folder.substringAfterLast(delimiter = '/'))
         val said = MemoryLines.wordsOf(text = context.task)
-        val isWritten = said.windowed(size = name.size).any { it == name }
+        val isWritten = name.isNotEmpty() && said.windowed(size = name.size).any { it == name }
 
         // A folder the notes go to is no folder they are taken from: "move the note to Ideas".
-        val target = step[ActionField.TARGET]?.trim('/')?.lowercase()
-        val isSource = target != folder.lowercase()
+        val target = step[ActionField.TARGET]?.trim('/')?.substringAfterLast(delimiter = '/')
+        val isSource = target == null || MemoryLines.wordsOf(text = target) != name
 
         return named == inFolder &&
             isWritten &&
