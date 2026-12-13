@@ -720,3 +720,9 @@ one, so the 4-bit asked which. When the notes are every note of one folder, and 
 folder's name as a run of its words (accents and case aside: "diseno" for Diseño, "recetas de cocina"), and the folder
 is not where they go, they are what it means: the move is not held (`FolderWhole`, `FolderWholeTest`). Rerun: batch
 17f.
+
+**Cards a copied chat cut at two (suite3 15 and 16, batch 17f, 2026-12-12).** The transcript Copy chat makes, which
+the suite reports are, wrote an action's text cut at 200 characters: of the arepas cards it showed two and half a
+line, so neither a report nor the judge could tell whether the servings and time cards were there. Copy chat is for
+reporting a wrong answer with all it was given; the text an action proposes is now written whole (`ChatTranscript`,
+`TranscriptOffersTest`).
