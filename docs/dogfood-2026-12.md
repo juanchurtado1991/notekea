@@ -545,7 +545,7 @@ written again (`AnswerFacts`, `AgentFinalAnswer`, `FoundAnswerPrompt.again`, `An
 
 **Two new notes for one meeting note (batch 13, 2026-12-12; suite3 2).** "new meeting note for a call with Marta about
 the sidebar, use my meeting template" made "Meeting: Call with Marta about the sidebar" and "Call with Marta about the
-sidebar": the model called create_note again under another title, and a new note of another title is another note.
-The frame's count was one (one thing). A second new note beside the first, the frame about one thing or none, is now
-held once with the first named, so the model writes that one again or calls again for another (`SecondNewNote`, `ChangeTool`,
-`SecondNewNoteTest`). Rerun on the 12B: batch 15.
+sidebar": the model called create_note again under another title, and a new note of another title is another note. The
+frame's count was one (one thing). A second new note beside the first, the frame about one thing or none, is now held
+once with the first named, so the model writes that one again or calls again for another (`SecondNewNote`,
+`ChangeTool`, `SecondNewNoteTest`). Rerun on the 12B: batch 15.
