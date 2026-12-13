@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Study cards made by the chat include a note's short named facts, such as a recipe's servings and time.
 - A note the chat writes from web pages links each point to the page it comes from, so none is left without its source.
 - A flowchart the chat draws keeps to the steps your notes or your request give, with no decision of its own.
 - Asking to make a note "a proper recipe" rewrites that note instead of failing because it already exists.
