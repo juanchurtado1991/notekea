@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A chat answer gives what the notes say beside the fact asked, such as the amount planned next to the
+  amount spent, or what a project on hold waits for.
 - The Auto-Test no longer leaves a copy of its test data, 10,000 files, in the temp folder each time it runs; Linux
   spent 12 s emptying them while it started.
 - "Note this: …" writes a note, never a line of the chat's memory.

@@ -48,4 +48,20 @@ class FoundAnswerPromptTest {
             )
         )
     }
+
+    // Batch 15 (2026-12-12): "cuanto llevo gastado en viajes" was answered 450 without the 2000 planned beside it,
+    // and "is the kitchen still on hold" without what it waits for; the answer gives what the same lines say of it.
+    @Test
+    fun `the answer gives what the same lines say of the fact asked`() {
+        val asked = FoundAnswerPrompt
+            .answer(
+                task = "how much have I spent on travel?",
+                found = listOf("read Budget 2026: | Travel | 2000 | 450 |")
+            ).joinToString(separator = "\n") { it.text }
+
+        assertEquals(
+            expected = true,
+            actual = "what the same lines say of the fact asked" in asked
+        )
+    }
 }

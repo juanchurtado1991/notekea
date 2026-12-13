@@ -377,3 +377,10 @@ named three of the six projects and gave the journal as "October 2026": the over
 notes of each" folder. It now names every note the map gives of each (eight a folder at most, the rest counted), a
 line a folder, in up to 600 tokens; a folder of daily notes is mapped by its first and last date, worked out by the
 code (`OverviewPrompt.namesOf`, `ChatComparisonTest`).
+
+**Answers gave the fact asked alone (suite3 18 and 40, batches 13 to 15, 2026-12-12).** "cuanto llevo gastado en
+viajes este año?" was answered 450, right, without the 2000 planned on the same row of Budget 2026; "is the kitchen
+renovation still on hold?" was answered yes without what it waits for. The writer was told to give the figures an
+answer is worked out from, not what the same lines say of the fact asked. It is now told to give that too, so no
+second question is needed (`FoundAnswerPrompt`, `FoundAnswerPromptTest`). Measured by the pool, as every answer is
+written with it. Rerun on the 12B: batch 16b.
