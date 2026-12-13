@@ -84,18 +84,28 @@ internal class StudiedText private constructor(
             )
         }
 
-        // A property that says a fact in words ("season: spring", "servings: 6 people"): not a list's item under its
-        // name, a time, a number or an id alone, a link alone, nor a class the note is shown with (the review of the
-        // properties studied, 2026-12-13).
+        // A property that says a fact ("season: spring", "servings: 6"): in words or a short number, not a list's item
+        // under its name, a time, a long number or an id, a link or an address alone, a yes or no, nor a class the
+        // note is shown with (the review of the properties studied, 2026-12-13).
         private fun isFact(line: String): Boolean {
             val match = PROPERTY.matchEntire(input = line.trim()) ?: return false
             val (name, value) = match.destructured
             val isShown = name.lowercase().startsWith(prefix = "cssclass")
             // Obsidian writes a property's links quoted, and a list of them in brackets.
             val unlinked = LINK.replace(input = value, replacement = "")
-            val isLinkAlone = LIST_MARKS.matches(input = unlinked)
-            val hasWord = WORD.containsMatchIn(input = value)
-            return hasWord && !(isShown || isLinkAlone)
+            val said = ADDRESS.replace(input = unlinked, replacement = "")
+            val isLinkAlone = LIST_MARKS.matches(input = said)
+            val isFlag = FLAG.matches(input = value.trim())
+            val isTime = TIME.containsMatchIn(input = value)
+            val isSaid = WORD.containsMatchIn(input = said) || NUMBER.matches(input = value.trim())
+
+            val isJunk =
+                isShown ||
+                    isLinkAlone ||
+                    isFlag ||
+                    isTime
+
+            return isSaid && !isJunk
         }
 
         // A heading's level and its title, without the marks that may close it ("## Rent ##").
@@ -161,8 +171,12 @@ internal class StudiedText private constructor(
                 }
         }
 
-        private val PROPERTY = Regex(pattern = "^([\\w-]+)\\s*:\\s*(.+)$")
-        private val WORD = Regex(pattern = "\\p{L}{2,}")
+        private val PROPERTY = Regex(pattern = "^([^\\s:#>|-][^:]*?)\\s*:\\s+(.+)$")
+        private val WORD = Regex(pattern = "(?<![\\p{L}\\p{N}])\\p{L}{2,}(?![\\p{L}\\p{N}])")
+        private val NUMBER = Regex(pattern = "\\d{1,4}(?:[.,]\\d+)?")
+        private val ADDRESS = Regex(pattern = "\\w+://\\S+")
+        private val FLAG = Regex(pattern = "(?i)true|false|yes|no")
+        private val TIME = Regex(pattern = "\\d{4}-\\d{2}-\\d{2}|\\d{1,2}:\\d{2}")
         private val LINK = Regex(pattern = "!?\\[\\[[^\\]]+]]|\\[[^\\]]+]\\([^)]+\\)")
         private val LIST_MARKS = Regex(pattern = "[\\s\"',\\[\\]]*")
         private const val TABLE_EDGE = '|'
