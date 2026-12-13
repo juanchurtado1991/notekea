@@ -61,11 +61,11 @@ object BuiltInSkills {
         ),
         // Held-out 20 on batch 9 (2026-12-12): a call still to come ("make a note for my call w marta tomorrow",
         // then "agenda: ...") was routed here with no rough notes, and the sections below were filled from other
-        // meetings and invented. Chosen only for notes of a meeting held, and written only from them.
+        // meetings and invented: written only from the request's notes. Its description stays as it was: worded for
+        // a meeting held, it drew a recipe's rewrite and cost the pool a task (batches 12 to 14).
         Skill(
             name = "meeting notes",
-            description = "tidy the rough notes of a meeting that was held, written in the request or in a " +
-                "note it names",
+            description = "turn rough notes of a meeting into tidy ones",
             instructions = "The rough notes are the ones the request writes or names. Read them and write: the " +
                 "date and who was there, if written; Decisions, one a line; Tasks, as open tasks with who does " +
                 "each and its date when one is said (ask date for a day named as a phrase); Open questions. Keep " +
