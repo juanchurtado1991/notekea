@@ -190,7 +190,7 @@ internal class NotesWriter(
         }
     }
 
-    // The body kept, each line a page backs citing it, then the pages it does not link listed under it by the code.
+    // The body kept, then the pages it was written from that it does not link listed under it by the code.
     private fun finished(
         text: String,
         sources: List<Pair<String, String>>,
@@ -198,30 +198,32 @@ internal class NotesWriter(
         request: String,
         isGeneral: Boolean
     ): String = PageSources.listed(
-        text = PageCited.of(
-            text = checked(
-                text = text,
-                sources = sources,
-                request = request.takeIf { isGeneral }
-            ),
-            pages = pages
+        text = checked(
+            text = text,
+            sources = sources,
+            pages = pages,
+            request = request.takeIf { isGeneral }
         ),
         pages = pages,
         request = request
     )
 
-    // The body as it is kept: whole, its one note cited once, and what is not from the notes set apart after it.
+    // The body as it is kept: whole, its one note cited once, each line a page backs citing it, and what is not
+    // from the notes set apart after it, with no citation.
     private fun checked(
         text: String,
         sources: List<Pair<String, String>>,
+        pages: List<ReadPage>,
         request: String?
     ): String {
         val (backed, general) = GeneralPart.split(text = text)
 
-        val cited = CitedOnce.of(
+        val once = CitedOnce.of(
             text = whole(text = backed),
             cited = sources.map { it.first }
         )
+
+        val cited = PageCited.of(text = once, pages = pages)
 
         // Not about anything the request asks and the notes lack: left out, never added as if asked.
         if (general == null || request == null) return cited
