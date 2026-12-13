@@ -66,6 +66,30 @@ class RewrittenAppendTest {
         )
     }
 
+    // Review of the repeated text (2026-12-12): close items of their own are not one said again.
+    @Test
+    fun `items alike but of their own stay apart`() {
+        val pairs = listOf(
+            "Water basil daily in the morning" to "Harvest basil leaves in the morning daily",
+            "| Tomato | Water daily | Full sun |" to "| Basil | Water daily | Full sun |",
+            "- [ ] Water the tomatoes every morning" to "- [ ] Water the peppers every morning",
+            "Basil needs full sun and regular watering." to
+                "[Basil needs full sun](https://x.com/basil-needs-full-sun) regular watering"
+        )
+
+        val replaced = pairs.map { (one, other) ->
+            ChangeChecks.corrected(
+                step = appended(text = other),
+                changes = listOf(appended(text = one))
+            )
+        }
+
+        assertEquals(
+            expected = listOf(null, null, null, null),
+            actual = replaced
+        )
+    }
+
     // Review of #240: links, times, dates and a one-word label are each their own line.
     @Test
     fun `lines whose start is a link, a time, a date or a short label stay apart`() {
