@@ -9,6 +9,42 @@ import kotlin.test.assertEquals
  */
 class PageCitedTest {
     @Test
+    fun `a line whose words are close together on a page cites it, scattered words, properties and code do not`() {
+        val filler = List(size = 30) { "jardín huerta riego compost" }.joinToString(separator = " ")
+
+        val page = ReadPage(
+            address = "https://www.garvillo.com/es/plantas",
+            text = "Plantas acompañantes. No plantar hinojo cerca del pimiento: segrega fenoles. $filler " +
+                "El maíz crece alto. $filler Protege la cosecha del viento."
+        )
+
+        val text = listOf(
+            "---",
+            "tags: plantas, pimiento, hinojo, fenoles",
+            "---",
+            "- Hinojo: segrega fenoles, no plantar cerca del pimiento.",
+            "- El maíz alto protege la cosecha.",
+            "```",
+            "hinojo segrega fenoles pimiento",
+            "```"
+        ).joinToString(separator = "\n")
+
+        assertEquals(
+            expected = listOf(
+                "---",
+                "tags: plantas, pimiento, hinojo, fenoles",
+                "---",
+                "- Hinojo: segrega fenoles, no plantar cerca del pimiento. ([garvillo.com](https://www.garvillo.com/es/plantas))",
+                "- El maíz alto protege la cosecha.",
+                "```",
+                "hinojo segrega fenoles pimiento",
+                "```"
+            ),
+            actual = PageCited.of(text = text, pages = listOf(page)).lines()
+        )
+    }
+
+    @Test
     fun `a line a page backs cites that page, others stay as written`() {
         val pages = listOf(
             ReadPage(

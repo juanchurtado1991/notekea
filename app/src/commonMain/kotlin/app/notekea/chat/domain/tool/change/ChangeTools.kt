@@ -53,9 +53,10 @@ object ChangeTools {
     val makeChart = ChangeTool(
         name = "make_chart",
         description = "a chart made as a file: its title, and in text, for a flowchart, its arrows, one a line: " +
-            "`step -> next step`, each step one the notes or the task write, never one of yours. A decision, " +
-            "only where they write one, is a step ending with ?, with an arrow for each answer, the " +
-            "answer after a colon: `Paid? -> Ship: yes` and `Paid? -> Remind: no`. Every step is in an arrow. " +
+            "`step -> next step`, its steps the ones the notes or the task give, each in a few words. A step " +
+            "ending with ? is a decision, with an arrow for each answer, the answer after a colon: " +
+            "`Paid? -> Ship: yes` and `Paid? -> Remind: no`; draw one only where the notes or the task give a " +
+            "choice or ask for one. Every step is in an arrow. " +
             "Ideas in kinds with no arrow between them (a SWOT, pros and cons) are a heading each, `## Strengths`, " +
             "with its ideas a line each under it. The app draws it. A chart made is changed by drawing it " +
             "again whole, with the same title and folder.",

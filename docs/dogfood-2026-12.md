@@ -687,6 +687,6 @@ never the model's, and a decision only where they write one (`ChangeTools`, `Cha
 "investiga que plantas van bien al lado de pimientos y albahaca y hazme una nota con fuentes" wrote a table that
 linked its page on each row, then a callout of plants to avoid (corn, eggplant, fennel) with no link at all; the pages
 were read and the claims were theirs. The code listed the unlinked pages under the note, but nothing tied a point to
-its page. Now each line of the note that links nothing and whose words are two thirds on one read page gets that
-page's link by the code; headings, table rows, lines naming a site and lines no page backs stay as written
+its page. Now each line of the note that links nothing and whose words are two thirds within one stretch of forty words of a read page gets that
+page's link by the code; headings, table rows, lines naming a site and lines no page backs stay as written; the part set apart as not from the sources and the note's properties get none
 (`PageCited`, `PageCitedTest`). Rerun on the 12B: batch 17f.
