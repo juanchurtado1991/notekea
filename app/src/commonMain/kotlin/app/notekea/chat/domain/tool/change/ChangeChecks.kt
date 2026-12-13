@@ -437,7 +437,7 @@ internal object ChangeChecks {
 
     // A table's row, a task, a link or an address anywhere in the text: an item of its own.
     private val ITEMS = Regex(
-        pattern = "(?m)^\\s*(?:>\\s*)*(?:\\||[-*+]\\s+\\[.])|\\]\\(|\\[\\[|://"
+        pattern = "(?m)^\\s*(?:>\\s*)*(?:\\||(?:[-*+]|\\d+[.)])\\s+\\[.])|\\]\\(|\\[\\[|://"
     )
     private val REPEATED_WORD = Regex(pattern = "\\p{L}+")
     private val TEMPLATE_WORD = Regex(pattern = "\\b(templates?|plantillas?)\\b")
