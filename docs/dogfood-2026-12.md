@@ -802,3 +802,6 @@ The live web suite's 5 at 4 bits ("investiga que plantas van bien al lado de pim
 turned back because "the Budget meeting note" named Templates/Meeting, unread; the second answer lost the fact. A
 template holds blanks, no fact to conclude from, so naming one asks no read; a first fix that matched one-word names
 by case alone was dropped in review, as it let "pending with suppliers" through with Suppliers unread.
+Measured: suite3 40 passes (suite 63/68); fresh 20 now fails because the final answer, rewritten from what was
+read, put the budget's rows under the Kickoff though the loop's own answer had them right. Next cause: the final
+rewrite can make a right conclusion worse.
