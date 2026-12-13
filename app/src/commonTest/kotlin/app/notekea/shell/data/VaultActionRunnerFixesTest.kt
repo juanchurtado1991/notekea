@@ -46,6 +46,27 @@ class VaultActionRunnerFixesTest {
             )
         }
 
+    // Held-out 2 (2026-12-12): "ponle un total a la tabla" had no way to add a row to the table ending Budget 2026.
+    @Test
+    fun `a row after a table ending a note joins it, other text keeps its blank line`() = runTest {
+        store.texts[HOME] = "# Budget\n\n| Item | Spent |\n|---|---|\n| Books | 190 |\n"
+        store.texts[BLANK] = "| A | B |\n"
+
+        fixture.run(
+            notes,
+            appended(note = HOME, text = "| Total | 190 |"),
+            appended(note = BLANK, text = "After")
+        )
+
+        assertEquals(
+            expected = listOf(
+                "# Budget\n\n| Item | Spent |\n|---|---|\n| Books | 190 |\n| Total | 190 |\n",
+                "| A | B |\n\nAfter\n"
+            ),
+            actual = listOf(store.texts[HOME], store.texts[BLANK])
+        )
+    }
+
     @Test
     fun `a task the plan added is ticked after it, and two identical lines are both ticked`() =
         runTest {

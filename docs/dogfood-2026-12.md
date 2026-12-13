@@ -617,3 +617,9 @@ rule now applies when the task asks for one fact, and gives what the fact's note
 when it writes it" gone: suite3 40 had read the kitchen's callout "Nothing starts before the vendor confirms the
 counters" and left it out, as it was not on the status line (`FoundAnswerPrompt`, `FoundAnswerPromptTest`). Rerun on
 the 12B: batch 17b.
+**A total for a table written as a new note (held-out 2, batches 13 to 16b, 2026-12-12).** "ok ponle un total a la
+tabla", after the spending of Budget 2026 was answered, made a new note Budget Summary instead of a total row in the
+table. No change tool could add a row to a table: append put any text after a blank line, so a row after a table
+started a broken one, and rewrite_note adds no figure. Text appended after a table that ends the note now joins it
+when it is a table row, as a list item joins a list (`AppendedText`, `VaultActionRunnerFixesTest`), and append's
+description says so. A table in the middle of a note still has no way to grow a row. Rerun on the 12B: batch 17b.
