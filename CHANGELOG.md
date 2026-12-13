@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A row the chat adds after the table that ends a note joins the table instead of starting a broken one
+  after a blank line.
 - The Auto-Test no longer leaves a copy of its test data, 10,000 files, in the temp folder each time it runs; Linux
   spent 12 s emptying them while it started.
 - "Note this: …" writes a note, never a line of the chat's memory.

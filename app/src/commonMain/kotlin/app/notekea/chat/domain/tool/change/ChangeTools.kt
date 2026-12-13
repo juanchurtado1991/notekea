@@ -42,7 +42,8 @@ object ChangeTools {
 
     val append = ChangeTool(
         name = "append",
-        description = "text added at the end of a note: the note and the text, as it will be written. Never a " +
+        description = "text added at the end of a note: the note and the text, as it will be written; a table " +
+            "row added after the table that ends it joins it. Never a " +
             "task (add_task), a tag (add_tag), a property (set_property) or a line changed (change_line).",
         kind = ActionKind.APPEND_TEXT,
         fields = listOf(ActionField.NOTE, ActionField.TEXT),
