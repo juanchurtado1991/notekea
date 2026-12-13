@@ -51,10 +51,11 @@ object BuiltInSkills {
             description = "draw ideas grouped by kind in a chart: a SWOT or FODA, pros and cons",
             // Held-out 7 (batches 13 to 15, 2026-12-12): "hazme un foda de lo de la cocina" was answered not found,
             // the 12B looking for strengths written in the notes. The sorting is the chart's work.
-            instructions = "The ideas are the facts of the notes the request is about, or what it says: read " +
-                "them and sort each under the kind it fits yourself, as no note names the kinds. Write a " +
-                "heading for each kind (## Strengths, ## Fortalezas) and its ideas under it, a line each, with " +
-                "no arrow. Propose it with make_chart."
+            instructions = "The ideas are the facts written in the notes the request is about, or what it " +
+                "says; leave out notes on other subjects. Sort each fact that fits under its kind yourself, even " +
+                "when no note names the kinds; never add a fact the notes do not give, and leave a kind out if " +
+                "nothing fits it. Write a heading for each kind (## Strengths, ## Fortalezas) and its ideas " +
+                "under it, a line each, with no arrow. Propose it with make_chart."
         ),
         Skill(
             name = "meeting notes",

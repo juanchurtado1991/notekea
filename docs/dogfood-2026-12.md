@@ -378,10 +378,9 @@ notes of each" folder. It now names every note the map gives of each (eight a fo
 line a folder, in up to 600 tokens; a folder of daily notes is mapped by its first and last date, worked out by the
 code (`OverviewPrompt.namesOf`, `ChatComparisonTest`).
 
-**A FODA of the kitchen answered "not found" (held-out 7, batches 13 to 15, 2026-12-12).** "hazme un foda de lo de
-la cocina" was routed to the grouped chart; the 12B read the kitchen note and the vendor call, searched for "SWOT",
-and proposed nothing: "no specific SWOT data was found in the notes". The skill said "find the ideas first, in the
-notes", read as ideas written as strengths and threats. It now says the ideas are the facts of the notes the request
-is about, sorted under each kind by the model, as no note names the kinds (`BuiltInSkills`,
-`GroupedChartSkillTest`). Rerun on the 12B: batch 16.
-
+**A FODA of the kitchen answered "not found" (held-out 7, batches 13 to 15, 2026-12-12).** "hazme un foda de lo de la
+cocina" was routed to the grouped chart; the 12B read the kitchen note and the vendor call, searched for "SWOT", and
+proposed nothing: "no specific SWOT data was found in the notes". The skill said "find the ideas first, in the notes",
+which the 12B took to mean ideas already written as strengths and threats. It now says the ideas are the facts written
+in the notes the request is about, sorted under each kind by the model even when no note names the kinds, with no fact
+added and notes on other subjects left out (`BuiltInSkills`, `GroupedChartSkillTest`). Rerun on the 12B: batch 16.

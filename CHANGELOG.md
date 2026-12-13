@@ -19,8 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Asked for a SWOT or pros and cons of something in your notes, the chat sorts its facts itself instead of
-  saying the notes have none.
+- When asked for a SWOT or pros and cons of something in your notes, the chat sorts the notes' facts itself
+  instead of saying they have none.
 - The Auto-Test no longer leaves a copy of its test data, 10,000 files, in the temp folder each time it runs; Linux
   spent 12 s emptying them while it started.
 - "Note this: …" writes a note, never a line of the chat's memory.
