@@ -44,6 +44,26 @@ class AnswerCitedTest {
         )
     }
 
+    // The review of 2026-12-13: a task's date and a block id end their line; a link after them cuts them off.
+    @Test
+    fun `a task and a line a block id ends are not cited`() {
+        val text =
+            "- [ ] Remove blossoms as soon as they are spotted, before the leaves turn bitter\n" +
+                "Remove blossoms as soon as they are spotted, before the leaves turn bitter ^tip"
+
+        val step = PlannedStep(
+            kind = ActionKind.APPEND_TEXT,
+            fields = mapOf(ActionField.TEXT to text)
+        )
+
+        assertEquals(
+            expected = text,
+            actual = AnswerCited
+                .of(steps = listOf(step), answer = ANSWER)
+                .single()[ActionField.TEXT]
+        )
+    }
+
     private companion object {
         const val ANSWER =
             "1. **Remove blossoms** as soon as they are spotted to keep the leaves from turning bitter " +
