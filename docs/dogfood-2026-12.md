@@ -580,37 +580,32 @@ notes of a meeting that was held, written in the request or in a note it names",
 to talk. With the description as in main and the instructions kept, the pool came back level with main on seed 11 (383
 of 435, the same tasks) and within chance on seed 10 (384 against 386). Held-out 20, the case it was for, failed with
 it too (batches 13 and 14). Reverted; the instructions that write only from the request's notes stay (`BuiltInSkills`,
-`MeetingSkillTest`).
-**Answers gave the fact asked alone (suite3 18 and 40, batches 13 to 15, 2026-12-12).** "cuanto llevo gastado en
-viajes este año?" was answered 450, right, without the 2000 planned on the same row of Budget 2026; "is the kitchen
-renovation still on hold?" was answered yes without what it waits for. The writer was told to give the figures an
-answer is worked out from, not what the same line or row writes of the fact asked. It is now told to give that too,
-only when that line writes it, so no second question is needed (`FoundAnswerPrompt`, `FoundAnswerPromptTest`).
-Measured by the pool, as every answer is written with it. Rerun on the 12B: batch 16b.
+`MeetingSkillTest`). **Answers gave the fact asked alone (suite3 18 and 40, batches 13 to 15, 2026-12-12).** "cuanto
+llevo gastado en viajes este año?" was answered 450, right, without the 2000 planned on the same row of Budget 2026;
+"is the kitchen renovation still on hold?" was answered yes without what it waits for. The writer was told to give the
+figures an answer is worked out from, not what the same line or row writes of the fact asked. It is now told to give
+that too, only when that line writes it, so no second question is needed (`FoundAnswerPrompt`,
+`FoundAnswerPromptTest`). Measured by the pool, as every answer is written with it. Rerun on the 12B: batch 16b.
 **Late tasks answered as none (suite3 29, batches 13 to 16, 2026-12-12).** "tengo algo pendiente con fecha?" was
 looked up with the tasks tool from today, 2026-12-12, to the end of 2027. It kept none, so it said "No open task is
 dated 2026-12-12 to 2027-12-31" and listed all; the 12B's drafts named the two late tasks, yet the answer, written
 from that line, said there was none. Neither the drafts kept as the conclusion nor the facts check moved it. From
 today is from now on, and a late task is still open: a range from today keeps the late ones too; a range from another
 day is as asked (`TasksTool`, `LateTasksTest`; the earlier range test now starts the day after). Rerun on the 12B:
-batch 17.
-**A chart redrawn until it lost ideas (held-out 7 turn 2, batch 16, 2026-12-12).** "ponle en amenazas q el proveedor
-no confirme las encimeras": the 12B drew the kitchen's FODA whole with the new threat, then drew it five times more,
-each replacing the one before, and the last one, kept, had lost five ideas and the new threat. A chart drawn again in
-a turn now is held once when it leaves out ideas the earlier drawing had that the notes read or the task back, two
-thirds of an idea's words counting as kept, with them named (an idea made up, the arepas' "Serve", is still drawn out
-freely; ideas are the app's own chart nodes, so a step put between two loses none); called again as it is, it is
-added, as the task may drop them (`DroppedIdeas`, `TurnReads.texts`, `DroppedIdeasTest`). Rerun on the 12B: batch 17.
-**A "no thanks" answered as a task outside the app (suite3 web 6, batches 13 to 16, 2026-12-12).** After the four
-rules of Deep Work found on the web, with the offer to keep them as a note, "no thanks, just wanted to know" was
+batch 17. **A chart redrawn until it lost ideas (held-out 7 turn 2, batch 16, 2026-12-12).** "ponle en amenazas q el
+proveedor no confirme las encimeras": the 12B drew the kitchen's FODA whole with the new threat, then drew it five
+times more, each replacing the one before, and the last one, kept, had lost five ideas and the new threat. A chart
+drawn again in a turn now is held once when it leaves out ideas the earlier drawing had that the notes read or the
+task back, two thirds of an idea's words counting as kept, with them named (an idea made up, the arepas' "Serve", is
+still drawn out freely; ideas are the app's own chart nodes, so a step put between two loses none); called again as it
+is, it is added, as the task may drop them (`DroppedIdeas`, `TurnReads.texts`, `DroppedIdeasTest`). Rerun on the 12B:
+batch 17. **A "no thanks" answered as a task outside the app (suite3 web 6, batches 13 to 16, 2026-12-12).** After the
+four rules of Deep Work found on the web, with the offer to keep them as a note, "no thanks, just wanted to know" was
 routed to talk and answered "I cannot perform actions outside the app, but I can write the text for you to send". The
 talk's instructions said what to do with requests outside the app and with messages it cannot make sense of, not with
 a thanks or a no; the 12B took the nearest rule. They now say a thanks, a no to what was offered, or a goodbye is
 acknowledged in a few words and nothing else (`ConversePrompt`, `TalkAcknowledgesTest`). Measured by the pool, as
-every talk turn reads it. Rerun on the 12B: batch 17b. Reverted after batch 17b: held-out 8 drew out a step it had
-made up ("Serve with Black beans or Tomato soup"), was held because other recipes read wrote those words, and drew it
-back; and held-out 7 brought back ideas of a first draft it had dropped on purpose. A drawing put right in the turn is
-the model correcting itself; what the turn lost against the chart of an earlier turn is still to be measured.
+every talk turn reads it. Rerun on the 12B: batch 17b.
 
 **A summary of all the books answered "the notes do not hold a summary" (suite3 26, batch 16b, 2026-12-12).** The 12B
 digested the five books and drafted the summary, then the writer replied only "The book notes do not hold a summary of
@@ -660,6 +655,7 @@ that folder only: subfolders for its notes by kind, person or project, each note
 **A note rewritten as a new note of its own name (held-out 16, batch 17b, 2026-12-12).** "the cafe con leche note is
 like one line lol, can u make it a proper recipe" was proposed as write_note "Café con leche" written from
 Recipes/Café con leche, with no folder; it was added, then placed beside its source and failed as already there. A new
-note titled as a note of the vault it is written from is now held once and sent to rewrite_note (`WrittenOverItself`,
-in `ChangeAgain`, `WrittenOverItselfTest`); a source of that name that is not a note yet, the dictated diary of the
-dev exam, is still dropped as before. Rerun on the 12B: batch 17e.
+note titled as a note of the vault it is written from is now held once and sent to rewrite_note when it goes beside
+its source (a folder of its own makes another note) (`WrittenOverItself`, in `ChangeAgain`, `WrittenOverItselfTest`);
+a source of that name that is not a note yet, the dictated diary of the dev exam, is still dropped as before. Rerun on
+the 12B: batch 17e.
