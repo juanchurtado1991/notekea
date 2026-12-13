@@ -51,9 +51,12 @@ object BuiltInSkills {
         chart(
             name = "grouped chart",
             description = "draw ideas grouped by kind in a chart: a SWOT or FODA, pros and cons",
-            instructions = "Find the ideas first, in the notes or in what the request says. Write a heading for " +
-                "each kind (## Strengths, ## Fortalezas) and its ideas under it, a line each, with no arrow. " +
-                "Propose it with make_chart."
+            // Held-out 7 (batches 13 to 15, 2026-12-12): "hazme un foda de lo de la cocina" was answered not found,
+            // the 12B looking for strengths written in the notes. The sorting is the chart's work.
+            instructions = "The ideas are the facts of the notes the request is about, or what it says: read " +
+                "them and sort each under the kind it fits yourself, as no note names the kinds. Write a " +
+                "heading for each kind (## Strengths, ## Fortalezas) and its ideas under it, a line each, with " +
+                "no arrow. Propose it with make_chart."
         ),
         // Held-out 20 on batch 9 (2026-12-12): a call still to come ("make a note for my call w marta tomorrow",
         // then "agenda: ...") was routed here with no rough notes, and the sections below were filled from other
