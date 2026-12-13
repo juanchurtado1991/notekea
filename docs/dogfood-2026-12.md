@@ -761,3 +761,5 @@ added, and the model is told where it is (`AppendedAgain`, `AppendedAgainTest`);
 one's place is not counted against it. Rerun: batch 17k.
 
 The tasks tool's description told to give from and to only when the request names a day or a period (batches 17l and 17m) was reverted: on 17l the suite fell from 59 to 56 of 68, suite3 27 still listed only part of the open tasks, suite3 29 now listed `due` properties as tasks, and the pool on seed 11 was 380 of 435 against main's 383. A tool's description is in every prompt, so a wording change moves every turn; this one bought nothing.
+
+Suite3 15 and 16 (cards from the garden plan and from Arepas): no card for `season: spring` nor for `time: 30 min`, while `servings: 6` got one. The reply cache showed the step that chooses the lines never chose them: alone, a property line reads as a line about the note, and the rule leaves out when a note was made. Each property line is now numbered after the note's name ("[2] Arepas, time: 30 min"), which says it is a fact of what the note is about (`StudiedText`, `StudiedTextTest`). Rerun: batch 17o.
