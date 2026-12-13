@@ -93,8 +93,9 @@ expressions: `AmbiguousTask`, `SingularTask`, `ToldApart`, `SharedNames`, `Memor
    the largest group of wrong changes: 7 of 28, notes that met the request left out or others tagged. An answer about
    every such note gets the same look (2026-12-12): the unread notes of each folder where two or more were read (one
    read note may be the context; two of a kind make the folder the condition's place), 24 at most, are marked one by
-   one, and those that meet the request are named once, to be read before the answer. "The decisions of the October
-   meetings" was answered from the meetings whose text says "decisions", the Budget meeting unread.
+   one, by the frame's words for the notes rather than the question, and those that meet them are named once, to be
+   read before the answer. "The decisions of the October meetings" was answered from the meetings whose text says
+   "decisions", the Budget meeting unread.
 
    The loop's prompt says the frame in one line. A memory line naming a note the frame says the task does not mean
    is not given (`TurnSetup.memoryOf`). The words of an open question become the memory's line once the person
