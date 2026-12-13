@@ -77,8 +77,8 @@ class WrittenOverItselfTest {
                 )
             )
 
-            val reply = ChangeTools.writeNote.run(call = call, context = context)
-            "rewrite_note" in reply.forModel
+            val reply = ChangeTools.writeNote.run(call = call, context = context).forModel
+            "a name of its own" in reply && "append" !in reply
         }
 
         assertEquals(
