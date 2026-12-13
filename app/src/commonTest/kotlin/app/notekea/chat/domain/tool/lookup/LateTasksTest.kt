@@ -61,6 +61,18 @@ class LateTasksTest {
         )
     }
 
+    // Suite3 27 (batch 17j, 2026-12-13): "q tareas tengo pendientes?" was asked with a range six times, and the 16
+    // open tasks with no date were never listed.
+    @Test
+    fun `the range is given only when the task names a day or a period`() {
+        val description = TasksTool(actionRunner = runner).description
+
+        assertEquals(
+            expected = true,
+            actual = "give them only when the task names a day or a period" in description
+        )
+    }
+
     // The tasks kept from [from] to the end of 2027, none listed when a "no open task" line leads.
     private suspend fun keptOf(from: String): Int {
         val said = saidOf(from = from, to = "2027-12-31")
