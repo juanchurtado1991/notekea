@@ -3,6 +3,7 @@ package app.notekea.chat.presentation.viewmodel
 import app.notekea.chat.domain.TurnOutcome
 import app.notekea.chat.domain.answer.AnswerSource
 import app.notekea.chat.domain.language.ReplyLanguage
+import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.plan.NoteDraft
 import app.notekea.chat.presentation.model.ChatAction
@@ -144,15 +145,22 @@ internal object ChatTranscript {
         step
             .content
             .takeIf { it.isNotEmpty() }
-            ?.joinToString { draft -> writtenOf(draft = draft, step = step) }
+            ?.joinToString(separator = "\n") { draft -> writtenOf(draft = draft, step = step) }
     ).joinToString(separator = " ")
 
     // A new note's text, whole and indented, unless the step's text already wrote it: "writes Focus.md" alone hid
     // what the card proposes to write (a fresh batch, 2026-12-13).
     private fun writtenOf(draft: NoteDraft, step: ActionStep): String {
-        val isShown = draft.text.isBlank() || draft.text == step.text
+        // A chart's file is its script, written above as its text.
+        val isShown =
+            draft.text.isBlank() ||
+                draft.text == step.text ||
+                step.kind == ActionKind.CREATE_CHART
+
         if (isShown) return "writes ${draft.path.value}"
-        val indented = draft.text.replace(oldValue = "\n", newValue = "\n    ")
+
+        val indented = draft.text.trimEnd().replace(oldValue = "\n", newValue = "\n    ")
+
         return "writes ${draft.path.value}:\n    $indented"
     }
 }
