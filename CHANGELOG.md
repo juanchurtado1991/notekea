@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A task the chat adds gets a due day only when you name one; it no longer puts today on it.
 - Text the chat adds to a note from its last answer keeps the links to the web pages that answer cited.
 - Asked which tasks you have pending, with no day or period named, the chat lists every open task, those with no date too.
 - Asked to add the chat's last answer to a note, such as tips it found on the web, the chat has that answer whole, with its links, not only its first lines.
