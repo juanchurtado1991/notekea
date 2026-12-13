@@ -63,10 +63,11 @@ internal class StudiedText private constructor(
                 )
 
                 val isProperty = subject != null && kept[index] in properties
+                val isFactStudied = isProperty && isFact(line = line)
                 val named = if (isProperty) "$subject, $row" else row
 
                 if (sentences.isNotEmpty()) lines[lines.size + 1] = read
-                if (sentences.isNotEmpty() && isProperty) facts += lines.size
+                if (sentences.isNotEmpty() && isFactStudied) facts += lines.size
                 if (sentences.isEmpty()) line else "[${lines.size}] $named"
             }
 
@@ -81,6 +82,20 @@ internal class StudiedText private constructor(
                 lines = lines.mapValues { (_, read) -> read.among(parallel = parallel) },
                 properties = facts
             )
+        }
+
+        // A property that says a fact in words ("season: spring", "servings: 6 people"): not a list's item under its
+        // name, a time, a number or an id alone, a link alone, nor a class the note is shown with (the review of the
+        // properties studied, 2026-12-13).
+        private fun isFact(line: String): Boolean {
+            val match = PROPERTY.matchEntire(input = line.trim()) ?: return false
+            val (name, value) = match.destructured
+            val isShown = name.lowercase().startsWith(prefix = "cssclass")
+            // Obsidian writes a property's links quoted, and a list of them in brackets.
+            val unlinked = LINK.replace(input = value, replacement = "")
+            val isLinkAlone = LIST_MARKS.matches(input = unlinked)
+            val hasWord = WORD.containsMatchIn(input = value)
+            return hasWord && !(isShown || isLinkAlone)
         }
 
         // A heading's level and its title, without the marks that may close it ("## Rent ##").
@@ -146,6 +161,10 @@ internal class StudiedText private constructor(
                 }
         }
 
+        private val PROPERTY = Regex(pattern = "^([\\w-]+)\\s*:\\s*(.+)$")
+        private val WORD = Regex(pattern = "\\p{L}{2,}")
+        private val LINK = Regex(pattern = "!?\\[\\[[^\\]]+]]|\\[[^\\]]+]\\([^)]+\\)")
+        private val LIST_MARKS = Regex(pattern = "[\\s\"',\\[\\]]*")
         private const val TABLE_EDGE = '|'
         private val TASKS = TaskFinder()
         private val HEADING = Regex(pattern = "^\\s*(#{1,6})\\s")
