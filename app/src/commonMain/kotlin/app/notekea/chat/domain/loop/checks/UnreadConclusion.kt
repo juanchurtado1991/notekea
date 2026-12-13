@@ -66,11 +66,9 @@ internal object UnreadConclusion {
                     it.nameWithoutExtension.length >= MIN_NAME
             }
             .mapNotNull { path ->
-                TurnSources
-                    .namedAt(written, path.nameWithoutExtension)
-                    ?.let {
-                        path to it
-                    }
+                namedAt(written = written, name = path.nameWithoutExtension)?.let {
+                    path to it
+                }
             }
             .filterNot { (path, _) ->
                 isQuoted(name = path.nameWithoutExtension, written = written, readLines = readLines)
@@ -78,6 +76,18 @@ internal object UnreadConclusion {
             .sortedBy { (_, at) -> at }
             .map { (path, _) -> path }
             .firstOrNull { state.told.add(element = "$NAMED $it") }
+    }
+
+    // Where [written] names [name]: a name of one word as the note writes it, for "the Budget meeting note" names
+    // no note called Meeting (suite3 40 on 18h, its right answer refused); a longer name in any case.
+    private fun namedAt(written: String, name: String): Int? {
+        val isOneWord = name.none { it.isWhitespace() }
+        if (!isOneWord) return TurnSources.namedAt(written, name)
+
+        return Regex(pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(literal = name)}(?![\\p{L}\\p{N}])")
+            .find(input = written)
+            ?.range
+            ?.first
     }
 
     // A name quoted from a note read: a line of it writes the name and a figure the call writes with it. So
