@@ -46,4 +46,41 @@ class WrittenOverItselfTest {
             actual = said
         )
     }
+
+    @Test
+    fun `a new note with no folder titled as any note goes to rewrite_note`() = runTest {
+        val said = listOf(
+            "Trip to Lisbon" to "",
+            "Flights to Lisbon" to "",
+            "Trip to Lisbon" to "Travel"
+        ).map { (title, folder) ->
+            val context = ToolContext(
+                vaultPath = VAULT,
+                notes = listOf(
+                    entry(path = "Projects/Trip to Lisbon.md"),
+                    entry(path = "Books/Dune.md")
+                ),
+                task = "si, guárdalo en Travel",
+                openNote = null
+            )
+
+            val call = ToolCall(
+                name = ChangeTools.writeNote.name,
+                arguments = mapOf(
+                    "title" to title,
+                    "notes" to "Books/Dune",
+                    "text" to "the flight prices found",
+                    "folder" to folder
+                )
+            )
+
+            val reply = ChangeTools.writeNote.run(call = call, context = context)
+            "rewrite_note" in reply.forModel
+        }
+
+        assertEquals(
+            expected = listOf(true, false, false),
+            actual = said
+        )
+    }
 }
