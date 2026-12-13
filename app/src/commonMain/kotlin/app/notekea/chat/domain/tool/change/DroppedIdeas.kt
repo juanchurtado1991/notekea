@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.tool.change
 
-import app.notekea.charts.domain.ChartScript
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.PlannedStep
@@ -51,14 +50,21 @@ internal object DroppedIdeas {
         held * KEPT_PARTS >= words.size * KEPT_SHARE
     }
 
-    // The ideas of a chart's script as the app draws it (`ChartScript`): its groups and ideas, or its steps, an
-    // arrow's two steps two ideas, so a step put between them loses none.
-    private fun ideasOf(script: String): List<String> = ChartScript
-        .chartOf(script = script)
-        ?.nodes
-        ?.map { it.text.trim() }
-        ?.filter { it.isNotEmpty() }
-        .orEmpty()
+    // The ideas of a chart's script: each step of an arrow, its label left out, so a step put between two loses
+    // none; else each line under the headings.
+    private fun ideasOf(script: String): List<String> = script
+        .lines()
+        .filterNot { HEADING.matches(input = it) }
+        .flatMap(::stepsOf)
+        .filter { it.isNotEmpty() }
+
+    // An arrow's steps, the label after its last step left out (`Paid? -> Ship: yes`); else the line itself.
+    private fun stepsOf(line: String): List<String> {
+        val idea = line.replace(regex = MARK, replacement = "").trim()
+        val parts = idea.split(ARROW)
+        if (parts.size == 1) return listOf(idea)
+        return parts.map { it.substringBefore(delimiter = ":").trim() }
+    }
 
     private fun wordsOf(idea: String): Set<String> = WORD
         .findAll(input = idea.lowercase())
@@ -69,4 +75,7 @@ internal object DroppedIdeas {
     private const val KEPT_SHARE = 2
     private const val WARNED = "dropped ideas"
     private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
+    private val HEADING = Regex(pattern = "\\s*#.*")
+    private val ARROW = Regex(pattern = "-+>")
+    private val MARK = Regex(pattern = "^\\s*([-*+]|\\d+[.)])\\s+")
 }
