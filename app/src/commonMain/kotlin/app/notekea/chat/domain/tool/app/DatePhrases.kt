@@ -52,7 +52,8 @@ internal object DatePhrases {
         "week", "weeks", "weekend", "month", "months", "year", "years", "quarter", "date", "dates", "dated",
         "due", "deadline", "deadlines", "overdue", "late", "soon", "upcoming", "next", "tonight", "semana",
         "semanas", "finde", "mes", "meses", "ano", "anos", "trimestre", "fecha", "fechas", "plazo", "plazos",
-        "pronto"
+        "pronto", "daily", "weekly", "monthly", "yearly", "diario", "diaria", "semanal", "mensual", "anual",
+        "noon", "mediodia", "midnight", "medianoche"
     )
     private val PERIOD_STARTS = listOf("vence", "vencid", "atrasad", "proxim")
 
@@ -73,7 +74,9 @@ internal object DatePhrases {
         Regex(pattern = "\\b\\d{1,2}/\\d{1,2}(?:/\\d{2,4})?\\b"),
         Regex(pattern = "\\b(?:19|20)\\d{2}\\b"),
         AHEAD,
-        BACK
+        BACK,
+        Regex(pattern = "\\b\\d{1,2}(?::\\d{2})? ?(?:am|pm)\\b|\\ba las \\d{1,2}\\b"),
+        Regex(pattern = "\\bel \\d{1,2}\\b|\\b\\d{1,2}(?:st|nd|rd|th)\\b")
     )
 
     private val NAMES =
