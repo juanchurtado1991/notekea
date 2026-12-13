@@ -4,39 +4,56 @@ import app.notekea.chat.domain.plan.NoteProperties
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.notes.domain.RelativePath
 
 /**
  * What the model is given to say what the vault holds ("what is in my notes?") or how its folders could be laid out:
- * its folders with how many notes and their names, the notes at its root and its most used tags. Names only.
+ * its folders with how many notes and their names, the notes at its root and its most used tags; given the notes'
+ * texts, each note with its first words.
  */
 object OverviewPrompt {
     private const val INSTRUCTIONS =
         "You are the assistant of Notekea, a notes app. Say what the user's notes are about, from the map of the " +
             "vault below: group them by folder, name every note the map names of each (a folder of dated notes by its " +
-            "first and last date), and say what they seem to be for. Use only the names given and never claim what " +
-            "a note says. Reply in the language of the user's message, in a short list, a line a folder, and end by offering to answer a question about any of them. " +
+            "first and last date), and say what they hold: from the words after a note's name when the map " +
+            "gives them, else what the names seem to be for. Never claim more than the map says. Reply in the language of the user's message, in a short list, a line a folder, and end by offering to answer a question about any of them. " +
             "Asked which notes matter most, name the ones marked with a priority, a status or a due date, and why. " +
+            "Asked how the vault could be better, ground each suggestion in the words the map gives of a note (a " +
+            "task left open, a count the notes disagree with, a note almost empty), never general advice. " +
             "Asked how its folders could be laid out better, propose a structure from the map as a short list: the " +
             "folders to keep, merge or add, and which notes go where; say nothing is moved until they ask. When " +
             "the message names one folder, lay out that folder only: subfolders for its notes by kind, person " +
             "or project, each of its notes the map names put in one by name."
 
+    /** The most notes a map gives each note's first words for; a bigger vault is mapped by its names. */
+    const val MOST_SAID = 60
+
     private const val NAMES_PER_FOLDER = 8
+    private const val SAID_LENGTH = 120
     private const val MAX_FOLDERS = 25
     private const val MAX_TAGS = 15
     private val MARKS = setOf("priority", "status", "due")
     private val DATED = Regex(pattern = "\\d{4}-\\d{2}-\\d{2}")
+    private val LINE_MARKS =
+        Regex(pattern = "^(?:>\\s*)*(?:\\[![^\\]]*][+-]?\\s*)?(?:[-*+]\\s+|\\d+[.)]\\s+)?(?:\\[.]\\s+)?")
+    private val TABLE_RULE = Regex(pattern = "^[\\s:|-]*-[\\s:|-]*$")
+    private val CELL_EDGE = Regex(pattern = "\\s*\\|\\s*")
+    private val LINK = Regex(pattern = "!?\\[\\[([^\\]|#]+)[^\\]]*]]")
 
-    fun messages(question: String, notes: Collection<NoteEntry>): List<ChatMessage> = listOf(
+    fun messages(
+        question: String,
+        notes: Collection<NoteEntry>,
+        texts: Map<RelativePath, String> = emptyMap()
+    ): List<ChatMessage> = listOf(
         ChatMessage(
             role = ChatRole.SYSTEM,
-            text = "$INSTRUCTIONS\n\nVault:\n${mapOf(notes = notes)}"
+            text = "$INSTRUCTIONS\n\nVault:\n${mapOf(notes = notes, texts = texts)}"
         ),
         ChatMessage(role = ChatRole.USER, text = question)
     )
 
-    /** The vault as the model reads it: a line per folder, the root's notes, the tags. */
-    fun mapOf(notes: Collection<NoteEntry>): String {
+    /** The vault as the model reads it: a line per folder, the root's notes, the tags; each note's [texts] begun. */
+    fun mapOf(notes: Collection<NoteEntry>, texts: Map<RelativePath, String> = emptyMap()): String {
         val byFolder = notes.groupBy {
             it.file.path.parent?.takeUnless { folder -> folder.isRoot }?.value
         }
@@ -46,9 +63,11 @@ object OverviewPrompt {
             .entries
             .sortedByDescending { it.value.size }
             .take(n = MAX_FOLDERS)
-            .map { (folder, inIt) -> "- $folder (${inIt.size}): ${namesOf(notes = inIt)}" }
+            .map { (folder, inIt) -> folderOf(title = "$folder", notes = inIt, texts = texts) }
 
-        val root = byFolder[null]?.let { "- At the root (${it.size}): ${namesOf(notes = it)}" }
+        val root = byFolder[null]?.let {
+            folderOf(title = "At the root", notes = it, texts = texts)
+        }
 
         val tags = notes
             .flatMap {
@@ -86,6 +105,57 @@ object OverviewPrompt {
         val lines = listOf("${notes.size} notes.") + folders + listOfNotNull(root, tags, marked)
 
         return lines.joinToString(separator = "\n")
+    }
+
+    // A folder's line; given texts, a line under it for each of its notes with its first words, as a summary of the
+    // vault was told by the names alone (fresh 19, 2026-12-13). A folder of daily notes keeps its dates.
+    private fun folderOf(
+        title: String,
+        notes: List<NoteEntry>,
+        texts: Map<RelativePath, String>
+    ): String {
+        val names = namesOf(notes = notes)
+        val isNamed = texts.isEmpty() || names.startsWith(prefix = "dated ")
+        if (isNamed) return "- $title (${notes.size}): $names"
+
+        val said = notes
+            .sortedBy { it.file.path.nameWithoutExtension }
+            .map { note ->
+                val name = note.file.path.nameWithoutExtension
+                val words = texts[note.file.path]?.let { saidOf(text = it) }.orEmpty()
+                if (words.isEmpty()) "  - $name" else "  - $name: $words"
+            }
+
+        return (listOf("- $title (${notes.size}):") + said).joinToString(separator = "\n")
+    }
+
+    // What a note's text says first, its marks left out: no headings, no table rules, a link by its note's name.
+    private fun saidOf(text: String): String {
+        val words = text
+            .lineSequence()
+            .map { line ->
+                LINE_MARKS.replace(
+                    input = line.trim(),
+                    replacement = ""
+                )
+            }
+            .filter { line -> isSaid(line = line) }
+            .map { line ->
+                line
+                    .trim('|', ' ')
+                    .replace(regex = CELL_EDGE, replacement = ", ")
+            }
+            .joinToString(separator = " ")
+            .replace(regex = LINK, replacement = "$1")
+
+        if (words.length <= SAID_LENGTH) return words
+        return words.take(n = SAID_LENGTH).substringBeforeLast(delimiter = ' ') + "…"
+    }
+
+    // A line that says something: not blank, not a heading or a tag, not a table's rule.
+    private fun isSaid(line: String): Boolean {
+        val isMark = line.startsWith(prefix = "#") || TABLE_RULE.matches(input = line)
+        return line.isNotBlank() && !isMark
     }
 
     // A folder's names, the first ones; a folder of daily notes by its first and last date, as the 12B gave the
