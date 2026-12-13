@@ -268,6 +268,7 @@ class RunTurnUseCase(
             ) ?: return emit(value = turnEnd.unread(state) { emit(value = it) })
 
             val tool = state.tools[call.name]
+            if (call.name == AnswerTool.NAME) state.drafts += call.text(name = AnswerTool.TEXT)
 
             // Looping still on a change after it may only end: the turn ends on what it has.
             val isStopped = state.mustStop && tool?.effect != ToolEffect.ENDS

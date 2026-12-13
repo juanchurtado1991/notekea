@@ -9,12 +9,14 @@ internal object AnswerFacts {
     fun lost(conclusion: String, found: List<String>, answer: String): List<String> {
         val backed = digitsOf(facts = factsOf(text = found.joinToString(separator = "\n")))
 
-        val said = FACT
+        val written = FACT
             .findAll(input = answer)
-            .map { it.value.trimStart('0') }
+            .map { it.value }
             .toList()
 
-        val saidDigits = digitsOf(facts = said)
+        // Every number the answer writes, one digit too and its zeros trimmed, for a day: "5 de octubre".
+        val said = written.map { it.trimStart('0') }
+        val saidDigits = digitsOf(facts = written)
 
         return factsOf(text = conclusion)
             .filter { fact ->
@@ -33,7 +35,6 @@ internal object AnswerFacts {
             ?.get(1)
             ?.trimStart('0')
 
-        // Every number the answer writes, one digit too: "5 de octubre" for 2026-10-05.
         val isDay = day != null && day in said
         return digitsOf(fact = fact) in saidDigits || isDay
     }

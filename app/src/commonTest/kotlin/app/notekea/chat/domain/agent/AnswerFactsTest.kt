@@ -24,10 +24,15 @@ class AnswerFactsTest {
     @Test
     fun `the dates and figures drafted and found, missing from the answer, are lost, said in other words they are not`() {
         assertEquals(
-            expected = listOf(listOf("2026-11-20", "2026-11-05", "1,550"), emptyList()),
+            expected = listOf(
+                listOf("2026-11-20", "2026-11-05", "1,550"),
+                emptyList(),
+                emptyList()
+            ),
             actual = listOf(
                 AnswerFacts.lost(conclusion, found, "Write the announcement 2026-10-30 is overdue."),
-                AnswerFacts.lost(conclusion, found, SPANISH)
+                AnswerFacts.lost(conclusion, found, SPANISH),
+                AnswerFacts.lost(ZEROS, listOf("09:30; 0.75"), "At 09:30, for 0.75.")
             )
         )
     }
@@ -99,6 +104,7 @@ class AnswerFactsTest {
 
     private companion object {
         const val AGAIN = "Your answer left out"
+        const val ZEROS = "Opens at 09:30, 0.75 a ticket."
         const val SPANISH =
             "Vencidas: el 30 de octubre y el 20 de noviembre, desde el 5; quedan 1.550."
         const val BETTER =

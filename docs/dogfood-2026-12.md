@@ -547,4 +547,6 @@ model marked the Budget meeting no; it is asked now by the frame's words for the
 Rerun on the 12B: batch 15.
 ("Ana: draft the announcement") are not checked; figures are compared by their digits, a date as its day too ("30
 de octubre"). The second answer stands only when it loses fewer and is no not found reply; a not found first answer
-is never written again. One more generation on such turns. Rerun on the 12B: batch 14.
+is never written again. One more generation on such turns. Batch 14 showed the turn itself ended on what it had,
+its answers held, and the writer was given no conclusion at all: the last drafted answer is now kept as it
+(`TurnState.drafts`, `TurnEnd.unread`, `DraftedConclusionTest`). Rerun on the 12B: batch 15.

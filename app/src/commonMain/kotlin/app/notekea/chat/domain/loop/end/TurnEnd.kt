@@ -116,8 +116,10 @@ internal class TurnEnd(
                 AgentStep.Stopped(problem = null)
             }
 
+            // Its last drafted answer is its conclusion: written from what was found with none, the 12B answered "no
+            // dated task" over the two its held drafts named (batch 14, 2026-12-12).
             else -> {
-                answered(state, "", report)
+                answered(state, state.drafts.lastOrNull().orEmpty(), report)
             }
         }
     }
