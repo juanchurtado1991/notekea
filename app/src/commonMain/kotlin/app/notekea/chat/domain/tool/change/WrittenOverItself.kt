@@ -1,0 +1,36 @@
+package app.notekea.chat.domain.tool.change
+
+import app.notekea.chat.domain.plan.ActionField
+import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.PlannedStep
+import app.notekea.chat.domain.tool.ToolContext
+
+/**
+ * A new note titled as a note of the vault it is written from: that note written again, which a new note of its name
+ * cannot be (held-out 16, batch 17b: the café con leche note "made a proper recipe" failed as already there).
+ */
+internal object WrittenOverItself {
+    /** What [tool] says instead of adding [step], sent to rewrite_note once; null for any other step. */
+    fun heldOf(step: PlannedStep, context: ToolContext, tool: String): String? {
+        val title = step[ActionField.TITLE] ?: return null
+        if (step.kind != ActionKind.WRITE_FROM_NOTES) return null
+
+        val vault = context.notes.map { pathOf(written = it.file.path.value) }
+
+        val isItself = step.notes.any { note ->
+            val path = pathOf(written = note)
+            val isNamed = path.substringAfterLast(delimiter = '/') == title.lowercase()
+            isNamed && path in vault
+        }
+
+        val isHeld = isItself && context.work.warn(about = WARNED)
+        if (!isHeld) return null
+
+        return "$tool: not added. \"$title\" is already there, and a new note cannot take its name. To write " +
+            "that note again, call rewrite_note with it and what to change."
+    }
+
+    private fun pathOf(written: String): String = written.removeSuffix(suffix = ".md").lowercase()
+
+    private const val WARNED = "written over itself"
+}

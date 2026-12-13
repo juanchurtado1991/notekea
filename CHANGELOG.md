@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Asking to make a note "a proper recipe" rewrites that note instead of failing because it already exists.
 - Asking how to organize one folder suggests a layout for that folder, not the whole vault.
 - "Anota esto: …" makes a note with the words you dictated, instead of failing.
 - A chat about to make a second new note under another title is first asked whether it meant the first.

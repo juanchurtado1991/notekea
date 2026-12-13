@@ -653,3 +653,10 @@ vault (a Finance folder, Budget into Projects) and moved Vendor call into Meetin
 instructions only knew a layout of every folder. They now say that when the message names one folder, the layout is of
 that folder only: subfolders for its notes by kind, person or project, each note the map names placed by name
 (`OverviewPrompt`, `OverviewOneFolderTest`). Rerun on the 12B: batch 17e.
+
+**A note rewritten as a new note of its own name (held-out 16, batch 17b, 2026-12-12).** "the cafe con leche note is
+like one line lol, can u make it a proper recipe" was proposed as write_note "Café con leche" written from
+Recipes/Café con leche, with no folder; it was added, then placed beside its source and failed as already there. A new
+note titled as a note of the vault it is written from is now held once and sent to rewrite_note (`WrittenOverItself`,
+in `ChangeAgain`, `WrittenOverItselfTest`); a source of that name that is not a note yet, the dictated diary of the
+dev exam, is still dropped as before. Rerun on the 12B: batch 17e.
