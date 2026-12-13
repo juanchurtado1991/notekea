@@ -21,6 +21,20 @@ keeps the answer, the help names the web, long notes are rewritten in parts with
 `KeptSentences`), the chat finds charts by name (`SearchTool.named`), a summary in the answer is ask (`WorkKind`) and
 the overview names every note (`OverviewPrompt`). The offline probe went from 36 to 41 of 60.
 
+**2026-12-13, batches 16 to 17h (one pull request):** the suite on the 12B at 3 bits (held-out 20, suite3 36 graded,
+the 12 live web cases, judged by `~/.cache/notekea-loop-runs/suites/judge.md`) went from 52 of 68 (batch 16b) to 59 of
+68, 86.8 % (95 %: 76.7–92.9 %), with no case lost; the pool stayed at or above main on both seeds (seed 11 384 of 435
+against 383, seed 10 387 and 388 of 439 against 386). The 4-bit is 55 of 68, four below: goal point 3 is still open
+(held-out 7 and 11, suite3 26, 29 and 31 fail on it only; 29 adds a guide's due property to the tasks). Each fix is a
+dogfood row: a talk turn that only thanks is acknowledged; one fact asked is given with what its note writes of it; a
+row appended after a table joins it; tasks in a range say how many they left out; a meeting still to come uses its
+template; a dictated note is written; an overview of one folder; a note rewritten over itself goes to rewrite_note; a
+chart's decisions only where given; a web note's lines cite their page (`PageCited`); a named fact is a card's line
+and a property may be worth a card; prose appended again replaces the first; a fact the memory holds is not remembered
+again; every note of a folder the task names is moved without asking; Copy chat writes an action's text whole.
+Reverted after measuring: the in-turn chart idea hold (`DroppedIdeas`). Still failing on 3-bit: held-out 2 (total
+row), suite3 6 (a made-up decision, flaky), 15 and 16 (cards, rerun on 17h), 17, 27, 40, live web 5 (both).
+
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
 
