@@ -608,3 +608,10 @@ talk's instructions said what to do with requests outside the app and with messa
 a thanks or a no; the 12B took the nearest rule. They now say a thanks, a no to what was offered, or a goodbye is
 acknowledged in a few words and nothing else (`ConversePrompt`, `TalkAcknowledgesTest`). Measured by the pool, as
 every talk turn reads it. Rerun on the 12B: batch 17b.
+
+**A summary of all the books answered "the notes do not hold a summary" (suite3 26, batch 16b, 2026-12-12).** The 12B
+digested the five books and drafted the summary, then the writer replied only "The book notes do not hold a summary of
+all books." The rule added for answers in full said to give "what the same line or row writes of the fact asked, only
+when it writes it ... nothing from other lines", and the writer read a summary as a fact the notes must write. The
+rule now applies when the task asks for one fact, and the ambiguous "only when it writes it" is gone
+(`FoundAnswerPrompt`, `FoundAnswerPromptTest`). Rerun on the 12B: batch 17b.
