@@ -23,12 +23,15 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
         return listOfNotNull(earlier) + exchangesOf(turns = start + recent)
     }
 
-    /** How full the memory is, from 0 to 1 and over: the summary and every exchange since, against its budget. */
+    /**
+     * How full the memory is, from 0 to 1 and over: the summary and every exchange since, against its budget. The
+     * last answer counts cut as the others: given whole for one turn only, it would keep a compacted memory full.
+     */
     fun usageOf(conversation: Conversation): Float {
         val used = conversation
             .summary
             .orEmpty()
-            .length + exchangesOf(turns = remembered(conversation = conversation)).sumOf { it.size }
+            .length + remembered(conversation = conversation).sumOf { exchangeOf(turn = it).size }
 
         return used.toFloat() / BUDGET_CHARS
     }
@@ -122,7 +125,7 @@ class ConversationMemory(private val compactChat: CompactChatUseCase) {
         val SENTENCE_ENDS = charArrayOf('.', '!', '?')
         const val KEPT = 2
         const val REPLY_CHARS = 400
-        const val LAST_REPLY_CHARS = 2_000
+        const val LAST_REPLY_CHARS = 1_500
         const val RECORD_CHARS = 900
         const val BUDGET_CHARS = 6_000
         const val EARLIER = "(Earlier in this chat)"
