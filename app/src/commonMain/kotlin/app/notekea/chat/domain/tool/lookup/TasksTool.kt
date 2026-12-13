@@ -73,6 +73,10 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             },
             noneKept = "No open task is dated $range. Every open task of the vault:".takeIf {
                 range.isNotEmpty()
+            },
+            leftOut = { count ->
+                "($count more open tasks are dated outside $range or have no date: tasks with no from or to " +
+                    "lists every one.)"
             }
         )
     }

@@ -130,6 +130,9 @@ class ToolMisuseTest {
             assertEquals(
                 expected = "show_tasks :\n- \"Projects/Move\" book the moving truck (later, due 2027-01-15 (Friday))",
                 actual = january
+                    .lines()
+                    .take(n = 2)
+                    .joinToString(separator = "\n")
             )
 
             assertEquals(

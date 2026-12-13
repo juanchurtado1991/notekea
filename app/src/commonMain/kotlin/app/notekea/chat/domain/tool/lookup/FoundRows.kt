@@ -13,14 +13,15 @@ import app.notekea.core.domain.Outcome
 /**
  * The notes or tasks a finding step of the app lists, as a tool's result: a line each, or that none was found; only
  * the rows [of]'s `keep` keeps, when it is given. When it keeps none of those found and [of] is given `noneKept`, every
- * row is listed after it.
+ * row is listed after it; given `leftOut`, rows it left out are counted after them.
  */
 internal class FoundRows(private val actionRunner: ActionRunner) {
     suspend fun of(
         step: ActionStep,
         context: ToolContext,
         keep: (FoundRow) -> Boolean = { true },
-        noneKept: String? = null
+        noneKept: String? = null,
+        leftOut: ((Int) -> String)? = null
     ): ToolResult {
         val found = when (
             val result = actionRunner.find(context.vaultPath, step, context.looked)
@@ -71,7 +72,16 @@ internal class FoundRows(private val actionRunner: ActionRunner) {
             ?.let { "\n($it more, ${rows.size} in all: narrow the request to see them.)" }
             .orEmpty()
 
-        return ToolResult(forModel = "$lead${step.kind.written} ${step.request.orEmpty()}:\n$lines$more")
+        // What the range left out, counted: the two late tasks alone were taken for all 18 open (batch 17).
+        val outside = (found.rows.size - rows.size)
+            .takeIf { it > 0 }
+            ?.let { leftOut?.invoke(it) }
+            ?.let { "\n$it" }
+            .orEmpty()
+
+        return ToolResult(
+            forModel = "$lead${step.kind.written} ${step.request.orEmpty()}:\n$lines$more$outside"
+        )
     }
 
     // Why it found nothing, and where else to look: "nothing found" alone had the 9B ask for "notes tagged idea"

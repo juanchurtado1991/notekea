@@ -623,3 +623,9 @@ table. No change tool could add a row to a table: append put any text after a bl
 started a broken one, and rewrite_note adds no figure. Text appended after a table that ends the note now joins it
 when it is a table row, as a list item joins a list (`AppendedText`, `VaultActionRunnerFixesTest`), and append's
 description says so. A table in the middle of a note still has no way to grow a row. Rerun on the 12B: batch 17b.
+
+**Two late tasks taken for all the open ones (suite3 27, batch 17, 2026-12-12).** With late tasks kept from today, "q
+tareas tengo pendientes?" asked tasks from 2026-12-12 to 2026-12-12, got the two late ones, and answered with them
+alone while saying 18 were open: a range's result listed what it kept with no word of what it left out, the dated
+outside it and the undated. It now ends with how many open tasks the range left out and that tasks with no from or to
+lists every one (`FoundRows`, `TasksTool`, `LateTasksTest`). Rerun on the 12B: batch 17c.
