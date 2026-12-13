@@ -181,6 +181,15 @@ class StudiedTextTest {
                 "- Lima\n- Ver: [[Maíz]]\n[3] Dr. Paz. Sala: 2. 9:00.",
             actual = StudiedText.of(text = text).text
         )
+
+        // A short fact in a line of short pieces leaves the line whole, its card's sentence.
+        assertEquals(
+            expected = "Dr. Paz. Sala: 2. 9:00.",
+            actual = StudiedText
+                .of(text = text)
+                .lineOf(number = 3)
+                ?.sentenceOf(answer = "Dr. Paz")
+        )
     }
 
     // The code review of 2026-12-03: a code block's lines were numbered and its "# comment" read as a heading; a
