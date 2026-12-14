@@ -131,7 +131,10 @@ way, its fixes and the code review's refactors in it.
 The developer paused the chat goal for features and UI polish, all on this branch, one pull request at the end.
 Done: the chart editor's canvas is clipped to its own area, so a chart panned past its edges no longer paints over
 the shapes or the Undo/Redo bar (`ChartEditor`, `ChartEditorClipTest`); the shapes and that bar float over the
-chart (design A of three mockups, the developer's pick), on `NotekeaFloatingBar`, new in the design system. Open: a
+chart (design A of three mockups, the developer's pick), on `NotekeaFloatingBar`, new in the design system; two shapes, Subprocess (`predefined-process`, Advanced
+Canvas's name) and Triangle; Ctrl+X cuts, and the keys work from the chart's opening and after a bar's button is
+clicked (`ChartEditorKeysTest`). The chat needs nothing for the shapes: it never names one, the code picks them
+(`ChartLayout`: a question is a decision, the first and last steps start and end). Open: a
 Kanban view and the other polish the developer adds. `ktlintFormat` and `check koverVerify` run once, at the end of
 the branch (the developer's decision, 2026-12-14), not after each fix.
 

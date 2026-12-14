@@ -30,6 +30,17 @@ class GhostChartCodecTest {
     }
 
     @Test
+    fun `every shape a box can be given is read back as it was written`() {
+        val chart = Chart(
+            nodes = ChartShape.entries.map { box(id = it.written, text = it.name, shape = it) },
+            edges = emptyList()
+        )
+
+        val read = codec.read(json = codec.write(chart = chart))
+        assertEquals(expected = chart, actual = read)
+    }
+
+    @Test
     fun `an Obsidian canvas keeps its nodes and arrows as written, an unknown kind and a plain line too`() {
         val chart = codec.read(json = OBSIDIAN)
         val kinds = chart?.nodes?.map { "${it.kind} ${it.text}" }

@@ -87,6 +87,8 @@
     <string name="chart_shape_preparation">Preparation</string>
     <string name="chart_shape_rounded">Start or end</string>
     <string name="chart_shape_sticky">Sticky note</string>
+    <string name="chart_shape_subprocess">Subprocess</string>
+    <string name="chart_shape_triangle">Triangle</string>
     <string name="chart_undo">Undo</string>
     <string name="charts_copy_suffix">copy</string>
     <string name="charts_delete">Delete</string>

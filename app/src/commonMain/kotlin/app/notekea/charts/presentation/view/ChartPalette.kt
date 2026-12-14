@@ -43,6 +43,8 @@ import app.notekea.resources.chart_shape_ellipse
 import app.notekea.resources.chart_shape_preparation
 import app.notekea.resources.chart_shape_rounded
 import app.notekea.resources.chart_shape_sticky
+import app.notekea.resources.chart_shape_subprocess
+import app.notekea.resources.chart_shape_triangle
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -58,13 +60,30 @@ private val LABELS: Map<ChartShape, StringResource> = mapOf(
     ChartShape.DOCUMENT to Res.string.chart_shape_document,
     ChartShape.DATABASE to Res.string.chart_shape_database,
     ChartShape.PREPARATION to Res.string.chart_shape_preparation,
+    ChartShape.SUBPROCESS to Res.string.chart_shape_subprocess,
+    ChartShape.TRIANGLE to Res.string.chart_shape_triangle,
     ChartShape.STICKY to Res.string.chart_shape_sticky
 )
 
+// The shapes drawn as tall as wide in the palette; the others are flatter, as boxes are.
+private val SQUARE = setOf(ChartShape.DIAMOND, ChartShape.ELLIPSE, ChartShape.TRIANGLE)
+
 // The palette's groups: the basic shapes, the flowchart's, and the sticky note.
 private val SHAPE_GROUPS: List<List<ChartShape>> = listOf(
-    listOf(ChartShape.BOX, ChartShape.ROUNDED, ChartShape.ELLIPSE, ChartShape.DIAMOND),
-    listOf(ChartShape.DATA, ChartShape.DOCUMENT, ChartShape.DATABASE, ChartShape.PREPARATION),
+    listOf(
+        ChartShape.BOX,
+        ChartShape.ROUNDED,
+        ChartShape.ELLIPSE,
+        ChartShape.DIAMOND,
+        ChartShape.TRIANGLE
+    ),
+    listOf(
+        ChartShape.DATA,
+        ChartShape.DOCUMENT,
+        ChartShape.DATABASE,
+        ChartShape.PREPARATION,
+        ChartShape.SUBPROCESS
+    ),
     listOf(ChartShape.STICKY)
 )
 
@@ -165,7 +184,7 @@ private fun ShapeGlyph(shape: ChartShape, modifier: Modifier) {
 
     Canvas(modifier = modifier) {
         val side = SHAPE_DP.dp.toPx()
-        val isFlat = shape != ChartShape.DIAMOND && shape != ChartShape.ELLIPSE
+        val isFlat = shape !in SQUARE
         val height = if (isFlat) side * FLAT else side
 
         val topLeft = Offset(

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Two chart shapes: Subprocess and Triangle.
+- Ctrl+X (Cmd+X) cuts the chosen boxes of a chart, as Ctrl+C and Ctrl+V copy and paste them.
 - "Remember that …" is kept at once: the chat answers "I'll remember that: …" and its card is done, with Undo.
 - "Ok save that" typed under an answer keeps it as a new note, as the Save as note button does.
 - After an answer read from the web, the chat asks whether to keep what it found: "New note" writes a note from those
@@ -19,12 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- A chart's shapes float over it on a rail, in three groups and named on hover, and Undo, Redo and the chosen
+- A chart's shapes float over it on a rail, in three groups split by lines and named on hover, and Undo, Redo and the chosen
   boxes' tools on a bar at its top left: the chart takes the whole tab.
 
 ### Fixed
 
 - A chart panned toward its edges no longer draws over the shapes on its left or the bar above it.
+- A chart's keys (Ctrl+Z, C, V…) work as soon as it opens, and after a button of its bars is clicked.
 - A summary of the whole vault is no longer cut short in the middle of a folder.
 - "Yes, keep it" under web results writes a note from the pages, instead of a web clip with no address that failed.
 - A new note is no longer given the name of a note the vault already has, which made links to it mean either.

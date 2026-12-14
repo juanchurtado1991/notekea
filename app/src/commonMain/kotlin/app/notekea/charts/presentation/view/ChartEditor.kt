@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,6 +77,9 @@ fun ChartEditor(
 
     val keys = ChartKeys(editing = editing, actions = actions)
 
+    // The keys work as soon as the chart opens, before anything in it is pressed.
+    LaunchedEffect(focus) { focus.requestFocus() }
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -83,19 +87,18 @@ fun ChartEditor(
             .background(color = MaterialTheme.colorScheme.surface)
             .onSizeChanged { size = it.toSize() }
             .onGloballyPositioned { origin = it.positionInRoot() }
+            .keyed(focus = focus, keys = keys)
     ) {
-        Box(modifier = Modifier.fillMaxSize().keyed(focus = focus, keys = keys)) {
-            ChartCanvas(
-                chart = chart,
-                editing = editing,
-                onEdit = actions.onEdit,
-                onDragEnd = actions.onDragEnd,
-                description = description,
-                modifier = Modifier.fillMaxSize()
-            )
+        ChartCanvas(
+            chart = chart,
+            editing = editing,
+            onEdit = actions.onEdit,
+            onDragEnd = actions.onDragEnd,
+            description = description,
+            modifier = Modifier.fillMaxSize()
+        )
 
-            ChartWords(chart = chart, editing = editing, onEdit = actions.onEdit)
-        }
+        ChartWords(chart = chart, editing = editing, onEdit = actions.onEdit)
 
         ChartPalette(
             onShape = { shape ->
@@ -142,7 +145,8 @@ fun ChartEditor(
     }
 }
 
-// The keys go to the canvas once it is pressed: its focus is taken before the press reaches anything in it.
+// The keys go to the editor once it is pressed: its focus is taken before the press reaches anything in it, and a
+// key pressed on one of its bars' buttons reaches it too.
 private fun Modifier.keyed(focus: FocusRequester, keys: ChartKeys): Modifier = this
     .focusRequester(focusRequester = focus)
     .focusable()
