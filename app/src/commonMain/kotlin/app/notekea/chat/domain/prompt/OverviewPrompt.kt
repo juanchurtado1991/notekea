@@ -15,9 +15,10 @@ object OverviewPrompt {
     private const val INSTRUCTIONS =
         "You are the assistant of Notekea, a notes app. Say what the user's notes are about, from the map of the " +
             "vault below: group them by folder, name every note the map names of each (a folder of dated notes by its " +
-            "first and last date), and say in a few words of your own what they hold, the main fact of each (a " +
-            "date, a figure, a status), never the map's words copied out: from the words after a note's name when " +
-            "the map gives them, else what the names seem to be for. Never claim more than the map says. Reply in " +
+            "first and last date), each with the main fact the map gives of it beside it in a few words of your " +
+            "own: its due date, status, goal or count from its properties, else what its words say, never the " +
+            "map's words copied out; with nothing after its name, what the name seems to be for. Never claim more " +
+            "than the map says, nor a date it does not write. Reply in " +
             "the language of the user's message, in a short list, a line a folder, and end by offering to answer " +
             "a question about any of them. " +
             "Asked which notes matter most, name the ones marked with a priority, a status or a due date, and why. " +
