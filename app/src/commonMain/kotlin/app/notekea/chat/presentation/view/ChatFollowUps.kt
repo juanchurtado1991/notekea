@@ -17,6 +17,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -92,6 +94,7 @@ private fun FollowUpLine(text: String, onClick: () -> Unit) {
                 role = Role.Button,
                 onClick = onClick
             )
+            .pointerHoverIcon(icon = PointerIcon.Hand)
             .padding(
                 horizontal = NotekeaDimensions.SpacingXs,
                 vertical = NotekeaDimensions.SpacingXs

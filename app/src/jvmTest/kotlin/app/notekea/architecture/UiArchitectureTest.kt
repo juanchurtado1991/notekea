@@ -101,4 +101,34 @@ class UiArchitectureTest : ArchitectureTestBase() {
                 }
             }
     }
+
+    // The developer's smoke of 2026-12-14: charts, videos and cards in notes kept the arrow. Lists, menus, the tree and
+    // the tabs keep it, as on every desktop.
+    @Test
+    fun `what a click acts on shows the hand under the pointer`() {
+        productionScope
+            .files
+            .filterNot {
+                it.name in ARROW_FILES
+            }
+            .assertFalse(additionalMessage = "add .pointerHoverIcon(icon = PointerIcon.Hand) after the clickable") {
+                val isClickable = it.text.contains(other = ".clickable(") ||
+                    it.text.contains(other = ".combinedClickable(")
+
+                isClickable && !it.text.contains(other = "pointerHoverIcon(")
+            }
+    }
+
+    private companion object {
+        val ARROW_FILES = setOf(
+            "DraggableTab",
+            "NotekeaChoiceRow",
+            "NotekeaListItem",
+            "NotekeaPalette",
+            "NotekeaPaletteItem",
+            "NotekeaSectionHeader",
+            "NotekeaTreeItem",
+            "SettingsSidebar"
+        )
+    }
 }

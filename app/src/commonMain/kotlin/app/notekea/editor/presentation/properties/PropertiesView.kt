@@ -21,6 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -163,6 +165,7 @@ private fun FoldTitle(isExpanded: Boolean, count: Int, onIntent: (EditorIntent) 
             .focusBorder(color = colors.primary, shape = shape)
             .clip(shape = shape)
             .clickable(role = Role.Button) { onIntent(PropertyIntent.OnFoldToggle) }
+            .pointerHoverIcon(icon = PointerIcon.Hand)
             .padding(
                 horizontal = NotekeaDimensions.SpacingXs,
                 vertical = NotekeaDimensions.SpacingXs

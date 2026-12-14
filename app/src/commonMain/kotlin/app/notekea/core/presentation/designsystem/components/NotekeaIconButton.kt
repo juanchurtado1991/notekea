@@ -20,6 +20,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -86,7 +88,8 @@ fun NotekeaIconButton(
                     onClickLabel = label,
                     role = Role.Button,
                     onClick = onClick
-                ),
+                )
+                .pointerHoverIcon(icon = PointerIcon.Hand),
             contentAlignment = Alignment.Center
         ) {
             val color = if (isColored) colors.primary else tint ?: colors.onSurfaceVariant

@@ -12,6 +12,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -61,6 +63,7 @@ private fun Segment(segment: NotekeaSegment, isSelected: Boolean, onClick: () ->
         modifier = Modifier
             .segmentThumb(isSelected = isSelected, colors = colors)
             .clickable(role = Role.Tab, onClick = onClick)
+            .pointerHoverIcon(icon = PointerIcon.Hand)
             .semantics { selected = isSelected }
             .padding(
                 horizontal = NotekeaDimensions.SpacingS,

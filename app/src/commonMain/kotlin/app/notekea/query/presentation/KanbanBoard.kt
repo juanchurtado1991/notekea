@@ -34,6 +34,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -240,6 +242,7 @@ private fun NewNote(onClick: () -> Unit) {
         modifier = Modifier
             .clip(shape = MaterialTheme.shapes.small)
             .clickable(role = Role.Button, onClick = onClick)
+            .pointerHoverIcon(icon = PointerIcon.Hand)
             .padding(all = NotekeaDimensions.SpacingXs),
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
         verticalAlignment = Alignment.CenterVertically

@@ -20,6 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,7 +72,8 @@ fun NotekeaPopUpButton(
                     onClickLabel = label,
                     role = Role.DropdownList,
                     onClick = { menuState.open(at = belowButton) }
-                ),
+                )
+                .pointerHoverIcon(icon = PointerIcon.Hand),
             shape = shape,
             color = colors.surface,
             border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline)

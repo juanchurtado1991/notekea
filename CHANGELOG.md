@@ -68,7 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (the links of the list the cursor was under did nothing); on the cursor's line the link is still edited.
 - The graph of a note linked to nothing says so below the note, not over it.
 - The graph zoomed in or dragged stays in its area, never over the tabs and its bar.
-- A chart in a note shows the hand under the pointer, as everything a click opens.
+- The pointer shows a hand over everything a click acts on: charts, videos, documents and notes embedded in a note,
+  buttons, chips, cards and the rows that open something. Lists, menus, the tree and the tabs keep the arrow.
 - A one-line field's placeholder stays on one line, ending in … when it does not fit (the chat's folder name).
 - The chat asks where to save notes it makes in one folder, several at once too, not only one, notes made by topic
   from a text or an attachment included (their index note takes the folder's name).
