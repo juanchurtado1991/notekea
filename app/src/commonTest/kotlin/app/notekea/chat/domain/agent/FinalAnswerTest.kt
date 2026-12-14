@@ -111,29 +111,36 @@ class FinalAnswerTest {
         )
     }
 
-    // Suite3 26 (batch 18w): the same answer came back as "the notes do not provide a summary of all book notes".
+    // Suite3 26 (batch 18w): the same answer came back as "the notes do not provide a summary of all book notes"; an
+    // answer that names one gap beside what it found stands (review of 49490a03e).
     @Test
-    fun `an answer from what was said to answer that says the notes lack it leaves the move's own answer`() =
+    fun `an answer from what was said to answer that says only what the notes lack leaves the move's own answer`() =
         runTest {
-            engine.reply = { messages ->
-                val isQuestion = messages.first().text.startsWith(prefix = "Say whether")
-                if (isQuestion) "{\"answers\": true}" else LACKING
+            val answers = listOf(LACKING, GAP).map { written ->
+                engine.reply = { messages ->
+                    val isQuestion = messages.first().text.startsWith(prefix = "Say whether")
+                    if (isQuestion) "{\"answers\": true}" else written
+                }
+
+                finalAnswer.written(
+                    task = "summarize my book notes",
+                    found = listOf("read Books/Dune:\nauthor: Frank Herbert\nrating: 5"),
+                    summary = "The move's own answer.",
+                    memory = emptyList(),
+                    onText = {}
+                )
             }
 
-            val answer = finalAnswer.written(
-                task = "summarize my book notes",
-                found = listOf("read Books/Dune:\nauthor: Frank Herbert\nrating: 5"),
-                summary = DUNE,
-                memory = emptyList(),
-                onText = {}
+            assertEquals(
+                expected = listOf("The move's own answer.", GAP),
+                actual = answers
             )
-
-            assertEquals(expected = DUNE, actual = answer)
         }
 
     private companion object {
         const val SUMMARY = "The summary."
         const val DUNE = "Dune, by Frank Herbert, rated 5."
+        const val GAP = "$DUNE The notes do not say when you read it."
         const val LACKING = "The notes do not provide a summary of all book notes."
     }
 }

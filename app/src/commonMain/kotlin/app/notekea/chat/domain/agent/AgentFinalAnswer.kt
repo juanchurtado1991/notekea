@@ -45,13 +45,13 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
         val written = streamed(messages = messages, onText = onText) ?: return summary
 
-        // Said to answer, a reply written from it that says the notes lack it is a slip, and the move's own answer
-        // from the same results stands (never a held draft): "summarize all my book notes" read the five books and
-        // answered each, then the answer written from them was NOT_FOUND (suite3 26, batch 17h), then "the notes do
-        // not provide a summary of all book notes" (batch 18w).
+        // Said to answer, a reply written from it that says only what the notes lack is a slip, and the move's own
+        // answer from the same results stands (never a held draft): "summarize all my book notes" read the five books
+        // and answered each, then the answer written from them was NOT_FOUND (suite3 26, batch 17h), then "the notes
+        // do not provide a summary of all book notes" (batch 18w).
         val isSlip =
             isBacked == true &&
-                AnswerPrompt.saysLack(text = written) &&
+                AnswerPrompt.saysOnlyLack(text = written) &&
                 !AnswerPrompt.isNotFoundReply(text = summary) &&
                 !AnswerPrompt.saysLack(text = summary)
 

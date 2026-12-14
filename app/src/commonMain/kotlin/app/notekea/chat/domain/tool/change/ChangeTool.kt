@@ -336,9 +336,8 @@ class ChangeTool(
             val value = called[field] ?: return@filter false
             val isTemplate = field == ActionField.TEMPLATE
 
-            // A template is a note of the vault's, or none: the person's words written as one were refused again
-            // and again (suite3 3, batch 18w), and the note is made of them without it.
-            val isNoTemplate = isTemplate && context.noteNamed(name = value) == null
+            val isNoTemplate =
+                isTemplate && ChangeChecks.isNoTemplate(name = value, context = context)
 
             val isAsked =
                 isTemplate && ChangeChecks.isAskedTemplate(name = value, context = context)

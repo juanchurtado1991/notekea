@@ -128,7 +128,7 @@ internal object ChangeChecks {
      */
     fun notTemplate(step: PlannedStep, context: ToolContext): String? {
         val template = step[ActionField.TEMPLATE] ?: return null
-        val isAsked = TEMPLATE_WORD.containsMatchIn(input = context.task.lowercase())
+        val isAsked = asksTemplate(task = context.task)
         val isFine = isAsked || isTemplate(name = template, context = context)
         if (isFine) return null
 
@@ -141,10 +141,19 @@ internal object ChangeChecks {
      * Whether the task asks for a template and [name] is one of the vault's: kept though the task names it in other
      * words ("la plantilla de reuniones" for Templates/Meeting was left out, the user suite of 2026-12-08).
      */
-    fun isAskedTemplate(name: String, context: ToolContext): Boolean {
-        val isAsked = TEMPLATE_WORD.containsMatchIn(input = context.task.lowercase())
-        return isAsked && isTemplate(name = name, context = context)
-    }
+    fun isAskedTemplate(name: String, context: ToolContext): Boolean =
+        asksTemplate(task = context.task) && isTemplate(name = name, context = context)
+
+    /**
+     * Whether a template [name] the task never asks for names no note, and is left out: the person's words written as
+     * one were refused again and again (suite3 3, batch 18w). One asked for under another name is refused.
+     */
+    fun isNoTemplate(name: String, context: ToolContext): Boolean =
+        !asksTemplate(task = context.task) && context.noteNamed(name = name) == null
+
+    // Whether [task] says "template" or "plantilla".
+    private fun asksTemplate(task: String): Boolean =
+        TEMPLATE_WORD.containsMatchIn(input = task.lowercase())
 
     // A note in a templates folder.
     private fun isTemplate(name: String, context: ToolContext): Boolean = context

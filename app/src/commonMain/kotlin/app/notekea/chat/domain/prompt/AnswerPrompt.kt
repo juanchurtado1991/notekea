@@ -52,6 +52,13 @@ object AnswerPrompt {
             .filter { it.isNotBlank() }
             .any { saysSo(text = it.trim()) }
 
+    /** Whether [text] says nothing but what the notes lack: the not found reply, or only sentences saying so. */
+    fun saysOnlyLack(text: String): Boolean = isNotFound(text = text) ||
+        text
+            .split(SENTENCE_END)
+            .filter { it.isNotBlank() }
+            .all { saysSo(text = it.trim()) }
+
     // Where a sentence ends: after its stop, or at a line's end.
     private val SENTENCE_END = Regex(pattern = "(?<=[.!?])\\s+|\\n+")
 

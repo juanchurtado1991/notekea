@@ -142,6 +142,24 @@ class ChangeArgumentsTest {
         )
     }
 
+    // Review of 693c52c83: a template the task asks for under a name no note has is refused, never dropped.
+    @Test
+    fun `a template the task asks for that names no note is refused`() = runTest {
+        val said = said(
+            context = contextOf(task = "crea una nota con la plantilla Reunion semanal"),
+            arguments = mapOf(
+                "title" to "Lunes",
+                "template" to "Reunion semanal"
+            ),
+            tool = ChangeTools.createNote
+        )
+
+        assertEquals(
+            expected = "create_note: not added",
+            actual = said.substringBefore(delimiter = ",")
+        )
+    }
+
     // L11, E9: two texts alike in their first 60 characters were one call, and a correction was added beside.
     @Test
     fun `the repeat key is the whole text, and a change on more notes replaces the one it corrects`() =
