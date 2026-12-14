@@ -6,9 +6,10 @@ import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyType
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
+import app.notekea.core.preferences.domain.CustomProperty
 import app.notekea.core.presentation.ViewModelTestBase
-import app.notekea.editor.domain.PropertyType
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.viewmodel.EditorViewModels
@@ -48,7 +49,7 @@ class EditorPropertiesTest : ViewModelTestBase() {
                 )
             )
 
-            send(intent = PropertyIntent.OnAdd(type = PropertyType.NUMBER))
+            send(intent = PropertyIntent.OnAddCustom(property = CustomProperty(name = "property", type = PropertyType.NUMBER)))
 
             send(
                 intent = PropertyIntent.OnRename(from = "property", to = "favorite")

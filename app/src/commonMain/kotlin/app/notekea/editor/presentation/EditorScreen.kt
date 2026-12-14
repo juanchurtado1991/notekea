@@ -153,6 +153,7 @@ private fun EditorEffects(
                 EditorEffect.RequestNoteLink -> current.onRequestNoteLink()
                 is EditorEffect.RequestTag -> current.onRequestTag(effect.query)
                 EditorEffect.RequestTemplate -> current.onRequestTemplate()
+                EditorEffect.OpenPropertySettings -> current.onPropertySettings()
                 is EditorEffect.ToggleBookmark -> current.onBookmarkToggle(effect.path)
                 is EditorEffect.RevealFolder -> current.onRevealFolder(effect.path)
                 is EditorEffect.UnsavedKept -> current.onUnsavedKept(effect)

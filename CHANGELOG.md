@@ -21,9 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Kanban board, with its own icon in the tool rail in place of Query: a column per status (yours, from Settings >
   Properties), notes as cards listing their properties (each value changed in place) and tags, dragged between
   columns to change their status (floating above the board, which scrolls near its edges), and New note under each
-  column. Columns: Status picks another property; two icons switch to the table. The query is one
-  line above it: Filters unfolds the rules, sort and columns, beside "Describe what you want" (a moving bar while it works) and the count; a filter shows the board, and the
-  table shows every property of the notes found until its columns are chosen.
+  column. Columns: Status picks another property; two icons switch to the table. The query is one line above it:
+  Filters unfolds the rules, sort and columns, beside "Describe what you want" (a hairline moves while it works) and
+  the count; a filter or a description shows the table, with every property of the notes found until its columns
+  are chosen.
+- Settings → Properties: custom properties (a name and text, number or date) that Add property offers after the
+  known ones, and the default status a new Status starts at. "Custom property…" in Add property opens it.
 
 ### Changed
 

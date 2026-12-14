@@ -95,7 +95,7 @@ class EditorViewModel(
         }
 
         launchGuarded(onError = ::showUnexpectedError) {
-            properties.watchStatuses()
+            properties.watchPreferences()
         }
 
         launchGuarded(onError = ::showUnexpectedError) {

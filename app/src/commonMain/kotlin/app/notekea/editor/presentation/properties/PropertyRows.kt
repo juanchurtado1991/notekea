@@ -46,6 +46,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
+import app.notekea.editor.presentation.model.PropertyChoices
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.resources.Res
 import app.notekea.resources.properties_add
@@ -178,9 +179,9 @@ private fun PropertyKey(
     }
 }
 
-/** "Add property" as the card's last row; its menu offers the properties Notekea knows and a custom one. */
+/** "Add property" as the card's last row; its menu offers the properties Notekea knows and the custom ones. */
 @Composable
-internal fun AddPropertyRow(keys: List<String>, onIntent: (EditorIntent) -> Unit) {
+internal fun AddPropertyRow(choices: PropertyChoices, onIntent: (EditorIntent) -> Unit) {
     val menuState = remember { NotekeaContextMenuState() }
 
     val hover = remember { MutableInteractionSource() }
@@ -197,7 +198,7 @@ internal fun AddPropertyRow(keys: List<String>, onIntent: (EditorIntent) -> Unit
     val accent = MaterialTheme.colorScheme.primary
 
     NotekeaContextMenuArea(
-        sections = addPropertySections(keys = keys, onIntent = onIntent),
+        sections = addPropertySections(keys = choices.keys, custom = choices.custom, onIntent = onIntent),
         state = menuState,
         takesFocus = false
     ) {
@@ -264,7 +265,7 @@ private fun PropertyRowPreview() {
 private fun AddPropertyRowPreview() {
     NotekeaPreviewThemes {
         Column(modifier = Modifier.width(width = PREVIEW_ROWS_WIDTH_DP.dp)) {
-            AddPropertyRow(keys = emptyList(), onIntent = {})
+            AddPropertyRow(choices = PropertyChoices(), onIntent = {})
         }
     }
 }

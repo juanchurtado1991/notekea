@@ -25,6 +25,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.platform.label
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
+import app.notekea.editor.presentation.model.PropertyChoices
 import app.notekea.resources.Res
 import app.notekea.resources.editor_find
 import app.notekea.resources.editor_source
@@ -43,7 +44,7 @@ private const val PREVIEW_WIDTH_DP = 760
 fun EditorToolbar(
     isSource: Boolean,
     active: Set<ToolbarFormat>,
-    propertyKeys: List<String>,
+    propertyChoices: PropertyChoices,
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit,
     modifier: Modifier = Modifier,
@@ -69,7 +70,7 @@ fun EditorToolbar(
                 FormattingGroups(
                     fit = fit,
                     active = active,
-                    propertyKeys = propertyKeys,
+                    propertyChoices = propertyChoices,
                     platformConventions = platformConventions,
                     onIntent = onIntent
                 )
@@ -141,7 +142,7 @@ private fun EditorToolbarPreview() {
             EditorToolbar(
                 isSource = true,
                 active = setOf(ToolbarFormat.BOLD, ToolbarFormat.CHECKLIST),
-                propertyKeys = emptyList(),
+                propertyChoices = PropertyChoices(),
                 platformConventions = EditorPreviewData.platformConventions,
                 onIntent = {}
             )
@@ -149,7 +150,7 @@ private fun EditorToolbarPreview() {
             EditorToolbar(
                 isSource = false,
                 active = emptySet(),
-                propertyKeys = emptyList(),
+                propertyChoices = PropertyChoices(),
                 platformConventions = EditorPreviewData.platformConventions,
                 onIntent = {}
             )

@@ -14,6 +14,7 @@ import app.notekea.core.presentation.descriptions
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.editor.presentation.model.EditorIntent
+import app.notekea.editor.presentation.model.PropertyChoices
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -36,7 +37,7 @@ class EditorToolbarFitScreenTest {
                         EditorToolbar(
                             isSource = false,
                             active = emptySet(),
-                            propertyKeys = emptyList(),
+                            propertyChoices = PropertyChoices(),
                             platformConventions = PreviewPlatformConventions.linux,
                             onIntent = { intents += it }
                         )

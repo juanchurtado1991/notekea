@@ -42,7 +42,7 @@ fun WindowDialogsHost(
             AboutDialog(platformConventions = platformConventions, onDismiss = onDismiss)
         }
 
-        WindowDialog.SETTINGS, WindowDialog.AI_MODEL, WindowDialog.SYNC -> {
+        WindowDialog.SETTINGS, WindowDialog.AI_MODEL, WindowDialog.SYNC, WindowDialog.PROPERTIES -> {
             SettingsDialog(
                 onDismiss = onDismiss,
                 platformConventions = platformConventions,
@@ -57,10 +57,11 @@ fun WindowDialogsHost(
     }
 }
 
-/** The section Settings opens at for [dialog]: AI model or Sync when asked for, General otherwise. */
+/** The section Settings opens at for [dialog]: AI model, Sync or Properties when asked for, General otherwise. */
 private fun sectionOf(dialog: WindowDialog?): SettingsSection = when (dialog) {
     WindowDialog.AI_MODEL -> SettingsSection.AI_MODEL
     WindowDialog.SYNC -> SettingsSection.SYNC
+    WindowDialog.PROPERTIES -> SettingsSection.PROPERTIES
     else -> SettingsSection.GENERAL
 }
 

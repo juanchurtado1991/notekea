@@ -110,7 +110,7 @@ internal fun PropertiesView(
                     )
                 }
 
-                AddPropertyRow(keys = keys, onIntent = onIntent)
+                AddPropertyRow(choices = state.propertyChoices, onIntent = onIntent)
             }
         }
     }
