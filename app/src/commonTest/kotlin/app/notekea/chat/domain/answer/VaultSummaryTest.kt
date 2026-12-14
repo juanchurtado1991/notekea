@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.answer
 
+import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -14,6 +15,7 @@ import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -36,10 +38,10 @@ class VaultSummaryTest {
             linkFinder = JetBrainsMarkdownLinkFinder(),
             mentionFinder = JetBrainsMarkdownMentionFinder()
         ),
-        noteTextCache = cache,
         vaultSettingsReader = FakeVaultSettingsReader(),
         localCalendar = FakeLocalCalendar(),
-        clock = FixedClock
+        clock = FixedClock,
+        dispatchers = FakeAppDispatchers(dispatcher = Dispatchers.Unconfined)
     )
 
     private val describeVault = DescribeVaultUseCase(
@@ -130,7 +132,7 @@ class VaultSummaryTest {
         val question = "give me good suggestions to improve my vault"
         describeVault(question = question, vaultPath = VAULT, notes = notes).toList()
         val prompt = engine.generated.single().first().text
-        val found = prompt.substringAfter(delimiter = "Found by the app:\n")
+        val found = prompt.substringAfter(delimiter = "could be better:\n")
 
         val expected = "- Open task past its date 2026-10-30 in Launch: Send the announcement\n" +
             "- Link to a note that does not exist in Embeds: [[Shopping list]]"

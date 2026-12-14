@@ -1,15 +1,18 @@
 package app.notekea.chat.domain.answer
 
+import app.notekea.core.domain.AppDispatchers
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.notes.domain.NoteEntry
-import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.NoteText
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.suggestions.domain.SuggestionKind
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import app.notekea.suggestions.domain.Suggestion
 import app.notekea.suggestions.domain.VaultLook
+import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
 /**
@@ -19,30 +22,38 @@ import kotlin.time.Clock
  */
 class VaultFindings(
     private val findSuggestions: FindSuggestionsUseCase,
-    private val noteTextCache: NoteTextCache,
     private val vaultSettingsReader: VaultSettingsReader,
     private val localCalendar: LocalCalendar,
-    private val clock: Clock
+    private val clock: Clock,
+    private val dispatchers: AppDispatchers
 ) {
-    /** The lines found today in the [notes] of the vault at [vaultPath], the first [MOST_LINES]. */
-    suspend fun of(vaultPath: String, notes: Collection<NoteEntry>): List<String> {
+    /**
+     * The lines found today in the [notes] of the vault at [vaultPath], whose [texts] are given, the first
+     * [MOST_LINES]; tasks past their date at most half of them, so a link to no note is still told.
+     */
+    suspend fun of(
+        vaultPath: String,
+        notes: Collection<NoteEntry>,
+        texts: Map<RelativePath, NoteText>
+    ): List<String> {
         val daily = vaultSettingsReader.dailyNotes(vaultPath = vaultPath)
 
         val look = VaultLook(
             notes = notes,
-            texts = noteTextCache.textsOf(vaultPath = vaultPath, notes = notes),
+            texts = texts,
             attachments = emptyList(),
             today = CalendarDate.today(localCalendar = localCalendar, clock = clock),
             daily = daily ?: DailyNoteSettings.DEFAULT,
             templatesFolder = vaultSettingsReader.templates(vaultPath = vaultPath)?.folder
         )
 
-        val found = findSuggestions(
-            look = look,
-            kinds = KINDS
-        ).mapNotNull { lineOf(suggestion = it) }
+        // Every note parsed, as the suggestions' screen does: off the thread the chat is collected on.
+        val found = withContext(context = dispatchers.default) {
+            findSuggestions(look = look, kinds = KINDS).mapNotNull { lineOf(suggestion = it) }
+        }
 
-        return (pastOf(look = look) + found).take(n = MOST_LINES)
+        val past = pastOf(look = look).take(n = MOST_LINES / 2)
+        return (past + found).take(n = MOST_LINES)
     }
 
     // The open tasks whose date has passed, the oldest first.
@@ -76,8 +87,11 @@ class VaultFindings(
         }
     }
 
-    private companion object {
-        const val MOST_LINES = 12
-        val KINDS = setOf(SuggestionKind.BROKEN_LINKS, SuggestionKind.DUPLICATES)
+    companion object {
+        private const val MOST_LINES = 12
+
+        /** The most notes a vault has for what the app finds in it to be told; a bigger one is not read whole. */
+        const val MOST_NOTES = 1000
+        private val KINDS = setOf(SuggestionKind.BROKEN_LINKS, SuggestionKind.DUPLICATES)
     }
 }
