@@ -68,7 +68,7 @@ class VaultSummaryTest {
     }
 
     @Test
-    fun `an overview has room to tell its map again, each note's words with it`() = runTest {
+    fun `an overview has room to tell its map again, within the model's context`() = runTest {
         val notes = (1..40).map { entry(path = "Recipes/Recipe $it.md") }
 
         notes.forEach {
@@ -76,11 +76,13 @@ class VaultSummaryTest {
         }
 
         describeVault(question = "summarize my vault", vaultPath = VAULT, notes = notes).toList()
-        val map = engine.generated.single().first().text.substringAfter(delimiter = "Vault:\n")
+        val prompt = engine.generated.single().joinToString(separator = "\n") { it.text }
+        val room = engine.options.single().maxTokens
 
+        // Each note's words told again take more than the 600 tokens an overview of names had.
         assertEquals(
-            expected = true,
-            actual = engine.options.single().maxTokens >= 600 + map.length / 4
+            expected = listOf(true, true),
+            actual = listOf(room > 900, engine.countTokens(text = prompt) + room <= 4096)
         )
     }
 }
