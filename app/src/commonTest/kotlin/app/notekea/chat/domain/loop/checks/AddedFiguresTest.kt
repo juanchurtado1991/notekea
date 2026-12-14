@@ -1,0 +1,71 @@
+package app.notekea.chat.domain.loop.checks
+
+import app.notekea.chat.domain.context.ContextBudget
+import app.notekea.chat.domain.loop.TurnSetup
+import app.notekea.chat.domain.loop.TurnState
+import app.notekea.chat.domain.plan.ActionContext
+import app.notekea.chat.domain.tool.ToolCall
+import app.notekea.chat.domain.tool.ToolRegistry
+import app.notekea.chat.domain.tool.change.ChangeTools
+import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * Held-out 2, batch 18u: "ok ponle un total a la tabla" added "| Total | 2950 | 360 |" under a table whose columns
+ * sum 7050 and 760. A figure added to a note is held back once, as an answer's is, unless a tool gave it.
+ */
+class AddedFiguresTest {
+    private fun stateOf(): TurnState = TurnState(
+        task = TASK,
+        context = ActionContext(today = "2026-12-14"),
+        system = "",
+        tools = ToolRegistry(tools = listOf(ChangeTools.append)),
+        turn = TurnSetup.contextOf(
+            task = TASK,
+            vaultPath = VAULT,
+            notes = emptyList(),
+            today = "2026-12-14",
+            remembered = emptyList(),
+            openNote = null
+        ),
+        budget = ContextBudget(
+            llmEngine = FakeLlmEngine(),
+            tokens = TOKENS,
+            fixed = "",
+            replyTokens = 0
+        )
+    ).also { it.found += TABLE }
+
+    private fun appended(row: String) = ToolCall(
+        name = ChangeTools.append.name,
+        arguments = mapOf("note" to "Projects/Budget 2026", "text" to row)
+    )
+
+    @Test
+    fun `a total no tool worked out is held back once, one a tool gave is added`() {
+        val made = stateOf()
+        val summed = stateOf().also { it.found += "tally sum of 4: 7050\ntally sum of 4: 760" }
+
+        val held = listOf(
+            AnswerFigures.heldOf(call = appended(row = MADE), state = made),
+            AnswerFigures.heldOf(call = appended(row = MADE), state = made),
+            AnswerFigures.heldOf(call = appended(row = "| Total | 7050 | 760 |"), state = summed)
+        )
+
+        assertEquals(
+            expected = listOf(true, false, false),
+            actual = held.map { it != null }
+        )
+    }
+
+    private companion object {
+        const val TASK = "ok ponle un total a la tabla"
+        const val MADE = "| Total | 2950 | 360 |"
+        const val TOKENS = 4_096
+
+        const val TABLE = "| Item | Planned | Spent |\n|---|---|---|\n| Kitchen | 4500 | 0 |\n" +
+            "| Garden | 300 | 120 |\n| Travel | 2000 | 450 |\n| Books | 250 | 190 |"
+    }
+}

@@ -842,3 +842,11 @@ given for a note shown by its start and its end. Measured on the Mac: the overvi
 note full of embeds as faults, and none of the real ones. The overview is now given what the code finds to mend
 (`VaultFindings`): open tasks past their date, links to notes that do not exist, notes almost the same; asked how the
 vault could be better, it tells those first, and says nothing of them otherwise.
+
+**Batch 18u (suite3 3):** "anota esto: el dentista me dijo…" had the person's words written as the new note's
+template, refused as "no note is named", and create_note called again the same five times. The refusal now says no
+template is named so, and to leave it out unless the task names one.
+
+**Batch 18u (held-out 2):** "ok ponle un total a la tabla" added "| Total | 2950 | 360 |" under columns that sum 7050
+and 760. A text added to a note is held back once for a figure no tool gave, as an answer is
+(`AnswerFigures`): worked out with tally, or left out.
