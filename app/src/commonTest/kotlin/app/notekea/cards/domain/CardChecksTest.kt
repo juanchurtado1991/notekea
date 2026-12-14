@@ -46,6 +46,23 @@ class CardChecksTest {
         )
     }
 
+    // A fresh batch's 14, batch 18v: the author's card of Deep Work, its subject "Deep Work (book)", was left out.
+    @Test
+    fun `the note's own name with its kind beside it is named by the note's name alone`() {
+        val written = "Who is the author of Deep Work?"
+        val asked = "How much is the rent?"
+        val book = card(question = "Books/Deep Work: $written", subject = "Deep Work (book)")
+        val rent = card(question = "Flats: $asked", subject = "Rent (Delicias 40)")
+
+        assertEquals(
+            expected = listOf(true, false),
+            actual = listOf(
+                checks.isNamed(card = book, headings = listOf("Deep Work"), asked = written),
+                checks.isNamed(card = rent, headings = listOf("Flats"), asked = asked)
+            )
+        )
+    }
+
     // Review of the fix: a section that names the thing itself is not where in the note, but what.
     @Test
     fun `a section heading never stands for the thing an aspect is of`() {
