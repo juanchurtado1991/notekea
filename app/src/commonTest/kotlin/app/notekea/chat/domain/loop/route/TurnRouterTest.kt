@@ -186,12 +186,11 @@ class TurnRouterTest {
             )
         }
 
-    // Suite3 25 (2026-12-11): "resúmeme todas las notas de reuniones" was routed to write, and a note of the summary
-    // proposed. A summary is answered in the chat; written when the request asks for a note or gives the text kept.
     // Held-out 12, the 12B at 4 bits (18q): "ok save that" with the whole overview under it was routed to ask.
     @Test
-    fun `a long text given for a note is shown to the router by its start alone`() = runTest {
+    fun `a long text given for a note is shown to the router by its start and its end`() = runTest {
         val given = List(size = 40) { "- Folder $it: notes about thing $it." }
+            .plus(element = "Save it in Recipes.")
             .joinToString(separator = "\n")
 
         engine.reply = { ASK }
@@ -204,15 +203,18 @@ class TurnRouterTest {
         val shown = engine.generated.first().last().text
 
         assertEquals(
-            expected = listOf(true, true, false),
+            expected = listOf(true, true, false, true),
             actual = listOf(
                 shown.startsWith(prefix = "Request: ok save that"),
                 shown.length < 700,
-                "Folder 39" in shown
+                "Folder 20" in shown,
+                shown.endsWith(suffix = "Save it in Recipes.")
             )
         )
     }
 
+    // Suite3 25 (2026-12-11): "resúmeme todas las notas de reuniones" was routed to write, and a note of the summary
+    // proposed. A summary is answered in the chat; written when the request asks for a note or gives the text kept.
     @Test
     fun `a summary is answered unless the request asks for a note`() = runTest {
         engine.reply = { messages ->

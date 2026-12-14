@@ -287,12 +287,17 @@ class TurnRouter(
         )
     }
 
-    // The work is said by the person's words; a text given for a note is shown by its start alone. Shown whole, an
-    // overview to be saved ("ok save that" and its 40 lines) was routed to ask, and nothing was saved (held-out 12,
-    // the 12B at 4 bits, batch 18q).
+    // The work is said by the person's words; a long text given for a note is shown by its start and its end, where
+    // words asking for it may stand ("…\n\nguárdalo en Recetas"). Shown whole, an overview to be saved ("ok save
+    // that" and its 40 lines) was routed to ask, and nothing was saved (held-out 12, the 12B at 4 bits, batch 18q).
     private fun shownOf(task: String): String {
-        val given = PastedText.of(request = task)?.takeIf { it.length > MOST_GIVEN } ?: return task
-        return task.replace(oldValue = given, newValue = "${given.take(n = MOST_GIVEN)}…")
+        val given = PastedText
+            .of(request = task)
+            ?.takeIf { it.length > MOST_GIVEN * 2 }
+            ?: return task
+
+        val shown = "${given.take(n = MOST_GIVEN)}\n…\n${given.takeLast(n = MOST_GIVEN)}"
+        return task.replace(oldValue = given, newValue = shown)
     }
 
     private fun yesOrNoOf(field: String): String =
@@ -336,7 +341,7 @@ class TurnRouter(
         const val PERSON = "person"
         const val FOLLOWS = "follows"
         const val SAVE = "save"
-        const val MOST_GIVEN = 600
+        const val MOST_GIVEN = 300
         const val ANSWER_SHOWN = 300
         const val YES = "yes"
         const val NO = "no"
