@@ -2,7 +2,10 @@ package app.notekea.tree.presentation.view
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
@@ -17,6 +20,7 @@ import app.notekea.core.presentation.UiThread
 import app.notekea.core.presentation.clickText
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
+import app.notekea.core.presentation.platform.LocalGraphOpener
 import app.notekea.core.presentation.rightClickText
 import app.notekea.core.presentation.texts
 import app.notekea.editor.presentation.sidepanel.OutlineSection
@@ -24,6 +28,7 @@ import app.notekea.editor.presentation.sidepanel.SidePanelActions
 import app.notekea.shell.presentation.tabs.FolderGrid
 import app.notekea.tree.domain.FolderCard
 import app.notekea.tree.presentation.model.TreePreviewData
+import app.notekea.tree.domain.TreeRow
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.vault.domain.RecentVaultStatus
 import app.notekea.vault.domain.Vault
@@ -79,6 +84,45 @@ class EntryMenusScreenTest {
         assertTrue(
             actual = "Delete note" in shown && "New note" !in shown,
             message = shown.toString()
+        )
+    }
+
+    @Test
+    fun `a note's menu opens its graph, and several chosen offer only their deletion`() {
+        val opened = mutableListOf<RelativePath>()
+        val intents = mutableListOf<VaultTreeIntent>()
+        var several = emptyList<String>()
+
+        scene(content = {
+            val state = TreePreviewData.state()
+            val note = state.rows.first { it is TreeRow.Note }
+            val other = state.rows.last { it is TreeRow.Note && it != note }
+
+            CompositionLocalProvider(LocalGraphOpener provides { opened += it }) {
+                Column {
+                    EntryMenuArea(row = note, state = { state }, onIntent = {}) { Text(text = ONE) }
+                    EntryMenuArea(
+                        row = note,
+                        state = { state.copy(selectedPath = note.path, marked = setOf(other.path)) },
+                        onIntent = { intents += it }
+                    ) { Text(text = TWO) }
+                }
+            }
+        }) { scene ->
+            scene.rightClickText(text = ONE) { clock.settle(scene = scene) }
+            scene.clickText(text = "Open graph") {
+                repeat(times = MENU_CLOSE_SETTLES) { clock.settle(scene = scene) }
+            }
+
+            scene.rightClickText(text = TWO) { clock.settle(scene = scene) }
+            several = scene.texts()
+        }
+
+        assertEquals(expected = 1, actual = opened.size)
+
+        assertTrue(
+            actual = "Delete 2 items" in several && "Rename" !in several && "Open graph" !in several,
+            message = several.toString()
         )
     }
 
@@ -171,6 +215,8 @@ class EntryMenusScreenTest {
         private const val FOLDER = "Recipes"
         private const val HEIGHT = 700
         private const val MENU_CLOSE_SETTLES = 10
+        private const val ONE = "One note"
+        private const val TWO = "Two notes"
         private const val VAULT = "Notes"
         private const val WIDTH = 800
         private val CARD = RelativePath(value = "Recipes/Arepas.md")

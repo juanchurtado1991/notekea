@@ -11,6 +11,7 @@ import app.notekea.editor.presentation.sidepanel.SidePanelHost
 import app.notekea.graph.presentation.model.GraphEffect
 import app.notekea.graph.presentation.model.GraphIntent
 import app.notekea.search.presentation.index.SearchIndexViewModel
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels
@@ -101,6 +102,12 @@ internal fun openGraph(viewModels: WorkspaceViewModels) {
     val isNoteNeeded = !isGraphActive || viewModels.graph.state.value.hasNoNote
     if (isNoteNeeded) openAroundNote(viewModels = viewModels)
     workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.GRAPH))
+}
+
+/** Opens the graph's tab around [note], whatever is being read (a note's "Open graph"). */
+internal fun openGraphAround(viewModels: WorkspaceViewModels, note: RelativePath) {
+    viewModels.graph.onIntent(intent = GraphIntent.OnOpen(note = note))
+    viewModels.workspace.onIntent(intent = WorkspaceIntent.OnOpen(path = Workspace.GRAPH))
 }
 
 private fun openAroundNote(viewModels: WorkspaceViewModels) {

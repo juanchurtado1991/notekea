@@ -1621,4 +1621,5 @@
         <item quantity="other">¿Eliminar %1$d elementos?</item>
     </plurals>
     <string name="tree_delete_many_message">Van a la papelera, con todo lo que tengan dentro las carpetas entre ellos.</string>
+    <string name="graph_open_note">Abrir grafo</string>
 </resources>

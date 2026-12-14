@@ -11,9 +11,11 @@ import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuIt
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.platform.LocalChatAsker
+import app.notekea.core.presentation.platform.LocalGraphOpener
 import app.notekea.core.presentation.platform.LocalWebSourceUpdater
 import app.notekea.core.presentation.platform.label
 import app.notekea.resources.Res
+import app.notekea.resources.graph_open_note
 import app.notekea.resources.tree_bookmark_add
 import app.notekea.resources.tree_bookmark_remove
 import app.notekea.resources.tree_cards_of_folder
@@ -100,7 +102,7 @@ private fun menuSections(
     return listOf(
         createItems,
         webSection(row = row),
-        cardsSection(row = row),
+        cardsSection(row = row) + listOfNotNull(graphItem(row = row)),
         editSection(row = row, state = state, onIntent = onIntent),
         listOf(
             NotekeaMenuItem(
@@ -165,6 +167,16 @@ private fun cardsSection(row: TreeRow): List<NotekeaMenuItem> {
             icon = NotekeaIcons.Study
         )
     )
+}
+
+// A note's own graph, opened around it (the developer's request of 2026-12-14).
+@Composable
+private fun graphItem(row: TreeRow): NotekeaMenuItem? {
+    val open = LocalGraphOpener.current ?: return null
+    val label = stringResource(resource = Res.string.graph_open_note)
+    if (row !is TreeRow.Note) return null
+
+    return NotekeaMenuItem(label = label, onClick = { open(row.path) }, icon = NotekeaIcons.Graph)
 }
 
 @Composable
