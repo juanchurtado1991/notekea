@@ -833,3 +833,7 @@ answer was told 1-1 Ana meets the request. Marking each note with the question b
 measured and dropped: "the October meetings (the question it is from: what was decided…)" marked all four October
 meetings no (suite3 9, 18r). The frame's words for "every" now keep each condition that picks the notes out (a date,
 a month, a tag, a folder), with the snapshots recorded again.
+
+**Batch 18s (held-out 12, the 12B at 4 bits, 18q):** with the overview whole, "ok save that" and its 40 lines under
+it was routed to ask, and nothing was saved. The router now says the work from the person's words, a long text
+given for a note shown by its start and its end. Measured on the Mac: the overview is saved (Vault Map).
