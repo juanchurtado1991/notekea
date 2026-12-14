@@ -829,5 +829,7 @@ cut at 600 tokens in the middle of its recipes. The reply's room grows with the 
 
 **Batch 18r (suite3 31, the 12B at 4 bits, 18p):** "how many meetings did I have in october" counted the undated
 1-1 Ana. The frame's words were "meetings", and every note beside those read was marked against them alone, so the
-answer was told 1-1 Ana meets the request. Each note is now marked by the frame's words with the request beside
-them.
+answer was told 1-1 Ana meets the request. Marking each note with the question beside the frame's words was
+measured and dropped: "the October meetings (the question it is from: what was decided…)" marked all four October
+meetings no (suite3 9, 18r). The frame's words for "every" now keep each condition that picks the notes out (a date,
+a month, a tag, a folder), with the snapshots recorded again.
