@@ -118,6 +118,28 @@ class ChangeArgumentsTest {
             )
         }
 
+    // Suite3 3, batch 18u: the person's words written as a new note's template were refused as "no note is named",
+    // and create_note was called again the same five times.
+    @Test
+    fun `a template no note is named is refused as a template`() = runTest {
+        val words = "anota esto: el dentista me dijo q vuelva en marzo"
+
+        val refused = said(
+            context = contextOf(task = words),
+            arguments = mapOf(
+                "title" to "Dentist",
+                "template" to words
+            ),
+            tool = ChangeTools.createNote
+        )
+
+        assertEquals(
+            expected = "create_note: not added, no template is named \"$words\": leave the template out unless " +
+                "the task names one",
+            actual = refused.substringBefore(delimiter = ". Correct it")
+        )
+    }
+
     // L11, E9: two texts alike in their first 60 characters were one call, and a correction was added beside.
     @Test
     fun `the repeat key is the whole text, and a change on more notes replaces the one it corrects`() =
