@@ -23,6 +23,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
@@ -119,8 +120,17 @@ private fun FieldDecoration(
         visualTransformation = VisualTransformation.None,
         interactionSource = interaction,
         isError = isError,
+        // A one-line field's placeholder stays on one line, cut with "…" when narrow (the developer's smoke of
+        // 2026-12-14: "Folder name" wrapped under the chat's Save in).
         placeholder = placeholder?.let { text ->
-            { Text(text = text, style = MaterialTheme.typography.bodyMedium) }
+            {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = if (singleLine) 1 else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         },
         supportingText = errorText?.let { text ->
             { Text(text = text, style = MaterialTheme.typography.bodySmall) }

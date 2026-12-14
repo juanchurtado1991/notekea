@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Open graph in a note's menu, in the sidebar and on its tab: the graph's tab opens around that note.
 - Several notes and folders chosen at once in the sidebar, as in a file explorer: Ctrl+click (Cmd+click) adds or
   leaves one out, Shift+click a range. Dragged together into a folder, or deleted together (their menu shows only
   Delete, asked once).
@@ -60,6 +61,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The graph of a note linked to nothing says so below the note, not over it.
+- A one-line field's placeholder stays on one line, ending in … when it does not fit (the chat's folder name).
 - The chat asks where to save notes it makes in one folder, several at once too, not only one.
 - A note to write that the notes have nothing for offers to search the web, as a question does; "look it up on
   the web" after it goes on with that request.
