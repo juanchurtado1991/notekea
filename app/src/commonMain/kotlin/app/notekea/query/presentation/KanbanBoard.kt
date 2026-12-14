@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -94,6 +95,7 @@ internal fun KanbanBoard(
                 horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingM)
             ) {
                 columns.forEachIndexed { index, column ->
+                    key(column.value) {
                     // The status's color by its place among the person's statuses, as its pill shows elsewhere.
                     val colorAt = if (isStatus) statuses.indexOf(column.value) else index
 
@@ -107,6 +109,7 @@ internal fun KanbanBoard(
                         },
                         onIntent = onIntent
                     )
+                    }
                 }
             }
 
@@ -200,6 +203,7 @@ private fun ColumnView(
             verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
         ) {
             column.cards.forEach { card ->
+                key(card.path) {
                 KanbanCard(
                     card = card,
                     column = index,
@@ -208,6 +212,7 @@ private fun ColumnView(
                     onOpen = { onIntent(QueryIntent.OnNoteOpen(path = card.path)) },
                     onChange = { onIntent(QueryIntent.OnCellChange(path = card.path, property = it)) }
                 )
+                }
             }
 
             NewNote(onClick = { onIntent(QueryIntent.OnCardAdd(value = column.value, name = untitled)) })

@@ -36,6 +36,16 @@ class QueryNoteWritesTest {
         )
     }
 
+    // Code review of 2026-12-14: a card moved on the board wrote `status` beside an Obsidian note's `Status`.
+    @Test
+    fun `a property is changed under the key as the note writes it, in any case`() = runTest {
+        store.texts[NOTE] = "---\nStatus: TODO\n---\nDune\n"
+
+        setProperty(VAULT, NOTE, NoteProperty(key = "status", value = PropertyValue.Text(text = "DONE")))
+
+        assertEquals(expected = "---\nStatus: DONE\n---\nDune\n", actual = store.texts[NOTE])
+    }
+
     @Test
     fun `a property the note lacks is added, with a frontmatter if it had none`() = runTest {
         store.texts[NOTE] = "Dune\n"

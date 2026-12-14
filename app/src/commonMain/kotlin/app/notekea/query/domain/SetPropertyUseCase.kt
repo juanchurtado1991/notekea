@@ -66,11 +66,15 @@ class SetPropertyUseCase(
 
         val document = NoteDocument.fromText(text = original)
 
-        val isKnown =
-            FrontmatterBlocks.of(header = document.header)?.blockOf(key = property.key) != null
+        // The key as the note writes it (`Status` from Obsidian): set under another case it would be written twice.
+        val written = FrontmatterBlocks
+            .of(header = document.header)
+            ?.blocks
+            ?.firstOrNull { it.key.equals(other = property.key, ignoreCase = true) }
+            ?.key
 
-        val header = if (isKnown) {
-            patch.set(header = document.header, key = property.key, value = property.value)
+        val header = if (written != null) {
+            patch.set(header = document.header, key = written, value = property.value)
         } else {
             patch.add(
                 document.header,

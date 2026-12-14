@@ -50,6 +50,16 @@ class BuildBoardUseCaseTest {
     }
 
     @Test
+    fun `a status written in another case is in its status's column`() {
+        val notes = listOf(note("Plan", text(key = "status", value = "done")))
+
+        assertEquals(
+            expected = listOf("TODO" to emptyList(), "IN PROGRESS" to emptyList(), "DONE" to listOf("Plan.md")),
+            actual = board(notes = notes).shown()
+        )
+    }
+
+    @Test
     fun `grouped by another property, its values are the columns, and a card shows its other properties and tags`() {
         val date = CalendarDate(year = 2026, month = 12, day = 20)
         val due = NoteProperty(key = "due", value = PropertyValue.Date(date = date))

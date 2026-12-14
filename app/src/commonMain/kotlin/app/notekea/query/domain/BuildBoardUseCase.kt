@@ -21,13 +21,17 @@ class BuildBoardUseCase {
     ): List<BoardColumn> {
         val byPath = notes.associateBy { it.file.path }
 
+        val order = if (KnownProperty.isStatus(key = groupBy)) statuses else emptyList()
+
+        // A value written in another case ("todo") goes in its status's column ("TODO"), not in one of its own.
         val grouped = rows.mapNotNull { row ->
             byPath[row.path]?.let { entry ->
-                valueOf(entry = entry, key = groupBy) to cardOf(entry = entry, groupBy = groupBy)
+                val value = valueOf(entry = entry, key = groupBy)
+                val known = order.firstOrNull { it.equals(other = value, ignoreCase = true) }
+                (known ?: value) to cardOf(entry = entry, groupBy = groupBy)
             }
         }
 
-        val order = if (KnownProperty.isStatus(key = groupBy)) statuses else emptyList()
         val others = grouped.mapNotNull { it.first }.filter { it !in order }.distinct().sorted()
 
         return (order + others).map { value ->
