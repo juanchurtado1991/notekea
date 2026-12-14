@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A note the chat writes from notes, a text or a page starts with its creation date and tags, as one made by hand.
 - Search the web under an answer, "Busca en internet: como arreglo un iphone", searches instead of explaining
   how to search in Notekea: a how-to whose own words ask the web is never help with the app.
 - "How do I make a click listener in Android?" no longer gets "Notekea cannot do that, press Ctrl+N": a how-to
