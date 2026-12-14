@@ -211,7 +211,7 @@ class ChatViewModel(
             }
 
             is ChatIntent.OnNotesChange -> {
-                notes = actions.holding(notes = intent.notes)
+                notes = actions.holding(notes = intent.notes, folders = intent.folders)
                 host.charts = intent.charts
             }
 

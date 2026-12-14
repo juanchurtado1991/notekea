@@ -51,12 +51,12 @@ sealed interface QueryIntent {
     /** A card dropped on the column of [value] (none for the column of notes without it): its note gets that value. */
     data class OnCardMove(
         val path: RelativePath,
-        val value: String?
+        val value: String
     ) : QueryIntent
 
     /** "New note" under the column of [value]: a note named after [name] ("Untitled"), with that value, opened. */
     data class OnCardAdd(
-        val value: String?,
+        val value: String,
         val name: String
     ) : QueryIntent
 }

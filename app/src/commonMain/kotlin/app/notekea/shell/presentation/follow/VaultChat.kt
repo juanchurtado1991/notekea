@@ -88,9 +88,13 @@ internal fun FollowChat(
     val currentNotes by rememberUpdatedState(newValue = tree.tree.notes.keys)
     val isIndexReady = !indexState.isRunning && indexState.readyNotes != null
 
-    LaunchedEffect(chat, tree.tree.notes, tree.tree.attachments) {
+    LaunchedEffect(chat, tree.tree.notes, tree.tree.attachments, tree.tree.folders) {
         chat.onIntent(
-            intent = ChatIntent.OnNotesChange(notes = tree.tree.readable, charts = tree.tree.charts)
+            intent = ChatIntent.OnNotesChange(
+                notes = tree.tree.readable,
+                charts = tree.tree.charts,
+                folders = tree.tree.folders
+            )
         )
     }
 
