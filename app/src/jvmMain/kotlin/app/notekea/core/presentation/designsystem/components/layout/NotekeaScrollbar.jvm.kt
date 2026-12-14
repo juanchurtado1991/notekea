@@ -1,5 +1,6 @@
 package app.notekea.core.presentation.designsystem.components.layout
 
+import androidx.compose.foundation.HorizontalScrollbar
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.ScrollbarStyle
 import androidx.compose.foundation.VerticalScrollbar
@@ -21,6 +22,15 @@ private const val THICKNESS_DP = 6
 @Composable
 actual fun NotekeaScrollbar(state: ScrollState, modifier: Modifier) {
     VerticalScrollbar(
+        adapter = rememberScrollbarAdapter(scrollState = state),
+        modifier = modifier,
+        style = style()
+    )
+}
+
+@Composable
+actual fun NotekeaHorizontalScrollbar(state: ScrollState, modifier: Modifier) {
+    HorizontalScrollbar(
         adapter = rememberScrollbarAdapter(scrollState = state),
         modifier = modifier,
         style = style()

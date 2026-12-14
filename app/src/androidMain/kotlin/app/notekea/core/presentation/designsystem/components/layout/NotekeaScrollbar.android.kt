@@ -11,4 +11,7 @@ import androidx.compose.ui.Modifier
 actual fun NotekeaScrollbar(state: ScrollState, modifier: Modifier) = Unit
 
 @Composable
+actual fun NotekeaHorizontalScrollbar(state: ScrollState, modifier: Modifier) = Unit
+
+@Composable
 actual fun NotekeaLazyScrollbar(state: LazyListState, modifier: Modifier) = Unit

@@ -21,7 +21,9 @@ class BuildBoardUseCase {
         val byPath = notes.associateBy { it.file.path }
 
         val grouped = rows.mapNotNull { row ->
-            byPath[row.path]?.let { entry -> valueOf(entry = entry, key = groupBy) to cardOf(entry = entry) }
+            byPath[row.path]?.let { entry ->
+                valueOf(entry = entry, key = groupBy) to cardOf(entry = entry, groupBy = groupBy)
+            }
         }
 
         val order = if (KnownProperty.isStatus(key = groupBy)) statuses else emptyList()
@@ -44,11 +46,12 @@ class BuildBoardUseCase {
         return values.textsOf(value = value).firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }
     }
 
-    private fun cardOf(entry: NoteEntry): BoardCard {
-        val due = entry.metadata.properties
-            .firstOrNull { it.key.equals(other = KnownProperty.DUE.key, ignoreCase = true) }
-            ?.value as? PropertyValue.Date
+    private fun cardOf(entry: NoteEntry, groupBy: String): BoardCard {
+        val shown = entry.metadata.properties.filterNot { property ->
+            property.key.equals(other = groupBy, ignoreCase = true) ||
+                property.key.equals(other = KnownProperty.TAGS.key, ignoreCase = true)
+        }
 
-        return BoardCard(path = entry.file.path, due = due?.date, tags = entry.metadata.tags)
+        return BoardCard(path = entry.file.path, properties = shown, tags = entry.metadata.tags)
     }
 }

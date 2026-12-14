@@ -3,6 +3,8 @@ package app.notekea.query.presentation
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -13,6 +15,8 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import app.notekea.query.domain.BoardCard
 import app.notekea.query.domain.BoardColumn
@@ -210,6 +214,35 @@ class QueryContentTest {
                 actual = intents
             )
         }
+
+    @Test
+    fun `a card's property changes in place, without opening its note`() = runComposeUiTest {
+        val intents = mutableListOf<QueryIntent>()
+        val dune = RelativePath(value = "Books/Dune.md")
+        val assignee = NoteProperty(key = "assignee", value = PropertyValue.Text(text = "Juan"))
+
+        val state = QueryPreviewData.state.copy(
+            board = listOf(BoardColumn(value = "TODO", cards = listOf(BoardCard(path = dune, properties = listOf(assignee)))))
+        )
+
+        showRules(state = state, intents = intents)
+        onNodeWithText(text = "assignee").assertExists()
+        typeValue(from = "Juan", to = "Ana")
+
+        assertEquals(
+            expected = listOf<QueryIntent>(
+                QueryIntent.OnCellChange(path = dune, property = assignee.copy(value = PropertyValue.Text(text = "Ana")))
+            ),
+            actual = intents
+        )
+    }
+
+    @Test
+    fun `while a description becomes rules, a moving bar says so`() = runComposeUiTest {
+        showRules(state = QueryPreviewData.state.copy(isDescribing = true), intents = mutableListOf())
+        // Not the Stop button, which says the same.
+        onNode(matcher = hasContentDescription(value = "Filling the rules…") and !hasClickAction()).assertExists()
+    }
 
     @Test
     fun `a block that is no query names the line, above its YAML`() = runComposeUiTest {

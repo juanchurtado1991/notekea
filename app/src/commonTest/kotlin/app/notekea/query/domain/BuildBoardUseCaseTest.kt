@@ -51,7 +51,7 @@ class BuildBoardUseCaseTest {
     }
 
     @Test
-    fun `grouped by another property, its values are the columns, and a card shows its due date and tags`() {
+    fun `grouped by another property, its values are the columns, and a card shows its other properties and tags`() {
         val date = CalendarDate(year = 2026, month = 12, day = 20)
         val due = NoteProperty(key = "due", value = PropertyValue.Date(date = date))
         val notes = listOf(note("Trip", text(key = "area", value = "home"), due, tags = listOf("travel")))
@@ -59,7 +59,7 @@ class BuildBoardUseCaseTest {
         val board = board(notes = notes, groupBy = "area")
 
         assertEquals(expected = listOf("home" to listOf("Trip.md")), actual = board.shown())
-        assertEquals(expected = date, actual = board.single().cards.single().due)
+        assertEquals(expected = listOf(due), actual = board.single().cards.single().properties)
         assertEquals(expected = listOf("travel"), actual = board.single().cards.single().tags)
     }
 

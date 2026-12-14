@@ -121,8 +121,9 @@ properties.
 # Kanban board
 words: kanban, board, tablero, columns, columnas, status, estado, cards, tarjetas
 Open the Kanban tab in the tool rail: a column per status (TODO, IN PROGRESS, DONE and yours, from Settings >
-Properties) with its notes as cards, and No value for notes without one. Drag a card to another column to change its
-status, click it to open the note, or click New note under a column to start one there. Columns: Status chooses
+Properties) with its notes as cards, and None for notes without one. A card lists the note's properties: click a
+value to change it there. Drag a card to another column to change its status (the board scrolls near its edges),
+click it to open the note, or click New note under a column to start one there. Columns: Status chooses
 another property for the columns; the two icons beside it switch between the board and a table.
 
 # Query notes by their properties
@@ -130,7 +131,8 @@ words: query, consulta, table of notes, tabla de notas, filter, filtrar, datavie
 try: books I rated 4 or more
 In the Kanban tab, type what you want in "Describe what you want", or click Filters to add rules (is, contains, more
 than, before a date, has a tag, in a folder), the sort and the table's columns. The board and the table show the notes
-they find. The chat does the same when you ask for notes by their properties.
+they find; a filter shows the board, and the table shows every property until you choose its columns. The chat does
+the same when you ask for notes by their properties.
 
 # Bookmarks
 words: bookmark, marcador, favorito, favorite, star, estrella
