@@ -36,6 +36,11 @@ summary leaves two meetings out), 15 (no card for a `season` property), 17 and 4
 note or its draft has), held-out web 5 (a tip with no page link). Next: goal point 2 (a new batch by an agent with no
 context), point 3 (4-bit), point 6 (speed).
 
+**2026-12-13, evening, the developer changed goal point 2:** it is met only when three fresh batches in a row each
+pass 90 % with the 12B at 3 bits: the fresh batch of 2026-12-13, then a new batch written by an agent with no
+context, then another. A batch that fails means more work until it passes. Every fix stays one clear rule in one
+place: the code must stay maintainable.
+
 **2026-12-13, afternoon, batches 17u to 17x (merged: the 17s round as #257 and #258, split because GitHub will not
 rebase-merge more than 100 commits):** a new batch of 32 real requests, written by an agent with no context
 (`suites/fresh-2026-12-13.txt` and `fresh-web-2026-12-13.txt` in the runs cache), scored 18 of 32 on 17t: goal point 2
