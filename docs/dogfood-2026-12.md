@@ -891,3 +891,6 @@ the overview's map gave the model none of them: each note's line now carries its
 
 **Review of 7d2969811:** the sums were of any table read as wide; now of the note's own last read, a total row already
 under it left out, written to the cent.
+
+**Batch 19d:** the which-note rule in the answer prompt changed most answers' wording and broke suite3 28 and held-out
+web 6 (suite 59 against 61); fresh 9 still failed. Reverted.
