@@ -10,15 +10,18 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import app.notekea.core.presentation.TestTags
+import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chart stays in its own area: a chart panned toward the shapes and the bar above never paints over them. */
+/** The chart stays under its tools: a chart panned under the floating shapes and bar never paints over them. */
 @OptIn(ExperimentalTestApi::class)
 class ChartEditorClipTest {
     @Test
@@ -38,11 +41,17 @@ class ChartEditorClipTest {
 
             waitForIdle()
             val canvas = onNodeWithContentDescription(label = DESCRIPTION)
-            val area = canvas.fetchSemanticsNode().boundsInRoot
 
-            val before = outside(
+            // Their rounded corners show the canvas behind, so only what lies inside the corners' curve is compared.
+            val corner = with(density) { NotekeaDimensions.CardRadius.toPx() }
+
+            val areas = listOf(TestTags.CHART_SHAPES, TestTags.CHART_BAR).map {
+                onNodeWithTag(testTag = it).fetchSemanticsNode().boundsInRoot.deflate(delta = corner)
+            }
+
+            val before = inside(
                 image = onRoot().captureToImage(),
-                area = area
+                areas = areas
             )
 
             // Pressed on the empty bottom right corner, the drag pans the chart up and to the left, past its edges.
@@ -67,9 +76,9 @@ class ChartEditorClipTest {
 
             waitForIdle()
 
-            val after = outside(
+            val after = inside(
                 image = onRoot().captureToImage(),
-                area = area
+                areas = areas
             )
 
             val changed = before.zip(after).count { (was, now) -> was != now }
@@ -77,23 +86,25 @@ class ChartEditorClipTest {
             assertEquals(
                 expected = 0,
                 actual = changed,
-                message = "pixels changed outside the canvas"
+                message = "pixels of the shapes or the bar changed"
             )
         }
 
-    // The colors of every pixel outside the canvas, in order.
-    private fun outside(image: ImageBitmap, area: Rect): List<Int> {
+    // The colors of every pixel inside the floating shapes and bar, in order.
+    private fun inside(image: ImageBitmap, areas: List<Rect>): List<Int> {
         val pixels = image.toPixelMap()
 
         return (0 until pixels.height).flatMap { y ->
             (0 until pixels.width)
-                .filterNot { x ->
-                    area.contains(
+                .filter { x ->
+                    areas.any { area ->
+                        area.contains(
                         offset = Offset(
                             x = x + 0.5f,
                             y = y + 0.5f
                         )
                     )
+                    }
                 }
                 .map { x -> pixels[x, y].value.hashCode() }
         }
