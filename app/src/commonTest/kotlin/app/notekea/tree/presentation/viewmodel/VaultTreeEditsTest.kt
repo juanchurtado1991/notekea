@@ -332,7 +332,7 @@ class VaultTreeEditsTest : VaultTreeViewModelTestBase() {
 
         assertEquals(
             expected = listOf(path(WELCOME), path(WELCOME)),
-            actual = listOf(asking) + trash.trashed
+            actual = asking + trash.trashed
         )
 
         assertEquals(

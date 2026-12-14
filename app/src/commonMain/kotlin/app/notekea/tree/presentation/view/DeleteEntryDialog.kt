@@ -14,6 +14,9 @@ import app.notekea.resources.tree_delete_file_title
 import app.notekea.resources.tree_delete_folder
 import app.notekea.resources.tree_delete_folder_message
 import app.notekea.resources.tree_delete_folder_title
+import app.notekea.resources.tree_delete_many
+import app.notekea.resources.tree_delete_many_message
+import app.notekea.resources.tree_delete_many_title
 import app.notekea.resources.tree_delete_message
 import app.notekea.resources.tree_delete_note
 import app.notekea.resources.tree_delete_note_title
@@ -77,6 +80,28 @@ internal fun DeleteEntryDialog(
     )
 }
 
+/** Asks before moving [count] entries chosen together to the trash, with what their folders hold. */
+@Composable
+internal fun DeleteEntriesDialog(
+    count: Int,
+    buttonOrder: DialogButtonOrder,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    isStacked: Boolean = false
+) {
+    NotekeaConfirmDialog(
+        title = pluralStringResource(Res.plurals.tree_delete_many_title, count, count),
+        message = stringResource(resource = Res.string.tree_delete_many_message),
+        confirmLabel = pluralStringResource(Res.plurals.tree_delete_many, count, count),
+        cancelLabel = stringResource(resource = Res.string.tree_cancel),
+        buttonOrder = buttonOrder,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+        isDestructive = true,
+        isStacked = isStacked
+    )
+}
+
 @Preview
 @Composable
 private fun DeleteEntryDialogPreview() {
@@ -84,6 +109,19 @@ private fun DeleteEntryDialogPreview() {
         DeleteEntryDialog(
             path = RelativePath(value = "Projects"),
             tree = TreePreviewData.tree,
+            buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
+            onConfirm = {},
+            onDismiss = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun DeleteEntriesDialogPreview() {
+    NotekeaPreviewThemes {
+        DeleteEntriesDialog(
+            count = 3,
             buttonOrder = DialogButtonOrder.CANCEL_THEN_PRIMARY,
             onConfirm = {},
             onDismiss = {}

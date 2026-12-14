@@ -125,7 +125,7 @@ private fun EntryItem(
     onFocusTree: () -> Unit,
     draft: RenameDraft?
 ) {
-    // Mod+click or the middle button opens the entry in a tab behind the current one.
+    // Mod+click and Shift+click choose several entries, as any file explorer; the middle button opens one behind.
     val pressed = remember { PressedModifiers() }
 
     val folder = row as? TreeRow.Folder
@@ -154,10 +154,13 @@ private fun EntryItem(
     }
 
     fun click() {
-        onIntent(
-            VaultTreeIntent.OnRowClick(path = row.path, inBackground = pressed.isModPressed)
-        )
+        val intent = when {
+            pressed.isModPressed -> VaultTreeIntent.OnRowToggle(path = row.path)
+            pressed.isShiftPressed -> VaultTreeIntent.OnRowExtend(path = row.path)
+            else -> VaultTreeIntent.OnRowClick(path = row.path)
+        }
 
+        onIntent(intent)
         onFocusTree()
     }
 
@@ -239,7 +242,7 @@ private fun TreeEntryRowPreview() {
                     row = row,
                     state = { state },
                     createItems = { emptyList() },
-                    isSelected = row.path == state.selectedPath,
+                    isSelected = state.isChosen(path = row.path),
                     holdsSelection = state.holdsSelection(row = row),
                     isBookmarked = row.path in state.bookmarks,
                     isFocused = false,

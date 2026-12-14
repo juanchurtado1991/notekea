@@ -13,7 +13,8 @@ import app.notekea.tree.domain.TreeSort
 /**
  * State of the vault sidebar. [isLoading] covers the first scan only; later changes keep the rows on screen. [rows] are
  * [tree] flattened with [expandedFolders] and [sort]. A refused rename stays in [renaming]; [dayNeighbors] is a
- * selected daily note's date and neighbors; [dailyFolder] and [templatesFolder] are where those notes are kept.
+ * selected daily note's date and neighbors; [marked] are entries chosen beside the selected one, acted on together;
+ * [dailyFolder] and [templatesFolder] are where those notes are kept.
  */
 data class VaultTreeState(
     val vaultPath: String,
@@ -26,18 +27,40 @@ data class VaultTreeState(
     val sidebarWidthDp: Int = TreePreferences.DEFAULT_SIDEBAR_WIDTH_DP,
     val isSidebarCollapsed: Boolean = false,
     val selectedPath: RelativePath? = null,
+    val marked: Set<RelativePath> = emptySet(),
     val dayNeighbors: DayNeighbors? = null,
     val dailyFolder: String = "",
     val templatesFolder: String = "",
     val bookmarks: Bookmarks = Bookmarks(),
     val isBookmarksExpanded: Boolean = true,
     val renaming: RenameDraft? = null,
-    val pendingDelete: RelativePath? = null,
+    val pendingDelete: List<RelativePath> = emptyList(),
     val notice: TreeNotice? = null,
     val loadError: NotesError? = null,
     val actionError: NotesError? = null,
     val hasUnexpectedError: Boolean = false
 ) {
+    /** The entries chosen together: those marked with Mod+click or Shift+click ([marked]) and the selected one. */
+    val chosen: Set<RelativePath>
+        get() = marked + listOfNotNull(selectedPath)
+
+    /** Whether [path] is one of the entries chosen. */
+    fun isChosen(path: RelativePath): Boolean = path == selectedPath || path in marked
+
+    /**
+     * What an action on [path] applies to: every entry chosen when [path] is one of several, in the tree's order,
+     * an entry inside a chosen folder going with its folder; else [path] alone.
+     */
+    fun actedOn(path: RelativePath): List<RelativePath> {
+        val all = chosen
+        if (path !in all || all.size < 2) return listOf(path)
+        val order = rows.map { it.path }
+
+        return all
+            .filterNot { entry -> all.any { it != entry && entry.isWithin(folder = it) } }
+            .sortedBy { order.indexOf(it) }
+    }
+
     /** Whether [row] is a folder the selected entry is inside, the way to where the person is. */
     fun holdsSelection(row: TreeRow): Boolean = row is TreeRow.Folder &&
         selectedPath?.let { it != row.path && it.isWithin(folder = row.path) } == true

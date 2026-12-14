@@ -19,7 +19,10 @@ sealed interface VaultTreeIntent {
         val suffix: String
     ) : VaultTreeIntent
 
-    /** The entry [path] was dragged in the tree and dropped on [folder] (the vault's root for the empty part). */
+    /**
+     * The entry [path] was dragged in the tree and dropped on [folder] (the vault's root for the empty part); with it,
+     * the other entries chosen when it is one of them.
+     */
     data class OnMoveInto(
         val path: RelativePath,
         val folder: RelativePath
@@ -27,6 +30,7 @@ sealed interface VaultTreeIntent {
 
     data object OnDeleteConfirm : VaultTreeIntent
 
+    /** Asks to delete [path] (the selected entry when none), or every entry chosen when it is one of several. */
     data class OnDeleteRequest(val path: RelativePath? = null) : VaultTreeIntent
 
     /** The note editor renamed [from] to [to] and updated the links to it as [links] says. */
@@ -118,7 +122,13 @@ sealed interface VaultTreeIntent {
      */
     data class OnRevealInTree(val path: RelativePath) : VaultTreeIntent
 
-    /** Selects without opening or closing a folder (a right click before its menu). */
+    /** Mod+click: [path] is chosen beside the others, or left out when it was chosen; nothing opens. */
+    data class OnRowToggle(val path: RelativePath) : VaultTreeIntent
+
+    /** Shift+click: every row from the selected one to [path] is chosen; nothing opens. */
+    data class OnRowExtend(val path: RelativePath) : VaultTreeIntent
+
+    /** Selects without opening or closing a folder (a right click before its menu); one of several chosen keeps them. */
     data class OnRowSelect(val path: RelativePath) : VaultTreeIntent
 
     /** A click or right click on the empty part of the tree: nothing is selected, so new entries go to the root. */

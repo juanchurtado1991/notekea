@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Several notes and folders chosen at once in the sidebar, as in a file explorer: Ctrl+click (Cmd+click) adds or
+  leaves one out, Shift+click a range. Dragged together into a folder, or deleted together (their menu shows only
+  Delete, asked once).
 - Two chart shapes: Subprocess and Triangle.
 - Ctrl+X (Cmd+X) cuts the chosen boxes of a chart, as Ctrl+C and Ctrl+V copy and paste them.
 - "Remember that …" is kept at once: the chat answers "I'll remember that: …" and its card is done, with Undo.
@@ -57,6 +60,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chat asks where to save notes it makes in one folder, several at once too, not only one.
 - A note to write that the notes have nothing for offers to search the web, as a question does; "look it up on
   the web" after it goes on with that request.
 - A message after a request already done (a note opened, a change made) no longer does that request again:
