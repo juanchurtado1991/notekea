@@ -57,26 +57,30 @@ fun NotekeaFolderPicker(
         onChoose(path.joinToString(separator = SEPARATOR))
     }
 
+    fun chosen(path: String) {
+        isNaming = false
+        onChoose(path)
+    }
+
+    fun startNaming() {
+        isNaming = true
+
+        named(
+            inside = folder.takeIf {
+                it in folders
+            }.orEmpty(),
+            typed = ""
+        )
+    }
+
     val menu = folderMenuOf(
         folder = folder.takeUnless { isNaming },
         folders = listed,
         root = labels.root,
-        onChoose = {
-            isNaming = false
-            onChoose(it)
-        }
+        onChoose = { chosen(path = it) }
     ) + NotekeaMenuItem(
         label = labels.newFolder,
-        onClick = {
-            isNaming = true
-
-            named(
-                inside = folder.takeIf {
-                    it in folders
-                }.orEmpty(),
-                typed = ""
-            )
-        },
+        onClick = { startNaming() },
         icon = NotekeaIcons.NewFolder,
         isChecked = isNaming
     )
@@ -90,12 +94,8 @@ fun NotekeaFolderPicker(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Label(text = labels.label)
-
-            NotekeaPopUpButton(
-                choice = if (isNaming) labels.newFolder else folder.ifEmpty { labels.root },
-                choices = menu,
-                label = labels.label
-            )
+            val choice = if (isNaming) labels.newFolder else folder.ifEmpty { labels.root }
+            NotekeaPopUpButton(choice = choice, choices = menu, label = labels.label)
         }
 
         if (!isNaming) return@Column

@@ -2,7 +2,7 @@ package app.notekea.chat.domain.agent
 
 import app.notekea.core.notes.domain.RelativePath
 
-/** Whether a link the chat proposes from [note] to [target] joins notes related enough to link; never a note to itself. */
+/** Whether a link the chat proposes from [note] to [target] joins related notes; never a note to itself. */
 fun interface LinkCheck {
     suspend fun isRelated(vault: ProposalVault, note: RelativePath, target: RelativePath): Boolean
 

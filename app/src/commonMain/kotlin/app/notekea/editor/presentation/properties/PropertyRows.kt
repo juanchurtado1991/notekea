@@ -65,9 +65,9 @@ private const val KEY_WIDTH_DP = 150
 internal fun PropertyRow(
     property: NoteProperty,
     keys: List<String>,
-    today: CalendarDate?,
     statuses: List<String>,
-    onIntent: (EditorIntent) -> Unit
+    onIntent: (EditorIntent) -> Unit,
+    today: CalendarDate?
 ) {
     val hover = remember { MutableInteractionSource() }
 

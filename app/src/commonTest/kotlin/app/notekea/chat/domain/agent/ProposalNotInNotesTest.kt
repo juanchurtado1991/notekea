@@ -94,7 +94,7 @@ class ProposalNotInNotesTest {
         }
 
     // The developer, 2026-12-14: asked for a note on RAM prices, the turn read today's empty daily note and said it
-    // could read no text in it, as of a scanned PDF. A note with nothing written holds nothing of it: the web is offered.
+    // could read no text in it, as of a scanned PDF. A note with nothing written holds nothing: the web is offered.
     @Test
     fun `a note written from an empty note is no card, and the web is offered`() = runTest {
         val end = endOf(written = "Prices of RAM in December 2026.", text = "")

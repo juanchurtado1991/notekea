@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatPreviewData
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
@@ -30,15 +31,7 @@ class ChatActionCardLeaveOutTest {
                     onConfirm = {},
                     onCancel = {},
                     onUndo = {},
-                    onToggle = { step ->
-                        val left = if (step in action.left) {
-                            action.left - step
-                        } else {
-                            action.left + step
-                        }
-
-                        action = action.copy(left = left)
-                    }
+                    onToggle = { action = toggled(action = action, step = it) }
                 )
             }
         }
@@ -61,4 +54,15 @@ class ChatActionCardLeaveOutTest {
         onAllNodes(matcher = box)[index].performClick()
         waitForIdle()
     }
+}
+
+// [action] with [step] left out of Do it, or back in when it already was.
+private fun toggled(action: ChatAction, step: Int): ChatAction {
+    val left = if (step in action.left) {
+        action.left - step
+    } else {
+        action.left + step
+    }
+
+    return action.copy(left = left)
 }

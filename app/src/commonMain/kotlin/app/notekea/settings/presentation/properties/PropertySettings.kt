@@ -70,15 +70,17 @@ fun PropertySettings(
             }
         }
 
-        NotekeaSpotlight(shownAt = spotlight?.serialFor(place = SettingsPlace.PROPERTIES_NEW_NOTE)) {
-            CardGrid(cards = cards)
-        }
+        val newNoteShownAt = spotlight?.serialFor(place = SettingsPlace.PROPERTIES_NEW_NOTE)
+        val customShownAt = spotlight?.serialFor(place = SettingsPlace.PROPERTIES_CUSTOM)
+        val statusesShownAt = spotlight?.serialFor(place = SettingsPlace.PROPERTIES_STATUSES)
 
-        NotekeaSpotlight(shownAt = spotlight?.serialFor(place = SettingsPlace.PROPERTIES_CUSTOM)) {
+        NotekeaSpotlight(shownAt = newNoteShownAt) { CardGrid(cards = cards) }
+
+        NotekeaSpotlight(shownAt = customShownAt) {
             NewPropertyCard(preferences = preferences, onIntent = onIntent)
         }
 
-        NotekeaSpotlight(shownAt = spotlight?.serialFor(place = SettingsPlace.PROPERTIES_STATUSES)) {
+        NotekeaSpotlight(shownAt = statusesShownAt) {
             StatusesGroup(preferences = preferences, onIntent = onIntent)
         }
     }

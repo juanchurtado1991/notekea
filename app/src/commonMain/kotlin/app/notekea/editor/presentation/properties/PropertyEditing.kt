@@ -77,7 +77,9 @@ internal class PropertyEditing {
                 sourceHeader(yaml = intent.yaml, header = header, lineBreak = lineBreak)
             }
 
-            PropertyIntent.OnFoldToggle, PropertyIntent.OnSourceToggle, PropertyIntent.OnCustomSettings -> {
+            PropertyIntent.OnFoldToggle,
+            PropertyIntent.OnSourceToggle,
+            PropertyIntent.OnCustomSettings -> {
                 null
             }
         }

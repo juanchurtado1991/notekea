@@ -4,11 +4,9 @@ import kotlin.math.ceil
 import kotlin.math.max
 
 /**
- * A flowchart laid out by the code, as the chat writes one (redone on the developer's smoke of 2026-12-14: rows of
- * every box at a depth crossed their arrows over the boxes): a tree ([ChartTree]), each box under the box its arrow
- * comes from, its boxes beside each other, sized to its words so none spills; a tree too wide to read downwards (more
- * than [MOST_ACROSS] boxes at a depth) is laid out left to right. A box's shape comes from its words (a question is a
- * decision; the first and last, ends).
+ * A flowchart laid out by the code, as the chat writes one: a tree ([ChartTree]), each box under the box its arrow
+ * comes from, its boxes beside each other, sized to its words so none spills; a tree too wide to read downwards
+ * (more than [MOST_ACROSS] boxes at a depth) is laid out left to right.
  */
 object ChartLayout {
     const val WIDTH = 200
@@ -69,8 +67,8 @@ object ChartLayout {
 
         val edges = trimmed.mapIndexed { index, arrow ->
             // An arrow that skips a depth would run straight through the boxes between: it goes round them too.
-            val isBack =
-                arrow in tree.back || tree.depth.getValue(arrow.to) - tree.depth.getValue(arrow.from) > 1
+            val skipped = tree.depth.getValue(arrow.to) - tree.depth.getValue(arrow.from)
+            val isBack = arrow in tree.back || skipped > 1
 
             ChartEdge(
                 id = "e${index + 1}",

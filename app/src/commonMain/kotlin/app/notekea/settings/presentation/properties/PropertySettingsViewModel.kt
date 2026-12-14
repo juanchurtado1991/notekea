@@ -29,7 +29,14 @@ class PropertySettingsViewModel(
             is PropertySettingsIntent.OnNewNoteToggle -> {
                 save {
                     val isOn = intent.property in it.newNote
-                    it.copy(newNote = if (isOn) it.newNote - intent.property else it.newNote + intent.property)
+
+                    val newNote = if (isOn) {
+                        it.newNote - intent.property
+                    } else {
+                        it.newNote + intent.property
+                    }
+
+                    it.copy(newNote = newNote)
                 }
             }
 

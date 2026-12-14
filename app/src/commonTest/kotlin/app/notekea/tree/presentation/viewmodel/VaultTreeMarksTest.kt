@@ -25,7 +25,11 @@ class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
             viewModel.onIntent(intent = VaultTreeIntent.OnRowClick(path = path(IDEAS)))
 
             assertEquals(
-                expected = listOf(setOf(path(IDEAS), path(WELCOME)), setOf(path(WELCOME)), setOf(path(IDEAS))),
+                expected = listOf(
+                    setOf(path(IDEAS), path(WELCOME)),
+                    setOf(path(WELCOME)),
+                    setOf(path(IDEAS))
+                ),
                 actual = listOf(both, left, viewModel.state.value.chosen)
             )
         }

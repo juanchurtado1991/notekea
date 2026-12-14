@@ -175,6 +175,7 @@ internal class TurnEnd(
             )
 
         val isWebOffered = isOffered && !isPrivate
+        val webTopic = if (isWebOffered) webQueryOf(state.task) else null
 
         return AgentStep.Finished(
             summary = text,
@@ -183,7 +184,7 @@ internal class TurnEnd(
             pages = pages,
             isWebOffered = isWebOffered,
             isPersonWithheld = state.isPrivate,
-            webTopic = if (isWebOffered) webQueryOf(state.task) else null
+            webTopic = webTopic
         )
     }
 

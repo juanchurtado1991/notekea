@@ -51,10 +51,9 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 /**
- * A chart's editor, Lucidchart-like: the canvas ([ChartCanvas]) with its keys ([ChartKeys]: Delete, Escape, and Ctrl
- * (Cmd) with Z, Y, D, C, V and A), and floating over it the shapes on the left, added at the middle of the view with a
- * click, and the bar at the top left (Undo, Redo, and the chosen boxes' color, shape, Duplicate and Delete). The chart
- * is drawn under both and clipped to the editor: panned past its edges, it never paints over them or outside.
+ * A chart's editor, Lucidchart-like: the canvas ([ChartCanvas]) with its keys ([ChartKeys]), and floating over it the
+ * shapes on the left, added at the middle of the view with a click, and the bar at the top left ([ChartToolbar]).
+ * The chart is drawn under both and clipped to the editor: panned past its edges, it never paints over them.
  */
 @Composable
 fun ChartEditor(
@@ -132,30 +131,50 @@ fun ChartEditor(
                 .testTag(tag = TestTags.CHART_SHAPES)
         )
 
-        ChartToolbar(
-            isChoosing = boxes.isNotEmpty(),
-            painted = paintedOf(chart = chart, boxes = boxes),
-            onUndo = actions.onUndo,
-            onRedo = actions.onRedo,
-            onPaint = { actions.onEdit(ChartEdit.Paint(ids = boxes, color = it)) },
-            onReshape = { actions.onEdit(ChartEdit.Reshape(ids = boxes, shape = it)) },
-            onDuplicate = keys::duplicate,
-            onDelete = keys::delete,
-            modifier = Modifier
-                .align(alignment = Alignment.TopStart)
-                .padding(all = NotekeaDimensions.SpacingM)
-                .testTag(tag = TestTags.CHART_BAR)
+        ChartBar(
+            chart = chart,
+            boxes = boxes,
+            actions = actions,
+            keys = keys,
+            modifier = Modifier.align(alignment = Alignment.TopStart)
         )
 
-        Text(
-            text = stringResource(resource = Res.string.chart_hint),
-            modifier = Modifier
-                .align(alignment = Alignment.BottomCenter)
-                .padding(all = NotekeaDimensions.SpacingS),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        ChartHint(modifier = Modifier.align(alignment = Alignment.BottomCenter))
     }
+}
+
+// The bar at the top left: Undo, Redo, and the chosen boxes' color, shape, Duplicate and Delete.
+@Composable
+private fun ChartBar(
+    chart: Chart,
+    boxes: Set<String>,
+    actions: ChartEditorActions,
+    keys: ChartKeys,
+    modifier: Modifier = Modifier
+) {
+    ChartToolbar(
+        isChoosing = boxes.isNotEmpty(),
+        painted = paintedOf(chart = chart, boxes = boxes),
+        onUndo = actions.onUndo,
+        onRedo = actions.onRedo,
+        onPaint = { actions.onEdit(ChartEdit.Paint(ids = boxes, color = it)) },
+        onReshape = { actions.onEdit(ChartEdit.Reshape(ids = boxes, shape = it)) },
+        onDuplicate = keys::duplicate,
+        onDelete = keys::delete,
+        modifier = modifier
+            .padding(all = NotekeaDimensions.SpacingM)
+            .testTag(tag = TestTags.CHART_BAR)
+    )
+}
+
+@Composable
+private fun ChartHint(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(resource = Res.string.chart_hint),
+        modifier = modifier.padding(all = NotekeaDimensions.SpacingS),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 // Duplicate's keys, as the chart's other keys take them: with Ctrl or with Cmd.

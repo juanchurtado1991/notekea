@@ -49,19 +49,18 @@ internal fun StatusValue(
 ) {
     var isAdding by remember(key) { mutableStateOf(value = false) }
 
+    fun added(typed: String) {
+        isAdding = false
+
+        if (typed.isNotBlank()) {
+            onIntent(
+                PropertyIntent.OnStatusAdd(key = key, status = typed)
+            )
+        }
+    }
+
     if (isAdding) {
-        NewStatusField(
-            onDone = { typed ->
-                isAdding = false
-
-                if (typed.isNotBlank()) {
-                    onIntent(
-                        PropertyIntent.OnStatusAdd(key = key, status = typed)
-                    )
-                }
-            }
-        )
-
+        NewStatusField(onDone = { added(typed = it) })
         return
     }
 

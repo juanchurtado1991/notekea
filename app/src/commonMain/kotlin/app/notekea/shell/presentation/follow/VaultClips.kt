@@ -146,7 +146,7 @@ internal fun ClipsOf(
 
 /**
  * What [content] reads of the open vault wherever it is drawn: how its notes look, and what the tree's menu offers:
- * the update of its web sources ([clip]), requests to the [chat] and a note's graph, shown in the window ([viewModels]).
+ * the update of its web sources ([clip]), requests to the [chat] and a note's graph, shown in [viewModels]' window.
  */
 @Composable
 internal fun WithVaultLocals(

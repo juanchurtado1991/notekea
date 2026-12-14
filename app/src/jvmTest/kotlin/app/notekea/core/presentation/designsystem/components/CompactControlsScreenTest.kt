@@ -49,7 +49,7 @@ class CompactControlsScreenTest {
                             placeholder = FIELD
                         )
 
-                        // The developer's smoke of 2026-12-14: a long placeholder in a narrow field wrapped to two lines.
+                        // The developer's smoke of 2026-12-14: a long placeholder in a narrow field wrapped.
                         NotekeaTextField(
                             value = "",
                             onValueChange = {},

@@ -50,8 +50,8 @@ sealed interface ActionProblem {
     data class NothingToRead(val names: List<String>) : ActionProblem
 
     /**
-     * The notes to write from say nothing of what the note is about: the model wrote only that they lack it, which is no
-     * note to keep (the developer's note about frogs, 2026-12-14).
+     * The notes to write from say nothing of what the note is about: the model wrote only that they lack it, which
+     * is no note to keep.
      */
     data object NotInNotes : ActionProblem
 
