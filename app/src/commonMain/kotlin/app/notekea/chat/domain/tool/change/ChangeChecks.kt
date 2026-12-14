@@ -56,7 +56,17 @@ internal object ChangeChecks {
             }
         }
 
-        is ActionProblem.UnknownNote -> "no note is named \"${problem.name}\""
+        is ActionProblem.UnknownNote -> {
+            // A note's words written as its template were refused as a note's name, and called again five times the
+            // same (suite3 3, batch 18u): the refusal says which field is wrong.
+            val template = call.arguments[ActionField.TEMPLATE.written]?.trim()
+
+            if (template == problem.name.trim()) {
+                "no template is named \"${problem.name}\": leave the template out unless the task names one"
+            } else {
+                "no note is named \"${problem.name}\""
+            }
+        }
 
         is ActionProblem.UnknownFolder -> "no folder is named \"${problem.name}\""
 
