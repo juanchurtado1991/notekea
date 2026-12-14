@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.plan
 
 import app.notekea.chat.domain.context.ModelProfile
+import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.WritePrompt
 import app.notekea.core.domain.figures.BackedFigures
 import app.notekea.core.llm.domain.ChatMessage
@@ -78,6 +79,9 @@ internal class NotesWriter(
             text = written(messages = messages, maxTokens = maxTokens),
             pages = step.pages
         )
+
+        // A body that only says the notes lack it is no note: the turn says so instead, and offers the web.
+        if (isOnlyLack(text = first)) throw ComposeProblem(problem = ActionProblem.NotInNotes)
 
         // Its last step, as a person rereads their work: no placeholders, and no figure the notes do not hold, in
         // the part said to be from them ([GeneralPart]).
@@ -167,6 +171,16 @@ internal class NotesWriter(
         }
 
         return sources
+    }
+
+    // Its heading lines aside, every sentence of [text] says what the notes lack, as an answer that found nothing does.
+    private fun isOnlyLack(text: String): Boolean {
+        val said = text
+            .lines()
+            .filterNot { it.trimStart().startsWith(prefix = "#") }
+            .joinToString(separator = "\n")
+
+        return said.isNotBlank() && AnswerPrompt.saysOnlyLack(text = said)
     }
 
     private suspend fun tokensOf(sources: List<Pair<String, String>>): Int =

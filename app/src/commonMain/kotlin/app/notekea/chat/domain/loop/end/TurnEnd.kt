@@ -251,7 +251,7 @@ internal class TurnEnd(
             read = state.turn.reads.sources
         )
 
-        return proposal.stepOf(
+        val step = proposal.stepOf(
             proposal = grounded,
             unreadable = state.turn.reads.blind,
             task = state.task,
@@ -265,6 +265,13 @@ internal class TurnEnd(
             ),
             report = report
         )
+
+        // A note the notes hold nothing for offers the web as an answer does, never for a private person's details.
+        val isPrivate = step is AgentStep.Finished &&
+            step.isWebOffered &&
+            (state.isPrivate || isAboutPerson(state.task))
+
+        return if (isPrivate) step.copy(isWebOffered = false) else step
     }
 
     // The charts the last answer drew: only those are changed when drawn again, never one the person drew.
