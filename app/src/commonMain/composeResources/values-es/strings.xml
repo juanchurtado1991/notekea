@@ -929,6 +929,8 @@
     <string name="chat_action_unconfirmed">Proposed, not confirmed. Nothing was changed.</string>
     <string name="chat_action_not_done">It could not be done.</string>
     <string name="chat_action_confirm">Do it</string>
+    <string name="chat_action_confirm_some">Do %1$d of %2$d</string>
+    <string name="chat_action_confirm_some_es">Hacer %1$d de %2$d</string>
     <string name="chat_action_cancel">Cancel</string>
     <string name="chat_action_undo">Undo</string>
     <string name="chat_action_running">Doing it…</string>
@@ -1289,6 +1291,8 @@
     <string name="chat_problem_not_kept_es">No pude reescribir la nota conservando todo lo que tiene (sus cifras, enlaces e imágenes), así que la dejé como está.</string>
     <string name="chat_problem_not_backed_es">No pude escribirla solo con lo que dicen tus notas, así que no escribí nada en vez de rellenarla con ejemplos.</string>
     <string name="chat_problem_not_in_notes_es">Tus notas no dicen nada de eso, así que no escribí ninguna nota.</string>
+    <string name="chat_problem_unrelated">Links between notes whose content is not related were left out.</string>
+    <string name="chat_problem_unrelated_es">Dejé fuera los enlaces entre notas cuyo contenido no está relacionado.</string>
     <string name="rail_study">Tarjetas de estudio</string>
     <string name="chat_step_working">Working on it, step by step…</string>
     <string name="chat_model_large">Grande</string>

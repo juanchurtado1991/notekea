@@ -219,6 +219,10 @@ class ChatViewModel(
                 actions.place(intent = intent)
             }
 
+            is ChatIntent.OnActionStepToggle -> {
+                actions.toggle(intent = intent)
+            }
+
             is ChatIntent.OnIndexChange -> {
                 reduce { it.copy(isIndexReady = intent.isReady) }
             }

@@ -5,6 +5,7 @@ import app.notekea.chat.data.GhostModelJson
 import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.CompactChatUseCase
 import app.notekea.chat.domain.agent.ProposalCheck
+import app.notekea.chat.domain.agent.RelatedLinkCheck
 import app.notekea.chat.domain.answer.ConverseUseCase
 import app.notekea.chat.domain.answer.DescribeVaultUseCase
 import app.notekea.chat.domain.answer.PassageSearch
@@ -48,7 +49,14 @@ val chatModule = module {
     factoryOf(::ConverseUseCase)
     factoryOf(::AnswerFromPagesUseCase)
     factoryOf(::VaultGuide)
-    factoryOf(::ProposalCheck)
+    factory {
+        ProposalCheck(
+            checkPlan = get(),
+            composeNotes = get(),
+            // A link only between notes related in meaning, as the Related panel finds them.
+            linkCheck = RelatedLinkCheck(findRelated = get(), noteTextCache = get())
+        )
+    }
     factoryOf(::PagePassages)
     factoryOf(::LoopTools)
     factory { get<LoopTools>().toolsets() }
