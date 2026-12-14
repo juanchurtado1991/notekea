@@ -27,13 +27,14 @@ import kotlin.test.assertEquals
 class FollowedRequestTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
 
-    private fun TestScope.started(follows: String): ChatViewModel {
+    private fun TestScope.started(follows: String, work: String = "talk"): ChatViewModel {
         engine.reply = { messages ->
             val system = messages.first().text
 
             when {
                 system.startsWith(prefix = FOLLOW_ASKED) -> """{"follows":"$follows"}"""
-                system.startsWith(prefix = ROUTE_ASKED) -> """{"work":"talk","skill":"none"}"""
+                system.startsWith(prefix = ROUTE_ASKED) -> """{"work":"$work","skill":"none"}"""
+                system.startsWith(prefix = LOOP_ASKED) -> """{"tool":"open_note","note":"Books/Deep Work"}"""
                 else -> "Two ideas: focus is rare, and meetings break it."
             }
         }
@@ -102,10 +103,28 @@ class FollowedRequestTest : ViewModelTestBase() {
             )
         }
 
+    @Test
+    fun `a message after a request already done is routed alone, so the note is not opened again`() =
+        runTest(testDispatcher) {
+            val viewModel = started(follows = "yes", work = "app")
+
+            asked(viewModel = viewModel, question = "abre la nota de Deep Work")
+            asked(viewModel = viewModel, question = "conecta las notas relacionadas")
+
+            assertEquals(
+                expected = listOf(
+                    listOf("Request: abre la nota de Deep Work", "Request: conecta las notas relacionadas"),
+                    0
+                ),
+                actual = listOf(routed(), followsAsked())
+            )
+        }
+
     private companion object {
         const val EARLIER =
             "qué ideas principales tiene mi nota de Deep Work? quiero guardarlas en una nota nueva"
         const val FOLLOW_ASKED = "You say whether a person's message"
         const val ROUTE_ASKED = "You say how a request"
+        const val LOOP_ASKED = "You work on a task in the person's notes"
     }
 }
