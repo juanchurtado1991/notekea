@@ -33,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Search the web under an answer, "Busca en internet: como arreglo un iphone", searches instead of explaining
+  how to search in Notekea: a how-to whose own words ask the web is never help with the app.
 - "How do I make a click listener in Android?" no longer gets "Notekea cannot do that, press Ctrl+N": a how-to
   that no topic of the app's guide covers is answered from the notes, or the web is offered.
 - A note asked for, with only an empty note to write from (today's daily note), no longer stops on "I could not
