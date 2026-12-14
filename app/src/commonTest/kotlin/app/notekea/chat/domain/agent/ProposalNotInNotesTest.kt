@@ -6,6 +6,7 @@ import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.CheckPlanUseCase
 import app.notekea.chat.domain.plan.ComposeNotesUseCase
 import app.notekea.chat.domain.plan.PlannedStep
+import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -79,5 +80,19 @@ class ProposalNotInNotesTest {
     fun `a note with what the notes say is still proposed`() = runTest {
         val end = endOf(written = "# Arepas\n\nCornmeal, water and salt, kneaded and grilled ([[Arepas]]).")
         assertIs<AgentStep.Proposed>(value = end)
+    }
+
+    // The developer, 2026-12-14: "No se ha encontrado información sobre el origen de las especies… Las notas
+    // disponibles tratan sobre Qwen 4" was written as a note; the writer now says so in one word, whatever language.
+    @Test
+    fun `a note the writer says the notes hold nothing for is no card, whatever its words`() = runTest {
+        assertEquals(
+            expected = AgentStep.Finished(
+                summary = "",
+                isWebOffered = true,
+                webTopic = "Ranas"
+            ),
+            actual = endOf(written = AnswerPrompt.NOT_FOUND)
+        )
     }
 }

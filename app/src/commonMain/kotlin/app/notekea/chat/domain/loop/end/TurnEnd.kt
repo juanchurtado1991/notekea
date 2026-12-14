@@ -178,7 +178,8 @@ internal class TurnEnd(
             sources = sources,
             pages = pages,
             isWebOffered = isOffered && !isPrivate,
-            isPersonWithheld = state.isPrivate
+            isPersonWithheld = state.isPrivate,
+            webTopic = state.turn.reads.searched
         )
     }
 
@@ -271,7 +272,11 @@ internal class TurnEnd(
             step.isWebOffered &&
             (state.isPrivate || isAboutPerson(state.task))
 
-        return if (isPrivate) step.copy(isWebOffered = false) else step
+        if (step !is AgentStep.Finished) return step
+        if (isPrivate) return step.copy(isWebOffered = false)
+
+        // The note's subject, else what the notes were searched for: never the whole request.
+        return step.copy(webTopic = step.webTopic ?: state.turn.reads.searched)
     }
 
     // The charts the last answer drew: only those are changed when drawn again, never one the person drew.
