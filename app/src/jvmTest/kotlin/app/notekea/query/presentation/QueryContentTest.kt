@@ -219,10 +219,19 @@ class QueryContentTest {
     fun `a card's property changes in place, without opening its note`() = runComposeUiTest {
         val intents = mutableListOf<QueryIntent>()
         val dune = RelativePath(value = "Books/Dune.md")
-        val assignee = NoteProperty(key = "assignee", value = PropertyValue.Text(text = "Juan"))
+
+        val assignee = NoteProperty(
+            key = "assignee",
+            value = PropertyValue.Text(text = "Juan")
+        )
 
         val state = QueryPreviewData.state.copy(
-            board = listOf(BoardColumn(value = "TODO", cards = listOf(BoardCard(path = dune, properties = listOf(assignee)))))
+            board = listOf(
+                BoardColumn(
+                    value = "TODO",
+                    cards = listOf(BoardCard(path = dune, properties = listOf(assignee)))
+                )
+            )
         )
 
         showRules(state = state, intents = intents)
@@ -231,7 +240,10 @@ class QueryContentTest {
 
         assertEquals(
             expected = listOf<QueryIntent>(
-                QueryIntent.OnCellChange(path = dune, property = assignee.copy(value = PropertyValue.Text(text = "Ana")))
+                QueryIntent.OnCellChange(
+                    path = dune,
+                    property = assignee.copy(value = PropertyValue.Text(text = "Ana"))
+                )
             ),
             actual = intents
         )
@@ -239,7 +251,11 @@ class QueryContentTest {
 
     @Test
     fun `while a description becomes rules, a moving bar says so`() = runComposeUiTest {
-        showRules(state = QueryPreviewData.state.copy(isDescribing = true), intents = mutableListOf())
+        showRules(
+            state = QueryPreviewData.state.copy(isDescribing = true),
+            intents = mutableListOf()
+        )
+
         // Not the Stop button, which says the same.
         onNode(matcher = hasContentDescription(value = "Filling the rules…") and !hasClickAction()).assertExists()
     }

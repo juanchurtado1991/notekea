@@ -70,8 +70,14 @@ class ShownText(
     fun linkAt(index: Int): String? {
         if (index !in text.indices) return null
         val inSource = toNote(offset = index) - window.min
-        val link = WIKI_LINK.findAll(input = source).firstOrNull { inSource in it.range } ?: return null
-        val isDrawn = hidden.any { window.min + link.range.first in it }
+
+        val link = WIKI_LINK.findAll(input = source).firstOrNull {
+            inSource in it.range
+        } ?: return null
+
+        val isDrawn = hidden.any {
+            window.min + link.range.first in it
+        }
 
         return link
             .groupValues[1]
@@ -79,7 +85,9 @@ class ShownText(
             .substringBefore(delimiter = '|')
             .substringBefore(delimiter = '#')
             .trim()
-            .takeIf { isDrawn && it.isNotEmpty() }
+            .takeIf {
+                isDrawn && it.isNotEmpty()
+            }
     }
 
     companion object {

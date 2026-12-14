@@ -41,7 +41,11 @@ internal class EditorProperties(
     suspend fun watchPreferences() {
         propertyPreferences.observe().collect { chosen ->
             host.reduce {
-                it.copy(statuses = chosen.statuses, startStatus = chosen.startStatus, customProperties = chosen.custom)
+                it.copy(
+                    statuses = chosen.statuses,
+                    startStatus = chosen.startStatus,
+                    customProperties = chosen.custom
+                )
             }
         }
     }
@@ -115,11 +119,17 @@ internal class EditorProperties(
         if (status.isEmpty()) return
 
         cancelSourceEdit()
+
         host.launch {
             propertyPreferences.update { chosen ->
-                if (status in chosen.statuses) chosen else chosen.copy(statuses = chosen.statuses + status)
+                if (status in chosen.statuses) {
+                    chosen
+                } else {
+                    chosen.copy(statuses = chosen.statuses + status)
+                }
             }
         }
+
         saving.runSave { edit(intent = intent.copy(status = status)) }
     }
 

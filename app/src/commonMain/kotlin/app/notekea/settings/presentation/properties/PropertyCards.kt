@@ -85,8 +85,14 @@ internal fun CustomPropertyCard(
             StartField(
                 value = property.start.orEmpty(),
                 placeholder = stringResource(resource = Res.string.properties_empty),
-                onCommit = { onIntent(PropertySettingsIntent.OnCustomStart(name = name, text = it)) },
-                isValid = { property.type != PropertyType.NUMBER || it.isBlank() || it.toDoubleOrNull() != null }
+                onCommit = {
+                    onIntent(PropertySettingsIntent.OnCustomStart(name = name, text = it))
+                },
+                isValid = {
+                    property.type != PropertyType.NUMBER ||
+                        it.isBlank() ||
+                        it.toDoubleOrNull() != null
+                }
             )
         }
     }

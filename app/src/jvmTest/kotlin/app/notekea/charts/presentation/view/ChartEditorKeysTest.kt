@@ -7,9 +7,9 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -30,26 +30,32 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class ChartEditorKeysTest {
     @Test
-    fun `Ctrl Z undoes as the chart opens and after a bar's button is clicked`() = runComposeUiTest {
-        var undone = 0
+    fun `Ctrl Z undoes as the chart opens and after a bar's button is clicked`() =
+        runComposeUiTest {
+            var undone = 0
 
-        setContent {
-            NotekeaTheme(darkTheme = false) {
-                ChartEditor(
-                    chart = ChartSamples.ORDERS,
-                    actions = ChartEditorActions(onEdit = {}, onUndo = { undone++ }),
-                    description = DESCRIPTION
-                )
+            setContent {
+                NotekeaTheme(darkTheme = false) {
+                    ChartEditor(
+                        chart = ChartSamples.ORDERS,
+                        actions = ChartEditorActions(
+                            onEdit = {},
+                            onUndo = {
+                                undone++
+                            }
+                        ),
+                        description = DESCRIPTION
+                    )
+                }
             }
-        }
 
-        waitForIdle()
-        command(key = Key.Z)
-        assertEquals(expected = 1, actual = undone)
-        onNodeWithContentDescription(label = "Undo").performClick()
-        command(key = Key.Z)
-        assertEquals(expected = 3, actual = undone)
-    }
+            waitForIdle()
+            command(key = Key.Z)
+            assertEquals(expected = 1, actual = undone)
+            onNodeWithContentDescription(label = "Undo").performClick()
+            command(key = Key.Z)
+            assertEquals(expected = 3, actual = undone)
+        }
 
     @Test
     fun `Ctrl X cuts the boxes chosen and Ctrl V pastes them`() = runComposeUiTest {
@@ -71,9 +77,18 @@ class ChartEditorKeysTest {
         command(key = Key.X)
         command(key = Key.V)
         val ids = chart.nodes.map { it.id }.toSet()
-        assertEquals(expected = ChartEdit.Remove(ids = ids), actual = edits.first())
+
+        assertEquals(
+            expected = ChartEdit.Remove(ids = ids),
+            actual = edits.first()
+        )
+
         val pasted = edits.filterIsInstance<ChartEdit.Paste>().single()
-        assertEquals(expected = ids, actual = pasted.nodes.map { it.id }.toSet())
+
+        assertEquals(
+            expected = ids,
+            actual = pasted.nodes.map { it.id }.toSet()
+        )
     }
 
     @Test
@@ -85,7 +100,12 @@ class ChartEditorKeysTest {
 
             setContent {
                 CompositionLocalProvider(LocalShortcutDispatcher provides dispatcher) {
-                    WindowShortcut(shortcut = TODAY, onTrigger = { today++ })
+                    WindowShortcut(
+                        shortcut = TODAY,
+                        onTrigger = {
+                            today++
+                        }
+                    )
 
                     NotekeaTheme(darkTheme = false) {
                         // As the window does, every key reaches its shortcuts first.
@@ -104,7 +124,11 @@ class ChartEditorKeysTest {
             command(key = Key.A)
             command(key = Key.D)
             assertEquals(expected = 0, actual = today)
-            assertEquals(expected = 1, actual = edits.filterIsInstance<ChartEdit.Paste>().size)
+
+            assertEquals(
+                expected = 1,
+                actual = edits.filterIsInstance<ChartEdit.Paste>().size
+            )
         }
 
     // Ctrl with [key], pressed wherever the window's focus is.

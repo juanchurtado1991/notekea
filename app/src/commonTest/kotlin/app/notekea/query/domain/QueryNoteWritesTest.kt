@@ -41,9 +41,19 @@ class QueryNoteWritesTest {
     fun `a property is changed under the key as the note writes it, in any case`() = runTest {
         store.texts[NOTE] = "---\nStatus: TODO\n---\nDune\n"
 
-        setProperty(VAULT, NOTE, NoteProperty(key = "status", value = PropertyValue.Text(text = "DONE")))
+        setProperty(
+            VAULT,
+            NOTE,
+            NoteProperty(
+                key = "status",
+                value = PropertyValue.Text(text = "DONE")
+            )
+        )
 
-        assertEquals(expected = "---\nStatus: DONE\n---\nDune\n", actual = store.texts[NOTE])
+        assertEquals(
+            expected = "---\nStatus: DONE\n---\nDune\n",
+            actual = store.texts[NOTE]
+        )
     }
 
     @Test

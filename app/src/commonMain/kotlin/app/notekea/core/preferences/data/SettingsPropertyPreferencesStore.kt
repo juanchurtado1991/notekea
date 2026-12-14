@@ -40,18 +40,25 @@ class SettingsPropertyPreferencesStore(
             value = preferences.statuses.joinToString(separator = LINE)
         )
 
-        settings.putString(key = DEFAULT_STATUS_KEY, value = preferences.defaultStatus.orEmpty())
+        settings.putString(
+            key = DEFAULT_STATUS_KEY,
+            value = preferences.defaultStatus.orEmpty()
+        )
 
         settings.putBoolean(key = TAGS_SWITCH_KEY, value = true)
 
         settings.putString(
             key = CUSTOM_KEY,
-            value = preferences.custom.joinToString(separator = LINE) { it.type.name + TYPE_END + it.name }
+            value = preferences.custom.joinToString(separator = LINE) {
+                it.type.name + TYPE_END + it.name
+            }
         )
 
         settings.putString(
             key = CUSTOM_START_KEY,
-            value = preferences.customChosen.joinToString(separator = LINE) { it.name + VALUE_START + it.start }
+            value = preferences.customChosen.joinToString(separator = LINE) {
+                it.name + VALUE_START + it.start
+            }
         )
     }
 
@@ -60,31 +67,50 @@ class SettingsPropertyPreferencesStore(
         val tags = linesOf(key = TAGS_KEY).orEmpty()
 
         val newNote = linesOf(key = NEW_NOTE_KEY)?.let { names ->
-            KnownProperty.entries.filter { it.name in names }.toSet()
+            KnownProperty
+                .entries
+                .filter {
+                    it.name in names
+                }
+                .toSet()
         } ?: PropertyPreferences.DEFAULT_NEW_NOTE
 
         // Before tags had a switch, typed default tags were on.
         val hadNoSwitch = !settings.getBoolean(key = TAGS_SWITCH_KEY, defaultValue = false)
-        val withTags = if (hadNoSwitch && tags.isNotEmpty()) newNote + KnownProperty.TAGS else newNote
+
+        val withTags = if (hadNoSwitch && tags.isNotEmpty()) {
+            newNote + KnownProperty.TAGS
+        } else {
+            newNote
+        }
 
         val starts = linesOf(key = CUSTOM_START_KEY).orEmpty().associate {
-            it.substringBefore(delimiter = VALUE_START) to it.substringAfter(delimiter = VALUE_START, missingDelimiterValue = "")
+            it.substringBefore(delimiter = VALUE_START) to it.substringAfter(
+                delimiter = VALUE_START,
+                missingDelimiterValue = ""
+            )
         }
 
         return PropertyPreferences(
             newNote = withTags,
             tags = tags,
             statuses = linesOf(key = STATUSES_KEY) ?: PropertyPreferences.DEFAULT_STATUSES,
-            custom = linesOf(key = CUSTOM_KEY).orEmpty().mapNotNull(::customOf).map {
-                it.copy(start = starts[it.name])
-            },
-            defaultStatus = settings.getStringOrNull(key = DEFAULT_STATUS_KEY)?.takeIf { it.isNotBlank() }
+            custom = linesOf(key = CUSTOM_KEY)
+                .orEmpty()
+                .mapNotNull(::customOf)
+                .map { it.copy(start = starts[it.name]) },
+            defaultStatus = settings.getStringOrNull(key = DEFAULT_STATUS_KEY)?.takeIf {
+                it.isNotBlank()
+            }
         )
     }
 
     // `TYPE name`, the type first: a name may hold spaces. A line whose type is unknown is skipped.
     private fun customOf(line: String): CustomProperty? {
-        val type = PropertyType.entries.firstOrNull { line.startsWith(prefix = it.name + TYPE_END) } ?: return null
+        val type = PropertyType.entries.firstOrNull {
+            line.startsWith(prefix = it.name + TYPE_END)
+        } ?: return null
+
         val name = line.substringAfter(delimiter = TYPE_END).trim()
         return CustomProperty(name = name, type = type).takeIf { name.isNotEmpty() }
     }

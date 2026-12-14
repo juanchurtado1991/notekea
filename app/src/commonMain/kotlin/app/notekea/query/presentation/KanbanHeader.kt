@@ -44,7 +44,11 @@ internal fun KanbanHeader(
     saveTarget: RelativePath?,
     onIntent: (QueryIntent) -> Unit
 ) {
-    var areFiltersOpen by rememberSaveable { mutableStateOf(value = state.query.filters.isNotEmpty()) }
+    var areFiltersOpen by rememberSaveable {
+        mutableStateOf(
+            value = state.query.filters.isNotEmpty()
+        )
+    }
 
     Row(
         modifier = Modifier.fillMaxWidth().padding(all = NotekeaDimensions.SpacingS),
@@ -99,11 +103,17 @@ private fun GroupMenu(state: QueryState, onIntent: (QueryIntent) -> Unit) {
     val status = KnownProperty.STATUS.key
     val statusLabel = stringResource(resource = Res.string.properties_known_status)
 
-    val texts = state.catalog.keys
-        .filter { it.kind == QueryValueKind.TEXT && !KnownProperty.isStatus(key = it.name) }
+    val texts = state
+        .catalog
+        .keys
+        .filter {
+            it.kind == QueryValueKind.TEXT && !KnownProperty.isStatus(key = it.name)
+        }
         .map { it.name }
 
-    val labelOf = { key: String -> if (KnownProperty.isStatus(key = key)) statusLabel else key }
+    val labelOf = { key: String ->
+        if (KnownProperty.isStatus(key = key)) statusLabel else key
+    }
 
     NotekeaToolMenu(
         icon = NotekeaIcons.Kanban,

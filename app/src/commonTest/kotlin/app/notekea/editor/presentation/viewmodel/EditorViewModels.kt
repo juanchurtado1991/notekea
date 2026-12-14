@@ -37,8 +37,8 @@ import app.notekea.editor.domain.SaveNoteUseCase
 import app.notekea.editor.presentation.attachments.AttachmentTools
 import app.notekea.editor.presentation.noteinfo.NoteInfoTools
 import app.notekea.editor.presentation.properties.PropertyTools
-import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlin.time.Instant
 
 /**
  * The fakes behind an [EditorViewModel] and the ViewModel over them with real use cases, shared by the editor's

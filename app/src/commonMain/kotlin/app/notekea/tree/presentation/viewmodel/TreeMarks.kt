@@ -16,7 +16,11 @@ internal fun reduceToggle(state: VaultTreeState, path: RelativePath): VaultTreeS
     if (path !in chosen) return state.copy(selectedPath = path, marked = chosen)
     val left = chosen - path
     val selected = if (path == state.selectedPath) left.lastOrNull() else state.selectedPath
-    return state.copy(selectedPath = selected, marked = left - setOfNotNull(selected))
+
+    return state.copy(
+        selectedPath = selected,
+        marked = left - setOfNotNull(selected)
+    )
 }
 
 /** Every row from the selected one to [path] chosen; the selected one stays where the next Shift+click starts. */
@@ -25,6 +29,11 @@ internal fun reduceExtend(state: VaultTreeState, path: RelativePath): VaultTreeS
     val from = paths.indexOf(state.selectedPath)
     val to = paths.indexOf(path)
     if (from < 0 || to < 0) return state.copy(selectedPath = path, marked = emptySet())
-    val range = paths.subList(fromIndex = min(from, to), toIndex = max(from, to) + 1)
+
+    val range = paths.subList(
+        fromIndex = min(from, to),
+        toIndex = max(from, to) + 1
+    )
+
     return state.copy(marked = range.toSet() - paths[from])
 }

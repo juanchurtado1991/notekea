@@ -51,7 +51,11 @@ class AttachFileUseCaseTest {
     fun `a chart made from a note goes in the charts folder, not the attachments'`() = runTest {
         val chart = AttachmentSource.Content(name = "Orders.canvas", bytes = PNG)
         val made = attachFile(vaultPath = VAULT, note = NOTE, source = chart)
-        assertEquals(expected = "charts/Orders.canvas", actual = (made as Outcome.Success).value.value)
+
+        assertEquals(
+            expected = "charts/Orders.canvas",
+            actual = (made as Outcome.Success).value.value
+        )
     }
 
     @Test

@@ -38,7 +38,12 @@ class WebQuery(
             return null
         }
 
-        val query = modelJson.fields(json = json)?.get(QUERY)?.trim().orEmpty()
+        val query = modelJson
+            .fields(json = json)
+            ?.get(QUERY)
+            ?.trim()
+            .orEmpty()
+
         val asked = wordsOf(text = said).toSet()
         val isTheirs = query.isNotEmpty() && wordsOf(text = query).all { it in asked }
 

@@ -52,7 +52,6 @@ import app.notekea.resources.chat_problem_missing
 import app.notekea.resources.chat_problem_no_cards
 import app.notekea.resources.chat_problem_not_backed
 import app.notekea.resources.chat_problem_not_in_notes
-import app.notekea.resources.chat_problem_unrelated
 import app.notekea.resources.chat_problem_not_kept
 import app.notekea.resources.chat_problem_note
 import app.notekea.resources.chat_problem_note_changed
@@ -61,6 +60,7 @@ import app.notekea.resources.chat_problem_page
 import app.notekea.resources.chat_problem_query
 import app.notekea.resources.chat_problem_query_failed
 import app.notekea.resources.chat_problem_task
+import app.notekea.resources.chat_problem_unrelated
 import app.notekea.resources.chat_section_found
 import app.notekea.resources.chat_shown_close_tabs
 import app.notekea.resources.chat_shown_open_note

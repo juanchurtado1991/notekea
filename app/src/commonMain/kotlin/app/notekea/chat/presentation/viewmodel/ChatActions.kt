@@ -91,13 +91,21 @@ internal class ChatActions(
     fun toggle(intent: ChatIntent.OnActionStepToggle) {
         val entry = entryOf(id = intent.id)
         val action = entry?.action?.takeIf { it.status == ActionStatus.PROPOSED } ?: return
-        val left = if (intent.step in action.left) action.left - intent.step else action.left + intent.step
+
+        val left = if (intent.step in action.left) {
+            action.left - intent.step
+        } else {
+            action.left + intent.step
+        }
 
         host.update(entry.id) { it.copy(action = action.copy(left = left)) }
     }
 
     /** The vault now holds [notes] and [folders]: the state lists those a new note can go to; returns [notes]. */
-    fun holding(notes: Collection<NoteEntry>, folders: Collection<RelativePath>): Collection<NoteEntry> {
+    fun holding(
+        notes: Collection<NoteEntry>,
+        folders: Collection<RelativePath>
+    ): Collection<NoteEntry> {
         host.reduce { it.holding(notes = notes, folders = folders) }
         return notes
     }

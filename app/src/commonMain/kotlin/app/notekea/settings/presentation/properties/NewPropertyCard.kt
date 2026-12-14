@@ -69,11 +69,15 @@ internal fun NewPropertyCard(
         border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outlineVariant)
     ) {
         if (isOpen) {
-            NewPropertyForm(preferences = preferences, onIntent = onIntent, onClose = { isOpen = false })
+            NewPropertyForm(
+                preferences = preferences,
+                onIntent = onIntent,
+                onClose = { isOpen = false }
+            )
         } else {
             Box(
                 modifier = Modifier
-                        .fillMaxWidth()
+                    .fillMaxWidth()
                     .heightIn(min = NotekeaDimensions.ControlHeight + NotekeaDimensions.SpacingM)
                     .clickable(role = Role.Button) { isOpen = true },
                 contentAlignment = Alignment.Center
@@ -96,7 +100,12 @@ private fun NewPropertyForm(
 ) {
     var name by remember { mutableStateOf(value = "") }
     var type by remember { mutableStateOf(value = PropertyType.TEXT) }
-    val canCreate = CustomNames.isFree(name = name.trim(), preferences = preferences)
+
+    val canCreate = CustomNames.isFree(
+        name = name.trim(),
+        preferences = preferences
+    )
+
     val colors = MaterialTheme.colorScheme
 
     val create = {
@@ -181,7 +190,5 @@ private fun exampleOf(type: PropertyType): StringResource = when (type) {
 @Preview
 @Composable
 private fun NewPropertyCardPreview() {
-    NotekeaPreviewThemes {
-        NewPropertyCard(preferences = PropertyPreferences(), onIntent = {})
-    }
+    NotekeaPreviewThemes { NewPropertyCard(preferences = PropertyPreferences(), onIntent = {}) }
 }

@@ -41,7 +41,10 @@ object ChartLayout {
         val isAcross = tree.widest > MOST_ACROSS
 
         val boxes = names.associateWith { name ->
-            sizeOf(name = name, shape = shapeOf(name = name, names = names, arrows = trimmed))
+            sizeOf(
+                name = name,
+                shape = shapeOf(name = name, names = names, arrows = trimmed)
+            )
         }
 
         val places = Places(tree = tree, boxes = boxes, isAcross = isAcross).all()
@@ -66,7 +69,8 @@ object ChartLayout {
 
         val edges = trimmed.mapIndexed { index, arrow ->
             // An arrow that skips a depth would run straight through the boxes between: it goes round them too.
-            val isBack = arrow in tree.back || tree.depth.getValue(arrow.to) - tree.depth.getValue(arrow.from) > 1
+            val isBack =
+                arrow in tree.back || tree.depth.getValue(arrow.to) - tree.depth.getValue(arrow.from) > 1
 
             ChartEdge(
                 id = "e${index + 1}",
@@ -84,7 +88,12 @@ object ChartLayout {
     // Wide enough for a short name on one line; a long one wraps at the widest, and the box grows down.
     private fun sizeOf(name: String, shape: ChartShape): Box {
         val letters = name.length * LETTER
-        val width = (letters + ROOM_ACROSS).coerceIn(minimumValue = NARROWEST, maximumValue = WIDEST)
+
+        val width = (letters + ROOM_ACROSS).coerceIn(
+            minimumValue = NARROWEST,
+            maximumValue = WIDEST
+        )
+
         val lines = max(1, ceil(letters.toDouble() / (width - ROOM_ACROSS)).toInt())
         val height = max(LOWEST, lines * LINE + ROOM_DOWN)
         if (shape != ChartShape.DIAMOND) return Box(width = width, height = height, shape = shape)
@@ -132,7 +141,14 @@ object ChartLayout {
             }
 
             val depths = tree.depth.values.distinct().sorted()
-            val deep = depths.associateWith { depth -> tree.depth.filterValues { it == depth }.keys.maxOf(::deepOf) }
+
+            val deep = depths.associateWith { depth ->
+                tree
+                    .depth
+                    .filterValues { it == depth }
+                    .keys
+                    .maxOf(::deepOf)
+            }
 
             val offsets = depths.runningFold(initial = 0) { offset, depth ->
                 offset + deep.getValue(depth) + if (isAcross) COLUMN_GAP else DEPTH_GAP
@@ -140,7 +156,10 @@ object ChartLayout {
 
             return boxes.mapValues { (name, box) ->
                 val depth = tree.depth.getValue(name)
-                val along = offsets[depths.indexOf(depth)] + (deep.getValue(depth) - deepOf(name)) / 2
+
+                val along =
+                    offsets[depths.indexOf(depth)] + (deep.getValue(depth) - deepOf(name)) / 2
+
                 val across = middles.getValue(name) - acrossOf(name) / 2
                 if (isAcross) along to across else across to along
             }
@@ -163,8 +182,20 @@ object ChartLayout {
             max(acrossOf(name), kids.sumOf(::spanOf) + gap * (kids.size - 1).coerceAtLeast(0))
         }
 
-        private fun acrossOf(name: String): Int = boxes.getValue(name).let { if (isAcross) it.height else it.width }
+        private fun acrossOf(name: String): Int = boxes.getValue(name).let {
+            if (isAcross) {
+                it.height
+            } else {
+                it.width
+            }
+        }
 
-        private fun deepOf(name: String): Int = boxes.getValue(name).let { if (isAcross) it.width else it.height }
+        private fun deepOf(name: String): Int = boxes.getValue(name).let {
+            if (isAcross) {
+                it.width
+            } else {
+                it.height
+            }
+        }
     }
 }

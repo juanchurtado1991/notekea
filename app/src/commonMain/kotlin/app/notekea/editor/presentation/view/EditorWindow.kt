@@ -120,7 +120,10 @@ internal fun EditorWindow(
         },
         modifier = modifier
             .fillMaxWidth()
-            .linkClicks(page = page, onIntent = { currentOnIntent })
+            .linkClicks(
+                page = page,
+                onIntent = { currentOnIntent }
+            )
             .onPlaced { page.fieldPlace = it }
             .wholeNote(buffer = page.buffer, label = label)
             .focusRequester(focusRequester = page.focusRequester)

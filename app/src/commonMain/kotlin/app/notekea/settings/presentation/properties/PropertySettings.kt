@@ -51,21 +51,24 @@ fun PropertySettings(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        val cards: List<@Composable (Modifier) -> Unit> =
-            KnownProperty.entries.map { property ->
-                @Composable { cardModifier: Modifier ->
-                    KnownPropertyCard(
-                        property = property,
-                        preferences = preferences,
-                        onIntent = onIntent,
-                        modifier = cardModifier
-                    )
-                }
-            } + preferences.custom.map { property ->
-                @Composable { cardModifier: Modifier ->
-                    CustomPropertyCard(property = property, onIntent = onIntent, modifier = cardModifier)
-                }
+        val cards: List<@Composable (Modifier) -> Unit> = KnownProperty.entries.map { property ->
+            @Composable { cardModifier: Modifier ->
+                KnownPropertyCard(
+                    property = property,
+                    preferences = preferences,
+                    onIntent = onIntent,
+                    modifier = cardModifier
+                )
             }
+        } + preferences.custom.map { property ->
+            @Composable { cardModifier: Modifier ->
+                CustomPropertyCard(
+                    property = property,
+                    onIntent = onIntent,
+                    modifier = cardModifier
+                )
+            }
+        }
 
         NotekeaSpotlight(shownAt = spotlight?.serialFor(place = SettingsPlace.PROPERTIES_NEW_NOTE)) {
             CardGrid(cards = cards)
@@ -91,7 +94,10 @@ private fun CardGrid(cards: List<@Composable (Modifier) -> Unit>) {
                 horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)
             ) {
                 row.forEach { card -> card(Modifier.weight(weight = 1f).fillMaxHeight()) }
-                repeat(times = COLUMNS - row.size) { Spacer(modifier = Modifier.weight(weight = 1f)) }
+
+                repeat(times = COLUMNS - row.size) {
+                    Spacer(modifier = Modifier.weight(weight = 1f))
+                }
             }
         }
     }
@@ -103,7 +109,9 @@ private fun PropertySettingsPreview() {
     NotekeaPreviewThemes {
         PropertySettings(
             preferences = PropertyPreferences(
-                custom = listOf(CustomProperty(name = "assignee", type = PropertyType.TEXT, start = "Juan"))
+                custom = listOf(
+                    CustomProperty(name = "assignee", type = PropertyType.TEXT, start = "Juan")
+                )
             ),
             onIntent = {},
             spotlight = null

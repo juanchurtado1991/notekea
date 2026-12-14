@@ -108,7 +108,13 @@ class VaultTreeViewModel(
             is VaultTreeIntent.OnDeleteRequest -> {
                 reduce { state ->
                     val path = intent.path ?: state.selectedPath
-                    val asked = if (intent.isWithChosen) path?.let(state::actedOn) else listOfNotNull(path)
+
+                    val asked = if (intent.isWithChosen) {
+                        path?.let(state::actedOn)
+                    } else {
+                        listOfNotNull(path)
+                    }
+
                     state.copy(pendingDelete = asked.orEmpty())
                 }
             }
@@ -139,8 +145,14 @@ class VaultTreeViewModel(
 
             is VaultTreeIntent.OnMoveInto -> {
                 // A folder never goes into itself or into a folder inside it.
-                val moved = state.value.actedOn(path = intent.path).filterNot { intent.folder.isWithin(folder = it) }
-                if (renaming.moveInto(moved, intent.folder, newNotes.moveEntry)) reduce { it.copy(marked = emptySet()) }
+                val moved = state
+                    .value
+                    .actedOn(path = intent.path)
+                    .filterNot { intent.folder.isWithin(folder = it) }
+
+                if (renaming.moveInto(moved, intent.folder, newNotes.moveEntry)) {
+                    reduce { it.copy(marked = emptySet()) }
+                }
             }
 
             is VaultTreeIntent.OnDuplicate -> {
@@ -223,7 +235,11 @@ class VaultTreeViewModel(
 
             is VaultTreeIntent.OnRowSelect -> {
                 reduce {
-                    if (it.isChosen(intent.path)) it else it.copy(selectedPath = intent.path, marked = emptySet())
+                    if (it.isChosen(intent.path)) {
+                        it
+                    } else {
+                        it.copy(selectedPath = intent.path, marked = emptySet())
+                    }
                 }
             }
 
@@ -365,7 +381,9 @@ class VaultTreeViewModel(
 
     // Each entry asked about goes to the trash in turn; one refused stops there, saying why.
     private fun delete() {
-        val paths = state.value.pendingDelete.ifEmpty { return }
+        val paths = state.value.pendingDelete.ifEmpty {
+            return
+        }
 
         // The code review of 2026-11-22: asked until the trash ended, a second Enter trashed the entry again.
         reduce { it.copy(pendingDelete = emptyList(), marked = emptySet()) }

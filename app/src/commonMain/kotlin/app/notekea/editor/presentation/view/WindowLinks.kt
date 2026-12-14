@@ -38,7 +38,11 @@ internal fun Modifier.linkClicks(
         if (page.linkAt(position = up.position) != target) return@awaitEachGesture
         up.consume()
 
-        onIntent()(EditorIntent.OnLinkClick(link = ReadLink.Note(target = target, kind = LinkKind.WIKI)))
+        onIntent()(
+            EditorIntent.OnLinkClick(
+                link = ReadLink.Note(target = target, kind = LinkKind.WIKI)
+            )
+        )
     }
 }
 
@@ -46,13 +50,18 @@ internal fun Modifier.linkClicks(
 private fun EditorPageState.linkAt(position: Offset): String? {
     val layout = currentLayout() ?: return null
     val line = layout.getLineForVerticalPosition(vertical = position.y)
+
     val isOnText = position.x <= layout.getLineRight(lineIndex = line) &&
         position.y <= layout.getLineBottom(lineIndex = line)
+
     if (!isOnText) return null
 
     // The caret's place nearest the pointer is after the character when the pointer is on its right half.
     val caret = layout.getOffsetForPosition(position = position)
-    val isAfter = caret > 0 && position.x < layout.getHorizontalPosition(offset = caret, usePrimaryDirection = true)
+
+    val isAfter =
+        caret > 0 && position.x < layout.getHorizontalPosition(offset = caret, usePrimaryDirection = true)
+
     val index = if (isAfter) caret - 1 else caret
 
     return shown.linkAt(index = index)

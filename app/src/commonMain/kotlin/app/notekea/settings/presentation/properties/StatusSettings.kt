@@ -46,7 +46,10 @@ private const val NEW_STATUS_WIDTH_DP = 120
  * notes start at starred; a click on one makes it the start one or removes it, and a new one is typed at the end.
  */
 @Composable
-internal fun StatusesGroup(preferences: PropertyPreferences, onIntent: (PropertySettingsIntent) -> Unit) {
+internal fun StatusesGroup(
+    preferences: PropertyPreferences,
+    onIntent: (PropertySettingsIntent) -> Unit
+) {
     NotekeaSettingsGroup(
         header = stringResource(resource = Res.string.settings_properties_statuses),
         footnote = stringResource(resource = Res.string.settings_properties_statuses_hint),
@@ -69,7 +72,9 @@ internal fun StatusesGroup(preferences: PropertyPreferences, onIntent: (Property
                 key(preferences.statuses) {
                     NotekeaPropertyField(
                         value = "",
-                        onCommit = { if (it.isNotBlank()) onIntent(PropertySettingsIntent.OnStatusAdd(status = it)) },
+                        onCommit = {
+                            if (it.isNotBlank()) onIntent(PropertySettingsIntent.OnStatusAdd(status = it))
+                        },
                         modifier = Modifier.width(width = NEW_STATUS_WIDTH_DP.dp),
                         placeholder = stringResource(resource = Res.string.properties_status_new)
                     )
@@ -110,7 +115,10 @@ private fun StatusChip(
 
 /** The status new notes start at, in the Status card; a click picks another. */
 @Composable
-internal fun StartStatusPill(preferences: PropertyPreferences, onIntent: (PropertySettingsIntent) -> Unit) {
+internal fun StartStatusPill(
+    preferences: PropertyPreferences,
+    onIntent: (PropertySettingsIntent) -> Unit
+) {
     val start = preferences.startStatus
 
     val choices = preferences.statuses.map { status ->
@@ -140,7 +148,10 @@ private fun StatusMenuPill(
     val menuState = remember { NotekeaContextMenuState() }
 
     val belowPill = with(LocalDensity.current) {
-        Offset(x = 0f, y = NotekeaDimensions.MenuItemHeight.toPx())
+        Offset(
+            x = 0f,
+            y = NotekeaDimensions.MenuItemHeight.toPx()
+        )
     }
 
     NotekeaContextMenuArea(sections = sections, state = menuState, takesFocus = false) {
@@ -160,7 +171,10 @@ private fun StatusMenuPill(
                 )
             }
 
-            NotekeaStatusPill(text = status, color = NotekeaColors.statusAt(index = index))
+            NotekeaStatusPill(
+                text = status,
+                color = NotekeaColors.statusAt(index = index)
+            )
         }
     }
 }
@@ -168,15 +182,11 @@ private fun StatusMenuPill(
 @Preview
 @Composable
 private fun StatusesGroupPreview() {
-    NotekeaPreviewThemes {
-        StatusesGroup(preferences = PropertyPreferences(), onIntent = {})
-    }
+    NotekeaPreviewThemes { StatusesGroup(preferences = PropertyPreferences(), onIntent = {}) }
 }
 
 @Preview
 @Composable
 private fun StartStatusPillPreview() {
-    NotekeaPreviewThemes {
-        StartStatusPill(preferences = PropertyPreferences(), onIntent = {})
-    }
+    NotekeaPreviewThemes { StartStatusPill(preferences = PropertyPreferences(), onIntent = {}) }
 }

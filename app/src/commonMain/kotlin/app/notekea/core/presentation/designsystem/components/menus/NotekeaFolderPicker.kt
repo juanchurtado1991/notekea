@@ -69,7 +69,13 @@ fun NotekeaFolderPicker(
         label = labels.newFolder,
         onClick = {
             isNaming = true
-            named(inside = folder.takeIf { it in folders }.orEmpty(), typed = "")
+
+            named(
+                inside = folder.takeIf {
+                    it in folders
+                }.orEmpty(),
+                typed = ""
+            )
         },
         icon = NotekeaIcons.NewFolder,
         isChecked = isNaming

@@ -18,8 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -119,7 +119,9 @@ internal fun ChatActionCard(
             StepLine(
                 step = step,
                 onPlace = { folder: RelativePath -> onPlace(index, folder) }.takeIf {
-                    isProposed && isChecked && NewNotePlace.isChosenFor(step = step)
+                    isProposed &&
+                        isChecked &&
+                        NewNotePlace.isChosenFor(step = step)
                 },
                 checked = isChecked.takeIf { isChoosing },
                 onToggle = { onToggle(index) }

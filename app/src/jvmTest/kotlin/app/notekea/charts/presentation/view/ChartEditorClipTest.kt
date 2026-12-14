@@ -46,7 +46,10 @@ class ChartEditorClipTest {
             val corner = with(density) { NotekeaDimensions.CardRadius.toPx() }
 
             val areas = listOf(TestTags.CHART_SHAPES, TestTags.CHART_BAR).map {
-                onNodeWithTag(testTag = it).fetchSemanticsNode().boundsInRoot.deflate(delta = corner)
+                onNodeWithTag(testTag = it)
+                    .fetchSemanticsNode()
+                    .boundsInRoot
+                    .deflate(delta = corner)
             }
 
             val before = inside(
@@ -99,11 +102,11 @@ class ChartEditorClipTest {
                 .filter { x ->
                     areas.any { area ->
                         area.contains(
-                        offset = Offset(
-                            x = x + 0.5f,
-                            y = y + 0.5f
+                            offset = Offset(
+                                x = x + 0.5f,
+                                y = y + 0.5f
+                            )
                         )
-                    )
                     }
                 }
                 .map { x -> pixels[x, y].value.hashCode() }

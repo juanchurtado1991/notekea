@@ -63,30 +63,35 @@ class ProposalNotInNotesTest {
     }
 
     @Test
-    fun `a note that only says the notes lack it is no card, and the web is offered for its subject`() = runTest {
-        val end = endOf(written = "# Ranas\n\nNo se encuentra información sobre ranas en las notas proporcionadas.")
+    fun `a note that only says the notes lack it is no card, and the web is offered for its subject`() =
+        runTest {
+            val end =
+                endOf(written = "# Ranas\n\nNo se encuentra información sobre ranas en las notas proporcionadas.")
 
-        assertEquals(
-            expected = AgentStep.Finished(summary = "", isWebOffered = true),
-            actual = end
-        )
-    }
+            assertEquals(
+                expected = AgentStep.Finished(summary = "", isWebOffered = true),
+                actual = end
+            )
+        }
 
     @Test
     fun `a note with what the notes say is still proposed`() = runTest {
-        val end = endOf(written = "# Arepas\n\nCornmeal, water and salt, kneaded and grilled ([[Arepas]]).")
+        val end =
+            endOf(written = "# Arepas\n\nCornmeal, water and salt, kneaded and grilled ([[Arepas]]).")
+
         assertIs<AgentStep.Proposed>(value = end)
     }
 
     // The developer, 2026-12-14: "No se ha encontrado información sobre el origen de las especies… Las notas
     // disponibles tratan sobre Qwen 4" was written as a note; the writer now says so in one word, whatever language.
     @Test
-    fun `a note the writer says the notes hold nothing for is no card, whatever its words`() = runTest {
-        assertEquals(
-            expected = AgentStep.Finished(summary = "", isWebOffered = true),
-            actual = endOf(written = AnswerPrompt.NOT_FOUND)
-        )
-    }
+    fun `a note the writer says the notes hold nothing for is no card, whatever its words`() =
+        runTest {
+            assertEquals(
+                expected = AgentStep.Finished(summary = "", isWebOffered = true),
+                actual = endOf(written = AnswerPrompt.NOT_FOUND)
+            )
+        }
 
     // The developer, 2026-12-14: asked for a note on RAM prices, the turn read today's empty daily note and said it
     // could read no text in it, as of a scanned PDF. A note with nothing written holds nothing of it: the web is offered.

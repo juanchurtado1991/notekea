@@ -30,17 +30,29 @@ class NewNoteDefaults(
             patch.add(
                 header = header,
                 key = property.key,
-                value = property.startValue(today = today, status = kept.startStatus, tags = kept.tags)
+                value = property.startValue(
+                    today = today,
+                    status = kept.startStatus,
+                    tags = kept.tags
+                )
             )
         }
 
         return kept.customChosen.fold(initial = known) { header, property ->
-            patch.add(header = header, key = property.name, value = property.startValue(today = today))
+            patch.add(
+                header = header,
+                key = property.name,
+                value = property.startValue(today = today)
+            )
         }
     }
 
     /** [text] as a new note's: with the default properties unless it brings its own. */
-    suspend fun on(text: String): String = if (text.startsWith(prefix = FENCE)) text else header() + text
+    suspend fun on(text: String): String = if (text.startsWith(prefix = FENCE)) {
+        text
+    } else {
+        header() + text
+    }
 
     private companion object {
         const val FENCE = "---"

@@ -134,7 +134,9 @@ internal fun ChartPalette(
 ) {
     NotekeaFloatingBar(
         groups = SHAPE_GROUPS.map { group ->
-            { group.forEach { ShapeButton(shape = it, onShape = onShape, onDrag = onDrag) } }
+            {
+                group.forEach { ShapeButton(shape = it, onShape = onShape, onDrag = onDrag) }
+            }
         },
         modifier = modifier,
         isVertical = true
@@ -163,9 +165,7 @@ private fun ShapeButton(
         )
         .semantics { contentDescription = label }
 
-    NotekeaTooltip(label = label, isBeside = true) {
-        ShapeGlyph(shape = shape, modifier = button)
-    }
+    NotekeaTooltip(label = label, isBeside = true) { ShapeGlyph(shape = shape, modifier = button) }
 }
 
 // The shape drawn as it shows on the chart, or its icon.

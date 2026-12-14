@@ -57,7 +57,10 @@ data class EditorState(
     /** What "Add property" offers: the names of the note's properties, as its frontmatter has them, and the custom. */
     val propertyChoices: PropertyChoices
         get() = PropertyChoices(
-            keys = (properties as? FrontmatterContent.Properties)?.properties.orEmpty().map(NoteProperty::key),
+            keys = (properties as? FrontmatterContent.Properties)
+                ?.properties
+                .orEmpty()
+                .map(NoteProperty::key),
             custom = customProperties
         )
 

@@ -9,11 +9,11 @@ import app.notekea.core.notes.domain.NewNoteDefaults
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
 import kotlin.time.Instant
-import kotlinx.coroutines.test.runTest
 
 class CreateEntryUseCasesTest {
     private val operations = FakeNoteFileOperations()

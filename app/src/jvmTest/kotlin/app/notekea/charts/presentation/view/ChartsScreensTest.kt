@@ -57,31 +57,37 @@ class ChartsScreensTest {
         }
 
     @Test
-    fun `Find shows the charts whose name holds the words typed, and says when none does`() = runComposeUiTest {
-        val orders = RelativePath(value = "charts/Orders.canvas")
-        val study = RelativePath(value = "charts/Study plan.canvas")
-        var state by mutableStateOf(
-            ChartsState(paths = listOf(orders, study), listed = mapOf(orders to ChartSamples.ORDERS), isLoading = false)
-        )
+    fun `Find shows the charts whose name holds the words typed, and says when none does`() =
+        runComposeUiTest {
+            val orders = RelativePath(value = "charts/Orders.canvas")
+            val study = RelativePath(value = "charts/Study plan.canvas")
 
-        setContent {
-            NotekeaTheme(darkTheme = false) {
-                ChartsContent(
-                    state = state,
-                    onCreate = {},
-                    onFind = { state = state.copy(find = it) },
-                    actions = ChartCardActions()
+            var state by mutableStateOf(
+                ChartsState(
+                    paths = listOf(orders, study),
+                    listed = mapOf(orders to ChartSamples.ORDERS),
+                    isLoading = false
                 )
-            }
-        }
+            )
 
-        onNode(matcher = hasSetTextAction()).performTextInput(text = "study")
-        onNodeWithText(text = "Study plan").assertExists()
-        onNodeWithText(text = "Orders").assertDoesNotExist()
-        onNode(matcher = hasSetTextAction()).performTextClearance()
-        onNode(matcher = hasSetTextAction()).performTextInput(text = "budget")
-        onNodeWithText(text = "No chart is called “budget”").assertExists()
-    }
+            setContent {
+                NotekeaTheme(darkTheme = false) {
+                    ChartsContent(
+                        state = state,
+                        onCreate = {},
+                        onFind = { state = state.copy(find = it) },
+                        actions = ChartCardActions()
+                    )
+                }
+            }
+
+            onNode(matcher = hasSetTextAction()).performTextInput(text = "study")
+            onNodeWithText(text = "Study plan").assertExists()
+            onNodeWithText(text = "Orders").assertDoesNotExist()
+            onNode(matcher = hasSetTextAction()).performTextClearance()
+            onNode(matcher = hasSetTextAction()).performTextInput(text = "budget")
+            onNodeWithText(text = "No chart is called “budget”").assertExists()
+        }
 
     @Test
     fun `a shape clicked in the palette is added to the chart`() = runComposeUiTest {

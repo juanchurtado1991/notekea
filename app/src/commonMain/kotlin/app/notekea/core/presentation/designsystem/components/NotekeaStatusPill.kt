@@ -27,14 +27,13 @@ private val PREVIEW_STATUSES = listOf("TODO", "IN PROGRESS", "DONE", "BLOCKED")
 
 /** A status as a pill (design 2B, 2026-12-14): a dot and its name in [color], on a faint fill of it. */
 @Composable
-fun NotekeaStatusPill(
-    text: String,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
+fun NotekeaStatusPill(text: String, color: Color, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
-            .background(color = color.copy(alpha = FILL_ALPHA), shape = CircleShape)
+            .background(
+                color = color.copy(alpha = FILL_ALPHA),
+                shape = CircleShape
+            )
             .padding(horizontal = NotekeaDimensions.SpacingS, vertical = PILL_VERTICAL_DP.dp),
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
         verticalAlignment = Alignment.CenterVertically
@@ -61,7 +60,10 @@ private fun NotekeaStatusPillPreview() {
     NotekeaPreviewThemes {
         Row(horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS)) {
             PREVIEW_STATUSES.forEachIndexed { index, status ->
-                NotekeaStatusPill(text = status, color = NotekeaColors.statusAt(index = index))
+                NotekeaStatusPill(
+                    text = status,
+                    color = NotekeaColors.statusAt(index = index)
+                )
             }
         }
     }

@@ -21,17 +21,21 @@ class SettingsPropertyPreferencesStoreTest {
     )
 
     @Test
-    fun `custom properties keep the value new notes start at for the next run`() = runTest(context = testDispatcher) {
-        val custom = listOf(
-            CustomProperty(name = "assignee", type = PropertyType.TEXT, start = "Juan Pablo"),
-            CustomProperty(name = "budget", type = PropertyType.NUMBER, start = ""),
-            CustomProperty(name = "review", type = PropertyType.DATE)
-        )
+    fun `custom properties keep the value new notes start at for the next run`() =
+        runTest(context = testDispatcher) {
+            val custom = listOf(
+                CustomProperty(name = "assignee", type = PropertyType.TEXT, start = "Juan Pablo"),
+                CustomProperty(name = "budget", type = PropertyType.NUMBER, start = ""),
+                CustomProperty(name = "review", type = PropertyType.DATE)
+            )
 
-        store().update { it.copy(custom = custom) }
+            store().update { it.copy(custom = custom) }
 
-        assertEquals(expected = custom, actual = store().observe().first().custom)
-    }
+            assertEquals(
+                expected = custom,
+                actual = store().observe().first().custom
+            )
+        }
 
     @Test
     fun `default tags typed before tags had a switch stay on, and a switch turned off stays off`() =

@@ -92,7 +92,10 @@ sealed interface ChatIntent {
     ) : ChatIntent
 
     /** The card's step [step] checked again, or left out of what Do it makes. */
-    data class OnActionStepToggle(val id: Long, val step: Int) : ChatIntent
+    data class OnActionStepToggle(
+        val id: Long,
+        val step: Int
+    ) : ChatIntent
 
     data class OnActionCancel(val id: Long) : ChatIntent
 

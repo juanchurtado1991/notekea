@@ -21,16 +21,26 @@ internal class ChartTree private constructor(
             val depth = mutableMapOf<String, Int>()
 
             orderOf(names = names, arrows = forward).forEach { name ->
-                depth[name] = forward.filter { it.to == name }.maxOfOrNull { depth.getValue(it.from) + 1 } ?: 0
+                depth[name] = forward.filter { it.to == name }.maxOfOrNull {
+                    depth.getValue(it.from) + 1
+                } ?: 0
             }
 
             val parent = names.associateWith { name ->
-                forward.firstOrNull { it.to == name && depth.getValue(it.from) + 1 == depth.getValue(name) }?.from
+                forward.firstOrNull {
+                    it.to == name && depth.getValue(it.from) + 1 == depth.getValue(name)
+                }?.from
             }
 
             return ChartTree(
-                roots = names.filter { parent[it] == null },
-                children = names.associateWith { name -> names.filter { parent[it] == name } },
+                roots = names.filter {
+                    parent[it] == null
+                },
+                children = names.associateWith { name ->
+                    names.filter {
+                        parent[it] == name
+                    }
+                },
                 depth = depth,
                 back = (arrows - forward.toSet()).toSet()
             )
@@ -38,23 +48,44 @@ internal class ChartTree private constructor(
 
         // The arrows that do not go back to a box on the way to them, found from the first boxes no arrow comes to.
         private fun forwardOf(names: List<String>, arrows: List<ChartArrow>): List<ChartArrow> {
-            val reached = arrows.filter { it.from != it.to }.map { it.to }.toSet()
-            val starts = names.filter { it !in reached } + names
+            val reached = arrows
+                .filter { it.from != it.to }
+                .map { it.to }
+                .toSet()
+
+            val starts = names.filter {
+                it !in reached
+            } + names
+
             val seen = mutableSetOf<String>()
             val back = mutableSetOf<ChartArrow>()
 
             fun visit(name: String, path: Set<String>) {
                 seen += name
+
                 arrows.filter { it.from == name }.forEach { arrow ->
                     when (arrow.to) {
-                        in path, name -> back += arrow
-                        !in seen -> visit(name = arrow.to, path = path + arrow.to)
+                        in path, name -> {
+                            back += arrow
+                        }
+
+                        !in seen -> {
+                            visit(
+                                name = arrow.to,
+                                path = path + arrow.to
+                            )
+                        }
                     }
                 }
             }
 
-            starts.forEach { if (it !in seen) visit(name = it, path = setOf(it)) }
-            return arrows.filterNot { it in back || it.from == it.to }
+            starts.forEach {
+                if (it !in seen) visit(name = it, path = setOf(it))
+            }
+
+            return arrows.filterNot {
+                it in back || it.from == it.to
+            }
         }
 
         // The boxes, each after every box an arrow comes to it from.

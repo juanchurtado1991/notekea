@@ -16,28 +16,34 @@ class ChatNoteDefaultsTest {
     private val fixture = ChatRunnerFixture(hasDefaults = true)
 
     @Test
-    fun `a written note gets the default properties, a chart and a note with its own do not`() = runTest {
-        fixture.run(
-            notes = emptyList(),
-            ActionStep(
-                kind = ActionKind.WRITE_FROM_NOTES,
-                content = listOf(
-                    NoteDraft(path = FROGS, text = "# Frogs\n\nThey jump.\n"),
-                    NoteDraft(path = CLIPPED, text = "---\nsource: https://example.com\n---\n# Page\n"),
-                    NoteDraft(path = CHART, text = "{}")
+    fun `a written note gets the default properties, a chart and a note with its own do not`() =
+        runTest {
+            fixture.run(
+                notes = emptyList(),
+                ActionStep(
+                    kind = ActionKind.WRITE_FROM_NOTES,
+                    content = listOf(
+                        NoteDraft(path = FROGS, text = "# Frogs\n\nThey jump.\n"),
+                        NoteDraft(
+                            path = CLIPPED,
+                            text = "---\nsource: https://example.com\n---\n# Page\n"
+                        ),
+                        NoteDraft(path = CHART, text = "{}")
+                    )
                 )
             )
-        )
 
-        assertEquals(
-            expected = listOf(
-                "---\ncreated: 2026-11-10\n---\n# Frogs\n\nThey jump.\n",
-                "---\nsource: https://example.com\n---\n# Page\n",
-                "{}"
-            ),
-            actual = listOf(FROGS, CLIPPED, CHART).map { fixture.store.texts[it] }
-        )
-    }
+            assertEquals(
+                expected = listOf(
+                    "---\ncreated: 2026-11-10\n---\n# Frogs\n\nThey jump.\n",
+                    "---\nsource: https://example.com\n---\n# Page\n",
+                    "{}"
+                ),
+                actual = listOf(FROGS, CLIPPED, CHART).map {
+                    fixture.store.texts[it]
+                }
+            )
+        }
 
     private companion object {
         val FROGS = RelativePath(value = "Frogs.md")

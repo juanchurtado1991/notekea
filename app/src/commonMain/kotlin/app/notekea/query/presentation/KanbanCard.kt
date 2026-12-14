@@ -80,7 +80,14 @@ internal fun KanbanCard(
                 detectDragGestures(
                     onDragStart = { grab ->
                         val topLeft = place?.boundsInRoot()?.topLeft ?: Offset.Zero
-                        drag.start(card = card, from = column, grab = grab, size = size, at = topLeft + grab)
+
+                        drag.start(
+                            card = card,
+                            from = column,
+                            grab = grab,
+                            size = size,
+                            at = topLeft + grab
+                        )
                     },
                     onDrag = { change, amount ->
                         change.consume()
@@ -99,7 +106,11 @@ internal fun KanbanCard(
 
 /** What a card shows (design B, 2026-12-14): the note's name, its properties one per line, editable there, and tags. */
 @Composable
-internal fun CardBody(card: BoardCard, onChange: (NoteProperty) -> Unit, modifier: Modifier = Modifier) {
+internal fun CardBody(
+    card: BoardCard,
+    onChange: (NoteProperty) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val colors = MaterialTheme.colorScheme
 
     Column(
@@ -198,10 +209,17 @@ private fun CardBodyPreview() {
                     NoteProperty(
                         key = KnownProperty.DUE.key,
                         value = PropertyValue.Date(
-                            date = CalendarDate(year = PREVIEW_YEAR, month = PREVIEW_MONTH, day = PREVIEW_DAY)
+                            date = CalendarDate(
+                                year = PREVIEW_YEAR,
+                                month = PREVIEW_MONTH,
+                                day = PREVIEW_DAY
+                            )
                         )
                     ),
-                    NoteProperty(key = "assignee", value = PropertyValue.Text(text = "Juan"))
+                    NoteProperty(
+                        key = "assignee",
+                        value = PropertyValue.Text(text = "Juan")
+                    )
                 ),
                 tags = listOf("travel")
             ),

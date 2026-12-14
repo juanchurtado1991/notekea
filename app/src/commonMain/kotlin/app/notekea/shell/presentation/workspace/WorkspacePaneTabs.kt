@@ -10,18 +10,18 @@ import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.platform.LocalGraphOpener
 import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTabStrip
 import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTabStripItem
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
+import app.notekea.core.presentation.platform.LocalGraphOpener
 import app.notekea.core.presentation.platform.label
 import app.notekea.resources.Res
 import app.notekea.resources.charts_title
+import app.notekea.resources.graph_open_note
 import app.notekea.resources.tab_all
 import app.notekea.resources.tab_close
-import app.notekea.resources.graph_open_note
 import app.notekea.resources.tab_close_others
 import app.notekea.resources.tab_graph
 import app.notekea.resources.tab_kanban
@@ -188,8 +188,14 @@ private fun tabMenu(
             ),
             listOf(move),
             listOfNotNull(
-                openGraph?.takeIf { state.kindOf(path = path) == TabKind.NOTE }?.let { open ->
-                    NotekeaMenuItem(label = graphLabel, onClick = { open(path) }, icon = NotekeaIcons.Graph)
+                openGraph?.takeIf {
+                    state.kindOf(path = path) == TabKind.NOTE
+                }?.let { open ->
+                    NotekeaMenuItem(
+                        label = graphLabel,
+                        onClick = { open(path) },
+                        icon = NotekeaIcons.Graph
+                    )
                 }
             )
         ).filter { it.isNotEmpty() }

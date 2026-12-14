@@ -43,13 +43,25 @@ class HelpOffGuideTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"help"}"""
+                asked.startsWith(prefix = "You say how a request") -> {
+                    """{"work":"help"}"""
+                }
+
                 asked.startsWith(prefix = WEB_ASKED) && webWords.isNotEmpty() -> {
                     """{"words":"$webWords","web":"yes"}"""
                 }
-                asked.startsWith(prefix = WEB_ASKED) -> """{"words":"","web":"no"}"""
-                asked.startsWith(prefix = PERSON_ASKED) -> """{"person":"no"}"""
-                else -> """{"tool":"answer","text":"Not there."}"""
+
+                asked.startsWith(prefix = WEB_ASKED) -> {
+                    """{"words":"","web":"no"}"""
+                }
+
+                asked.startsWith(prefix = PERSON_ASKED) -> {
+                    """{"person":"no"}"""
+                }
+
+                else -> {
+                    """{"tool":"answer","text":"Not there."}"""
+                }
             }
         }
 
@@ -65,29 +77,38 @@ class HelpOffGuideTest {
     }
 
     @Test
-    fun `a how-to of no topic of the guide is asked of the notes, one of the guide is help`() = runTest {
-        assertEquals(
-            expected = listOf(
-                AgentStep.Routed(kind = WorkKind.ASK),
-                AgentStep.Replied(kind = WorkKind.HELP)
-            ),
-            actual = listOf(
-                firstOf(task = "como creo un click listener en android"),
-                firstOf(task = "como creo una nota")
+    fun `a how-to of no topic of the guide is asked of the notes, one of the guide is help`() =
+        runTest {
+            assertEquals(
+                expected = listOf(
+                    AgentStep.Routed(kind = WorkKind.ASK),
+                    AgentStep.Replied(kind = WorkKind.HELP)
+                ),
+                actual = listOf(
+                    firstOf(task = "como creo un click listener en android"),
+                    firstOf(task = "como creo una nota")
+                )
             )
-        )
-    }
+        }
 
     // The web offer's own request, 2026-12-14: "Busca en internet: como arreglo un iphone" was explained as how to
     // search the web in Notekea.
     @Test
     fun `a how-to that asks the web in its own words is searched, not help`() = runTest {
-        val first = firstOf(task = "Busca en internet: como arreglo un iphone", webWords = "Busca en internet")
-        assertEquals(expected = AgentStep.Routed(kind = WorkKind.WEB), actual = first)
+        val first = firstOf(
+            task = "Busca en internet: como arreglo un iphone",
+            webWords = "Busca en internet"
+        )
+
+        assertEquals(
+            expected = AgentStep.Routed(kind = WorkKind.WEB),
+            actual = first
+        )
     }
 
     private companion object {
-        const val WEB_ASKED = "You say whether a request to a person's notes app asks to use the web"
+        const val WEB_ASKED =
+            "You say whether a request to a person's notes app asks to use the web"
         const val PERSON_ASKED = "You say whether a request asks to find out about a private"
     }
 }

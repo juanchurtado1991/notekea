@@ -2,9 +2,9 @@ package app.notekea.core.presentation.designsystem.components
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -18,29 +18,34 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class NotekeaFolderPickerTest {
     @Test
-    fun `New folder asks its name and where it goes, and gives the new folder's path`() = runComposeUiTest {
-        val chosen = mutableListOf<String>()
+    fun `New folder asks its name and where it goes, and gives the new folder's path`() =
+        runComposeUiTest {
+            val chosen = mutableListOf<String>()
 
-        setContent {
-            NotekeaTheme(darkTheme = false) {
-                NotekeaFolderPicker(
-                    folder = "",
-                    folders = listOf(NATURE, RECIPES),
-                    labels = LABELS,
-                    onChoose = { chosen += it }
-                )
+            setContent {
+                NotekeaTheme(darkTheme = false) {
+                    NotekeaFolderPicker(
+                        folder = "",
+                        folders = listOf(NATURE, RECIPES),
+                        labels = LABELS,
+                        onChoose = { chosen += it }
+                    )
+                }
             }
-        }
 
-        onNodeWithText(text = LABELS.root).performClick()
-        onNodeWithText(text = LABELS.newFolder).performClick()
-        waitForIdle()
-        onNode(matcher = hasSetTextAction()).performTextInput(text = "Frogs")
-        onNodeWithText(text = LABELS.root).performClick()
-        onAllNodesWithText(text = NATURE).onLast().performClick()
-        waitForIdle()
-        assertEquals(expected = "$NATURE/Frogs", actual = chosen.last())
-    }
+            onNodeWithText(text = LABELS.root).performClick()
+            onNodeWithText(text = LABELS.newFolder).performClick()
+            waitForIdle()
+            onNode(matcher = hasSetTextAction()).performTextInput(text = "Frogs")
+            onNodeWithText(text = LABELS.root).performClick()
+            onAllNodesWithText(text = NATURE).onLast().performClick()
+            waitForIdle()
+
+            assertEquals(
+                expected = "$NATURE/Frogs",
+                actual = chosen.last()
+            )
+        }
 
     private companion object {
         const val NATURE = "Nature"

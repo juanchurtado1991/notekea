@@ -14,11 +14,19 @@ class RelatedLinkCheck(
     private val findRelated: FindRelatedNotesUseCase,
     private val noteTextCache: NoteTextCache
 ) : LinkCheck {
-    override suspend fun isRelated(vault: ProposalVault, note: RelativePath, target: RelativePath): Boolean {
+    override suspend fun isRelated(
+        vault: ProposalVault,
+        note: RelativePath,
+        target: RelativePath
+    ): Boolean {
         if (!LinkCheck.NOT_ITSELF.isRelated(vault = vault, note = note, target = target)) return false
 
         val entry = vault.notes.firstOrNull { it.file.path == note } ?: return true
-        val text = noteTextCache.textsOf(vaultPath = vault.path, notes = listOf(entry))[note]?.body ?: return true
+
+        val text = noteTextCache.textsOf(
+            vaultPath = vault.path,
+            notes = listOf(entry)
+        )[note]?.body ?: return true
 
         val found = findRelated(
             vaultPath = vault.path,

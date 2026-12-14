@@ -20,10 +20,10 @@ import app.notekea.core.presentation.platform.UiZoomViewModel
 import app.notekea.core.presentation.platform.WindowBoundsViewModel
 import app.notekea.core.suggestions.data.SettingsSuggestionPreferencesStore
 import app.notekea.core.suggestions.domain.SuggestionPreferencesStore
-import kotlin.time.Clock
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
+import kotlin.time.Clock
 
 /**
  * Cross-feature services: the system clock, read only here (`ARCHITECTURE.md` §5), time descriptions, file name rules

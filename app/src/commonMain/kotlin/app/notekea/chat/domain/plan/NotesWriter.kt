@@ -83,7 +83,14 @@ internal class NotesWriter(
         // A body the notes hold nothing for is no note: the writer says so (NOT_FOUND, or only sentences of what the
         // notes lack), and the turn says so instead and offers the web.
         // Said as the reply's first line: a note may well name a NOT_FOUND of its own (an HTTP status in a code vault).
-        val opening = first.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty().trim { !it.isLetter() && it != '_' }
+        val opening = first
+            .lineSequence()
+            .firstOrNull { it.isNotBlank() }
+            .orEmpty()
+            .trim {
+                !it.isLetter() && it != '_'
+            }
+
         val isNotInNotes = opening == AnswerPrompt.NOT_FOUND || isOnlyLack(text = first)
         if (isNotInNotes) throw ComposeProblem(problem = ActionProblem.NotInNotes)
 
@@ -171,10 +178,18 @@ internal class NotesWriter(
             val unreadable = known
                 .zip(other = read)
                 .filter { (path, named) -> named.second.isUnreadable(path = path) }
-                .flatMap { (_, named) -> named.second.unread.ifEmpty { listOf(named.first) } }
+                .flatMap { (_, named) ->
+                    named.second.unread.ifEmpty { listOf(named.first) }
+                }
 
             val names = unreadable + step.pages.map { it.address }
-            val problem = if (names.isEmpty()) ActionProblem.NotInNotes else ActionProblem.NothingToRead(names = names)
+
+            val problem = if (names.isEmpty()) {
+                ActionProblem.NotInNotes
+            } else {
+                ActionProblem.NothingToRead(names = names)
+            }
+
             throw ComposeProblem(problem = problem)
         }
 

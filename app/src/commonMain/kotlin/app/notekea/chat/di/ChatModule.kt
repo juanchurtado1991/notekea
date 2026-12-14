@@ -49,6 +49,7 @@ val chatModule = module {
     factoryOf(::ConverseUseCase)
     factoryOf(::AnswerFromPagesUseCase)
     factoryOf(::VaultGuide)
+
     factory {
         ProposalCheck(
             checkPlan = get(),
@@ -57,6 +58,7 @@ val chatModule = module {
             linkCheck = RelatedLinkCheck(findRelated = get(), noteTextCache = get())
         )
     }
+
     factoryOf(::PagePassages)
     factoryOf(::LoopTools)
     factory { get<LoopTools>().toolsets() }

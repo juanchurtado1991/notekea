@@ -28,6 +28,11 @@ data class ChartsState(
         get() = if (find.isBlank()) {
             paths
         } else {
-            paths.filter { it.chartName.contains(other = find.trim(), ignoreCase = true) }
+            paths.filter {
+                it.chartName.contains(
+                    other = find.trim(),
+                    ignoreCase = true
+                )
+            }
         }
 }
