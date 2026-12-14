@@ -42,6 +42,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun FormattingGroups(
     fit: ToolbarFit,
     active: Set<ToolbarFormat>,
+    propertyKeys: List<String>,
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit
 ) {
@@ -74,6 +75,7 @@ internal fun FormattingGroups(
     val more: @Composable RowScope.() -> Unit = {
         MoreMenu(
             actions = actions,
+            propertyKeys = propertyKeys,
             platformConventions = platformConventions,
             onIntent = onIntent,
             fit = fit
@@ -221,6 +223,7 @@ private fun FormattingGroupsPreview() {
         FormattingGroups(
             fit = ToolbarFit.ALL,
             active = setOf(ToolbarFormat.BOLD),
+            propertyKeys = emptyList(),
             platformConventions = EditorPreviewData.platformConventions,
             onIntent = {
             }

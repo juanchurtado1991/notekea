@@ -338,9 +338,7 @@
     <string name="properties_show_form">Show properties</string>
     <string name="properties_show_source">Show source</string>
     <string name="properties_title">Properties</string>
-    <string name="properties_type_checkbox">Checkbox</string>
     <string name="properties_type_date">Date</string>
-    <string name="properties_type_list">List</string>
     <string name="properties_type_number">Number</string>
     <string name="properties_type_text">Text</string>
     <string name="rail_charts">Charts</string>
@@ -1565,4 +1563,19 @@
     <string name="chat_model_compact">Compact</string>
     <string name="chat_model_standard">Standard</string>
     <string name="chat_model_largest">Largest</string>
+    <string name="properties_known_created">Creation date</string>
+    <string name="properties_known_tags">Tags</string>
+    <string name="properties_known_due">Due date</string>
+    <string name="properties_known_status">Status</string>
+    <string name="properties_custom">Custom property</string>
+    <string name="properties_already">Already there</string>
+    <string name="properties_status_add">Add status…</string>
+    <string name="properties_status_new">New status</string>
+    <string name="settings_section_properties">Properties</string>
+    <string name="settings_properties_new_note">In every new note</string>
+    <string name="settings_properties_new_note_hint">Added when a note is created, by hand or from the chat.</string>
+    <string name="settings_properties_statuses">Statuses</string>
+    <string name="settings_properties_statuses_hint">The ones the Status property offers, in this order.</string>
+    <string name="settings_properties_status_add">Add</string>
+    <string name="settings_properties_status_remove">Remove %1$s</string>
 </resources>

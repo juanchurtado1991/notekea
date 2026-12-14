@@ -105,11 +105,12 @@ internal fun PropertiesView(
                         property = it,
                         keys = keys,
                         today = state.today,
+                        statuses = state.statuses,
                         onIntent = onIntent
                     )
                 }
 
-                AddPropertyRow(onIntent = onIntent)
+                AddPropertyRow(keys = keys, onIntent = onIntent)
             }
         }
     }

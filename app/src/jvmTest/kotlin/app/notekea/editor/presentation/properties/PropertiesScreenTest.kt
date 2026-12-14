@@ -44,7 +44,7 @@ class PropertiesScreenTest {
             scene(intents = intents).use { scene ->
                 clock.settle(scene = scene)
 
-                listOf(FAVORITE_BOX, RECIPE_REMOVE, STATUS_REMOVE, STATUS_FIELD_END).forEach {
+                listOf(FAVORITE_BOX, RECIPE_REMOVE, COURSE_REMOVE, COURSE_FIELD_END).forEach {
                     click(scene, it)
                 }
 
@@ -67,9 +67,9 @@ class PropertiesScreenTest {
                     key = "tags",
                     value = PropertyValue.Items(items = listOf("venezuelan"))
                 ),
-                PropertyIntent.OnRemove(key = "status"),
+                PropertyIntent.OnRemove(key = "course"),
                 PropertyIntent.OnValueChange(
-                    key = "status",
+                    key = "course",
                     value = PropertyValue.Text(text = "Tested$TYPED")
                 ),
                 PropertyIntent.OnSourceToggle,
@@ -200,7 +200,7 @@ class PropertiesScreenTest {
         private const val BODY = "# Steps\n\nMix the flour.\n"
         private const val BROKEN_SOURCE = "title: Broken on purpose\nthis line is not a property"
         private const val HEADER_TEXT =
-            "---\ntags: [recipe, venezuelan]\nstatus: Tested\nservings: 4\nfavorite: true\n" +
+            "---\ntags: [recipe, venezuelan]\ncourse: Tested\nservings: 4\nfavorite: true\n" +
                 "cooked: 2026-10-27\nsource:\n  book: Abuela\n---\n"
         private const val HEIGHT = 520
         private const val NOTE = "Recipes/Arepas.md"
@@ -218,7 +218,7 @@ class PropertiesScreenTest {
         private val HEADER = Offset(x = 150f, y = 125f)
         private val RECIPE_REMOVE = Offset(x = 324f, y = 156f)
         private val SOURCE_TOGGLE = Offset(x = 784f, y = 125f)
-        private val STATUS_FIELD_END = Offset(x = 600f, y = 187f)
-        private val STATUS_REMOVE = Offset(x = 780f, y = 187f)
+        private val COURSE_FIELD_END = Offset(x = 600f, y = 187f)
+        private val COURSE_REMOVE = Offset(x = 780f, y = 187f)
     }
 }

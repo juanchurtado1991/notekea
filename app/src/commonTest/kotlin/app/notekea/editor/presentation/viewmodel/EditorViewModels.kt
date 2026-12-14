@@ -18,6 +18,7 @@ import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.PlanLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
+import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
 import app.notekea.editor.domain.AttachFileUseCase
 import app.notekea.editor.domain.FakeAttachmentPicker
 import app.notekea.editor.domain.FakeClipboardReader
@@ -36,8 +37,8 @@ import app.notekea.editor.domain.SaveNoteUseCase
 import app.notekea.editor.presentation.attachments.AttachmentTools
 import app.notekea.editor.presentation.noteinfo.NoteInfoTools
 import app.notekea.editor.presentation.properties.PropertyTools
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlin.time.Instant
+import kotlinx.coroutines.CoroutineDispatcher
 
 /**
  * The fakes behind an [EditorViewModel] and the ViewModel over them with real use cases, shared by the editor's
@@ -49,6 +50,7 @@ class EditorViewModels(
 ) {
     val scanner = FakeNoteScanner()
     val store = FakeNoteContentStore()
+    val propertyPreferences = FakePropertyPreferencesStore()
     val operations = FakeNoteFileOperations()
     val preferences = FakeEditorPreferencesStore()
     val attachmentStore = FakeAttachmentStore(fileOperations = operations)
@@ -118,7 +120,8 @@ class EditorViewModels(
 
     private fun propertyTools(): PropertyTools = PropertyTools(
         localCalendar = FakeLocalCalendar(),
-        clock = FakeClock(currentTime = Instant.parse(input = NOW))
+        clock = FakeClock(currentTime = Instant.parse(input = NOW)),
+        preferences = propertyPreferences
     )
 
     private fun fillTemplate(): FillTemplateUseCase = FillTemplateUseCase(

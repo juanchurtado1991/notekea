@@ -149,6 +149,7 @@ internal fun EditorList(
                         EditorToolbar(
                             isSource = state.isSourceMode,
                             active = page.activeFormats,
+                            propertyKeys = state.propertyKeys,
                             platformConventions = platformConventions,
                             onIntent = onIntent,
                             modifier = Modifier.onSizeChanged {

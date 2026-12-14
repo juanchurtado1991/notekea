@@ -3,6 +3,7 @@ package app.notekea.editor.presentation.properties
 import app.notekea.core.domain.StringPatterns
 import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.preferences.domain.PropertyPreferencesStore
 import app.notekea.editor.domain.EditorPreferencesStore
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.noteinfo.EditorNoteInfo
@@ -21,7 +22,8 @@ internal class EditorProperties(
     private val host: EditorHost,
     private val saving: EditorSaving,
     private val noteInfo: EditorNoteInfo,
-    private val preferences: EditorPreferencesStore
+    private val preferences: EditorPreferencesStore,
+    private val propertyPreferences: PropertyPreferencesStore
 ) {
     var isExpandedChosen = true
         private set
@@ -34,8 +36,19 @@ internal class EditorProperties(
         isExpandedChosen = preferences.isPropertiesExpanded()
     }
 
+    /** Keeps the statuses the status property offers as Settings → Properties has them. */
+    suspend fun watchStatuses() {
+        propertyPreferences.observe().collect { chosen ->
+            host.reduce { it.copy(statuses = chosen.statuses) }
+        }
+    }
+
     fun onIntent(intent: PropertyIntent) {
         when (intent) {
+            is PropertyIntent.OnStatusAdd -> {
+                addStatus(intent = intent)
+            }
+
             PropertyIntent.OnFoldToggle -> {
                 toggleFold()
             }
@@ -84,8 +97,23 @@ internal class EditorProperties(
             document.header,
             state.properties,
             noteInfo.today(),
+            state.statuses,
             StringPatterns.NEW_LINE
         ) ?: document.header
+    }
+
+    /** A status typed in a status's menu joins the person's statuses, at the end, and becomes the note's. */
+    private fun addStatus(intent: PropertyIntent.OnStatusAdd) {
+        val status = intent.status.trim()
+        if (status.isEmpty()) return
+
+        cancelSourceEdit()
+        host.launch {
+            propertyPreferences.update { chosen ->
+                if (status in chosen.statuses) chosen else chosen.copy(statuses = chosen.statuses + status)
+            }
+        }
+        saving.runSave { edit(intent = intent.copy(status = status)) }
     }
 
     private fun toggleFold() {
@@ -132,6 +160,7 @@ internal class EditorProperties(
             document.header,
             state.properties,
             noteInfo.today(),
+            state.statuses,
             lineBreak
         )
 

@@ -6,6 +6,7 @@ import app.notekea.core.notes.domain.frontmatter.FrontmatterBlocks
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
 import app.notekea.core.notes.domain.frontmatter.FrontmatterPatch
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.editor.presentation.model.PropertyIntent
 
 /**
@@ -21,6 +22,7 @@ internal class PropertyEditing {
         header: String,
         content: FrontmatterContent,
         today: CalendarDate,
+        statuses: List<String>,
         lineBreak: String
     ): String? {
         val keys = (content as? FrontmatterContent.Properties)?.properties.orEmpty().map { it.key }
@@ -37,6 +39,16 @@ internal class PropertyEditing {
                     intent.type.emptyValue(today),
                     lineBreak
                 )
+            }
+
+            is PropertyIntent.OnAddKnown -> {
+                val key = intent.property.key
+                val value = intent.property.startValue(today = today, statuses = statuses)
+                if (key in keys) null else patch.add(header, key, value, lineBreak)
+            }
+
+            is PropertyIntent.OnStatusAdd -> {
+                patch.set(header = header, key = intent.key, value = PropertyValue.Text(text = intent.status))
             }
 
             is PropertyIntent.OnRemove -> {

@@ -7,6 +7,7 @@ import app.notekea.settings.presentation.files.FilesSettingsViewModel
 import app.notekea.settings.presentation.help.SettingsHelpViewModel
 import app.notekea.settings.presentation.memory.MemorySettingsViewModel
 import app.notekea.settings.presentation.preferences.PreferencesViewModel
+import app.notekea.settings.presentation.properties.PropertySettingsViewModel
 import app.notekea.settings.presentation.suggestions.SuggestionSettingsViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -18,6 +19,7 @@ class SettingsViewModels(
     val files: FilesSettingsViewModel,
     val memory: MemorySettingsViewModel,
     val suggestions: SuggestionSettingsViewModel,
+    val properties: PropertySettingsViewModel,
     val about: AboutViewModel,
     val help: SettingsHelpViewModel
 ) {
@@ -30,6 +32,7 @@ class SettingsViewModels(
             files = koinViewModel(key = "FilesSettings:$vaultPath") { parametersOf(vaultPath) },
             memory = koinViewModel(key = "MemorySettings:$vaultPath") { parametersOf(vaultPath) },
             suggestions = koinViewModel(),
+            properties = koinViewModel(),
             about = koinViewModel(),
             help = koinViewModel()
         )

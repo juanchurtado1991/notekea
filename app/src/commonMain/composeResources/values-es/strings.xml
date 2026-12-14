@@ -338,9 +338,7 @@
     <string name="properties_show_form">Mostrar propiedades</string>
     <string name="properties_show_source">Mostrar fuente</string>
     <string name="properties_title">Propiedades</string>
-    <string name="properties_type_checkbox">Casilla</string>
     <string name="properties_type_date">Fecha</string>
-    <string name="properties_type_list">Lista</string>
     <string name="properties_type_number">Número</string>
     <string name="properties_type_text">Texto</string>
     <string name="rail_charts">Charts</string>
@@ -1563,4 +1561,19 @@
     <string name="chat_model_compact">Compacto</string>
     <string name="chat_model_standard">Estándar</string>
     <string name="chat_model_largest">Máximo</string>
+    <string name="properties_known_created">Fecha de creación</string>
+    <string name="properties_known_tags">Etiquetas</string>
+    <string name="properties_known_due">Fecha de vencimiento</string>
+    <string name="properties_known_status">Estado</string>
+    <string name="properties_custom">Propiedad personalizada</string>
+    <string name="properties_already">Ya está</string>
+    <string name="properties_status_add">Agregar estado…</string>
+    <string name="properties_status_new">Nuevo estado</string>
+    <string name="settings_section_properties">Propiedades</string>
+    <string name="settings_properties_new_note">En cada nota nueva</string>
+    <string name="settings_properties_new_note_hint">Se agregan al crear una nota, a mano o desde el chat.</string>
+    <string name="settings_properties_statuses">Estados</string>
+    <string name="settings_properties_statuses_hint">Los que ofrece la propiedad Estado, en este orden.</string>
+    <string name="settings_properties_status_add">Agregar</string>
+    <string name="settings_properties_status_remove">Quitar %1$s</string>
 </resources>

@@ -5,21 +5,22 @@ import androidx.lifecycle.viewModelScope
 import app.notekea.core.notes.domain.NoteFixtures.file
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
+import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.editor.domain.PropertyType
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.viewmodel.EditorViewModels
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /** The properties above a note, edited over real use cases and fakes: saved at once, line by line. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -47,7 +48,7 @@ class EditorPropertiesTest : ViewModelTestBase() {
                 )
             )
 
-            send(intent = PropertyIntent.OnAdd(type = PropertyType.CHECKBOX))
+            send(intent = PropertyIntent.OnAdd(type = PropertyType.NUMBER))
 
             send(
                 intent = PropertyIntent.OnRename(from = "property", to = "favorite")
@@ -59,8 +60,8 @@ class EditorPropertiesTest : ViewModelTestBase() {
                 expected = listOf(
                     "status" to PropertyValue.Text(text = "draft"),
                     "status" to PropertyValue.Text(text = "Tested"),
-                    "favorite" to PropertyValue.Checkbox(isChecked = false)
-                ) to "---\n# kept\nstatus: Tested\ntags: [recipe]\nfavorite: false\n---\n# Arepas\n",
+                    "favorite" to PropertyValue.Number(text = "0")
+                ) to "---\n# kept\nstatus: Tested\ntags: [recipe]\nfavorite: 0\n---\n# Arepas\n",
                 actual = listOf(
                     (opened as FrontmatterContent.Properties).properties.first().let {
                         it.key to it.value
@@ -222,6 +223,24 @@ class EditorPropertiesTest : ViewModelTestBase() {
                     viewModel.state.value.isSourceShown,
                     fixture.preferences.isPropertiesExpanded
                 )
+            )
+        }
+
+    @Test
+    fun `a known property is added under its name once, and a status typed joins the statuses`() =
+        runPropertiesTest {
+            open()
+            send(intent = PropertyIntent.OnAddKnown(property = KnownProperty.DUE))
+            send(intent = PropertyIntent.OnAddKnown(property = KnownProperty.DUE))
+            send(intent = PropertyIntent.OnAddKnown(property = KnownProperty.STATUS))
+            send(intent = PropertyIntent.OnStatusAdd(key = "status", status = " Blocked "))
+
+            assertEquals(
+                expected = listOf(
+                    "---\n# kept\nstatus: Blocked\ntags: [recipe]\nservings: 4\ndue: 2026-10-26\n---\n# Arepas\n",
+                    listOf("TODO", "IN PROGRESS", "DONE", "Blocked")
+                ),
+                actual = listOf(fixture.store.texts[NOTE], viewModel.state.value.statuses)
             )
         }
 

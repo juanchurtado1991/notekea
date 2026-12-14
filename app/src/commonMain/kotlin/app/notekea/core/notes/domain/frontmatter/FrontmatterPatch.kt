@@ -179,6 +179,9 @@ class FrontmatterPatch {
         quote: Char?,
         old: FrontmatterBlocks.Block?
     ): List<String> {
+        // A new list with nothing in it is written `[]`, as Obsidian writes one: a bare key reads as no value.
+        if (old == null && items.isEmpty()) return listOf(keyText + KEY_VALUE_SEPARATOR + EMPTY_LIST)
+
         // Items left as they were keep their quotes; only new ones are written, quoted when YAML needs it.
         val kept = old?.let { YamlValues.writtenItems(block = it) }.orEmpty()
 
@@ -267,6 +270,7 @@ class FrontmatterPatch {
 
     private companion object {
         const val DEFAULT_INDENT = "  "
+        const val EMPTY_LIST = "[]"
         const val ITEM_SEPARATOR = ", "
         const val MIN_LIST_ITEMS = 2
         const val KEY_VALUE_SEPARATOR = ": "

@@ -12,6 +12,7 @@ import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.FakeVaultSettingsWriter
 import app.notekea.core.platform.domain.FakeSystemEnvironment
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
+import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
 import app.notekea.core.suggestions.domain.FakeSuggestionPreferencesStore
 import app.notekea.settings.domain.GetDiagnosticsUseCase
 import app.notekea.settings.presentation.about.AboutViewModel
@@ -20,9 +21,10 @@ import app.notekea.settings.presentation.files.FilesSettingsViewModel
 import app.notekea.settings.presentation.help.SettingsHelpViewModel
 import app.notekea.settings.presentation.memory.MemorySettingsViewModel
 import app.notekea.settings.presentation.preferences.PreferencesViewModel
+import app.notekea.settings.presentation.properties.PropertySettingsViewModel
 import app.notekea.settings.presentation.suggestions.SuggestionSettingsViewModel
-import kotlinx.coroutines.flow.emptyFlow
 import kotlin.time.Clock
+import kotlinx.coroutines.flow.emptyFlow
 
 /** Settings' view models over fakes, for the screen tests that open the dialog without Koin. */
 fun testSettingsViewModels(
@@ -48,6 +50,7 @@ fun testSettingsViewModels(
         vaultPath = null
     ),
     suggestions = SuggestionSettingsViewModel(store = FakeSuggestionPreferencesStore()),
+    properties = PropertySettingsViewModel(store = FakePropertyPreferencesStore()),
     about = AboutViewModel(
         getDiagnostics = GetDiagnosticsUseCase(
             systemEnvironment = FakeSystemEnvironment(
