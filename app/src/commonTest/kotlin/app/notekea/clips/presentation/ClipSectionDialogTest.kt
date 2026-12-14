@@ -134,11 +134,11 @@ class ClipSectionDialogTest : ViewModelTestBase() {
 
             assertEquals(
                 expected = listOf(
-                    listOf("Web sources/Introduction.md"),
+                    listOf("web sources/Introduction.md"),
                     listOf(
-                        "Web sources/Introduction.md",
-                        "Web sources/Introduction/Axiom.md",
-                        "Web sources/Introduction/Datadog.md"
+                        "web sources/Introduction.md",
+                        "web sources/introduction/Axiom.md",
+                        "web sources/introduction/Datadog.md"
                     )
                 ),
                 actual = listOf(
@@ -152,7 +152,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
     @Test
     fun `a note the vault refuses is said in the dialog, which stays open, and no empty note is left`() =
         runTest(testDispatcher) {
-            val note = RelativePath(value = "Web sources/Introduction.md")
+            val note = RelativePath(value = "web sources/Introduction.md")
             val viewModel = asked()
 
             store.refused += note
@@ -178,7 +178,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
         runTest(testDispatcher) {
             val viewModel = asked()
 
-            store.refused += RelativePath(value = "Web sources/Introduction/Axiom.md")
+            store.refused += RelativePath(value = "web sources/introduction/Axiom.md")
             viewModel.onIntent(intent = ClipIntent.OnClipSection)
             advanceUntilIdle()
 
@@ -199,7 +199,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
     fun `an update that breaks is shown as failed in its dialog`() = runTest(testDispatcher) {
         val viewModel = viewModel()
 
-        attachments.contents[RelativePath(value = "Web sources/Old.md")] = ByteArray(size = 0)
+        attachments.contents[RelativePath(value = "web sources/Old.md")] = ByteArray(size = 0)
         store.onRead = { error("The disk broke") }
 
         viewModel.onIntent(
@@ -224,7 +224,7 @@ class ClipSectionDialogTest : ViewModelTestBase() {
     @Test
     fun `an update tells the editors the text each rewritten note had before`() =
         runTest(testDispatcher) {
-            val note = RelativePath(value = "Web sources/Axiom.md")
+            val note = RelativePath(value = "web sources/Axiom.md")
             val viewModel = viewModel()
             val effects = mutableListOf<ClipEffect>()
 

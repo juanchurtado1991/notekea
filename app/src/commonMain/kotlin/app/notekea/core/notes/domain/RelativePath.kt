@@ -82,6 +82,15 @@ value class RelativePath(val value: String) {
                     value[folder.value.length] == SEPARATOR_CHAR
                 )
 
+    /**
+     * [isWithin], whatever the case of [folder]'s names: Notekea's own folders are named in lowercase, a vault's may
+     * not be ("Journal"), and the files are found in them all the same.
+     */
+    fun isWithinIgnoringCase(folder: RelativePath): Boolean =
+        folder.isRoot ||
+            value.equals(other = folder.value, ignoreCase = true) ||
+            value.startsWith(prefix = folder.value + SEPARATOR, ignoreCase = true)
+
     /** This path after [from] was renamed or moved to [to]; paths outside [from] stay as they are. */
     fun rebased(from: RelativePath, to: RelativePath): RelativePath = if (isWithin(folder = from)) {
         RelativePath(value = to.value + value.removePrefix(prefix = from.value))

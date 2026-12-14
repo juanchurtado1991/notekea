@@ -65,7 +65,7 @@ fun SuiteBuilder.suggestionCases() {
 
         steps(
             text =
-            "1. En la Playground Vault, crea Journal/ con la nota diaria de hace dos días y escribe en ella " +
+            "1. En la Playground Vault, crea journal/ con la nota diaria de hace dos días y escribe en ella " +
                 "- [ ] Llamar al plomero.\n2. Mira el botón de Sugerencias en la barra izquierda y ábrelo.\n" +
                 "3. Haz clic en Mover a hoy.\n4. En Conoce Notekea, haz clic en Probar, y luego haz lo que enseña."
         )

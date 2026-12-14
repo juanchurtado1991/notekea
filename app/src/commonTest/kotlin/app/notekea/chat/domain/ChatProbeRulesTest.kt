@@ -159,7 +159,7 @@ class ChatProbeRulesTest {
         ) as app.notekea.core.domain.Outcome.Success
 
         assertEquals(
-            expected = "Desayunos",
+            expected = "desayunos",
             actual = moved.value.single().target?.value
         )
     }

@@ -9,13 +9,22 @@ import app.notekea.core.notes.domain.RelativePath
  */
 object MemoryNote {
     /** Notekea's own folder in a vault: the memory, the vault's instructions and the person's skills. */
-    val FOLDER = RelativePath(value = "Notekea")
+    val FOLDER = RelativePath(value = "notekea")
 
     /** Where the memory is kept: beside the vault's instructions, in Notekea's own folder (2026-11-15). */
-    val PATH = RelativePath(value = "Notekea/Memory.md")
+    val PATH = RelativePath(value = "notekea/Memory.md")
 
     /** Whether [path] is in Notekea's own folder: the chat's, never one of the person's notes to work on. */
-    fun isOwn(path: RelativePath): Boolean = path.value.startsWith(prefix = "${FOLDER.value}/")
+    fun isOwn(path: RelativePath): Boolean = path.value.startsWith(
+        prefix = "${FOLDER.value}/",
+        ignoreCase = true
+    )
+
+    /** Whether [path] is the memory, in a vault's "Notekea" too, as it was named before 2026-12-14. */
+    fun isMemory(path: RelativePath): Boolean = path.value.equals(
+        other = PATH.value,
+        ignoreCase = true
+    )
 
     fun linesOf(text: String): List<MemoryLine> = text
         .lines()

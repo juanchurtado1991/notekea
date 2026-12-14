@@ -66,7 +66,7 @@ class TemplatePickerViewModelTest : ViewModelTestBase() {
                     listOf("Work/Weekly review"),
                     listOf(
                         TemplatePickerEffect.TemplateChosen(
-                            template = RelativePath(value = "Templates/Work/Weekly review.md"),
+                            template = RelativePath(value = "templates/Work/Weekly review.md"),
                             target = TemplateTarget.NewNote(folder = PROJECTS)
                         )
                     ),
@@ -108,7 +108,7 @@ class TemplatePickerViewModelTest : ViewModelTestBase() {
                     before,
                     viewModel.state.value.hasFolder,
                     names(),
-                    store.texts[RelativePath(value = "Templates/Meeting notes.md")]
+                    store.texts[RelativePath(value = "templates/Meeting notes.md")]
                 )
             )
         }
@@ -162,10 +162,10 @@ class TemplatePickerViewModelTest : ViewModelTestBase() {
 
     companion object {
         private val PROJECTS = RelativePath(value = "Projects")
-        private val TEMPLATES = RelativePath(value = "Templates")
+        private val TEMPLATES = RelativePath(value = "templates")
         private val TREE = listOf(
-            "Templates/Meeting notes.md",
-            "Templates/Work/Weekly review.md",
+            "templates/Meeting notes.md",
+            "templates/Work/Weekly review.md",
             "Projects/Plan.md"
         )
             .fold(initial = VaultTree.EMPTY) { tree, path ->

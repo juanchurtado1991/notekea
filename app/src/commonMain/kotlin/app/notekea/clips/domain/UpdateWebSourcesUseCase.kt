@@ -106,10 +106,10 @@ class UpdateWebSourcesUseCase(
         val files = attachmentStore.files(vaultPath = vaultPath).valueOrNull().orEmpty()
 
         val notes = files.filter {
-            it.isMarkdown && it.isWithin(folder = WebSourcesFolder.PATH)
+            it.isMarkdown && WebSourcesFolder.holds(path = it)
         }
 
-        val isAll = target == WebSourcesFolder.PATH
+        val isAll = target.value.equals(other = WebSourcesFolder.PATH.value, ignoreCase = true)
 
         return notes
             .groupBy { keyOf(path = it) }
@@ -126,7 +126,9 @@ class UpdateWebSourcesUseCase(
                 SourceSection(
                     folder = WebSourcesFolder.PATH.child(name = key),
                     notes = read,
-                    index = read.firstOrNull { it.path.parent == WebSourcesFolder.PATH },
+                    index = read.firstOrNull {
+                        it.path.parent?.let(WebSourcesFolder::isItself) == true
+                    },
                     names = paths.map { it.nameWithoutExtension.lowercase() }.toSet()
                 )
             }
@@ -136,7 +138,7 @@ class UpdateWebSourcesUseCase(
     // "Web sources/Docs.md" and "Web sources/Docs/Page.md" are both of the section "Docs".
     private fun keyOf(path: RelativePath): String {
         val inside =
-            path.value.removePrefix(prefix = WebSourcesFolder.PATH.value + RelativePath.SEPARATOR)
+            path.value.drop(n = WebSourcesFolder.PATH.value.length + RelativePath.SEPARATOR.length)
 
         val first = inside.substringBefore(delimiter = RelativePath.SEPARATOR)
 

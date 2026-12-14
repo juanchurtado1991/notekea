@@ -73,5 +73,5 @@ class OkioNoteContentStore(
     private fun fileOf(
         vaultPath: String,
         path: RelativePath
-    ): Path = vaultPath.toPath() / path.value
+    ): Path = fileSystem.inVault(vaultPath = vaultPath, path = path)
 }

@@ -36,6 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Folders Notekea makes are named in lowercase: journal, templates, notekea (the chat's memory), web sources and
+  every folder the chat creates. The ones an older Notekea made are renamed when a vault opens, the links following;
+  a folder Obsidian's settings name is left as it is, and files are found in a folder whatever its case.
 - The chat no longer reads where you are unless you say so: the place's chip above the question is dimmed, with a +,
   and shared once clicked; a text you select is still shared, with its × to take it back.
 - The Charts tab (design A): each chart's picture large, its name, how many boxes and the notes that show it, and

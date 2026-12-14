@@ -290,7 +290,7 @@ class ClipViewModel(
 
         levels = 1
 
-        val folder = WebClipNote.FOLDER.child(name = WebClipNote.nameOf(title = title))
+        val folder = WebClipNote.FOLDER.child(name = WebClipNote.nameOf(title = title).lowercase())
 
         noteFileOperations.createFolder(vaultPath = vaultPath, path = WebClipNote.FOLDER)
 
@@ -306,7 +306,7 @@ class ClipViewModel(
 
     private suspend fun isTaken(title: String): Boolean {
         val note = WebClipNote.pathOf(title = title)
-        val folder = WebClipNote.FOLDER.child(name = WebClipNote.nameOf(title = title))
+        val folder = WebClipNote.FOLDER.child(name = WebClipNote.nameOf(title = title).lowercase())
         val isNote = noteFileOperations.exists(vaultPath, note)
         return isNote || noteFileOperations.exists(vaultPath, folder)
     }

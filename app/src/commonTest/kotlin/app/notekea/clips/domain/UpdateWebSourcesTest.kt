@@ -88,20 +88,20 @@ class UpdateWebSourcesTest {
     fun `a changed page keeps what was written above it, a new page joins its index, the rest stay`() =
         runTest {
             note(
-                path = "Web sources/Docs.md",
+                path = "web sources/Docs.md",
                 source = "https://x.com/docs",
                 original = "Intro, as it was.",
                 above = "My own line.\n\n## Pages\n\n- [[Docs/Axiom|Axiom]]\n\n"
             )
 
             note(
-                path = "Web sources/Docs/Axiom.md",
+                path = "web sources/Docs/Axiom.md",
                 source = "https://x.com/docs/axiom",
                 original = "Send traces to Axiom."
             )
 
             note(
-                path = "Web sources/Sleep.md",
+                path = "web sources/Sleep.md",
                 source = "https://y.com/sleep",
                 original = "Sleep sorts what was learned."
             )
@@ -112,23 +112,23 @@ class UpdateWebSourcesTest {
                 original = "Not a web source."
             )
 
-            val before = textOf(path = "Web sources/Docs.md")
+            val before = textOf(path = "web sources/Docs.md")
 
             val steps = update(
                 vaultPath = "/vault",
-                target = RelativePath(value = "Web sources"),
+                target = RelativePath(value = "web sources"),
                 today = "2026-11-13"
             ).toList()
 
-            val index = contents.texts.getValue(RelativePath(value = "Web sources/Docs.md"))
+            val index = contents.texts.getValue(RelativePath(value = "web sources/Docs.md"))
 
             // The code review of 2026-11-22: the text before went untold, so an editor's unsaved edits undid it.
             assertEquals(
                 expected = listOf<Any?>(
                     UpdateStep.Done(
-                        updated = listOf(RelativePath(value = "Web sources/Docs.md")),
-                        originals = mapOf(RelativePath(value = "Web sources/Docs.md") to before),
-                        added = listOf(RelativePath(value = "Web sources/Docs/Datadog.md")),
+                        updated = listOf(RelativePath(value = "web sources/Docs.md")),
+                        originals = mapOf(RelativePath(value = "web sources/Docs.md") to before),
+                        added = listOf(RelativePath(value = "web sources/Docs/Datadog.md")),
                         unchanged = 2,
                         failed = 0
                     ),
@@ -144,7 +144,7 @@ class UpdateWebSourcesTest {
                     index.trimEnd().endsWith(suffix = "$ORIGINAL\n\nIntro, rewritten this week."),
                     "- [[Docs/Axiom|Axiom]]\n- [[Docs/Datadog|Datadog]]" in index,
                     WebSourceNote.originalOf(
-                        text = textOf(path = "Web sources/Docs/Datadog.md")
+                        text = textOf(path = "web sources/Docs/Datadog.md")
                     ),
                     WebSourceNote.originalOf(text = textOf(path = "Recipes/Arepas.md"))
                 )
@@ -155,28 +155,28 @@ class UpdateWebSourcesTest {
     fun `only the note asked is read again, alone as it was clipped, and a page that fails is left`() =
         runTest {
             note(
-                path = "Web sources/Sleep.md",
+                path = "web sources/Sleep.md",
                 source = "https://y.com/sleep",
                 original = "Old text."
             )
 
             note(
-                path = "Web sources/Gone.md",
+                path = "web sources/Gone.md",
                 source = "https://y.com/gone",
                 original = "Kept as it is."
             )
 
-            val before = textOf(path = "Web sources/Sleep.md")
+            val before = textOf(path = "web sources/Sleep.md")
 
             val sleep = update(
                 vaultPath = "/vault",
-                target = RelativePath(value = "Web sources/Sleep.md"),
+                target = RelativePath(value = "web sources/Sleep.md"),
                 today = "2026-11-13"
             ).toList()
 
             val gone = update(
                 vaultPath = "/vault",
-                target = RelativePath(value = "Web sources/Gone.md"),
+                target = RelativePath(value = "web sources/Gone.md"),
                 today = "2026-11-13"
             ).toList()
 
@@ -186,8 +186,8 @@ class UpdateWebSourcesTest {
                         UpdateStep.Reading(done = 0, total = 1, url = "https://y.com/sleep")
                     ),
                     UpdateStep.Done(
-                        updated = listOf(RelativePath(value = "Web sources/Sleep.md")),
-                        originals = mapOf(RelativePath(value = "Web sources/Sleep.md") to before)
+                        updated = listOf(RelativePath(value = "web sources/Sleep.md")),
+                        originals = mapOf(RelativePath(value = "web sources/Sleep.md") to before)
                     ),
                     UpdateStep.Done(failed = 1),
                     "Kept as it is."
@@ -196,7 +196,7 @@ class UpdateWebSourcesTest {
                     sleep.filterIsInstance<UpdateStep.Reading>(),
                     sleep.last(),
                     gone.last(),
-                    WebSourceNote.originalOf(text = textOf(path = "Web sources/Gone.md"))
+                    WebSourceNote.originalOf(text = textOf(path = "web sources/Gone.md"))
                 )
             )
         }
@@ -204,9 +204,9 @@ class UpdateWebSourcesTest {
     // The code review of 2026-11-13: the notes were read when the update began and written minutes later.
     @Test
     fun `what the person writes in a note while the update runs is kept`() = runTest {
-        note(path = "Web sources/Sleep.md", source = "https://y.com/sleep", original = "Old text.")
+        note(path = "web sources/Sleep.md", source = "https://y.com/sleep", original = "Old text.")
 
-        val path = RelativePath(value = "Web sources/Sleep.md")
+        val path = RelativePath(value = "web sources/Sleep.md")
 
         onFetch = {
             contents.texts[path] = contents
@@ -229,30 +229,30 @@ class UpdateWebSourcesTest {
     fun `a new page never takes the name of a note the person keeps in the section's folder`() =
         runTest {
             note(
-                path = "Web sources/Docs.md",
+                path = "web sources/Docs.md",
                 source = "https://x.com/docs",
                 original = "Intro, rewritten this week.",
                 above = "## Pages\n\n- [[Docs/Axiom|Axiom]]\n\n"
             )
 
             note(
-                path = "Web sources/Docs/Axiom.md",
+                path = "web sources/Docs/Axiom.md",
                 source = "https://x.com/docs/axiom",
                 original = "Send traces to Axiom."
             )
 
-            val mine = RelativePath(value = "Web sources/Docs/Datadog.md")
+            val mine = RelativePath(value = "web sources/Docs/Datadog.md")
             contents.texts[mine] = "My own note on Datadog."
             files.contents[mine] = byteArrayOf()
 
             val done = update(
                 vaultPath = "/vault",
-                target = RelativePath(value = "Web sources"),
+                target = RelativePath(value = "web sources"),
                 today = "2026-11-13"
             ).toList().last() as UpdateStep.Done
 
             assertEquals(
-                expected = listOf<Any>("My own note on Datadog.", listOf(RelativePath(value = "Web sources/Docs/Datadog 2.md"))),
+                expected = listOf<Any>("My own note on Datadog.", listOf(RelativePath(value = "web sources/Docs/Datadog 2.md"))),
                 actual = listOf(contents.texts.getValue(mine), done.added)
             )
         }
@@ -261,21 +261,21 @@ class UpdateWebSourcesTest {
     @Test
     fun `a page the index lists whose note the person deleted is not clipped back`() = runTest {
         note(
-            path = "Web sources/Docs.md",
+            path = "web sources/Docs.md",
             source = "https://x.com/docs",
             original = "Intro, rewritten this week.",
             above = "## Pages\n\n- [[Docs/Axiom|Axiom]]\n- [[Docs/Datadog|Datadog]]\n\n"
         )
 
         note(
-            path = "Web sources/Docs/Axiom.md",
+            path = "web sources/Docs/Axiom.md",
             source = "https://x.com/docs/axiom",
             original = "Send traces to Axiom."
         )
 
         val done = update(
             vaultPath = "/vault",
-            target = RelativePath(value = "Web sources"),
+            target = RelativePath(value = "web sources"),
             today = "2026-11-13"
         ).toList().last() as UpdateStep.Done
 
@@ -289,14 +289,14 @@ class UpdateWebSourcesTest {
             redirects["https://x.com/docs/latest"] = "https://x.com/docs/axiom"
 
             note(
-                path = "Web sources/Docs.md",
+                path = "web sources/Docs.md",
                 source = "https://x.com/docs",
                 original = "Intro, rewritten this week.",
                 above = "## Pages\n\n- [[Docs/Axiom|Axiom]]\n\n"
             )
 
             note(
-                path = "Web sources/Docs/Axiom.md",
+                path = "web sources/Docs/Axiom.md",
                 source = "https://x.com/docs/axiom",
                 original = "Send traces to Axiom."
             )
@@ -304,7 +304,7 @@ class UpdateWebSourcesTest {
             val runs = (1..2).map {
                 update(
                     vaultPath = "/vault",
-                    target = RelativePath(value = "Web sources"),
+                    target = RelativePath(value = "web sources"),
                     today = "2026-11-13"
                 ).toList().last()
             }

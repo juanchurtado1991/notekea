@@ -84,7 +84,7 @@ private fun SuiteBuilder.namesInOrder() {
         JOURNAL_DAYS.forEach { waitForResult(name = it) }
         expectOrderOnScreen(texts = JOURNAL_DAYS)
         press(key = Key.Escape)
-        clickInTree(text = "Journal")
+        clickInTree(text = "journal")
         expectOrderOnScreen(texts = JOURNAL_DAYS)
     }
 }

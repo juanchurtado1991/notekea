@@ -68,7 +68,7 @@ class OkioNoteFileOperations(
     ): Outcome<Unit, NotesError> = withContext(context = dispatchers.io) {
         val source = resolve(vaultPath = vaultPath, path = from)
 
-        val target = resolve(vaultPath = vaultPath, path = to)
+        val target = fileSystem.renamedInVault(vaultPath = vaultPath, path = to)
 
         val isCaseOnlyRename = from.value.equals(other = to.value, ignoreCase = true)
 
@@ -162,5 +162,5 @@ class OkioNoteFileOperations(
     private fun resolve(
         vaultPath: String,
         path: RelativePath
-    ): Path = if (path.isRoot) vaultPath.toPath() else vaultPath.toPath() / path.value
+    ): Path = fileSystem.inVault(vaultPath = vaultPath, path = path)
 }

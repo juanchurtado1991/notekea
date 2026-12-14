@@ -103,7 +103,7 @@ object WebClipSection {
         levels: Int
     ): List<Pair<RelativePath, String>> {
         val folderName = WebClipNote.nameOf(title = done.main.title)
-        val folder = WebClipNote.FOLDER.child(name = folderName)
+        val folder = WebClipNote.FOLDER.child(name = folderName.lowercase())
         val taken = mutableSetOf<String>()
 
         val pages = done.pages.map { clip ->

@@ -111,7 +111,7 @@ class ClipSectionTest {
                     listOf(1, 2, 3, 4).map {
                         it - 1
                     },
-                    listOf("Web sources/Overview.md", "Web sources/Overview/Axiom.md", "Web sources/Overview/Datadog.md"),
+                    listOf("web sources/Overview.md", "web sources/overview/Axiom.md", "web sources/overview/Datadog.md"),
                     true,
                     true
                 ),
@@ -145,7 +145,7 @@ class ClipSectionTest {
         )
 
         assertEquals(
-            expected = listOf("Web sources/Docs.md", "Web sources/Docs/Setup.md", "Web sources/Docs/Setup 2.md"),
+            expected = listOf("web sources/Docs.md", "web sources/docs/Setup.md", "web sources/docs/Setup 2.md"),
             actual = notes.map { it.first.value }
         )
     }

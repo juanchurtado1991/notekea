@@ -366,13 +366,13 @@
     <string name="settings_memory_language">Idioma de las respuestas</string>
     <string name="settings_memory_new_notes">Notas nuevas en</string>
     <string name="settings_memory_learnt">Lo que el chat aprendió</string>
-    <string name="settings_memory_where">Se guarda en Notekea/Memory.md, en esta bóveda. Haz clic derecho en una línea para olvidarla.</string>
+    <string name="settings_memory_where">Se guarda en notekea/Memory.md, en esta bóveda. Haz clic derecho en una línea para olvidarla.</string>
     <string name="settings_memory_empty">Nada todavía. Cuando el chat pregunte qué nota quieres decir, marca Recordar, o di «recuerda que…».</string>
     <string name="settings_memory_forget">Olvidar</string>
     <string name="settings_memory_cancel">Cancelar</string>
     <string name="settings_memory_forget_all">Olvidar todo…</string>
     <string name="settings_memory_forget_all_title">¿Olvidar todo lo que recuerda el chat?</string>
-    <string name="settings_memory_forget_all_message">Notekea/Memory.md pasa a la papelera de la bóveda, donde aún puedes recuperarla.</string>
+    <string name="settings_memory_forget_all_message">notekea/Memory.md pasa a la papelera de la bóveda, donde aún puedes recuperarla.</string>
     <string name="settings_close">Cerrar</string>
     <string name="settings_section_about">Acerca de</string>
     <string name="settings_language">Idioma</string>
@@ -1328,7 +1328,7 @@
     <string name="chat_agent_web_search">Searched the web for “%1$s”</string>
     <string name="chat_remember_choice">Remember for next time</string>
     <string name="chat_memory_forget">Forget</string>
-    <string name="chat_remember_where">What you choose for “%1$s” is kept in Notekea/Memory.md, where you can see or delete it.</string>
+    <string name="chat_remember_where">What you choose for “%1$s” is kept in notekea/Memory.md, where you can see or delete it.</string>
     <string name="chat_problem_agent_stopped">I stopped before finishing: the task needed more than 30 steps or 10 minutes, or the model failed. Try a smaller task.</string>
     <string name="chat_step_working_es">Trabajando en ello, paso a paso…</string>
     <string name="chat_agent_change_es">Preparé %1$s</string>
@@ -1367,7 +1367,7 @@
     <string name="chat_agent_web_search_es">Busqué en internet «%1$s»</string>
     <string name="chat_remember_choice_es">Recordar para la próxima vez</string>
     <string name="chat_memory_forget_es">Olvidar</string>
-    <string name="chat_remember_where_es">Lo que elijas para «%1$s» se guarda en Notekea/Memory.md, donde puedes verlo o borrarlo.</string>
+    <string name="chat_remember_where_es">Lo que elijas para «%1$s» se guarda en notekea/Memory.md, donde puedes verlo o borrarlo.</string>
     <string name="chat_problem_agent_stopped_es">Me detuve antes de terminar: la tarea necesitaba más de 30 pasos o 10 minutos, o el modelo falló. Prueba con una tarea más pequeña.</string>
     <string name="chat_section_found">I found %1$d links on this page</string>
     <string name="chat_section_found_es">Encontré %1$d enlaces en esta página</string>
