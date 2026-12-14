@@ -219,6 +219,27 @@ class ConditionMembersTest {
             )
         }
 
+    // Suite3 31 (the 12B at 4 bits, 18p): "how many meetings did I have in october" gave the frame "meetings", and the
+    // undated 1-1 Ana was marked as one. The request stays beside the frame's words.
+    @Test
+    fun `each note is marked by the frame's words with the request beside them`() = runTest {
+        heldAnswering("Kickoff", "Design review")
+
+        val asked = engine
+            .generated
+            .filter { it.first().text.startsWith(prefix = MEETS) }
+            .map { it.last().text }
+
+        val isWhole = asked.all {
+            "what was decided in the October meetings?" in it
+        }
+
+        assertEquals(
+            expected = listOf(true, true),
+            actual = listOf(asked.isNotEmpty(), isWhole)
+        )
+    }
+
     @Test
     fun `an answer about every note is not held when one note alone of its folder was read`() =
         runTest {
@@ -232,7 +253,7 @@ class ConditionMembersTest {
 
         const val KICKOFF_ONLY =
             """{"tool":"answer","text":"Kickoff: the launch is in November."}"""
-        const val CONDITION = "Request: the October meetings"
+        const val CONDITION = "Request: the October meetings, as the request says:"
         const val ANSWER_HELD = "(Not done: the task is about every note"
         const val OCTOBER = "date: 2026-10-21. A meeting of October."
         const val CALLS = "You work on a task in the person's notes"

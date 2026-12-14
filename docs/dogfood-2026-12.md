@@ -826,3 +826,8 @@ write_note with the page.
 
 **Batch 18q (held-out 12 on 18p, both bits):** the vault's overview, since 18e telling each note's first words, was
 cut at 600 tokens in the middle of its recipes. The reply's room grows with the map it is given.
+
+**Batch 18r (suite3 31, the 12B at 4 bits, 18p):** "how many meetings did I have in october" counted the undated
+1-1 Ana. The frame's words were "meetings", and every note beside those read was marked against them alone, so the
+answer was told 1-1 Ana meets the request. Each note is now marked by the frame's words with the request beside
+them.

@@ -93,9 +93,16 @@ internal class ConditionMembers(
 
         state.told += ANSWER_LOOKED
 
-        // Asked by the frame's words for the notes ("las reuniones de octubre"), not the question: asked "what was
-        // decided in them", the Budget meeting, whose text never says "decided", was marked no (batch 14).
-        val condition = state.frame?.words?.takeIf { it.isNotBlank() } ?: state.task
+        // Asked by the frame's words for the notes ("las reuniones de octubre"), not the question alone: asked "what
+        // was decided in them", the Budget meeting, whose text never says "decided", was marked no (batch 14). The
+        // request stays beside them, as the words may drop what picks the notes: "how many meetings did I have in
+        // october" gave "meetings", and the undated 1-1 Ana was marked as one (suite3 31, the 12B at 4 bits, 18p).
+        val condition = state
+            .frame
+            ?.words
+            ?.takeIf { it.isNotBlank() }
+            ?.let { "$it, as the request says: ${state.task}" }
+            ?: state.task
 
         val meeting = meetingOf(
             candidates = unanswered,
