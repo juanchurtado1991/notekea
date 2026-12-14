@@ -104,6 +104,8 @@ internal fun EditorWindow(
         )
     }
 
+    val currentOnIntent by rememberUpdatedState(newValue = onIntent)
+
     KeepComposed(page = page)
     PlaceClick(page = page)
 
@@ -118,7 +120,7 @@ internal fun EditorWindow(
         },
         modifier = modifier
             .fillMaxWidth()
-            .linkClicks(page = page, onIntent = onIntent)
+            .linkClicks(page = page, onIntent = { currentOnIntent })
             .onPlaced { page.fieldPlace = it }
             .wholeNote(buffer = page.buffer, label = label)
             .focusRequester(focusRequester = page.focusRequester)
