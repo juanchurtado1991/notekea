@@ -14,9 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaNotice
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaLazyScrollArea
@@ -26,7 +26,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.query.domain.QueryResult
 import app.notekea.resources.Res
 import app.notekea.resources.query_already_saved
-import app.notekea.resources.query_count_of
 import app.notekea.resources.query_describe_failed
 import app.notekea.resources.query_describe_no_model
 import app.notekea.resources.query_describe_unknown
@@ -43,9 +42,9 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The Query tab: the query as rules over a table of the notes it finds, computed exactly from the notes' properties,
- * and how many at its foot. A property no note has says so, and no match says what to do. [saveTarget] is the note a
- * query can be saved in.
+ * The Kanban tab (design C, 2026-12-14): the board of what the query finds, or its table, computed exactly from the
+ * notes' properties. A property no note has says so, and no match says what to do. [saveTarget] is the note a query
+ * can be saved in.
  */
 @Composable
 fun QueryContent(
@@ -55,14 +54,7 @@ fun QueryContent(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        QueryDescribeField(
-            isDescribing = state.isDescribing,
-            onDescribe = { onIntent(QueryIntent.OnDescribe(request = it)) },
-            onStop = { onIntent(QueryIntent.OnDescribeStop) },
-            modifier = Modifier.fillMaxWidth().padding(all = NotekeaDimensions.SpacingS)
-        )
-
-        QueryBar(state = state, saveTarget = saveTarget, onIntent = onIntent)
+        KanbanHeader(state = state, saveTarget = saveTarget, onIntent = onIntent)
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
@@ -72,6 +64,16 @@ fun QueryContent(
 
         when {
             state.isLoading -> {}
+
+            state.view == QueryView.BOARD -> {
+                KanbanBoard(
+                    columns = state.board,
+                    statuses = state.statuses,
+                    isStatus = KnownProperty.isStatus(key = state.groupBy),
+                    onIntent = onIntent,
+                    modifier = Modifier.weight(weight = 1f).fillMaxWidth()
+                )
+            }
 
             state.result.rows.isEmpty() -> {
                 Box(
@@ -93,23 +95,7 @@ fun QueryContent(
                 )
             }
         }
-
-        if (!state.isLoading) StatusBar(result = state.result)
     }
-}
-
-/** How many notes the query found, at the window's foot as Finder says it. */
-@Composable
-private fun StatusBar(result: QueryResult) {
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-    Text(
-        text = stringResource(resource = Res.string.query_count_of, result.rows.size, result.total),
-        modifier = Modifier.fillMaxWidth().padding(vertical = NotekeaDimensions.SpacingXs),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center
-    )
 }
 
 @Composable

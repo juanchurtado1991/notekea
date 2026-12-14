@@ -42,7 +42,8 @@ internal fun QueryDescribeField(
         canSend = request.isNotBlank() && !isDescribing,
         onSend = { onDescribe(request.trim()) },
         onStop = onStop,
-        modifier = modifier
+        modifier = modifier,
+        isCompact = true
     )
 }
 

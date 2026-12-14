@@ -115,14 +115,22 @@ try: set the … of … to …
 The properties under the title show the note's properties (status, rating, dates, tags) and lets you add or
 edit them. Add property offers Creation date, Tags, Due date and Status first, then Custom property (text, number or
 date), named in place. Status is a colored pill: click it to pick TODO, IN PROGRESS, DONE or a status of your own
-(Add status…). The Query tab in the tool rail lists notes by their properties, and you can describe what you want in
-plain words.
+(Add status…). The Kanban tab in the tool rail shows notes as a board by their status, or as a table by their
+properties.
+
+# Kanban board
+words: kanban, board, tablero, columns, columnas, status, estado, cards, tarjetas
+Open the Kanban tab in the tool rail: a column per status (TODO, IN PROGRESS, DONE and yours, from Settings >
+Properties) with its notes as cards, and No value for notes without one. Drag a card to another column to change its
+status, click it to open the note, or click New note under a column to start one there. Columns: Status chooses
+another property for the columns; the two icons beside it switch between the board and a table.
 
 # Query notes by their properties
 words: query, consulta, table of notes, tabla de notas, filter, filtrar, dataview, list notes, listar notas
 try: books I rated 4 or more
-Open the Query tab in the tool rail and add rules (is, contains, more than, before a date, has a tag, in a folder), or
-type what you want in "Describe what you want". The chat does the same when you ask for notes by their properties.
+In the Kanban tab, type what you want in "Describe what you want", or click Filters to add rules (is, contains, more
+than, before a date, has a tag, in a folder), the sort and the table's columns. The board and the table show the notes
+they find. The chat does the same when you ask for notes by their properties.
 
 # Bookmarks
 words: bookmark, marcador, favorito, favorite, star, estrella

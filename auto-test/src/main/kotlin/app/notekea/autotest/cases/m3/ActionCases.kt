@@ -3,6 +3,7 @@ package app.notekea.autotest.cases.m3
 import androidx.compose.ui.input.key.Key
 import app.notekea.autotest.ChatModels
 import app.notekea.autotest.cases.m1.PLAYGROUND
+import app.notekea.autotest.cases.m2.openQueryTable
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
@@ -31,12 +32,12 @@ fun SuiteBuilder.actionCases() {
 private fun SuiteBuilder.describeQuery() {
     automated(
         id = "3.8-01",
-        title = "The Query tab fills its rules from plain words, in English or Spanish",
+        title = "The Kanban tab fills its rules from plain words, in English or Spanish",
         timeout = MODEL_CASE_TIMEOUT,
         precondition = ChatModels.any
     ) {
         openChat(withArepas = false)
-        clickIcon(label = "Query")
+        openQueryTable()
 
         listOf(RATING_EN, RATING_ES).forEach { request ->
             clickIcon(label = DESCRIBE)

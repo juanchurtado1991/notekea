@@ -6,7 +6,6 @@ import app.notekea.tree.data.SqlDelightNoteMetadataCache
 import app.notekea.tree.domain.ApplyTemplateUseCase
 import app.notekea.tree.domain.BookmarkStore
 import app.notekea.tree.domain.CreateFolderUseCase
-import app.notekea.tree.domain.CreateNoteUseCase
 import app.notekea.tree.domain.DuplicateNoteUseCase
 import app.notekea.tree.domain.FlattenTreeUseCase
 import app.notekea.tree.domain.FollowLinkUseCase
@@ -44,10 +43,6 @@ val treeModule = module {
     factoryOf(::CreateFolderUseCase)
     factoryOf(::DuplicateNoteUseCase)
     factoryOf(::MoveEntryUseCase)
-
-    factory {
-        CreateNoteUseCase(noteFileOperations = get(), noteContentStore = get(), defaults = get())
-    }
 
     factoryOf(::FlattenTreeUseCase)
     factoryOf(::FollowLinkUseCase)

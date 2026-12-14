@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Thumbs up and down under each finished answer or card of the chat: a thumbs down asks what you expected (nothing
   should change, wrong note, it didn't understand, something else), which you may skip. Your thumbs are kept with
   the chat's history in your vault.
+- A Kanban board, with its own icon in the tool rail in place of Query: a column per status (yours, from Settings >
+  Properties), notes as cards with their due date and tags, dragged between columns to change their status, and New
+  note under each column. Columns: Status picks another property; two icons switch to the table. The query is one
+  line above it: Filters unfolds the rules, sort and columns, beside "Describe what you want" and the count.
 
 ### Changed
 

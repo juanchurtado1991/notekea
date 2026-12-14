@@ -847,7 +847,6 @@
     <string name="query_value">Value</string>
     <string name="query_write_failed">The note changed or can't be written. Try again.</string>
     <string name="query_yes">Yes</string>
-    <string name="rail_query">Query</string>
     <string name="tab_tasks">Tasks</string>
     <string name="rail_tasks">Tasks</string>
     <string name="tasks_all_folders">All folders</string>
@@ -871,7 +870,6 @@
     <string name="tasks_when_this_week">This week</string>
     <string name="tasks_when_today">Today</string>
     <string name="tasks_write_failed">That note changed, so the task was left as it was.</string>
-    <string name="tab_query">Query</string>
     <string name="table_align_center">Align column center</string>
     <string name="table_align_left">Align column left</string>
     <string name="table_align_right">Align column right</string>
@@ -1580,4 +1578,12 @@
     <string name="settings_properties_status_remove">Remove %1$s</string>
     <string name="settings_properties_tags">Default tags</string>
     <string name="settings_properties_tags_none">None</string>
+    <string name="kanban_board">Board</string>
+    <string name="kanban_table">Table</string>
+    <string name="kanban_columns">Columns: %1$s</string>
+    <string name="kanban_filters">Filters</string>
+    <string name="kanban_new_note">New note</string>
+    <string name="kanban_no_value">None</string>
+    <string name="rail_kanban">Kanban</string>
+    <string name="tab_kanban">Kanban</string>
 </resources>

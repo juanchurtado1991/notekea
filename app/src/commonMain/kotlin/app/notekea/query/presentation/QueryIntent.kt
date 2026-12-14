@@ -41,4 +41,22 @@ sealed interface QueryIntent {
 
     /** Stop, while a description is being turned into rules: nothing changes. */
     data object OnDescribeStop : QueryIntent
+
+    /** Board or table. */
+    data class OnViewChange(val view: QueryView) : QueryIntent
+
+    /** The property the board's columns are the values of. */
+    data class OnGroupChange(val property: String) : QueryIntent
+
+    /** A card dropped on the column of [value] (none for the column of notes without it): its note gets that value. */
+    data class OnCardMove(
+        val path: RelativePath,
+        val value: String?
+    ) : QueryIntent
+
+    /** "New note" under the column of [value]: a note named after [name] ("Untitled"), with that value, opened. */
+    data class OnCardAdd(
+        val value: String?,
+        val name: String
+    ) : QueryIntent
 }

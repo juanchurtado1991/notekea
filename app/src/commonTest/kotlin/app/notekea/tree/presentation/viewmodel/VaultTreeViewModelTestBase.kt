@@ -4,6 +4,7 @@ import app.notekea.core.domain.FakeClock
 import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
+import app.notekea.core.notes.domain.CreateNoteUseCase
 import app.notekea.core.notes.domain.FakeFileOpener
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
@@ -21,7 +22,6 @@ import app.notekea.core.notes.domain.templates.FillTemplateUseCase
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.tree.domain.ApplyTemplateUseCase
 import app.notekea.tree.domain.CreateFolderUseCase
-import app.notekea.tree.domain.CreateNoteUseCase
 import app.notekea.tree.domain.DuplicateNoteUseCase
 import app.notekea.tree.domain.FakeBookmarkStore
 import app.notekea.tree.domain.FakeFileRevealer
@@ -37,6 +37,9 @@ import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.domain.ObserveVaultTreeUseCase
 import app.notekea.tree.domain.OpenDailyNoteUseCase
 import app.notekea.tree.presentation.model.VaultTreeIntent
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -45,9 +48,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class VaultTreeViewModelTestBase {

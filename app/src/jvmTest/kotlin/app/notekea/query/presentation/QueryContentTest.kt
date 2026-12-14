@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -13,6 +14,8 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
+import app.notekea.query.domain.BoardCard
+import app.notekea.query.domain.BoardColumn
 import app.notekea.query.domain.QueryCondition
 import app.notekea.query.domain.QueryFilter
 import app.notekea.query.domain.QueryResult
@@ -20,7 +23,7 @@ import app.notekea.query.domain.VaultQuery
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The Query tab and its blocks on screen. */
+/** The Kanban tab, its board, its query and table, and the query blocks on screen. */
 @OptIn(ExperimentalTestApi::class)
 class QueryContentTest {
     private fun ComposeUiTest.showRules(
@@ -83,6 +86,7 @@ class QueryContentTest {
 
         showRules(state = state, intents = intents)
 
+        onNodeWithText(text = "Filters").performClick()
         onNodeWithText(text = "Add filter").performClick()
         waitForIdle()
         onNodeWithText(text = "Notes matching all of these").assertExists()
@@ -113,6 +117,7 @@ class QueryContentTest {
 
         showRules(state = state, intents = mutableListOf())
 
+        onNodeWithText(text = "Filters").performClick()
         onNodeWithText(text = "Add filter").performClick()
         waitForIdle()
 
@@ -135,7 +140,7 @@ class QueryContentTest {
             setContent {
                 NotekeaTheme(darkTheme = false) {
                     QueryContent(
-                        state = QueryPreviewData.state,
+                        state = QueryPreviewData.state.copy(view = QueryView.TABLE),
                         onIntent = { intents += it },
                         saveTarget = note
                     )
@@ -163,7 +168,8 @@ class QueryContentTest {
                     QueryFilter(condition = QueryCondition.IS, property = "mood", value = "calm")
                 )
             ),
-            result = QueryResult(unknown = listOf("mood"))
+            result = QueryResult(unknown = listOf("mood")),
+            view = QueryView.TABLE
         )
 
         setContent {
@@ -175,6 +181,35 @@ class QueryContentTest {
         onNodeWithText(text = "No notes match these filters").assertExists()
         onNodeWithText(text = "No note has the property mood.").assertExists()
     }
+
+    @Test
+    fun `the board shows a column per status, a card opens its note, and New note starts one there`() =
+        runComposeUiTest {
+            val intents = mutableListOf<QueryIntent>()
+            val dune = RelativePath(value = "Books/Dune.md")
+
+            val state = QueryPreviewData.state.copy(
+                board = listOf(
+                    BoardColumn(value = "TODO", cards = listOf(BoardCard(path = dune))),
+                    BoardColumn(value = "DONE", cards = emptyList())
+                )
+            )
+
+            showRules(state = state, intents = intents)
+
+            onNodeWithText(text = "DONE").assertExists()
+            onNodeWithText(text = "Dune").performClick()
+            onAllNodesWithText(text = "New note")[1].performClick()
+            waitForIdle()
+
+            assertEquals(
+                expected = listOf(
+                    QueryIntent.OnNoteOpen(path = dune),
+                    QueryIntent.OnCardAdd(value = "DONE", name = "Untitled")
+                ),
+                actual = intents
+            )
+        }
 
     @Test
     fun `a block that is no query names the line, above its YAML`() = runComposeUiTest {

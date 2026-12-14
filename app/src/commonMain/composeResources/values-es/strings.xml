@@ -847,7 +847,6 @@
     <string name="query_value">Valor</string>
     <string name="query_write_failed">La nota cambió o no se puede escribir. Inténtalo de nuevo.</string>
     <string name="query_yes">Sí</string>
-    <string name="rail_query">Consulta</string>
     <string name="tab_tasks">Tareas</string>
     <string name="rail_tasks">Tareas</string>
     <string name="tasks_all_folders">Todas las carpetas</string>
@@ -871,7 +870,6 @@
     <string name="tasks_when_this_week">Esta semana</string>
     <string name="tasks_when_today">Hoy</string>
     <string name="tasks_write_failed">Esa nota cambió, así que la tarea quedó como estaba.</string>
-    <string name="tab_query">Consulta</string>
     <string name="table_align_center">Centrar la columna</string>
     <string name="table_align_left">Alinear la columna a la izquierda</string>
     <string name="table_align_right">Alinear la columna a la derecha</string>
@@ -1578,4 +1576,12 @@
     <string name="settings_properties_status_remove">Quitar %1$s</string>
     <string name="settings_properties_tags">Etiquetas por defecto</string>
     <string name="settings_properties_tags_none">Ninguna</string>
+    <string name="kanban_board">Tablero</string>
+    <string name="kanban_table">Tabla</string>
+    <string name="kanban_columns">Columnas: %1$s</string>
+    <string name="kanban_filters">Filtros</string>
+    <string name="kanban_new_note">Nueva nota</string>
+    <string name="kanban_no_value">Sin valor</string>
+    <string name="rail_kanban">Kanban</string>
+    <string name="tab_kanban">Kanban</string>
 </resources>

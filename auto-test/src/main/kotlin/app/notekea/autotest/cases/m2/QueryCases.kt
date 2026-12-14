@@ -15,12 +15,11 @@ import com.testbuddy.CaseScope
 import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 
-private const val QUERY = "Query"
 private const val STATE_BLOCKS =
     "\n\n```query\nfilters:\n  - property: rating\n    condition: more than\n" +
         "    value: 99\n```\n\n```query\nsorted: rating\n```\n\n```query\ncolumns: [mood]\n```\n"
 private const val OPEN_QUERY =
-    "1. En Notekea, abre la Sample Vault (mira DATOS DE PRUEBA arriba).\n2. Haz clic en Consulta en la barra de la izquierda."
+    "1. En Notekea, abre la Sample Vault (mira DATOS DE PRUEBA arriba).\n2. Haz clic en Kanban en la barra de la izquierda, luego en Tabla y en Filtros."
 
 /** The cases of 2.10, vault queries (`MVP_SMOKE_TEST.md`): the Query tab and the query blocks of notes. */
 fun SuiteBuilder.queryCases() {
@@ -36,7 +35,7 @@ fun SuiteBuilder.queryCases() {
 private fun SuiteBuilder.queryTab() {
     automated(id = "2.10-01", title = "The Query tab lists the vault's notes") {
         openSample()
-        clickIcon(label = "Query")
+        openQueryTable()
         expectText(text = "Add filter")
         expectText(text = "40 of 40 notes")
     }
@@ -48,7 +47,7 @@ private fun SuiteBuilder.booksByRating() {
         title = "Books by rating list the right notes, in order, and the query stays"
     ) {
         openSample()
-        clickIcon(label = QUERY)
+        openQueryTable()
         addFolderRule(folder = "Books")
         addRule(property = "rating", condition = "more than", value = "4")
         expectText(text = "Deep Work")
@@ -67,7 +66,7 @@ private fun SuiteBuilder.booksByRating() {
         expectOrderOnScreen(texts = listOf("Dune", "Sapiens"))
         relaunch()
         expectText(text = HOME)
-        clickIcon(label = QUERY)
+        openQueryTable()
         expectOrderOnScreen(texts = listOf("Dune", "Sapiens"))
     }
 }
@@ -79,7 +78,7 @@ private fun SuiteBuilder.projectsAndMeetings() {
     ) {
         openSample()
 
-        clickIcon(label = QUERY)
+        openQueryTable()
         addFolderRule(folder = "Projects")
         sortBy(property = "status")
 
@@ -136,7 +135,7 @@ private fun SuiteBuilder.savedInANote() {
     ) {
         openSample()
         openNote(name = "Reading list", shownText = "Deep Work")
-        clickIcon(label = QUERY)
+        openQueryTable()
         addFolderRule(folder = "Books")
         click(text = "Save in Reading list")
         expectText(text = "Saved in Reading list.")
@@ -184,6 +183,15 @@ private fun SuiteBuilder.queryInObsidian() {
                 "antes."
         )
     }
+}
+
+/** Opens the Kanban tab as its table, with the query's rules, sort and columns unfolded. */
+internal fun CaseScope.openQueryTable() {
+    clickIcon(label = "Kanban")
+    clickIcon(label = "Table")
+    val isFolded = ui.onAllNodes(matcher = hasText(text = "Sort")).fetchSemanticsNodes().isEmpty()
+    if (isFolded) click(text = "Filters", substring = true)
+    expectText(text = "Sort")
 }
 
 /** Adds the rule Folder is [folder], from the Add filter button or the + after the last rule. */

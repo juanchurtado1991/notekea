@@ -15,8 +15,8 @@ import app.notekea.core.presentation.platform.label
 import app.notekea.resources.Res
 import app.notekea.resources.rail_charts
 import app.notekea.resources.rail_graph
+import app.notekea.resources.rail_kanban
 import app.notekea.resources.rail_label
-import app.notekea.resources.rail_query
 import app.notekea.resources.rail_settings
 import app.notekea.resources.rail_side_panel
 import app.notekea.resources.rail_study
@@ -102,7 +102,7 @@ private fun panelItems(
 
 /**
  * The views, by use: the day (Today, tasks), what is made (study cards, charts), what is looked through (the graph,
- * queries), then suggestions; study cards and suggestions say how many wait.
+ * the Kanban board), then suggestions; study cards and suggestions say how many wait.
  */
 @Composable
 private fun toolItems(
@@ -147,8 +147,8 @@ private fun toolItems(
             shortcutHint = shortcut(conventions.graphShortcut)
         ),
         NotekeaToolRailItem(
-            icon = NotekeaIcons.Query,
-            label = stringResource(resource = Res.string.rail_query),
+            icon = NotekeaIcons.Kanban,
+            label = stringResource(resource = Res.string.rail_kanban),
             onClick = actions.onQuery
         ),
         NotekeaToolRailItem(
