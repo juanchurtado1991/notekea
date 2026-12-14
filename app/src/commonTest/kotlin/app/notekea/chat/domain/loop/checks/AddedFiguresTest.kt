@@ -66,6 +66,21 @@ class AddedFiguresTest {
         )
     }
 
+    // Held-out 2, batch 18z: held twice, the same wrong row was added the third time, tally never called.
+    @Test
+    fun `a row added under a table read is given its columns' sums, which then back it`() {
+        val state = stateOf().also { it.found += "read \"Budget 2026\":\n$TABLE" }
+        val held = AnswerFigures.heldOf(call = appended(row = "\n$MADE"), state = state).orEmpty()
+
+        assertEquals(
+            expected = listOf(true, null),
+            actual = listOf(
+                "The app worked out the sums of the columns of the table read: Planned 7050; Spent 760." in held,
+                AnswerFigures.heldOf(call = appended(row = "| Total | 7050 | 760 |"), state = state)
+            )
+        )
+    }
+
     // Review of a8ae99e29: today's date written as a heading is no figure made up.
     @Test
     fun `today written into a note is added`() {
