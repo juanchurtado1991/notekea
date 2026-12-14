@@ -1,22 +1,37 @@
 package app.notekea.chat.domain.loop.checks
 
 import app.notekea.chat.domain.loop.TurnState
+import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.tool.ToolCall
+import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.core.domain.figures.FigureValues
 
 /**
- * An answer giving a figure (two digits or more) that no tool gave and the task does not write, a sum the model did
- * itself or made up (`docs/agent-figures.md`): held back once, to work it out with a tool or leave it out.
+ * An answer, or a text added to a note, giving a figure (two digits or more) that no tool gave and the task does not
+ * write, a sum the model did itself or made up (`docs/agent-figures.md`): held back once, to work it out or leave it.
  */
 internal object AnswerFigures {
     fun heldOf(call: ToolCall, state: TurnState): String? {
-        if (call.name != AnswerTool.NAME) return null
+        // A total row of 2950 and 360 was added under columns that sum 7050 and 760 (held-out 2, batch 18u).
+        val (what, text) = when (call.name) {
+            AnswerTool.NAME -> {
+                "the answer" to call.text(name = AnswerTool.TEXT)
+            }
+
+            ChangeTools.append.name -> {
+                "the text added" to call.text(name = ActionField.TEXT.written)
+            }
+
+            else -> {
+                return null
+            }
+        }
 
         val backed = (state.found + state.task).flatMap { FigureValues.allIn(text = it) }
 
         val unbacked = FigureValues
-            .writtenIn(text = call.text(name = AnswerTool.TEXT))
+            .writtenIn(text = text)
             .filter { written ->
                 written.count { it.isDigit() } >= MIN_DIGITS
             }
@@ -26,10 +41,10 @@ internal object AnswerFigures {
             }
             .distinct()
 
-        val isHeld = unbacked.isNotEmpty() && state.told.add(element = TOLD)
+        val isHeld = unbacked.isNotEmpty() && state.told.add(element = "$TOLD ${call.name}")
         if (!isHeld) return null
 
-        return "(Not done: the answer says ${unbacked.joinToString()}, which no tool gave. Work each figure out with " +
+        return "(Not done: $what says ${unbacked.joinToString()}, which no tool gave. Work each figure out with " +
             "tally, calculate or days from the lines you read, or leave it out.)"
     }
 
