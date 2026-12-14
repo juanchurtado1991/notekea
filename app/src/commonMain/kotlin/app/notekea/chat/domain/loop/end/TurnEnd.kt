@@ -31,6 +31,7 @@ internal class TurnEnd(
     private val finalAnswer: AgentFinalAnswer,
     private val proposal: ProposalCheck,
     private val review: ProposalReview,
+    private val eachNote: EachNoteAnswer? = null,
     private val isAboutPerson: suspend (task: String) -> Boolean = { false }
 ) {
     /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
@@ -137,14 +138,23 @@ internal class TurnEnd(
     ): AgentStep {
         // With no conclusion of its own, the last answer drafted is it: written from what was found with none, the 12B
         // answered "no dated task" over the two its held drafts named (batch 14, 2026-12-12).
-        val text = finalAnswer.written(
+        val conclusion = summary.ifBlank { state.drafts.lastOrNull().orEmpty() }
+        val onText: suspend (String) -> Unit = { report(AgentStep.Writing(answer = it)) }
+
+        val eachText = if (found == null) {
+            eachNote?.writtenOf(state = state, conclusion = conclusion, onText = onText)
+        } else {
+            null
+        }
+
+        val text = eachText ?: finalAnswer.written(
             task = state.task,
             found = found ?: fittedOf(state = state),
             summary = summary,
             memory = state.memory.map { it.text },
-            onText = { report(AgentStep.Writing(answer = it)) },
+            onText = onText,
             language = state.context.language,
-            conclusion = summary.ifBlank { state.drafts.lastOrNull().orEmpty() }
+            conclusion = conclusion
         )
 
         val sources = TurnSources.of(
