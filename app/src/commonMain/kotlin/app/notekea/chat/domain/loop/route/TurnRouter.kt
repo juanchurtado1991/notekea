@@ -293,7 +293,9 @@ class TurnRouter(
     private fun shownOf(task: String): String {
         val given = PastedText
             .of(request = task)
-            ?.takeIf { it.length > MOST_GIVEN * 2 }
+            ?.takeIf {
+                it.length > MOST_GIVEN * 2
+            }
             ?: return task
 
         val shown = "${given.take(n = MOST_GIVEN)}\n…\n${given.takeLast(n = MOST_GIVEN)}"
