@@ -39,7 +39,8 @@ fun NotekeaChip(
     modifier: Modifier = Modifier,
     onRemove: (() -> Unit)? = null,
     removeLabel: String? = null,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceVariant
+    containerColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    labelColor: Color = MaterialTheme.colorScheme.onSurface
 ) {
     val shape = RoundedCornerShape(percent = FULL_ROUND)
     val endPadding = if (onRemove == null) NotekeaDimensions.SpacingS else 0.dp
@@ -55,7 +56,7 @@ fun NotekeaChip(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = labelColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
