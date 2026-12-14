@@ -52,7 +52,8 @@ class NewNotePlaceTest {
 
     @Test
     fun `a folder that holds no note, only a chart or nothing, is offered too`() {
-        val known = listOf(RelativePath.ROOT, RelativePath(value = "Summaries"), RelativePath(value = "Recipes"))
+        val known =
+            listOf(RelativePath.ROOT, RelativePath(value = "Summaries"), RelativePath(value = "Recipes"))
 
         assertEquals(
             expected = listOf("", "Projects", "Projects/Launch", "Recipes", "Summaries"),

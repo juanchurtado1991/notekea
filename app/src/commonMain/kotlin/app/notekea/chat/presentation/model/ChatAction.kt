@@ -20,5 +20,7 @@ data class ChatAction(
     val left: Set<Int> = emptySet()
 ) {
     /** The steps Do it makes: those still checked. */
-    val chosen: List<ActionStep> get() = steps.filterIndexed { index, _ -> index !in left }
+    val chosen: List<ActionStep> get() = steps.filterIndexed { index, _ ->
+        index !in left
+    }
 }

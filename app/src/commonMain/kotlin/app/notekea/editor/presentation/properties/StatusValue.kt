@@ -53,7 +53,12 @@ internal fun StatusValue(
         NewStatusField(
             onDone = { typed ->
                 isAdding = false
-                if (typed.isNotBlank()) onIntent(PropertyIntent.OnStatusAdd(key = key, status = typed))
+
+                if (typed.isNotBlank()) {
+                    onIntent(
+                        PropertyIntent.OnStatusAdd(key = key, status = typed)
+                    )
+                }
             }
         )
 
@@ -63,13 +68,23 @@ internal fun StatusValue(
     val menuState = remember { NotekeaContextMenuState() }
 
     val belowRow = with(LocalDensity.current) {
-        Offset(x = 0f, y = NotekeaDimensions.MenuItemHeight.toPx())
+        Offset(
+            x = 0f,
+            y = NotekeaDimensions.MenuItemHeight.toPx()
+        )
     }
 
     val choices = statuses.map {
         NotekeaMenuItem(
             label = it,
-            onClick = { onIntent(PropertyIntent.OnValueChange(key = key, value = PropertyValue.Text(text = it))) },
+            onClick = {
+                onIntent(
+                    PropertyIntent.OnValueChange(
+                        key = key,
+                        value = PropertyValue.Text(text = it)
+                    )
+                )
+            },
             isChecked = it == status
         )
     }

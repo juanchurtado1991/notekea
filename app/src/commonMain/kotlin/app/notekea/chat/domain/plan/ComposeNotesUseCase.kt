@@ -142,7 +142,12 @@ class ComposeNotesUseCase(
             ?: drawn.firstOrNull { it.name.equals(other = fileName, ignoreCase = true) }?.parent
             ?: ChartFile.FOLDER
 
-        val place = maker.placeOf(vaultPath = vaultPath, folder = folder, baseName = baseName, drawn = drawn)
+        val place = maker.placeOf(
+            vaultPath = vaultPath,
+            folder = folder,
+            baseName = baseName,
+            drawn = drawn
+        )
 
         // A chart there already is the one changed, written over only as it is now ([ActionStep.line]).
         return Outcome.Success(

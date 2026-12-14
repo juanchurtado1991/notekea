@@ -43,7 +43,11 @@ fun NotekeaFloatingBar(
     val surface = modifier
         .shadow(elevation = SHADOW_DP.dp, shape = corner)
         .background(color = colors.surfaceContainerHigh, shape = corner)
-        .border(width = NotekeaDimensions.BorderWidth, color = colors.outlineVariant, shape = corner)
+        .border(
+            width = NotekeaDimensions.BorderWidth,
+            color = colors.outlineVariant,
+            shape = corner
+        )
         .padding(all = NotekeaDimensions.SpacingXs)
 
     val tools: @Composable () -> Unit = {

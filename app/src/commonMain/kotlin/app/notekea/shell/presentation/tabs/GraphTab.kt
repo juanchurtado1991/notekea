@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.platform.domain.graphShortcut
 import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.editor.presentation.model.EditorIntent
@@ -11,7 +12,6 @@ import app.notekea.editor.presentation.sidepanel.SidePanelHost
 import app.notekea.graph.presentation.model.GraphEffect
 import app.notekea.graph.presentation.model.GraphIntent
 import app.notekea.search.presentation.index.SearchIndexViewModel
-import app.notekea.core.notes.domain.RelativePath
 import app.notekea.shell.domain.Workspace
 import app.notekea.shell.presentation.workspace.WorkspaceIntent
 import app.notekea.shell.presentation.workspace.WorkspaceViewModels

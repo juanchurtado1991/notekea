@@ -40,7 +40,11 @@ enum class SettingsPlace(
     PROPERTIES_NEW_NOTE(
         topic = SettingsTopic.PROPERTIES,
         words = listOf(
-            "new note properties", "created date", "fecha de creación", "propiedades de cada nota", "due date"
+            "new note properties",
+            "created date",
+            "fecha de creación",
+            "propiedades de cada nota",
+            "due date"
         )
     ),
     PROPERTIES_STATUSES(
@@ -50,8 +54,12 @@ enum class SettingsPlace(
     PROPERTIES_CUSTOM(
         topic = SettingsTopic.PROPERTIES,
         words = listOf(
-            "custom property", "custom properties", "propiedad personalizada", "propiedades personalizadas",
-            "new property", "nueva propiedad"
+            "custom property",
+            "custom properties",
+            "propiedad personalizada",
+            "propiedades personalizadas",
+            "new property",
+            "nueva propiedad"
         )
     ),
     FILES_ATTACHMENTS(

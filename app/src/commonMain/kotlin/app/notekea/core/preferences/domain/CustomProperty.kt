@@ -15,11 +15,18 @@ data class CustomProperty(
 ) {
     /** The value a new note gives it: the text or number chosen, a date the day it is made ([today]). */
     fun startValue(today: CalendarDate): PropertyValue = when (type) {
-        PropertyType.TEXT -> PropertyValue.Text(text = start.orEmpty())
-        PropertyType.NUMBER -> start?.takeIf { it.isNotBlank() }
-            ?.let { PropertyValue.Number(text = it) }
-            ?: type.emptyValue(today = today)
+        PropertyType.TEXT -> {
+            PropertyValue.Text(text = start.orEmpty())
+        }
 
-        PropertyType.DATE -> type.emptyValue(today = today)
+        PropertyType.NUMBER -> {
+            start?.takeIf { it.isNotBlank() }
+                ?.let { PropertyValue.Number(text = it) }
+                ?: type.emptyValue(today = today)
+        }
+
+        PropertyType.DATE -> {
+            type.emptyValue(today = today)
+        }
     }
 }

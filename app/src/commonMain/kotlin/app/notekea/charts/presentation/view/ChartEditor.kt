@@ -89,9 +89,7 @@ fun ChartEditor(
 
     // Ctrl (Cmd) with D is also the window's Today: while the chart has the keys, it duplicates instead.
     if (isFocused && editing.writing == null) {
-        DUPLICATE_KEYS.forEach {
-            WindowShortcut(shortcut = it, onTrigger = keys::duplicate)
-        }
+        DUPLICATE_KEYS.forEach { WindowShortcut(shortcut = it, onTrigger = keys::duplicate) }
     }
 
     Box(
@@ -161,9 +159,10 @@ fun ChartEditor(
 }
 
 // Duplicate's keys, as the chart's other keys take them: with Ctrl or with Cmd.
-private val DUPLICATE_KEYS: List<Shortcut> = listOf(ShortcutModifier.CONTROL, ShortcutModifier.COMMAND).map {
-    Shortcut(key = ShortcutKey.D, modifiers = setOf(it))
-}
+private val DUPLICATE_KEYS: List<Shortcut> =
+    listOf(ShortcutModifier.CONTROL, ShortcutModifier.COMMAND).map {
+        Shortcut(key = ShortcutKey.D, modifiers = setOf(it))
+    }
 
 // The keys go to the editor once it is pressed: its focus is taken before the press reaches anything in it, and a
 // key pressed on one of its bars' buttons reaches it too.

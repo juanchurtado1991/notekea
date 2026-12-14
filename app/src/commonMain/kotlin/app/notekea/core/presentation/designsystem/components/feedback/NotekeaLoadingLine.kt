@@ -41,6 +41,9 @@ fun NotekeaLoadingLine(label: String, modifier: Modifier = Modifier) {
 @Composable
 private fun NotekeaLoadingLinePreview() {
     NotekeaPreviewThemes {
-        NotekeaLoadingLine(label = PREVIEW_LABEL, modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp))
+        NotekeaLoadingLine(
+            label = PREVIEW_LABEL,
+            modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)
+        )
     }
 }

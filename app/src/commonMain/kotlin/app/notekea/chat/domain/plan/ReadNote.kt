@@ -16,5 +16,7 @@ data class ReadNote(
      * none of which has text. A note with nothing written in it is no such note: it is empty, and holds nothing of
      * what is asked (today's daily note was said to be a scanned PDF, 2026-12-14).
      */
-    fun isUnreadable(path: RelativePath): Boolean = text.isBlank() && (unread.isNotEmpty() || !path.isMarkdown)
+    fun isUnreadable(
+        path: RelativePath
+    ): Boolean = text.isBlank() && (unread.isNotEmpty() || !path.isMarkdown)
 }

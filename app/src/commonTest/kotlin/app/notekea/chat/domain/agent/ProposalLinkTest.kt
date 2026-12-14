@@ -39,7 +39,9 @@ class ProposalLinkTest {
         fields = mapOf(ActionField.NOTE to note, ActionField.TARGET to target)
     )
 
-    private suspend fun endOf(linkCheck: LinkCheck): AgentStep = checkWith(linkCheck = linkCheck).stepOf(
+    private suspend fun endOf(
+        linkCheck: LinkCheck
+    ): AgentStep = checkWith(linkCheck = linkCheck).stepOf(
         proposal = AgentProposal(
             steps = listOf(
                 link(note = "GPUs", target = "RAM"),
@@ -51,7 +53,9 @@ class ProposalLinkTest {
         task = "linkea notas relacionadas",
         vault = ProposalVault(
             path = VAULT,
-            notes = listOf("GPUs.md", "RAM.md", "iPhone.md", "Especies.md").map { entry(path = it) },
+            notes = listOf("GPUs.md", "RAM.md", "iPhone.md", "Especies.md").map {
+                entry(path = it)
+            },
             openNote = null
         ),
         report = {}
@@ -71,7 +75,9 @@ class ProposalLinkTest {
         assertEquals(
             expected = listOf<Any?>(listOf("GPUs.md" to "RAM.md"), ActionProblem.Unrelated),
             actual = listOf(
-                end.steps.map { it.notes.single().value to it.target?.value },
+                end.steps.map {
+                    it.notes.single().value to it.target?.value
+                },
                 end.leftOut
             )
         )

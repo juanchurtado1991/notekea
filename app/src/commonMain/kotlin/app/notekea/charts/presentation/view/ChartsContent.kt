@@ -59,17 +59,29 @@ fun ChartsContent(
         verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL)
     ) {
         if (isEmpty) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
                 EmptyState(
                     title = stringResource(resource = Res.string.charts_empty_title),
                     message = stringResource(resource = Res.string.charts_empty_message),
                     action = {
-                        NotekeaButton(text = stringResource(resource = Res.string.charts_new), onClick = onCreate)
+                        NotekeaButton(
+                            text = stringResource(resource = Res.string.charts_new),
+                            onClick = onCreate
+                        )
                     }
                 )
             }
         } else {
-            Header(count = state.paths.size, find = state.find, onFind = onFind, onCreate = onCreate)
+            Header(
+                count = state.paths.size,
+                find = state.find,
+                onFind = onFind,
+                onCreate = onCreate
+            )
+
             ChartsGrid(state = state, actions = actions)
         }
     }
@@ -126,7 +138,11 @@ private fun ChartsGrid(state: ChartsState, actions: ChartCardActions) {
         horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingL),
         verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXl)
     ) {
-        items(items = found, key = { it.value }, contentType = { CHART_CARD }) { path ->
+        items(
+            items = found,
+            key = { it.value },
+            contentType = { CHART_CARD }
+        ) { path ->
             ChartCard(
                 path = path,
                 chart = state.listed[path],
@@ -144,7 +160,11 @@ private fun ChartsContentPreview() {
 
     NotekeaPreviewThemes {
         ChartsContent(
-            state = ChartsState(paths = listOf(path), listed = mapOf(path to ChartSamples.ORDERS), isLoading = false),
+            state = ChartsState(
+                paths = listOf(path),
+                listed = mapOf(path to ChartSamples.ORDERS),
+                isLoading = false
+            ),
             onCreate = {},
             onFind = {},
             actions = ChartCardActions()

@@ -89,7 +89,12 @@ internal fun PropertyRow(
             val status = (property.value as? PropertyValue.Text)?.text
 
             if (status != null && KnownProperty.isStatus(key = property.key)) {
-                StatusValue(key = property.key, status = status, statuses = statuses, onIntent = onIntent)
+                StatusValue(
+                    key = property.key,
+                    status = status,
+                    statuses = statuses,
+                    onIntent = onIntent
+                )
             } else {
                 PropertyValueEditor(
                     property = property,
@@ -198,7 +203,11 @@ internal fun AddPropertyRow(choices: PropertyChoices, onIntent: (EditorIntent) -
     val accent = MaterialTheme.colorScheme.primary
 
     NotekeaContextMenuArea(
-        sections = addPropertySections(keys = choices.keys, custom = choices.custom, onIntent = onIntent),
+        sections = addPropertySections(
+            keys = choices.keys,
+            custom = choices.custom,
+            onIntent = onIntent
+        ),
         state = menuState,
         takesFocus = false
     ) {
@@ -236,16 +245,33 @@ private fun listIconOf(key: String) = if (PropertyKeys.isTags(key = key)) {
 }
 
 private fun iconOf(property: NoteProperty) = when (val value = property.value) {
-    is PropertyValue.Items -> listIconOf(key = property.key)
-    is PropertyValue.Text -> if (KnownProperty.isStatus(key = property.key)) {
-        NotekeaIcons.PropertyStatus
-    } else {
-        NotekeaIcons.PropertyText
+    is PropertyValue.Items -> {
+        listIconOf(key = property.key)
     }
-    is PropertyValue.Number -> NotekeaIcons.PropertyNumber
-    is PropertyValue.Checkbox -> NotekeaIcons.PropertyCheckbox
-    is PropertyValue.Date -> NotekeaIcons.PropertyDate
-    is PropertyValue.Other -> NotekeaIcons.PropertyOther
+
+    is PropertyValue.Text -> {
+        if (KnownProperty.isStatus(key = property.key)) {
+            NotekeaIcons.PropertyStatus
+        } else {
+            NotekeaIcons.PropertyText
+        }
+    }
+
+    is PropertyValue.Number -> {
+        NotekeaIcons.PropertyNumber
+    }
+
+    is PropertyValue.Checkbox -> {
+        NotekeaIcons.PropertyCheckbox
+    }
+
+    is PropertyValue.Date -> {
+        NotekeaIcons.PropertyDate
+    }
+
+    is PropertyValue.Other -> {
+        NotekeaIcons.PropertyOther
+    }
 }
 
 @Preview
@@ -254,7 +280,13 @@ private fun PropertyRowPreview() {
     NotekeaPreviewThemes {
         Column(modifier = Modifier.width(width = PREVIEW_ROWS_WIDTH_DP.dp)) {
             EditorPreviewData.typedProperties.properties.forEach { property ->
-                PropertyRow(property, keys = emptyList(), today = null, statuses = emptyList(), onIntent = {})
+                PropertyRow(
+                    property,
+                    keys = emptyList(),
+                    today = null,
+                    statuses = emptyList(),
+                    onIntent = {}
+                )
             }
         }
     }

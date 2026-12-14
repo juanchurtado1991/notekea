@@ -143,7 +143,10 @@ class ProposalCheck(
         // A note about what the notes do not hold ends as an answer that found nothing, with the web offered when the
         // turn has not read it yet (the developer, 2026-12-14).
         if (composed.isEmpty() && failures.firstOrNull() == ActionProblem.NotInNotes) {
-            return AgentStep.Finished(summary = "", isWebOffered = vault.pages.isEmpty())
+            return AgentStep.Finished(
+                summary = "",
+                isWebOffered = vault.pages.isEmpty()
+            )
         }
 
         if (composed.isEmpty()) {
@@ -160,7 +163,12 @@ class ProposalCheck(
     private suspend fun isLinkable(step: ActionStep, vault: ProposalVault): Boolean {
         val note = step.notes.singleOrNull()
         val target = step.target
-        val isLink = step.kind == ActionKind.LINK_NOTES && note != null && target != null
+
+        val isLink =
+            step.kind == ActionKind.LINK_NOTES &&
+                note != null &&
+                target != null
+
         if (!isLink) return true
         return linkCheck.isRelated(vault = vault, note = note, target = target)
     }

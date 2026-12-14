@@ -78,7 +78,8 @@ class EditorViewModel(
         vaultPath = vaultPath,
         keepUnsavedText = keepUnsavedText
     )
-    private val properties = EditorProperties(host, saving, noteInfo, editorPreferences, propertyTools.preferences)
+    private val properties =
+        EditorProperties(host, saving, noteInfo, editorPreferences, propertyTools.preferences)
     private val disk =
         EditorDisk(host, vaultPath, openNote, observeNoteOnDisk, saving) { autosaveJob?.cancel() }
     private val renaming = EditorRenaming(host, vaultPath, renameAndUpdateLinks, disk, ::saveNow)
@@ -94,9 +95,7 @@ class EditorViewModel(
             reduce { it.copy(isPropertiesExpanded = properties.isExpandedChosen) }
         }
 
-        launchGuarded(onError = ::showUnexpectedError) {
-            properties.watchPreferences()
-        }
+        launchGuarded(onError = ::showUnexpectedError) { properties.watchPreferences() }
 
         launchGuarded(onError = ::showUnexpectedError) {
             snapshotFlow { buffer.text.toString() }

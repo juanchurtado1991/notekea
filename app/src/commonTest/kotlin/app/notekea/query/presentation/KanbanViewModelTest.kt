@@ -25,22 +25,23 @@ import app.notekea.query.domain.TranslateQueryUseCase
 import app.notekea.query.presentation.QueryTestData.DUNE
 import app.notekea.query.presentation.QueryTestData.NOTES
 import app.notekea.query.presentation.QueryTestData.VAULT
-import kotlin.test.AfterTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.time.Clock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Clock
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class KanbanViewModelTest : ViewModelTestBase() {
     private val store = FakeNoteContentStore()
     private val files = FakeNoteFileOperations()
-    private val properties = FakePropertyPreferencesStore(PropertyPreferences(statuses = listOf("TODO", "DONE")))
+    private val properties =
+        FakePropertyPreferencesStore(PropertyPreferences(statuses = listOf("TODO", "DONE")))
 
     private val viewModel by lazy {
         val apply = ApplyLinkUpdatesUseCase(noteContentStore = store)
@@ -66,7 +67,10 @@ class KanbanViewModelTest : ViewModelTestBase() {
         viewModel.viewModelScope.cancel()
     }
 
-    private fun test(block: suspend TestScope.() -> Unit) = runTest(context = testDispatcher, testBody = block)
+    private fun test(block: suspend TestScope.() -> Unit) = runTest(
+        context = testDispatcher,
+        testBody = block
+    )
 
     private fun TestScope.show() {
         viewModel.onIntent(intent = QueryIntent.OnNotesChange(notes = NOTES))
@@ -79,31 +83,43 @@ class KanbanViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `the board's columns are the person's statuses, and a status added there is one more`() = test {
-        show()
+    fun `the board's columns are the person's statuses, and a status added there is one more`() =
+        test {
+            show()
 
-        assertEquals(
-            expected = listOf("TODO" to emptyList<String>(), "DONE" to emptyList()),
-            actual = columns()
-        )
+            assertEquals(
+                expected = listOf("TODO" to emptyList<String>(), "DONE" to emptyList()),
+                actual = columns()
+            )
 
-        properties.kept.value = PropertyPreferences(statuses = listOf("TODO", "WAITING", "DONE"))
-        advanceUntilIdle()
+            properties.kept.value = PropertyPreferences(statuses = listOf("TODO", "WAITING", "DONE"))
+            advanceUntilIdle()
 
-        assertEquals(expected = listOf("TODO", "WAITING", "DONE"), actual = columns().map { it.first })
-    }
+            assertEquals(
+                expected = listOf("TODO", "WAITING", "DONE"),
+                actual = columns().map { it.first }
+            )
+        }
 
     @Test
-    fun `a card dropped on a column writes that status in its note, and moves there at once`() = test {
-        store.texts[DUNE] = "Dune\n"
-        show()
+    fun `a card dropped on a column writes that status in its note, and moves there at once`() =
+        test {
+            store.texts[DUNE] = "Dune\n"
+            show()
 
-        viewModel.onIntent(intent = QueryIntent.OnCardMove(path = DUNE, value = "DONE"))
-        advanceUntilIdle()
+            viewModel.onIntent(intent = QueryIntent.OnCardMove(path = DUNE, value = "DONE"))
+            advanceUntilIdle()
 
-        assertEquals(expected = "---\nstatus: DONE\n---\nDune\n", actual = store.texts[DUNE])
-        assertEquals(expected = "DONE" to listOf("Dune"), actual = columns()[1])
-    }
+            assertEquals(
+                expected = "---\nstatus: DONE\n---\nDune\n",
+                actual = store.texts[DUNE]
+            )
+
+            assertEquals(
+                expected = "DONE" to listOf("Dune"),
+                actual = columns()[1]
+            )
+        }
 
     @Test
     fun `a filter shows the table, with every property the notes found have`() = test {
@@ -113,7 +129,12 @@ class KanbanViewModelTest : ViewModelTestBase() {
         advanceUntilIdle()
         assertEquals(expected = QueryView.BOARD, actual = viewModel.state.value.view)
 
-        val rated = QueryFilter(condition = QueryCondition.MORE_THAN, property = "rating", value = "3")
+        val rated = QueryFilter(
+            condition = QueryCondition.MORE_THAN,
+            property = "rating",
+            value = "3"
+        )
+
         viewModel.onIntent(intent = QueryIntent.OnFilterAdd(filter = rated))
         advanceUntilIdle()
 
@@ -127,14 +148,24 @@ class KanbanViewModelTest : ViewModelTestBase() {
         store.texts[created] = ""
         val opened = mutableListOf<QueryEffect>()
         show()
-        val collector = launch { viewModel.effects.collect { opened += it } }
+
+        val collector = launch {
+            viewModel.effects.collect { opened += it }
+        }
 
         viewModel.onIntent(intent = QueryIntent.OnCardAdd(value = "TODO", name = "Untitled"))
         advanceUntilIdle()
 
         collector.cancel()
 
-        assertEquals(expected = "---\nstatus: TODO\n---\n", actual = store.texts[created])
-        assertEquals(expected = QueryEffect.OpenNote(path = created), actual = opened.last())
+        assertEquals(
+            expected = "---\nstatus: TODO\n---\n",
+            actual = store.texts[created]
+        )
+
+        assertEquals(
+            expected = QueryEffect.OpenNote(path = created),
+            actual = opened.last()
+        )
     }
 }

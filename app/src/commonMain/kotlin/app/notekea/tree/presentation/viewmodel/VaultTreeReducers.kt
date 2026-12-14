@@ -57,10 +57,18 @@ internal fun reduceTreeLoaded(state: VaultTreeState, tree: VaultTree): VaultTree
 
     // Entries chosen that are gone (deleted or moved by another app) are no longer acted on.
     val marked = state.marked.filterTo(destination = mutableSetOf()) {
-        it in tree.folders || it in tree.notes || it in tree.attachments
+        it in tree.folders ||
+            it in tree.notes ||
+            it in tree.attachments
     }
 
-    return state.copy(isLoading = false, tree = tree, selectedPath = selected, marked = marked, loadError = null)
+    return state.copy(
+        isLoading = false,
+        tree = tree,
+        selectedPath = selected,
+        marked = marked,
+        loadError = null
+    )
 }
 
 internal fun reduceLoadFailed(
@@ -109,7 +117,10 @@ internal fun reduceSelectionMove(state: VaultTreeState, step: Int): VaultTreeSta
         (current + step).coerceIn(minimumValue = 0, maximumValue = state.rows.lastIndex)
     }
 
-    return state.copy(selectedPath = state.rows[next].path, marked = emptySet())
+    return state.copy(
+        selectedPath = state.rows[next].path,
+        marked = emptySet()
+    )
 }
 
 internal fun reduceExpandSelected(state: VaultTreeState): VaultTreeState {
@@ -181,9 +192,13 @@ internal fun reduceRenameOutcome(
                 .toSet(),
             selectedPath = to,
             // What was chosen stays chosen, at its new paths, the renamed entry now the selected one.
-            marked = state.marked.takeIf { it.isNotEmpty() }?.let { _ ->
-                state.chosen.map { it.rebased(from = from, to = to) }.toSet() - to
-            }.orEmpty(),
+            marked = state
+                .marked
+                .takeIf { it.isNotEmpty() }
+                ?.let { _ ->
+                    state.chosen.map { it.rebased(from = from, to = to) }.toSet() - to
+                }
+                .orEmpty(),
             renaming = null
         )
     }

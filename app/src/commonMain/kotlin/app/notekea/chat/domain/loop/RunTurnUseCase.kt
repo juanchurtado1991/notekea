@@ -7,6 +7,7 @@ import app.notekea.chat.domain.agent.ProposalCheck
 import app.notekea.chat.domain.agent.ProposalVault
 import app.notekea.chat.domain.agent.Remembering
 import app.notekea.chat.domain.context.StepMemory
+import app.notekea.chat.domain.help.HelpGuideSource
 import app.notekea.chat.domain.loop.checks.ConditionMembers
 import app.notekea.chat.domain.loop.checks.OtherTargets
 import app.notekea.chat.domain.loop.checks.SharedNames
@@ -16,11 +17,9 @@ import app.notekea.chat.domain.loop.checks.UnsettledEnd
 import app.notekea.chat.domain.loop.end.ProposalReview
 import app.notekea.chat.domain.loop.end.TurnEnd
 import app.notekea.chat.domain.loop.frame.FrameSource
-import app.notekea.chat.domain.help.HelpGuideSource
 import app.notekea.chat.domain.loop.route.TurnRoute
 import app.notekea.chat.domain.loop.route.TurnRouter
 import app.notekea.chat.domain.loop.route.WorkKind
-import app.notekea.chat.domain.loop.web.WebQuery
 import app.notekea.chat.domain.loop.steps.LoopPrompt
 import app.notekea.chat.domain.loop.steps.MadeCalls
 import app.notekea.chat.domain.loop.steps.OfferedTools
@@ -29,6 +28,7 @@ import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.loop.web.ReadAhead
 import app.notekea.chat.domain.loop.web.UnansweredPages
 import app.notekea.chat.domain.loop.web.WebAsked
+import app.notekea.chat.domain.loop.web.WebQuery
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.sources.SourceSites
@@ -132,7 +132,11 @@ class RunTurnUseCase(
             skills = vaultGuide.skillsOf(vaultPath, notes)
         )
 
-        val route = if (isOffGuide(route = routed, task = task)) routed.copy(kind = WorkKind.ASK) else routed
+        val route = if (isOffGuide(route = routed, task = task)) {
+            routed.copy(kind = WorkKind.ASK)
+        } else {
+            routed
+        }
 
         if (route.kind.isReply) return@flow emit(value = AgentStep.Replied(kind = route.kind))
 

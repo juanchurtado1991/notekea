@@ -31,7 +31,12 @@ class ChatActionCardLeaveOutTest {
                     onCancel = {},
                     onUndo = {},
                     onToggle = { step ->
-                        val left = if (step in action.left) action.left - step else action.left + step
+                        val left = if (step in action.left) {
+                            action.left - step
+                        } else {
+                            action.left + step
+                        }
+
                         action = action.copy(left = left)
                     }
                 )
@@ -48,7 +53,11 @@ class ChatActionCardLeaveOutTest {
     }
 
     private fun ComposeUiTest.clickBox(index: Int) {
-        val box = SemanticsMatcher.expectValue(key = SemanticsProperties.Role, expectedValue = Role.Checkbox)
+        val box = SemanticsMatcher.expectValue(
+            key = SemanticsProperties.Role,
+            expectedValue = Role.Checkbox
+        )
+
         onAllNodes(matcher = box)[index].performClick()
         waitForIdle()
     }

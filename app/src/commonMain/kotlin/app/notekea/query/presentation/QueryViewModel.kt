@@ -23,11 +23,11 @@ import app.notekea.query.domain.SaveQueryUseCase
 import app.notekea.query.domain.SetPropertyUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
 import app.notekea.query.domain.VaultQuery
-import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.time.Clock
 
 /**
  * The Kanban tab for the vault at [vaultPath], and the writes of the query blocks in its notes. The query survives
@@ -123,7 +123,11 @@ class QueryViewModel(
 
             is QueryIntent.OnCardMove -> {
                 val value = PropertyValue.Text(text = intent.value)
-                write(path = intent.path, property = NoteProperty(key = state.value.groupBy, value = value))
+
+                write(
+                    path = intent.path,
+                    property = NoteProperty(key = state.value.groupBy, value = value)
+                )
             }
 
             is QueryIntent.OnCardAdd -> {
@@ -266,15 +270,26 @@ class QueryViewModel(
         val shown = notes
         refreshJob?.cancel()
 
-        val (groupBy, statuses) = state.value.let { it.groupBy to it.statuses }
+        val (groupBy, statuses) = state.value.let {
+            it.groupBy to it.statuses
+        }
 
         refreshJob = launchLogged(message = UNEXPECTED_ERROR) {
             val (result, catalog) = withContext(context = dispatchers.default) {
-                withEveryProperty(result = runQuery(query, shown), query = query, notes = shown) to buildCatalog(shown)
+                withEveryProperty(
+                    result = runQuery(query, shown),
+                    query = query,
+                    notes = shown
+                ) to buildCatalog(shown)
             }
 
             val board = withContext(context = dispatchers.default) {
-                buildBoard(rows = result.rows, notes = shown, groupBy = groupBy, statuses = statuses)
+                buildBoard(
+                    rows = result.rows,
+                    notes = shown,
+                    groupBy = groupBy,
+                    statuses = statuses
+                )
             }
 
             reduce { it.copy(result = result, catalog = catalog, board = board, isLoading = false) }
@@ -282,10 +297,20 @@ class QueryViewModel(
     }
 
     // The tab's table, until its columns are chosen, shows every property the notes found have, as their cards do.
-    private fun withEveryProperty(result: QueryResult, query: VaultQuery, notes: Collection<NoteEntry>): QueryResult {
+    private fun withEveryProperty(
+        result: QueryResult,
+        query: VaultQuery,
+        notes: Collection<NoteEntry>
+    ): QueryResult {
         if (query.columns != null) return result
         val found = result.rows.map { it.path }.toSet()
-        val keys = buildCatalog(notes.filter { it.file.path in found }).keys.map { it.name }
+
+        val keys = buildCatalog(
+            notes.filter {
+                it.file.path in found
+            }
+        ).keys.map { it.name }
+
         return runQuery(query.copy(columns = (query.properties + keys).distinct()), notes)
     }
 
@@ -317,9 +342,15 @@ class QueryViewModel(
                 return@launchGuarded
             }
 
-            val property = NoteProperty(key = groupBy, value = PropertyValue.Text(text = value))
+            val property = NoteProperty(
+                key = groupBy,
+                value = PropertyValue.Text(text = value)
+            )
+
             // Opened all the same: the note exists, and a failed write says so (finishWrite's notice).
-            finishWrite(rewrite = setProperty(vaultPath = vaultPath, path = path, property = property))
+            finishWrite(
+                rewrite = setProperty(vaultPath = vaultPath, path = path, property = property)
+            )
 
             emit(effect = QueryEffect.OpenNote(path = path))
         }
@@ -368,7 +399,9 @@ class QueryViewModel(
     private fun withProperty(entry: NoteEntry, property: NoteProperty): NoteEntry {
         val properties = entry.metadata.properties
 
-        val written = properties.firstOrNull { it.key.equals(other = property.key, ignoreCase = true) }
+        val written = properties.firstOrNull {
+            it.key.equals(other = property.key, ignoreCase = true)
+        }
 
         val changed = if (written != null) {
             properties.map {

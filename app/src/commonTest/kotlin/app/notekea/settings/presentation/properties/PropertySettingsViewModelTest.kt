@@ -6,11 +6,11 @@ import app.notekea.core.preferences.domain.CustomProperty
 import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
 import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.core.presentation.ViewModelTestBase
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** Settings → Properties: a property new notes start with turned on and off, statuses added and removed. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -97,6 +97,9 @@ class PropertySettingsViewModelTest : ViewModelTestBase() {
                 store.kept.value.custom.single().start
             }
 
-            assertEquals(expected = listOf(null, "", "Juan", null), actual = starts)
+            assertEquals(
+                expected = listOf(null, "", "Juan", null),
+                actual = starts
+            )
         }
 }

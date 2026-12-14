@@ -34,7 +34,11 @@ internal class KanbanDrag {
 
     /** The column under the pointer while a card is dragged. */
     val over: Int?
-        get() = if (card == null) null else places.entries.firstOrNull { it.value.contains(offset = at) }?.key
+        get() = if (card == null) {
+            null
+        } else {
+            places.entries.firstOrNull { it.value.contains(offset = at) }?.key
+        }
 
     fun start(card: BoardCard, from: Int, grab: Offset, size: IntSize, at: Offset) {
         this.card = card

@@ -117,24 +117,28 @@ private fun TreeQuestions(state: VaultTreeState, onIntent: (VaultTreeIntent) -> 
     val dismiss = { onIntent(VaultTreeIntent.OnDeleteCancel) }
 
     when (asked.size) {
-        0 -> Unit
+        0 -> {}
 
-        1 -> DeleteEntryDialog(
-            path = asked.single(),
-            tree = state.tree,
-            buttonOrder = conventions.dialogButtonOrder,
-            onConfirm = confirm,
-            onDismiss = dismiss,
-            isStacked = conventions.stacksAlertButtons
-        )
+        1 -> {
+            DeleteEntryDialog(
+                path = asked.single(),
+                tree = state.tree,
+                buttonOrder = conventions.dialogButtonOrder,
+                onConfirm = confirm,
+                onDismiss = dismiss,
+                isStacked = conventions.stacksAlertButtons
+            )
+        }
 
-        else -> DeleteEntriesDialog(
-            count = asked.size,
-            buttonOrder = conventions.dialogButtonOrder,
-            onConfirm = confirm,
-            onDismiss = dismiss,
-            isStacked = conventions.stacksAlertButtons
-        )
+        else -> {
+            DeleteEntriesDialog(
+                count = asked.size,
+                buttonOrder = conventions.dialogButtonOrder,
+                onConfirm = confirm,
+                onDismiss = dismiss,
+                isStacked = conventions.stacksAlertButtons
+            )
+        }
     }
 }
 

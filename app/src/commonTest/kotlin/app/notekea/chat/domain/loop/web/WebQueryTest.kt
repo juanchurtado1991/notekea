@@ -22,9 +22,15 @@ class WebQueryTest {
     @Test
     fun `the query is the model's, made only of the request's words`() = runTest {
         val queries = listOf(
-            queryOf(task = "como arreglo un celular android?", said = "como arreglo un celular android"),
+            queryOf(
+                task = "como arreglo un celular android?",
+                said = "como arreglo un celular android"
+            ),
             queryOf(task = "haz una nota sobre Ranas", said = "Ranas"),
-            queryOf(task = "crea una nota sobre el origen de las especies", said = "el origen de las especies"),
+            queryOf(
+                task = "crea una nota sobre el origen de las especies",
+                said = "el origen de las especies"
+            ),
             queryOf(task = "investiga sobre la fotosíntesis", said = "la fotosintesis"),
             queryOf(task = "crea una nota sobre ranas", said = "ranas venenosas de Costa Rica"),
             queryOf(task = "crea una nota sobre ranas", said = "")
