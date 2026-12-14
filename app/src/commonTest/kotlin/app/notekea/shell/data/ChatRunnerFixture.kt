@@ -14,6 +14,7 @@ import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeNoteFileOperations
 import app.notekea.core.notes.domain.FakeNoteScanner
 import app.notekea.core.notes.domain.FakeVaultSettingsReader
+import app.notekea.core.notes.domain.NewNoteDefaults
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RenameEntryUseCase
@@ -37,8 +38,11 @@ import app.notekea.tree.domain.FakeTrash
 import app.notekea.tree.domain.OpenDailyNoteUseCase
 import kotlin.time.Instant
 
-/** The chat's runner on fakes of the vault, as [VaultActionRunnerTest] builds it, for the tests of its fixes. */
-class ChatRunnerFixture {
+/**
+ * The chat's runner on fakes of the vault, as [VaultActionRunnerTest] builds it, for the tests of its fixes; with
+ * [hasDefaults], new notes start with the app's default properties.
+ */
+class ChatRunnerFixture(hasDefaults: Boolean = false) {
     val store = FakeNoteContentStore()
     val operations = FakeNoteFileOperations()
     val trash = FakeTrash()
@@ -89,7 +93,8 @@ class ChatRunnerFixture {
             localCalendar = calendar,
             clock = clock
         ),
-        appearanceStore = FakeAppearanceStore()
+        appearanceStore = FakeAppearanceStore(),
+        newNoteDefaults = NewNoteDefaults(localCalendar = calendar, clock = clock).takeIf { hasDefaults }
     )
 
     suspend fun run(
