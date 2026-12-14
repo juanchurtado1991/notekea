@@ -879,3 +879,6 @@ The overview tells each note's main fact in its own words, and a layout makes at
 **Batch 18z (held-out 2):** held twice, the same wrong total row was added the third time; the 12B never called tally.
 A row added under a table the turn read is now given the sums of its columns, worked out by the app, which then back
 it.
+
+**Batch 18z (suite3 32):** "suggest a folder structure" was told what the app found (overdue tasks, a broken link)
+and a disagreement that is none: a layout now tells none of the app's findings.

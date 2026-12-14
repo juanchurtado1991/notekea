@@ -27,7 +27,8 @@ object OverviewPrompt {
             "Asked how its folders could be laid out better, propose a structure from the map as a short list: the " +
             "folders to keep, merge or add, and which notes go where, with at least one change the map shows is " +
             "worth making (a folder of one note, a note at the root, a folder of mixed kinds); the notes at the " +
-            "root are notes, never folders. Say nothing is moved until they ask. When " +
+            "root are notes, never folders, and what the app found below is not told. Say nothing is moved " +
+            "until they ask. When " +
             "the message names one folder, lay out that folder only: subfolders for its notes by kind, person " +
             "or project, each of its notes the map names put in one by name."
 
