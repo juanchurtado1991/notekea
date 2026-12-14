@@ -2,17 +2,12 @@ package app.notekea.charts.presentation.view
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -23,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.charts.domain.ChartShape
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
+import app.notekea.core.presentation.designsystem.components.layout.NotekeaFloatingBar
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -49,7 +45,7 @@ private const val SWATCH_DP = 18
 private const val CHOSEN_BORDER_DP = 2
 
 /**
- * The bar over a chart: Undo and Redo, and when boxes are chosen ([isChoosing]) their color (the one they all have,
+ * The bar floating over a chart's top left corner: Undo and Redo, and when boxes are chosen ([isChoosing]) their color (the one they all have,
  * [painted], shows chosen), their shape, Duplicate and Delete.
  */
 @Composable
@@ -61,16 +57,10 @@ internal fun ChartToolbar(
     onReshape: (ChartShape) -> Unit,
     onDuplicate: () -> Unit,
     onDelete: () -> Unit,
-    painted: String?
+    painted: String?,
+    modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(color = MaterialTheme.colorScheme.surfaceContainer)
-            .padding(horizontal = NotekeaDimensions.SpacingS),
-        horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    val history: @Composable () -> Unit = {
         NotekeaIconButton(
             icon = NotekeaIcons.Undo,
             label = stringResource(resource = Res.string.chart_undo),
@@ -82,9 +72,9 @@ internal fun ChartToolbar(
             label = stringResource(resource = Res.string.chart_redo),
             onClick = onRedo
         )
+    }
 
-        if (!isChoosing) return@Row
-        Swatches(painted = painted, onPaint = onPaint)
+    val chosen: @Composable () -> Unit = {
         ShapeMenu(onReshape = onReshape)
 
         NotekeaIconButton(
@@ -99,6 +89,10 @@ internal fun ChartToolbar(
             onClick = onDelete
         )
     }
+
+    val paint: @Composable () -> Unit = { Swatches(painted = painted, onPaint = onPaint) }
+    val groups = if (isChoosing) listOf(history, paint, chosen) else listOf(history)
+    NotekeaFloatingBar(groups = groups, modifier = modifier)
 }
 
 // No color, then the six of JSON Canvas, each named and the boxes' own shown chosen.

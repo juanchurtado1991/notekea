@@ -5,9 +5,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -33,11 +30,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.toSize
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
 import app.notekea.charts.domain.ChartShape
+import app.notekea.core.presentation.TestTags
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.resources.Res
@@ -46,10 +45,10 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 /**
- * A chart's editor, Lucidchart-like: the shapes on the left, added at the middle of the view with a click; the bar
- * above (Undo, Redo, and the chosen boxes' color, shape, Duplicate and Delete); and the canvas ([ChartCanvas]) with
- * its keys ([ChartKeys]): Delete, Escape, and Ctrl (Cmd) with Z, Y, D, C, V and A. The canvas is clipped to its own
- * area: a chart panned past its edges never paints over the shapes or the bar.
+ * A chart's editor, Lucidchart-like: the canvas ([ChartCanvas]) with its keys ([ChartKeys]: Delete, Escape, and Ctrl
+ * (Cmd) with Z, Y, D, C, V and A), and floating over it the shapes on the left, added at the middle of the view with a
+ * click, and the bar at the top left (Undo, Redo, and the chosen boxes' color, shape, Duplicate and Delete). The chart
+ * is drawn under both and clipped to the editor: panned past its edges, it never paints over them or outside.
  */
 @Composable
 fun ChartEditor(
@@ -77,7 +76,27 @@ fun ChartEditor(
 
     val keys = ChartKeys(editing = editing, actions = actions)
 
-    Row(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .clipToBounds()
+            .background(color = MaterialTheme.colorScheme.surface)
+            .onSizeChanged { size = it.toSize() }
+            .onGloballyPositioned { origin = it.positionInRoot() }
+    ) {
+        Box(modifier = Modifier.fillMaxSize().keyed(focus = focus, keys = keys)) {
+            ChartCanvas(
+                chart = chart,
+                editing = editing,
+                onEdit = actions.onEdit,
+                onDragEnd = actions.onDragEnd,
+                description = description,
+                modifier = Modifier.fillMaxSize()
+            )
+
+            ChartWords(chart = chart, editing = editing, onEdit = actions.onEdit)
+        }
+
         ChartPalette(
             onShape = { shape ->
                 editing.middleOf(size = size)?.let { add(shape, it, actions.onEdit) }
@@ -91,51 +110,35 @@ fun ChartEditor(
                     onEdit = actions.onEdit
                 )
             },
-            modifier = Modifier.fillMaxHeight()
+            modifier = Modifier
+                .align(alignment = Alignment.CenterStart)
+                .padding(start = NotekeaDimensions.SpacingM)
+                .testTag(tag = TestTags.CHART_SHAPES)
         )
 
-        Column(modifier = Modifier.weight(weight = 1f).fillMaxHeight()) {
-            ChartToolbar(
-                isChoosing = boxes.isNotEmpty(),
-                painted = paintedOf(chart = chart, boxes = boxes),
-                onUndo = actions.onUndo,
-                onRedo = actions.onRedo,
-                onPaint = { actions.onEdit(ChartEdit.Paint(ids = boxes, color = it)) },
-                onReshape = { actions.onEdit(ChartEdit.Reshape(ids = boxes, shape = it)) },
-                onDuplicate = keys::duplicate,
-                onDelete = keys::delete
-            )
+        ChartToolbar(
+            isChoosing = boxes.isNotEmpty(),
+            painted = paintedOf(chart = chart, boxes = boxes),
+            onUndo = actions.onUndo,
+            onRedo = actions.onRedo,
+            onPaint = { actions.onEdit(ChartEdit.Paint(ids = boxes, color = it)) },
+            onReshape = { actions.onEdit(ChartEdit.Reshape(ids = boxes, shape = it)) },
+            onDuplicate = keys::duplicate,
+            onDelete = keys::delete,
+            modifier = Modifier
+                .align(alignment = Alignment.TopStart)
+                .padding(all = NotekeaDimensions.SpacingM)
+                .testTag(tag = TestTags.CHART_BAR)
+        )
 
-            Box(
-                modifier = Modifier
-                    .weight(weight = 1f)
-                    .clipToBounds()
-                    .background(color = MaterialTheme.colorScheme.surface)
-                    .onSizeChanged { size = it.toSize() }
-                    .onGloballyPositioned { origin = it.positionInRoot() }
-                    .keyed(focus = focus, keys = keys)
-            ) {
-                ChartCanvas(
-                    chart = chart,
-                    editing = editing,
-                    onEdit = actions.onEdit,
-                    onDragEnd = actions.onDragEnd,
-                    description = description,
-                    modifier = Modifier.fillMaxSize()
-                )
-
-                ChartWords(chart = chart, editing = editing, onEdit = actions.onEdit)
-
-                Text(
-                    text = stringResource(resource = Res.string.chart_hint),
-                    modifier = Modifier
-                        .align(alignment = Alignment.BottomCenter)
-                        .padding(all = NotekeaDimensions.SpacingS),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        Text(
+            text = stringResource(resource = Res.string.chart_hint),
+            modifier = Modifier
+                .align(alignment = Alignment.BottomCenter)
+                .padding(all = NotekeaDimensions.SpacingS),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

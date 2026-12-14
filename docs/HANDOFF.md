@@ -130,8 +130,10 @@ way, its fixes and the code review's refactors in it.
 
 The developer paused the chat goal for features and UI polish, all on this branch, one pull request at the end.
 Done: the chart editor's canvas is clipped to its own area, so a chart panned past its edges no longer paints over
-the shapes or the Undo/Redo bar (`ChartEditor`, `ChartEditorClipTest`). Open: a new design for the chart's shape
-bar (mockups shown, the developer picks one), a Kanban view, and the other polish the developer adds.
+the shapes or the Undo/Redo bar (`ChartEditor`, `ChartEditorClipTest`); the shapes and that bar float over the
+chart (design A of three mockups, the developer's pick), on `NotekeaFloatingBar`, new in the design system. Open: a
+Kanban view and the other polish the developer adds. `ktlintFormat` and `check koverVerify` run once, at the end of
+the branch (the developer's decision, 2026-12-14), not after each fix.
 
 ## Dogfooding the chat (December 2026)
 

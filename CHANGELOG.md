@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   should change, wrong note, it didn't understand, something else), which you may skip. Your thumbs are kept with
   the chat's history in your vault.
 
+### Changed
+
+- A chart's shapes float over it on a rail, in three groups and named on hover, and Undo, Redo and the chosen
+  boxes' tools on a bar at its top left: the chart takes the whole tab.
+
 ### Fixed
 
 - A chart panned toward its edges no longer draws over the shapes on its left or the bar above it.
