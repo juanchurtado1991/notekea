@@ -50,6 +50,28 @@ class NewNotePlaceTest {
         )
     }
 
+    // The developer's smoke of 2026-12-14, again: notes by topic of an attachment went to the open Journal folder, and
+    // their card never asked where (only create_note and write_note had the choice).
+    @Test
+    fun `notes made by topic from a text are placed together, as other new notes`() {
+        val step = ActionStep(
+            kind = ActionKind.NOTES_FROM_TEXT,
+            folder = RelativePath(value = "Journal"),
+            content = listOf("Journal/Journal.md", "Journal/Pagos.md").map {
+                val path = RelativePath(value = it)
+                NoteDraft(path = path, text = "# ${path.nameWithoutExtension}\n")
+            }
+        )
+
+        val placed = NewNotePlace.placed(step = step, folder = RelativePath(value = "Contracts"))
+
+        assertEquals(
+            expected = listOf("true", "Contracts/Contracts.md", "# Contracts\n", "Contracts/Pagos.md", "# Pagos\n"),
+            actual = listOf(NewNotePlace.isChosenFor(step = step).toString()) +
+                placed.content.flatMap { listOf(it.path.value, it.text) }
+        )
+    }
+
     @Test
     fun `a folder that holds no note, only a chart or nothing, is offered too`() {
         val known =
