@@ -40,7 +40,7 @@ found	Proveedores/Lubricantes Antioquia.md
 found	Proveedores/Facturas.md
 found	Bitácora/2026-11-06.md
 reply	00f1dfe07cbe909a036c7d74	{\n  "pick": "N2"\n}
-reply	acf91e516dd530b1fb577a7c	{\n  "count": "one",\n  "words": "Lubricantes Antioquia",\n  "which": "",\n  "thing": "item"\n}
+reply	efda87f0c59f7512a14a38e6	{\n  "count": "one",\n  "words": "Lubricantes Antioquia",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Proveedores/Facturas.md
 end
 task	cuánto le debo a proveedores sin contar lo de Frenos y Embragues
@@ -51,8 +51,9 @@ found	Proveedores/Facturas.md
 found	Proveedores/Frenos y Embragues del Valle.md
 found	Órdenes/OT-104 Nissan Frontier.md
 found	Bitácora/2026-11-06.md
-reply	62406d70c49c2a02edce6509	{\n  "count": "every",\n  "words": "proveedores",\n  "which": "sin contar lo de Frenos y Embragues",\n  "thing": "item"\n}
-decision	EVERY by NONE: 
+reply	12fff90c9ccbdb0524762f09	{\n  "picks": [\n    "N2",\n    "N3",\n    "N4",\n    "N5"\n  ]\n}
+reply	e8e9912ab940e3254ec45e94	{\n  "count": "several",\n  "words": "proveedores",\n  "which": "sin contar lo de Frenos y Embragues",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Proveedores/Autopartes Laureles.md ; Proveedores/Facturas.md ; Proveedores/Lubricantes Antioquia.md ; Proveedores/Pedidos.md
 end
 task	¿cuántos días faltan para que se venza la AL-5602?
 change	false
@@ -62,7 +63,7 @@ found	Administración/Garantías.md
 found	Bitácora/2026-11-06.md
 found	Clientes/Transportes La Ladera.md
 reply	2037bb970eda2bd09a0d091a	{\n  "pick": "N1"\n}
-reply	30e34451926bd380f12942a2	{\n  "count": "one",\n  "words": "la AL-5602",\n  "which": "",\n  "thing": "item"\n}
+reply	8bfcc8f92bffd0d02e9d8ac0	{\n  "count": "one",\n  "words": "la AL-5602",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Proveedores/Facturas.md
 end
 task	¿en cuánto salieron los repuestos del Spark de Marta?
@@ -73,7 +74,7 @@ found	Clientes/Marta Henao.md
 found	Administración/Garantías.md
 found	Órdenes/OT-107 Suzuki Swift.md
 reply	95959025df5f3d6073681a9c	{\n  "pick": "N2"\n}
-reply	a693f81bc49904b277a91c34	{\n  "count": "one",\n  "words": "los repuestos del Spark de Marta",\n  "which": "",\n  "thing": "item"\n}
+reply	a97bac5f7dff67d67931c94c	{\n  "count": "one",\n  "words": "los repuestos del Spark de Marta",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Órdenes/OT-103 Chevrolet Spark.md
 end
 task	¿cuánto gasté en servicios públicos en octubre?
@@ -83,8 +84,8 @@ found	Administración/Gastos de octubre.md
 found	Clientes/Facturas.md
 found	Administración/Tarifas.md
 found	Bitácora/2026-11-06.md
-reply	7c4863dab9e5b5dc2195c2cd	{\n  "count": "one",\n  "words": "servicios públicos",\n  "which": "en octubre",\n  "thing": "item"\n}
-decision	ONE by NAMES: Administración/Gastos de octubre.md
+reply	9f2213e677b23e3f0c656dd3	{\n  "count": "every",\n  "words": "servicios públicos en octubre",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
 end
 task	cuánto suman las comisiones de esta quincena
 change	false
@@ -93,8 +94,8 @@ found	Mecánicos/Nómina noviembre.md
 found	Mecánicos/Andrés Gómez.md
 found	Mecánicos/Wilson Cardona.md
 found	Mecánicos/Andrés Villa.md
-reply	312e907d8c520d7e67b18612	{\n  "pick": "N1"\n}
-reply	3cd1df9660a1b48fc90b7f82	{\n  "count": "one",\n  "words": "las comisiones de esta quincena",\n  "which": "",\n  "thing": "item"\n}
+reply	312e907d8c520d7e67b18612	{"pick": "N1"}
+reply	d42745d6d7e2a6a73e577672	{\n  "count": "one",\n  "words": "las comisiones",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Mecánicos/Nómina noviembre.md
 end
 task	¿cuántos días faltan para pagar la quincena?
@@ -104,9 +105,8 @@ found	Mecánicos/Nómina noviembre.md
 found	Administración/Garantías.md
 found	Home.md
 found	Proveedores/Autopartes Laureles.md
-reply	04fafa3e4a989ea3a60cfcef	{\n  "count": "one",\n  "words": "la quincena",\n  "which": "",\n  "thing": "item"\n}
-reply	af3acbd447d83ed52b1c6dba	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Mecánicos/Nómina noviembre.md
+reply	444baa7bb68ffd4a7331c38d	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
+decision	NONE by NONE: 
 end
 task	¿cuánto lleva el Logan de Lucía en el taller?
 change	false
@@ -115,8 +115,8 @@ found	Clientes/Lucía Ospina.md
 found	Órdenes/OT-102 Renault Logan.md
 found	Bitácora/2026-11-06.md
 found	Home.md
-reply	8a5213f12cc99f5b429c0bc9	{\n  "count": "one",\n  "words": "el Logan de Lucía",\n  "which": "en el taller",\n  "thing": "item"\n}
 reply	acaa3d89636bb474faf59168	{\n  "pick": "N2"\n}
+reply	bbe91ac0e575ef184d341ddb	{\n  "count": "one",\n  "words": "el Logan de Lucía",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Órdenes/OT-102 Renault Logan.md
 end
 task	¿qué citas tengo mañana?
@@ -125,7 +125,7 @@ today	2026-11-11
 found	Administración/Citas.md
 found	Bitácora/2026-11-06.md
 found	Home.md
-reply	5d5e34e5cc386cfb3f9ce06d	{\n  "count": "every",\n  "words": "citas",\n  "which": "mañana",\n  "thing": "item"\n}
+reply	bdcdffab4a8d31867f817cd7	{\n  "count": "every",\n  "words": "citas mañana",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	¿cuántos días le quedan a la garantía de los amortiguadores del Picanto?
@@ -133,7 +133,7 @@ change	false
 today	2026-11-11
 found	Órdenes/OT-105 Kia Picanto.md
 found	Administración/Garantías.md
-reply	33fddef6191775a3516a781a	{\n  "count": "one",\n  "words": "la garantía de los amortiguadores del Picanto",\n  "which": "",\n  "thing": "item"\n}
+reply	042ffe4826aad67370f256b0	{\n  "count": "one",\n  "words": "la garantía de los amortiguadores del Picanto",\n  "which": "",\n  "thing": "item"\n}
 reply	92252867835178196b334e0e	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Órdenes/OT-105 Kia Picanto.md
 end
@@ -141,7 +141,7 @@ task	si el cliente trae su propio repuesto, ¿qué garantía le doy?
 change	false
 today	2026-11-11
 found	Administración/Garantías.md
-reply	7e60632b664e1ce799902d5f	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+reply	869fe2339e999be9501cf106	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
 task	¿cuántos meses de garantía tiene la caja de la Fortuner?
@@ -150,9 +150,9 @@ today	2026-11-11
 found	Administración/Garantías.md
 found	Órdenes/OT-106 Toyota Fortuner.md
 found	Administración/Citas.md
-reply	5c50871b9e81e3657209d389	{\n  "pick": "N1"\n}
-reply	7a7b5e7577dcb802091169d4	{\n  "count": "one",\n  "words": "la caja de la Fortuner",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Órdenes/OT-106 Toyota Fortuner.md
+reply	5c50871b9e81e3657209d389	{\n  "pick": "N2"\n}
+reply	61f5a96d3d0c246ba3935740	{\n  "count": "one",\n  "words": "la caja de la Fortuner",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Administración/Garantías.md
 end
 task	¿lubricantes antioquia va a subir los precios?
 change	false
@@ -161,7 +161,7 @@ found	Bitácora/2026-11-06.md
 found	Proveedores/Lubricantes Antioquia.md
 found	Proveedores/Pedidos.md
 found	Proveedores/Facturas.md
-reply	dcaa07a1513112f238d8fc47	{\n  "count": "none",\n  "words": "lubricantes antioquia",\n  "which": "",\n  "thing": "note"\n}
+reply	a805e617a09a3122c48e4cd7	{\n  "count": "none",\n  "words": "lubricantes antioquia",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
 task	¿cómo está el compresor?
@@ -172,7 +172,7 @@ found	Herramientas/Inventario de herramientas.md
 found	Administración/Gastos de octubre.md
 found	Administración/Garantías.md
 reply	165596a0594d7d5ff5446c21	{\n  "pick": "N1"\n}
-reply	6cc65362dfbf2d9b366d1517	{\n  "count": "one",\n  "words": "el compresor",\n  "which": "",\n  "thing": "item"\n}
+reply	f8fa9a43a04415a0a61cdb36	{\n  "count": "one",\n  "words": "el compresor",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Bitácora/2026-11-10.md
 end
 task	¿cuál de los mecánicos tiene el salario base más alto?
@@ -181,8 +181,8 @@ today	2026-11-11
 found	Mecánicos/Andrés Villa.md
 found	Mecánicos/Andrés Gómez.md
 found	Mecánicos/Wilson Cardona.md
-reply	0ad1d89f7ffe72c3409224d2	{\n  "picks": ["N1", "N2", "N4"]\n}
-reply	1afce11888c40e96259c8c79	{\n  "count": "several",\n  "words": "los mecánicos",\n  "which": "",\n  "thing": "item"\n}
+reply	0ad1d89f7ffe72c3409224d2	{\n  "picks": [\n    "N1",\n    "N2",\n    "N4"\n  ]\n}
+reply	68aa65c2cee45c5435b354e5	{\n  "count": "several",\n  "words": "los mecánicos",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Mecánicos/Andrés Gómez.md ; Mecánicos/Andrés Villa.md ; Mecánicos/Wilson Cardona.md
 end
 task	pásame el teléfono de Jorge Arango
@@ -192,9 +192,9 @@ found	Clientes/Carlos Ospina.md
 found	Clientes/Jorge Arango.md
 found	Clientes/Facturas.md
 found	Órdenes/OT-106 Toyota Fortuner.md
-reply	cc522d364a03261f90597598	{\n  "count": "one",\n  "words": "Jorge Arango",\n  "which": "",\n  "thing": "item"\n}
-reply	f4df2eb535c38beae44c829c	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Clientes/Jorge Arango.md
+reply	17d9375be7f12445373a22e8	{\n  "count": "one",\n  "words": "Jorge Arango",\n  "which": "",\n  "thing": "item"\n}
+reply	f4df2eb535c38beae44c829c	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
 end
 task	¿cuánto cuesta la certificación anual del elevador?
 change	false
@@ -203,7 +203,7 @@ found	Herramientas/Elevador hidráulico.md
 found	Administración/Gastos de octubre.md
 found	Home.md
 found	Herramientas/Inventario de herramientas.md
-reply	4d5b6d4c7007a0db53274c85	{\n  "count": "one",\n  "words": "la certificación anual del elevador",\n  "which": "",\n  "thing": "item"\n}
+reply	9013f1cf810681f270ca32f2	{\n  "count": "one",\n  "words": "la certificación anual del elevador",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Herramientas/Elevador hidráulico.md
 end
 task	¿a qué hora llega el kit de embrague de la Frontier?
@@ -213,8 +213,8 @@ found	Órdenes/OT-104 Nissan Frontier.md
 found	Bitácora/2026-11-06.md
 found	Proveedores/Frenos y Embragues del Valle.md
 found	Bitácora/2026-11-03.md
+reply	01ce4e08b492251ebd09dc2c	{\n  "count": "one",\n  "words": "el kit de embrague de la Frontier",\n  "which": "",\n  "thing": "item"\n}
 reply	08308d8b22589d14b4589760	{\n  "pick": "N3"\n}
-reply	336dc1884fd671a54cee37a6	{\n  "count": "one",\n  "words": "el kit de embrague de la Frontier",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Bitácora/2026-11-06.md
 end
 task	en la orden del Logan agrega la tarea: llamar a Lucía cuando llegue el kit
@@ -224,7 +224,7 @@ found	Bitácora/2026-11-06.md
 found	Órdenes/OT-102 Renault Logan.md
 found	Clientes/Lucía Ospina.md
 found	Clientes/Facturas.md
-reply	0cb054bdd2f034c3fdd676e0	{\n  "count": "one",\n  "words": "la orden del Logan",\n  "which": "",\n  "thing": "new"\n}
+reply	9350f5f769dac28e302211c8	{\n  "count": "one",\n  "words": "la orden del Logan",\n  "which": "",\n  "thing": "new"\n}
 reply	eeb17b8f432565930a057c56	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Órdenes/OT-102 Renault Logan.md
 end
@@ -235,9 +235,8 @@ found	Órdenes/OT-107 Suzuki Swift.md
 found	Bitácora/2026-11-09.md
 found	Bitácora/2026-11-10.md
 found	Bitácora/2026-11-06.md
-reply	931a7bef976e788fdbf5ef33	{\n  "E1": "yes",\n  "E2": "no"\n}
 reply	956bdd3b34a0d79282e60eac	{\n  "pick": "N2"\n}
-reply	f7f190aa2b0254a116cdb3a0	{\n  "count": "one",\n  "words": "la orden",\n  "which": "",\n  "thing": "item"\n}
+reply	ccefdbd1ea561cc05644f8c2	{\n  "count": "one",\n  "words": "la orden",\n  "which": "lo del Swift",\n  "thing": "item"\n}
 decision	ONE by PICK: Órdenes/OT-107 Suzuki Swift.md
 end
 task	ponle la etiqueta #credito a Transportes La Ladera
@@ -248,7 +247,7 @@ found	Administración/Garantías.md
 found	Clientes/Facturas.md
 found	Bitácora/2026-11-03.md
 reply	1c9e2ecb7e96994711e3e84c	{\n  "pick": "N1"\n}
-reply	6c2baa5d29562dca85f1df02	{\n  "count": "one",\n  "words": "Transportes La Ladera",\n  "which": "",\n  "thing": "note"\n}
+reply	739e7fe894c3890847889a33	{\n  "count": "one",\n  "words": "Transportes La Ladera",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Clientes/Transportes La Ladera.md
 end
 task	agrega al inventario de herramientas una pistola de impacto neumática, 1, nueva, en el banco 2
@@ -258,7 +257,7 @@ found	Herramientas/Inventario de herramientas.md
 found	Herramientas/Préstamos de herramientas.md
 found	Bitácora/2026-11-06.md
 found	Herramientas/Elevador hidráulico.md
-reply	cd761815d356b344bd7829be	{\n  "count": "one",\n  "words": "el inventario de herramientas",\n  "which": "",\n  "thing": "new"\n}
+reply	36941437e1dbf62b8fbdcebf	{\n  "count": "one",\n  "words": "el inventario de herramientas",\n  "which": "en el banco 2",\n  "thing": "new"\n}
 decision	ONE by NAMES: Herramientas/Inventario de herramientas.md
 end
 task	hazme una nota Resumen Lucía Ospina con sus dos carros, sus órdenes y lo que debe
@@ -269,7 +268,7 @@ found	Clientes/Lucía Ospina.md
 found	Órdenes/OT-105 Kia Picanto.md
 found	Clientes/Facturas.md
 found	Bitácora/2026-11-06.md
-reply	3108fcd64f436fadbcc62930	{\n  "count": "one",\n  "words": "Resumen Lucía Ospina",\n  "which": "",\n  "thing": "note"\n}
+reply	8378d0b3beb3b8847a3ff5ed	{\n  "count": "one",\n  "words": "Resumen Lucía Ospina",\n  "which": "con sus dos carros, sus órdenes y lo que debe",\n  "thing": "note"\n}
 decision	ONE by NAMES: Clientes/Lucía Ospina.md
 end
 task	mueve la nota de Transportes La Ladera a una carpeta nueva que se llame Empresas
@@ -279,7 +278,7 @@ found	Clientes/Transportes La Ladera.md
 found	Administración/Garantías.md
 found	Clientes/Facturas.md
 found	Administración/Citas.md
-reply	a6b2066d88ffe28e1b49f2b6	{\n  "count": "one",\n  "words": "Transportes La Ladera",\n  "which": "",\n  "thing": "note"\n}
+reply	54f1a2b824d80b16a94f4419	{\n  "count": "one",\n  "words": "la nota de Transportes La Ladera",\n  "which": "",\n  "thing": "note"\n}
 reply	eb5097fbc09b38f881aaee30	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Clientes/Transportes La Ladera.md
 end
@@ -289,7 +288,7 @@ today	2026-11-11
 found	Mecánicos/Nómina noviembre.md
 found	Home.md
 found	Bitácora/2026-11-06.md
-reply	0a24dd15e6d66b39ed983123	{\n  "count": "one",\n  "words": "la nómina",\n  "which": "",\n  "thing": "note"\n}
+reply	d168e9eedb927c7c10409306	{\n  "count": "one",\n  "words": "la nómina",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Mecánicos/Nómina noviembre.md
 end
 task	la cita de Jorge pásala para el 2026-11-20 a la misma hora
@@ -299,9 +298,10 @@ found	Administración/Citas.md
 found	Clientes/Facturas.md
 found	Proveedores/Facturas.md
 found	Órdenes/OT-106 Toyota Fortuner.md
-reply	50f3e20aa9091dba99a676c9	{\n  "pick": "not said"\n}
-reply	902c49f634451488dab05b5f	{\n  "count": "one",\n  "words": "la cita de Jorge",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: 
+reply	1eaf99f9939e2666ef82e697	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
+reply	50f3e20aa9091dba99a676c9	{\n  "pick": "N1"\n}
+reply	629a7d443e9a1297738e8dd4	{\n  "count": "one",\n  "words": "la cita de Jorge",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Clientes/Jorge Arango.md
 end
 task	ponle #debe a todos los clientes que tengan factura pendiente
 change	true
@@ -309,7 +309,7 @@ today	2026-11-11
 found	Clientes/Facturas.md
 found	Proveedores/Facturas.md
 found	Administración/Garantías.md
-reply	4b9d07412a4b02d643063d0b	{\n  "count": "every",\n  "words": "clientes que tengan factura pendiente",\n  "which": "",\n  "thing": "note"\n}
+reply	fbb6a514bc6a6e79744fa988	{\n  "count": "every",\n  "words": "clientes que tengan factura pendiente",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	ya pagué la LA-0917, actualízala
@@ -321,7 +321,7 @@ found	Clientes/Facturas.md
 found	Mecánicos/Nómina noviembre.md
 found	Administración/Citas.md
 reply	674f5fdb7f752c9e3e17d6bc	{\n  "pick": "N1"\n}
-reply	a721699ce78aa4d0453036bf	{\n  "count": "one",\n  "words": "la LA-0917",\n  "which": "",\n  "thing": "item"\n}
+reply	8d28f0281242e4e8e1be2715	{\n  "count": "one",\n  "words": "la LA-0917",\n  "which": "",\n  "thing": "item"\n}
 reply	af927d0f3cc3e511a5657d92	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "no"\n}
 decision	ONE by ENTRY: Proveedores/Facturas.md { | LA-0917 | Lubricantes Antioquia | 2026-10-25 | 2026-11-24 | $ 176.000 | pendiente | }
 end
@@ -333,7 +333,7 @@ found	Órdenes/OT-101 Mazda 3.md
 found	Mecánicos/Andrés Gómez.md
 found	Administración/Citas.md
 reply	149741fc934ccac31b8c0502	{\n  "pick": "N1"\n}
-reply	d89b0ff45bf63f73531ed513	{\n  "count": "one",\n  "words": "la orden OT-108",\n  "which": "para el Mazda de Carlos",\n  "thing": "new"\n}
+reply	75777db2cf177dacc3c1633f	{\n  "count": "one",\n  "words": "el Mazda de Carlos",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Clientes/Carlos Ospina.md
 end
 task	en las facturas de proveedores agrega la AL-5650 de Autopartes Laureles por 290.000, vence 2026-12-09, pendiente
@@ -342,7 +342,7 @@ today	2026-11-11
 found	Proveedores/Facturas.md
 found	Proveedores/Pedidos.md
 found	Proveedores/Autopartes Laureles.md
-reply	e8bd012f989c01cdc9b5bd44	{\n  "count": "every",\n  "words": "las facturas de proveedores",\n  "which": "",\n  "thing": "new"\n}
+reply	491d1094c4fe2f6c5576d14b	{\n  "count": "every",\n  "words": "las facturas de proveedores",\n  "which": "",\n  "thing": "new"\n}
 decision	EVERY by NONE: 
 end
 task	agrega a las facturas la de hoy por 350.000
@@ -351,7 +351,7 @@ today	2026-11-11
 found	Proveedores/Facturas.md
 found	Administración/Gastos de octubre.md
 found	Clientes/Facturas.md
-reply	f763c2f6e191187968c71fa4	{\n  "count": "one",\n  "words": "las facturas",\n  "which": "",\n  "thing": "new"\n}
+reply	5cdc5ebaf56879a8d77c59b4	{\n  "count": "one",\n  "words": "las facturas",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Clientes/Facturas.md ; Proveedores/Facturas.md
 end
 task	agrégame una tarea para llamar a Ospina el lunes
@@ -360,7 +360,7 @@ today	2026-11-11
 found	Bitácora/2026-11-06.md
 found	Clientes/Lucía Ospina.md
 found	Clientes/Carlos Ospina.md
-reply	7e7905566a7d041683dc0dd9	{\n  "count": "one",\n  "words": "Ospina",\n  "which": "",\n  "thing": "new"\n}
+reply	0c1e536d2d659d00bd1f6da8	{\n  "count": "one",\n  "words": "Ospina",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Clientes/Carlos Ospina.md ; Clientes/Lucía Ospina.md
 end
 task	corre la cita de Ospina para las 11
@@ -370,7 +370,7 @@ found	Bitácora/2026-11-06.md
 found	Administración/Citas.md
 found	Clientes/Facturas.md
 found	Órdenes/OT-102 Renault Logan.md
-reply	e0a52c303fbe779f2cd2987d	{\n  "count": "one",\n  "words": "la cita de Ospina",\n  "which": "",\n  "thing": "item"\n}
+reply	70b0bcd58ee6ed08a8291e15	{\n  "count": "one",\n  "words": "la cita de Ospina",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Clientes/Carlos Ospina.md ; Clientes/Lucía Ospina.md
 end
 task	cancela la cita de Marta
@@ -381,7 +381,7 @@ found	Administración/Citas.md
 found	Clientes/Facturas.md
 found	Bitácora/2026-11-10.md
 found	Órdenes/OT-103 Chevrolet Spark.md
-reply	732fa6ac3c94c39697b8c54d	{\n  "count": "one",\n  "words": "la cita de Marta",\n  "which": "",\n  "thing": "item"\n}
+reply	cb05058f8f3b126768932868	{\n  "count": "one",\n  "words": "la cita de Marta",\n  "which": "",\n  "thing": "item"\n}
 reply	d47854c3af9875e919353f84	{\n  "E1": "yes",\n  "E2": "yes"\n}
 reply	e9d48f5407cc39fde25e1737	{\n  "pick": "N2"\n}
 decision	ONE by ENTRY: Administración/Citas.md { - 2026-11-17 10:30 · [[Marta Henao]] · Suzuki Swift · cambio de batería si aprueba la cotización | - 2026-11-24 09:00 · [[Marta Henao]] · Chevrolet Spark · cambio de aceite }
@@ -394,10 +394,10 @@ found	Proveedores/Pedidos.md
 found	Bitácora/2026-11-06.md
 found	Proveedores/Autopartes Laureles.md
 found	Órdenes/OT-102 Renault Logan.md
-reply	670832f05b36026f420e7313	{\n  "pick": "N2"\n}
-reply	b126dea103668de00ae70fb0	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "no"\n}
-reply	b2495f2ae06561f8bca7701a	{\n  "count": "one",\n  "words": "el pedido de Autopartes Laureles",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Proveedores/Pedidos.md { - 2026-11-05 · [[Autopartes Laureles]] · Kit de repartición Renault Logan · $ 395.000 · | - 2026-11-09 · [[Autopartes Laureles]] · Batería 12V 45Ah · $ 290.000 · sin fecha · }
+reply	670832f05b36026f420e7313	{\n  "pick": "N3"\n}
+reply	798194c85c20f44bf549197a	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no"\n}
+reply	85cbd5c5532aa8f3e38ea4c6	{\n  "count": "one",\n  "words": "el pedido de Autopartes Laureles",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Bitácora/2026-11-09.md { - Pedí la batería del Swift a [[Autopartes Laureles]] por si Marta aprueba, para no perder días. }
 end
 task	pasa la revisión del elevador una semana después, misma hora
 change	true
@@ -406,9 +406,9 @@ found	Bitácora/2026-11-06.md
 found	Herramientas/Elevador hidráulico.md
 found	Bitácora/2026-11-09.md
 found	Home.md
-reply	dc9ee7293785551e22cbbae0	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "no"\n}
-reply	dfc4ce46d9bc351f8f3326e4	{\n  "count": "one",\n  "words": "la revisión del elevador",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Herramientas/Elevador hidráulico.md { - 2026-11-18 09:00 · revisión de mangueras y sellos | - 2026-12-02 14:30 · revisión del aceite hidráulico | - 2027-01-13 08:00 · revisión de seguridad anual (certificación) }
+reply	3ec0e9bc40df6b11a42b1a7e	{\n  "count": "one",\n  "words": "la revisión del elevador",\n  "which": "",\n  "thing": "item"\n}
+reply	dc9ee7293785551e22cbbae0	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes"\n}
+decision	ONE by ENTRY: Herramientas/Elevador hidráulico.md { - 2026-05-20 · revisión general · $ 280.000 · todo en orden | - 2026-11-18 09:00 · revisión de mangueras y sellos | - 2026-12-02 14:30 · revisión del aceite hidráulico | - 2027-01-13 08:00 · revisión de seguridad anual (certificación) }
 end
 task	ponle una tarea a Andrés de revisar el ruido del elevador
 change	true
@@ -417,7 +417,7 @@ found	Bitácora/2026-11-06.md
 found	Bitácora/2026-11-09.md
 found	Home.md
 found	Herramientas/Elevador hidráulico.md
-reply	7317351e9b34282f8c52fb9f	{\n  "count": "one",\n  "words": "Andrés",\n  "which": "",\n  "thing": "new"\n}
+reply	d728094993cdcc1bd8cc1515	{\n  "count": "one",\n  "words": "Andrés",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Mecánicos/Andrés Gómez.md ; Mecánicos/Andrés Villa.md
 end
 task	agrega a la orden de Marta una nota: pide factura electrónica
@@ -428,16 +428,16 @@ found	Clientes/Facturas.md
 found	Bitácora/2026-11-10.md
 found	Proveedores/Facturas.md
 found	Órdenes/OT-103 Chevrolet Spark.md
-reply	200d47d5086bad0c0459c53b	{\n  "count": "one",\n  "words": "la orden de Marta",\n  "which": "",\n  "thing": "new"\n}
-reply	9e54430f9ca019f8f907ccca	{\n  "pick": "N10"\n}
-decision	ONE by PICK: Órdenes/OT-107 Suzuki Swift.md
+reply	9814a58dff314fdbcb8deede	{\n  "count": "one",\n  "words": "la orden de Marta",\n  "which": "",\n  "thing": "new"\n}
+reply	9e54430f9ca019f8f907ccca	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Clientes/Marta Henao.md
 end
 task	renombra Facturas a Facturas 2026
 change	true
 today	2026-11-11
 found	Clientes/Facturas.md
 found	Proveedores/Facturas.md
-reply	2eef78afa2c1d372f9659f35	{\n  "count": "one",\n  "words": "Facturas",\n  "which": "",\n  "thing": "note"\n}
+reply	5c77b1ced1193d924055cbfd	{\n  "count": "one",\n  "words": "Facturas",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by WORDS: Clientes/Facturas.md ; Proveedores/Facturas.md
 end
 task	¿cuánto me deben los clientes en facturas pendientes?
@@ -447,7 +447,7 @@ found	Clientes/Facturas.md
 found	Home.md
 found	Proveedores/Facturas.md
 found	Administración/Garantías.md
-reply	320b2af9d3d7883f8555bbc8	{\n  "count": "every",\n  "words": "los clientes en facturas pendientes",\n  "which": "",\n  "thing": "item"\n}
+reply	3ccfb63d8c9ced585ba4b003	{\n  "count": "every",\n  "words": "clientes en facturas pendientes",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	corre la cita de Lucía Ospina para las 16:00
@@ -457,7 +457,7 @@ found	Administración/Citas.md
 found	Bitácora/2026-11-06.md
 found	Clientes/Lucía Ospina.md
 found	Clientes/Facturas.md
-reply	c410ed983c595480c14772af	{\n  "count": "one",\n  "words": "la cita de Lucía Ospina",\n  "which": "",\n  "thing": "item"\n}
+reply	6c3e2358caeb8b879ae3a382	{\n  "count": "one",\n  "words": "la cita de Lucía Ospina",\n  "which": "",\n  "thing": "item"\n}
 reply	e7ef69f4e5f20eaa8f3b7610	{\n  "E1": "no",\n  "E2": "no"\n}
 decision	ONE by NAMES: Clientes/Lucía Ospina.md
 end
@@ -467,8 +467,8 @@ today	2026-11-11
 found	Clientes/Carlos Ospina.md
 found	Clientes/Lucía Ospina.md
 found	Órdenes/OT-101 Mazda 3.md
+reply	294c3ac364ada60d898f70e1	{\n  "count": "one",\n  "words": "el Ospina del Mazda",\n  "which": "",\n  "thing": "item"\n}
 reply	2a0ba4407796e0e88c7ea859	{\n  "pick": "N1"\n}
-reply	e70b724626a7cb78fa8792f6	{\n  "count": "one",\n  "words": "el Ospina del Mazda",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Clientes/Carlos Ospina.md
 end
 task	agrega al final de las dos notas de facturas: revisado el 2026-11-11
@@ -480,7 +480,7 @@ found	Proveedores/Facturas.md
 found	Clientes/Facturas.md
 found	Mecánicos/Nómina noviembre.md
 reply	264d78679439cd08a04834ab	{\n  "picks": [\n    "N5",\n    "N6"\n  ]\n}
-reply	5b921d5c544895e8d85c9c18	{\n  "count": "several",\n  "words": "las dos notas de facturas",\n  "which": "",\n  "thing": "new"\n}
+reply	44d90918dc7e5afbe350dea2	{\n  "count": "several",\n  "words": "las dos notas de facturas",\n  "which": "",\n  "thing": "new"\n}
 decision	SEVERAL by NONE: Clientes/Facturas.md ; Proveedores/Facturas.md
 end
 task	mueve la revisión de mangueras del elevador al 19 de noviembre, misma hora
@@ -490,7 +490,7 @@ found	Herramientas/Elevador hidráulico.md
 found	Bitácora/2026-11-09.md
 found	Bitácora/2026-11-06.md
 found	Home.md
-reply	b4a64a75e08ec923fd468f88	{\n  "count": "one",\n  "words": "la revisión de mangueras del elevador",\n  "which": "",\n  "thing": "item"\n}
+reply	9083aba66043a24d778f66af	{\n  "count": "one",\n  "words": "la revisión de mangueras del elevador",\n  "which": "",\n  "thing": "item"\n}
 reply	d7060ea1780db4bf819d0c24	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
 decision	ONE by ENTRY: Herramientas/Elevador hidráulico.md { - 2026-11-18 09:00 · revisión de mangueras y sellos }
 end

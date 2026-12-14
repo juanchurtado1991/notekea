@@ -41,7 +41,7 @@ today	2026-11-11
 found	Business/Invoices.md
 found	Clients/Jordan Pike.md
 found	Business/Bookings 2026.md
-reply	2a226dd65305ec02efd6ac6b	{\n  "count": "every",\n  "words": "unpaid invoices",\n  "which": "",\n  "thing": "item"\n}
+reply	1be63a8032c5eca3a94508a2	{\n  "count": "every",\n  "words": "unpaid invoices",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	how much did the paid invoices actually bring in, after the Calder refund?
@@ -51,8 +51,8 @@ found	Business/Invoices.md
 found	Clients/Calder Reyes.md
 found	Clients/Jordan Ellis.md
 found	Journal/2026-10-19.md
-reply	59a2556e99afe117123c407d	{\n  "count": "several",\n  "words": "the paid invoices, the Calder refund",\n  "which": "",\n  "thing": "item"\n}
-reply	e9747dc52988de65675990fc	{\n  "picks": ["N1", "N2", "N4"]\n}
+reply	b041502b510fd8d580e5e344	{\n  "count": "several",\n  "words": "the paid invoices, the Calder refund",\n  "which": "",\n  "thing": "item"\n}
+reply	e9747dc52988de65675990fc	{\n  "picks": [\n    "N1",\n    "N2",\n    "N4"\n  ]\n}
 decision	SEVERAL by NONE: Clients/Calder Reyes.md ; Business/Invoices.md ; Journal/2026-10-19.md
 end
 task	what did the business spend in october? skip the personal stuff
@@ -61,8 +61,8 @@ today	2026-11-11
 found	Business/Expenses October 2026.md
 found	Gear/Gear Inventory.md
 found	Home.md
-reply	2712c8147771667cc372f440	{\n  "count": "one",\n  "words": "the business",\n  "which": "in october",\n  "thing": "item"\n}
-decision	ONE by NAMES: Business/Expenses October 2026.md
+reply	36a77f3965e4728392d99a82	{\n  "count": "every",\n  "words": "the business",\n  "which": "in october",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
 end
 task	how much am I paying marcus for the pike gala and the ellis wedding together?
 change	false
@@ -71,9 +71,9 @@ found	Team/Second Shooter Payments.md
 found	Business/Bookings 2026.md
 found	Team/Marcus Bell.md
 found	Shoots/Ellis Wedding Timeline.md
-reply	c242e71d6032fe8d8e1d38f7	{\n  "count": "several",\n  "words": "the pike gala and the ellis wedding",\n  "which": "",\n  "thing": "item"\n}
-reply	db635abfdaecdcdbea480380	{\n  "picks": [\n    "N4",\n    "N5"\n  ]\n}
-decision	SEVERAL by NONE: Team/Marcus Bell.md ; Team/Second Shooter Payments.md
+reply	99bd732ec5722940eb117693	{\n  "count": "several",\n  "words": "the pike gala and the ellis wedding",\n  "which": "",\n  "thing": "item"\n}
+reply	db635abfdaecdcdbea480380	{\n  "picks": [\n    "N5"\n  ]\n}
+decision	SEVERAL by NONE: Team/Second Shooter Payments.md
 end
 task	how many days do I have left to deliver the hollis gallery?
 change	false
@@ -83,7 +83,7 @@ found	Galleries/Hollis Gallery.md
 found	Shoots/Ellis Wedding Timeline.md
 found	Business/Client Contract.md
 found	Galleries/Editing Backlog.md
-reply	d93986d8121e043d1aa842f8	{\n  "count": "one",\n  "words": "the hollis gallery",\n  "which": "",\n  "thing": "item"\n}
+reply	019249a66a28a725767fd63a	{\n  "count": "one",\n  "words": "the hollis gallery",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Galleries/Hollis Gallery.md
 end
 task	per my contract how long do galleries stay online, and what's the reactivation fee?
@@ -92,7 +92,7 @@ today	2026-11-11
 found	Business/Client Contract.md
 found	Shoots/Ellis Wedding Timeline.md
 found	Home.md
-reply	38b3160339b66513d6275e8d	{\n  "count": "one",\n  "words": "my contract",\n  "which": "",\n  "thing": "item"\n}
+reply	23bb8d01ccdc49f125f90d87	{\n  "count": "one",\n  "words": "my contract",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Business/Client Contract.md
 end
 task	how much did I pay for the 85mm?
@@ -102,8 +102,8 @@ found	Gear/Gear Inventory.md
 found	Gear/Wishlist.md
 found	Team/Rates.md
 found	Business/Rates.md
-reply	116afe228f8cd983ae5defdc	{\n  "count": "one",\n  "words": "the 85mm",\n  "which": "",\n  "thing": "item"\n}
-reply	9708cdade13db6b27f9acacb	{\n  "pick": "N1"\n}
+reply	47d3f7b7ac723c7cd530b9ba	{\n  "count": "one",\n  "words": "the 85mm",\n  "which": "",\n  "thing": "item"\n}
+reply	9708cdade13db6b27f9acacb	{"pick": "N1"}
 decision	ONE by PICK: Gear/Gear Inventory.md
 end
 task	where do vendors park for the ellis wedding?
@@ -113,7 +113,7 @@ found	Shoots/Magnolia Hall.md
 found	Shoots/Shoot Schedule.md
 found	Home.md
 found	Shoots/Ellis Wedding Timeline.md
-reply	00469751fd7a0f83a8299b4b	{\n  "count": "one",\n  "words": "the ellis wedding",\n  "which": "",\n  "thing": "item"\n}
+reply	3c807e679c2273a9b5d4b05a	{\n  "count": "one",\n  "words": "vendors",\n  "which": "for the ellis wedding",\n  "thing": "item"\n}
 decision	ONE by NAMES: Shoots/Ellis Wedding Timeline.md
 end
 task	which galleries still haven't been delivered?
@@ -123,7 +123,7 @@ found	Galleries/Hollis Gallery.md
 found	Home.md
 found	Galleries/Delivery Deadlines.md
 found	Business/Client Contract.md
-reply	0e8fb34cc33260f831860414	{\n  "count": "every",\n  "words": "galleries",\n  "which": "still haven't been delivered",\n  "thing": "item"\n}
+reply	3df482f64caac957bbdaed94	{\n  "count": "every",\n  "words": "galleries",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	of the upcoming bookings with the deposit paid, which one has the biggest balance left?
@@ -133,7 +133,7 @@ found	Clients/Hollis Family.md
 found	Business/Bookings 2026.md
 found	Clients/Jordan Ellis.md
 found	Clients/Jordan Pike.md
-reply	dd6253491ece9791e0d845b4	{\n  "count": "every",\n  "words": "the upcoming bookings with the deposit paid",\n  "which": "",\n  "thing": "item"\n}
+reply	fbcf0b2c77b6a0c850dafd14	{\n  "count": "every",\n  "words": "bookings with the deposit paid",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	how many days till teresa's wedding?
@@ -143,9 +143,9 @@ found	Clients/Teresa Vance.md
 found	Business/Bookings 2026.md
 found	Shoots/Ellis Wedding Timeline.md
 found	Galleries/Delivery Deadlines.md
-reply	6e8b3223bb15d70034271c08	{\n  "count": "one",\n  "words": "teresa's wedding",\n  "which": "",\n  "thing": "item"\n}
-reply	be6055a3a055d514e8830479	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Clients/Teresa Vance.md
+reply	48248820b14c4071eec867b7	{\n  "count": "one",\n  "words": "teresa's wedding",\n  "which": "",\n  "thing": "item"\n}
+reply	be6055a3a055d514e8830479	{\n  "pick": "N4"\n}
+decision	ONE by PICK: Business/Bookings 2026.md
 end
 task	what did I pay in total for the gear I still own?
 change	false
@@ -153,7 +153,7 @@ today	2026-11-11
 found	Gear/Gear Inventory.md
 found	Business/Expenses October 2026.md
 found	Gear/Insurance.md
-reply	c3202ebabc2a338be9d284bc	{\n  "count": "one",\n  "words": "the gear",\n  "which": "I still own",\n  "thing": "item"\n}
+reply	41303544a3da5efeaceea9e0	{\n  "count": "one",\n  "words": "the gear",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Gear/Gear Inventory.md
 end
 task	is my editing laptop covered by the gear insurance?
@@ -161,8 +161,8 @@ change	false
 today	2026-11-11
 found	Gear/Gear Inventory.md
 found	Gear/Insurance.md
+reply	3e8e0031ae0655a804836e71	{\n  "count": "one",\n  "words": "my editing laptop",\n  "which": "",\n  "thing": "item"\n}
 reply	75bd3346885f1072841bcadb	{\n  "pick": "N4"\n}
-reply	7ff637c651761612ebee02b1	{\n  "count": "one",\n  "words": "my editing laptop",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Gear/Insurance.md
 end
 task	what photo did the ellis mom ask for on our call?
@@ -173,8 +173,8 @@ found	Clients/Jordan Ellis.md
 found	Clients/Hollis Family.md
 found	Shoots/Shoot Schedule.md
 found	Shoots/Ellis Wedding Timeline.md
-reply	055e511d93f2144054168a20	{\n  "count": "one",\n  "words": "the ellis mom",\n  "which": "",\n  "thing": "item"\n}
-reply	69dd8588f977f515b61e6f58	{\n  "pick": "not said"\n}
+reply	1a86ca778ce912c9af09add8	{\n  "count": "one",\n  "words": "the ellis mom",\n  "which": "",\n  "thing": "item"\n}
+reply	69dd8588f977f515b61e6f58	{"pick": "not said"}
 decision	ONE by PICK: 
 end
 task	how many days until jordan ellis's balance is due?
@@ -185,7 +185,7 @@ found	Galleries/Delivery Deadlines.md
 found	Clients/Jordan Ellis.md
 found	Business/Invoices.md
 found	Shoots/Ellis Wedding Timeline.md
-reply	944a8226672747617b348dcc	{\n  "count": "one",\n  "words": "jordan ellis's balance",\n  "which": "",\n  "thing": "item"\n}
+reply	32571e8f5365d4c9ad102e0d	{\n  "count": "one",\n  "words": "jordan ellis's balance",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Clients/Jordan Ellis.md
 end
 task	what's marcus's instagram?
@@ -195,7 +195,7 @@ found	Journal/2026-11-02.md
 found	Team/Marcus Bell.md
 found	Shoots/Ellis Wedding Timeline.md
 found	Clients/Jordan Pike.md
-reply	373a3822af1da74ad7276c69	{\n  "count": "one",\n  "words": "marcus",\n  "which": "",\n  "thing": "item"\n}
+reply	a89a736e61e6342fe0b3ac4d	{\n  "count": "one",\n  "words": "marcus",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Team/Marcus Bell.md
 end
 task	what did I charge for the lowe baby shower?
@@ -206,8 +206,8 @@ found	Shoots/Shoot Day Checklist.md
 found	Business/Bookings 2026.md
 found	Business/Client Contract.md
 found	Business/Expenses October 2026.md
+reply	e0c1033bbf50d3b397611577	{\n  "count": "one",\n  "words": "the lowe baby shower",\n  "which": "",\n  "thing": "item"\n}
 reply	eabb9a7a62a70daa0b9751b9	{\n  "pick": "not said"\n}
-reply	f8a0860e8598149b92fb3661	{\n  "count": "one",\n  "words": "the lowe baby shower",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	what time does teresa's wedding start?
@@ -217,7 +217,7 @@ found	Clients/Teresa Vance.md
 found	Shoots/Shoot Schedule.md
 found	Business/Bookings 2026.md
 found	Shoots/Ellis Wedding Timeline.md
-reply	46655608e98a168fda786e75	{\n  "count": "one",\n  "words": "teresa's wedding",\n  "which": "",\n  "thing": "item"\n}
+reply	836691affd661b3fd4ef48fa	{\n  "count": "one",\n  "words": "teresa's wedding",\n  "which": "",\n  "thing": "item"\n}
 reply	f61656eb8e9c6c8cd4b8bc20	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Clients/Teresa Vance.md
 end
@@ -226,8 +226,7 @@ change	true
 today	2026-11-11
 found	Business/Invoices.md
 found	Home.md
-found	Clients/Hollis Family.md
-reply	215c646dca2f90ea2f1d2e86	{\n  "count": "every",\n  "words": "client with an unpaid invoice",\n  "which": "",\n  "thing": "note"\n}
+reply	60947bdf5e4e93c1cbe98847	{\n  "count": "every",\n  "words": "client with an unpaid invoice",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	add a task to marcus's note to get his W-9
@@ -238,7 +237,7 @@ found	Clients/Jordan Pike.md
 found	Shoots/Ellis Wedding Timeline.md
 found	Team/Lena Ortiz.md
 found	Journal/2026-11-02.md
-reply	d6f4486637555e95732c0aa3	{\n  "count": "one",\n  "words": "marcus's note",\n  "which": "",\n  "thing": "new"\n}
+reply	875f1f2ce8782e0e12a49196	{\n  "count": "one",\n  "words": "marcus's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Team/Marcus Bell.md
 end
 task	priya gave me 5 stars, set the rating on her client note to 5
@@ -249,7 +248,7 @@ found	Clients/Priya Raman.md
 found	Business/Bookings 2026.md
 found	Journal/2026-10-19.md
 reply	a22a2bdc9d32bf52470aaec0	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes"\n}
-reply	d4fedd5a7231a00bcefb0811	{\n  "count": "one",\n  "words": "her client note",\n  "which": "",\n  "thing": "item"\n}
+reply	dcfc1a661cf3fbe80802a145	{\n  "count": "one",\n  "words": "her client note",\n  "which": "her",\n  "thing": "item"\n}
 reply	dd6e6481ab5681a63dd419ae	{\n  "pick": "N7"\n}
 decision	ONE by ENTRY: Clients/Priya Raman.md { - Left a lovely review on 2026-11-09 and asked about a holiday mini session. | - Total $1,800 · deposit $540 · balance $1,260 paid 2026-10-20 | - Gallery: [[Priya Raman Gallery]] — delivered 2026-11-06 }
 end
@@ -259,7 +258,7 @@ today	2026-11-11
 found	Business/Bookings 2026.md
 found	Clients/Jordan Pike.md
 found	Shoots/Ellis Wedding Timeline.md
-reply	d99fe8f70127fbd32d59f430	{\n  "count": "one",\n  "words": "jordan pike's note",\n  "which": "",\n  "thing": "new"\n}
+reply	76fdcb200ce212746fdc8f90	{\n  "count": "one",\n  "words": "jordan pike's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Clients/Jordan Pike.md
 end
 task	make a note Ellis Wedding Brief with the date, venue, where to park and who's second shooting
@@ -269,7 +268,7 @@ found	Shoots/Ellis Wedding Timeline.md
 found	Shoots/Shoot Schedule.md
 found	Team/Marcus Bell.md
 found	Home.md
-reply	9ae80b6ee4331326c40fe1f4	{\n  "count": "one",\n  "words": "Ellis Wedding Brief",\n  "which": "",\n  "thing": "note"\n}
+reply	6c8c7bd27b81158ca4cfa274	{\n  "count": "one",\n  "words": "Ellis Wedding Brief",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Shoots/Ellis Wedding Timeline.md
 end
 task	move calder reyes into an Archive folder, he cancelled
@@ -279,7 +278,7 @@ found	Clients/Calder Reyes.md
 found	Journal/2026-10-19.md
 found	Business/Bookings 2026.md
 found	Business/Invoices.md
-reply	9cb27201e79b2c2e4cf15a32	{\n  "count": "one",\n  "words": "calder reyes",\n  "which": "",\n  "thing": "note"\n}
+reply	0bc2b3c8095c32f9265bb6f7	{\n  "count": "one",\n  "words": "calder reyes",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Clients/Calder Reyes.md
 end
 task	rename my wishlist to Gear Wishlist 2027
@@ -289,7 +288,7 @@ found	Gear/Wishlist.md
 found	Home.md
 found	Business/Expenses October 2026.md
 found	Gear/Gear Inventory.md
-reply	e2289ad0ea336863d3fb8186	{\n  "count": "one",\n  "words": "my wishlist",\n  "which": "",\n  "thing": "note"\n}
+reply	b1a2157ceaafd18ff1095ad1	{\n  "count": "one",\n  "words": "my wishlist",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Gear/Wishlist.md
 end
 task	brightline headshots now start at 08:30, fix the schedule
@@ -299,8 +298,8 @@ found	Shoots/Shoot Schedule.md
 found	Clients/Brightline Dental.md
 found	Team/Second Shooter Payments.md
 found	Business/Bookings 2026.md
+reply	2426fbb1cdde8ec74eecdb2b	{\n  "count": "one",\n  "words": "the schedule",\n  "which": "",\n  "thing": "item"\n}
 reply	34cedc89a07b08f220dffd52	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no"\n}
-reply	f3b5614c221288c05fb1a682	{\n  "count": "one",\n  "words": "the schedule",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Shoots/Shoot Schedule.md { - 2026-11-14 (Sat) 09:00–12:00 — [[Brightline Dental]] headshots — their office on Peachtree — with Lena }
 end
 task	add color checker card to my packing list
@@ -311,7 +310,7 @@ found	Shoots/Shoot Day Checklist.md
 found	Home.md
 found	Gear/Gear Inventory.md
 found	Gear/Wishlist.md
-reply	9be19e1d3732668334a4d3e2	{\n  "count": "one",\n  "words": "my packing list",\n  "which": "",\n  "thing": "new"\n}
+reply	a3396c61ef8a6563333681d6	{\n  "count": "one",\n  "words": "my packing list",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Gear/Packing List.md
 end
 task	teresa just paid her deposit, mark it paid in my invoices
@@ -320,8 +319,9 @@ today	2026-11-11
 found	Business/Invoices.md
 found	Clients/Teresa Vance.md
 found	Journal/2026-11-10.md
-reply	d29e64762bf7a71fd85da472	{\n  "count": "every",\n  "words": "my invoices",\n  "which": "",\n  "thing": "item"\n}
-decision	EVERY by NONE: 
+reply	52eb97049b8413e64cc4f387	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "yes",\n  "E7": "no"\n}
+reply	f48365ead3830118b82f1a3a	{\n  "count": "one",\n  "words": "my invoices",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Business/Invoices.md { - INV-2026-036 — [[Teresa Vance]] — deposit $870 — sent 2026-11-03 — unpaid, due 2026-11-17 }
 end
 task	add a 'confirm final headcount' task to every client whose booking in Bookings 2026 is still to come this month and not cancelled
 change	true
@@ -329,7 +329,7 @@ today	2026-11-11
 found	Business/Bookings 2026.md
 found	Home.md
 found	Clients/Jordan Ellis.md
-reply	b5293a8552f63bc77285e541	{\n  "count": "every",\n  "words": "client",\n  "which": "whose booking in Bookings 2026 is still to come this month and not cancelled",\n  "thing": "new"\n}
+reply	48abbb8a795b9f9fb4cd6aac	{\n  "count": "every",\n  "words": "client whose booking in Bookings 2026 is still to come this month and not cancelled",\n  "which": "",\n  "thing": "new"\n}
 decision	EVERY by NONE: 
 end
 task	finished 120 more hollis edits, update the backlog
@@ -340,7 +340,7 @@ found	Journal/2026-11-10.md
 found	Home.md
 found	Shoots/Shoot Schedule.md
 reply	10ad2cbd97376eb41266d74e	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
-reply	8e3d90a11d9ccb6d11abd928	{\n  "count": "one",\n  "words": "the backlog",\n  "which": "",\n  "thing": "item"\n}
+reply	be59584a3808eb8d088dfc00	{\n  "count": "one",\n  "words": "the backlog",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Galleries/Editing Backlog.md { | Hollis reunion | 2,140 | 610 | 180 | 9 | | - Hollis: group shots need head swaps on two frames. }
 end
 task	add a task to my insurance note: send the renewal form
@@ -349,7 +349,7 @@ today	2026-11-11
 found	Gear/Insurance.md
 found	Business/Insurance.md
 found	Clients/Teresa Vance.md
-reply	24a8c9caa53ff3f017442c48	{\n  "count": "one",\n  "words": "my insurance note",\n  "which": "",\n  "thing": "new"\n}
+reply	d372ecdf9e9f4e1bb629fd47	{\n  "count": "one",\n  "words": "my insurance note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Business/Insurance.md ; Gear/Insurance.md
 end
 task	change the mileage rate in my rates note to $0.60
@@ -361,7 +361,7 @@ found	Business/Client Contract.md
 found	Journal/2026-11-10.md
 found	Business/Bookings 2026.md
 reply	1993e6ba56b384ad65977b7b	{\n  "pick": "N2"\n}
-reply	2c9b0c8880309a761a879baf	{\n  "count": "one",\n  "words": "my rates note",\n  "which": "",\n  "thing": "item"\n}
+reply	8424285b679d394650223a06	{\n  "count": "one",\n  "words": "my rates note",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Business/Rates.md ; Team/Rates.md
 end
 task	add a task to jordan's note to send the contract addendum
@@ -371,7 +371,7 @@ found	Clients/Jordan Pike.md
 found	Clients/Jordan Ellis.md
 found	Shoots/Ellis Wedding Timeline.md
 found	Journal/2026-11-08.md
-reply	50e16dc946fdf7e25d0a2e67	{\n  "count": "one",\n  "words": "jordan's note",\n  "which": "",\n  "thing": "new"\n}
+reply	627678bc30175c72bd8536d6	{\n  "count": "one",\n  "words": "jordan's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Clients/Jordan Ellis.md ; Clients/Jordan Pike.md
 end
 task	change jordan's start time to 7pm on the schedule
@@ -380,10 +380,10 @@ today	2026-11-11
 found	Shoots/Shoot Schedule.md
 found	Shoots/Ellis Wedding Timeline.md
 found	Clients/Jordan Ellis.md
-reply	3ebdd553287f93467c1bb0d8	{\n  "pick": "N3"\n}
-reply	a3fc8eaf026c4fad1b104a7b	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
-reply	cb6777f5f90043b0ac46ffdb	{\n  "count": "one",\n  "words": "jordan's start time",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Shoots/Shoot Schedule.md { - 2026-11-16 (Mon) 16:00–17:00 — [[Jordan Ellis]] — venue walkthrough at [[Magnolia Hall]] | - 2026-11-21 (Sat) 18:00–23:00 — [[Jordan Pike]] — Pike & Rowe annual gala at [[The Foundry Loft]] — with Marcus and Lena | - 2026-12-04 (Fri) 17:30–19:00 — [[Jordan Ellis]] — rehearsal dinner coverage | - 2026-12-05 (Sat) 13:00–21:00 — [[Jordan Ellis]] wedding at [[Magnolia Hall]] — with Marcus and Lena }
+reply	3ebdd553287f93467c1bb0d8	{\n  "pick": "N4"\n}
+reply	49321f49390bd51f26abf9f5	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
+reply	f856a821a6234176f542d724	{\n  "count": "one",\n  "words": "jordan's start time",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Shoots/Ellis Wedding Timeline.md
 end
 task	update the repair ETA to next friday
 change	true
@@ -392,8 +392,8 @@ found	Gear/Repairs.md
 found	Journal/2026-11-10.md
 found	Business/Client Contract.md
 found	Shoots/Shoot Schedule.md
-reply	8fb0d60f41379c9109a96238	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes"\n}
-reply	a920c534e86cd1f677ade572	{\n  "count": "one",\n  "words": "the repair ETA",\n  "which": "",\n  "thing": "item"\n}
+reply	8fb0d60f41379c9109a96238	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no"\n}
+reply	990cb00a3d6362c88e695de0	{\n  "count": "one",\n  "words": "the repair ETA",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Gear/Repairs.md { - Sent 2026-10-26 · quote $340 · status: in shop · ETA 2026-11-18 | - Dropped off 2026-11-03 · quote $85 · status: in shop · ETA 2026-11-12 | - Dropped off 2026-11-09 · quote $120 · status: in shop · ETA 2026-11-16 }
 end
 task	take the lens off my wishlist
@@ -403,8 +403,8 @@ found	Gear/Wishlist.md
 found	Gear/Packing List.md
 found	Gear/Gear Inventory.md
 found	Home.md
-reply	10ddc8d97e15c92e6fb7adeb	{\n  "count": "one",\n  "words": "my wishlist",\n  "which": "",\n  "thing": "item"\n}
 reply	9da36f3e16c471122c84154a	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
+reply	ac2cb7673e0d68d1f5c320f1	{\n  "count": "one",\n  "words": "my wishlist",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Gear/Wishlist.md { | 28-70mm f/2 lens | $2,899 | One lens for the whole wedding day | | | 135mm f/1.8 lens | $1,899 | Ceremony and portraits from far back | }
 end
 task	push the gallery deadline back a week
@@ -415,8 +415,8 @@ found	Galleries/Hollis Gallery.md
 found	Shoots/Ellis Wedding Timeline.md
 found	Home.md
 reply	1de2a396a9e66189b815f727	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
-reply	2b4dec021787874028ba6dbd	{\n  "count": "one",\n  "words": "the gallery deadline",\n  "which": "",\n  "thing": "item"\n}
 reply	902dc749096e34ebf8f06e9c	{\n  "pick": "N2"\n}
+reply	d13443514e9bf26edb1ff7a7	{\n  "count": "one",\n  "words": "the gallery deadline",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Galleries/Hollis Gallery.md { - Due 2026-12-13 (see [[Delivery Deadlines]]) }
 end
 task	set the location for teresa's session to Grant Park
@@ -426,8 +426,8 @@ found	Clients/Teresa Vance.md
 found	Shoots/Shoot Schedule.md
 found	Clients/Hollis Family.md
 found	Home.md
-reply	27b0a1751b1db713acbd9cf4	{\n  "count": "one",\n  "words": "teresa's session",\n  "which": "",\n  "thing": "item"\n}
 reply	4ca253bf7a70a1def70b7677	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no"\n}
+reply	b3f1c6de57c61b7069543539	{\n  "count": "one",\n  "words": "teresa's session",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Clients/Teresa Vance.md { - Engagement session — 2027-02-20 — location TBD (add-on, $450) }
 end
 task	how many days till my gear insurance renews?
@@ -437,7 +437,7 @@ found	Gear/Insurance.md
 found	Home.md
 found	Business/Client Contract.md
 found	Galleries/Delivery Deadlines.md
-reply	697962aab7940051a5693e05	{\n  "count": "one",\n  "words": "my gear insurance",\n  "which": "",\n  "thing": "item"\n}
+reply	55e03cd412952a87d4d61fb0	{\n  "count": "one",\n  "words": "my gear insurance",\n  "which": "",\n  "thing": "item"\n}
 reply	f5af3ad36835747ea3b18f93	{\n  "pick": "N3"\n}
 decision	ONE by NAMES: Gear/Insurance.md
 end
@@ -448,7 +448,7 @@ found	Clients/Jordan Pike.md
 found	Business/Bookings 2026.md
 found	Clients/Jordan Ellis.md
 found	Journal/2026-11-08.md
-reply	89eb09f490521136836a19ac	{\n  "count": "one",\n  "words": "Jordan Pike's note",\n  "which": "",\n  "thing": "new"\n}
+reply	535352a5af70689348f7d364	{\n  "count": "one",\n  "words": "Jordan Pike's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Clients/Jordan Pike.md
 end
 task	update the mileage rate in Team/Rates to $0.55
@@ -458,7 +458,7 @@ found	Team/Rates.md
 found	Galleries/Editing Backlog.md
 found	Journal/2026-11-10.md
 found	Team/Marcus Bell.md
-reply	43b76aec34b377796c5126fb	{\n  "count": "one",\n  "words": "Team/Rates",\n  "which": "",\n  "thing": "item"\n}
+reply	2d8ebd7f62a05173b41f2728	{\n  "count": "one",\n  "words": "Team/Rates",\n  "which": "",\n  "thing": "item"\n}
 reply	a051645935e40cbc484b12a4	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes",\n  "E6": "no",\n  "E7": "no"\n}
 decision	ONE by ENTRY: Team/Rates.md { - Mileage reimbursement: $0.50/mile outside I-285 }
 end
@@ -469,9 +469,9 @@ found	Journal/2026-11-10.md
 found	Gear/Repairs.md
 found	Journal/2026-11-02.md
 found	Home.md
-reply	75a7656e2b0264e24b49a037	{\n  "E1": "no",\n  "E2": "yes"\n}
-reply	fbbc894b9ed606c49848e4e6	{\n  "count": "one",\n  "words": "the flash repair",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by ENTRY: Gear/Repairs.md { - Dropped off 2026-11-03 · quote $85 · status: in shop · ETA 2026-11-12 }
+reply	75a7656e2b0264e24b49a037	{\n  "E1": "no",\n  "E2": "no"\n}
+reply	df72658b7da8178ac14ee524	{\n  "count": "one",\n  "words": "the flash repair",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Gear/Repairs.md
 end
 task	how many days until the sandoval gallery is due?
 change	false
@@ -480,8 +480,8 @@ found	Galleries/Delivery Deadlines.md
 found	Shoots/Ellis Wedding Timeline.md
 found	Galleries/Hollis Gallery.md
 found	Business/Client Contract.md
-reply	44f93fc816c829f1795f62ed	{\n  "count": "one",\n  "words": "the sandoval gallery",\n  "which": "",\n  "thing": "item"\n}
-reply	e20326e068aeba544de30667	{\n  "pick": "N4"\n}
+reply	cb42f942df54931ae23c6198	{\n  "count": "one",\n  "words": "the sandoval gallery",\n  "which": "",\n  "thing": "item"\n}
+reply	e20326e068aeba544de30667	{"pick": "N4"}
 decision	ONE by PICK: Galleries/Delivery Deadlines.md
 end
 task	add 'send the timeline questionnaire' to both jordans' notes
@@ -492,6 +492,6 @@ found	Clients/Teresa Vance.md
 found	Clients/Jordan Pike.md
 found	Shoots/Ellis Wedding Timeline.md
 reply	1ae88cbbe8f7e35253acc155	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
-reply	5c7b8d466546f3e11218ba27	{\n  "count": "several",\n  "words": "both jordans'",\n  "which": "",\n  "thing": "new"\n}
+reply	605eb32ada3c48389e4a1f92	{\n  "count": "several",\n  "words": "both jordans",\n  "which": "",\n  "thing": "new"\n}
 decision	SEVERAL by NONE: Clients/Jordan Ellis.md ; Clients/Jordan Pike.md
 end

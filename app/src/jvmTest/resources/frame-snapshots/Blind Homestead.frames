@@ -38,7 +38,7 @@ today	2026-11-11
 found	Logs/Egg Log - October 2026.md
 found	Market/Market Sales - October 2026.md
 found	Animals/Flock.md
-reply	36e4fd4a021f9ad5afad05de	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+reply	f6e19273b07ec79f5d15e80e	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "item"\n}
 decision	NONE by NONE: 
 end
 task	what's my average eggs per logged day so far this month?
@@ -47,7 +47,7 @@ today	2026-11-11
 found	Logs/Egg Log - October 2026.md
 found	Animals/Flock.md
 found	Logs/Egg Log - November 2026.md
-reply	414ea4c870fdf7a62f7340c4	{\n  "count": "every",\n  "words": "logged day",\n  "which": "so far this month",\n  "thing": "item"\n}
+reply	df80d88b4ed00ba7745892fc	{\n  "count": "every",\n  "words": "logged day so far this month",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	how much have I spent on the vet this year?
@@ -58,16 +58,15 @@ found	House/Well Water Report.md
 found	House/Chores Rota.md
 found	People/Eli Pruitt.md
 found	Animals/Rufus.md
-reply	b81b68c0dbc693015ad2c9a7	{\n  "pick": "N1"\n}
-reply	d9b4fb6338e1f2a460b25066	{\n  "count": "one",\n  "words": "the vet",\n  "which": "this year",\n  "thing": "item"\n}
-decision	ONE by PICK: Animals/Vet Visits.md
+reply	8ceac46c25c56d36814323fc	{\n  "count": "every",\n  "words": "the vet this year",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
 end
 task	how much do I owe for feed right now?
 change	false
 today	2026-11-11
 found	Logs/Feed Purchases.md
 found	Logs/Journal 2026-11-09.md
-reply	3a4b2e9d2c914d12f375342e	{\n  "count": "one",\n  "words": "feed",\n  "which": "",\n  "thing": "item"\n}
+reply	c5e74a87a5a0aa4fb2db3cc0	{\n  "count": "one",\n  "words": "feed",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Logs/Feed Purchases.md
 end
 task	what did my own stuff bring in at the october markets, after the refund?
@@ -77,7 +76,7 @@ found	Market/Market Sales - October 2026.md
 found	Garden/Plantings 2026.md
 found	Animals/Supplies.md
 reply	0527d9a1b35d7afb07041793	{\n  "pick": "N5"\n}
-reply	28f2699eb0a74b385ec5b47b	{\n  "count": "one",\n  "words": "my own stuff",\n  "which": "",\n  "thing": "item"\n}
+reply	697bb53722b5b67508c2028f	{\n  "count": "one",\n  "words": "my own stuff",\n  "which": "after the refund",\n  "thing": "item"\n}
 decision	ONE by PICK: Market/Market Sales - October 2026.md
 end
 task	what do my pending seed orders add up to?
@@ -86,7 +85,7 @@ today	2026-11-11
 found	Garden/Seed Orders.md
 found	House/Chores Rota.md
 found	Home.md
-reply	0a40655cc4d5172d95d5a81e	{\n  "count": "every",\n  "words": "pending seed orders",\n  "which": "",\n  "thing": "item"\n}
+reply	4e6843e56924c95011a1e1d0	{\n  "count": "every",\n  "words": "pending seed orders",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	which buck did Clover get bred to?
@@ -96,7 +95,7 @@ found	People/June Okafor.md
 found	Animals/Kidding Plan 2027.md
 found	Animals/Clover.md
 found	Home.md
-reply	297caeed0e62f01fc06fa9e7	{\n  "count": "one",\n  "words": "Clover",\n  "which": "",\n  "thing": "item"\n}
+reply	1844301a454546241ea66aa1	{\n  "count": "one",\n  "words": "Clover",\n  "which": "",\n  "thing": "item"\n}
 reply	8cc6583290902bf57e376e90	{\n  "pick": "N3"\n}
 decision	ONE by PICK: Animals/Kidding Plan 2027.md
 end
@@ -105,7 +104,7 @@ change	false
 today	2026-11-11
 found	House/Well Water Report.md
 found	Garden/Plantings 2026.md
-reply	4cb5e9cfb1f126db32e5ccac	{\n  "count": "one",\n  "words": "the well test",\n  "which": "",\n  "thing": "item"\n}
+reply	5f3f498b4565e6c1d70d18b1	{\n  "count": "one",\n  "words": "the well test",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: House/Well Water Report.md
 end
 task	what was the soil pH in bed 9?
@@ -114,8 +113,8 @@ today	2026-11-11
 found	Garden/Plantings 2026.md
 found	Garden/Compost.md
 found	House/Well Water Report.md
-reply	1efa12b177d18d9c6a7bfc35	{\n  "count": "one",\n  "words": "bed 9",\n  "which": "",\n  "thing": "item"\n}
-reply	619d2307385a75224cfb49d6	{\n  "pick": "N1"\n}
+reply	619d2307385a75224cfb49d6	{"pick": "N1"}
+reply	c4bad24bf8891b7d4e85ac2d	{\n  "count": "one",\n  "words": "bed 9",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Garden/Plantings 2026.md
 end
 task	how many days until the holiday market?
@@ -125,7 +124,7 @@ found	Market/Holiday Market.md
 found	House/Chores Rota.md
 found	Animals/Kidding Plan 2027.md
 found	Logs/Journal 2026-11-09.md
-reply	dee07f9f33ae0c898d31357f	{\n  "count": "one",\n  "words": "the holiday market",\n  "which": "",\n  "thing": "item"\n}
+reply	eeb09672ba0d8a94c929b379	{\n  "count": "one",\n  "words": "the holiday market",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Market/Holiday Market.md
 end
 task	how many days between Daisy Alpine's mastitis visit and the recheck?
@@ -135,8 +134,8 @@ found	Animals/Vet Visits.md
 found	Animals/Kidding Plan 2027.md
 found	Animals/Daisy (Alpine).md
 found	Logs/Milk Log - October 2026.md
-reply	1d39dccadc6874ed7be12d05	{\n  "count": "several",\n  "words": "Daisy Alpine's mastitis visit and the recheck",\n  "which": "",\n  "thing": "item"\n}
 reply	a7e4ce5900f5988acd59b167	{\n  "picks": [\n    "N3"\n  ]\n}
+reply	bb190c14bb03c98b8e6cd1a2	{\n  "count": "several",\n  "words": "Daisy Alpine's mastitis visit and the recheck",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Animals/Vet Visits.md
 end
 task	how much milk did Clover give the first ten days of november?
@@ -147,7 +146,7 @@ found	People/June Okafor.md
 found	Logs/Milk Log - November 2026.md
 found	Animals/Clover.md
 found	Market/Market Sales - October 2026.md
-reply	2cc6a3bb4f7f3e5feb34e119	{\n  "count": "one",\n  "words": "Clover",\n  "which": "the first ten days of november",\n  "thing": "item"\n}
+reply	2e3fba1878253e955f079a39	{\n  "count": "one",\n  "words": "Clover",\n  "which": "the first ten days of november",\n  "thing": "item"\n}
 reply	4766338d6f2787c73f34da02	{\n  "pick": "N3"\n}
 decision	ONE by PICK: Logs/Milk Log - November 2026.md
 end
@@ -156,9 +155,9 @@ change	false
 today	2026-11-11
 found	House/Chores Rota.md
 found	People/June Okafor.md
-reply	120b3a8121a23c38ae6e5e87	{\n  "pick": "not said"\n}
-reply	cb61d23f7b69f8bb0caaeaef	{\n  "count": "one",\n  "words": "Eli's chores",\n  "which": "over thanksgiving",\n  "thing": "item"\n}
-decision	ONE by PICK: 
+reply	120b3a8121a23c38ae6e5e87	{\n  "pick": "N3"\n}
+reply	7e0768d11e3c53fd6de3bf9d	{\n  "count": "one",\n  "words": "Eli's chores",\n  "which": "over thanksgiving",\n  "thing": "item"\n}
+decision	ONE by PICK: People/June Okafor.md
 end
 task	how deep is the well?
 change	false
@@ -166,7 +165,7 @@ today	2026-11-11
 found	House/Well Water Report.md
 found	House/Chores Rota.md
 found	Garden/Fall Garlic.md
-reply	5ee0d2fdb51e13462514cf88	{\n  "count": "none",\n  "words": "the well",\n  "which": "",\n  "thing": "item"\n}
+reply	87618fa6ec128d5d34045507	{\n  "count": "none",\n  "words": "the well",\n  "which": "",\n  "thing": "item"\n}
 decision	NONE by NONE: 
 end
 task	how many hens do I have now?
@@ -177,7 +176,7 @@ found	Animals/Flock.md
 found	Logs/Egg Log - November 2026.md
 found	House/Chores Rota.md
 found	Animals/Daisy (Alpine).md
-reply	90603b7a30deb63e212a7dac	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+reply	20f18c2659fda913cdd89ffd	{\n  "count": "none",\n  "words": "hens",\n  "which": "",\n  "thing": "item"\n}
 decision	NONE by NONE: 
 end
 task	how much did Eli earn in october?
@@ -188,8 +187,8 @@ found	House/Chores Rota.md
 found	People/Tom Briggs.md
 found	Market/Market Sales - October 2026.md
 found	Logs/Milk Log - October 2026.md
-reply	297a5b101e6fdccefddd5623	{\n  "pick": "N1"\n}
-reply	dd1f1def4b3030e4755f9b9b	{\n  "count": "one",\n  "words": "Eli",\n  "which": "",\n  "thing": "item"\n}
+reply	297a5b101e6fdccefddd5623	{"pick": "N1"}
+reply	f5e4cfe95e0d2e0bebc29f80	{\n  "count": "one",\n  "words": "Eli",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: People/Eli Pruitt.md
 end
 task	did the well test show any lead?
@@ -197,7 +196,7 @@ change	false
 today	2026-11-11
 found	House/Well Water Report.md
 found	Logs/Journal 2026-11-03.md
-reply	113583512bc0a8538537e9bf	{\n  "count": "one",\n  "words": "the well test",\n  "which": "",\n  "thing": "item"\n}
+reply	d83bf96c44694e674b7fbb35	{\n  "count": "one",\n  "words": "the well test",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: House/Well Water Report.md
 end
 task	when did I last deworm the goats?
@@ -207,7 +206,7 @@ found	Animals/Vet Visits.md
 found	Animals/Clover.md
 found	Garden/Compost.md
 found	House/Chores Rota.md
-reply	1112f40de24b16b70c060387	{\n  "count": "one",\n  "words": "the goats",\n  "which": "",\n  "thing": "item"\n}
+reply	1464733b4ceea8ec2611e870	{\n  "count": "one",\n  "words": "the goats",\n  "which": "",\n  "thing": "item"\n}
 reply	89e619ee58d5445ff52c6c96	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Animals/Vet Visits.md
 end
@@ -220,7 +219,7 @@ found	Animals/Rufus.md
 found	People/June Okafor.md
 found	Home.md
 reply	a13111775bfbf927ffcb52eb	{\n  "pick": "not said"\n}
-reply	b77d2d3620ed8a683116b948	{\n  "count": "one",\n  "words": "Dr. Harlan",\n  "which": "",\n  "thing": "item"\n}
+reply	ba61b392d6510451b6d2311b	{\n  "count": "one",\n  "words": "Dr. Harlan",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	add a task to Rufus's note: trim his hooves this weekend
@@ -231,7 +230,7 @@ found	Animals/Clover.md
 found	Animals/Daisy (Alpine).md
 found	Animals/Rufus.md
 found	Animals/Kidding Plan 2027.md
-reply	6ce2c1c8af34be795c6eb3e2	{\n  "count": "one",\n  "words": "Rufus's note",\n  "which": "",\n  "thing": "new"\n}
+reply	a3f1b6b3487f4d24297bded1	{\n  "count": "one",\n  "words": "Rufus's note",\n  "which": "",\n  "thing": "new"\n}
 reply	f8d498f5ebd868294dddacb5	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Animals/Rufus.md
 end
@@ -242,8 +241,8 @@ found	Animals/Clover.md
 found	Animals/Kidding Plan 2027.md
 found	People/June Okafor.md
 reply	4e9c8c101b44ea57e1b10f09	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no"\n}
+reply	631d7819f5d8c5bf5abba2e6	{\n  "count": "one",\n  "words": "Clover",\n  "which": "",\n  "thing": "item"\n}
 reply	8479b3d04a252292fd108934	{\n  "pick": "N1"\n}
-reply	a4cef48db597ac07c65de9c6	{\n  "count": "one",\n  "words": "Clover",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Animals/Clover.md { - Bred 2026-10-29, details in [[Kidding Plan 2027]] }
 end
 task	tag the well water report #followup
@@ -251,7 +250,7 @@ change	true
 today	2026-11-11
 found	House/Well Water Report.md
 found	Logs/Journal 2026-11-03.md
-reply	7f1f4738c242f95433316bff	{\n  "count": "one",\n  "words": "the well water report",\n  "which": "",\n  "thing": "note"\n}
+reply	aa653d11f4762fb5a2f4f3db	{\n  "count": "one",\n  "words": "the well water report",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: House/Well Water Report.md
 end
 task	add to the compost note: turned pile 2 today, 140°F
@@ -261,7 +260,7 @@ found	Garden/Compost.md
 found	House/Well Water Report.md
 found	Garden/Plantings 2026.md
 found	House/Chores Rota.md
-reply	afc37fb1d6a98c657b7eb4b9	{\n  "count": "one",\n  "words": "the compost note",\n  "which": "",\n  "thing": "new"\n}
+reply	bb6fb7d8128aedae274fdb56	{\n  "count": "one",\n  "words": "the compost note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Garden/Compost.md
 end
 task	make a note called Goat Herd Summary with each goat's breed and birth date
@@ -272,8 +271,8 @@ found	Animals/Rufus.md
 found	Animals/Daisy (Alpine).md
 found	Animals/Kidding Plan 2027.md
 found	House/Chores Rota.md
+reply	4adfc4bd94108eff5e416f9d	{\n  "count": "one",\n  "words": "Goat Herd Summary",\n  "which": "",\n  "thing": "note"\n}
 reply	4d9fbba8b09fb062e48f1ed2	{\n  "pick": "not said"\n}
-reply	52909ad9d9e303074e0404ba	{\n  "count": "one",\n  "words": "Goat Herd Summary",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: 
 end
 task	move both journal notes into a new Journal folder
@@ -283,7 +282,7 @@ found	Logs/Journal 2026-11-03.md
 found	House/Well Water Report.md
 found	Logs/Journal 2026-11-09.md
 found	Home.md
-reply	b3bef12dcd8a7ec43eaeb6a5	{\n  "count": "several",\n  "words": "both journal notes",\n  "which": "",\n  "thing": "note"\n}
+reply	a5e9837dcaac9385138156ad	{\n  "count": "several",\n  "words": "both journal notes",\n  "which": "",\n  "thing": "note"\n}
 reply	ef5b754705e933e366612491	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Logs/Journal 2026-11-03.md ; Logs/Journal 2026-11-09.md
 end
@@ -295,7 +294,7 @@ found	House/Well Water Report.md
 found	Garden/Plantings 2026.md
 found	Home.md
 reply	269f690ebe06c2ea9ce055cf	{\n  "pick": "N1"\n}
-reply	8787405cf9c0263a6d31fa32	{\n  "count": "one",\n  "words": "the Compost note",\n  "which": "",\n  "thing": "note"\n}
+reply	48897eb9e2ab0f4469dc6454	{\n  "count": "one",\n  "words": "the Compost note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Garden/Compost.md
 end
 task	the CDT booster appointment is moving to 15:00, same day
@@ -305,7 +304,7 @@ found	Animals/Vet Visits.md
 found	Animals/Kidding Plan 2027.md
 found	House/Chores Rota.md
 reply	263e72519254008b69763d27	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no"\n}
-reply	597bd411df99982b7ecce9e4	{\n  "count": "one",\n  "words": "the CDT booster appointment",\n  "which": "",\n  "thing": "item"\n}
+reply	c8939b50f4431408fa1918b3	{\n  "count": "one",\n  "words": "the CDT booster appointment",\n  "which": "",\n  "thing": "item"\n}
 reply	d5823e2398527428cdffa1f9	{\n  "pick": "N1"\n}
 decision	ONE by ENTRY: Animals/Vet Visits.md { - 2026-11-24 14:00 - all goats - CDT boosters, farm call }
 end
@@ -316,7 +315,7 @@ found	Animals/Kidding Plan 2027.md
 found	Animals/Vet Visits.md
 found	Animals/Clover.md
 found	House/Chores Rota.md
-reply	f26911f6b0770a4eba9e8b3b	{\n  "count": "every",\n  "words": "goat",\n  "which": "that's due to kid before April",\n  "thing": "note"\n}
+reply	135ef081afbe798309738826	{\n  "count": "every",\n  "words": "goat that's due to kid before April",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	add a task to the chores rota: clean the heat lamp covers
@@ -324,7 +323,7 @@ change	true
 today	2026-11-11
 found	House/Chores Rota.md
 found	Home.md
-reply	f3347b9ad2864fe4d38b142e	{\n  "count": "one",\n  "words": "the chores rota",\n  "which": "",\n  "thing": "new"\n}
+reply	a27822e69e720042ca18b923	{\n  "count": "one",\n  "words": "the chores rota",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: House/Chores Rota.md
 end
 task	write a note Unpaid Bills listing every unpaid feed purchase with its amount
@@ -332,7 +331,7 @@ change	true
 today	2026-11-11
 found	Logs/Feed Purchases.md
 found	People/Tom Briggs.md
-reply	5d8bfcaed3d706333b8266f6	{\n  "count": "every",\n  "words": "unpaid feed purchase",\n  "which": "",\n  "thing": "note"\n}
+reply	525ea00ae4f5ebaa0f23cbbd	{\n  "count": "every",\n  "words": "unpaid feed purchase",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	Carla paid her IOU, tick it off
@@ -343,9 +342,9 @@ found	Animals/Daisy (Alpine).md
 found	House/Chores Rota.md
 found	Animals/Clover.md
 found	House/Well Water Report.md
-reply	2430e7fc1729fbb58025f35c	{\n  "count": "one",\n  "words": "Carla",\n  "which": "",\n  "thing": "item"\n}
 reply	69e6331d33c3e1ba6313eb62	{\n  "pick": "N1"\n}
 reply	e7c26dcd295f39e37e1b9b9f	{\n  "E1": "yes",\n  "E2": "no"\n}
+reply	efe4e9dbdb4029690e866576	{\n  "count": "one",\n  "words": "her IOU",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Market/Market Sales - November 2026.md { - [ ] Carla Mendes - $18.00 (2 dozen eggs and a bar of soap), said she'd pay next market }
 end
 task	set Daisy's status to dry
@@ -356,7 +355,7 @@ found	Animals/Daisy (Nubian).md
 found	Logs/Journal 2026-11-09.md
 found	Logs/Milk Log - October 2026.md
 found	Animals/Kidding Plan 2027.md
-reply	77457e2518952967c436e3cc	{\n  "count": "one",\n  "words": "Daisy",\n  "which": "",\n  "thing": "item"\n}
+reply	289062cdbe79d76b7f1208cd	{\n  "count": "one",\n  "words": "Daisy",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Animals/Daisy (Alpine).md ; Animals/Daisy (Nubian).md
 end
 task	add to Tom's note that he prefers texts after 6pm
@@ -366,7 +365,7 @@ found	People/Tom Briggs.md
 found	Animals/Kidding Plan 2027.md
 found	House/Chores Rota.md
 found	People/Tom Harlan.md
-reply	c3ca5979ca2639745b717728	{\n  "count": "one",\n  "words": "Tom's note",\n  "which": "",\n  "thing": "new"\n}
+reply	7c8e0e243b12b3d982a26aab	{\n  "count": "one",\n  "words": "Tom's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: People/Tom Briggs.md ; People/Tom Harlan.md
 end
 task	add zip ties to my supplies list
@@ -375,8 +374,8 @@ today	2026-11-11
 found	Garden/Supplies.md
 found	Animals/Supplies.md
 found	Home.md
+reply	1819dcd116cc789e8d1ccd52	{\n  "count": "one",\n  "words": "my supplies list",\n  "which": "",\n  "thing": "new"\n}
 reply	3b8670bda1c62eb416915e0a	{\n  "pick": "N2"\n}
-reply	fcee8a2c588eb5db646ae421	{\n  "count": "one",\n  "words": "my supplies list",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Animals/Supplies.md ; Garden/Supplies.md
 end
 task	move the vet appointment to the 20th
@@ -387,8 +386,8 @@ found	Animals/Rufus.md
 found	Animals/Daisy (Alpine).md
 found	People/Tom Harlan.md
 reply	32bd5c29d95f19f67bfb4d76	{\n  "pick": "N1"\n}
-reply	730ba8fdb37ce527356d515a	{\n  "count": "one",\n  "words": "the vet appointment",\n  "which": "",\n  "thing": "item"\n}
 reply	ba3f20fd1acf71b6a305f91a	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes"\n}
+reply	c172eeaabbb8d6a88dfbb3d8	{\n  "count": "one",\n  "words": "the vet appointment",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Animals/Vet Visits.md { - 2026-11-18 09:30 - Daisy (Alpine) - mastitis follow-up, farm call | - 2026-11-24 14:00 - all goats - CDT boosters, farm call | - 2026-12-03 10:15 - Rufus - hoof check at the clinic }
 end
 task	mark the seed order as received
@@ -398,7 +397,7 @@ found	Garden/Seed Orders.md
 found	House/Chores Rota.md
 found	Garden/Plantings 2026.md
 reply	40eee6a904d3a1c8cdaca1be	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "yes"\n}
-reply	4e8d3017f5c8b5c7ac00fc14	{\n  "count": "one",\n  "words": "the seed order",\n  "which": "",\n  "thing": "item"\n}
+reply	bd539733e71432b17ff27cc4	{\n  "count": "one",\n  "words": "the seed order",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Garden/Seed Orders.md { | RS-4471 | Ridgeline Seed Co. | 2026-10-30 | tomatoes, peppers, okra | $46.80 | pending | | | OH-1189 | Ozark Heirloom Seeds | 2026-11-02 | beans, squash, zinnias | $31.25 | pending | | | RS-4502 | Ridgeline Seed Co. | 2026-11-05 | asparagus crowns (25) | $22.40 | pending | | | BG-7730 | Bluegrass Garden Supply | 2026-11-06 | seed potatoes, onion sets | $58.00 | pending | }
 end
 task	add a task to Daisy's note: trim her hooves saturday
@@ -408,7 +407,7 @@ found	House/Chores Rota.md
 found	Animals/Daisy (Alpine).md
 found	Animals/Clover.md
 found	Animals/Daisy (Nubian).md
-reply	62e243ead808e3755a0982a3	{\n  "count": "one",\n  "words": "Daisy's note",\n  "which": "",\n  "thing": "new"\n}
+reply	372fdf1e70ed31b8c7edc5a3	{\n  "count": "one",\n  "words": "Daisy's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Animals/Daisy (Alpine).md ; Animals/Daisy (Nubian).md
 end
 task	mark the IOU as paid
@@ -417,8 +416,8 @@ today	2026-11-11
 found	Logs/Feed Purchases.md
 found	House/Chores Rota.md
 found	Market/Holiday Market.md
-reply	0e0a9650f5ca682f96de831d	{\n  "count": "one",\n  "words": "the IOU",\n  "which": "",\n  "thing": "item"\n}
 reply	17662b61944faf07628ed1e3	{\n  "pick": "not said"\n}
+reply	71537eb5972abebee6eb81a5	{\n  "count": "one",\n  "words": "the IOU",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	mark the hay delivery paid
@@ -428,7 +427,7 @@ found	People/Tom Briggs.md
 found	Logs/Feed Purchases.md
 found	People/Eli Pruitt.md
 reply	3ab6f1c706f05d924de78186	{\n  "pick": "not said"\n}
-reply	5e4f4b5ec12291deed11fc11	{\n  "count": "one",\n  "words": "the hay delivery",\n  "which": "",\n  "thing": "item"\n}
+reply	a37d8be0404dedcaf18eef3d	{\n  "count": "one",\n  "words": "the hay delivery",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	how much do I owe Tom for hay?
@@ -436,7 +435,7 @@ change	false
 today	2026-11-11
 found	People/Tom Briggs.md
 found	Logs/Feed Purchases.md
-reply	1bca53ef5660ac4f861ac969	{\n  "count": "one",\n  "words": "Tom",\n  "which": "",\n  "thing": "item"\n}
+reply	838b0330b3655f806f55a258	{\n  "count": "one",\n  "words": "Tom",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: People/Tom Briggs.md ; People/Tom Harlan.md
 end
 task	move Rufus's vet appointment to December 4, same time
@@ -447,7 +446,7 @@ found	Animals/Rufus.md
 found	Animals/Kidding Plan 2027.md
 reply	2100b0cd69ab7785457fb32c	{\n  "pick": "N2"\n}
 reply	67a6028c17b034c407ccce35	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes"\n}
-reply	d7348ae0f08df2772d8e85df	{\n  "count": "one",\n  "words": "Rufus's vet appointment",\n  "which": "",\n  "thing": "item"\n}
+reply	9e1ae12fccf2bef8465e61b1	{\n  "count": "one",\n  "words": "Rufus's vet appointment",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Animals/Vet Visits.md { - 2026-12-03 10:15 - Rufus - hoof check at the clinic }
 end
 task	add zip ties to the garden supplies list
@@ -456,7 +455,7 @@ today	2026-11-11
 found	Garden/Supplies.md
 found	Garden/Seed Orders.md
 found	Animals/Supplies.md
-reply	ae6ec0c43bc951f9c908e976	{\n  "count": "one",\n  "words": "the garden supplies list",\n  "which": "",\n  "thing": "new"\n}
+reply	4f68c2fe3da6917d101a7a67	{\n  "count": "one",\n  "words": "the garden supplies list",\n  "which": "",\n  "thing": "new"\n}
 reply	b72211b1914339689b60a778	{\n  "pick": "N7"\n}
 decision	ONE by NAMES: Garden/Supplies.md
 end
@@ -465,8 +464,8 @@ change	true
 today	2026-11-11
 found	Garden/Seed Orders.md
 found	House/Chores Rota.md
-found	Home.md
-reply	b616bfb1fd57dda23eb1f5a6	{\n  "count": "one",\n  "words": "the bluegrass seed order",\n  "which": "",\n  "thing": "item"\n}
+found	Garden/Supplies.md
+reply	ca95e5c9d8eeab706c61504a	{\n  "count": "one",\n  "words": "the bluegrass seed order",\n  "which": "",\n  "thing": "item"\n}
 reply	e90181d2e7d846909db517ad	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes"\n}
 decision	ONE by ENTRY: Garden/Seed Orders.md { | BG-7730 | Bluegrass Garden Supply | 2026-11-06 | seed potatoes, onion sets | $58.00 | pending | }
 end
@@ -479,6 +478,6 @@ found	Animals/Daisy (Nubian).md
 found	Market/Market Sales - October 2026.md
 found	Logs/Milk Log - November 2026.md
 reply	c02400e97ad2bb99b4682196	{\n  "picks": [\n    "N5"\n  ]\n}
-reply	d324857b470db22605d51d0a	{\n  "count": "several",\n  "words": "both Daisys",\n  "which": "",\n  "thing": "item"\n}
+reply	cc88396d4d909ab4303b29bd	{\n  "count": "several",\n  "words": "both Daisys",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Logs/Milk Log - October 2026.md
 end

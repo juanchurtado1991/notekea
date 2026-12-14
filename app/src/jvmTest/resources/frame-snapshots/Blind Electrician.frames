@@ -36,7 +36,7 @@ found	Journal/2026-11-03.md
 found	Customers/Kelly Nguyen.md
 found	Jobs/Invoices.md
 found	Jobs/Quotes.md
-reply	cbb98ed25ea8af4224f79af3	{\n  "count": "one",\n  "words": "Kelly Nguyen's",\n  "which": "",\n  "thing": "item"\n}
+reply	5ccc15cd141db451489be6dd	{\n  "count": "one",\n  "words": "Kelly Nguyen's",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Customers/Kelly Nguyen.md
 end
 task	what did the Nguyen kitchen materials cost, not counting the returned dimmer?
@@ -46,7 +46,7 @@ found	Jobs/Quotes.md
 found	Jobs/Invoices.md
 found	Jobs/Nguyen kitchen reno.md
 found	Apprentice/Hours.md
-reply	b8eec501fe0be9a7e79b0f4e	{\n  "count": "one",\n  "words": "the Nguyen kitchen materials",\n  "which": "not counting the returned dimmer",\n  "thing": "item"\n}
+reply	fe650d810c86f6861b4a7538	{\n  "count": "one",\n  "words": "the Nguyen kitchen materials",\n  "which": "not counting the returned dimmer",\n  "thing": "item"\n}
 decision	ONE by NAMES: Jobs/Nguyen kitchen reno.md
 end
 task	how much is still to come on the Nguyen kitchen after the deposit?
@@ -57,7 +57,7 @@ found	Apprentice/Hours.md
 found	Jobs/Quotes.md
 found	Journal/2026-11-03.md
 found	Journal/2026-11-10.md
-reply	ed7558c03fa96f77ee1ba063	{\n  "count": "one",\n  "words": "the Nguyen kitchen",\n  "which": "after the deposit",\n  "thing": "item"\n}
+reply	2e2986c4a46865f8e32e4fae	{\n  "count": "one",\n  "words": "the Nguyen kitchen",\n  "which": "after the deposit",\n  "thing": "item"\n}
 decision	ONE by NAMES: Jobs/Nguyen kitchen reno.md
 end
 task	how much am I owed in unpaid invoices?
@@ -65,7 +65,7 @@ change	false
 today	2026-11-11
 found	Jobs/Invoices.md
 found	Journal/2026-11-09.md
-reply	ca5dbb030647ded857371231	{\n  "count": "every",\n  "words": "unpaid invoices",\n  "which": "",\n  "thing": "item"\n}
+reply	c7b57c68a5d30f31435f40f8	{\n  "count": "every",\n  "words": "unpaid invoices",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	who owes me the most right now?
@@ -79,7 +79,7 @@ today	2026-11-11
 found	Journal/2026-11-05.md
 found	Customers/Kelly Fraser.md
 found	Jobs/Fraser switchboard upgrade.md
-reply	8fd15e6052175991f0812ce5	{\n  "count": "one",\n  "words": "the Fraser job",\n  "which": "",\n  "thing": "item"\n}
+reply	9ff151b64abbfccc944a9f77	{\n  "count": "one",\n  "words": "the Fraser job",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Jobs/Fraser switchboard upgrade.md
 end
 task	who's got the meter box key at Fraser's?
@@ -89,17 +89,16 @@ found	Jobs/Fraser switchboard upgrade.md
 found	Compliance/Wiring rules notes.md
 found	Journal/2026-11-10.md
 found	Journal/2026-11-05.md
-reply	5a80b54c0db380942d6afd48	{\n  "pick": "N2"\n}
-reply	ff81f863807fdf81d694cd72	{\n  "count": "one",\n  "words": "Fraser's",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: Jobs/Fraser switchboard upgrade.md
+reply	759cad6a58b36ebb0897d737	{\n  "count": "one",\n  "words": "the meter box key",\n  "which": "at Fraser's",\n  "thing": "item"\n}
+decision	ONE by WORDS: Jobs/Fraser switchboard upgrade.md
 end
 task	what colour are the RCD test stickers I put on the boards?
 change	false
 today	2026-11-11
 found	Compliance/Wiring rules notes.md
 found	Jobs/Fraser switchboard upgrade.md
+reply	4b46fbf76805a25486cf3dd8	{\n  "count": "one",\n  "words": "the RCD test stickers",\n  "which": "",\n  "thing": "item"\n}
 reply	cf11b882aa00161e4aa1ae2f	{\n  "pick": "not said"\n}
-reply	fb6ad2db386c6096d48c8ef2	{\n  "count": "one",\n  "words": "the RCD test stickers",\n  "which": "I put on the boards",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	how many days till my public liability renews?
@@ -109,7 +108,7 @@ found	Compliance/Licence and insurance.md
 found	Jobs/Invoices.md
 found	Jobs/Quotes.md
 found	Apprentice/Training plan.md
-reply	86d77c02c4182b2334ab04a6	{\n  "count": "one",\n  "words": "public liability",\n  "which": "",\n  "thing": "item"\n}
+reply	b06fe77efbc46b6e57bb9ce9	{\n  "count": "one",\n  "words": "my public liability",\n  "which": "",\n  "thing": "item"\n}
 reply	e9e4546886e74aa7df9de05a	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Compliance/Licence and insurance.md
 end
@@ -120,8 +119,8 @@ found	Tools/Wishlist.md
 found	Tools/Expenses.md
 found	Home.md
 found	Compliance/Licence and insurance.md
-reply	930647bef96d7c1c474cfd65	{\n  "pick": "N1"\n}
-reply	e8b8ff167f9d4cb79aa19590	{\n  "count": "one",\n  "words": "tools",\n  "which": "this year",\n  "thing": "item"\n}
+reply	89324e5d42fde55cbca55e11	{\n  "count": "one",\n  "words": "tools",\n  "which": "",\n  "thing": "item"\n}
+reply	930647bef96d7c1c474cfd65	{"pick": "N1"}
 decision	ONE by NAMES: Tools/Expenses.md
 end
 task	what's the van cost me out of pocket this year, fuel aside?
@@ -131,8 +130,9 @@ found	Van/Expenses.md
 found	Home.md
 found	Van/Fuel log.md
 found	Compliance/Licence and insurance.md
-reply	2fdf0feb0af105ad9f9fe991	{\n  "count": "one",\n  "words": "the van cost",\n  "which": "out of pocket this year, fuel aside",\n  "thing": "item"\n}
-decision	ONE by NAMES: Van/Fuel log.md
+reply	6c6075a7e02a57a00cfe6b89	{\n  "pick": "N2"\n}
+reply	c713563d22a0ebd5bb57422e	{\n  "count": "one",\n  "words": "the van",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Van/Expenses.md
 end
 task	how many km left before the van's next service?
 change	false
@@ -141,7 +141,7 @@ found	Van/Servicing.md
 found	Journal/2026-11-10.md
 found	Van/Expenses.md
 found	Compliance/Wiring rules notes.md
-reply	561ac46edcb5922f635a960a	{\n  "count": "one",\n  "words": "the van's next service",\n  "which": "",\n  "thing": "item"\n}
+reply	5d1eafe9b60154882a37d64a	{\n  "count": "one",\n  "words": "the van's next service",\n  "which": "",\n  "thing": "item"\n}
 reply	c8038d54c529020530550fe8	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Van/Servicing.md
 end
@@ -153,7 +153,7 @@ found	Apprentice/Hours.md
 found	Journal/2026-11-05.md
 found	Apprentice/Training plan.md
 found	Home.md
-reply	1b15f9809d4bc3a7ce4e94f5	{\n  "count": "one",\n  "words": "Tayla",\n  "which": "on site the week of 2 Nov",\n  "thing": "item"\n}
+reply	d2e1f1177e4a60059bf71919	{\n  "count": "one",\n  "words": "Tayla",\n  "which": "on site the week of 2 Nov",\n  "thing": "item"\n}
 reply	fc3d6f538b7c8f103c0eef72	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Apprentice/Hours.md
 end
@@ -164,7 +164,7 @@ found	Van/Fuel log.md
 found	Van/Expenses.md
 found	Home.md
 found	Jobs/Quotes.md
-reply	1627d607efdb3500e24ac811	{\n  "count": "one",\n  "words": "the fuel log",\n  "which": "",\n  "thing": "item"\n}
+reply	d872624d64b52cf04a3340f3	{\n  "count": "one",\n  "words": "the fuel log",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Van/Fuel log.md
 end
 task	how many days till Tayla's next TAFE block starts?
@@ -175,7 +175,7 @@ found	Apprentice/Tayla Brooks.md
 found	Apprentice/Hours.md
 found	Journal/2026-11-05.md
 reply	1373f347c3fad7f5b5e7c073	{\n  "pick": "N2"\n}
-reply	4bd5a8f52e4bb6bb4add3b7e	{\n  "count": "one",\n  "words": "Tayla's next TAFE block",\n  "which": "",\n  "thing": "item"\n}
+reply	993831cb425fb2c4ca7787a0	{\n  "count": "one",\n  "words": "Tayla's next TAFE block",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Apprentice/Training plan.md
 end
 task	who's the strata manager on the stairwell job?
@@ -185,7 +185,7 @@ found	Customers/Morrison Strata.md
 found	Jobs/Strata stairwell lighting.md
 found	Compliance/Safety certificates.md
 found	Jobs/Invoices.md
-reply	8c4a034294f0569323459689	{\n  "count": "one",\n  "words": "the strata manager",\n  "which": "on the stairwell job",\n  "thing": "item"\n}
+reply	635e7284bc8b91b6f7caaca7	{\n  "count": "one",\n  "words": "the stairwell job",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Jobs/Strata stairwell lighting.md
 end
 task	what's Greg Holt's email?
@@ -195,7 +195,7 @@ found	Customers/Greg Holt.md
 found	Home.md
 found	Compliance/Wiring rules notes.md
 found	Compliance/Safety certificates.md
-reply	bb815bc5f40c6aced449db17	{\n  "count": "one",\n  "words": "Greg Holt",\n  "which": "",\n  "thing": "item"\n}
+reply	0bec2b38fb555f7a5a82a22f	{\n  "count": "one",\n  "words": "Greg Holt",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Customers/Greg Holt.md
 end
 task	how much is my public liability premium?
@@ -203,8 +203,8 @@ change	false
 today	2026-11-11
 found	Compliance/Licence and insurance.md
 found	Jobs/Invoices.md
-reply	2d1097753bfb92f5c94e1567	{\n  "pick": "N1"\n}
-reply	5dc8dfbfeb6c70ce802c3031	{\n  "count": "one",\n  "words": "my public liability premium",\n  "which": "",\n  "thing": "item"\n}
+reply	2d1097753bfb92f5c94e1567	{"pick": "N1"}
+reply	f2fb73c78a1bb412b252a015	{\n  "count": "one",\n  "words": "my public liability premium",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Compliance/Licence and insurance.md
 end
 task	what's the gate code at Kelly Fraser's?
@@ -214,7 +214,7 @@ found	Journal/2026-11-03.md
 found	Customers/Kelly Fraser.md
 found	Jobs/Quotes.md
 found	Jobs/Fraser switchboard upgrade.md
-reply	7e5d8c51b546999c0c23fdda	{\n  "count": "one",\n  "words": "Kelly Fraser's",\n  "which": "",\n  "thing": "item"\n}
+reply	7aaab937f2390b4a3e60f241	{\n  "count": "one",\n  "words": "Kelly Fraser's",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Customers/Kelly Fraser.md
 end
 task	add a task to the stairwell lighting job: swap the faulty sensor on level 3
@@ -224,7 +224,7 @@ found	Jobs/Strata stairwell lighting.md
 found	Journal/2026-11-10.md
 found	Customers/Morrison Strata.md
 found	Compliance/Safety certificates.md
-reply	e1b501bd5113cac1e9fd58c7	{\n  "count": "one",\n  "words": "the stairwell lighting job",\n  "which": "",\n  "thing": "new"\n}
+reply	0ca8d86ef77a7f62c167e667	{\n  "count": "one",\n  "words": "the stairwell lighting job",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Jobs/Strata stairwell lighting.md
 end
 task	Holt shed job's finished, set its status to complete
@@ -233,8 +233,8 @@ today	2026-11-11
 found	Jobs/Holt shed power.md
 found	Compliance/Safety certificates.md
 found	Jobs/Invoices.md
-reply	170c09199d172d4af009435b	{\n  "count": "one",\n  "words": "Holt shed job",\n  "which": "",\n  "thing": "item"\n}
-reply	494b589e47c6e0f3b767a1d1	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
+reply	46c9c1b2070f7890c05f71e4	{\n  "count": "one",\n  "words": "Holt shed job",\n  "which": "",\n  "thing": "item"\n}
+reply	494b589e47c6e0f3b767a1d1	{\n"E1": "no",\n"E2": "no",\n"E3": "no",\n"E4": "no"\n}
 decision	ONE by NAMES: Jobs/Holt shed power.md
 end
 task	tag the Patel solar prep note #ev-charger
@@ -244,7 +244,7 @@ found	Jobs/Patel solar prep.md
 found	Customers/Raj Patel.md
 found	Home.md
 found	Jobs/Quotes.md
-reply	551b0a34847da4c56fdfa279	{\n  "count": "one",\n  "words": "the Patel solar prep note",\n  "which": "",\n  "thing": "note"\n}
+reply	01a728f43c261b95e33177f6	{\n  "count": "one",\n  "words": "the Patel solar prep note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Jobs/Patel solar prep.md
 end
 task	add to yesterday's journal: Fraser board passed inspection
@@ -254,7 +254,7 @@ found	Journal/2026-11-05.md
 found	Journal/2026-11-09.md
 found	Journal/2026-11-10.md
 found	Journal/2026-11-03.md
-reply	8868f0bf44701dc2c7c4a440	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
+reply	6c8c2929c98be8f71d4aec69	{\n  "count": "one",\n  "words": "yesterday's journal",\n  "which": "",\n  "thing": "new"\n}
 reply	a4b4960a3aa4a7f35bad6db4	{\n  "pick": "N6"\n}
 decision	ONE by PICK: Journal/2026-11-10.md
 end
@@ -264,7 +264,7 @@ today	2026-11-11
 found	Jobs/Invoices.md
 found	Journal/2026-11-09.md
 found	Van/Expenses.md
-reply	bc0256fa559b3cd3be06e6d1	{\n  "count": "one",\n  "words": "Unpaid invoices",\n  "which": "",\n  "thing": "note"\n}
+reply	9f1321e710fb71c9b22eef1b	{\n  "count": "one",\n  "words": "Unpaid invoices",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Jobs/Invoices.md
 end
 task	move the wiring rules notes into a new Reference folder
@@ -272,7 +272,7 @@ change	true
 today	2026-11-11
 found	Compliance/Wiring rules notes.md
 found	Home.md
-reply	3d1d4fe01325e1869ea9d580	{\n  "count": "one",\n  "words": "the wiring rules notes",\n  "which": "",\n  "thing": "note"\n}
+reply	314d5534e92de82517be6b5f	{\n  "count": "one",\n  "words": "the wiring rules notes",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Compliance/Wiring rules notes.md
 end
 task	rename Holt shed power to Holt shed sub-board
@@ -282,7 +282,7 @@ found	Jobs/Holt shed power.md
 found	Customers/Greg Holt.md
 found	Jobs/Invoices.md
 found	Compliance/Safety certificates.md
-reply	be1927b469b83b1865534b0c	{\n  "count": "one",\n  "words": "Holt shed power",\n  "which": "",\n  "thing": "note"\n}
+reply	165634f0d19c7872a0165441	{\n  "count": "one",\n  "words": "Holt shed power",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Jobs/Holt shed power.md
 end
 task	tag every customer with an unpaid invoice #owes
@@ -291,7 +291,7 @@ today	2026-11-11
 found	Jobs/Invoices.md
 found	Customers/Morrison Strata.md
 found	Customers/Raj Patel.md
-reply	1766d353d13d9c53a096f107	{\n  "count": "every",\n  "words": "customer with an unpaid invoice",\n  "which": "",\n  "thing": "note"\n}
+reply	62434ba9d835239162549cd2	{\n  "count": "every",\n  "words": "customer with an unpaid invoice",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	got the label printer, tick it off my wishlist
@@ -302,7 +302,7 @@ found	Tools/Inventory.md
 found	Tools/Expenses.md
 found	Home.md
 reply	0a97d0862bb442568c971118	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
-reply	54d652dd50a6a929def35d36	{\n  "count": "one",\n  "words": "my wishlist",\n  "which": "",\n  "thing": "item"\n}
+reply	d40b804d54588059674f832d	{\n  "count": "one",\n  "words": "my wishlist",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Tools/Wishlist.md { - [ ] Label printer (about $220) }
 end
 task	set the Fraser job's status to waiting on asbestos
@@ -312,8 +312,7 @@ found	Jobs/Fraser switchboard upgrade.md
 found	Journal/2026-11-05.md
 found	Customers/Kelly Fraser.md
 found	Jobs/Quotes.md
-reply	4ad8056683a836b1668152f8	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
-reply	8ebcf0044be4558827192784	{\n  "count": "one",\n  "words": "the Fraser job",\n  "which": "",\n  "thing": "item"\n}
+reply	a5f871d4d37b4ecf27006fea	{\n  "count": "one",\n  "words": "the Fraser job",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Jobs/Fraser switchboard upgrade.md
 end
 task	log Tayla's hours for the week of 2026-11-09: 31 on site, no TAFE
@@ -324,8 +323,8 @@ found	Apprentice/Tayla Brooks.md
 found	Apprentice/Training plan.md
 found	Home.md
 found	Journal/2026-11-05.md
+reply	51394623f5b98c002438294b	{\n  "count": "one",\n  "words": "Tayla's hours",\n  "which": "for the week of 2026-11-09",\n  "thing": "new"\n}
 reply	7a8ebb7b79cd08498081deae	{\n  "pick": "N2"\n}
-reply	dc65d1764914781b49be789c	{\n  "count": "one",\n  "words": "Tayla's hours",\n  "which": "for the week of 2026-11-09",\n  "thing": "new"\n}
 decision	ONE by PICK: Apprentice/Hours.md
 end
 task	add ESC-2026-130 to the certificate log for the Nguyen kitchen, issued today
@@ -335,7 +334,7 @@ found	Jobs/Nguyen kitchen reno.md
 found	Jobs/Invoices.md
 found	Compliance/Safety certificates.md
 found	Jobs/Quotes.md
-reply	a02399f747f3994397de4d65	{\n  "count": "one",\n  "words": "the certificate log for the Nguyen kitchen",\n  "which": "issued today",\n  "thing": "new"\n}
+reply	3cd0389e64d9b731a749041c	{\n  "count": "one",\n  "words": "the certificate log for the Nguyen kitchen",\n  "which": "issued today",\n  "thing": "new"\n}
 decision	ONE by NAMES: Jobs/Nguyen kitchen reno.md
 end
 task	add a $60 hardware store receipt from today to my expenses
@@ -345,7 +344,7 @@ found	Tools/Expenses.md
 found	Home.md
 found	Jobs/Invoices.md
 found	Jobs/Quotes.md
-reply	5c0ecda39415081b89f3107a	{\n  "count": "one",\n  "words": "my expenses",\n  "which": "",\n  "thing": "new"\n}
+reply	c69301c9de2d90afa9346dd6	{\n  "count": "one",\n  "words": "my expenses",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Tools/Expenses.md ; Van/Expenses.md
 end
 task	set the expenses note's status to reviewed
@@ -357,7 +356,7 @@ found	Jobs/Quotes.md
 found	Jobs/Invoices.md
 found	Home.md
 reply	0fff0995c31722444c828f63	{\n  "pick": "not said"\n}
-reply	eb1bae8fce7bd075bc4848a9	{\n  "count": "one",\n  "words": "the expenses note",\n  "which": "",\n  "thing": "note"\n}
+reply	1f6ca1e7ebfab1a377a724ad	{\n  "count": "one",\n  "words": "the expenses note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: 
 end
 task	add to Kelly's page that she's away until 1 December
@@ -367,7 +366,7 @@ found	Customers/Kelly Fraser.md
 found	Jobs/Fraser switchboard upgrade.md
 found	Customers/Kelly Nguyen.md
 found	Jobs/Invoices.md
-reply	c4a4b8aa496de1b589cada6d	{\n  "count": "one",\n  "words": "Kelly's page",\n  "which": "",\n  "thing": "new"\n}
+reply	e6d549138592e70b0b7f8956	{\n  "count": "one",\n  "words": "Kelly's page",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Customers/Kelly Fraser.md ; Customers/Kelly Nguyen.md
 end
 task	put Kelly's new mobile 0400 555 222 in her note
@@ -376,7 +375,7 @@ today	2026-11-11
 found	Customers/Kelly Fraser.md
 found	Customers/Kelly Nguyen.md
 found	Jobs/Fraser switchboard upgrade.md
-reply	320a414c25176c772b0fc812	{\n  "count": "one",\n  "words": "Kelly's new mobile",\n  "which": "",\n  "thing": "item"\n}
+reply	1d79c406a07eb4bb5375c38e	{\n  "count": "one",\n  "words": "Kelly's new mobile",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Customers/Kelly Fraser.md ; Customers/Kelly Nguyen.md
 end
 task	push Raj's visit back an hour
@@ -387,9 +386,9 @@ found	Customers/Raj Patel.md
 found	Jobs/Fraser switchboard upgrade.md
 found	Journal/2026-11-03.md
 found	Compliance/Wiring rules notes.md
-reply	a38348f55448108967986fc0	{\n  "count": "one",\n  "words": "Raj's visit",\n  "which": "",\n  "thing": "item"\n}
 reply	c2e3f039addd4a64da2a0bdb	{\n  "pick": "N3"\n}
 reply	e2c7c7884849bdbae4667a68	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
+reply	ef401cb3f38790611915a61a	{\n  "count": "one",\n  "words": "Raj's visit",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Jobs/Patel solar prep.md
 end
 task	mark the pending quote as accepted
@@ -399,8 +398,8 @@ found	Jobs/Quotes.md
 found	Jobs/Fraser switchboard upgrade.md
 found	Jobs/Invoices.md
 found	Jobs/Patel solar prep.md
+reply	043c6f8f6f8848e7dc90a2e5	{\n  "count": "one",\n  "words": "the pending quote",\n  "which": "",\n  "thing": "item"\n}
 reply	58e3df72feffc157271d6d3f	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "yes",\n  "E6": "yes",\n  "E7": "yes"\n}
-reply	f2ebfc3251bff51c2edd766f	{\n  "count": "one",\n  "words": "the pending quote",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Jobs/Quotes.md { | Q-2026-036 | 2026-10-29 | Kelly Fraser | outdoor deck lights | 1,150 | pending | | | Q-2026-037 | 2026-11-03 | Raj Patel | EV charger | 1,890 | pending | | | Q-2026-038 | 2026-11-04 | Lena Okafor | four ceiling fans | 960 | pending | | | Q-2026-039 | 2026-11-07 | Morrison Strata | carpark sensor lights | 3,200 | pending | }
 end
 task	move the van booking to the 27th
@@ -409,10 +408,11 @@ today	2026-11-11
 found	Van/Servicing.md
 found	Customers/Kelly Fraser.md
 found	Tools/Inventory.md
-found	Van/Fuel log.md
-reply	1c4e2ae91d1fcde4d9945a6c	{\n  "pick": "not said"\n}
-reply	86fdaf5469df8077850c128b	{\n  "count": "one",\n  "words": "the van booking",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: 
+found	Home.md
+reply	13417fc1ea87ad6c7e3dfee1	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
+reply	7624e11be65c054a4835470d	{\n  "pick": "N1"\n}
+reply	f9feed02a5c861501b34c115	{\n  "count": "one",\n  "words": "the van booking",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by ENTRY: Van/Servicing.md { - Last service: 2026-10-02, odometer 60,240 km, at the dealer (see [[Van/Expenses]]). | - Next major service: at 75,000 km or by 2027-10-02, whichever comes first. | - 2026-11-20 08:00 — tyre rotation and wheel alignment at Midvale Tyre Co | - 2026-12-04 07:30 — aircon regas at Chill Van Services | - 2025-10-07 — service at 45,100 km | - 2026-04-15 — brake pads front | - 2026-10-02 — service at 60,240 km }
 end
 task	add a task to send the tester off for calibration
 change	true
@@ -422,7 +422,7 @@ found	Jobs/Nguyen kitchen reno.md
 found	Compliance/Wiring rules notes.md
 found	Jobs/Fraser switchboard upgrade.md
 found	Jobs/Holt shed power.md
-reply	54041385e80017f8bf8a1dd9	{\n  "count": "one",\n  "words": "a task",\n  "which": "to send the tester off for calibration",\n  "thing": "new"\n}
+reply	90296ede87f7d5d978119da6	{\n  "count": "one",\n  "words": "the tester",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Compliance/Test equipment.md
 end
 task	Kelly Fraser said yes to her pending quote, mark it accepted
@@ -432,7 +432,7 @@ found	Jobs/Quotes.md
 found	Jobs/Fraser switchboard upgrade.md
 found	Jobs/Invoices.md
 found	Customers/Kelly Fraser.md
-reply	275f66822f3a55d48a940d80	{\n  "count": "one",\n  "words": "her pending quote",\n  "which": "",\n  "thing": "item"\n}
+reply	e81fcea6ab75965a3c31b642	{\n  "count": "one",\n  "words": "her pending quote",\n  "which": "",\n  "thing": "item"\n}
 reply	efb45f7481886b3458605094	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
 decision	ONE by ENTRY: Jobs/Quotes.md { | Q-2026-036 | 2026-10-29 | Kelly Fraser | outdoor deck lights | 1,150 | pending | }
 end
@@ -444,7 +444,7 @@ found	Jobs/Fraser switchboard upgrade.md
 found	Jobs/Patel solar prep.md
 found	Journal/2026-11-03.md
 reply	b57258edf9b40d8a1ef95cba	{\n  "pick": "N3"\n}
-reply	eef658c03736f08be1e53ba8	{\n  "count": "one",\n  "words": "Raj's 19 Nov visit",\n  "which": "",\n  "thing": "item"\n}
+reply	dd32c7c470a6457447ea202d	{\n  "count": "one",\n  "words": "Raj's 19 Nov visit",\n  "which": "",\n  "thing": "item"\n}
 reply	fbbc48fb20ac8d00afaaaae8	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
 decision	ONE by PICK: Jobs/Patel solar prep.md
 end
@@ -455,7 +455,7 @@ found	Jobs/Invoices.md
 found	Jobs/Holt shed power.md
 found	Customers/Greg Holt.md
 found	Journal/2026-11-09.md
-reply	25e6ab075964475ca02222cb	{\n  "count": "one",\n  "words": "Greg Holt",\n  "which": "",\n  "thing": "item"\n}
+reply	565fcdb3fff4570783ad1146	{\n  "count": "one",\n  "words": "Greg Holt",\n  "which": "",\n  "thing": "item"\n}
 reply	afc29e4522f4c1b8b97b9ea1	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "yes"\n}
 decision	ONE by ENTRY: Customers/Greg Holt.md { - Pays by bank transfer, usually a week or two late. }
 end
@@ -466,7 +466,7 @@ found	Customers/Kelly Nguyen.md
 found	Journal/2026-11-03.md
 found	Jobs/Invoices.md
 found	Jobs/Quotes.md
-reply	b1e8c82e87dc7ca5aaeb0ac6	{\n  "count": "one",\n  "words": "Kelly Nguyen",\n  "which": "",\n  "thing": "item"\n}
+reply	ec83c87d713af6e33c2bfd02	{\n  "count": "one",\n  "words": "Kelly Nguyen",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Customers/Kelly Nguyen.md
 end
 task	how much have both Kellys paid me so far?
@@ -475,7 +475,7 @@ today	2026-11-11
 found	Jobs/Invoices.md
 found	Apprentice/Tayla Brooks.md
 found	Jobs/Quotes.md
-reply	0f01588d7e647d71c45fad36	{\n  "count": "several",\n  "words": "both Kellys",\n  "which": "",\n  "thing": "item"\n}
 reply	3c326b07add91428614ac53e	{\n  "picks": [\n    "N1",\n    "N2",\n    "N3",\n    "N5"\n  ]\n}
+reply	c7aa619b569fa0c6935c4e2a	{\n  "count": "several",\n  "words": "both Kellys",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Customers/Kelly Fraser.md ; Customers/Kelly Nguyen.md ; Jobs/Invoices.md ; Jobs/Quotes.md
 end

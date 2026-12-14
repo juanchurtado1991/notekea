@@ -35,7 +35,7 @@ task	how many miles did I run in october?
 change	false
 today	2026-11-11
 found	Training/Training Log - October 2026.md
-reply	82e9e1aa2d1783374ef1d6e2	{\n  "count": "every",\n  "words": "miles",\n  "which": "in october",\n  "thing": "item"\n}
+reply	67486c4d1789aae58ebffb26	{\n  "count": "every",\n  "words": "run in october",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	until when am I banned from hills?
@@ -44,9 +44,9 @@ today	2026-11-11
 found	Training/Training Log - October 2026.md
 found	Training/Return to Run Protocol.md
 found	Training/Long Run Routes.md
-reply	0a75d4a5436b0625f9d69618	{\n  "pick": "not said"\n}
-reply	313a3fb52286142f11e747d9	{\n  "count": "one",\n  "words": "hills",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by PICK: 
+reply	0a75d4a5436b0625f9d69618	{\n  "pick": "N2"\n}
+reply	0e4cad39e774b4056ce0d8a3	{\n  "count": "one",\n  "words": "hills",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Training/Return to Run Protocol.md
 end
 task	how many days passed between the injury and my first run back?
 change	false
@@ -54,8 +54,8 @@ today	2026-11-11
 found	Training/Training Log - October 2026.md
 found	Training/Return to Run Protocol.md
 found	Health/Injury History.md
-reply	433e614ccd0ceb9654c61e43	{\n  "count": "several",\n  "words": "the injury and my first run back",\n  "which": "",\n  "thing": "item"\n}
 reply	6f7827efe0735ba3682f7c74	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+reply	b5818c45fbf2732ec77f2f3c	{\n  "count": "several",\n  "words": "the injury and my first run back",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Health/Injury History.md ; Training/Training Log - October 2026.md
 end
 task	how many days until the front range marathon?
@@ -65,7 +65,7 @@ found	Races/Front Range Marathon 2027.md
 found	Home.md
 found	Nutrition/Race Fueling.md
 found	Races/Race Calendar.md
-reply	01e04ee33e3b93e3ddd6006e	{\n  "count": "one",\n  "words": "the front range marathon",\n  "which": "",\n  "thing": "item"\n}
+reply	f4d5d7ebd215a34dc96ba65a	{\n  "count": "one",\n  "words": "the front range marathon",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Races/Front Range Marathon 2027.md
 end
 task	how much do I still owe the physio clinic?
@@ -75,7 +75,7 @@ found	Health/Physio Sessions.md
 found	People/Sarah Delgado.md
 found	People/Mike Osei.md
 found	Health/Doctor Visits.md
-reply	f4c87836a90b0a8d0725b163	{\n  "count": "one",\n  "words": "the physio clinic",\n  "which": "",\n  "thing": "item"\n}
+reply	9a7ce2232fcb47ff463b7fcf	{\n  "count": "one",\n  "words": "the physio clinic",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Health/Physio Sessions.md
 end
 task	between the two blood tests, how much did my ferritin and my vitamin D go up together, in ng/mL?
@@ -85,7 +85,7 @@ found	Health/Lab Results.md
 found	Health/Supplements.md
 found	People/Priya Raman.md
 reply	9b7277169667966a13a683a5	{\n  "picks": [\n    "N1"\n  ]\n}
-reply	e2e3dc3ae72bf94e22ba5e78	{\n  "count": "several",\n  "words": "my ferritin and my vitamin D",\n  "which": "",\n  "thing": "item"\n}
+reply	c711ace2fa080217eda3bb41	{\n  "count": "several",\n  "words": "my ferritin and my vitamin D",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Health/Lab Results.md
 end
 task	what do my supplements cost per month? only the ones I'm actually taking
@@ -94,7 +94,7 @@ today	2026-11-11
 found	Health/Supplements.md
 found	Health/Medications.md
 found	Health/Doctor Visits.md
-reply	667d6ffd331b06f1f1d646e4	{\n  "count": "every",\n  "words": "supplements",\n  "which": "I'm actually taking",\n  "thing": "item"\n}
+reply	822e5e989e78f1384640abe6	{\n  "count": "every",\n  "words": "the ones I'm actually taking",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	what's the total of my Purchases 2026 note, leaving out the refunded stuff?
@@ -103,8 +103,8 @@ today	2026-11-11
 found	Gear/Purchases 2026.md
 found	Health/Physio Sessions.md
 found	Training/Training Log - October 2026.md
-reply	334fe5d88224ec5ddde00406	{\n  "pick": "N1"\n}
-reply	a9c5994a56456dffc6d4833b	{\n  "count": "one",\n  "words": "my Purchases 2026 note",\n  "which": "",\n  "thing": "item"\n}
+reply	334fe5d88224ec5ddde00406	{"pick": "N1"}
+reply	4c2621f9d082aa7596d626ad	{\n  "count": "one",\n  "words": "my Purchases 2026 note",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Gear/Purchases 2026.md
 end
 task	what's my average sleep so far this month?
@@ -112,7 +112,7 @@ change	false
 today	2026-11-11
 found	Health/Sleep Log.md
 found	Training/Training Log - October 2026.md
-reply	fb3fdc706cddfb3bf34d06a7	{\n  "count": "every",\n  "words": "sleep",\n  "which": "so far this month",\n  "thing": "item"\n}
+reply	2029a11e43df0cbcf45c60f1	{\n  "count": "every",\n  "words": "sleep so far this month",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	what pace am I supposed to run the front range marathon at?
@@ -123,7 +123,7 @@ found	Races/Front Range Marathon 2027.md
 found	Races/Race Results.md
 found	Nutrition/Race Fueling.md
 found	Home.md
-reply	b9b2b4b9deb8fe069143e485	{\n  "count": "one",\n  "words": "the front range marathon",\n  "which": "",\n  "thing": "item"\n}
+reply	02f6742cadbdb9ebbe2151f2	{\n  "count": "one",\n  "words": "the front range marathon",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Races/Front Range Marathon 2027.md
 end
 task	am I allergic to any meds?
@@ -133,8 +133,7 @@ found	Health/Medications.md
 found	Health/Doctor Visits.md
 found	Health/Lab Results.md
 found	Health/Injury History.md
-found	Health/Supplements.md
-reply	493d66f3eb0fea37695c1e59	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+reply	6f388174d4e09fd7e4d5da38	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
 task	by when do I have to decide on the PRP injection?
@@ -145,8 +144,8 @@ found	Health/Lab Results.md
 found	Races/Front Range Marathon 2027.md
 found	Training/Return to Run Protocol.md
 found	Health/Doctor Visits.md
-reply	065f7d5777c4e3d00cd662e2	{\n  "count": "one",\n  "words": "the PRP injection",\n  "which": "",\n  "thing": "item"\n}
 reply	6f4ea7c7265c03580d3baa79	{\n  "pick": "N1"\n}
+reply	d4f9a2ca1409043bf65ccd02	{\n  "count": "one",\n  "words": "the PRP injection",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Health/Injury History.md
 end
 task	what was my CRP on the latest labs?
@@ -156,7 +155,7 @@ found	Health/Lab Results.md
 found	Health/Sleep Log.md
 found	Health/Physio Sessions.md
 found	Training/Training Log - October 2026.md
-reply	27d4c916e4a7d797b5950773	{\n  "count": "one",\n  "words": "the latest labs",\n  "which": "",\n  "thing": "item"\n}
+reply	9e9163335fd118d2f4e70cb5	{\n  "count": "one",\n  "words": "the latest labs",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Health/Lab Results.md
 end
 task	how much protein am I supposed to eat a day?
@@ -166,7 +165,7 @@ found	People/Priya Raman.md
 found	Health/Supplements.md
 found	Nutrition/Weekly Plan.md
 found	Nutrition/Hydration.md
-reply	e7853a1798ee73c0813e1f8f	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+reply	ebf899ed8d3b6fd57920f700	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "new"\n}
 decision	NONE by NONE: 
 end
 task	which shoes in my rotation are past the 400 mile limit?
@@ -175,7 +174,7 @@ today	2026-11-11
 found	Gear/Shoe Rotation.md
 found	Gear/Purchases 2026.md
 found	Training/Training Log - October 2026.md
-reply	488ff8afa789f739bd6ef6aa	{\n  "count": "every",\n  "words": "shoes in my rotation",\n  "which": "",\n  "thing": "item"\n}
+reply	516eba894823982db557dc1c	{\n  "count": "every",\n  "words": "shoes in my rotation",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	what was my cholesterol on the last bloodwork?
@@ -186,8 +185,8 @@ found	Health/Sleep Log.md
 found	Training/Training Log - October 2026.md
 found	Health/Supplements.md
 found	Health/Physio Sessions.md
-reply	06df08a40ad3e8483a6deb16	{\n  "pick": "N1"\n}
-reply	09b744f38abc7469f9e6e88b	{\n  "count": "one",\n  "words": "the last bloodwork",\n  "which": "",\n  "thing": "item"\n}
+reply	06df08a40ad3e8483a6deb16	{"pick": "N1"}
+reply	3485ed3332b2458a253b88cf	{\n  "count": "one",\n  "words": "the last bloodwork",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Health/Lab Results.md
 end
 task	what time does the platte river half start?
@@ -197,9 +196,9 @@ found	Races/Front Range Marathon 2027.md
 found	People/Mike Brenner.md
 found	Races/Race Calendar.md
 found	Races/Race Results.md
-reply	8aa2f2078fc11da492397451	{\n  "count": "one",\n  "words": "the platte river half",\n  "which": "",\n  "thing": "item"\n}
-reply	f0871974acf884f5e1cee46e	{\n  "pick": "not said"\n}
-decision	ONE by PICK: 
+reply	d2fc94fc0dbc4bac8446a5ff	{\n  "count": "one",\n  "words": "the platte river half",\n  "which": "",\n  "thing": "item"\n}
+reply	f0871974acf884f5e1cee46e	{\n  "pick": "N4"\n}
+decision	ONE by PICK: Races/Race Calendar.md
 end
 task	what's mike osei's marathon PR?
 change	false
@@ -207,7 +206,7 @@ today	2026-11-11
 found	People/Mike Osei.md
 found	Training/Training Log - October 2026.md
 found	Training/Training Log - November 2026.md
-reply	89dd913ae69999d558a939ca	{\n  "count": "one",\n  "words": "mike osei",\n  "which": "",\n  "thing": "item"\n}
+reply	bffb2932b7675866dceccf9e	{\n  "count": "one",\n  "words": "mike osei",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: People/Mike Osei.md
 end
 task	tag everyone I still owe money with #owed
@@ -216,9 +215,9 @@ today	2026-11-11
 found	People/Mike Osei.md
 found	People/Sarah Delgado.md
 found	Gear/Purchases 2026.md
+found	Home.md
 found	Health/Physio Sessions.md
-found	Races/Race Calendar.md
-reply	b2b13e9683071e42bb72a435	{\n  "count": "every",\n  "words": "everyone I still owe money",\n  "which": "",\n  "thing": "note"\n}
+reply	d87c53f1834886e6f1898ce4	{\n  "count": "every",\n  "words": "everyone I still owe money",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	add a task to my supplements note to restock anything with fewer than 10 servings left
@@ -227,7 +226,7 @@ today	2026-11-11
 found	Health/Supplements.md
 found	Nutrition/Weekly Plan.md
 found	Health/Medications.md
-reply	36b10a1d4bf45732e8a688ad	{\n  "count": "one",\n  "words": "my supplements note",\n  "which": "",\n  "thing": "new"\n}
+reply	f61d5c5358a0659085bf58f2	{\n  "count": "one",\n  "words": "my supplements note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Health/Supplements.md
 end
 task	write a new note Upcoming Appointments with all my upcoming doctor, physio and dietitian appointments
@@ -237,7 +236,7 @@ found	Health/Doctor Visits.md
 found	Home.md
 found	Health/Physio Sessions.md
 found	People/Priya Raman.md
-reply	924d6d77716cfdae73eec99a	{\n  "count": "every",\n  "words": "doctor, physio and dietitian appointments",\n  "which": "",\n  "thing": "note"\n}
+reply	8403de790e90698ca385b8e5	{\n  "count": "every",\n  "words": "doctor, physio and dietitian appointments",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	log today's run in my november log: 4.0 mi in 41:20, pace 10:20, knee pain 1
@@ -245,7 +244,7 @@ change	true
 today	2026-11-11
 found	Training/Training Log - November 2026.md
 found	Training/Training Log - October 2026.md
-reply	b1518c7fe4ba3fe5efd852b2	{\n  "count": "one",\n  "words": "today's run",\n  "which": "in my november log",\n  "thing": "new"\n}
+reply	4f79f5814b8f89b57e504cc7	{\n  "count": "one",\n  "words": "my november log",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Training/Training Log - November 2026.md
 end
 task	set the status of my front range marathon note to training
@@ -256,8 +255,7 @@ found	Home.md
 found	Races/Race Calendar.md
 found	People/Mike Brenner.md
 found	Training/Training Log - October 2026.md
-reply	1f3b76bac8479678a8d0de0f	{\n  "count": "one",\n  "words": "my front range marathon note",\n  "which": "",\n  "thing": "item"\n}
-reply	655c2dda50587330a2e42b47	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
+reply	ca283f3f0fb4a0acade526fa	{\n  "count": "one",\n  "words": "my front range marathon note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Races/Front Range Marathon 2027.md
 end
 task	rename my hydration note to Hydration Plan
@@ -267,7 +265,7 @@ found	Home.md
 found	Nutrition/Hydration.md
 found	Nutrition/Weekly Plan.md
 found	Nutrition/Race Fueling.md
-reply	9f14ac05c550441f07809a39	{\n  "count": "one",\n  "words": "my hydration note",\n  "which": "",\n  "thing": "note"\n}
+reply	a4e83a3ccdb88f33f4f13a5b	{\n  "count": "one",\n  "words": "my hydration note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Nutrition/Hydration.md
 end
 task	move the strength routine note into the Health folder
@@ -276,7 +274,7 @@ today	2026-11-11
 found	Training/Strength Routine.md
 found	Home.md
 found	Training/Training Log - October 2026.md
-reply	b885c8f51a2d18ce84b0ac13	{\n  "count": "one",\n  "words": "the strength routine note",\n  "which": "",\n  "thing": "note"\n}
+reply	71a8a19d1cde28fb5b770fe7	{\n  "count": "one",\n  "words": "the strength routine note",\n  "which": "",\n  "thing": "note"\n}
 reply	c88108e40c6a7a5cb9cdd09e	{\n  "pick": "N9"\n}
 decision	ONE by PICK: Training/Strength Routine.md
 end
@@ -286,7 +284,7 @@ today	2026-11-11
 found	Health/Sleep Log.md
 found	Health/Injury History.md
 found	Home.md
-reply	fd9996087a00105ab9b76fa7	{\n  "count": "one",\n  "words": "my sleep log",\n  "which": "",\n  "thing": "note"\n}
+reply	9073c8f4ef152bf78b1ef067	{\n  "count": "one",\n  "words": "my sleep log",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Health/Sleep Log.md
 end
 task	add a task to my front range marathon note: book a hotel near the start
@@ -297,7 +295,7 @@ found	Home.md
 found	Races/Race Calendar.md
 found	Nutrition/Race Fueling.md
 found	Races/Race Results.md
-reply	190c72eb8c56872a50c969b1	{\n  "count": "one",\n  "words": "my front range marathon note",\n  "which": "",\n  "thing": "new"\n}
+reply	402932c2cdb2638a95872e3a	{\n  "count": "one",\n  "words": "my front range marathon note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Races/Front Range Marathon 2027.md
 end
 task	add 'ice after long runs' to my home exercises as a task
@@ -308,7 +306,7 @@ found	People/Sarah Whitlock.md
 found	Training/Training Log - October 2026.md
 found	Health/Home Exercises.md
 found	Training/Weekly Plan.md
-reply	1a1113dd2d332f2e5291a6b5	{\n  "count": "one",\n  "words": "my home exercises",\n  "which": "",\n  "thing": "new"\n}
+reply	01d0532109c80baf49908146	{\n  "count": "one",\n  "words": "my home exercises",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Health/Home Exercises.md
 end
 task	link my lab results from the supplements note
@@ -318,7 +316,7 @@ found	Health/Lab Results.md
 found	Health/Supplements.md
 found	Home.md
 found	Health/Medications.md
-reply	3c7ba20a0ed9f0685ae32e62	{\n  "count": "one",\n  "words": "my lab results",\n  "which": "from the supplements note",\n  "thing": "note"\n}
+reply	8444de206523486079bb8086	{\n  "count": "one",\n  "words": "my lab results",\n  "which": "from the supplements note",\n  "thing": "note"\n}
 decision	ONE by NAMES: Health/Lab Results.md
 end
 task	the winter tights came today, mark that order delivered
@@ -327,9 +325,8 @@ today	2026-11-11
 found	Gear/Pending Orders.md
 found	Gear/Purchases 2026.md
 found	Gear/Shoe Rotation.md
-reply	3e822f495c213729b98bd378	{\n  "pick": "N1"\n}
-reply	762eb8ae6e34bfdc464ed1bc	{\n  "count": "one",\n  "words": "the winter tights",\n  "which": "",\n  "thing": "item"\n}
 reply	944f29762e6b6fdfb96d3aaa	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no"\n}
+reply	e2c4302f766db422b933e6c7	{\n  "count": "one",\n  "words": "that order",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Gear/Pending Orders.md { - Order #4480 — winter running tights — $72 — ordered 2026-11-05 — expected 2026-11-18 — status: processing }
 end
 task	add sunscreen to my checklist
@@ -338,8 +335,8 @@ today	2026-11-11
 found	Races/Checklist.md
 found	Gear/Checklist.md
 found	Health/Supplements.md
-found	Nutrition/Weekly Plan.md
-reply	d040d7b77a0f07a8d95379f7	{\n  "count": "one",\n  "words": "my checklist",\n  "which": "",\n  "thing": "new"\n}
+found	Health/Medications.md
+reply	01b48ebd4e021aa85a8f5b11	{\n  "count": "one",\n  "words": "my checklist",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Gear/Checklist.md ; Races/Checklist.md
 end
 task	what's on my weekly plan for thursday?
@@ -349,7 +346,7 @@ found	Nutrition/Weekly Plan.md
 found	Training/Weekly Plan.md
 found	Training/Strength Routine.md
 found	People/Mike Brenner.md
-reply	08ccf6a4368aa65b89b116a7	{\n  "count": "one",\n  "words": "my weekly plan",\n  "which": "for thursday",\n  "thing": "item"\n}
+reply	7aa14ca1c388b1c04ebc5178	{\n  "count": "one",\n  "words": "my weekly plan",\n  "which": "for thursday",\n  "thing": "item"\n}
 decision	ONE by WORDS: Nutrition/Weekly Plan.md ; Training/Weekly Plan.md
 end
 task	what time is my appointment with sarah next week?
@@ -360,7 +357,7 @@ found	Training/Training Log - October 2026.md
 found	Health/Physio Sessions.md
 found	Training/Strength Routine.md
 found	People/Sarah Whitlock.md
-reply	2248dece05c2db07ec3e98f7	{\n  "count": "one",\n  "words": "my appointment with sarah",\n  "which": "",\n  "thing": "item"\n}
+reply	77fe3f0d0842b02ac125c8b0	{\n  "count": "one",\n  "words": "my appointment with sarah",\n  "which": "",\n  "thing": "item"\n}
 reply	f0c07b906dd5e7fca0499ffd	{\n  "pick": "N3"\n}
 decision	ONE by PICK: Health/Doctor Visits.md
 end
@@ -371,9 +368,9 @@ found	People/Mike Osei.md
 found	Training/Training Log - November 2026.md
 found	Training/Weekly Plan.md
 found	People/Mike Brenner.md
-reply	556897891b9044407c3d4ae8	{\n  "count": "one",\n  "words": "a task",\n  "which": "to call mike about saturday's long run",\n  "thing": "new"\n}
-reply	91de13f0c3f1b74ec9c3790d	{\n  "pick": "N2"\n}
-decision	ONE by PICK: People/Mike Osei.md
+reply	91de13f0c3f1b74ec9c3790d	{\n  "pick": "N1"\n}
+reply	e0e3262a7933e9b8c2227bf0	{\n  "count": "one",\n  "words": "call mike about saturday's long run",\n  "which": "",\n  "thing": "new"\n}
+decision	ONE by PICK: People/Mike Brenner.md
 end
 task	what did mike say about my cadence?
 change	false
@@ -382,9 +379,8 @@ found	Training/Training Log - October 2026.md
 found	People/Mike Osei.md
 found	Health/Injury History.md
 found	People/Mike Brenner.md
-reply	b973488f5157c7526c2194d8	{\n  "count": "one",\n  "words": "my cadence",\n  "which": "",\n  "thing": "item"\n}
-reply	fcfd19225425711660d91f8d	{\n  "pick": "N2"\n}
-decision	ONE by PICK: People/Mike Osei.md
+reply	134d5cf711e2242f3ef407bd	{\n  "count": "one",\n  "words": "my cadence",\n  "which": "mike",\n  "thing": "item"\n}
+decision	ONE by WORDS: People/Mike Brenner.md ; People/Mike Osei.md
 end
 task	move my doctor appointment to friday
 change	true
@@ -392,8 +388,8 @@ today	2026-11-11
 found	Health/Doctor Visits.md
 found	Nutrition/Weekly Plan.md
 found	Health/Physio Sessions.md
-reply	52a2aef4af16958c2c5350a4	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "no"\n}
-reply	e1533b94947682c5b341e29b	{\n  "count": "one",\n  "words": "my doctor appointment",\n  "which": "",\n  "thing": "item"\n}
+reply	127985e656b98edc6c406c6f	{\n  "count": "one",\n  "words": "my doctor appointment",\n  "which": "",\n  "thing": "item"\n}
+reply	52a2aef4af16958c2c5350a4	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
 decision	ONE by ENTRY: Health/Doctor Visits.md { - 2026-11-19 09:15 — Dr. Sarah Delgado, knee follow-up | - 2026-12-03 14:30 — Dr. Alan Petrov, primary care, annual physical | - 2027-01-14 10:00 — Dr. Sarah Delgado, ultrasound recheck of the tendon }
 end
 task	move my physio appointment to 8:00 instead of 7:30
@@ -404,8 +400,18 @@ found	Health/Doctor Visits.md
 found	Training/Training Log - November 2026.md
 found	Races/Mile High Half 2025.md
 reply	890ad822cd5fd4c63356d894	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "no"\n}
-reply	99cdbbd8dffcc9b278d8d89a	{\n  "count": "one",\n  "words": "my physio appointment",\n  "which": "",\n  "thing": "item"\n}
+reply	946cb8a8060b91833a5f3ff6	{\n  "count": "one",\n  "words": "my physio appointment",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Health/Physio Sessions.md { - 2026-11-13 07:30 — strength progression | - 2026-11-20 07:30 — hop and landing re-test }
+end
+task	cancel my pending order
+change	false
+today	2026-11-11
+found	Gear/Pending Orders.md
+found	Gear/Purchases 2026.md
+found	Gear/Shoe Rotation.md
+found	Home.md
+reply	cf16a4e85033e827fbfda321	{\n  "count": "one",\n  "words": "my pending order",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by NAMES: Gear/Pending Orders.md
 end
 task	add sunscreen to my race-day checklist
 change	true
@@ -416,7 +422,7 @@ found	Nutrition/Race Fueling.md
 found	Races/Front Range Marathon 2027.md
 found	People/Priya Raman.md
 reply	0205034484d5ac12fd887af8	{\n  "pick": "N3"\n}
-reply	23a10cfe3a31f0e8634f43c9	{\n  "count": "one",\n  "words": "my race-day checklist",\n  "which": "",\n  "thing": "new"\n}
+reply	f702370614d03ddead56a58e	{\n  "count": "one",\n  "words": "my race-day checklist",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Races/Checklist.md
 end
 task	what's dinner on thursday in my weekly plan?
@@ -425,7 +431,7 @@ today	2026-11-11
 found	Nutrition/Weekly Plan.md
 found	Training/Weekly Plan.md
 found	Home.md
-reply	cc47adb6f9b061093c5c4549	{\n  "count": "one",\n  "words": "dinner on thursday",\n  "which": "in my weekly plan",\n  "thing": "item"\n}
+reply	22435c9b5f00e116e7dd2c68	{\n  "count": "one",\n  "words": "dinner on thursday",\n  "which": "in my weekly plan",\n  "thing": "item"\n}
 decision	ONE by WORDS: Nutrition/Weekly Plan.md
 end
 task	when do I see sarah delgado next?
@@ -434,7 +440,7 @@ today	2026-11-11
 found	Health/Doctor Visits.md
 found	Health/Injury History.md
 found	People/Sarah Delgado.md
-reply	31dbf4bfbebacbc7d49a1476	{\n  "count": "one",\n  "words": "sarah delgado",\n  "which": "",\n  "thing": "item"\n}
+reply	474b9c9983123f2391f40f1a	{\n  "count": "one",\n  "words": "sarah delgado",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: People/Sarah Delgado.md
 end
 task	when's my next physio session?
@@ -445,7 +451,7 @@ found	Training/Training Log - October 2026.md
 found	Health/Injury History.md
 found	Training/Weekly Plan.md
 reply	43271b81efbfd5600fdbc2a5	{\n  "pick": "not said"\n}
-reply	c1e2c99a25b88d3b66d4e6d1	{\n  "count": "one",\n  "words": "my next physio session",\n  "which": "",\n  "thing": "item"\n}
+reply	9f810ce731dc77f878846272	{\n  "count": "one",\n  "words": "my next physio session",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	how much did I pay for my trail shoes?
@@ -455,7 +461,7 @@ found	Gear/Purchases 2026.md
 found	Gear/Pending Orders.md
 found	People/Mike Osei.md
 found	Training/Training Log - October 2026.md
-reply	4b95e44136f852ca868a018f	{\n  "count": "one",\n  "words": "my trail shoes",\n  "which": "",\n  "thing": "item"\n}
+reply	6c10033eb2933299d2c9a0c9	{\n  "count": "one",\n  "words": "my trail shoes",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Gear/Shoe Rotation.md
 end
 task	add a task to both mikes' notes: send them the spring race calendar
@@ -466,6 +472,6 @@ found	Races/Front Range Marathon 2027.md
 found	Home.md
 found	Health/Injury History.md
 reply	0fd64e186836c7f946758080	{\n  "picks": [\n    "N2",\n    "N3"\n  ]\n}
-reply	793fbf092bcbc9e9b927c645	{\n  "count": "several",\n  "words": "both mikes'",\n  "which": "",\n  "thing": "new"\n}
+reply	7fc6f2ed201557cd1716a015	{\n  "count": "several",\n  "words": "both mikes' notes",\n  "which": "",\n  "thing": "new"\n}
 decision	SEVERAL by NONE: People/Mike Brenner.md ; People/Mike Osei.md
 end
