@@ -33,7 +33,7 @@ internal fun addPropertySections(
     val already = stringResource(resource = Res.string.properties_already)
 
     val known = KnownProperty.entries.map { property ->
-        val isThere = property.key in keys
+        val isThere = keys.any { it.equals(other = property.key, ignoreCase = true) }
 
         NotekeaMenuItem(
             label = stringResource(resource = PropertyLabels.labelOf(property = property)),
@@ -45,7 +45,7 @@ internal fun addPropertySections(
     }
 
     val made = custom.map { property ->
-        val isThere = property.name in keys
+        val isThere = keys.any { it.equals(other = property.name, ignoreCase = true) }
 
         NotekeaMenuItem(
             label = property.name,

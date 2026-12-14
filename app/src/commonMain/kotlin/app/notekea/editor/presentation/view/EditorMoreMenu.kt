@@ -189,7 +189,10 @@ internal fun MoreMenu(
 
 /** Add property: the properties of "Add property" beside the menu, those the note has not offered. */
 @Composable
-private fun addPropertyItem(choices: PropertyChoices, onIntent: (EditorIntent) -> Unit): NotekeaMenuItem = NotekeaMenuItem(
+private fun addPropertyItem(
+    choices: PropertyChoices,
+    onIntent: (EditorIntent) -> Unit
+): NotekeaMenuItem = NotekeaMenuItem(
     label = stringResource(resource = Res.string.properties_add),
     onClick = {},
     icon = NotekeaIcons.AddRow,
