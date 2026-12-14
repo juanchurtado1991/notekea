@@ -48,10 +48,15 @@ class AddedFiguresTest {
         val made = stateOf()
         val summed = stateOf().also { it.found += "tally sum of 4: 7050\ntally sum of 4: 760" }
 
+        // Held, its note is among what the turn found, as the loop adds it (batch 18y).
+        fun heldIn(state: TurnState): String? = AnswerFigures
+            .heldOf(call = appended(row = MADE), state = state)
+            ?.also { state.found += it }
+
         val held = listOf(
-            AnswerFigures.heldOf(call = appended(row = MADE), state = made),
-            AnswerFigures.heldOf(call = appended(row = MADE), state = made),
-            AnswerFigures.heldOf(call = appended(row = MADE), state = made),
+            heldIn(state = made),
+            heldIn(state = made),
+            heldIn(state = made),
             AnswerFigures.heldOf(call = appended(row = "| Total | 7050 | 760 |"), state = summed)
         )
 
