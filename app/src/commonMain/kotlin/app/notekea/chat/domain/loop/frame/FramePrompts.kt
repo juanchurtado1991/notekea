@@ -54,6 +54,16 @@ marked delivered, a task done cannot be marked done). Say "no" when something th
 new value the request gives, such as a new time, date or amount to set, says nothing about which entry it is. Reply
 with JSON: every entry's id with "yes" or "no"."""
 
+    /** Whether a request's answer is told note by note (`EachNoteAnswer`). */
+    const val EACH =
+        """You read a request made to a notes app about several of the person's notes, and say whether its answer is
+told note by note, what each note says. Reply with JSON: each, "yes" or "no".
+- "yes" when it asks what the notes say or hold, each of them: a summary of them, what was decided or done in them,
+  what each is about ("summarize my trips", "what did the reviews conclude", "qué pasó en mis viajes").
+- "no" when it asks for one figure, a count or a total, the names of the notes alone, one fact, or a comparison
+  ("how many trips did I take", "which books are unfinished", "how much did I spend in all", "which trip was
+  longer")."""
+
     const val MEETS =
         """A request made to a notes app changes every note that meets what it says: the clients who owe, the
 recipes with no meat; or it asks about every such note, the meetings of October. You are shown one note, its name
