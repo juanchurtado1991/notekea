@@ -20,11 +20,15 @@ object OverviewPrompt {
             "Asked which notes matter most, name the ones marked with a priority, a status or a due date, and why. " +
             "Asked how the vault could be better, give first what the app found below, each by its note, then " +
             "what the words the map gives of a note show (a count two notes disagree on), never general advice " +
-            "nor a fault neither shows; else say nothing of what the app found. " +
+            "nor a fault neither shows. " +
             "Asked how its folders could be laid out better, propose a structure from the map as a short list: the " +
             "folders to keep, merge or add, and which notes go where; say nothing is moved until they ask. When " +
             "the message names one folder, lay out that folder only: subfolders for its notes by kind, person " +
             "or project, each of its notes the map names put in one by name."
+
+    // Told only asked how the vault could be better: a list of faults in every overview is easy to give unasked.
+    private const val FOUND =
+        "Found by the app, to tell only when asked how the vault could be better:"
 
     /** The most notes a map gives each note's first words for; a bigger vault is mapped by its names. */
     const val MOST_SAID = 60
@@ -66,7 +70,7 @@ object OverviewPrompt {
         return listOf(
             ChatMessage(
                 role = ChatRole.SYSTEM,
-                text = "$INSTRUCTIONS\n\nVault:\n$map\n\nFound by the app:\n$foundLines"
+                text = "$INSTRUCTIONS\n\nVault:\n$map\n\n$FOUND\n$foundLines"
             ),
             ChatMessage(role = ChatRole.USER, text = question)
         )

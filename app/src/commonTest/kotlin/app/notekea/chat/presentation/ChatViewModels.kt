@@ -21,6 +21,7 @@ import app.notekea.chat.domain.tool.web.pagePassagesOf
 import app.notekea.chat.presentation.viewmodel.ChatSources
 import app.notekea.chat.presentation.viewmodel.ChatViewModel
 import app.notekea.core.documents.domain.DocumentReader
+import app.notekea.core.domain.FakeAppDispatchers
 import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.embedding.domain.FakeTextEmbedder
@@ -38,6 +39,7 @@ import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.web.domain.WebSearchProblem
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
+import kotlinx.coroutines.Dispatchers
 import kotlin.time.Clock
 
 /**
@@ -97,10 +99,10 @@ internal fun chatViewModel(
                     linkFinder = JetBrainsMarkdownLinkFinder(),
                     mentionFinder = JetBrainsMarkdownMentionFinder()
                 ),
-                noteTextCache = cache,
                 vaultSettingsReader = FakeVaultSettingsReader(),
                 localCalendar = FakeLocalCalendar(),
-                clock = clock
+                clock = clock,
+                dispatchers = FakeAppDispatchers(dispatcher = Dispatchers.Unconfined)
             )
         ),
         conventions = PreviewPlatformConventions.linux,
