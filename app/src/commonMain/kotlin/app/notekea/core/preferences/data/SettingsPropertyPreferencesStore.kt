@@ -1,7 +1,6 @@
 package app.notekea.core.preferences.data
 
 import app.notekea.core.domain.AppDispatchers
-import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.core.preferences.domain.PropertyPreferencesStore
 import com.russhwolf.settings.Settings
@@ -26,6 +25,11 @@ class SettingsPropertyPreferencesStore(
         )
 
         settings.putString(
+            key = TAGS_KEY,
+            value = preferences.tags.joinToString(separator = LINE)
+        )
+
+        settings.putString(
             key = STATUSES_KEY,
             value = preferences.statuses.joinToString(separator = LINE)
         )
@@ -34,11 +38,12 @@ class SettingsPropertyPreferencesStore(
     // Never written yet, each keeps its default; written empty, it stays empty (no status, no property).
     private fun read(): PropertyPreferences {
         val newNote = linesOf(key = NEW_NOTE_KEY)?.let { names ->
-            KnownProperty.entries.filter { it.name in names }.toSet()
+            PropertyPreferences.SWITCHED.filter { it.name in names }.toSet()
         }
 
         return PropertyPreferences(
             newNote = newNote ?: PropertyPreferences.DEFAULT_NEW_NOTE,
+            tags = linesOf(key = TAGS_KEY).orEmpty(),
             statuses = linesOf(key = STATUSES_KEY) ?: PropertyPreferences.DEFAULT_STATUSES
         )
     }
@@ -51,6 +56,7 @@ class SettingsPropertyPreferencesStore(
     private companion object {
         const val NEW_NOTE_KEY = "properties.new_note"
         const val STATUSES_KEY = "properties.statuses"
+        const val TAGS_KEY = "properties.tags"
         const val LINE = "\n"
     }
 }

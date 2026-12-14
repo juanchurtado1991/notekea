@@ -6,7 +6,7 @@ import app.notekea.core.presentation.BaseViewModel
 
 /**
  * Settings → Properties (the developer, 2026-12-14): which properties every new note starts with, and the statuses the
- * status property offers, a new one at the end.
+ * status property offers, a new one at the end; tags only when default ones are typed.
  */
 class PropertySettingsViewModel(
     private val store: PropertyPreferencesStore
@@ -30,6 +30,10 @@ class PropertySettingsViewModel(
                 }
             }
 
+            is PropertySettingsIntent.OnTagsChange -> {
+                save { it.copy(tags = tagsOf(text = intent.text)) }
+            }
+
             is PropertySettingsIntent.OnStatusAdd -> {
                 val status = intent.status.trim()
                 if (status.isNotEmpty()) {
@@ -43,6 +47,12 @@ class PropertySettingsViewModel(
         }
     }
 
+    private fun tagsOf(text: String): List<String> = text
+        .split(SEPARATORS)
+        .map { it.removePrefix(prefix = TAG_MARK) }
+        .filter { it.isNotBlank() }
+        .distinct()
+
     private fun save(change: (PropertyPreferences) -> PropertyPreferences) {
         launchLogged(message = SAVE_FAILED) { store.update(change = change) }
     }
@@ -50,5 +60,7 @@ class PropertySettingsViewModel(
     private companion object {
         const val READ_FAILED = "The properties' settings could not be read"
         const val SAVE_FAILED = "The properties' settings could not be saved"
+        const val TAG_MARK = "#"
+        val SEPARATORS = Regex(pattern = "[,\\s]+")
     }
 }

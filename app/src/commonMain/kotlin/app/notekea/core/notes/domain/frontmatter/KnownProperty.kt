@@ -13,10 +13,14 @@ enum class KnownProperty(val key: String) {
     DUE(key = "due"),
     STATUS(key = "status");
 
-    /** The value it starts with: a date [today], no tags, or the first of the person's [statuses]. */
-    fun startValue(today: CalendarDate, statuses: List<String>): PropertyValue = when (this) {
+    /** The value it starts with: a date [today], the [tags] given, or the first of the person's [statuses]. */
+    fun startValue(
+        today: CalendarDate,
+        statuses: List<String>,
+        tags: List<String> = emptyList()
+    ): PropertyValue = when (this) {
         CREATED, DUE -> PropertyValue.Date(date = today)
-        TAGS -> PropertyValue.Items(items = emptyList())
+        TAGS -> PropertyValue.Items(items = tags)
         STATUS -> PropertyValue.Text(text = statuses.firstOrNull().orEmpty())
     }
 
