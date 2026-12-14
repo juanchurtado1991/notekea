@@ -65,7 +65,8 @@ object ChartLayout {
         val aside = if (isAcross) ChartSide.BOTTOM.written else ChartSide.RIGHT.written
 
         val edges = trimmed.mapIndexed { index, arrow ->
-            val isBack = arrow in tree.back
+            // An arrow that skips a depth would run straight through the boxes between: it goes round them too.
+            val isBack = arrow in tree.back || tree.depth.getValue(arrow.to) - tree.depth.getValue(arrow.from) > 1
 
             ChartEdge(
                 id = "e${index + 1}",

@@ -95,9 +95,18 @@ internal class NoteWriter(
         // A folder named "../.." would be made outside the vault.
         val outside = ActionProblem.UnknownFolder(folder.value)
         if (!folder.isInside) return Outcome.Failure(error = outside)
-        val isNew = !noteFileOperations.exists(vaultPath = vaultPath, path = folder)
-        noteFileOperations.createFolder(vaultPath = vaultPath, path = folder)
-        if (isNew) journal.createdFolders += folder
+        // The folders above it too, from the top: a new folder typed "Frogs/Tadpoles" is made with Frogs.
+        val missing = generateSequence(seed = folder) { it.parent }
+            .filterNot { it.isRoot }
+            .toList()
+            .asReversed()
+            .filterNot { noteFileOperations.exists(vaultPath = vaultPath, path = it) }
+
+        missing.forEach {
+            noteFileOperations.createFolder(vaultPath = vaultPath, path = it)
+            journal.createdFolders += it
+        }
+
         return Outcome.Success(value = Unit)
     }
 
