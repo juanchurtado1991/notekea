@@ -13,6 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -41,6 +43,8 @@ internal fun ChartEmbed(
         .clip(shape = shape)
         .border(width = NotekeaDimensions.BorderWidth, color = colors.outlineVariant, shape = shape)
         .clickable(role = Role.Button, onClick = onOpen)
+        // A hand, as over every other thing a click opens; the picture's own cursor never shows through.
+        .pointerHoverIcon(icon = PointerIcon.Hand, overrideDescendants = true)
 
     Column(modifier = card) {
         picture(path, Modifier.fillMaxWidth().height(height = PICTURE_DP.dp))
