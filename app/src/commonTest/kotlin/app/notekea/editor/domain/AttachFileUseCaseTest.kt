@@ -48,6 +48,13 @@ class AttachFileUseCaseTest {
         }
 
     @Test
+    fun `a chart made from a note goes in the charts folder, not the attachments'`() = runTest {
+        val chart = AttachmentSource.Content(name = "Orders.canvas", bytes = PNG)
+        val made = attachFile(vaultPath = VAULT, note = NOTE, source = chart)
+        assertEquals(expected = "charts/Orders.canvas", actual = (made as Outcome.Success).value.value)
+    }
+
+    @Test
     fun `an outside file is copied next to the note when Obsidian says so, one inside is linked in place`() =
         runTest {
             settings.attachmentFolder = "./"

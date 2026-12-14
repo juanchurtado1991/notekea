@@ -11,6 +11,7 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.createMissingFolders
 import app.notekea.core.notes.domain.createUnderFreeName
 import app.notekea.core.notes.domain.links.FindLinkersUseCase
 import app.notekea.core.presentation.BaseViewModel
@@ -270,14 +271,20 @@ class ChartsViewModel(
         }
     }
 
-    // A name already taken is said, not changed: the person chose it.
+    // In the charts' folder; a name already taken there is said, not changed: the person chose it.
     private fun create(name: String) {
         launchLogged(message = CREATE_FAILED) {
             val trimmed = name.trim()
-            val path = RelativePath.ROOT.child(name = trimmed + ChartFile.EXTENSION)
+            val path = ChartFile.FOLDER.child(name = trimmed + ChartFile.EXTENSION)
 
             val refused = refusalOf(name = trimmed, path = path) ?: run {
-                val created = files.createFile(vaultPath = vaultPath, path = path)
+                val folder = createMissingFolders(
+                    noteFileOperations = files,
+                    vaultPath = vaultPath,
+                    folder = ChartFile.FOLDER
+                )
+
+                val created = folder ?: files.createFile(vaultPath = vaultPath, path = path)
                 (created as? Outcome.Failure)?.error
             }
 

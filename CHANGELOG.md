@@ -31,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Charts go in the vault's `charts` folder, made from Charts, from a note or by the chat (a chart already
+  elsewhere stays where it is).
+- The chat's charts are laid out as a tree: each box under the box it comes from, sized to its words so none
+  spills, an arrow back going round the side; one with more than four boxes side by side goes left to right.
 - Properties: "Add property" offers Creation date, Tags, Due date and Status first, then Custom property (text,
   number or date); lists and checkboxes are no longer made, those already written stay editable. Status is a colored
   pill with TODO, IN PROGRESS, DONE and the person's own statuses (Add status…).

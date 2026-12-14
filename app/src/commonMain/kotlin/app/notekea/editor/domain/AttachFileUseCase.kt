@@ -2,6 +2,7 @@ package app.notekea.editor.domain
 
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.AttachmentStore
+import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteFileOperations
 import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.RelativePath
@@ -11,8 +12,8 @@ import kotlin.time.Clock
 
 /**
  * Attaches a file to `note` and gives the path to embed: a file already in the vault is linked where it is; anything
- * else is saved into the note's attachments folder ([AttachmentFolder]) under the first free name, numbered as Obsidian
- * does. A saved file's name never holds what would end its embed (`[]`, `#`, `^`, `|`).
+ * else is saved into the note's attachments folder ([AttachmentFolder]), a chart into the charts' ([ChartFile.FOLDER]),
+ * under the first free name, numbered as Obsidian does. A saved file's name never holds what would end its embed (`[]`, `#`, `^`, `|`).
  */
 class AttachFileUseCase(
     private val attachmentStore: AttachmentStore,
@@ -35,11 +36,6 @@ class AttachFileUseCase(
             }
         }
 
-        val folder = AttachmentFolder(
-            setting = vaultSettingsReader.attachmentFolderPath(vaultPath = vaultPath)
-        )
-            .folderFor(note = note)
-
         val sourceName = when (source) {
             is AttachmentSource.Content -> {
                 source.name
@@ -54,6 +50,13 @@ class AttachFileUseCase(
         }
 
         val name = linkable(name = sourceName)
+
+        val folder = if (name.endsWith(suffix = ChartFile.EXTENSION, ignoreCase = true)) {
+            ChartFile.FOLDER
+        } else {
+            AttachmentFolder(setting = vaultSettingsReader.attachmentFolderPath(vaultPath = vaultPath))
+                .folderFor(note = note)
+        }
 
         return createUnderFreeName(
             noteFileOperations = noteFileOperations,
