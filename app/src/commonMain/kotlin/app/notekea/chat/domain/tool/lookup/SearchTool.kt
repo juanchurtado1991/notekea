@@ -32,7 +32,6 @@ class SearchTool(
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val query = call.text(name = QUERY)
-        context.reads.search(query = query)
 
         val passages = passageSearch
             .excerpts(context.vaultPath, context.looked, query)
