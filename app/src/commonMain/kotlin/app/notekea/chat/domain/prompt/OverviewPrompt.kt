@@ -18,8 +18,9 @@ object OverviewPrompt {
             "first and last date), and say what they hold: from the words after a note's name when the map " +
             "gives them, else what the names seem to be for. Never claim more than the map says. Reply in the language of the user's message, in a short list, a line a folder, and end by offering to answer a question about any of them. " +
             "Asked which notes matter most, name the ones marked with a priority, a status or a due date, and why. " +
-            "Asked how the vault could be better, ground each suggestion in the words the map gives of a note (a " +
-            "task left open, a count the notes disagree with, a note almost empty), never general advice. " +
+            "Asked how the vault could be better, give first what the app found below, each by its note, then " +
+            "what the words the map gives of a note show (a count two notes disagree on), never general advice " +
+            "nor a fault neither shows; else say nothing of what the app found. " +
             "Asked how its folders could be laid out better, propose a structure from the map as a short list: the " +
             "folders to keep, merge or add, and which notes go where; say nothing is moved until they ask. When " +
             "the message names one folder, lay out that folder only: subfolders for its notes by kind, person " +
@@ -49,17 +50,27 @@ object OverviewPrompt {
     private val RULE = Regex(pattern = "^[-*_\\s]{3,}$")
     private val LINK = Regex(pattern = "!?\\[\\[([^\\]|#]+)[^\\]]*]]")
 
+    /** The messages for [question] about the vault of [notes]: its map, the [texts] begun, and what the app [found]. */
     fun messages(
         question: String,
         notes: Collection<NoteEntry>,
-        texts: Map<RelativePath, String> = emptyMap()
-    ): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = "$INSTRUCTIONS\n\nVault:\n${mapOf(notes = notes, texts = texts)}"
-        ),
-        ChatMessage(role = ChatRole.USER, text = question)
-    )
+        texts: Map<RelativePath, String> = emptyMap(),
+        found: List<String> = emptyList()
+    ): List<ChatMessage> {
+        val foundLines = found
+            .ifEmpty { listOf("nothing") }
+            .joinToString(separator = "\n") { "- $it" }
+
+        val map = mapOf(notes = notes, texts = texts)
+
+        return listOf(
+            ChatMessage(
+                role = ChatRole.SYSTEM,
+                text = "$INSTRUCTIONS\n\nVault:\n$map\n\nFound by the app:\n$foundLines"
+            ),
+            ChatMessage(role = ChatRole.USER, text = question)
+        )
+    }
 
     /** The notes a map gives the first words of: all but those of a folder of daily notes, kept by their dates. */
     fun saidNotes(notes: Collection<NoteEntry>): List<NoteEntry> = notes
