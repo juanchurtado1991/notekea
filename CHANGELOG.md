@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Every folder choice is the same menu (the chat's card, Settings › Files, Settings › Memory), and the chat's card
+  says "Save in" and offers New folder…, named and placed inside any folder, before Do it.
 - A chart's shapes float over it on a rail, in three groups split by lines and named on hover, and Undo, Redo and the chosen
   boxes' tools on a bar at its top left: the chart takes the whole tab.
 
