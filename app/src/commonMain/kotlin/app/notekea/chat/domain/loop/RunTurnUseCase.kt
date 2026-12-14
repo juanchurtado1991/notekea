@@ -444,17 +444,18 @@ class RunTurnUseCase(
             ?.let { ToolCall.of(fields = it) }
     }
 
+    // "How do I make a click listener in Android?" asks how, but of no topic of Notekea's guide: it is no help with
+    // the app, which would only say Notekea cannot do it (2026-12-14), and the notes answer it or the web is offered.
+    private suspend fun isOffGuide(route: TurnRoute, task: String): Boolean {
+        val guide = helpGuide ?: return false
+        return route.kind == WorkKind.HELP && guide.load().about(question = task).isEmpty()
+    }
+
     companion object {
         const val MAX_STEPS = 30
         val TIME_LIMIT = 10.minutes
         private const val CALL_TOKENS = 700
         private const val RETRY_TOKENS = 1_400
         private const val WORK_TOKENS = 300
-    }
-    // "How do I make a click listener in Android?" asks how, but of no topic of Notekea's guide: it is no help with
-    // the app, which would only say Notekea cannot do it (2026-12-14), and the notes answer it or the web is offered.
-    private suspend fun isOffGuide(route: TurnRoute, task: String): Boolean {
-        val guide = helpGuide ?: return false
-        return route.kind == WorkKind.HELP && guide.load().about(question = task).isEmpty()
     }
 }
