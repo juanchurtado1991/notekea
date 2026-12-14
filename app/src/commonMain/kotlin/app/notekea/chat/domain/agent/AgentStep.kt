@@ -58,7 +58,8 @@ sealed interface AgentStep {
         val isWebOffered: Boolean = false,
         // Whether the web it asked for was a private person's, which the chat says it does not search.
         val isPersonWithheld: Boolean = false,
-        // What the offer names (a note's subject, else what the notes were searched for), never the whole request.
+        // What the web offer names for a note asked for: its subject, not the request ("crea una nota sobre ranas").
+        // A question is offered as it was asked: its words say what to find out ("como arreglo un Android").
         val webTopic: String? = null
     ) : AgentStep
 
