@@ -10,6 +10,7 @@ import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
 import app.notekea.core.llm.domain.LlmException
 import app.notekea.core.llm.domain.ReplyText
+import app.notekea.core.notes.domain.ChartFile
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
@@ -133,12 +134,15 @@ class ComposeNotesUseCase(
         val maker = chartMaker ?: return problem(problem = missing)
         val file = maker.fileOf(script = step.text.orEmpty()) ?: return problem(problem = missing)
 
-        val place = maker.placeOf(
-            vaultPath = vaultPath,
-            folder = step.folder ?: RelativePath.ROOT,
-            baseName = NoteFileName.of(title = step.title),
-            drawn = drawn
-        )
+        val baseName = NoteFileName.of(title = step.title)
+        val fileName = baseName + ChartFile.EXTENSION
+
+        // A folder asked for, else where the chat drew this chart before, else the charts' folder.
+        val folder = step.folder
+            ?: drawn.firstOrNull { it.name.equals(other = fileName, ignoreCase = true) }?.parent
+            ?: ChartFile.FOLDER
+
+        val place = maker.placeOf(vaultPath = vaultPath, folder = folder, baseName = baseName, drawn = drawn)
 
         // A chart there already is the one changed, written over only as it is now ([ActionStep.line]).
         return Outcome.Success(

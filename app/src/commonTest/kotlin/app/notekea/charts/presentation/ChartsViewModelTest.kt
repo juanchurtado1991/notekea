@@ -54,9 +54,9 @@ class ChartsViewModelTest : ViewModelTestBase() {
     private var closing: CoroutineScope = CoroutineScope(context = Dispatchers.Unconfined)
 
     @Test
-    fun `new chart asks a name, refuses one taken or none, and opens the chart named`() =
+    fun `new chart asks a name, refuses one taken or none, and opens the chart named, made in the charts folder`() =
         runTest(testDispatcher) {
-            files.existing += RelativePath(value = "Chart.canvas")
+            files.existing += RelativePath(value = "charts/Chart.canvas")
             val effect = async { viewModel.effects.first() }
             viewModel.onIntent(intent = ChartsIntent.OnCreate)
             val asked = viewModel.state.value.isNaming
@@ -64,7 +64,7 @@ class ChartsViewModelTest : ViewModelTestBase() {
             val none = refusalOf(name = "  ")
             viewModel.onIntent(intent = ChartsIntent.OnCreateNamed(name = " Orders "))
             advanceUntilIdle()
-            val path = RelativePath(value = "Orders.canvas")
+            val path = RelativePath(value = "charts/Orders.canvas")
 
             val refusals = listOf(NotesError.NameTaken(name = "Chart"), NotesError.InvalidName)
 
