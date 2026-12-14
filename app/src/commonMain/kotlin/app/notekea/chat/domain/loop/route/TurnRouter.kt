@@ -47,7 +47,10 @@ class TurnRouter(
         // question they do not hold offers the web.
         val isPrivate = isWeb && isAboutPerson(task = task)
 
-        if (isWeb && !isPrivate) return route.copy(isWeb = true)
+        // "Busca en internet: como arreglo un iphone" asks how, yet the web in its words: a search, never help with
+        // the app, which explained how to search instead (the web offer's own request, 2026-12-14).
+        val kind = if (route.kind == WorkKind.HELP) WorkKind.WEB else route.kind
+        if (isWeb && !isPrivate) return route.copy(kind = kind, isWeb = true)
 
         // A private person's life is never looked up on the web either, nor offered: the notes hold it or do not.
         return route.copy(
@@ -350,8 +353,9 @@ class TurnRouter(
         const val ROUTE_TOKENS = 40
         const val SPARE_TOKENS = 8
 
-        // The works that can use the web: only they are asked whether the request needs it.
-        val WEB_WORKS = setOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.WEB)
+        // The works that can use the web: only they are asked whether the request needs it. Help is asked too, as a
+        // search asked in the person's words is no question about the app.
+        val WEB_WORKS = setOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.WEB, WorkKind.HELP)
 
         val WEB_SCHEMA =
             "{\"type\":\"object\",\"properties\":{\"$WORDS\":{\"type\":\"string\",\"maxLength\":$MOST_WORDS}," +
