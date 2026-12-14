@@ -23,6 +23,7 @@ import app.notekea.core.notes.domain.links.ApplyLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.PlanLinkUpdatesUseCase
 import app.notekea.core.notes.domain.links.UpdateLinksAfterRenameUseCase
 import app.notekea.core.notes.domain.templates.FillTemplateUseCase
+import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
 import app.notekea.editor.data.JvmLocalTimeFormatter
 import app.notekea.editor.data.OkioNoteTimesReader
 import app.notekea.editor.data.SettingsEditorPreferencesStore
@@ -45,14 +46,6 @@ import app.notekea.editor.presentation.model.SaveStatus
 import app.notekea.editor.presentation.noteinfo.NoteInfoTools
 import app.notekea.editor.presentation.properties.PropertyTools
 import com.russhwolf.settings.MapSettings
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
-import okio.FileSystem
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.Executors
@@ -63,6 +56,14 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Clock
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import okio.FileSystem
 
 /**
  * The editor over the real disk adapters, on a real file: what unit tests with fakes cannot prove (the autosave once
@@ -313,7 +314,8 @@ class EditorOnDiskTest {
 
     private fun propertyTools(): PropertyTools = PropertyTools(
         localCalendar = FakeLocalCalendar(),
-        clock = Clock.System
+        clock = Clock.System,
+        preferences = FakePropertyPreferencesStore()
     )
 
     private fun renameAndUpdateLinks(

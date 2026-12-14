@@ -34,6 +34,7 @@ import app.notekea.settings.presentation.help.SettingsHelpIntent
 import app.notekea.settings.presentation.memory.MemorySettings
 import app.notekea.settings.presentation.preferences.EditorSettings
 import app.notekea.settings.presentation.preferences.GeneralSettings
+import app.notekea.settings.presentation.properties.PropertySettings
 import app.notekea.settings.presentation.shortcuts.ShortcutsSettings
 import app.notekea.settings.presentation.suggestions.SuggestionSettings
 import org.jetbrains.compose.resources.stringResource
@@ -149,6 +150,11 @@ private fun SectionContent(
         SettingsSection.EDITOR -> {
             val preferences by viewModels.preferences.state.collectAsState()
             EditorSettings(preferences, viewModels.preferences::onIntent, spotlight, fill)
+        }
+
+        SettingsSection.PROPERTIES -> {
+            val properties by viewModels.properties.state.collectAsState()
+            PropertySettings(properties, viewModels.properties::onIntent, spotlight, fill)
         }
 
         SettingsSection.FILES -> {

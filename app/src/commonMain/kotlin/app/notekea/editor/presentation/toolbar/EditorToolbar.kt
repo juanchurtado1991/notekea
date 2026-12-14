@@ -43,6 +43,7 @@ private const val PREVIEW_WIDTH_DP = 760
 fun EditorToolbar(
     isSource: Boolean,
     active: Set<ToolbarFormat>,
+    propertyKeys: List<String>,
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit,
     modifier: Modifier = Modifier,
@@ -68,6 +69,7 @@ fun EditorToolbar(
                 FormattingGroups(
                     fit = fit,
                     active = active,
+                    propertyKeys = propertyKeys,
                     platformConventions = platformConventions,
                     onIntent = onIntent
                 )
@@ -139,6 +141,7 @@ private fun EditorToolbarPreview() {
             EditorToolbar(
                 isSource = true,
                 active = setOf(ToolbarFormat.BOLD, ToolbarFormat.CHECKLIST),
+                propertyKeys = emptyList(),
                 platformConventions = EditorPreviewData.platformConventions,
                 onIntent = {}
             )
@@ -146,6 +149,7 @@ private fun EditorToolbarPreview() {
             EditorToolbar(
                 isSource = false,
                 active = emptySet(),
+                propertyKeys = emptyList(),
                 platformConventions = EditorPreviewData.platformConventions,
                 onIntent = {}
             )

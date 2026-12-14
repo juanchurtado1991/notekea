@@ -31,12 +31,10 @@ class CreateNoteUseCase(
         val created = noteFileOperations.createFile(vaultPath = vaultPath, path = path)
 
         // Written after the file exists: a note without them is still a note, so a failure here is not the creation's.
-        if (created is Outcome.Success && defaults != null) {
-            noteContentStore?.write(
-                vaultPath = vaultPath,
-                path = path,
-                content = defaults.header()
-            )
+        val header = if (created is Outcome.Success) defaults?.header().orEmpty() else ""
+
+        if (header.isNotEmpty()) {
+            noteContentStore?.write(vaultPath = vaultPath, path = path, content = header)
         }
 
         created

@@ -57,6 +57,7 @@ class SettingsHelpFromGuide(
         SettingsTopic.GENERAL -> "settings general language"
         SettingsTopic.APPEARANCE -> "appearance theme"
         SettingsTopic.EDITOR -> "settings editor text size"
+        SettingsTopic.PROPERTIES -> "settings properties statuses"
         SettingsTopic.FILES -> "settings files attachments folder"
         SettingsTopic.AI_MODEL -> "ai model"
         SettingsTopic.CHAT_MEMORY -> "settings chat memory forget everything"

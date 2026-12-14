@@ -36,6 +36,7 @@ class EditorToolbarFitScreenTest {
                         EditorToolbar(
                             isSource = false,
                             active = emptySet(),
+                            propertyKeys = emptyList(),
                             platformConventions = PreviewPlatformConventions.linux,
                             onIntent = { intents += it }
                         )

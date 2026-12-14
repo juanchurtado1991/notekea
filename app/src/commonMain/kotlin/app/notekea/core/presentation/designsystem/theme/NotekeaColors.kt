@@ -56,6 +56,19 @@ object NotekeaColors {
             light = FixedPalette.WarningLight
         )
 
+    /**
+     * The color of the status at [index] of the person's statuses: grey, the theme's accent, green, then the graph's
+     * colors; a status not among them (-1) is muted.
+     */
+    @Composable
+    fun statusAt(index: Int): Color = when (index) {
+        NOT_LISTED -> MaterialTheme.colorScheme.outline
+        0 -> MaterialTheme.colorScheme.onSurfaceVariant
+        1 -> MaterialTheme.colorScheme.primary
+        2 -> success
+        else -> GraphPalette.colorAt(index = index)
+    }
+
     /** [dark] on the dark theme, [light] on the light one. */
     @Composable
     private fun themed(
@@ -68,4 +81,5 @@ object NotekeaColors {
     }
 
     private const val DARK_LUMINANCE = 0.5f
+    private const val NOT_LISTED = -1
 }

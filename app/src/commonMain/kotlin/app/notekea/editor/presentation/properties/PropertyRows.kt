@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyKeys
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
@@ -40,7 +41,6 @@ import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuState
-import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -65,6 +65,7 @@ internal fun PropertyRow(
     property: NoteProperty,
     keys: List<String>,
     today: CalendarDate?,
+    statuses: List<String>,
     onIntent: (EditorIntent) -> Unit
 ) {
     val hover = remember { MutableInteractionSource() }
@@ -84,15 +85,21 @@ internal fun PropertyRow(
                 .padding(start = NotekeaDimensions.SpacingXs),
             contentAlignment = Alignment.CenterStart
         ) {
-            PropertyValueEditor(
-                property = property,
-                change = {
-                    onIntent(
-                        PropertyIntent.OnValueChange(key = property.key, value = it)
-                    )
-                },
-                today = today
-            )
+            val status = (property.value as? PropertyValue.Text)?.text
+
+            if (status != null && KnownProperty.isStatus(key = property.key)) {
+                StatusValue(key = property.key, status = status, statuses = statuses, onIntent = onIntent)
+            } else {
+                PropertyValueEditor(
+                    property = property,
+                    change = {
+                        onIntent(
+                            PropertyIntent.OnValueChange(key = property.key, value = it)
+                        )
+                    },
+                    today = today
+                )
+            }
         }
 
         NotekeaIconButton(
@@ -171,9 +178,9 @@ private fun PropertyKey(
     }
 }
 
-/** "Add property" as the card's last row; its menu picks the new property's type, which gets a free name. */
+/** "Add property" as the card's last row; its menu offers the properties Notekea knows and a custom one. */
 @Composable
-internal fun AddPropertyRow(onIntent: (EditorIntent) -> Unit) {
+internal fun AddPropertyRow(keys: List<String>, onIntent: (EditorIntent) -> Unit) {
     val menuState = remember { NotekeaContextMenuState() }
 
     val hover = remember { MutableInteractionSource() }
@@ -190,7 +197,7 @@ internal fun AddPropertyRow(onIntent: (EditorIntent) -> Unit) {
     val accent = MaterialTheme.colorScheme.primary
 
     NotekeaContextMenuArea(
-        sections = listOf(propertyTypeItems(onIntent = onIntent)),
+        sections = addPropertySections(keys = keys, onIntent = onIntent),
         state = menuState,
         takesFocus = false
     ) {
@@ -220,17 +227,6 @@ internal fun AddPropertyRow(onIntent: (EditorIntent) -> Unit) {
     }
 }
 
-/** One menu item per property type, each adding a property of that type. */
-@Composable
-private fun propertyTypeItems(onIntent: (EditorIntent) -> Unit): List<NotekeaMenuItem> =
-    PropertyTypes.all.map { (type, label, icon) ->
-        NotekeaMenuItem(
-            label = stringResource(resource = label),
-            onClick = { onIntent(PropertyIntent.OnAdd(type = type)) },
-            icon = icon
-        )
-    }
-
 /** Tags keep the `#` of the tags written in the text (the toolbar's Tag); other lists show a list. */
 private fun listIconOf(key: String) = if (PropertyKeys.isTags(key = key)) {
     NotekeaIcons.Tag
@@ -240,7 +236,11 @@ private fun listIconOf(key: String) = if (PropertyKeys.isTags(key = key)) {
 
 private fun iconOf(property: NoteProperty) = when (val value = property.value) {
     is PropertyValue.Items -> listIconOf(key = property.key)
-    is PropertyValue.Text -> NotekeaIcons.PropertyText
+    is PropertyValue.Text -> if (KnownProperty.isStatus(key = property.key)) {
+        NotekeaIcons.PropertyStatus
+    } else {
+        NotekeaIcons.PropertyText
+    }
     is PropertyValue.Number -> NotekeaIcons.PropertyNumber
     is PropertyValue.Checkbox -> NotekeaIcons.PropertyCheckbox
     is PropertyValue.Date -> NotekeaIcons.PropertyDate
@@ -253,7 +253,7 @@ private fun PropertyRowPreview() {
     NotekeaPreviewThemes {
         Column(modifier = Modifier.width(width = PREVIEW_ROWS_WIDTH_DP.dp)) {
             EditorPreviewData.typedProperties.properties.forEach { property ->
-                PropertyRow(property = property, keys = emptyList(), today = null, onIntent = {})
+                PropertyRow(property, keys = emptyList(), today = null, statuses = emptyList(), onIntent = {})
             }
         }
     }
@@ -264,7 +264,7 @@ private fun PropertyRowPreview() {
 private fun AddPropertyRowPreview() {
     NotekeaPreviewThemes {
         Column(modifier = Modifier.width(width = PREVIEW_ROWS_WIDTH_DP.dp)) {
-            AddPropertyRow(onIntent = {})
+            AddPropertyRow(keys = emptyList(), onIntent = {})
         }
     }
 }
