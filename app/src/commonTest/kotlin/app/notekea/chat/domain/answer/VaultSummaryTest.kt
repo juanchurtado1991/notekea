@@ -14,6 +14,7 @@ import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.tasks.NoteTask
+import app.notekea.shell.data.chat.SuggestionsForChat
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.toList
@@ -33,7 +34,7 @@ class VaultSummaryTest {
 
     private val cache = NoteTextCache(contentStore = store)
 
-    private val findings = VaultFindings(
+    private val findings = SuggestionsForChat(
         findSuggestions = FindSuggestionsUseCase(
             linkFinder = JetBrainsMarkdownLinkFinder(),
             mentionFinder = JetBrainsMarkdownMentionFinder()
@@ -148,11 +149,11 @@ class VaultSummaryTest {
         date = CalendarDate(year = 2026, month = 10, day = day)
     )
 
-    private companion object {
-        const val SUMMARY = "summarize my vault"
-    }
-
     private object FixedClock : Clock {
         override fun now(): Instant = Instant.parse(input = "2026-12-14T12:00:00Z")
+    }
+
+    private companion object {
+        const val SUMMARY = "summarize my vault"
     }
 }

@@ -6,7 +6,6 @@ import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.answer.ConverseUseCase
 import app.notekea.chat.domain.answer.DescribeVaultUseCase
 import app.notekea.chat.domain.answer.PassageSearch
-import app.notekea.chat.domain.answer.VaultFindings
 import app.notekea.chat.domain.help.AnswerHelpUseCase
 import app.notekea.chat.domain.help.HelpGuide
 import app.notekea.chat.domain.loop.ChatLoop
@@ -38,6 +37,7 @@ import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.web.domain.WebSearchProblem
+import app.notekea.shell.data.chat.SuggestionsForChat
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlin.time.Clock
@@ -94,7 +94,7 @@ internal fun chatViewModel(
         describeVault = DescribeVaultUseCase(
             llmEngine = engine,
             noteTextCache = cache,
-            vaultFindings = VaultFindings(
+            vaultFindings = SuggestionsForChat(
                 findSuggestions = FindSuggestionsUseCase(
                     linkFinder = JetBrainsMarkdownLinkFinder(),
                     mentionFinder = JetBrainsMarkdownMentionFinder()
