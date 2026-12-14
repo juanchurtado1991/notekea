@@ -823,3 +823,8 @@ written). Told it could add to a note of the same name, the 4-bit model appended
 Lisbon, which no one asked to change: a namesake is now told only to take a name of its own. It then clipped the
 page read, an address the task never wrote, and the card failed with none: clip of an unwritten address is sent to
 write_note with the page.
+
+**Fresh 24, open, blocked:** "reorder my reading list so the unread ones are on top" asks which book to move. The
+frame read it as one item (`thing: item`) and marked the three open entries, so it was open and asked. Reordering is
+a change of the whole note, which the count question's `note` kind should cover; the fix is in `FramePrompts.COUNT`,
+and changing it needs the frame snapshots recorded again, which waits for the developer.
