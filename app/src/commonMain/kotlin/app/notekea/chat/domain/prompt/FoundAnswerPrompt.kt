@@ -20,14 +20,12 @@ object FoundAnswerPrompt {
 
     // The person's language when the code tells it: "viste en github?" was answered in Portuguese (2026-12-07).
     // Batch 15 (2026-12-12): answers gave the fact asked alone, the 450 spent without the 2000 planned beside it.
-    // "Which note has the counters quote?" named the Vendor call alone, never its vendor nor its counters (fresh 9).
     private fun answerOf(hasPages: Boolean, language: String?): String =
         "Write the answer to the task for the person, using only what was found below, in " +
             "${language ?: "the language of the task"}. Say which note a fact comes from${if (hasPages) PAGES else NO_PAGES}; give the figures an " +
             "answer is worked out from. When the task asks for one fact, give with it what its note writes of " +
             "it, so no second question is needed: the amount planned beside the amount spent in its row, what " +
-            "a state waits for; nothing of other facts. Asked which note holds something, name it and give what " +
-            "it writes of that thing, its properties too (who, what, how long). " +
+            "a state waits for; nothing of other facts. " +
             "A page read is a page, not a note. What was found may not answer it, or only in part: " +
             "then say plainly what the notes and pages read do not hold, and never complete it with what you " +
             "know from elsewhere (no " +

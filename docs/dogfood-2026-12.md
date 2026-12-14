@@ -891,6 +891,3 @@ the overview's map gave the model none of them: each note's line now carries its
 
 **Review of 7d2969811:** the sums were of any table read as wide; now of the note's own last read, a total row already
 under it left out, written to the cent.
-
-**Fresh 9 (batches 18w to 19c):** "which note has the counters quote?" named the Vendor call alone, never Stone & Co
-nor the quartz counters: asked which note holds something, the answer gives what that note writes of it.
