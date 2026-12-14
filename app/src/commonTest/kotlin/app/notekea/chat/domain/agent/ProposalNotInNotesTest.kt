@@ -1,0 +1,79 @@
+package app.notekea.chat.domain.agent
+
+import app.notekea.chat.data.GhostTextNotesReader
+import app.notekea.chat.domain.plan.ActionField
+import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.CheckPlanUseCase
+import app.notekea.chat.domain.plan.ComposeNotesUseCase
+import app.notekea.chat.domain.plan.PlannedStep
+import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.RelativePath
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+
+/**
+ * The developer's note about frogs, 2026-12-14: the notes held nothing on them, and the card proposed a note that only
+ * said so. A note the notes hold nothing for is no card: the turn says it found nothing and offers the web.
+ */
+class ProposalNotInNotesTest {
+    private val engine = FakeLlmEngine()
+    private val store = FakeNoteContentStore()
+    private val recipes = RelativePath(value = "Arepas.md")
+
+    private val check = ProposalCheck(
+        checkPlan = CheckPlanUseCase(),
+        composeNotes = ComposeNotesUseCase(
+            llmEngine = engine,
+            noteTextCache = NoteTextCache(contentStore = store),
+            notesReader = GhostTextNotesReader()
+        )
+    )
+
+    private suspend fun endOf(written: String): AgentStep {
+        store.texts[recipes] = "# Arepas\n\nCornmeal, water and salt, kneaded and grilled."
+        engine.reply = { written }
+
+        val frogs = PlannedStep(
+            kind = ActionKind.WRITE_FROM_NOTES,
+            fields = mapOf(
+                ActionField.TITLE to "Ranas",
+                ActionField.TEXT to "lo que sé de las ranas"
+            ),
+            notes = listOf(recipes.value)
+        )
+
+        return check.stepOf(
+            proposal = AgentProposal(steps = listOf(frogs)),
+            unreadable = emptyList(),
+            task = "crea una nota sobre ranas",
+            vault = ProposalVault(
+                path = VAULT,
+                notes = listOf(entry(path = recipes.value)),
+                openNote = null
+            ),
+            report = {}
+        )
+    }
+
+    @Test
+    fun `a note that only says the notes lack it is no card, and the web is offered`() = runTest {
+        val end = endOf(written = "# Ranas\n\nNo se encuentra información sobre ranas en las notas proporcionadas.")
+
+        assertEquals(
+            expected = AgentStep.Finished(summary = "", isWebOffered = true),
+            actual = end
+        )
+    }
+
+    @Test
+    fun `a note with what the notes say is still proposed`() = runTest {
+        val end = endOf(written = "# Arepas\n\nCornmeal, water and salt, kneaded and grilled ([[Arepas]]).")
+        assertIs<AgentStep.Proposed>(value = end)
+    }
+}
