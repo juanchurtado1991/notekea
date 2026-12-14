@@ -32,33 +32,6 @@ private val PREVIEW_LABELS = NotekeaFolderLabels(
     name = "Folder name"
 )
 
-/** The words of a [NotekeaFolderPicker], in the language its screen speaks. */
-data class NotekeaFolderLabels(
-    val label: String,
-    val root: String,
-    val newFolder: String,
-    val inside: String,
-    val name: String
-)
-
-/**
- * The menu of where something goes, the one every folder choice uses: the vault's root ([root], written `""`) and then
- * [folders], each with its icon, [folder] checked (none when null).
- */
-fun folderMenuOf(
-    folder: String?,
-    folders: List<String>,
-    root: String,
-    onChoose: (String) -> Unit
-): List<NotekeaMenuItem> = (listOf("") + folders.filter { it.isNotEmpty() }).map { path ->
-    NotekeaMenuItem(
-        label = path.ifEmpty { root },
-        onClick = { onChoose(path) },
-        icon = NotekeaIcons.Folder,
-        isChecked = path == folder
-    )
-}
-
 /**
  * Where a new note goes: [NotekeaFolderLabels.label] and the folder as a pop-up of the root and [folders], then "New
  * folder…", which asks the new folder's name and the folder it goes inside. [onChoose] gets the folder chosen, or the
