@@ -30,16 +30,33 @@ class DescribeVaultUseCase(
         // "resúmeme todo el vault" was told from the names alone, "they seem to be recipes" (fresh 19, 2026-12-13).
         val said = OverviewPrompt.saidNotes(notes = notes)
         val isSaid = said.size <= OverviewPrompt.MOST_SAID
+        val isFound = notes.size <= VaultFindings.MOST_NOTES
 
-        val texts = if (isSaid) {
-            noteTextCache
-                .textsOf(vaultPath = vaultPath, notes = said)
-                .mapValues { it.value.body }
-        } else {
-            emptyMap()
+        // One read of the notes for both: the whole vault when what the app finds is told, else the notes said.
+        val read = when {
+            isFound -> notes
+            isSaid -> said
+            else -> emptyList()
         }
 
-        val found = vaultFindings.of(vaultPath = vaultPath, notes = notes)
+        val all = noteTextCache.textsOf(vaultPath = vaultPath, notes = read)
+
+        val saidPaths = said
+            .takeIf { isSaid }
+            .orEmpty()
+            .mapTo(destination = HashSet()) { it.file.path }
+
+        val texts = all
+            .filterKeys { path ->
+                path in saidPaths
+            }
+            .mapValues { it.value.body }
+
+        val found = if (isFound) {
+            vaultFindings.of(vaultPath = vaultPath, notes = notes, texts = all)
+        } else {
+            emptyList()
+        }
 
         val messages = OverviewPrompt
             .messages(question = question, notes = notes, texts = texts, found = found)
