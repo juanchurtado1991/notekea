@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 
 /**
  * Held-out 2, batch 18u: "ok ponle un total a la tabla" added "| Total | 2950 | 360 |" under a table whose columns
- * sum 7050 and 760. A figure added to a note is held back once, as an answer's is, unless a tool gave it.
+ * sum 7050 and 760, and again once held (18w). A figure added to a note is held back unless a tool gave it.
  */
 class AddedFiguresTest {
     private fun stateOf(): TurnState = TurnState(
@@ -44,7 +44,7 @@ class AddedFiguresTest {
     )
 
     @Test
-    fun `a total no tool worked out is held back once, one a tool gave is added`() {
+    fun `a total no tool worked out is held back every time, one a tool gave is added`() {
         val made = stateOf()
         val summed = stateOf().also { it.found += "tally sum of 4: 7050\ntally sum of 4: 760" }
 
@@ -55,7 +55,7 @@ class AddedFiguresTest {
         )
 
         assertEquals(
-            expected = listOf(true, false, false),
+            expected = listOf(true, true, false),
             actual = held.map { it != null }
         )
     }
