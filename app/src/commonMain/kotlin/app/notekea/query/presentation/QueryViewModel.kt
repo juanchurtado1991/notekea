@@ -318,6 +318,7 @@ class QueryViewModel(
             }
 
             val property = NoteProperty(key = groupBy, value = PropertyValue.Text(text = value))
+            // Opened all the same: the note exists, and a failed write says so (finishWrite's notice).
             finishWrite(rewrite = setProperty(vaultPath = vaultPath, path = path, property = property))
 
             emit(effect = QueryEffect.OpenNote(path = path))
@@ -367,11 +368,11 @@ class QueryViewModel(
     private fun withProperty(entry: NoteEntry, property: NoteProperty): NoteEntry {
         val properties = entry.metadata.properties
 
-        val isKnown = properties.any { it.key == property.key }
+        val written = properties.firstOrNull { it.key.equals(other = property.key, ignoreCase = true) }
 
-        val changed = if (isKnown) {
+        val changed = if (written != null) {
             properties.map {
-                if (it.key == property.key) property else it
+                if (it === written) property.copy(key = written.key) else it
             }
         } else {
             properties + property

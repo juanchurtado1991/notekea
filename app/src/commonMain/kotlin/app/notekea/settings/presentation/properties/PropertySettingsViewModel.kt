@@ -40,7 +40,10 @@ class PropertySettingsViewModel(
             is PropertySettingsIntent.OnStatusAdd -> {
                 val status = intent.status.trim()
                 if (status.isNotEmpty()) {
-                    save { if (status in it.statuses) it else it.copy(statuses = it.statuses + status) }
+                    save { preferences ->
+                        val isThere = preferences.statuses.any { it.equals(other = status, ignoreCase = true) }
+                        if (isThere) preferences else preferences.copy(statuses = preferences.statuses + status)
+                    }
                 }
             }
 
