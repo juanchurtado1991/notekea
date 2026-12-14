@@ -44,20 +44,28 @@ class AddedFiguresTest {
     )
 
     @Test
-    fun `a total no tool worked out is held back every time, one a tool gave is added`() {
+    fun `a total no tool worked out is held back twice, one a tool gave is added`() {
         val made = stateOf()
         val summed = stateOf().also { it.found += "tally sum of 4: 7050\ntally sum of 4: 760" }
 
         val held = listOf(
             AnswerFigures.heldOf(call = appended(row = MADE), state = made),
             AnswerFigures.heldOf(call = appended(row = MADE), state = made),
+            AnswerFigures.heldOf(call = appended(row = MADE), state = made),
             AnswerFigures.heldOf(call = appended(row = "| Total | 7050 | 760 |"), state = summed)
         )
 
         assertEquals(
-            expected = listOf(true, true, false),
+            expected = listOf(true, true, false, false),
             actual = held.map { it != null }
         )
+    }
+
+    // Review of a8ae99e29: today's date written as a heading is no figure made up.
+    @Test
+    fun `today written into a note is added`() {
+        val held = AnswerFigures.heldOf(call = appended(row = "## 2026-12-14"), state = stateOf())
+        assertEquals(expected = null, actual = held)
     }
 
     private companion object {
