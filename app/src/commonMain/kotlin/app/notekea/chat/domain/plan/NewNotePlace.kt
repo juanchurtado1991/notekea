@@ -10,8 +10,12 @@ import app.notekea.core.notes.domain.RelativePath
 object NewNotePlace {
     private val PLACED = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES)
 
-    /** Whether [step] creates one note whose folder can be chosen. */
-    fun isChosenFor(step: ActionStep): Boolean = step.kind in PLACED && step.content.size <= 1
+    /**
+     * Whether [step] creates notes whose folder can be chosen: one note, or several in one folder, moved together (the
+     * developer's smoke of 2026-12-14: notes by topic went to a folder the card never asked about).
+     */
+    fun isChosenFor(step: ActionStep): Boolean =
+        step.kind in PLACED && step.content.map { it.path.parent ?: RelativePath.ROOT }.distinct().size <= 1
 
     /** The folder [step]'s note will be created in. */
     fun of(step: ActionStep): RelativePath = step.content.firstOrNull()?.path?.parent

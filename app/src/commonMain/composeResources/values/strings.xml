@@ -1614,4 +1614,13 @@
         <item quantity="one">%1$d box</item>
         <item quantity="other">%1$d boxes</item>
     </plurals>
+    <plurals name="tree_delete_many">
+        <item quantity="one">Delete %1$d item</item>
+        <item quantity="other">Delete %1$d items</item>
+    </plurals>
+    <plurals name="tree_delete_many_title">
+        <item quantity="one">Delete %1$d item?</item>
+        <item quantity="other">Delete %1$d items?</item>
+    </plurals>
+    <string name="tree_delete_many_message">They go to the trash, with everything inside the folders among them.</string>
 </resources>

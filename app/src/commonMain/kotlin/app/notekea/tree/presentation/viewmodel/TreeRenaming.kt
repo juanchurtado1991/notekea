@@ -114,42 +114,52 @@ internal class TreeRenaming(
      * [path] dropped on [folder] in the tree: moved there as a rename moves it, its tabs, bookmarks and the links to
      * it following; what stops it (a name taken there) is said as the tree's error.
      */
-    fun moveInto(path: RelativePath, folder: RelativePath, moveEntry: MoveEntryUseCase) {
+    /** [paths] dropped on [folder], moved one after the other; one refused stops there, saying why. */
+    fun moveInto(paths: List<RelativePath>, folder: RelativePath, moveEntry: MoveEntryUseCase) {
         if (job?.isActive == true) return
 
         job = host.launch {
-            val outcome = moveEntry(vaultPath = vaultPath, path = path, folder = folder)
-
-            val to = when (outcome) {
-                is Outcome.Failure -> {
-                    return@launch host.reduce { it.copy(actionError = outcome.error) }
-                }
-
-                is Outcome.Success -> {
-                    outcome.value
-                }
+            for (path in paths) {
+                if (!moveOne(path = path, folder = folder, moveEntry = moveEntry)) break
             }
-
-            if (to == path) return@launch
-
-            host.emit(
-                effect = VaultTreeEffect.EntryRenamed(from = path, to = to)
-            )
-
-            host.updateTree {
-                val moved = reduceRenameOutcome(state = it, from = path, outcome = outcome)
-
-                // The folder opens, so what was dropped in it is seen there.
-                moved.copy(expandedFolders = moved.expandedFolders + folder)
-            }
-
-            renames++
-            pending += path to to
-
-            bookmarks.change { it.renamed(from = path, to = to) }
-
-            host.launch { updateLinks(from = path, to = to) }
         }
+    }
+
+    // Whether [path] went into [folder] (or was there already).
+    private suspend fun moveOne(path: RelativePath, folder: RelativePath, moveEntry: MoveEntryUseCase): Boolean {
+        val outcome = moveEntry(vaultPath = vaultPath, path = path, folder = folder)
+
+        val to = when (outcome) {
+            is Outcome.Failure -> {
+                host.reduce { it.copy(actionError = outcome.error) }
+                return false
+            }
+
+            is Outcome.Success -> {
+                outcome.value
+            }
+        }
+
+        if (to == path) return true
+
+        host.emit(
+            effect = VaultTreeEffect.EntryRenamed(from = path, to = to)
+        )
+
+        host.updateTree {
+            val moved = reduceRenameOutcome(state = it, from = path, outcome = outcome)
+
+            // The folder opens, so what was dropped in it is seen there.
+            moved.copy(expandedFolders = moved.expandedFolders + folder)
+        }
+
+        renames++
+        pending += path to to
+
+        bookmarks.change { it.renamed(from = path, to = to) }
+
+        host.launch { updateLinks(from = path, to = to) }
+        return true
     }
 
     fun cancel() {

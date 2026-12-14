@@ -84,7 +84,7 @@ internal fun reduceToggleFolder(state: VaultTreeState, folder: RelativePath): Va
 }
 
 internal fun reduceRowClick(state: VaultTreeState, path: RelativePath): VaultTreeState {
-    val selected = state.copy(selectedPath = path)
+    val selected = state.copy(selectedPath = path, marked = emptySet())
 
     return if (path in state.tree.folders) {
         reduceToggleFolder(state = selected, folder = path)
@@ -104,7 +104,7 @@ internal fun reduceSelectionMove(state: VaultTreeState, step: Int): VaultTreeSta
         (current + step).coerceIn(minimumValue = 0, maximumValue = state.rows.lastIndex)
     }
 
-    return state.copy(selectedPath = state.rows[next].path)
+    return state.copy(selectedPath = state.rows[next].path, marked = emptySet())
 }
 
 internal fun reduceExpandSelected(state: VaultTreeState): VaultTreeState {
@@ -142,6 +142,7 @@ internal fun reduceReveal(state: VaultTreeState, path: RelativePath): VaultTreeS
 
     return state.copy(
         selectedPath = path,
+        marked = emptySet(),
         expandedFolders = state.expandedFolders + ancestors
     )
 }
@@ -239,7 +240,7 @@ internal fun reduceDeleted(
     outcome: Outcome<TrashLocation, NotesError>
 ): VaultTreeState = when (outcome) {
     is Outcome.Failure -> {
-        state.copy(pendingDelete = null, actionError = outcome.error)
+        state.copy(pendingDelete = emptyList(), actionError = outcome.error)
     }
 
     is Outcome.Success -> {
@@ -254,7 +255,7 @@ internal fun reduceDeleted(
                 .filterNot { it.isWithin(folder = path) }
                 .toSet(),
             selectedPath = neighborOf(rows = state.rows, path = path),
-            pendingDelete = null,
+            pendingDelete = emptyList(),
             notice = notice
         )
     }

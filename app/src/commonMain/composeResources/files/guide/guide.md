@@ -67,6 +67,12 @@ try: move … to …
 Ask the chat, for example "move Retro October to Archive", and confirm the card: links to it are updated, and Undo
 moves it back.
 
+# Choose several notes
+words: several, varias, multiple, select, seleccionar, ctrl+click, shift+click
+Ctrl+click (Cmd+click on macOS) a note or folder in the sidebar to choose it beside the others, or to leave it out;
+Shift+click chooses every row from the selected one. Drag any of them to a folder to move them all, or right-click one
+and delete them all, asked once. A plain click chooses one again; the middle button opens a note behind the current tab.
+
 # Find a note
 words: find a note, open a note, buscar nota, abrir nota, quick switcher, search names
 Press {quickSwitcher} and type part of its name, alias or folder; arrows choose and Enter opens it.

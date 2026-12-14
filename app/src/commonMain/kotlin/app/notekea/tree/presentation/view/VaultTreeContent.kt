@@ -111,14 +111,29 @@ fun VaultTreeContent(
 
 @Composable
 private fun TreeQuestions(state: VaultTreeState, onIntent: (VaultTreeIntent) -> Unit) {
-    state.pendingDelete?.let { path ->
-        DeleteEntryDialog(
-            path = path,
+    val asked = state.pendingDelete
+    val conventions = state.platformConventions
+    val confirm = { onIntent(VaultTreeIntent.OnDeleteConfirm) }
+    val dismiss = { onIntent(VaultTreeIntent.OnDeleteCancel) }
+
+    when (asked.size) {
+        0 -> Unit
+
+        1 -> DeleteEntryDialog(
+            path = asked.single(),
             tree = state.tree,
-            buttonOrder = state.platformConventions.dialogButtonOrder,
-            onConfirm = { onIntent(VaultTreeIntent.OnDeleteConfirm) },
-            onDismiss = { onIntent(VaultTreeIntent.OnDeleteCancel) },
-            isStacked = state.platformConventions.stacksAlertButtons
+            buttonOrder = conventions.dialogButtonOrder,
+            onConfirm = confirm,
+            onDismiss = dismiss,
+            isStacked = conventions.stacksAlertButtons
+        )
+
+        else -> DeleteEntriesDialog(
+            count = asked.size,
+            buttonOrder = conventions.dialogButtonOrder,
+            onConfirm = confirm,
+            onDismiss = dismiss,
+            isStacked = conventions.stacksAlertButtons
         )
     }
 }
@@ -190,6 +205,6 @@ private fun VaultTreeContentLinksUpdatedPreview() {
 @Composable
 private fun VaultTreeContentDeletePreview() {
     VaultTreeContentPreviewFrame(
-        state = TreePreviewData.state().copy(pendingDelete = RelativePath(value = "Projects"))
+        state = TreePreviewData.state().copy(pendingDelete = listOf(RelativePath(value = "Projects")))
     )
 }

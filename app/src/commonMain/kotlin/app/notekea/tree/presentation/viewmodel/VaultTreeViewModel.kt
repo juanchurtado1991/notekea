@@ -94,7 +94,7 @@ class VaultTreeViewModel(
             }
 
             VaultTreeIntent.OnDeleteCancel -> {
-                reduce { it.copy(pendingDelete = null) }
+                reduce { it.copy(pendingDelete = emptyList()) }
             }
 
             VaultTreeIntent.OnDeleteConfirm -> {
@@ -106,11 +106,8 @@ class VaultTreeViewModel(
             }
 
             is VaultTreeIntent.OnDeleteRequest -> {
-                reduce {
-                    it.copy(
-                        pendingDelete =
-                        intent.path ?: it.selectedPath
-                    )
+                reduce { state ->
+                    state.copy(pendingDelete = (intent.path ?: state.selectedPath)?.let(state::actedOn).orEmpty())
                 }
             }
 
@@ -139,7 +136,10 @@ class VaultTreeViewModel(
             }
 
             is VaultTreeIntent.OnMoveInto -> {
-                renaming.moveInto(intent.path, intent.folder, newNotes.moveEntry)
+                // A folder never goes into itself or into a folder inside it.
+                val moved = state.value.actedOn(path = intent.path).filterNot { intent.folder.isWithin(folder = it) }
+                reduce { it.copy(marked = emptySet()) }
+                renaming.moveInto(moved, intent.folder, newNotes.moveEntry)
             }
 
             is VaultTreeIntent.OnDuplicate -> {
@@ -221,11 +221,21 @@ class VaultTreeViewModel(
             }
 
             is VaultTreeIntent.OnRowSelect -> {
-                reduce { it.copy(selectedPath = intent.path) }
+                reduce {
+                    if (it.isChosen(intent.path)) it else it.copy(selectedPath = intent.path, marked = emptySet())
+                }
+            }
+
+            is VaultTreeIntent.OnRowToggle -> {
+                reduce { reduceToggle(state = it, path = intent.path) }
+            }
+
+            is VaultTreeIntent.OnRowExtend -> {
+                reduce { reduceExtend(state = it, path = intent.path) }
             }
 
             VaultTreeIntent.OnSelectionClear -> {
-                reduce { it.copy(selectedPath = null) }
+                reduce { it.copy(selectedPath = null, marked = emptySet()) }
             }
 
             VaultTreeIntent.OnSelectNext, VaultTreeIntent.OnSelectPrevious -> {
@@ -298,7 +308,7 @@ class VaultTreeViewModel(
         open(path = path)
     }
 
-    /** Asks the tabs to open [path]; [inBackground] keeps the current tab shown (`Mod+click`, middle click). */
+    /** Asks the tabs to open [path]; [inBackground] keeps the current tab shown (a middle click). */
     private fun open(path: RelativePath?, inBackground: Boolean = false) {
         path?.let {
             emit(
@@ -352,18 +362,18 @@ class VaultTreeViewModel(
         }
     }
 
+    // Each entry asked about goes to the trash in turn; one refused stops there, saying why.
     private fun delete() {
-        val path = state.value.pendingDelete ?: return
+        val paths = state.value.pendingDelete.ifEmpty { return }
 
         // The code review of 2026-11-22: asked until the trash ended, a second Enter trashed the entry again.
-        reduce { it.copy(pendingDelete = null) }
+        reduce { it.copy(pendingDelete = emptyList(), marked = emptySet()) }
 
         launchGuarded(onError = ::showUnexpectedError) {
-            val outcome = trash.moveToTrash(vaultPath = vaultPath, path = path)
-
-            updateTree { reduceDeleted(state = it, path = path, outcome = outcome) }
-
-            if (outcome is Outcome.Success) {
+            for (path in paths) {
+                val outcome = trash.moveToTrash(vaultPath = vaultPath, path = path)
+                updateTree { reduceDeleted(state = it, path = path, outcome = outcome) }
+                if (outcome !is Outcome.Success) break
                 bookmarks.change { it.deleted(path = path) }
                 emit(effect = VaultTreeEffect.EntryDeleted(path = path))
             }

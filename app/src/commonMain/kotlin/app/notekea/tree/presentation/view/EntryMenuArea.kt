@@ -21,6 +21,7 @@ import app.notekea.resources.tree_cards_of_note
 import app.notekea.resources.tree_copy_suffix
 import app.notekea.resources.tree_delete_file
 import app.notekea.resources.tree_delete_folder
+import app.notekea.resources.tree_delete_many
 import app.notekea.resources.tree_delete_note
 import app.notekea.resources.tree_duplicate
 import app.notekea.resources.tree_make_cards
@@ -32,11 +33,13 @@ import app.notekea.tree.presentation.model.BookmarkIntent
 import app.notekea.tree.presentation.model.TreePreviewData
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.model.VaultTreeState
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * [content] with the menu of a vault entry, in the tree or a folder's grid: [createItems] when there are any, then
- * bookmark, rename and show in the file manager, then delete. It is built, from the latest [state], only while open.
+ * bookmark, rename and show in the file manager, then delete; for one of several entries chosen, only what applies to
+ * them all, delete. It is built, from the latest [state], only while open.
  */
 @Composable
 internal fun EntryMenuArea(
@@ -85,6 +88,9 @@ private fun menuSections(
     createItems: List<NotekeaMenuItem>,
     onIntent: (VaultTreeIntent) -> Unit
 ): List<List<NotekeaMenuItem>> {
+    val actedOn = state.actedOn(path = row.path)
+    if (actedOn.size > 1) return listOf(listOf(deleteAllItem(count = actedOn.size, state = state, onIntent = onIntent)))
+
     val deleteResource = when (row) {
         is TreeRow.Folder -> Res.string.tree_delete_folder
         is TreeRow.Note -> Res.string.tree_delete_note
@@ -109,6 +115,20 @@ private fun menuSections(
             )
         )
     ).filter { it.isNotEmpty() }
+}
+
+// The entries chosen together go to the trash, asked first (the developer's request of 2026-12-14).
+@Composable
+private fun deleteAllItem(count: Int, state: VaultTreeState, onIntent: (VaultTreeIntent) -> Unit): NotekeaMenuItem {
+    val conventions = state.platformConventions
+
+    return NotekeaMenuItem(
+        label = pluralStringResource(Res.plurals.tree_delete_many, count, count),
+        onClick = { onIntent(VaultTreeIntent.OnDeleteRequest(path = state.selectedPath)) },
+        icon = NotekeaIcons.Delete,
+        shortcutHint = conventions.deleteShortcut.label(operatingSystem = conventions.operatingSystem),
+        isDestructive = true
+    )
 }
 
 // Update from the web, for the Web sources folder and what it holds (the developer's request of 2026-11-13).

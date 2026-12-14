@@ -30,6 +30,27 @@ class NewNotePlaceTest {
     }
 
     @Test
+    fun `several notes made in one folder can be placed together, notes in different folders cannot`() {
+        fun step(vararg paths: String) = ActionStep(
+            kind = ActionKind.CREATE_NOTE,
+            title = "Topics",
+            content = paths.map { NoteDraft(path = RelativePath(value = it), text = "# $it") }
+        )
+
+        val together = step("Journal/Yukon.md", "Journal/Shadow.md")
+        val apart = step("Journal/Yukon.md", "Work/Shadow.md")
+        val placed = NewNotePlace.placed(step = together, folder = RelativePath(value = "Work"))
+
+        assertEquals(
+            expected = listOf("true", "false", "Work/Yukon.md", "Work/Shadow.md"),
+            actual = listOf(
+                NewNotePlace.isChosenFor(step = together).toString(),
+                NewNotePlace.isChosenFor(step = apart).toString()
+            ) + placed.content.map { it.path.value }
+        )
+    }
+
+    @Test
     fun `a folder that holds no note, only a chart or nothing, is offered too`() {
         val known = listOf(RelativePath.ROOT, RelativePath(value = "Summaries"), RelativePath(value = "Recipes"))
 
