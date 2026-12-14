@@ -45,13 +45,15 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
         val written = streamed(messages = messages, onText = onText) ?: return summary
 
-        // Said to answer, a not found reply written from it is a slip, and the move's own answer from the same results
-        // stands (never a held draft): "summarize all my book notes" read the five books and answered each, then the
-        // answer written from them was NOT_FOUND (suite3 26, batch 17h, 2026-12-13).
+        // Said to answer, a reply written from it that says the notes lack it is a slip, and the move's own answer
+        // from the same results stands (never a held draft): "summarize all my book notes" read the five books and
+        // answered each, then the answer written from them was NOT_FOUND (suite3 26, batch 17h), then "the notes do
+        // not provide a summary of all book notes" (batch 18w).
         val isSlip =
             isBacked == true &&
-                AnswerPrompt.isNotFoundReply(text = written) &&
-                !AnswerPrompt.isNotFoundReply(text = summary)
+                AnswerPrompt.saysLack(text = written) &&
+                !AnswerPrompt.isNotFoundReply(text = summary) &&
+                !AnswerPrompt.saysLack(text = summary)
 
         if (isSlip) onText(summary)
         val first = if (isSlip) summary else written

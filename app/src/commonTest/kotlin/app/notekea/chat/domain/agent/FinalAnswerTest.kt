@@ -111,7 +111,29 @@ class FinalAnswerTest {
         )
     }
 
+    // Suite3 26 (batch 18w): the same answer came back as "the notes do not provide a summary of all book notes".
+    @Test
+    fun `an answer from what was said to answer that says the notes lack it leaves the move's own answer`() =
+        runTest {
+            engine.reply = { messages ->
+                val isQuestion = messages.first().text.startsWith(prefix = "Say whether")
+                if (isQuestion) "{\"answers\": true}" else LACKING
+            }
+
+            val answer = finalAnswer.written(
+                task = "summarize my book notes",
+                found = listOf("read Books/Dune:\nauthor: Frank Herbert\nrating: 5"),
+                summary = DUNE,
+                memory = emptyList(),
+                onText = {}
+            )
+
+            assertEquals(expected = DUNE, actual = answer)
+        }
+
     private companion object {
         const val SUMMARY = "The summary."
+        const val DUNE = "Dune, by Frank Herbert, rated 5."
+        const val LACKING = "The notes do not provide a summary of all book notes."
     }
 }
