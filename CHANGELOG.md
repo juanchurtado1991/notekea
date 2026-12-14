@@ -19,9 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   should change, wrong note, it didn't understand, something else), which you may skip. Your thumbs are kept with
   the chat's history in your vault.
 - A Kanban board, with its own icon in the tool rail in place of Query: a column per status (yours, from Settings >
-  Properties), notes as cards with their due date and tags, dragged between columns to change their status, and New
-  note under each column. Columns: Status picks another property; two icons switch to the table. The query is one
-  line above it: Filters unfolds the rules, sort and columns, beside "Describe what you want" and the count.
+  Properties), notes as cards listing their properties (each value changed in place) and tags, dragged between
+  columns to change their status (floating above the board, which scrolls near its edges), and New note under each
+  column. Columns: Status picks another property; two icons switch to the table. The query is one
+  line above it: Filters unfolds the rules, sort and columns, beside "Describe what you want" (a moving bar while it works) and the count; a filter shows the board, and the
+  table shows every property of the notes found until its columns are chosen.
 
 ### Changed
 

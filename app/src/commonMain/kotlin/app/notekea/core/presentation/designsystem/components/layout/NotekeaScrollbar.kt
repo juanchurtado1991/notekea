@@ -1,9 +1,12 @@
 package app.notekea.core.presentation.designsystem.components.layout
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -30,6 +33,10 @@ private const val PREVIEW_WIDTH_DP = 200
  */
 @Composable
 expect fun NotekeaScrollbar(state: ScrollState, modifier: Modifier = Modifier)
+
+/** [NotekeaScrollbar] along the bottom edge of what [state] scrolls sideways (a `horizontalScroll` row). */
+@Composable
+expect fun NotekeaHorizontalScrollbar(state: ScrollState, modifier: Modifier = Modifier)
 
 /** [NotekeaScrollbar] for a lazy list's [state]. */
 @Composable
@@ -72,6 +79,27 @@ private fun NotekeaLazyScrollbarPreview() {
             NotekeaLazyScrollbar(
                 state = state,
                 modifier = Modifier.align(alignment = Alignment.CenterEnd).fillMaxHeight()
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun NotekeaHorizontalScrollbarPreview() {
+    NotekeaPreviewThemes {
+        val state = rememberScrollState()
+
+        Box(
+            modifier = Modifier.size(width = PREVIEW_WIDTH_DP.dp, height = PREVIEW_HEIGHT_DP.dp)
+        ) {
+            Row(modifier = Modifier.horizontalScroll(state = state)) {
+                repeat(times = PREVIEW_ROWS) { Text(text = PREVIEW_ROW + it) }
+            }
+
+            NotekeaHorizontalScrollbar(
+                state = state,
+                modifier = Modifier.align(alignment = Alignment.BottomCenter).fillMaxWidth()
             )
         }
     }

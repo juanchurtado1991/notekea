@@ -69,7 +69,7 @@ internal fun QueryBar(
 
             SortMenu(query = state.query, catalog = state.catalog, onIntent = onIntent)
 
-            ColumnsMenu(query = state.query, catalog = state.catalog, onIntent = onIntent)
+            ColumnsMenu(state = state, onIntent = onIntent)
 
             saveTarget?.let { SaveButton(note = it, onIntent = onIntent) }
         }
@@ -163,8 +163,9 @@ private fun SortMenu(query: VaultQuery, catalog: QueryCatalog, onIntent: (QueryI
 }
 
 @Composable
-private fun ColumnsMenu(query: VaultQuery, catalog: QueryCatalog, onIntent: (QueryIntent) -> Unit) {
-    val shown = query.shownColumns
+private fun ColumnsMenu(state: QueryState, onIntent: (QueryIntent) -> Unit) {
+    val shown = state.query.columns ?: state.result.columns
+    val catalog = state.catalog
 
     NotekeaToolMenu(
         icon = NotekeaIcons.QueryColumns,

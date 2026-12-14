@@ -1,11 +1,11 @@
 package app.notekea.query.domain
 
-import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
 
-/** A note on the board: its [path], its [due] date and [tags], shown on its card. */
+/** A note on the board: its [path], its [properties] but the one the board groups by and the tags, and its [tags]. */
 data class BoardCard(
     val path: RelativePath,
-    val due: CalendarDate? = null,
+    val properties: List<NoteProperty> = emptyList(),
     val tags: List<String> = emptyList()
 )

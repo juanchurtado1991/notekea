@@ -140,11 +140,11 @@ class QueryViewModel(
     private fun onQueryChange(intent: QueryIntent) {
         when (intent) {
             is QueryIntent.OnFilterAdd -> {
-                change { it.copy(filters = it.filters + intent.filter) }
+                change(isFiltering = true) { it.copy(filters = it.filters + intent.filter) }
             }
 
             is QueryIntent.OnFilterChange -> {
-                change { query ->
+                change(isFiltering = true) { query ->
                     query.copy(
                         filters = query.filters.mapIndexed { i, old ->
                             if (i == intent.index) {
@@ -158,7 +158,7 @@ class QueryViewModel(
             }
 
             is QueryIntent.OnFilterRemove -> {
-                change { query ->
+                change(isFiltering = true) { query ->
                     query.copy(
                         filters = query.filters.filterIndexed { i, _ -> i != intent.index }
                     )
@@ -191,7 +191,7 @@ class QueryViewModel(
             val translated = translateQuery(request = request, catalog = catalog, today = iso)
 
             if (translated is QueryTranslation.Query) {
-                change { translated.query.copy(columns = it.columns) }
+                change(isFiltering = true) { translated.query.copy(columns = it.columns) }
             }
 
             reduce { it.copy(isDescribing = false, notice = noticeOf(translated = translated)) }
@@ -225,9 +225,9 @@ class QueryViewModel(
         }
     }
 
-    /** The columns with [column] shown or hidden; choosing the first keeps the ones shown until now. */
+    /** The columns with [column] shown or hidden; choosing the first keeps the ones the table shows until now. */
     private fun toggled(query: VaultQuery, column: String): VaultQuery {
-        val shown = query.shownColumns
+        val shown = query.columns ?: state.value.result.columns
         return query.copy(columns = if (column in shown) shown - column else shown + column)
     }
 
@@ -243,8 +243,12 @@ class QueryViewModel(
         refresh()
     }
 
-    private fun change(update: (VaultQuery) -> VaultQuery) {
-        reduce { it.copy(query = update(it.query), notice = null) }
+    // Filtering shows the board (the developer, 2026-12-14): it chooses the cards; sorting and columns are the table's.
+    private fun change(isFiltering: Boolean = false, update: (VaultQuery) -> VaultQuery) {
+        reduce {
+            val view = if (isFiltering) QueryView.BOARD else it.view
+            it.copy(query = update(it.query), notice = null, view = view)
+        }
 
         launchLogged(message = UNEXPECTED_ERROR) {
             // The latest query, in turn: of two quick changes, the first must not be the one that stays.
@@ -266,7 +270,7 @@ class QueryViewModel(
 
         refreshJob = launchLogged(message = UNEXPECTED_ERROR) {
             val (result, catalog) = withContext(context = dispatchers.default) {
-                runQuery(query, shown) to buildCatalog(shown)
+                withEveryProperty(result = runQuery(query, shown), query = query, notes = shown) to buildCatalog(shown)
             }
 
             val board = withContext(context = dispatchers.default) {
@@ -275,6 +279,14 @@ class QueryViewModel(
 
             reduce { it.copy(result = result, catalog = catalog, board = board, isLoading = false) }
         }
+    }
+
+    // The tab's table, until its columns are chosen, shows every property the notes found have, as their cards do.
+    private fun withEveryProperty(result: QueryResult, query: VaultQuery, notes: Collection<NoteEntry>): QueryResult {
+        if (query.columns != null) return result
+        val found = result.rows.map { it.path }.toSet()
+        val keys = buildCatalog(notes.filter { it.file.path in found }).keys.map { it.name }
+        return runQuery(query.copy(columns = (query.properties + keys).distinct()), notes)
     }
 
     private fun write(path: RelativePath, property: NoteProperty) {

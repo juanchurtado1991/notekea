@@ -17,6 +17,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
+import app.notekea.core.presentation.designsystem.components.feedback.NotekeaProgressBar
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolButton
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolMenu
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
@@ -31,11 +32,12 @@ import app.notekea.resources.kanban_filters
 import app.notekea.resources.kanban_table
 import app.notekea.resources.properties_known_status
 import app.notekea.resources.query_count_of
+import app.notekea.resources.query_describe_wait
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * The top of the Kanban tab (design C, 2026-12-14), one quiet line: Filters, the query's description in plain words and
- * how many notes it found, then what the board's columns are and Board or Table. Filters unfolds the query's rules,
+ * how many notes it found, then what the board's columns are and Board or Table; a moving bar while it is read. Filters unfolds the query's rules,
  * sort, columns and saving below, as the Query tab had them: the query stays at hand without leading.
  */
 @Composable
@@ -75,6 +77,15 @@ internal fun KanbanHeader(
         if (state.view == QueryView.BOARD) GroupMenu(state = state, onIntent = onIntent)
 
         ViewToggle(view = state.view, onIntent = onIntent)
+    }
+
+    // While the description becomes rules, a moving bar under the line says it is working.
+    if (state.isDescribing) {
+        NotekeaProgressBar(
+            label = stringResource(resource = Res.string.query_describe_wait),
+            fraction = null,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 
     if (areFiltersOpen) QueryBar(state = state, saveTarget = saveTarget, onIntent = onIntent)
