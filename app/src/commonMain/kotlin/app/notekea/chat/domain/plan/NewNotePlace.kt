@@ -43,11 +43,17 @@ object NewNotePlace {
         }
     )
 
-    // The index of notes made from a text, named and titled as [folder]; at the root, which has no name, its own.
+    // The index of notes made from a text, the note named as the folder it is in, named and titled as [folder]; at the
+    // root, which has no name, its own. Known by its own path: the step's folder may say another (the smoke of
+    // 2026-12-14 left "contrato/Kmp").
     private fun indexIn(step: ActionStep, draft: NoteDraft, folder: RelativePath): NoteDraft? {
-        val old = step.folder ?: return null
-        val oldIndex = old.child(name = old.name + RelativePath.MARKDOWN_EXTENSION)
-        val isIndex = step.kind == ActionKind.NOTES_FROM_TEXT && draft.path == oldIndex
+        val old = draft.path.parent ?: return null
+
+        val isIndex =
+            step.kind == ActionKind.NOTES_FROM_TEXT &&
+                !old.isRoot &&
+                draft.path.nameWithoutExtension == old.name
+
         if (!isIndex || folder.isRoot) return null
 
         return NoteDraft(
