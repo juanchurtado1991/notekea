@@ -13,6 +13,8 @@ import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.shell.data.chat.SuggestionsForChat
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
@@ -92,6 +94,38 @@ class VaultSummaryTest {
             .take(n = 6)
 
         assertEquals(expected = expected, actual = folders)
+    }
+
+    // Fresh 19, batch 19a: the launch's date and the kitchen on hold, written only in their properties, were never
+    // told in a summary of the vault.
+    @Test
+    fun `a note's properties but its tags are given beside its name`() = runTest {
+        store.texts[RelativePath(value = "Projects/Kitchen.md")] = "# Kitchen\n\nNew counters."
+
+        val kitchen = entry(
+            path = "Projects/Kitchen.md",
+            metadata = NoteMetadata.NONE.copy(
+                tags = listOf("home"),
+                properties = listOf(
+                    NoteProperty(
+                        key = "status",
+                        value = PropertyValue.Text(text = "on hold")
+                    ),
+                    NoteProperty(
+                        key = "tags",
+                        value = PropertyValue.Items(items = listOf("home"))
+                    )
+                )
+            )
+        )
+
+        describeVault(question = SUMMARY, vaultPath = VAULT, notes = listOf(kitchen)).toList()
+        val map = engine.generated.single().first().text
+
+        assertEquals(
+            expected = true,
+            actual = "  - Kitchen (status: on hold): New counters." in map
+        )
     }
 
     @Test

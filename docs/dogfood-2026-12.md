@@ -885,3 +885,9 @@ and a disagreement that is none: a layout now tells none of the app's findings.
 
 **Batch 19b:** "each note with its main fact, \"Rent, due 2026-03-01\"" made the overview invent date ranges for every
 folder (held-out 12, fresh 19): reverted. Fresh 19 stays open.
+
+**Batch 19a (fresh 19), second try:** the launch's date and the kitchen on hold are written only in properties, and
+the overview's map gave the model none of them: each note's line now carries its properties but its tags.
+
+**Review of 7d2969811:** the sums were of any table read as wide; now of the note's own last read, a total row already
+under it left out, written to the cent.
