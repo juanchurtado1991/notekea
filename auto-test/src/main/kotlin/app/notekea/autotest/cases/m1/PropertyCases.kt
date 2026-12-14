@@ -65,7 +65,7 @@ private fun SuiteBuilder.propertiesEdited() {
     ) {
         openPractice()
 
-        editField(current = "draft", text = "ready")
+        chooseNewStatus(current = "draft", status = "ready")
 
         expectFile(path = PRACTICE_FILE, containing = "status: ready\n")
 
@@ -111,13 +111,13 @@ private fun SuiteBuilder.propertiesAddedAndRenamed() {
     ) {
         openPractice()
         click(text = "Add property")
-        click(text = "Checkbox")
-        expectFile(path = PRACTICE_FILE, containing = "property: false\n")
-        editField(current = "property", text = "favorite")
-        expectFile(path = PRACTICE_FILE, containing = "favorite: false\n")
+        click(text = "Creation date")
+        expectFile(path = PRACTICE_FILE, containing = "\ncreated: ")
+        editField(current = "created", text = "favorite")
+        expectFile(path = PRACTICE_FILE, containing = "\nfavorite: ")
         editField(current = "favorite", text = "status")
         editField(current = "status", text = "bad: name")
-        expectFile(path = PRACTICE_FILE, containing = "favorite: false\n")
+        expectFile(path = PRACTICE_FILE, containing = "\nfavorite: ")
         expectFile(path = PRACTICE_FILE, containing = "status: draft\n")
         clickOnRowOf(rowText = "rating", label = REMOVE_PROPERTY)
         expectNoText(text = "rating")
@@ -135,12 +135,12 @@ private fun SuiteBuilder.firstProperty() {
         expectNoText(text = "Properties")
         clickIcon(label = "More")
         click(text = "Add property")
-        click(text = "Text")
+        click(text = "Creation date")
         expectText(text = "Properties")
 
-        expectFile(path = WELCOME_FILE, containing = "---\nproperty:\n---\n")
+        expectFile(path = WELCOME_FILE, containing = "---\ncreated: ")
 
-        clickOnRowOf(rowText = "property", label = REMOVE_PROPERTY)
+        clickOnRowOf(rowText = "created", label = REMOVE_PROPERTY)
 
         expectNoText(text = "Properties")
 
@@ -210,7 +210,7 @@ private fun SuiteBuilder.propertiesOfEachNote() {
     automated(id = "1.14-07", title = "A property edited is saved, and every note shows its own") {
         openPractice()
 
-        editField(current = "draft", text = "cooked")
+        chooseNewStatus(current = "draft", status = "cooked")
 
         expectFile(path = PRACTICE_FILE, containing = "status: cooked\n")
 
@@ -220,6 +220,14 @@ private fun SuiteBuilder.propertiesOfEachNote() {
             expectText(text = it)
         }
     }
+}
+
+/** Opens the status pill showing [current], picks "Add status…" and names a new one, [status]. */
+private fun CaseScope.chooseNewStatus(current: String, status: String) {
+    click(text = current)
+    click(text = "Add status…")
+    type(text = status)
+    press(key = Key.Enter)
 }
 
 private fun CaseScope.openPractice() {

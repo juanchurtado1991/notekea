@@ -102,14 +102,15 @@ private fun SuiteBuilder.clicksOpenTabs() {
 private fun SuiteBuilder.tabsBehind() {
     automated(
         id = "1.11-04",
-        title = "Mod+click and the middle button open tabs behind the shown one"
+        title = "The middle button opens a tab behind the shown one; Mod+click only chooses the note"
     ) {
         openPlayground()
         clickInTree(text = WELCOME)
         expandInTree(name = "Recipes")
         clickInTree(text = WELCOME)
+        // Mod+click chooses several notes, as a file explorer does (2026-12-14): no tab.
         modClick(node = treeRow(text = "Pasta e fagioli"))
-        tab(name = "Pasta e fagioli")
+        expectNoTab(name = "Pasta e fagioli")
         middleClick(node = treeRow(text = "Café con leche"))
         tab(name = "Café con leche")
         expectShown(text = WELCOME_TEXT)
