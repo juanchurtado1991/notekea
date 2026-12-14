@@ -165,11 +165,15 @@ internal class NotesWriter(
         val sources = (noteSources + pageSources).filter { it.second.isNotBlank() }
 
         if (sources.isEmpty()) {
-            val names = read.flatMap { (name, note) ->
-                note.unread.ifEmpty { listOf(name) }
-            } + step.pages.map { it.address }
+            // Documents with no text it can read are said by name; notes with nothing written hold nothing of it.
+            val unreadable = known
+                .zip(other = read)
+                .filter { (path, named) -> named.second.isUnreadable(path = path) }
+                .flatMap { (_, named) -> named.second.unread.ifEmpty { listOf(named.first) } }
 
-            throw ComposeProblem(problem = ActionProblem.NothingToRead(names = names))
+            val names = unreadable + step.pages.map { it.address }
+            val problem = if (names.isEmpty()) ActionProblem.NotInNotes else ActionProblem.NothingToRead(names = names)
+            throw ComposeProblem(problem = problem)
         }
 
         return sources
