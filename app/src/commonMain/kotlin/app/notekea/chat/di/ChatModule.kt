@@ -8,7 +8,6 @@ import app.notekea.chat.domain.agent.ProposalCheck
 import app.notekea.chat.domain.answer.ConverseUseCase
 import app.notekea.chat.domain.answer.DescribeVaultUseCase
 import app.notekea.chat.domain.answer.PassageSearch
-import app.notekea.chat.domain.answer.VaultFindings
 import app.notekea.chat.domain.help.AnswerHelpUseCase
 import app.notekea.chat.domain.help.HelpGuideSource
 import app.notekea.chat.domain.loop.ChatLoop
@@ -76,7 +75,6 @@ val chatModule = module {
     factoryOf(::ChatLoop)
     factoryOf(::AnswerHelpUseCase)
     factoryOf(::DescribeVaultUseCase)
-    factoryOf(::VaultFindings)
     factoryOf(::CompactChatUseCase)
     factory<TextNotesReader> { GhostTextNotesReader() }
     factory<ModelJson> { GhostModelJson() }
