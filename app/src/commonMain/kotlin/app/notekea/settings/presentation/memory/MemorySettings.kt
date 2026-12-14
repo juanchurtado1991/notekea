@@ -31,6 +31,7 @@ import app.notekea.core.presentation.designsystem.components.fields.NotekeaSwitc
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaContextMenuArea
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
+import app.notekea.core.presentation.designsystem.components.menus.folderMenuOf
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopUpButton
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsChoiceRow
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
@@ -213,14 +214,12 @@ private fun NewNotesRow(state: MemorySettingsState, onChoose: (String) -> Unit) 
     val root = stringResource(resource = Res.string.settings_folder_root)
     val current = state.valueOf(field = MemoryField.NEW_NOTES)
 
-    val choices = (listOf("") + state.folders).map { folder ->
-        NotekeaMenuItem(
-            label = folder.ifEmpty { root },
-            onClick = { onChoose(folder) },
-            icon = NotekeaIcons.Folder,
-            isChecked = folder == current
-        )
-    }
+    val choices = folderMenuOf(
+        folder = current,
+        folders = state.folders,
+        root = root,
+        onChoose = onChoose
+    )
 
     NotekeaSettingsChoiceRow(
         label = label,
