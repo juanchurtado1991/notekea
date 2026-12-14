@@ -11,8 +11,8 @@ import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 
 /**
- * A new note starts with the day it was created and an empty list of tags (the request of 2026-11-14), or with the
- * properties chosen in Settings → Properties (2026-12-14).
+ * A new note starts with the day it was created (the request of 2026-11-14), or with the properties chosen in
+ * Settings → Properties, tags only when default ones are set (2026-12-14).
  */
 class NewNoteDefaultsTest {
     private val clock = object : Clock {
@@ -25,10 +25,21 @@ class NewNoteDefaultsTest {
     )
 
     @Test
-    fun `a new note gets the day it was created and an empty list of tags`() = runTest {
+    fun `a new note gets the day it was created, and tags only when default ones are set`() = runTest {
+        val tagged = NewNoteDefaults(
+            localCalendar = FakeLocalCalendar(),
+            clock = clock,
+            preferences = FakePropertyPreferencesStore(
+                preferences = PropertyPreferences(tags = listOf("inbox", "idea"))
+            )
+        )
+
         assertEquals(
-            expected = "---\ncreated: 2026-03-05\ntags: []\n---\n# Ideas\n",
-            actual = defaults.on(text = "# Ideas\n")
+            expected = listOf(
+                "---\ncreated: 2026-03-05\n---\n# Ideas\n",
+                "---\ncreated: 2026-03-05\ntags:\n  - inbox\n  - idea\n---\n# Ideas\n"
+            ),
+            actual = listOf(defaults.on(text = "# Ideas\n"), tagged.on(text = "# Ideas\n"))
         )
     }
 

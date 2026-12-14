@@ -16,13 +16,15 @@ class PropertySettingsViewModelTest : ViewModelTestBase() {
     private val store = FakePropertyPreferencesStore()
 
     @Test
-    fun `the properties of new notes and the statuses are kept as chosen, a status only once`() =
+    fun `the properties of new notes, their tags and the statuses are kept as chosen, each only once`() =
         runTest(testDispatcher) {
             val viewModel = PropertySettingsViewModel(store = store)
             advanceUntilIdle()
 
             listOf(
-                PropertySettingsIntent.OnNewNoteToggle(property = KnownProperty.TAGS),
+                PropertySettingsIntent.OnNewNoteToggle(property = KnownProperty.DUE),
+                PropertySettingsIntent.OnNewNoteToggle(property = KnownProperty.DUE),
+                PropertySettingsIntent.OnTagsChange(text = "#inbox, idea  inbox"),
                 PropertySettingsIntent.OnNewNoteToggle(property = KnownProperty.STATUS),
                 PropertySettingsIntent.OnStatusAdd(status = " Blocked "),
                 PropertySettingsIntent.OnStatusAdd(status = "DONE"),
@@ -36,6 +38,7 @@ class PropertySettingsViewModelTest : ViewModelTestBase() {
             assertEquals(
                 expected = PropertyPreferences(
                     newNote = setOf(KnownProperty.CREATED, KnownProperty.STATUS),
+                    tags = listOf("inbox", "idea"),
                     statuses = listOf("TODO", "DONE", "Blocked")
                 ),
                 actual = store.kept.value

@@ -24,7 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Properties: "Add property" offers Creation date, Tags, Due date and Status first, then Custom property (text,
   number or date); lists and checkboxes are no longer made, those already written stay editable. Status is a colored
   pill with TODO, IN PROGRESS, DONE and the person's own statuses (Add status…).
-- Settings → Properties: which properties every new note starts with (by hand or by the chat) and the statuses.
+- Settings → Properties: which properties every new note starts with (by hand or by the chat), its default tags
+  (no `tags` property unless some are typed) and the statuses.
 - Each change on a chat card has a box: unchecked, Do it leaves it out ("Do 3 of 4").
 - The chat links only notes related in meaning, as the Related panel finds them (0.70 or closer), never a note to
   itself; the others are left out and said so.
