@@ -22,7 +22,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The chat knows where the person is (the developer's choice of 2026-11-13: always, shown as chips). */
+/** The chat knows where the person is when they say so (chips; the place only once added, 2026-12-14). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatWorkTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
@@ -72,26 +72,29 @@ class ChatWorkTest : ViewModelTestBase() {
             )
         }
 
+    // The developer's smoke of 2026-12-14: with Journal open, notes made from an attachment went to Journal. The place
+    // is told only once its chip is added, a selection unless removed, and both end when the person moves on.
     @Test
-    fun `a removed chip stays out of the model until the person moves on`() =
+    fun `the place is told only once added, and no longer after the person moves on`() =
         runTest(testDispatcher) {
             val viewModel = started()
+            val place = arepas.copy(selected = null)
 
+            viewModel.onIntent(intent = ChatIntent.OnWorkChange(working = place))
+            val untold = viewModel.state.value.shared
+
+            viewModel.onIntent(intent = ChatIntent.OnWorkShare)
             viewModel.onIntent(intent = ChatIntent.OnWorkChange(working = arepas))
             viewModel.onIntent(intent = ChatIntent.OnWorkRemove(part = WorkPart.SELECTED))
-            val withoutSelected = viewModel.state.value.shared
-
-            viewModel.onIntent(intent = ChatIntent.OnWorkRemove(part = WorkPart.PLACE))
-            viewModel.onIntent(intent = ChatIntent.OnWorkChange(working = arepas.copy(section = "Steps")))
-            val stillHidden = viewModel.state.value.shared
+            val added = viewModel.state.value.shared
 
             val graph = WorkContext(place = WorkPlace.GRAPH)
             viewModel.onIntent(intent = ChatIntent.OnWorkChange(working = graph))
             advanceUntilIdle()
 
             assertEquals(
-                expected = listOf<Any?>(arepas.copy(selected = null), null, graph),
-                actual = listOf(withoutSelected, stillHidden, viewModel.state.value.shared)
+                expected = listOf<Any?>(null, place, null),
+                actual = listOf(untold, added, viewModel.state.value.shared)
             )
         }
 

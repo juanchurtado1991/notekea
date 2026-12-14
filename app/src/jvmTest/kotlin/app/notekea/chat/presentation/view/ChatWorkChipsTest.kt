@@ -29,8 +29,9 @@ class ChatWorkChipsTest {
                             section = "Ingredients",
                             selected = "Mix the water and salt, then add the flour"
                         ),
-                        isPlaceHidden = false,
+                        isPlaceShared = true,
                         isSelectedHidden = false,
+                        onShare = {},
                         onRemove = { removed += it }
                     )
                 }
@@ -49,4 +50,26 @@ class ChatWorkChipsTest {
                 actual = removed
             )
         }
+
+    @Test
+    fun `a place not shared shows dimmed with a plus, and a click shares it`() = runComposeUiTest {
+        var shares = 0
+
+        setContent {
+            NotekeaTheme(darkTheme = false) {
+                ChatWorkChips(
+                    working = WorkContext(place = WorkPlace.FOLDER, name = "Journal"),
+                    isPlaceShared = false,
+                    isSelectedHidden = false,
+                    onShare = { shares += 1 },
+                    onRemove = {}
+                )
+            }
+        }
+
+        onNodeWithText(text = "+ Journal").performClick()
+        waitForIdle()
+
+        assertEquals(expected = 1, actual = shares)
+    }
 }

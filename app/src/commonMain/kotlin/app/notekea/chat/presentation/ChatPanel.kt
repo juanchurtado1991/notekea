@@ -154,7 +154,7 @@ private fun ChatColumn(
 
                 ChatContext(
                     isIndexReady = state.isIndexReady,
-                    isPlaceHidden = state.isPlaceHidden,
+                    isPlaceShared = state.isPlaceShared,
                     isSelectedHidden = state.isSelectedHidden,
                     onIntent = onIntent,
                     working = state.working
@@ -320,7 +320,7 @@ private fun ScopePicker(
 @Composable
 private fun ChatContext(
     isIndexReady: Boolean,
-    isPlaceHidden: Boolean,
+    isPlaceShared: Boolean,
     isSelectedHidden: Boolean,
     onIntent: (ChatIntent) -> Unit,
     working: WorkContext?
@@ -337,8 +337,9 @@ private fun ChatContext(
     if (working != null) {
         ChatWorkChips(
             working = working,
-            isPlaceHidden = isPlaceHidden,
+            isPlaceShared = isPlaceShared,
             isSelectedHidden = isSelectedHidden,
+            onShare = { onIntent(ChatIntent.OnWorkShare) },
             onRemove = { onIntent(ChatIntent.OnWorkRemove(part = it)) }
         )
     }

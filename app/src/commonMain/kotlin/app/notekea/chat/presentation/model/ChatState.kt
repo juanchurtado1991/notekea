@@ -10,8 +10,8 @@ import app.notekea.core.notes.domain.RelativePath
 
 /**
  * The chat panel: its [entries] (oldest first), the [question] being written, the [scope] it will be asked of (the
- * open note is [noteName], its folder [folderName]) and the model in use ([tier]); where the person is ([working]),
- * shared with the model as chips unless removed ([isPlaceHidden], [isSelectedHidden]).
+ * open note is [noteName], its folder [folderName]) and the model in use ([tier]); where the person is ([working]) as
+ * chips, the place told only once added ([isPlaceShared], 2026-12-14), the selection unless removed.
  */
 data class ChatState(
     val entries: List<ChatEntry> = emptyList(),
@@ -25,7 +25,7 @@ data class ChatState(
     val noteName: String? = null,
     val folderName: String? = null,
     val working: WorkContext? = null,
-    val isPlaceHidden: Boolean = false,
+    val isPlaceShared: Boolean = false,
     val isSelectedHidden: Boolean = false,
     // The folders a note the chat creates can go to, the vault's root first.
     val folders: List<RelativePath> = emptyList(),
@@ -42,11 +42,12 @@ data class ChatState(
 
     val isAnswering: Boolean get() = entries.lastOrNull()?.isAnswering == true
 
-    /** What the model is told of where the person is: [working] without the chips removed. */
+    /** What the model is told of where the person is: the place added, or the selection, with where it was made. */
     val shared: WorkContext?
         get() {
             val context = working ?: return null
-            if (isPlaceHidden) return null
+            val isSelectionShared = context.selected != null && !isSelectedHidden
+            if (!isPlaceShared && !isSelectionShared) return null
             return if (isSelectedHidden) context.copy(selected = null) else context
         }
 

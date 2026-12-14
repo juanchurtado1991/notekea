@@ -18,9 +18,8 @@ import app.notekea.chat.presentation.model.ChatEntry
 import app.notekea.chat.presentation.model.ChatIntent
 import app.notekea.chat.presentation.model.ChatState
 import app.notekea.chat.presentation.model.ChatStep
-import app.notekea.chat.presentation.model.at
 import app.notekea.chat.presentation.model.stopped
-import app.notekea.chat.presentation.model.without
+import app.notekea.chat.presentation.model.working
 import app.notekea.core.documents.domain.DocumentReader
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.llm.domain.LlmEngine
@@ -231,12 +230,8 @@ class ChatViewModel(
                 changeActiveNote(path = intent.path)
             }
 
-            is ChatIntent.OnWorkChange -> {
-                reduce { it.at(working = intent.working) }
-            }
-
-            is ChatIntent.OnWorkRemove -> {
-                reduce { it.without(part = intent.part) }
+            is ChatIntent.OnWorkChange, is ChatIntent.OnWorkRemove, ChatIntent.OnWorkShare -> {
+                reduce { it.working(intent = intent) }
             }
 
             else -> {
