@@ -79,4 +79,24 @@ class PropertySettingsViewModelTest : ViewModelTestBase() {
                 actual = store.kept.value.custom
             )
         }
+
+    @Test
+    fun `a custom property turned on for new notes starts empty, keeps the value typed, and turned off has none`() =
+        runTest(testDispatcher) {
+            val viewModel = PropertySettingsViewModel(store = store)
+            advanceUntilIdle()
+
+            val starts = listOf(
+                PropertySettingsIntent.OnCustomAdd(name = "assignee", type = PropertyType.TEXT),
+                PropertySettingsIntent.OnCustomToggle(name = "assignee"),
+                PropertySettingsIntent.OnCustomStart(name = "assignee", text = " Juan "),
+                PropertySettingsIntent.OnCustomToggle(name = "assignee")
+            ).map {
+                viewModel.onIntent(intent = it)
+                advanceUntilIdle()
+                store.kept.value.custom.single().start
+            }
+
+            assertEquals(expected = listOf(null, "", "Juan", null), actual = starts)
+        }
 }
