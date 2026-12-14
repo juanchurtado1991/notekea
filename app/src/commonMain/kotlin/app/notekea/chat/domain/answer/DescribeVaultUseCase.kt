@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.answer
 
+import app.notekea.chat.domain.context.ModelProfile
 import app.notekea.chat.domain.language.inLanguage
 import app.notekea.chat.domain.prompt.OverviewPrompt
 import app.notekea.core.llm.domain.GenerationOptions
@@ -42,10 +43,15 @@ class DescribeVaultUseCase(
 
         // Room for the map told again: an overview giving each note's first words was cut short at 600 tokens, in the
         // middle of its recipes (held-out 12, batch 18p).
+        // Never past the slot the prompt leaves: the model's context less the prompt itself.
         val mapTokens = OverviewPrompt.mapOf(notes = notes, texts = texts).length / CHARS_PER_TOKEN
+        val prompt = messages.joinToString(separator = "\n") { it.text }
+        val context = ModelProfile.of(llmEngine = llmEngine).contextTokens
+        val room = context - llmEngine.countTokens(text = prompt)
+        val most = room.coerceAtLeast(minimumValue = MAX_TOKENS)
 
         val options = GenerationOptions(
-            maxTokens = MAX_TOKENS + mapTokens,
+            maxTokens = (MAX_TOKENS + mapTokens).coerceAtMost(maximumValue = most),
             temperature = 0f
         )
 
