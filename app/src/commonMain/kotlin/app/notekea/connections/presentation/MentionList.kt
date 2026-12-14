@@ -20,6 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -223,6 +225,7 @@ private fun LinkButton(onClick: () -> Unit) {
             .focusBorder(color = colors.onPrimary, shape = shape)
             .background(color = colors.primary)
             .clickable(role = Role.Button, onClick = onClick)
+            .pointerHoverIcon(icon = PointerIcon.Hand)
             .padding(horizontal = NotekeaDimensions.SpacingS),
         verticalAlignment = Alignment.CenterVertically
     ) {

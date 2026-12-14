@@ -10,6 +10,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -111,7 +113,8 @@ private fun PlaceToShare(label: String, onShare: () -> Unit) {
                 onClickLabel = stringResource(resource = Res.string.chat_work_share),
                 role = Role.Button,
                 onClick = onShare
-            ),
+            )
+            .pointerHoverIcon(icon = PointerIcon.Hand),
         containerColor = MaterialTheme.colorScheme.surface,
         labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     )

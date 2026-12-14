@@ -15,6 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
@@ -162,9 +164,11 @@ private fun StatusMenuPill(
 
     NotekeaContextMenuArea(sections = sections, state = menuState, takesFocus = false) {
         Row(
-            modifier = Modifier.clickable(onClickLabel = label, role = Role.DropdownList) {
-                menuState.open(at = belowPill)
-            },
+            modifier = Modifier
+                .clickable(onClickLabel = label, role = Role.DropdownList) {
+                    menuState.open(at = belowPill)
+                }
+                .pointerHoverIcon(icon = PointerIcon.Hand),
             horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs),
             verticalAlignment = Alignment.CenterVertically
         ) {

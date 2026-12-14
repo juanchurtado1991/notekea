@@ -14,6 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,7 +39,8 @@ fun NotekeaFileChip(name: String, hint: String, onOpen: () -> Unit, modifier: Mo
         modifier = modifier
             .focusBorder(color = colors.primary, shape = MaterialTheme.shapes.small)
             .clip(shape = MaterialTheme.shapes.small)
-            .clickable(onClickLabel = hint, role = Role.Button, onClick = onOpen),
+            .clickable(onClickLabel = hint, role = Role.Button, onClick = onOpen)
+            .pointerHoverIcon(icon = PointerIcon.Hand, overrideDescendants = true),
         shape = MaterialTheme.shapes.small,
         color = colors.surface,
         border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = colors.outline)
