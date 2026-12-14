@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.key.KeyEventType
@@ -37,9 +38,13 @@ import androidx.compose.ui.unit.toSize
 import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
 import app.notekea.charts.domain.ChartShape
+import app.notekea.core.platform.domain.Shortcut
+import app.notekea.core.platform.domain.ShortcutKey
+import app.notekea.core.platform.domain.ShortcutModifier
 import app.notekea.core.presentation.TestTags
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
+import app.notekea.core.presentation.platform.WindowShortcut
 import app.notekea.resources.Res
 import app.notekea.resources.chart_hint
 import org.jetbrains.compose.resources.stringResource
@@ -77,8 +82,17 @@ fun ChartEditor(
 
     val keys = ChartKeys(editing = editing, actions = actions)
 
+    var isFocused by remember { mutableStateOf(value = false) }
+
     // The keys work as soon as the chart opens, before anything in it is pressed.
     LaunchedEffect(focus) { focus.requestFocus() }
+
+    // Ctrl (Cmd) with D is also the window's Today: while the chart has the keys, it duplicates instead.
+    if (isFocused && editing.writing == null) {
+        DUPLICATE_KEYS.forEach {
+            WindowShortcut(shortcut = it, onTrigger = keys::duplicate)
+        }
+    }
 
     Box(
         modifier = modifier
@@ -87,6 +101,7 @@ fun ChartEditor(
             .background(color = MaterialTheme.colorScheme.surface)
             .onSizeChanged { size = it.toSize() }
             .onGloballyPositioned { origin = it.positionInRoot() }
+            .onFocusChanged { isFocused = it.hasFocus }
             .keyed(focus = focus, keys = keys)
     ) {
         ChartCanvas(
@@ -143,6 +158,11 @@ fun ChartEditor(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
+
+// Duplicate's keys, as the chart's other keys take them: with Ctrl or with Cmd.
+private val DUPLICATE_KEYS: List<Shortcut> = listOf(ShortcutModifier.CONTROL, ShortcutModifier.COMMAND).map {
+    Shortcut(key = ShortcutKey.D, modifiers = setOf(it))
 }
 
 // The keys go to the editor once it is pressed: its focus is taken before the press reaches anything in it, and a
