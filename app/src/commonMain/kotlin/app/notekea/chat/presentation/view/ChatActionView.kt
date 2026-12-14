@@ -51,6 +51,7 @@ import app.notekea.resources.chat_problem_many
 import app.notekea.resources.chat_problem_missing
 import app.notekea.resources.chat_problem_no_cards
 import app.notekea.resources.chat_problem_not_backed
+import app.notekea.resources.chat_problem_not_in_notes
 import app.notekea.resources.chat_problem_not_kept
 import app.notekea.resources.chat_problem_note
 import app.notekea.resources.chat_problem_note_changed
@@ -285,6 +286,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
 
     ActionProblem.NotBacked -> {
         replyString(resource = Res.string.chat_problem_not_backed)
+    }
+
+    ActionProblem.NotInNotes -> {
+        replyString(resource = Res.string.chat_problem_not_in_notes)
     }
 
     ActionProblem.NotKept -> {

@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A note asked of the chat about what your notes do not hold ("a note about frogs") is no longer written as
+  "there is nothing on frogs in the notes": the chat says it found nothing and offers to search the web.
 - A chart panned toward its edges no longer draws over the shapes on its left or the bar above it.
 - A chart's keys (Ctrl+Z, C, V…) work as soon as it opens, and after a button of its bars is clicked.
 - Ctrl+D (Cmd+D) in a chart duplicates the chosen boxes instead of opening today's note.

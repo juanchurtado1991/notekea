@@ -133,6 +133,12 @@ class ProposalCheck(
             }
         }
 
+        // A note about what the notes do not hold ends as an answer that found nothing, with the web offered when the
+        // turn has not read it yet (the developer, 2026-12-14).
+        if (composed.isEmpty() && failures.firstOrNull() == ActionProblem.NotInNotes) {
+            return AgentStep.Finished(summary = "", isWebOffered = vault.pages.isEmpty())
+        }
+
         if (composed.isEmpty()) {
             return AgentStep.Stopped(problem = failures.firstOrNull() ?: ActionProblem.NoCards)
         }

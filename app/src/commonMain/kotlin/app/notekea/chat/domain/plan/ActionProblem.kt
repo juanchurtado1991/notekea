@@ -49,6 +49,12 @@ sealed interface ActionProblem {
     /** The notes to write from hold no text Notekea can read (a scanned PDF): nothing is written, not a guess. */
     data class NothingToRead(val names: List<String>) : ActionProblem
 
+    /**
+     * The notes to write from say nothing of what the note is about: the model wrote only that they lack it, which is no
+     * note to keep (the developer's note about frogs, 2026-12-14).
+     */
+    data object NotInNotes : ActionProblem
+
     /** The text written twice held placeholders in place of what the notes say: it is not shown as their content. */
     data object NotBacked : ActionProblem
 
