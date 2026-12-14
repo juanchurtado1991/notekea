@@ -90,6 +90,9 @@ sealed interface ChatIntent {
         val folder: RelativePath
     ) : ChatIntent
 
+    /** The card's step [step] checked again, or left out of what Do it makes. */
+    data class OnActionStepToggle(val id: Long, val step: Int) : ChatIntent
+
     data class OnActionCancel(val id: Long) : ChatIntent
 
     data class OnActionUndo(val id: Long) : ChatIntent

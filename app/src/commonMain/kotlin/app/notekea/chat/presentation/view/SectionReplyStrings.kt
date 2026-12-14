@@ -5,10 +5,14 @@ import app.notekea.resources.chat_action_in
 import app.notekea.resources.chat_action_in_es
 import app.notekea.resources.chat_action_root
 import app.notekea.resources.chat_action_root_es
+import app.notekea.resources.chat_problem_unrelated
+import app.notekea.resources.chat_problem_unrelated_es
 import app.notekea.resources.chat_action_new_folder
 import app.notekea.resources.chat_action_new_folder_es
 import app.notekea.resources.chat_action_inside
 import app.notekea.resources.chat_action_inside_es
+import app.notekea.resources.chat_action_confirm_some
+import app.notekea.resources.chat_action_confirm_some_es
 import app.notekea.resources.chat_action_folder_name
 import app.notekea.resources.chat_action_folder_name_es
 import app.notekea.resources.chat_follow_up_about
@@ -82,6 +86,8 @@ import org.jetbrains.compose.resources.StringResource
 internal val SECTION_SPANISH: Map<StringResource, StringResource> = mapOf(
     Res.string.chat_action_in to Res.string.chat_action_in_es,
     Res.string.chat_action_root to Res.string.chat_action_root_es,
+    Res.string.chat_action_confirm_some to Res.string.chat_action_confirm_some_es,
+    Res.string.chat_problem_unrelated to Res.string.chat_problem_unrelated_es,
     Res.string.chat_action_new_folder to Res.string.chat_action_new_folder_es,
     Res.string.chat_action_inside to Res.string.chat_action_inside_es,
     Res.string.chat_action_folder_name to Res.string.chat_action_folder_name_es,

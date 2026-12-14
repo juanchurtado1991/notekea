@@ -52,6 +52,7 @@ import app.notekea.resources.chat_problem_missing
 import app.notekea.resources.chat_problem_no_cards
 import app.notekea.resources.chat_problem_not_backed
 import app.notekea.resources.chat_problem_not_in_notes
+import app.notekea.resources.chat_problem_unrelated
 import app.notekea.resources.chat_problem_not_kept
 import app.notekea.resources.chat_problem_note
 import app.notekea.resources.chat_problem_note_changed
@@ -98,14 +99,15 @@ internal fun ChatActionView(entryId: Long, action: ChatAction, onIntent: (ChatIn
                     onIntent(
                         ChatIntent.OnActionPlace(id = entryId, step = step, folder = folder)
                     )
-                }
+                },
+                onToggle = { onIntent(ChatIntent.OnActionStepToggle(id = entryId, step = it)) }
             )
         }
 
         action.problem?.let { problem ->
             // Under changes still proposed or done, it says what was left out of them.
             val said = problemText(problem = problem)
-            val isLeftOut = action.steps.isNotEmpty()
+            val isLeftOut = action.steps.isNotEmpty() && problem != ActionProblem.Unrelated
             val text = if (isLeftOut) replyString(Res.string.chat_left_out, said) else said
 
             Text(
@@ -290,6 +292,10 @@ private fun problemText(problem: ActionProblem): String = when (problem) {
 
     ActionProblem.NotInNotes -> {
         replyString(resource = Res.string.chat_problem_not_in_notes)
+    }
+
+    ActionProblem.Unrelated -> {
+        replyString(resource = Res.string.chat_problem_unrelated)
     }
 
     ActionProblem.NotKept -> {

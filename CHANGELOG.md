@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Each change on a chat card has a box: unchecked, Do it leaves it out ("Do 3 of 4").
+- The chat links only notes related in meaning, as the Related panel finds them (0.70 or closer), never a note to
+  itself; the others are left out and said so.
 - The web offer names what it would search for, as the model reads the request in its own words: "crea una nota
   sobre ranas" offers "ranas", "investiga sobre X" offers "X", and a question is offered whole.
 - A note the notes hold nothing for is no longer written, whatever words the model would use: the writer replies
