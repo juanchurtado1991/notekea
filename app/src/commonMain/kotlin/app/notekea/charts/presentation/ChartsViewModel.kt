@@ -297,7 +297,8 @@ class ChartsViewModel(
 
             reduce { current ->
                 current.copy(
-                    paths = current.paths + path,
+                    // The tree may have listed the new file already: listed twice, the gallery's grid fails.
+                    paths = (current.paths + path).distinct(),
                     open = current.open + (path to Chart.EMPTY),
                     isNaming = false,
                     nameError = null
