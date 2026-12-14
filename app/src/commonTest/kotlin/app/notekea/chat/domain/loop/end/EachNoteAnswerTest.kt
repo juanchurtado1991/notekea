@@ -30,17 +30,18 @@ class EachNoteAnswerTest {
     private val notes = listOf(
         "Meetings/Kickoff",
         "Meetings/Budget",
+        "Meetings/Retro",
         "Projects/Launch",
         "Journal/2026-10-21",
         "Journal/2026-10-24"
     ).map { RelativePath(value = "$it.md") }
 
-    // The model reads the two meetings, the project one links to and two days' notes, named by their dates alone,
+    // The model reads three meetings, the project one links to and two days' notes, named by their dates alone,
     // and drafts an answer naming the meetings and the project; asked [each], it says whether the answer is told note
     // by note. Written in one go, the answer mixes the notes up.
     private suspend fun answerOf(task: String, each: String): String {
         val texts =
-            listOf(KICKOFF, BUDGET, "The first public release.", "A long day.", "A short day.")
+            listOf(KICKOFF, BUDGET, RETRO, "The first public release.", "A long day.", "A short day.")
 
         store.texts.putAll(notes.zip(texts).toMap())
 
@@ -48,6 +49,7 @@ class EachNoteAnswerTest {
             elements = listOf(
                 """{"tool":"read","note":"Meetings/Kickoff"}""",
                 """{"tool":"read","note":"Meetings/Budget"}""",
+                """{"tool":"read","note":"Meetings/Retro"}""",
                 """{"tool":"read","note":"Projects/Launch"}""",
                 """{"tool":"read","note":"Journal/2026-10-21"}""",
                 """{"tool":"read","note":"Journal/2026-10-24"}""",
@@ -65,6 +67,7 @@ class EachNoteAnswerTest {
                 asked.startsWith(prefix = "You say how a request") -> ROUTE
                 asked.startsWith(prefix = EACH) -> each
                 isNote && KICKOFF in shown -> "The launch is in November."
+                isNote && RETRO in shown -> "Start the day with the hardest task."
                 isNote -> "The kitchen waits until spring."
                 asked.startsWith(prefix = "Write the answer to the task") -> MIXED
                 asked.startsWith(prefix = "Say whether what was found") -> ANSWERS
@@ -97,11 +100,14 @@ class EachNoteAnswerTest {
     }
 
     // The fresh batch's 20 (18r): "summarize my october meetings" was written in one go, the budget's table credited
-    // to the kickoff and the design review's decisions left out. The project and the day's note get no part.
+    // to the kickoff and the design review's decisions left out. The retro, read and left out of the draft, gets its
+    // part (suite3 9, 18t); the project and the days' notes get none.
     @Test
     fun `a summary of each note is written note by note, each from its own text`() = runTest {
         assertEquals(
-            expected = "- **Budget**: The kitchen waits until spring.\n- **Kickoff**: The launch is in November.",
+            expected = "- **Budget**: The kitchen waits until spring.\n" +
+                "- **Kickoff**: The launch is in November.\n" +
+                "- **Retro**: Start the day with the hardest task.",
             actual = answerOf(task = "summarize my meetings", each = """{"each":"yes"}""")
         )
     }
@@ -123,6 +129,7 @@ class EachNoteAnswerTest {
 
     private companion object {
         const val KICKOFF = "The launch is planned for November."
+        const val RETRO = "Start with the hardest task."
         const val BUDGET = "The kitchen waits until spring."
         const val ANSWERS = """{"answers":true}"""
         const val CALLS = "You work on a task"
