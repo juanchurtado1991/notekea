@@ -1,6 +1,5 @@
 package app.notekea.chat.domain.loop.frame
 
-import app.notekea.chat.domain.prompt.EachNotePrompt
 import app.notekea.chat.domain.tool.ModelJson
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
@@ -118,10 +117,10 @@ internal class FrameQuestions(
 
     /** Whether the answer to [task] is told note by note, what each says; null when the reply cannot be read. */
     suspend fun isEachOf(task: String): Boolean? {
-        val field = EachNotePrompt.EACH_FIELD
+        val field = EACH
 
         val fields = asked(
-            system = EachNotePrompt.EACH,
+            system = FramePrompts.EACH,
             user = "Request: $task",
             schema = "{\"type\":\"object\",\"properties\":{\"$field\":{\"enum\":[\"${FramePrompts.YES}\"," +
                 "\"${FramePrompts.NO}\"]}},\"required\":[\"$field\"]}"
@@ -223,6 +222,7 @@ internal class FrameQuestions(
         const val THING = "thing"
         const val WHICH = "which"
         const val MEETS = "meets"
+        const val EACH = "each"
 
         // A note's text read to say whether it meets a request: its start, where what it is is written.
         const val MOST_READ = 2_000

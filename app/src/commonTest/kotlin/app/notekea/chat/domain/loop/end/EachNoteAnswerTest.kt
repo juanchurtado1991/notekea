@@ -27,20 +27,31 @@ class EachNoteAnswerTest {
     private val store = FakeNoteContentStore()
     private val cache = NoteTextCache(contentStore = store)
 
-    private val notes = listOf("Meetings/Kickoff", "Meetings/Budget", "Projects/Launch")
-        .map { RelativePath(value = "$it.md") }
+    private val notes = listOf(
+        "Meetings/Kickoff",
+        "Meetings/Budget",
+        "Projects/Launch",
+        "Journal/2026-10-21",
+        "Journal/2026-10-24"
+    ).map { RelativePath(value = "$it.md") }
 
-    // The model reads the two meetings and drafts an answer naming both; asked [each], it says whether the answer is
-    // told note by note. Written in one go, the answer mixes the notes up.
+    // The model reads the two meetings, the project one links to and two days' notes, named by their dates alone,
+    // and drafts an answer naming the meetings and the project; asked [each], it says whether the answer is told note
+    // by note. Written in one go, the answer mixes the notes up.
     private suspend fun answerOf(task: String, each: String): String {
-        val texts = listOf(KICKOFF, BUDGET, "The first public release.")
+        val texts =
+            listOf(KICKOFF, BUDGET, "The first public release.", "A long day.", "A short day.")
+
         store.texts.putAll(notes.zip(texts).toMap())
 
         val calls = ArrayDeque(
             elements = listOf(
                 """{"tool":"read","note":"Meetings/Kickoff"}""",
                 """{"tool":"read","note":"Meetings/Budget"}""",
-                """{"tool":"answer","text":"Kickoff: the launch. Budget: the kitchen."}"""
+                """{"tool":"read","note":"Projects/Launch"}""",
+                """{"tool":"read","note":"Journal/2026-10-21"}""",
+                """{"tool":"read","note":"Journal/2026-10-24"}""",
+                """{"tool":"answer","text":"Kickoff: the Launch. Budget: the kitchen."}"""
             )
         )
 
@@ -86,7 +97,7 @@ class EachNoteAnswerTest {
     }
 
     // The fresh batch's 20 (18r): "summarize my october meetings" was written in one go, the budget's table credited
-    // to the kickoff and the design review's decisions left out.
+    // to the kickoff and the design review's decisions left out. The project and the day's note get no part.
     @Test
     fun `a summary of each note is written note by note, each from its own text`() = runTest {
         assertEquals(
