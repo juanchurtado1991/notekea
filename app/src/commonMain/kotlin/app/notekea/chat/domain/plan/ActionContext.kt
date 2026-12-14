@@ -41,7 +41,9 @@ data class ActionContext(
         return listOfNotNull(
             "Today: $today",
             working,
-            openNote?.let { "Open note: $it" },
+            // Where the person is says the open note already, as what "this note" means: said twice, it read as the
+            // task's subject (the developer's smoke of 2026-12-14).
+            openNote?.takeIf { working == null }?.let { "Open note: $it" },
             latestNote?.let { "Last changed note: $it" },
             listed(label = "Notes of the last answer", names = lastOnes),
             listed(label = CHARTS, names = chartNames),

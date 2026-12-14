@@ -10,7 +10,11 @@ data class WorkContext(
     val section: String? = null,
     val selected: String? = null
 ) {
-    /** The context as the model reads it, one line: "The person is in the note Recipes/Arepas, at Ingredients." */
+    /**
+     * The context as the model reads it, one line, said as what "here" and "this" mean and nothing more: read as the
+     * task's subject, an open folder named the notes made from an attachment and the folder they went to (the
+     * developer's smoke of 2026-12-14).
+     */
     fun described(): String {
         val where = listOf(place.said, name)
             .filter { it.isNotBlank() }
@@ -23,7 +27,7 @@ data class WorkContext(
             ?.let { " They selected this text: \"$it\"." }
             .orEmpty()
 
-        return "The person is in $where$at.$chosen"
+        return "What \"here\" or \"this\" means, if the task says so (never what the task is about): $where$at.$chosen"
     }
 
     companion object {
