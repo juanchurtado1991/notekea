@@ -854,3 +854,8 @@ and 760. A text added to a note is held back once for a figure no tool gave, as 
 **Batch 18v (fresh 14):** "hazme flashcards de mis libros, quiero aprenderme los autores" gave Deep Work no author's
 card: the 12B wrote it, its subject "Deep Work (book)", and it was left out as unnamed, as the question does not
 write "book". The note's own name with its kind beside it in brackets is named by the note's name alone.
+
+**Batch 18w (suite3 3, held-out 2):** told "no template is named so", the 12B wrote the person's words as the template
+five times more; a template that names no note of the vault is now left out, and the note made of the person's words.
+Held once, the 12B added the same wrong total row again; a figure written into a note that no tool gave is held every
+time (an answer's still once).

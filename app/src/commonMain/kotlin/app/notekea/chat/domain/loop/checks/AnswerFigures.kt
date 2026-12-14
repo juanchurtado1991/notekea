@@ -41,7 +41,10 @@ internal object AnswerFigures {
             }
             .distinct()
 
-        val isHeld = unbacked.isNotEmpty() && state.told.add(element = "$TOLD ${call.name}")
+        // A figure written into a note is held every time: held once, the 12B added the same wrong total again
+        // (held-out 2, batch 18w). An answer is held once, then said as the model has it.
+        val isWritten = call.name != AnswerTool.NAME
+        val isHeld = unbacked.isNotEmpty() && (isWritten || state.told.add(element = TOLD))
         if (!isHeld) return null
 
         return "(Not done: $what says ${unbacked.joinToString()}, which no tool gave. Work each figure out with " +
