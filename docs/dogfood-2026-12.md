@@ -850,3 +850,7 @@ template is named so, and to leave it out unless the task names one.
 **Batch 18u (held-out 2):** "ok ponle un total a la tabla" added "| Total | 2950 | 360 |" under columns that sum 7050
 and 760. A text added to a note is held back once for a figure no tool gave, as an answer is
 (`AnswerFigures`): worked out with tally, or left out.
+
+**Batch 18v (fresh 14):** "hazme flashcards de mis libros, quiero aprenderme los autores" gave Deep Work no author's
+card: the 12B wrote it, its subject "Deep Work (book)", and it was left out as unnamed, as the question does not
+write "book". The note's own name with its kind beside it in brackets is named by the note's name alone.
