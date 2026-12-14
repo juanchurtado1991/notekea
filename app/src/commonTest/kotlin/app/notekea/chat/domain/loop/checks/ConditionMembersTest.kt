@@ -135,7 +135,8 @@ class ConditionMembersTest {
     private suspend fun heldAnswering(
         vararg reads: String,
         answer: String = ANSWER,
-        notes: List<NoteEntry> = meetings.map { entry(path = it.value) }
+        notes: List<NoteEntry> = meetings.map { entry(path = it.value) },
+        held: String = ANSWER_HELD
     ): String {
         val budget = if (notes.any { it.metadata.properties.isNotEmpty() }) KITCHEN else OCTOBER
         val texts = listOf(OCTOBER, OCTOBER, budget, "Ana wants focused time.")
@@ -185,14 +186,14 @@ class ConditionMembersTest {
             .generated
             .map { it.last().text }
             .filter {
-                ANSWER_HELD in it
+                held in it
             }
             .map { shown ->
                 val said = shown
-                    .substringAfter(delimiter = ANSWER_HELD)
+                    .substringAfter(delimiter = held)
                     .substringBefore(delimiter = ")")
 
-                "$ANSWER_HELD$said)"
+                "$held$said)"
             }
             .distinct()
             .joinToString()
@@ -231,6 +232,21 @@ class ConditionMembersTest {
                 actual = heldAnswering("Kickoff", "Design review", answer = KICKOFF_ONLY)
             )
         }
+
+    // Suite3 9, batch 19c: held, the Retro October was read and marked, and left out of the next answer again.
+    @Test
+    fun `a note that meets the request left out again is named once more, alone`() = runTest {
+        assertEquals(
+            expected = "(Not done: Meetings/Budget; Meetings/Design review meet the request too, read above, and " +
+                "are still not in the answer. Answer from them as well: what each writes of what the task asks.)",
+            actual = heldAnswering(
+                "Kickoff",
+                "Design review",
+                answer = KICKOFF_ONLY,
+                held = "(Not done: Meetings/"
+            )
+        )
+    }
 
     // Suite3 31, batch 18w: the Vendor call's date is in its frontmatter alone, and shown its text, it was no meeting
     // of October.
