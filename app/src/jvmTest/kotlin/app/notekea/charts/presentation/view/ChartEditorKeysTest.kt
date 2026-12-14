@@ -1,6 +1,10 @@
 package app.notekea.charts.presentation.view
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -12,7 +16,13 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
 import app.notekea.charts.domain.ChartEdit
+import app.notekea.core.platform.domain.Shortcut
+import app.notekea.core.platform.domain.ShortcutKey
+import app.notekea.core.platform.domain.ShortcutModifier
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
+import app.notekea.core.presentation.platform.LocalShortcutDispatcher
+import app.notekea.core.presentation.platform.ShortcutDispatcher
+import app.notekea.core.presentation.platform.WindowShortcut
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -66,6 +76,37 @@ class ChartEditorKeysTest {
         assertEquals(expected = ids, actual = pasted.nodes.map { it.id }.toSet())
     }
 
+    @Test
+    fun `Ctrl D duplicates the boxes chosen, not the window's Today, while the chart has the keys`() =
+        runComposeUiTest {
+            val dispatcher = ShortcutDispatcher()
+            val edits = mutableListOf<ChartEdit>()
+            var today = 0
+
+            setContent {
+                CompositionLocalProvider(LocalShortcutDispatcher provides dispatcher) {
+                    WindowShortcut(shortcut = TODAY, onTrigger = { today++ })
+
+                    NotekeaTheme(darkTheme = false) {
+                        // As the window does, every key reaches its shortcuts first.
+                        Box(modifier = Modifier.onPreviewKeyEvent(onPreviewKeyEvent = dispatcher::dispatch)) {
+                            ChartEditor(
+                                chart = ChartSamples.ORDERS,
+                                actions = ChartEditorActions(onEdit = { edits.add(it) }),
+                                description = DESCRIPTION
+                            )
+                        }
+                    }
+                }
+            }
+
+            waitForIdle()
+            command(key = Key.A)
+            command(key = Key.D)
+            assertEquals(expected = 0, actual = today)
+            assertEquals(expected = 1, actual = edits.filterIsInstance<ChartEdit.Paste>().size)
+        }
+
     // Ctrl with [key], pressed wherever the window's focus is.
     private fun ComposeUiTest.command(key: Key) {
         // The first root is the window's: a tooltip shown over a button is a root of its own.
@@ -78,5 +119,6 @@ class ChartEditorKeysTest {
 
     private companion object {
         const val DESCRIPTION = "Orders"
+        val TODAY = Shortcut(key = ShortcutKey.D, modifiers = setOf(ShortcutModifier.CONTROL))
     }
 }
