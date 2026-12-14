@@ -867,3 +867,7 @@ lack it, from results said to answer, is a slip whatever its words, and the move
 **Batch 18w (suite3 31):** "how many meetings did I have in october" answered 4, the Vendor call left out: read one by
 one, each note was shown its text alone, and the Vendor call's date and meeting tag are in its frontmatter. Each note
 is now shown its properties with its text, as a read gives them.
+
+**Batch 18y (held-out 2):** the wrong total row was held, then added the second time: the hold's own note, "the text
+added says 2950, 360", was among what the turn found and backed the same figures. The loop's own bracketed notes back
+no figure now.

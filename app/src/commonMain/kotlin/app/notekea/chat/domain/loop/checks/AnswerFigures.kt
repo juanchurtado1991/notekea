@@ -30,7 +30,10 @@ internal object AnswerFigures {
 
         // Today and what the person's memory says back a figure as a tool's result does: "## 2026-12-14" in a journal.
         val said = state.memory.map { it.text } + state.context.today
-        val backed = (state.found + state.task + said).flatMap { FigureValues.allIn(text = it) }
+        // The loop's own notes, in brackets, back none: held, "the text added says 2950, 360" backed the same wrong
+        // total called again (held-out 2, batch 18y).
+        val results = state.found.filterNot { it.startsWith(prefix = "(") }
+        val backed = (results + state.task + said).flatMap { FigureValues.allIn(text = it) }
 
         val unbacked = FigureValues
             .writtenIn(text = text)
