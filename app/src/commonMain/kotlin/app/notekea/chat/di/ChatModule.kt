@@ -68,7 +68,9 @@ val chatModule = module {
             // The vault's own web sources, trusted by definition (`docs/agent-web.md`).
             sourceSites = getOrNull(),
             // Which notes the task means, said before the turn (`docs/agent-frame.md`).
-            frames = get()
+            frames = get(),
+            // A "how do I" of no topic of the app's guide is a question for the notes, not help with the app.
+            helpGuide = get()
         )
     }
 
