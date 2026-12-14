@@ -156,12 +156,13 @@ internal class TurnEnd(
 
         val pages = TurnSources.pagesOf(answer = text, read = state.turn.web.pagesRead)
 
-        // The web is offered under a question's answer that says what the notes lack (the developer, 2026-12-10,
-        // reversing 2026-12-07's offer under every answer from the notes; held-out web 1 and 2), never for a private
-        // person's details (holdout web 6: a neighbour's phone offered twice). The router knows when the web was
-        // asked; else asked of a question's answer alone, as it costs a call.
+        // The web is offered under an answer that says what the notes lack (the developer, 2026-12-10, reversing
+        // 2026-12-07's offer under every answer from the notes; held-out web 1 and 2), never for a private person's
+        // details (holdout web 6: a neighbour's phone offered twice): a question's, or a note's to write ("crea notas
+        // sobre gemma 4" found nothing and offered nothing, 2026-12-14). The router knows when the web was asked;
+        // else asked of such an answer alone, as it costs a call.
         val isOffered =
-            (state.kind ?: WorkKind.ASK) == WorkKind.ASK &&
+            (state.kind ?: WorkKind.ASK) in WEB_OFFERED &&
                 pages.isEmpty() &&
                 AnswerPrompt.saysLack(text = text)
 
@@ -302,6 +303,9 @@ internal class TurnEnd(
     )
 
     companion object {
+        // The works whose answer may say the notes lack it: the web can answer them, or write the note.
+        private val WEB_OFFERED = setOf(WorkKind.ASK, WorkKind.WRITE)
+
         const val NOTHING_CHANGED =
             "No change was added in this turn, so the notes are as they were. When the task asked for one, " +
                 "the answer says so plainly, with what stopped it; it never says a change was made."

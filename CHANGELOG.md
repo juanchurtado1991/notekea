@@ -40,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A note to write that the notes have nothing for offers to search the web, as a question does; "look it up on
+  the web" after it goes on with that request.
 - A message after a request already done (a note opened, a change made) no longer does that request again:
   "connect the related notes" after "open my Python note" opened it again.
 - A note the chat writes from notes, a text or a page starts with its creation date and tags, as one made by hand.
