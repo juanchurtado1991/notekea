@@ -44,4 +44,19 @@ class ActionContextTest {
             actual = lines
         )
     }
+
+    // The developer's smoke of 2026-12-14: told twice, the open place read as what the task was about.
+    @Test
+    fun `the open note is said once, as where the person is when that is known`() {
+        val where = "What \"here\" or \"this\" means: the note Journal/Plan."
+        val alone = ActionContext(today = "2026-12-14", openNote = "Journal/Plan")
+        val placed = alone.copy(working = where)
+
+        assertEquals(
+            expected = listOf(listOf("Open note: Journal/Plan"), listOf(where)),
+            actual = listOf(alone, placed).map { context ->
+                context.described().lines().filter { "Journal/Plan" in it }
+            }
+        )
+    }
 }

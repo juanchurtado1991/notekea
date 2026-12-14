@@ -100,7 +100,7 @@ class ChatWorkTest : ViewModelTestBase() {
         assertEquals(
             expected = listOf(
                 LINE + " They selected this text: \"2 1/2 cups warm water\".",
-                "The person is in the graph view."
+                "What \"here\" or \"this\" means, if the task says so (never what the task is about): the graph view."
             ),
             actual = listOf(
                 arepas.described(),
@@ -137,6 +137,7 @@ class ChatWorkTest : ViewModelTestBase() {
         const val TALK = """{"work":"talk","skill":"none"}"""
         const val ASK = """{"work":"ask","skill":"none"}"""
         const val CALLS = "You work on a task in the person's notes"
-        const val LINE = "The person is in the note Recipes/Arepas, at the section \"Ingredients\"."
+        const val LINE = "What \"here\" or \"this\" means, if the task says so (never what the task is about): the note " +
+            "Recipes/Arepas, at the section \"Ingredients\"."
     }
 }
