@@ -57,6 +57,9 @@ internal class TurnState(
     // What the turn was told once, so it is not told again: that it proposed with nothing added.
     val told = mutableSetOf<String>()
 
+    // The notes marked as meeting the condition an answer is about, so one still left out is named again.
+    val members = mutableSetOf<RelativePath>()
+
     // The answers the model drafted, held or not: the last is the conclusion of a turn that ends on what it has.
     val drafts = mutableListOf<String>()
 
