@@ -344,7 +344,6 @@
     <string name="rail_charts">Charts</string>
     <string name="rail_label">Herramientas de la barra lateral</string>
     <string name="rail_settings">Ajustes</string>
-    <string name="rail_graph">Grafo</string>
     <string name="rail_side_panel">Panel lateral</string>
     <plurals name="rail_study_count">
         <item quantity="one">%1$d tarjeta para hoy</item>

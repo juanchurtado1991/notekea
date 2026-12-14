@@ -344,7 +344,6 @@
     <string name="rail_charts">Charts</string>
     <string name="rail_label">Sidebar tools</string>
     <string name="rail_settings">Settings</string>
-    <string name="rail_graph">Graph</string>
     <string name="rail_side_panel">Side panel</string>
     <plurals name="rail_study_count">
         <item quantity="one">%1$d card due</item>
