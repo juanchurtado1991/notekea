@@ -16,8 +16,10 @@ import app.notekea.chat.domain.loop.checks.UnsettledEnd
 import app.notekea.chat.domain.loop.end.ProposalReview
 import app.notekea.chat.domain.loop.end.TurnEnd
 import app.notekea.chat.domain.loop.frame.FrameSource
+import app.notekea.chat.domain.help.HelpGuideSource
 import app.notekea.chat.domain.loop.route.TurnRoute
 import app.notekea.chat.domain.loop.route.TurnRouter
+import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.steps.LoopPrompt
 import app.notekea.chat.domain.loop.steps.MadeCalls
 import app.notekea.chat.domain.loop.steps.OfferedTools
@@ -76,7 +78,8 @@ class RunTurnUseCase(
     private val stepMemory: StepMemory? = null,
     private val wholeLast: Int? = null,
     private val sourceSites: SourceSites? = null,
-    private val frames: FrameSource? = null
+    private val frames: FrameSource? = null,
+    private val helpGuide: HelpGuideSource? = null
 ) {
     private val turnEnd = TurnEnd(
         finalAnswer = AgentFinalAnswer(llmEngine = llmEngine),
@@ -120,10 +123,12 @@ class RunTurnUseCase(
         val remembered = vaultGuide.memoryOf(vaultPath, notes)
 
         // The route: the kind of work, the skill that fits it, and whether it needs the web.
-        val route = router.route(
+        val routed = router.route(
             task = task,
             skills = vaultGuide.skillsOf(vaultPath, notes)
         )
+
+        val route = if (isOffGuide(route = routed, task = task)) routed.copy(kind = WorkKind.ASK) else routed
 
         if (route.kind.isReply) return@flow emit(value = AgentStep.Replied(kind = route.kind))
 
@@ -441,5 +446,11 @@ class RunTurnUseCase(
         private const val CALL_TOKENS = 700
         private const val RETRY_TOKENS = 1_400
         private const val WORK_TOKENS = 300
+    }
+    // "How do I make a click listener in Android?" asks how, but of no topic of Notekea's guide: it is no help with
+    // the app, which would only say Notekea cannot do it (2026-12-14), and the notes answer it or the web is offered.
+    private suspend fun isOffGuide(route: TurnRoute, task: String): Boolean {
+        val guide = helpGuide ?: return false
+        return route.kind == WorkKind.HELP && guide.load().about(question = task).isEmpty()
     }
 }

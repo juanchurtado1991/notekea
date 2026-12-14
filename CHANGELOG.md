@@ -33,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- "How do I make a click listener in Android?" no longer gets "Notekea cannot do that, press Ctrl+N": a how-to
+  that no topic of the app's guide covers is answered from the notes, or the web is offered.
 - A note asked for, with only an empty note to write from (today's daily note), no longer stops on "I could not
   read any text", as of a scanned PDF: the notes hold nothing of it, and the chat offers the web.
 - A note asked of the chat about what your notes do not hold ("a note about frogs") is no longer written as
