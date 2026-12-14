@@ -59,7 +59,11 @@ internal object AnswerFigures {
 
         // A row added under a table read is given its columns' sums, which then back it.
         val sums = TableSums
-            .of(text = text, found = state.found)
+            .of(
+                text = text,
+                note = call.text(name = ActionField.NOTE.written),
+                found = state.found
+            )
             .takeIf { isWritten }
             ?.also { state.found += it }
 

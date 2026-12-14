@@ -144,6 +144,18 @@ object OverviewPrompt {
         return lines.joinToString(separator = "\n")
     }
 
+    // A note's properties but its tags, beside its name: told a few lines of the vault, the 12B named the notes with
+    // a word each, never the launch's date nor the kitchen on hold, written only in their properties (fresh 19,
+    // batch 19a).
+    private fun propertiesOf(note: NoteEntry): String = NoteProperties
+        .of(note = note)
+        .filterNot { line ->
+            line.startsWith(prefix = "tags:") || line.startsWith(prefix = "aliases:")
+        }
+        .takeIf { it.isNotEmpty() }
+        ?.joinToString(separator = "; ", prefix = " (", postfix = ")")
+        .orEmpty()
+
     // A folder's line; given texts, a line under it for each of its notes with its first words, as a summary of the
     // vault was told by the names alone (fresh 19, 2026-12-13). A folder of daily notes keeps its dates.
     private fun folderOf(
@@ -169,7 +181,8 @@ object OverviewPrompt {
                 val name = note.file.path.nameWithoutExtension
                 val text = texts[note.file.path].orEmpty()
                 val words = saidOf(text = text, length = length)
-                if (words.isEmpty()) "  - $name" else "  - $name: $words"
+                val named = name + propertiesOf(note = note)
+                if (words.isEmpty()) "  - $named" else "  - $named: $words"
             }
 
         return (listOf(folder) + said).joinToString(separator = "\n")
