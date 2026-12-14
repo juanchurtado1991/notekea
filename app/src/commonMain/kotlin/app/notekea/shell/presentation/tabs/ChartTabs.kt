@@ -23,7 +23,6 @@ import app.notekea.charts.presentation.view.ChartDeleteDialog
 import app.notekea.charts.presentation.view.ChartEditor
 import app.notekea.charts.presentation.view.ChartEditorActions
 import app.notekea.charts.presentation.view.ChartPicture
-import app.notekea.charts.presentation.view.ChartRenameDialog
 import app.notekea.charts.presentation.view.ChartSamples
 import app.notekea.charts.presentation.view.ChartsContent
 import app.notekea.core.notes.domain.RelativePath
@@ -64,14 +63,14 @@ internal fun ChartsTab(vaultPath: String, platformConventions: PlatformConventio
     )
 
     state.renaming?.let {
-        ChartRenameDialog(
-            path = it,
+        ChartNameDialog(
+            charts = emptyList(),
             platformConventions = platformConventions,
-            onRename = { name ->
-                charts.onIntent(intent = ChartsIntent.OnRenameNamed(name = name))
-            },
+            onName = { name -> charts.onIntent(intent = ChartsIntent.OnRenameNamed(name = name)) },
+            onPick = {},
             onDismiss = { charts.onIntent(intent = ChartsIntent.OnRenameDismiss) },
-            error = state.nameError
+            error = state.nameError,
+            current = it.chartName
         )
     }
 
@@ -80,7 +79,7 @@ internal fun ChartsTab(vaultPath: String, platformConventions: PlatformConventio
             charts = emptyList(),
             error = state.nameError,
             platformConventions = platformConventions,
-            onCreate = { charts.onIntent(intent = ChartsIntent.OnCreateNamed(name = it)) },
+            onName = { charts.onIntent(intent = ChartsIntent.OnCreateNamed(name = it)) },
             onPick = {},
             onDismiss = { charts.onIntent(intent = ChartsIntent.OnNameDismiss) }
         )

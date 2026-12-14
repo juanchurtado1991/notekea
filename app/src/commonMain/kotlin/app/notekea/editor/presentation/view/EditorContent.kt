@@ -131,7 +131,7 @@ fun EditorContent(
             charts = pick.charts,
             error = pick.error,
             platformConventions = platformConventions,
-            onCreate = { onIntent(EditorIntent.OnChartCreate(name = it)) },
+            onName = { onIntent(EditorIntent.OnChartCreate(name = it)) },
             onPick = { onIntent(EditorIntent.OnChartPick(path = it)) },
             onDismiss = { onIntent(EditorIntent.OnChartPickDismiss) }
         )

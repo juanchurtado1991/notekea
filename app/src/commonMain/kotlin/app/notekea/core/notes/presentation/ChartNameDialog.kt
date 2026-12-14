@@ -41,6 +41,8 @@ import app.notekea.resources.chart_name_hint
 import app.notekea.resources.chart_name_insert
 import app.notekea.resources.chart_name_new
 import app.notekea.resources.chart_name_saved
+import app.notekea.resources.chart_rename_confirm
+import app.notekea.resources.chart_rename_title
 import app.notekea.resources.charts_new
 import org.jetbrains.compose.resources.stringResource
 
@@ -48,31 +50,39 @@ private const val DIALOG_WIDTH_DP = 420
 private const val LIST_MAX_DP = 220
 
 /**
- * A new chart's name, which Create needs; with the vault's [charts] it is Insert chart, where one of them is picked
- * instead ([onPick]). [error] says why the name was refused.
+ * A chart's name, the one dialog for it: a new chart's, which Create needs, or with its [current] name a chart's new
+ * one, which Rename takes. With the vault's [charts] it is Insert chart, where one is picked instead ([onPick]).
  */
 @Composable
 fun ChartNameDialog(
     charts: List<RelativePath>,
     platformConventions: PlatformConventions,
-    onCreate: (String) -> Unit,
+    onName: (String) -> Unit,
     onPick: (RelativePath) -> Unit,
     onDismiss: () -> Unit,
-    error: NotesError?
+    error: NotesError?,
+    current: String? = null
 ) {
-    var name by remember { mutableStateOf(value = "") }
+    var name by remember(current) { mutableStateOf(value = current.orEmpty()) }
     val focus = remember { FocusRequester() }
     val isPicking = charts.isNotEmpty()
-    val create = { onCreate(name) }
+    val isRenaming = current != null
+    val named = { onName(name) }
 
-    val title = if (isPicking) Res.string.chart_name_insert else Res.string.charts_new
+    val title = when {
+        isRenaming -> Res.string.chart_rename_title
+        isPicking -> Res.string.chart_name_insert
+        else -> Res.string.charts_new
+    }
+
+    val confirm = if (isRenaming) Res.string.chart_rename_confirm else Res.string.chart_name_create
     val explanation = stringResource(resource = Res.string.chart_name_explain)
 
     NotekeaFormDialog(
         title = stringResource(resource = title),
         onDismiss = onDismiss,
         modifier = Modifier.width(width = DIALOG_WIDTH_DP.dp),
-        explanation = explanation.takeUnless { isPicking }
+        explanation = explanation.takeUnless { isPicking || isRenaming }
     ) {
         if (isPicking) SavedCharts(charts = charts, onPick = onPick)
 
@@ -87,7 +97,7 @@ fun ChartNameDialog(
                 errorText = error?.let {
                     notesErrorMessage(error = it, platformConventions = platformConventions)
                 },
-                onSubmit = create
+                onSubmit = named
             )
         }
 
@@ -103,8 +113,8 @@ fun ChartNameDialog(
                 },
                 {
                     NotekeaButton(
-                        text = stringResource(resource = Res.string.chart_name_create),
-                        onClick = create
+                        text = stringResource(resource = confirm),
+                        onClick = named
                     )
                 }
             ),
@@ -157,7 +167,7 @@ private fun ChartNameDialogPreview() {
             ),
             error = null,
             platformConventions = PreviewPlatformConventions.linux,
-            onCreate = {},
+            onName = {},
             onPick = {},
             onDismiss = {}
         )
