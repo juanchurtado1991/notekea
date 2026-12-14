@@ -283,8 +283,16 @@ class TurnRouter(
                     "a property or a link to a note is organize, never write.\n\n" +
                     "work, one of:\n$kinds\n\nskill, a way of doing it, or $NO_SKILL when no one fits:\n$ways"
             ),
-            ChatMessage(role = ChatRole.USER, text = "Request: $task")
+            ChatMessage(role = ChatRole.USER, text = "Request: ${shownOf(task = task)}")
         )
+    }
+
+    // The work is said by the person's words; a text given for a note is shown by its start alone. Shown whole, an
+    // overview to be saved ("ok save that" and its 40 lines) was routed to ask, and nothing was saved (held-out 12,
+    // the 12B at 4 bits, batch 18q).
+    private fun shownOf(task: String): String {
+        val given = PastedText.of(request = task)?.takeIf { it.length > MOST_GIVEN } ?: return task
+        return task.replace(oldValue = given, newValue = "${given.take(n = MOST_GIVEN)}…")
     }
 
     private fun yesOrNoOf(field: String): String =
@@ -328,6 +336,7 @@ class TurnRouter(
         const val PERSON = "person"
         const val FOLLOWS = "follows"
         const val SAVE = "save"
+        const val MOST_GIVEN = 600
         const val ANSWER_SHOWN = 300
         const val YES = "yes"
         const val NO = "no"
