@@ -875,3 +875,7 @@ no figure now.
 **Batch 18y (fresh 19, held-out 14):** "resúmeme todo el vault en pocas líneas" copied each note's first words out of
 the map, a long dump; "how would u organize them" kept every folder, Home (a root note) among them, and changed none.
 The overview tells each note's main fact in its own words, and a layout makes at least one change the map shows.
+
+**Batch 18z (held-out 2):** held twice, the same wrong total row was added the third time; the 12B never called tally.
+A row added under a table the turn read is now given the sums of its columns, worked out by the app, which then back
+it.

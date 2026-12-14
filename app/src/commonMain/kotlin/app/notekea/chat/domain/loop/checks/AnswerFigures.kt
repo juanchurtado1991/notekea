@@ -57,8 +57,16 @@ internal object AnswerFigures {
 
         if (!isHeld) return null
 
-        return "(Not done: $what says ${unbacked.joinToString()}, which no tool gave. Work each figure out with " +
-            "tally, calculate or days from the lines you read, or leave it out.)"
+        // A row added under a table read is given its columns' sums, which then back it.
+        val sums = TableSums
+            .of(text = text, found = state.found)
+            .takeIf { isWritten }
+            ?.also { state.found += it }
+
+        val given = sums?.let { " The app worked out the $it." }.orEmpty()
+
+        return "(Not done: $what says ${unbacked.joinToString()}, which no tool gave.$given Work each figure out " +
+            "with tally, calculate or days from the lines you read, or leave it out.)"
     }
 
     private const val MIN_DIGITS = 2
