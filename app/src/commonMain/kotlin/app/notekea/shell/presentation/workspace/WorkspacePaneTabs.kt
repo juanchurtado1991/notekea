@@ -10,6 +10,7 @@ import app.notekea.core.notes.domain.VaultTree
 import app.notekea.core.platform.domain.PlatformConventions
 import app.notekea.core.presentation.designsystem.components.NotekeaIconButton
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
+import app.notekea.core.presentation.platform.LocalGraphOpener
 import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTabStrip
 import app.notekea.core.presentation.designsystem.components.tabs.NotekeaTabStripItem
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -20,6 +21,7 @@ import app.notekea.resources.Res
 import app.notekea.resources.charts_title
 import app.notekea.resources.tab_all
 import app.notekea.resources.tab_close
+import app.notekea.resources.graph_open_note
 import app.notekea.resources.tab_close_others
 import app.notekea.resources.tab_graph
 import app.notekea.resources.tab_kanban
@@ -111,7 +113,10 @@ internal fun PaneTabs(
     }
 }
 
-/** A tab's menu: close it, close the others, and split right (or, with two panes, move it to the other one). */
+/**
+ * A tab's menu: close it, close the others, and split right (or, with two panes, move it to the other one); a note's
+ * tab also opens the note's graph.
+ */
 @Composable
 private fun tabMenu(
     state: WorkspaceState,
@@ -124,6 +129,8 @@ private fun tabMenu(
     val closeOthers = stringResource(resource = Res.string.tab_close_others)
     val split = stringResource(resource = Res.string.tab_split_right)
     val moveToOther = stringResource(resource = Res.string.tab_move_to_other_pane)
+    val openGraph = LocalGraphOpener.current
+    val graphLabel = stringResource(resource = Res.string.graph_open_note)
     val workspace = state.workspace
 
     return { tab ->
@@ -179,8 +186,13 @@ private fun tabMenu(
                     enabled = workspace.panes[pane].tabs.size > 1
                 )
             ),
-            listOf(move)
-        )
+            listOf(move),
+            listOfNotNull(
+                openGraph?.takeIf { state.kindOf(path = path) == TabKind.NOTE }?.let { open ->
+                    NotekeaMenuItem(label = graphLabel, onClick = { open(path) }, icon = NotekeaIcons.Graph)
+                }
+            )
+        ).filter { it.isNotEmpty() }
     }
 }
 

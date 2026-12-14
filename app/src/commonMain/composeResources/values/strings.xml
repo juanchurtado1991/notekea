@@ -1623,4 +1623,5 @@
         <item quantity="other">Delete %1$d items?</item>
     </plurals>
     <string name="tree_delete_many_message">They go to the trash, with everything inside the folders among them.</string>
+    <string name="graph_open_note">Open graph</string>
 </resources>

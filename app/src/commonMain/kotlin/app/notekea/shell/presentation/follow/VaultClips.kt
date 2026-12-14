@@ -22,6 +22,8 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.LocalNoteLooks
 import app.notekea.core.presentation.designsystem.theme.NoteLooks
 import app.notekea.core.presentation.platform.LocalChatAsker
+import app.notekea.core.presentation.platform.LocalGraphOpener
+import app.notekea.shell.presentation.tabs.openGraphAround
 import app.notekea.core.presentation.platform.LocalWebSourceUpdater
 import app.notekea.core.presentation.platform.LocalWindowLoading
 import app.notekea.core.presentation.platform.LocalWindowWebSources
@@ -144,7 +146,7 @@ internal fun ClipsOf(
 
 /**
  * What [content] reads of the open vault wherever it is drawn: how its notes look, and what the tree's menu offers:
- * the update of its web sources ([clip]) and requests to the [chat], shown in the window ([viewModels]).
+ * the update of its web sources ([clip]), requests to the [chat] and a note's graph, shown in the window ([viewModels]).
  */
 @Composable
 internal fun WithVaultLocals(
@@ -161,6 +163,7 @@ internal fun WithVaultLocals(
         LocalNoteLooks provides looks,
         LocalWebSourceUpdater provides update,
         LocalChatAsker provides ask,
+        LocalGraphOpener provides { note -> openGraphAround(viewModels = viewModels, note = note) },
         LocalVaultClips provides clip,
         content = content
     )

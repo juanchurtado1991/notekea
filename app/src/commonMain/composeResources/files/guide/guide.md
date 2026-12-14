@@ -160,7 +160,8 @@ sidebar on the left.
 
 # Graph
 words: graph, grafo, map, mapa, connections, conexiones
-Press {graph} or click Graph in the tool rail: a map of how your notes link, starting from the open note.
+Press {graph} or click Graph in the tool rail: a map of how your notes link, starting from the open note. Any note's
+Open graph, in its menu in the sidebar or on its tab, starts the map from that note.
 
 # Images and files
 words: image, imagen, picture, foto, paste, pegar, attachment, adjunto, file, archivo, pdf

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -123,11 +124,13 @@ private fun MapArea(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier
             )
         }
 
+        // The note's own dot and name sit in the middle; what the tab says goes below them, never over them (the
+        // developer's smoke of 2026-12-14).
         if (state.isEmpty) {
             EmptyState(
                 title = stringResource(resource = Res.string.graph_empty_title),
                 message = stringResource(resource = Res.string.graph_empty_message),
-                modifier = Modifier.align(alignment = Alignment.Center)
+                modifier = Modifier.align(alignment = Alignment.Center).offset(y = NotekeaDimensions.SpacingXxl * 3)
             )
         }
 
