@@ -882,3 +882,6 @@ it.
 
 **Batch 18z (suite3 32):** "suggest a folder structure" was told what the app found (overdue tasks, a broken link)
 and a disagreement that is none: a layout now tells none of the app's findings.
+
+**Batch 19b:** "each note with its main fact, \"Rent, due 2026-03-01\"" made the overview invent date ranges for every
+folder (held-out 12, fresh 19): reverted. Fresh 19 stays open.
