@@ -137,6 +137,9 @@ private fun deleteAllItem(
 ): NotekeaMenuItem {
     val conventions = state.platformConventions
 
+    val shortcutHint =
+        conventions.deleteShortcut.label(operatingSystem = conventions.operatingSystem)
+
     return NotekeaMenuItem(
         label = pluralStringResource(Res.plurals.tree_delete_many, count, count),
         onClick = {
@@ -145,7 +148,7 @@ private fun deleteAllItem(
             )
         },
         icon = NotekeaIcons.Delete,
-        shortcutHint = conventions.deleteShortcut.label(operatingSystem = conventions.operatingSystem),
+        shortcutHint = shortcutHint,
         isDestructive = true
     )
 }

@@ -56,10 +56,11 @@ class ShownTextLinksTest {
 
         val first = shown.text.indexOf(string = "Note")
         val last = first + "Note".length - 1
+        val arepas = shown.text.indexOf(string = "arepas")
 
         assertEquals(
             expected = listOf(null, "Note", "Note", null, "Recipes/Arepas"),
-            actual = listOf(first - 1, first, last, last + 1, shown.text.indexOf(string = "arepas")).map {
+            actual = listOf(first - 1, first, last, last + 1, arepas).map {
                 shown.linkAt(index = it)
             }
         )

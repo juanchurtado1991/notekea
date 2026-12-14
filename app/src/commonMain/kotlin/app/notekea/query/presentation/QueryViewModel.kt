@@ -30,10 +30,9 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
 /**
- * The Kanban tab for the vault at [vaultPath], and the writes of the query blocks in its notes. The query survives
- * between runs, every change runs it again off the UI thread, and nothing runs while its tab is closed. A cell changes
- * its note, whose row shows the new value at once; [QueryState.notesVersion] tells blocks to run again. The board
- * groups what the query found ([buildBoard]); a card moved sets its note's value, and a new note starts in its column.
+ * The Kanban tab for the vault at [vaultPath], and the writes of its notes' query blocks. The query, kept between runs,
+ * runs off the UI thread on each change, never while the tab is closed; [QueryState.notesVersion] reruns the blocks.
+ * The board groups what was found ([buildBoard]); a card moved sets its note's value, a new one starts in its column.
  */
 class QueryViewModel(
     private val vaultPath: String,
@@ -314,6 +313,7 @@ class QueryViewModel(
         return runQuery(query.copy(columns = (query.properties + keys).distinct()), notes)
     }
 
+    // A cell changes its note, whose row shows the new value at once.
     private fun write(path: RelativePath, property: NoteProperty) {
         launchGuarded(onError = ::showFailure) {
             val rewrite = setProperty(vaultPath = vaultPath, path = path, property = property)

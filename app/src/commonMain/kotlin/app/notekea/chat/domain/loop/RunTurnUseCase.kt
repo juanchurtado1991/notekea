@@ -132,11 +132,8 @@ class RunTurnUseCase(
             skills = vaultGuide.skillsOf(vaultPath, notes)
         )
 
-        val route = if (isOffGuide(route = routed, task = task)) {
-            routed.copy(kind = WorkKind.ASK)
-        } else {
-            routed
-        }
+        val isAsk = isOffGuide(route = routed, task = task)
+        val route = if (isAsk) routed.copy(kind = WorkKind.ASK) else routed
 
         if (route.kind.isReply) return@flow emit(value = AgentStep.Replied(kind = route.kind))
 

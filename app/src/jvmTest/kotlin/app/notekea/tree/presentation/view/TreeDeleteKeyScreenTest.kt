@@ -62,10 +62,8 @@ class TreeDeleteKeyScreenTest {
             }
         }
 
-        assertEquals(
-            expected = listOf<VaultTreeIntent>(VaultTreeIntent.OnDeleteRequest(isWithChosen = true)),
-            actual = intents
-        )
+        val request = VaultTreeIntent.OnDeleteRequest(isWithChosen = true)
+        assertEquals(expected = listOf<VaultTreeIntent>(request), actual = intents)
     }
 
     private fun settle(scene: ImageComposeScene) {

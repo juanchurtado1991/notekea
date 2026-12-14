@@ -49,18 +49,24 @@ import org.jetbrains.compose.resources.stringResource
 private const val PICTURE_DP = 170
 
 /**
- * A chart in the Charts tab (design A, 2026-12-14): its picture large on a panel of its own, then its name with its
+ * A chart in the Charts tab: its picture large on a panel of its own, then its name with its
  * menu, how many boxes it has and the notes that show it; a click anywhere opens it.
  */
 @Composable
 internal fun ChartCard(
     path: RelativePath,
-    chart: Chart?,
     usedBy: Int,
     actions: ChartCardActions,
+    chart: Chart?,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
+
+    val used = if (usedBy == 0) {
+        stringResource(resource = Res.string.charts_used_none)
+    } else {
+        pluralStringResource(Res.plurals.charts_used, usedBy, usedBy)
+    }
 
     Column(
         modifier = modifier
@@ -86,16 +92,11 @@ internal fun ChartCard(
         }
 
         chart?.let {
-            Muted(text = pluralStringResource(Res.plurals.charts_boxes, it.nodes.size, it.nodes.size))
+            val boxes = it.nodes.size
+            Muted(text = pluralStringResource(Res.plurals.charts_boxes, boxes, boxes))
         }
 
-        Muted(
-            text = if (usedBy == 0) {
-                stringResource(resource = Res.string.charts_used_none)
-            } else {
-                pluralStringResource(Res.plurals.charts_used, usedBy, usedBy)
-            }
-        )
+        Muted(text = used)
     }
 }
 

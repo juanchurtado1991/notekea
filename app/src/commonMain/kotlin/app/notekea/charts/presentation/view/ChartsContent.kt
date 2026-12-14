@@ -122,8 +122,9 @@ private fun Header(count: Int, find: String, onFind: (String) -> Unit, onCreate:
 @Composable
 private fun ChartsGrid(state: ChartsState, actions: ChartCardActions) {
     val found = state.found
+    val isNoneFound = found.isEmpty() && state.find.isNotBlank()
 
-    if (found.isEmpty() && state.find.isNotBlank()) {
+    if (isNoneFound) {
         Text(
             text = stringResource(resource = Res.string.charts_found_none, state.find.trim()),
             style = MaterialTheme.typography.bodyMedium,

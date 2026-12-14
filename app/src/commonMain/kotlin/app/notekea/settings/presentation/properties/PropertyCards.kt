@@ -64,6 +64,7 @@ internal fun CustomPropertyCard(
     modifier: Modifier = Modifier
 ) {
     val name = property.name
+    val removeLabel = stringResource(resource = Res.string.settings_properties_custom_remove, name)
 
     PropertyCard(
         icon = PropertyLabels.iconOf(type = property.type),
@@ -75,9 +76,7 @@ internal fun CustomPropertyCard(
         isOn = property.start != null,
         onToggle = { onIntent(PropertySettingsIntent.OnCustomToggle(name = name)) },
         modifier = modifier,
-        onRemove = stringResource(resource = Res.string.settings_properties_custom_remove, name) to {
-            onIntent(PropertySettingsIntent.OnCustomRemove(name = name))
-        }
+        onRemove = removeLabel to { onIntent(PropertySettingsIntent.OnCustomRemove(name = name)) }
     ) {
         if (property.type == PropertyType.DATE) {
             CreationDay()

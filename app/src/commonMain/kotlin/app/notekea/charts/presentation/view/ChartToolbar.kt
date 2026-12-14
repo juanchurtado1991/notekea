@@ -45,8 +45,8 @@ private const val SWATCH_DP = 18
 private const val CHOSEN_BORDER_DP = 2
 
 /**
- * The bar floating over a chart's top left corner: Undo and Redo, and when boxes are chosen ([isChoosing]) their color (the one they all have,
- * [painted], shows chosen), their shape, Duplicate and Delete.
+ * The bar floating over a chart's top left corner: Undo and Redo, and when boxes are chosen ([isChoosing]) their
+ * color (the one they all have, [painted], shows chosen), their shape, Duplicate and Delete.
  */
 @Composable
 internal fun ChartToolbar(

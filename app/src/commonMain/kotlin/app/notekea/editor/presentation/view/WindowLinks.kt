@@ -16,18 +16,19 @@ import app.notekea.editor.presentation.reading.ReadLink
 /**
  * A click on a wiki link the text field draws as a link (its marks hidden, away from the cursor's line) opens its note,
  * as it does in the blocks drawn around the field; the cursor does not move there. Shift+click still selects, and a
- * link written out on the cursor's line is edited like the rest of it (the developer's smoke of 2026-12-14: the links
- * of the list the cursor was under did nothing). [onIntent] gives the latest handler: the gesture is not restarted for
- * a new one, which would lose a click between its press and its release.
+ * link written out on the cursor's line is edited like the rest of it.
  */
 internal fun Modifier.linkClicks(
     page: EditorPageState,
     onIntent: () -> (EditorIntent) -> Unit
 ): Modifier = pointerInput(page) {
+    // [onIntent] gives the latest handler: the gesture is not restarted for a new one, which would lose a click
+    // between its press and its release.
     awaitEachGesture {
         val down = awaitFirstDown(pass = PointerEventPass.Initial)
         val event = currentEvent
-        if (!event.buttons.isPrimaryPressed || event.keyboardModifiers.isShiftPressed) return@awaitEachGesture
+        val isPlainClick = event.buttons.isPrimaryPressed && !event.keyboardModifiers.isShiftPressed
+        if (!isPlainClick) return@awaitEachGesture
 
         val target = page.linkAt(position = down.position) ?: return@awaitEachGesture
         down.consume()
@@ -59,8 +60,8 @@ private fun EditorPageState.linkAt(position: Offset): String? {
     // The caret's place nearest the pointer is after the character when the pointer is on its right half.
     val caret = layout.getOffsetForPosition(position = position)
 
-    val isAfter =
-        caret > 0 && position.x < layout.getHorizontalPosition(offset = caret, usePrimaryDirection = true)
+    val caretX = layout.getHorizontalPosition(offset = caret, usePrimaryDirection = true)
+    val isAfter = caret > 0 && position.x < caretX
 
     val index = if (isAfter) caret - 1 else caret
 

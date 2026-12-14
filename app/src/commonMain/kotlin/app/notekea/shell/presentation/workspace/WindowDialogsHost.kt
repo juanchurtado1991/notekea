@@ -42,7 +42,10 @@ fun WindowDialogsHost(
             AboutDialog(platformConventions = platformConventions, onDismiss = onDismiss)
         }
 
-        WindowDialog.SETTINGS, WindowDialog.AI_MODEL, WindowDialog.SYNC, WindowDialog.PROPERTIES -> {
+        WindowDialog.SETTINGS,
+        WindowDialog.AI_MODEL,
+        WindowDialog.SYNC,
+        WindowDialog.PROPERTIES -> {
             SettingsDialog(
                 onDismiss = onDismiss,
                 platformConventions = platformConventions,

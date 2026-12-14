@@ -509,12 +509,8 @@ class ChatViewModel(
         }
     }
 
-    private fun update(id: Long, change: (ChatEntry) -> ChatEntry) = reduce { current ->
-        current.copy(
-            entries = current.entries.map {
-                if (it.id == id) it.changedBy(change = change) else it
-            }
-        )
+    private fun update(id: Long, change: (ChatEntry) -> ChatEntry) {
+        reduce { it.withEntry(id = id, change = change) }
     }
 
     // An unexpected failure is not the model's, which its answer's steps tell (the code review of 2026-12-01: any

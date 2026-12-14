@@ -5,15 +5,15 @@ import app.notekea.core.notes.domain.frontmatter.KnownProperty
 /**
  * The person's choices about properties, the same in every vault: those every new note starts with ([newNote]),
  * made by hand or by the chat, its default [tags] (the note gets `tags` only when the switch is on and there are
- * some: the developer, 2026-12-14), the [statuses] the status property offers, in their order, the one a new status starts at
- * ([defaultStatus], the first when none is chosen or it was removed), and the [custom] properties made in
- * Settings, which "Add property" offers after the known ones.
+ * some) and the [statuses] the status property offers, in their order.
  */
 data class PropertyPreferences(
     val newNote: Set<KnownProperty> = DEFAULT_NEW_NOTE,
     val tags: List<String> = emptyList(),
     val statuses: List<String> = DEFAULT_STATUSES,
+    // The properties made in Settings, which "Add property" offers after the known ones.
     val custom: List<CustomProperty> = emptyList(),
+    // The one a new status starts at ([startStatus]): the first when none is chosen or it was removed.
     val defaultStatus: String? = null
 ) {
     /** The status a new status property starts at. */
