@@ -856,3 +856,7 @@ meetings") was written in one go from all that was read: the budget's table cred
 review's decisions left out. Asked whether the answer is told note by note, the code now writes it so: each part from
 its own note's text alone, under the note's name (`EachNoteAnswer`); a count, a total or a list of names is still
 written in one go.
+
+**Batch 18v (fresh 14):** "hazme flashcards de mis libros, quiero aprenderme los autores" gave Deep Work no author's
+card: the 12B wrote it, its subject "Deep Work (book)", and it was left out as unnamed, as the question does not
+write "book". The note's own name with its kind beside it in brackets is named by the note's name alone.
