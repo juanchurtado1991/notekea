@@ -105,7 +105,11 @@ fun ChatPanel(
 
     Box(modifier = modifier.fillMaxSize().then(other = if (isReady) fileDrop else Modifier)) {
         ChatColumn(state = state, onIntent = onIntent, inputFocus = inputFocus, isReady = isReady)
-        if (isReady && state.isDropping) ChatDropZone()
+
+        ChatDropZone(
+            isOver = isReady && state.isDropping,
+            isLanding = state.isReading || state.attached != null
+        )
     }
 }
 

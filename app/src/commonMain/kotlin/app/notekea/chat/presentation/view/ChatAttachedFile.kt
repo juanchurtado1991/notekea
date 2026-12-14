@@ -1,12 +1,19 @@
 package app.notekea.chat.presentation.view
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,14 +22,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import app.notekea.chat.domain.context.AttachedFile
 import app.notekea.chat.domain.language.ReplyLanguage
@@ -54,17 +62,14 @@ import app.notekea.resources.chat_attached_topics_request
 import app.notekea.resources.chat_attached_topics_request_en
 import app.notekea.resources.chat_attached_topics_request_es
 import app.notekea.resources.chat_attached_words
-import app.notekea.resources.chat_drop_formats
-import app.notekea.resources.chat_drop_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val PREVIEW_WIDTH_DP = 360
-private const val PREVIEW_WORDS = 1240
-private const val WASH_ALPHA = 0.55f
+private const val CARD_SCALE = 0.92f
 
-private val DASH = 6.dp
-private val GAP = 4.dp
+private val LANDING = spring<IntOffset>(dampingRatio = Spring.DampingRatioMediumBouncy)
+private const val PREVIEW_WORDS = 1240
 
 private val ACTIONS = listOf(
     AttachedAction(
@@ -102,8 +107,20 @@ internal fun ChatAttachedFile(
 ) {
     if (isReading) ReadingLine(onStop = onRemove)
 
-    if (attached != null) {
-        AttachedCard(attached = attached, onRemove = onRemove, onAsk = onAsk, language = language)
+    // The card rises into place as the dropped file lands, with a little bounce; taken off, it folds away.
+    var shown by remember { mutableStateOf(value = attached) }
+    if (attached != null) shown = attached
+
+    AnimatedVisibility(
+        visible = attached != null,
+        enter = fadeIn() + slideInVertically(animationSpec = LANDING) {
+            it / 2
+        } + scaleIn(initialScale = CARD_SCALE),
+        exit = fadeOut() + shrinkVertically()
+    ) {
+        shown?.let {
+            AttachedCard(attached = it, onRemove = onRemove, onAsk = onAsk, language = language)
+        }
     }
 
     problem?.let { AttachProblemText(problem = it) }
@@ -257,54 +274,6 @@ private fun AttachNote(text: StringResource, isProblem: Boolean) {
     )
 }
 
-/** Over the chat while a drag carrying files is over it: a dashed frame that says it takes them, and which kinds. */
-@Composable
-internal fun ChatDropZone(modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(color = colors.primaryContainer.copy(alpha = WASH_ALPHA))
-            .padding(all = NotekeaDimensions.SpacingM)
-            .drawBehind {
-                val dashes = floatArrayOf(DASH.toPx(), GAP.toPx())
-
-                drawRoundRect(
-                    color = colors.primary,
-                    style = Stroke(
-                        width = 2.dp.toPx(),
-                        pathEffect = PathEffect.dashPathEffect(intervals = dashes)
-                    ),
-                    cornerRadius = CornerRadius(x = NotekeaDimensions.CardRadius.toPx())
-                )
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                imageVector = NotekeaIcons.OtherFile,
-                contentDescription = null,
-                modifier = Modifier.size(size = NotekeaDimensions.IconSize * 2),
-                tint = colors.primary
-            )
-
-            Text(
-                text = stringResource(resource = Res.string.chat_drop_title),
-                modifier = Modifier.padding(top = NotekeaDimensions.SpacingS),
-                style = MaterialTheme.typography.titleMedium,
-                color = colors.onSurface
-            )
-
-            Text(
-                text = stringResource(resource = Res.string.chat_drop_formats),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant
-            )
-        }
-    }
-}
-
 @Preview
 @Composable
 private fun ChatAttachedFilePreview() {
@@ -331,13 +300,5 @@ private fun ChatAttachedFilePreview() {
                 isReading = false
             )
         }
-    }
-}
-
-@Preview
-@Composable
-private fun ChatDropZonePreview() {
-    NotekeaPreviewThemes {
-        Box(modifier = Modifier.width(width = PREVIEW_WIDTH_DP.dp)) { ChatDropZone() }
     }
 }

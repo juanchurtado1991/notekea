@@ -10,6 +10,7 @@ object TestTags {
     const val CARD_QUESTION = "card-question"
     const val CHART_BAR = "chart-bar"
     const val CHART_SHAPES = "chart-shapes"
+    const val CHAT_DROP_FILE = "chat-drop-file"
     const val CONNECTIONS_LOADING = "connections-loading"
     const val PALETTE_RESULTS = "palette-results"
     const val TREE = "tree"
