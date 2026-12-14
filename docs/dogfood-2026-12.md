@@ -823,3 +823,6 @@ written). Told it could add to a note of the same name, the 4-bit model appended
 Lisbon, which no one asked to change: a namesake is now told only to take a name of its own. It then clipped the
 page read, an address the task never wrote, and the card failed with none: clip of an unwritten address is sent to
 write_note with the page.
+
+**Batch 18q (held-out 12 on 18p, both bits):** the vault's overview, since 18e telling each note's first words, was
+cut at 600 tokens in the middle of its recipes. The reply's room grows with the map it is given.

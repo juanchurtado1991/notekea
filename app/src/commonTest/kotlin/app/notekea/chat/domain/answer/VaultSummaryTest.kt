@@ -66,4 +66,21 @@ class VaultSummaryTest {
 
         assertEquals(expected = expected, actual = folders)
     }
+
+    @Test
+    fun `an overview has room to tell its map again, each note's words with it`() = runTest {
+        val notes = (1..40).map { entry(path = "Recipes/Recipe $it.md") }
+
+        notes.forEach {
+            store.texts[it.file.path] = "Two cups of flour, a pinch of salt and warm water, mixed and rested."
+        }
+
+        describeVault(question = "summarize my vault", vaultPath = VAULT, notes = notes).toList()
+        val map = engine.generated.single().first().text.substringAfter(delimiter = "Vault:\n")
+
+        assertEquals(
+            expected = true,
+            actual = engine.options.single().maxTokens >= 600 + map.length / 4
+        )
+    }
 }
