@@ -9,7 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * A note the chat writes starts with its creation date and tags, as one made by hand (the developer, 2026-12-14: only
+ * A note the chat writes starts with its creation date, as one made by hand (the developer, 2026-12-14: only
  * notes created empty had them); a chart is no note, and a page clipped keeps its own properties.
  */
 class ChatNoteDefaultsTest {
@@ -31,7 +31,7 @@ class ChatNoteDefaultsTest {
 
         assertEquals(
             expected = listOf(
-                "---\ncreated: 2026-11-10\ntags: []\n---\n# Frogs\n\nThey jump.\n",
+                "---\ncreated: 2026-11-10\n---\n# Frogs\n\nThey jump.\n",
                 "---\nsource: https://example.com\n---\n# Page\n",
                 "{}"
             ),

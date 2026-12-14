@@ -1573,9 +1573,11 @@
     <string name="properties_status_new">New status</string>
     <string name="settings_section_properties">Properties</string>
     <string name="settings_properties_new_note">In every new note</string>
-    <string name="settings_properties_new_note_hint">Added when a note is created, by hand or from the chat.</string>
+    <string name="settings_properties_new_note_hint">Added when a note is created, by hand or from the chat; tags only when default ones are typed.</string>
     <string name="settings_properties_statuses">Statuses</string>
     <string name="settings_properties_statuses_hint">The ones the Status property offers, in this order.</string>
     <string name="settings_properties_status_add">Add</string>
     <string name="settings_properties_status_remove">Remove %1$s</string>
+    <string name="settings_properties_tags">Default tags</string>
+    <string name="settings_properties_tags_none">None</string>
 </resources>

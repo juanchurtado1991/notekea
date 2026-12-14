@@ -204,9 +204,9 @@ the whole window instead). Line width is Readable (a narrow column), Wide (the d
 
 # Settings: Properties
 words: settings properties, ajustes de propiedades, new note properties, propiedades de cada nota, statuses, estados, add a status, agregar estado, creation date, fecha de creación
-Settings → Properties: which properties every new note starts with, made by hand or by the chat (Creation date and
-Tags at first; Due date and Status can be turned on), and the statuses the Status property offers, in order: remove
-one with its ×, or type a new one and Add.
+Settings → Properties: which properties every new note starts with, made by hand or by the chat (Creation date at
+first; Due date and Status can be turned on), its Default tags (no tags property unless some are typed), and the
+statuses the Status property offers, in order: remove one with its ×, or type a new one and Add.
 
 # Settings: Files
 words: attachments folder, carpeta de adjuntos, daily notes folder, carpeta de notas diarias, date format, formato de fecha, templates folder, carpeta de plantillas

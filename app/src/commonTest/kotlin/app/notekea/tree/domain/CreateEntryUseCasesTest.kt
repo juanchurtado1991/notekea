@@ -55,7 +55,7 @@ class CreateEntryUseCasesTest {
         create(vaultPath = VAULT, folder = IDEAS, baseName = UNTITLED)
 
         assertEquals(
-            expected = "---\ncreated: 2026-11-14\ntags: []\n---\n",
+            expected = "---\ncreated: 2026-11-14\n---\n",
             actual = store.texts[IDEAS.child(name = "Untitled.md")]
         )
     }

@@ -1571,9 +1571,11 @@
     <string name="properties_status_new">Nuevo estado</string>
     <string name="settings_section_properties">Propiedades</string>
     <string name="settings_properties_new_note">En cada nota nueva</string>
-    <string name="settings_properties_new_note_hint">Se agregan al crear una nota, a mano o desde el chat.</string>
+    <string name="settings_properties_new_note_hint">Se agregan al crear una nota, a mano o desde el chat; las etiquetas solo si escribes alguna.</string>
     <string name="settings_properties_statuses">Estados</string>
     <string name="settings_properties_statuses_hint">Los que ofrece la propiedad Estado, en este orden.</string>
     <string name="settings_properties_status_add">Agregar</string>
     <string name="settings_properties_status_remove">Quitar %1$s</string>
+    <string name="settings_properties_tags">Etiquetas por defecto</string>
+    <string name="settings_properties_tags_none">Ninguna</string>
 </resources>
