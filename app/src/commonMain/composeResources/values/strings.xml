@@ -724,6 +724,7 @@
     <string name="chat_work_study">Study cards</string>
     <string name="chat_work_settings">Settings</string>
     <string name="chat_work_selected">Selected: “%1$s”</string>
+    <string name="chat_work_share">Share with the chat</string>
     <string name="chat_work_remove">Don’t share with the chat</string>
     <string name="chat_retry">Try again</string>
     <string name="chat_scope_folder">This folder (%1$s)</string>

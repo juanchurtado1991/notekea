@@ -78,6 +78,9 @@ sealed interface ChatIntent {
     /** Where the person is changed: the tab, the section the cursor is in or the selection. */
     data class OnWorkChange(val working: WorkContext?) : ChatIntent
 
+    /** The place's chip clicked: where the person is is told to the model, until they move somewhere else. */
+    data object OnWorkShare : ChatIntent
+
     /** A context chip's ×: that part is not told to the model until the person moves somewhere else. */
     data class OnWorkRemove(val part: WorkPart) : ChatIntent
 
