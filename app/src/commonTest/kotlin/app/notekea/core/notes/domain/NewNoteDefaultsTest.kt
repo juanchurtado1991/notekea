@@ -2,6 +2,8 @@ package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyType
+import app.notekea.core.preferences.domain.CustomProperty
 import app.notekea.core.preferences.domain.FakePropertyPreferencesStore
 import app.notekea.core.preferences.domain.PropertyPreferences
 import kotlin.test.Test
@@ -25,12 +27,15 @@ class NewNoteDefaultsTest {
     )
 
     @Test
-    fun `a new note gets the day it was created, and tags only when default ones are set`() = runTest {
+    fun `a new note gets the day it was created, and tags only when switched on and some are set`() = runTest {
         val tagged = NewNoteDefaults(
             localCalendar = FakeLocalCalendar(),
             clock = clock,
             preferences = FakePropertyPreferencesStore(
-                preferences = PropertyPreferences(tags = listOf("inbox", "idea"))
+                preferences = PropertyPreferences(
+                    newNote = setOf(KnownProperty.CREATED, KnownProperty.TAGS),
+                    tags = listOf("inbox", "idea")
+                )
             )
         )
 
@@ -77,6 +82,30 @@ class NewNoteDefaultsTest {
         assertEquals(
             expected = listOf("---\ndue: 2026-03-05\nstatus: Idea\n---\n# Ideas\n", "# Ideas\n"),
             actual = listOf(chosen.on(text = "# Ideas\n"), none.on(text = "# Ideas\n"))
+        )
+    }
+
+    @Test
+    fun `a custom property turned on starts at its value, a date on the day the note is made`() = runTest {
+        val custom = NewNoteDefaults(
+            localCalendar = FakeLocalCalendar(),
+            clock = clock,
+            preferences = FakePropertyPreferencesStore(
+                preferences = PropertyPreferences(
+                    newNote = emptySet(),
+                    custom = listOf(
+                        CustomProperty(name = "assignee", type = PropertyType.TEXT, start = "Juan"),
+                        CustomProperty(name = "budget", type = PropertyType.NUMBER, start = ""),
+                        CustomProperty(name = "review", type = PropertyType.DATE, start = ""),
+                        CustomProperty(name = "owner", type = PropertyType.TEXT)
+                    )
+                )
+            )
+        )
+
+        assertEquals(
+            expected = "---\nassignee: Juan\nbudget: 0\nreview: 2026-03-05\n---\n# Ideas\n",
+            actual = custom.on(text = "# Ideas\n")
         )
     }
 }

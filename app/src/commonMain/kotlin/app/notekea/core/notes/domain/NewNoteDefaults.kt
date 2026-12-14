@@ -10,8 +10,8 @@ import kotlin.time.Clock
 
 /**
  * The properties every new note starts with, made by hand or by the chat: those chosen in Settings → Properties, by
- * default the day it was `created`, which the file's own dates lose when a vault is copied or synced, and `tags` only
- * when default tags are set (the developer's requests of 2026-11-14 and 2026-12-14). A note that already has
+ * default the day it was `created`, which the file's own dates lose when a vault is copied or synced, `tags` only
+ * when default tags are set, then the custom properties turned on (the developer's requests of 2026-11-14 and 2026-12-14). A note that already has
  * properties (a template's, a clipped page's) keeps its.
  */
 class NewNoteDefaults(
@@ -26,12 +26,16 @@ class NewNoteDefaults(
         val today = CalendarDate.today(localCalendar = localCalendar, clock = clock)
         val kept = preferences?.observe()?.first() ?: PropertyPreferences()
 
-        return kept.chosen.fold(initial = "") { header, property ->
+        val known = kept.chosen.fold(initial = "") { header, property ->
             patch.add(
                 header = header,
                 key = property.key,
                 value = property.startValue(today = today, status = kept.startStatus, tags = kept.tags)
             )
+        }
+
+        return kept.customChosen.fold(initial = known) { header, property ->
+            patch.add(header = header, key = property.name, value = property.startValue(today = today))
         }
     }
 

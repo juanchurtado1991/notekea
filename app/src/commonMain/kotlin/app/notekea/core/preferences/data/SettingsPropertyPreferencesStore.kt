@@ -1,6 +1,7 @@
 package app.notekea.core.preferences.data
 
 import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyType
 import app.notekea.core.preferences.domain.CustomProperty
 import app.notekea.core.preferences.domain.PropertyPreferences
@@ -8,7 +9,10 @@ import app.notekea.core.preferences.domain.PropertyPreferencesStore
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.Flow
 
-/** [PropertyPreferencesStore] on Multiplatform Settings, `properties.*` keys; lists written one a line. */
+/**
+ * [PropertyPreferencesStore] on Multiplatform Settings, `properties.*` keys; lists written one a line, a custom
+ * property's start value as `name<tab>value`.
+ */
 class SettingsPropertyPreferencesStore(
     private val settings: Settings,
     dispatchers: AppDispatchers
@@ -38,23 +42,42 @@ class SettingsPropertyPreferencesStore(
 
         settings.putString(key = DEFAULT_STATUS_KEY, value = preferences.defaultStatus.orEmpty())
 
+        settings.putBoolean(key = TAGS_SWITCH_KEY, value = true)
+
         settings.putString(
             key = CUSTOM_KEY,
             value = preferences.custom.joinToString(separator = LINE) { it.type.name + TYPE_END + it.name }
+        )
+
+        settings.putString(
+            key = CUSTOM_START_KEY,
+            value = preferences.customChosen.joinToString(separator = LINE) { it.name + VALUE_START + it.start }
         )
     }
 
     // Never written yet, each keeps its default; written empty, it stays empty (no status, no property).
     private fun read(): PropertyPreferences {
+        val tags = linesOf(key = TAGS_KEY).orEmpty()
+
         val newNote = linesOf(key = NEW_NOTE_KEY)?.let { names ->
-            PropertyPreferences.SWITCHED.filter { it.name in names }.toSet()
+            KnownProperty.entries.filter { it.name in names }.toSet()
+        } ?: PropertyPreferences.DEFAULT_NEW_NOTE
+
+        // Before tags had a switch, typed default tags were on.
+        val hadNoSwitch = !settings.getBoolean(key = TAGS_SWITCH_KEY, defaultValue = false)
+        val withTags = if (hadNoSwitch && tags.isNotEmpty()) newNote + KnownProperty.TAGS else newNote
+
+        val starts = linesOf(key = CUSTOM_START_KEY).orEmpty().associate {
+            it.substringBefore(delimiter = VALUE_START) to it.substringAfter(delimiter = VALUE_START, missingDelimiterValue = "")
         }
 
         return PropertyPreferences(
-            newNote = newNote ?: PropertyPreferences.DEFAULT_NEW_NOTE,
-            tags = linesOf(key = TAGS_KEY).orEmpty(),
+            newNote = withTags,
+            tags = tags,
             statuses = linesOf(key = STATUSES_KEY) ?: PropertyPreferences.DEFAULT_STATUSES,
-            custom = linesOf(key = CUSTOM_KEY).orEmpty().mapNotNull(::customOf),
+            custom = linesOf(key = CUSTOM_KEY).orEmpty().mapNotNull(::customOf).map {
+                it.copy(start = starts[it.name])
+            },
             defaultStatus = settings.getStringOrNull(key = DEFAULT_STATUS_KEY)?.takeIf { it.isNotBlank() }
         )
     }
@@ -77,6 +100,9 @@ class SettingsPropertyPreferencesStore(
         const val TAGS_KEY = "properties.tags"
         const val CUSTOM_KEY = "properties.custom"
         const val DEFAULT_STATUS_KEY = "properties.default_status"
+        const val CUSTOM_START_KEY = "properties.custom_start"
+        const val TAGS_SWITCH_KEY = "properties.tags_switch"
+        const val VALUE_START = "\t"
         const val TYPE_END = " "
         const val LINE = "\n"
     }

@@ -7,9 +7,9 @@ import app.notekea.core.preferences.domain.PropertyPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
 
 /**
- * Settings → Properties (the developer, 2026-12-14): which properties every new note starts with, and the statuses the
- * status property offers, a new one at the end; tags only when default ones are typed; and the custom properties
- * "Add property" offers, each with a name no known or custom property has.
+ * Settings → Properties (the developer, 2026-12-14): which properties every new note starts with and at what
+ * value, the statuses the status property offers, a new one at the end, and the custom properties "Add property"
+ * offers, each with a name no known or custom property has.
  */
 class PropertySettingsViewModel(
     private val store: PropertyPreferencesStore
@@ -60,6 +60,14 @@ class PropertySettingsViewModel(
             is PropertySettingsIntent.OnCustomRemove -> {
                 save { chosen -> chosen.copy(custom = chosen.custom.filterNot { it.name == intent.name }) }
             }
+
+            is PropertySettingsIntent.OnCustomToggle -> {
+                saveCustom(name = intent.name) { it.copy(start = if (it.start == null) "" else null) }
+            }
+
+            is PropertySettingsIntent.OnCustomStart -> {
+                saveCustom(name = intent.name) { it.copy(start = intent.text.trim()) }
+            }
         }
     }
 
@@ -68,6 +76,10 @@ class PropertySettingsViewModel(
         .map { it.removePrefix(prefix = TAG_MARK) }
         .filter { it.isNotBlank() }
         .distinct()
+
+    private fun saveCustom(name: String, change: (CustomProperty) -> CustomProperty) {
+        save { chosen -> chosen.copy(custom = chosen.custom.map { if (it.name == name) change(it) else it }) }
+    }
 
     private fun save(change: (PropertyPreferences) -> PropertyPreferences) {
         launchLogged(message = SAVE_FAILED) { store.update(change = change) }

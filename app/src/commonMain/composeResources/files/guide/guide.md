@@ -214,10 +214,12 @@ the whole window instead). Line width is Readable (a narrow column), Wide (the d
 
 # Settings: Properties
 words: settings properties, ajustes de propiedades, new note properties, propiedades de cada nota, statuses, estados, add a status, agregar estado, creation date, fecha de creación, default status, estado por defecto, custom property, propiedad personalizada
-Settings → Properties: which properties every new note starts with, made by hand or by the chat (Creation date at
-first; Due date and Status can be turned on), its Default tags (no tags property unless some are typed), the
-statuses the Status property offers, in order, and the Default status a new one starts at: remove one with its ×, or
-type a new one and Add. Custom properties: type a name, pick Text, Number or Date, and Add; Add property offers them.
+Settings → Properties shows a card for each property. Its switch puts it in every new note, made by hand or by the
+chat (Creation date at first), and the card shows the value it starts at: dates are the day the note is made, Tags
+are typed (none unless some are), the Status is picked among the statuses, your own properties are typed. + New
+property makes one: its name and what it holds (words, a number or a date); Add property then offers it in every
+note, and its × removes it. Statuses lists the steps the Status property offers, in order; the starred one is where
+new notes begin. Click one to star it or remove it, or type a new one at the end.
 
 # Settings: Files
 words: attachments folder, carpeta de adjuntos, daily notes folder, carpeta de notas diarias, date format, formato de fecha, templates folder, carpeta de plantillas
