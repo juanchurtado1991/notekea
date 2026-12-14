@@ -67,11 +67,7 @@ class ProposalNotInNotesTest {
         val end = endOf(written = "# Ranas\n\nNo se encuentra información sobre ranas en las notas proporcionadas.")
 
         assertEquals(
-            expected = AgentStep.Finished(
-                summary = "",
-                isWebOffered = true,
-                webTopic = "Ranas"
-            ),
+            expected = AgentStep.Finished(summary = "", isWebOffered = true),
             actual = end
         )
     }
@@ -87,11 +83,7 @@ class ProposalNotInNotesTest {
     @Test
     fun `a note the writer says the notes hold nothing for is no card, whatever its words`() = runTest {
         assertEquals(
-            expected = AgentStep.Finished(
-                summary = "",
-                isWebOffered = true,
-                webTopic = "Ranas"
-            ),
+            expected = AgentStep.Finished(summary = "", isWebOffered = true),
             actual = endOf(written = AnswerPrompt.NOT_FOUND)
         )
     }
@@ -103,11 +95,7 @@ class ProposalNotInNotesTest {
         val end = endOf(written = "Prices of RAM in December 2026.", text = "")
 
         assertEquals(
-            expected = AgentStep.Finished(
-                summary = "",
-                isWebOffered = true,
-                webTopic = "Ranas"
-            ),
+            expected = AgentStep.Finished(summary = "", isWebOffered = true),
             actual = end
         )
     }

@@ -21,8 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The web offer for a note the notes lack names its subject ("Ranas"), not the request; a question is offered as
-  it was asked.
+- The web offer names what it would search for, as the model reads the request in its own words: "crea una nota
+  sobre ranas" offers "ranas", "investiga sobre X" offers "X", and a question is offered whole.
 - A note the notes hold nothing for is no longer written, whatever words the model would use: the writer replies
   NOT_FOUND and the chat offers the web instead.
 - New chart, Insert chart and Rename chart are one dialog.

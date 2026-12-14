@@ -140,7 +140,7 @@ about what the notes do not hold, which the model wrote as "nothing on it in the
 nothing, with the web offered (`ActionProblem.NotInNotes`, `NotesWriter`, `ProposalNotInNotesTest`; no pool run, the
 developer paused the goal); where a chat note goes is chosen on its card, "Save in" with New folder… (design B, the developer's pick), on
 `NotekeaFolderPicker` and `folderMenuOf`, which every folder choice now uses (Settings › Files and › Memory had
-their own copies); New, Insert and Rename chart are one `ChartNameDialog` (`ChartRenameDialog` deleted). The note writer's prompt (`WritePrompt.FROM_NOTES`) now asks for NOT_FOUND when the notes hold nothing of the request: no pool has measured it yet. Left for the end of the branch: `ktlintFormat`, `ReplyStrings.kt` at 352 lines of code and
+their own copies); New, Insert and Rename chart are one `ChartNameDialog` (`ChartRenameDialog` deleted). The note writer's prompt (`WritePrompt.FROM_NOTES`) now asks for NOT_FOUND when the notes hold nothing of the request: no pool has measured it yet. A web offer now costs one more short call (`WebQuery`: what to search, only words of the request kept). Left for the end of the branch: `ktlintFormat`, `ReplyStrings.kt` at 352 lines of code and
 `ChartEditor` at 70 lines of function body. Open: a
 Kanban view and the other polish the developer adds. `ktlintFormat` and `check koverVerify` run once, at the end of
 the branch (the developer's decision, 2026-12-14), not after each fix.

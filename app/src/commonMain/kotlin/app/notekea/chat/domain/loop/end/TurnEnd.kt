@@ -31,7 +31,8 @@ internal class TurnEnd(
     private val finalAnswer: AgentFinalAnswer,
     private val proposal: ProposalCheck,
     private val review: ProposalReview,
-    private val isAboutPerson: suspend (task: String) -> Boolean = { false }
+    private val isAboutPerson: suspend (task: String) -> Boolean = { false },
+    private val webQueryOf: suspend (task: String) -> String? = { null }
 ) {
     /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
     suspend fun stepOf(
@@ -172,13 +173,16 @@ internal class TurnEnd(
                 isAboutPerson(state.task)
             )
 
+        val isWebOffered = isOffered && !isPrivate
+
         return AgentStep.Finished(
             summary = text,
             tables = TurnSources.tablesOf(answer = text, tables = state.turn.tables),
             sources = sources,
             pages = pages,
-            isWebOffered = isOffered && !isPrivate,
-            isPersonWithheld = state.isPrivate
+            isWebOffered = isWebOffered,
+            isPersonWithheld = state.isPrivate,
+            webTopic = if (isWebOffered) webQueryOf(state.task) else null
         )
     }
 
@@ -271,7 +275,11 @@ internal class TurnEnd(
             step.isWebOffered &&
             (state.isPrivate || isAboutPerson(state.task))
 
-        return if (isPrivate) step.copy(isWebOffered = false) else step
+        return when {
+            step !is AgentStep.Finished || !step.isWebOffered -> step
+            isPrivate -> step.copy(isWebOffered = false)
+            else -> step.copy(webTopic = webQueryOf(state.task))
+        }
     }
 
     // The charts the last answer drew: only those are changed when drawn again, never one the person drew.

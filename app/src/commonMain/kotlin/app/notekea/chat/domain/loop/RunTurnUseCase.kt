@@ -20,6 +20,7 @@ import app.notekea.chat.domain.help.HelpGuideSource
 import app.notekea.chat.domain.loop.route.TurnRoute
 import app.notekea.chat.domain.loop.route.TurnRouter
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.web.WebQuery
 import app.notekea.chat.domain.loop.steps.LoopPrompt
 import app.notekea.chat.domain.loop.steps.MadeCalls
 import app.notekea.chat.domain.loop.steps.OfferedTools
@@ -85,8 +86,11 @@ class RunTurnUseCase(
         finalAnswer = AgentFinalAnswer(llmEngine = llmEngine),
         proposal = proposal,
         review = ProposalReview(llmEngine = llmEngine, modelJson = modelJson),
-        isAboutPerson = { router.isAboutPerson(task = it) }
+        isAboutPerson = { router.isAboutPerson(task = it) },
+        webQueryOf = { webQuery.of(task = it) }
     )
+
+    private val webQuery = WebQuery(llmEngine = llmEngine, modelJson = modelJson)
 
     private val unanswered = UnansweredPages(turnEnd = turnEnd)
 
