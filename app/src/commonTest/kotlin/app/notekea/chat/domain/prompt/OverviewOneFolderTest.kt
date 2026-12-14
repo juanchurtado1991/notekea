@@ -26,7 +26,7 @@ class OverviewOneFolderTest {
 
     // Batch 18y: "resúmeme todo el vault en pocas líneas" copied each note's first words out (fresh 19), and "how
     // would u organize them" kept every folder, Home among them, and changed none (held-out 14). A layout told
-    // the app's findings, unasked (suite3 32, batch 18z).
+    // the app's findings, unasked (suite3 32, batch 18z). Then fresh 19 gave each note a one-word topic (19a).
     @Test
     fun `an overview tells each note in its own words, and a layout makes a change`() {
         val asked = OverviewPrompt
@@ -37,7 +37,7 @@ class OverviewOneFolderTest {
         assertEquals(
             expected = listOf(true, true, true, true),
             actual = listOf(
-                "never the map's words copied out" in asked,
+                "never the map's words copied out nor a one-word topic" in asked,
                 "at least one change the map shows is worth making" in asked,
                 "the notes at the root are notes, never folders" in asked,
                 "never folders, and what the app found below is not told" in asked
