@@ -863,3 +863,7 @@ time (an answer's still once).
 **Batch 18w (suite3 26):** "can u summarize all my book notes" read the five books and drafted each, then the answer
 written from them said "the notes do not provide a summary of all book notes". A written answer that says the notes
 lack it, from results said to answer, is a slip whatever its words, and the move's own answer stands.
+
+**Batch 18w (suite3 31):** "how many meetings did I have in october" answered 4, the Vendor call left out: read one by
+one, each note was shown its text alone, and the Vendor call's date and meeting tag are in its frontmatter. Each note
+is now shown its properties with its text, as a read gives them.

@@ -15,10 +15,14 @@ import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -128,8 +132,13 @@ class ConditionMembersTest {
     }
 
     // The model reads [reads], answers, and reads and answers again when told; a meeting of October meets the request.
-    private suspend fun heldAnswering(vararg reads: String, answer: String = ANSWER): String {
-        val texts = listOf(OCTOBER, OCTOBER, OCTOBER, "Ana wants focused time.")
+    private suspend fun heldAnswering(
+        vararg reads: String,
+        answer: String = ANSWER,
+        notes: List<NoteEntry> = meetings.map { entry(path = it.value) }
+    ): String {
+        val budget = if (notes.any { it.metadata.properties.isNotEmpty() }) KITCHEN else OCTOBER
+        val texts = listOf(OCTOBER, OCTOBER, budget, "Ana wants focused time.")
         store.texts.putAll(meetings.zip(texts).toMap())
 
         val read = reads.map { readOf(name = it) }
@@ -141,7 +150,7 @@ class ConditionMembersTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> ROUTE
-                asked.startsWith(prefix = MEETS) && "$OCTOBER\n\n$CONDITION" in shown -> """{"meets":"yes"}"""
+                asked.startsWith(prefix = MEETS) && isOctober(shown = shown) -> """{"meets":"yes"}"""
                 asked.startsWith(prefix = MEETS) -> """{"meets":"no"}"""
                 asked.startsWith(prefix = CALLS) -> calls.removeFirstOrNull() ?: answer
                 else -> "Done."
@@ -164,7 +173,7 @@ class ConditionMembersTest {
         )(
             task = "what was decided in the October meetings?",
             vaultPath = VAULT,
-            notes = meetings.map { entry(path = it.value) },
+            notes = notes,
             context = ActionContext(
                 today = "2026-12-12",
                 notes = meetings.map { it.bare() }
@@ -191,6 +200,10 @@ class ConditionMembersTest {
 
     // Asked by the frame's words, the meetings of October are marked; asked the question, none is.
     private val october = every.copy(words = "the October meetings")
+
+    // A note shown dated in October, in its text or in its properties.
+    private fun isOctober(shown: String): Boolean =
+        "$OCTOBER\n\n$CONDITION" in shown || "$DATED\n$KITCHEN\n\n$CONDITION" in shown
 
     private fun readOf(name: String): String = """{"tool":"read","note":"Meetings/$name"}"""
 
@@ -219,6 +232,35 @@ class ConditionMembersTest {
             )
         }
 
+    // Suite3 31, batch 18w: the Vendor call's date is in its frontmatter alone, and shown its text, it was no meeting
+    // of October.
+    @Test
+    fun `a note whose properties alone meet the request is marked by them`() = runTest {
+        val dated = NoteMetadata.NONE.copy(
+            properties = listOf(
+                NoteProperty(
+                    key = "date",
+                    value = PropertyValue.Text(text = "2026-10-24")
+                )
+            )
+        )
+
+        val notes = meetings.map { path ->
+            val isBudget = path.bare() == "Meetings/Budget"
+
+            entry(
+                path = path.value,
+                metadata = if (isBudget) dated else NoteMetadata.NONE
+            )
+        }
+
+        assertEquals(
+            expected = "(Not done: the task is about every note that meets the request, and Meetings/Budget " +
+                "meets it too, unread. Read it, then answer from all of them.)",
+            actual = heldAnswering("Kickoff", "Design review", notes = notes)
+        )
+    }
+
     @Test
     fun `an answer about every note is not held when one note alone of its folder was read`() =
         runTest {
@@ -235,6 +277,8 @@ class ConditionMembersTest {
         const val CONDITION = "Request: the October meetings"
         const val ANSWER_HELD = "(Not done: the task is about every note"
         const val OCTOBER = "date: 2026-10-21. A meeting of October."
+        const val DATED = "date: 2026-10-24"
+        const val KITCHEN = "The kitchen waits until spring."
         const val CALLS = "You work on a task in the person's notes"
         const val HELD = "(Not proposed"
         const val MEETS = "A request made to a notes app changes every note"
