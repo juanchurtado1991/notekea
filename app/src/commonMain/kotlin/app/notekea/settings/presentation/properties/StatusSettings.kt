@@ -87,13 +87,15 @@ private fun StatusChip(
             NotekeaMenuItem(
                 label = stringResource(resource = Res.string.settings_properties_status_start),
                 onClick = { onIntent(PropertySettingsIntent.OnStatusDefault(status = status)) },
-                isChecked = isStart
+                icon = NotekeaIcons.StartChoice,
+                enabled = !isStart
             )
         ),
         listOf(
             NotekeaMenuItem(
                 label = stringResource(resource = Res.string.settings_properties_status_remove, status),
                 onClick = { onIntent(PropertySettingsIntent.OnStatusRemove(status = status)) },
+                icon = NotekeaIcons.Delete,
                 isDestructive = true
             )
         )
