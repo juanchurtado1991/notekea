@@ -31,7 +31,7 @@ private fun SuiteBuilder.madeCharts() {
         type(text = "Orders")
         click(text = "Create")
         clickIcon(label = "Decision")
-        expectFile(path = "$PLAYGROUND/Orders.canvas", containing = "\"shape\":\"diamond\"")
+        expectFile(path = "$PLAYGROUND/charts/Orders.canvas", containing = "\"shape\":\"diamond\"")
     }
 
     automated(id = "4.10-02", title = "More › Chart adds an empty chart to the note, shown in it") {
