@@ -23,4 +23,23 @@ class OverviewOneFolderTest {
             actual = "When the message names one folder, lay out that folder only" in asked
         )
     }
+
+    // Batch 18y: "resúmeme todo el vault en pocas líneas" copied each note's first words out (fresh 19), and "how
+    // would u organize them" kept every folder, Home among them, and changed none (held-out 14).
+    @Test
+    fun `an overview tells each note in its own words, and a layout makes a change`() {
+        val asked = OverviewPrompt
+            .messages(question = "resúmeme todo el vault", notes = emptyList())
+            .first()
+            .text
+
+        assertEquals(
+            expected = listOf(true, true, true),
+            actual = listOf(
+                "never the map's words copied out" in asked,
+                "at least one change the map shows is worth making" in asked,
+                "the notes at the root are notes, never folders" in asked
+            )
+        )
+    }
 }

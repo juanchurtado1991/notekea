@@ -871,3 +871,7 @@ is now shown its properties with its text, as a read gives them.
 **Batch 18y (held-out 2):** the wrong total row was held, then added the second time: the hold's own note, "the text
 added says 2950, 360", was among what the turn found and backed the same figures. The loop's own bracketed notes back
 no figure now.
+
+**Batch 18y (fresh 19, held-out 14):** "resúmeme todo el vault en pocas líneas" copied each note's first words out of
+the map, a long dump; "how would u organize them" kept every folder, Home (a root note) among them, and changed none.
+The overview tells each note's main fact in its own words, and a layout makes at least one change the map shows.
