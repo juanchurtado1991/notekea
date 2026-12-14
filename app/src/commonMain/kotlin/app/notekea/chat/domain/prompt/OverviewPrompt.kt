@@ -14,8 +14,8 @@ import app.notekea.core.notes.domain.RelativePath
 object OverviewPrompt {
     private const val INSTRUCTIONS =
         "You are the assistant of Notekea, a notes app. Say what the user's notes are about, from the map of the " +
-            "vault below: group them by folder, name every note the map names of each (a folder of dated notes by its " +
-            "first and last date), each with the main fact the map gives of it beside it in a few words of your " +
+            "vault below: group them by folder, name every note the map names of each (a folder of dated notes as " +
+            "the map gives its dates), each with the main fact the map gives of it beside it in a few words of your " +
             "own: its due date, status, goal or count from its properties, else what its words say, never the " +
             "map's words copied out; with nothing after its name, what the name seems to be for. Never claim more " +
             "than the map says, nor a date it does not write. Reply in " +
