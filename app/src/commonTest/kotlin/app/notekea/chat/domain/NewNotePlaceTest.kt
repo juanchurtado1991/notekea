@@ -56,7 +56,9 @@ class NewNotePlaceTest {
     fun `notes made by topic from a text are placed together, as other new notes`() {
         val step = ActionStep(
             kind = ActionKind.NOTES_FROM_TEXT,
-            folder = RelativePath(value = "Journal"),
+            // The step's folder may not be the notes' (the smoke of 2026-12-14 left "contrato/Kmp"): the index is
+            // known by its own path.
+            folder = RelativePath(value = "Kmp"),
             content = listOf("Journal/Journal.md", "Journal/Pagos.md").map {
                 val path = RelativePath(value = it)
                 NoteDraft(path = path, text = "# ${path.nameWithoutExtension}\n")
