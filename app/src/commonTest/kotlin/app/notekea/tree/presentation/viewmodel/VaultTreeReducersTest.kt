@@ -240,7 +240,7 @@ class VaultTreeReducersTest {
         val asking = state(
             expanded = setOf(TRAVEL),
             selected = path(LISBON)
-        ).copy(pendingDelete = path(LISBON))
+        ).copy(pendingDelete = listOf(path(LISBON)))
 
         val deleted = reduceDeleted(
             state = asking,
@@ -249,7 +249,7 @@ class VaultTreeReducersTest {
         )
 
         assertEquals(
-            expected = listOf(path(WELCOME), null, null),
+            expected = listOf(path(WELCOME), emptyList<RelativePath>(), null),
             actual = listOf(deleted.selectedPath, deleted.pendingDelete, deleted.notice)
         )
 
@@ -258,7 +258,7 @@ class VaultTreeReducersTest {
 
     @Test
     fun `a delete into the vault trash folder says so, and a failed one shows an error`() {
-        val asking = state(selected = path(WELCOME)).copy(pendingDelete = path(WELCOME))
+        val asking = state(selected = path(WELCOME)).copy(pendingDelete = listOf(path(WELCOME)))
 
         assertEquals(
             expected = TreeNotice.MovedToVaultTrash(name = "Welcome"),
@@ -270,7 +270,7 @@ class VaultTreeReducersTest {
         )
 
         assertEquals(
-            expected = NotesError.EntryMissing(path = WELCOME) to null,
+            expected = NotesError.EntryMissing(path = WELCOME) to emptyList<RelativePath>(),
             actual = reduceDeleted(
                 state = asking,
                 path = path(WELCOME),
