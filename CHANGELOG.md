@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A chart panned toward its edges no longer draws over the shapes on its left or the bar above it.
 - A summary of the whole vault is no longer cut short in the middle of a folder.
 - "Yes, keep it" under web results writes a note from the pages, instead of a web clip with no address that failed.
 - A new note is no longer given the name of a note the vault already has, which made links to it mean either.
