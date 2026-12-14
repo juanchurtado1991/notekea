@@ -118,14 +118,15 @@ class ChangeArgumentsTest {
             )
         }
 
-    // Suite3 3, batch 18u: the person's words written as a new note's template were refused as "no note is named",
-    // and create_note was called again the same five times.
+    // Suite3 3, batches 18u and 18w: the person's words written as a new note's template were refused as no note,
+    // then as no template, and create_note was called again the same five times. A template no note is, is none.
     @Test
-    fun `a template no note is named is refused as a template`() = runTest {
+    fun `a template the vault has no note of is left out, and the note is made`() = runTest {
         val words = "anota esto: el dentista me dijo q vuelva en marzo"
+        val context = contextOf(task = words)
 
-        val refused = said(
-            context = contextOf(task = words),
+        val said = said(
+            context = context,
             arguments = mapOf(
                 "title" to "Dentist",
                 "template" to words
@@ -133,10 +134,11 @@ class ChangeArgumentsTest {
             tool = ChangeTools.createNote
         )
 
+        val step = context.work.changes.single()
+
         assertEquals(
-            expected = "create_note: not added, no template is named \"$words\": leave the template out unless " +
-                "the task names one",
-            actual = refused.substringBefore(delimiter = ". Correct it")
+            expected = listOf("create_note: added", null),
+            actual = listOf(said.substringBefore(delimiter = "."), step[ActionField.TEMPLATE])
         )
     }
 
