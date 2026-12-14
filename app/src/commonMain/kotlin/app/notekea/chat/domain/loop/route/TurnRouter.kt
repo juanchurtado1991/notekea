@@ -245,8 +245,9 @@ class TurnRouter(
             role = ChatRole.SYSTEM,
             text = "You say whether a person's message to a notes app goes on with their earlier request. Reply " +
                 "with JSON. follows: $YES when the message alone does not say what to do and only means " +
-                "something with the earlier request: it asks to do it, agrees to it, or adds a detail to it " +
-                "(create it, do it, yes, in my Recipes folder), in any language. follows: $NO when it asks " +
+                "something with the earlier request: it asks to do it, agrees to it, adds a detail to it, or " +
+                "says where to look for it (create it, do it, yes, in my Recipes folder, look it up on the " +
+                "web), in any language. follows: $NO when it asks " +
                 "for something of its own, even about the same notes."
         ),
         ChatMessage(role = ChatRole.USER, text = "Earlier request: $earlier\nMessage: $task")

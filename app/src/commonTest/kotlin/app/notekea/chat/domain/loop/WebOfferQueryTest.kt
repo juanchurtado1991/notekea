@@ -28,12 +28,30 @@ class WebOfferQueryTest {
         engine = engine,
         cache = cache,
         toolsets = Toolsets(
-            byKind = mapOf(WorkKind.ASK to listOf(ReadTool(noteTextCache = cache), AnswerTool()))
+            byKind = listOf(WorkKind.ASK, WorkKind.WRITE).associateWith {
+                listOf(ReadTool(noteTextCache = cache), AnswerTool())
+            }
         )
     )
 
     @Test
     fun `an answer the notes lack offers the web for what the request asks`() = runTest {
+        assertEquals(
+            expected = true to "ranas",
+            actual = offeredFor(work = "ask", task = "investiga qué comen las ranas")
+        )
+    }
+
+    // "crea notas sobre gemma 4" searched, found nothing and offered nothing (the developer, 2026-12-14).
+    @Test
+    fun `a note to write the notes have nothing for offers the web too`() = runTest {
+        assertEquals(
+            expected = true to "ranas",
+            actual = offeredFor(work = "write", task = "crea notas sobre ranas")
+        )
+    }
+
+    private suspend fun offeredFor(work: String, task: String): Pair<Boolean, String?> {
         store.texts[arepas] = "Mix the flour with water."
         var calls = 0
 
@@ -41,7 +59,7 @@ class WebOfferQueryTest {
             val asked = messages.first().text
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"ask","skill":"none"}"""
+                asked.startsWith(prefix = "You say how a request") -> """{"work":"$work","skill":"none"}"""
                 asked.startsWith(prefix = "You say what a request") -> """{"query":"ranas"}"""
                 asked.startsWith(prefix = CALLS) && calls++ == 0 -> """{"tool":"read","note":"Arepas"}"""
                 asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"Not there."}"""
@@ -51,7 +69,7 @@ class WebOfferQueryTest {
         }
 
         val steps = turn(
-            task = "investiga qué comen las ranas",
+            task = task,
             vaultPath = VAULT,
             notes = listOf(entry(path = arepas.value)),
             context = ActionContext(today = "2026-12-14", notes = listOf("Recipes/Arepas")),
@@ -59,7 +77,7 @@ class WebOfferQueryTest {
         ).toList()
 
         val last = steps.last() as AgentStep.Finished
-        assertEquals(expected = true to "ranas", actual = last.isWebOffered to last.webTopic)
+        return last.isWebOffered to last.webTopic
     }
 
     private companion object {
