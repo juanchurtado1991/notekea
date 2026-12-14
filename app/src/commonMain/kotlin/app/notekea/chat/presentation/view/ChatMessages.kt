@@ -360,7 +360,13 @@ private fun Written(
             NotekeaMutedText(text = replyString(resource = Res.string.chat_person_withheld))
         }
 
-        if (isWebOffered) ChatWebOffer(question = entry.question, onSearch = onOptionChoose)
+        if (isWebOffered) {
+            ChatWebOffer(
+                question = entry.question,
+                onSearch = onOptionChoose,
+                topic = entry.webTopic ?: entry.question
+            )
+        }
 
         // What the web said, offered to keep as a note: every search asks (the goal of 2026-12-08).
         val isSaveOffered =

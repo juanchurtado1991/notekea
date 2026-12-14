@@ -80,8 +80,10 @@ internal class NotesWriter(
             pages = step.pages
         )
 
-        // A body that only says the notes lack it is no note: the turn says so instead, and offers the web.
-        if (isOnlyLack(text = first)) throw ComposeProblem(problem = ActionProblem.NotInNotes)
+        // A body the notes hold nothing for is no note: the writer says so (NOT_FOUND, or only sentences of what the
+        // notes lack), and the turn says so instead and offers the web.
+        val isNotInNotes = AnswerPrompt.NOT_FOUND in first || isOnlyLack(text = first)
+        if (isNotInNotes) throw ComposeProblem(problem = ActionProblem.NotInNotes)
 
         // Its last step, as a person rereads their work: no placeholders, and no figure the notes do not hold, in
         // the part said to be from them ([GeneralPart]).
