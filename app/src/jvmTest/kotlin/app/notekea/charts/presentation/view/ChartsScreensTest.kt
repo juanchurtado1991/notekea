@@ -20,6 +20,8 @@ import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
 import app.notekea.charts.domain.ChartShape
 import app.notekea.charts.presentation.ChartsState
+import app.notekea.core.notes.presentation.ChartNameDialog
+import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -108,5 +110,30 @@ class ChartsScreensTest {
             expected = written,
             actual = edits.toList()
         )
+    }
+
+    @Test
+    fun `the one name dialog renames a chart from its own name`() = runComposeUiTest {
+        val names = mutableListOf<String>()
+
+        setContent {
+            NotekeaTheme(darkTheme = false) {
+                ChartNameDialog(
+                    charts = emptyList(),
+                    platformConventions = PreviewPlatformConventions.linux,
+                    onName = { names += it },
+                    onPick = {},
+                    onDismiss = {},
+                    error = null,
+                    current = "Orders"
+                )
+            }
+        }
+
+        onNodeWithText(text = "Rename chart").assertExists()
+        onNode(matcher = hasSetTextAction()).performTextClearance()
+        onNode(matcher = hasSetTextAction()).performTextInput(text = "Orders 2")
+        onNodeWithText(text = "Rename").performClick()
+        assertEquals(expected = listOf("Orders 2"), actual = names)
     }
 }
