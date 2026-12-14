@@ -837,3 +837,9 @@ a month, a tag, a folder), with the snapshots recorded again.
 **Batch 18s (held-out 12, the 12B at 4 bits, 18q):** with the overview whole, "ok save that" and its 40 lines under
 it was routed to ask, and nothing was saved. The router now says the work from the person's words, a long text
 given for a note shown by its start and its end. Measured on the Mac: the overview is saved (Vault Map).
+
+**Batch 18t (the fresh batch's 20, suite3 9):** an answer about each of several notes ("summarize my october
+meetings") was written in one go from all that was read: the budget's table credited to the kickoff, the design
+review's decisions left out. Asked whether the answer is told note by note, the code now writes it so: each part from
+its own note's text alone, under the note's name (`EachNoteAnswer`); a count, a total or a list of names is still
+written in one go.

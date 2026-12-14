@@ -1,0 +1,122 @@
+package app.notekea.chat.domain.loop.end
+
+import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.loop.frame.FrameCount
+import app.notekea.chat.domain.loop.frame.FrameSource
+import app.notekea.chat.domain.loop.frame.TaskFrame
+import app.notekea.chat.domain.loop.loopTurn
+import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.steps.Toolsets
+import app.notekea.chat.domain.plan.ActionContext
+import app.notekea.chat.domain.tool.lookup.ReadTool
+import app.notekea.chat.domain.tool.work.AnswerTool
+import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteTextCache
+import app.notekea.core.notes.domain.RelativePath
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** An answer about each of several notes is written note by note, each part from its own note alone. */
+class EachNoteAnswerTest {
+    private val engine = FakeLlmEngine()
+    private val store = FakeNoteContentStore()
+    private val cache = NoteTextCache(contentStore = store)
+
+    private val notes = listOf("Meetings/Kickoff", "Meetings/Budget", "Projects/Launch")
+        .map { RelativePath(value = "$it.md") }
+
+    // The model reads the two meetings and drafts an answer naming both; asked [each], it says whether the answer is
+    // told note by note. Written in one go, the answer mixes the notes up.
+    private suspend fun answerOf(task: String, each: String): String {
+        val texts = listOf(KICKOFF, BUDGET, "The first public release.")
+        store.texts.putAll(notes.zip(texts).toMap())
+
+        val calls = ArrayDeque(
+            elements = listOf(
+                """{"tool":"read","note":"Meetings/Kickoff"}""",
+                """{"tool":"read","note":"Meetings/Budget"}""",
+                """{"tool":"answer","text":"Kickoff: the launch. Budget: the kitchen."}"""
+            )
+        )
+
+        engine.reply = { messages ->
+            val asked = messages.first().text
+            val shown = messages.last().text
+
+            val isNote = asked.startsWith(prefix = "Write, for the person")
+
+            when {
+                asked.startsWith(prefix = "You say how a request") -> ROUTE
+                asked.startsWith(prefix = EACH) -> each
+                isNote && KICKOFF in shown -> "The launch is in November."
+                isNote -> "The kitchen waits until spring."
+                asked.startsWith(prefix = "Write the answer to the task") -> MIXED
+                asked.startsWith(prefix = "Say whether what was found") -> ANSWERS
+                asked.startsWith(prefix = CALLS) -> calls.removeFirstOrNull() ?: MIXED
+                else -> "Done."
+            }
+        }
+
+        val end = loopTurn(
+            engine = engine,
+            cache = cache,
+            toolsets = Toolsets(
+                byKind = mapOf(
+                    WorkKind.ASK to listOf(ReadTool(noteTextCache = cache), AnswerTool())
+                )
+            ),
+            frames = FrameSource { _, _, _, _, _, _, _ -> every }
+        )(
+            task = task,
+            vaultPath = VAULT,
+            notes = notes.map { entry(path = it.value) },
+            context = ActionContext(
+                today = "2026-12-13",
+                notes = notes.map { it.bare() }
+            ),
+            openNote = null
+        ).toList().last()
+
+        return (end as? AgentStep.Finished)?.summary.orEmpty()
+    }
+
+    // The fresh batch's 20 (18r): "summarize my october meetings" was written in one go, the budget's table credited
+    // to the kickoff and the design review's decisions left out.
+    @Test
+    fun `a summary of each note is written note by note, each from its own text`() = runTest {
+        assertEquals(
+            expected = "- **Budget**: The kitchen waits until spring.\n- **Kickoff**: The launch is in November.",
+            actual = answerOf(task = "summarize my meetings", each = """{"each":"yes"}""")
+        )
+    }
+
+    @Test
+    fun `a count of the notes is written in one go`() = runTest {
+        assertEquals(
+            expected = MIXED,
+            actual = answerOf(task = "how many meetings did I have", each = """{"each":"no"}""")
+        )
+    }
+
+    private val every = TaskFrame(
+        targets = emptyList(),
+        count = FrameCount.EVERY,
+        candidates = emptyList(),
+        words = "my meetings"
+    )
+
+    private companion object {
+        const val KICKOFF = "The launch is planned for November."
+        const val BUDGET = "The kitchen waits until spring."
+        const val ANSWERS = """{"answers":true}"""
+        const val CALLS = "You work on a task"
+        const val ROUTE = """{"work":"ask","skill":"none"}"""
+        const val EACH = "You read a request made to a notes app about several"
+        const val MIXED = "Kickoff: the kitchen waits. Budget: the launch."
+    }
+}
