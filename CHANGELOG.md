@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- When the notes lack what a new note was asked about, the web offer names the note's subject ("Ranas"), not
+  the whole request.
 - New chart, Insert chart and Rename chart are one dialog.
 - Every folder choice is the same menu (the chat's card, Settings › Files, Settings › Memory), and the chat's card
   says "Save in" and offers New folder…, named and placed inside any folder, before Do it.

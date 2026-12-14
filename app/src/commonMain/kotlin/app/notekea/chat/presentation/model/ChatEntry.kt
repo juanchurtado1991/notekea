@@ -54,6 +54,8 @@ data class ChatEntry(
     // The web is offered, its query the question (docs/agent-web.md): the loop found nothing in the notes, or
     // answered from them alone.
     val canSearchWeb: Boolean = false,
+    // What the offer says the web is searched for, a note's subject; the question when none.
+    val webTopic: String? = null,
     // The web asked for was a private person's: the chat says it does not search it (holdout web 6, 2026-12-12).
     val isPersonWithheld: Boolean = false,
     // The web pages the answer read, shown apart from the notes it cites.

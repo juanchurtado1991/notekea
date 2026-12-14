@@ -103,6 +103,7 @@ private fun ChatEntry.finished(step: AgentStep.Finished): ChatEntry {
         return ended(outcome = TurnOutcome.NOT_FOUND).copy(
             answer = "",
             canSearchWeb = step.isWebOffered,
+            webTopic = step.webTopic,
             isPersonWithheld = step.isPersonWithheld
         )
     }
