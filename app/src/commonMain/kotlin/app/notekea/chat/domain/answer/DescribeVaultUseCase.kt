@@ -40,11 +40,20 @@ class DescribeVaultUseCase(
             .messages(question = question, notes = notes, texts = texts)
             .inLanguage(language = language)
 
-        val options = GenerationOptions(maxTokens = MAX_TOKENS, temperature = 0f)
+        // Room for the map told again: an overview giving each note's first words was cut short at 600 tokens, in the
+        // middle of its recipes (held-out 12, batch 18p).
+        val mapTokens = OverviewPrompt.mapOf(notes = notes, texts = texts).length / CHARS_PER_TOKEN
+
+        val options = GenerationOptions(
+            maxTokens = MAX_TOKENS + mapTokens,
+            temperature = 0f
+        )
+
         emitAll(streamedReply(llmEngine = llmEngine, messages = messages, options = options))
     }
 
     private companion object {
         const val MAX_TOKENS = 600
+        const val CHARS_PER_TOKEN = 4
     }
 }
