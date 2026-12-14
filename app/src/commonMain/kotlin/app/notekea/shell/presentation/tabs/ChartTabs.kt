@@ -59,6 +59,7 @@ internal fun ChartsTab(vaultPath: String, platformConventions: PlatformConventio
     ChartsContent(
         state = state,
         onCreate = { charts.onIntent(intent = ChartsIntent.OnCreate) },
+        onFind = { charts.onIntent(intent = ChartsIntent.OnFindChange(text = it)) },
         actions = actions
     )
 
@@ -256,6 +257,7 @@ private fun ChartsTabPreview() {
         ChartsContent(
             state = ChartsState(isLoading = false),
             onCreate = {},
+            onFind = {},
             actions = ChartCardActions()
         )
     }

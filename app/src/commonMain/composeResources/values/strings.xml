@@ -1604,4 +1604,14 @@
     <string name="settings_properties_type_number_hint">Like 3 or 1500.</string>
     <string name="settings_properties_type_date_hint">New notes get the day they are made.</string>
     <string name="settings_properties_status_start">New notes start here</string>
+    <string name="charts_find">Find a chart</string>
+    <string name="charts_found_none">No chart is called “%1$s”</string>
+    <plurals name="charts_count">
+        <item quantity="one">%1$d chart</item>
+        <item quantity="other">%1$d charts</item>
+    </plurals>
+    <plurals name="charts_boxes">
+        <item quantity="one">%1$d box</item>
+        <item quantity="other">%1$d boxes</item>
+    </plurals>
 </resources>

@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The Charts tab (design A): each chart's picture large, its name, how many boxes and the notes that show it, and
+  Find to narrow them by name.
 - Charts go in the vault's `charts` folder, made from Charts, from a note or by the chat (a chart already
   elsewhere stays where it is).
 - The chat's charts are laid out as a tree: each box under the box it comes from, sized to its words so none
