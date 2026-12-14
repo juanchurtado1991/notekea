@@ -52,7 +52,6 @@ import app.notekea.query.domain.BoardCard
 import app.notekea.query.domain.BoardColumn
 import app.notekea.resources.Res
 import app.notekea.resources.kanban_new_note
-import app.notekea.resources.kanban_no_value
 import app.notekea.resources.tree_untitled_note
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -96,11 +95,7 @@ internal fun KanbanBoard(
             ) {
                 columns.forEachIndexed { index, column ->
                     // The status's color by its place among the person's statuses, as its pill shows elsewhere.
-                    val colorAt = when {
-                        column.value == null -> -1
-                        isStatus -> statuses.indexOf(column.value)
-                        else -> index
-                    }
+                    val colorAt = if (isStatus) statuses.indexOf(column.value) else index
 
                     ColumnView(
                         column = column,
@@ -189,7 +184,7 @@ private fun ColumnView(
             verticalAlignment = Alignment.CenterVertically
         ) {
             NotekeaStatusPill(
-                text = column.value ?: stringResource(resource = Res.string.kanban_no_value),
+                text = column.value,
                 color = color
             )
 

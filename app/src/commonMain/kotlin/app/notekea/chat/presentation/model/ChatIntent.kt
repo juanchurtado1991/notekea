@@ -67,7 +67,8 @@ sealed interface ChatIntent {
 
     data class OnNotesChange(
         val notes: Collection<NoteEntry>,
-        val charts: Collection<RelativePath> = emptyList()
+        val charts: Collection<RelativePath> = emptyList(),
+        val folders: Collection<RelativePath> = emptyList()
     ) : ChatIntent
 
     data class OnIndexChange(val isReady: Boolean) : ChatIntent

@@ -30,7 +30,7 @@ class BuildBoardUseCaseTest {
     private fun List<BoardColumn>.shown() = map { column -> column.value to column.cards.map { it.path.value } }
 
     @Test
-    fun `the statuses are the columns in their order, even empty, then other values, then notes without one`() {
+    fun `the statuses are the columns in their order, even empty, then other values, and a note without one is on none`() {
         val notes = listOf(
             note("Plan", text(key = "status", value = "DONE")),
             note("Draft", text(key = "Status", value = "TODO")),
@@ -43,8 +43,7 @@ class BuildBoardUseCaseTest {
                 "TODO" to listOf("Draft.md"),
                 "IN PROGRESS" to emptyList(),
                 "DONE" to listOf("Plan.md"),
-                "ARCHIVED" to listOf("Old.md"),
-                null to listOf("Idea.md")
+                "ARCHIVED" to listOf("Old.md")
             ),
             actual = board(notes = notes).shown()
         )

@@ -83,14 +83,14 @@ class KanbanViewModelTest : ViewModelTestBase() {
         show()
 
         assertEquals(
-            expected = listOf("TODO" to emptyList(), "DONE" to emptyList(), null to listOf("Dune", "Emma")),
+            expected = listOf("TODO" to emptyList<String>(), "DONE" to emptyList()),
             actual = columns()
         )
 
         properties.kept.value = PropertyPreferences(statuses = listOf("TODO", "WAITING", "DONE"))
         advanceUntilIdle()
 
-        assertEquals(expected = listOf("TODO", "WAITING", "DONE", null), actual = columns().map { it.first })
+        assertEquals(expected = listOf("TODO", "WAITING", "DONE"), actual = columns().map { it.first })
     }
 
     @Test
@@ -119,7 +119,6 @@ class KanbanViewModelTest : ViewModelTestBase() {
 
         assertEquals(expected = QueryView.TABLE, actual = viewModel.state.value.view)
         assertEquals(expected = listOf("rating"), actual = viewModel.state.value.result.columns)
-        assertEquals(expected = listOf(null to listOf("Dune")), actual = columns().filter { it.second.isNotEmpty() })
     }
 
     @Test

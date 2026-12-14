@@ -1578,7 +1578,6 @@
     <string name="kanban_columns">Columnas: %1$s</string>
     <string name="kanban_filters">Filtros</string>
     <string name="kanban_new_note">Nueva nota</string>
-    <string name="kanban_no_value">Sin valor</string>
     <string name="rail_kanban">Kanban</string>
     <string name="tab_kanban">Kanban</string>
     <string name="settings_properties_custom">Propiedades personalizadas</string>

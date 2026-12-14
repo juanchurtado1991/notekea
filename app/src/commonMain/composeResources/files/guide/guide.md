@@ -121,7 +121,7 @@ properties.
 # Kanban board
 words: kanban, board, tablero, columns, columnas, status, estado, cards, tarjetas
 Open the Kanban tab in the tool rail: a column per status (TODO, IN PROGRESS, DONE and yours, from Settings >
-Properties) with its notes as cards, and None for notes without one. A card lists the note's properties: click a
+Properties) with its notes as cards; notes without one are only in the table. A card lists the note's properties: click a
 value to change it there. Drag a card to another column to change its status (the board scrolls near its edges),
 click it to open the note, or click New note under a column to start one there. Columns: Status chooses
 another property for the columns; the two icons beside it switch between the board and a table.

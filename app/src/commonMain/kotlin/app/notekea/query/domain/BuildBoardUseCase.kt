@@ -7,7 +7,8 @@ import app.notekea.core.notes.domain.frontmatter.PropertyValue
 /**
  * The notes a query found as the Kanban board's columns (the developer, 2026-12-14): grouped by one property, by
  * default the status, whose columns are the person's statuses in their order, even empty, then any other value the
- * notes have; another property's columns are its values in order. Notes without it close the board, when there are any.
+ * notes have; another property's columns are its values in order. Notes without it are on no column (the developer,
+ * 2026-12-14: the board shows the statuses only); the table lists them.
  */
 class BuildBoardUseCase {
     private val values = QueryValues()
@@ -29,13 +30,9 @@ class BuildBoardUseCase {
         val order = if (KnownProperty.isStatus(key = groupBy)) statuses else emptyList()
         val others = grouped.mapNotNull { it.first }.filter { it !in order }.distinct().sorted()
 
-        val columns = (order + others).map { value ->
+        return (order + others).map { value ->
             BoardColumn(value = value, cards = grouped.filter { it.first == value }.map { it.second })
         }
-
-        val none = grouped.filter { it.first == null }.map { it.second }
-
-        return if (none.isEmpty()) columns else columns + BoardColumn(value = null, cards = none)
     }
 
     // The value a card is grouped by: a list's first item; blank, nested or missing, none.

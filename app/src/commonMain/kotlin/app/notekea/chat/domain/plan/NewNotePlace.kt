@@ -24,9 +24,12 @@ object NewNotePlace {
         content = step.content.map { it.copy(path = folder.child(name = it.path.name)) }
     )
 
-    /** The vault's root, then every folder that holds one of [notes], by path. */
-    fun foldersOf(notes: Collection<NoteEntry>): List<RelativePath> {
-        val folders = sortedSetOf<String>()
+    /**
+     * The vault's root, then every folder that holds one of [notes] or is among [known] (the vault's folders, those
+     * holding only charts or nothing too: the developer's smoke of 2026-12-14), by path.
+     */
+    fun foldersOf(notes: Collection<NoteEntry>, known: Collection<RelativePath> = emptyList()): List<RelativePath> {
+        val folders = known.filterNot { it.isRoot }.mapTo(sortedSetOf()) { it.value }
 
         notes.forEach { note ->
             var folder = note.file.path.parent

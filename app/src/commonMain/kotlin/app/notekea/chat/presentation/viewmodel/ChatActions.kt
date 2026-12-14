@@ -96,9 +96,9 @@ internal class ChatActions(
         host.update(entry.id) { it.copy(action = action.copy(left = left)) }
     }
 
-    /** The vault now holds [notes]: the state lists the folders a new note can go to; returns them as given. */
-    fun holding(notes: Collection<NoteEntry>): Collection<NoteEntry> {
-        host.reduce { it.holding(notes) }
+    /** The vault now holds [notes] and [folders]: the state lists those a new note can go to; returns [notes]. */
+    fun holding(notes: Collection<NoteEntry>, folders: Collection<RelativePath>): Collection<NoteEntry> {
+        host.reduce { it.holding(notes = notes, folders = folders) }
         return notes
     }
 

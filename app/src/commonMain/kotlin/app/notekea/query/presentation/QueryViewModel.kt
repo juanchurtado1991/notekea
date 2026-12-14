@@ -122,7 +122,7 @@ class QueryViewModel(
             }
 
             is QueryIntent.OnCardMove -> {
-                val value = PropertyValue.Text(text = intent.value.orEmpty())
+                val value = PropertyValue.Text(text = intent.value)
                 write(path = intent.path, property = NoteProperty(key = state.value.groupBy, value = value))
             }
 
@@ -304,7 +304,7 @@ class QueryViewModel(
     }
 
     // A new note at the vault's top, with the column's value unless it is the column of notes without one, opened.
-    private fun addCard(value: String?, name: String) {
+    private fun addCard(value: String, name: String) {
         val create = createNote ?: return
         val groupBy = state.value.groupBy
 
@@ -317,10 +317,8 @@ class QueryViewModel(
                 return@launchGuarded
             }
 
-            if (value != null) {
-                val property = NoteProperty(key = groupBy, value = PropertyValue.Text(text = value))
-                finishWrite(rewrite = setProperty(vaultPath = vaultPath, path = path, property = property))
-            }
+            val property = NoteProperty(key = groupBy, value = PropertyValue.Text(text = value))
+            finishWrite(rewrite = setProperty(vaultPath = vaultPath, path = path, property = property))
 
             emit(effect = QueryEffect.OpenNote(path = path))
         }
