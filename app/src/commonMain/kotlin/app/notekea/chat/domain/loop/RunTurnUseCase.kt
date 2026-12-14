@@ -13,6 +13,7 @@ import app.notekea.chat.domain.loop.checks.SharedNames
 import app.notekea.chat.domain.loop.checks.TurnChecks
 import app.notekea.chat.domain.loop.checks.UnreadConclusion
 import app.notekea.chat.domain.loop.checks.UnsettledEnd
+import app.notekea.chat.domain.loop.end.EachNoteAnswer
 import app.notekea.chat.domain.loop.end.ProposalReview
 import app.notekea.chat.domain.loop.end.TurnEnd
 import app.notekea.chat.domain.loop.frame.FrameSource
@@ -82,6 +83,11 @@ class RunTurnUseCase(
         finalAnswer = AgentFinalAnswer(llmEngine = llmEngine),
         proposal = proposal,
         review = ProposalReview(llmEngine = llmEngine, modelJson = modelJson),
+        eachNote = EachNoteAnswer(
+            llmEngine = llmEngine,
+            modelJson = modelJson,
+            vaultGuide = vaultGuide
+        ),
         isAboutPerson = { router.isAboutPerson(task = it) }
     )
 
