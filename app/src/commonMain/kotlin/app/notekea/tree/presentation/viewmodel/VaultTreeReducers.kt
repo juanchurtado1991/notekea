@@ -55,7 +55,12 @@ internal fun reduceTreeLoaded(state: VaultTreeState, tree: VaultTree): VaultTree
             it == state.renaming?.path
     }
 
-    return state.copy(isLoading = false, tree = tree, selectedPath = selected, loadError = null)
+    // Entries chosen that are gone (deleted or moved by another app) are no longer acted on.
+    val marked = state.marked.filterTo(destination = mutableSetOf()) {
+        it in tree.folders || it in tree.notes || it in tree.attachments
+    }
+
+    return state.copy(isLoading = false, tree = tree, selectedPath = selected, marked = marked, loadError = null)
 }
 
 internal fun reduceLoadFailed(
@@ -119,7 +124,7 @@ internal fun reduceExpandSelected(state: VaultTreeState): VaultTreeState {
         .getOrNull(state.rows.indexOf(folder) + 1)
         ?.takeIf { it.depth > folder.depth }
 
-    return firstChild?.let { state.copy(selectedPath = it.path) } ?: state
+    return firstChild?.let { state.copy(selectedPath = it.path, marked = emptySet()) } ?: state
 }
 
 internal fun reduceCollapseSelected(state: VaultTreeState): VaultTreeState {
@@ -131,7 +136,7 @@ internal fun reduceCollapseSelected(state: VaultTreeState): VaultTreeState {
 
     val parent = row.path.parent?.takeUnless { it.isRoot } ?: return state
 
-    return state.copy(selectedPath = parent)
+    return state.copy(selectedPath = parent, marked = emptySet())
 }
 
 /** Shows [path] selected, with every folder above it expanded so it is visible. */
@@ -175,6 +180,10 @@ internal fun reduceRenameOutcome(
                 .map { it.rebased(from = from, to = to) }
                 .toSet(),
             selectedPath = to,
+            // What was chosen stays chosen, at its new paths, the renamed entry now the selected one.
+            marked = state.marked.takeIf { it.isNotEmpty() }?.let { _ ->
+                state.chosen.map { it.rebased(from = from, to = to) }.toSet() - to
+            }.orEmpty(),
             renaming = null
         )
     }

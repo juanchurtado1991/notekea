@@ -30,8 +30,14 @@ sealed interface VaultTreeIntent {
 
     data object OnDeleteConfirm : VaultTreeIntent
 
-    /** Asks to delete [path] (the selected entry when none), or every entry chosen when it is one of several. */
-    data class OnDeleteRequest(val path: RelativePath? = null) : VaultTreeIntent
+    /**
+     * Asks to delete [path] (the selected entry when none); [isWithChosen] (the tree's Delete key and its menu), every
+     * entry chosen with it when it is one of several. A deletion asked elsewhere (a chart's) is of that entry only.
+     */
+    data class OnDeleteRequest(
+        val path: RelativePath? = null,
+        val isWithChosen: Boolean = false
+    ) : VaultTreeIntent
 
     /** The note editor renamed [from] to [to] and updated the links to it as [links] says. */
     data class OnEntryRenamed(

@@ -107,7 +107,9 @@ class VaultTreeViewModel(
 
             is VaultTreeIntent.OnDeleteRequest -> {
                 reduce { state ->
-                    state.copy(pendingDelete = (intent.path ?: state.selectedPath)?.let(state::actedOn).orEmpty())
+                    val path = intent.path ?: state.selectedPath
+                    val asked = if (intent.isWithChosen) path?.let(state::actedOn) else listOfNotNull(path)
+                    state.copy(pendingDelete = asked.orEmpty())
                 }
             }
 
@@ -138,8 +140,7 @@ class VaultTreeViewModel(
             is VaultTreeIntent.OnMoveInto -> {
                 // A folder never goes into itself or into a folder inside it.
                 val moved = state.value.actedOn(path = intent.path).filterNot { intent.folder.isWithin(folder = it) }
-                reduce { it.copy(marked = emptySet()) }
-                renaming.moveInto(moved, intent.folder, newNotes.moveEntry)
+                if (renaming.moveInto(moved, intent.folder, newNotes.moveEntry)) reduce { it.copy(marked = emptySet()) }
             }
 
             is VaultTreeIntent.OnDuplicate -> {

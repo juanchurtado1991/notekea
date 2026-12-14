@@ -114,15 +114,20 @@ internal class TreeRenaming(
      * [path] dropped on [folder] in the tree: moved there as a rename moves it, its tabs, bookmarks and the links to
      * it following; what stops it (a name taken there) is said as the tree's error.
      */
-    /** [paths] dropped on [folder], moved one after the other; one refused stops there, saying why. */
-    fun moveInto(paths: List<RelativePath>, folder: RelativePath, moveEntry: MoveEntryUseCase) {
-        if (job?.isActive == true) return
+    /**
+     * [paths] dropped on [folder], moved one after the other; one refused stops there, saying why. False, nothing
+     * moved, while a rename or another move is still going.
+     */
+    fun moveInto(paths: List<RelativePath>, folder: RelativePath, moveEntry: MoveEntryUseCase): Boolean {
+        if (job?.isActive == true) return false
 
         job = host.launch {
             for (path in paths) {
                 if (!moveOne(path = path, folder = folder, moveEntry = moveEntry)) break
             }
         }
+
+        return true
     }
 
     // Whether [path] went into [folder] (or was there already).
