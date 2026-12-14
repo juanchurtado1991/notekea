@@ -198,7 +198,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
                 expected = listOf(path(TODAY), true, path(TODAY), 1),
                 actual = listOf(
                     first.selectedPath,
-                    path("Journal") in first.expandedFolders,
+                    path("journal") in first.expandedFolders,
                     viewModel.state.value.selectedPath,
                     operations.existing.count {
                         it == path(TODAY)
@@ -210,14 +210,14 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
     @Test
     fun `a selected daily note knows the closest daily notes on each side and steps to them, others have none`() =
         runTreeTest {
-            listOf("Journal/2026-10-20.md", "Journal/2026-10-22.md", TODAY, WELCOME).forEach {
+            listOf("journal/2026-10-20.md", "journal/2026-10-22.md", TODAY, WELCOME).forEach {
                 scanner.addNote(file = file(path = it))
             }
 
             val viewModel = startedViewModel()
 
             viewModel.onIntent(
-                intent = VaultTreeIntent.OnRowClick(path = path("Journal/2026-10-22.md"))
+                intent = VaultTreeIntent.OnRowClick(path = path("journal/2026-10-22.md"))
             )
 
             val middle = viewModel.state.value.dayNeighbors
@@ -232,7 +232,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
                 expected = listOf(
                     DayNeighbors(
                         date = CalendarDate(year = 2026, month = 10, day = 22),
-                        previous = path("Journal/2026-10-20.md"),
+                        previous = path("journal/2026-10-20.md"),
                         next = path(TODAY)
                     ),
                     path(TODAY),
@@ -257,7 +257,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
                 template = null
             )
 
-            listOf("Diary/25.10.2026.md", "Journal/2026-10-22.md").forEach {
+            listOf("Diary/25.10.2026.md", "journal/2026-10-22.md").forEach {
                 scanner.addNote(file = file(path = it))
             }
 
@@ -286,7 +286,7 @@ class VaultTreeNavigationTest : VaultTreeViewModelTestBase() {
             vaultSettings.templates = TemplateSettings.DEFAULT.copy(folder = "Work/Blueprints")
 
             assertEquals(
-                expected = "Templates" to "Work/Blueprints",
+                expected = "templates" to "Work/Blueprints",
                 actual = byDefault to startedViewModel().state.value.templatesFolder
             )
         }

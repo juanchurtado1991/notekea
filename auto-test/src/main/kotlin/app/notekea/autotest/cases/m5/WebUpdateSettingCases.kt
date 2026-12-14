@@ -10,7 +10,7 @@ import com.testbuddy.ShortcutModifier.Mod
 import com.testbuddy.SuiteBuilder
 import java.nio.file.Files
 
-private const val NOTE = "$PLAYGROUND/Web sources/Page 4.md"
+private const val NOTE = "$PLAYGROUND/web sources/Page 4.md"
 private const val ASK_PAGES = "Ask before reading web pages"
 
 /**
@@ -25,7 +25,7 @@ internal fun SuiteBuilder.webUpdateSettingCases() {
     ) {
         val page = StandInDocsSite.ADDRESS.replace(oldValue = "intro", newValue = "page-4")
 
-        Files.createDirectories(file(path = "$PLAYGROUND/Web sources"))
+        Files.createDirectories(file(path = "$PLAYGROUND/web sources"))
 
         Files.writeString(
             file(path = NOTE),
@@ -52,7 +52,7 @@ internal fun SuiteBuilder.webUpdateSettingCases() {
     ) {
         val page = StandInDocsSite.ADDRESS.replace(oldValue = "intro", newValue = "page-4")
 
-        Files.createDirectories(file(path = "$PLAYGROUND/Web sources"))
+        Files.createDirectories(file(path = "$PLAYGROUND/web sources"))
 
         Files.writeString(
             file(path = NOTE),

@@ -124,7 +124,7 @@ private fun SuiteBuilder.clippedVideo() {
         click(text = "Clip")
 
         expectFile(
-            path = "$PLAYGROUND/Web sources/Watch.md",
+            path = "$PLAYGROUND/web sources/Watch.md",
             containing = "## Videos\n\n![${StandInDocsSite.VIDEO_TITLE}](https://www.youtube.com/watch?v=" +
                 "${StandInDocsSite.VIDEO_ID})"
         )

@@ -45,7 +45,7 @@ class OpenDailyNoteUseCaseTest {
                     Outcome.Success(
                         value = FollowedLink(path = TODAY, isNew = false)
                     ),
-                    setOf(RelativePath(value = "Journal"), TODAY)
+                    setOf(RelativePath(value = "journal"), TODAY)
                 ),
                 actual = Triple(first, second, operations.existing.toSet())
             )
@@ -60,9 +60,9 @@ class OpenDailyNoteUseCaseTest {
 
         assertEquals(
             expected = listOf(
-                "Journal/2026-10-26.md",
-                "Journal/2026-10-26.md",
-                "Journal/2026-10-27.md"
+                "journal/2026-10-26.md",
+                "journal/2026-10-26.md",
+                "journal/2026-10-27.md"
             ),
             actual = dates
         )
@@ -75,10 +75,10 @@ class OpenDailyNoteUseCaseTest {
                 DailyNoteSettings(
                     folder = "Diary",
                     format = "YYYY/MMMM/dddd D",
-                    template = "Templates/Day"
+                    template = "templates/Day"
                 )
 
-            store.texts[RelativePath(value = "Templates/Day.md")] =
+            store.texts[RelativePath(value = "templates/Day.md")] =
                 "# {{title}}\nWritten at {{time}} on {{date:YYYY-MM-DD}}\n"
 
             val opened = openDailyNote(
@@ -137,6 +137,6 @@ class OpenDailyNoteUseCaseTest {
         }
 
     companion object {
-        private val TODAY = RelativePath(value = "Journal/2026-10-26.md")
+        private val TODAY = RelativePath(value = "journal/2026-10-26.md")
     }
 }

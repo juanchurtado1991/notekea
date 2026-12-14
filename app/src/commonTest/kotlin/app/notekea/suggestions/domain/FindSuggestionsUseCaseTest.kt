@@ -26,15 +26,15 @@ class FindSuggestionsUseCaseTest {
     @Test
     fun `open tasks of last week's daily notes are left behind, not today's, a done one or an older note's`() {
         val texts = mapOf(
-            "Journal/2026-12-03.md" to "- [ ] Call the plumber\n- [x] Pay rent\n",
-            "Journal/2026-12-01.md" to "- [x] Done already\n",
-            "Journal/2026-12-05.md" to "- [ ] Today's own\n",
-            "Journal/2026-11-20.md" to "- [ ] Too old\n",
+            "journal/2026-12-03.md" to "- [ ] Call the plumber\n- [x] Pay rent\n",
+            "journal/2026-12-01.md" to "- [x] Done already\n",
+            "journal/2026-12-05.md" to "- [ ] Today's own\n",
+            "journal/2026-11-20.md" to "- [ ] Too old\n",
             "Projects/Plan.md" to "- [ ] Not a daily note\n"
         )
 
         assertEquals(
-            expected = listOf("tasks|Journal/2026-12-03.md"),
+            expected = listOf("tasks|journal/2026-12-03.md"),
             actual = idsOf(texts = texts, kind = SuggestionKind.TASKS_LEFT)
         )
     }
@@ -46,7 +46,7 @@ class FindSuggestionsUseCaseTest {
             "Home/Visit.md" to "Dentist on 28/12/2026, and maybe 05/12/2026.",
             "Home/Tasks.md" to "- [ ] Pay before 2026-12-10",
             "Home/Code.md" to "```\nexpires = 2026-12-11\n```",
-            "Journal/2026-12-04.md" to "Meeting on 2026-12-15"
+            "journal/2026-12-04.md" to "Meeting on 2026-12-15"
         )
 
         assertEquals(
@@ -60,7 +60,7 @@ class FindSuggestionsUseCaseTest {
         val texts = mapOf(
             "Recipes/Arepas.md" to "With [[Hogao]], [[#Dough]], ![[photo.png]], [[2026-12-24]].",
             "Recipes/Guiso.md" to "Like [[Arepas]] and [[Hogao|the sauce]] again.",
-            "Templates/Daily.md" to "[[Template only]]"
+            "templates/Daily.md" to "[[Template only]]"
         )
 
         assertEquals(

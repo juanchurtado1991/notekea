@@ -48,7 +48,7 @@ shopping list", and confirm the card.
 # Create a note from a template
 words: template, plantilla, from a template, desde una plantilla, insert template, insertar plantilla
 try: create a note … from the … template
-Templates are the notes in the Templates folder (or the one set in Obsidian's templates settings). Right-click a folder
+Templates are the notes in the templates folder (or the one set in Obsidian's templates settings). Right-click a folder
 in the sidebar and choose New note from template, or press {template} in a note to insert a template at the cursor.
 
 # Create a folder
@@ -86,7 +86,7 @@ opens the note with it selected. A #tag finds the notes with that tag. Press {fi
 # Today's note
 words: today, hoy, daily note, nota diaria, journal, diario, yesterday, tomorrow, ayer, mañana
 try: open today's note
-Press {today} or click Today in the sidebar: today's note opens, created if it does not exist yet (in Journal, or the
+Press {today} or click Today in the sidebar: today's note opens, created if it does not exist yet (in journal, or the
 folder of Obsidian's daily notes settings). {previousDay} and {nextDay} go to the day before and after.
 
 # Format text
@@ -324,7 +324,7 @@ A scanned PDF without text cannot be read yet.
 words: remember, recuerda, recordar, from now on, a partir de ahora, forget, olvida, olvidar, what do you know about me, qué sabes de mí, memory note, Memory.md, aprende, learn
 try: remember that …
 The chat can remember what you tell it from one chat to the next. It keeps only what you
-approve, in a note of your vault, Notekea/Memory.md, which you can open, edit, sync or delete like any other.
+approve, in a note of your vault, notekea/Memory.md, which you can open, edit, sync or delete like any other.
 - When the chat asks which note you mean (two Lauras, two budgets), tick Remember for next time before you choose. It
   won't ask again.
 - Say "remember that recipes go in Cocina" or "from now on answer in Spanish", and Do it on the card keeps it.
@@ -341,7 +341,7 @@ In Settings → Chat memory:
 - **About you** holds your country, your currency, the language of the answers and where new notes go. The chat reads
   them in every chat.
 - **What the chat learnt** lists every line with when it learnt it. Hover over a line, or right-click it, to forget it.
-- **Forget everything…** moves Notekea/Memory.md to the vault's trash, where you can still restore it.
+- **Forget everything…** moves notekea/Memory.md to the vault's trash, where you can still restore it.
 
 # Search the web
 words: search the web, look it up online, search the internet, busca en internet, buscar en internet, búsquedas en internet, google, web search, búsqueda web, sources, fuentes, where can I buy, dónde comprar, research, investiga, trusted sources, fuentes confiables
@@ -354,8 +354,8 @@ your notes first, and the sources are listed under it apart, From your notes and
 - **Approving sources:** as you asked for the web, the pages found are read. To choose them first, turn on Settings →
   Chat memory → Ask before reading web pages: the sources found are then listed, and only the ticked ones are read.
   Sites you trust come ticked; the new ones wait for you, with Remember ▾ to always or never trust their site. Sites you marked as not trusted are
-  left out and counted. Your trust is kept in Notekea/Memory.md under Sources, and you can write rules in
-  Notekea/Notekea.md ("I prefer official sources").
+  left out and counted. Your trust is kept in notekea/Memory.md under Sources, and you can write rules in
+  notekea/Notekea.md ("I prefer official sources").
 - **Answers and notes:** answers cite each page's link. To make notes, the chat clips the pages you approved.
 - **Limits:** at most three searches and eight pages a request. Searches go through DuckDuckGo, which may stop
   working.
@@ -364,7 +364,7 @@ your notes first, and the sources are listed under it apart, From your notes and
 words: clip, recortar, web page, página web, article, artículo, save a page, guardar una página, link, url, enlace, documentation, documentación, linked pages, enlaces internos, section, sección
 try: clip …
 Click Clip a web page where no note is open (the start of the editor), or ask the chat "clip https://…" with the
-page's address. Notekea downloads the page, keeps its article in the Web sources folder with the properties
+page's address. Notekea downloads the page, keeps its article in the web sources folder with the properties
 source and clipped, writes notes about it with the AI model and keeps only the sentences the article backs, and puts
 the article itself under Original text. When the page has other pages under its own path, such as a documentation's
 section, Notekea asks first: only this page, or this page and those, saying in a sentence what they offer. It finds

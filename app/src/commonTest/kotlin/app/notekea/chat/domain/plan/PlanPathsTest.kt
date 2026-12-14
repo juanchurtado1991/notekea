@@ -75,8 +75,8 @@ class PlanPathsTest {
             expected = listOf(
                 "Ideas.md",
                 "Summary.md",
-                "Archive/Retro.md",
-                "Archive/Retro 2026.md"
+                "archive/Retro.md",
+                "archive/Retro 2026.md"
             ),
             actual = paths
                 .filterIndexed { index, _ ->
@@ -95,7 +95,7 @@ class PlanPathsTest {
         )
 
         val index = paths.last()
-        assertEquals(expected = listOf("Huerta/Huerta.md"), actual = index)
+        assertEquals(expected = listOf("huerta/huerta.md"), actual = index)
     }
 
     @Test

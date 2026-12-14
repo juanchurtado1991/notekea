@@ -69,7 +69,7 @@ class NotesFromTextTurnTest {
             assertEquals(
                 expected = listOf<Any?>(
                     ActionKind.NOTES_FROM_TEXT,
-                    listOf("Garden/Garden.md", "Garden/Tomatoes.md", "Garden/Compost.md")
+                    listOf("garden/garden.md", "garden/Tomatoes.md", "garden/Compost.md")
                 ),
                 actual = listOf(step.kind, step.content.map { it.path.value })
             )

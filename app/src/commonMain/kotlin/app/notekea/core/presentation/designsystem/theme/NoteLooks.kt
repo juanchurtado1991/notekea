@@ -13,12 +13,12 @@ data class NoteLooks(
     val templatesFolder: String = ""
 ) {
     /** Whether the note at [path] is in the daily notes' folder; never when they are kept at the vault's root. */
-    fun isDaily(path: String): Boolean =
-        dailyFolder.isNotEmpty() && path.startsWith(prefix = dailyFolder + SEPARATOR)
+    fun isDaily(path: String): Boolean = dailyFolder.isNotEmpty() &&
+        path.startsWith(prefix = dailyFolder + SEPARATOR, ignoreCase = true)
 
     /** Whether the note at [path] is in the templates' folder; never when that is the vault's root. */
-    private fun isTemplate(path: String): Boolean =
-        templatesFolder.isNotEmpty() && path.startsWith(prefix = templatesFolder + SEPARATOR)
+    private fun isTemplate(path: String): Boolean = templatesFolder.isNotEmpty() &&
+        path.startsWith(prefix = templatesFolder + SEPARATOR, ignoreCase = true)
 
     /** The icon of the note at [path]: a calendar for a daily note, a template's, a house for Home at the root. */
     fun iconOf(path: String): ImageVector = when {

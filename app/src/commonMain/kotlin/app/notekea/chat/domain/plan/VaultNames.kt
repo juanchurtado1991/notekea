@@ -363,11 +363,12 @@ internal class VaultNames(
         val existing = folders.firstOrNull { it.value.equals(wanted, ignoreCase = true) }
         if (existing != null) return existing
 
-        // "Recipes/Desserts" lands in the vault's Recipes, as the person sees it, whatever its case.
+        // "Recipes/Desserts" lands in the vault's Recipes, as the person sees it, whatever its case; the folder made is
+        // named in lowercase, as every folder Notekea makes (the developer's choice of 2026-12-14).
         val parent = wanted.substringBeforeLast(delimiter = '/', missingDelimiterValue = "")
 
         val base = if (parent.isEmpty()) RelativePath.ROOT else folderOf(name = parent)
-        val created = base.child(name = wanted.substringAfterLast(delimiter = '/'))
+        val created = base.child(name = wanted.substringAfterLast(delimiter = '/').lowercase())
 
         folders += ancestorsOf(path = created.child(name = "x")) + created
 

@@ -11,10 +11,10 @@ import kotlin.test.assertEquals
 class TemplatesTest {
     private val templates = Templates()
     private val tree = listOf(
-        "Templates/Meeting notes.md",
-        "Templates/Work/Weekly review.md",
-        "Templates/Day 10.md",
-        "Templates/Day 9.md",
+        "templates/Meeting notes.md",
+        "templates/Work/Weekly review.md",
+        "templates/Day 10.md",
+        "templates/Day 9.md",
         "Ideas.md"
     ).fold(initial = VaultTree.EMPTY) { tree, path -> tree.withNote(note = entry(path = path)) }
 

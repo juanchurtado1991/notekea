@@ -25,6 +25,10 @@ data class VaultLook(
     /** Whether [path] is a template's: in the templates' folder. */
     fun isTemplate(path: RelativePath): Boolean {
         val folder = templatesFolder?.trim('/')?.takeIf { it.isNotEmpty() } ?: return false
-        return path.value.startsWith(prefix = folder + RelativePath.SEPARATOR)
+
+        return path.value.startsWith(
+            prefix = folder + RelativePath.SEPARATOR,
+            ignoreCase = true
+        )
     }
 }

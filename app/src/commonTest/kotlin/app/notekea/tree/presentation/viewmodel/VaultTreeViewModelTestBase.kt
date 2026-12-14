@@ -33,6 +33,7 @@ import app.notekea.tree.domain.FakeTreePreferencesStore
 import app.notekea.tree.domain.FlattenTreeUseCase
 import app.notekea.tree.domain.FollowLinkUseCase
 import app.notekea.tree.domain.GetDailyNoteSettingsUseCase
+import app.notekea.tree.domain.LowercaseAppFoldersUseCase
 import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.domain.ObserveVaultTreeUseCase
 import app.notekea.tree.domain.OpenDailyNoteUseCase
@@ -159,7 +160,22 @@ abstract class VaultTreeViewModelTestBase {
                 noteFileOperations = operations,
                 validateFileName = ValidateFileNameUseCase()
             ),
-            treePreferencesStore = preferences
+            treePreferencesStore = preferences,
+            lowercaseAppFolders = LowercaseAppFoldersUseCase(
+                noteScanner = scanner,
+                vaultSettings = vaultSettings,
+                renameEntry = RenameEntryUseCase(
+                    noteFileOperations = operations,
+                    validateFileName = ValidateFileNameUseCase()
+                ),
+                updateLinksAfterRename = UpdateLinksAfterRenameUseCase(
+                    planLinkUpdates = PlanLinkUpdatesUseCase(
+                        noteContentStore = contents,
+                        linkFinder = JetBrainsMarkdownLinkFinder()
+                    ),
+                    applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = contents)
+                )
+            )
         )
 
         advanceUntilIdle()
@@ -170,8 +186,8 @@ abstract class VaultTreeViewModelTestBase {
     companion object {
         const val BUG = "bug"
         const val NOW = "2026-10-26T23:30:00Z"
-        const val TODAY = "Journal/2026-10-27.md"
-        const val MEETING_TEMPLATE = "Templates/Meeting.md"
+        const val TODAY = "journal/2026-10-27.md"
+        const val MEETING_TEMPLATE = "templates/Meeting.md"
         const val MENU = "attachments/Weekly menu.pdf"
         const val PLATE = "attachments/Arepas plate.png"
         const val PROJECTS = "Projects"
