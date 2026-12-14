@@ -859,3 +859,7 @@ write "book". The note's own name with its kind beside it in brackets is named b
 five times more; a template that names no note of the vault is now left out, and the note made of the person's words.
 Held once, the 12B added the same wrong total row again; a figure written into a note that no tool gave is held every
 time (an answer's still once).
+
+**Batch 18w (suite3 26):** "can u summarize all my book notes" read the five books and drafted each, then the answer
+written from them said "the notes do not provide a summary of all book notes". A written answer that says the notes
+lack it, from results said to answer, is a slip whatever its words, and the move's own answer stands.
