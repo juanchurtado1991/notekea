@@ -35,7 +35,6 @@ class SidebarRailTest {
             TASKS,
             STUDY,
             CHARTS,
-            GRAPH,
             QUERY,
             SUGGESTIONS,
             SWITCH_VAULT,
@@ -66,7 +65,6 @@ class SidebarRailTest {
                         onIntent = { intents += it },
                         rail = SidebarRailActions(
                             onSearch = { intents += SEARCH },
-                            onGraph = { intents += GRAPH },
                             onQuery = { intents += QUERY },
                             onTasks = { intents += TASKS },
                             onStudy = { intents += STUDY },
@@ -107,7 +105,6 @@ class SidebarRailTest {
             Offset(x = 363f, y = 26f)
         )
         private const val CHARTS = "charts"
-        private const val GRAPH = "graph"
         private const val QUERY = "query"
         private const val SEARCH = "search"
         private const val SETTINGS = "settings"
@@ -117,7 +114,7 @@ class SidebarRailTest {
         private const val STUDY = "study"
         private const val SUGGESTIONS = "suggestions"
         private val RAIL_ROWS =
-            listOf(57f, 89f, 122f, 167f, 200f, 232f, 265f, 297f, 330f, 362f, 398f, 430f)
+            listOf(57f, 89f, 122f, 167f, 200f, 232f, 265f, 297f, 330f, 398f, 430f)
         private val RAIL = RAIL_ROWS.map { Offset(x = 20f, y = it) }
     }
 }

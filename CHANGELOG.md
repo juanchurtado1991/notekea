@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Open graph in a note's menu, in the sidebar and on its tab: the graph's tab opens around that note.
+- Open graph in a note's menu, in the sidebar, on its tab and as a button beside its star: the graph's tab opens
+  around that note. The tool rail no longer has its own Graph button (Ctrl+G, Cmd+G, still opens it).
 - Several notes and folders chosen at once in the sidebar, as in a file explorer: Ctrl+click (Cmd+click) adds or
   leaves one out, Shift+click a range. Dragged together into a folder, or deleted together (their menu shows only
   Delete, asked once).
@@ -61,8 +62,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- A note link in the text being edited opens on a click, as it does in the rest of the note (the links of the list the
-  cursor was under did nothing); on the cursor's line the link is still edited.
+- A note link in the text being edited opens on a click, and shows the hand over it, as it does in the rest of the note
+  (the links of the list the cursor was under did nothing); on the cursor's line the link is still edited.
 - The graph of a note linked to nothing says so below the note, not over it.
 - A one-line field's placeholder stays on one line, ending in … when it does not fit (the chat's folder name).
 - The chat asks where to save notes it makes in one folder, several at once too, not only one.
