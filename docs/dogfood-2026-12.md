@@ -894,3 +894,6 @@ under it left out, written to the cent.
 
 **Batch 19d:** the which-note rule in the answer prompt changed most answers' wording and broke suite3 28 and held-out
 web 6 (suite 59 against 61); fresh 9 still failed. Reverted.
+
+**Batch 19c (suite3 9):** held once naming the Retro October, the 12B read it and left it out again ("what to change"
+is no "decision" to it). A note marked as meeting the request and still left out is named once more, alone.
