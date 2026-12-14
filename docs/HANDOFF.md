@@ -39,7 +39,8 @@ context), point 3 (4-bit), point 6 (speed).
 **2026-12-13, evening, the developer changed goal point 2:** it is met only when three fresh batches in a row each
 pass 90 % with the 12B at 3 bits: the fresh batch of 2026-12-13, then a new batch written by an agent with no
 context, then another. A batch that fails means more work until it passes. Every fix stays one clear rule in one
-place: the code must stay maintainable.
+place: the code must stay maintainable. Point 3 (the 4-bit never below the 3-bit) is dropped (the developer,
+2026-12-14: one family, measuring it costs time); on one machine the 4-bit scored 62 of 68 against the 3-bit's 63.
 
 **2026-12-13, afternoon, batches 17u to 17x (merged: the 17s round as #257 and #258, split because GitHub will not
 rebase-merge more than 100 commits):** a new batch of 32 real requests, written by an agent with no context
