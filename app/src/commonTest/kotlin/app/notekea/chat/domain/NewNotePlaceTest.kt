@@ -30,6 +30,16 @@ class NewNotePlaceTest {
     }
 
     @Test
+    fun `a folder that holds no note, only a chart or nothing, is offered too`() {
+        val known = listOf(RelativePath.ROOT, RelativePath(value = "Summaries"), RelativePath(value = "Recipes"))
+
+        assertEquals(
+            expected = listOf("", "Projects", "Projects/Launch", "Recipes", "Summaries"),
+            actual = NewNotePlace.foldersOf(notes = notes, known = known).map { it.value }
+        )
+    }
+
+    @Test
     fun `a note placed elsewhere is written there, under the same name`() {
         val step = ActionStep(
             kind = ActionKind.WRITE_FROM_NOTES,
