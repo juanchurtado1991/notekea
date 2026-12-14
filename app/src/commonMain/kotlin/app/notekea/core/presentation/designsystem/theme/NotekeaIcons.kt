@@ -208,6 +208,10 @@ object NotekeaIcons {
     val CollapseAll: ImageVector get() = Lucide.ChevronsDownUp
     val Delete: ImageVector get() = Lucide.Trash2
     val Divider: ImageVector get() = Lucide.SeparatorHorizontal
+
+    /** The choice others start at, such as the status new notes get: the filled star. */
+    val StartChoice: ImageVector get() = Bookmarked
+
     val Expand: ImageVector get() = Lucide.ChevronRight
     val ExpandAll: ImageVector get() = Lucide.ChevronsUpDown
     val About: ImageVector get() = Lucide.Info

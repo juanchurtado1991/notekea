@@ -25,16 +25,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Filters unfolds the rules, sort and columns, beside "Describe what you want" (a hairline moves while it works) and
   the count; a filter or a description shows the table, with every property of the notes found until its columns
   are chosen.
-- Settings → Properties: custom properties (a name and text, number or date) that Add property offers after the
-  known ones, and the default status a new Status starts at. "Custom property…" in Add property opens it.
+- Settings → Properties: custom properties (words, a number or a date) that Add property offers after the known
+  ones; any of them can start in every new note with a value, a date on the day the note is made. The status new
+  notes start at is starred among the statuses. "Custom property…" in Add property opens it.
 
 ### Changed
 
 - Properties: "Add property" offers Creation date, Tags, Due date and Status first, then Custom property (text,
   number or date); lists and checkboxes are no longer made, those already written stay editable. Status is a colored
   pill with TODO, IN PROGRESS, DONE and the person's own statuses (Add status…).
-- Settings → Properties: which properties every new note starts with (by hand or by the chat), its default tags
-  (no `tags` property unless some are typed) and the statuses.
+- Settings → Properties is a card for each property (design E): a switch puts it in every new note (by hand or by
+  the chat) and the card shows the value it starts at; tags too have a switch. The page scrolls as cards grow.
 - Each change on a chat card has a box: unchecked, Do it leaves it out ("Do 3 of 4").
 - The chat links only notes related in meaning, as the Related panel finds them (0.70 or closer), never a note to
   itself; the others are left out and said so.
