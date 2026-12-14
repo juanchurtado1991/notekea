@@ -12,10 +12,14 @@ import app.notekea.chat.domain.tool.lookup.ReadTool
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -26,6 +30,7 @@ class EachNoteAnswerTest {
     private val engine = FakeLlmEngine()
     private val store = FakeNoteContentStore()
     private val cache = NoteTextCache(contentStore = store)
+    private val shownNotes = mutableListOf<String>()
 
     private val notes = listOf(
         "Meetings/Kickoff",
@@ -62,6 +67,7 @@ class EachNoteAnswerTest {
             val shown = messages.last().text
 
             val isNote = asked.startsWith(prefix = "Write, for the person")
+            if (isNote) shownNotes += shown
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> ROUTE
@@ -88,7 +94,7 @@ class EachNoteAnswerTest {
         )(
             task = task,
             vaultPath = VAULT,
-            notes = notes.map { entry(path = it.value) },
+            notes = notes.map { entryOf(path = it) },
             context = ActionContext(
                 today = "2026-12-13",
                 notes = notes.map { it.bare() }
@@ -118,6 +124,33 @@ class EachNoteAnswerTest {
             expected = MIXED,
             actual = answerOf(task = "how many meetings did I have", each = """{"each":"no"}""")
         )
+    }
+
+    // The fresh batch's 20 (18v): given apart, a line each, the properties were told in place of the decisions the
+    // text writes ("Its properties are the date…"). They are given on the note's line, its tags left out.
+    @Test
+    fun `a note's properties are given on its name's line, its tags left out`() = runTest {
+        answerOf(task = "summarize my meetings", each = """{"each":"yes"}""")
+
+        assertEquals(
+            expected = "Request: summarize my meetings\n\nNote: Meetings/Kickoff (attendees: Ana, Luis)\n$KICKOFF",
+            actual = shownNotes.first { shown ->
+                KICKOFF in shown
+            }
+        )
+    }
+
+    private fun entryOf(path: RelativePath): NoteEntry {
+        val attendees = PropertyValue.Text(text = "Ana, Luis")
+        val tags = PropertyValue.Text(text = "meeting")
+
+        val properties = listOf(
+            NoteProperty(key = "attendees", value = attendees),
+            NoteProperty(key = "tags", value = tags)
+        )
+
+        val metadata = NoteMetadata.NONE.copy(properties = properties)
+        return entry(path = path.value, metadata = metadata)
     }
 
     private val every = TaskFrame(

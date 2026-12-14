@@ -52,7 +52,13 @@ internal class EachNoteAnswer(
 
         notes.forEach { note ->
             val text = texts[note.file.path].orEmpty()
-            val properties = NoteProperties.of(note = note).joinToString(separator = "\n")
+
+            // On one line, its tags left out: given apart, each a line, the 12B told the properties in place of the
+            // decisions the text writes ("Its properties are the date…", the fresh batch's 20, batch 18v).
+            val properties = NoteProperties
+                .of(note = note)
+                .filterNot { it.startsWith(prefix = TAGS) }
+                .joinToString(separator = "; ")
 
             val said = saidOf(
                 task = state.task,
@@ -141,6 +147,7 @@ internal class EachNoteAnswer(
     private companion object {
         const val MIN_NOTES = 2
         const val MOST_NOTES = 8
+        const val TAGS = "tags:"
         const val MOST_READ = 4_000
         const val NOTE_TOKENS = 200
     }
