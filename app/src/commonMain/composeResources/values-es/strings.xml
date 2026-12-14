@@ -132,7 +132,6 @@
     <string name="chat_attached_topics">Notas por tema</string>
     <string name="chat_attached_topics_request">Crea notas por tema del archivo adjunto</string>
     <string name="chat_attached_words">%1$s · %2$s palabras</string>
-    <string name="chat_drop_formats">Documentos, notas y archivos de texto</string>
     <string name="chat_drop_title">Suelta para usarlo en el chat</string>
     <string name="chat_work_charts">Charts</string>
     <string name="chat_work_suggestions">Sugerencias</string>
