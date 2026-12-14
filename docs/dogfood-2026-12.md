@@ -837,3 +837,8 @@ a month, a tag, a folder), with the snapshots recorded again.
 **Batch 18s (held-out 12, the 12B at 4 bits, 18q):** with the overview whole, "ok save that" and its 40 lines under
 it was routed to ask, and nothing was saved. The router now says the work from the person's words, a long text
 given for a note shown by its start and its end. Measured on the Mac: the overview is saved (Vault Map).
+
+**Batch 18u (fresh 25, the 12B at 3 bits):** "dame buenas sugerencias para mejorar mi vault" gave a budget line and a
+note full of embeds as faults, and none of the real ones. The overview is now given what the code finds to mend
+(`VaultFindings`): open tasks past their date, links to notes that do not exist, notes almost the same; asked how the
+vault could be better, it tells those first, and says nothing of them otherwise.

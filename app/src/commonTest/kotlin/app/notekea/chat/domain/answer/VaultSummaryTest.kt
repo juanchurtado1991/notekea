@@ -1,15 +1,25 @@
 package app.notekea.chat.domain.answer
 
+import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.domain.time.FakeLocalCalendar
 import app.notekea.core.llm.domain.FakeLlmEngine
+import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
+import app.notekea.core.notes.data.JetBrainsMarkdownMentionFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
+import app.notekea.core.notes.domain.NoteMetadata
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.tasks.NoteTask
+import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /**
  * A fresh batch's 19, 2026-12-13: "resúmeme todo el vault en pocas líneas" was told from the names alone, "they seem
@@ -19,9 +29,23 @@ class VaultSummaryTest {
     private val store = FakeNoteContentStore()
     private val engine = FakeLlmEngine()
 
+    private val cache = NoteTextCache(contentStore = store)
+
+    private val findings = VaultFindings(
+        findSuggestions = FindSuggestionsUseCase(
+            linkFinder = JetBrainsMarkdownLinkFinder(),
+            mentionFinder = JetBrainsMarkdownMentionFinder()
+        ),
+        noteTextCache = cache,
+        vaultSettingsReader = FakeVaultSettingsReader(),
+        localCalendar = FakeLocalCalendar(),
+        clock = FixedClock
+    )
+
     private val describeVault = DescribeVaultUseCase(
         llmEngine = engine,
-        noteTextCache = NoteTextCache(contentStore = store)
+        noteTextCache = cache,
+        vaultFindings = findings
     )
 
     @Test
@@ -47,7 +71,7 @@ class VaultSummaryTest {
             entry(path = "Ideas/Local AI.md")
         )
 
-        describeVault(question = "summarize my vault", vaultPath = VAULT, notes = notes).toList()
+        describeVault(question = SUMMARY, vaultPath = VAULT, notes = notes).toList()
         val map = engine.generated.single().first().text.substringAfter(delimiter = "Vault:\n")
 
         val expected = listOf(
@@ -75,7 +99,7 @@ class VaultSummaryTest {
             store.texts[it.file.path] = "Two cups of flour, a pinch of salt and warm water, mixed and rested."
         }
 
-        describeVault(question = "summarize my vault", vaultPath = VAULT, notes = notes).toList()
+        describeVault(question = SUMMARY, vaultPath = VAULT, notes = notes).toList()
         val prompt = engine.generated.single().joinToString(separator = "\n") { it.text }
         val room = engine.options.single().maxTokens
 
@@ -84,5 +108,49 @@ class VaultSummaryTest {
             expected = listOf(true, true),
             actual = listOf(room > 900, engine.countTokens(text = prompt) + room <= 4096)
         )
+    }
+
+    // Fresh 25, 2026-12-13: asked for suggestions, the 12B gave a note with text as empty; it is given what is true.
+    @Test
+    fun `how the vault could be better is told from what the app finds in it`() = runTest {
+        store.texts[RelativePath(value = "Projects/Launch.md")] = "- [ ] Send the announcement\n- [x] Book the room"
+        store.texts[RelativePath(value = "Embeds.md")] = "See [[Shopping list]] and [[Launch]]."
+
+        val tasks = listOf(
+            taskOf(text = "Send the announcement", isDone = false, day = 30),
+            taskOf(text = "Book the room", isDone = true, day = 1)
+        )
+
+        val launch = entry(
+            path = "Projects/Launch.md",
+            metadata = NoteMetadata.NONE.copy(tasks = tasks)
+        )
+
+        val notes = listOf(launch, entry(path = "Embeds.md"))
+        val question = "give me good suggestions to improve my vault"
+        describeVault(question = question, vaultPath = VAULT, notes = notes).toList()
+        val prompt = engine.generated.single().first().text
+        val found = prompt.substringAfter(delimiter = "Found by the app:\n")
+
+        val expected = "- Open task past its date 2026-10-30 in Launch: Send the announcement\n" +
+            "- Link to a note that does not exist in Embeds: [[Shopping list]]"
+
+        assertEquals(expected = expected, actual = found)
+    }
+
+    private fun taskOf(text: String, isDone: Boolean, day: Int): NoteTask = NoteTask(
+        stateIndex = 0,
+        endIndex = 0,
+        text = text,
+        isDone = isDone,
+        date = CalendarDate(year = 2026, month = 10, day = day)
+    )
+
+    private companion object {
+        const val SUMMARY = "summarize my vault"
+    }
+
+    private object FixedClock : Clock {
+        override fun now(): Instant = Instant.parse(input = "2026-12-14T12:00:00Z")
     }
 }

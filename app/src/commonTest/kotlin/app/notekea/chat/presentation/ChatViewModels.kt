@@ -6,6 +6,7 @@ import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.answer.ConverseUseCase
 import app.notekea.chat.domain.answer.DescribeVaultUseCase
 import app.notekea.chat.domain.answer.PassageSearch
+import app.notekea.chat.domain.answer.VaultFindings
 import app.notekea.chat.domain.help.AnswerHelpUseCase
 import app.notekea.chat.domain.help.HelpGuide
 import app.notekea.chat.domain.loop.ChatLoop
@@ -26,7 +27,9 @@ import app.notekea.core.embedding.domain.FakeTextEmbedder
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.logging.domain.FakeTextClipboard
 import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
+import app.notekea.core.notes.data.JetBrainsMarkdownMentionFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
+import app.notekea.core.notes.domain.FakeVaultSettingsReader
 import app.notekea.core.notes.domain.FakeVectorIndex
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteTextCache
@@ -34,6 +37,7 @@ import app.notekea.core.preferences.domain.AppPreferencesStore
 import app.notekea.core.preferences.domain.FakeAppPreferencesStore
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.web.domain.WebSearchProblem
+import app.notekea.suggestions.domain.FindSuggestionsUseCase
 import kotlin.time.Clock
 
 /**
@@ -85,7 +89,20 @@ internal fun chatViewModel(
             llmEngine = engine,
             guideSource = { guide }
         ),
-        describeVault = DescribeVaultUseCase(llmEngine = engine, noteTextCache = cache),
+        describeVault = DescribeVaultUseCase(
+            llmEngine = engine,
+            noteTextCache = cache,
+            vaultFindings = VaultFindings(
+                findSuggestions = FindSuggestionsUseCase(
+                    linkFinder = JetBrainsMarkdownLinkFinder(),
+                    mentionFinder = JetBrainsMarkdownMentionFinder()
+                ),
+                noteTextCache = cache,
+                vaultSettingsReader = FakeVaultSettingsReader(),
+                localCalendar = FakeLocalCalendar(),
+                clock = clock
+            )
+        ),
         conventions = PreviewPlatformConventions.linux,
         compactChat = CompactChatUseCase(llmEngine = engine),
         actionRunner = runner,

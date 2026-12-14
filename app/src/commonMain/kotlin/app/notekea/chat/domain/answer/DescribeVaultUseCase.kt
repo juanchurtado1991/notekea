@@ -13,11 +13,13 @@ import kotlinx.coroutines.flow.flow
 
 /**
  * "What is in my notes?": the vault described from its map ([OverviewPrompt]), in the question's language. A vault
- * small enough has each note's first words beside its name, so a summary tells what the notes say.
+ * small enough has each note's first words beside its name, so a summary tells what the notes say; what the app
+ * finds to mend ([VaultFindings]) goes beside it, for "how could my vault be better?".
  */
 class DescribeVaultUseCase(
     private val llmEngine: LlmEngine,
-    private val noteTextCache: NoteTextCache
+    private val noteTextCache: NoteTextCache,
+    private val vaultFindings: VaultFindings
 ) {
     operator fun invoke(
         question: String,
@@ -37,8 +39,10 @@ class DescribeVaultUseCase(
             emptyMap()
         }
 
+        val found = vaultFindings.of(vaultPath = vaultPath, notes = notes)
+
         val messages = OverviewPrompt
-            .messages(question = question, notes = notes, texts = texts)
+            .messages(question = question, notes = notes, texts = texts, found = found)
             .inLanguage(language = language)
 
         // Room for the map told again: an overview giving each note's first words was cut short at 600 tokens, in the
