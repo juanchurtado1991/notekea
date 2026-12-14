@@ -882,3 +882,6 @@ it.
 
 **Batch 18z (suite3 32):** "suggest a folder structure" was told what the app found (overdue tasks, a broken link)
 and a disagreement that is none: a layout now tells none of the app's findings.
+
+**Batch 19a (fresh 19):** told a line a folder and every note named, the overview gave each note a one-word topic
+("Dune (política)"), no date nor status. Each note now goes with the main fact its words give.
