@@ -55,6 +55,9 @@ sealed interface ActionProblem {
      */
     data object NotInNotes : ActionProblem
 
+    /** A link between notes whose meaning is not related: left out of the card (the developer, 2026-12-14). */
+    data object Unrelated : ActionProblem
+
     /** The text written twice held placeholders in place of what the notes say: it is not shown as their content. */
     data object NotBacked : ActionProblem
 

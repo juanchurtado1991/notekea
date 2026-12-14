@@ -19,7 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.plan.ActionKind
@@ -33,6 +35,7 @@ import app.notekea.chat.presentation.viewmodel.nameOf
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
+import app.notekea.core.presentation.designsystem.components.fields.NotekeaCheckbox
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -42,6 +45,7 @@ import app.notekea.resources.chat_action_cancel
 import app.notekea.resources.chat_action_cancelled
 import app.notekea.resources.chat_action_cards_count
 import app.notekea.resources.chat_action_confirm
+import app.notekea.resources.chat_action_confirm_some
 import app.notekea.resources.chat_action_done_title
 import app.notekea.resources.chat_action_dropped
 import app.notekea.resources.chat_action_replaced
@@ -60,6 +64,9 @@ private const val ARROW = " → "
 
 // The figures a rewrite left out, the first ones: a long list would push the card's buttons out of sight.
 private const val DROPPED_SHOWN = 12
+
+// A change left out of Do it stays on the card, faded.
+private const val LEFT_OUT_ALPHA = 0.45f
 private val MARKS = Regex(pattern = "^\\s*(#+|>\\s*\\[![^]]*]|>)\\s*")
 private val WIKI_LINK = Regex(pattern = "\\[\\[([^\\]]+)]]")
 private val EMPHASIS = Regex(pattern = "\\*\\*|__")
@@ -74,7 +81,8 @@ internal fun ChatActionCard(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     onUndo: () -> Unit,
-    onPlace: (step: Int, folder: RelativePath) -> Unit = { _, _ -> }
+    onPlace: (step: Int, folder: RelativePath) -> Unit = { _, _ -> },
+    onToggle: (step: Int) -> Unit = {}
 ) {
     val fade = motionTween<Float>(durationMillis = NotekeaDimensions.MOTION_SHORT_MILLIS)
 
@@ -102,12 +110,19 @@ internal fun ChatActionCard(
 
         val isProposed = action.status == ActionStatus.PROPOSED
 
+        // Each of several changes can be left out before Do it (design C, the developer's pick, 2026-12-14).
+        val isChoosing = isProposed && action.steps.size > 1
+
         action.steps.forEachIndexed { index, step ->
+            val isChecked = index !in action.left
+
             StepLine(
                 step = step,
                 onPlace = { folder: RelativePath -> onPlace(index, folder) }.takeIf {
-                    isProposed && NewNotePlace.isChosenFor(step = step)
-                }
+                    isProposed && isChecked && NewNotePlace.isChosenFor(step = step)
+                },
+                checked = isChecked.takeIf { isChoosing },
+                onToggle = { onToggle(index) }
             )
         }
 
@@ -121,7 +136,13 @@ internal fun ChatActionCard(
                 fadeIn(animationSpec = fade).togetherWith(fadeOut(animationSpec = fade))
             }
         ) { status ->
-            CardFooter(status = status, onConfirm = onConfirm, onCancel = onCancel, onUndo = onUndo)
+            CardFooter(
+                status = status,
+                chosen = action.chosen.size to action.steps.size,
+                onConfirm = onConfirm,
+                onCancel = onCancel,
+                onUndo = onUndo
+            )
         }
     }
 }
@@ -129,6 +150,7 @@ internal fun ChatActionCard(
 @Composable
 private fun CardFooter(
     status: ActionStatus,
+    chosen: Pair<Int, Int>,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     onUndo: () -> Unit
@@ -149,9 +171,18 @@ private fun CardFooter(
                     style = NotekeaButtonStyle.SECONDARY
                 )
 
+                val (checked, all) = chosen
+
+                val confirm = if (checked == all) {
+                    replyString(resource = Res.string.chat_action_confirm)
+                } else {
+                    replyString(Res.string.chat_action_confirm_some, checked, all)
+                }
+
                 NotekeaButton(
-                    text = replyString(resource = Res.string.chat_action_confirm),
-                    onClick = onConfirm
+                    text = confirm,
+                    onClick = onConfirm,
+                    enabled = checked > 0
                 )
             }
 
@@ -184,14 +215,36 @@ private fun CardFooter(
     }
 }
 
-/** One step: its icon and verb, what it acts on, and the start of what it writes. */
+/**
+ * One step: its icon and verb, what it acts on, and the start of what it writes; with [checked], a box that leaves
+ * it out of Do it ([onToggle]), shown faded and struck through while unchecked.
+ */
 @Composable
-private fun StepLine(step: ActionStep, onPlace: ((RelativePath) -> Unit)?) {
-    Column(verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)) {
+private fun StepLine(
+    step: ActionStep,
+    onPlace: ((RelativePath) -> Unit)?,
+    checked: Boolean? = null,
+    onToggle: () -> Unit = {}
+) {
+    val isLeftOut = checked == false
+    val decoration = if (isLeftOut) TextDecoration.LineThrough else null
+
+    Column(
+        modifier = Modifier.alpha(alpha = if (isLeftOut) LEFT_OUT_ALPHA else 1f),
+        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
+    ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
             verticalAlignment = Alignment.Top
         ) {
+            if (checked != null) {
+                NotekeaCheckbox(
+                    checked = checked,
+                    onClick = onToggle,
+                    label = replyString(resource = verbOf(step = step))
+                )
+            }
+
             Icon(
                 imageVector = iconOf(kind = step.kind),
                 contentDescription = null,
@@ -204,7 +257,8 @@ private fun StepLine(step: ActionStep, onPlace: ((RelativePath) -> Unit)?) {
                     text = replyString(resource = verbOf(step = step)),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textDecoration = decoration
                 )
 
                 val target = targetOf(step = step)
@@ -213,7 +267,8 @@ private fun StepLine(step: ActionStep, onPlace: ((RelativePath) -> Unit)?) {
                     Text(
                         text = target,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textDecoration = decoration
                     )
                 }
             }

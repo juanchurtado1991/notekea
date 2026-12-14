@@ -16,7 +16,8 @@ import app.notekea.core.domain.Outcome
  */
 class ProposalCheck(
     private val checkPlan: CheckPlanUseCase,
-    private val composeNotes: ComposeNotesUseCase
+    private val composeNotes: ComposeNotesUseCase,
+    private val linkCheck: LinkCheck = LinkCheck.NOT_ITSELF
 ) {
     /** How the turn ends on [proposal]'s steps: proposed, finished on its summary when none changes, or stopped. */
     suspend fun stepOf(
@@ -110,6 +111,12 @@ class ProposalCheck(
             val isOrphaned = failures.isNotEmpty() && isOrphan
             if (isOrphaned) return@forEach
 
+            // A link between notes unrelated in meaning is left out, said under the card.
+            if (!isLinkable(step = step, vault = vault)) {
+                failures += ActionProblem.Unrelated
+                return@forEach
+            }
+
             val written = composeNotes(
                 step = step,
                 request = task,
@@ -148,6 +155,14 @@ class ProposalCheck(
             summary = summary,
             leftOut = failures.firstOrNull()
         )
+    }
+
+    private suspend fun isLinkable(step: ActionStep, vault: ProposalVault): Boolean {
+        val note = step.notes.singleOrNull()
+        val target = step.target
+        val isLink = step.kind == ActionKind.LINK_NOTES && note != null && target != null
+        if (!isLink) return true
+        return linkCheck.isRelated(vault = vault, note = note, target = target)
     }
 
     private fun oneNoteEach(step: ActionStep): List<ActionStep> {

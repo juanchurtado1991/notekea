@@ -31,7 +31,11 @@ internal class ChatActions(
 
     /** Do it: the card's steps are carried out; the first note made opens. */
     suspend fun confirm(entry: ChatEntry, notes: Collection<NoteEntry>) {
-        val action = entry.action?.takeIf { it.status == ActionStatus.PROPOSED } ?: return
+        val proposed = entry.action?.takeIf { it.status == ActionStatus.PROPOSED } ?: return
+        if (proposed.chosen.isEmpty()) return
+
+        // What was left out is gone from the card once Do it is pressed: it shows what was made, and Undo undoes it.
+        val action = proposed.copy(steps = proposed.chosen, left = emptySet())
 
         host.update(entry.id) { it.copy(action = action.copy(status = ActionStatus.RUNNING)) }
 
@@ -82,6 +86,14 @@ internal class ChatActions(
         }
 
         host.update(entry.id) { it.copy(action = action.copy(steps = placed)) }
+    }
+
+    fun toggle(intent: ChatIntent.OnActionStepToggle) {
+        val entry = entryOf(id = intent.id)
+        val action = entry?.action?.takeIf { it.status == ActionStatus.PROPOSED } ?: return
+        val left = if (intent.step in action.left) action.left - intent.step else action.left + intent.step
+
+        host.update(entry.id) { it.copy(action = action.copy(left = left)) }
     }
 
     /** The vault now holds [notes]: the state lists the folders a new note can go to; returns them as given. */
