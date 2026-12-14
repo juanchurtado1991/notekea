@@ -36,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The chat no longer reads where you are unless you say so: the place's chip above the question is dimmed, with a +,
+  and shared once clicked; a text you select is still shared, with its × to take it back.
 - The Charts tab (design A): each chart's picture large, its name, how many boxes and the notes that show it, and
   Find to narrow them by name.
 - Charts go in the vault's `charts` folder, made from Charts, from a note or by the chat (a chart already
@@ -66,7 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (the links of the list the cursor was under did nothing); on the cursor's line the link is still edited.
 - The graph of a note linked to nothing says so below the note, not over it.
 - A one-line field's placeholder stays on one line, ending in … when it does not fit (the chat's folder name).
-- The chat asks where to save notes it makes in one folder, several at once too, not only one.
+- The chat asks where to save notes it makes in one folder, several at once too, not only one, notes made by topic
+  from a text or an attachment included (their index note takes the folder's name).
 - The chat reads the note or folder you have open only as what "here" and "this" mean, no longer as what the task is
   about (with Journal open, notes made from an attachment went to a new Journal/Journal).
 - Moving a Kanban card writes the status under the note's own key (`Status` from Obsidian), not a second one; a status

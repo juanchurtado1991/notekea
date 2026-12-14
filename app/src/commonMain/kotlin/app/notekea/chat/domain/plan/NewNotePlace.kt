@@ -8,7 +8,8 @@ import app.notekea.core.notes.domain.RelativePath
  * 2026-11-14: a note was created at the vault's root without a word about where).
  */
 object NewNotePlace {
-    private val PLACED = setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES)
+    private val PLACED =
+        setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.NOTES_FROM_TEXT)
 
     /**
      * Whether [step] creates notes whose folder can be chosen: one note, or several in one folder, moved together (the
@@ -30,11 +31,33 @@ object NewNotePlace {
         ?: step.folder
         ?: RelativePath.ROOT
 
-    /** [step] creating its note in [folder] instead. */
+    /**
+     * [step] creating its notes in [folder] instead. Notes made from a text keep their index named as their folder
+     * ([indexIn]): "Journal/Journal" moved to Contracts is "Contracts/Contracts".
+     */
     fun placed(step: ActionStep, folder: RelativePath): ActionStep = step.copy(
         folder = folder,
-        content = step.content.map { it.copy(path = folder.child(name = it.path.name)) }
+        content = step.content.map { draft ->
+            indexIn(step = step, draft = draft, folder = folder)
+                ?: draft.copy(path = folder.child(name = draft.path.name))
+        }
     )
+
+    // The index of notes made from a text, named and titled as [folder]; at the root, which has no name, its own.
+    private fun indexIn(step: ActionStep, draft: NoteDraft, folder: RelativePath): NoteDraft? {
+        val old = step.folder ?: return null
+        val oldIndex = old.child(name = old.name + RelativePath.MARKDOWN_EXTENSION)
+        val isIndex = step.kind == ActionKind.NOTES_FROM_TEXT && draft.path == oldIndex
+        if (!isIndex || folder.isRoot) return null
+
+        return NoteDraft(
+            path = folder.child(name = folder.name + RelativePath.MARKDOWN_EXTENSION),
+            text = draft.text.replaceFirst(
+                oldValue = "# ${old.name}\n",
+                newValue = "# ${folder.name}\n"
+            )
+        )
+    }
 
     /**
      * The vault's root, then every folder that holds one of [notes] or is among [known] (the vault's folders, those
