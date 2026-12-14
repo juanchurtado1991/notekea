@@ -13,6 +13,8 @@ enum class ChartShape(val written: String) {
     DOCUMENT(written = "document"),
     DATABASE(written = "cylinder"),
     PREPARATION(written = "hexagon"),
+    SUBPROCESS(written = "predefined-process"),
+    TRIANGLE(written = "triangle"),
     TEXT(written = "text"),
     STICKY(written = "sticky");
 

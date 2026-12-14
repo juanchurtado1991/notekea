@@ -353,7 +353,8 @@ try: draw a flowchart of …
 Click Charts in the tool rail on the left, then New chart, and give it a name: it is kept in the vault as a .canvas
 file that Obsidian opens too. Click a shape to add it (Step, Decision, Start or end, Document, Sticky note…),
 double-click a box to write in it, and drag a box's dot to another box to join them with an arrow; its corner resizes
-it and Undo takes a change back. In a note, Chart in the formatting toolbar inserts one of your charts, or a new one,
+it and Undo takes a change back. Ctrl+C, Ctrl+X and Ctrl+V (Cmd on a Mac) copy, cut and paste the chosen boxes,
+and Ctrl+Z undoes. In a note, Chart in the formatting toolbar inserts one of your charts, or a new one,
 drawn in place. Or ask the chat: "draw a flowchart of how I make arepas" or "make a SWOT of this note in a chart"; it
 shows a card first, and asked to change a chart it made, it draws it again.
 
