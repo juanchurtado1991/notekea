@@ -1,12 +1,6 @@
-package app.notekea.tree.domain
+package app.notekea.core.notes.domain
 
 import app.notekea.core.domain.Outcome
-import app.notekea.core.notes.domain.NewNoteDefaults
-import app.notekea.core.notes.domain.NoteContentStore
-import app.notekea.core.notes.domain.NoteFileOperations
-import app.notekea.core.notes.domain.NotesError
-import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.createUnderFreeName
 
 /**
  * Creates a note in `folder` named after `baseName` (the localized "Untitled"), numbered when it is taken: empty but

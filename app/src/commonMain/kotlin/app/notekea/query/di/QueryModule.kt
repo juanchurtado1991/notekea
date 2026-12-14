@@ -40,7 +40,9 @@ val queryModule = module {
             translateQuery = get(),
             localCalendar = get(),
             clock = get(),
-            dispatchers = get()
+            dispatchers = get(),
+            propertyPreferences = get(),
+            createNote = get()
         )
     }
 }
