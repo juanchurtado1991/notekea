@@ -48,13 +48,14 @@ data class VaultTreeState(
     fun isChosen(path: RelativePath): Boolean = path == selectedPath || path in marked
 
     /**
-     * What an action on [path] applies to: every entry chosen when [path] is one of several, in the tree's order,
-     * an entry inside a chosen folder going with its folder; else [path] alone.
+     * What an action on [path] applies to: every entry chosen and shown when [path] is one of several, in the tree's
+     * order, an entry inside a chosen folder going with its folder; else [path] alone.
      */
     fun actedOn(path: RelativePath): List<RelativePath> {
-        val all = chosen
-        if (path !in all || all.size < 2) return listOf(path)
+        // Only those seen: one in a folder closed since it was chosen is not acted on unseen.
         val order = rows.map { it.path }
+        val all = chosen.filter { it in order }
+        if (path !in all || all.size < 2) return listOf(path)
 
         return all
             .filterNot { entry -> all.any { it != entry && entry.isWithin(folder = it) } }

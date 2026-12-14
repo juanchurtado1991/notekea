@@ -63,7 +63,7 @@ class TreeDeleteKeyScreenTest {
         }
 
         assertEquals(
-            expected = listOf<VaultTreeIntent>(VaultTreeIntent.OnDeleteRequest()),
+            expected = listOf<VaultTreeIntent>(VaultTreeIntent.OnDeleteRequest(isWithChosen = true)),
             actual = intents
         )
     }

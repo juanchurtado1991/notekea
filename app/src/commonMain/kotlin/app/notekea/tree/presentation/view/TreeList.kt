@@ -349,7 +349,7 @@ private fun treeIntentFor(event: KeyEvent, state: VaultTreeState): VaultTreeInte
         conventions.deleteShortcut.matches(event = event) ||
             conventions.alternateDeleteShortcut?.matches(
                 event = event
-            ) == true -> VaultTreeIntent.OnDeleteRequest()
+            ) == true -> VaultTreeIntent.OnDeleteRequest(isWithChosen = true)
 
         else -> null
     }
