@@ -57,6 +57,25 @@ class FocusVisibilityScreenTest {
         )
     }
 
+    // CI of #265: a menu clicked in one test hid the focus rings of every scene after it, all sharing one default.
+    @Test
+    fun `outside a window no focus visibility is shared between compositions`() {
+        val given = mutableListOf<FocusVisibility?>()
+
+        UiThread.run {
+            repeat(times = 2) {
+                ImageComposeScene(width = SIZE, height = SIZE, density = Density(density = 1f)) {
+                    given += LocalFocusVisibility.current
+                }.use { scene -> scene.render(nanoTime = 0L) }
+            }
+        }
+
+        assertEquals(
+            expected = listOf<FocusVisibility?>(null, null),
+            actual = given
+        )
+    }
+
     private companion object {
         const val SIZE = 100
         val MIDDLE = Offset(x = 50f, y = 50f)
