@@ -1,14 +1,9 @@
 package app.notekea.charts.presentation.view
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +28,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.charts.domain.ChartShape
+import app.notekea.core.presentation.designsystem.components.feedback.NotekeaTooltip
+import app.notekea.core.presentation.designsystem.components.layout.NotekeaFloatingBar
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
@@ -49,8 +46,7 @@ import app.notekea.resources.chart_shape_sticky
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val BUTTON_DP = 40
-private const val SHAPE_DP = 26
+private const val SHAPE_DP = 20
 private const val FLAT = 0.6f
 
 private val LABELS: Map<ChartShape, StringResource> = mapOf(
@@ -63,6 +59,13 @@ private val LABELS: Map<ChartShape, StringResource> = mapOf(
     ChartShape.DATABASE to Res.string.chart_shape_database,
     ChartShape.PREPARATION to Res.string.chart_shape_preparation,
     ChartShape.STICKY to Res.string.chart_shape_sticky
+)
+
+// The palette's groups: the basic shapes, the flowchart's, and the sticky note.
+private val SHAPE_GROUPS: List<List<ChartShape>> = listOf(
+    listOf(ChartShape.BOX, ChartShape.ROUNDED, ChartShape.ELLIPSE, ChartShape.DIAMOND),
+    listOf(ChartShape.DATA, ChartShape.DOCUMENT, ChartShape.DATABASE, ChartShape.PREPARATION),
+    listOf(ChartShape.STICKY)
 )
 
 // A sticky note shows as its icon: drawn, it looks like a box.
@@ -100,21 +103,23 @@ private fun Modifier.draggedOut(
         )
     }
 
-/** The shapes a chart is made of, in one column, each drawn as it shows: a click adds one ([onShape]). */
+/**
+ * The shapes a chart is made of, on a rail floating over the canvas in three groups (the basic shapes, the flowchart's,
+ * the sticky note), each drawn as it shows and named on hover: a click adds one ([onShape]), a drag places it.
+ */
 @Composable
 internal fun ChartPalette(
     onShape: (ChartShape) -> Unit,
     onDrag: (ChartShape, Offset?) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier
-            .background(color = MaterialTheme.colorScheme.surfaceContainer)
-            .padding(all = NotekeaDimensions.SpacingS),
-        verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
-    ) {
-        placedShapes.forEach { ShapeButton(shape = it, onShape = onShape, onDrag = onDrag) }
-    }
+    NotekeaFloatingBar(
+        groups = SHAPE_GROUPS.map { group ->
+            { group.forEach { ShapeButton(shape = it, onShape = onShape, onDrag = onDrag) } }
+        },
+        modifier = modifier,
+        isVertical = true
+    )
 }
 
 @Composable
@@ -123,20 +128,14 @@ private fun ShapeButton(
     onShape: (ChartShape) -> Unit,
     onDrag: (ChartShape, Offset?) -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
     val corner = MaterialTheme.shapes.small
     val label = stringResource(resource = shapeLabelOf(shape = shape))
     val drag = remember { PaletteDrag() }
     val dragging by rememberUpdatedState(newValue = onDrag)
 
     val button = Modifier
-        .size(size = BUTTON_DP.dp)
+        .size(size = NotekeaDimensions.ControlHeight)
         .clip(shape = corner)
-        .border(
-            width = NotekeaDimensions.BorderWidth,
-            color = colors.outlineVariant,
-            shape = corner
-        )
         .clickable(role = Role.Button) { onShape(shape) }
         .draggedOut(
             shape = shape,
@@ -145,17 +144,26 @@ private fun ShapeButton(
         )
         .semantics { contentDescription = label }
 
+    NotekeaTooltip(label = label, isBeside = true) {
+        ShapeGlyph(shape = shape, modifier = button)
+    }
+}
+
+// The shape drawn as it shows on the chart, or its icon.
+@Composable
+private fun ShapeGlyph(shape: ChartShape, modifier: Modifier) {
+    val color = MaterialTheme.colorScheme.onSurface
     val icon = ICONS[shape]
 
     if (icon != null) {
-        Box(modifier = button, contentAlignment = Alignment.Center) {
-            Icon(imageVector = icon, contentDescription = null, tint = colors.primary)
+        Box(modifier = modifier, contentAlignment = Alignment.Center) {
+            Icon(imageVector = icon, contentDescription = null, tint = color)
         }
 
         return
     }
 
-    Canvas(modifier = button) {
+    Canvas(modifier = modifier) {
         val side = SHAPE_DP.dp.toPx()
         val isFlat = shape != ChartShape.DIAMOND && shape != ChartShape.ELLIPSE
         val height = if (isFlat) side * FLAT else side
@@ -171,7 +179,7 @@ private fun ShapeButton(
             size = Size(width = side, height = height)
         )
 
-        drawPath(path = outline, color = colors.primary, style = Stroke(width = 1.5f))
+        drawPath(path = outline, color = color, style = Stroke(width = 1.5f))
     }
 }
 
