@@ -1,13 +1,18 @@
 package app.notekea.query.presentation
 
 import app.notekea.core.domain.AppDispatchers
+import app.notekea.core.domain.Outcome
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
+import app.notekea.core.notes.domain.CreateNoteUseCase
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.core.notes.domain.links.NoteRewrite
+import app.notekea.core.preferences.domain.PropertyPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
+import app.notekea.query.domain.BuildBoardUseCase
 import app.notekea.query.domain.BuildQueryCatalogUseCase
 import app.notekea.query.domain.QueryPreferencesStore
 import app.notekea.query.domain.QueryResult
@@ -18,16 +23,17 @@ import app.notekea.query.domain.SaveQueryUseCase
 import app.notekea.query.domain.SetPropertyUseCase
 import app.notekea.query.domain.TranslateQueryUseCase
 import app.notekea.query.domain.VaultQuery
+import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlin.time.Clock
 
 /**
- * The Query tab for the vault at [vaultPath], and the writes of the query blocks in its notes. The query survives
+ * The Kanban tab for the vault at [vaultPath], and the writes of the query blocks in its notes. The query survives
  * between runs, every change runs it again off the UI thread, and nothing runs while its tab is closed. A cell changes
- * its note, whose row shows the new value at once; [QueryState.notesVersion] tells blocks to run again.
+ * its note, whose row shows the new value at once; [QueryState.notesVersion] tells blocks to run again. The board
+ * groups what the query found ([buildBoard]); a card moved sets its note's value, and a new note starts in its column.
  */
 class QueryViewModel(
     private val vaultPath: String,
@@ -39,7 +45,10 @@ class QueryViewModel(
     private val translateQuery: TranslateQueryUseCase,
     private val localCalendar: LocalCalendar,
     private val clock: Clock,
-    private val dispatchers: AppDispatchers
+    private val dispatchers: AppDispatchers,
+    private val propertyPreferences: PropertyPreferencesStore? = null,
+    private val createNote: CreateNoteUseCase? = null,
+    private val buildBoard: BuildBoardUseCase = BuildBoardUseCase()
 ) : BaseViewModel<QueryState, QueryIntent, QueryEffect>(initialState = QueryState()) {
     private var notes: Collection<NoteEntry> = emptyList()
     private var isShown = false
@@ -55,6 +64,15 @@ class QueryViewModel(
             isQueryRead = true
             reduce { it.copy(query = query) }
             refresh()
+        }
+
+        propertyPreferences?.let { store ->
+            launchLogged(message = UNEXPECTED_ERROR) {
+                store.observe().collect { chosen ->
+                    reduce { it.copy(statuses = chosen.statuses) }
+                    refresh()
+                }
+            }
         }
     }
 
@@ -92,6 +110,24 @@ class QueryViewModel(
             QueryIntent.OnDescribeStop -> {
                 describeJob?.cancel()
                 reduce { it.copy(isDescribing = false) }
+            }
+
+            is QueryIntent.OnViewChange -> {
+                reduce { it.copy(view = intent.view) }
+            }
+
+            is QueryIntent.OnGroupChange -> {
+                reduce { it.copy(groupBy = intent.property) }
+                refresh()
+            }
+
+            is QueryIntent.OnCardMove -> {
+                val value = PropertyValue.Text(text = intent.value.orEmpty())
+                write(path = intent.path, property = NoteProperty(key = state.value.groupBy, value = value))
+            }
+
+            is QueryIntent.OnCardAdd -> {
+                addCard(value = intent.value, name = intent.name)
             }
 
             else -> {
@@ -226,12 +262,18 @@ class QueryViewModel(
         val shown = notes
         refreshJob?.cancel()
 
+        val (groupBy, statuses) = state.value.let { it.groupBy to it.statuses }
+
         refreshJob = launchLogged(message = UNEXPECTED_ERROR) {
             val (result, catalog) = withContext(context = dispatchers.default) {
                 runQuery(query, shown) to buildCatalog(shown)
             }
 
-            reduce { it.copy(result = result, catalog = catalog, isLoading = false) }
+            val board = withContext(context = dispatchers.default) {
+                buildBoard(rows = result.rows, notes = shown, groupBy = groupBy, statuses = statuses)
+            }
+
+            reduce { it.copy(result = result, catalog = catalog, board = board, isLoading = false) }
         }
     }
 
@@ -246,6 +288,29 @@ class QueryViewModel(
                     }
                 )
             }
+        }
+    }
+
+    // A new note at the vault's top, with the column's value unless it is the column of notes without one, opened.
+    private fun addCard(value: String?, name: String) {
+        val create = createNote ?: return
+        val groupBy = state.value.groupBy
+
+        launchGuarded(onError = ::showFailure) {
+            val created = create(vaultPath = vaultPath, folder = RelativePath.ROOT, baseName = name)
+            val path = (created as? Outcome.Success)?.value
+
+            if (path == null) {
+                reduce { it.copy(notice = QueryNotice.WriteFailed) }
+                return@launchGuarded
+            }
+
+            if (value != null) {
+                val property = NoteProperty(key = groupBy, value = PropertyValue.Text(text = value))
+                finishWrite(rewrite = setProperty(vaultPath = vaultPath, path = path, property = property))
+            }
+
+            emit(effect = QueryEffect.OpenNote(path = path))
         }
     }
 

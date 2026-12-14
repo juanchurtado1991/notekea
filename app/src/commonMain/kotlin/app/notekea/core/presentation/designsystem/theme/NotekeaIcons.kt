@@ -56,6 +56,7 @@ import com.composables.icons.lucide.FolderOpen
 import com.composables.icons.lucide.FolderPlus
 import com.composables.icons.lucide.FolderSearch
 import com.composables.icons.lucide.FolderTree
+import com.composables.icons.lucide.Funnel
 import com.composables.icons.lucide.GitCompare
 import com.composables.icons.lucide.Globe
 import com.composables.icons.lucide.GraduationCap
@@ -113,6 +114,7 @@ import com.composables.icons.lucide.Square
 import com.composables.icons.lucide.SquareArrowOutUpRight
 import com.composables.icons.lucide.SquareCheck
 import com.composables.icons.lucide.SquareCode
+import com.composables.icons.lucide.SquareKanban
 import com.composables.icons.lucide.Star
 import com.composables.icons.lucide.StickyNote
 import com.composables.icons.lucide.Sun
@@ -327,6 +329,8 @@ object NotekeaIcons {
     val Tasks: ImageVector get() = Lucide.ListChecks
     val TasksShowDone: ImageVector get() = Lucide.Eye
     val Query: ImageVector get() = Lucide.TableProperties
+    val Kanban: ImageVector get() = Lucide.SquareKanban
+    val QueryFilters: ImageVector get() = Lucide.Funnel
     val Today: ImageVector get() = Lucide.CalendarDays
     val Tag: ImageVector get() = Lucide.Hash
     val Template: ImageVector get() = Lucide.LayoutTemplate

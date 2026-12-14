@@ -22,9 +22,9 @@ import app.notekea.resources.tab_all
 import app.notekea.resources.tab_close
 import app.notekea.resources.tab_close_others
 import app.notekea.resources.tab_graph
+import app.notekea.resources.tab_kanban
 import app.notekea.resources.tab_move_to_other_pane
 import app.notekea.resources.tab_new
-import app.notekea.resources.tab_query
 import app.notekea.resources.tab_split_right
 import app.notekea.resources.tab_study
 import app.notekea.resources.tab_suggestions
@@ -191,7 +191,7 @@ private fun labelOf(
 ): String = when (state.kindOf(path = path)) {
     TabKind.NOTE -> path.nameWithoutExtension
     TabKind.GRAPH -> stringResource(resource = Res.string.tab_graph)
-    TabKind.QUERY -> stringResource(resource = Res.string.tab_query)
+    TabKind.QUERY -> stringResource(resource = Res.string.tab_kanban)
     TabKind.TASKS -> stringResource(resource = Res.string.tab_tasks)
     TabKind.STUDY -> stringResource(resource = Res.string.tab_study)
     TabKind.CHARTS -> stringResource(resource = Res.string.charts_title)
@@ -207,7 +207,7 @@ private fun iconOf(
     TabKind.NOTE -> NotekeaIcons.Note
     TabKind.FOLDER -> NotekeaIcons.Folder
     TabKind.GRAPH -> NotekeaIcons.Graph
-    TabKind.QUERY -> NotekeaIcons.Query
+    TabKind.QUERY -> NotekeaIcons.Kanban
     TabKind.TASKS -> NotekeaIcons.Tasks
     TabKind.STUDY -> NotekeaIcons.Study
     TabKind.CHARTS, TabKind.CHART -> NotekeaIcons.Chart

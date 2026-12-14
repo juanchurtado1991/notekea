@@ -33,14 +33,14 @@ import app.notekea.resources.status_words
 import app.notekea.resources.status_zoom
 import app.notekea.resources.status_zoom_tooltip
 import app.notekea.resources.tab_graph
-import app.notekea.resources.tab_query
+import app.notekea.resources.tab_kanban
 import app.notekea.resources.tab_study
 import app.notekea.resources.tab_suggestions
 import app.notekea.resources.tab_tasks
 import app.notekea.shell.presentation.tabs.TabKind
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 
 private const val PERCENT = 100
 private const val PREVIEW_PATH = "Editor/Tasks and callouts.md"
@@ -110,7 +110,7 @@ private fun Breadcrumbs(path: RelativePath, kind: TabKind?, onReveal: (RelativeP
         TabKind.NOTE -> NotekeaIcons.Note
         TabKind.FOLDER -> NotekeaIcons.Folder
         TabKind.GRAPH -> NotekeaIcons.Graph
-        TabKind.QUERY -> NotekeaIcons.Query
+        TabKind.QUERY -> NotekeaIcons.Kanban
         TabKind.TASKS -> NotekeaIcons.Tasks
         TabKind.STUDY -> NotekeaIcons.Study
         TabKind.CHARTS, TabKind.CHART -> NotekeaIcons.Chart
@@ -121,7 +121,7 @@ private fun Breadcrumbs(path: RelativePath, kind: TabKind?, onReveal: (RelativeP
     val text = when (kind) {
         TabKind.NOTE -> path.nameWithoutExtension
         TabKind.GRAPH -> stringResource(resource = Res.string.tab_graph)
-        TabKind.QUERY -> stringResource(resource = Res.string.tab_query)
+        TabKind.QUERY -> stringResource(resource = Res.string.tab_kanban)
         TabKind.TASKS -> stringResource(resource = Res.string.tab_tasks)
         TabKind.STUDY -> stringResource(resource = Res.string.tab_study)
         TabKind.CHARTS -> stringResource(resource = Res.string.charts_title)
