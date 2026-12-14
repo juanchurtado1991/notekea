@@ -20,5 +20,14 @@ data class ChartsState(
     val nameError: NotesError? = null,
     val usedBy: Map<RelativePath, List<RelativePath>> = emptyMap(),
     val deleting: ChartDeletion? = null,
-    val renaming: RelativePath? = null
-)
+    val renaming: RelativePath? = null,
+    val find: String = ""
+) {
+    /** The charts whose name holds the words typed in Find ([find]), in any case; all when none are typed. */
+    val found: List<RelativePath>
+        get() = if (find.isBlank()) {
+            paths
+        } else {
+            paths.filter { it.chartName.contains(other = find.trim(), ignoreCase = true) }
+        }
+}
