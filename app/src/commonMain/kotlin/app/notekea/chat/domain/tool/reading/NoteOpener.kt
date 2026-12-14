@@ -30,7 +30,8 @@ internal class NoteOpener(noteTextCache: NoteTextCache) {
         val reads = context.reads
 
         when {
-            read.text.isBlank() -> reads.addEmpty(name = shown)
+            read.isUnreadable(path = path) -> reads.addEmpty(name = shown)
+            read.text.isBlank() -> Unit
             isRead -> reads.add(note = path)
             else -> reads.glance(note = path)
         }
