@@ -40,11 +40,13 @@ internal object TableSums {
 
         val isTotal = above.isNotEmpty() && columns.all { column ->
             val sum = sumOf(rows = above, column = column)
-            val last = valueOf(row = all.last(), column = column) ?: 0.0
-            FigureValues.isSame(
-                one = sum,
-                other = last
-            )
+
+            val last = valueOf(
+                row = all.last(),
+                column = column
+            ) ?: 0.0
+
+            FigureValues.isSame(one = sum, other = last)
         }
 
         val rows = if (isTotal) above else all
@@ -103,6 +105,7 @@ internal object TableSums {
         val whole = cents / CENTS.toLong()
         val part = abs(cents % CENTS.toLong())
         if (part == 0L) return whole.toString()
+
         val decimals = part
             .toString()
             .padStart(length = 2, padChar = '0')
