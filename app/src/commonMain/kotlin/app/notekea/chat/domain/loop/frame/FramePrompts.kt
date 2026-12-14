@@ -24,7 +24,8 @@ are not shown the notes: judge by the request's words. Reply with JSON:
 - words: the shortest words of the request that name the one thing, copied as written: a person, a note, a place, an
   order. Never the verb, what is asked about it, or a value it is given. "what's Laura's phone" -> "Laura". "how much
   do I pay Ana a day" -> "Ana". "how much of the garden budget is left" -> "the garden budget". "move the appointment
-  with Pau to 11:00" -> "the appointment with Pau".
+  with Pau to 11:00" -> "the appointment with Pau". For "every", the words that pick the notes out, with each condition
+  they give, a date, a month, a tag or a folder: "what did I spend on trips in 2025" -> "trips in 2025".
 - which: what else the request says to tell it from another of the same name, copied as written, or "": "what did
   Tomás, the one from the chess club, say about the hall" -> "the one from the chess club". Never what is asked about
   it: "what's Laura's phone" -> "".
@@ -32,8 +33,8 @@ are not shown the notes: judge by the request's words. Reply with JSON:
   an entry ("add a task to my recipe", "add Ana to Contactos", "log today's run", "add 45 for bags to the budget").
   "item" when it changes or asks about one line already written inside a note (an appointment moved, an order
   cancelled, a row or a payment marked, a task done). "note" when it is a whole note, a person or a document, and
-  always when the request tags, links, renames or moves the note or sets a property of it ("tag my sleep log",
-  "link the trip with its budget")."""
+  always when the request tags, links, renames or moves the note, reorders or sorts its lines, or sets a property of
+  it ("tag my sleep log", "link the trip with its budget", "sort my shopping list by aisle")."""
 
     const val MARK_NOTES =
         """A request made to a notes app is about one thing in the person's notes, and each note below (N1, N2…)

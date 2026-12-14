@@ -41,7 +41,7 @@ found	Operaciones/Lavandería.md
 found	Personal/Lucía Condori.md
 found	Operaciones/Presupuesto.md
 found	Operaciones/Insumos.md
-reply	8e101409070f8c21d8d610a5	{\n  "count": "one",\n  "words": "la lavandería",\n  "which": "",\n  "thing": "item"\n}
+reply	a29e8dda46884f67524279fb	{\n  "count": "one",\n  "words": "la lavandería",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Operaciones/Lavandería.md
 end
 task	cuánto llevo cobrado en comisiones de tours este mes?
@@ -52,7 +52,7 @@ found	Personal/Manual de recepción.md
 found	Tours/Noviembre.md
 found	Reservas/Grupo Andes Trek.md
 reply	09e997a6fd5f5b0d88d89253	{\n  "pick": "N4"\n}
-reply	32aa297e7e213a4f840a5ed8	{\n  "count": "one",\n  "words": "comisiones de tours",\n  "which": "este mes",\n  "thing": "item"\n}
+reply	cc84aa4475e520346fe2d433	{\n  "count": "one",\n  "words": "comisiones de tours",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Tours/Noviembre.md
 end
 task	cuánto me falta cobrar de las reservas de noviembre?
@@ -62,7 +62,7 @@ found	Reservas/Canales.md
 found	Reservas/Noviembre.md
 found	Reservas/Cancelaciones.md
 found	Tours/Noviembre.md
-reply	9bfeb3843c172cc44e12e4a8	{\n  "count": "every",\n  "words": "las reservas de noviembre",\n  "which": "",\n  "thing": "item"\n}
+reply	19a678b8c86a25ce55de8d90	{\n  "count": "every",\n  "words": "reservas de noviembre",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	what do my november Booking reservations add up to, minus the cancelled one?
@@ -71,7 +71,7 @@ today	2026-11-11
 found	Reservas/Noviembre.md
 found	Reservas/Cancelaciones.md
 found	Reservas/Canales.md
-reply	09df56feb9c0ddbf6a1381d1	{\n  "count": "every",\n  "words": "november Booking reservations",\n  "which": "minus the cancelled one",\n  "thing": "item"\n}
+reply	8bba73e54cd88e637910f880	{\n  "count": "every",\n  "words": "Booking reservations in november",\n  "which": "minus the cancelled one",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	cuánto le toca a Booking de comisión por la reserva de Emily Smith?
@@ -81,7 +81,7 @@ found	Reservas/Canales.md
 found	Huéspedes/Emily Smith.md
 found	Reservas/Noviembre.md
 found	Tours/Noviembre.md
-reply	58db62ebab7f1bde1bfa49f3	{\n  "count": "one",\n  "words": "la reserva de Emily Smith",\n  "which": "",\n  "thing": "item"\n}
+reply	2f4887418056da8bcca4e394	{\n  "count": "one",\n  "words": "la reserva de Emily Smith",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Huéspedes/Emily Smith.md
 end
 task	how much did I spend on supplies in november, not counting breakfast stuff?
@@ -91,9 +91,8 @@ found	Operaciones/Insumos.md
 found	Operaciones/Presupuesto.md
 found	Reservas/Noviembre.md
 found	Personal/Turnos noviembre.md
-reply	7d4c0db2932668fc92ba50d9	{\n  "count": "one",\n  "words": "supplies",\n  "which": "in november, not counting breakfast stuff",\n  "thing": "item"\n}
-reply	878ea991549b1b1577248fc0	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Operaciones/Insumos.md
+reply	bd4a1c1100510ea0ab5a7511	{\n  "count": "every",\n  "words": "supplies in november",\n  "which": "not counting breakfast stuff",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
 end
 task	average score of my Booking and Hostelworld reviews?
 change	false
@@ -101,8 +100,8 @@ today	2026-11-11
 found	Reservas/Noviembre.md
 found	Administración/Reseñas.md
 found	Reservas/Diciembre.md
-reply	0a9f409d96c54f8d2743e0fa	{\n  "picks": ["N2"]\n}
-reply	63a2f6c984995bd3a8dadb50	{\n  "count": "several",\n  "words": "my Booking and Hostelworld reviews",\n  "which": "",\n  "thing": "item"\n}
+reply	0a9f409d96c54f8d2743e0fa	{\n  "picks": [\n    "N2"\n  ]\n}
+reply	9d92a6704daac10a09049bde	{\n  "count": "several",\n  "words": "Booking and Hostelworld reviews",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Administración/Reseñas.md
 end
 task	how many days till the Ortiz family arrives?
@@ -112,8 +111,8 @@ found	Reservas/Diciembre.md
 found	Personal/Turnos noviembre.md
 found	Huéspedes/Emily Smith.md
 found	Reservas/Cancelaciones.md
-reply	66bbdf0fc6c3c61bd9132c71	{\n  "count": "one",\n  "words": "the Ortiz family",\n  "which": "",\n  "thing": "item"\n}
-reply	c6659e7f45cbf7dcea50d7bb	{\n  "pick": "N1"\n}
+reply	26d1b663d2783200f5a1d1e3	{\n  "count": "one",\n  "words": "the Ortiz family",\n  "which": "",\n  "thing": "item"\n}
+reply	c6659e7f45cbf7dcea50d7bb	{"pick": "N1"}
 decision	ONE by PICK: Reservas/Diciembre.md
 end
 task	how many days between Klaus Becker's two check-ins?
@@ -124,15 +123,15 @@ found	Reservas/Noviembre.md
 found	Reservas/Diciembre.md
 found	Diario/2026-11-07.md
 found	Administración/Reseñas.md
-reply	3246c71236a3203b16b06719	{\n  "picks": ["N2", "N3"]\n}
-reply	5960bef8dee3649e2f25d1cd	{\n  "count": "several",\n  "words": "Klaus Becker's two check-ins",\n  "which": "",\n  "thing": "item"\n}
+reply	3246c71236a3203b16b06719	{\n  "picks": [\n    "N2",\n    "N3"\n  ]\n}
+reply	9645570b76678a8b6c107580	{\n  "count": "several",\n  "words": "Klaus Becker's two check-ins",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Reservas/Noviembre.md ; Reservas/Diciembre.md
 end
 task	cuántos días faltan para que venza el certificado ITSE?
 change	false
 today	2026-11-11
 found	Administración/Licencia municipal.md
-reply	6a5c7ccd65a4b4dcaaf0711a	{\n  "count": "one",\n  "words": "el certificado ITSE",\n  "which": "",\n  "thing": "item"\n}
+reply	5c1964bfb1a150c6d414c68a	{\n  "count": "one",\n  "words": "el certificado ITSE",\n  "which": "",\n  "thing": "item"\n}
 reply	9dee6202d0228a80730bc145	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Administración/Licencia municipal.md
 end
@@ -140,8 +139,8 @@ task	qué observación dejó pendiente el inspector de Defensa Civil?
 change	false
 today	2026-11-11
 found	Administración/Licencia municipal.md
-reply	1244bf6bf65323f0fbeaeef3	{\n  "count": "one",\n  "words": "el inspector de Defensa Civil",\n  "which": "",\n  "thing": "item"\n}
-reply	7d6e7373caa897ba821c07f8	{\n  "pick": "N1"\n}
+reply	4de216ccdb16be40d2e60126	{\n  "count": "one",\n  "words": "el inspector de Defensa Civil",\n  "which": "",\n  "thing": "item"\n}
+reply	7d6e7373caa897ba821c07f8	{"pick": "N1"}
 decision	ONE by PICK: Administración/Licencia municipal.md
 end
 task	a qué hora se cierra la puerta principal?
@@ -149,8 +148,9 @@ change	false
 today	2026-11-11
 found	Personal/Manual de recepción.md
 found	Tours/Machu Picchu.md
-reply	25fbbcd459319965e37d590f	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
-decision	NONE by NONE: 
+reply	524ab23e4acde793d5b613c7	{\n  "pick": "N1"\n}
+reply	c76ed08ff71e6f76fb9c3e6f	{\n  "count": "one",\n  "words": "la puerta principal",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Personal/Manual de recepción.md
 end
 task	hasta qué hora se puede pedir el box breakfast?
 change	false
@@ -159,8 +159,9 @@ found	Personal/Manual de recepción.md
 found	Personal/Edwin Mamani.md
 found	Tours/Machu Picchu.md
 found	Diario/2026-11-10.md
-reply	75f72111cd4c868ab680a8ca	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
-decision	NONE by NONE: 
+reply	7ffd13462d33d6e4b9d67417	{\n  "count": "one",\n  "words": "el box breakfast",\n  "which": "",\n  "thing": "item"\n}
+reply	84b9338a1436c69e123c9bfa	{\n  "pick": "N1"\n}
+decision	ONE by PICK: Personal/Manual de recepción.md
 end
 task	Emily Smith tiene alguna alergia?
 change	false
@@ -169,7 +170,7 @@ found	Diario/2026-11-10.md
 found	Huéspedes/Emily Smith.md
 found	Home.md
 found	Tours/Noviembre.md
-reply	4365525a6d4ee76c91b01f78	{\n  "count": "one",\n  "words": "Emily Smith",\n  "which": "",\n  "thing": "item"\n}
+reply	2d09ea6004c3fdca13412b19	{\n  "count": "one",\n  "words": "Emily Smith",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Huéspedes/Emily Smith.md
 end
 task	de quién es el cargador olvidado y cuándo vuelve al hostal?
@@ -180,8 +181,8 @@ found	Personal/Manual de recepción.md
 found	Administración/Licencia municipal.md
 found	Huéspedes/Emily Smith.md
 found	Huéspedes/Klaus Becker.md
-reply	75f7d4c69cae1824af8b58a6	{\n  "count": "one",\n  "words": "el cargador olvidado",\n  "which": "",\n  "thing": "item"\n}
-decision	ONE by NAMES: Huéspedes/Objetos olvidados.md
+reply	1254b964437f703a6cfe9165	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+decision	NONE by NONE: 
 end
 task	cuál es el teléfono de Emily Smith?
 change	false
@@ -190,7 +191,7 @@ found	Huéspedes/Emily Smith.md
 found	Reservas/Noviembre.md
 found	Diario/2026-11-10.md
 found	Tours/Noviembre.md
-reply	43f603619bb27d1111477f0a	{\n  "count": "one",\n  "words": "Emily Smith",\n  "which": "",\n  "thing": "item"\n}
+reply	24e0254438a11b2c06256cbf	{\n  "count": "one",\n  "words": "Emily Smith",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Huéspedes/Emily Smith.md
 end
 task	qué puntaje le dio Valeria Rojas al hostal?
@@ -201,7 +202,7 @@ found	Diario/2026-11-10.md
 found	Reservas/Noviembre.md
 found	Tours/Noviembre.md
 reply	0dc47e365f77d3d46fba1137	{\n  "pick": "not said"\n}
-reply	3118dec9dec59ac603e732ba	{\n  "count": "one",\n  "words": "Valeria Rojas",\n  "which": "",\n  "thing": "item"\n}
+reply	8a9d5bff4dac26f3e50fcfc0	{\n  "count": "one",\n  "words": "Valeria Rojas",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	what time does the train leave for Emily's Machu Picchu tour?
@@ -213,7 +214,7 @@ found	Huéspedes/Emily Smith.md
 found	Diario/2026-11-03.md
 found	Tours/Noviembre.md
 reply	25dfa1c08789bef591a46479	{\n  "pick": "not said"\n}
-reply	f2fd20036393013d04afacd6	{\n  "count": "one",\n  "words": "Emily's Machu Picchu tour",\n  "which": "",\n  "thing": "item"\n}
+reply	34fb103f05879150c77a7fea	{\n  "count": "one",\n  "words": "Emily's Machu Picchu tour",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	agrega a Pedidos una tarea: llamar a Colchones Andinos para confirmar la entrega
@@ -222,7 +223,7 @@ today	2026-11-11
 found	Operaciones/Pedidos.md
 found	Operaciones/Insumos.md
 found	Home.md
-reply	54a40ca5d06e469c91c128b2	{\n  "count": "one",\n  "words": "Pedidos",\n  "which": "",\n  "thing": "new"\n}
+reply	4b1f2b2a35871f54fd6f70e3	{\n  "count": "one",\n  "words": "Pedidos",\n  "which": "",\n  "thing": "new"\n}
 reply	aa079838e87b5c2729182112	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Operaciones/Pedidos.md
 end
@@ -233,8 +234,7 @@ found	Huéspedes/Valeria Rojas.md
 found	Diario/2026-11-10.md
 found	Reservas/Noviembre.md
 found	Huéspedes/Mariana Ferreira.md
-reply	17d468672463f667017a4b62	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no"\n}
-reply	6baa75e775b993ae3fd9a17d	{\n  "count": "one",\n  "words": "su nota",\n  "which": "Valeria Rojas",\n  "thing": "item"\n}
+reply	ee2d11f2b0e6c4f606590cc1	{\n  "count": "one",\n  "words": "su nota",\n  "which": "Valeria Rojas",\n  "thing": "item"\n}
 reply	f86d9c9139dc54a686705cf2	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Huéspedes/Valeria Rojas.md
 end
@@ -246,7 +246,7 @@ found	Huéspedes/Objetos olvidados.md
 found	Reservas/Diciembre.md
 found	Diario/2026-11-07.md
 reply	121210bb6a49789b83e4d77a	{\n  "pick": "N4"\n}
-reply	788065aa2172a42990de837f	{\n  "count": "one",\n  "words": "Klaus Becker's note",\n  "which": "#repeat",\n  "thing": "note"\n}
+reply	8cfab505c83972fa99cd3658	{\n  "count": "one",\n  "words": "Klaus Becker's note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Diario/2026-11-07.md
 end
 task	en el diario del 10 de noviembre anota que Valeria pidió toallas extra
@@ -256,7 +256,7 @@ found	Diario/2026-11-10.md
 found	Reservas/Noviembre.md
 found	Huéspedes/Valeria Rojas.md
 found	Diario/2026-11-07.md
-reply	1d86b696ded873eb70bad46e	{\n  "count": "one",\n  "words": "el diario del 10 de noviembre",\n  "which": "",\n  "thing": "new"\n}
+reply	3c2e4bdd9eade8c09bc93fdb	{\n  "count": "one",\n  "words": "el diario del 10 de noviembre",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Reservas/Noviembre.md ; Tours/Noviembre.md
 end
 task	hazme una nota 'Llegadas próximas' con las reservas que llegan entre el 12 y el 20 de noviembre
@@ -265,9 +265,8 @@ today	2026-11-11
 found	Reservas/Noviembre.md
 found	Reservas/Diciembre.md
 found	Personal/Manual de recepción.md
-reply	543005136452c817f2d9c9a7	{\n  "pick": "N6"\n}
-reply	78605398c78d8d74548a365e	{\n  "count": "one",\n  "words": "Llegadas próximas",\n  "which": "",\n  "thing": "note"\n}
-decision	ONE by NAMES: Reservas/Noviembre.md
+reply	0eda8663e7a6c1149ea4e955	{\n  "count": "every",\n  "words": "las reservas entre el 12 y el 20 de noviembre",\n  "which": "",\n  "thing": "note"\n}
+decision	EVERY by NONE: 
 end
 task	mueve Objetos olvidados a la carpeta Operaciones
 change	true
@@ -276,7 +275,7 @@ found	Huéspedes/Objetos olvidados.md
 found	Home.md
 found	Huéspedes/Mariana Ferreira.md
 found	Huéspedes/Klaus Becker.md
-reply	43d1e8ab5c98f4c58e4eb732	{\n  "count": "one",\n  "words": "Objetos olvidados",\n  "which": "",\n  "thing": "note"\n}
+reply	1f4e3f0d0f90b9f8835ec3c5	{\n  "count": "one",\n  "words": "Objetos olvidados",\n  "which": "",\n  "thing": "note"\n}
 reply	af39741b2c9e5579b7d813d9	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Huéspedes/Objetos olvidados.md
 end
@@ -288,9 +287,9 @@ found	Huéspedes/Klaus Becker.md
 found	Tours/Montaña de Colores.md
 found	Home.md
 found	Tours/Noviembre.md
-reply	575f72cff809fe899652dda5	{\n  "count": "one",\n  "words": "the Montaña de Colores note",\n  "which": "",\n  "thing": "note"\n}
-reply	f1d70051d74627aea910260b	{\n  "pick": "not said"\n}
-decision	ONE by PICK: 
+reply	6b61adfff53906b5385c5a81	{\n  "count": "one",\n  "words": "the Montaña de Colores note",\n  "which": "",\n  "thing": "note"\n}
+reply	f1d70051d74627aea910260b	{\n  "pick": "N4"\n}
+decision	ONE by PICK: Home.md
 end
 task	la factura F-0662 de la lavandería ya está pagada, actualízala
 change	true
@@ -298,8 +297,8 @@ today	2026-11-11
 found	Diario/2026-11-03.md
 found	Operaciones/Lavandería.md
 found	Operaciones/Presupuesto.md
+reply	35105148e53691c746765798	{\n  "count": "one",\n  "words": "la factura F-0662 de la lavandería",\n  "which": "",\n  "thing": "item"\n}
 reply	9a4e056316e400921733b459	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
-reply	f8da2af0c5a29414f8e7c255	{\n  "count": "one",\n  "words": "la factura F-0662 de la lavandería",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Operaciones/Lavandería.md { | F-0662 | 2026-11-02 | 46 kg, incluye cortinas del Dorm A | 230 | pendiente | }
 end
 task	ponle #debe a las notas de los huéspedes que todavía no pagan su reserva de noviembre
@@ -308,7 +307,7 @@ today	2026-11-11
 found	Reservas/Noviembre.md
 found	Personal/Manual de recepción.md
 found	Huéspedes/Valeria Rojas.md
-reply	9e8b7bc3659f494240cb768a	{\n  "count": "every",\n  "words": "las notas de los huéspedes que todavía no pagan su reserva de noviembre",\n  "which": "",\n  "thing": "note"\n}
+reply	9b8e46d53808f6add1540a95	{\n  "count": "every",\n  "words": "las notas de los huéspedes que todavía no pagan su reserva de noviembre",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	add #machu-picchu to the note of every guest who booked a Machu Picchu tour
@@ -319,7 +318,7 @@ found	Tours/Noviembre.md
 found	Diario/2026-11-10.md
 found	Huéspedes/John Smith.md
 found	Tours/Machu Picchu.md
-reply	133e5a17c10a09bf0775e0b9	{\n  "count": "every",\n  "words": "every guest who booked a Machu Picchu tour",\n  "which": "",\n  "thing": "note"\n}
+reply	04dde62f7e9ec0442d044528	{\n  "count": "every",\n  "words": "guest who booked a Machu Picchu tour",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	en Tarifas 2026 sube la temporada alta de la 101 a 220
@@ -327,7 +326,7 @@ change	true
 today	2026-11-11
 found	Reservas/Tarifas 2026.md
 found	Reservas/Diciembre.md
-reply	8608119d44f018d3153832c3	{\n  "count": "one",\n  "words": "Tarifas 2026",\n  "which": "",\n  "thing": "item"\n}
+reply	4673f14e3fac8b94f737d741	{\n  "count": "one",\n  "words": "Tarifas 2026",\n  "which": "",\n  "thing": "item"\n}
 reply	e2514c14a48a81d147bc9cfe	{\n  "pick": "N1"\n}
 reply	e78ff6c3e74a11e29b935a23	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no"\n}
 decision	ONE by ENTRY: Reservas/Tarifas 2026.md { | 101 | Matrimonial | 170 | 185 | 200 | }
@@ -338,9 +337,9 @@ today	2026-11-11
 found	Tours/Agencias.md
 found	Tours/Noviembre.md
 found	Personal/Manual de recepción.md
-reply	d813019af8f4fb045edb5355	{\n  "count": "one",\n  "words": "Comisiones por cobrar",\n  "which": "",\n  "thing": "note"\n}
-reply	ffe3e400d250484044d0bd27	{\n  "pick": "N4"\n}
-decision	ONE by NAMES: Tours/Noviembre.md
+reply	0d68706b6eaac7c92b380e37	{\n  "count": "one",\n  "words": "Comisiones por cobrar",\n  "which": "",\n  "thing": "note"\n}
+reply	ffe3e400d250484044d0bd27	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
 end
 task	mueve la visita del gasfitero al lunes 16
 change	true
@@ -352,7 +351,7 @@ found	Personal/Manual de recepción.md
 found	Personal/Turnos noviembre.md
 reply	1b4d838f7318dd67200b1850	{\n  "pick": "N1"\n}
 reply	53a0cd6abe62fbd5baaeb30e	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "yes"\n}
-reply	59ca961cd58741d58ceccb94	{\n  "count": "one",\n  "words": "la visita del gasfitero",\n  "which": "",\n  "thing": "item"\n}
+reply	7aee6a937659641364957ac6	{\n  "count": "one",\n  "words": "la visita del gasfitero",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Operaciones/Mantenimiento.md { - **2026-11-14, 10:00** — Gasfitero (Raúl Ccori): fuga en la ducha de la 203. | - **2026-11-26, 09:00** — Gasfitero (Raúl Ccori): revisión de la terma solar, el agua caliente de la 102 se corta. }
 end
 task	cambia la entrega del pedido para el viernes
@@ -364,7 +363,7 @@ found	Diario/2026-11-03.md
 found	Personal/Turnos noviembre.md
 found	Tours/Agencias.md
 reply	8782bd6c88a6ad850f6f8d94	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
-reply	fa68a5c3eca3a74bc6440c51	{\n  "count": "one",\n  "words": "el pedido",\n  "which": "",\n  "thing": "item"\n}
+reply	9f354401e241a2e72f373012	{\n  "count": "one",\n  "words": "el pedido",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Operaciones/Pedidos.md { 3. **Colchón** — un colchón de dos plazas para la 201, a Colchones Andinos. S/ 890. Entrega: 2026-11-20. }
 end
 task	agrega al presupuesto una línea de pintura por S/ 400
@@ -374,7 +373,7 @@ found	Operaciones/Presupuesto.md
 found	Operaciones/Insumos.md
 found	Administración/Presupuesto.md
 found	Operaciones/Mantenimiento.md
-reply	3168e1ee5dd42b11c3023ba8	{\n  "count": "one",\n  "words": "el presupuesto",\n  "which": "",\n  "thing": "item"\n}
+reply	2c45a8c9fe0da46860254c86	{\n  "count": "one",\n  "words": "el presupuesto",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Administración/Presupuesto.md ; Operaciones/Presupuesto.md
 end
 task	ponle la etiqueta #cerrado a la nota Noviembre
@@ -383,8 +382,8 @@ today	2026-11-11
 found	Reservas/Noviembre.md
 found	Operaciones/Insumos.md
 found	Home.md
-found	Reservas/Grupo Andes Trek.md
-reply	7069f83a963250d929002c6d	{\n  "count": "one",\n  "words": "la nota Noviembre",\n  "which": "",\n  "thing": "note"\n}
+found	Personal/Manual de recepción.md
+reply	7a59fbd31bb7a4697fda0812	{\n  "count": "one",\n  "words": "la nota Noviembre",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by WORDS: Reservas/Noviembre.md
 end
 task	pasa el turno del sábado de Lucía al domingo
@@ -393,7 +392,7 @@ today	2026-11-11
 found	Personal/Turnos noviembre.md
 found	Diario/2026-11-07.md
 found	Personal/Lucía Huamán.md
-reply	7aeead4ee51a14444955d3db	{\n  "count": "one",\n  "words": "el turno del sábado de Lucía",\n  "which": "",\n  "thing": "item"\n}
+reply	4dff73af089b0adfde045066	{\n  "count": "one",\n  "words": "el turno del sábado de Lucía",\n  "which": "",\n  "thing": "item"\n}
 reply	ff399e8105218526531bdff2	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
 decision	ONE by WORDS: Personal/Lucía Huamán.md
 end
@@ -405,7 +404,7 @@ found	Huéspedes/John Smith.md
 found	Home.md
 found	Personal/Manual de recepción.md
 found	Reservas/Diciembre.md
-reply	72fa50d52df4a60640e99d34	{\n  "count": "one",\n  "words": "el huésped Smith",\n  "which": "",\n  "thing": "note"\n}
+reply	c12738b5efd38f977c4de1d1	{\n  "count": "one",\n  "words": "el huésped Smith",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by WORDS: Huéspedes/Emily Smith.md ; Huéspedes/John Smith.md
 end
 task	move the Smith booking in november to room 201
@@ -417,7 +416,7 @@ found	Reservas/Noviembre.md
 found	Diario/2026-11-10.md
 found	Reservas/Diciembre.md
 reply	1ed9366a2a7fc782d585dd8a	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no"\n}
-reply	4752cdeecae605f31703e76a	{\n  "count": "one",\n  "words": "the Smith booking",\n  "which": "in november",\n  "thing": "item"\n}
+reply	5a33cbeb7da3c2ce218d5308	{\n  "count": "one",\n  "words": "the Smith booking",\n  "which": "in november",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Huéspedes/Emily Smith.md { - Reserva: 2026-11-12 al 2026-11-16, habitación 202, por Booking. Paga al llegar. }
 end
 task	reschedule the maintenance visit to 11:00
@@ -427,9 +426,9 @@ found	Operaciones/Mantenimiento.md
 found	Operaciones/Presupuesto.md
 found	Personal/Manual de recepción.md
 found	Tours/Valle Sagrado.md
+reply	489b57feb7673f56def8d048	{\n  "count": "one",\n  "words": "the maintenance visit",\n  "which": "",\n  "thing": "item"\n}
 reply	56b3ef43726174fb8f7331bd	{\n  "pick": "N1"\n}
 reply	7cc47f72fafa95b6efb4445e	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
-reply	b79406a63a3772e50284987e	{\n  "count": "one",\n  "words": "the maintenance visit",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Operaciones/Mantenimiento.md { - **2026-11-14, 10:00** — Gasfitero (Raúl Ccori): fuga en la ducha de la 203. | - **2026-11-19, 15:30** — Electricista (Hilda Vargas): enchufes que no funcionan en el Dorm B. | - **2026-11-26, 09:00** — Gasfitero (Raúl Ccori): revisión de la terma solar, el agua caliente de la 102 se corta. }
 end
 task	pasa la visita del electricista a las 17:00
@@ -441,7 +440,7 @@ found	Personal/Manual de recepción.md
 found	Diario/2026-11-03.md
 reply	b9da45194bbf1d011333271a	{\n  "pick": "N1"\n}
 reply	dc0bf3c7236173670cd18da3	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no"\n}
-reply	fd90467b1811ef672e91fceb	{\n  "count": "one",\n  "words": "la visita del electricista",\n  "which": "",\n  "thing": "item"\n}
+reply	f37d1a2702633477035c9d12	{\n  "count": "one",\n  "words": "la visita del electricista",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Operaciones/Mantenimiento.md { - **2026-11-19, 15:30** — Electricista (Hilda Vargas): enchufes que no funcionan en el Dorm B. }
 end
 task	en el presupuesto de 2027 sube marketing a 3500
@@ -450,8 +449,8 @@ today	2026-11-11
 found	Administración/Presupuesto.md
 found	Operaciones/Insumos.md
 found	Operaciones/Presupuesto.md
-reply	3a0bf3401ff724848c37728a	{\n  "count": "one",\n  "words": "el presupuesto de 2027",\n  "which": "",\n  "thing": "item"\n}
 reply	8d0b1a1e32ca2eb97d53232c	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
+reply	e4b0c3564c8c189c2903e667	{\n  "count": "one",\n  "words": "el presupuesto de 2027",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Administración/Presupuesto.md { | Marketing (fotos nuevas, anuncios) | 3000 | }
 end
 task	cuánto suman las reservas de noviembre de los dos Smith?
@@ -461,8 +460,8 @@ found	Huéspedes/John Smith.md
 found	Huéspedes/Emily Smith.md
 found	Reservas/Noviembre.md
 found	Reservas/Diciembre.md
+reply	0c34538f9d4492a904f460a4	{\n  "count": "several",\n  "words": "las reservas de noviembre de los dos Smith",\n  "which": "",\n  "thing": "item"\n}
 reply	13c6fc95647aaff2b039e647	{\n  "picks": [\n    "N8",\n    "N10"\n  ]\n}
-reply	4994c621c95e92858ee4abe1	{\n  "count": "several",\n  "words": "las reservas de noviembre de los dos Smith",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Reservas/Noviembre.md ; Tours/Noviembre.md
 end
 task	a Lucía Condori agrégale la tarea 'entregar llaves del depósito' antes de sus vacaciones
@@ -472,7 +471,7 @@ found	Personal/Lucía Condori.md
 found	Personal/Turnos noviembre.md
 found	Diario/2026-11-07.md
 found	Operaciones/Lavandería.md
-reply	e7862fc518d50aff756b22cd	{\n  "count": "one",\n  "words": "Lucía Condori",\n  "which": "",\n  "thing": "new"\n}
+reply	671f31702cbf9d666845e3dc	{\n  "count": "one",\n  "words": "Lucía Condori",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Personal/Lucía Condori.md
 end
 task	in Tours/Noviembre add a row: 2026-11-26, Valle Sagrado, Pierre Lambert, Qosqo Andes Travel, 1 person, 120
@@ -480,7 +479,7 @@ change	true
 today	2026-11-11
 found	Tours/Valle Sagrado.md
 found	Tours/Noviembre.md
-reply	3a6cfbca680d3bcc48794354	{\n  "count": "one",\n  "words": "Tours/Noviembre",\n  "which": "",\n  "thing": "item"\n}
 reply	7534367499de2a712f2b5575	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no"\n}
+reply	c09fea3b7c95c2ec1627da18	{\n  "count": "one",\n  "words": "Tours/Noviembre",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Tours/Noviembre.md { | 2026-11-11 | [[Valle Sagrado]] | Valeria Rojas | Qosqo Andes Travel | 2 | 240 | reembolsado | }
 end

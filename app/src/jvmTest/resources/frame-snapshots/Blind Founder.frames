@@ -38,7 +38,7 @@ today	2026-11-11
 found	Fundraising/Term Sheet.md
 found	Fundraising/Pipeline.md
 found	Company/Board Meeting 2026-10-15.md
-reply	014ab9bab38101b232fb03fe	{\n  "count": "one",\n  "words": "the investor pipeline",\n  "which": "not counting caliche",\n  "thing": "item"\n}
+reply	b3f1e5595406dc0ac9280a42	{\n  "count": "one",\n  "words": "the investor pipeline",\n  "which": "not counting caliche",\n  "thing": "item"\n}
 decision	ONE by NAMES: Fundraising/Pipeline.md
 end
 task	by how many dollars did MRR grow from june to october?
@@ -49,7 +49,7 @@ found	Company/Board Meeting 2026-10-15.md
 found	Company/Board Meeting 2026-08-20.md
 found	Metrics/KPI Definitions.md
 found	Company/Burn and Runway.md
-reply	03be3fdd77a588856bcf2242	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+reply	1cd117d77fdbce8a0429e3c2	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "item"\n}
 decision	NONE by NONE: 
 end
 task	what was our average monthly MRR churn in Q3?
@@ -60,7 +60,7 @@ found	Metrics/Monthly Metrics 2026.md
 found	Company/Board Meeting 2026-10-15.md
 found	Metrics/KPI Definitions.md
 found	Metrics/Churn Notes.md
-reply	0924d6cef5200be85aea460f	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+reply	6e6460afbb909356da562d3f	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
 task	what was gross burn in october if we leave out the one-off legal?
@@ -70,7 +70,7 @@ found	Company/Burn and Runway.md
 found	Journal/2026-11-03.md
 found	Company/Board Meeting 2026-10-15.md
 found	Home.md
-reply	e3b7fc35fdc6d00410440eb6	{\n  "count": "one",\n  "words": "gross burn",\n  "which": "in october",\n  "thing": "item"\n}
+reply	cbb68502fa4ceff3ae23ee29	{\n  "count": "one",\n  "words": "gross burn",\n  "which": "in october",\n  "thing": "item"\n}
 decision	ONE by NAMES: Company/Burn and Runway.md
 end
 task	how many days between the october board meeting and the term sheet deadline?
@@ -82,7 +82,7 @@ found	Company/Board Meeting 2026-10-15.md
 found	Fundraising/Term Sheet.md
 found	Home.md
 reply	2fad1d2745f397595958972d	{\n  "picks": [\n    "N2",\n    "N4"\n  ]\n}
-reply	3dc43139c6d96e1e401ec6e4	{\n  "count": "several",\n  "words": "the october board meeting and the term sheet deadline",\n  "which": "",\n  "thing": "item"\n}
+reply	cf635766922fee7192589497	{\n  "count": "several",\n  "words": "the october board meeting and the term sheet deadline",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Company/Board Meeting 2026-10-15.md ; Fundraising/Checklist.md
 end
 task	how many days left until our target close for the seed?
@@ -91,7 +91,7 @@ today	2026-11-11
 found	Fundraising/Term Sheet.md
 found	Fundraising/Seed Round.md
 found	Company/Board Meeting 2026-08-20.md
-reply	703629471e5d1942be62dece	{\n  "count": "one",\n  "words": "target close for the seed",\n  "which": "",\n  "thing": "item"\n}
+reply	7d94a5e5744d51d19022a957	{\n  "count": "one",\n  "words": "target close for the seed",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Fundraising/Seed Round.md
 end
 task	what does lonestar need from us before they'll renew?
@@ -101,7 +101,7 @@ found	Customers/Call Log.md
 found	Customers/Lonestar Freight.md
 found	Fundraising/Rachel Kim.md
 found	Fundraising/Rachel Duarte.md
-reply	ee7d7c13419bff7e1217f787	{\n  "count": "one",\n  "words": "lonestar",\n  "which": "",\n  "thing": "item"\n}
+reply	271a9c29b3c2ba9c23f10257	{\n  "count": "one",\n  "words": "lonestar",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Customers/Lonestar Freight.md
 end
 task	how big will the option pool be after the round?
@@ -110,8 +110,9 @@ today	2026-11-11
 found	Company/Cap Table.md
 found	Company/Board Meeting 2026-10-15.md
 found	Fundraising/Term Sheet.md
-reply	82f3979512904b9062ea8ae1	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
-decision	NONE by NONE: 
+reply	3bf27b285d42d405a2b70d5f	{\n  "pick": "N3"\n}
+reply	a09306aa91de82ffff472398	{\n  "count": "one",\n  "words": "the option pool",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Company/Board Meeting 2026-10-15.md
 end
 task	how long is the no-shop in the caliche term sheet?
 change	false
@@ -120,7 +121,7 @@ found	Fundraising/Term Sheet.md
 found	Fundraising/Owen Pratt.md
 found	Company/Board Meeting 2026-10-15.md
 found	Fundraising/Seed Round.md
-reply	59217a5c665e4ab6da8c090a	{\n  "count": "one",\n  "words": "the caliche term sheet",\n  "which": "",\n  "thing": "item"\n}
+reply	a8f4d9f03f5e6a5781aab6b1	{\n  "count": "one",\n  "words": "the caliche term sheet",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Fundraising/Term Sheet.md
 end
 task	what per-site price did we settle on at the august board meeting?
@@ -129,8 +130,8 @@ today	2026-11-11
 found	Customers/Pipeline.md
 found	Company/Board Meeting 2026-08-20.md
 found	Metrics/Churn Notes.md
-reply	376d666e4be52221ec520af6	{\n  "count": "one",\n  "words": "the august board meeting",\n  "which": "",\n  "thing": "item"\n}
 reply	5cca2ad44dfb9a57e095ece0	{\n  "pick": "N1"\n}
+reply	fd1cd003270d8e9323fe62ea	{\n  "count": "one",\n  "words": "the august board meeting",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Company/Board Meeting 2026-08-20.md
 end
 task	what's the salary band for the senior backend hire?
@@ -140,7 +141,7 @@ found	Team/Hiring Plan.md
 found	Company/Board Meeting 2026-08-20.md
 found	Company/Board Meeting 2026-10-15.md
 found	Team/Candidates.md
-reply	9c0e3bfcaad48bca2ebd0ade	{\n  "count": "one",\n  "words": "the senior backend hire",\n  "which": "",\n  "thing": "item"\n}
+reply	1a0be3357a18ee7d667f9683	{\n  "count": "one",\n  "words": "the senior backend hire",\n  "which": "",\n  "thing": "item"\n}
 reply	df9659795d2e4771a13aa49b	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
@@ -152,7 +153,7 @@ found	Company/Board Meeting 2026-08-20.md
 found	Metrics/Monthly Metrics 2026.md
 found	Customers/Lonestar Freight.md
 found	Customers/Pecan Street Distribution.md
-reply	f8ddfa62cfd7488bbd075adc	{\n  "count": "every",\n  "words": "customer",\n  "which": "",\n  "thing": "item"\n}
+reply	e55337d04b82556502958cea	{\n  "count": "every",\n  "words": "customer",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	which customer invoices are overdue right now?
@@ -162,7 +163,7 @@ found	Customers/Lonestar Freight.md
 found	Customers/Pecan Street Distribution.md
 found	Customers/Hill Country Cold Chain.md
 found	Home.md
-reply	f0d9e0cc2807a0d062c4729b	{\n  "count": "every",\n  "words": "customer invoices",\n  "which": "overdue",\n  "thing": "item"\n}
+reply	0496a2f6bd786b44f3740cf2	{\n  "count": "every",\n  "words": "customer invoices",\n  "which": "overdue",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	how much are customers still owing us in total?
@@ -173,7 +174,7 @@ found	Company/Cap Table.md
 found	Metrics/Monthly Metrics 2026.md
 found	Customers/Lonestar Freight.md
 found	Fundraising/Term Sheet.md
-reply	1a44560fd408b74fe2995e1e	{\n  "count": "every",\n  "words": "customers",\n  "which": "",\n  "thing": "item"\n}
+reply	3e8b7e133539943a91176f1f	{\n  "count": "every",\n  "words": "customers",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	when is the CSM supposed to start?
@@ -184,9 +185,9 @@ found	Company/Board Meeting 2026-10-15.md
 found	Company/Board Meeting 2026-08-20.md
 found	Team/Hiring Plan.md
 found	Team/Checklist.md
-reply	2afbe9ebad5ab5c2722d896e	{\n  "count": "one",\n  "words": "the CSM",\n  "which": "",\n  "thing": "item"\n}
-reply	c0ea6e8b190fed47ccc4a98e	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Journal/2026-11-03.md
+reply	c0ea6e8b190fed47ccc4a98e	{\n  "pick": "N4"\n}
+reply	e1d8d6c5b4ef4bb157a15036	{\n  "count": "one",\n  "words": "the CSM",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: Team/Hiring Plan.md
 end
 task	what pre-money did mesquite propose?
 change	false
@@ -195,7 +196,7 @@ found	Fundraising/Term Sheet.md
 found	Company/Board Meeting 2026-10-15.md
 found	Fundraising/Seed Round.md
 found	Fundraising/Pipeline.md
-reply	6434c082538f892448797c5d	{\n  "count": "one",\n  "words": "mesquite",\n  "which": "",\n  "thing": "item"\n}
+reply	b8e5c599ccd47085ba474f13	{\n  "count": "one",\n  "words": "mesquite",\n  "which": "",\n  "thing": "item"\n}
 reply	c9627ee624012432ee5abc1d	{\n  "pick": "not said"\n}
 decision	ONE by PICK: 
 end
@@ -205,7 +206,7 @@ today	2026-11-11
 found	Customers/Lonestar Freight.md
 found	Customers/Call Log.md
 found	Customers/Pecan Street Distribution.md
-reply	f02afbf69bf1a842815e19e1	{\n  "count": "one",\n  "words": "pecan street",\n  "which": "",\n  "thing": "item"\n}
+reply	3fd2691db7091387a6786865	{\n  "count": "one",\n  "words": "pecan street",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Customers/Pecan Street Distribution.md
 end
 task	what salary did ben achebe ask for?
@@ -216,9 +217,9 @@ found	Journal/2026-11-10.md
 found	Team/Hiring Plan.md
 found	Company/Board Meeting 2026-08-20.md
 found	Fundraising/Term Sheet.md
-reply	9ca81cf2e1a8ec6a4fb173d3	{\n  "count": "one",\n  "words": "ben achebe",\n  "which": "",\n  "thing": "item"\n}
-reply	a4ee7d11253a914f0ed477dc	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Team/Candidates.md
+reply	a4ee7d11253a914f0ed477dc	{\n  "pick": "not said"\n}
+reply	bb45e4dc97a14d480f4500f8	{\n  "count": "one",\n  "words": "ben achebe",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by PICK: 
 end
 task	add a task to Sofia's note: send her the sales playbook before she starts
 change	true
@@ -228,7 +229,7 @@ found	Team/Sofia Reyes.md
 found	Team/Hiring Plan.md
 found	Fundraising/Rachel Kim.md
 found	Company/Burn and Runway.md
-reply	d121ba34797f4e66da0fdcc3	{\n  "count": "one",\n  "words": "Sofia's note",\n  "which": "",\n  "thing": "new"\n}
+reply	cbad3ab120c208112f5ceb57	{\n  "count": "one",\n  "words": "Sofia's note",\n  "which": "",\n  "thing": "new"\n}
 reply	f5efc315214415243b4b3416	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Team/Sofia Reyes.md
 end
@@ -239,8 +240,8 @@ found	Fundraising/Term Sheet.md
 found	Fundraising/Checklist.md
 found	Fundraising/Pipeline.md
 reply	0a569ab79fc5f82b7d50c80b	{\n  "pick": "N3"\n}
-reply	5591f80b66a43a8326e461b5	{\n  "count": "one",\n  "words": "the term sheet note",\n  "which": "",\n  "thing": "item"\n}
 reply	782c8ff89dc4922617189e08	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
+reply	c0be736c7a18a44bf2d4e3a6	{\n  "count": "one",\n  "words": "the term sheet note",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Fundraising/Checklist.md { - [ ] Sign the [[Term Sheet]] (deadline 2026-11-20) }
 end
 task	tag every customer note that has an unpaid invoice with #collections
@@ -251,7 +252,7 @@ found	Customers/Lonestar Freight.md
 found	Customers/Brazos Supply.md
 found	Customers/Call Log.md
 found	Home.md
-reply	b0a5252a319e475d4997291b	{\n  "count": "every",\n  "words": "customer note",\n  "which": "that has an unpaid invoice",\n  "thing": "note"\n}
+reply	e15b5d5110b5f6e818a482ce	{\n  "count": "every",\n  "words": "customer note that has an unpaid invoice",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	make me a journal note for tomorrow with everything I've got on that day
@@ -261,7 +262,7 @@ found	Journal/2026-10-28.md
 found	Journal/2026-11-03.md
 found	Journal/2026-11-07.md
 found	Journal/2026-11-10.md
-reply	a81bcff900ec0e1d3bd92aa4	{\n  "count": "every",\n  "words": "everything",\n  "which": "on that day",\n  "thing": "note"\n}
+reply	7c33d96f9bdce7bfada135ff	{\n  "count": "every",\n  "words": "that day",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	rename Pitch Deck Feedback to Deck Feedback v3
@@ -271,18 +272,18 @@ found	Fundraising/Pitch Deck Feedback.md
 found	Fundraising/Seed Round.md
 found	Fundraising/Checklist.md
 reply	09dbc78d769afe9affacd713	{\n  "pick": "N1"\n}
-reply	c988cf1f144d09520995aa5a	{\n  "count": "one",\n  "words": "Pitch Deck Feedback",\n  "which": "",\n  "thing": "note"\n}
+reply	c3dce18abb789d82cbe5701f	{\n  "count": "one",\n  "words": "Pitch Deck Feedback",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Fundraising/Pitch Deck Feedback.md
 end
 task	move the Legal note into the Fundraising folder
 change	true
 today	2026-11-11
 found	Home.md
-found	Fundraising/Checklist.md
 found	Fundraising/Pipeline.md
 found	Fundraising/Term Sheet.md
+found	Fundraising/Pitch Deck Feedback.md
+reply	0c00479f909e97b5c3e1a109	{\n  "count": "one",\n  "words": "the Legal note",\n  "which": "",\n  "thing": "note"\n}
 reply	2dd0de75c0f64c07cf56992a	{\n  "pick": "N1"\n}
-reply	d8f7631882e5b5590d966012	{\n  "count": "one",\n  "words": "the Legal note",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Company/Legal.md
 end
 task	add brazos' november invoice: INV-1075, $2,400, unpaid, due 2026-12-01
@@ -293,7 +294,7 @@ found	Customers/Lonestar Freight.md
 found	Customers/Pecan Street Distribution.md
 found	Metrics/Monthly Metrics 2026.md
 found	Customers/Call Log.md
-reply	16433b705f1e92abc68b6623	{\n  "count": "one",\n  "words": "brazos' november invoice",\n  "which": "",\n  "thing": "new"\n}
+reply	5da9f76ccdaaac0aa89b4510	{\n  "count": "one",\n  "words": "brazos' november invoice",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Customers/Brazos Supply.md
 end
 task	kai thornton's onsite moved to 2026-11-18 at 10:00, update it
@@ -305,7 +306,7 @@ found	Fundraising/Rachel Kim.md
 found	Company/Board Meeting 2026-08-20.md
 found	Fundraising/Pipeline.md
 reply	55ff1b970fc8f16cae94d0b5	{\n  "pick": "not said"\n}
-reply	a774bf2b6f1f724465745df9	{\n  "count": "one",\n  "words": "kai thornton's onsite",\n  "which": "",\n  "thing": "item"\n}
+reply	714d1e5a2669612ed31f6e98	{\n  "count": "one",\n  "words": "kai thornton's onsite",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	write a new note November Investor Update with october MRR, churn and cash in the bank
@@ -316,9 +317,9 @@ found	Company/Board Meeting 2026-10-15.md
 found	Metrics/KPI Definitions.md
 found	Company/Burn and Runway.md
 found	Metrics/Churn Notes.md
-reply	9b2ebb38f5ff11b2d1cab3b3	{\n  "pick": "N2"\n}
-reply	ac884492cf00403feed2f3fd	{\n  "count": "one",\n  "words": "November Investor Update",\n  "which": "",\n  "thing": "new"\n}
-decision	ONE by PICK: Metrics/Monthly Metrics 2026.md
+reply	9b2ebb38f5ff11b2d1cab3b3	{\n  "pick": "N5"\n}
+reply	af8b80c5a51fe948cdbdf160	{\n  "count": "one",\n  "words": "November Investor Update",\n  "which": "",\n  "thing": "note"\n}
+decision	ONE by PICK: Company/Burn and Runway.md
 end
 task	tag owen pratt's note with #lead-investor
 change	true
@@ -326,7 +327,7 @@ today	2026-11-11
 found	Fundraising/Pipeline.md
 found	Fundraising/Owen Pratt.md
 found	Fundraising/Seed Round.md
-reply	89c1acc6bf1a9086c5d3460e	{\n  "count": "one",\n  "words": "owen pratt's note",\n  "which": "",\n  "thing": "note"\n}
+reply	161890fdb1502b357465fa9f	{\n  "count": "one",\n  "words": "owen pratt's note",\n  "which": "",\n  "thing": "note"\n}
 reply	8b0fd30691e7c0e76dea2d08	{\n  "pick": "N1"\n}
 decision	ONE by PICK: Fundraising/Owen Pratt.md
 end
@@ -337,9 +338,9 @@ found	Team/Candidates.md
 found	Team/Hiring Plan.md
 found	Customers/Call Log.md
 found	Company/Board Meeting 2026-10-15.md
-reply	82c78ada23fbdb0308d91f38	{\n  "count": "one",\n  "words": "elliot's phone screen",\n  "which": "",\n  "thing": "item"\n}
 reply	8f833e068993f32f71120434	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "yes",\n  "E8": "no"\n}
 reply	90a010c535a22eafcdd9d92f	{\n  "pick": "N1"\n}
+reply	f201d3b057122866d50d9a5e	{\n  "count": "one",\n  "words": "elliot's phone screen",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Team/Candidates.md { - **Elliot Shaw**: phone screen 2026-11-13 16:30. }
 end
 task	add a task on the lonestar note: confirm EDI timeline with Marcus
@@ -349,7 +350,7 @@ found	Company/Board Meeting 2026-08-20.md
 found	Customers/Call Log.md
 found	Company/Board Meeting 2026-10-15.md
 reply	005c454527e41dbc29caf074	{\n  "pick": "N2"\n}
-reply	1cb642a6e6b9a20f0a1877cc	{\n  "count": "one",\n  "words": "the lonestar note",\n  "which": "",\n  "thing": "new"\n}
+reply	7d06495a1ba9cbd11f288907	{\n  "count": "one",\n  "words": "the lonestar note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Customers/Lonestar Freight.md
 end
 task	move my meeting with rachel to next thursday
@@ -360,8 +361,8 @@ found	Fundraising/Rachel Duarte.md
 found	Fundraising/Rachel Kim.md
 found	Company/Board Meeting 2026-10-15.md
 found	Fundraising/Pipeline.md
-reply	2257aa49df9ad7326c359b2d	{\n  "count": "one",\n  "words": "my meeting with rachel",\n  "which": "",\n  "thing": "item"\n}
 reply	927a4a9d37f2caaf840d63a6	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no"\n}
+reply	994aa6c8cb984f2e714ab26a	{\n  "count": "one",\n  "words": "my meeting with rachel",\n  "which": "",\n  "thing": "item"\n}
 reply	d35a2313f6554dabe3063c9f	{\n  "pick": "N3"\n}
 decision	ONE by ENTRY: Fundraising/Rachel Duarte.md { - 2026-11-13 10:00 — Partner meeting at Bluebonnet (in person, East Austin). | - Wants October churn before the partner meeting }
 end
@@ -372,7 +373,7 @@ found	Fundraising/Rachel Duarte.md
 found	Fundraising/Priya Nair.md
 found	Fundraising/Pipeline.md
 found	Fundraising/Rachel Kim.md
-reply	2b6c1dc94970976033593a92	{\n  "count": "one",\n  "words": "rachel",\n  "which": "",\n  "thing": "item"\n}
+reply	d4b87c608a4f9f74f3854b55	{\n  "count": "one",\n  "words": "rachel",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Fundraising/Rachel Duarte.md ; Fundraising/Rachel Kim.md
 end
 task	add a task to my pipeline note: chase everyone who went quiet
@@ -381,7 +382,7 @@ today	2026-11-11
 found	Fundraising/Term Sheet.md
 found	Fundraising/Pipeline.md
 reply	864202d24f17b5077d67da1b	{\n  "pick": "N1"\n}
-reply	dc8160217d88b07b3a01d2b0	{\n  "count": "one",\n  "words": "my pipeline note",\n  "which": "",\n  "thing": "new"\n}
+reply	8fddcb4ccb3bc2938662a31c	{\n  "count": "one",\n  "words": "my pipeline note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Customers/Pipeline.md ; Fundraising/Pipeline.md
 end
 task	tick off the first item on my checklist
@@ -390,9 +391,8 @@ today	2026-11-11
 found	Team/Checklist.md
 found	Fundraising/Checklist.md
 found	Fundraising/Term Sheet.md
-reply	86757be4c11114e58d310679	{\n  "count": "one",\n  "words": "the first item",\n  "which": "on my checklist",\n  "thing": "item"\n}
-reply	ead61d1d754f13beff6e1d6d	{\n  "E1": "yes",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
-decision	ONE by ENTRY: Team/Checklist.md { - [ ] Laptop ordered and shipped }
+reply	75e92c8f9550568f3bdb874f	{\n  "count": "one",\n  "words": "my checklist",\n  "which": "",\n  "thing": "item"\n}
+decision	ONE by WORDS: Fundraising/Checklist.md ; Team/Checklist.md
 end
 task	push the onsite to friday
 change	true
@@ -403,7 +403,7 @@ found	Team/Hiring Plan.md
 found	Team/Candidates.md
 reply	559179e037cb26b1a5821abc	{\n  "E1": "no",\n  "E2": "yes"\n}
 reply	65afddd84a8a573395c47627	{\n  "pick": "N4"\n}
-reply	9210b68b996319cf8d4ba580	{\n  "count": "one",\n  "words": "the onsite",\n  "which": "",\n  "thing": "item"\n}
+reply	ded36686955e506cce18ac0d	{\n  "count": "one",\n  "words": "the onsite",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Team/Candidates.md { - **Nadia Petrov**: onsite 2026-11-17 13:00. Her work sample was the best so far. | - **Kai Thornton**: onsite 2026-11-16 11:00. Built EDI integrations at a freight broker. }
 end
 task	move the pecan street call to monday
@@ -414,7 +414,7 @@ found	Customers/Call Log.md
 found	Journal/2026-11-10.md
 found	Customers/Pecan Street Distribution.md
 reply	2fd8283f7f4dbe23f14d3b9f	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
-reply	be31e7051ee64ecb3439f9cb	{\n  "count": "one",\n  "words": "the pecan street call",\n  "which": "",\n  "thing": "item"\n}
+reply	7635057fe603494228c31c11	{\n  "count": "one",\n  "words": "the pecan street call",\n  "which": "",\n  "thing": "item"\n}
 reply	f25d8e40451a559a19687014	{\n  "pick": "N1"\n}
 decision	ONE by ENTRY: Customers/Call Log.md { - 2026-11-12 10:00 — [[Pecan Street Distribution]]: QBR with Javier Ortiz and their ops lead. | - 2026-11-19 14:00 — [[Pecan Street Distribution]]: ops sync on the second warehouse rollout. }
 end
@@ -427,7 +427,7 @@ found	Company/Board Meeting 2026-10-15.md
 found	Company/Board Meeting 2026-08-20.md
 found	Customers/Pipeline.md
 reply	5b77655902c651dd90f34ea4	{\n  "pick": "N1"\n}
-reply	85a9274546e280f31c45f9af	{\n  "count": "one",\n  "words": "the board meeting note",\n  "which": "",\n  "thing": "new"\n}
+reply	a4509f9303b307b67b8a021e	{\n  "count": "one",\n  "words": "the board meeting note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by PICK: Company/Board Meeting 2026-08-20.md
 end
 task	mark the pecan street invoice as paid
@@ -436,9 +436,9 @@ today	2026-11-11
 found	Journal/2026-11-10.md
 found	Customers/Pecan Street Distribution.md
 found	Customers/Lonestar Freight.md
-reply	548717860a9000c6ce748596	{\n  "count": "one",\n  "words": "the pecan street invoice",\n  "which": "",\n  "thing": "item"\n}
-reply	aca2dd59fefbadb2a988314c	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "no"\n}
-decision	ONE by ENTRY: Customers/Pecan Street Distribution.md { | INV-1059 | 2026-10-01 | $4,600 | Unpaid, due 2026-10-31 | | | INV-1074 | 2026-11-01 | $4,600 | Unpaid, due 2026-11-30 | }
+reply	08639511de6fe8777750aee2	{\n  "count": "one",\n  "words": "the pecan street invoice",\n  "which": "",\n  "thing": "item"\n}
+reply	aca2dd59fefbadb2a988314c	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no"\n}
+decision	ONE by ENTRY: Customers/Pecan Street Distribution.md { | INV-1059 | 2026-10-01 | $4,600 | Unpaid, due 2026-10-31 | | | INV-1042 | 2026-09-01 | $4,600 | Paid 2026-09-20 | | | INV-1074 | 2026-11-01 | $4,600 | Unpaid, due 2026-11-30 | | - Service credit of $600 agreed on 2026-10-20 for the September outage (scheduler down 9 hours). }
 end
 task	when's my next call with rachel kim?
 change	false
@@ -449,7 +449,7 @@ found	Customers/Lonestar Freight.md
 found	Fundraising/Priya Nair.md
 found	Company/Board Meeting 2026-10-15.md
 reply	0a686de3d70cf33d3d96071f	{\n  "pick": "N3"\n}
-reply	eb803232449c64509eff94d1	{\n  "count": "one",\n  "words": "call with rachel kim",\n  "which": "",\n  "thing": "item"\n}
+reply	23766d71d1639e3c4b81966b	{\n  "count": "one",\n  "words": "call with rachel kim",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Fundraising/Rachel Kim.md
 end
 task	how much are the two rachels putting in together?
@@ -460,9 +460,9 @@ found	Fundraising/Rachel Duarte.md
 found	Journal/2026-10-28.md
 found	Journal/2026-11-07.md
 found	Fundraising/Pipeline.md
-reply	32e9b9aeba33acccd72a2f8f	{\n  "picks": [\n    "N1",\n    "N2",\n    "N6"\n  ]\n}
-reply	5006558c6430499aab40bf7c	{\n  "count": "several",\n  "words": "the two rachels",\n  "which": "",\n  "thing": "item"\n}
-decision	SEVERAL by NONE: Fundraising/Rachel Duarte.md ; Fundraising/Rachel Kim.md ; Fundraising/Pipeline.md
+reply	32e9b9aeba33acccd72a2f8f	{\n  "picks": [\n    "N6"\n  ]\n}
+reply	f2cb9ca2ae7d1f8f1083341c	{\n  "count": "several",\n  "words": "the two rachels",\n  "which": "",\n  "thing": "item"\n}
+decision	SEVERAL by NONE: Fundraising/Pipeline.md
 end
 task	add a task to my fundraising checklist: send the data room link to rachel kim
 change	true
@@ -472,7 +472,7 @@ found	Fundraising/Pipeline.md
 found	Fundraising/Checklist.md
 found	Company/Board Meeting 2026-08-20.md
 found	Journal/2026-10-28.md
-reply	45d26deb04a340a2878477b2	{\n  "count": "one",\n  "words": "my fundraising checklist",\n  "which": "",\n  "thing": "new"\n}
+reply	6b88b701bd79db48d9a63b00	{\n  "count": "one",\n  "words": "my fundraising checklist",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Fundraising/Checklist.md
 end
 task	mark both unpaid pecan street invoices as paid
@@ -482,7 +482,7 @@ found	Journal/2026-11-10.md
 found	Customers/Lonestar Freight.md
 found	Customers/Pecan Street Distribution.md
 found	Customers/Brazos Supply.md
-reply	6618a4f3c8122ac09acfbe33	{\n  "count": "several",\n  "words": "both unpaid pecan street invoices",\n  "which": "",\n  "thing": "item"\n}
-reply	a04a8eea57561d568c2514bf	{\n  "picks": ["N1"]\n}
-decision	SEVERAL by NONE: Customers/Pecan Street Distribution.md
+reply	0877929424ecd2a3b63055b0	{\n  "count": "several",\n  "words": "unpaid pecan street invoices",\n  "which": "",\n  "thing": "item"\n}
+reply	a04a8eea57561d568c2514bf	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
+decision	SEVERAL by NONE: Customers/Pecan Street Distribution.md ; Journal/2026-11-10.md
 end
