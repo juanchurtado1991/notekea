@@ -62,11 +62,15 @@ class ProposalNotInNotesTest {
     }
 
     @Test
-    fun `a note that only says the notes lack it is no card, and the web is offered`() = runTest {
+    fun `a note that only says the notes lack it is no card, and the web is offered for its subject`() = runTest {
         val end = endOf(written = "# Ranas\n\nNo se encuentra información sobre ranas en las notas proporcionadas.")
 
         assertEquals(
-            expected = AgentStep.Finished(summary = "", isWebOffered = true),
+            expected = AgentStep.Finished(
+                summary = "",
+                isWebOffered = true,
+                webTopic = "Ranas"
+            ),
             actual = end
         )
     }
