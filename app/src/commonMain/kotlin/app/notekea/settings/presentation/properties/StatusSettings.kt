@@ -72,9 +72,7 @@ internal fun StatusesGroup(
                 key(preferences.statuses) {
                     NotekeaPropertyField(
                         value = "",
-                        onCommit = {
-                            if (it.isNotBlank()) onIntent(PropertySettingsIntent.OnStatusAdd(status = it))
-                        },
+                        onCommit = { added(status = it, onIntent = onIntent) },
                         modifier = Modifier.width(width = NEW_STATUS_WIDTH_DP.dp),
                         placeholder = stringResource(resource = Res.string.properties_status_new)
                     )
@@ -84,6 +82,11 @@ internal fun StatusesGroup(
     )
 }
 
+// A name typed in the new status field joins the statuses; an empty one adds nothing.
+private fun added(status: String, onIntent: (PropertySettingsIntent) -> Unit) {
+    if (status.isNotBlank()) onIntent(PropertySettingsIntent.OnStatusAdd(status = status))
+}
+
 @Composable
 private fun StatusChip(
     status: String,
@@ -91,6 +94,9 @@ private fun StatusChip(
     isStart: Boolean,
     onIntent: (PropertySettingsIntent) -> Unit
 ) {
+    val removeLabel =
+        stringResource(resource = Res.string.settings_properties_status_remove, status)
+
     val items = listOf(
         listOf(
             NotekeaMenuItem(
@@ -102,7 +108,7 @@ private fun StatusChip(
         ),
         listOf(
             NotekeaMenuItem(
-                label = stringResource(resource = Res.string.settings_properties_status_remove, status),
+                label = removeLabel,
                 onClick = { onIntent(PropertySettingsIntent.OnStatusRemove(status = status)) },
                 icon = NotekeaIcons.Delete,
                 isDestructive = true

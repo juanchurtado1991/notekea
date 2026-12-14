@@ -111,11 +111,6 @@ internal class TreeRenaming(
     }
 
     /**
-     * [path] dropped on [folder] in the tree: moved there as a rename moves it, its tabs, bookmarks and the links to
-     * it following; what stops it (a name taken there) is said as the tree's error.
-     */
-
-    /**
      * [paths] dropped on [folder], moved one after the other; one refused stops there, saying why. False, nothing
      * moved, while a rename or another move is still going.
      */
@@ -135,7 +130,8 @@ internal class TreeRenaming(
         return true
     }
 
-    // Whether [path] went into [folder] (or was there already).
+    // Whether [path] went into [folder] (or was there already): moved as a rename moves it, its tabs, bookmarks and
+    // the links to it following; what stops it (a name taken there) is said as the tree's error.
     private suspend fun moveOne(
         path: RelativePath,
         folder: RelativePath,

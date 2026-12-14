@@ -26,6 +26,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
@@ -77,30 +79,53 @@ internal fun KanbanCard(
             .alpha(alpha = if (isLeft) LEFT_ALPHA else 1f)
             .onGloballyPositioned { place = it }
             .pointerInput(card, column) {
-                detectDragGestures(
-                    onDragStart = { grab ->
-                        val topLeft = place?.boundsInRoot()?.topLeft ?: Offset.Zero
-
-                        drag.start(
-                            card = card,
-                            from = column,
-                            grab = grab,
-                            size = size,
-                            at = topLeft + grab
-                        )
-                    },
-                    onDrag = { change, amount ->
-                        change.consume()
-                        drag.move(by = amount)
-                    },
-                    onDragEnd = {
-                        val target = drag.end()
-                        if (target != null) drop(target)
-                    },
-                    onDragCancel = { drag.end() }
+                cardDrags(
+                    card = card,
+                    column = column,
+                    drag = drag,
+                    place = { place },
+                    onDrop = { drop(it) }
                 )
             }
             .clickable(role = Role.Button, onClick = onOpen)
+    )
+}
+
+// The card's drags, handed to [drag]: [place] is where the card is now, read as each drag starts.
+private suspend fun PointerInputScope.cardDrags(
+    card: BoardCard,
+    column: Int,
+    drag: KanbanDrag,
+    place: () -> LayoutCoordinates?,
+    onDrop: (Int) -> Unit
+) {
+    fun started(grab: Offset) {
+        val topLeft = place()?.boundsInRoot()?.topLeft ?: Offset.Zero
+
+        drag.start(
+            card = card,
+            from = column,
+            grab = grab,
+            size = size,
+            at = topLeft + grab
+        )
+    }
+
+    fun moved(change: PointerInputChange, amount: Offset) {
+        change.consume()
+        drag.move(by = amount)
+    }
+
+    fun ended() {
+        val target = drag.end()
+        if (target != null) onDrop(target)
+    }
+
+    detectDragGestures(
+        onDragStart = { started(grab = it) },
+        onDrag = { change, amount -> moved(change = change, amount = amount) },
+        onDragEnd = { ended() },
+        onDragCancel = { drag.end() }
     )
 }
 

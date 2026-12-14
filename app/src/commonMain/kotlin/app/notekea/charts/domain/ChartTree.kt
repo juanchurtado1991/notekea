@@ -1,10 +1,9 @@
 package app.notekea.charts.domain
 
 /**
- * The boxes of a chart the chat writes as a tree, for [ChartLayout]: an arrow back to a box above (a loop) is left out,
- * each box's [depth] is one more than the deepest box an arrow comes to it from, and its [children] are the boxes one
- * deeper its arrows reach first. [roots] are the boxes no arrow comes to, in the order they were named; [back], the
- * arrows that go back up.
+ * The boxes of a chart the chat writes as a tree, for [ChartLayout]: an arrow back up (a loop, kept in [back]) is
+ * left out, a box's [depth] is one more than the deepest box an arrow comes to it from, and its [children] are the
+ * boxes one deeper its arrows reach first. [roots] are the boxes no arrow comes to, in the order they were named.
  */
 internal class ChartTree private constructor(
     val roots: List<String>,

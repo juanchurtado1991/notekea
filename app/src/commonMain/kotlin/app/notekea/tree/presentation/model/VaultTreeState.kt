@@ -13,8 +13,7 @@ import app.notekea.tree.domain.TreeSort
 /**
  * State of the vault sidebar. [isLoading] covers the first scan only; later changes keep the rows on screen. [rows] are
  * [tree] flattened with [expandedFolders] and [sort]. A refused rename stays in [renaming]; [dayNeighbors] is a
- * selected daily note's date and neighbors; [marked] are entries chosen beside the selected one, acted on together;
- * [dailyFolder] and [templatesFolder] are where those notes are kept.
+ * selected daily note's date and neighbors; [marked] are entries chosen beside the selected one, acted on together.
  */
 data class VaultTreeState(
     val vaultPath: String,

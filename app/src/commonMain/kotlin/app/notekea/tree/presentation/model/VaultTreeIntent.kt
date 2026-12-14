@@ -134,7 +134,7 @@ sealed interface VaultTreeIntent {
     /** Shift+click: every row from the selected one to [path] is chosen; nothing opens. */
     data class OnRowExtend(val path: RelativePath) : VaultTreeIntent
 
-    /** Selects without opening or closing a folder (a right click before its menu); one of several chosen keeps them. */
+    /** Selects without opening or closing a folder (a right click before its menu); one of several chosen keeps all. */
     data class OnRowSelect(val path: RelativePath) : VaultTreeIntent
 
     /** A click or right click on the empty part of the tree: nothing is selected, so new entries go to the root. */

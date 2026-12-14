@@ -7,10 +7,10 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
  * [folders], each with its icon, [folder] checked (none when null).
  */
 fun folderMenuOf(
-    folder: String?,
     folders: List<String>,
     root: String,
-    onChoose: (String) -> Unit
+    onChoose: (String) -> Unit,
+    folder: String?
 ): List<NotekeaMenuItem> = (listOf("") + folders.filter { it.isNotEmpty() }).map { path ->
     NotekeaMenuItem(
         label = path.ifEmpty { root },

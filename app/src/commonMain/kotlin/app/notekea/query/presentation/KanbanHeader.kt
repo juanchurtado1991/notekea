@@ -69,8 +69,13 @@ internal fun KanbanHeader(
         )
 
         if (!state.isLoading) {
+            val result = state.result
+
+            val count =
+                stringResource(resource = Res.string.query_count_of, result.rows.size, result.total)
+
             Text(
-                text = stringResource(resource = Res.string.query_count_of, state.result.rows.size, state.result.total),
+                text = count,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -88,12 +93,14 @@ internal fun KanbanHeader(
 @Composable
 private fun FiltersButton(count: Int, isOpen: Boolean, onClick: () -> Unit) {
     val filters = stringResource(resource = Res.string.kanban_filters)
+    val colors = MaterialTheme.colorScheme
+    val isAccented = isOpen || count > 0
 
     NotekeaToolButton(
         icon = NotekeaIcons.QueryFilters,
         text = if (count == 0) filters else "$filters · $count",
         onClick = onClick,
-        tint = if (isOpen || count > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+        tint = if (isAccented) colors.primary else colors.onSurface
     )
 }
 

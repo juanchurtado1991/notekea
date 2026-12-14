@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,12 +21,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.plan.NewNotePlace
-import app.notekea.chat.domain.plan.NoteDraft
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatAction
 import app.notekea.chat.presentation.model.ChatPreviewData
@@ -59,7 +56,6 @@ import app.notekea.resources.chat_action_undone
 import app.notekea.resources.chat_action_will
 import org.jetbrains.compose.resources.StringResource
 
-private const val PREVIEW_LINES = 4
 private const val ARROW = " → "
 
 // The figures a rewrite left out, the first ones: a long list would push the card's buttons out of sight.
@@ -67,9 +63,6 @@ private const val DROPPED_SHOWN = 12
 
 // A change left out of Do it stays on the card, faded.
 private const val LEFT_OUT_ALPHA = 0.45f
-private val MARKS = Regex(pattern = "^\\s*(#+|>\\s*\\[![^]]*]|>)\\s*")
-private val WIKI_LINK = Regex(pattern = "\\[\\[([^\\]]+)]]")
-private val EMPHASIS = Regex(pattern = "\\*\\*|__")
 
 /**
  * The card of an action turn (3.9): what Notekea will do, one line per step with every note it touches and the start
@@ -306,63 +299,6 @@ private fun StepLine(
         }
     }
 }
-
-@Composable
-private fun DraftPreview(draft: NoteDraft, shown: String) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = MaterialTheme.shapes.small
-            )
-            .padding(all = NotekeaDimensions.SpacingS)
-    ) {
-        Text(
-            text = nameOf(path = draft.path),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        Text(
-            text = shown,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = PREVIEW_LINES,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-// What a draft shows of what it writes: a note's first lines as they read, a chart's steps and arrows as the chat
-// wrote them (its file is JSON).
-private fun shownOf(step: ActionStep, draft: NoteDraft): String {
-    if (step.kind == ActionKind.CREATE_CHART) {
-        return step
-            .text
-            .orEmpty()
-            .lines()
-            .take(n = PREVIEW_LINES)
-            .joinToString("\n")
-    }
-
-    // A note written again replaces all of it: the person sees all of it, its first line too, before Do it.
-    val isWhole = step.kind == ActionKind.REWRITE_NOTE
-
-    return draft
-        .text
-        .lines()
-        .filter { it.isNotBlank() }
-        .drop(n = if (isWhole) 0 else 1)
-        .take(n = if (isWhole) Int.MAX_VALUE else PREVIEW_LINES)
-        .joinToString(separator = "\n") { readable(line = it) }
-}
-
-/** [line] of Markdown as it reads: without heading, quote and callout marks, links as their names, bold as words. */
-private fun readable(line: String): String = line
-    .replace(MARKS, "")
-    .replace(WIKI_LINK) { it.groupValues[1].substringAfter(delimiter = '|') }
-    .replace(EMPHASIS, "")
 
 /** What a step acts on, as the person names it: notes by name, pages read by address, folders by path. */
 @Composable

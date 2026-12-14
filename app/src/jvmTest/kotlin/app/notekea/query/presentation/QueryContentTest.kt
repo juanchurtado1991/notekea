@@ -257,7 +257,8 @@ class QueryContentTest {
         )
 
         // Not the Stop button, which says the same.
-        onNode(matcher = hasContentDescription(value = "Filling the rules…") and !hasClickAction()).assertExists()
+        val filling = hasContentDescription(value = "Filling the rules…") and !hasClickAction()
+        onNode(matcher = filling).assertExists()
     }
 
     @Test

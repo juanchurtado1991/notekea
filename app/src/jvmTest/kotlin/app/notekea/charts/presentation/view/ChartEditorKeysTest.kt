@@ -109,7 +109,10 @@ class ChartEditorKeysTest {
 
                     NotekeaTheme(darkTheme = false) {
                         // As the window does, every key reaches its shortcuts first.
-                        Box(modifier = Modifier.onPreviewKeyEvent(onPreviewKeyEvent = dispatcher::dispatch)) {
+                        val window =
+                            Modifier.onPreviewKeyEvent(onPreviewKeyEvent = dispatcher::dispatch)
+
+                        Box(modifier = window) {
                             ChartEditor(
                                 chart = ChartSamples.ORDERS,
                                 actions = ChartEditorActions(onEdit = { edits.add(it) }),

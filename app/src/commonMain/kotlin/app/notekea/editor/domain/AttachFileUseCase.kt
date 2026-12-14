@@ -13,7 +13,7 @@ import kotlin.time.Clock
 /**
  * Attaches a file to `note` and gives the path to embed: a file already in the vault is linked where it is; anything
  * else is saved into the note's attachments folder ([AttachmentFolder]), a chart into the charts' ([ChartFile.FOLDER]),
- * under the first free name, numbered as Obsidian does. A saved file's name never holds what would end its embed (`[]`, `#`, `^`, `|`).
+ * under the first free name, numbered as Obsidian does, and never holding what would end its embed (`[]#^|`).
  */
 class AttachFileUseCase(
     private val attachmentStore: AttachmentStore,
@@ -51,11 +51,13 @@ class AttachFileUseCase(
 
         val name = linkable(name = sourceName)
 
-        val folder = if (name.endsWith(suffix = ChartFile.EXTENSION, ignoreCase = true)) {
+        val isChart = name.endsWith(suffix = ChartFile.EXTENSION, ignoreCase = true)
+
+        val folder = if (isChart) {
             ChartFile.FOLDER
         } else {
-            AttachmentFolder(setting = vaultSettingsReader.attachmentFolderPath(vaultPath = vaultPath))
-                .folderFor(note = note)
+            val setting = vaultSettingsReader.attachmentFolderPath(vaultPath = vaultPath)
+            AttachmentFolder(setting = setting).folderFor(note = note)
         }
 
         return createUnderFreeName(

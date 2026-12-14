@@ -130,7 +130,9 @@ private fun MapArea(state: GraphState, onIntent: (GraphIntent) -> Unit, modifier
             EmptyState(
                 title = stringResource(resource = Res.string.graph_empty_title),
                 message = stringResource(resource = Res.string.graph_empty_message),
-                modifier = Modifier.align(alignment = Alignment.Center).offset(y = NotekeaDimensions.SpacingXxl * 3)
+                modifier = Modifier
+                    .align(alignment = Alignment.Center)
+                    .offset(y = NotekeaDimensions.SpacingXxl * 3)
             )
         }
 

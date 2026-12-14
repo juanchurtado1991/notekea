@@ -48,14 +48,17 @@ internal fun PropertyCard(
 ) {
     val colors = MaterialTheme.colorScheme
 
+    val borderColor = if (isOn) {
+        colors.primary.copy(alpha = ON_BORDER_ALPHA)
+    } else {
+        colors.outlineVariant
+    }
+
     Surface(
         modifier = modifier.heightIn(min = CARD_MIN_HEIGHT_DP.dp),
         shape = MaterialTheme.shapes.medium,
         color = colors.surfaceContainer,
-        border = BorderStroke(
-            width = NotekeaDimensions.BorderWidth,
-            color = if (isOn) colors.primary.copy(alpha = ON_BORDER_ALPHA) else colors.outlineVariant
-        )
+        border = BorderStroke(width = NotekeaDimensions.BorderWidth, color = borderColor)
     ) {
         Column(
             modifier = Modifier.padding(all = NotekeaDimensions.SpacingM),

@@ -142,7 +142,9 @@ class ProposalCheck(
 
         // A note about what the notes do not hold ends as an answer that found nothing, with the web offered when the
         // turn has not read it yet (the developer, 2026-12-14).
-        if (composed.isEmpty() && failures.firstOrNull() == ActionProblem.NotInNotes) {
+        val isNotInNotes = composed.isEmpty() && failures.firstOrNull() == ActionProblem.NotInNotes
+
+        if (isNotInNotes) {
             return AgentStep.Finished(
                 summary = "",
                 isWebOffered = vault.pages.isEmpty()

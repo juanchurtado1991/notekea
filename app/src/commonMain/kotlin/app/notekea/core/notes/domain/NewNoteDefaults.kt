@@ -9,10 +9,9 @@ import kotlinx.coroutines.flow.first
 import kotlin.time.Clock
 
 /**
- * The properties every new note starts with, made by hand or by the chat: those chosen in Settings → Properties, by
- * default the day it was `created`, which the file's own dates lose when a vault is copied or synced, `tags` only
- * when default tags are set, then the custom properties turned on (the developer's requests of 2026-11-14 and 2026-12-14). A note that already has
- * properties (a template's, a clipped page's) keeps its.
+ * The properties every new note starts with, made by hand or by the chat: those chosen in Settings → Properties (by
+ * default the day it was `created`, which the file's dates lose when a vault is copied or synced; `tags` only when
+ * default tags are set), then the custom properties turned on. A note that already has properties keeps its.
  */
 class NewNoteDefaults(
     private val localCalendar: LocalCalendar,
