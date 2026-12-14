@@ -40,8 +40,8 @@ found	Studio/Attendance October.md
 found	Members/Lena Fraser.md
 found	Studio/Timetable.md
 found	Instructors/Mia Chen.md
-reply	6548cea35878fd24042cff1c	{\n  "count": "one",\n  "words": "saturday slow flow",\n  "which": "in october",\n  "thing": "item"\n}
-decision	ONE by WORDS: Studio/Attendance October.md
+reply	a7c658fe11c34bf60eddc43b	{\n  "count": "every",\n  "words": "saturday slow flow in october",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
 end
 task	how much did the studio spend on equipment in october after the strap refund?
 change	false
@@ -50,7 +50,7 @@ found	Finance/Expenses October.md
 found	Finance/Budget.md
 found	Studio/Attendance October.md
 reply	027553a94298cd391cdd3861	{\n  "pick": "N1"\n}
-reply	7d4f9f442a237e2cbf7b378c	{\n  "count": "one",\n  "words": "the studio",\n  "which": "",\n  "thing": "item"\n}
+reply	3c56060705ce731fa775b8a9	{\n  "count": "one",\n  "words": "the studio",\n  "which": "after the strap refund",\n  "thing": "item"\n}
 decision	ONE by PICK: Finance/Expenses October.md
 end
 task	what did the studio spend in october, not counting rent, net of the refund?
@@ -60,8 +60,8 @@ found	Finance/Budget.md
 found	Finance/Expenses October.md
 found	Home.md
 found	Studio/Attendance October.md
-reply	04a29d6179ba44cfe6b5334e	{\n  "count": "one",\n  "words": "the studio",\n  "which": "",\n  "thing": "item"\n}
 reply	7b6c962753a3aaf101b173e5	{\n  "pick": "N1"\n}
+reply	87e7ac869827a0ed31bb73e8	{\n  "count": "one",\n  "words": "the studio",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Finance/Expenses October.md
 end
 task	how much have I got pending with suppliers?
@@ -70,7 +70,7 @@ today	2026-11-11
 found	Studio/Suppliers.md
 found	Instructors/Pay Log November.md
 found	Workshops/Inversions Workshop.md
-reply	bc9d71c141afea146ca69aac	{\n  "count": "every",\n  "words": "suppliers",\n  "which": "",\n  "thing": "item"\n}
+reply	8049a21c8a404f1dd259f18d	{\n  "count": "every",\n  "words": "pending with suppliers",\n  "which": "",\n  "thing": "item"\n}
 decision	EVERY by NONE: 
 end
 task	how much in retreat deposits am I actually holding right now?
@@ -81,7 +81,7 @@ found	Retreat/Venue.md
 found	Finance/Budget.md
 found	Retreat/Budget.md
 found	Instructors/Pay Log November.md
-reply	92aaa913cdaf3999c9fe6c41	{\n  "count": "one",\n  "words": "retreat deposits",\n  "which": "",\n  "thing": "item"\n}
+reply	7522a780c4e8dfc9764ee3f8	{\n  "count": "one",\n  "words": "retreat deposits",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Retreat/Blue Mountains Retreat.md
 end
 task	how many days till the retreat?
@@ -90,7 +90,7 @@ today	2026-11-11
 found	Retreat/Venue.md
 found	Retreat/Budget.md
 found	Retreat/Blue Mountains Retreat.md
-reply	75f2a942735dacdf611da6df	{\n  "count": "one",\n  "words": "the retreat",\n  "which": "",\n  "thing": "item"\n}
+reply	d4a88294703e3cf68b717a08	{\n  "count": "one",\n  "words": "the retreat",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Retreat/Blue Mountains Retreat.md
 end
 task	what will the rent go up to at the next review?
@@ -99,23 +99,15 @@ today	2026-11-11
 found	Studio/Lease.md
 found	Finance/Rent.md
 found	Finance/Budget.md
-reply	8a4dee7b6dc631b7a3cdb204	{\n  "count": "one",\n  "words": "the rent",\n  "which": "",\n  "thing": "item"\n}
+reply	daa9484356a3327ee2fb3bf9	{\n  "count": "one",\n  "words": "the rent",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Finance/Rent.md
-end
-task	who do I contact about the lease day to day?
-change	false
-today	2026-11-11
-found	Studio/Lease.md
-found	Studio/Maintenance.md
-reply	6b0372d4aadcc2838ebdb454	{\n  "count": "one",\n  "words": "the lease",\n  "which": "day to day",\n  "thing": "item"\n}
-decision	ONE by NAMES: Studio/Lease.md
 end
 task	can I hire the studio out to other teachers on weekends without asking?
 change	false
 today	2026-11-11
 found	Studio/Lease.md
 found	Retreat/Blue Mountains Retreat.md
-reply	8df99f7d3273b4c31f9167eb	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
+reply	ff762177ec202e6ee97ca9c7	{\n  "count": "none",\n  "words": "",\n  "which": "",\n  "thing": "note"\n}
 decision	NONE by NONE: 
 end
 task	how much did I pay the lodge as a deposit?
@@ -126,7 +118,7 @@ found	Retreat/Blue Mountains Retreat.md
 found	Retreat/Budget.md
 found	Studio/Lease.md
 reply	32268e9fe386c9eef483dc65	{\n  "pick": "N1"\n}
-reply	efc87eddba81c2c4a70a697a	{\n  "count": "one",\n  "words": "the lodge",\n  "which": "",\n  "thing": "item"\n}
+reply	bf4b8a389990670c8dc512ec	{\n  "count": "one",\n  "words": "the lodge",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Retreat/Venue.md
 end
 task	who's covering Priya's sunday class this weekend?
@@ -137,8 +129,8 @@ found	Retreat/Blue Mountains Retreat.md
 found	Instructors/Priya Nair.md
 found	Instructors/Pay Rates.md
 found	Journal/2026-11-03.md
-reply	1598ccd7d51accc448724ad1	{\n  "count": "one",\n  "words": "Priya's sunday class",\n  "which": "this weekend",\n  "thing": "item"\n}
 reply	a8c7fae33bf015e91336ab0b	{\n  "pick": "N2"\n}
+reply	e891f8e2b752766bae7532f2	{\n  "count": "one",\n  "words": "Priya's sunday class",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: Journal/2026-11-09.md
 end
 task	what's Mia Okafor's cut of the inversions workshop money paid so far?
@@ -147,7 +139,7 @@ today	2026-11-11
 found	Instructors/Pay Rates.md
 found	Instructors/Pay Log November.md
 found	Workshops/Inversions Workshop.md
-reply	6ff8a25ade3f90a94c984e2c	{\n  "count": "one",\n  "words": "Mia Okafor",\n  "which": "",\n  "thing": "item"\n}
+reply	212f0243ca43e5cd2e8d0973	{\n  "count": "one",\n  "words": "Mia Okafor's cut",\n  "which": "of the inversions workshop money",\n  "thing": "item"\n}
 decision	ONE by NAMES: Instructors/Mia Okafor.md
 end
 task	how much rent have I paid from august to november?
@@ -158,9 +150,8 @@ found	Studio/Lease.md
 found	Finance/Expenses October.md
 found	Members/Omar Haddad.md
 found	Instructors/Pay Log November.md
-reply	d70e6e1077d0762ad16d64a4	{\n  "count": "several",\n  "words": "rent",\n  "which": "from august to november",\n  "thing": "item"\n}
-reply	dcbb9df18d4bea5cd95c8130	{\n  "picks": ["N1", "N4", "N5"]\n}
-decision	SEVERAL by NONE: Finance/Rent.md ; Studio/Lease.md ; Finance/Expenses October.md
+reply	b974f8105e29e7ec4e93cdb6	{\n  "count": "every",\n  "words": "rent from august to november",\n  "which": "",\n  "thing": "item"\n}
+decision	EVERY by NONE: 
 end
 task	how many days between the floor polishing and the inversions workshop?
 change	false
@@ -168,8 +159,8 @@ today	2026-11-11
 found	Workshops/Inversions Workshop.md
 found	Instructors/Mia Okafor.md
 found	Studio/Maintenance.md
-reply	4693860516f9f06713168054	{\n  "count": "several",\n  "words": "the floor polishing and the inversions workshop",\n  "which": "",\n  "thing": "item"\n}
 reply	71f45b84c4423044035ededd	{\n  "picks": [\n    "N2",\n    "N5"\n  ]\n}
+reply	ee9d23d8edd044f1242b675d	{\n  "count": "several",\n  "words": "the floor polishing and the inversions workshop",\n  "which": "",\n  "thing": "item"\n}
 decision	SEVERAL by NONE: Workshops/Inversions Workshop.md ; Studio/Maintenance.md
 end
 task	which company is doing the minibus for the retreat?
@@ -178,7 +169,7 @@ today	2026-11-11
 found	Retreat/Blue Mountains Retreat.md
 found	Retreat/Budget.md
 found	Retreat/Checklist.md
-reply	c628d23014541024fea6d671	{\n  "count": "one",\n  "words": "the minibus",\n  "which": "for the retreat",\n  "thing": "item"\n}
+reply	0b4f00636cdb09698f359593	{\n  "count": "one",\n  "words": "the minibus",\n  "which": "for the retreat",\n  "thing": "item"\n}
 decision	ONE by NAMES: Retreat/Blue Mountains Retreat.md
 end
 task	what did the plumber charge me?
@@ -187,8 +178,8 @@ today	2026-11-11
 found	Studio/Lease.md
 found	Studio/Maintenance.md
 found	Finance/Expenses October.md
-reply	029876421ca1cf3636dacc4a	{\n  "count": "one",\n  "words": "the plumber",\n  "which": "",\n  "thing": "item"\n}
 reply	060c56751cd9bc9038ac46e4	{\n  "pick": "not said"\n}
+reply	090e8cff8f5a0d95e7c58579	{\n  "count": "one",\n  "words": "the plumber",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	does Sophie have any dietary needs for the retreat?
@@ -196,10 +187,9 @@ change	false
 today	2026-11-11
 found	Retreat/Venue.md
 found	Retreat/Bookings.md
-found	Retreat/Checklist.md
 found	Retreat/Blue Mountains Retreat.md
+reply	534992206002ac4a081b832c	{\n  "count": "one",\n  "words": "Sophie",\n  "which": "",\n  "thing": "item"\n}
 reply	9b49b60257ba0ceb734f5b24	{\n  "pick": "not said"\n}
-reply	c166a106f0c39f871a517b34	{\n  "count": "one",\n  "words": "Sophie",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by PICK: 
 end
 task	what's the excess on my studio insurance?
@@ -207,9 +197,8 @@ change	false
 today	2026-11-11
 found	Finance/Budget.md
 found	Studio/Lease.md
-found	Studio/Checklist.md
 found	Studio/Maintenance.md
-reply	abc444865834b04c1dfc40c7	{\n  "count": "one",\n  "words": "my studio insurance",\n  "which": "",\n  "thing": "item"\n}
+reply	485118a9b2e5bf82f05e3071	{\n  "count": "one",\n  "words": "my studio insurance",\n  "which": "",\n  "thing": "item"\n}
 reply	d7b3dd49f618cb763f67a2c9	{\n  "pick": "N8"\n}
 decision	ONE by WORDS: Finance/Budget.md
 end
@@ -220,7 +209,7 @@ found	Members/Grace Holloway.md
 found	Members/Renewals.md
 found	Members/Omar Haddad.md
 found	Instructors/Pay Log November.md
-reply	9ceec8d1c5265fb905260f92	{\n  "count": "every",\n  "words": "member who has an unpaid invoice",\n  "which": "",\n  "thing": "note"\n}
+reply	77a806125691f8e9182656be	{\n  "count": "every",\n  "words": "member who has an unpaid invoice",\n  "which": "",\n  "thing": "note"\n}
 decision	EVERY by NONE: 
 end
 task	add a task to the inversions workshop to chase the two people who haven't paid
@@ -230,7 +219,7 @@ found	Workshops/Inversions Workshop.md
 found	Retreat/Bookings.md
 found	Instructors/Pay Rates.md
 found	Instructors/Pay Log November.md
-reply	ee1e2e07e0e84f56054733c1	{\n  "count": "one",\n  "words": "the inversions workshop",\n  "which": "",\n  "thing": "new"\n}
+reply	97ff11121a9de956ae17695e	{\n  "count": "one",\n  "words": "the inversions workshop",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Workshops/Inversions Workshop.md
 end
 task	set the retreat's status to confirmed
@@ -240,8 +229,8 @@ found	Retreat/Budget.md
 found	Retreat/Blue Mountains Retreat.md
 found	Retreat/Bookings.md
 found	Retreat/Checklist.md
+reply	31929a793f88f0479e53922a	{\n  "count": "one",\n  "words": "the retreat",\n  "which": "",\n  "thing": "item"\n}
 reply	4025c6b2d2ffd8d0dcb404e1	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no",\n  "E12": "no"\n}
-reply	7400655e2009e8368f79b02c	{\n  "count": "one",\n  "words": "the retreat",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by NAMES: Retreat/Blue Mountains Retreat.md
 end
 task	Nina just paid her retreat deposit today, update the bookings
@@ -250,19 +239,20 @@ today	2026-11-11
 found	Retreat/Bookings.md
 found	Retreat/Venue.md
 found	Retreat/Blue Mountains Retreat.md
-reply	3564f02de601287b1c1f71d5	{\n  "count": "several",\n  "words": "Nina, the bookings",\n  "which": "",\n  "thing": "item"\n}
-reply	71f2d062dc958039bc8e267a	{\n  "picks": [\n    "N2"\n  ]\n}
-decision	SEVERAL by NONE: Retreat/Bookings.md
+reply	3be02b6784bf82b09835944a	{\n  "count": "one",\n  "words": "the bookings",\n  "which": "",\n  "thing": "item"\n}
+reply	583b3ef8668e7545639acae7	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "yes",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no"\n}
+decision	ONE by ENTRY: Retreat/Bookings.md { | 6 | Nina Patel | twin | $250 | not paid yet — due 2026-11-15 | | }
 end
 task	make a new note in Retreat listing everyone still coming and their room type
 change	true
 today	2026-11-11
 found	Members/Grace Holloway.md
-found	Retreat/Checklist.md
 found	Journal/2026-11-09.md
 found	Retreat/Bookings.md
-reply	6140940a4c7ac3d00a8d1383	{\n  "count": "every",\n  "words": "everyone still coming",\n  "which": "and their room type",\n  "thing": "note"\n}
-decision	EVERY by NONE: 
+found	Retreat/Blue Mountains Retreat.md
+reply	106cbbc3f9a85d8cab6f4961	{\n  "count": "one",\n  "words": "Retreat",\n  "which": "",\n  "thing": "note"\n}
+reply	92a479f173a7caae2b75f6e4	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Retreat/Bookings.md
 end
 task	log today's lunch express in november attendance, 11 people
 change	true
@@ -270,7 +260,7 @@ today	2026-11-11
 found	Studio/Attendance November.md
 found	Instructors/Pay Log November.md
 found	Members/Tom Becker.md
-reply	b00d454f1cd5da04b84a59f1	{\n  "count": "one",\n  "words": "november attendance",\n  "which": "",\n  "thing": "new"\n}
+reply	ab1d9f80cd3c38e0c85ec915	{\n  "count": "one",\n  "words": "today's lunch express in november attendance",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by NAMES: Studio/Attendance November.md
 end
 task	rename Workshop Ideas to Workshop Backlog
@@ -280,7 +270,7 @@ found	Workshops/Workshop Ideas.md
 found	Home.md
 found	Workshops/Inversions Workshop.md
 found	Workshops/Breathwork Workshop.md
-reply	d1a5090f8b404389afab14ab	{\n  "count": "one",\n  "words": "Workshop Ideas",\n  "which": "",\n  "thing": "note"\n}
+reply	653617e48a38d3981d544cdd	{\n  "count": "one",\n  "words": "Workshop Ideas",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by NAMES: Workshops/Workshop Ideas.md
 end
 task	move Suppliers into the Finance folder
@@ -290,9 +280,9 @@ found	Studio/Suppliers.md
 found	Workshops/Inversions Workshop.md
 found	Home.md
 found	Finance/Rent.md
-reply	ddd6f298f05760051a217cd3	{\n  "count": "one",\n  "words": "Suppliers",\n  "which": "",\n  "thing": "note"\n}
-reply	feccbd143ebee1900ad6fe49	{\n  "pick": "N1"\n}
-decision	ONE by PICK: Studio/Suppliers.md
+reply	c53d7722c401a83f09bd8333	{\n  "count": "one",\n  "words": "Suppliers",\n  "which": "",\n  "thing": "note"\n}
+reply	feccbd143ebee1900ad6fe49	{\n  "pick": "not said"\n}
+decision	ONE by PICK: 
 end
 task	mark Grace Holloway's renewal invoice as paid in Renewals
 change	true
@@ -302,7 +292,7 @@ found	Members/Renewals.md
 found	Retreat/Bookings.md
 found	Members/Memberships.md
 reply	6cd99251d83c2ea8fa1ae1b9	{\n  "pick": "N1"\n}
-reply	a6af08465fe117eed9645469	{\n  "count": "one",\n  "words": "Grace Holloway's renewal invoice",\n  "which": "in Renewals",\n  "thing": "item"\n}
+reply	77b81ee82d79a58650a29fc5	{\n  "count": "one",\n  "words": "Grace Holloway's renewal invoice",\n  "which": "in Renewals",\n  "thing": "item"\n}
 reply	b18680464b6777f12fdb82fb	{\n  "E1": "yes",\n  "E2": "no"\n}
 decision	ONE by ENTRY: Members/Grace Holloway.md { - INV-2207 — Annual Unlimited renewal 2026-27 — $1,850 — unpaid }
 end
@@ -314,7 +304,7 @@ found	Journal/2026-11-03.md
 found	Journal/2026-11-09.md
 found	Workshops/Workshop Ideas.md
 reply	0aa1118fde9ec91b2b3b8d1f	{\n  "pick": "N3"\n}
-reply	6f924eda4847f0c7a067034e	{\n  "count": "one",\n  "words": "Jasper's sunday class idea",\n  "which": "",\n  "thing": "note"\n}
+reply	4896ba20a0dc46bff904ece4	{\n  "count": "one",\n  "words": "Jasper's sunday class idea",\n  "which": "",\n  "thing": "note"\n}
 decision	ONE by PICK: Journal/2026-11-03.md
 end
 task	add a task to the pay log to pay Jasper what he's still owed
@@ -322,7 +312,7 @@ change	true
 today	2026-11-11
 found	Instructors/Pay Log November.md
 found	Instructors/Pay Rates.md
-reply	14921d246438af7ccd59fb99	{\n  "count": "one",\n  "words": "the pay log",\n  "which": "",\n  "thing": "new"\n}
+reply	4baa7daad0f7d2e02192e8c6	{\n  "count": "one",\n  "words": "the pay log",\n  "which": "",\n  "thing": "new"\n}
 reply	6656dde2d4929393b7f1cca4	{\n  "pick": "N2"\n}
 decision	ONE by PICK: Instructors/Pay Log November.md
 end
@@ -333,10 +323,9 @@ found	Studio/Attendance November.md
 found	Finance/Expenses October.md
 found	Finance/Rent.md
 found	Finance/Budget.md
-reply	5c8c5612ad8e0e591fb52d9d	{\n  "count": "one",\n  "words": "the Rent note",\n  "which": "",\n  "thing": "item"\n}
+reply	5adf936b8af2176403766946	{\n  "count": "one",\n  "words": "the Rent note",\n  "which": "",\n  "thing": "new"\n}
 reply	6843f2e6c978efc07237433b	{\n  "pick": "N1"\n}
-reply	6d9e8be547b95fd1778bda40	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no",\n  "E11": "no"\n}
-decision	ONE by ENTRY: Finance/Rent.md { - 2026-11-02 — $6,624 — paid }
+decision	ONE by PICK: Finance/Rent.md
 end
 task	set Mia's rate to $100 a class
 change	true
@@ -344,7 +333,7 @@ today	2026-11-11
 found	Instructors/Pay Rates.md
 found	Instructors/Pay Log November.md
 found	Journal/2026-11-03.md
-reply	ac31282e77d978c50c44f80c	{\n  "count": "one",\n  "words": "Mia",\n  "which": "",\n  "thing": "item"\n}
+reply	342e35a6ef81d3b598665e35	{\n  "count": "one",\n  "words": "Mia",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Instructors/Mia Chen.md ; Instructors/Mia Okafor.md
 end
 task	add to Mia's note that she's doing a teacher training in Bali in February
@@ -354,7 +343,7 @@ found	Instructors/Mia Chen.md
 found	Instructors/Mia Okafor.md
 found	Retreat/Blue Mountains Retreat.md
 found	Instructors/Pay Rates.md
-reply	05acd54cf8000052be04ae05	{\n  "count": "one",\n  "words": "Mia's note",\n  "which": "",\n  "thing": "new"\n}
+reply	89edca5255df1bdc84ca5d1d	{\n  "count": "one",\n  "words": "Mia's note",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Instructors/Mia Chen.md ; Instructors/Mia Okafor.md
 end
 task	push the maintenance appointment back a week
@@ -365,7 +354,7 @@ found	Studio/Lease.md
 found	Home.md
 found	Finance/Expenses October.md
 reply	43f4541c608200e29eb1f5c5	{\n  "E1": "yes",\n  "E2": "yes",\n  "E3": "yes"\n}
-reply	72e0617cd042822cae0e2bf6	{\n  "count": "one",\n  "words": "the maintenance appointment",\n  "which": "",\n  "thing": "item"\n}
+reply	7b859d469d067d99f907f543	{\n  "count": "one",\n  "words": "the maintenance appointment",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Studio/Maintenance.md { - 2026-11-13 10:00 — Plumber (Harbourside Plumbing) — fix the leaking shower in the change room — booked | - 2026-11-19 14:30 — Electrician (Brightline Electrical) — replace the studio downlights with dimmable LEDs — booked | - 2026-11-26 07:00 — Floor polishing (Gloss & Grain Floors) — studio closed until 12:00, cancel morning classes — booked }
 end
 task	cancel the pending supplier order
@@ -375,7 +364,7 @@ found	Studio/Suppliers.md
 found	Workshops/Inversions Workshop.md
 found	Studio/Attendance November.md
 reply	3c56349fbaa372207c5cd760	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "yes",\n  "E6": "no"\n}
-reply	da0d349b7840d853a2477b74	{\n  "count": "one",\n  "words": "the pending supplier order",\n  "which": "",\n  "thing": "item"\n}
+reply	ca26521a8eaee5a414d561ca	{\n  "count": "one",\n  "words": "the pending supplier order",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Studio/Suppliers.md { - BL-204 — 30 bolsters — $1,350 — pending, expected early December | - BK-077 — 40 cork blocks — $520 — pending, back-ordered | - TE-055 — tea for the lounge — $96 — pending }
 end
 task	set the budget status to approved
@@ -384,7 +373,7 @@ today	2026-11-11
 found	Retreat/Budget.md
 found	Finance/Budget.md
 found	Members/Renewals.md
-reply	b774506121e9da5e807cd6fb	{\n  "count": "one",\n  "words": "the budget",\n  "which": "",\n  "thing": "item"\n}
+reply	251a443a0b1e76b345c73ba0	{\n  "count": "one",\n  "words": "the budget",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by WORDS: Finance/Budget.md ; Retreat/Budget.md
 end
 task	add 'buy batteries' to my checklist
@@ -393,7 +382,7 @@ today	2026-11-11
 found	Studio/Checklist.md
 found	Retreat/Checklist.md
 found	Home.md
-reply	261e9b23730df0fe8cad18ea	{\n  "count": "one",\n  "words": "my checklist",\n  "which": "",\n  "thing": "new"\n}
+reply	f78c10dd094f1a10279fc2f1	{\n  "count": "one",\n  "words": "my checklist",\n  "which": "",\n  "thing": "new"\n}
 decision	ONE by WORDS: Retreat/Checklist.md ; Studio/Checklist.md
 end
 task	switch the single room booking to twin share
@@ -402,7 +391,7 @@ today	2026-11-11
 found	Retreat/Blue Mountains Retreat.md
 found	Journal/2026-11-09.md
 found	Retreat/Bookings.md
-reply	79cd4977008e1c90f02badcd	{\n  "count": "one",\n  "words": "the single room booking",\n  "which": "",\n  "thing": "item"\n}
+reply	86f36dcc06fb25f5f8b133b5	{\n  "count": "one",\n  "words": "the single room booking",\n  "which": "",\n  "thing": "item"\n}
 reply	afa8a513e1a9a422e35756a0	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "no",\n  "E5": "yes",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no"\n}
 decision	ONE by ENTRY: Retreat/Bookings.md { | 3 | Daniel Cho | single | $350 | paid 2026-10-01 | gluten free | | | 5 | [[Grace Holloway]] | single | $350 | paid 2026-10-05 | | }
 end
@@ -413,8 +402,8 @@ found	Members/Renewals.md
 found	Members/Grace Holloway.md
 found	Members/Omar Haddad.md
 found	Instructors/Pay Log November.md
-reply	0b9ec465731e355455e0f1f4	{\n  "count": "one",\n  "words": "the unpaid renewal invoice",\n  "which": "",\n  "thing": "item"\n}
 reply	3cc1f3e397c3a0a038a9f45a	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "yes",\n  "E4": "yes",\n  "E5": "no",\n  "E6": "no",\n  "E7": "no"\n}
+reply	d76b551fa7e74e2f33a07257	{\n  "count": "one",\n  "words": "the unpaid renewal invoice",\n  "which": "",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Members/Renewals.md { | [[Grace Holloway]] | Annual Unlimited | 2026-12-01 | INV-2207 | unpaid | | | [[Omar Haddad]] | Unlimited Monthly | 2026-11-20 | INV-2209 | unpaid | }
 end
 task	add a task to the workshop note to book a photographer
@@ -423,16 +412,16 @@ today	2026-11-11
 found	Retreat/Blue Mountains Retreat.md
 found	Workshops/Inversions Workshop.md
 found	Workshops/Workshop Ideas.md
-reply	abfa1f8b0a928b1a88bdc9dc	{\n  "count": "one",\n  "words": "the workshop note",\n  "which": "",\n  "thing": "new"\n}
-reply	e52911d56c6bc7808a2c5271	{\n  "pick": "not said"\n}
-decision	ONE by PICK: 
+reply	201392a60b50459656009268	{\n  "count": "one",\n  "words": "the workshop note",\n  "which": "",\n  "thing": "new"\n}
+reply	e52911d56c6bc7808a2c5271	{\n  "pick": "N2"\n}
+decision	ONE by PICK: Workshops/Inversions Workshop.md
 end
 task	how much do I still owe Mia Okafor for November?
 change	false
 today	2026-11-11
 found	Instructors/Pay Log November.md
 found	Workshops/Inversions Workshop.md
-reply	93d3d3c886e0a50602dc245b	{\n  "count": "one",\n  "words": "Mia Okafor",\n  "which": "for November",\n  "thing": "item"\n}
+reply	4c0bf26f5bba8c4ba5950367	{\n  "count": "one",\n  "words": "Mia Okafor",\n  "which": "for November",\n  "thing": "item"\n}
 decision	ONE by NAMES: Instructors/Mia Okafor.md
 end
 task	move the electrician to 2026-11-20, same time
@@ -442,8 +431,8 @@ found	Studio/Maintenance.md
 found	Members/Renewals.md
 found	Studio/Timetable.md
 found	Instructors/Pay Log November.md
+reply	2bad4d390390a47eadd9e507	{\n  "count": "one",\n  "words": "the electrician",\n  "which": "",\n  "thing": "item"\n}
 reply	42075939e8225a519d51adc7	{\n  "pick": "N4"\n}
-reply	6389c8216b05376e422c9fda	{\n  "count": "one",\n  "words": "the electrician",\n  "which": "",\n  "thing": "item"\n}
 reply	a3c05b8b40d6a5987f21f41d	{\n  "E1": "no",\n  "E2": "yes",\n  "E3": "no",\n  "E4": "no",\n  "E5": "no"\n}
 decision	ONE by ENTRY: Studio/Maintenance.md { - 2026-11-19 14:30 — Electrician (Brightline Electrical) — replace the studio downlights with dimmable LEDs — booked }
 end
@@ -453,8 +442,8 @@ today	2026-11-11
 found	Finance/Budget.md
 found	Retreat/Budget.md
 found	Finance/Expenses October.md
+reply	8b75564a55cd65eace5d3e5f	{\n  "count": "one",\n  "words": "the insurance line",\n  "which": "in my Finance budget",\n  "thing": "item"\n}
 reply	902093e532f492c57b589aaf	{\n  "E1": "no",\n  "E2": "no",\n  "E3": "no",\n  "E4": "no",\n  "E5": "yes",\n  "E6": "no",\n  "E7": "no",\n  "E8": "no",\n  "E9": "no",\n  "E10": "no"\n}
-reply	d0f65738dffb4366ae9e3789	{\n  "count": "one",\n  "words": "the insurance line",\n  "which": "in my Finance budget",\n  "thing": "item"\n}
 decision	ONE by ENTRY: Finance/Budget.md { | Insurance (public liability and contents) | $3,150 | }
 end
 task	what's catering in the retreat budget?
@@ -463,8 +452,8 @@ today	2026-11-11
 found	Retreat/Budget.md
 found	Finance/Budget.md
 found	Retreat/Blue Mountains Retreat.md
-reply	a6e01f3d16c0389149770ae4	{\n  "count": "one",\n  "words": "the retreat budget",\n  "which": "",\n  "thing": "item"\n}
 reply	e9a5ce929751bfc8713ba4ae	{\n  "pick": "N4"\n}
+reply	eb85438d43338ff15b60eb6e	{\n  "count": "one",\n  "words": "catering",\n  "which": "in the retreat budget",\n  "thing": "item"\n}
 decision	ONE by NAMES: Retreat/Budget.md
 end
 task	add a task to both Mias' notes: send the 2027 contract
@@ -473,7 +462,7 @@ today	2026-11-11
 found	Retreat/Blue Mountains Retreat.md
 found	Instructors/Mia Chen.md
 found	Journal/2026-11-03.md
-reply	9a365738ea36e4412fd41f54	{\n  "count": "several",\n  "words": "both Mias' notes",\n  "which": "",\n  "thing": "new"\n}
+reply	9440959ac7a0e857d0c547fb	{\n  "count": "several",\n  "words": "both Mias' notes",\n  "which": "",\n  "thing": "new"\n}
 reply	df74f85d6ef7e0768f23ad7a	{\n  "picks": [\n    "N1",\n    "N2"\n  ]\n}
 decision	SEVERAL by NONE: Instructors/Mia Chen.md ; Instructors/Mia Okafor.md
 end
