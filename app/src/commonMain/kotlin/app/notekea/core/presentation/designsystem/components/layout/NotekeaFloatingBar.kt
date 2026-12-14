@@ -73,7 +73,7 @@ fun NotekeaFloatingBar(
 // The thin line between two groups, across the bar.
 @Composable
 private fun BarDivider(isVertical: Boolean) {
-    val length = NotekeaDimensions.IconSize + NotekeaDimensions.SpacingXs
+    val length = NotekeaDimensions.ControlHeight - NotekeaDimensions.SpacingXs
 
     val line = if (isVertical) {
         Modifier
@@ -87,7 +87,7 @@ private fun BarDivider(isVertical: Boolean) {
             .height(height = length)
     }
 
-    Box(modifier = line.background(color = MaterialTheme.colorScheme.outlineVariant))
+    Box(modifier = line.background(color = MaterialTheme.colorScheme.outline))
 }
 
 @Preview

@@ -10,8 +10,8 @@ import app.notekea.charts.domain.ChartEdit
 
 /**
  * The chart editor's keys, while no words are being written: Delete or Backspace takes out what is chosen, Escape
- * lets it go; Ctrl (Cmd on macOS) with Z undoes, with Shift+Z or Y redoes, D duplicates, C copies, V pastes, A
- * chooses all.
+ * lets it go; Ctrl (Cmd on macOS) with Z undoes, with Shift+Z or Y redoes, D duplicates, C copies, X cuts, V
+ * pastes, A chooses all.
  */
 internal class ChartKeys(
     private val editing: ChartEditing,
@@ -37,6 +37,11 @@ internal class ChartKeys(
     fun duplicate() {
         editing.copy()
         paste()
+    }
+
+    private fun cut() {
+        editing.copy()
+        delete()
     }
 
     private fun paste() {
@@ -75,6 +80,7 @@ internal class ChartKeys(
             Key.Y -> actions.onRedo()
             Key.D -> duplicate()
             Key.C -> editing.copy()
+            Key.X -> cut()
             Key.V -> paste()
             Key.A -> editing.chooseAll()
             else -> return false

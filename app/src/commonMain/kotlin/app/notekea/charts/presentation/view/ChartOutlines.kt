@@ -14,6 +14,7 @@ private const val WAVE_DEPTH = 0.2f
 private const val LID = 0.14f
 private const val CORNER = 6f
 private const val HALF = 0.5f
+private const val BAR = 0.1f
 
 /** The outline of a box of [shape] at [topLeft], [size] on screen, as flowcharts draw it. */
 internal fun outlineOf(shape: ChartShape, topLeft: Offset, size: Size): Path {
@@ -63,6 +64,14 @@ internal fun outlineOf(shape: ChartShape, topLeft: Offset, size: Size): Path {
 
         ChartShape.DATABASE -> {
             database(box = box)
+        }
+
+        ChartShape.SUBPROCESS -> {
+            subprocess(box = box)
+        }
+
+        ChartShape.TRIANGLE -> {
+            polygon(points = listOf(box.topCenter, box.bottomRight, box.bottomLeft))
         }
     }
 }
@@ -175,4 +184,15 @@ private fun database(box: Rect): Path = Path().apply {
     )
 
     addOval(oval = Rect(box.left, box.top, box.right, box.top + lid * 2))
+}
+
+// A subprocess (a predefined process): a box with a bar inside each side.
+private fun subprocess(box: Rect): Path = Path().apply {
+    addRect(rect = box)
+    val bar = box.width * BAR
+
+    listOf(box.left + bar, box.right - bar).forEach { x ->
+        moveTo(x = x, y = box.top)
+        lineTo(x = x, y = box.bottom)
+    }
 }
