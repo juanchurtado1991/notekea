@@ -3,7 +3,7 @@ package app.notekea.chat.domain.tool
 import app.notekea.core.notes.domain.RelativePath
 
 /**
- * What a turn read: what it searched the notes for, the notes that held text (what a note it writes is written from), those that held none, and the
+ * What a turn read: the notes that held text (what a note it writes is written from), those that held none, and the
  * unread notes about the topic of one read that write the task's words ([related], `docs/agent-figures.md`).
  */
 class TurnReads {
@@ -11,7 +11,6 @@ class TurnReads {
     private val empty = mutableListOf<String>()
     private val topic = mutableListOf<RelativePath>()
     private val outlined = mutableListOf<RelativePath>()
-    private val queries = mutableListOf<String>()
 
     /** The notes read so far that held text. */
     val read: List<RelativePath> get() = held.distinct()
@@ -30,13 +29,6 @@ class TurnReads {
     /** The notes about the topic of the ones read, not read yet. */
     val related: List<RelativePath> get() = topic.distinct().filterNot {
         it in held
-    }
-
-    /** What the notes were first searched for: the turn's topic, which the web offer names ("ranas"). */
-    val searched: String? get() = queries.firstOrNull()
-
-    fun search(query: String) {
-        if (query.isNotBlank()) queries += query.trim()
     }
 
     fun relate(notes: List<RelativePath>) {
