@@ -35,6 +35,7 @@ import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
 import app.notekea.core.presentation.designsystem.theme.NotekeaColors
 import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
+import app.notekea.core.presentation.platform.LocalGraphOpener
 import app.notekea.core.presentation.platform.label
 import app.notekea.core.presentation.readableDate
 import app.notekea.editor.presentation.model.EditorHeaderData
@@ -51,6 +52,7 @@ import app.notekea.resources.editor_next_day
 import app.notekea.resources.editor_previous_day
 import app.notekea.resources.editor_reveal_folder
 import app.notekea.resources.editor_title_label
+import app.notekea.resources.graph_open_note
 import app.notekea.resources.status_words
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -130,6 +132,8 @@ internal fun EditorHeader(
             }
         )
 
+        GraphButton(note = path)
+
         BookmarkStar(
             isBookmarked = header.isBookmarked,
             platformConventions = platformConventions,
@@ -182,6 +186,19 @@ private fun NoteMetaLine(info: NoteInfo) {
         modifier = Modifier.padding(top = NotekeaDimensions.SpacingXs),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+/** Beside the star: the graph's tab opened around the note, where the window offers it ([LocalGraphOpener]). */
+@Composable
+private fun GraphButton(note: RelativePath) {
+    val openGraph = LocalGraphOpener.current ?: return
+
+    NotekeaIconButton(
+        icon = NotekeaIcons.Graph,
+        label = stringResource(resource = Res.string.graph_open_note),
+        onClick = { openGraph(note) },
+        takesFocus = false
     )
 }
 

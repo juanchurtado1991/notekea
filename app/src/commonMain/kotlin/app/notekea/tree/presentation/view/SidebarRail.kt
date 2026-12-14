@@ -5,7 +5,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.notekea.core.platform.domain.Shortcut
-import app.notekea.core.platform.domain.graphShortcut
 import app.notekea.core.presentation.designsystem.components.NotekeaLogo
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolRail
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaToolRailItem
@@ -14,7 +13,6 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.platform.label
 import app.notekea.resources.Res
 import app.notekea.resources.rail_charts
-import app.notekea.resources.rail_graph
 import app.notekea.resources.rail_kanban
 import app.notekea.resources.rail_label
 import app.notekea.resources.rail_settings
@@ -139,12 +137,6 @@ private fun toolItems(
             icon = NotekeaIcons.Chart,
             label = stringResource(resource = Res.string.rail_charts),
             onClick = actions.onCharts
-        ),
-        NotekeaToolRailItem(
-            icon = NotekeaIcons.Graph,
-            label = stringResource(resource = Res.string.rail_graph),
-            onClick = actions.onGraph,
-            shortcutHint = shortcut(conventions.graphShortcut)
         ),
         NotekeaToolRailItem(
             icon = NotekeaIcons.Kanban,
