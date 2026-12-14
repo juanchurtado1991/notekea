@@ -126,6 +126,13 @@ which is the next work: follow it step by step**; before that, 2026-11-15, with 
 ([notekea#142](https://github.com/juanchurtado1991/notekea/pull/142), draft), the developer's macOS smoke test under
 way, its fixes and the code review's refactors in it.
 
+## Features and UI polish on `kanban-view&ui-enhancements` (2026-12-14)
+
+The developer paused the chat goal for features and UI polish, all on this branch, one pull request at the end.
+Done: the chart editor's canvas is clipped to its own area, so a chart panned past its edges no longer paints over
+the shapes or the Undo/Redo bar (`ChartEditor`, `ChartEditorClipTest`). Open: a new design for the chart's shape
+bar (mockups shown, the developer picks one), a Kanban view, and the other polish the developer adds.
+
 ## Dogfooding the chat (December 2026)
 
 **The goal (developer, 2026-12-08): the chat is reliable and does what it is asked.** Measured by the user suite,

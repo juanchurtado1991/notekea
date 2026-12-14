@@ -20,6 +20,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
@@ -47,7 +48,8 @@ import kotlin.math.roundToInt
 /**
  * A chart's editor, Lucidchart-like: the shapes on the left, added at the middle of the view with a click; the bar
  * above (Undo, Redo, and the chosen boxes' color, shape, Duplicate and Delete); and the canvas ([ChartCanvas]) with
- * its keys ([ChartKeys]): Delete, Escape, and Ctrl (Cmd) with Z, Y, D, C, V and A.
+ * its keys ([ChartKeys]): Delete, Escape, and Ctrl (Cmd) with Z, Y, D, C, V and A. The canvas is clipped to its own
+ * area: a chart panned past its edges never paints over the shapes or the bar.
  */
 @Composable
 fun ChartEditor(
@@ -107,6 +109,7 @@ fun ChartEditor(
             Box(
                 modifier = Modifier
                     .weight(weight = 1f)
+                    .clipToBounds()
                     .background(color = MaterialTheme.colorScheme.surface)
                     .onSizeChanged { size = it.toSize() }
                     .onGloballyPositioned { origin = it.positionInRoot() }
