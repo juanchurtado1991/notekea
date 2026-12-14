@@ -51,18 +51,23 @@ internal class EachNoteAnswer(
         val parts = mutableListOf<String>()
 
         notes.forEach { note ->
-            val text = NoteProperties.of(note = note).joinToString(separator = "") { "$it\n" } +
-                texts[note.file.path].orEmpty()
+            val text = texts[note.file.path].orEmpty()
+            val properties = NoteProperties.of(note = note).joinToString(separator = "\n")
 
             val said = saidOf(
                 task = state.task,
                 name = note.file.path.bare(),
                 text = text,
+                properties = properties,
                 language = state.context.language
             ) ?: return null
 
             if (!isNone(said = said)) {
-                val kept = AnswerLinks.kept(answer = said, known = "$text\n${state.task}")
+                val kept = AnswerLinks.kept(
+                    answer = said,
+                    known = "$text\n$properties\n${state.task}"
+                )
+
                 parts += "- **${note.file.path.bare().substringAfterLast(delimiter = '/')}**: $kept"
                 onText(parts.joinToString(separator = "\n"))
             }
@@ -71,22 +76,23 @@ internal class EachNoteAnswer(
         return parts.takeIf { it.size >= MIN_NOTES }?.joinToString(separator = "\n")
     }
 
-    // The notes read that the conclusion names by their words, of the folder most of them are in: the meetings, not
-    // the project a meeting links to, nor the daily notes read on their days. Two at least, and no more than are
-    // written one by one; two folders as many leave it to the answer in one go.
+    // The folder most of the notes the conclusion names are in, and every note read in it: the meetings, not the
+    // project a meeting links to, nor the daily notes read on their days; a meeting read and left out of the
+    // conclusion too (suite3 9, 18t), which its part says NONE of when the request is not about it. Two at least, and
+    // no more than are written one by one; two folders as many leave it to the answer in one go.
     private fun notesOf(state: TurnState, conclusion: String): List<NoteEntry>? {
         val read = state.turn.reads.read.toSet()
 
-        val named = state.turn.notes.filter { note ->
+        val worded = state.turn.notes.filter { note ->
             val path = note.file.path
 
             path in read &&
                 path.isMarkdown &&
-                NoteNames.isWorded(path = path) &&
-                NoteNames.isNamed(path = path, answer = conclusion)
+                NoteNames.isWorded(path = path)
         }
 
-        val counts = named
+        val counts = worded
+            .filter { NoteNames.isNamed(path = it.file.path, answer = conclusion) }
             .groupingBy { it.file.path.parent }
             .eachCount()
             .entries
@@ -94,14 +100,12 @@ internal class EachNoteAnswer(
 
         val isTied = counts.size > 1 && counts[0].value == counts[1].value
         if (isTied) return null
-        val folder = counts.firstOrNull()?.key
+        val folder = counts.firstOrNull()?.takeIf { it.value >= MIN_NOTES }?.key ?: return null
 
-        return named
+        return worded
             .filter { it.file.path.parent == folder }
             .sortedBy { it.file.path.value }
-            .takeIf {
-                it.size in MIN_NOTES..MOST_NOTES
-            }
+            .takeIf { it.size <= MOST_NOTES }
     }
 
     // What one note says of the task, or NONE; null when the model fails, and the answer is written in one go.
@@ -109,6 +113,7 @@ internal class EachNoteAnswer(
         task: String,
         name: String,
         text: String,
+        properties: String,
         language: String?
     ): String? = try {
         ReplyText
@@ -118,6 +123,7 @@ internal class EachNoteAnswer(
                     task = task,
                     name = name,
                     text = text.take(n = MOST_READ),
+                    properties = properties,
                     language = language
                 ),
                 options = GenerationOptions(maxTokens = NOTE_TOKENS, temperature = 0f)
