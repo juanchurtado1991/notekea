@@ -18,7 +18,9 @@ data class PropertyPreferences(
 ) {
     /** The status a new status property starts at. */
     val startStatus: String
-        get() = defaultStatus?.takeIf { it in statuses } ?: statuses.firstOrNull().orEmpty()
+        get() = defaultStatus?.takeIf {
+            it in statuses
+        } ?: statuses.firstOrNull().orEmpty()
 
     /** The properties a new note starts with, in their order: tags only when there are default ones. */
     val chosen: List<KnownProperty>

@@ -272,9 +272,10 @@ internal class TurnEnd(
         )
 
         // A note the notes hold nothing for offers the web as an answer does, never for a private person's details.
-        val isPrivate = step is AgentStep.Finished &&
-            step.isWebOffered &&
-            (state.isPrivate || isAboutPerson(state.task))
+        val isPrivate =
+            step is AgentStep.Finished &&
+                step.isWebOffered &&
+                (state.isPrivate || isAboutPerson(state.task))
 
         return when {
             step !is AgentStep.Finished || !step.isWebOffered -> step

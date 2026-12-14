@@ -121,7 +121,11 @@ private fun CardPicture(path: RelativePath, chart: Chart?) {
             .height(height = PICTURE_DP.dp)
             .clip(shape = shape)
             .background(color = colors.surfaceContainerHigh)
-            .border(width = NotekeaDimensions.BorderWidth, color = colors.outlineVariant, shape = shape),
+            .border(
+                width = NotekeaDimensions.BorderWidth,
+                color = colors.outlineVariant,
+                shape = shape
+            ),
         contentAlignment = Alignment.Center
     ) {
         when {
@@ -134,7 +138,12 @@ private fun CardPicture(path: RelativePath, chart: Chart?) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingXs)
                 ) {
-                    Icon(imageVector = NotekeaIcons.Chart, contentDescription = null, tint = colors.onSurfaceVariant)
+                    Icon(
+                        imageVector = NotekeaIcons.Chart,
+                        contentDescription = null,
+                        tint = colors.onSurfaceVariant
+                    )
+
                     Muted(text = stringResource(resource = Res.string.charts_empty_chart))
                 }
             }

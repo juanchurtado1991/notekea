@@ -32,19 +32,37 @@ class BuildBoardUseCase {
             }
         }
 
-        val others = grouped.mapNotNull { it.first }.filter { it !in order }.distinct().sorted()
+        val others = grouped
+            .mapNotNull { it.first }
+            .filter {
+                it !in order
+            }
+            .distinct()
+            .sorted()
 
         return (order + others).map { value ->
-            BoardColumn(value = value, cards = grouped.filter { it.first == value }.map { it.second })
+            BoardColumn(
+                value = value,
+                cards = grouped.filter { it.first == value }.map { it.second }
+            )
         }
     }
 
     // The value a card is grouped by: a list's first item; blank, nested or missing, none.
     private fun valueOf(entry: NoteEntry, key: String): String? {
-        val property = entry.metadata.properties.firstOrNull { it.key.equals(other = key, ignoreCase = true) }
+        val property = entry
+            .metadata
+            .properties
+            .firstOrNull { it.key.equals(other = key, ignoreCase = true) }
+
         val value = property?.value ?: return null
         if (value is PropertyValue.Other || values.isEmpty(value = value)) return null
-        return values.textsOf(value = value).firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+
+        return values
+            .textsOf(value = value)
+            .firstOrNull()
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
     }
 
     private fun cardOf(entry: NoteEntry, groupBy: String): BoardCard {

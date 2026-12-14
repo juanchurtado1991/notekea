@@ -13,15 +13,15 @@ import app.notekea.core.presentation.ViewModelTestBase
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.viewmodel.EditorViewModels
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** The properties above a note, edited over real use cases and fakes: saved at once, line by line. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -49,7 +49,11 @@ class EditorPropertiesTest : ViewModelTestBase() {
                 )
             )
 
-            send(intent = PropertyIntent.OnAddCustom(property = CustomProperty(name = "property", type = PropertyType.NUMBER)))
+            send(
+                intent = PropertyIntent.OnAddCustom(
+                    property = CustomProperty(name = "property", type = PropertyType.NUMBER)
+                )
+            )
 
             send(
                 intent = PropertyIntent.OnRename(from = "property", to = "favorite")

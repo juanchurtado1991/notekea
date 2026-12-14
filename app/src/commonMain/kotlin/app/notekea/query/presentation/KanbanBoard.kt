@@ -96,24 +96,29 @@ internal fun KanbanBoard(
             ) {
                 columns.forEachIndexed { index, column ->
                     key(column.value) {
-                    // The status's color by its place among the person's statuses, as its pill shows elsewhere.
-                    val colorAt = if (isStatus) statuses.indexOf(column.value) else index
+                        // The status's color by its place among the person's statuses, as its pill shows elsewhere.
+                        val colorAt = if (isStatus) statuses.indexOf(column.value) else index
 
-                    ColumnView(
-                        column = column,
-                        index = index,
-                        color = NotekeaColors.statusAt(index = colorAt),
-                        drag = drag,
-                        onDrop = { path, target ->
-                            columns.getOrNull(index = target)?.let { onIntent(QueryIntent.OnCardMove(path, it.value)) }
-                        },
-                        onIntent = onIntent
-                    )
+                        ColumnView(
+                            column = column,
+                            index = index,
+                            color = NotekeaColors.statusAt(index = colorAt),
+                            drag = drag,
+                            onDrop = { path, target ->
+                                columns.getOrNull(index = target)?.let {
+                                    onIntent(QueryIntent.OnCardMove(path, it.value))
+                                }
+                            },
+                            onIntent = onIntent
+                        )
                     }
                 }
             }
 
-            NotekeaHorizontalScrollbar(state = scroll, modifier = Modifier.fillMaxWidth())
+            NotekeaHorizontalScrollbar(
+                state = scroll,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
 
         Lifted(drag = drag, area = area)
@@ -129,6 +134,7 @@ private fun EdgeScroll(drag: KanbanDrag, area: Rect, scroll: ScrollState) {
     LaunchedEffect(isDragging, area) {
         while (isDragging) {
             val x = drag.at.x
+
             val step = when {
                 x > area.right - edge -> EDGE_STEP_PX
                 x < area.left + edge -> -EDGE_STEP_PX
@@ -153,7 +159,12 @@ private fun Lifted(drag: KanbanDrag, area: Rect) {
         onChange = {},
         modifier = Modifier
             .zIndex(zIndex = LIFTED_Z)
-            .offset { IntOffset(x = topLeft.x.roundToInt(), y = topLeft.y.roundToInt()) }
+            .offset {
+                IntOffset(
+                    x = topLeft.x.roundToInt(),
+                    y = topLeft.y.roundToInt()
+                )
+            }
             .width(width = width)
             .shadow(elevation = LIFTED_DP.dp, shape = MaterialTheme.shapes.small)
     )
@@ -186,10 +197,7 @@ private fun ColumnView(
             horizontalArrangement = Arrangement.spacedBy(space = NotekeaDimensions.SpacingS),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            NotekeaStatusPill(
-                text = column.value,
-                color = color
-            )
+            NotekeaStatusPill(text = column.value, color = color)
 
             Text(
                 text = column.cards.size.toString(),
@@ -204,18 +212,22 @@ private fun ColumnView(
         ) {
             column.cards.forEach { card ->
                 key(card.path) {
-                KanbanCard(
-                    card = card,
-                    column = index,
-                    drag = drag,
-                    onDrop = { target -> onDrop(card.path, target) },
-                    onOpen = { onIntent(QueryIntent.OnNoteOpen(path = card.path)) },
-                    onChange = { onIntent(QueryIntent.OnCellChange(path = card.path, property = it)) }
-                )
+                    KanbanCard(
+                        card = card,
+                        column = index,
+                        drag = drag,
+                        onDrop = { target -> onDrop(card.path, target) },
+                        onOpen = { onIntent(QueryIntent.OnNoteOpen(path = card.path)) },
+                        onChange = {
+                            onIntent(QueryIntent.OnCellChange(path = card.path, property = it))
+                        }
+                    )
                 }
             }
 
-            NewNote(onClick = { onIntent(QueryIntent.OnCardAdd(value = column.value, name = untitled)) })
+            NewNote(onClick = {
+                onIntent(QueryIntent.OnCardAdd(value = column.value, name = untitled))
+            })
         }
     }
 }
@@ -253,7 +265,10 @@ private fun KanbanBoardPreview() {
     NotekeaPreviewThemes {
         KanbanBoard(
             columns = listOf(
-                BoardColumn(value = "TODO", cards = listOf(BoardCard(path = RelativePath(value = "Ideas.md")))),
+                BoardColumn(
+                    value = "TODO",
+                    cards = listOf(BoardCard(path = RelativePath(value = "Ideas.md")))
+                ),
                 BoardColumn(value = "DONE", cards = emptyList())
             ),
             statuses = listOf("TODO", "IN PROGRESS", "DONE"),

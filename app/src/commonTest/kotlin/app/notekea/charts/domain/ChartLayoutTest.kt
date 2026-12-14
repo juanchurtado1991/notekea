@@ -20,8 +20,19 @@ class ChartLayoutTest {
 
     @Test
     fun `each box is a row below the boxes its arrows come from, a loop back moving nothing`() {
-        val rows = chart.nodes.map { node -> chart.nodes.map { it.y }.distinct().sorted().indexOf(node.y) }
-        assertEquals(expected = listOf(0, 1, 2, 2), actual = rows)
+        val rows = chart.nodes.map { node ->
+            chart
+                .nodes
+                .map { it.y }
+                .distinct()
+                .sorted()
+                .indexOf(node.y)
+        }
+
+        assertEquals(
+            expected = listOf(0, 1, 2, 2),
+            actual = rows
+        )
     }
 
     @Test
@@ -37,7 +48,9 @@ class ChartLayoutTest {
             )
         )
 
-        val middles = tree.nodes.associate { it.text to it.x + it.width / 2 }
+        val middles = tree.nodes.associate {
+            it.text to it.x + it.width / 2
+        }
 
         assertEquals(
             expected = listOf(true, true, true),
@@ -64,7 +77,9 @@ class ChartLayoutTest {
         assertEquals(
             expected = listOf(true, true, true, false),
             actual = listOf(
-                leafBoxes.all { it.x > root.x + root.width },
+                leafBoxes.all {
+                    it.x > root.x + root.width
+                },
                 leafBoxes.map { it.x }.distinct().size == 1,
                 leafBoxes.all { it.height > root.height },
                 overlaps(chart = wide)
@@ -75,8 +90,10 @@ class ChartLayoutTest {
     private fun overlaps(chart: Chart): Boolean = chart.nodes.any { one ->
         chart.nodes.any { other ->
             one != other &&
-                one.x < other.x + other.width && other.x < one.x + one.width &&
-                one.y < other.y + other.height && other.y < one.y + one.height
+                one.x < other.x + other.width &&
+                other.x < one.x + one.width &&
+                one.y < other.y + other.height &&
+                other.y < one.y + one.height
         }
     }
 

@@ -91,7 +91,14 @@ private fun menuSections(
     onIntent: (VaultTreeIntent) -> Unit
 ): List<List<NotekeaMenuItem>> {
     val actedOn = state.actedOn(path = row.path)
-    if (actedOn.size > 1) return listOf(listOf(deleteAllItem(count = actedOn.size, state = state, onIntent = onIntent)))
+
+    if (actedOn.size > 1) {
+        return listOf(
+            listOf(
+                deleteAllItem(count = actedOn.size, state = state, onIntent = onIntent)
+            )
+        )
+    }
 
     val deleteResource = when (row) {
         is TreeRow.Folder -> Res.string.tree_delete_folder
@@ -107,7 +114,9 @@ private fun menuSections(
         listOf(
             NotekeaMenuItem(
                 label = stringResource(resource = deleteResource),
-                onClick = { onIntent(VaultTreeIntent.OnDeleteRequest(path = row.path, isWithChosen = true)) },
+                onClick = {
+                    onIntent(VaultTreeIntent.OnDeleteRequest(path = row.path, isWithChosen = true))
+                },
                 icon = NotekeaIcons.Delete,
                 shortcutHint = state
                     .platformConventions
@@ -121,12 +130,20 @@ private fun menuSections(
 
 // The entries chosen together go to the trash, asked first (the developer's request of 2026-12-14).
 @Composable
-private fun deleteAllItem(count: Int, state: VaultTreeState, onIntent: (VaultTreeIntent) -> Unit): NotekeaMenuItem {
+private fun deleteAllItem(
+    count: Int,
+    state: VaultTreeState,
+    onIntent: (VaultTreeIntent) -> Unit
+): NotekeaMenuItem {
     val conventions = state.platformConventions
 
     return NotekeaMenuItem(
         label = pluralStringResource(Res.plurals.tree_delete_many, count, count),
-        onClick = { onIntent(VaultTreeIntent.OnDeleteRequest(path = state.selectedPath, isWithChosen = true)) },
+        onClick = {
+            onIntent(
+                VaultTreeIntent.OnDeleteRequest(path = state.selectedPath, isWithChosen = true)
+            )
+        },
         icon = NotekeaIcons.Delete,
         shortcutHint = conventions.deleteShortcut.label(operatingSystem = conventions.operatingSystem),
         isDestructive = true
@@ -176,7 +193,11 @@ private fun graphItem(row: TreeRow): NotekeaMenuItem? {
     val label = stringResource(resource = Res.string.graph_open_note)
     if (row !is TreeRow.Note) return null
 
-    return NotekeaMenuItem(label = label, onClick = { open(row.path) }, icon = NotekeaIcons.Graph)
+    return NotekeaMenuItem(
+        label = label,
+        onClick = { open(row.path) },
+        icon = NotekeaIcons.Graph
+    )
 }
 
 @Composable

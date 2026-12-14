@@ -55,7 +55,9 @@ class ActionContextTest {
         assertEquals(
             expected = listOf(listOf("Open note: Journal/Plan"), listOf(where)),
             actual = listOf(alone, placed).map { context ->
-                context.described().lines().filter { "Journal/Plan" in it }
+                context.described().lines().filter {
+                    "Journal/Plan" in it
+                }
             }
         )
     }

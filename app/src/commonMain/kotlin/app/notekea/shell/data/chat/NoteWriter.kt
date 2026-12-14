@@ -95,6 +95,7 @@ internal class NoteWriter(
         // A folder named "../.." would be made outside the vault.
         val outside = ActionProblem.UnknownFolder(folder.value)
         if (!folder.isInside) return Outcome.Failure(error = outside)
+
         // The folders above it too, from the top: a new folder typed "Frogs/Tadpoles" is made with Frogs.
         val missing = generateSequence(seed = folder) { it.parent }
             .filterNot { it.isRoot }

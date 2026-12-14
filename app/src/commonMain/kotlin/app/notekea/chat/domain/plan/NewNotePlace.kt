@@ -32,7 +32,10 @@ object NewNotePlace {
      * The vault's root, then every folder that holds one of [notes] or is among [known] (the vault's folders, those
      * holding only charts or nothing too: the developer's smoke of 2026-12-14), by path.
      */
-    fun foldersOf(notes: Collection<NoteEntry>, known: Collection<RelativePath> = emptyList()): List<RelativePath> {
+    fun foldersOf(
+        notes: Collection<NoteEntry>,
+        known: Collection<RelativePath> = emptyList()
+    ): List<RelativePath> {
         val folders = known.filterNot { it.isRoot }.mapTo(sortedSetOf()) { it.value }
 
         notes.forEach { note ->

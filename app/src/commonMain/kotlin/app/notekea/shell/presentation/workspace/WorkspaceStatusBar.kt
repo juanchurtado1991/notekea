@@ -38,9 +38,9 @@ import app.notekea.resources.tab_study
 import app.notekea.resources.tab_suggestions
 import app.notekea.resources.tab_tasks
 import app.notekea.shell.presentation.tabs.TabKind
-import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 
 private const val PERCENT = 100
 private const val PREVIEW_PATH = "Editor/Tasks and callouts.md"

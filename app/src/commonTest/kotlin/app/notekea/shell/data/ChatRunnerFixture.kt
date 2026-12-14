@@ -94,7 +94,10 @@ class ChatRunnerFixture(hasDefaults: Boolean = false) {
             clock = clock
         ),
         appearanceStore = FakeAppearanceStore(),
-        newNoteDefaults = NewNoteDefaults(localCalendar = calendar, clock = clock).takeIf { hasDefaults }
+        newNoteDefaults = NewNoteDefaults(
+            localCalendar = calendar,
+            clock = clock
+        ).takeIf { hasDefaults }
     )
 
     suspend fun run(

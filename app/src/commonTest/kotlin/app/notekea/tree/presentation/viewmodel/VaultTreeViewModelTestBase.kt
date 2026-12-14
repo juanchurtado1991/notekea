@@ -37,9 +37,6 @@ import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.domain.ObserveVaultTreeUseCase
 import app.notekea.tree.domain.OpenDailyNoteUseCase
 import app.notekea.tree.presentation.model.VaultTreeIntent
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -48,6 +45,9 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class VaultTreeViewModelTestBase {

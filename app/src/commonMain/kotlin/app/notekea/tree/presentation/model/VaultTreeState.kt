@@ -54,11 +54,19 @@ data class VaultTreeState(
     fun actedOn(path: RelativePath): List<RelativePath> {
         // Only those seen: one in a folder closed since it was chosen is not acted on unseen.
         val order = rows.map { it.path }
-        val all = chosen.filter { it in order }
+
+        val all = chosen.filter {
+            it in order
+        }
+
         if (path !in all || all.size < 2) return listOf(path)
 
         return all
-            .filterNot { entry -> all.any { it != entry && entry.isWithin(folder = it) } }
+            .filterNot { entry ->
+                all.any {
+                    it != entry && entry.isWithin(folder = it)
+                }
+            }
             .sortedBy { order.indexOf(it) }
     }
 

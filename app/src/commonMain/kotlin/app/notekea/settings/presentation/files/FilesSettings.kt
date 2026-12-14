@@ -9,8 +9,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.presentation.designsystem.components.feedback.ErrorBanner
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpotlight
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
-import app.notekea.core.presentation.designsystem.components.menus.folderMenuOf
 import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopUpButton
+import app.notekea.core.presentation.designsystem.components.menus.folderMenuOf
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsChoiceRow
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
@@ -113,12 +113,7 @@ private fun FolderChoice(
 ) {
     val root = stringResource(resource = Res.string.settings_folder_root)
 
-    val choices = folderMenuOf(
-        folder = folder,
-        folders = folders,
-        root = root,
-        onChoose = onChoose
-    )
+    val choices = folderMenuOf(folder = folder, folders = folders, root = root, onChoose = onChoose)
 
     NotekeaSettingsChoiceRow(
         label = label,

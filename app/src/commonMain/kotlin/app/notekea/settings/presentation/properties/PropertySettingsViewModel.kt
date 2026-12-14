@@ -39,10 +39,18 @@ class PropertySettingsViewModel(
 
             is PropertySettingsIntent.OnStatusAdd -> {
                 val status = intent.status.trim()
+
                 if (status.isNotEmpty()) {
                     save { preferences ->
-                        val isThere = preferences.statuses.any { it.equals(other = status, ignoreCase = true) }
-                        if (isThere) preferences else preferences.copy(statuses = preferences.statuses + status)
+                        val isThere = preferences.statuses.any {
+                            it.equals(other = status, ignoreCase = true)
+                        }
+
+                        if (isThere) {
+                            preferences
+                        } else {
+                            preferences.copy(statuses = preferences.statuses + status)
+                        }
                     }
                 }
             }
@@ -56,16 +64,30 @@ class PropertySettingsViewModel(
             }
 
             is PropertySettingsIntent.OnCustomAdd -> {
-                val made = CustomProperty(name = intent.name.trim(), type = intent.type)
-                save { if (CustomNames.isFree(made.name, preferences = it)) it.copy(custom = it.custom + made) else it }
+                val made = CustomProperty(
+                    name = intent.name.trim(),
+                    type = intent.type
+                )
+
+                save {
+                    if (CustomNames.isFree(made.name, preferences = it)) {
+                        it.copy(custom = it.custom + made)
+                    } else {
+                        it
+                    }
+                }
             }
 
             is PropertySettingsIntent.OnCustomRemove -> {
-                save { chosen -> chosen.copy(custom = chosen.custom.filterNot { it.name == intent.name }) }
+                save { chosen ->
+                    chosen.copy(custom = chosen.custom.filterNot { it.name == intent.name })
+                }
             }
 
             is PropertySettingsIntent.OnCustomToggle -> {
-                saveCustom(name = intent.name) { it.copy(start = if (it.start == null) "" else null) }
+                saveCustom(name = intent.name) {
+                    it.copy(start = if (it.start == null) "" else null)
+                }
             }
 
             is PropertySettingsIntent.OnCustomStart -> {
@@ -81,7 +103,17 @@ class PropertySettingsViewModel(
         .distinct()
 
     private fun saveCustom(name: String, change: (CustomProperty) -> CustomProperty) {
-        save { chosen -> chosen.copy(custom = chosen.custom.map { if (it.name == name) change(it) else it }) }
+        save { chosen ->
+            chosen.copy(
+                custom = chosen.custom.map {
+                    if (it.name == name) {
+                        change(it)
+                    } else {
+                        it
+                    }
+                }
+            )
+        }
     }
 
     private fun save(change: (PropertyPreferences) -> PropertyPreferences) {

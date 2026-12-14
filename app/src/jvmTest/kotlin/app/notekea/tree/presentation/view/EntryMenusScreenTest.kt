@@ -1,8 +1,8 @@
 package app.notekea.tree.presentation.view
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -27,8 +27,8 @@ import app.notekea.editor.presentation.sidepanel.OutlineSection
 import app.notekea.editor.presentation.sidepanel.SidePanelActions
 import app.notekea.shell.presentation.tabs.FolderGrid
 import app.notekea.tree.domain.FolderCard
-import app.notekea.tree.presentation.model.TreePreviewData
 import app.notekea.tree.domain.TreeRow
+import app.notekea.tree.presentation.model.TreePreviewData
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.vault.domain.RecentVaultStatus
 import app.notekea.vault.domain.Vault
@@ -95,21 +95,35 @@ class EntryMenusScreenTest {
 
         scene(content = {
             val state = TreePreviewData.state()
-            val note = state.rows.first { it is TreeRow.Note }
-            val other = state.rows.last { it is TreeRow.Note && it != note }
+
+            val note = state.rows.first {
+                it is TreeRow.Note
+            }
+
+            val other = state.rows.last {
+                it is TreeRow.Note && it != note
+            }
 
             CompositionLocalProvider(LocalGraphOpener provides { opened += it }) {
                 Column {
-                    EntryMenuArea(row = note, state = { state }, onIntent = {}) { Text(text = ONE) }
                     EntryMenuArea(
                         row = note,
-                        state = { state.copy(selectedPath = note.path, marked = setOf(other.path)) },
+                        state = { state },
+                        onIntent = {}
+                    ) { Text(text = ONE) }
+
+                    EntryMenuArea(
+                        row = note,
+                        state = {
+                            state.copy(selectedPath = note.path, marked = setOf(other.path))
+                        },
                         onIntent = { intents += it }
                     ) { Text(text = TWO) }
                 }
             }
         }) { scene ->
             scene.rightClickText(text = ONE) { clock.settle(scene = scene) }
+
             scene.clickText(text = "Open graph") {
                 repeat(times = MENU_CLOSE_SETTLES) { clock.settle(scene = scene) }
             }
@@ -121,7 +135,9 @@ class EntryMenusScreenTest {
         assertEquals(expected = 1, actual = opened.size)
 
         assertTrue(
-            actual = "Delete 2 items" in several && "Rename" !in several && "Open graph" !in several,
+            actual = "Delete 2 items" in several &&
+                "Rename" !in several &&
+                "Open graph" !in several,
             message = several.toString()
         )
     }

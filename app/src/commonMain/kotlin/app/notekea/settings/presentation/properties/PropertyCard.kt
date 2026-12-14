@@ -81,14 +81,22 @@ internal fun PropertyCard(
                         overflow = TextOverflow.Ellipsis
                     )
 
-                    Text(text = kind, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    Text(
+                        text = kind,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant
+                    )
                 }
 
                 onRemove?.let { (label, remove) ->
                     NotekeaIconButton(icon = NotekeaIcons.Close, label = label, onClick = remove)
                 }
 
-                NotekeaSwitch(isOn = isOn, onToggle = { onToggle() }, label = name)
+                NotekeaSwitch(
+                    isOn = isOn,
+                    onToggle = { onToggle() },
+                    label = name
+                )
             }
 
             if (isOn) {
@@ -115,8 +123,6 @@ private fun PropertyCardPreview() {
             isOn = true,
             onToggle = {},
             onRemove = "Remove assignee" to {}
-        ) {
-            Text(text = "Juan")
-        }
+        ) { Text(text = "Juan") }
     }
 }

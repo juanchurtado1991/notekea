@@ -82,7 +82,9 @@ fun ChartNameDialog(
         title = stringResource(resource = title),
         onDismiss = onDismiss,
         modifier = Modifier.width(width = DIALOG_WIDTH_DP.dp),
-        explanation = explanation.takeUnless { isPicking || isRenaming }
+        explanation = explanation.takeUnless {
+            isPicking || isRenaming
+        }
     ) {
         if (isPicking) SavedCharts(charts = charts, onPick = onPick)
 
@@ -111,12 +113,7 @@ fun ChartNameDialog(
                         style = NotekeaButtonStyle.SECONDARY
                     )
                 },
-                {
-                    NotekeaButton(
-                        text = stringResource(resource = confirm),
-                        onClick = named
-                    )
-                }
+                { NotekeaButton(text = stringResource(resource = confirm), onClick = named) }
             ),
             modifier = Modifier.fillMaxWidth()
         )

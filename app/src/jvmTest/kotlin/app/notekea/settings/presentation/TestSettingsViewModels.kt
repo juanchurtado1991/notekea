@@ -23,8 +23,8 @@ import app.notekea.settings.presentation.memory.MemorySettingsViewModel
 import app.notekea.settings.presentation.preferences.PreferencesViewModel
 import app.notekea.settings.presentation.properties.PropertySettingsViewModel
 import app.notekea.settings.presentation.suggestions.SuggestionSettingsViewModel
-import kotlin.time.Clock
 import kotlinx.coroutines.flow.emptyFlow
+import kotlin.time.Clock
 
 /** Settings' view models over fakes, for the screen tests that open the dialog without Koin. */
 fun testSettingsViewModels(
