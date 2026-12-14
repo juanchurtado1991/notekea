@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,6 +73,7 @@ fun NotekeaGridCard(
             )
             .focusBorder(color = colors.primary, shape = shape)
             .clickable(role = Role.Button, onClick = onClick)
+            .pointerHoverIcon(icon = PointerIcon.Hand)
             .background(color = colors.surfaceVariant)
     ) {
         if (image != null) {

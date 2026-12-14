@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -72,6 +74,7 @@ internal fun ChartCard(
         modifier = modifier
             .clip(shape = MaterialTheme.shapes.medium)
             .clickable(role = Role.Button) { actions.onOpen(path) }
+            .pointerHoverIcon(icon = PointerIcon.Hand)
     ) {
         CardPicture(path = path, chart = chart)
 

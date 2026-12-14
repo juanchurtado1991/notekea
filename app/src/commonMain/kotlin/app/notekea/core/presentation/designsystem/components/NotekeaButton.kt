@@ -26,6 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -90,11 +92,15 @@ private fun StyledButton(
 ) {
     val shape = RoundedCornerShape(size = NotekeaDimensions.PushButtonRadius)
 
+    // The hand while it can be pressed, the arrow once disabled.
+    val pointed =
+        modifier.pointerHoverIcon(icon = if (enabled) PointerIcon.Hand else PointerIcon.Default)
+
     when (style) {
         NotekeaButtonStyle.DESTRUCTIVE, NotekeaButtonStyle.PRIMARY -> {
             Button(
                 onClick = onClick,
-                modifier = modifier,
+                modifier = pointed,
                 enabled = enabled,
                 shape = shape,
                 colors = filledColors(style = style),
@@ -106,7 +112,7 @@ private fun StyledButton(
         NotekeaButtonStyle.SECONDARY -> {
             OutlinedButton(
                 onClick = onClick,
-                modifier = modifier,
+                modifier = pointed,
                 enabled = enabled,
                 shape = shape,
                 colors = ButtonDefaults.outlinedButtonColors(
@@ -121,7 +127,7 @@ private fun StyledButton(
         NotekeaButtonStyle.TEXT -> {
             TextButton(
                 onClick = onClick,
-                modifier = modifier,
+                modifier = pointed,
                 enabled = enabled,
                 shape = shape,
                 border = border,

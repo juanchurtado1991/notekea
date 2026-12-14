@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -185,7 +187,8 @@ private fun DayCell(
                     shape = CircleShape
                 )
                 .focusProperties { canFocus = false }
-                .clickable(role = Role.Button) { onPick(date) },
+                .clickable(role = Role.Button) { onPick(date) }
+                .pointerHoverIcon(icon = PointerIcon.Hand),
             contentAlignment = Alignment.Center
         ) {
             val textColor = when {

@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -79,6 +81,7 @@ fun NotekeaThemeCard(
             .focusBorder(color = colors.primary, shape = shape)
             .semantics { selected = isSelected }
             .clickable(role = Role.RadioButton, onClick = onClick)
+            .pointerHoverIcon(icon = PointerIcon.Hand)
     ) {
         Row(modifier = Modifier.fillMaxWidth().height(height = PREVIEW_HEIGHT_DP.dp)) {
             NoteSketch(

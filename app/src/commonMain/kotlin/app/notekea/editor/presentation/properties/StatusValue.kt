@@ -13,6 +13,8 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
@@ -105,6 +107,7 @@ internal fun StatusValue(
             modifier = Modifier
                 .focusProperties { canFocus = false }
                 .clickable(role = Role.DropdownList) { menuState.open(at = belowRow) }
+                .pointerHoverIcon(icon = PointerIcon.Hand)
         )
     }
 }
