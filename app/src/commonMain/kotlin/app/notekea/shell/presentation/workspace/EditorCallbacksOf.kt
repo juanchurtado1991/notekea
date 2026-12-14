@@ -1,6 +1,7 @@
 package app.notekea.shell.presentation.workspace
 
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.presentation.platform.WindowDialog
 import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.viewmodel.EditorCallbacks
 import app.notekea.editor.presentation.viewmodel.saveInOtherEditors
@@ -14,11 +15,15 @@ import app.notekea.tree.presentation.model.BookmarkIntent
 import app.notekea.tree.presentation.model.VaultTreeIntent
 import app.notekea.tree.presentation.tags.TagPickerIntent
 
-/** What the editor of [pane], on the note at [path], asks of the tree, the tabs, the pickers and the other editor. */
+/**
+ * What the editor of [pane], on the note at [path], asks of the tree, the tabs, the pickers, the other editor and the
+ * window's dialogs ([onDialog]).
+ */
 internal fun editorCallbacksOf(
     viewModels: WorkspaceViewModels,
     pane: Int,
-    path: RelativePath
+    path: RelativePath,
+    onDialog: (WindowDialog) -> Unit
 ): EditorCallbacks {
     val tree = viewModels.tree
     val workspace = viewModels.workspace
@@ -78,6 +83,7 @@ internal fun editorCallbacksOf(
                 TemplatePickerIntent.OnOpen(target = TemplateTarget.CurrentNote)
             )
         },
+        onPropertySettings = { onDialog(WindowDialog.PROPERTIES) },
         onDayStep = { tree.onIntent(intent = VaultTreeIntent.OnDayStep(step = it)) },
         onRevealFolder = { tree.onIntent(intent = VaultTreeIntent.OnRevealInTree(path = it)) },
         onUnsavedKept = {

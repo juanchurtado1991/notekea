@@ -1563,7 +1563,7 @@
     <string name="properties_known_tags">Etiquetas</string>
     <string name="properties_known_due">Fecha de vencimiento</string>
     <string name="properties_known_status">Estado</string>
-    <string name="properties_custom">Propiedad personalizada</string>
+    <string name="properties_custom">Propiedad personalizada…</string>
     <string name="properties_already">Ya está</string>
     <string name="properties_status_add">Agregar estado…</string>
     <string name="properties_status_new">Nuevo estado</string>
@@ -1584,4 +1584,12 @@
     <string name="kanban_no_value">Sin valor</string>
     <string name="rail_kanban">Kanban</string>
     <string name="tab_kanban">Kanban</string>
+    <string name="settings_properties_custom">Propiedades personalizadas</string>
+    <string name="settings_properties_custom_hint">Agregar propiedad las ofrece después de las que Notekea conoce.</string>
+    <string name="settings_properties_custom_name">Nombre de la propiedad</string>
+    <string name="settings_properties_custom_type">Tipo</string>
+    <string name="settings_properties_custom_add">Agregar</string>
+    <string name="settings_properties_custom_remove">Quitar %1$s</string>
+    <string name="properties_custom_hint">Créala en Ajustes</string>
+    <string name="settings_properties_status_default">Estado por defecto</string>
 </resources>

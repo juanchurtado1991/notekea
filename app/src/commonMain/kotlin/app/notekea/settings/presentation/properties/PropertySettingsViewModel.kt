@@ -1,12 +1,15 @@
 package app.notekea.settings.presentation.properties
 
+import app.notekea.core.preferences.domain.CustomNames
+import app.notekea.core.preferences.domain.CustomProperty
 import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.core.preferences.domain.PropertyPreferencesStore
 import app.notekea.core.presentation.BaseViewModel
 
 /**
  * Settings → Properties (the developer, 2026-12-14): which properties every new note starts with, and the statuses the
- * status property offers, a new one at the end; tags only when default ones are typed.
+ * status property offers, a new one at the end; tags only when default ones are typed; and the custom properties
+ * "Add property" offers, each with a name no known or custom property has.
  */
 class PropertySettingsViewModel(
     private val store: PropertyPreferencesStore
@@ -43,6 +46,19 @@ class PropertySettingsViewModel(
 
             is PropertySettingsIntent.OnStatusRemove -> {
                 save { it.copy(statuses = it.statuses - intent.status) }
+            }
+
+            is PropertySettingsIntent.OnStatusDefault -> {
+                save { it.copy(defaultStatus = intent.status) }
+            }
+
+            is PropertySettingsIntent.OnCustomAdd -> {
+                val made = CustomProperty(name = intent.name.trim(), type = intent.type)
+                save { if (CustomNames.isFree(made.name, preferences = it)) it.copy(custom = it.custom + made) else it }
+            }
+
+            is PropertySettingsIntent.OnCustomRemove -> {
+                save { chosen -> chosen.copy(custom = chosen.custom.filterNot { it.name == intent.name }) }
             }
         }
     }

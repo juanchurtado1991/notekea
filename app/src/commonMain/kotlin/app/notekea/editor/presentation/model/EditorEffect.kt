@@ -54,6 +54,9 @@ sealed interface EditorEffect {
     /** Insert template was asked for: the window opens the template picker, then sends the template to insert. */
     data object RequestTemplate : EditorEffect
 
+    /** "Custom property…" was chosen: the window opens Settings → Properties, where custom properties are made. */
+    data object OpenPropertySettings : EditorEffect
+
     /** A `#tag` was clicked: the window searches it in all notes. */
     data class SearchTag(val tag: String) : EditorEffect
 

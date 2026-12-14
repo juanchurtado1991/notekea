@@ -3,7 +3,7 @@ package app.notekea.editor.presentation.model
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
-import app.notekea.editor.domain.PropertyType
+import app.notekea.core.preferences.domain.CustomProperty
 
 /** What the user did in the properties above the note. */
 sealed interface PropertyIntent : EditorIntent {
@@ -13,8 +13,11 @@ sealed interface PropertyIntent : EditorIntent {
         val value: PropertyValue
     ) : PropertyIntent
 
-    /** "Add property" → "Custom property": a new property of [type], with its empty value and a free name to rename. */
-    data class OnAdd(val type: PropertyType) : PropertyIntent
+    /** "Add property": a custom one made in Settings, under its name with its type's empty value; none if there. */
+    data class OnAddCustom(val property: CustomProperty) : PropertyIntent
+
+    /** "Add property" → "Custom property…": Settings → Properties opens, to make one. */
+    data object OnCustomSettings : PropertyIntent
 
     /** "Add property": one Notekea knows, under its own name with the value it starts with; none if already there. */
     data class OnAddKnown(val property: KnownProperty) : PropertyIntent

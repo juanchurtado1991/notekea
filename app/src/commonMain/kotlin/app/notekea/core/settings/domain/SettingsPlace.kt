@@ -47,6 +47,13 @@ enum class SettingsPlace(
         topic = SettingsTopic.PROPERTIES,
         words = listOf("statuses", "status", "estados", "estado", "add a status", "agregar estado")
     ),
+    PROPERTIES_CUSTOM(
+        topic = SettingsTopic.PROPERTIES,
+        words = listOf(
+            "custom property", "custom properties", "propiedad personalizada", "propiedades personalizadas",
+            "new property", "nueva propiedad"
+        )
+    ),
     FILES_ATTACHMENTS(
         topic = SettingsTopic.FILES,
         words = listOf("attachments folder", "attachments", "adjuntos", "carpeta de adjuntos", "images folder")

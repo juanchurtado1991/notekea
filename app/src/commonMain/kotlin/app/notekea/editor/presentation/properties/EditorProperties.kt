@@ -5,6 +5,7 @@ import app.notekea.core.notes.domain.NoteDocument
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.preferences.domain.PropertyPreferencesStore
 import app.notekea.editor.domain.EditorPreferencesStore
+import app.notekea.editor.presentation.model.EditorEffect
 import app.notekea.editor.presentation.model.PropertyIntent
 import app.notekea.editor.presentation.noteinfo.EditorNoteInfo
 import app.notekea.editor.presentation.viewmodel.EditorHost
@@ -36,10 +37,12 @@ internal class EditorProperties(
         isExpandedChosen = preferences.isPropertiesExpanded()
     }
 
-    /** Keeps the statuses the status property offers as Settings → Properties has them. */
-    suspend fun watchStatuses() {
+    /** Keeps the statuses the status property offers and the custom properties as Settings → Properties has them. */
+    suspend fun watchPreferences() {
         propertyPreferences.observe().collect { chosen ->
-            host.reduce { it.copy(statuses = chosen.statuses) }
+            host.reduce {
+                it.copy(statuses = chosen.statuses, startStatus = chosen.startStatus, customProperties = chosen.custom)
+            }
         }
     }
 
@@ -51,6 +54,10 @@ internal class EditorProperties(
 
             PropertyIntent.OnFoldToggle -> {
                 toggleFold()
+            }
+
+            PropertyIntent.OnCustomSettings -> {
+                host.emit(effect = EditorEffect.OpenPropertySettings)
             }
 
             PropertyIntent.OnSourceToggle -> {
@@ -97,7 +104,7 @@ internal class EditorProperties(
             document.header,
             state.properties,
             noteInfo.today(),
-            state.statuses,
+            state.startStatus,
             StringPatterns.NEW_LINE
         ) ?: document.header
     }
@@ -160,7 +167,7 @@ internal class EditorProperties(
             document.header,
             state.properties,
             noteInfo.today(),
-            state.statuses,
+            state.startStatus,
             lineBreak
         )
 

@@ -378,12 +378,18 @@ private fun FolderTab(folder: RelativePath, context: PaneContext) {
 @Composable
 private fun NoteEditor(pane: Int, path: RelativePath, context: PaneContext) {
     val state = context.state
+    val dialogs = LocalWindowDialogs.current
 
     EditorScreen(
         notePath = path,
         viewModel = context.viewModels.editors[pane],
         platformConventions = state.platformConventions,
-        callbacks = editorCallbacksOf(viewModels = context.viewModels, pane = pane, path = path),
+        callbacks = editorCallbacksOf(
+            viewModels = context.viewModels,
+            pane = pane,
+            path = path,
+            onDialog = { dialogs.shown = it }
+        ),
         pane = context.panes[pane],
         sidePanel = context.sidePanel,
         isActive = context.workspaceState.workspace.activePane == pane,

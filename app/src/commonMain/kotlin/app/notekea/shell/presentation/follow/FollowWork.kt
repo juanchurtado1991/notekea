@@ -36,7 +36,8 @@ private val PLACES = mapOf(
 private val SETTINGS = mapOf(
     WindowDialog.SETTINGS to "",
     WindowDialog.AI_MODEL to "AI model",
-    WindowDialog.SYNC to "Sync"
+    WindowDialog.SYNC to "Sync",
+    WindowDialog.PROPERTIES to "Properties"
 )
 
 /**

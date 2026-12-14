@@ -1565,7 +1565,7 @@
     <string name="properties_known_tags">Tags</string>
     <string name="properties_known_due">Due date</string>
     <string name="properties_known_status">Status</string>
-    <string name="properties_custom">Custom property</string>
+    <string name="properties_custom">Custom property…</string>
     <string name="properties_already">Already there</string>
     <string name="properties_status_add">Add status…</string>
     <string name="properties_status_new">New status</string>
@@ -1586,4 +1586,12 @@
     <string name="kanban_no_value">None</string>
     <string name="rail_kanban">Kanban</string>
     <string name="tab_kanban">Kanban</string>
+    <string name="settings_properties_custom">Custom properties</string>
+    <string name="settings_properties_custom_hint">Add property offers them after the ones Notekea knows.</string>
+    <string name="settings_properties_custom_name">Property name</string>
+    <string name="settings_properties_custom_type">Type</string>
+    <string name="settings_properties_custom_add">Add</string>
+    <string name="settings_properties_custom_remove">Remove %1$s</string>
+    <string name="properties_custom_hint">Make one in Settings</string>
+    <string name="settings_properties_status_default">Default status</string>
 </resources>

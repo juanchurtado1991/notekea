@@ -106,22 +106,19 @@ class KanbanViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `a filter shows the board, while the table shows every property the notes found have`() = test {
+    fun `a filter shows the table, with every property the notes found have`() = test {
         show()
-        viewModel.onIntent(intent = QueryIntent.OnViewChange(view = QueryView.TABLE))
-        advanceUntilIdle()
-
-        assertEquals(expected = listOf("rating"), actual = viewModel.state.value.result.columns)
 
         viewModel.onIntent(intent = QueryIntent.OnSortChange(sort = QuerySort(property = "rating")))
         advanceUntilIdle()
-        assertEquals(expected = QueryView.TABLE, actual = viewModel.state.value.view)
+        assertEquals(expected = QueryView.BOARD, actual = viewModel.state.value.view)
 
         val rated = QueryFilter(condition = QueryCondition.MORE_THAN, property = "rating", value = "3")
         viewModel.onIntent(intent = QueryIntent.OnFilterAdd(filter = rated))
         advanceUntilIdle()
 
-        assertEquals(expected = QueryView.BOARD, actual = viewModel.state.value.view)
+        assertEquals(expected = QueryView.TABLE, actual = viewModel.state.value.view)
+        assertEquals(expected = listOf("rating"), actual = viewModel.state.value.result.columns)
         assertEquals(expected = listOf(null to listOf("Dune")), actual = columns().filter { it.second.isNotEmpty() })
     }
 

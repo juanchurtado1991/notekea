@@ -22,7 +22,7 @@ internal class PropertyEditing {
         header: String,
         content: FrontmatterContent,
         today: CalendarDate,
-        statuses: List<String>,
+        startStatus: String,
         lineBreak: String
     ): String? {
         val keys = (content as? FrontmatterContent.Properties)?.properties.orEmpty().map { it.key }
@@ -32,18 +32,14 @@ internal class PropertyEditing {
                 patch.set(header = header, key = intent.key, value = intent.value)
             }
 
-            is PropertyIntent.OnAdd -> {
-                patch.add(
-                    header,
-                    freeKey(keys = keys),
-                    intent.type.emptyValue(today),
-                    lineBreak
-                )
+            is PropertyIntent.OnAddCustom -> {
+                val key = intent.property.name
+                if (key in keys) null else patch.add(header, key, intent.property.type.emptyValue(today), lineBreak)
             }
 
             is PropertyIntent.OnAddKnown -> {
                 val key = intent.property.key
-                val value = intent.property.startValue(today = today, statuses = statuses)
+                val value = intent.property.startValue(today = today, status = startStatus)
                 if (key in keys) null else patch.add(header, key, value, lineBreak)
             }
 
@@ -67,22 +63,11 @@ internal class PropertyEditing {
                 sourceHeader(yaml = intent.yaml, header = header, lineBreak = lineBreak)
             }
 
-            PropertyIntent.OnFoldToggle, PropertyIntent.OnSourceToggle -> {
+            PropertyIntent.OnFoldToggle, PropertyIntent.OnSourceToggle, PropertyIntent.OnCustomSettings -> {
                 null
             }
         }
     }
-
-    /** `property`, or `property 2`, `property 3`… when it is taken: the name a new property starts with. */
-    private fun freeKey(keys: List<String>): String = generateSequence(seed = 1) {
-        it + 1
-    }
-        .map {
-            if (it == 1) NEW_KEY else NEW_KEY + StringPatterns.SPACE + it
-        }
-        .first {
-            it !in keys
-        }
 
     /** The YAML of [header], the lines between its `---`, as the source view shows it; empty without frontmatter. */
     fun sourceOf(header: String): String = FrontmatterBlocks
@@ -115,9 +100,5 @@ internal class PropertyEditing {
         val prefix = FrontmatterBlocks.of(header = header)?.prefix ?: StringPatterns.EMPTY
 
         return prefix + lines.joinToString(separator = lineBreak) + lineBreak
-    }
-
-    private companion object {
-        const val NEW_KEY = "property"
     }
 }

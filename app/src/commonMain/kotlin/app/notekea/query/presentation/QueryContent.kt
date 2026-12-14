@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.presentation.designsystem.components.feedback.EmptyState
+import app.notekea.core.presentation.designsystem.components.feedback.NotekeaLoadingLine
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaNotice
 import app.notekea.core.presentation.designsystem.components.layout.NotekeaLazyScrollArea
 import app.notekea.core.presentation.designsystem.preview.NotekeaPreviewThemes
@@ -32,6 +33,7 @@ import app.notekea.resources.query_describe_unknown
 import app.notekea.resources.query_describe_unknown_alone
 import app.notekea.resources.query_describe_unknown_folder
 import app.notekea.resources.query_describe_unknown_folder_alone
+import app.notekea.resources.query_describe_wait
 import app.notekea.resources.query_no_matches
 import app.notekea.resources.query_no_matches_message
 import app.notekea.resources.query_notice_dismiss
@@ -56,7 +58,12 @@ fun QueryContent(
     Column(modifier = modifier.fillMaxSize()) {
         KanbanHeader(state = state, saveTarget = saveTarget, onIntent = onIntent)
 
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        // While a description becomes rules, the line under the query moves.
+        if (state.isDescribing) {
+            NotekeaLoadingLine(label = stringResource(resource = Res.string.query_describe_wait))
+        } else {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
 
         QueryNoticeLine(notice = state.notice, onIntent = onIntent)
 

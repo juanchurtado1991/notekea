@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.notekea.core.notes.presentation.PropertyLabels
 import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.core.presentation.designsystem.components.NotekeaButton
 import app.notekea.core.presentation.designsystem.components.NotekeaButtonStyle
@@ -22,6 +23,8 @@ import app.notekea.core.presentation.designsystem.components.NotekeaStatusPill
 import app.notekea.core.presentation.designsystem.components.feedback.NotekeaSpotlight
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaPropertyField
 import app.notekea.core.presentation.designsystem.components.fields.NotekeaTextField
+import app.notekea.core.presentation.designsystem.components.menus.NotekeaMenuItem
+import app.notekea.core.presentation.designsystem.components.menus.NotekeaPopUpButton
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsGroup
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsPage
 import app.notekea.core.presentation.designsystem.components.settings.NotekeaSettingsRow
@@ -32,12 +35,12 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.core.presentation.settings.SettingsSpotlight
 import app.notekea.core.settings.domain.SettingsPlace
-import app.notekea.editor.presentation.properties.PropertyTypes
 import app.notekea.resources.Res
 import app.notekea.resources.properties_status_new
 import app.notekea.resources.settings_properties_new_note
 import app.notekea.resources.settings_properties_new_note_hint
 import app.notekea.resources.settings_properties_status_add
+import app.notekea.resources.settings_properties_status_default
 import app.notekea.resources.settings_properties_status_remove
 import app.notekea.resources.settings_properties_statuses
 import app.notekea.resources.settings_properties_statuses_hint
@@ -51,7 +54,8 @@ private const val TAG_SEPARATOR = ", "
 
 /**
  * Settings → Properties (design 3, 2026-12-14): a switch for each property Notekea knows that every new note starts
- * with and its default tags, then the statuses the status property offers, each in its color, removed with its ×, a new one added at the end.
+ * with and its default tags, then the statuses the status property offers, each in its color, removed with its ×, a
+ * new one added at the end, then the custom properties "Add property" offers.
  */
 @Composable
 fun PropertySettings(
@@ -71,7 +75,7 @@ fun PropertySettings(
                 rows = PropertyPreferences.SWITCHED.map { property ->
                     @Composable {
                         NotekeaSettingsSwitchRow(
-                            label = stringResource(resource = PropertyTypes.labelOf(property = property)),
+                            label = stringResource(resource = PropertyLabels.labelOf(property = property)),
                             isOn = property in preferences.newNote,
                             onToggle = { onIntent(PropertySettingsIntent.OnNewNoteToggle(property = property)) }
                         )
@@ -84,11 +88,37 @@ fun PropertySettings(
             NotekeaSettingsGroup(
                 header = stringResource(resource = Res.string.settings_properties_statuses),
                 footnote = stringResource(resource = Res.string.settings_properties_statuses_hint),
-                rows = preferences.statuses.mapIndexed { index, status ->
-                    @Composable { StatusRow(status = status, index = index, onIntent = onIntent) }
-                } + listOf(@Composable { NewStatusRow(onIntent = onIntent) })
+                rows = listOf(@Composable { DefaultStatusRow(preferences = preferences, onIntent = onIntent) }) +
+                    preferences.statuses.mapIndexed { index, status ->
+                        @Composable { StatusRow(status = status, index = index, onIntent = onIntent) }
+                    } +
+                    listOf(@Composable { NewStatusRow(onIntent = onIntent) })
             )
         }
+
+        NotekeaSpotlight(shownAt = spotlight?.serialFor(place = SettingsPlace.PROPERTIES_CUSTOM)) {
+            CustomPropertiesGroup(preferences = preferences, onIntent = onIntent)
+        }
+    }
+}
+
+/** The status a new status property starts at, chosen among the statuses. */
+@Composable
+private fun DefaultStatusRow(preferences: PropertyPreferences, onIntent: (PropertySettingsIntent) -> Unit) {
+    val label = stringResource(resource = Res.string.settings_properties_status_default)
+
+    NotekeaSettingsRow(label = label) {
+        NotekeaPopUpButton(
+            choice = preferences.startStatus,
+            choices = preferences.statuses.map { status ->
+                NotekeaMenuItem(
+                    label = status,
+                    onClick = { onIntent(PropertySettingsIntent.OnStatusDefault(status = status)) },
+                    isChecked = status == preferences.startStatus
+                )
+            },
+            label = label
+        )
     }
 }
 

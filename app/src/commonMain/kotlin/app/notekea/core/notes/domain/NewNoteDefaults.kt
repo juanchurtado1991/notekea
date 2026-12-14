@@ -30,7 +30,7 @@ class NewNoteDefaults(
             patch.add(
                 header = header,
                 key = property.key,
-                value = property.startValue(today = today, statuses = kept.statuses, tags = kept.tags)
+                value = property.startValue(today = today, status = kept.startStatus, tags = kept.tags)
             )
         }
     }

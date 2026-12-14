@@ -243,10 +243,10 @@ class QueryViewModel(
         refresh()
     }
 
-    // Filtering shows the board (the developer, 2026-12-14): it chooses the cards; sorting and columns are the table's.
+    // Filtering or describing shows the table (the developer, 2026-12-14): what was found, property by property.
     private fun change(isFiltering: Boolean = false, update: (VaultQuery) -> VaultQuery) {
         reduce {
-            val view = if (isFiltering) QueryView.BOARD else it.view
+            val view = if (isFiltering) QueryView.TABLE else it.view
             it.copy(query = update(it.query), notice = null, view = view)
         }
 

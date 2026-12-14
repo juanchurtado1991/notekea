@@ -1,7 +1,6 @@
-package app.notekea.editor.domain
+package app.notekea.core.notes.domain.frontmatter
 
 import app.notekea.core.domain.time.CalendarDate
-import app.notekea.core.notes.domain.frontmatter.PropertyValue
 
 /**
  * The types a custom property can have, each with the empty value it starts with; lists and checkboxes are only

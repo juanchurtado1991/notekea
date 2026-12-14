@@ -17,6 +17,7 @@ import app.notekea.core.presentation.platform.label
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
+import app.notekea.editor.presentation.model.PropertyChoices
 import app.notekea.editor.presentation.view.MoreMenu
 import app.notekea.resources.Res
 import app.notekea.resources.editor_toolbar_label
@@ -42,7 +43,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun FormattingGroups(
     fit: ToolbarFit,
     active: Set<ToolbarFormat>,
-    propertyKeys: List<String>,
+    propertyChoices: PropertyChoices,
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit
 ) {
@@ -75,7 +76,7 @@ internal fun FormattingGroups(
     val more: @Composable RowScope.() -> Unit = {
         MoreMenu(
             actions = actions,
-            propertyKeys = propertyKeys,
+            propertyChoices = propertyChoices,
             platformConventions = platformConventions,
             onIntent = onIntent,
             fit = fit
@@ -223,7 +224,7 @@ private fun FormattingGroupsPreview() {
         FormattingGroups(
             fit = ToolbarFit.ALL,
             active = setOf(ToolbarFormat.BOLD),
-            propertyKeys = emptyList(),
+            propertyChoices = PropertyChoices(),
             platformConventions = EditorPreviewData.platformConventions,
             onIntent = {
             }
