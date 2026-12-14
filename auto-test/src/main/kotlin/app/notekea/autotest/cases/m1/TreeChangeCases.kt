@@ -171,14 +171,14 @@ private fun SuiteBuilder.noteIcons() {
             text =
             "1. En Notekea, abre la Sample Vault (mira DATOS DE PRUEBA arriba).\n2. En la " +
                 "lista de la izquierda, mira el icono de Home, abre la carpeta Templates y luego " +
-                "Journal › Daily, y mira sus notas."
+                "journal › Daily, y mira sus notas."
         )
 
         expected(
             text =
             "Home tiene una casa. Daily y Meeting, en Templates, tienen el icono de " +
-                "plantilla en el color de su carpeta. Las notas de Journal › Daily tienen un " +
-                "calendario en el color de Journal. Todas las demás notas tienen una página."
+                "plantilla en el color de su carpeta. Las notas de journal › Daily tienen un " +
+                "calendario en el color de journal. Todas las demás notas tienen una página."
         )
     }
 }

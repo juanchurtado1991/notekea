@@ -298,7 +298,7 @@ class VaultActionRunnerFixesTest {
         val HOME = RelativePath(value = "Home.md")
         val BLANK = RelativePath(value = "Blank.md")
         val CODE = RelativePath(value = "Code.md")
-        val DAILY = RelativePath(value = "Journal/2026-11-10.md")
-        val TEMPLATE = RelativePath(value = "Templates/Meeting.md")
+        val DAILY = RelativePath(value = "journal/2026-11-10.md")
+        val TEMPLATE = RelativePath(value = "templates/Meeting.md")
     }
 }

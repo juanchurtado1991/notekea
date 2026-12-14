@@ -26,7 +26,7 @@ class TemplateUseCasesTest {
         localCalendar = FakeLocalCalendar(offsetHours = 2),
         clock = FakeClock(currentTime = Instant.parse(input = "2026-10-27T07:05:00Z"))
     )
-    private val meeting = RelativePath(value = "Templates/Meeting notes.md")
+    private val meeting = RelativePath(value = "templates/Meeting notes.md")
 
     @Test
     fun `a template's text after a closing line that ended the file leaves the properties in place`() =
@@ -74,7 +74,7 @@ class TemplateUseCasesTest {
             val defaults = fillTemplate(vaultPath = VAULT, template = meeting, title = "Team sync")
 
             settings.templates = TemplateSettings(
-                folder = "Templates",
+                folder = "templates",
                 dateFormat = "DD/MM/YYYY",
                 timeFormat = "h:mm A"
             )
@@ -190,7 +190,7 @@ class TemplateUseCasesTest {
     // A template listed while it was still empty inserted nothing (1.12-01, about 1 run in 30 under load).
     @Test
     fun `the example never exists without its text`() = runTest {
-        val example = RelativePath(value = "Templates/Meeting notes.md")
+        val example = RelativePath(value = "templates/Meeting notes.md")
         store.refused += example
 
         val createFolder = CreateTemplatesFolderUseCase(

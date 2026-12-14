@@ -8,7 +8,7 @@ import com.testbuddy.ManualReason
 import com.testbuddy.SuiteBuilder
 import java.nio.file.Files
 
-private const val FOLDER = "Web sources"
+private const val FOLDER = "web sources"
 private const val NOTE = "$PLAYGROUND/$FOLDER/Page 3.md"
 private const val MINE = "My own line about page 3."
 
@@ -19,7 +19,7 @@ private const val MINE = "My own line about page 3."
 internal fun SuiteBuilder.webUpdateCases() {
     automated(
         id = "4.4-05",
-        title = "Update from the web, in the menu of Web sources, rewrites a clipped note whose page changed"
+        title = "Update from the web, in the menu of web sources, rewrites a clipped note whose page changed"
     ) {
         val page = StandInDocsSite.ADDRESS.replace(oldValue = "intro", newValue = "page-3")
 

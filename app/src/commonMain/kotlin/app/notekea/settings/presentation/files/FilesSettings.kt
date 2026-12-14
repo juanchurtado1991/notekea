@@ -151,8 +151,8 @@ private fun FilesSettingsPreview() {
             state = FilesSettingsState(
                 hasVault = true,
                 attachments = "attachments",
-                dailyFolder = "Journal/Daily",
-                folders = listOf("attachments", "Journal", "Journal/Daily", "Templates"),
+                dailyFolder = "journal/daily",
+                folders = listOf("attachments", "journal", "journal/daily", "templates"),
                 formats = listOf(
                     DateFormatChoice(format = "YYYY-MM-DD", example = "2026-11-13")
                 )

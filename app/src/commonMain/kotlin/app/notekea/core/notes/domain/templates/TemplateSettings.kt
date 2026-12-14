@@ -13,7 +13,7 @@ data class TemplateSettings(
     val timeFormat: String
 ) {
     companion object {
-        const val DEFAULT_FOLDER = "Templates"
+        const val DEFAULT_FOLDER = "templates"
         val DEFAULT = TemplateSettings(
             folder = DEFAULT_FOLDER,
             dateFormat = MomentFormat.ISO_DATE,

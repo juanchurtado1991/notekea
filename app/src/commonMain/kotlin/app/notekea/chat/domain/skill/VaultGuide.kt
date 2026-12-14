@@ -107,9 +107,9 @@ class VaultGuide(private val noteTextCache: NoteTextCache) {
          * Where the vault's instructions and the person's skills are looked for until a setting says otherwise. The
          * instructions live in a folder of Notekea's own, where the chat's memory is meant to go too.
          */
-        val INSTRUCTIONS = RelativePath(value = "Notekea/Notekea.md")
+        val INSTRUCTIONS = RelativePath(value = "notekea/Notekea.md")
         val MEMORY = MemoryNote.PATH
-        const val SKILLS_FOLDER = "Notekea/Skills"
+        const val SKILLS_FOLDER = "notekea/skills"
 
         // Always in the prompt, so short: about 500 tokens of instructions, 300 of a skill.
         private const val INSTRUCTIONS_CHARS = 2_000

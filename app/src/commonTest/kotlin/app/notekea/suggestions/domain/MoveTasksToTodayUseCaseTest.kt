@@ -12,8 +12,8 @@ import kotlin.test.assertEquals
 /** Moving last week's open tasks to today's note: added there first, then taken out of the old note. */
 class MoveTasksToTodayUseCaseTest {
     private val store = FakeNoteContentStore()
-    private val today = RelativePath(value = "Journal/2026-12-05.md")
-    private val old = "Journal/2026-12-03.md"
+    private val today = RelativePath(value = "journal/2026-12-05.md")
+    private val old = "journal/2026-12-03.md"
 
     private val move = MoveTasksToTodayUseCase(
         noteContentStore = store,

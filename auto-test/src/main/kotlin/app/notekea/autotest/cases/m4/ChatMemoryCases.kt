@@ -27,13 +27,13 @@ private fun SuiteBuilder.remembered() {
             "1. Con el modelo Mediano, abre la " +
                 "bóveda Agent Eval (tiene People/Laura Castro y People/Laura Méndez) y el chat.\n2. " +
                 "Pregunta: what is Laura's phone?\n3. Marca Remember for next time y haz clic en " +
-                "Laura Castro.\n4. Abre Notekea/Memory.md.\n5. Limpia el chat y pregunta lo mismo otra vez."
+                "Laura Castro.\n4. Abre notekea/Memory.md.\n5. Limpia el chat y pregunta lo mismo otra vez."
         )
 
         expected(
             text =
             "La pregunta ofrece las dos Lauras y la casilla de recordar, con dónde se guarda. " +
-                "Notekea/Memory.md tiene \"Laura\" is [[Laura Castro]] bajo People and names. La segunda " +
+                "notekea/Memory.md tiene \"Laura\" is [[Laura Castro]] bajo People and names. La segunda " +
                 "vez responde con el teléfono de Laura Castro al momento, y sus pasos dicen From your " +
                 "memory: \"Laura\" is [[Laura Castro]]."
         )
@@ -53,7 +53,7 @@ private fun SuiteBuilder.forgotten() {
 
         expected(
             text =
-            "Forget aparece al pasar el ratón. La línea sale de Notekea/Memory.md y vuelve la " +
+            "Forget aparece al pasar el ratón. La línea sale de notekea/Memory.md y vuelve la " +
                 "pregunta de cuál Laura."
         )
     }

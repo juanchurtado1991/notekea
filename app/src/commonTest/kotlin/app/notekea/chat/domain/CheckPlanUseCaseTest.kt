@@ -88,6 +88,22 @@ class CheckPlanUseCaseTest {
         )
     }
 
+    // The developer's smoke of 2026-12-14: every folder Notekea makes is named in lowercase; the vault's keep theirs.
+    @Test
+    fun `a folder the chat makes is named in lowercase, in a folder of the vault as it is named`() {
+        val made = checked(
+            PlannedStep(
+                kind = ActionKind.CREATE_NOTE,
+                fields = mapOf(ActionField.TITLE to "Budget", ActionField.FOLDER to "recipes/Sweet Things")
+            )
+        ) as Outcome.Success
+
+        assertEquals(
+            expected = RelativePath(value = "Recipes/sweet things"),
+            actual = made.value.single().folder
+        )
+    }
+
     @Test
     fun `a folder made by an earlier step can be moved into, and an unknown note stops the plan`() {
         val moved = checked(
@@ -103,7 +119,7 @@ class CheckPlanUseCaseTest {
 
         assertEquals(
             expected = listOf<Any?>(
-                RelativePath(value = "Archive"),
+                RelativePath(value = "archive"),
                 Outcome.Failure(error = ActionProblem.UnknownNote(name = "Lasagna")),
                 Outcome.Failure(
                     error = ActionProblem.Missing(

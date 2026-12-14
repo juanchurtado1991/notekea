@@ -98,12 +98,12 @@ class TemplatesOnDiskTest {
             )(
                 vaultPath = vaultPath,
                 note = RelativePath(value = "Kickoff.md"),
-                template = RelativePath(value = "Templates/Meeting notes.md")
+                template = RelativePath(value = "templates/Meeting notes.md")
             )
 
             assertEquals(
                 expected = listOf(
-                    Outcome.Success(value = RelativePath(value = "Templates/Meeting notes.md")),
+                    Outcome.Success(value = RelativePath(value = "templates/Meeting notes.md")),
                     Outcome.Success(value = Unit),
                     "---\ntags: meeting\n---\n# Kickoff\n2026-10-27 05:00\n"
                 ),

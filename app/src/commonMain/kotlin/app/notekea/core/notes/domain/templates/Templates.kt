@@ -12,9 +12,15 @@ class Templates {
     private val comparator = NaturalNameComparator()
 
     fun listing(tree: VaultTree, settings: TemplateSettings): TemplateListing {
-        val folder = RelativePath(value = settings.folder)
-        val isFolderMissing = !folder.isRoot && folder !in tree.folders
-        if (isFolderMissing) return TemplateListing.NoFolder
+        val wanted = RelativePath(value = settings.folder)
+
+        // The vault's own folder of that name, whatever its case: "Templates" for the default "templates".
+        val folder = if (wanted.isRoot) {
+            wanted
+        } else {
+            tree.folders.firstOrNull { it.value.equals(other = wanted.value, ignoreCase = true) }
+                ?: return TemplateListing.NoFolder
+        }
 
         val templates = tree.notes.keys.filter {
             it.isWithin(folder = folder) && it != folder

@@ -22,6 +22,6 @@ class ChatLoop(
     /** [notes] as a turn sees them: without the memory's note when the memory is turned off. */
     suspend fun notesFor(notes: Collection<NoteEntry>): Collection<NoteEntry> {
         if (isRemembering()) return notes
-        return notes.filter { it.file.path != MemoryNote.PATH }
+        return notes.filterNot { MemoryNote.isMemory(path = it.file.path) }
     }
 }

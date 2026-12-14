@@ -34,11 +34,11 @@ class DailyNotes {
             }
             .orEmpty()
 
-        if (!path.value.startsWith(prefix = prefix)) return null
+        if (!path.value.startsWith(prefix = prefix, ignoreCase = true)) return null
 
         val name = path
             .value
-            .removePrefix(prefix = prefix)
+            .drop(n = prefix.length)
             .dropLast(n = RelativePath.MARKDOWN_EXTENSION.length)
 
         return momentFormat.parseDate(text = name, pattern = settings.format)

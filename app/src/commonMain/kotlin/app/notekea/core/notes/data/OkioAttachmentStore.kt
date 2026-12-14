@@ -175,7 +175,7 @@ class OkioAttachmentStore(
     private fun resolve(
         vaultPath: String,
         path: RelativePath
-    ): Path = if (path.isRoot) vaultPath.toPath() else vaultPath.toPath() / path.value
+    ): Path = fileSystem.inVault(vaultPath = vaultPath, path = path)
 
     companion object {
         private const val HIDDEN_PREFIX = "."

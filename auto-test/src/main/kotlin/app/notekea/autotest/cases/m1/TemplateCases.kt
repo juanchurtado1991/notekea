@@ -66,7 +66,7 @@ private fun SuiteBuilder.firstTemplate() {
         )
 
         click(text = "Create")
-        expectFile(path = "$PLAYGROUND/Templates/Meeting notes.md")
+        expectFile(path = "$PLAYGROUND/templates/Meeting notes.md")
         waitForResult(name = "Meeting notes")
         click(text = "Meeting notes")
         val welcome = "$PLAYGROUND/Welcome.md"

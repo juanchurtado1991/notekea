@@ -31,7 +31,7 @@ object SuggestionFixtures {
         attachments = attachments.map { RelativePath(value = it) },
         today = TODAY,
         daily = DailyNoteSettings.DEFAULT,
-        templatesFolder = "Templates"
+        templatesFolder = "templates"
     )
 
     private fun entryOf(path: String, text: String): NoteEntry {

@@ -97,7 +97,7 @@ private fun SuiteBuilder.localClip() {
         type(text = "http://localhost:8080/secrets")
         click(text = "Clip")
         expectText(text = "Notekea never opens addresses on this computer or its local network.")
-        expectNoFile(path = "$PLAYGROUND/Web sources")
+        expectNoFile(path = "$PLAYGROUND/web sources")
     }
 }
 
@@ -123,7 +123,7 @@ private fun SuiteBuilder.clipOfPage() {
         expected(
             text =
             "El paso 2 dice Descargando la página…, Escribiendo notas sobre ella… y " +
-                "Revisando las notas contra el artículo…, y luego abre Web sources/<el título " +
+                "Revisando las notas contra el artículo…, y luego abre web sources/<el título " +
                 "del artículo> con las propiedades source y clipped, notas sobre el artículo y " +
                 "su texto bajo Original text. El paso 3 dice que no se encontró un artículo y no " +
                 "escribe nada. El paso 4 muestra la tarjeta de siempre y recorta la página " +
@@ -181,17 +181,17 @@ private fun SuiteBuilder.allOfSection() {
         click(text = "All ${StandInDocsSite.PAGES} pages")
 
         expectFile(
-            path = "$PLAYGROUND/Web sources/Intro/Page ${StandInDocsSite.PAGES}.md",
+            path = "$PLAYGROUND/web sources/Intro/Page ${StandInDocsSite.PAGES}.md",
             containing = "Page ${StandInDocsSite.PAGES} explains"
         )
 
         expectFile(
-            path = "$PLAYGROUND/Web sources/Intro.md",
+            path = "$PLAYGROUND/web sources/Intro.md",
             containing = "[[Intro/Page 1|Page 1]]"
         )
 
         expectFile(
-            path = "$PLAYGROUND/Web sources/Intro.md",
+            path = "$PLAYGROUND/web sources/Intro.md",
             containing = "[[Intro/Page ${StandInDocsSite.PAGES}|Page ${StandInDocsSite.PAGES}]]"
         )
     }
