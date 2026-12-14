@@ -62,7 +62,27 @@ class ShownText(
         return inNote
     }
 
+    /**
+     * The note named by the wiki link at the shown text's [offset], when the link is drawn as one (its marks hidden);
+     * null elsewhere, on a link written out on the cursor's line, and on one to a heading of this note.
+     */
+    fun linkAt(offset: Int): String? {
+        val inSource = toNote(offset = offset) - window.min
+        val link = WIKI_LINK.findAll(input = source).firstOrNull { inSource in it.range } ?: return null
+        val isDrawn = hidden.any { window.min + link.range.first in it }
+
+        return link
+            .groupValues[1]
+            .substringBefore(delimiter = '|')
+            .substringBefore(delimiter = '#')
+            .trim()
+            .takeIf { isDrawn && it.isNotEmpty() }
+    }
+
     companion object {
         const val BULLET = '•'
+
+        // A wiki link, not an embed: an embedded file's line is shown as written.
+        private val WIKI_LINK = Regex(pattern = "(?<!!)\\[\\[([^\\]\\n]+)]]")
     }
 }

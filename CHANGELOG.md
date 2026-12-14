@@ -61,6 +61,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A note link in the text being edited opens on a click, as it does in the rest of the note (the links of the list the
+  cursor was under did nothing); on the cursor's line the link is still edited.
 - The graph of a note linked to nothing says so below the note, not over it.
 - A one-line field's placeholder stays on one line, ending in … when it does not fit (the chat's folder name).
 - The chat asks where to save notes it makes in one folder, several at once too, not only one.
