@@ -36,8 +36,8 @@ class ProposalNotInNotesTest {
         )
     )
 
-    private suspend fun endOf(written: String): AgentStep {
-        store.texts[recipes] = "# Arepas\n\nCornmeal, water and salt, kneaded and grilled."
+    private suspend fun endOf(written: String, text: String = AREPAS): AgentStep {
+        store.texts[recipes] = text
         engine.reply = { written }
 
         val frogs = PlannedStep(
@@ -94,5 +94,25 @@ class ProposalNotInNotesTest {
             ),
             actual = endOf(written = AnswerPrompt.NOT_FOUND)
         )
+    }
+
+    // The developer, 2026-12-14: asked for a note on RAM prices, the turn read today's empty daily note and said it
+    // could read no text in it, as of a scanned PDF. A note with nothing written holds nothing of it: the web is offered.
+    @Test
+    fun `a note written from an empty note is no card, and the web is offered`() = runTest {
+        val end = endOf(written = "Prices of RAM in December 2026.", text = "")
+
+        assertEquals(
+            expected = AgentStep.Finished(
+                summary = "",
+                isWebOffered = true,
+                webTopic = "Ranas"
+            ),
+            actual = end
+        )
+    }
+
+    private companion object {
+        const val AREPAS = "# Arepas\n\nCornmeal, water and salt, kneaded and grilled."
     }
 }

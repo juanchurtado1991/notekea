@@ -33,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A note asked for, with only an empty note to write from (today's daily note), no longer stops on "I could not
+  read any text", as of a scanned PDF: the notes hold nothing of it, and the chat offers the web.
 - A note asked of the chat about what your notes do not hold ("a note about frogs") is no longer written as
   "there is nothing on frogs in the notes": the chat says it found nothing and offers to search the web.
 - A chart panned toward its edges no longer draws over the shapes on its left or the bar above it.
