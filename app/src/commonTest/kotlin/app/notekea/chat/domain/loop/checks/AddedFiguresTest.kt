@@ -81,6 +81,24 @@ class AddedFiguresTest {
         )
     }
 
+    // Review of 7d2969811: another note's table gives no sums, and a total row already there is not summed again.
+    @Test
+    fun `the sums are of the note's own table, a total row already there left out`() {
+        val trip =
+            "read \"Trip\":\n| Item | Cost | Paid |\n|---|---|---|\n| Flat | 900 | 300 |\n| Car | 100 | 0 |"
+
+        val totalled = "read \"Budget 2026\":\n$TABLE\n| Total | 7050 | 760 |"
+
+        val sums = listOf(listOf(trip), listOf(totalled, trip)).map { found ->
+            TableSums.of(text = MADE, note = "Projects/Budget 2026", found = found)
+        }
+
+        assertEquals(
+            expected = listOf(null, "sums of the columns of the table read: Planned 7050; Spent 760"),
+            actual = sums
+        )
+    }
+
     // Review of a8ae99e29: today's date written as a heading is no figure made up.
     @Test
     fun `today written into a note is added`() {
