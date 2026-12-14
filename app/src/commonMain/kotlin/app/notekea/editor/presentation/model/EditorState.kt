@@ -5,6 +5,8 @@ import app.notekea.core.notes.domain.NotesError
 import app.notekea.core.notes.domain.OutlineHeading
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.frontmatter.FrontmatterContent
+import app.notekea.core.notes.domain.frontmatter.NoteProperty
+import app.notekea.core.preferences.domain.PropertyPreferences
 import app.notekea.editor.domain.CompressError
 import app.notekea.editor.presentation.attachments.AttachmentView
 import app.notekea.editor.presentation.find.FindState
@@ -40,6 +42,8 @@ data class EditorState(
     val isPropertiesExpanded: Boolean = true,
     val isSourceShown: Boolean = false,
     val today: CalendarDate? = null,
+    // The statuses the status property offers, from Settings → Properties.
+    val statuses: List<String> = PropertyPreferences.DEFAULT_STATUSES,
     val info: NoteInfo = NoteInfo(),
     val bodyStartLine: Int = 0,
     val cardDraft: CardDraft? = null,
@@ -47,6 +51,10 @@ data class EditorState(
     // A note tagged as a deck shows its study cards as cards.
     val isDeck: Boolean = false
 ) {
+    /** The names of the note's properties, as its frontmatter has them. */
+    val propertyKeys: List<String>
+        get() = (properties as? FrontmatterContent.Properties)?.properties.orEmpty().map(NoteProperty::key)
+
     /** Whether the text can be changed now: a note is open and loaded; one that failed to load is not. */
     val isEditable: Boolean get() =
         notePath != null &&

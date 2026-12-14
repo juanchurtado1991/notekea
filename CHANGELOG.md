@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Properties: "Add property" offers Creation date, Tags, Due date and Status first, then Custom property (text,
+  number or date); lists and checkboxes are no longer made, those already written stay editable. Status is a colored
+  pill with TODO, IN PROGRESS, DONE and the person's own statuses (Add status…).
+- Settings → Properties: which properties every new note starts with (by hand or by the chat) and the statuses.
 - Each change on a chat card has a box: unchecked, Do it leaves it out ("Do 3 of 4").
 - The chat links only notes related in meaning, as the Related panel finds them (0.70 or closer), never a note to
   itself; the others are left out and said so.
@@ -36,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A message after a request already done (a note opened, a change made) no longer does that request again:
+  "connect the related notes" after "open my Python note" opened it again.
 - A note the chat writes from notes, a text or a page starts with its creation date and tags, as one made by hand.
 - Search the web under an answer, "Busca en internet: como arreglo un iphone", searches instead of explaining
   how to search in Notekea: a how-to whose own words ask the web is never help with the app.

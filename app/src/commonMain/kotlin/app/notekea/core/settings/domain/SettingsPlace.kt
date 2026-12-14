@@ -37,6 +37,16 @@ enum class SettingsPlace(
         topic = SettingsTopic.EDITOR,
         words = listOf("line width", "wide", "narrow", "ancho de línea", "ancho", "angosto", "columna")
     ),
+    PROPERTIES_NEW_NOTE(
+        topic = SettingsTopic.PROPERTIES,
+        words = listOf(
+            "new note properties", "created date", "fecha de creación", "propiedades de cada nota", "due date"
+        )
+    ),
+    PROPERTIES_STATUSES(
+        topic = SettingsTopic.PROPERTIES,
+        words = listOf("statuses", "status", "estados", "estado", "add a status", "agregar estado")
+    ),
     FILES_ATTACHMENTS(
         topic = SettingsTopic.FILES,
         words = listOf("attachments folder", "attachments", "adjuntos", "carpeta de adjuntos", "images folder")

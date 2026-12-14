@@ -27,6 +27,7 @@ import com.composables.icons.lucide.ChevronsDownUp
 import com.composables.icons.lucide.ChevronsUpDown
 import com.composables.icons.lucide.CircleAlert
 import com.composables.icons.lucide.CircleCheck
+import com.composables.icons.lucide.CircleDot
 import com.composables.icons.lucide.CircleQuestionMark
 import com.composables.icons.lucide.ClipboardList
 import com.composables.icons.lucide.ClockArrowDown
@@ -287,6 +288,7 @@ object NotekeaIcons {
     val PropertyList: ImageVector get() = Lucide.List
     val PropertyNumber: ImageVector get() = Lucide.Binary
     val PropertyOther: ImageVector get() = Lucide.Braces
+    val PropertyStatus: ImageVector get() = Lucide.CircleDot
     val Source: ImageVector get() = Lucide.Code
     val PropertyText: ImageVector get() = Lucide.Type
     val Quote: ImageVector get() = Lucide.TextQuote

@@ -44,5 +44,7 @@ val coreNotesModule = module {
     factoryOf(::FindLinkersUseCase)
     factoryOf(::UpdateLinksAfterRenameUseCase)
     factoryOf(::RenameEntryUseCase)
-    factoryOf(::NewNoteDefaults)
+    factory {
+        NewNoteDefaults(localCalendar = get(), clock = get(), preferences = get())
+    }
 }

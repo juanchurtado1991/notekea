@@ -113,7 +113,9 @@ several notes at once ("tag every note in Recipes with food").
 words: property, propiedad, properties, propiedades, frontmatter, status, estado, rating, metadata
 try: set the … of … to …
 The properties under the title show the note's properties (status, rating, dates, tags) and lets you add or
-edit them. The Query tab in the tool rail lists notes by their properties, and you can describe what you want in
+edit them. Add property offers Creation date, Tags, Due date and Status first, then Custom property (text, number or
+date), named in place. Status is a colored pill: click it to pick TODO, IN PROGRESS, DONE or a status of your own
+(Add status…). The Query tab in the tool rail lists notes by their properties, and you can describe what you want in
 plain words.
 
 # Query notes by their properties
@@ -199,6 +201,12 @@ Show again: the three first-run steps come back the next time Notekea starts.
 words: text size, tamaño de letra, font size, letra más grande, bigger text, line width, ancho de línea, readable, wide, full width, columna
 Settings → Editor: Text size makes the note's text bigger or smaller, headings, code and tables with it (zoom changes
 the whole window instead). Line width is Readable (a narrow column), Wide (the default) or Full width.
+
+# Settings: Properties
+words: settings properties, ajustes de propiedades, new note properties, propiedades de cada nota, statuses, estados, add a status, agregar estado, creation date, fecha de creación
+Settings → Properties: which properties every new note starts with, made by hand or by the chat (Creation date and
+Tags at first; Due date and Status can be turned on), and the statuses the Status property offers, in order: remove
+one with its ×, or type a new one and Add.
 
 # Settings: Files
 words: attachments folder, carpeta de adjuntos, daily notes folder, carpeta de notas diarias, date format, formato de fecha, templates folder, carpeta de plantillas

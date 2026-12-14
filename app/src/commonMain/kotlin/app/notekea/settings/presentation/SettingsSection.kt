@@ -11,6 +11,7 @@ import app.notekea.resources.settings_section_editor
 import app.notekea.resources.settings_section_files
 import app.notekea.resources.settings_section_general
 import app.notekea.resources.settings_section_memory
+import app.notekea.resources.settings_section_properties
 import app.notekea.resources.settings_section_shortcuts
 import app.notekea.resources.settings_section_suggestions
 import app.notekea.resources.settings_section_sync
@@ -36,6 +37,11 @@ enum class SettingsSection(
         label = Res.string.settings_section_editor,
         icon = NotekeaIcons.SettingsEditor,
         topic = SettingsTopic.EDITOR
+    ),
+    PROPERTIES(
+        label = Res.string.settings_section_properties,
+        icon = NotekeaIcons.Properties,
+        topic = SettingsTopic.PROPERTIES
     ),
     FILES(
         label = Res.string.settings_section_files,

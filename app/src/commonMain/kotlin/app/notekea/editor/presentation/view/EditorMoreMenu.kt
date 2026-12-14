@@ -16,8 +16,7 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaIcons
 import app.notekea.editor.domain.FormatAction
 import app.notekea.editor.presentation.model.EditorIntent
 import app.notekea.editor.presentation.model.EditorPreviewData
-import app.notekea.editor.presentation.model.PropertyIntent
-import app.notekea.editor.presentation.properties.PropertyTypes
+import app.notekea.editor.presentation.properties.addPropertySections
 import app.notekea.editor.presentation.toolbar.FormatActions
 import app.notekea.editor.presentation.toolbar.ToolbarFit
 import app.notekea.editor.presentation.toolbar.formatActions
@@ -117,6 +116,7 @@ private fun overflowItems(
 @Composable
 internal fun MoreMenu(
     actions: FormatActions,
+    propertyKeys: List<String>,
     platformConventions: PlatformConventions,
     onIntent: (EditorIntent) -> Unit,
     fit: ToolbarFit
@@ -157,7 +157,7 @@ internal fun MoreMenu(
                     supportingText = stringResource(resource = Res.string.format_attach_hint)
                 )
             ),
-            listOf(addPropertyItem(onIntent = onIntent)),
+            listOf(addPropertyItem(keys = propertyKeys, onIntent = onIntent)),
             listOf(
                 moreItem(
                     icon = NotekeaIcons.Quote,
@@ -186,21 +186,13 @@ internal fun MoreMenu(
     )
 }
 
-/** Add property: its types beside the menu, each adding a property of that type to the note. */
+/** Add property: the properties of "Add property" beside the menu, those the note has ([keys]) not offered. */
 @Composable
-private fun addPropertyItem(onIntent: (EditorIntent) -> Unit): NotekeaMenuItem = NotekeaMenuItem(
+private fun addPropertyItem(keys: List<String>, onIntent: (EditorIntent) -> Unit): NotekeaMenuItem = NotekeaMenuItem(
     label = stringResource(resource = Res.string.properties_add),
     onClick = {},
     icon = NotekeaIcons.AddRow,
-    items = listOf(
-        PropertyTypes.all.map { (type, label, icon) ->
-            NotekeaMenuItem(
-                label = stringResource(resource = label),
-                onClick = { onIntent(PropertyIntent.OnAdd(type = type)) },
-                icon = icon
-            )
-        }
-    )
+    items = addPropertySections(keys = keys, onIntent = onIntent)
 )
 
 /** Callout: its types with their icons beside the menu, "Start folded" first, explained, so it is in view. */
@@ -309,6 +301,7 @@ private fun MoreMenuPreview() {
     NotekeaPreviewThemes {
         MoreMenu(
             actions = formatActions(),
+            propertyKeys = emptyList(),
             platformConventions = EditorPreviewData.platformConventions,
             onIntent = {},
             fit = ToolbarFit.TEXT_ONLY

@@ -11,17 +11,19 @@ import app.notekea.core.appearance.domain.WindowBoundsStore
 import app.notekea.core.domain.files.ValidateFileNameUseCase
 import app.notekea.core.domain.time.DescribeElapsedTimeUseCase
 import app.notekea.core.preferences.data.SettingsAppPreferencesStore
+import app.notekea.core.preferences.data.SettingsPropertyPreferencesStore
 import app.notekea.core.preferences.data.SettingsWebUpdateLog
 import app.notekea.core.preferences.domain.AppPreferencesStore
+import app.notekea.core.preferences.domain.PropertyPreferencesStore
 import app.notekea.core.preferences.domain.WebUpdateLog
 import app.notekea.core.presentation.platform.UiZoomViewModel
 import app.notekea.core.presentation.platform.WindowBoundsViewModel
 import app.notekea.core.suggestions.data.SettingsSuggestionPreferencesStore
 import app.notekea.core.suggestions.domain.SuggestionPreferencesStore
+import kotlin.time.Clock
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
-import kotlin.time.Clock
 
 /**
  * Cross-feature services: the system clock, read only here (`ARCHITECTURE.md` §5), time descriptions, file name rules
@@ -42,6 +44,10 @@ val coreModule = module {
 
     single<SuggestionPreferencesStore> {
         SettingsSuggestionPreferencesStore(settings = get(), dispatchers = get())
+    }
+
+    single<PropertyPreferencesStore> {
+        SettingsPropertyPreferencesStore(settings = get(), dispatchers = get())
     }
 
     single<WebUpdateLog> { SettingsWebUpdateLog(settings = get(), dispatchers = get()) }

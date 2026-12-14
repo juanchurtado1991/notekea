@@ -1,6 +1,7 @@
 package app.notekea.editor.presentation.model
 
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.frontmatter.KnownProperty
 import app.notekea.core.notes.domain.frontmatter.PropertyValue
 import app.notekea.editor.domain.PropertyType
 
@@ -12,8 +13,17 @@ sealed interface PropertyIntent : EditorIntent {
         val value: PropertyValue
     ) : PropertyIntent
 
-    /** "Add property": a new property of [type], with that type's empty value and a free name to rename. */
+    /** "Add property" → "Custom property": a new property of [type], with its empty value and a free name to rename. */
     data class OnAdd(val type: PropertyType) : PropertyIntent
+
+    /** "Add property": one Notekea knows, under its own name with the value it starts with; none if already there. */
+    data class OnAddKnown(val property: KnownProperty) : PropertyIntent
+
+    /** "Add status…" in a status's menu: [status] joins the person's statuses and becomes [key]'s value. */
+    data class OnStatusAdd(
+        val key: String,
+        val status: String
+    ) : PropertyIntent
 
     data class OnRemove(val key: String) : PropertyIntent
 

@@ -7,6 +7,7 @@ import app.notekea.settings.presentation.files.FilesSettingsViewModel
 import app.notekea.settings.presentation.help.SettingsHelpViewModel
 import app.notekea.settings.presentation.memory.MemorySettingsViewModel
 import app.notekea.settings.presentation.preferences.PreferencesViewModel
+import app.notekea.settings.presentation.properties.PropertySettingsViewModel
 import app.notekea.settings.presentation.suggestions.SuggestionSettingsViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModel
@@ -21,6 +22,7 @@ val settingsModule = module {
     viewModelOf(::SettingsHelpViewModel)
     viewModelOf(::PreferencesViewModel)
     viewModelOf(::SuggestionSettingsViewModel)
+    viewModelOf(::PropertySettingsViewModel)
 
     viewModel { parameters ->
         FilesSettingsViewModel(
