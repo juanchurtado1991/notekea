@@ -1,6 +1,7 @@
 package app.notekea.shell.di
 
 import app.notekea.cards.domain.CardFormat
+import app.notekea.chat.domain.answer.VaultFindings
 import app.notekea.chat.domain.plan.ActionRunner
 import app.notekea.chat.domain.plan.CardMaker
 import app.notekea.chat.domain.plan.ChartMaker
@@ -18,6 +19,7 @@ import app.notekea.shell.data.chat.ChartsForChat
 import app.notekea.shell.data.chat.ClipsForChat
 import app.notekea.shell.data.chat.SettingsHelpFromGuide
 import app.notekea.shell.data.chat.SourceSitesForChat
+import app.notekea.shell.data.chat.SuggestionsForChat
 import app.notekea.shell.data.chat.VaultActionFinder
 import app.notekea.shell.data.chat.VaultActionRunner
 import app.notekea.shell.domain.GetNoteCoverUseCase
@@ -60,6 +62,16 @@ val shellModule = module {
     single<CardMaker> { CardsForChat(makeCards = get()) }
 
     single<ChartMaker> { ChartsForChat(codec = get(), contentStore = get(), files = get()) }
+
+    factory<VaultFindings> {
+        SuggestionsForChat(
+            findSuggestions = get(),
+            vaultSettingsReader = get(),
+            localCalendar = get(),
+            clock = get(),
+            dispatchers = get()
+        )
+    }
 
     // Today's daily note for the suggestions' Move to today, opened as the tree opens it.
     single<TodayNote> {
