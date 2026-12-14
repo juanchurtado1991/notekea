@@ -59,6 +59,10 @@ class ChartsViewModel(
                 shown(intent = intent)
             }
 
+            is ChartsIntent.OnFindChange -> {
+                reduce { it.copy(find = intent.text) }
+            }
+
             ChartsIntent.OnCreate -> {
                 reduce { it.copy(isNaming = true, nameError = null) }
             }

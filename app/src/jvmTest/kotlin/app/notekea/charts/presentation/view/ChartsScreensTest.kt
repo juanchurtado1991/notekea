@@ -2,6 +2,9 @@ package app.notekea.charts.presentation.view
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.key.Key
@@ -20,6 +23,7 @@ import app.notekea.charts.domain.Chart
 import app.notekea.charts.domain.ChartEdit
 import app.notekea.charts.domain.ChartShape
 import app.notekea.charts.presentation.ChartsState
+import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.presentation.ChartNameDialog
 import app.notekea.core.presentation.designsystem.preview.PreviewPlatformConventions
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
@@ -41,6 +45,7 @@ class ChartsScreensTest {
                         onCreate = {
                             created++
                         },
+                        onFind = {},
                         actions = ChartCardActions()
                     )
                 }
@@ -50,6 +55,33 @@ class ChartsScreensTest {
             onNodeWithText(text = "New chart").performClick()
             assertEquals(expected = 1, actual = created)
         }
+
+    @Test
+    fun `Find shows the charts whose name holds the words typed, and says when none does`() = runComposeUiTest {
+        val orders = RelativePath(value = "charts/Orders.canvas")
+        val study = RelativePath(value = "charts/Study plan.canvas")
+        var state by mutableStateOf(
+            ChartsState(paths = listOf(orders, study), listed = mapOf(orders to ChartSamples.ORDERS), isLoading = false)
+        )
+
+        setContent {
+            NotekeaTheme(darkTheme = false) {
+                ChartsContent(
+                    state = state,
+                    onCreate = {},
+                    onFind = { state = state.copy(find = it) },
+                    actions = ChartCardActions()
+                )
+            }
+        }
+
+        onNode(matcher = hasSetTextAction()).performTextInput(text = "study")
+        onNodeWithText(text = "Study plan").assertExists()
+        onNodeWithText(text = "Orders").assertDoesNotExist()
+        onNode(matcher = hasSetTextAction()).performTextClearance()
+        onNode(matcher = hasSetTextAction()).performTextInput(text = "budget")
+        onNodeWithText(text = "No chart is called “budget”").assertExists()
+    }
 
     @Test
     fun `a shape clicked in the palette is added to the chart`() = runComposeUiTest {

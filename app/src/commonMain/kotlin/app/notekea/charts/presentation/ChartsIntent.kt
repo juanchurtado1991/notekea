@@ -5,6 +5,9 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
 
 sealed interface ChartsIntent {
+    /** The words typed in Find, above the charts. */
+    data class OnFindChange(val text: String) : ChartsIntent
+
     /** The vault's files other than notes, as its tree has them: its charts are the `.canvas` files. */
     data class OnFilesChange(val attachments: Collection<RelativePath>) : ChartsIntent
 

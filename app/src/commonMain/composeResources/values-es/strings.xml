@@ -1602,4 +1602,14 @@
     <string name="settings_properties_type_number_hint">Como 3 o 1500.</string>
     <string name="settings_properties_type_date_hint">Las notas nuevas reciben el día en que se crean.</string>
     <string name="settings_properties_status_start">Las notas nuevas empiezan aquí</string>
+    <string name="charts_find">Buscar un chart</string>
+    <string name="charts_found_none">Ningún chart se llama “%1$s”</string>
+    <plurals name="charts_count">
+        <item quantity="one">%1$d chart</item>
+        <item quantity="other">%1$d charts</item>
+    </plurals>
+    <plurals name="charts_boxes">
+        <item quantity="one">%1$d caja</item>
+        <item quantity="other">%1$d cajas</item>
+    </plurals>
 </resources>
