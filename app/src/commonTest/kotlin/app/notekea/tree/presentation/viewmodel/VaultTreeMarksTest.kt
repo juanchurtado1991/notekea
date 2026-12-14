@@ -49,7 +49,7 @@ class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
 
         viewModel.onIntent(intent = VaultTreeIntent.OnRowClick(path = path(WELCOME)))
         viewModel.onIntent(intent = VaultTreeIntent.OnRowToggle(path = path(IDEAS)))
-        viewModel.onIntent(intent = VaultTreeIntent.OnDeleteRequest(path = path(WELCOME)))
+        viewModel.onIntent(intent = VaultTreeIntent.OnDeleteRequest(path = path(WELCOME), isWithChosen = true))
         val asked = viewModel.state.value.pendingDelete
         viewModel.onIntent(intent = VaultTreeIntent.OnDeleteConfirm)
         advanceUntilIdle()
@@ -94,6 +94,42 @@ class VaultTreeMarksTest : VaultTreeViewModelTestBase() {
             expected = listOf(setOf(path(IDEAS), path(WELCOME)), setOf(path(ROADMAP))),
             actual = listOf(kept, viewModel.state.value.chosen)
         )
+    }
+
+    // Code review of 2026-12-14: a chart deleted from its tab trashed every entry chosen in the tree, unasked.
+    @Test
+    fun `a deletion asked outside the tree is of that entry only, the tree's own of every entry chosen`() =
+        runTreeTest {
+            scanner.addNote(file = file(path = IDEAS))
+            val viewModel = startedViewModel()
+
+            viewModel.onIntent(intent = VaultTreeIntent.OnRowClick(path = path(WELCOME)))
+            viewModel.onIntent(intent = VaultTreeIntent.OnRowToggle(path = path(IDEAS)))
+            viewModel.onIntent(intent = VaultTreeIntent.OnDeleteRequest(path = path(WELCOME)))
+            val outside = viewModel.state.value.pendingDelete
+            viewModel.onIntent(intent = VaultTreeIntent.OnDeleteRequest(path = path(WELCOME), isWithChosen = true))
+
+            assertEquals(
+                expected = listOf(listOf(path(WELCOME)), listOf(path(IDEAS), path(WELCOME))),
+                actual = listOf(outside, viewModel.state.value.pendingDelete)
+            )
+        }
+
+    // Code review of 2026-12-14: a chosen folder renamed was still chosen by its old path, and nothing was deleted.
+    @Test
+    fun `an entry chosen keeps being chosen after a rename, at its new path`() = runTreeTest {
+        scanner.addNote(file = file(path = IDEAS))
+        val viewModel = startedViewModel()
+
+        viewModel.onIntent(intent = VaultTreeIntent.OnRowClick(path = path(WELCOME)))
+        viewModel.onIntent(intent = VaultTreeIntent.OnRowToggle(path = path(IDEAS)))
+        // Renamed from the editor's title, as the tree is told.
+        viewModel.onIntent(
+            intent = VaultTreeIntent.OnEntryRenamed(from = path(WELCOME), to = path("Hello.md"), links = null)
+        )
+        advanceUntilIdle()
+
+        assertEquals(expected = setOf(path(IDEAS), path("Hello.md")), actual = viewModel.state.value.chosen)
     }
 
     private companion object {
