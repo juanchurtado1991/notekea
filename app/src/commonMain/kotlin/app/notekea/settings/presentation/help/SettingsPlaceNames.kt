@@ -19,6 +19,7 @@ import app.notekea.resources.settings_memory_on
 import app.notekea.resources.settings_open_last_vault
 import app.notekea.resources.settings_place_model_size
 import app.notekea.resources.settings_place_models_folder
+import app.notekea.resources.settings_properties_custom
 import app.notekea.resources.settings_properties_new_note
 import app.notekea.resources.settings_properties_statuses
 import app.notekea.resources.settings_section_about
@@ -44,6 +45,7 @@ internal fun nameOf(place: SettingsPlace): StringResource = when (place) {
     SettingsPlace.EDITOR_LINE_WIDTH -> Res.string.settings_line_width
     SettingsPlace.PROPERTIES_NEW_NOTE -> Res.string.settings_properties_new_note
     SettingsPlace.PROPERTIES_STATUSES -> Res.string.settings_properties_statuses
+    SettingsPlace.PROPERTIES_CUSTOM -> Res.string.settings_properties_custom
     SettingsPlace.FILES_ATTACHMENTS -> Res.string.settings_attachments_folder
     SettingsPlace.FILES_DAILY_FOLDER -> Res.string.settings_daily_notes_folder
     SettingsPlace.FILES_DAILY_FORMAT -> Res.string.settings_daily_notes_format

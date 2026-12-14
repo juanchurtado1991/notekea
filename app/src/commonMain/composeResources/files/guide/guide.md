@@ -113,8 +113,8 @@ several notes at once ("tag every note in Recipes with food").
 words: property, propiedad, properties, propiedades, frontmatter, status, estado, rating, metadata
 try: set the … of … to …
 The properties under the title show the note's properties (status, rating, dates, tags) and lets you add or
-edit them. Add property offers Creation date, Tags, Due date and Status first, then Custom property (text, number or
-date), named in place. Status is a colored pill: click it to pick TODO, IN PROGRESS, DONE or a status of your own
+edit them. Add property offers Creation date, Tags, Due date and Status first, then your custom properties, then
+Custom property…, which opens Settings → Properties to make one (a name and text, number or date). Status is a colored pill: click it to pick TODO, IN PROGRESS, DONE or a status of your own
 (Add status…). The Kanban tab in the tool rail shows notes as a board by their status, or as a table by their
 properties.
 
@@ -131,7 +131,7 @@ words: query, consulta, table of notes, tabla de notas, filter, filtrar, datavie
 try: books I rated 4 or more
 In the Kanban tab, type what you want in "Describe what you want", or click Filters to add rules (is, contains, more
 than, before a date, has a tag, in a folder), the sort and the table's columns. The board and the table show the notes
-they find; a filter shows the board, and the table shows every property until you choose its columns. The chat does
+they find; a filter or a description shows the table, with every property until you choose its columns. The chat does
 the same when you ask for notes by their properties.
 
 # Bookmarks
@@ -213,10 +213,11 @@ Settings → Editor: Text size makes the note's text bigger or smaller, headings
 the whole window instead). Line width is Readable (a narrow column), Wide (the default) or Full width.
 
 # Settings: Properties
-words: settings properties, ajustes de propiedades, new note properties, propiedades de cada nota, statuses, estados, add a status, agregar estado, creation date, fecha de creación
+words: settings properties, ajustes de propiedades, new note properties, propiedades de cada nota, statuses, estados, add a status, agregar estado, creation date, fecha de creación, default status, estado por defecto, custom property, propiedad personalizada
 Settings → Properties: which properties every new note starts with, made by hand or by the chat (Creation date at
-first; Due date and Status can be turned on), its Default tags (no tags property unless some are typed), and the
-statuses the Status property offers, in order: remove one with its ×, or type a new one and Add.
+first; Due date and Status can be turned on), its Default tags (no tags property unless some are typed), the
+statuses the Status property offers, in order, and the Default status a new one starts at: remove one with its ×, or
+type a new one and Add. Custom properties: type a name, pick Text, Number or Date, and Add; Add property offers them.
 
 # Settings: Files
 words: attachments folder, carpeta de adjuntos, daily notes folder, carpeta de notas diarias, date format, formato de fecha, templates folder, carpeta de plantillas
