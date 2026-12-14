@@ -101,7 +101,7 @@ internal class ConditionMembers(
             .frame
             ?.words
             ?.takeIf { it.isNotBlank() }
-            ?.let { "$it, as the request says: ${state.task}" }
+            ?.let { "$it (the question it is from: \"${state.task}\")" }
             ?: state.task
 
         val meeting = meetingOf(

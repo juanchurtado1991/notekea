@@ -253,7 +253,7 @@ class ConditionMembersTest {
 
         const val KICKOFF_ONLY =
             """{"tool":"answer","text":"Kickoff: the launch is in November."}"""
-        const val CONDITION = "Request: the October meetings, as the request says:"
+        const val CONDITION = "Request: the October meetings (the question it is from:"
         const val ANSWER_HELD = "(Not done: the task is about every note"
         const val OCTOBER = "date: 2026-10-21. A meeting of October."
         const val CALLS = "You work on a task in the person's notes"
