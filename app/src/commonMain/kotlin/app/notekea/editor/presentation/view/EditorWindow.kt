@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -105,6 +106,8 @@ internal fun EditorWindow(
     }
 
     val currentOnIntent by rememberUpdatedState(newValue = onIntent)
+    // Changes only as the pointer crosses a link's edge: the hand is shown over it.
+    var isOverLink by remember(page) { mutableStateOf(value = false) }
 
     KeepComposed(page = page)
     PlaceClick(page = page)
@@ -124,6 +127,11 @@ internal fun EditorWindow(
                 page = page,
                 onIntent = { currentOnIntent }
             )
+            .linkHovers(
+                page = page,
+                onOverLink = { isOverLink = it }
+            )
+            .linkHand(isOverLink = isOverLink)
             .onPlaced { page.fieldPlace = it }
             .wholeNote(buffer = page.buffer, label = label)
             .focusRequester(focusRequester = page.focusRequester)

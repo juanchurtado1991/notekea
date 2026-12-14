@@ -6,8 +6,11 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.isShiftPressed
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import app.notekea.core.notes.domain.links.LinkKind
 import app.notekea.editor.presentation.model.EditorIntent
@@ -45,6 +48,32 @@ internal fun Modifier.linkClicks(
             )
         )
     }
+}
+
+/**
+ * Tells [onOverLink] whether the pointer is over a link the field draws, as it moves, so the field shows a hand there
+ * ([linkHand]) as a link does everywhere else.
+ */
+internal fun Modifier.linkHovers(
+    page: EditorPageState,
+    onOverLink: (Boolean) -> Unit
+): Modifier = pointerInput(page) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(pass = PointerEventPass.Initial)
+            val position = event.changes.first().position
+            val isInside = event.type != PointerEventType.Exit
+            val isOver = isInside && page.linkAt(position = position) != null
+            onOverLink(isOver)
+        }
+    }
+}
+
+/** The hand over a link, in place of the text field's own I-beam, while [isOverLink]. */
+internal fun Modifier.linkHand(isOverLink: Boolean): Modifier = if (isOverLink) {
+    pointerHoverIcon(icon = PointerIcon.Hand, overrideDescendants = true)
+} else {
+    this
 }
 
 // The link of the character under [position], in the field: none past a line's end or below the text.
