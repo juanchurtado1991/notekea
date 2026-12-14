@@ -34,13 +34,13 @@ internal class PropertyEditing {
 
             is PropertyIntent.OnAddCustom -> {
                 val key = intent.property.name
-                if (key in keys) null else patch.add(header, key, intent.property.type.emptyValue(today), lineBreak)
+                if (keys.has(key)) null else patch.add(header, key, intent.property.type.emptyValue(today), lineBreak)
             }
 
             is PropertyIntent.OnAddKnown -> {
                 val key = intent.property.key
                 val value = intent.property.startValue(today = today, status = startStatus)
-                if (key in keys) null else patch.add(header, key, value, lineBreak)
+                if (keys.has(key)) null else patch.add(header, key, value, lineBreak)
             }
 
             is PropertyIntent.OnStatusAdd -> {
@@ -101,4 +101,7 @@ internal class PropertyEditing {
 
         return prefix + lines.joinToString(separator = lineBreak) + lineBreak
     }
+
+    // A key the note has in any case (`Status` from Obsidian): adding `status` beside it would write the key twice.
+    private fun List<String>.has(key: String): Boolean = any { it.equals(other = key, ignoreCase = true) }
 }

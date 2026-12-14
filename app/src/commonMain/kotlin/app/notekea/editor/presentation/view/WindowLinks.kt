@@ -17,12 +17,13 @@ import app.notekea.editor.presentation.reading.ReadLink
  * A click on a wiki link the text field draws as a link (its marks hidden, away from the cursor's line) opens its note,
  * as it does in the blocks drawn around the field; the cursor does not move there. Shift+click still selects, and a
  * link written out on the cursor's line is edited like the rest of it (the developer's smoke of 2026-12-14: the links
- * of the list the cursor was under did nothing).
+ * of the list the cursor was under did nothing). [onIntent] gives the latest handler: the gesture is not restarted for
+ * a new one, which would lose a click between its press and its release.
  */
 internal fun Modifier.linkClicks(
     page: EditorPageState,
-    onIntent: (EditorIntent) -> Unit
-): Modifier = pointerInput(page, onIntent) {
+    onIntent: () -> (EditorIntent) -> Unit
+): Modifier = pointerInput(page) {
     awaitEachGesture {
         val down = awaitFirstDown(pass = PointerEventPass.Initial)
         val event = currentEvent
@@ -32,18 +33,27 @@ internal fun Modifier.linkClicks(
         down.consume()
 
         val up = waitForUpOrCancellation(pass = PointerEventPass.Initial) ?: return@awaitEachGesture
+
+        // Let go on the same link: a drag away from it opens nothing.
+        if (page.linkAt(position = up.position) != target) return@awaitEachGesture
         up.consume()
 
-        onIntent(EditorIntent.OnLinkClick(link = ReadLink.Note(target = target, kind = LinkKind.WIKI)))
+        onIntent()(EditorIntent.OnLinkClick(link = ReadLink.Note(target = target, kind = LinkKind.WIKI)))
     }
 }
 
-// The link under [position], in the field, on its text: past a line's end there is none.
+// The link of the character under [position], in the field: none past a line's end or below the text.
 private fun EditorPageState.linkAt(position: Offset): String? {
     val layout = currentLayout() ?: return null
-    val offset = layout.getOffsetForPosition(position = position)
     val line = layout.getLineForVerticalPosition(vertical = position.y)
-    val isOnText = position.x <= layout.getLineRight(lineIndex = line)
+    val isOnText = position.x <= layout.getLineRight(lineIndex = line) &&
+        position.y <= layout.getLineBottom(lineIndex = line)
+    if (!isOnText) return null
 
-    return shown.linkAt(offset = offset).takeIf { isOnText }
+    // The caret's place nearest the pointer is after the character when the pointer is on its right half.
+    val caret = layout.getOffsetForPosition(position = position)
+    val isAfter = caret > 0 && position.x < layout.getHorizontalPosition(offset = caret, usePrimaryDirection = true)
+    val index = if (isAfter) caret - 1 else caret
+
+    return shown.linkAt(index = index)
 }

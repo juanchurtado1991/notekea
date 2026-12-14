@@ -63,16 +63,19 @@ class ShownText(
     }
 
     /**
-     * The note named by the wiki link at the shown text's [offset], when the link is drawn as one (its marks hidden);
-     * null elsewhere, on a link written out on the cursor's line, and on one to a heading of this note.
+     * The note named by the wiki link whose character is at the shown text's [index], when the link is drawn as one
+     * (its marks hidden); null elsewhere, on a link written out on the cursor's line, and on one to a heading of this
+     * note. A table cell's `[[Note\|label]]` names Note.
      */
-    fun linkAt(offset: Int): String? {
-        val inSource = toNote(offset = offset) - window.min
+    fun linkAt(index: Int): String? {
+        if (index !in text.indices) return null
+        val inSource = toNote(offset = index) - window.min
         val link = WIKI_LINK.findAll(input = source).firstOrNull { inSource in it.range } ?: return null
         val isDrawn = hidden.any { window.min + link.range.first in it }
 
         return link
             .groupValues[1]
+            .replace(oldValue = "\\|", newValue = "|")
             .substringBefore(delimiter = '|')
             .substringBefore(delimiter = '#')
             .trim()

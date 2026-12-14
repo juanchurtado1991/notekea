@@ -14,7 +14,7 @@ class ShownTextLinksTest {
         val hidden = ShownTextBuilder().of(note = note, window = TextRange(0, end), revealed = TextRange(end, end))
         val written = ShownTextBuilder().of(note = note, window = TextRange(0, end), revealed = TextRange(4, 4))
 
-        fun at(shown: ShownText, word: String) = shown.linkAt(offset = shown.text.indexOf(string = word) + 1)
+        fun at(shown: ShownText, word: String) = shown.linkAt(index = shown.text.indexOf(string = word) + 1)
 
         assertEquals(
             expected = listOf("Riesgos y Factores Críticos", "Recipes/Arepas", null, null, null),
@@ -25,6 +25,22 @@ class ShownTextLinksTest {
                 at(hidden, "text"),
                 at(written, "Riesgos")
             )
+        )
+    }
+
+    @Test
+    fun `a link's first and last characters are on it, those beside it are not, and a table cell's names its note`() {
+        val note = "see [[Note]]. | [[Recipes/Arepas\\|the arepas]] |\n"
+        val end = note.length
+        val shown = ShownTextBuilder().of(note = note, window = TextRange(0, end), revealed = TextRange(end, end))
+        val first = shown.text.indexOf(string = "Note")
+        val last = first + "Note".length - 1
+
+        assertEquals(
+            expected = listOf(null, "Note", "Note", null, "Recipes/Arepas"),
+            actual = listOf(first - 1, first, last, last + 1, shown.text.indexOf(string = "arepas")).map {
+                shown.linkAt(index = it)
+            }
         )
     }
 }
