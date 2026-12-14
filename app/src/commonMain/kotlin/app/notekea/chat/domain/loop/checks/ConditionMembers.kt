@@ -3,6 +3,7 @@ package app.notekea.chat.domain.loop.checks
 import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.frame.FrameQuestions
+import app.notekea.chat.domain.plan.NoteProperties
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tool.ModelJson
 import app.notekea.chat.domain.tool.ToolCall
@@ -198,10 +199,16 @@ internal class ConditionMembers(
         candidates.forEach { note ->
             val path = note.file.path
 
+            // Its properties with its text, as a read gives them: shown its text alone, the Vendor call, whose date
+            // and meeting tag are in its frontmatter, was no meeting of October (suite3 31, batch 18w).
+            val properties = NoteProperties.of(note = note)
+
+            val text = (properties + texts[path].orEmpty()).joinToString(separator = "\n")
+
             val meets = asking.meetsOf(
                 task = request,
                 name = path.value,
-                text = texts[path].orEmpty(),
+                text = text,
                 memory = state.memory
             ) ?: return null
 
