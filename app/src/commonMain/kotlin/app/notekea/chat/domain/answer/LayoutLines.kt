@@ -8,30 +8,30 @@ import app.notekea.core.notes.domain.TextFolder
  * in, and a line said again. Asked how its folders could be laid out, the 12B moved Reading list "to Books" and every
  * recipe to Recipes, some twice (held-out 14 and fresh 22, batch 20p).
  */
-internal object LayoutLines {
-    /** [text] without the lines that name one note, then the folder [notes] already hold it in, nor a line twice. */
-    fun kept(text: String, notes: Collection<NoteEntry>): String {
-        // A note at the root is in no folder to be sent to; a note named as a folder is ("Meetings" and the template
-        // Meeting, "Journal/Daily" and the template Daily, fresh 22, batch 20s): its name is the folder's.
-        val folders = notes
-            .mapNotNull(transform = ::folderOf)
-            .flatMap { it.split('/') }
-            .mapTo(destination = HashSet()) { plainOf(text = it) }
+internal class LayoutLines(notes: Collection<NoteEntry>) {
+    // Each note by its plain name and its folder; a note at the root is in no folder to be sent to.
+    private val placed = notes.mapNotNull { note ->
+        val folder = folderOf(note = note) ?: return@mapNotNull null
+        plainOf(text = note.file.path.nameWithoutExtension) to folder
+    }
 
-        val placed = notes.mapNotNull { note ->
-            val folder = folderOf(note = note) ?: return@mapNotNull null
-            val name = plainOf(text = note.file.path.nameWithoutExtension)
-            val isFolderName = name in folders
-            if (isFolderName) null else name to folder
+    private val folders = placed
+        .map { (_, folder) -> folder }
+        .distinct()
+        .sortedByDescending { it.length }
+        .map { folder ->
+            Regex(pattern = "(?<![\\p{L}\\p{N}])${Regex.escape(folder)}(?![\\p{L}\\p{N}])")
         }
 
+    /** [text] without the lines that name one note, then the folder it is already in, nor a line twice. */
+    fun kept(text: String): String {
         val seen = HashSet<String>()
 
         return text
             .lines()
             .filter { line ->
                 val isNew = line.isBlank() || seen.add(element = line.trim())
-                isNew && !isInPlace(line = line, placed = placed)
+                isNew && !isInPlace(line = line)
             }
             .joinToString(separator = "\n")
     }
@@ -46,11 +46,12 @@ internal object LayoutLines {
     // The line names one note, and after it, in a few words, the folder the note is in: its whole path or its
     // last folder ("Reading list to the Books folder"). A note told after a colon ("Reading list: a list of books")
     // is kept, and a name inside a longer one ("2026-10-21" of "2026-10-21 Kickoff") is not one more note named.
-    private fun isInPlace(line: String, placed: List<Pair<String, String>>): Boolean {
+    private fun isInPlace(line: String): Boolean {
         val plain = plainOf(text = line)
+        val unplaced = plainOf(text = withoutFolders(line = line))
 
         val found = placed.filter { (name, _) ->
-            " $name " in " $plain "
+            " $name " in " $unplaced "
         }
 
         val named = found.filterNot { (name, _) ->
@@ -69,6 +70,14 @@ internal object LayoutLines {
             val rest = after.replace(oldValue = words, newValue = " ").trim()
             words in after && rest.split(' ').count { it.isNotEmpty() } <= MOST_OTHER_WORDS
         }
+    }
+
+    // [line] past the folders it writes whole: "Meetings" names no template Meeting, nor "Journal/Daily" the template
+    // Daily, while "Meeting to Templates" names that note, sent where it is (fresh 22, batches 20s and 21d).
+    private fun withoutFolders(line: String): String {
+        var left = line
+        folders.forEach { left = left.replace(regex = it, replacement = " ") }
+        return left
     }
 
     // Whether the note's name is followed by a colon in [line]: what comes after tells the note.
@@ -90,10 +99,12 @@ internal object LayoutLines {
         .filter { it.isNotEmpty() }
         .joinToString(separator = " ") { it.take(n = STEM) }
 
-    private val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
+    private companion object {
+        val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
 
-    // "to the … folder": past these, the words after a note's name tell the note, not where it goes.
-    private const val MOST_OTHER_WORDS = 4
+        // "to the … folder": past these, the words after a note's name tell the note, not where it goes.
+        const val MOST_OTHER_WORDS = 4
 
-    private const val STEM = 6
+        const val STEM = 6
+    }
 }
