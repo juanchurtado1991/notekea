@@ -83,6 +83,16 @@ fun StudyContent(
                 style = MaterialTheme.typography.titleLarge
             )
 
+            // The decks show once there are two to choose between.
+            if (state.decks.size > 1) {
+                StudyDeckChips(
+                    decks = state.decks,
+                    allDue = state.allDue,
+                    onChoose = { onIntent(StudyIntent.OnDeckChoose(folder = it)) },
+                    chosen = state.deck
+                )
+            }
+
             val current = state.current
 
             when {

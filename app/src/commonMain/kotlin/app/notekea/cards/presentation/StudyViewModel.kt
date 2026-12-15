@@ -9,6 +9,7 @@ import app.notekea.cards.domain.ReadDeckUseCase
 import app.notekea.cards.domain.ReplaceCardUseCase
 import app.notekea.cards.domain.RewriteCardUseCase
 import app.notekea.cards.domain.StudyCard
+import app.notekea.cards.domain.StudyDecks
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.domain.time.LocalCalendar
 import app.notekea.core.notes.domain.NoteEntry
@@ -86,6 +87,20 @@ class StudyViewModel(
                 reduce { it.copy(rewrite = null, isRewriteFailed = false) }
             }
 
+            is StudyIntent.OnDeckChoose -> {
+                reduce {
+                    it.copy(
+                        deck = intent.folder,
+                        reviewed = 0,
+                        isShown = false,
+                        choices = null,
+                        chosen = null
+                    )
+                }
+
+                load()
+            }
+
             StudyIntent.OnOpenNote -> {
                 state.value.current?.let {
                     emit(
@@ -107,11 +122,20 @@ class StudyViewModel(
             // as due and it came back to be answered again (the code review of 2026-11-13).
             val cards = writing.withLock { readDeck(vaultPath = vaultPath, notes = notes) }
 
-            val due = cards.filter {
+            val allDue = cards.filter {
                 it.isDue(today = today)
             }.sortedWith(compareBy({ it.isNew }, { it.due }))
 
+            val decks = StudyDecks.of(due = allDue, cards = cards)
+
             reduce {
+                // A deck whose cards are all gone gives way to all of them.
+                val deck = it.deck?.takeIf { chosen ->
+                    decks.any { d -> d.folder == chosen }
+                }
+
+                val due = StudyDecks.inDeck(cards = allDue, deck = deck)
+
                 // The card on screen stays as it is (its answer, its choice) when only another card changed.
                 val shown = it.current?.let(::keyOf)
                 val isSame = shown != null && due.firstOrNull()?.let(::keyOf) == shown
@@ -126,6 +150,9 @@ class StudyViewModel(
                     isRewriting = isSame && it.isRewriting,
                     isRewriteFailed = isSame && it.isRewriteFailed,
                     total = cards.size,
+                    deck = deck,
+                    decks = decks,
+                    allDue = allDue.size,
                     nextDate = cards
                         .mapNotNull { card -> card.due }
                         .filter { date -> date > today }

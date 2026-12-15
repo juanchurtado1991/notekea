@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Study is by folder: chips above the card choose a top-level folder's deck, or All, each with the cards due today.
 - A file dragged onto the chat dims it under a glow, with rings that pulse from a file and the kinds it reads; dropped,
   the file flies down to its card, which rises into place.
 - Folders Notekea makes are named in lowercase: journal, templates, notekea (the chat's memory), web sources and

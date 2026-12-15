@@ -3,12 +3,14 @@ package app.notekea.cards.presentation
 import app.notekea.cards.domain.CardChoices
 import app.notekea.cards.domain.ProposedCard
 import app.notekea.cards.domain.StudyCard
+import app.notekea.cards.domain.StudyDeck
 import app.notekea.core.domain.time.CalendarDate
+import app.notekea.core.notes.domain.RelativePath
 
 /**
- * The Study tab: the cards [due] today in order, the first shown, its answer [isShown], how many [reviewed], when the
- * next comes back ([nextDate]); with a chat model the card's [choices] ([isMakingChoices]) and [chosen], and for a hard
- * card a new wording proposed ([rewrite], written while [isRewriting]), or none found ([isRewriteFailed]).
+ * The Study tab: the chosen [deck]'s cards [due] today (all [decks]' when null), the first shown, its answer
+ * [isShown], how many [reviewed], when the next comes back; with a chat model its [choices] and [chosen], and for a
+ * hard card a new wording ([rewrite], written while [isRewriting]) or none found ([isRewriteFailed]).
  */
 data class StudyState(
     val isLoading: Boolean = true,
@@ -22,7 +24,10 @@ data class StudyState(
     val isMakingChoices: Boolean = false,
     val rewrite: ProposedCard? = null,
     val isRewriting: Boolean = false,
-    val isRewriteFailed: Boolean = false
+    val isRewriteFailed: Boolean = false,
+    val deck: RelativePath? = null,
+    val decks: List<StudyDeck> = emptyList(),
+    val allDue: Int = 0
 ) {
     val current: StudyCard? get() = due.firstOrNull()
 

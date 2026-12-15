@@ -2,6 +2,7 @@ package app.notekea.cards.presentation
 
 import app.notekea.cards.domain.CardAnswer
 import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.notes.domain.RelativePath
 
 sealed interface StudyIntent {
     /** The vault's notes changed: its cards are read again while the tab shows. */
@@ -29,6 +30,9 @@ sealed interface StudyIntent {
 
     /** The card stays as it was, and the new wording is dropped. */
     data object OnKeepCard : StudyIntent
+
+    /** The cards of [folder]'s deck are studied, all of them when null; the sitting starts again. */
+    data class OnDeckChoose(val folder: RelativePath?) : StudyIntent
 
     /** The card's note opens at its line. */
     data object OnOpenNote : StudyIntent
