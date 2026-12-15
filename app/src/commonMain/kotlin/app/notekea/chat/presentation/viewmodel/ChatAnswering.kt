@@ -1,5 +1,6 @@
 package app.notekea.chat.presentation.viewmodel
 
+import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEntry
 
@@ -30,7 +31,8 @@ internal class ChatAnswering(
             lastNotes = keeping.lastNotesBefore(id = id),
             lastProperties = keeping.lastPropertiesBefore(id = id),
             openNote = openNote,
-            scope = notesOf(entry.scope, host.notes, openNote)
+            scope = notesOf(entry.scope, host.notes, openNote),
+            done = doneBefore(id = id).takeIf { asked != task }.orEmpty()
         )
 
         if (reply != null) {
@@ -69,6 +71,14 @@ internal class ChatAnswering(
         if (asked != task) host.update(entry.id) { it.copy(task = asked) }
         return asked
     }
+
+    // The steps the request before [id] made, when it was done.
+    private fun doneBefore(id: Long): List<ActionStep> = keeping
+        .lastKeptBefore(id = id)
+        ?.action
+        ?.takeIf { it.status == ActionStatus.DONE }
+        ?.steps
+        .orEmpty()
 
     // The request Save as note words for [earlier]'s answer, when [task] asks to keep it; else null.
     private suspend fun savedOf(task: String, earlier: ChatEntry?): String? {
