@@ -161,8 +161,46 @@ class StudyViewModelTest : ViewModelTestBase() {
             )
         }
 
-    private fun TestScope.started(deck: String = DECK): StudyViewModel {
+    // The developer's request of 2026-12-14: the cards of the folder asked for, not the whole vault's mixed.
+    @Test
+    fun `a deck chosen studies only its folder's cards, and All every one of them`() =
+        runTest(testDispatcher) {
+            engine.readiness = Outcome.Failure(error = LlmError.NoModel)
+            val kmp = RelativePath(value = "kmp/sdk/Kotlin.md")
+            val viewModel = started(others = mapOf(kmp to KMP_DECK))
+            val all = viewModel.state.value
+
+            viewModel.onIntent(intent = StudyIntent.OnDeckChoose(folder = RelativePath(value = "kmp")))
+            advanceUntilIdle()
+            val chosen = viewModel.state.value
+
+            viewModel.onIntent(intent = StudyIntent.OnDeckChoose(folder = null))
+            advanceUntilIdle()
+
+            assertEquals(
+                expected = listOf<Any?>(
+                    listOf("kmp" to 1, "" to 2),
+                    3,
+                    listOf(kmp),
+                    3
+                ),
+                actual = listOf(
+                    all.decks.map {
+                        it.folder.value to it.due
+                    },
+                    all.allDue,
+                    chosen.due.map { it.note },
+                    viewModel.state.value.due.size
+                )
+            )
+        }
+
+    private fun TestScope.started(
+        deck: String = DECK,
+        others: Map<RelativePath, String> = emptyMap()
+    ): StudyViewModel {
         store.texts[note] = deck
+        store.texts.putAll(from = others)
         store.suspendsLikeDisk = true
 
         val viewModel = StudyViewModel(
@@ -176,11 +214,13 @@ class StudyViewModelTest : ViewModelTestBase() {
             clock = Clock.System
         )
 
-        val tagged = entry(path = note.value).let {
-            it.copy(metadata = it.metadata.copy(textTags = listOf("flashcards")))
+        val tagged = (listOf(note) + others.keys).map { path ->
+            entry(path = path.value).let {
+                it.copy(metadata = it.metadata.copy(textTags = listOf("flashcards")))
+            }
         }
 
-        viewModel.onIntent(intent = StudyIntent.OnNotesChange(notes = listOf(tagged)))
+        viewModel.onIntent(intent = StudyIntent.OnNotesChange(notes = tagged))
         viewModel.onIntent(intent = StudyIntent.OnShownChange(isShown = true))
         advanceUntilIdle()
 
@@ -192,6 +232,7 @@ class StudyViewModelTest : ViewModelTestBase() {
         const val WRONG_PERU = "{\"wrong\":[\"Quito\",\"Bogotá\",\"lima \",\"Santiago\"]}"
         const val WRONG_CHILE = "{\"wrong\":[\"Buenos Aires\",\"Montevideo\",\"Asunción\"]}"
         const val SENTENCE = "The capital of Peru is Lima."
+        const val KMP_DECK = "#flashcards\nWhat does KMP share?::Code"
         const val HARD_DECK =
             "$SENTENCE\n\n#flashcards\nCapital of Peru::Lima <!--source: $SENTENCE--> <!--SR:!2026-11-01,1,170-->"
         const val REWRITE =

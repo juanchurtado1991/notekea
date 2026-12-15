@@ -1247,6 +1247,8 @@
     <string name="clip_error_not_article">No article was found in this page: it may need JavaScript, or be a home page or a file.</string>
     <string name="workspace_start_clip">Clip a web page</string>
     <string name="study_title">Study</string>
+    <string name="study_deck_all">All</string>
+    <string name="study_deck_root">Vault root</string>
     <string name="study_show">Show answer</string>
     <string name="study_hard">Hard</string>
     <string name="study_good">Good</string>
