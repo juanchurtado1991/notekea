@@ -937,3 +937,7 @@ met the request, unread, and answered again without it: a marked note still unna
 first when unread (`ConditionMembers.leftAgainOf`). Held-out 2's "ok ponle un total a la tabla" went on with two
 questions and was routed with them as one question: a change the newest message asks, routed alone, is the turn's
 work (`TurnRouter.changeAskedLast`, code deciding where the model routed the whole).
+
+**Batch 20m:** suite 57/66, fresh 22/26; held-out 2 passes (the total row is added). Held-out 11: told twice to read
+the Vendor call, the 12B answered without it twice; a marked note still unread is now read by the code and given
+whole with the second telling (`ConditionMembers.givenOf`), counted as read.

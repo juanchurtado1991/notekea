@@ -116,18 +116,17 @@ internal class ConditionMembers(
         )
     }
 
-    // Held once, the Retro October was read, marked, and left out again (suite3 9, batch 19c), and the Vendor call
-    // was marked, never read and answered without (held-out 11, batch 20k): a note marked as meeting the request
-    // and still not named is named once more, alone, to read first when unread.
-    private fun leftAgainOf(answer: String, read: Set<RelativePath>, state: TurnState): String? {
+    // Held once, the Retro October was read, marked, and left out again (suite3 9, batch 19c): a note marked as
+    // meeting the request and still not named is named once more, alone. One still unread is read by the code and
+    // given whole: told twice to read the Vendor call, the 12B answered again without it (held-out 11, batch 20m).
+    private suspend fun leftAgainOf(
+        answer: String,
+        read: Set<RelativePath>,
+        state: TurnState
+    ): String? {
         val left = state.members.filterNot { isNamed(path = it, answer = answer) }
-
         val isHeld = left.isNotEmpty() && state.told.add(element = LEFT_AGAIN)
         if (!isHeld) return null
-
-        val unread = left.filterNot { path ->
-            path in read
-        }
 
         val (meets, isNot, it) = if (left.size == 1) {
             Triple("meets", "is", "it")
@@ -135,14 +134,32 @@ internal class ConditionMembers(
             Triple("meet", "are", "them")
         }
 
-        val toRead = if (unread.isEmpty()) {
-            "read above"
-        } else {
-            "unread: read ${namesOf(paths = unread.toSet())} first"
+        val unread = left.filterNot { path ->
+            path in read
         }
 
-        return "(Not done: ${namesOf(paths = left.toSet())} $meets the request too, $toRead, and $isNot still " +
-            "not in the answer. Answer from $it as well: what each writes of what the task asks.)"
+        return "(Not done: ${namesOf(paths = left.toSet())} $meets the request too, read above, and $isNot still " +
+            "not in the answer. Answer from $it as well: what each writes of what the task asks.)" +
+            givenOf(unread = unread, state = state)
+    }
+
+    // The unread notes' properties and text, each read for the model and counted as read.
+    private suspend fun givenOf(unread: List<RelativePath>, state: TurnState): String {
+        val notes = state.turn.looked.filter { note ->
+            note.file.path in unread
+        }
+
+        if (notes.isEmpty()) return ""
+
+        val texts = vaultGuide.textsOf(vaultPath = state.turn.vaultPath, notes = notes)
+
+        return notes.joinToString(separator = "") { note ->
+            val path = note.file.path
+            state.turn.reads.add(note = path)
+            val lines = NoteProperties.of(note = note) + texts[path].orEmpty()
+            val text = lines.joinToString(separator = "\n").take(n = GIVEN_LENGTH)
+            "\n\n${path.bare()}:\n$text"
+        }
     }
 
     private fun answerHeldOf(unread: Set<RelativePath>, left: Set<RelativePath>): String {
@@ -274,5 +291,8 @@ internal class ConditionMembers(
 
         // One call a note: past this many, the look costs more than it saves.
         const val MOST_NOTES = 24
+
+        // A note given to the model whole is cut past this many characters.
+        const val GIVEN_LENGTH = 1500
     }
 }
