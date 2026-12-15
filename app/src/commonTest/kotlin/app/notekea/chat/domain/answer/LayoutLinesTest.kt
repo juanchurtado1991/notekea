@@ -27,7 +27,6 @@ class LayoutLinesTest {
         val answer = listOf(
             "* Keep: Books",
             "* Move: Reading list to the Books folder.",
-            "* Move: Daily to Templates",
             "* Move: Notekea launch to a new Work folder",
             "* Move: Home to a Dashboard folder",
             "* Move: Notekea launch to a new Work folder",
@@ -36,7 +35,10 @@ class LayoutLinesTest {
             "* Move: 2026-10-21 Kickoff to Meetings",
             "* Move: Property notes to the Guides folder.",
             "- Properties: a guide to note properties.",
-            "* Move: Vendor call to the Meetings folder."
+            "* Move: Vendor call to the Meetings folder.",
+            "* Merge Journal/Daily into Templates",
+            "* Move: Reading list and Notekea launch to Books",
+            "* New Dashboard folder: Home"
         ).joinToString(separator = "\n")
 
         assertEquals(
@@ -46,7 +48,10 @@ class LayoutLinesTest {
                 "* Move: Home to a Dashboard folder",
                 "- Reading list: a list of books to read.",
                 "  - **Reading list**: list of books",
-                "- Properties: a guide to note properties."
+                "- Properties: a guide to note properties.",
+                "* Merge Journal/Daily into Templates",
+                "* Move: Reading list and Notekea launch to Books",
+                "* New Dashboard folder: Home"
             ).joinToString(separator = "\n"),
             actual = LayoutLines.kept(text = answer, notes = notes)
         )
