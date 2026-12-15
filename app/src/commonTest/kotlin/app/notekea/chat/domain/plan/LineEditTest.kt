@@ -95,4 +95,20 @@ class LineEditTest {
             )
         )
     }
+
+    // The review of 2026-12-15: the model reads a callout as "Waiting: Nothing starts…". Named so, its line is not
+    // found, and change_line shows the note's own lines, rather than the title written into the callout's text.
+    @Test
+    fun `a callout's line named with its title is not changed`() {
+        val note = "> [!warning] Waiting\n> Nothing starts before the vendor confirms."
+
+        assertEquals(
+            expected = null,
+            actual = LineEdit.changed(
+                text = note,
+                old = "Waiting: Nothing starts before the vendor confirms.",
+                new = "Waiting: Nothing starts before June."
+            )
+        )
+    }
 }

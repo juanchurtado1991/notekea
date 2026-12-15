@@ -70,6 +70,24 @@ class AnswerFactsTest {
         )
     }
 
+    // Fresh 20, batch 20y: Kickoff's own "[[Notekea launch]] tracks it" counted as telling of that note.
+    @Test
+    fun `a task of a note the answer only links is not lost`() {
+        val call = listOf("read \"Notekea launch\":\n- [ ] Record a demo video")
+        val drafted = "Kickoff: the launch is planned for mid-November. Record a demo video."
+
+        assertEquals(
+            expected = listOf(
+                emptyList(),
+                listOf("Record a demo video (a task of Notekea launch)")
+            ),
+            actual = listOf(
+                "Kickoff: the launch is planned for mid-November; [[Notekea launch]] tracks it.",
+                "Kickoff: Notekea launch is planned for mid-November."
+            ).map { AnswerFacts.lost(conclusion = drafted, found = call, answer = it) }
+        )
+    }
+
     @Test
     fun `the dates and figures drafted and found, missing from the answer, are lost, said in other words they are not`() {
         assertEquals(
