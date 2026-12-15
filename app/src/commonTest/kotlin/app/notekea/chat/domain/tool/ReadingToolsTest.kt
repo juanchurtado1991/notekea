@@ -98,6 +98,26 @@ class ReadingToolsTest {
         )
     }
 
+    // Suite 40, batch 20u: the callout the kitchen waits on was read past. Whole or by a section, it reads as prose.
+    @Test
+    fun `a note read gives its callouts as prose, whole or by a section`() = runTest {
+        val read = ReadTool(noteTextCache = cache)
+        store.texts[arepas] = "# Arepas\n\n> [!warning] Waiting\n> No flour left."
+        store.texts[lease] = "$LONG_LEASE\n# Notice\n\n> [!warning] Waiting\n> No flour left."
+
+        val replies = listOf(
+            said(read, "note" to "Arepas"),
+            said(read, "note" to "Lease", "section" to "Notice")
+        )
+
+        assertEquals(
+            expected = listOf(true, true),
+            actual = replies.map { reply ->
+                "\nWaiting: No flour left." in reply && "[!warning]" !in reply
+            }
+        )
+    }
+
     @Test
     fun `a long note is read by a section, its subsections with it, and a section it lacks gets its headings`() =
         runTest {
