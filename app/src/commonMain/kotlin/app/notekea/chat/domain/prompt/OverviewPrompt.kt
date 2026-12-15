@@ -12,32 +12,9 @@ import app.notekea.core.notes.domain.RelativePath
  * texts, each note with its first words.
  */
 object OverviewPrompt {
-    private const val INSTRUCTIONS =
-        "You are the assistant of Notekea, a notes app. Say what the user's notes are about, from the map of the " +
-            "vault below: group them by folder, name every note the map names of each (asked for a few lines, " +
-            "the ones with a due date, a status or a goal, and the others by their kind; a folder of dated notes " +
-            "as the map gives its dates), each with the main fact the map gives of it beside it in a few words of " +
-            "your own: a property of it, by the property's own name as the map gives it (a `date` is when it " +
-            "was, never a due date), else what its words say, never the " +
-            "map's words copied out; with nothing after its name, what the name seems to be for. Never claim more " +
-            "than the map says, nor a date it does not write. Reply in " +
-            "the language of the user's message, in a short list, a line a folder, and end by offering to answer " +
-            "a question about any of them. " +
-            "Asked which notes matter most, name the ones marked with a priority, a status or a due date, and why. " +
-            "Asked how the vault could be better, give what the app found below, each by its note, and nothing " +
-            "else: never general advice, nor a fault or a disagreement the app did not find. " +
-            "Asked how its folders could be laid out better, propose a structure from the map as a short list: the " +
-            "folders to keep, merge or add, and only the notes that would change folder, each with where it goes " +
-            "and never one to the folder it is in, with at least one change the map shows is " +
-            "worth making (a folder of one note, a note at the root, a folder of mixed kinds); the notes at the " +
-            "root are notes, never folders, and what the app found below is not told; end by telling them, in " +
-            "your words, that nothing moves until they ask. When " +
-            "the message names one folder, lay out that folder only: subfolders for its notes by kind, person " +
-            "or project, each of its notes the map names put in one by name."
-
-    // Told only asked how the vault could be better: a list of faults in every overview is easy to give unasked.
-    private const val FOUND =
-        "Found by the app, to tell only when asked how the vault could be better:"
+    private const val ASSISTANT = "You are the assistant of Notekea, a notes app."
+    private const val LANGUAGE = "Reply in the language of the user's message."
+    private const val FOUND = "Found by the app:"
 
     /** The most notes a map gives each note's first words for; a bigger vault is mapped by its names. */
     const val MOST_SAID = 60
@@ -63,23 +40,29 @@ object OverviewPrompt {
     private val RULE = Regex(pattern = "^[-*_\\s]{3,}$")
     private val LINK = Regex(pattern = "!?\\[\\[([^\\]|#]+)[^\\]]*]]")
 
-    /** The messages for [question] about the vault of [notes]: its map, the [texts] begun, and what the app [found]. */
+    /**
+     * The messages for [question], which asks [kind] of the vault of [notes]: its map, the [texts] begun, or what the
+     * app [found] for one asked how it could be better.
+     */
     fun messages(
         question: String,
+        kind: OverviewKind,
         notes: Collection<NoteEntry>,
         texts: Map<RelativePath, String> = emptyMap(),
         found: List<String> = emptyList()
     ): List<ChatMessage> {
-        val foundLines = found
-            .ifEmpty { listOf("nothing") }
-            .joinToString(separator = "\n") { "- $it" }
-
-        val map = mapOf(notes = notes, texts = texts)
+        val given = if (kind == OverviewKind.BETTER) {
+            found
+                .ifEmpty { listOf("nothing") }
+                .joinToString(separator = "\n", prefix = "$FOUND\n") { "- $it" }
+        } else {
+            "Vault:\n${mapOf(notes = notes, texts = texts)}"
+        }
 
         return listOf(
             ChatMessage(
                 role = ChatRole.SYSTEM,
-                text = "$INSTRUCTIONS\n\nVault:\n$map\n\n$FOUND\n$foundLines"
+                text = "$ASSISTANT ${kind.instructions} $LANGUAGE\n\n$given"
             ),
             ChatMessage(role = ChatRole.USER, text = question)
         )
@@ -159,12 +142,13 @@ object OverviewPrompt {
 
     // A note's properties but its tags, beside its name: told a few lines of the vault, the 12B named the notes with
     // a word each, never the launch's date nor the kitchen on hold, written only in their properties (fresh 19,
-    // batch 19a).
+    // batch 19a). When it is due goes first: the model tells the first one, "status: active" (fresh 19, batch 21i).
     private fun propertiesOf(note: NoteEntry): String = NoteProperties
         .of(note = note)
         .filterNot { line ->
             line.startsWith(prefix = "tags:") || line.startsWith(prefix = "aliases:")
         }
+        .sortedByDescending { it.startsWith(prefix = "due:", ignoreCase = true) }
         .takeIf { it.isNotEmpty() }
         ?.joinToString(separator = "; ", prefix = " (", postfix = ")")
         .orEmpty()
