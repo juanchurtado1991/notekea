@@ -1020,4 +1020,11 @@ folder, "Meeting" the note), and the filter is built once per answer.
 
 Why held-out 19 differs: on the Mac the search found notes for the request and on Linux none, so only there was the
 frame asked. Likely the reranker's gate (-8), with the best score close to it on either GPU; the score was not
-measured. Open for the next round: "todo el diario" is every note of it, and the frame counted "el diario" as one.
+measured. The frame counts "todo el diario" as one, as it is one thing: asking is fair, but its
+seventh answer, all of them, was cut with the fifth and sixth.
+
+**Batch 21e** (the layout fix): only held-out 14, suite 32 and fresh 22 change, each without the two moves in place.
+
+**Batch 21f:** a question with more answers than the four shown was held back once, to be written shorter. Suite 39,
+one of seven meetings, then offered "All of the above": taken out. The buttons wrap, so a question now shows eight
+answers (`AskUserTool`, `WorkToolsTest`), with no more calls: the 12B wrote seven at most in the pools' 452 questions.

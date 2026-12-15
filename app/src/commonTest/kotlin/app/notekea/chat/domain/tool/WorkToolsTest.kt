@@ -19,7 +19,7 @@ class WorkToolsTest {
     )
 
     @Test
-    fun `a question to the person ends the turn with its answers, four at most and each once`() =
+    fun `a question to the person ends the turn with its answers, eight at most and each once`() =
         runTest {
             val ask = AskUserTool()
 
@@ -27,15 +27,15 @@ class WorkToolsTest {
                 name = ask.name,
                 arguments = mapOf(
                     "question" to "Which lease?",
-                    "options" to "The flat's\nThe office's\nThe flat's\nBoth\nNeither\nAnother"
+                    "options" to "1\n2\n1\n3\n4\n5\n6\nAll of them\n8\n9"
                 )
             )
 
             assertEquals(
                 expected = listOf(
                     ToolEffect.ENDS,
-                    listOf("The flat's", "The office's", "Both", "Neither"),
-                    "asked the person: Which lease? [The flat's | The office's | Both | Neither]"
+                    listOf("1", "2", "3", "4", "5", "6", "All of them", "8"),
+                    "asked the person: Which lease? [1 | 2 | 3 | 4 | 5 | 6 | All of them | 8]"
                 ),
                 actual = listOf(
                     ask.effect,
