@@ -1245,6 +1245,8 @@
     <string name="clip_error_not_article">No se encontró un artículo en esta página: puede necesitar JavaScript o ser una portada o un archivo.</string>
     <string name="workspace_start_clip">Recortar una página web</string>
     <string name="study_title">Estudiar</string>
+    <string name="study_deck_all">Todas</string>
+    <string name="study_deck_root">Raíz de la bóveda</string>
     <string name="study_show">Mostrar la respuesta</string>
     <string name="study_hard">Difícil</string>
     <string name="study_good">Bien</string>
