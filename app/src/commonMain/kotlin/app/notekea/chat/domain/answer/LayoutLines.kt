@@ -60,19 +60,23 @@ internal object LayoutLines {
 
         val words = name
             .split(' ')
-            .joinToString(separator = "[^\\p{L}\\p{N}]+") { Regex.escape(it) }
+            .joinToString(separator = "\\p{L}*[^\\p{L}\\p{N}]+") { Regex.escape(it) }
 
-        return Regex(pattern = "$words[*_ ]*:").containsMatchIn(input = folded)
+        return Regex(pattern = "$words\\p{L}*[*_ ]*:").containsMatchIn(input = folded)
     }
 
+    // Each word by its stem, its first letters: "Property notes" names the note Properties (fresh 22, batch 20r).
     private fun plainOf(text: String): String = TextFolder
         .fold(text = text)
         .lowercase()
-        .replace(regex = NOT_WORD, replacement = " ")
-        .trim()
+        .split(NOT_WORD)
+        .filter { it.isNotEmpty() }
+        .joinToString(separator = " ") { it.take(n = STEM) }
 
     private val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
 
     // "to the … folder": past these, the words after a note's name tell the note, not where it goes.
-    private const val MOST_OTHER_WORDS = 3
+    private const val MOST_OTHER_WORDS = 4
+
+    private const val STEM = 6
 }

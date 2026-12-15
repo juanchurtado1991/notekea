@@ -959,3 +959,6 @@ already in, and a line said twice (`LayoutLines`).
 **Batch 20q:** the layout filter fixed held-out 14 and fresh 22's moves in place, but left Reading list out of
 held-out 12's overview ("Reading list: list of books" read as a move to Books). A note told after a colon is kept,
 and a name inside a longer one ("2026-10-21" of "2026-10-21 Kickoff") is not one more note named.
+
+**Batch 20r:** suite 58/66, fresh 23/26; held-out 12 back to whole. Fresh 22 still sent "Property notes" to Guides,
+where Properties is: names are matched by each word's stem (its first six letters).
