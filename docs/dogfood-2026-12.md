@@ -922,3 +922,8 @@ line (an answer kept, a text pasted) is told to keep it with create_note (`Chang
 **Batch 20h:** suite 59/66, fresh 24/26; h12's note is now kept whole, but the overview said "40 notes and 1 file"
 beside three files in Assets (not every file is indexed) and labelled meetings' dates "Due". The overview's map holds
 only notes and charts, and the prompt says a date alone is when it was, never due.
+
+**Batch 20i:** suite 59/66 (h12 passes: 40 notes, no "Due"), fresh 23/26: fresh 25 made up a disagreement between
+Kitchen renovation and Vendor call, which agree; suite3 33 left Design review out of a layout (varies run to run).
+Disagreements are no longer the 12B's to find: the app tells a task that only links a note and is checked unlike that
+note's one checkbox property (Reading list against `finished:`), and the prompt asks for what the app found alone.
