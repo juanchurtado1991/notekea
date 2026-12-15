@@ -247,8 +247,8 @@ class TurnRouter(
                 "with JSON. follows: $YES when the message alone does not say what to do and only means " +
                 "something with the earlier request: it asks to do it, agrees to it, adds a detail to it, or " +
                 "says where to look for it (create it, do it, yes, in my Recipes folder, look it up on the " +
-                "web), in any language. follows: $NO when it asks " +
-                "for something of its own, even about the same notes."
+                "web), in any language. follows: $NO when it asks for something of its own, even about the " +
+                "same notes, or asks a question of its own in full, even one that starts with \"and\"."
         ),
         ChatMessage(role = ChatRole.USER, text = "Earlier request: $earlier\nMessage: $task")
     )
