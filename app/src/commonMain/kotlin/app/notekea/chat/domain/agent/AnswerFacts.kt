@@ -25,7 +25,7 @@ internal object AnswerFacts {
         }
 
         // Names and tasks are words: an answer in another language than its conclusion translates them, and would
-        // be written again for nothing (the review of 2026-12-16).
+        // be written again for nothing (the review of 2026-12-15).
         val isAlike = isSameLanguage(conclusion = conclusion, answer = answer)
         if (!isAlike) return facts.distinct()
 
