@@ -997,3 +997,7 @@ told nothing of it. An answer's item of a note read for a link alone, which the 
 **Batch 21a:** no change: Notekea launch was read because the model followed Kickoff's link, not as a related note
 the read named. An item of any note read that the conclusion tells nothing of (every word of its name past its
 digits) is left out.
+
+**Batches 21a and 21b:** the answer-items filter did nothing for suite 25 (its conclusion itself told of Notekea
+launch and the template), and 21a's first form dropped suite 40's Budget 2026 row. Reverted: the fault is the
+loop's choice of notes, not the answer's.
