@@ -48,9 +48,12 @@ class AskUserTool : ChatTool {
         const val NAME = "ask_user"
         const val QUESTION = "question"
         const val OPTIONS = "options"
-        private const val MAX_OPTIONS = 4
 
-        /** The answers [call] offers, each once, four at most. */
+        // More than the model is asked for: the fifth of seven meetings, or "all of them" after six notes, was cut
+        // and the person could not choose it (held-out 19 and suite3 39, batch 21d).
+        private const val MAX_OPTIONS = 8
+
+        /** The answers [call] offers, each once, eight at most. */
         fun optionsOf(call: ToolCall): List<String> = call
             .list(name = OPTIONS)
             .distinct()
