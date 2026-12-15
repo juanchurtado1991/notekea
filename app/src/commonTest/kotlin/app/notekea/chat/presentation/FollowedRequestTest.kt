@@ -104,7 +104,7 @@ class FollowedRequestTest : ViewModelTestBase() {
         }
 
     @Test
-    fun `a message after a request already done is routed alone, so the note is not opened again`() =
+    fun `a message after a note was shown is routed alone, so the note is not opened again`() =
         runTest(testDispatcher) {
             val viewModel = started(follows = "yes", work = "app")
 
