@@ -950,3 +950,8 @@ word with a capital inside a sentence, written in the conclusion and the found t
 **Batch 20o:** suite 57/66, fresh 22/26 (s25 and f20 now name Stone & Co; s28 added the trip's dates to two tasks).
 The Kickoff's tasks, Ana's and Luis's, were left out of the loop's own conclusion: the summary skill gave figures and
 dates, not what is to be done. It now gives the tasks a note gives, each with who does it.
+
+**Batch 20p:** suite 58/66, fresh 23/26 (s25 and f20 pass: Kickoff's tasks and Stone & Co). Held-out 14 and fresh
+22: asked how the folders could be laid out, the 12B sent Reading list "to Books", where it is, and every recipe to
+Recipes, some twice. The code leaves out of an overview a line sending one note, in a few words, to the folder it is
+already in, and a line said twice (`LayoutLines`).

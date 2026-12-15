@@ -1,0 +1,59 @@
+package app.notekea.chat.domain.answer
+
+import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.notes.domain.TextFolder
+
+/**
+ * An overview's lines the vault itself shows wrong, left out by the code: a note sent to the folder it is already
+ * in, and a line said again. Asked how its folders could be laid out, the 12B moved Reading list "to Books" and every
+ * recipe to Recipes, some twice (held-out 14 and fresh 22, batch 20p).
+ */
+internal object LayoutLines {
+    /** [text] without the lines that name one note, then the folder [notes] already hold it in, nor a line twice. */
+    fun kept(text: String, notes: Collection<NoteEntry>): String {
+        val placed = notes.mapNotNull { note ->
+            val folder = note.file.path.parent?.value ?: return@mapNotNull null
+            plainOf(text = note.file.path.nameWithoutExtension) to folder
+        }
+
+        val seen = HashSet<String>()
+
+        return text
+            .lines()
+            .filter { line ->
+                val isNew = line.isBlank() || seen.add(element = line.trim())
+                isNew && !isInPlace(line = line, placed = placed)
+            }
+            .joinToString(separator = "\n")
+    }
+
+    // The line names one note alone, and after it, in a few words, the folder the note is in: its whole path or its
+    // last folder ("Reading list to the Books folder"); a note told by its words ("a list of books to read") is kept.
+    private fun isInPlace(line: String, placed: List<Pair<String, String>>): Boolean {
+        val plain = plainOf(text = line)
+
+        val named = placed.filter { (name, _) ->
+            " $name " in " $plain "
+        }
+
+        val (name, folder) = named.singleOrNull() ?: return false
+        val after = " ${plain.substringAfter(delimiter = name).trim()} "
+
+        return listOf(folder, folder.substringAfterLast(delimiter = '/')).any { place ->
+            val words = " ${plainOf(text = place)} "
+            val rest = after.replace(oldValue = words, newValue = " ").trim()
+            words in after && rest.split(' ').count { it.isNotEmpty() } <= MOST_OTHER_WORDS
+        }
+    }
+
+    private fun plainOf(text: String): String = TextFolder
+        .fold(text = text)
+        .lowercase()
+        .replace(regex = NOT_WORD, replacement = " ")
+        .trim()
+
+    private val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
+
+    // "to the … folder": past these, the words after a note's name tell the note, not where it goes.
+    private const val MOST_OTHER_WORDS = 3
+}

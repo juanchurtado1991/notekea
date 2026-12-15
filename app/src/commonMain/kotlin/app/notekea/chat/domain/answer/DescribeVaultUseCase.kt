@@ -76,7 +76,14 @@ class DescribeVaultUseCase(
             temperature = 0f
         )
 
-        emitAll(streamedReply(llmEngine = llmEngine, messages = messages, options = options))
+        val reply = streamedReply(
+            llmEngine = llmEngine,
+            messages = messages,
+            options = options,
+            kept = { LayoutLines.kept(text = it, notes = notes) }
+        )
+
+        emitAll(reply)
     }
 
     private companion object {

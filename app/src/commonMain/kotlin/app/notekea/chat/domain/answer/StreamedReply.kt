@@ -12,7 +12,8 @@ import kotlinx.coroutines.flow.flow
 internal fun streamedReply(
     llmEngine: LlmEngine,
     messages: List<ChatMessage>,
-    options: GenerationOptions
+    options: GenerationOptions,
+    kept: (String) -> String = { it }
 ): Flow<AnswerStep> = flow {
     val written = StringBuilder()
 
@@ -22,7 +23,7 @@ internal fun streamedReply(
 
             emit(
                 value = AnswerStep.Writing(
-                    text = written.toString().trim(),
+                    text = kept(written.toString().trim()),
                     read = emptyList()
                 )
             )
@@ -34,7 +35,7 @@ internal fun streamedReply(
     emit(
         value = AnswerStep.Done(
             answer = Answer(
-                text = written.toString().trim(),
+                text = kept(written.toString().trim()),
                 sources = emptyList(),
                 read = emptyList()
             )
