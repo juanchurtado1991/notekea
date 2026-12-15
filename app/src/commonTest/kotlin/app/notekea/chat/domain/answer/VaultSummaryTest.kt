@@ -206,6 +206,22 @@ class VaultSummaryTest {
         )
     }
 
+    // Held-out 14 and fresh 22, batch 20p: what the overview shows, while written and at its end, went unfiltered.
+    @Test
+    fun `an overview shows no line sending a note to the folder it is in`() = runTest {
+        val notes = listOf(entry(path = "Books/Reading list.md"), entry(path = "Home.md"))
+        engine.reply = { "Move Home to Projects\nMove Reading list to Books" }
+
+        val steps = describeVault(
+            question = "how would you organize my folders?",
+            vaultPath = VAULT,
+            notes = notes
+        ).toList()
+
+        val done = steps.last() as AnswerStep.Done
+        assertEquals(expected = "Move Home to Projects", actual = done.answer.text)
+    }
+
     private fun bookOf(name: String, isFinished: Boolean): NoteEntry {
         val finished = NoteProperty(
             key = "finished",
