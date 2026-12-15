@@ -955,3 +955,7 @@ dates, not what is to be done. It now gives the tasks a note gives, each with wh
 22: asked how the folders could be laid out, the 12B sent Reading list "to Books", where it is, and every recipe to
 Recipes, some twice. The code leaves out of an overview a line sending one note, in a few words, to the folder it is
 already in, and a line said twice (`LayoutLines`).
+
+**Batch 20q:** the layout filter fixed held-out 14 and fresh 22's moves in place, but left Reading list out of
+held-out 12's overview ("Reading list: list of books" read as a move to Books). A note told after a colon is kept,
+and a name inside a longer one ("2026-10-21" of "2026-10-21 Kickoff") is not one more note named.

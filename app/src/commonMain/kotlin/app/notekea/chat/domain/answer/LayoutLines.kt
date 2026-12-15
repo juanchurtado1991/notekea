@@ -28,15 +28,23 @@ internal object LayoutLines {
     }
 
     // The line names one note alone, and after it, in a few words, the folder the note is in: its whole path or its
-    // last folder ("Reading list to the Books folder"); a note told by its words ("a list of books to read") is kept.
+    // last folder ("Reading list to the Books folder"). A note told after a colon ("Reading list: a list of books")
+    // is kept, and a name inside a longer one ("2026-10-21" of "2026-10-21 Kickoff") is not one more note named.
     private fun isInPlace(line: String, placed: List<Pair<String, String>>): Boolean {
         val plain = plainOf(text = line)
 
-        val named = placed.filter { (name, _) ->
+        val found = placed.filter { (name, _) ->
             " $name " in " $plain "
         }
 
+        val named = found.filterNot { (name, _) ->
+            found.any { (other, _) ->
+                other != name && " $name " in " $other "
+            }
+        }
+
         val (name, folder) = named.singleOrNull() ?: return false
+        if (isTold(line = line, name = name)) return false
         val after = " ${plain.substringAfter(delimiter = name).trim()} "
 
         return listOf(folder, folder.substringAfterLast(delimiter = '/')).any { place ->
@@ -44,6 +52,17 @@ internal object LayoutLines {
             val rest = after.replace(oldValue = words, newValue = " ").trim()
             words in after && rest.split(' ').count { it.isNotEmpty() } <= MOST_OTHER_WORDS
         }
+    }
+
+    // Whether the note's name is followed by a colon in [line]: what comes after tells the note.
+    private fun isTold(line: String, name: String): Boolean {
+        val folded = TextFolder.fold(text = line).lowercase()
+
+        val words = name
+            .split(' ')
+            .joinToString(separator = "[^\\p{L}\\p{N}]+") { Regex.escape(it) }
+
+        return Regex(pattern = "$words[*_ ]*:").containsMatchIn(input = folded)
     }
 
     private fun plainOf(text: String): String = TextFolder
