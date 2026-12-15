@@ -19,6 +19,6 @@ internal object AnswersCut {
 
     private const val CUT =
         "(Not asked yet: the person is shown ${AskUserTool.MAX_OPTIONS} answers at most, and this has more. Call " +
-            "${AskUserTool.NAME} again with ${AskUserTool.MAX_OPTIONS} or fewer that leave none out: all of them as " +
-            "one answer, then the likeliest.)"
+            "${AskUserTool.NAME} again with ${AskUserTool.MAX_OPTIONS} or fewer that leave none out: first one that " +
+            "means all of them, said in a few words and not as a list, then the likeliest.)"
 }
