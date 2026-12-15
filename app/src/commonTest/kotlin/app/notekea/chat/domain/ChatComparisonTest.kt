@@ -74,6 +74,18 @@ class ChatComparisonTest {
         )
     }
 
+    // Held-out 12 and fresh 19, batch 20e: the vault's PDF was counted as a note, and 40 notes were told as 41.
+    @Test
+    fun `the map counts the notes apart from the files that are no notes`() {
+        val paths = listOf("Recipes/Arepas.md", "Recipes/Pancakes.md", "Assets/Weekly menu.pdf")
+        val files = paths.map { app.notekea.core.notes.domain.NoteFixtures.entry(path = it) }
+
+        assertEquals(
+            expected = "2 notes, and 1 other files (PDFs, images), which are no notes.",
+            actual = OverviewPrompt.mapOf(notes = files).lines().first()
+        )
+    }
+
     @Test
     fun `how many books asked in Spanish is answered in Spanish`() {
         assertEquals(
