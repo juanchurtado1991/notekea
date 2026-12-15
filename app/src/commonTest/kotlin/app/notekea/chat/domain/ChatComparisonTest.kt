@@ -74,15 +74,18 @@ class ChatComparisonTest {
         )
     }
 
-    // Held-out 12 and fresh 19, batch 20e: the vault's PDF was counted as a note, and 40 notes were told as 41.
+    // Held-out 12 and fresh 19, batch 20e: the vault's PDF was counted as a note, and 40 notes were told as 41;
+    // counted apart, as "1 file" beside three (batch 20h), as not every file is indexed. Only notes are mapped.
     @Test
-    fun `the map counts the notes apart from the files that are no notes`() {
+    fun `the map holds and counts only the notes, never the files that are no notes`() {
         val paths = listOf("Recipes/Arepas.md", "Recipes/Pancakes.md", "Assets/Weekly menu.pdf")
         val files = paths.map { app.notekea.core.notes.domain.NoteFixtures.entry(path = it) }
 
+        val map = OverviewPrompt.mapOf(notes = files)
+
         assertEquals(
-            expected = "2 notes, and 1 other file(s) (PDFs, images), which are no notes.",
-            actual = OverviewPrompt.mapOf(notes = files).lines().first()
+            expected = listOf("2 notes.", false),
+            actual = listOf(map.lines().first(), "Weekly menu" in map)
         )
     }
 

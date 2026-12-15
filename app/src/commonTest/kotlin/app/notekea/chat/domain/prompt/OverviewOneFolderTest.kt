@@ -38,7 +38,7 @@ class OverviewOneFolderTest {
             expected = listOf(true, true, true, true, true, true, true),
             actual = listOf(
                 "never the map's words copied out" in asked,
-                "its due date, status or goal" in asked,
+                "a date alone is when it was, never due" in asked,
                 "asked for a few lines" in asked,
                 "never a note with its own properties" in asked,
                 "at least one change the map shows is worth making" in asked,
