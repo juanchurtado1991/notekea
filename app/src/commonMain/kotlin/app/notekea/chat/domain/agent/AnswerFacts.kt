@@ -61,7 +61,7 @@ internal object AnswerFacts {
             .filter { (task, note) ->
                 val words = wordsOf(task = task)
                 val isTold = words.isNotEmpty() && words.all { it in told }
-                val isNoteSaid = note != null && note.lowercase() in said
+                val isNoteSaid = note != null && note.lowercase() in told(answer = said)
 
                 isTold &&
                     isNoteSaid &&
@@ -69,6 +69,9 @@ internal object AnswerFacts {
             }
             .map { (task, note) -> "$task (a task of $note)" }
     }
+
+    // The answer past its links: Kickoff's "[[Notekea launch]] tracks it" tells nothing of Notekea launch (20y).
+    private fun told(answer: String): String = answer.replace(regex = LINK, replacement = "")
 
     // The tasks of one thing found, each with the note read, when it was a note read.
     private fun tasksOf(text: String): List<Pair<String, String?>> {
@@ -130,6 +133,7 @@ internal object AnswerFacts {
     private const val MIN_DIGITS = 2
 
     private val TASK = Regex(pattern = "(?m)^\\s*[-*+] \\[[ xX]] (.+)$")
+    private val LINK = Regex(pattern = "\\[\\[[^\\]]*]]")
     private val READ = Regex(pattern = "^read \"([^\"]+)\"")
     private val WORD = Regex(pattern = "\\p{L}{4,}")
 }

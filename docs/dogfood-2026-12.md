@@ -985,3 +985,6 @@ named with the note it is in.
 
 **Batch 20x:** fresh 20 still put Notekea launch's tasks under Retro October, now named with their note: the answer
 told of no Notekea launch, the conclusion's task list did. A task is lost only from a note the answer tells of.
+
+**Batch 20y:** no change: the answer's "[[Notekea launch]] tracks it" (Kickoff's own line) counted as telling of
+Notekea launch. A note only linked is not told of.
