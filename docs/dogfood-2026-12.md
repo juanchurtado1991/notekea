@@ -1010,3 +1010,10 @@ record lists only lookups; a change is the proposal's.
 the round found no high finding; fixed from it: the layout filter leaves root notes alone, drops a line only when
 it names one note, and takes a note named like a folder ("Meeting", "Daily") as the folder; names and tasks are
 checked as lost only when the answer is in its conclusion's language; a section read gives callouts as prose too.
+
+**Batch 21d** (on the Mac, with the review's fixes): suite 60/66, fresh 24/26, no unasked change and no text lost.
+Held-out 19 ("borra todo el diario") asked which notes instead of offering the six: on the Mac the frame's "one or
+several" was asked and answered "one", which the Linux batches 20z to 21c did not; nothing was trashed. Held-out 14, suite 32 and
+fresh 22 moved Daily and Meeting to Templates, where they are: the review's fix took any note named like a folder
+for the folder. The folders a line writes whole are now set aside before its notes are named ("Meetings" is the
+folder, "Meeting" the note), and the filter is built once per answer.
