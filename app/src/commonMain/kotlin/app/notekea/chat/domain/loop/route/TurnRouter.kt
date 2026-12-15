@@ -242,13 +242,16 @@ class TurnRouter(
 
     // A change the newest message asks for, when the request it goes on with was a question: "ok ponle un total a la
     // tabla" after two questions of the budget was routed with them as one, and answered (held-out 2, batch 20k). The
-    // message is routed alone, and a change it asks is the turn's work, the questions before it read with it.
+    // message is routed with those before it as context ("and in my Recipes folder" alone reads as a move, the
+    // review), and a change it asks is the turn's work, the questions before it read with it.
     private suspend fun changeAskedLast(task: String, skills: List<Skill>): TurnRoute? {
         if (PastedText.GOES_ON !in task) return null
         val joined = workOf(task = task, skills = skills)
         if (joined.kind != WorkKind.ASK) return joined
         val message = task.substringAfterLast(delimiter = PastedText.GOES_ON)
-        val last = workOf(task = message, skills = skills)
+        val earlier = task.substringBeforeLast(delimiter = PastedText.GOES_ON)
+        val newest = "$message\n\n(Said after: $earlier. Route what this newest message asks.)"
+        val last = workOf(task = newest, skills = skills)
         return if (last.kind in CHANGES) last else joined
     }
 
