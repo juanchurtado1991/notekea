@@ -3,7 +3,6 @@ package app.notekea.chat.domain.loop.end
 import app.notekea.chat.domain.agent.AgentFinalAnswer
 import app.notekea.chat.domain.agent.AgentProposal
 import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.agent.AnswerItems
 import app.notekea.chat.domain.agent.GroundedSteps
 import app.notekea.chat.domain.agent.ProposalCheck
 import app.notekea.chat.domain.agent.ProposalVault
@@ -139,22 +138,14 @@ internal class TurnEnd(
     ): AgentStep {
         // With no conclusion of its own, the last answer drafted is it: written from what was found with none, the 12B
         // answered "no dated task" over the two its held drafts named (batch 14, 2026-12-12).
-        val conclusion = summary.ifBlank { state.drafts.lastOrNull().orEmpty() }
-
-        val written = finalAnswer.written(
+        val text = finalAnswer.written(
             task = state.task,
             found = found ?: fittedOf(state = state),
             summary = summary,
             memory = state.memory.map { it.text },
             onText = { report(AgentStep.Writing(answer = it)) },
             language = state.context.language,
-            conclusion = conclusion
-        )
-
-        val text = AnswerItems.kept(
-            answer = written,
-            conclusion = conclusion,
-            read = state.turn.reads.read
+            conclusion = summary.ifBlank { state.drafts.lastOrNull().orEmpty() }
         )
 
         val sources = TurnSources.of(
