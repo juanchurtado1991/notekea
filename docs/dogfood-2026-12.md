@@ -897,3 +897,12 @@ web 6 (suite 59 against 61); fresh 9 still failed. Reverted.
 
 **Batch 19c (suite3 9):** held once naming the Retro October, the 12B read it and left it out again ("what to change"
 is no "decision" to it). A note marked as meeting the request and still left out is named once more, alone.
+
+**Batch 20a (main after PR #265), suite 51/60 without held-out web:** five cases broke with the branch's chat changes.
+- Held-out 7, 15 and 20: a request whose change was made was never gone on with, so "sapiens tambien", "agenda: …"
+  and "ponle en amenazas …" were routed alone. Only a request that showed a note ends it now (`ChatAction.isOver`);
+  "conecta las notas relacionadas" after "abre la nota" still stays alone.
+- Held-out 2: the follow prompt's new "where to look" example took "y de viajes cuanto me queda" as going on with
+  the question before it. The prompt now says a question of its own, even one starting with "and", is its own.
+- Suite3 web 4: the writer, told to reply NOT_FOUND when the sources say nothing of the request, refused a fetched
+  flights page, and nothing was saved. The clause is gone; a body only of what the notes lack is still found by code.
