@@ -22,9 +22,11 @@ object BuiltInSkills {
             description = "summarize a long note or an attached document",
             instructions = "Look at its outline, then digest it with the request as the question, so it is " +
                 "read to its end. Write the summary in its order: what it is and between whom, then a short " +
-                "paragraph or a bullet for each part that matters, with its figures and dates as written. " +
+                "paragraph or a bullet for each part that matters, with its figures and dates as written, and " +
+                "the tasks it gives, each with who does it. " +
                 "Say what it does not cover only if it was asked. No opening line about what a summary is.",
-            // "Resúmeme todas las notas de reuniones" was routed to write, and a note of it proposed (suite3 25).
+            // "Resúmeme todas las notas de reuniones" was routed to write, and a note of it proposed (suite3 25); its
+            // summary left out the Kickoff's tasks, Ana's and Luis's (suite3 25, fresh 20, batch 20o).
             isAnswer = true
         ),
         Skill(

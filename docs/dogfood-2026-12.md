@@ -946,3 +946,7 @@ whole with the second telling (`ConditionMembers.givenOf`), counted as read.
 as 20m: suite 58/66, fresh 23/26 by the 20m verdicts. Suite3 25 and fresh 20: the loop's conclusion named Stone & Co
 and the Kickoff tasks, and the answer written from it dropped them. The answer's lost facts now count names too (a
 word with a capital inside a sentence, written in the conclusion and the found text), asked for once.
+
+**Batch 20o:** suite 57/66, fresh 22/26 (s25 and f20 now name Stone & Co; s28 added the trip's dates to two tasks).
+The Kickoff's tasks, Ana's and Luis's, were left out of the loop's own conclusion: the summary skill gave figures and
+dates, not what is to be done. It now gives the tasks a note gives, each with who does it.
