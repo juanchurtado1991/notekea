@@ -1017,3 +1017,7 @@ several" was asked and answered "one", which the Linux batches 20z to 21c did no
 fresh 22 moved Daily and Meeting to Templates, where they are: the review's fix took any note named like a folder
 for the folder. The folders a line writes whole are now set aside before its notes are named ("Meetings" is the
 folder, "Meeting" the note), and the filter is built once per answer.
+
+Why held-out 19 differs: on the Mac the search found notes for the request and on Linux none, so only there was the
+frame asked. Likely the reranker's gate (-8), with the best score close to it on either GPU; the score was not
+measured. Open for the next round: "todo el diario" is every note of it, and the frame counted "el diario" as one.
