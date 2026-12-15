@@ -8,6 +8,8 @@ import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteText
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.VaultSettingsReader
+import app.notekea.core.notes.domain.frontmatter.PropertyValue
+import app.notekea.core.notes.domain.tasks.NoteTask
 import app.notekea.core.notes.domain.templates.DailyNoteSettings
 import app.notekea.core.suggestions.domain.SuggestionKind
 import app.notekea.suggestions.domain.FindSuggestionsUseCase
@@ -17,8 +19,8 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
 /**
- * The chat's [VaultFindings], made of the suggestions feature: open tasks past their date, links to notes that do not
- * exist and notes almost the same, a line each.
+ * The chat's [VaultFindings], made of the suggestions feature: open tasks past their date, tasks checked unlike the
+ * note they link to, links to notes that do not exist and notes almost the same, a line each.
  */
 class SuggestionsForChat(
     private val findSuggestions: FindSuggestionsUseCase,
@@ -53,7 +55,43 @@ class SuggestionsForChat(
         }
 
         val past = pastOf(look = look).take(n = MOST_LINES / 2)
-        return (past + found).take(n = MOST_LINES)
+        return (past + crossedOf(look = look) + found).take(n = MOST_LINES)
+    }
+
+    // A task that is only a link to a note, checked unlike that note's one checkbox property: told by the code, as
+    // the 12B asked to find such disagreements made one up between two notes that agree (fresh 25, batch 20i).
+    private fun crossedOf(look: VaultLook): List<String> {
+        val byName = look.written.associateBy { it.file.path.nameWithoutExtension.lowercase() }
+
+        return look.written.flatMap { note ->
+            note.metadata.tasks.mapNotNull { task ->
+                linkedOf(task = task, byName = byName)?.let {
+                    crossedLine(list = note, task = task, linked = it)
+                }
+            }
+        }
+    }
+
+    // The note a task names alone, as `[[Deep Work]]`.
+    private fun linkedOf(task: NoteTask, byName: Map<String, NoteEntry>): NoteEntry? {
+        val match = LINK_ONLY.matchEntire(input = task.text.trim()) ?: return null
+        val name = match.groupValues[1].trim().lowercase()
+        return byName[name]
+    }
+
+    private fun crossedLine(list: NoteEntry, task: NoteTask, linked: NoteEntry): String? {
+        val boxes = linked.metadata.properties.filter {
+            it.value is PropertyValue.Checkbox
+        }
+
+        val box = boxes.singleOrNull() ?: return null
+        val isChecked = (box.value as PropertyValue.Checkbox).isChecked
+        if (isChecked == task.isDone) return null
+
+        val state = if (task.isDone) "checked" else "unchecked"
+        val listName = list.file.path.nameWithoutExtension
+        val name = linked.file.path.nameWithoutExtension
+        return "Task [[$name]] $state in $listName, while $name has ${box.key}: $isChecked"
     }
 
     // The open tasks whose date has passed, the oldest first.
@@ -89,6 +127,7 @@ class SuggestionsForChat(
 
     private companion object {
         const val MOST_LINES = 12
+        val LINK_ONLY = Regex(pattern = "^\\[\\[([^\\]|#]+)(?:[|#][^\\]]*)?]]$")
         val KINDS = setOf(SuggestionKind.BROKEN_LINKS, SuggestionKind.DUPLICATES)
     }
 }

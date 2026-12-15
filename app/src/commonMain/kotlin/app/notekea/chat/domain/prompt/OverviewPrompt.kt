@@ -24,10 +24,8 @@ object OverviewPrompt {
             "the language of the user's message, in a short list, a line a folder, and end by offering to answer " +
             "a question about any of them. " +
             "Asked which notes matter most, name the ones marked with a priority, a status or a due date, and why. " +
-            "Asked how the vault could be better, give first what the app found below, each by its note, then " +
-            "what the words the map gives of a note show (a count two notes disagree on, never a note with its own " +
-            "properties), never general advice " +
-            "nor a fault neither shows. " +
+            "Asked how the vault could be better, give what the app found below, each by its note, and nothing " +
+            "else: never general advice, nor a fault or a disagreement the app did not find. " +
             "Asked how its folders could be laid out better, propose a structure from the map as a short list: the " +
             "folders to keep, merge or add, and which notes go where, with at least one change the map shows is " +
             "worth making (a folder of one note, a note at the root, a folder of mixed kinds); the notes at the " +
