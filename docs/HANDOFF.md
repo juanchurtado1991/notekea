@@ -65,14 +65,16 @@ fresh 2, 9, 13 (status: planning, the developer's rule), 16, 24, 25 and web 2, 3
 `chore/probe-parallel-cache` builds DescribeVaultUseCase with the text cache; `tools/dog.sh` and the Mac's
 `macq4.sh` set it back for older refs.
 
-**2026-12-14 and 15, batches 20a to 21d (pull request #267):** the suite now grades 66 cases and the fresh batch 26.
-On Compact: 21c (Linux) 61/66 (92.4 %) and 24/26 (92.3 %), 21d (the Mac, with the review's fixes) 60/66 (90.9 %) and
-24/26. Goal point 1 and the first of point 2's two fresh batches are met. What changed: a layout names only notes that
-would move (`LayoutLines`), a callout reaches the model as prose (`CalloutText`), an answer that loses a name or a task
-of its conclusion is written again once (`AnswerFacts`), and a turn's record leaves out the changes it tried
-(`TurnRecord`). Next: the second fresh batch (`suites/fresh-2026-12-14.txt` and `fresh-web-2026-12-14.txt`), run on
-merged main and never read for tuning, then the speed of a turn (point 8). Still failing: s9, s17, s25, s28, h19 (on
-the Mac only), hw5, f2, f9; each batch's row in `docs/dogfood-2026-12.md`.
+**2026-12-14 and 15, batches 20a to 21k (pull request #267):** the suite now grades 66 cases and the fresh batch 26. On
+Compact: 21c (Linux) 61/66 (92.4 %) and 24/26 (92.3 %), 21d (the Mac, with the review's fixes) 60/66 (90.9 %) and
+24/26, 21k (Linux, the last) 60/66 and 24/26. Goal point 1 and the first of point 2's two fresh batches are met. What
+changed: a layout names only notes that would move (`LayoutLines`), a callout reaches the model as prose
+(`CalloutText`), an answer that loses a name or a task of its conclusion is written again once (`AnswerFacts`), a
+turn's record leaves out the changes it tried (`TurnRecord`), and each thing asked of the whole vault has its own
+prompt (`OverviewKind`, `VaultAskReader`). Next: the second fresh batch (`suites/fresh-2026-12-14.txt` and
+`fresh-web-2026-12-14.txt`), run on merged main and never read for tuning, then the speed of a turn (point 8). Still
+failing: s9, s17, s25, s28, s32, hw5, f2, f9; open, the router takes "how should I organize my Recipes folder?" for
+help with the app; each batch's row in `docs/dogfood-2026-12.md`.
 
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
