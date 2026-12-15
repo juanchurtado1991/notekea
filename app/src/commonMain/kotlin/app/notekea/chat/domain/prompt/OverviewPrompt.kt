@@ -27,7 +27,8 @@ object OverviewPrompt {
             "Asked how the vault could be better, give what the app found below, each by its note, and nothing " +
             "else: never general advice, nor a fault or a disagreement the app did not find. " +
             "Asked how its folders could be laid out better, propose a structure from the map as a short list: the " +
-            "folders to keep, merge or add, and which notes go where, with at least one change the map shows is " +
+            "folders to keep, merge or add, and only the notes that would change folder, each with where it goes " +
+            "and never one to the folder it is in, with at least one change the map shows is " +
             "worth making (a folder of one note, a note at the root, a folder of mixed kinds); the notes at the " +
             "root are notes, never folders, and what the app found below is not told; end by telling them, in " +
             "your words, that nothing moves until they ask. When " +
