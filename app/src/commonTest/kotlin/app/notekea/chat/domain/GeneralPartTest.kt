@@ -6,6 +6,7 @@ import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.plan.ComposeNotesUseCase
 import app.notekea.chat.domain.plan.GeneralPart
 import app.notekea.chat.domain.plan.ReadPage
+import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.WritePrompt
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -109,6 +110,31 @@ class GeneralPartTest {
         assertEquals(
             expected = false,
             actual = "cheese" in text || "Not from your notes" in text
+        )
+    }
+
+    // Suite3 web 4, batch 20a: told to reply NOT_FOUND when the sources say nothing of the request, the writer
+    // refused a fetched flights page asked to be kept, and no note was saved. A body only of what the notes lack is
+    // found by code (NotesWriter), the writer is never asked to refuse.
+    @Test
+    fun `the writer is never asked to refuse the note`() = runTest {
+        val page = ReadPage(
+            address = "https://example.org/flights",
+            text = "Madrid to Lisbon from 25 euros."
+        )
+
+        engine.reply = { "One-way flights from 25 euros." }
+
+        compose(
+            ActionStep(kind = ActionKind.WRITE_FROM_NOTES, pages = listOf(page), title = "Flights"),
+            "si, guárdalo",
+            VAULT,
+            emptyList()
+        )
+
+        assertEquals(
+            expected = false,
+            actual = AnswerPrompt.NOT_FOUND in engine.generated.first().first().text
         )
     }
 
