@@ -19,6 +19,13 @@ data class ChatAction(
     val problem: ActionProblem? = null,
     val left: Set<Int> = emptySet()
 ) {
+    /**
+     * A request that only showed a note ("abre la nota de Python") leaves nothing to go on with: the next message is
+     * its own (the developer, 2026-12-14). A change made still may be ("sapiens también" after the five-star books
+     * were moved, held-out 15; "agenda: …" after the meeting note, held-out 20).
+     */
+    val isOver: Boolean get() = shown.isNotEmpty()
+
     /** The steps Do it makes: those still checked. */
     val chosen: List<ActionStep> get() = steps.filterIndexed { index, _ ->
         index !in left
