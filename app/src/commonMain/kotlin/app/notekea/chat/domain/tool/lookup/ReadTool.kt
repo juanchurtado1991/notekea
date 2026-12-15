@@ -144,7 +144,8 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         return ToolResult(
             forModel = "read \"$shown\", section \"${part.heading}\" " +
-                "(${TextOutline.wordsIn(text = whole)} words):\n${whole.take(n = SECTION_CHARS)}$more"
+                "(${TextOutline.wordsIn(text = whole)} words):\n" +
+                "${CalloutText.plain(text = whole.take(n = SECTION_CHARS))}$more"
         )
     }
 

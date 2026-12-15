@@ -11,9 +11,18 @@ import app.notekea.core.notes.domain.TextFolder
 internal object LayoutLines {
     /** [text] without the lines that name one note, then the folder [notes] already hold it in, nor a line twice. */
     fun kept(text: String, notes: Collection<NoteEntry>): String {
+        // A note at the root is in no folder to be sent to; a note named as a folder is ("Meetings" and the template
+        // Meeting, "Journal/Daily" and the template Daily, fresh 22, batch 20s): its name is the folder's.
+        val folders = notes
+            .mapNotNull(transform = ::folderOf)
+            .flatMap { it.split('/') }
+            .mapTo(destination = HashSet()) { plainOf(text = it) }
+
         val placed = notes.mapNotNull { note ->
-            val folder = note.file.path.parent?.value ?: return@mapNotNull null
-            plainOf(text = note.file.path.nameWithoutExtension) to folder
+            val folder = folderOf(note = note) ?: return@mapNotNull null
+            val name = plainOf(text = note.file.path.nameWithoutExtension)
+            val isFolderName = name in folders
+            if (isFolderName) null else name to folder
         }
 
         val seen = HashSet<String>()
@@ -27,7 +36,14 @@ internal object LayoutLines {
             .joinToString(separator = "\n")
     }
 
-    // The line names a note, and after it, in a few words, the folder the note is in: its whole path or its
+    private fun folderOf(note: NoteEntry): String? = note
+        .file
+        .path
+        .parent
+        ?.takeUnless { it.isRoot }
+        ?.value
+
+    // The line names one note, and after it, in a few words, the folder the note is in: its whole path or its
     // last folder ("Reading list to the Books folder"). A note told after a colon ("Reading list: a list of books")
     // is kept, and a name inside a longer one ("2026-10-21" of "2026-10-21 Kickoff") is not one more note named.
     private fun isInPlace(line: String, placed: List<Pair<String, String>>): Boolean {
@@ -43,11 +59,8 @@ internal object LayoutLines {
             }
         }
 
-        // The note named first is the one sent: the folder it goes to may be a note's name too ("Meetings" and the
-        // template Meeting, fresh 22, batch 20s).
-        val first = named.minByOrNull { (name, _) -> " $plain ".indexOf(string = " $name ") }
-
-        val (name, folder) = first ?: return false
+        // Two notes named, one sent where it is, the other elsewhere: the line is kept.
+        val (name, folder) = named.singleOrNull() ?: return false
         if (isTold(line = line, name = name)) return false
         val after = " ${plain.substringAfter(delimiter = name).trim()} "
 

@@ -1005,3 +1005,8 @@ loop's choice of notes, not the answer's.
 Suite 6: the arepas chart's first attempt ("Cooked? -> Done: Yes / Cooked? -> No: Cook more"), replaced in its own
 turn, was read back in the next turn's record of what it looked up, and drawn again when a step was added. The
 record lists only lookups; a change is the proposal's.
+
+**Batch 21c:** suite 61/66, fresh 24/26, pools 384/391: point 1 met (held-out 20 and suite 6 pass). The review of
+the round found no high finding; fixed from it: the layout filter leaves root notes alone, drops a line only when
+it names one note, and takes a note named like a folder ("Meeting", "Daily") as the folder; names and tasks are
+checked as lost only when the answer is in its conclusion's language; a section read gives callouts as prose too.

@@ -24,6 +24,11 @@ internal object AnswerFacts {
             isBacked && !isSaid(fact = fact, said = said, saidDigits = saidDigits)
         }
 
+        // Names and tasks are words: an answer in another language than its conclusion translates them, and would
+        // be written again for nothing (the review of 2026-12-16).
+        val isAlike = isSameLanguage(conclusion = conclusion, answer = answer)
+        if (!isAlike) return facts.distinct()
+
         val names = namesLost(conclusion = conclusion, found = found, answer = answer)
         val tasks = tasksLost(conclusion = conclusion, found = found, answer = answer)
 
@@ -94,6 +99,17 @@ internal object AnswerFacts {
         .map { it.value }
         .toList()
 
+    // At least a third of the conclusion's own words, four letters or more, said in the answer.
+    private fun isSameLanguage(conclusion: String, answer: String): Boolean {
+        val told = WORD
+            .findAll(input = conclusion.lowercase())
+            .map { it.value }
+            .toSet()
+
+        val said = answer.lowercase()
+        return told.isNotEmpty() && told.count { it in said } * SHARE_OF >= told.size
+    }
+
     // A figure said with the same digits, or a date said whole or as its day ("30 de octubre" for 2026-10-30): the
     // answer is in the person's language, its dates in its words.
     private fun isSaid(fact: String, said: List<String>, saidDigits: Set<String>): Boolean {
@@ -131,6 +147,7 @@ internal object AnswerFacts {
     // sentence, never a sentence's first word nor a heading's.
     private val NAME = Regex(pattern = "(?<=\\p{Ll}\\p{L}{0,40} )(\\p{Lu}\\p{L}{2,})")
     private const val MIN_DIGITS = 2
+    private const val SHARE_OF = 3
 
     private val TASK = Regex(pattern = "(?m)^\\s*[-*+] \\[[ xX]] (.+)$")
     private val LINK = Regex(pattern = "\\[\\[[^\\]]*]]")
