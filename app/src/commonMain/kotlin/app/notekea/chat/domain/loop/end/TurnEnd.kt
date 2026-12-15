@@ -154,7 +154,7 @@ internal class TurnEnd(
         val text = AnswerItems.kept(
             answer = written,
             conclusion = conclusion,
-            linked = state.turn.reads.linkedOnly
+            read = state.turn.reads.read
         )
 
         val sources = TurnSources.of(
