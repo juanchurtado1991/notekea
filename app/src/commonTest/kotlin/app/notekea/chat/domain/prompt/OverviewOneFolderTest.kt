@@ -35,11 +35,12 @@ class OverviewOneFolderTest {
             .text
 
         assertEquals(
-            expected = listOf(true, true, true, true, true, true),
+            expected = listOf(true, true, true, true, true, true, true),
             actual = listOf(
                 "never the map's words copied out" in asked,
                 "its due date, status or goal" in asked,
                 "asked for a few lines" in asked,
+                "never a note with its own properties" in asked,
                 "at least one change the map shows is worth making" in asked,
                 "the notes at the root are notes, never folders" in asked,
                 "never folders, and what the app found below is not told" in asked
