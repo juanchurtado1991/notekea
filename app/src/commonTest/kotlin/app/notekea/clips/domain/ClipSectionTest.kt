@@ -181,7 +181,7 @@ class ClipSectionTest {
     private companion object {
         val NOT_ARTICLE = Outcome.Failure(error = ClipError.NotArticle)
         const val INDEXED = "## Pages\n\nGuides to send traces to observability platforms.\n\n" +
-            "- [[Docs/Axiom|Axiom]] — Send traces to Axiom"
-        const val PAGES = "## Pages\n\n- [[Overview/Axiom|Axiom]]\n- [[Overview/Datadog|Datadog]]"
+            "- [[docs/Axiom|Axiom]] — Send traces to Axiom"
+        const val PAGES = "## Pages\n\n- [[overview/Axiom|Axiom]]\n- [[overview/Datadog|Datadog]]"
     }
 }

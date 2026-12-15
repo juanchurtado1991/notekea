@@ -181,18 +181,18 @@ private fun SuiteBuilder.allOfSection() {
         click(text = "All ${StandInDocsSite.PAGES} pages")
 
         expectFile(
-            path = "$PLAYGROUND/web sources/Intro/Page ${StandInDocsSite.PAGES}.md",
+            path = "$PLAYGROUND/web sources/intro/Page ${StandInDocsSite.PAGES}.md",
             containing = "Page ${StandInDocsSite.PAGES} explains"
         )
 
         expectFile(
             path = "$PLAYGROUND/web sources/Intro.md",
-            containing = "[[Intro/Page 1|Page 1]]"
+            containing = "[[intro/Page 1|Page 1]]"
         )
 
         expectFile(
             path = "$PLAYGROUND/web sources/Intro.md",
-            containing = "[[Intro/Page ${StandInDocsSite.PAGES}|Page ${StandInDocsSite.PAGES}]]"
+            containing = "[[intro/Page ${StandInDocsSite.PAGES}|Page ${StandInDocsSite.PAGES}]]"
         )
     }
 }

@@ -136,7 +136,8 @@ object WebClipSection {
             done.summary?.let { append(it.trim()).append("\n\n") }
 
             pages.forEachIndexed { index, (_, name, _) ->
-                append("- [[$folderName/$name|$name]]")
+                // Linked by the folder as it is made, in lowercase: "Intro" is in "intro".
+                append("- [[${folder.name}/$name|$name]]")
                 purposes[index]?.let { append(" — ").append(it) }
                 append('\n')
             }

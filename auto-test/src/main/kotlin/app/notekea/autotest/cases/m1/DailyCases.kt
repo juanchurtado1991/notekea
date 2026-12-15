@@ -31,21 +31,21 @@ fun SuiteBuilder.dailyCases() {
 }
 
 private fun SuiteBuilder.todayButton() {
-    automated(id = "1.10-01", title = "Today makes today's note once, in journal") {
+    automated(id = "1.10-01", title = "Today makes today's note once, in Journal") {
         openPlayground()
 
-        val today = "$PLAYGROUND/journal/${LocalDate.now()}.md"
+        val today = "$PLAYGROUND/Journal/${LocalDate.now()}.md"
         clickIcon(label = "Today")
         expectFile(path = today)
         clickInTree(text = WELCOME)
         clickIcon(label = "Today")
         expectText(text = LocalDate.now().toString())
 
-        val journal = Files.list(file(path = "$PLAYGROUND/journal")).use { it.count() }
+        val journal = Files.list(file(path = "$PLAYGROUND/Journal")).use { it.count() }
 
         if (journal != 4L) {
             throw CaseFailure(
-                message = "expected one note for today in journal, it holds $journal notes"
+                message = "expected one note for today in Journal, it holds $journal notes"
             )
         }
     }
@@ -57,7 +57,7 @@ private fun SuiteBuilder.todayFromAnywhere() {
         clickInTree(text = WELCOME)
         typeAtEnd(part = "This is a sample vault", text = " Sunny")
         press(shortcut = Mod + Key.D)
-        expectFile(path = "$PLAYGROUND/journal/${LocalDate.now()}.md")
+        expectFile(path = "$PLAYGROUND/Journal/${LocalDate.now()}.md")
         expectFile(path = "$PLAYGROUND/Welcome.md", containing = "Sunny")
     }
 }
