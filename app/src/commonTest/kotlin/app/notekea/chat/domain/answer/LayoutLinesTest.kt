@@ -36,7 +36,10 @@ class LayoutLinesTest {
             "* Move: Property notes to the Guides folder.",
             "- Properties: a guide to note properties.",
             "* Move: Vendor call to the Meetings folder.",
+            "* Move: Daily to Templates",
+            "* Move: Meeting to Templates",
             "* Merge Journal/Daily into Templates",
+            "* Merge Meetings into Templates",
             "* Move: Reading list and Notekea launch to Books",
             "* New Dashboard folder: Home"
         ).joinToString(separator = "\n")
@@ -50,10 +53,11 @@ class LayoutLinesTest {
                 "  - **Reading list**: list of books",
                 "- Properties: a guide to note properties.",
                 "* Merge Journal/Daily into Templates",
+                "* Merge Meetings into Templates",
                 "* Move: Reading list and Notekea launch to Books",
                 "* New Dashboard folder: Home"
             ).joinToString(separator = "\n"),
-            actual = LayoutLines.kept(text = answer, notes = notes)
+            actual = LayoutLines(notes = notes).kept(text = answer)
         )
     }
 }

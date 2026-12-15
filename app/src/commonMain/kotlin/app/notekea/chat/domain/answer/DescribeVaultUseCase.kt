@@ -76,11 +76,13 @@ class DescribeVaultUseCase(
             temperature = 0f
         )
 
+        val layout = LayoutLines(notes = notes)
+
         val reply = streamedReply(
             llmEngine = llmEngine,
             messages = messages,
             options = options,
-            kept = { LayoutLines.kept(text = it, notes = notes) }
+            kept = layout::kept
         )
 
         emitAll(reply)
