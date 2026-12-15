@@ -24,7 +24,8 @@ object OverviewPrompt {
             "a question about any of them. " +
             "Asked which notes matter most, name the ones marked with a priority, a status or a due date, and why. " +
             "Asked how the vault could be better, give first what the app found below, each by its note, then " +
-            "what the words the map gives of a note show (a count two notes disagree on), never general advice " +
+            "what the words the map gives of a note show (a count two notes disagree on, never a note with its own " +
+            "properties), never general advice " +
             "nor a fault neither shows. " +
             "Asked how its folders could be laid out better, propose a structure from the map as a short list: the " +
             "folders to keep, merge or add, and which notes go where, with at least one change the map shows is " +
@@ -141,9 +142,18 @@ object OverviewPrompt {
             .takeIf { it.isNotEmpty() }
             ?.let { "Marked: $it" }
 
-        val lines = listOf("${notes.size} notes.") + folders + listOfNotNull(root, tags, marked)
+        val lines = listOf(countOf(notes = notes)) + folders + listOfNotNull(root, tags, marked)
 
         return lines.joinToString(separator = "\n")
+    }
+
+    // A PDF or an image is no note: counted as one, the vault's 40 notes were told as 41 (held-out 12 and fresh 19,
+    // batch 20e).
+    private fun countOf(notes: Collection<NoteEntry>): String {
+        val written = notes.count { it.file.path.isMarkdown }
+        val others = notes.size - written
+        if (others == 0) return "$written notes."
+        return "$written notes, and $others other files (PDFs, images), which are no notes."
     }
 
     // A note's properties but its tags, beside its name: told a few lines of the vault, the 12B named the notes with

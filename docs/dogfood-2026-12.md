@@ -909,3 +909,8 @@ is no "decision" to it). A note marked as meeting the request and still left out
 - Fresh 8, batch 20c: once a done change could be gone on with, "ponlo también en la nota del launch" put the task
   in 1-1 Ana again. A card that goes on with a request already done leaves out the steps the person already made
   (`DoneAgain`).
+
+**Batch 20e (few-lines overview):** fresh 19 now held the launch date, Lisbon in April, the 24-book goal, week 44 and
+the kitchen on hold, but said 41 notes: the map counted the vault's PDF as a note (held-out 12 failed on it too). The
+map counts notes apart from other files. Fresh 25 told the Properties note against its own properties as a clash:
+a disagreement is between two notes, never a note with its own properties.
