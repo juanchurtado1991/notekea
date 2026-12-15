@@ -1001,3 +1001,7 @@ digits) is left out.
 **Batches 21a and 21b:** the answer-items filter did nothing for suite 25 (its conclusion itself told of Notekea
 launch and the template), and 21a's first form dropped suite 40's Budget 2026 row. Reverted: the fault is the
 loop's choice of notes, not the answer's.
+
+Suite 6: the arepas chart's first attempt ("Cooked? -> Done: Yes / Cooked? -> No: Cook more"), replaced in its own
+turn, was read back in the next turn's record of what it looked up, and drawn again when a step was added. The
+record lists only lookups; a change is the proposal's.
