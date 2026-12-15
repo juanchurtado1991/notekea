@@ -46,7 +46,12 @@ class AnswerFactsTest {
         )
 
         val drafted =
-            "Kickoff: Ana is to draft the announcement; Luis set up release builds. Record a demo video."
+            "Kickoff: Ana is to draft the announcement; Luis set up release builds. The launch " +
+                "is planned for mid-November with Marta."
+
+        val spanish =
+            "Kickoff: Ana redacta el anuncio; Luis preparó las versiones. El lanzamiento se planea " +
+                "para mediados de noviembre con Marta."
 
         assertEquals(
             expected = listOf(
@@ -54,11 +59,13 @@ class AnswerFactsTest {
                     "Ana: draft the announcement (a task of Kickoff)",
                     "Luis: set up the release builds (a task of Kickoff)"
                 ),
-                listOf("Luis: set up the release builds (a task of Kickoff)")
+                listOf("Luis: set up the release builds (a task of Kickoff)"),
+                emptyList()
             ),
             actual = listOf(
-                AnswerFacts.lost(drafted, call, "Kickoff: the launch, [[Notekea launch]], is planned."),
-                AnswerFacts.lost(drafted, call, "Kickoff: Ana drafts the announcement.")
+                AnswerFacts.lost(drafted, call, "Kickoff: the launch is planned for mid-November with Marta."),
+                AnswerFacts.lost(drafted, call, "Kickoff: Ana drafts the announcement, planned with Marta."),
+                AnswerFacts.lost(drafted, call, spanish)
             )
         )
     }
