@@ -21,7 +21,12 @@ object TurnRecord {
         val isEmpty = calls.isEmpty() && proposal == null
         if (isEmpty) return null
 
-        val read = calls.map { "${it.name} ${it.target}" }.distinct()
+        // What it looked up alone: a change tried is the proposal's, and an attempt it replaced, read back here,
+        // came back in the next turn ("Cooked? -> Cook more", dropped from the chart, drawn again; suite 6, 21b).
+        val read = calls
+            .filterNot { it.isChange }
+            .map { "${it.name} ${it.target}" }
+            .distinct()
 
         val looked =
             if (read.isEmpty()) "I looked nothing up." else "I looked up: ${read.joinToString()}."
