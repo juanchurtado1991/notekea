@@ -12,8 +12,12 @@ object PastedText {
     /** Where a message that only goes on with the request before it is written after that request. */
     const val GOES_ON = "\n\nGoing on with it: "
 
+    /** Where an answer of the chat the person asks to keep is written after their request, to be kept as written. */
+    const val KEPT = "\n\nThe answer to keep:\n"
+
     /** The text [request] gives its note, or null when it gives none. */
     fun of(request: String): String? = request
+        .replace(oldValue = KEPT, newValue = "\n")
         .substringBefore(delimiter = ASKED_BACK)
         .substringBefore(delimiter = GOES_ON)
         .trim()

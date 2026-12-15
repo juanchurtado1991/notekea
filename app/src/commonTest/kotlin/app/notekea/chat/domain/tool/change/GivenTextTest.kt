@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tool.change
 
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.PlannedStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,10 +18,12 @@ class GivenTextTest {
     // Held-out 12, batch 20f: "ok save that" under the overview was written again from Home, and cut off halfway.
     @Test
     fun `write_note for a text the task gives is told to keep it with create_note`() {
-        val kept = "ok save that\n\nYour vault holds 40 notes:\n- Books: Dune, Sapiens"
+        val answer = "Your vault holds 40 notes:\n- Books: Dune, Sapiens"
+        val kept = "ok save that${PastedText.KEPT}$answer"
 
         val told = ChangeMisuse.givenRewritten(task = kept, step = step).orEmpty()
-        val asked = "write a note summing up my books"
+        // The review: a file attached is written from, its text no note to keep as it is.
+        val asked = "write a note summing up this file\n\nChapter 1. The desert planet."
         val alone = ChangeMisuse.givenRewritten(task = asked, step = step)
 
         assertEquals(

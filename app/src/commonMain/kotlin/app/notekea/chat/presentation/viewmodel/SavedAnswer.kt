@@ -54,7 +54,7 @@ internal object SavedAnswer {
             )
         }
 
-        return "$request\n\n$answer$cited"
+        return "$request${PastedText.KEPT}$answer$cited"
     }
 
     private val MARKERS = listOf(PastedText.ASKED_BACK, PastedText.GOES_ON)
