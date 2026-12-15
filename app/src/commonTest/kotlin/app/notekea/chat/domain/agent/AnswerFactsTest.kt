@@ -36,6 +36,27 @@ class AnswerFactsTest {
         )
     }
 
+    // Fresh 20, batch 20v: the conclusion gave Kickoff's tasks, the answer written from it left both out.
+    @Test
+    fun `a task found and drafted, none of whose words the answer says, is lost`() {
+        val call = listOf(
+            "read \"Kickoff\":\n- [ ] Ana: draft the announcement\n- [x] Luis: set up the release builds"
+        )
+
+        val drafted = "Kickoff: Ana is to draft the announcement; Luis set up release builds."
+
+        assertEquals(
+            expected = listOf(
+                listOf("Ana: draft the announcement", "Luis: set up the release builds"),
+                listOf("Luis: set up the release builds")
+            ),
+            actual = listOf(
+                AnswerFacts.lost(drafted, call, "Kickoff: the launch is planned for mid-November."),
+                AnswerFacts.lost(drafted, call, "Kickoff: Ana drafts the announcement.")
+            )
+        )
+    }
+
     @Test
     fun `the dates and figures drafted and found, missing from the answer, are lost, said in other words they are not`() {
         assertEquals(

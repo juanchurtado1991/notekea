@@ -25,8 +25,9 @@ internal object AnswerFacts {
         }
 
         val names = namesLost(conclusion = conclusion, found = found, answer = answer)
+        val tasks = tasksLost(conclusion = conclusion, found = found, answer = answer)
 
-        return (facts + names).distinct()
+        return (facts + names + tasks).distinct()
     }
 
     // The names the conclusion writes and the found text backs, missing from the answer: the conclusion named the
@@ -46,6 +47,33 @@ internal object AnswerFacts {
             }
             .toList()
     }
+
+    // The tasks found that the conclusion tells, every word of them, and the answer says no word of: the conclusion
+    // gave Kickoff's tasks, the answer written from it left both out (fresh 20, batch 20v).
+    private fun tasksLost(conclusion: String, found: List<String>, answer: String): List<String> {
+        val told = conclusion.lowercase()
+        val said = answer.lowercase()
+
+        return found
+            .flatMap(transform = ::tasksOf)
+            .distinct()
+            .filter { task ->
+                val words = wordsOf(task = task)
+                val isTold = words.isNotEmpty() && words.all { it in told }
+                isTold && words.none { it in said }
+            }
+    }
+
+    private fun tasksOf(text: String): List<String> = TASK
+        .findAll(input = text)
+        .map { it.groupValues[1].trim() }
+        .toList()
+
+    // A task's own words of four letters or more, past whose it is ("Ana: draft the announcement").
+    private fun wordsOf(task: String): List<String> = WORD
+        .findAll(input = task.substringAfter(delimiter = ": ").lowercase())
+        .map { it.value }
+        .toList()
 
     // A figure said with the same digits, or a date said whole or as its day ("30 de octubre" for 2026-10-30): the
     // answer is in the person's language, its dates in its words.
@@ -84,4 +112,7 @@ internal object AnswerFacts {
     // sentence, never a sentence's first word nor a heading's.
     private val NAME = Regex(pattern = "(?<=\\p{Ll}\\p{L}{0,40} )(\\p{Lu}\\p{L}{2,})")
     private const val MIN_DIGITS = 2
+
+    private val TASK = Regex(pattern = "(?m)^\\s*[-*+] \\[[ xX]] (.+)$")
+    private val WORD = Regex(pattern = "\\p{L}{4,}")
 }
