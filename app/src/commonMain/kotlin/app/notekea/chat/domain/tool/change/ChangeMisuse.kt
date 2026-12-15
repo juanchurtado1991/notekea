@@ -27,6 +27,22 @@ internal object ChangeMisuse {
         }
     }
 
+    /**
+     * write_note for a text the task gives after a blank line (an answer kept, a text pasted): "ok save that" under
+     * the overview was written again and cut off halfway (held-out 12, batch 20f). Dictated lines are not held.
+     */
+    fun givenRewritten(task: String, step: PlannedStep): String? {
+        val request = task
+            .substringBefore(delimiter = PastedText.ASKED_BACK)
+            .substringBefore(delimiter = PastedText.GOES_ON)
+            .trim()
+
+        if ("\n\n" !in request || PastedText.of(request = task) == null) return null
+
+        return "The task gives the note's text, under its first line: call create_note with the note's title, and " +
+            "the app keeps that text as written. write_note writes from notes, never the text the task gives."
+    }
+
     /** create_folder with a name the task does not write: the person names it, not the model. */
     fun folderUnnamed(task: String, step: PlannedStep): String? {
         val name = step[ActionField.FOLDER] ?: return null
