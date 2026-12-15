@@ -927,3 +927,7 @@ only notes and charts, and the prompt says a date alone is when it was, never du
 Kitchen renovation and Vendor call, which agree; suite3 33 left Design review out of a layout (varies run to run).
 Disagreements are no longer the 12B's to find: the app tells a task that only links a note and is checked unlike that
 note's one checkbox property (Reading list against `finished:`), and the prompt asks for what the app found alone.
+
+**Batch 20j:** suite 58/66, fresh 24/26 (f25 passes: no made-up disagreement; s33 passes). Held-out 12 named the
+meetings' `date` as "due" again: the prompt's own "its due date, status or goal" led it. A note's fact is now a
+property by the property's own name as the map gives it.

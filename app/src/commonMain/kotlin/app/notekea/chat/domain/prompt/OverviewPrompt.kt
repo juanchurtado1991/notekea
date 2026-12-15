@@ -17,8 +17,8 @@ object OverviewPrompt {
             "vault below: group them by folder, name every note the map names of each (asked for a few lines, " +
             "the ones with a due date, a status or a goal, and the others by their kind; a folder of dated notes " +
             "as the map gives its dates), each with the main fact the map gives of it beside it in a few words of " +
-            "your own: its due date (a date alone is when it was, never due), status or goal from its properties, " +
-            "else what its words say, never the " +
+            "your own: a property of it, by the property's own name as the map gives it (a `date` is when it " +
+            "was, never a due date), else what its words say, never the " +
             "map's words copied out; with nothing after its name, what the name seems to be for. Never claim more " +
             "than the map says, nor a date it does not write. Reply in " +
             "the language of the user's message, in a short list, a line a folder, and end by offering to answer " +
