@@ -36,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Asked about the whole vault, the chat says what each note is about and when it is due, keeps a short summary short,
+  and lays out only the folder you name.
 - Study is by folder: chips above the card choose a top-level folder's deck, or All, each with the cards due today.
 - A file dragged onto the chat dims it under a glow, with rings that pulse from a file and the kinds it reads; dropped,
   the file flies down to its card, which rises into place.
