@@ -33,7 +33,6 @@ import app.notekea.tree.domain.FakeTreePreferencesStore
 import app.notekea.tree.domain.FlattenTreeUseCase
 import app.notekea.tree.domain.FollowLinkUseCase
 import app.notekea.tree.domain.GetDailyNoteSettingsUseCase
-import app.notekea.tree.domain.LowercaseAppFoldersUseCase
 import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.domain.ObserveVaultTreeUseCase
 import app.notekea.tree.domain.OpenDailyNoteUseCase
@@ -160,22 +159,7 @@ abstract class VaultTreeViewModelTestBase {
                 noteFileOperations = operations,
                 validateFileName = ValidateFileNameUseCase()
             ),
-            treePreferencesStore = preferences,
-            lowercaseAppFolders = LowercaseAppFoldersUseCase(
-                noteScanner = scanner,
-                vaultSettings = vaultSettings,
-                renameEntry = RenameEntryUseCase(
-                    noteFileOperations = operations,
-                    validateFileName = ValidateFileNameUseCase()
-                ),
-                updateLinksAfterRename = UpdateLinksAfterRenameUseCase(
-                    planLinkUpdates = PlanLinkUpdatesUseCase(
-                        noteContentStore = contents,
-                        linkFinder = JetBrainsMarkdownLinkFinder()
-                    ),
-                    applyLinkUpdates = ApplyLinkUpdatesUseCase(noteContentStore = contents)
-                )
-            )
+            treePreferencesStore = preferences
         )
 
         advanceUntilIdle()

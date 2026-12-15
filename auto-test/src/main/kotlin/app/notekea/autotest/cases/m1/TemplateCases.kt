@@ -62,7 +62,7 @@ private fun SuiteBuilder.firstTemplate() {
         expectText(text = "No templates folder yet")
 
         expectText(
-            text = "Create a Templates folder to add templates. It starts with an example you can change."
+            text = "Create a templates folder to add templates. It starts with an example you can change."
         )
 
         click(text = "Create")

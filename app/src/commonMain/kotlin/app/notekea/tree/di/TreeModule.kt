@@ -10,7 +10,6 @@ import app.notekea.tree.domain.DuplicateNoteUseCase
 import app.notekea.tree.domain.FlattenTreeUseCase
 import app.notekea.tree.domain.FollowLinkUseCase
 import app.notekea.tree.domain.GetDailyNoteSettingsUseCase
-import app.notekea.tree.domain.LowercaseAppFoldersUseCase
 import app.notekea.tree.domain.MoveEntryUseCase
 import app.notekea.tree.domain.NoteMetadataCache
 import app.notekea.tree.domain.ObserveVaultTreeUseCase
@@ -48,7 +47,6 @@ val treeModule = module {
     factoryOf(::FlattenTreeUseCase)
     factoryOf(::FollowLinkUseCase)
     factoryOf(::ObserveVaultTreeUseCase)
-    factoryOf(::LowercaseAppFoldersUseCase)
 
     viewModel { parameters ->
         VaultTreeViewModel(
@@ -66,8 +64,7 @@ val treeModule = module {
             bookmarkStore = get(),
             updateLinksAfterRename = get(),
             followLink = get(),
-            treePreferencesStore = get(),
-            lowercaseAppFolders = get()
+            treePreferencesStore = get()
         )
     }
 
