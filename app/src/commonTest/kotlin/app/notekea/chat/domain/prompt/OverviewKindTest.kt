@@ -32,6 +32,25 @@ class OverviewKindTest {
         )
     }
 
+    // "Summarize my vault and tell me how to improve it" asks two things, and is given both.
+    @Test
+    fun `a reply names one kind or two, a short summary being one, and none is a summary`() {
+        val replies = listOf(
+            "{\"asks\":[\"short\",\"summary\"]}",
+            "{\"asks\":[\"summary\",\"better\"]}",
+            "{\"asks\":["
+        )
+
+        assertEquals(
+            expected = listOf(
+                listOf(OverviewKind.SHORT),
+                listOf(OverviewKind.SUMMARY, OverviewKind.BETTER),
+                listOf(OverviewKind.SUMMARY)
+            ),
+            actual = replies.map { OverviewKind.of(reply = it) }
+        )
+    }
+
     // What the app found was told in a layout, unasked: only a vault asked how it could be better is given it.
     @Test
     fun `what the app found is given only to be told`() {
@@ -43,7 +62,12 @@ class OverviewKindTest {
     }
 
     private fun askedOf(kind: OverviewKind): String = OverviewPrompt
-        .messages(question = "my vault", kind = kind, notes = emptyList(), found = listOf(FOUND))
+        .messages(
+            question = "my vault",
+            kinds = listOf(kind),
+            notes = emptyList(),
+            found = listOf(FOUND)
+        )
         .first()
         .text
 

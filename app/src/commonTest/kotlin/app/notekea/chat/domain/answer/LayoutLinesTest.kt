@@ -16,6 +16,8 @@ class LayoutLinesTest {
         entry(path = "Projects/Notekea launch.md"),
         entry(path = "Home.md"),
         entry(path = "Journal/Daily/2026-10-21.md"),
+        entry(path = "Journal/Daily/2026-10-20.md"),
+        entry(path = "Meetings/Offsite (2026).md"),
         entry(path = "Meetings/2026-10-21 Kickoff.md"),
         entry(path = "Guides/Properties.md"),
         entry(path = "Meetings/Vendor call.md"),
@@ -32,6 +34,7 @@ class LayoutLinesTest {
             "* Move: Notekea launch to a new Work folder",
             "*   **Reading list:** Move to **Books** (This belongs with the other books).",
             "* Vendor call: move to Meetings",
+            "* **Notekea launch**: Move to **Projects** (It is there, but group it with Reading list)",
             "* Move: 2026-10-21 Kickoff to Meetings",
             "* Move: Property notes to the Guides folder.",
             "* Move: Vendor call to the Meetings folder.",
@@ -40,6 +43,12 @@ class LayoutLinesTest {
             "* Merge Journal/Daily into Templates",
             "* Merge Meetings into Templates",
             "* Move: Reading list and Notekea launch to Books",
+            "* **Reading list:** move from Books to Personal",
+            "* Reading list: de Books a Personal",
+            "* Vendor call: Meetings/Vendors",
+            "* Vendor call: Archive/Meetings",
+            "* Move Meetings/Offsite (2026) to Archive",
+            "* Move: 2026-10-20 to Journal/Daily",
             "* New Dashboard folder: Home"
         ).joinToString(separator = "\n")
 
@@ -51,6 +60,11 @@ class LayoutLinesTest {
                 "* Merge Journal/Daily into Templates",
                 "* Merge Meetings into Templates",
                 "* Move: Reading list and Notekea launch to Books",
+                "* **Reading list:** move from Books to Personal",
+                "* Reading list: de Books a Personal",
+                "* Vendor call: Meetings/Vendors",
+                "* Vendor call: Archive/Meetings",
+                "* Move Meetings/Offsite (2026) to Archive",
                 "* New Dashboard folder: Home"
             ).joinToString(separator = "\n"),
             actual = LayoutLines(notes = notes).kept(text = answer)

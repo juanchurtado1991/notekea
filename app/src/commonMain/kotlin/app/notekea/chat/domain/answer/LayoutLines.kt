@@ -43,32 +43,63 @@ internal class LayoutLines(notes: Collection<NoteEntry>) {
         ?.takeUnless { it.isRoot }
         ?.value
 
-    // The line names one note, and after it, in a few words, the folder the note is in: its whole path or its
-    // last folder ("Reading list to the Books folder", "Reading list: Move to Books (with the others)"). A name
-    // inside a longer one ("2026-10-21" of "2026-10-21 Kickoff") is not one more note named.
+    // The line names one note, and after it, in a few words, the folder the note is in, its whole path or its last
+    // folder, as the place it ends in ("Reading list to the Books folder", "Reading list: Move to Books (with the
+    // others)"): never one it leaves ("from Books to Personal") or another inside or around it ("Recipes/New"). A
+    // name inside a longer one ("2026-10-21" of "2026-10-21 Kickoff") is not one more note named.
     private fun isInPlace(line: String): Boolean {
-        val plain = plainOf(text = line.replace(regex = REASON, replacement = " "))
+        // The reason told after the place is left out, with the notes it names, unless the parentheses are of the
+        // note's own name.
+        val brief = line.replace(regex = REASON, replacement = " ")
+
+        val told = listOf(brief, line).firstOrNull {
+            namedIn(line = it).isNotEmpty()
+        } ?: return false
+
+        // Two notes named, one sent where it is, the other elsewhere: the line is kept.
+        val (name, folder) = namedIn(line = told).singleOrNull() ?: return false
+
+        val after = plainOf(text = told)
+            .substringAfter(delimiter = name)
+            .trim()
+            .split(' ')
+
+        val whole = plainOf(text = folder).split(' ')
+        val last = whole.takeLastWhile { it != INSIDE }
+
+        return endsIn(words = after, place = whole) || endsIn(words = after, place = last)
+    }
+
+    // The notes [line] names, each with its folder.
+    private fun namedIn(line: String): List<Pair<String, String>> {
         val unplaced = plainOf(text = withoutFolders(line = line))
 
         val found = placed.filter { (name, _) ->
             " $name " in " $unplaced "
         }
 
-        val named = found.filterNot { (name, _) ->
+        return found.filterNot { (name, _) ->
             found.any { (other, _) ->
                 other != name && " $name " in " $other "
             }
         }
+    }
 
-        // Two notes named, one sent where it is, the other elsewhere: the line is kept.
-        val (name, folder) = named.singleOrNull() ?: return false
-        val after = " ${plain.substringAfter(delimiter = name).trim()} "
+    // Whether [words] end in [place], a word after it at most ("folder") and a few before.
+    private fun endsIn(words: List<String>, place: List<String>): Boolean {
+        val start = (words.size - place.size downTo 0).firstOrNull {
+            words.subList(
+                fromIndex = it,
+                toIndex = it + place.size
+            ) == place
+        } ?: return false
 
-        return listOf(folder, folder.substringAfterLast(delimiter = '/')).any { place ->
-            val words = " ${plainOf(text = place)} "
-            val rest = after.replace(oldValue = words, newValue = " ").trim()
-            words in after && rest.split(' ').count { it.isNotEmpty() } <= MOST_OTHER_WORDS
-        }
+        val rest = words.drop(n = start + place.size)
+        val isOther = words.getOrNull(index = start - 1) == INSIDE || INSIDE in rest
+
+        return !isOther &&
+            rest.size <= MOST_WORDS_AFTER &&
+            start + rest.size <= MOST_OTHER_WORDS
     }
 
     // [line] past the folders it writes whole: "Meetings" names no template Meeting, nor "Journal/Daily" the template
@@ -79,22 +110,26 @@ internal class LayoutLines(notes: Collection<NoteEntry>) {
         return left
     }
 
-    // Each word by its stem, its first letters: "Property notes" names the note Properties (fresh 22, batch 20r).
+    // Each word by its stem, its first letters: "Property notes" names the note Properties (fresh 22, batch 20r). The
+    // "/" between two folders is a word of its own.
     private fun plainOf(text: String): String = TextFolder
         .fold(text = text)
         .lowercase()
+        .replace(oldValue = INSIDE, newValue = " $INSIDE ")
         .split(NOT_WORD)
         .filter { it.isNotEmpty() }
         .joinToString(separator = " ") { it.take(n = STEM) }
 
     private companion object {
-        val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
+        val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}/]+")
+        const val INSIDE = "/"
 
         // Why a note would move, told after where it goes.
         val REASON = Regex(pattern = "\\([^)]*\\)?")
 
         // "to the … folder": past these, the words after a note's name tell the note, not where it goes.
         const val MOST_OTHER_WORDS = 4
+        const val MOST_WORDS_AFTER = 1
 
         const val STEM = 6
     }

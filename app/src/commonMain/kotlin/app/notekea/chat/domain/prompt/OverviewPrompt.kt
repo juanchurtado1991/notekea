@@ -41,28 +41,37 @@ object OverviewPrompt {
     private val LINK = Regex(pattern = "!?\\[\\[([^\\]|#]+)[^\\]]*]]")
 
     /**
-     * The messages for [question], which asks [kind] of the vault of [notes]: its map, the [texts] begun, or what the
-     * app [found] for one asked how it could be better.
+     * The messages for [question], which asks [kinds] of the vault of [notes]: its map, with the [texts] begun, and
+     * what the app [found] when asked how it could be better.
      */
     fun messages(
         question: String,
-        kind: OverviewKind,
+        kinds: List<OverviewKind>,
         notes: Collection<NoteEntry>,
         texts: Map<RelativePath, String> = emptyMap(),
         found: List<String> = emptyList()
     ): List<ChatMessage> {
-        val given = if (kind == OverviewKind.BETTER) {
+        val map = if (kinds.any { it != OverviewKind.BETTER }) {
+            "Vault:\n${mapOf(notes = notes, texts = texts)}"
+        } else {
+            null
+        }
+
+        val mended = if (OverviewKind.BETTER in kinds) {
             found
                 .ifEmpty { listOf("nothing") }
                 .joinToString(separator = "\n", prefix = "$FOUND\n") { "- $it" }
         } else {
-            "Vault:\n${mapOf(notes = notes, texts = texts)}"
+            null
         }
+
+        val given = listOfNotNull(map, mended).joinToString(separator = "\n\n")
+        val instructions = kinds.joinToString(separator = "\n\n") { it.instructions }
 
         return listOf(
             ChatMessage(
                 role = ChatRole.SYSTEM,
-                text = "$ASSISTANT ${kind.instructions} $LANGUAGE\n\n$given"
+                text = "$ASSISTANT $instructions $LANGUAGE\n\n$given"
             ),
             ChatMessage(role = ChatRole.USER, text = question)
         )

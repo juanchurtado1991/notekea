@@ -60,18 +60,20 @@ enum class OverviewKind(
         description = "",
         instructions = "Propose how the folder of the user's vault below could be laid out better, as one short " +
             "list: subfolders for its notes by kind, person or project, a line each, with the notes that go in it by " +
-            "name. Put each of its notes in one subfolder, and none in two. $NOTHING_MOVES"
+            "name. Put each note the map names in one subfolder, and none in two. $NOTHING_MOVES"
     );
 
     companion object {
         private const val ASKS = "asks"
+        private const val FOLDER = "folder"
+        private const val MOST_ASKED = 2
         private val ASKED = entries - ONE_FOLDER
 
-        /** The shape of the reply to [messagesOf]: one kind, by its written name. */
+        /** The shape of the reply to [messagesOf]: a kind, or two, by their written names. */
         val SCHEMA: String = ASKED.joinToString(
             separator = ",",
-            prefix = "{\"type\":\"object\",\"properties\":{\"$ASKS\":{\"enum\":[",
-            postfix = "]}},\"required\":[\"$ASKS\"]}"
+            prefix = "{\"type\":\"object\",\"properties\":{\"$ASKS\":{\"type\":\"array\",\"items\":{\"enum\":[",
+            postfix = "]},\"minItems\":1,\"maxItems\":$MOST_ASKED}},\"required\":[\"$ASKS\"]}"
         ) { "\"${it.written}\"" }
 
         /** Asks the model which kind [question] is. */
@@ -82,17 +84,52 @@ enum class OverviewKind(
             return listOf(
                 ChatMessage(
                     role = ChatRole.SYSTEM,
-                    text = "You say what a message about all of a person's notes asks. Reply with JSON. " +
-                        "$ASKS, one of:\n$kinds"
+                    text = "You say what a message about all of a person's notes asks. Reply with JSON. $ASKS: the one " +
+                        "it asks, or two only when it asks two different things:\n$kinds"
                 ),
                 ChatMessage(role = ChatRole.USER, text = "Message: $question")
             )
         }
 
-        /** The kind a model's [reply] names; a summary when it names none. */
-        fun of(reply: String): OverviewKind = ASKED.firstOrNull {
-            "\"${it.written}\"" in reply
-        } ?: SUMMARY
+        /** The kinds a model's [reply] names, a short summary being one; a summary when it names none. */
+        fun of(reply: String): List<OverviewKind> {
+            val named = ASKED.filter {
+                "\"${it.written}\"" in reply
+            }
+
+            val kinds = if (SHORT in named) named - SUMMARY else named
+            return kinds.ifEmpty { listOf(SUMMARY) }
+        }
+
+        /** Asks the model which of the [folders] its words may name [question] asks to lay out. */
+        fun folderMessagesOf(question: String, folders: List<String>): List<ChatMessage> {
+            val named = folders
+                .mapIndexed { index, folder -> "${index + 1}: only the notes in the folder \"$folder\"" }
+                .joinToString(separator = "\n")
+
+            return listOf(
+                ChatMessage(
+                    role = ChatRole.SYSTEM,
+                    text = "You say what a person asks to have organized. Reply with JSON. $FOLDER, one of:\n" +
+                        "0: all their notes or folders, or several of them\n$named\n" +
+                        "A folder's name may be in the message as a plain word that says something else: then it is 0."
+                ),
+                ChatMessage(role = ChatRole.USER, text = "Message: $question")
+            )
+        }
+
+        /** The shape of the reply to [folderMessagesOf]: the number of one of the [folders], or 0 for none. */
+        fun folderSchemaOf(folders: List<String>): String {
+            val numbers = (0..folders.size).joinToString(separator = ",") { "\"$it\"" }
+            return "{\"type\":\"object\",\"properties\":{\"$FOLDER\":{\"enum\":[$numbers]}},\"required\":[\"$FOLDER\"]}"
+        }
+
+        /** The one of the [folders] a model's [reply] gives the number of; null for none. */
+        fun folderOf(reply: String, folders: List<String>): String? = folders
+            .filterIndexed { index, _ ->
+                "\"${index + 1}\"" in reply
+            }
+            .singleOrNull()
     }
 }
 
