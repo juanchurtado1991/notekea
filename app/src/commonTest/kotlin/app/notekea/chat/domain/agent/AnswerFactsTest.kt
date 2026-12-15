@@ -37,14 +37,16 @@ class AnswerFactsTest {
     }
 
     // Fresh 20, batch 20v: the conclusion gave Kickoff's tasks, the answer written from it left both out; batch 20w:
-    // written again, a task named without its note landed under another.
+    // written again, Notekea launch's tasks landed under Retro October: a note the answer leaves out keeps them out.
     @Test
     fun `a task found and drafted, none of whose words the answer says, is lost`() {
         val call = listOf(
-            "read \"Kickoff\":\n- [ ] Ana: draft the announcement\n- [x] Luis: set up the release builds"
+            "read \"Kickoff\":\n- [ ] Ana: draft the announcement\n- [x] Luis: set up the release builds",
+            "read \"Notekea launch\":\n- [ ] Record a demo video"
         )
 
-        val drafted = "Kickoff: Ana is to draft the announcement; Luis set up release builds."
+        val drafted =
+            "Kickoff: Ana is to draft the announcement; Luis set up release builds. Record a demo video."
 
         assertEquals(
             expected = listOf(
