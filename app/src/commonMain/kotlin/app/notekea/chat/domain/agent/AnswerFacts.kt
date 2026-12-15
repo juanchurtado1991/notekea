@@ -49,7 +49,8 @@ internal object AnswerFacts {
     }
 
     // The tasks found that the conclusion tells, every word of them, and the answer says no word of: the conclusion
-    // gave Kickoff's tasks, the answer written from it left both out (fresh 20, batch 20v).
+    // gave Kickoff's tasks, the answer written from it left both out (fresh 20, batch 20v). Each is named with the
+    // note it is in, or written again it lands under another (Notekea launch's under Retro October, batch 20w).
     private fun tasksLost(conclusion: String, found: List<String>, answer: String): List<String> {
         val told = conclusion.lowercase()
         val said = answer.lowercase()
@@ -57,17 +58,30 @@ internal object AnswerFacts {
         return found
             .flatMap(transform = ::tasksOf)
             .distinct()
-            .filter { task ->
+            .filter { (task, _) ->
                 val words = wordsOf(task = task)
                 val isTold = words.isNotEmpty() && words.all { it in told }
                 isTold && words.none { it in said }
             }
+            .map { (task, note) ->
+                note?.let { "$task (a task of $it)" } ?: task
+            }
     }
 
-    private fun tasksOf(text: String): List<String> = TASK
-        .findAll(input = text)
-        .map { it.groupValues[1].trim() }
-        .toList()
+    // The tasks of one thing found, each with the note read, when it was a note read.
+    private fun tasksOf(text: String): List<Pair<String, String?>> {
+        val note = READ
+            .find(input = text)
+            ?.groupValues
+            ?.get(1)
+
+        return TASK
+            .findAll(input = text)
+            .map { match ->
+                match.groupValues[1].trim() to note
+            }
+            .toList()
+    }
 
     // A task's own words of four letters or more, past whose it is ("Ana: draft the announcement").
     private fun wordsOf(task: String): List<String> = WORD
@@ -114,5 +128,6 @@ internal object AnswerFacts {
     private const val MIN_DIGITS = 2
 
     private val TASK = Regex(pattern = "(?m)^\\s*[-*+] \\[[ xX]] (.+)$")
+    private val READ = Regex(pattern = "^read \"([^\"]+)\"")
     private val WORD = Regex(pattern = "\\p{L}{4,}")
 }

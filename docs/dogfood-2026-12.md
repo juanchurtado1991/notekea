@@ -978,3 +978,7 @@ callouts read as prose: its title, a colon and its lines (`CalloutText`).
 (Notekea launch listed as a meeting; Kickoff's tasks left out). Fresh 20's conclusion gave both Kickoff tasks and
 the answer written from it dropped them, unseen by the lost-facts check: a task found that the conclusion tells, and
 none of whose words the answer says, is lost too (`AnswerFacts`).
+
+**Batch 20w:** totals unchanged (suite 59/66, fresh 23/26). Fresh 20 got Kickoff's tasks back, but written again
+with Notekea launch's two tasks named without their note, the 12B put them under Retro October. A lost task is
+named with the note it is in.
