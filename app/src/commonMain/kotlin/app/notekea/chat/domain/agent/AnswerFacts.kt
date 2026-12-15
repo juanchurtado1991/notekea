@@ -48,9 +48,9 @@ internal object AnswerFacts {
             .toList()
     }
 
-    // The tasks found that the conclusion tells, every word of them, and the answer says no word of: the conclusion
-    // gave Kickoff's tasks, the answer written from it left both out (fresh 20, batch 20v). Each is named with the
-    // note it is in, or written again it lands under another (Notekea launch's under Retro October, batch 20w).
+    // The tasks of a note read that the answer tells of, the conclusion says every word of and the answer none: the
+    // conclusion gave Kickoff's tasks, the answer telling of Kickoff left both out (fresh 20, batch 20v). A note the
+    // answer leaves out keeps its tasks out: Notekea launch's, written again, landed under Retro October (20w, 20x).
     private fun tasksLost(conclusion: String, found: List<String>, answer: String): List<String> {
         val told = conclusion.lowercase()
         val said = answer.lowercase()
@@ -58,14 +58,16 @@ internal object AnswerFacts {
         return found
             .flatMap(transform = ::tasksOf)
             .distinct()
-            .filter { (task, _) ->
+            .filter { (task, note) ->
                 val words = wordsOf(task = task)
                 val isTold = words.isNotEmpty() && words.all { it in told }
-                isTold && words.none { it in said }
+                val isNoteSaid = note != null && note.lowercase() in said
+
+                isTold &&
+                    isNoteSaid &&
+                    words.none { it in said }
             }
-            .map { (task, note) ->
-                note?.let { "$task (a task of $it)" } ?: task
-            }
+            .map { (task, note) -> "$task (a task of $note)" }
     }
 
     // The tasks of one thing found, each with the note read, when it was a note read.

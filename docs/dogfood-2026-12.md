@@ -982,3 +982,6 @@ none of whose words the answer says, is lost too (`AnswerFacts`).
 **Batch 20w:** totals unchanged (suite 59/66, fresh 23/26). Fresh 20 got Kickoff's tasks back, but written again
 with Notekea launch's two tasks named without their note, the 12B put them under Retro October. A lost task is
 named with the note it is in.
+
+**Batch 20x:** fresh 20 still put Notekea launch's tasks under Retro October, now named with their note: the answer
+told of no Notekea launch, the conclusion's task list did. A task is lost only from a note the answer tells of.
