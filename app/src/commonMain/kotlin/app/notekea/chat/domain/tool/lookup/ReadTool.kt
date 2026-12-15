@@ -107,7 +107,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
 
         return ToolResult(
             forModel = "read \"$shown\" ($words words$with):\n$properties" +
-                "${read.text.take(n = NOTE_CHARS)}$more$unread$also"
+                "${CalloutText.plain(text = read.text.take(n = NOTE_CHARS))}$more$unread$also"
         )
     }
 
