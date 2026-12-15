@@ -17,7 +17,9 @@ class LayoutLinesTest {
         entry(path = "Home.md"),
         entry(path = "Journal/Daily/2026-10-21.md"),
         entry(path = "Meetings/2026-10-21 Kickoff.md"),
-        entry(path = "Guides/Properties.md")
+        entry(path = "Guides/Properties.md"),
+        entry(path = "Meetings/Vendor call.md"),
+        entry(path = "Templates/Meeting.md")
     )
 
     @Test
@@ -33,7 +35,8 @@ class LayoutLinesTest {
             "  - **Reading list**: list of books",
             "* Move: 2026-10-21 Kickoff to Meetings",
             "* Move: Property notes to the Guides folder.",
-            "- Properties: a guide to note properties."
+            "- Properties: a guide to note properties.",
+            "* Move: Vendor call to the Meetings folder."
         ).joinToString(separator = "\n")
 
         assertEquals(

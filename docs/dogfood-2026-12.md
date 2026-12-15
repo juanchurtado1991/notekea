@@ -962,3 +962,6 @@ and a name inside a longer one ("2026-10-21" of "2026-10-21 Kickoff") is not one
 
 **Batch 20r:** suite 58/66, fresh 23/26; held-out 12 back to whole. Fresh 22 still sent "Property notes" to Guides,
 where Properties is: names are matched by each word's stem (its first six letters).
+
+**Batch 20s:** fresh 22 then sent Vendor call "to the Meetings folder": "Meetings" named the template Meeting too, so
+two notes were named and the line kept. The note named first is the one sent.
