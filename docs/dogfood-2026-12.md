@@ -988,3 +988,8 @@ told of no Notekea launch, the conclusion's task list did. A task is lost only f
 
 **Batch 20y:** no change: the answer's "[[Notekea launch]] tracks it" (Kickoff's own line) counted as telling of
 Notekea launch. A note only linked is not told of.
+
+**Batch 20z:** suite 59/66, fresh 24/26 (fresh 20 passes: Kickoff's tasks and no others). Suite 25: asked for
+every meeting note, the 12B gave Notekea launch an item, read only because Kickoff links it, and the conclusion
+told nothing of it. An answer's item of a note read for a link alone, which the conclusion skips, is left out
+(`AnswerItems`).

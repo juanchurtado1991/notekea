@@ -31,6 +31,11 @@ class TurnReads {
         it in held
     }
 
+    /** The notes read because one read was about them too, not because the task or a search led to them. */
+    val linkedOnly: List<RelativePath> get() = topic.distinct().filter {
+        it in held
+    }
+
     fun relate(notes: List<RelativePath>) {
         topic += notes
     }
