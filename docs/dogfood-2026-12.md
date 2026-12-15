@@ -993,3 +993,7 @@ Notekea launch. A note only linked is not told of.
 every meeting note, the 12B gave Notekea launch an item, read only because Kickoff links it, and the conclusion
 told nothing of it. An answer's item of a note read for a link alone, which the conclusion skips, is left out
 (`AnswerItems`).
+
+**Batch 21a:** no change: Notekea launch was read because the model followed Kickoff's link, not as a related note
+the read named. An item of any note read that the conclusion tells nothing of (every word of its name past its
+digits) is left out.
