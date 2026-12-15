@@ -120,6 +120,28 @@ class FollowedRequestTest : ViewModelTestBase() {
             )
         }
 
+    // Held-out 2, batch 20a: "y de viajes cuanto me queda" after "cuanto llevo gastado este año?" was taken as
+    // going on with it, and "ponle un total a la tabla" then went on with two questions, so it only answered.
+    @Test
+    fun `the router is told a question of its own does not go on with the one before it`() =
+        runTest(testDispatcher) {
+            val viewModel = started(follows = "no")
+
+            asked(viewModel = viewModel, question = "cuanto llevo gastado este año?")
+            asked(viewModel = viewModel, question = "y de viajes cuanto me queda")
+
+            val told = engine
+                .generated
+                .first { it.first().text.startsWith(prefix = FOLLOW_ASKED) }
+                .first()
+                .text
+
+            assertEquals(
+                expected = true,
+                actual = "asks a question of its own in full" in told
+            )
+        }
+
     private companion object {
         const val EARLIER =
             "qué ideas principales tiene mi nota de Deep Work? quiero guardarlas en una nota nueva"
