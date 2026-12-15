@@ -42,7 +42,7 @@ class TurnRouterTest {
 
                 when {
                     "asks to use the web" in messages.first().text -> WEB_NO
-                    "ponle" in shown && PastedText.GOES_ON.trim() !in shown -> ORGANIZE_WORK
+                    shown.contains("ok ponle") && "Said after" in shown -> ORGANIZE_WORK
                     else -> ASK
                 }
             }
