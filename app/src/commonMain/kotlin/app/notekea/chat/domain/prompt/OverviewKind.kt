@@ -18,24 +18,24 @@ enum class OverviewKind(
         instructions = "Say what the user's notes are about, from the map of the vault below, as a list by folder: " +
             "name every note the map names of each, with what its words say beside it in a few words of your own, " +
             "never the map's words copied out, and its due date, status or goal when it has one; with no words " +
-            "after its name, what the name seems to be for. $PROPERTIES Tell a folder of dated notes in one line, by " +
-            "its first and last date as the map gives them. $TRUE End by offering to answer a question about any of " +
-            "them."
+            "after its name, what the name seems to be for. ${OverviewRules.PROPERTIES} Tell a folder of dated " +
+            "notes in one line, by its first and last date as the map gives them. ${OverviewRules.TRUE} End by " +
+            "offering to answer a question about any of them."
     ),
     SHORT(
         written = "short",
         description = "the same asked to be short, in a few lines",
         instructions = "Say in a few lines what the user's notes are about, from the map of the vault below: a short " +
             "list, one line a folder, with what its notes are about together, in your own words, and then, by " +
-            "name, each of its notes that has a due date, a status or a goal, with that. $PROPERTIES A folder of " +
-            "dated notes is told by its first and last date as the map gives them. $TRUE End by offering to answer " +
-            "a question about any of them."
+            "name, each of its notes that has a due date, a status or a goal, with that. " +
+            "${OverviewRules.PROPERTIES} A folder of dated notes is told by its first and last date as the map " +
+            "gives them. ${OverviewRules.TRUE} End by offering to answer a question about any of them."
     ),
     IMPORTANT(
         written = "important",
         description = "which notes matter most or come first",
         instructions = "Say which of the user's notes matter most, from the map of the vault below: the ones marked " +
-            "with a priority, a status or a due date, and why, by what the map gives. $TRUE"
+            "with a priority, a status or a due date, and why, by what the map gives. ${OverviewRules.TRUE}"
     ),
     BETTER(
         written = "better",
@@ -51,7 +51,7 @@ enum class OverviewKind(
             "where it goes and never one to the folder it is in, with at least one change the map shows is worth " +
             "making (a folder of one note, a note at the root, a folder of mixed kinds). Move a note only when what " +
             "it is about belongs with the notes of the other folder. A note is never a folder, nor are the notes at " +
-            "the root. $NOTHING_MOVES"
+            "the root. ${OverviewRules.NOTHING_MOVES}"
     ),
 
     /** [FOLDERS] when the message names one folder: told from that folder's notes alone, and so never asked for. */
@@ -60,7 +60,7 @@ enum class OverviewKind(
         description = "",
         instructions = "Propose how the folder of the user's vault below could be laid out better, as one short " +
             "list: subfolders for its notes by kind, person or project, a line each, with the notes that go in it by " +
-            "name. Put each note the map names in one subfolder, and none in two. $NOTHING_MOVES"
+            "name. Put each note the map names in one subfolder, and none in two. ${OverviewRules.NOTHING_MOVES}"
     );
 
     companion object {
@@ -84,8 +84,8 @@ enum class OverviewKind(
             return listOf(
                 ChatMessage(
                     role = ChatRole.SYSTEM,
-                    text = "You say what a message about all of a person's notes asks. Reply with JSON. $ASKS: the one " +
-                        "it asks, or two only when it asks two different things:\n$kinds"
+                    text = "You say what a message about all of a person's notes asks. Reply with JSON. $ASKS: the " +
+                        "one it asks, or two only when it asks two different things:\n$kinds"
                 ),
                 ChatMessage(role = ChatRole.USER, text = "Message: $question")
             )
@@ -132,11 +132,3 @@ enum class OverviewKind(
             .singleOrNull()
     }
 }
-
-private const val PROPERTIES =
-    "A property goes by its own name as the map gives it: a `date` is when it was, never a due date."
-
-private const val TRUE = "Never claim more than the map says, nor a date it does not write."
-
-private const val NOTHING_MOVES =
-    "End by telling them, in your words, that nothing moves until they ask."
