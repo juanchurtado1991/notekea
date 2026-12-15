@@ -48,12 +48,14 @@ class AskUserTool : ChatTool {
         const val NAME = "ask_user"
         const val QUESTION = "question"
         const val OPTIONS = "options"
-        private const val MAX_OPTIONS = 4
+
+        /** The most answers the person is shown. */
+        const val MAX_OPTIONS = 4
 
         /** The answers [call] offers, each once, four at most. */
-        fun optionsOf(call: ToolCall): List<String> = call
-            .list(name = OPTIONS)
-            .distinct()
-            .take(n = MAX_OPTIONS)
+        fun optionsOf(call: ToolCall): List<String> = writtenOf(call = call).take(n = MAX_OPTIONS)
+
+        /** Every answer [call] writes, each once, those past the fourth too. */
+        fun writtenOf(call: ToolCall): List<String> = call.list(name = OPTIONS).distinct()
     }
 }

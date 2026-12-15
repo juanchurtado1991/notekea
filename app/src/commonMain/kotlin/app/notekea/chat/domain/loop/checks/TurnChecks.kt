@@ -29,6 +29,8 @@ internal object TurnChecks {
         { call, state, _ -> PlaceAsked.of(call, state) },
         // A question when the frame leaves nothing open.
         { call, state, _ -> needlessQuestionOf(call, state) },
+        // A question with more answers than the person is shown.
+        { call, state, _ -> AnswersCut.of(call, state) },
         // The web's own: details of a person, the person's note searched, no country, pages unread.
         { call, state, tool -> WebChecks.heldOf(call, state, tool) },
         // A turn against the one note its frame says the task means.
