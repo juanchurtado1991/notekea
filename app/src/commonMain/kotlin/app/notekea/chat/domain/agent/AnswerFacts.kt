@@ -1,8 +1,9 @@
 package app.notekea.chat.domain.agent
 
 /**
- * The dates and figures an answer lost: written in the loop's conclusion and in what was found, missing from the
- * answer written from them. Figures are compared by their digits (1,550 and 1.550 are one), a date by its day as well.
+ * The dates, figures and names an answer lost: written in the loop's conclusion and in what was found, missing from
+ * the answer written from them. Figures are compared by their digits (1,550 and 1.550 are one), a date by its day
+ * as well; a name is a word written with a capital inside a sentence ("Stone" of "the vendor Stone & Co").
  */
 internal object AnswerFacts {
     /** The dates and figures of [conclusion] that [found] writes as well and [answer] does not. */
@@ -18,12 +19,32 @@ internal object AnswerFacts {
         val said = written.map { it.trimStart('0') }
         val saidDigits = digitsOf(facts = written)
 
-        return factsOf(text = conclusion)
-            .filter { fact ->
-                val isBacked = digitsOf(fact = fact) in backed
-                isBacked && !isSaid(fact = fact, said = said, saidDigits = saidDigits)
+        val facts = factsOf(text = conclusion).filter { fact ->
+            val isBacked = digitsOf(fact = fact) in backed
+            isBacked && !isSaid(fact = fact, said = said, saidDigits = saidDigits)
+        }
+
+        val names = namesLost(conclusion = conclusion, found = found, answer = answer)
+
+        return (facts + names).distinct()
+    }
+
+    // The names the conclusion writes and the found text backs, missing from the answer: the conclusion named the
+    // vendor Stone & Co, the answer written from it did not (suite3 25, batch 20n).
+    private fun namesLost(conclusion: String, found: List<String>, answer: String): List<String> {
+        val backed = found.joinToString(separator = "\n")
+        val said = answer.lowercase()
+
+        return NAME
+            .findAll(input = conclusion)
+            .map { match ->
+                match.groupValues[1]
             }
-            .distinct()
+            .filter { name ->
+                val isBacked = name in backed
+                isBacked && name.lowercase() !in said
+            }
+            .toList()
     }
 
     // A figure said with the same digits, or a date said whole or as its day ("30 de octubre" for 2026-10-30): the
@@ -58,5 +79,9 @@ internal object AnswerFacts {
         Regex(pattern = "(?<![\\w.,:])(\\d{4}-\\d{2}-\\d{2}|\\d+(?:[.,:]\\d+)*)(?![\\d-]|[.,:]\\d)")
 
     private val DATE = Regex(pattern = "\\d{4}-\\d{2}-(\\d{2})")
+
+    // A word of three letters or more begun with a capital after a word begun with a small letter: a name inside a
+    // sentence, never a sentence's first word nor a heading's.
+    private val NAME = Regex(pattern = "(?<=\\p{Ll}\\p{L}{0,40} )(\\p{Lu}\\p{L}{2,})")
     private const val MIN_DIGITS = 2
 }

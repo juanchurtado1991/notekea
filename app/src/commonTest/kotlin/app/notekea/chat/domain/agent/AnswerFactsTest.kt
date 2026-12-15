@@ -21,6 +21,21 @@ class AnswerFactsTest {
         "Two dated tasks, both overdue: Write the announcement 2026-10-30, Book the flights 2026-11-20 (from " +
             "2026-11-05), with 1,550 left. The trip is in 2027 and lasts 7 days."
 
+    // Suite3 25, batch 20n: the conclusion named the vendor Stone & Co, the answer written from it left it out.
+    @Test
+    fun `a name drafted and found, missing from the answer, is lost`() {
+        val call = listOf("Meetings/Vendor call: vendor: Stone & Co. Quartz counters, six weeks.")
+        val drafted = "Vendor call: with the vendor Stone & Co, quartz counters in six weeks."
+
+        assertEquals(
+            expected = listOf(listOf("Stone"), emptyList()),
+            actual = listOf(
+                AnswerFacts.lost(drafted, call, "Vendor call: quartz counters in six weeks."),
+                AnswerFacts.lost(drafted, call, "Vendor call: quartz counters from Stone & Co.")
+            )
+        )
+    }
+
     @Test
     fun `the dates and figures drafted and found, missing from the answer, are lost, said in other words they are not`() {
         assertEquals(
