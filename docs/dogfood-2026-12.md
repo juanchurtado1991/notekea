@@ -968,3 +968,8 @@ two notes were named and the line kept. The note named first is the one sent.
 
 **Batch 20t:** fresh 22's layout is clean (every move real). Held-out 14 listed every note "to" its own folder until
 cut off: the layout prompt asked "which notes go where"; it now asks only for the notes that would change folder.
+
+**Batch 20u:** suite 59/66, fresh 24/26: held-out 14 and fresh 22 pass (a layout names only the notes that change
+folder). Suite 40: asked whether the kitchen renovation is still on hold, the 12B said its status and left out the
+callout it waits on ("> [!warning] Waiting / > Nothing starts before the vendor confirms the counters"). A note's
+callouts read as prose: its title, a colon and its lines (`CalloutText`).
