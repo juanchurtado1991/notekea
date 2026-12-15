@@ -17,7 +17,8 @@ object OverviewPrompt {
             "vault below: group them by folder, name every note the map names of each (asked for a few lines, " +
             "the ones with a due date, a status or a goal, and the others by their kind; a folder of dated notes " +
             "as the map gives its dates), each with the main fact the map gives of it beside it in a few words of " +
-            "your own: its due date, status or goal from its properties, else what its words say, never the " +
+            "your own: its due date (a date alone is when it was, never due), status or goal from its properties, " +
+            "else what its words say, never the " +
             "map's words copied out; with nothing after its name, what the name seems to be for. Never claim more " +
             "than the map says, nor a date it does not write. Reply in " +
             "the language of the user's message, in a short list, a line a folder, and end by offering to answer " +
@@ -94,6 +95,16 @@ object OverviewPrompt {
 
     /** The vault as the model reads it: a line per folder, the root's notes, the tags; each note's [texts] begun. */
     fun mapOf(notes: Collection<NoteEntry>, texts: Map<RelativePath, String> = emptyMap()): String {
+        // A PDF or an image is no note, and not every one is indexed: counted, the vault's 40 notes were told as 41,
+        // then "40 notes and 1 file" beside three (held-out 12, batches 20e and 20h).
+        val written = notes.filter {
+            it.file.path.isMarkdown || it.file.path.isChart
+        }
+
+        return mapOfWritten(notes = written, texts = texts)
+    }
+
+    private fun mapOfWritten(notes: List<NoteEntry>, texts: Map<RelativePath, String>): String {
         val byFolder = notes.groupBy {
             it.file.path.parent?.takeUnless { folder -> folder.isRoot }?.value
         }
@@ -142,21 +153,9 @@ object OverviewPrompt {
             .takeIf { it.isNotEmpty() }
             ?.let { "Marked: $it" }
 
-        val lines = listOf(countOf(notes = notes)) + folders + listOfNotNull(root, tags, marked)
+        val lines = listOf("${notes.size} notes.") + folders + listOfNotNull(root, tags, marked)
 
         return lines.joinToString(separator = "\n")
-    }
-
-    // A PDF or an image is no note: counted as one, the vault's 40 notes were told as 41 (held-out 12 and fresh 19,
-    // batch 20e).
-    private fun countOf(notes: Collection<NoteEntry>): String {
-        val written = notes.count {
-            it.file.path.isMarkdown || it.file.path.isChart
-        }
-
-        val others = notes.size - written
-        if (others == 0) return "$written notes."
-        return "$written notes, and $others other file(s) (PDFs, images), which are no notes."
     }
 
     // A note's properties but its tags, beside its name: told a few lines of the vault, the 12B named the notes with

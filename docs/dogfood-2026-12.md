@@ -918,3 +918,7 @@ a disagreement is between two notes, never a note with its own properties.
 **Batch 20f:** fresh 24/26 (f19 and f25 pass), suite 59/66: held-out 12's "ok save that" under the longer overview
 was written again from Home with write_note and cut off halfway. write_note for a text the task gives after a blank
 line (an answer kept, a text pasted) is told to keep it with create_note (`ChangeMisuse.givenRewritten`).
+
+**Batch 20h:** suite 59/66, fresh 24/26; h12's note is now kept whole, but the overview said "40 notes and 1 file"
+beside three files in Assets (not every file is indexed) and labelled meetings' dates "Due". The overview's map holds
+only notes and charts, and the prompt says a date alone is when it was, never due.
