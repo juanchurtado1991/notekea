@@ -6,14 +6,17 @@ import kotlin.test.assertEquals
 
 /**
  * Held-out 14 and fresh 22, batch 20p: asked how the folders could be laid out, the 12B moved Reading list "to
- * Books", where it is, and said lines twice. The code leaves those lines out, and keeps a note told by its words.
+ * Books", where it is, and said lines twice. The code leaves those lines out, and keeps a note told after a colon
+ * ("Reading list: list of books", held-out 12, batch 20q).
  */
 class LayoutLinesTest {
     private val notes = listOf(
         entry(path = "Books/Reading list.md"),
         entry(path = "Templates/Daily.md"),
         entry(path = "Projects/Notekea launch.md"),
-        entry(path = "Home.md")
+        entry(path = "Home.md"),
+        entry(path = "Journal/Daily/2026-10-21.md"),
+        entry(path = "Meetings/2026-10-21 Kickoff.md")
     )
 
     @Test
@@ -25,7 +28,9 @@ class LayoutLinesTest {
             "* Move: Notekea launch to a new Work folder",
             "* Move: Home to a Dashboard folder",
             "* Move: Notekea launch to a new Work folder",
-            "- Reading list: a list of books to read."
+            "- Reading list: a list of books to read.",
+            "  - **Reading list**: list of books",
+            "* Move: 2026-10-21 Kickoff to Meetings"
         ).joinToString(separator = "\n")
 
         assertEquals(
@@ -33,7 +38,8 @@ class LayoutLinesTest {
                 "* Keep: Books",
                 "* Move: Notekea launch to a new Work folder",
                 "* Move: Home to a Dashboard folder",
-                "- Reading list: a list of books to read."
+                "- Reading list: a list of books to read.",
+                "  - **Reading list**: list of books"
             ).joinToString(separator = "\n"),
             actual = LayoutLines.kept(text = answer, notes = notes)
         )
