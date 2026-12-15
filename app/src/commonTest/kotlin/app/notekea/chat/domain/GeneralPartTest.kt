@@ -114,10 +114,9 @@ class GeneralPartTest {
     }
 
     // Suite3 web 4, batch 20a: told to reply NOT_FOUND when the sources say nothing of the request, the writer
-    // refused a fetched flights page asked to be kept, and no note was saved. A body only of what the notes lack is
-    // found by code (NotesWriter), the writer is never asked to refuse.
+    // refused a fetched flights page asked to be kept, and no note was saved. Only notes of the vault may be refused.
     @Test
-    fun `the writer is never asked to refuse the note`() = runTest {
+    fun `the writer of a note from a fetched page is never asked to refuse it`() = runTest {
         val page = ReadPage(
             address = "https://example.org/flights",
             text = "Madrid to Lisbon from 25 euros."
@@ -132,9 +131,29 @@ class GeneralPartTest {
             emptyList()
         )
 
+        val pageAsked = engine.generated.first().first().text
+        store.texts[recipe] = "# Arepas\n\n- 2 cups of corn flour"
+
+        compose(
+            ActionStep(
+                kind = ActionKind.WRITE_FROM_NOTES,
+                notes = listOf(recipe),
+                title = "Origin"
+            ),
+            "crea una nota sobre el origen de las especies",
+            VAULT,
+            listOf(entry(path = recipe.value))
+        )
+
+        // The developer, 2026-12-14: notes about something else may still be refused, as no note of the request.
+        val notesAsked = engine.generated.last().first().text
+
         assertEquals(
-            expected = false,
-            actual = AnswerPrompt.NOT_FOUND in engine.generated.first().first().text
+            expected = listOf(false, true),
+            actual = listOf(
+                AnswerPrompt.NOT_FOUND in pageAsked,
+                AnswerPrompt.NOT_FOUND in notesAsked
+            )
         )
     }
 

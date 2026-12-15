@@ -22,10 +22,14 @@ object WritePrompt {
     /** The line before the part of a note that the notes do not hold, which the request asked for. */
     const val GENERAL_MARK = "@@general@@"
 
-    // Only for notes of the vault, never pages: what they lack may be the model's, marked ([GENERAL_MARK]).
+    // Only for notes of the vault, never pages: notes about something else are no note of it ("el origen de las
+    // especies" written from notes about Qwen, the developer, 2026-12-14), and what they lack may be the model's,
+    // marked ([GENERAL_MARK]). A page was fetched for the request: told it may refuse, the writer refused a flights
+    // page asked to be kept (suite3 web 4, batch 20a).
     private const val GENERAL =
-        " Only what the request itself asks for and the notes lack (an ingredient, a step) may be added from what " +
-            "you know, at the very end, after a line with $GENERAL_MARK alone, once."
+        " When the notes say nothing of what the request is about, reply exactly ${AnswerPrompt.NOT_FOUND} and " +
+            "nothing else. Only what the request itself asks for and the notes lack (an ingredient, a step) may " +
+            "be added from what you know, at the very end, after a line with $GENERAL_MARK alone, once."
 
     private const val FROM_NOTES =
         "You write the body of a Markdown note for a notes app, in the language of the request. Use only what the " +
