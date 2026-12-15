@@ -78,7 +78,7 @@ class VaultSummaryTest {
         )
 
         describeVault(question = SUMMARY, vaultPath = VAULT, notes = notes).toList()
-        val map = engine.generated.single().first().text.substringAfter(delimiter = "Vault:\n")
+        val map = engine.generated.last().first().text.substringAfter(delimiter = "Vault:\n")
 
         val expected = listOf(
             "- Projects (2): Budget 2026, Garden plan",
@@ -121,7 +121,7 @@ class VaultSummaryTest {
         )
 
         describeVault(question = SUMMARY, vaultPath = VAULT, notes = listOf(kitchen)).toList()
-        val map = engine.generated.single().first().text
+        val map = engine.generated.last().first().text
 
         assertEquals(
             expected = true,
@@ -138,13 +138,42 @@ class VaultSummaryTest {
         }
 
         describeVault(question = SUMMARY, vaultPath = VAULT, notes = notes).toList()
-        val prompt = engine.generated.single().joinToString(separator = "\n") { it.text }
-        val room = engine.options.single().maxTokens
+        val prompt = engine.generated.last().joinToString(separator = "\n") { it.text }
+        val room = engine.options.last().maxTokens
 
         // Each note's words told again take more than the 600 tokens an overview of names had.
         assertEquals(
             expected = listOf(true, true),
             actual = listOf(room > 900, engine.countTokens(text = prompt) + room <= 4096)
+        )
+    }
+
+    // Fresh 19, batch 21i: the launch was told as "status: active", its first property, and never when it is due.
+    @Test
+    fun `when a note is due is given before its other properties`() = runTest {
+        store.texts[RelativePath(value = "Projects/Launch.md")] = "The first release."
+
+        val properties = listOf("status" to "active", "due" to "2026-11-15").map { (key, value) ->
+            NoteProperty(
+                key = key,
+                value = PropertyValue.Text(text = value)
+            )
+        }
+
+        val launch = entry(
+            path = "Projects/Launch.md",
+            metadata = NoteMetadata.NONE.copy(properties = properties)
+        )
+
+        describeVault(question = SUMMARY, vaultPath = VAULT, notes = listOf(launch)).toList()
+
+        assertEquals(
+            expected = true,
+            actual = "  - Launch (due: 2026-11-15; status: active): The first release." in engine
+                .generated
+                .last()
+                .first()
+                .text
         )
     }
 
@@ -166,9 +195,10 @@ class VaultSummaryTest {
 
         val notes = listOf(launch, entry(path = "Embeds.md"))
         val question = "give me good suggestions to improve my vault"
+        engine.reply = { "{\"asks\": \"better\"}" }
         describeVault(question = question, vaultPath = VAULT, notes = notes).toList()
-        val prompt = engine.generated.single().first().text
-        val found = prompt.substringAfter(delimiter = "could be better:\n")
+        val prompt = engine.generated.last().first().text
+        val found = prompt.substringAfter(delimiter = "Found by the app:\n")
 
         val expected = "- Open task past its date 2026-10-30 in Launch: Send the announcement\n" +
             "- Link to a note that does not exist in Embeds: [[Shopping list]]"
@@ -196,9 +226,10 @@ class VaultSummaryTest {
 
         notes.forEach { store.texts[it.file.path] = "# ${it.file.path.nameWithoutExtension}" }
         val question = "give me good suggestions to improve my vault"
+        engine.reply = { "{\"asks\": \"better\"}" }
         describeVault(question = question, vaultPath = VAULT, notes = notes).toList()
-        val prompt = engine.generated.single().first().text
-        val found = prompt.substringAfter(delimiter = "could be better:\n")
+        val prompt = engine.generated.last().first().text
+        val found = prompt.substringAfter(delimiter = "Found by the app:\n")
 
         assertEquals(
             expected = "- Task [[Deep Work]] unchecked in Reading list, while Deep Work has finished: true",
@@ -210,7 +241,11 @@ class VaultSummaryTest {
     @Test
     fun `an overview shows no line sending a note to the folder it is in`() = runTest {
         val notes = listOf(entry(path = "Books/Reading list.md"), entry(path = "Home.md"))
-        engine.reply = { "Move Home to Projects\nMove Reading list to Books" }
+
+        val replies =
+            ArrayDeque(listOf("{\"asks\": \"folders\"}", "Move Home to Projects\nMove Reading list to Books"))
+
+        engine.reply = { replies.removeFirst() }
 
         val steps = describeVault(
             question = "how would you organize my folders?",
@@ -220,6 +255,52 @@ class VaultSummaryTest {
 
         val done = steps.last() as AnswerStep.Done
         assertEquals(expected = "Move Home to Projects", actual = done.answer.text)
+    }
+
+    // Suite3 33, batches 13 to 17 and again with each word changed: one folder was asked for, and all were laid out.
+    @Test
+    fun `a layout asked for one folder is told from that folder's notes alone`() = runTest {
+        engine.reply = { "{\"asks\": \"folders\"}" }
+
+        val notes = listOf(
+            entry(path = "Meetings/Vendor call.md"),
+            entry(path = "Meetings/2026/Kickoff.md"),
+            entry(path = "Recipes/Arepas.md")
+        )
+
+        describeVault(
+            question = "sugiéreme una mejor forma de organizar Meetings",
+            vaultPath = VAULT,
+            notes = notes
+        ).toList()
+
+        val given = engine.generated.last().first().text
+
+        assertEquals(
+            expected = listOf(true, true, false),
+            actual = listOf("Vendor call" in given, "Kickoff" in given, "Arepas" in given)
+        )
+    }
+
+    @Test
+    fun `a layout that names no folder, or two, is told from the whole vault`() = runTest {
+        engine.reply = { "{\"asks\": \"folders\"}" }
+
+        val notes =
+            listOf(entry(path = "Meetings/Vendor call.md"), entry(path = "Recipes/Arepas.md"))
+
+        val questions = listOf("how would you organize my vault?", "organize Meetings and Recipes")
+
+        val isWhole = questions.map { question ->
+            describeVault(question = question, vaultPath = VAULT, notes = notes).toList()
+            val given = engine.generated.last().first().text
+            "Vendor call" in given && "Arepas" in given
+        }
+
+        assertEquals(
+            expected = listOf(true, true),
+            actual = isWhole
+        )
     }
 
     private fun bookOf(name: String, isFinished: Boolean): NoteEntry {

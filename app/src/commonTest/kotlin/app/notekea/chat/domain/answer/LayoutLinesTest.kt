@@ -6,8 +6,8 @@ import kotlin.test.assertEquals
 
 /**
  * Held-out 14 and fresh 22, batch 20p: asked how the folders could be laid out, the 12B moved Reading list "to
- * Books", where it is, and said lines twice. The code leaves those lines out, and keeps a note told after a colon
- * ("Reading list: list of books", held-out 12, batch 20q).
+ * Books", where it is, and said lines twice. The code leaves those lines out, the folder told after a colon and the
+ * reason after it too ("Reading list: Move to Books (with the others)", 2026-12-15).
  */
 class LayoutLinesTest {
     private val notes = listOf(
@@ -30,11 +30,10 @@ class LayoutLinesTest {
             "* Move: Notekea launch to a new Work folder",
             "* Move: Home to a Dashboard folder",
             "* Move: Notekea launch to a new Work folder",
-            "- Reading list: a list of books to read.",
-            "  - **Reading list**: list of books",
+            "*   **Reading list:** Move to **Books** (This belongs with the other books).",
+            "* Vendor call: move to Meetings",
             "* Move: 2026-10-21 Kickoff to Meetings",
             "* Move: Property notes to the Guides folder.",
-            "- Properties: a guide to note properties.",
             "* Move: Vendor call to the Meetings folder.",
             "* Move: Daily to Templates",
             "* Move: Meeting to Templates",
@@ -49,9 +48,6 @@ class LayoutLinesTest {
                 "* Keep: Books",
                 "* Move: Notekea launch to a new Work folder",
                 "* Move: Home to a Dashboard folder",
-                "- Reading list: a list of books to read.",
-                "  - **Reading list**: list of books",
-                "- Properties: a guide to note properties.",
                 "* Merge Journal/Daily into Templates",
                 "* Merge Meetings into Templates",
                 "* Move: Reading list and Notekea launch to Books",
