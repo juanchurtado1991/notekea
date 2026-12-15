@@ -931,3 +931,9 @@ note's one checkbox property (Reading list against `finished:`), and the prompt 
 **Batch 20j:** suite 58/66, fresh 24/26 (f25 passes: no made-up disagreement; s33 passes). Held-out 12 named the
 meetings' `date` as "due" again: the prompt's own "its due date, status or goal" led it. A note's fact is now a
 property by the property's own name as the map gives it.
+
+**Batch 20k** (a new day: every reply drawn afresh): suite 56/66, fresh 22/26. Held-out 11 was told the Vendor call
+met the request, unread, and answered again without it: a marked note still unnamed is named once more, to read
+first when unread (`ConditionMembers.leftAgainOf`). Held-out 2's "ok ponle un total a la tabla" went on with two
+questions and was routed with them as one question: a change the newest message asks, routed alone, is the turn's
+work (`TurnRouter.changeAskedLast`, code deciding where the model routed the whole).

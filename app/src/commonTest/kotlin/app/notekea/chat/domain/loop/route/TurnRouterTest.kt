@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.loop.route
 
 import app.notekea.chat.data.GhostModelJson
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.skill.BuiltInSkills
 import app.notekea.core.llm.domain.FakeLlmEngine
 import kotlinx.coroutines.test.runTest
@@ -29,6 +30,36 @@ class TurnRouterTest {
             )
 
             assertTrue(actual = route.isWeb)
+        }
+
+    // Held-out 2, batch 20k: "ok ponle un total a la tabla" after two questions of the budget was routed with them as
+    // one question, and answered; the change the newest message asks is the turn's work.
+    @Test
+    fun `a change the newest message asks is the work of a request that went on with questions`() =
+        runTest {
+            engine.reply = { messages ->
+                val shown = messages.last().text
+
+                when {
+                    "asks to use the web" in messages.first().text -> WEB_NO
+                    "ponle" in shown && PastedText.GOES_ON.trim() !in shown -> ORGANIZE_WORK
+                    else -> ASK
+                }
+            }
+
+            val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
+            val on = PastedText.GOES_ON
+            val asked = "cuanto llevo gastado este año?${on}y de viajes cuanto me queda"
+            val total = "$asked${on}ok ponle un total a la tabla"
+
+            val kinds = listOf(asked, total).map {
+                router.route(task = it, skills = emptyList()).kind
+            }
+
+            assertEquals(
+                expected = listOf(WorkKind.ASK, WorkKind.ORGANIZE),
+                actual = kinds
+            )
         }
 
     // Held-out case 10, the 12B at 3 bits: "a q hora abre el castillo de sintra?" was said to ask for the web, and
@@ -245,6 +276,7 @@ class TurnRouterTest {
         const val ASK = "{\"work\": \"ask\", \"skill\": \"none\"}"
         const val WEB_WORK = "{\"work\": \"web\", \"skill\": \"none\"}"
         const val WEB_NO = "{\"web\": \"no\"}"
+        const val ORGANIZE_WORK = "{\"work\": \"organize\", \"skill\": \"none\"}"
         const val PERSON_YES = "{\"person\": \"yes\"}"
     }
 }
