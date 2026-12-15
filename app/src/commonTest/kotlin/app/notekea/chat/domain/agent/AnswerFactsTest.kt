@@ -36,7 +36,8 @@ class AnswerFactsTest {
         )
     }
 
-    // Fresh 20, batch 20v: the conclusion gave Kickoff's tasks, the answer written from it left both out.
+    // Fresh 20, batch 20v: the conclusion gave Kickoff's tasks, the answer written from it left both out; batch 20w:
+    // written again, a task named without its note landed under another.
     @Test
     fun `a task found and drafted, none of whose words the answer says, is lost`() {
         val call = listOf(
@@ -47,8 +48,11 @@ class AnswerFactsTest {
 
         assertEquals(
             expected = listOf(
-                listOf("Ana: draft the announcement", "Luis: set up the release builds"),
-                listOf("Luis: set up the release builds")
+                listOf(
+                    "Ana: draft the announcement (a task of Kickoff)",
+                    "Luis: set up the release builds (a task of Kickoff)"
+                ),
+                listOf("Luis: set up the release builds (a task of Kickoff)")
             ),
             actual = listOf(
                 AnswerFacts.lost(drafted, call, "Kickoff: the launch is planned for mid-November."),
