@@ -81,7 +81,7 @@ class ChatComparisonTest {
         val files = paths.map { app.notekea.core.notes.domain.NoteFixtures.entry(path = it) }
 
         assertEquals(
-            expected = "2 notes, and 1 other files (PDFs, images), which are no notes.",
+            expected = "2 notes, and 1 other file(s) (PDFs, images), which are no notes.",
             actual = OverviewPrompt.mapOf(notes = files).lines().first()
         )
     }

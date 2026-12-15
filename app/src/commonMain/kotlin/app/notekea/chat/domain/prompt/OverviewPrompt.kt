@@ -150,10 +150,13 @@ object OverviewPrompt {
     // A PDF or an image is no note: counted as one, the vault's 40 notes were told as 41 (held-out 12 and fresh 19,
     // batch 20e).
     private fun countOf(notes: Collection<NoteEntry>): String {
-        val written = notes.count { it.file.path.isMarkdown }
+        val written = notes.count {
+            it.file.path.isMarkdown || it.file.path.isChart
+        }
+
         val others = notes.size - written
         if (others == 0) return "$written notes."
-        return "$written notes, and $others other files (PDFs, images), which are no notes."
+        return "$written notes, and $others other file(s) (PDFs, images), which are no notes."
     }
 
     // A note's properties but its tags, beside its name: told a few lines of the vault, the 12B named the notes with

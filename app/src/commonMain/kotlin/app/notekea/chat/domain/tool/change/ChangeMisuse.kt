@@ -28,18 +28,13 @@ internal object ChangeMisuse {
     }
 
     /**
-     * write_note for a text the task gives after a blank line (an answer kept, a text pasted): "ok save that" under
-     * the overview was written again and cut off halfway (held-out 12, batch 20f). Dictated lines are not held.
+     * write_note for an answer the person asks to keep ([PastedText.KEPT]): "ok save that" under the overview was
+     * written again from Home and cut off halfway (held-out 12, batch 20f). A file or a page given may be written from.
      */
     fun givenRewritten(task: String, step: PlannedStep): String? {
-        val request = task
-            .substringBefore(delimiter = PastedText.ASKED_BACK)
-            .substringBefore(delimiter = PastedText.GOES_ON)
-            .trim()
+        if (PastedText.KEPT !in task) return null
 
-        if ("\n\n" !in request || PastedText.of(request = task) == null) return null
-
-        return "The task gives the note's text, under its first line: call create_note with the note's title, and " +
+        return "The task gives the note's text, the answer to keep: call create_note with the note's title, and " +
             "the app keeps that text as written. write_note writes from notes, never the text the task gives."
     }
 

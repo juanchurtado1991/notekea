@@ -4,6 +4,7 @@ import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.steps.Toolsets
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.tool.lookup.ReadTool
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.presentation.model.ChatIntent
@@ -41,9 +42,11 @@ class TypedSaveTest : ViewModelTestBase() {
                 secondTaskOf(message = "ok save that", save = said)
             }
 
+            val kept = "ok save that${PastedText.KEPT}$ANSWER"
+
             assertEquals(
                 expected = listOf(true, false),
-                actual = tasks.map { it.startsWith(prefix = "ok save that\n\n$ANSWER") }
+                actual = tasks.map { it.startsWith(prefix = kept) }
             )
         }
 
