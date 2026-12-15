@@ -941,3 +941,8 @@ work (`TurnRouter.changeAskedLast`, code deciding where the model routed the who
 **Batch 20m:** suite 57/66, fresh 22/26; held-out 2 passes (the total row is added). Held-out 11: told twice to read
 the Vendor call, the 12B answered without it twice; a marked note still unread is now read by the code and given
 whole with the second telling (`ConditionMembers.givenOf`), counted as read.
+
+**Batch 20n:** held-out 11 passes (the Vendor call given by the code; Kickoff's tasks and Stone & Co named), all else
+as 20m: suite 58/66, fresh 23/26 by the 20m verdicts. Suite3 25 and fresh 20: the loop's conclusion named Stone & Co
+and the Kickoff tasks, and the answer written from it dropped them. The answer's lost facts now count names too (a
+word with a capital inside a sentence, written in the conclusion and the found text), asked for once.
