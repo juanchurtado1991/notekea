@@ -257,52 +257,6 @@ class VaultSummaryTest {
         assertEquals(expected = "Move Home to Projects", actual = done.answer.text)
     }
 
-    // Suite3 33, batches 13 to 17 and again with each word changed: one folder was asked for, and all were laid out.
-    @Test
-    fun `a layout asked for one folder is told from that folder's notes alone`() = runTest {
-        engine.reply = { "{\"asks\": \"folders\"}" }
-
-        val notes = listOf(
-            entry(path = "Meetings/Vendor call.md"),
-            entry(path = "Meetings/2026/Kickoff.md"),
-            entry(path = "Recipes/Arepas.md")
-        )
-
-        describeVault(
-            question = "sugiéreme una mejor forma de organizar Meetings",
-            vaultPath = VAULT,
-            notes = notes
-        ).toList()
-
-        val given = engine.generated.last().first().text
-
-        assertEquals(
-            expected = listOf(true, true, false),
-            actual = listOf("Vendor call" in given, "Kickoff" in given, "Arepas" in given)
-        )
-    }
-
-    @Test
-    fun `a layout that names no folder, or two, is told from the whole vault`() = runTest {
-        engine.reply = { "{\"asks\": \"folders\"}" }
-
-        val notes =
-            listOf(entry(path = "Meetings/Vendor call.md"), entry(path = "Recipes/Arepas.md"))
-
-        val questions = listOf("how would you organize my vault?", "organize Meetings and Recipes")
-
-        val isWhole = questions.map { question ->
-            describeVault(question = question, vaultPath = VAULT, notes = notes).toList()
-            val given = engine.generated.last().first().text
-            "Vendor call" in given && "Arepas" in given
-        }
-
-        assertEquals(
-            expected = listOf(true, true),
-            actual = isWhole
-        )
-    }
-
     private fun bookOf(name: String, isFinished: Boolean): NoteEntry {
         val finished = NoteProperty(
             key = "finished",

@@ -6,12 +6,9 @@ import app.notekea.chat.domain.prompt.OverviewKind
 import app.notekea.chat.domain.prompt.OverviewPrompt
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
-import app.notekea.core.llm.domain.LlmException
-import app.notekea.core.llm.domain.ReplyText
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteTextCache
 import app.notekea.core.notes.domain.RelativePath
-import app.notekea.core.notes.domain.TextFolder
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
@@ -31,37 +28,27 @@ class DescribeVaultUseCase(
         notes: Collection<NoteEntry>,
         language: String? = null
     ): Flow<AnswerStep> = flow {
-        val asked = kindOf(question = question)
+        val ask = VaultAskReader(llmEngine = llmEngine).askOf(question = question, notes = notes)
 
-        // A layout of one folder is told from that folder's notes alone: given the whole map, the 12B laid out every
-        // folder, whatever its prompt said (suite3 33).
-        val folder = if (asked == OverviewKind.FOLDERS) {
-            namedFolder(question = question, notes = notes)
-        } else {
-            null
+        val told = notes.filter { note ->
+            ask.folder == null || ask.folder in note.folders
         }
 
-        val kind = if (folder == null) asked else OverviewKind.ONE_FOLDER
+        // What the app finds goes only to a vault asked how it could be better, and the notes' words to all else.
+        val isMended = OverviewKind.BETTER in ask.kinds
+        val isMapped = ask.kinds != listOf(OverviewKind.BETTER)
+        val found = if (isMended) foundIn(vaultPath = vaultPath, notes = notes) else emptyList()
+        val texts = if (isMapped) textsOf(vaultPath = vaultPath, notes = told) else emptyMap()
 
-        val told = folder?.let { inside ->
-            notes.filter { isIn(note = it, folder = inside) }
-        } ?: notes
-
-        val messages = if (kind == OverviewKind.BETTER) {
-            OverviewPrompt.messages(
+        val messages = OverviewPrompt
+            .messages(
                 question = question,
-                kind = kind,
-                notes = notes,
-                found = foundIn(vaultPath = vaultPath, notes = notes)
-            )
-        } else {
-            OverviewPrompt.messages(
-                question = question,
-                kind = kind,
+                kinds = ask.kinds,
                 notes = told,
-                texts = textsOf(vaultPath = vaultPath, notes = told)
+                texts = texts,
+                found = found
             )
-        }.inLanguage(language = language)
+            .inLanguage(language = language)
 
         // Room for what it is given told again: an overview giving each note's first words was cut short at 600 tokens,
         // in the middle of its recipes (held-out 12, batch 18p). Never past the context less the prompt itself.
@@ -77,10 +64,14 @@ class DescribeVaultUseCase(
         )
 
         // Only a layout sends notes anywhere, and none of its lines sends one where it is.
-        val kept: (String) -> String = if (kind == OverviewKind.FOLDERS) {
+        val isLayout = ask.kinds.any {
+            it == OverviewKind.FOLDERS || it == OverviewKind.ONE_FOLDER
+        }
+
+        val kept: (String) -> String = if (isLayout) {
             LayoutLines(notes = notes)::kept
         } else {
-            { it }
+            { text -> text }
         }
 
         emitAll(
@@ -92,50 +83,6 @@ class DescribeVaultUseCase(
             )
         )
     }
-
-    // Asked apart, a short reply: a model that fails here fails again at the answer, which says so.
-    private suspend fun kindOf(question: String): OverviewKind = try {
-        val reply = ReplyText.of(
-            llmEngine = llmEngine,
-            messages = OverviewKind.messagesOf(question = question),
-            options = GenerationOptions(
-                maxTokens = KIND_TOKENS,
-                temperature = 0f,
-                jsonSchema = OverviewKind.SCHEMA
-            )
-        )
-
-        OverviewKind.of(reply = reply)
-    } catch (_: LlmException) {
-        OverviewKind.SUMMARY
-    }
-
-    // The one folder of the vault [question] names, by its path or its own name; null for none or several.
-    private fun namedFolder(question: String, notes: Collection<NoteEntry>): String? {
-        val words = wordsOf(text = question)
-
-        val named = notes
-            .mapNotNull {
-                it.file.path.parent?.takeUnless { folder -> folder.isRoot }?.value
-            }
-            .distinct()
-            .filter { folder ->
-                wordsOf(text = folder.substringAfterLast(delimiter = '/')) in words
-            }
-
-        return named.singleOrNull()
-    }
-
-    private fun isIn(note: NoteEntry, folder: String): Boolean =
-        note.file.path.value.startsWith(prefix = "$folder/")
-
-    // Between spaces, so a name is found only as whole words.
-    private fun wordsOf(text: String): String = TextFolder
-        .fold(text = text)
-        .lowercase()
-        .split(NOT_WORD)
-        .filter { it.isNotEmpty() }
-        .joinToString(separator = " ", prefix = " ", postfix = " ")
 
     // "resúmeme todo el vault" was told from the names alone, "they seem to be recipes" (fresh 19, 2026-12-13).
     private suspend fun textsOf(
@@ -158,8 +105,6 @@ class DescribeVaultUseCase(
 
     private companion object {
         const val MAX_TOKENS = 600
-        const val KIND_TOKENS = 24
-        val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
         const val CHARS_PER_TOKEN = 4
     }
 }

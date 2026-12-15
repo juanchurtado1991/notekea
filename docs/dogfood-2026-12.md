@@ -1028,3 +1028,18 @@ seventh answer, all of them, was cut with the fifth and sixth.
 **Batch 21f:** a question with more answers than the four shown was held back once, to be written shorter. Suite 39,
 one of seven meetings, then offered "All of the above": taken out. The buttons wrap, so a question now shows eight
 answers (`AskUserTool`, `WorkToolsTest`), with no more calls: the 12B wrote seven at most in the pools' 452 questions.
+
+**Batch 21i** (Linux, the last commit of 21h): word for word 21c but suite 39 and fresh 19. Judged again, fresh 19
+("resúmeme todo el vault en pocas líneas") failed, so fresh fell to 23/26: a list of titles with a property each,
+"Notekea launch (status: active)" and never when it is due. An earlier judge had passed the same text.
+
+**Why, and the fix:** one prompt told a summary, what matters most, what to mend and a layout, so each word changed
+for fresh 19 changed the layouts (suite 33 laid out the whole vault again). Each has its own prompt now
+(`OverviewKind`), and the model is asked first which it is, or which two (`VaultAskReader`, one short call more, only
+for these). A layout of one folder is given that folder's notes alone: the code finds the folders the message may
+name, the model says which it means, as "give me ideas to organize my folders" names no folder Ideas. When a note is
+due goes before its other properties. `LayoutLines` runs on layouts only, so a place told after a colon counts too
+("Reading list: Move to Books"), and a note leaving its folder ("from Books to Personal") is kept.
+
+**Open, the router:** "how should i organize my Recipes folder?" and "cómo organizarías mejor la carpeta de
+Projects?" are answered as help with the app, how to make a folder.
