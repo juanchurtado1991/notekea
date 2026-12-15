@@ -40,7 +40,7 @@ class OverviewOneFolderTest {
                 "never the map's words copied out" in asked,
                 "a date alone is when it was, never due" in asked,
                 "asked for a few lines" in asked,
-                "never a note with its own properties" in asked,
+                "nor a fault or a disagreement the app did not find" in asked,
                 "at least one change the map shows is worth making" in asked,
                 "the notes at the root are notes, never folders" in asked,
                 "never folders, and what the app found below is not told" in asked

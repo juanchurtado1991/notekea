@@ -8,6 +8,7 @@ import app.notekea.core.notes.data.JetBrainsMarkdownLinkFinder
 import app.notekea.core.notes.data.JetBrainsMarkdownMentionFinder
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.FakeVaultSettingsReader
+import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata
@@ -173,6 +174,46 @@ class VaultSummaryTest {
             "- Link to a note that does not exist in Embeds: [[Shopping list]]"
 
         assertEquals(expected = expected, actual = found)
+    }
+
+    // Fresh 25, batch 20i: asked for disagreements, the 12B made one up between two notes that agree; the code finds
+    // a task linking a note checked unlike its checkbox property, and nothing where they agree.
+    @Test
+    fun `a task checked unlike the note it links to is found by the app`() = runTest {
+        val tasks = listOf(
+            NoteTask(stateIndex = 0, endIndex = 0, text = "[[Deep Work]]", isDone = false),
+            NoteTask(stateIndex = 0, endIndex = 0, text = "[[Dune]]", isDone = true)
+        )
+
+        val notes = listOf(
+            entry(
+                path = "Books/Reading list.md",
+                metadata = NoteMetadata.NONE.copy(tasks = tasks)
+            ),
+            bookOf(name = "Deep Work", isFinished = true),
+            bookOf(name = "Dune", isFinished = true)
+        )
+
+        notes.forEach { store.texts[it.file.path] = "# ${it.file.path.nameWithoutExtension}" }
+        val question = "give me good suggestions to improve my vault"
+        describeVault(question = question, vaultPath = VAULT, notes = notes).toList()
+        val prompt = engine.generated.single().first().text
+        val found = prompt.substringAfter(delimiter = "could be better:\n")
+
+        assertEquals(
+            expected = "- Task [[Deep Work]] unchecked in Reading list, while Deep Work has finished: true",
+            actual = found
+        )
+    }
+
+    private fun bookOf(name: String, isFinished: Boolean): NoteEntry {
+        val finished = NoteProperty(
+            key = "finished",
+            value = PropertyValue.Checkbox(isChecked = isFinished)
+        )
+
+        val metadata = NoteMetadata.NONE.copy(properties = listOf(finished))
+        return entry(path = "Books/$name.md", metadata = metadata)
     }
 
     private fun taskOf(text: String, isDone: Boolean, day: Int): NoteTask = NoteTask(
