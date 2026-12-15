@@ -914,3 +914,7 @@ is no "decision" to it). A note marked as meeting the request and still left out
 the kitchen on hold, but said 41 notes: the map counted the vault's PDF as a note (held-out 12 failed on it too). The
 map counts notes apart from other files. Fresh 25 told the Properties note against its own properties as a clash:
 a disagreement is between two notes, never a note with its own properties.
+
+**Batch 20f:** fresh 24/26 (f19 and f25 pass), suite 59/66: held-out 12's "ok save that" under the longer overview
+was written again from Home with write_note and cut off halfway. write_note for a text the task gives after a blank
+line (an answer kept, a text pasted) is told to keep it with create_note (`ChangeMisuse.givenRewritten`).
