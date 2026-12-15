@@ -108,7 +108,7 @@ fun ChatPanel(
 
         ChatDropZone(
             isOver = isReady && state.isDropping,
-            isLanding = state.isReading || state.attached != null
+            isLanding = state.isReading
         )
     }
 }

@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -72,11 +73,14 @@ private val FIELD_ROOM = 140.dp
  */
 @Composable
 internal fun ChatDropZone(isOver: Boolean, isLanding: Boolean, modifier: Modifier = Modifier) {
+    // Whether it lands is known as the drag ends: a file read before the flight is over does not send it back up.
+    val landed = remember(isOver) { isLanding }
+
     AnimatedVisibility(
         visible = isOver,
         modifier = modifier,
         enter = fadeIn(animationSpec = tween(durationMillis = ENTER_MS)),
-        exit = fadeOut(animationSpec = tween(durationMillis = if (isLanding) LAND_MS else LEAVE_MS))
+        exit = fadeOut(animationSpec = tween(durationMillis = if (landed) LAND_MS else LEAVE_MS))
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             // The file's way down, from the middle to just above the question field, where the card shows.
@@ -86,7 +90,7 @@ internal fun ChatDropZone(isOver: Boolean, isLanding: Boolean, modifier: Modifie
                 transitionSpec = { tween(durationMillis = LAND_MS, easing = FastOutSlowInEasing) },
                 label = "flight"
             ) {
-                val isFlying = it == EnterExitState.PostExit && isLanding
+                val isFlying = it == EnterExitState.PostExit && landed
                 if (isFlying) down else 0.dp
             }
 
@@ -97,7 +101,7 @@ internal fun ChatDropZone(isOver: Boolean, isLanding: Boolean, modifier: Modifie
                 when (it) {
                     EnterExitState.Visible -> 1f
                     EnterExitState.PreEnter -> ARRIVED_SCALE
-                    EnterExitState.PostExit -> if (isLanding) LANDED_SCALE else 1f
+                    EnterExitState.PostExit -> if (landed) LANDED_SCALE else 1f
                 }
             }
 

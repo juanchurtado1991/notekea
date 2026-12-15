@@ -13,7 +13,6 @@ import app.notekea.tree.domain.CreateFolderUseCase
 import app.notekea.tree.domain.FileRevealer
 import app.notekea.tree.domain.FlattenTreeUseCase
 import app.notekea.tree.domain.FollowLinkUseCase
-import app.notekea.tree.domain.LowercaseAppFoldersUseCase
 import app.notekea.tree.domain.ObserveVaultTreeUseCase
 import app.notekea.tree.domain.Trash
 import app.notekea.tree.domain.TreePreferences
@@ -46,8 +45,7 @@ class VaultTreeViewModel(
     private val treePreferencesStore: TreePreferencesStore,
     fileOpener: FileOpener,
     days: DailyNoteTools,
-    bookmarkStore: BookmarkStore,
-    private val lowercaseAppFolders: LowercaseAppFoldersUseCase
+    bookmarkStore: BookmarkStore
 ) : BaseViewModel<VaultTreeState, VaultTreeIntent, VaultTreeEffect>(
     initialState = VaultTreeState(vaultPath = vaultPath, platformConventions = platformConventions)
 ) {
@@ -78,20 +76,10 @@ class VaultTreeViewModel(
         launchGuarded(onError = ::showUnexpectedError) {
             val preferences = treePreferencesStore.read(vaultPath = vaultPath)
             updateTree { restorePreferences(state = it, preferences = preferences) }
-            lowercaseFolders()
             dailyNotes.loadSettings()
             templates.loadSettings()
             bookmarks.load()
             observe()
-        }
-    }
-
-    // Notekea's own folders of an older version renamed in lowercase, before the tree first shows them; the tabs and
-    // bookmarks follow them.
-    private suspend fun lowercaseFolders() {
-        lowercaseAppFolders(vaultPath = vaultPath).forEach { (from, to) ->
-            emit(effect = VaultTreeEffect.EntryRenamed(from = from, to = to))
-            bookmarks.change { it.renamed(from = from, to = to) }
         }
     }
 

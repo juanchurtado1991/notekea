@@ -49,7 +49,7 @@ private fun SuiteBuilder.vaultOpens() {
     automated(id = "1.3-02", title = "A vault opens with its notes, without hidden folders") {
         openPersonalNotes()
 
-        listOf("Ideas", "journal", "Projects", "Recipes", "Travel", "attachments").forEach {
+        listOf("Ideas", "Journal", "Projects", "Recipes", "Travel", "attachments").forEach {
             expectText(text = it)
         }
 

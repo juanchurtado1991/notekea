@@ -15,6 +15,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import app.notekea.cards.domain.CardChoices
 import app.notekea.cards.domain.ProposedCard
 import app.notekea.cards.domain.StudyCard
+import app.notekea.cards.domain.StudyDeck
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.presentation.designsystem.theme.NotekeaTheme
@@ -71,6 +72,51 @@ class StudyContentTest {
 
         assertEquals(
             expected = listOf(StudyIntent.OnChoose(index = 1), StudyIntent.OnNext),
+            actual = intents
+        )
+    }
+
+    // The code review of 2026-12-14: a deck chip clicked took the focus, and Space pressed the chip again.
+    @Test
+    fun `a deck chip clicked, Space still shows the answer`() = runComposeUiTest {
+        val intents = mutableListOf<StudyIntent>()
+
+        val state = StudyState(
+            isLoading = false,
+            due = listOf(
+                StudyCard(
+                    note = RelativePath(value = "kmp/Rivers.md"),
+                    line = 4,
+                    question = "Longest river of Portugal",
+                    answer = "Tagus"
+                )
+            ),
+            decks = listOf(
+                StudyDeck(folder = RelativePath(value = "kmp"), due = 1),
+                StudyDeck(folder = RelativePath(value = "contracts"), due = 0)
+            ),
+            allDue = 1
+        )
+
+        setContent {
+            NotekeaTheme(darkTheme = false) {
+                StudyContent(
+                    state = state,
+                    onIntent = { intents += it }
+                )
+            }
+        }
+
+        onNodeWithText(text = "kmp").performClick()
+        waitForIdle()
+        onRoot().performKeyInput { pressKey(key = Key.Spacebar) }
+        waitForIdle()
+
+        assertEquals(
+            expected = listOf(
+                StudyIntent.OnDeckChoose(folder = RelativePath(value = "kmp")),
+                StudyIntent.OnReveal
+            ),
             actual = intents
         )
     }

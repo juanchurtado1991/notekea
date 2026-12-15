@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
@@ -106,6 +107,8 @@ private fun DeckChip(
             .background(color = fill, shape = shape)
             .border(width = NotekeaDimensions.BorderWidth, color = edge, shape = shape)
             .semantics { selected = isChosen }
+            // Never the focus: the Study tab keeps it, for 1 to 4, Space and Enter.
+            .focusProperties { canFocus = false }
             .clickable(role = Role.Tab, onClick = onClick)
             .pointerHoverIcon(icon = PointerIcon.Hand)
             .padding(

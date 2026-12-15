@@ -63,17 +63,32 @@ class ChatDropZoneTest {
         )
     }
 
+    // The code review of 2026-12-14: a small file read before the flight ended sent the file back up.
+    @Test
+    fun `a dropped file read at once still lands`() {
+        val moved = moveOf(isLanding = true, readMs = READ_MS)
+
+        assertTrue(
+            actual = moved > MIN_FLIGHT_PX,
+            message = "the dropped file moved $moved px down"
+        )
+    }
+
     // How far down the file is, part of the way out, after the drag ends dropped or not.
-    private fun moveOf(isLanding: Boolean): Float {
+    private fun moveOf(isLanding: Boolean, readMs: Long? = null): Float {
         var moved = 0f
 
         runComposeUiTest {
             var isOver by mutableStateOf(value = true)
+            var isRead by mutableStateOf(value = false)
 
             setContent {
                 NotekeaTheme(darkTheme = true) {
                     Box(modifier = Modifier.size(width = WIDTH_DP.dp, height = HEIGHT_DP.dp)) {
-                        ChatDropZone(isOver = isOver, isLanding = isLanding)
+                        ChatDropZone(
+                            isOver = isOver,
+                            isLanding = isLanding && !isRead
+                        )
                     }
                 }
             }
@@ -85,6 +100,12 @@ class ChatDropZoneTest {
             val before = file.fetchSemanticsNode().boundsInRoot.top
 
             isOver = false
+
+            readMs?.let {
+                mainClock.advanceTimeBy(milliseconds = it)
+                isRead = true
+            }
+
             mainClock.advanceTimeBy(milliseconds = PART_WAY_MS)
 
             moved = file.fetchSemanticsNode().boundsInRoot.top - before
@@ -100,6 +121,7 @@ class ChatDropZoneTest {
         const val HEIGHT_DP = 600
         const val MIN_FLIGHT_PX = 40f
         const val PART_WAY_MS = 200L
+        const val READ_MS = 32L
         const val WIDTH_DP = 360
     }
 }

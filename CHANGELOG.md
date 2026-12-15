@@ -40,8 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A file dragged onto the chat dims it under a glow, with rings that pulse from a file and the kinds it reads; dropped,
   the file flies down to its card, which rises into place.
 - Folders Notekea makes are named in lowercase: journal, templates, notekea (the chat's memory), web sources and
-  every folder the chat creates. The ones an older Notekea made are renamed when a vault opens, the links following;
-  a folder Obsidian's settings name is left as it is, and files are found in a folder whatever its case.
+  every folder the chat creates. A vault's own folder of that name in another case ("Journal") is used as it is:
+  files are found in a folder whatever its case.
 - The chat no longer reads where you are unless you say so: the place's chip above the question is dimmed, with a +,
   and shared once clicked; a text you select is still shared, with its × to take it back.
 - The Charts tab (design A): each chart's picture large, its name, how many boxes and the notes that show it, and

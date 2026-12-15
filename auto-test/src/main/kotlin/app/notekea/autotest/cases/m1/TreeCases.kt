@@ -47,7 +47,7 @@ private fun SuiteBuilder.treeOpensTabs() {
 private fun SuiteBuilder.treeKeyboard() {
     automated(id = "1.4-02", title = "The tree with the keyboard") {
         openPersonalNotes()
-        clickInTree(text = "journal")
+        clickInTree(text = "Journal")
         treeRow(text = "2026-10-21")
         press(key = Key.DirectionDown)
         pressOpen()
@@ -143,7 +143,7 @@ private fun SuiteBuilder.renameUpdatesLinks() {
 
         expectText(text = "Links updated in 3 notes", substring = true)
 
-        listOf("Welcome.md", "journal/2026-10-20.md", "Editor/Read mode.md").forEach {
+        listOf("Welcome.md", "Journal/2026-10-20.md", "Editor/Read mode.md").forEach {
             expectFile(path = "$PLAYGROUND/$it", containing = "[[Arepas reina")
         }
     }
