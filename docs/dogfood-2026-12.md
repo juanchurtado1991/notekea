@@ -1041,5 +1041,9 @@ name, the model says which it means, as "give me ideas to organize my folders" n
 due goes before its other properties. `LayoutLines` runs on layouts only, so a place told after a colon counts too
 ("Reading list: Move to Books"), and a note leaving its folder ("from Books to Personal") is kept.
 
+**Batch 21k** (both, with the review's fixes): suite 60/66 (90.9 %), fresh 24/26 (92.3 %), the eight graded
+conversations that changed from 21c judged again and the rest the same. Suite 32 now fails, borderline: "Budget: Move
+to Projects" names Budget 2026, already there, by half its name, which `LayoutLines` does not read.
+
 **Open, the router:** "how should i organize my Recipes folder?" and "cómo organizarías mejor la carpeta de
 Projects?" are answered as help with the app, how to make a folder.
