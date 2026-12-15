@@ -906,3 +906,6 @@ is no "decision" to it). A note marked as meeting the request and still left out
   the question before it. The prompt now says a question of its own, even one starting with "and", is its own.
 - Suite3 web 4: the writer, told to reply NOT_FOUND when the sources say nothing of the request, refused a fetched
   flights page, and nothing was saved. The clause is gone; a body only of what the notes lack is still found by code.
+- Fresh 8, batch 20c: once a done change could be gone on with, "ponlo también en la nota del launch" put the task
+  in 1-1 Ana again. A card that goes on with a request already done leaves out the steps the person already made
+  (`DoneAgain`).

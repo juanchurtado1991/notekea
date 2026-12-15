@@ -11,6 +11,7 @@ import app.notekea.chat.domain.loop.TurnSetup
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionProblem
+import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.AgentMoveLine
@@ -47,7 +48,8 @@ internal class ChatAgent(
         lastNotes: List<String>,
         lastProperties: List<String>,
         openNote: RelativePath?,
-        scope: Set<RelativePath>?
+        scope: Set<RelativePath>?,
+        done: List<ActionStep> = emptyList()
     ): ChatReply? {
         host.update(id) { it.copy(step = ChatStep.WORKING) }
 
@@ -111,7 +113,7 @@ internal class ChatAgent(
                 step is AgentStep.Proposed && step.steps.all { it.kind == ActionKind.REMEMBER }
 
             val shown = shownOf(
-                step = step,
+                step = DoneAgain.of(step = step, done = done),
                 isRemembering = isRemembering,
                 language = context.language
             )
