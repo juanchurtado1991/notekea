@@ -27,7 +27,7 @@ internal object LayoutLines {
             .joinToString(separator = "\n")
     }
 
-    // The line names one note alone, and after it, in a few words, the folder the note is in: its whole path or its
+    // The line names a note, and after it, in a few words, the folder the note is in: its whole path or its
     // last folder ("Reading list to the Books folder"). A note told after a colon ("Reading list: a list of books")
     // is kept, and a name inside a longer one ("2026-10-21" of "2026-10-21 Kickoff") is not one more note named.
     private fun isInPlace(line: String, placed: List<Pair<String, String>>): Boolean {
@@ -43,7 +43,11 @@ internal object LayoutLines {
             }
         }
 
-        val (name, folder) = named.singleOrNull() ?: return false
+        // The note named first is the one sent: the folder it goes to may be a note's name too ("Meetings" and the
+        // template Meeting, fresh 22, batch 20s).
+        val first = named.minByOrNull { (name, _) -> " $plain ".indexOf(string = " $name ") }
+
+        val (name, folder) = first ?: return false
         if (isTold(line = line, name = name)) return false
         val after = " ${plain.substringAfter(delimiter = name).trim()} "
 
