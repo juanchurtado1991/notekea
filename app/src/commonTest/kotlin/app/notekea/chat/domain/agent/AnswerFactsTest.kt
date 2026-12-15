@@ -57,7 +57,7 @@ class AnswerFactsTest {
                 listOf("Luis: set up the release builds (a task of Kickoff)")
             ),
             actual = listOf(
-                AnswerFacts.lost(drafted, call, "Kickoff: the launch is planned for mid-November."),
+                AnswerFacts.lost(drafted, call, "Kickoff: the launch, [[Notekea launch]], is planned."),
                 AnswerFacts.lost(drafted, call, "Kickoff: Ana drafts the announcement.")
             )
         )
