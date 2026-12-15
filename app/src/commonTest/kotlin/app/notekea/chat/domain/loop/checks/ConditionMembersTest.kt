@@ -137,7 +137,8 @@ class ConditionMembersTest {
         answer: String = ANSWER,
         notes: List<NoteEntry> = meetings.map { entry(path = it.value) },
         held: String = ANSWER_HELD,
-        isReadWhenTold: Boolean = true
+        isReadWhenTold: Boolean = true,
+        until: String = ")"
     ): String {
         val budget = if (notes.any { it.metadata.properties.isNotEmpty() }) KITCHEN else OCTOBER
         val texts = listOf(OCTOBER, OCTOBER, budget, "Ana wants focused time.")
@@ -193,7 +194,7 @@ class ConditionMembersTest {
             .map { shown ->
                 val said = shown
                     .substringAfter(delimiter = held)
-                    .substringBefore(delimiter = ")")
+                    .substringBefore(delimiter = until)
 
                 "$held$said)"
             }
@@ -250,21 +251,28 @@ class ConditionMembersTest {
         )
     }
 
-    // Held-out 11, batch 20k: told the Vendor call met the request, unread, the 12B answered again without
-    // reading it.
+    // Held-out 11, batches 20k and 20m: told the Vendor call met the request, unread, the 12B answered again
+    // without reading it, twice. The code reads it and gives it.
     @Test
-    fun `a note that meets the request and is still unread is named once more, to read first`() =
+    fun `a note that meets the request and is still unread is named once more, and given read`() =
         runTest {
+            val held = heldAnswering(
+                "Kickoff",
+                "Design review",
+                held = "(Not done: Meetings/Budget meets",
+                isReadWhenTold = false,
+                until = "\u0000"
+            )
+
+            val told =
+                "(Not done: Meetings/Budget meets the request too, read above, and is still not in the " +
+                    "answer. Answer from it as well: what each writes of what the task asks.)"
+
+            val given = "\n\nMeetings/Budget:\n$OCTOBER"
+
             assertEquals(
-                expected = "(Not done: Meetings/Budget meets the request too, unread: read Meetings/Budget " +
-                    "first, and is still not in the answer. Answer from it as well: what each writes of what " +
-                    "the task asks.)",
-                actual = heldAnswering(
-                    "Kickoff",
-                    "Design review",
-                    held = "(Not done: Meetings/Budget meets",
-                    isReadWhenTold = false
-                )
+                expected = listOf(true, true),
+                actual = listOf(held.startsWith(prefix = told), given in held)
             )
         }
 
