@@ -973,3 +973,8 @@ cut off: the layout prompt asked "which notes go where"; it now asks only for th
 folder). Suite 40: asked whether the kitchen renovation is still on hold, the 12B said its status and left out the
 callout it waits on ("> [!warning] Waiting / > Nothing starts before the vendor confirms the counters"). A note's
 callouts read as prose: its title, a colon and its lines (`CalloutText`).
+
+**Batch 20v:** suite 59/66, fresh 23/26: suite 40 passes (the callout read as prose), suite 25 and fresh 20 fail
+(Notekea launch listed as a meeting; Kickoff's tasks left out). Fresh 20's conclusion gave both Kickoff tasks and
+the answer written from it dropped them, unseen by the lost-facts check: a task found that the conclusion tells, and
+none of whose words the answer says, is lost too (`AnswerFacts`).
