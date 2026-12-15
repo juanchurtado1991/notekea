@@ -136,14 +136,16 @@ class ConditionMembersTest {
         vararg reads: String,
         answer: String = ANSWER,
         notes: List<NoteEntry> = meetings.map { entry(path = it.value) },
-        held: String = ANSWER_HELD
+        held: String = ANSWER_HELD,
+        isReadWhenTold: Boolean = true
     ): String {
         val budget = if (notes.any { it.metadata.properties.isNotEmpty() }) KITCHEN else OCTOBER
         val texts = listOf(OCTOBER, OCTOBER, budget, "Ana wants focused time.")
         store.texts.putAll(meetings.zip(texts).toMap())
 
         val read = reads.map { readOf(name = it) }
-        val calls = ArrayDeque(elements = read + answer + readOf(name = "Budget") + answer)
+        val told = if (isReadWhenTold) listOf(readOf(name = "Budget")) else emptyList()
+        val calls = ArrayDeque(elements = read + answer + told + answer)
 
         engine.reply = { messages ->
             val asked = messages.first().text
@@ -247,6 +249,24 @@ class ConditionMembersTest {
             )
         )
     }
+
+    // Held-out 11, batch 20k: told the Vendor call met the request, unread, the 12B answered again without
+    // reading it.
+    @Test
+    fun `a note that meets the request and is still unread is named once more, to read first`() =
+        runTest {
+            assertEquals(
+                expected = "(Not done: Meetings/Budget meets the request too, unread: read Meetings/Budget " +
+                    "first, and is still not in the answer. Answer from it as well: what each writes of what " +
+                    "the task asks.)",
+                actual = heldAnswering(
+                    "Kickoff",
+                    "Design review",
+                    held = "(Not done: Meetings/Budget meets",
+                    isReadWhenTold = false
+                )
+            )
+        }
 
     // Suite3 31, batch 18w: the Vendor call's date is in its frontmatter alone, and shown its text, it was no meeting
     // of October.

@@ -37,7 +37,9 @@ class TurnRouter(
     }
 
     suspend fun route(task: String, skills: List<Skill>): TurnRoute {
-        val route = workOf(task = task, skills = skills)
+        val route = changeAskedLast(task = task, skills = skills)
+            ?: workOf(task = task, skills = skills)
+
         if (route.kind !in WEB_WORKS) return route
 
         // A page's address the person writes asks for the web by itself; otherwise the model says from the words.
@@ -238,6 +240,18 @@ class TurnRouter(
         ChatMessage(role = ChatRole.USER, text = "Request: $task")
     )
 
+    // A change the newest message asks for, when the request it goes on with was a question: "ok ponle un total a la
+    // tabla" after two questions of the budget was routed with them as one, and answered (held-out 2, batch 20k). The
+    // message is routed alone, and a change it asks is the turn's work, the questions before it read with it.
+    private suspend fun changeAskedLast(task: String, skills: List<Skill>): TurnRoute? {
+        if (PastedText.GOES_ON !in task) return null
+        val joined = workOf(task = task, skills = skills)
+        if (joined.kind != WorkKind.ASK) return joined
+        val message = task.substringAfterLast(delimiter = PastedText.GOES_ON)
+        val last = workOf(task = message, skills = skills)
+        return if (last.kind in CHANGES) last else joined
+    }
+
     // Alone, such a message says nothing of what to do: the loop, the frame and the checks read the request it
     // goes on with as well, not only the chat's history.
     private fun followMessagesOf(task: String, earlier: String): List<ChatMessage> = listOf(
@@ -346,6 +360,7 @@ class TurnRouter(
 
         const val PERSON = "person"
         const val FOLLOWS = "follows"
+        private val CHANGES = setOf(WorkKind.WRITE, WorkKind.ORGANIZE)
         const val SAVE = "save"
         const val MOST_GIVEN = 300
         const val ANSWER_SHOWN = 300

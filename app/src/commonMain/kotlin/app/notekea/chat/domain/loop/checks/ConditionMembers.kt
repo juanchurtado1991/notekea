@@ -116,15 +116,18 @@ internal class ConditionMembers(
         )
     }
 
-    // Held once, the Retro October was read, marked, and left out again (suite3 9, batch 19c): a note marked as
-    // meeting the request and still not named is named once more, alone.
+    // Held once, the Retro October was read, marked, and left out again (suite3 9, batch 19c), and the Vendor call
+    // was marked, never read and answered without (held-out 11, batch 20k): a note marked as meeting the request
+    // and still not named is named once more, alone, to read first when unread.
     private fun leftAgainOf(answer: String, read: Set<RelativePath>, state: TurnState): String? {
-        val left = state.members.filter { path ->
-            path in read && !isNamed(path = path, answer = answer)
-        }
+        val left = state.members.filterNot { isNamed(path = it, answer = answer) }
 
         val isHeld = left.isNotEmpty() && state.told.add(element = LEFT_AGAIN)
         if (!isHeld) return null
+
+        val unread = left.filterNot { path ->
+            path in read
+        }
 
         val (meets, isNot, it) = if (left.size == 1) {
             Triple("meets", "is", "it")
@@ -132,7 +135,13 @@ internal class ConditionMembers(
             Triple("meet", "are", "them")
         }
 
-        return "(Not done: ${namesOf(paths = left.toSet())} $meets the request too, read above, and $isNot still " +
+        val toRead = if (unread.isEmpty()) {
+            "read above"
+        } else {
+            "unread: read ${namesOf(paths = unread.toSet())} first"
+        }
+
+        return "(Not done: ${namesOf(paths = left.toSet())} $meets the request too, $toRead, and $isNot still " +
             "not in the answer. Answer from $it as well: what each writes of what the task asks.)"
     }
 
