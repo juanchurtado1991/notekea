@@ -60,20 +60,14 @@ internal class ChatAnswering(
         if (task != entry.question) return task
         val earlier = keeping.lastKeptBefore(id = entry.id)
 
-        // A request already done, its change made or a note shown, is never done again with the next message:
         // "conecta las notas relacionadas" after "abre la nota de Python" opened it again (the developer, 2026-12-14).
-        val going = earlier?.takeUnless { isDone(entry = it) }
+        val going = earlier?.takeUnless { it.action?.isOver == true }
 
         val asked = savedOf(task = task, earlier = earlier)
             ?: agent.requestOf(message = task, earlier = going?.task)
 
         if (asked != task) host.update(entry.id) { it.copy(task = asked) }
         return asked
-    }
-
-    private fun isDone(entry: ChatEntry): Boolean {
-        val action = entry.action ?: return false
-        return action.status == ActionStatus.DONE || action.shown.isNotEmpty()
     }
 
     // The request Save as note words for [earlier]'s answer, when [task] asks to keep it; else null.
