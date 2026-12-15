@@ -965,3 +965,6 @@ where Properties is: names are matched by each word's stem (its first six letter
 
 **Batch 20s:** fresh 22 then sent Vendor call "to the Meetings folder": "Meetings" named the template Meeting too, so
 two notes were named and the line kept. The note named first is the one sent.
+
+**Batch 20t:** fresh 22's layout is clean (every move real). Held-out 14 listed every note "to" its own folder until
+cut off: the layout prompt asked "which notes go where"; it now asks only for the notes that would change folder.
