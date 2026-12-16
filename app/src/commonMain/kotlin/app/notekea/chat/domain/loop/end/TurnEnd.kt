@@ -146,7 +146,8 @@ internal class TurnEnd(
             memory = state.memory.map { it.text },
             onText = { report(AgentStep.Writing(answer = it)) },
             language = state.context.language,
-            conclusion = summary.ifBlank { state.drafts.lastOrNull().orEmpty() }
+            conclusion = summary.ifBlank { state.drafts.lastOrNull().orEmpty() },
+            isFromWeb = state.turn.web.pagesRead.isNotEmpty()
         )
 
         val text = AnswerCited.inAnswer(answer = written, read = state.turn.web.pagesRead)

@@ -39,6 +39,32 @@ class FinalAnswerTest {
             )
         }
 
+    // The first batch's web 3 (2026-12-15): a recipe with its page linked in every line was cut in its third step.
+    @Test
+    fun `an answer from the web has room for its links`() = runTest {
+        val long = "Mix the flour. ".repeat(n = 270).trim()
+        engine.reply = { long }
+        engine.cutsReplies = true
+
+        val whole = listOf(true, false).map { isFromWeb ->
+            val answer = finalAnswer.written(
+                task = "how are they made?",
+                found = listOf("read Arepas:\nMix the flour."),
+                summary = SUMMARY,
+                memory = emptyList(),
+                onText = {},
+                isFromWeb = isFromWeb
+            )
+
+            answer.length == long.length
+        }
+
+        assertEquals(
+            expected = listOf(true, false),
+            actual = whole
+        )
+    }
+
     @Test
     fun `an answer from what does not answer the task is the not found one, however the model would word it`() =
         runTest {
