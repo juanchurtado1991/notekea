@@ -1,9 +1,10 @@
 package app.notekea.chat.domain.loop.steps
 
 import app.notekea.chat.domain.loop.TurnState
-import app.notekea.chat.domain.loop.checks.TurnChecks
 import app.notekea.chat.domain.loop.checks.UnsettledEnd
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.rules.ChatRules
+import app.notekea.chat.domain.loop.rules.Move
 import app.notekea.chat.domain.loop.web.KeptPage
 import app.notekea.chat.domain.loop.web.UnreadPage
 import app.notekea.chat.domain.tool.ToolRegistry
@@ -78,7 +79,7 @@ internal object OfferedTools {
 
         // Of a question nothing left open, or of pages read, nothing is asked back: ask_user is not offered again.
         val unasked = listOf(AskUserTool.NAME).filter {
-            TurnChecks.NO_ASKING in state.told
+            Move.ASK !in state.asked && ChatRules.NO_ASKING.any { name -> name in state.told }
         }
 
         val withheld = (listOfNotNull(again) + state.withheld + unasked)

@@ -19,6 +19,7 @@ import app.notekea.chat.domain.tool.lookup.ReadTool
 import app.notekea.chat.domain.tool.web.WebSearchTool
 import app.notekea.chat.domain.tool.web.pagePassagesOf
 import app.notekea.chat.domain.tool.work.AnswerTool
+import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.core.domain.Outcome
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -77,6 +78,7 @@ class WebChecksTest {
                 ChangeTools.writeNote,
                 ChangeTools.clip,
                 ChangeTools.append,
+                AskUserTool(),
                 ProposeTool(),
                 AnswerTool()
             ),

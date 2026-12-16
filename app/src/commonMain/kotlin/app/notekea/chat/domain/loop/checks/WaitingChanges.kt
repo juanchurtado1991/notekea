@@ -14,10 +14,8 @@ import app.notekea.chat.domain.tool.change.ProposeTool
  * whether the newest message takes them back.
  */
 internal object WaitingChanges {
-    /** What the model is told when [call] proposes without a change the card before it held, else null. */
-    fun heldOf(call: ToolCall, state: TurnState): String? {
-        if (call.name != ProposeTool.NAME) return null
-
+    /** What the model is told when the turn proposes without a change the card before it held, else null. */
+    fun heldOf(state: TurnState): String? {
         val changes = state.turn.work.changes.map { Said.of(change = it, state = state) }
 
         val asked = state.context.waiting.filter {
@@ -44,8 +42,7 @@ internal object WaitingChanges {
                 missing.drop(n = corrected)
             }
 
-        val isHeld = lost.isNotEmpty() && state.told.add(element = LOST)
-        if (!isHeld) return null
+        if (lost.isEmpty()) return null
 
         return "(Not done: the card this one replaces also holds ${lost.joinToString(separator = "; ") { saidOf(it) }}. " +
             "Add it too, unless the newest message takes it back; then call ${ProposeTool.NAME}.)"
@@ -107,6 +104,4 @@ internal object WaitingChanges {
         ActionKind.COMPLETE_TASK,
         ActionKind.APPEND_TEXT
     )
-
-    private const val LOST = "waiting changes lost"
 }

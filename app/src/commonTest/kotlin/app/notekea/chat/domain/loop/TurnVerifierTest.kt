@@ -66,6 +66,7 @@ class TurnVerifierTest {
                     AnswerTool()
                 ),
                 WorkKind.ORGANIZE to listOf(
+                    ReadTool(noteTextCache = cache),
                     ChangeTools.addTag,
                     ChangeTools.append,
                     ChangeTools.createNote,

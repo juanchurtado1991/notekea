@@ -3,6 +3,9 @@ package app.notekea.chat.domain.loop.checks
 import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.tool.ToolCall
+import app.notekea.chat.domain.tool.app.CalculateTool
+import app.notekea.chat.domain.tool.app.DaysTool
+import app.notekea.chat.domain.tool.app.TallyTool
 import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.work.AnswerTool
@@ -67,9 +70,25 @@ internal object AnswerFigures {
             ?.joinToString(separator = "; ", prefix = " The tools gave: ", postfix = ".")
             .orEmpty()
 
-        return "(Not done: $what says ${unbacked.joinToString()}, which no tool gave.$given$told Work each figure " +
-            "out with tally, calculate or days from the lines you read, or leave it out.)"
+        return "(Not done: $what says ${unbacked.joinToString()}, which no tool gave.$given$told " +
+            "${putRightOf(state = state)})"
     }
+
+    // Only with the tools the next call may be: organizing and the web have none that works a figure out.
+    private fun putRightOf(state: TurnState): String {
+        val left = if (state.mustEnd) state.tools.ending() else state.tools
+
+        val working = WORKING.filter {
+            left[it] != null
+        }
+
+        if (working.isEmpty()) return "Give only the figures the lines you read write, or leave it out."
+
+        return "Work each figure out with ${working.joinToString(separator = " or ")} from the lines you read, or " +
+            "leave it out."
+    }
+
+    private val WORKING = listOf(TallyTool.NAME, CalculateTool.NAME, DaysTool.NAME)
 
     /**
      * What the tools worked out, in place of a [conclusion] that still gives a figure none of them gave; null when it
