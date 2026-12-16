@@ -99,38 +99,58 @@ class PageCitedTest {
     }
 
     // Held-out web 5 again (2026-12-15): seventeen plants in a table, and the sites written bare at the end.
+    private val kardes = ReadPage(
+        address = "https://kardes.org/pimiento",
+        text = "Las cebollas alejan gusanos, pulgones y babosas. Las caléndulas repelen insectos y nematodos dañinos."
+    )
+
+    private val link = "[kardes.org](https://kardes.org/pimiento)"
+
+    private val table = listOf(
+        "| Planta | Beneficio |",
+        "| --- | --- |",
+        "| Cebollas | Alejan gusanos, pulgones y babosas. |",
+        "| Caléndulas | Repelen insectos y nematodos dañinos. |"
+    )
+
     @Test
-    fun `a table its page backs links it under its rows, and a site written alone is its link`() {
-        val page = ReadPage(
-            address = "https://kardes.org/pimiento",
-            text = "Las cebollas alejan gusanos, pulgones y babosas. Las caléndulas repelen insectos y nematodos dañinos."
+    fun `a table its pages back links them under it, not in code, nor linked already, nor backed by half`() {
+        val own =
+            listOf("| Ajo | Lo que sembró la abuela Rosa. |", "| Maíz | Cerca del pozo viejo. |")
+
+        val fenced = listOf("```") + table + "```"
+        val sourced = table + listOf("", "Fuente: $link")
+
+        val texts = listOf(
+            table + "Riego regular.",
+            fenced,
+            sourced,
+            table + own
         )
 
-        val rows = listOf(
-            "| Planta | Beneficio |",
-            "| --- | --- |",
-            "| Cebollas | Alejan gusanos, pulgones y babosas. |",
-            "| Caléndulas | Repelen insectos y nematodos dañinos. |"
-        )
-
-        val link = "[kardes.org](https://kardes.org/pimiento)"
-
-        val linked = listOf(
-            rows + listOf("", "kardes.org", "- kardes.org"),
-            rows.take(n = 3)
-        ).map {
-            PageCited.of(
-                text = it.joinToString(separator = "\n"),
-                pages = listOf(page)
-            ).lines()
-        }
+        val linked = table + listOf("", link, "", "Riego regular.")
 
         assertEquals(
-            expected = listOf(
-                rows + listOf("", link, "", link, "- $link"),
-                rows.take(n = 3)
-            ),
-            actual = linked
+            expected = listOf(linked, fenced, sourced, table + own),
+            actual = texts.map {
+                PageCited.tablesOf(
+                    text = it.joinToString(separator = "\n"),
+                    pages = listOf(kardes)
+                ).lines()
+            }
+        )
+    }
+
+    @Test
+    fun `a site written alone is its link, unless two pages of it were read`() {
+        val text = "kardes.org\n- kardes.org"
+        val other = ReadPage(address = "https://kardes.org/albahaca", text = "La albahaca.")
+
+        assertEquals(
+            expected = listOf("$link\n- $link", text),
+            actual = listOf(listOf(kardes), listOf(kardes, other)).map {
+                PageCited.of(text = text, pages = it)
+            }
         )
     }
 }

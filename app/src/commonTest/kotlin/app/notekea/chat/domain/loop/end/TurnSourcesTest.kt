@@ -84,7 +84,7 @@ class TurnSourcesTest {
 
     // Suite 28 (2026-12-15): "what's still open for the lisbon trip?" listed the vault's 18 open tasks, twice over.
     @Test
-    fun `asked of one note, a list of tasks shows that note's alone, when it has any`() {
+    fun `asked of one note, a list of tasks shows that note's alone, unless the answer tells of another's`() {
         val own = FoundRow(note = soup, cells = listOf("Buy the leeks"))
         val other = FoundRow(note = lease, cells = listOf("Sign the lease"))
 
@@ -94,22 +94,28 @@ class TurnSourcesTest {
             period = "week"
         )
 
-        val shown = listOf(soup, arepas, null).map { meant ->
+        val leeks = "Buy the leeks, for the Soup."
+
+        val shown = listOf(
+            soup to leeks,
+            arepas to leeks,
+            null to leeks,
+            // The review of 2026-12-15: "what else is open, besides the soup?".
+            soup to "Besides the Soup: sign the lease."
+        ).map { (meant, answer) ->
             TurnSources
                 .tablesOf(
-                    answer = "Buy the leeks, for the Soup.",
+                    answer = answer,
                     tables = listOf(week, week.copy(period = "year")),
                     meant = meant
                 )
                 .map { it.rows }
         }
 
+        val all = listOf(other, own)
+
         assertEquals(
-            expected = listOf(
-                listOf(listOf(own)),
-                listOf(listOf(other, own)),
-                listOf(listOf(other, own), listOf(other, own))
-            ),
+            expected = listOf(listOf(listOf(own)), listOf(all), listOf(all, all), listOf(all)),
             actual = shown
         )
     }

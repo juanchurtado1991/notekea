@@ -127,32 +127,35 @@ class NewNoteOfTargetTest {
             )
         }
 
-    // The first batch's web 6 again (2026-12-15): told once, the model wrote two notes beside the lines added.
+    // The first batch's web 6 again (2026-12-15): told once, the model wrote two notes beside the lines added. One more
+    // word, never a refusal for good: a note asked for in the message before is one to write.
     @Test
-    fun `from the web, once the named note has its lines no new note is added, unless one is asked for`() =
+    fun `from the web, a new note is held once more where the named note has its lines`() =
         runTest {
-            suspend fun last(message: String): String {
-                val task = "search books after Deep Work${PastedText.GOES_ON}$message"
+            suspend fun saidWith(isAdded: Boolean): List<String> {
+                val task =
+                    "search books after Deep Work${PastedText.GOES_ON}add them to my budget 2026"
+
                 val context = contextOf(routed = WorkKind.WEB, task = task)
 
-                ChangeTools.append.run(
-                    call = ToolCall(
-                        name = ChangeTools.append.name,
-                        arguments = mapOf("note" to "Projects/Budget 2026", "text" to "- Slow Productivity")
-                    ),
-                    context = context
+                val append = ToolCall(
+                    name = ChangeTools.append.name,
+                    arguments = mapOf("note" to "Projects/Budget 2026", "text" to "- Slow Productivity")
                 )
 
-                said(context = context, notes = "Books/Deep Work")
-                return said(context = context, notes = "Books/Deep Work")
+                if (isAdded) ChangeTools.append.run(call = append, context = context)
+
+                return List(size = 3) { said(context = context, notes = "Books/Deep Work") }
             }
 
             assertEquals(
-                expected = listOf("write_note: not added", "write_note: not added", "write_note: added"),
+                expected = listOf(
+                    listOf("write_note: not added yet", "write_note: not added yet", "write_note: added"),
+                    listOf("write_note: not added yet", "write_note: added")
+                ),
                 actual = listOf(
-                    last(message = "add them to my budget 2026"),
-                    last(message = "agrégalos a la nota Budget 2026"),
-                    last(message = "add them to my budget 2026 and make a note of them")
+                    saidWith(isAdded = true),
+                    saidWith(isAdded = false).take(n = 2)
                 )
             )
         }
