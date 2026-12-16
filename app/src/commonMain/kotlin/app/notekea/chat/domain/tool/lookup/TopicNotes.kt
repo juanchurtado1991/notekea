@@ -56,8 +56,12 @@ internal object TopicNotes {
 
     // Headings and empty bullets alone, as a template or the note just made from one: it is about nothing yet. Told to
     // read the other meetings, the 12B put their decisions in it (held-out 20 and suite 2, 2026-12-16).
+    // A heading that links a note says something: an index's "## [[Basil]]".
     private fun isBlank(text: String): Boolean = text.lines().all { line ->
-        HEADING.containsMatchIn(input = line) || line.none { it.isLetterOrDigit() }
+        val isBareHeading =
+            HEADING.containsMatchIn(input = line) && !LINK.containsMatchIn(input = line)
+
+        isBareHeading || line.none { it.isLetterOrDigit() }
     }
 
     private val HEADING = Regex(pattern = "^\\s*#{1,6}\\s")

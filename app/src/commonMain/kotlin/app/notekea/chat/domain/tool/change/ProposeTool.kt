@@ -63,7 +63,7 @@ class ProposeTool(private val isAsked: Boolean = false) : ChatTool {
         private val QUESTION = Regex(
             pattern = "((?<!\\p{L})(how|what|which|who|whose|when|where|why|qu[eé] tan|qué|cómo|cuándo|dónde|" +
                 "quién(es)?|cu[aá]l(es)?|cu[aá]nt[oa]s?)|" +
-                "(^|[.;!?¿\\n])\\s*(q|que|como|cuando|donde|quien(es)?))(?!\\p{L})[^.;!?\\n]*\\?",
+                "(^|[.;!?¿\\n])\\s*(q|que|como|cuando|donde|quien(es)?))(?!\\p{L})[^.;!?¿\\n]*\\?",
             option = RegexOption.IGNORE_CASE
         )
         private val ADDRESS = Regex(pattern = "https?://\\S+")

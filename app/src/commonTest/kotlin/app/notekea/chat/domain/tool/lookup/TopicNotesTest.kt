@@ -47,11 +47,12 @@ class TopicNotesTest {
         runTest {
             val found = listOf(
                 "# {{title}}\n\n## Agenda\n\n- \n\n## Decisions\n\n- [ ]",
-                "# Call\n\n## Agenda\n\n- The sidebar"
+                "# Call\n\n## Agenda\n\n- The sidebar",
+                "# Calls\n\n## [[Design review]]"
             ).map { isRelated(text = it) }
 
             assertEquals(
-                expected = listOf(false, true),
+                expected = listOf(false, true, true),
                 actual = found
             )
         }

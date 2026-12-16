@@ -63,19 +63,20 @@ class NewNoteTitleTest {
             "Diary/2026-11-10" to "Diary/First day",
             "Queen" to "Music/Queen live",
             "Queen" to "Diary/Queen",
-            "Queen" to "AC/DC"
+            "Queen" to "AC/DC",
+            "Call" to "Meetings/Stone call"
         ).map { (note, title) ->
             NewNoteTitle.placed(
                 step = PlannedStep(
                     kind = ActionKind.RENAME,
                     fields = mapOf(ActionField.NOTE to note, ActionField.TITLE to title)
                 ),
-                notes = notes
+                notes = notes + entry(path = "Work/Meetings/Call.md")
             )[ActionField.TITLE]
         }
 
         assertEquals(
-            expected = listOf("First day", "Queen live", "Diary/Queen", "AC/DC"),
+            expected = listOf("First day", "Queen live", "Diary/Queen", "AC/DC", "Stone call"),
             actual = titles
         )
     }

@@ -106,6 +106,25 @@ class AddedFiguresTest {
         )
     }
 
+    // The review of 2026-12-16: a share said as a percentage, and a figure rounded, were taken as made up.
+    @Test
+    fun `a figure worked out may be said rounded or as a percentage`() {
+        val state = stateOf().also {
+            it.found += listOf("calculate: 400 / 600 = 0.6667", "calculate: 385 / 14 = 27.5")
+        }
+
+        val made =
+            listOf("El 67 %.", "Un 66,7 %.", "Unos 28 al mes.", "El 70 %.", "Unos 35 al mes.")
+                .map {
+                    AnswerFigures.workedFor(conclusion = it, state = state) != null
+                }
+
+        assertEquals(
+            expected = listOf(false, false, false, true, true),
+            actual = made
+        )
+    }
+
     // Held-out 2, batch 18z: held twice, the same wrong row was added the third time, tally never called.
     @Test
     fun `a row added under a table read is given its columns' sums, which then back it`() {
