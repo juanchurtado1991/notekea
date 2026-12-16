@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tool.change
 
+import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -24,23 +25,29 @@ class ImpossibleChangeTest {
         )
     )
 
-    private fun contextOf(task: String, lastNotes: List<String> = emptyList()) = ToolContext(
+    private fun contextOf(
+        task: String,
+        lastNotes: List<String> = emptyList(),
+        asked: Set<AskedChange> = emptySet()
+    ) = ToolContext(
         vaultPath = VAULT,
         notes = listOf(home) + OTHERS.map { entry(path = it) },
         task = task,
         openNote = null,
-        lastNotes = lastNotes
+        lastNotes = lastNotes,
+        asked = asked
     )
 
     private suspend fun said(
         tool: ChangeTool,
         task: String,
         arguments: Map<String, String>,
-        lastNotes: List<String> = emptyList()
+        lastNotes: List<String> = emptyList(),
+        asked: Set<AskedChange> = emptySet()
     ): String = tool
         .run(
             call = ToolCall(name = tool.name, arguments = arguments),
-            context = contextOf(task = task, lastNotes = lastNotes)
+            context = contextOf(task = task, lastNotes = lastNotes, asked = asked)
         )
         .forModel
         .substringBefore(delimiter = ".")
@@ -154,38 +161,40 @@ class ImpossibleChangeTest {
 
     // T12: the quoted task's own "set" read as another change, every time.
     @Test
-    fun `a task whose quoted text holds set or move is added, and one put into a note is asked`() =
-        runTest {
-            assertEquals(
-                expected = listOf("add_task: added", "add_task: added", "add_task: not added"),
-                actual = listOf(
-                    said(
-                        tool = ChangeTools.addTask,
-                        task = "add \"set up the router\" to Home",
-                        arguments = mapOf(
-                            "note" to "Home",
-                            "text" to "set up the router"
-                        )
-                    ),
-                    said(
-                        tool = ChangeTools.addTask,
-                        task = "add move the couch to my Home note",
-                        arguments = mapOf(
-                            "note" to "Home",
-                            "text" to "move the couch"
-                        )
-                    ),
-                    said(
-                        tool = ChangeTools.addTask,
-                        task = "add the tag couch to Home",
-                        arguments = mapOf(
-                            "note" to "Home",
-                            "text" to "tag couch"
-                        )
+    fun `a task is added whatever its words, and not where a tag is asked`() = runTest {
+        assertEquals(
+            expected = listOf("add_task: added", "add_task: added", "add_task: not added"),
+            actual = listOf(
+                said(
+                    tool = ChangeTools.addTask,
+                    task = "add \"set up the router\" to Home",
+                    asked = setOf(AskedChange.ADD_TASK),
+                    arguments = mapOf(
+                        "note" to "Home",
+                        "text" to "set up the router"
+                    )
+                ),
+                said(
+                    tool = ChangeTools.addTask,
+                    task = "add move the couch to my Home note",
+                    asked = setOf(AskedChange.ADD_TASK),
+                    arguments = mapOf(
+                        "note" to "Home",
+                        "text" to "move the couch"
+                    )
+                ),
+                said(
+                    tool = ChangeTools.addTask,
+                    task = "add the tag couch to Home",
+                    asked = setOf(AskedChange.TAG),
+                    arguments = mapOf(
+                        "note" to "Home",
+                        "text" to "tag couch"
                     )
                 )
             )
-        }
+        )
+    }
 
     private fun task(text: String) = mapOf(
         "note" to "Home",

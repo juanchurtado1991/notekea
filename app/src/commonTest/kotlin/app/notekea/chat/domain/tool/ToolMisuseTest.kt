@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tool
 
 import app.notekea.chat.domain.FakeActionRunner
+import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.plan.FoundNotes
 import app.notekea.chat.domain.plan.FoundRow
 import app.notekea.chat.domain.tool.change.ChangeTools
@@ -21,22 +22,24 @@ import kotlin.test.assertTrue
 class ToolMisuseTest {
     private val runner = FakeActionRunner()
 
-    private fun contextOf(task: String) = ToolContext(
+    private fun contextOf(task: String, asked: Set<AskedChange>) = ToolContext(
         vaultPath = VAULT,
         notes = listOf(
             entry(path = "Projects/Kitchen renovation.md"),
             entry(path = "Meetings/2026-10-21 Kickoff.md")
         ),
         task = task,
-        openNote = null
+        openNote = null,
+        asked = asked
     )
 
     private suspend fun said(
         tool: ChatTool,
         task: String,
-        vararg arguments: Pair<String, String>
+        vararg arguments: Pair<String, String>,
+        asked: Set<AskedChange> = emptySet()
     ): String {
-        val context = contextOf(task = task)
+        val context = contextOf(task = task, asked = asked)
 
         val call = ToolCall(
             name = tool.name,
@@ -71,10 +74,11 @@ class ToolMisuseTest {
             tool = ChangeTools.append,
             task = "add a task 'buy basil seeds' to the kitchen renovation",
             "note" to "Projects/Kitchen renovation",
-            "text" to "- [ ] buy basil seeds"
+            "text" to "- [ ] buy basil seeds",
+            asked = setOf(AskedChange.ADD_TASK)
         )
 
-        assertTrue(actual = "call add_task" in appended)
+        assertTrue(actual = "add_task adds a task" in appended)
     }
 
     @Test
@@ -84,17 +88,19 @@ class ToolMisuseTest {
                 tool = ChangeTools.completeTask,
                 task = "pon status done en el proyecto que vence el 15 de noviembre",
                 "note" to "Projects/Kitchen renovation",
-                "text" to "finish"
+                "text" to "finish",
+                asked = setOf(AskedChange.PROPERTY)
             )
 
             val added = said(
                 tool = ChangeTools.completeTask,
                 task = "the kickoff meeting has an open task for Ana; add 'review the announcement'",
                 "note" to "Meetings/2026-10-21 Kickoff",
-                "text" to "review the announcement"
+                "text" to "review the announcement",
+                asked = setOf(AskedChange.ADD_TASK)
             )
 
-            assertTrue(actual = "call set_property" in status)
+            assertTrue(actual = "set_property sets a property" in status)
             assertTrue(actual = "add_task adds a task" in added)
         }
 

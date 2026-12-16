@@ -97,14 +97,6 @@ internal object ChangeMisuse {
         .map { it.value }
         .toList()
 
-    /** append for a task the task asks to add: a line of text is no task. */
-    fun taskAppended(task: String, step: PlannedStep): String? =
-        if (ADDS_TASK.containsMatchIn(input = task.lowercase()) && step[ActionField.TEXT] != null) {
-            "append adds text, and the task asks for a task: call add_task with the note and the task's text."
-        } else {
-            null
-        }
-
     /**
      * clip of an address the task does not write: a page is clipped only from one the person wrote (`GUIDELINES.md`
      * §13), so its card would ask for it. "si, guárdalo" under flight prices clipped the page read, and the card
@@ -117,96 +109,6 @@ internal object ChangeMisuse {
 
         return "clip saves an address the task writes, and the task writes none: to keep what a page read said, " +
             "call write_note with the page's address in notes, a title of its own and text, what the note holds."
-    }
-
-    /** complete_task where nothing is asked to be done: a status set or a task added. */
-    fun doneUnasked(task: String, step: PlannedStep): String? {
-        val words = task.lowercase()
-
-        return when {
-            STATUS.containsMatchIn(input = words) ->
-                "complete_task marks a task done, and the task asks for a property: call set_property with " +
-                    "the note, the property and its value."
-
-            !DONE.containsMatchIn(input = words) ->
-                "complete_task marks a task done, and the task does not ask that: add_task adds a task, " +
-                    "set_property sets a property."
-
-            else -> null
-        }.takeIf {
-            step[ActionField.NOTE] != null
-        }
-    }
-
-    /**
-     * set_property with the value a task tags with: "tag the notes that have a status property with tracked" had
-     * both models set status to tracked on every project (the loop's fifth run).
-     */
-    fun tagAsProperty(task: String, step: PlannedStep): String? {
-        val words = task.lowercase()
-        val value = step[ActionField.VALUE]?.lowercase()?.removePrefix(prefix = "#") ?: return null
-
-        val isTagged = TAGS.containsMatchIn(input = words) && Regex.escape(value).let {
-            Regex(pattern = "\\b(with|con) #?$it\\b").containsMatchIn(input = words)
-        }
-
-        return if (isTagged) {
-            "set_property sets a property, and the task tags with \"$value\": call add_tag with the notes and " +
-                "that tag."
-        } else {
-            null
-        }
-    }
-
-    /**
-     * add_task where the task names another change and no task: "tag the notes about my home renovation" got "Task to
-     * tag home renovation notes" added to one of them, and four more like it (the loop's seventh run). Every time.
-     */
-    fun taskUnasked(task: String, step: PlannedStep): String? {
-        val text = step[ActionField.TEXT] ?: return null
-
-        // The task's own words: "add 'set up the router' to Home" names no change in what it quotes (T12).
-        val words = QUOTED.replace(
-            input = task.lowercase(),
-            replacement = " "
-        )
-
-        // The task adds the very text the call adds, whatever it names: "Add pay the property tax to Finances".
-        val isWritten = WRITES_TASK.containsMatchIn(input = textMarked(words = words, text = text))
-
-        val isAdded =
-            ADDS_TO.containsMatchIn(input = words) && !ADDS_OTHER.containsMatchIn(input = words)
-
-        val isAsked =
-            ASKS_TASK.containsMatchIn(input = words) ||
-                isAdded ||
-                isWritten
-
-        val isUnasked = OTHER_CHANGE.containsMatchIn(input = words) && !isAsked
-
-        return if (isUnasked) {
-            "The task asks for no task, and nothing it does not ask for is added. When the proposal holds " +
-                "what the task asks, call propose now."
-        } else {
-            null
-        }
-    }
-
-    // [words] with the task's [text], where they write it whole (its accents and case aside), as [TEXT_MARK].
-    private fun textMarked(words: String, text: String): String {
-        val written = TextFolder
-            .fold(text = text)
-            .split(NOT_WORD)
-            .filter { it.isNotEmpty() }
-
-        if (written.isEmpty()) return words
-
-        val spelled = written.joinToString(separator = "[^\\p{L}\\p{N}]+") { Regex.escape(it) }
-        val found = Regex(pattern = "(?<![\\p{L}\\p{N}])$spelled(?![\\p{L}\\p{N}])")
-
-        // Folded one character for one, so a span of the folded words is the same span of [words].
-        val span = found.find(input = TextFolder.fold(text = words))?.range ?: return words
-        return words.replaceRange(range = span, replacement = " $TEXT_MARK ")
     }
 
     /**
@@ -243,31 +145,6 @@ internal object ChangeMisuse {
         "el", "la", "los", "las", "un", "una", "mi", "mis", "su", "sus", "ese", "esa", "tareas"
     )
 
-    private val ASKS_TASK = Regex(
-        pattern = "\\b(task|tasks|to-?do|to-?dos|remind|reminder|tarea|tareas|pendiente|pendientes|recuérdame|" +
-            "recuerdame|recordatorio)\\b"
-    )
-
-    // A span the task quotes: "…", “…”, «…», or '…' opened after a space (not the one in "don't").
-    private val QUOTED = Regex(pattern = "\"[^\"]*\"|“[^”]*”|«[^»]*»|(?:^|(?<=\\s))'[^']*'")
-
-    // "add X to Home", "pon X en mi lista": something put into a note, a task unless it is a tag or a property.
-    private const val ADDS = "add|put|añade|agrega|pon"
-    private const val INTO = "to|a|al|en"
-    private val ADDS_TO = Regex(pattern = "\\b($ADDS)\\b.*\\b($INTO)\\b")
-
-    // The call's text put into a note by the task, whole: "add {text} to Finances".
-    private const val TEXT_MARK = "\u2063"
-    private val WRITES_TASK = Regex(pattern = "\\b($ADDS)\\s+$TEXT_MARK\\s+($INTO)\\b")
-    private val ADDS_OTHER =
-        Regex(pattern = "\\b(tag|tags|etiqueta|etiquetas|property|propiedad|link|enlace|text|texto)\\b")
-
-    private val OTHER_CHANGE = Regex(
-        pattern = "\\b(tag|tags|etiqueta|etiquetas|etiquetar|etiquétalas|etiquetalas|etiquétalos|move|mueve|mover|" +
-            "rename|renombra|renombrar|set|property|propiedad|link|enlaza|enlazar)\\b"
-    )
-
-    private val NOT_WORD = Regex(pattern = "[^\\p{L}\\p{N}]+")
     private val WRITTEN_WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
 
     private val TAGS =
@@ -275,12 +152,4 @@ internal object ChangeMisuse {
 
     // "a note X with…", "listing…", "Lisbon plan: the places…", "con las recetas…".
     private val HOLDS = Regex(pattern = "\\b(with|listing|holding|con|listando|que tenga)\\b|\\w: ")
-    private val ADDS_TASK =
-        Regex(pattern = "\\b(add|put|añade|agrega|pon)\\b.*\\b(task|tarea|to-?do)\\b")
-    private val STATUS =
-        Regex(pattern = "\\b(status|estado|property|propiedad|priority|prioridad)\\b")
-    private val DONE = Regex(
-        pattern = "\\b(done|complete|completed|finish|finished|check off|tick|hecha|hecho|completa|termina|" +
-            "terminada|marca)\\b"
-    )
 }
