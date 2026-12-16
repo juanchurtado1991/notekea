@@ -71,6 +71,17 @@ class GeneralPartTest {
         )
     }
 
+    // Practice 11 (2026-12-15): "@general@@" was left in the note, its part shown as the notes'.
+    @Test
+    fun `a mark written a sign short still sets the general part apart`() {
+        assertEquals(
+            expected = listOf("- 3 avocados" to "- Olive oil", "- 3 avocados" to "- Olive oil"),
+            actual = listOf("@general@@", WritePrompt.GENERAL_MARK).map {
+                GeneralPart.split(text = "- 3 avocados\n$it\n- Olive oil")
+            }
+        )
+    }
+
     // Review: a mark written twice is not kept, and a note of general knowledge alone is all checked as the notes'.
     @Test
     fun `every mark is taken out, and general knowledge alone is no part of its own`() {

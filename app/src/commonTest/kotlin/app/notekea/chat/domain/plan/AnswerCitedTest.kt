@@ -44,9 +44,10 @@ class AnswerCitedTest {
         )
     }
 
-    // The review of 2026-12-13: a task's date and a block id end their line; a link after them cuts them off.
+    // The review of 2026-12-13: a task's date and a block id end their line; a link after them cuts them off. The page
+    // is linked under them (the first batch's web 6, 2026-12-15).
     @Test
-    fun `a task and a line a block id ends are not cited`() {
+    fun `a task and a line a block id ends are cited under them, never in their line`() {
         val text =
             "- [ ] Remove blossoms as soon as they are spotted, before the leaves turn bitter\n" +
                 "Remove blossoms as soon as they are spotted, before the leaves turn bitter ^tip"
@@ -57,10 +58,96 @@ class AnswerCitedTest {
         )
 
         assertEquals(
-            expected = text,
+            expected = "$text\n\n[basil.org](https://basil.org/blooms)",
             actual = AnswerCited
                 .of(steps = listOf(step), answer = ANSWER)
                 .single()[ActionField.TEXT]
+        )
+    }
+
+    // The first batch's web 4 (2026-12-15): hours listed a few words a line went into the trip note with no link.
+    @Test
+    fun `short lines a page read backs together get its link under them, others none`() {
+        val page = ReadPage(
+            address = "https://monastery.pt/hours",
+            text = "Opening hours of the monastery: Tuesday to Sunday, 09:30 to 17:30, last entry 17:00. Closed on " +
+                "Mondays."
+        )
+
+        val texts = listOf(
+            "## Monastery\n- **Hours**: Tuesday to Sunday\n- **Last entry**: 17:00\n- **Closed**: Mondays",
+            "- Call the landlord about the broken window"
+        )
+
+        val cited = texts.map { text ->
+            val step = PlannedStep(
+                kind = ActionKind.APPEND_TEXT,
+                fields = mapOf(ActionField.TEXT to text)
+            )
+
+            AnswerCited
+                .of(steps = listOf(step), answer = null, read = listOf(page))
+                .single()[ActionField.TEXT]
+        }
+
+        val source = "[monastery.pt](https://monastery.pt/hours)"
+
+        assertEquals(
+            expected = listOf("${texts.first()}\n\n$source", texts.last()),
+            actual = cited
+        )
+    }
+
+    // The first batch's web 1 (2026-12-15): added in three words and three figures, it had no link.
+    @Test
+    fun `a short line is known by its figures, and one with other figures is not`() {
+        val page = ReadPage(
+            address = "https://plant.net/san-marzano",
+            text = "Tomato, San Marzano. Germination takes 6-14 days at an optimal temperature of 80°F."
+        )
+
+        val cited = listOf(
+            "Germination: 6-14 days (at 80°F).",
+            "Germination: 3-21 days (at 65°F)."
+        ).map { text ->
+            val step = PlannedStep(
+                kind = ActionKind.APPEND_TEXT,
+                fields = mapOf(ActionField.TEXT to text)
+            )
+
+            "plant.net/san-marzano" in AnswerCited
+                .of(steps = listOf(step), answer = null, read = listOf(page))
+                .single()[ActionField.TEXT]
+                .orEmpty()
+        }
+
+        assertEquals(
+            expected = listOf(true, false),
+            actual = cited
+        )
+    }
+
+    // Practice web 6 (2026-12-15): "…/melting-point_of_gold" led nowhere.
+    @Test
+    fun `an answer links the pages it read by their own address, also when it wrote none`() {
+        val page = ReadPage(
+            address = "https://metals.org/melting-point-of-gold",
+            text = "Pure gold melts at 1064 degrees Celsius, a fixed point of the temperature scale."
+        )
+
+        val line = "Pure gold melts at 1064 degrees Celsius, a fixed point of the temperature scale"
+        val linked = "$line [metals.org](${page.address})"
+
+        assertEquals(
+            expected = listOf("$linked.", true, "Dune is by Frank Herbert."),
+            actual = listOf(
+                AnswerCited.inAnswer(
+                    answer = "$line [metals.org](https://metals.org/melting-point_of_gold).",
+                    read = listOf(page)
+                ),
+                page.address in AnswerCited.inAnswer(answer = "$line.", read = listOf(page)),
+                AnswerCited.inAnswer(answer = "Dune is by Frank Herbert.", read = emptyList())
+            )
         )
     }
 

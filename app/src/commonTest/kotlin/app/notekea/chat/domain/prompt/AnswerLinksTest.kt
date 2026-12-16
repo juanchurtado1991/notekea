@@ -44,6 +44,22 @@ class AnswerLinksTest {
         )
     }
 
+    // The first batch's web 4 (2026-12-15): "09:30-17:30 [https://…/hours]" could not be opened.
+    @Test
+    fun `an address in brackets alone is made a link, and a whole link stays as it is`() {
+        val answers = listOf(
+            "Open 09:30 [https://abbey.pt/hours].",
+            "Open 09:30 [https://abbey.pt/hours](https://abbey.pt/hours)."
+        )
+
+        assertEquals(
+            expected = listOf("Open 09:30 [abbey.pt](https://abbey.pt/hours).", answers.last()),
+            actual = answers.map {
+                AnswerLinks.kept(answer = it, known = "fetch https://abbey.pt/hours: 09:30")
+            }
+        )
+    }
+
     @Test
     fun `an answer from the notes alone is not asked for links, and one from a page is`() {
         val asked = listOf(

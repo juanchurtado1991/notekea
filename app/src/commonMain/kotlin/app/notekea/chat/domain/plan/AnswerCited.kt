@@ -1,15 +1,20 @@
 package app.notekea.chat.domain.plan
 
 /**
- * Text appended from the chat's last answer cites the pages that answer cited, by the code: "add it to my garden
- * plan" of a web answer of four tips, each with its page, appended the four with no link (suite3 web 5,
- * 2026-12-13). A line the answer backs gets the link of the page that line cited ([PageCited]).
+ * Text appended from the web cites its pages, by the code: four tips of a web answer were appended with no link
+ * (suite3 web 5, 2026-12-13). A line the last answer backs gets the link of the page that line cited ([PageCited]);
+ * with no line linked, the page that backs the whole text is linked under it.
  */
 internal object AnswerCited {
-    /** [steps] with each appended text cited from [answer]; as they are when it cites no page. */
-    fun of(steps: List<PlannedStep>, answer: String?): List<PlannedStep> {
+    /** [steps] with each appended text cited from [answer] and the pages the turn [read]; as they are with neither. */
+    fun of(
+        steps: List<PlannedStep>,
+        answer: String?,
+        read: List<ReadPage> = emptyList()
+    ): List<PlannedStep> {
         val pages = pagesOf(answer = answer.orEmpty())
-        if (pages.isEmpty()) return steps
+        val isFromWeb = pages.isNotEmpty() || read.isNotEmpty()
+        if (!isFromWeb) return steps
 
         return steps.map { step ->
             val text = step[ActionField.TEXT]
@@ -21,8 +26,23 @@ internal object AnswerCited {
                 pages = pages
             )
 
-            step.copy(fields = step.fields + (ActionField.TEXT to cited))
+            val sourced = PageCited.underOf(
+                text = cited,
+                pages = pages + read
+            )
+
+            step.copy(fields = step.fields + (ActionField.TEXT to sourced))
         }
+    }
+
+    /**
+     * An answer from the pages [read], its links set to their addresses as they are ("…/melting-point_of_gold" led
+     * nowhere, practice web 6, 2026-12-15); with no link at all, the page that backs each line linked after it.
+     */
+    fun inAnswer(answer: String, read: List<ReadPage>): String {
+        val linked = PageLinks.kept(text = answer, pages = read)
+        if ("http" in linked) return linked
+        return PageCited.of(text = linked, pages = read)
     }
 
     // Each page [answer] links, with the answer's lines that link it, their links taken out, as its text.

@@ -45,11 +45,15 @@ class AnswerPromptTest {
             "Ghost is a serializer [1].\nI could not find who wrote it in your notes.",
             "Las notas no indican el precio del tren.",
             "Ghost is a serializer [1]. It reads YAML [2].",
-            "NOT_FOUND"
+            "NOT_FOUND",
+            // Practice web 13 and 12 (2026-12-15): a half answer, and a lack said in the perfect tense.
+            "James Clear wrote the book, but the notes do not contain information regarding its release date.",
+            "No he encontrado información sobre la distancia en tus notas.",
+            "En las notas no se especifica el precio por metro del cuarzo."
         )
 
         assertEquals(
-            expected = listOf(true, true, true, false, true),
+            expected = listOf(true, true, true, false, true, true, true, true),
             actual = answers.map { AnswerPrompt.saysLack(text = it) }
         )
     }

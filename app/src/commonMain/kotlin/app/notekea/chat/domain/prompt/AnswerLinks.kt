@@ -20,8 +20,14 @@ internal object AnswerLinks {
             .map { WebHost.of(address = it.value) }
             .toSet()
 
+        // "[https://…]", an address in a link's brackets alone, is made the link it stands for, so it can be opened.
+        val linked = BARE.replace(input = answer) { bare ->
+            val address = bare.groupValues[1]
+            "[${WebHost.of(address = address)}]($address)"
+        }
+
         return LINK
-            .replace(input = answer) { link ->
+            .replace(input = linked) { link ->
                 val words = link.groupValues[WORDS].trim()
                 val isKnown = WebHost.of(address = link.groupValues[WHERE]) in sites
 
@@ -44,6 +50,8 @@ internal object AnswerLinks {
     private const val WHERE = 3
 
     private val LINK = Regex(pattern = "([ \\t]*)\\[([^\\]]*)]\\((https?://[^)\\s]*)\\)")
+
+    private val BARE = Regex(pattern = "\\[(https?://[^\\]\\s]+)](?!\\()")
 
     // "()" and "[]" a link left behind, and the space before a full stop.
     private val LEFT_OPEN = Regex(pattern = "[ \\t]*(\\(\\s*\\)|\\[\\s*])")

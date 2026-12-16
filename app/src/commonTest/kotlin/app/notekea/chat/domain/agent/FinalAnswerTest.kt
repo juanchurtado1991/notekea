@@ -137,6 +137,32 @@ class FinalAnswerTest {
             )
         }
 
+    // The first batch's web 2 (2026-12-15): the answer that the notes do not say the best time to visit Sintra was
+    // replaced by the move's own, "a week in April, as your note says", which is when the trip is.
+    @Test
+    fun `an answer of what the notes lack stands when the found text does not say the move's own answer`() =
+        runTest {
+            engine.reply = { messages ->
+                val system = messages.first().text
+
+                when {
+                    system.startsWith(prefix = "Say whether the text found says") -> "{\"answers\": false}"
+                    system.startsWith(prefix = "Say whether") -> "{\"answers\": true}"
+                    else -> LACKING
+                }
+            }
+
+            val answer = finalAnswer.written(
+                task = "when is the best time to visit Sintra?",
+                found = listOf("read Trip to Lisbon:\nA week in April. A day in Sintra."),
+                summary = "A week in April, as your note says.",
+                memory = emptyList(),
+                onText = {}
+            )
+
+            assertEquals(expected = LACKING, actual = answer)
+        }
+
     private companion object {
         const val SUMMARY = "The summary."
         const val DUNE = "Dune, by Frank Herbert, rated 5."

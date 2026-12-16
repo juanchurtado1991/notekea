@@ -4,6 +4,7 @@ import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.frame.FrameTarget
 import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -67,7 +68,7 @@ class PointedAppendTest {
     @Test
     fun `text goes only to a note the task points at, by name or by the frame`() = runTest {
         assertEquals(
-            expected = listOf(0, 1, 1, 1),
+            expected = listOf(0, 1, 1, 1, 1),
             actual = listOf(
                 addedTo(note = "Home", task = "remember that I am allergic to peanuts"),
                 addedTo(
@@ -83,6 +84,11 @@ class PointedAppendTest {
                     note = "Shopping list",
                     task = "make a note for my shopping and write milk in it",
                     made = "Shopping list"
+                ),
+                // Practice web 14 (2026-12-15): the answer kept in the note named in another language.
+                addedTo(
+                    note = "Projects/Garden",
+                    task = "ponlo en la nota del huerto${PastedText.KEPT}San Marzano is from Campania."
                 )
             )
         )

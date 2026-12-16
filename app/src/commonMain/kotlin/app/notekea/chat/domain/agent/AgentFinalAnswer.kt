@@ -5,6 +5,7 @@ import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.prompt.AnswerLinks
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.FoundAnswerPrompt
+import app.notekea.chat.domain.prompt.ToolTraces
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
 import app.notekea.core.llm.domain.LlmEngine
@@ -33,6 +34,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         val looked = found.filter { isResult(entry = it) }
         if (looked.isEmpty()) return summary
         val found = saidOf(memory = memory) + looked
+
         val isBacked = backedOf(task = task, looked = looked, found = found, summary = conclusion)
         if (isBacked == false) return ""
 
@@ -48,12 +50,14 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         // Said to answer, a reply written from it that says only what the notes lack is a slip, and the move's own
         // answer from the same results stands (never a held draft): "summarize all my book notes" read the five books
         // and answered each, then the answer written from them was NOT_FOUND (suite3 26, batch 17h), then "the notes
-        // do not provide a summary of all book notes" (batch 18w).
-        val isSlip =
+        // do not provide a summary of all book notes" (batch 18w). Only when the found text says that answer.
+        val isDoubted =
             isBacked == true &&
                 AnswerPrompt.saysOnlyLack(text = written) &&
                 !AnswerPrompt.isNotFoundReply(text = summary) &&
                 !AnswerPrompt.saysLack(text = summary)
+
+        val isSlip = isDoubted && isSaid(task = task, found = found, answer = summary)
 
         if (isSlip) onText(summary)
         val first = if (isSlip) summary else written
@@ -71,7 +75,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
         return AnswerLinks
             .kept(
-                answer = text,
+                answer = ToolTraces.without(answer = text),
                 known = (looked + task).joinToString(separator = "\n")
             )
             .ifEmpty { summary }
@@ -171,19 +175,26 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         return answeredOf(task = task, found = found, conclusion = summary)
     }
 
-    // A failed or unreadable reply is null, which leaves it to the answer, as before the question was asked.
+    // Null leaves it to the answer, as before the question was asked.
     private suspend fun answeredOf(
         task: String,
         found: List<String>,
         conclusion: String
-    ): Boolean? = try {
+    ): Boolean? = yesOrNo(
+        messages = FoundAnswerPrompt.answers(task = task, found = found, conclusion = conclusion)
+    )
+
+    // Whether the [found] text says [answer] of what [task] asks; a question that fails leaves the answer standing.
+    private suspend fun isSaid(task: String, found: List<String>, answer: String): Boolean {
+        val messages = FoundAnswerPrompt.says(task = task, found = found, answer = answer)
+        return yesOrNo(messages = messages) != false
+    }
+
+    // A question of true or false in [FoundAnswerPrompt.ANSWERS_SCHEMA]; null when it failed or could not be read.
+    private suspend fun yesOrNo(messages: List<ChatMessage>): Boolean? = try {
         val reply = llmEngine
             .generate(
-                messages = FoundAnswerPrompt.answers(
-                    task = task,
-                    found = found,
-                    conclusion = conclusion
-                ),
+                messages = messages,
                 options = GenerationOptions(
                     maxTokens = ANSWERS_TOKENS,
                     temperature = 0f,

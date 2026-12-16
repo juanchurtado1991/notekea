@@ -63,6 +63,7 @@ internal class TurnEnd(
                 } else {
                     reviewed(
                         summary = call.text(name = ProposeTool.SUMMARY),
+                        answer = call.text(name = ProposeTool.ANSWER),
                         state = state,
                         report = report
                     )
@@ -138,7 +139,7 @@ internal class TurnEnd(
     ): AgentStep {
         // With no conclusion of its own, the last answer drafted is it: written from what was found with none, the 12B
         // answered "no dated task" over the two its held drafts named (batch 14, 2026-12-12).
-        val text = finalAnswer.written(
+        val written = finalAnswer.written(
             task = state.task,
             found = found ?: fittedOf(state = state),
             summary = summary,
@@ -147,6 +148,8 @@ internal class TurnEnd(
             language = state.context.language,
             conclusion = summary.ifBlank { state.drafts.lastOrNull().orEmpty() }
         )
+
+        val text = AnswerCited.inAnswer(answer = written, read = state.turn.web.pagesRead)
 
         val sources = TurnSources.of(
             answer = text,
@@ -192,21 +195,27 @@ internal class TurnEnd(
     private suspend fun reviewed(
         summary: String,
         state: TurnState,
-        report: suspend (AgentStep) -> Unit
+        report: suspend (AgentStep) -> Unit,
+        answer: String = ""
     ): AgentStep {
         val isCut = review.review(state = state, found = fittedOf(state = state))
-        val isOtherLanguage = isOtherLanguage(summary = summary, state = state)
+
+        // The answer to a question asked beside the changes stands whatever becomes of them, and is said alone: the
+        // card shows the changes.
+        val said = answer.ifBlank {
+            if (isCut) "" else summary
+        }
 
         return proposed(
             state = state,
-            summary = if (isCut || isOtherLanguage) "" else summary,
+            summary = said.takeUnless { isOtherLanguage(summary = it, state = state) }.orEmpty(),
             report = report
         )
     }
 
     // A line told in another language than the person's, the names of the notes it changes aside ("Moved
-    // Recetas de la abuela to Cocina" is English): left out, the card says the changes in the app's words. A line
-    // too short to tell is kept.
+    // Recetas de la abuela to Cocina" is English) and what it quotes of them too: left out, the card says the
+    // changes in the app's words. A line too short to tell is kept.
     private fun isOtherLanguage(summary: String, state: TurnState): Boolean {
         val language = state.context.language ?: return false
 
@@ -219,7 +228,10 @@ internal class TurnEnd(
             text.replace(oldValue = name, newValue = " ")
         }
 
-        val said = SpokenLanguage.of(text = words) ?: return false
+        val said = SpokenLanguage.of(
+            text = QUOTED.replace(input = words, replacement = " ")
+        ) ?: return false
+
         return said != language
     }
 
@@ -251,7 +263,8 @@ internal class TurnEnd(
                         task = state.turn.task,
                         today = state.turn.today
                     ),
-                    answer = state.turn.lastAnswer
+                    answer = state.turn.lastAnswer,
+                    read = state.turn.web.pagesRead
                 )
             ),
             read = state.turn.reads.sources
@@ -307,6 +320,11 @@ internal class TurnEnd(
     companion object {
         // The works whose answer may say the notes lack it: the web can answer them, or write the note.
         private val WEB_OFFERED = setOf(WorkKind.ASK, WorkKind.WRITE)
+
+        // 'Mix the flour…', a line of an English note told of in Spanish; an apostrophe opens no quote.
+        private val QUOTED = Regex(
+            pattern = "(?<!\\w)'[^\\n]+?'(?!\\w)|\"[^\"\\n]+\"|“[^”\\n]+”|«[^»\\n]+»"
+        )
 
         const val NOTHING_CHANGED =
             "No change was added in this turn, so the notes are as they were. When the task asked for one, " +
