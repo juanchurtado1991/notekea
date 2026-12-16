@@ -26,15 +26,20 @@ internal object NewNoteOfTarget {
 
         if (target == null) return null
 
-        // Once the note named has its lines, a new one is held once more: two notes of the books added to the reading
-        // list were written beside it, each after the one told once (the first batch's web 6, 2026-12-15).
+        // Once the note named has its lines, a new one is added only when the person's words ask for it: told once,
+        // then twice, the books added to the reading list still got notes of their own (the first batch's web 6,
+        // 2026-12-15).
         val isDone = context.routed == WorkKind.WEB &&
             context.work.changes.any { it.isTo(note = target, context = context) }
 
-        val isHeld = context.work.warn(about = WARNED) ||
-            (isDone && context.work.warn(about = DONE))
+        val isUnasked = isDone && !isNoteAsked(target = target, context = context)
 
-        if (!isHeld) return null
+        if (isUnasked) {
+            return "$tool: not added. The request asks for no new note, only for ${target.bare()}, whose change is in " +
+                "the proposal: call propose."
+        }
+
+        if (!context.work.warn(about = WARNED)) return null
 
         val named = step[ActionField.TITLE].orEmpty()
         val title = if (named.isBlank()) "" else " \"$named\""
@@ -63,13 +68,25 @@ internal object NewNoteOfTarget {
         return context
             .notes
             .map { it.file.path }
-            .filter { note ->
-                val name = Regex.escape(literal = wordsOf(text = note.nameWithoutExtension))
-
-                Regex(pattern = "\\b(to|into|in|en|a|al)( (the|my|la|el|mi))?( (nota|note))?( (de|del|of))? $name\\b")
-                    .containsMatchIn(input = said)
-            }
+            .filter { intoOf(note = it).containsMatchIn(input = said) }
             .maxByOrNull { it.nameWithoutExtension.length }
+    }
+
+    // Where something is put in [note]: "to my reading list", "en la nota Reading list".
+    private fun intoOf(note: RelativePath): Regex {
+        val name = Regex.escape(literal = wordsOf(text = note.nameWithoutExtension))
+
+        return Regex(
+            pattern = "\\b(to|into|in|en|a|al)( (the|my|la|el|mi))?( (nota|note))?( (de|del|of))? $name( note)?\\b"
+        )
+    }
+
+    // Whether the person says "note" anywhere but where they put something in [target], in this message or the ones it
+    // goes on with: "make a note of each", then "and add them to my reading list".
+    private fun isNoteAsked(target: RelativePath, context: ToolContext): Boolean {
+        val said = wordsOf(text = PastedText.wordsOf(request = context.task))
+        val others = intoOf(note = target).replaceFirst(input = said, replacement = " ")
+        return NOTE.containsMatchIn(input = others)
     }
 
     private fun PlannedStep.isTo(note: RelativePath, context: ToolContext): Boolean {
@@ -82,6 +99,6 @@ internal object NewNoteOfTarget {
         .joinToString(separator = " ") { it.value }
 
     private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
+    private val NOTE = Regex(pattern = "\\b(notes?|notas?)\\b")
     private const val WARNED = "new note of the target"
-    private const val DONE = "new note beside the target's lines"
 }
