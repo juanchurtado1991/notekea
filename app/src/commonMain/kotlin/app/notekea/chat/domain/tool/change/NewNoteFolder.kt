@@ -38,7 +38,7 @@ internal object NewNoteFolder {
             val isOwn =
                 isTagged &&
                     !folder.isRoot &&
-                    !ChangeChecks.isTemplateFolder(folder = folder)
+                    !context.isTemplate(path = folder)
 
             folder.takeIf { isOwn }
         }
@@ -67,12 +67,7 @@ internal object NewNoteFolder {
             .notes
             .mapNotNull { context.noteNamed(name = it) }
             .distinct()
-            .singleOrNull { isTemplate(path = it) }
-    }
-
-    private fun isTemplate(path: RelativePath): Boolean {
-        val folder = path.parent ?: return false
-        return ChangeChecks.isTemplateFolder(folder = folder)
+            .singleOrNull { context.isTemplate(path = it) }
     }
 
     // The tag as written: a tag nested under it is another one.

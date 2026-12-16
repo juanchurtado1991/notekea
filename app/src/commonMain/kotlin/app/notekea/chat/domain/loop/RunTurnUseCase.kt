@@ -55,6 +55,7 @@ import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.VaultSettingsReader
 import app.notekea.core.web.domain.Countries
 import app.notekea.core.web.domain.SourceTrust
 import kotlinx.coroutines.NonCancellable
@@ -80,6 +81,7 @@ class RunTurnUseCase(
     private val stepMemory: StepMemory? = null,
     private val wholeLast: Int? = null,
     private val sourceSites: SourceSites? = null,
+    private val vaultSettings: VaultSettingsReader? = null,
     private val frames: FrameSource? = null,
     private val helpGuide: HelpGuideSource? = null
 ) {
@@ -189,13 +191,14 @@ class RunTurnUseCase(
             sources = sourceSites?.sitesOf(vaultPath = vaultPath).orEmpty(),
             scope = scope,
             asksFirst = context.asksBeforePages,
-            charts = chartsOf(context = context),
+            charts = TurnSetup.chartsOf(context = context),
             skill = route.skill,
             lastNotes = context.lastNotes,
             lastProperties = context.lastProperties,
             routed = route.kind,
             lastAnswer = context.history.lastOrNull()?.reply,
-            reading = route.asked
+            reading = route.asked,
+            templates = vaultSettings?.templates(vaultPath = vaultPath)?.folder
         )
 
         val given = toolsets.of(route.kind, task, route.isWeb, route.asked?.writes)
@@ -240,13 +243,6 @@ class RunTurnUseCase(
             budget = budgetOf(system, task, named)
         )
     }
-
-    // The vault's charts, and the ones the last answer drew.
-    private fun chartsOf(context: ActionContext): Set<RelativePath> =
-        (context.lastNotes + context.charts)
-            .map { RelativePath(value = it) }
-            .filter { it.isChart }
-            .toSet()
 
     // The retry's room is kept as well as the work's: less overflows a small context.
     private suspend fun budgetOf(

@@ -65,7 +65,9 @@ internal object UnreadConclusion {
                 it.isMarkdown &&
                     it !in read &&
                     it.nameWithoutExtension.length >= MIN_NAME &&
-                    !isTemplate(path = it)
+                    // A template holds blanks, no fact to conclude from: "the Budget meeting note" named
+                    // Templates/Meeting, unread, and a right answer was turned back (suite3 40 on 18h).
+                    !state.turn.isTemplate(path = it)
             }
             .mapNotNull { path ->
                 TurnSources
@@ -81,11 +83,6 @@ internal object UnreadConclusion {
             .map { (path, _) -> path }
             .firstOrNull { state.told.add(element = "$NAMED $it") }
     }
-
-    // A template holds blanks, no fact to conclude from: "the Budget meeting note" named Templates/Meeting, unread,
-    // and a right answer was turned back (suite3 40 on 18h).
-    private fun isTemplate(path: RelativePath): Boolean =
-        path.parent?.let { ChangeChecks.isTemplateFolder(folder = it) } == true
 
     // A name quoted from a note read: a line of it writes the name and a figure the call writes with it. So
     // "Deposits" rows, each linking a client, need no client read; a link of Home's, with no figure, leaves
