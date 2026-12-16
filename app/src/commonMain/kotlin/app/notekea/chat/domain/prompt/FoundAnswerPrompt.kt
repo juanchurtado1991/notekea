@@ -90,7 +90,8 @@ object FoundAnswerPrompt {
                             "\n\nYour conclusion while working (the answer keeps every fact of it the found text " +
                                 "backs, its names, dates and figures, and leaves the rest out without saying so): $it"
                         }
-                        .orEmpty()
+                        .orEmpty() +
+                    ShortAsked.RULE.takeIf { ShortAsked.isIn(task = task) }.orEmpty()
             )
         )
     }

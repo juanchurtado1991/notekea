@@ -1,0 +1,33 @@
+package app.notekea.chat.domain.prompt
+
+import app.notekea.chat.domain.plan.PastedText
+import app.notekea.core.notes.domain.TextFolder
+
+/**
+ * Whether a task says how short its answer must be, or what alone it gives. "solo dime si o no: la cocina ya está
+ * terminada?" was concluded "No." and written in 33 words, with the budget (practice 9, 2026-12-16).
+ */
+internal object ShortAsked {
+    // A labelled word list, accents folded: a length in words, a sentence or a line, a yes or no, or "just the name".
+    private val ASKED = Regex(
+        pattern = "\\b(yes or no|si o no|" +
+            "(one|two|three|\\d+|una?|dos|tres|pocas|few) (sola |single |short )?(words?|palabras?|sentences?|" +
+            "frases?|oracion(es)?|lines?|lineas?)|" +
+            "(just|only|solo|solamente) (the (name|number|date|total|title)s?|el (nombre|numero|total|titulo)|" +
+            "la fecha|dime|tell me|say)|(name|number|date|nombre|numero|fecha) (only|nada mas)|" +
+            "briefly|brevemente|tl;?dr|short answer|respuesta corta)\\b"
+    )
+
+    /** Said at the end of what the answer is written from, as the writer is told to add what a fact's note says. */
+    const val RULE =
+        "\n\nThe task says how short the answer is, or what alone it gives: write that and nothing beside " +
+            "it, with no note named, no reason and no other figure unless the task asks for them."
+
+    fun isIn(task: String): Boolean {
+        val newest = PastedText.wordsOf(
+            request = task.substringAfterLast(delimiter = PastedText.GOES_ON)
+        )
+
+        return ASKED.containsMatchIn(input = TextFolder.fold(text = newest).lowercase())
+    }
+}

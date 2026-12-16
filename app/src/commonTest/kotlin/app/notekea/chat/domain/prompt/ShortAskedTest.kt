@@ -1,0 +1,38 @@
+package app.notekea.chat.domain.prompt
+
+import app.notekea.chat.domain.plan.PastedText
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** "solo dime si o no: la cocina ya está terminada?" was answered in 33 words (practice 9, 2026-12-16). */
+class ShortAskedTest {
+    @Test
+    fun `the writer is told to keep to the length asked, and only then`() {
+        val tasks = listOf(
+            "solo dime si o no: la cocina ya está terminada?",
+            "resume la llamada en una sola frase",
+            "dune in ten words or 10 words",
+            "author of dune, just the name",
+            "cuánto llevo gastado en viajes?",
+            "summarize the vendor call",
+            // The newest message's length alone is asked, and one a note's text writes is none.
+            "dime en una frase qué es Dune${PastedText.GOES_ON}y quién lo escribió?"
+        )
+
+        val told = tasks.indices.filter { at ->
+            FoundAnswerPrompt
+                .answer(
+                    task = tasks[at],
+                    found = listOf("read \"Dune\": one word")
+                )
+                .last()
+                .text
+                .endsWith(suffix = ShortAsked.RULE)
+        }
+
+        assertEquals(
+            expected = listOf(0, 1, 2, 3),
+            actual = told
+        )
+    }
+}
