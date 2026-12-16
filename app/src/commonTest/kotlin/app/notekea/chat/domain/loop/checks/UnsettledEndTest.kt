@@ -6,6 +6,7 @@ import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.frame.FrameTarget
 import app.notekea.chat.domain.loop.frame.TaskFrame
+import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
@@ -49,7 +50,8 @@ class UnsettledEndTest {
                 targets = listOf(FrameTarget(note = ARE_PAS, entries = INGREDIENTS)),
                 count = FrameCount.ONE,
                 candidates = listOf(ARE_PAS)
-            )
+            ),
+            kind = WorkKind.WRITE
         )
 
         state.turn.work.change(step = step)

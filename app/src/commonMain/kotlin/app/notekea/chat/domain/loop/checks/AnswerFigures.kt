@@ -4,6 +4,7 @@ import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.change.ChangeTools
+import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.core.domain.figures.FigureValues
 
@@ -17,6 +18,11 @@ internal object AnswerFigures {
         val (what, text) = when (call.name) {
             AnswerTool.NAME -> {
                 "the answer" to call.text(name = AnswerTool.TEXT)
+            }
+
+            // A question answered beside the changes is an answer.
+            ProposeTool.NAME -> {
+                "the answer" to call.text(name = ProposeTool.ANSWER)
             }
 
             ChangeTools.append.name -> {
@@ -50,7 +56,7 @@ internal object AnswerFigures {
 
         // A figure written into a note is held twice: held once, the 12B added the same wrong total again (held-out 2,
         // batch 18w). An answer is held once, then said as the model has it.
-        val isWritten = call.name != AnswerTool.NAME
+        val isWritten = call.name == ChangeTools.append.name
 
         val isHeld = unbacked.isNotEmpty() && (
             state.told.add(element = "$TOLD ${call.name}") ||

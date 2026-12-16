@@ -7,15 +7,16 @@ import app.notekea.chat.domain.tool.ToolContext
 
 /**
  * Text appended to a note again in a turn: every line of it that has a letter or a digit already in an earlier append
- * to that note. "agenda: go over the inspector panel" was added under Agenda, then the same item again at the note's
- * end, under Decisions (held-out 20, batch 17h, 2026-12-13).
+ * to that note (held-out 20, batch 17h, 2026-12-13). The append it puts right may lose a line, said once: three books,
+ * then the first of them alone, left one on the card (the first batch's web 6, 2026-12-15).
  */
 internal object AppendedAgain {
+    private const val LEFT_OUT = "lines left out"
     private val WORDED = Regex(pattern = "[\\p{L}\\p{N}]")
 
     /**
      * What [tool] says instead of adding [step], whose text an earlier append holds; null for any other step. The
-     * [earlier] append it rewrites from the same start is not one: a correction may leave a line out.
+     * [earlier] append it rewrites from the same start is held once, when the correction leaves a line out.
      */
     fun heldOf(
         step: PlannedStep,
@@ -33,6 +34,18 @@ internal object AppendedAgain {
 
         val rewritten = earlier?.takeIf { corrected ->
             ChangeChecks.startOf(step = corrected) == start
+        }
+
+        val left = rewritten
+            ?.let { linesOf(step = it) }
+            ?.takeIf { it.containsAll(elements = lines) }
+            .orEmpty() - lines
+
+        val isShorter = left.isNotEmpty() && context.work.warn(about = "$LEFT_OUT $note")
+
+        if (isShorter) {
+            return "$tool: not added yet, its text is in the proposal already, with more that it leaves out: " +
+                "${left.joinToString(separator = "; ")}. To take those lines out, call $tool again with it; else go on."
         }
 
         val holder = context.work.changes.firstOrNull { other ->

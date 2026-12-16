@@ -73,13 +73,22 @@ object ChartScript {
         val steps = mutableListOf<String>()
         val arrows = mutableListOf<ChartArrow>()
 
+        // What an arrow with nothing before it leaves.
+        var source = ""
+
         lines
             .flatMap { chainsOf(line = it) }
             .map { it.replace(regex = MARKS, replacement = "").trim() }
             .filter { it.isNotEmpty() }
             .forEach { line ->
-                val chain = chainOf(line = line)
+                // An arrow with nothing before it leaves the last step written alone, or the one the last arrow left:
+                // "Recipes", "-> Arepas", "-> Pancakes" is a centre and its branches, and was drawn as a chain of
+                // steps named "-> …" (suite3 14, 2026-12-15).
+                val isOpen = ARROW.matchesAt(input = line, index = 0)
+                val whole = if (isOpen) "$source $line" else line
+                val chain = chainOf(line = whole)
                 if (chain == null) steps += line else arrows += chain
+                source = if (chain == null) line else chain.lastOrNull()?.from ?: source
             }
 
         val isEmpty = steps.isEmpty() && arrows.isEmpty()

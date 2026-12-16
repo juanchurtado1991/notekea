@@ -46,21 +46,28 @@ class ProposeTool(private val isAsked: Boolean = false) : ChatTool {
 
         /**
          * Whether the newest message of [task] asks a question and something else too: "cuánta agua llevan? y cambia el
-         * reposo". A change asked as a question ("can you move it?") is no question to answer.
+         * reposo". A change asked as a question ("can you move it? thanks a lot") asks nothing to answer.
          */
         fun isAskedIn(task: String): Boolean {
             val said = PastedText
                 .wordsOf(request = task.substringAfterLast(delimiter = PastedText.GOES_ON))
+                .replace(regex = ADDRESS, replacement = "")
 
             val rest = QUESTION.replace(input = said, replacement = " ")
             return rest != said && WORD.findAll(input = rest).count() >= ORDER_WORDS
         }
 
-        // A sentence up to its question mark.
-        private val QUESTION = Regex(pattern = "[^.;!?\\n]*\\?")
+        // From a question's own word to its mark, the order before it in the sentence aside. In Spanish the words that
+        // join sentences as well ("como", "cuando") ask only with their accent.
+        private val QUESTION = Regex(
+            pattern = "(?<!\\p{L})(how|what|which|who|whose|when|where|why|qu[eé] tan|qué|cómo|cuándo|dónde|quién(es)?|" +
+                "cu[aá]l(es)?|cu[aá]nt[oa]s?)(?!\\p{L})[^.;!?\\n]*\\?",
+            option = RegexOption.IGNORE_CASE
+        )
+        private val ADDRESS = Regex(pattern = "https?://\\S+")
         private val WORD = Regex(pattern = "\\p{L}+")
 
-        // "thanks" after a question asks nothing more; an order has a verb and its object.
+        // An order has a verb and its object.
         private const val ORDER_WORDS = 2
     }
 }

@@ -101,7 +101,11 @@ class NewNoteOfTargetTest {
             val said = listOf(
                 "add them to my budget 2026",
                 "save them in a new note beside Budget 2026",
-                "make me a note of them"
+                "make me a note of them",
+                // The review of 2026-12-15: a note named as the subject is not one to add to; new books are no new
+                // note.
+                "write a note about the Budget 2026",
+                "find new ones and add them to Budget 2026"
             ).map { message ->
                 val task = "search books after Deep Work${PastedText.GOES_ON}$message"
 
@@ -112,7 +116,13 @@ class NewNoteOfTargetTest {
             }
 
             assertEquals(
-                expected = listOf("write_note: not added yet", "write_note: added", "write_note: added"),
+                expected = listOf(
+                    "write_note: not added yet",
+                    "write_note: added",
+                    "write_note: added",
+                    "write_note: added",
+                    "write_note: not added yet"
+                ),
                 actual = said
             )
         }

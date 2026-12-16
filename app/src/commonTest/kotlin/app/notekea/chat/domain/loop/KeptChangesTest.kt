@@ -72,7 +72,8 @@ class KeptChangesTest {
         return (last as AgentStep.Proposed).steps
     }
 
-    // The first batch's web 6: three books appended, then two, then the three again, and the card had two.
+    // The first batch's web 6: three books appended, then two, then the three again, and the card had two. The shorter
+    // list is held once, so it is called twice to take the place of the first.
     @Test
     fun `a change put back after another took its place is in the proposal again`() = runTest {
         val three = append(text = "- [ ] Digital Minimalism\\n- [ ] Slow Productivity")
@@ -80,7 +81,7 @@ class KeptChangesTest {
 
         val steps = proposed(
             task = "add Digital Minimalism and Slow Productivity to Sapiens",
-            calls = listOf(three, two, three, PROPOSE)
+            calls = listOf(three, two, two, three, PROPOSE)
         )
 
         assertEquals(
@@ -88,6 +89,45 @@ class KeptChangesTest {
             actual = steps.map { it.text }
         )
     }
+
+    // The review of 2026-12-15: one change alone, and two of one kind on one note; one worded otherwise is put right.
+    @Test
+    fun `the change alone on the waiting card, or one of two of a kind, is told of too`() =
+        runTest {
+            fun tasks(vararg texts: String) = texts.map { text ->
+                ActionStep(kind = ActionKind.APPEND_TEXT, notes = listOf(sapiens), text = text)
+            }
+
+            suspend fun isTold(waiting: List<ActionStep>, call: String): Boolean {
+                proposed(
+                    task = "add milk, bread and rating 4 to Sapiens",
+                    calls = listOf(call, PROPOSE),
+                    waiting = waiting
+                )
+
+                return engine
+                    .generated
+                    .last { it.first().text.startsWith(prefix = CALLS) }
+                    .last()
+                    .text
+                    .contains(other = "the card this one replaces also holds")
+            }
+
+            assertEquals(
+                expected = listOf(true, true, false),
+                actual = listOf(
+                    isTold(
+                        waiting = tasks("milk"),
+                        call = set(property = RATING, value = "4")
+                    ),
+                    isTold(
+                        waiting = tasks("milk", "bread"),
+                        call = append(text = "milk")
+                    ),
+                    isTold(waiting = tasks("milk"), call = append(text = "whole milk"))
+                )
+            )
+        }
 
     // Practice 13: the card replaced finished Sapiens and rated it 5; the one in its place had no rating.
     @Test
