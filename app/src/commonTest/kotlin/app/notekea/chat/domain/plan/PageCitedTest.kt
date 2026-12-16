@@ -140,17 +140,4 @@ class PageCitedTest {
             }
         )
     }
-
-    @Test
-    fun `a site written alone is its link, unless two pages of it were read`() {
-        val text = "kardes.org\n- kardes.org"
-        val other = ReadPage(address = "https://kardes.org/albahaca", text = "La albahaca.")
-
-        assertEquals(
-            expected = listOf("$link\n- $link", text),
-            actual = listOf(listOf(kardes), listOf(kardes, other)).map {
-                PageCited.of(text = text, pages = it)
-            }
-        )
-    }
 }

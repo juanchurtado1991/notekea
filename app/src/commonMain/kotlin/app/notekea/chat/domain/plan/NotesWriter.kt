@@ -288,7 +288,10 @@ internal class NotesWriter(
         )
 
         val cited = PageCited.tablesOf(
-            text = PageCited.of(text = once, pages = pages),
+            text = PageCited.of(
+                text = SiteLinks.of(text = once, pages = pages),
+                pages = pages
+            ),
             pages = pages
         )
 
