@@ -16,6 +16,7 @@ import app.notekea.chat.domain.loop.checks.UnsettledEnd
 import app.notekea.chat.domain.loop.end.ProposalReview
 import app.notekea.chat.domain.loop.end.TurnEnd
 import app.notekea.chat.domain.loop.frame.FrameSource
+import app.notekea.chat.domain.loop.route.DictatedText
 import app.notekea.chat.domain.loop.route.NamedInTalk
 import app.notekea.chat.domain.loop.route.TurnRoute
 import app.notekea.chat.domain.loop.route.TurnRouter
@@ -96,6 +97,8 @@ class RunTurnUseCase(
 
     private val webQuery = WebQuery(llmEngine = llmEngine, modelJson = modelJson)
 
+    private val dictated = DictatedText(words = ModelWordsReader(llmEngine, modelJson))
+
     private val unanswered = UnansweredPages(turnEnd = turnEnd)
 
     private val rules = ChatRules.of(
@@ -114,21 +117,22 @@ class RunTurnUseCase(
         openNote: RelativePath?,
         scope: Set<RelativePath>? = null
     ): Flow<AgentStep> = flow {
+        val said = dictated.of(task = task)
         val remembered = vaultGuide.memoryOf(vaultPath, notes)
 
         // The route: the kind of work, the skill that fits it, and whether it needs the web.
         val routed = router.route(
-            task = task,
+            task = said,
             skills = vaultGuide.skillsOf(vaultPath, notes)
         )
 
-        val isAsk = isOffGuide(route = routed, task = task)
+        val isAsk = isOffGuide(route = routed, task = said)
 
         val guided = if (isAsk) routed.copy(kind = WorkKind.ASK) else routed
 
         val route = NamedInTalk.routed(
             route = guided,
-            task = task,
+            task = said,
             notes = notes,
             isFirst = context.history.isEmpty()
         )
@@ -143,7 +147,7 @@ class RunTurnUseCase(
         )
 
         // The frame, the tools and the prompt: what the task is about, and what the model is given.
-        val state = started(task, vaultPath, notes, context, route, remembered, openNote, scope)
+        val state = started(said, vaultPath, notes, context, route, remembered, openNote, scope)
 
         // The steps, each call checked before it is made, until one ends the turn.
         try {

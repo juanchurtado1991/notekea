@@ -77,6 +77,28 @@ class UnaskedChangeTest {
             )
         }
 
+    // A rewrite keeps every box as the note has it, so a task asked done beside it was left as it was, unsaid.
+    @Test
+    fun `a rewrite says the task asked done beside it is still to be done, and only then`() =
+        runTest {
+            val sorted = mapOf("note" to "Home", "text" to "sort the list")
+
+            val rewrite = setOf(AskedChange.EDIT_TEXT)
+            val both = rewrite + AskedChange.FINISH_TASK
+
+            val told = listOf(rewrite, both).map { asked ->
+                val context = contextOf(task = "sort Home, and the milk is done", asked = asked)
+                val call = ToolCall(name = ChangeTools.rewriteNote.name, arguments = sorted)
+                val result = ChangeTools.rewriteNote.run(call = call, context = context)
+                "call complete_task now" in result.forModel
+            }
+
+            assertEquals(
+                expected = listOf(false, true),
+                actual = told
+            )
+        }
+
     @Test
     fun `a tag the task writes is used in place of the model's, and a value loses a broken call's braces`() =
         runTest {

@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tool.change
 
 import app.notekea.chat.domain.loop.frame.FrameCount
+import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.CheckPlanUseCase
@@ -224,7 +225,8 @@ class ChangeTool(
             ?.let { " The tag is \"$it\", as the task writes it." }
             .orEmpty()
 
-        val said = leftOutOf(step = step, called = called) + pastedOf(context = context)
+        val said = leftOutOf(step = step, called = called) + pastedOf(context = context) +
+            tickLeftOf(context = context)
 
         return ToolResult(
             forModel = "$name: added.$replaced$kept$said The proposal now holds:\n$proposal\nIf the task asks for a " +
@@ -375,6 +377,16 @@ class ChangeTool(
         return if (isPasted) PASTED_NOTE else ""
     }
 
+    // A rewrite keeps every box as the note has it ([RewriteKept]), so a task asked done beside it is done after it.
+    private fun tickLeftOf(context: ToolContext): String {
+        val isLeft =
+            kind == ActionKind.REWRITE_NOTE &&
+                AskedChange.FINISH_TASK in context.reading?.changes.orEmpty() &&
+                context.work.changes.none { it.kind == ActionKind.COMPLETE_TASK }
+
+        return if (isLeft) TICKS_NOTHING else ""
+    }
+
     // What [asWritten] left out of [called], said, so the model does not ask about a folder it made up itself.
     private fun leftOutOf(step: PlannedStep, called: PlannedStep): String {
         val places = listOf(ActionField.FOLDER, ActionField.TEMPLATE).mapNotNull { field ->
@@ -430,6 +442,9 @@ class ChangeTool(
     }
 
     private companion object {
+        const val TICKS_NOTHING =
+            " A rewrite leaves each task's box as it is: call complete_task now for the one the task asks done."
+
         const val TARGET_CHARS = 60
 
         // A folder no one named, beside the changes asked: nothing to ask about.

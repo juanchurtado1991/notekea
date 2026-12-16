@@ -4,7 +4,6 @@ import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionProblem
 import app.notekea.chat.domain.plan.ActionStep
-import app.notekea.chat.domain.plan.ClipWords
 import app.notekea.chat.domain.plan.ComposeNotesUseCase
 import app.notekea.chat.domain.plan.NoteDraft
 import app.notekea.chat.domain.plan.PageProblem
@@ -69,8 +68,12 @@ class ClipSectionChatTest {
         )
     }
 
+    private val engine = FakeLlmEngine().also {
+        it.reply = { SAID_NOTHING }
+    }
+
     private val compose = ComposeNotesUseCase(
-        llmEngine = FakeLlmEngine(),
+        llmEngine = engine,
         noteTextCache = NoteTextCache(
             contentStore = FakeNoteContentStore()
         ),
@@ -91,6 +94,7 @@ class ClipSectionChatTest {
             val asked = clipped(request = "clip $URL") as Outcome.Failure
             val only = clipped(request = "clip only $URL") as Outcome.Success
             val whole = clipped(request = "clip $URL with its linked pages") as Outcome.Success
+            engine.reply = { """{"pages":"linked","every":false,"levels":0,"site":false}""" }
             val spanish = clipped(request = "recorta $URL con sus enlaces") as Outcome.Success
 
             assertEquals(
@@ -123,20 +127,15 @@ class ClipSectionChatTest {
     @Test
     fun `a page among the sources of research is clipped alone, never asked about`() = runTest {
         val research = "Investiga la varroa con fuentes\n\n$URL\nhttps://y.org/varroa"
-        val clip = clipped(request = research) as Outcome.Success
-        assertEquals(expected = 1, actual = clip.value.content.size)
-    }
+        val alone = clipped(request = research) as Outcome.Success
+        engine.reply = { """{"pages":"linked","every":false,"levels":0,"site":false}""" }
 
-    @Test
-    fun `all of them is asked in English or Spanish, the closest thirty otherwise`() {
+        val both = "clip $URL and https://y.org/varroa with their links"
+        val linked = clipped(request = both) as Outcome.Success
+
         assertEquals(
-            expected = listOf(true, true, false, false),
-            actual = listOf(
-                ClipWords.isEvery(request = "clip $URL with all its linked pages"),
-                ClipWords.isEvery(request = "recorta $URL con todas sus páginas enlazadas"),
-                ClipWords.isEvery(request = "clip $URL with its linked pages"),
-                ClipWords.isEvery(request = "clip all of $URL")
-            )
+            expected = listOf(1, 3),
+            actual = listOf(alone, linked).map { it.value.content.size }
         )
     }
 
@@ -147,7 +146,7 @@ class ClipSectionChatTest {
 
     // The developer's request of 2026-11-13: the Android docs gave only the pages their first page links.
     @Test
-    fun `how deep the links are followed is said in levels, in English or Spanish, and told to the clipper`() =
+    fun `how deep the links are followed is said in levels, three at most, and told to the clipper`() =
         runTest {
             val progress = mutableListOf<PageProgress>()
 
@@ -159,12 +158,16 @@ class ClipSectionChatTest {
                 onProgress = { progress += it }
             )
 
+            engine.reply = { """{"pages":"unsaid","every":false,"levels":3,"site":false}""" }
             clipped(request = "recorta $URL a 3 niveles")
             clipped(request = "clip $URL with its linked pages")
+            engine.reply = { """{"pages":"linked","every":false,"levels":9,"site":false}""" }
             clipped(request = "clip $URL 9 levels deep")
+            engine.reply = { """{"pages":"linked","every":true,"levels":0,"site":true}""" }
+            clipped(request = "recorta toda la documentación de $URL")
 
             assertEquals(
-                expected = listOf<Any?>(listOf(2, 3, 1, 3), FOUND, 1 to FOUND),
+                expected = listOf<Any?>(listOf(2, 3, 1, 3, 8), FOUND, 1 to FOUND),
                 actual = listOf(
                     depths,
                     progress.first().found,
@@ -174,6 +177,7 @@ class ClipSectionChatTest {
         }
 
     private companion object {
+        const val SAID_NOTHING = """{"pages":"unsaid","every":false,"levels":0,"site":false}"""
         const val URL = "https://x.com/docs/overview"
         const val ARTICLE = "https://x.org/wiki/Arepa"
         const val FOUND = 12

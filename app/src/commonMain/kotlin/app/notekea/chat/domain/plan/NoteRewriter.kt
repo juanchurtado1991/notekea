@@ -60,19 +60,19 @@ internal class NoteRewriter(
 
         // The lines that were only links or tags are put back: a table of the note kept its text, not its "[[Dune]]".
         val written = RewriteKept.restored(
-            written = RewriteKept.boxed(
-                written = drafted,
-                body = body,
-                what = step.text.orEmpty()
-            ),
+            written = RewriteKept.boxed(written = drafted, body = body),
             body = body
         )
 
         // No figure added, each link, picture, block id, tag and task as it was. A figure left out is shown on the
         // card, as the person may have asked for it: "sin los números de página" took "13" out of "Page 2 of 13",
         // and the contract was refused (the developer's feedback, 2026-12-10).
+        // A rewrite whose only change was its boxes, put back as they were, changes nothing: said, never shown as done.
+        val isUndone = written.trim() == body.trim() && drafted.trim() != body.trim()
+
         val isKept =
             written.isNotEmpty() &&
+                !isUndone &&
                 BackedFigures.missingIn(text = written, sources = listOf(body)).isEmpty() &&
                 RewriteKept.isKept(written = written, body = body) &&
                 KeptSentences.lostIn(written = written, body = body).isEmpty()
