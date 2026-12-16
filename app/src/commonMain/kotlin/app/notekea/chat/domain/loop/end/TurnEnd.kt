@@ -11,10 +11,10 @@ import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.loop.checks.AnswerFigures
 import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.route.WorkKind
-import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.AnswerCited
+import app.notekea.chat.domain.plan.WritingAsked
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.ShortAsked
 import app.notekea.chat.domain.prompt.ToolTraces
@@ -187,7 +187,7 @@ internal class TurnEnd(
         val isFactLacked =
             kind == WorkKind.ORGANIZE &&
                 state.frame?.notes.orEmpty().isNotEmpty() &&
-                WebAsked.isWritingAsked(task = state.task)
+                WritingAsked.isIn(task = state.task)
 
         val isOffered =
             (kind in WEB_OFFERED || isFactLacked) &&
