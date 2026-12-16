@@ -97,8 +97,23 @@ class TurnRouter(
      * the verbs that write said it before, and knew only the words and the two languages it held.
      */
     suspend fun writesOf(task: String): Writes? {
+        // A request that goes on in other messages, the newest first: each is asked alone, and the first that asks
+        // something written says it. Asked together, "search how long seeds take" and "add that to my garden plan"
+        // were read as the search alone (first batch's web 1, 2026-12-16).
+        val messages = task.split(PastedText.GOES_ON).reversed()
+        var said: Writes? = null
+
+        for (message in messages) {
+            said = writesOfOne(message = message)
+            if (said != Writes.NOTHING) break
+        }
+
+        return said
+    }
+
+    private suspend fun writesOfOne(message: String): Writes? {
         val said = replyTo(
-            messages = RouterQuestions.writesOf(task = PastedText.wordsOf(request = task)),
+            messages = RouterQuestions.writesOf(task = PastedText.wordsOf(request = message)),
             field = WRITES,
             values = Writes.entries.map { it.written }
         )

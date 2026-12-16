@@ -379,7 +379,33 @@ class TurnRouterTest {
         )
     }
 
+    // The first batch's web 1 (2026-12-16): a change asked in the next message was read as the search before it.
+    @Test
+    fun `what any message of a request asks written is written`() = runTest {
+        engine.reply = { messages ->
+            when {
+                "add that" in messages.last().text -> WRITES_INTO
+                "note" in messages.last().text -> WRITES_NEW
+                else -> WRITES_NOTHING
+            }
+        }
+
+        val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
+
+        val said = listOf(
+            "search how long seeds take" to "add that to my garden plan",
+            "research pomodoro and make me a note" to "in spanish please",
+            "search for good laptops" to "only the cheap ones"
+        ).map { (request, next) -> router.writesOf(task = "$request${PastedText.GOES_ON}$next") }
+
+        assertEquals(
+            expected = listOf(Writes.IN_A_NOTE, Writes.NEW_NOTE, Writes.NOTHING),
+            actual = said
+        )
+    }
+
     private companion object {
+        const val WRITES_INTO = "{\"writes\": \"into\"}"
         const val WRITES_ASKED = "or asks to find, open, move or delete notes."
         const val WRITES_NOTHING = "{\"writes\": \"nothing\"}"
         const val WRITES_NEW = "{\"writes\": \"new\"}"

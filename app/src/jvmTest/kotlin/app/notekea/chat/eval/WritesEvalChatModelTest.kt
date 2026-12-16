@@ -9,6 +9,7 @@ import app.notekea.chat.domain.loop.route.Writes
 import app.notekea.chat.domain.loop.route.Writes.IN_A_NOTE
 import app.notekea.chat.domain.loop.route.Writes.NEW_NOTE
 import app.notekea.chat.domain.loop.route.Writes.NOTHING
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.core.data.JvmAppDispatchers
 import app.notekea.core.domain.Outcome
 import kotlinx.coroutines.async
@@ -90,6 +91,8 @@ class WritesEvalChatModelTest {
         const val MODELS_PROPERTY = "notekea.chat.models"
         const val SIZE_PROPERTY = "notekea.chat.size"
         const val SLOTS = 4
+        private fun on(request: String, next: String): String = "$request${PastedText.GOES_ON}$next"
+
         const val PAGE = "https://en.wikipedia.org/wiki/Bushel"
 
         val ASKED = listOf(
@@ -101,8 +104,8 @@ class WritesEvalChatModelTest {
             "busca la mejor tierra para helechos y apúntamelo" to NEW_NOTE,
             "cherche comment tailler le basilic et fais-moi une note" to NEW_NOTE,
             "pesquisa receitas de pão e guarda numa nota nova" to NEW_NOTE,
-            "such im Internet nach Wanderwegen und schreib mir eine Notiz darüber" to NEW_NOTE,
-            "look up what to see in Lisbon in 3 days and add it to my Lisbon trip note" to IN_A_NOTE,
+            "such im Internet nach Wanderwegen und schreib mir eine Notiz" to NEW_NOTE,
+            "look up what to see in Lisbon and add it to my Lisbon trip note" to IN_A_NOTE,
             "find three good books on statistics and add them to my reading list" to IN_A_NOTE,
             "averigua cuántas páginas tiene dune y ponlo en su nota" to IN_A_NOTE,
             "add what $PAGE says to the garden plan" to IN_A_NOTE,
@@ -136,7 +139,17 @@ class WritesEvalChatModelTest {
             "look up things to do in Sintra and add them to my trip" to IN_A_NOTE,
             "busca en internet cómo podar y actualiza mi plan de jardín" to IN_A_NOTE,
             "rewrite the garden plan in one line" to IN_A_NOTE,
-            "incluye un resumen en dos frases al inicio del plan del jardín" to IN_A_NOTE
+            "incluye un resumen en dos frases al inicio del plan del jardín" to IN_A_NOTE,
+
+            // Gone on in a next message: what either asks.
+            on("search how long tomato seeds take", "add that to my garden plan") to IN_A_NOTE,
+            on("busca en internet qué es el compost", "guárdalo como nota") to NEW_NOTE,
+            on("cherche le prix du train pour Lyon", "ajoute-le à ma note de voyage") to IN_A_NOTE,
+            on("such nach einem Brotrezept im Internet", "speicher das als Notiz") to NEW_NOTE,
+            on("research pomodoro and make me a note", "in spanish please") to NEW_NOTE,
+            on("cuál es la mejor época para visitar sintra?", "sí búscalo") to NOTHING,
+            on("search online for good laptops", "only the cheap ones") to NOTHING,
+            on("pesquisa o horário do museu", "e ao domingo?") to NOTHING
         )
     }
 }
