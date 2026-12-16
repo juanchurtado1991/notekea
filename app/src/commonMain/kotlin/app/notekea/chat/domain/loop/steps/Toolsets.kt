@@ -1,8 +1,8 @@
 package app.notekea.chat.domain.loop.steps
 
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.route.Writes
 import app.notekea.chat.domain.loop.web.WebAsked
-import app.notekea.chat.domain.plan.WritingAsked
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolRegistry
@@ -31,10 +31,10 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
      * searches and reads pages beside the notes, a note written from it clips them too. The web is asked for when
      * the router says so ([isWeb]) or [task] writes a page's address.
      */
-    fun of(kind: WorkKind, task: String, isWeb: Boolean): ToolRegistry {
+    fun of(kind: WorkKind, task: String, isWeb: Boolean, writes: Writes? = null): ToolRegistry {
         // A research the person asks only an answer of is not written: with write_note at hand, the 12B at 3 bits
         // wrote "search the web for how to keep basil from flowering" into a new note (third web suite 5, 2026-12-12).
-        val isAnswerOnly = kind == WorkKind.WEB && !WritingAsked.isIn(task = task)
+        val isAnswerOnly = kind == WorkKind.WEB && writes == Writes.NOTHING
 
         val isAsked = ProposeTool.isAskedIn(task = task)
 
@@ -51,7 +51,7 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
         // A change that writes an address asks for no search. Its page can always be read, and clipped when what it
         // says is to be written: "delete the note that links to https://…" keeps its trash.
         val isOnlyPaged = kind == WorkKind.ORGANIZE && !isWeb
-        val isRead = isOnlyPaged && !WebAsked.isPageWritten(task = task)
+        val isRead = isOnlyPaged && writes == Writes.NOTHING
         val isWebAsked = isWeb || isPaged
 
         val webNames = WEB_TOOLS[kind].orEmpty().filterNot {

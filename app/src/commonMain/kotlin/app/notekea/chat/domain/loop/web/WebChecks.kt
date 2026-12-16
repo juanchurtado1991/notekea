@@ -2,10 +2,10 @@ package app.notekea.chat.domain.loop.web
 
 import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.route.Writes
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ReadPage
-import app.notekea.chat.domain.plan.WritingAsked
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolEffect
@@ -167,7 +167,7 @@ internal object WebChecks {
         val isHeld =
             canClip &&
                 !isWritten &&
-                WritingAsked.isNoteIn(task = state.task)
+                state.writes in NOTE_ASKED
 
         if (!isHeld) return null
 
@@ -180,7 +180,7 @@ internal object WebChecks {
     fun isOnlyNamed(state: TurnState): Boolean =
         state.kind == WorkKind.ORGANIZE &&
             !state.isWeb &&
-            !WebAsked.isPageWritten(task = state.task)
+            state.writes == Writes.NOTHING
 
     /** Whether the turn keeps a page whole, clipped into a note: the clip reads it. */
     fun isClipped(state: TurnState): Boolean = state.turn.work.changes.any {
@@ -213,6 +213,7 @@ internal object WebChecks {
     // A title of two words or more, eight letters at least ("Laura Castro", "Weekly review"): one word alone
     // ("Greenhouse", "Home") is too often only a word of what is searched.
     private const val SPECIFIC_TITLE = 8
+    private val NOTE_ASKED = setOf(Writes.NEW_NOTE, Writes.IN_A_NOTE)
     private val WRITTEN_FROM_NOTES = setOf(ChangeTools.writeNote.name, ChangeTools.createNote.name)
 
     private const val NOT_ASKED_OF_PAGES =

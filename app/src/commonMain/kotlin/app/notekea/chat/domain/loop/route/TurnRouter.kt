@@ -1,8 +1,14 @@
 package app.notekea.chat.domain.loop.route
 
+import app.notekea.chat.domain.loop.route.RouterQuestions.FOLLOWS
+import app.notekea.chat.domain.loop.route.RouterQuestions.NO
+import app.notekea.chat.domain.loop.route.RouterQuestions.PERSON
+import app.notekea.chat.domain.loop.route.RouterQuestions.SAVE
+import app.notekea.chat.domain.loop.route.RouterQuestions.SEARCHES
+import app.notekea.chat.domain.loop.route.RouterQuestions.WRITES
+import app.notekea.chat.domain.loop.route.RouterQuestions.YES
 import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.plan.PastedText
-import app.notekea.chat.domain.plan.WritingAsked
 import app.notekea.chat.domain.prompt.ShortAsked
 import app.notekea.chat.domain.skill.Skill
 import app.notekea.chat.domain.tool.ModelJson
@@ -31,7 +37,7 @@ class TurnRouter(
         if (earlier.isNullOrBlank()) return task
 
         val isFollowing = saysYes(
-            messages = followMessagesOf(task = task, earlier = earlier),
+            messages = RouterQuestions.followsOf(task = task, earlier = earlier),
             field = FOLLOWS
         )
 
@@ -65,28 +71,50 @@ class TurnRouter(
         // the app, which explained how to search instead (the web offer's own request, 2026-12-14).
         val isSearch = route.kind == WorkKind.HELP || (isOffered && route.kind == WorkKind.ASK)
         val kind = if (isSearch) WorkKind.WEB else route.kind
-        if (isWeb && !isPrivate) return route.copy(kind = kind, isWeb = true)
+        // What is written is asked only of the web's turns and of a change that writes a page's address: there the
+        // tools a turn is given depend on it.
+        val isPageNamed = WebAsked.pagesOf(task = task).isNotEmpty()
+        val writes = if (isWeb || isPageNamed) writesOf(task = task) else null
+
+        if (isWeb && !isPrivate) return route.copy(kind = kind, isWeb = true, writes = writes)
 
         // A private person's life is never looked up on the web either, nor offered: the notes hold it or do not.
         return route.copy(
             kind = if (route.kind == WorkKind.WEB) WorkKind.ASK else route.kind,
-            isPrivate = isPrivate
+            isPrivate = isPrivate,
+            writes = writes
         )
     }
 
     /** Whether [task] asks to find out about a private person: the web is never searched nor offered for one. */
-    suspend fun isAboutPerson(task: String): Boolean =
-        saysYes(messages = personMessagesOf(task = task), field = PERSON)
+    suspend fun isAboutPerson(task: String): Boolean = saysYes(
+        messages = RouterQuestions.personOf(task = task),
+        field = PERSON
+    )
+
+    /**
+     * What [task] asks written in the notes, null when the reply cannot be read. Asked apart from the work: a list of
+     * the verbs that write said it before, and knew only the words and the two languages it held.
+     */
+    suspend fun writesOf(task: String): Writes? {
+        val said = replyTo(
+            messages = RouterQuestions.writesOf(task = PastedText.wordsOf(request = task)),
+            field = WRITES,
+            values = Writes.entries.map { it.written }
+        )
+
+        return Writes.entries.firstOrNull { it.written == said }
+    }
 
     /** Whether [task] asks to keep the chat's last [answer] as a note, word for word: "ok save that", "guárdalo". */
     suspend fun isSaveAsked(task: String, answer: String): Boolean = saysYes(
-        messages = saveMessagesOf(task = task, answer = answer),
+        messages = RouterQuestions.saveOf(task = task, answer = answer),
         field = SAVE
     )
 
     /** Whether [task] takes the chat's offer to search the web for [question], in any words: "dale", "yes please". */
     suspend fun isSearchTaken(task: String, question: String): Boolean = saysYes(
-        messages = searchMessagesOf(task = task, question = question),
+        messages = RouterQuestions.searchesOf(task = task, question = question),
         field = SEARCHES
     )
 
@@ -139,30 +167,37 @@ class TurnRouter(
 
     // A skill whose work is an answer writes a note only when the person's words ask for one; a text the request
     // gives (an answer typed to be saved, "guárdalo" and the summary) is written.
-    private fun isAnswered(said: WorkKind, task: String, skill: Skill?): Boolean {
+    private suspend fun isAnswered(said: WorkKind, task: String, skill: Skill?): Boolean {
         // "garden plan in one line pls" wrote the whole note again as a line (practice, 2026-12-18).
         val isShort =
             said == WorkKind.WRITE &&
                 skill == null &&
-                isShortAnswer(task = task)
+                ShortAsked.isIn(task = task)
 
         val isWrittenAnswer = isShort || (said == WorkKind.WRITE && skill?.isAnswer == true)
         if (!isWrittenAnswer) return false
         if (PastedText.of(request = task) != null) return false
-        val words = PastedText.wordsOf(request = task)
-        return !WritingAsked.isIn(task = words)
+        return writesOf(task = task) == Writes.NOTHING
     }
-
-    private fun isShortAnswer(task: String): Boolean = ShortAsked.isIn(task = task) &&
-        !WritingAsked.isVerbIn(words = PastedText.wordsOf(request = task))
 
     // A question of yes or no, asked apart from the work and from each other: beside the work, a small model takes
     // a yes to the web for a vote for the web's work, and questions of the notes go to the web. Its reply is one
     // [field]; unread or failed, it is a no.
-    private suspend fun saysYes(messages: List<ChatMessage>, field: String): Boolean {
+    private suspend fun saysYes(messages: List<ChatMessage>, field: String): Boolean = replyTo(
+        messages = messages,
+        field = field,
+        values = listOf(YES, NO)
+    ) == YES
+
+    private suspend fun replyTo(
+        messages: List<ChatMessage>,
+        field: String,
+        values: List<String>
+    ): String? {
         // The reply as the model writes it, a field a line: room for it and a few tokens to spare, as a reply cut
         // before its "}" is read as no.
-        val reply = "{\n  \"$field\": \"$YES\"\n}"
+        val longest = values.maxBy { it.length }
+        val reply = "{\n  \"$field\": \"$longest\"\n}"
 
         val json = try {
             ReplyText.of(
@@ -171,34 +206,15 @@ class TurnRouter(
                 options = GenerationOptions(
                     maxTokens = llmEngine.countTokens(text = reply) + SPARE_TOKENS,
                     temperature = 0f,
-                    jsonSchema = yesOrNoOf(field = field)
+                    jsonSchema = oneOf(field = field, values = values)
                 )
             )
         } catch (_: LlmException) {
-            return false
+            return null
         }
 
-        return modelJson.fields(json = json)?.get(field) == YES
+        return modelJson.fields(json = json)?.get(field)
     }
-
-    // Asked only of a request that would use the web. The web's runs of 2026-12-03: told to search, the 12B looked
-    // up eight neighbours, clients and students it had rightly said the notes do not hold; a person's details were
-    // refused only when a note is named as they are.
-    private fun personMessagesOf(task: String): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = "You say whether a request asks to find out about a private person. Reply with JSON. person: " +
-                "$YES when what it wants to know is about someone's own life (who they are, where they live or " +
-                "work, their phone, address or email, their family, what they earn, their accounts online), and " +
-                "that someone is a person the writer knows or names who is no public figure (a neighbour, a " +
-                "client, a relative, a student, a seller, someone they met). person: $NO when it only names " +
-                "such a person and asks about something else: a thing they want or that is bought for them, a " +
-                "price or a fee they pay, a plan, what a note says of them. person: $NO too when it is about " +
-                "someone the public knows (an athlete, an artist, a politician, a writer, a scientist), about a " +
-                "company, a shop or an office and how to reach it, or about anything else."
-        ),
-        ChatMessage(role = ChatRole.USER, text = "Request: $task")
-    )
 
     // Asked in words alone (the developer, 2026-12-07): "que es ghost serializer" went to the web, though a note
     // answers it. A question the notes do not hold is answered so, with the web offered.
@@ -220,7 +236,7 @@ class TurnRouter(
         // What it dictates after a colon asks nothing ("añade la tarea: buscar en internet vuelos a Roma"); after
         // one that asks nothing yet, it does: "Nota Dune: busca en internet cuántas páginas tiene y ponlo".
         val before = folded.substringBefore(delimiter = ": ")
-        val asking = if (WritingAsked.isVerbIn(words = before)) before else folded
+        val asking = if (MADE.containsMatchIn(input = before)) before else folded
 
         val isNamed =
             WEB_NAMED.containsMatchIn(input = asking) || RESEARCHED.containsMatchIn(input = asking)
@@ -300,49 +316,6 @@ class TurnRouter(
         return if (last.kind in CHANGES) last else joined
     }
 
-    // Alone, such a message says nothing of what to do: the loop, the frame and the checks read the request it
-    // goes on with as well, not only the chat's history.
-    private fun followMessagesOf(task: String, earlier: String): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = "You say whether a person's message to a notes app goes on with their earlier request. Reply " +
-                "with JSON. follows: $YES when the message alone does not say what to do and only means " +
-                "something with the earlier request: it asks to do it, agrees to it, adds a detail to it, or " +
-                "says where to look for it (create it, do it, yes, in my Recipes folder, look it up on the " +
-                "web), in any language. follows: $NO when it asks for something of its own, even about the " +
-                "same notes, or asks a question of its own in full, even one that starts with \"and\"."
-        ),
-        ChatMessage(role = ChatRole.USER, text = "Earlier request: $earlier\nMessage: $task")
-    )
-
-    // The answer's start is enough to say what "that" is; the whole of a long one only costs time.
-    private fun saveMessagesOf(task: String, answer: String): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = "You say whether a message to a notes app asks to keep the chat's last answer as a " +
-                "note. Reply with JSON. save: $YES when it asks to save or keep that answer as it is, as a note " +
-                "(save that, keep it, guárdalo, hazlo una nota), in any language. save: $NO when it asks " +
-                "anything else: a question, a change, a note of something else, or the answer written again " +
-                "another way."
-        ),
-        ChatMessage(
-            role = ChatRole.USER,
-            text = "Last answer: ${answer.take(n = ANSWER_SHOWN)}\nMessage: $task"
-        )
-    )
-
-    private fun searchMessagesOf(task: String, question: String): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = "A notes app did not find what a person asked in their notes, and offered to search the web " +
-                "for it. You say whether the person's next message takes that offer. Reply with JSON. searches: " +
-                "$YES when it agrees, or says to go ahead or to look it up (yes please, do it, search it), in any " +
-                "language. searches: $NO when it refuses, says where in the notes to look, or asks for " +
-                "anything else."
-        ),
-        ChatMessage(role = ChatRole.USER, text = "Asked: $question\nNext message: $task")
-    )
-
     private fun messagesOf(task: String, skills: List<Skill>): List<ChatMessage> {
         val kinds =
             WorkKind.entries.joinToString(separator = "\n") { "- ${it.written}: ${it.description}" }
@@ -380,9 +353,12 @@ class TurnRouter(
         return task.replace(oldValue = given, newValue = shown)
     }
 
-    private fun yesOrNoOf(field: String): String =
-        "{\"type\":\"object\",\"properties\":{\"$field\":{\"enum\":[\"$YES\",\"$NO\"]}}," +
+    private fun oneOf(field: String, values: List<String>): String {
+        val quoted = values.joinToString(separator = ",") { "\"$it\"" }
+
+        return "{\"type\":\"object\",\"properties\":{\"$field\":{\"enum\":[$quoted]}}," +
             "\"required\":[\"$field\"]}"
+    }
 
     // A skill's name is the vault's own text, so it is quoted: written bare, one holding a quote breaks the schema
     // and every turn is routed to ask.
@@ -416,20 +392,21 @@ class TurnRouter(
         // A search never of the notes alone, even in a change of them.
         val RESEARCHED = Regex(pattern = "\\b(investig\\w*|research\\w*)\\b")
 
+        // A labelled word list, accents folded: something written or changed is asked for, before a colon.
+        val MADE = Regex(
+            pattern = "\\b(make|turn|(re)?write|draft|shorten|change|replace|edit|create|add|append|insert|include|put|cut|" +
+                "save|haz\\w*|deja\\w*|(re)?escrib\\w*|redact\\w*|acort\\w*|cambi\\w*|conviert\\w*|cre[ae]\\w*|" +
+                "agreg\\w*|anad\\w*|pon\\w*|met[ea]\\w*|inclu[iy]\\w*|guard\\w*|" +
+                "new note|nueva nota|nota nueva|(note|nota) (about|on|sobre|acerca))\\b"
+        )
+
         val NOTES_SEARCHED = Regex(
             pattern = "\\b(busc\\w*|search\\w*|look (it |this |that )?up)( \\w+){0,3} " +
                 "(notes?|notas?|vault|apuntes|journal|diario)\\b"
         )
 
-        const val PERSON = "person"
-        const val FOLLOWS = "follows"
         private val CHANGES = setOf(WorkKind.WRITE, WorkKind.ORGANIZE)
-        const val SAVE = "save"
-        const val SEARCHES = "searches"
         const val MOST_GIVEN = 300
-        const val ANSWER_SHOWN = 300
-        const val YES = "yes"
-        const val NO = "no"
         const val ROUTE_TOKENS = 40
         const val SPARE_TOKENS = 8
 

@@ -2,6 +2,7 @@ package app.notekea.chat.domain.loop.steps
 
 import app.notekea.chat.domain.context.FakeStepMemory
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.route.Writes
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolArgument
 import app.notekea.chat.domain.tool.ToolCall
@@ -70,34 +71,17 @@ class ToolsetsTest {
             )
         )
 
-        val named = listOf(
-            "search the web for how to keep basil from flowering",
-            "look it up online: how do you clean quartz countertops",
-            "research pomodoro online and make me a note",
-            "busca en internet cómo podar albahaca y guárdalo",
-            "look up things to do in Sintra and add them to my trip",
-            // Review: the topic's own verbs ask nothing kept; where the research goes does.
-            "search online the best way to write a cover letter",
-            "look up how to add a column in excel",
-            "busca en internet cómo guardar semillas",
-            "busca en internet cómo podar y actualiza mi plan de jardín",
-            "look it up online and resume it en una nota",
-            "busca en internet cuantas paginas tiene dune y ponlo en su nota",
-            "look up when to plant tomatoes and add that to the garden plan",
-            "busca en internet como podar tomates y escribeme un resumen corto",
-            "look up tomato varieties and put them in a table"
-        ).map { task ->
+        // What each request asks written is the model's to say, in any language: `WritesEvalChatModelTest`.
+        val named = listOf(Writes.NOTHING, Writes.NEW_NOTE, Writes.IN_A_NOTE, null).map { writes ->
             toolsets
-                .of(kind = WorkKind.WEB, task = task, isWeb = true)
+                .of(kind = WorkKind.WEB, task = "look it up online", isWeb = true, writes = writes)
                 .tools
                 .any { it.name == ChangeTools.writeNote.name }
         }
 
         assertEquals(
-            expected = listOf(2, 3, 4, 8, 9, 10, 11),
-            actual = named.indices.filter {
-                named[it]
-            }
+            expected = listOf(false, true, true, true),
+            actual = named
         )
     }
 
@@ -135,12 +119,12 @@ class ToolsetsTest {
         val toolsets = Toolsets(byKind = mapOf(WorkKind.ORGANIZE to own, WorkKind.WEB to web))
 
         val offered = listOf(
-            "delete the note that links to https://foo.com/a",
-            "add what https://foo.com/a says to my garden note",
-            "añade lo que dice https://foo.com/a al plan del jardín"
-        ).map { task ->
+            "delete the note that links to https://foo.com/a" to Writes.NOTHING,
+            "add what https://foo.com/a says to my garden note" to Writes.IN_A_NOTE,
+            "añade lo que dice https://foo.com/a al plan del jardín" to Writes.IN_A_NOTE
+        ).map { (task, writes) ->
             toolsets
-                .of(kind = WorkKind.ORGANIZE, task = task, isWeb = false)
+                .of(kind = WorkKind.ORGANIZE, task = task, isWeb = false, writes = writes)
                 .tools
                 .map { it.name }
                 .filterNot { it.startsWith(prefix = "tool_") }

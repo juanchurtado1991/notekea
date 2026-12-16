@@ -93,12 +93,37 @@ class KeptPageTest {
             }
 
             when {
-                asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
-                "asks to use the web" in asked -> WebAskedReply.yesOf(messages = messages)
-                asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
-                !asked.startsWith(prefix = CALLS) -> "Kept."
-                isClipped -> """{"tool":"propose","summary":"Kept."}"""
-                else -> """{"tool":"clip","url":"$PAGE"}"""
+                asked.startsWith(prefix = "You say how a request") -> {
+                    """{"work":"web","skill":"none"}"""
+                }
+
+                "asks to use the web" in asked -> {
+                    WebAskedReply.yesOf(messages = messages)
+                }
+
+                "to be written in the person's notes" in asked -> {
+                    if ("Add what" in messages.last().text) {
+                        """{"writes":"into"}"""
+                    } else {
+                        """{"writes":"new"}"""
+                    }
+                }
+
+                asked.startsWith(prefix = "You say whether a request") -> {
+                    """{"web":"yes"}"""
+                }
+
+                !asked.startsWith(prefix = CALLS) -> {
+                    "Kept."
+                }
+
+                isClipped -> {
+                    """{"tool":"propose","summary":"Kept."}"""
+                }
+
+                else -> {
+                    """{"tool":"clip","url":"$PAGE"}"""
+                }
             }
         }
 
