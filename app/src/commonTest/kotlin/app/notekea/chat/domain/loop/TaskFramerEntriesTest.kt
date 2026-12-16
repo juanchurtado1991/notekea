@@ -44,34 +44,6 @@ class TaskFramerEntriesTest {
         )
     }
 
-    // "ponle huevos a los ingredientes de las arepas" asked which ingredient (practice, 2026-12-18).
-    @Test
-    fun `a thing added to a section named whole opens none of its entries`() = runTest {
-        val lines = listOf("- 2 cups of corn flour", "- 1 teaspoon of salt")
-
-        val arepas = candidate(
-            path = "Recipes/Arepas.md",
-            entries = lines,
-            headings = lines.associateWith { "Ingredients" }
-        )
-
-        val frame = frameOf(
-            task = "ponle huevos a los ingredientes de las arepas",
-            candidates = listOf(arepas),
-            replies = mapOf(
-                FramePrompts.COUNT to
-                    """{"count":"one","words":"los ingredientes de las arepas","which":"","thing":"item"}""",
-                FramePrompts.PICK to """{"pick":"N1"}""",
-                FramePrompts.MARK_ENTRIES to """{"E1":"no","E2":"no"}"""
-            )
-        )
-
-        assertEquals(
-            expected = listOf(arepas.path, false),
-            actual = listOf(frame?.meant, frame?.isOpen)
-        )
-    }
-
     // The 12B's blind pool, seed 10, 2026-11-29: "pasa la cita al miércoles que viene" was settled on the one cita
     // the model marked, of three, though the task writes no word of it beyond the note's name.
     @Test

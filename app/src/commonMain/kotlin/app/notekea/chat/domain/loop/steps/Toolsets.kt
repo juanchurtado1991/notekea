@@ -47,21 +47,21 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
 
         val isPaged = WebAsked.pagesOf(task = task).isNotEmpty()
 
-        // A change that only writes an address asks for that page when what it says is to be written, and for no
-        // search: "delete the note that links to https://…" keeps its trash.
+        // A change that writes an address asks for no search. Its page can always be read, and clipped when what it
+        // says is to be written: "delete the note that links to https://…" keeps its trash.
         val isOnlyPaged = kind == WorkKind.ORGANIZE && !isWeb
-        val isPageAsked = isPaged && (!isOnlyPaged || WebAsked.isWritingAsked(task = task))
-        val isWebAsked = isWeb || isPageAsked
+        val isRead = isOnlyPaged && !WebAsked.isPageWritten(task = task)
+        val isWebAsked = isWeb || isPaged
 
         val webNames = WEB_TOOLS[kind].orEmpty().filterNot {
-            isOnlyPaged && it == WebSearchTool.NAME
+            (isOnlyPaged && it == WebSearchTool.NAME) || (isRead && it == ChangeTools.clip.name)
         }
 
         if (!isWebAsked || webNames.isEmpty()) return ToolRegistry(tools = tools)
 
         val kept = if (tools.size + webNames.size > WORK_TOOLS) {
             tools.filterNot {
-                it.name in WEB_LEAVES
+                it.name in WEB_LEAVES && !(isRead && it.name == ChangeTools.trash.name)
             }
         } else {
             tools

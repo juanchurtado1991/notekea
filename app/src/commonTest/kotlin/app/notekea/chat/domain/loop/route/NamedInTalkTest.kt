@@ -8,17 +8,25 @@ import kotlin.test.assertEquals
 class NamedInTalkTest {
     @Test
     fun `a note named with a figure, or at the chat's start, is no talk, thanks for it later are`() {
-        val notes = listOf(entry(path = "Books/Dune.md"), entry(path = "Projects/Garden plan.md"))
+        val notes = listOf(
+            entry(path = "Books/Dune.md"),
+            entry(path = "Projects/Garden plan.md"),
+            entry(path = "Projects/Plan B.md"),
+            entry(path = "Journal/2026-10-20.md"),
+            entry(path = "Books/The Pragmatic Programmer.md")
+        )
 
         val told = listOf(
             "pensandolo bien dune es un 4" to false,
             "ya terminé dune" to true,
             "gracias por lo de Dune" to false,
-            "hola, qué plan hay?" to true
+            "hola, qué plan hay?" to true,
+            "gracias, feliz 2026!" to false,
+            "ya terminé the pragmatic programmer" to true
         ).map { (task, isFirst) -> NamedInTalk.isIn(task = task, notes = notes, isFirst = isFirst) }
 
         assertEquals(
-            expected = listOf(true, true, false, false),
+            expected = listOf(true, true, false, false, false, true),
             actual = told
         )
     }

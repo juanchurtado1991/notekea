@@ -442,19 +442,10 @@ class ChangeTool(
     private fun shownOf(field: ActionField, value: String): String {
         val isScript = kind == ActionKind.CREATE_CHART && field == ActionField.TEXT
         if (!isScript) return value
-        val lines = value.lines().filter { it.isNotBlank() }
-        val arrows = lines.count { ARROW.containsMatchIn(input = it) }
-
-        // Ideas grouped by kind have headings and no arrow, as the charts' script reads them (`ChartScript`).
-        val headings = lines.count { HEADING.containsMatchIn(input = it) }
-        val isGrouped = arrows == 0 && headings >= 2
-        if (isGrouped) return "$headings groups and ${lines.size - headings} ideas"
-        return "${lines.size - arrows} steps and $arrows arrows"
+        return ChartShown.of(script = value)
     }
 
     private companion object {
-        val ARROW = Regex(pattern = "-+>|→")
-        val HEADING = Regex(pattern = "^\\s*(?:(?:[-*•]|\\d+[.)])\\s+)?#{1,6}\\s+\\S")
         const val TARGET_CHARS = 60
 
         // A folder no one named, beside the changes asked: nothing to ask about.

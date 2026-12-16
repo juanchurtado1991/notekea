@@ -19,6 +19,9 @@ class ShortAskedTest {
             "not just the total, each expense too",
             "resume el viaje en 500 palabras",
             "en que nota escribi una frase sobre el mar?",
+            "describe dune, two sentences max",
+            "qué es dune, máximo dos frases",
+            "tell me about dune in at most 20 words",
             // The newest message's length alone is asked, and one a note's text writes is none.
             "dime en una frase qué es Dune${PastedText.GOES_ON}y quién lo escribió?"
         )
@@ -37,7 +40,7 @@ class ShortAskedTest {
         }
 
         assertEquals(
-            expected = listOf(0, 1, 2, 3, 4),
+            expected = listOf(0, 1, 2, 3, 4, 10, 11, 12),
             actual = told
         )
     }

@@ -36,13 +36,15 @@ object AnswerPrompt {
         option = RegexOption.IGNORE_CASE
     )
 
-    // One note as the subject, named in bold or called a note, and a verb of saying: "**Garden plan** does not specify
-    // when to plant" offered no web (the second batch's web, 2026-12-16). Never a thing: "it has no sugar".
+    // One note as the subject: called a note, whatever the verb, or named in bold, with a verb of saying. "**Garden
+    // plan** does not specify when to plant" offered no web (the second batch's web, 2026-12-16). Never a thing: "it
+    // has no sugar".
     private val NOTE_LACKS = Regex(
         pattern = "^\\W*((the|your|la|el|en|en la|en tu|tu) )?" +
-            "(note|nota|\\*{0,2}[^*.\\n]{1,50}\\*\\*( note)?|[^*.\\n]{1,50} note|nota [^.\\n]{1,50}) " +
-            "((does not|doesn't) (specify|mention|indicate|state|say|give|list|provide)|" +
-            "no (se )?(especifica|menciona|indica|dice|da|incluye))\\b(?![^.\\n]*:\\s)",
+            "((note|[^.\\n]{1,50} note) (does not|doesn't) \\p{L}+|(nota|nota [^.\\n]{1,50}) no (lo |se )?\\p{L}+|" +
+            "\\*{0,2}[^*.\\n]{1,50}\\*\\* ((does not|doesn't) " +
+            "(specify|mention|indicate|state|say|give|list|provide|include|contain)|" +
+            "no (se )?(especifica|menciona|indica|dice|da|incluye|contiene)))\\b(?![^.\\n]*:\\s)",
         option = RegexOption.IGNORE_CASE
     )
 

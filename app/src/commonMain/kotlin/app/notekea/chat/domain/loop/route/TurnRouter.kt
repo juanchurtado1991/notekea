@@ -217,8 +217,10 @@ class TurnRouter(
         if (!isWebNamed(folded = folded)) return false
 
         // A change that only says "search" searches the notes it changes: "search duplicate recipes and delete them".
-        // What it dictates after a colon asks nothing: "añade la tarea: buscar en internet vuelos a Roma".
-        val asking = folded.substringBefore(delimiter = ": ")
+        // What it dictates after a colon asks nothing ("añade la tarea: buscar en internet vuelos a Roma"); after
+        // one that asks nothing yet, it does: "Nota Dune: busca en internet cuántas páginas tiene y ponlo".
+        val before = folded.substringBefore(delimiter = ": ")
+        val asking = if (MADE.containsMatchIn(input = before)) before else folded
 
         val isNamed =
             WEB_NAMED.containsMatchIn(input = asking) || RESEARCHED.containsMatchIn(input = asking)
@@ -416,8 +418,10 @@ class TurnRouter(
 
         // A labelled word list, accents folded: something written or changed is asked for.
         val MADE = Regex(
-            pattern = "\\b(make|turn|(re)?write|shorten|change|replace|edit|create|add|put|cut|haz\\w*|deja\\w*|" +
-                "(re)?escrib\\w*|acort\\w*|cambi\\w*|conviert\\w*|cre[ae]\\w*|agreg\\w*|anad\\w*|pon\\w*)\\b"
+            pattern = "\\b(make|turn|(re)?write|draft|shorten|change|replace|edit|create|add|append|insert|include|put|cut|" +
+                "save|haz\\w*|deja\\w*|(re)?escrib\\w*|redact\\w*|acort\\w*|cambi\\w*|conviert\\w*|cre[ae]\\w*|" +
+                "agreg\\w*|anad\\w*|pon\\w*|met[ea]\\w*|inclu[iy]\\w*|guard\\w*|" +
+                "new note|nueva nota|nota nueva|(note|nota) (about|on|sobre|acerca))\\b"
         )
 
         val NOTES_SEARCHED = Regex(

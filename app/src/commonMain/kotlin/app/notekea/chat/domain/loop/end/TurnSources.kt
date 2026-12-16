@@ -47,8 +47,14 @@ internal object TurnSources {
             .sortedBy { it.first }
             .map { (_, source) -> source }
 
-        // Asked short ("only yes or no"), it names none: the notes read whole for it are its sources.
-        val shown = if (isShort && named.isEmpty()) whole else named
+        // Asked short ("only yes or no"), it names none: the notes read for it are its sources.
+        val shown = if (isShort && named.isEmpty()) {
+            all.filter {
+                it.note in read
+            }
+        } else {
+            named
+        }
 
         return shown.mapIndexed { index, source -> source.copy(number = index + 1) }
     }

@@ -136,7 +136,8 @@ class ToolsetsTest {
 
         val offered = listOf(
             "delete the note that links to https://foo.com/a",
-            "add what https://foo.com/a says to my garden note"
+            "add what https://foo.com/a says to my garden note",
+            "añade lo que dice https://foo.com/a al plan del jardín"
         ).map { task ->
             toolsets
                 .of(kind = WorkKind.ORGANIZE, task = task, isWeb = false)
@@ -146,7 +147,11 @@ class ToolsetsTest {
         }
 
         assertEquals(
-            expected = listOf(listOf(ChangeTools.trash.name), listOf(FetchTool.NAME)),
+            expected = listOf(
+                listOf(ChangeTools.trash.name),
+                listOf(FetchTool.NAME),
+                listOf(FetchTool.NAME)
+            ),
             actual = offered
         )
     }
