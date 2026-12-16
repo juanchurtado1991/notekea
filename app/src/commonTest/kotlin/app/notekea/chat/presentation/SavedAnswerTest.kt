@@ -76,6 +76,22 @@ class SavedAnswerTest {
         )
     }
 
+    // Practice web 11 (2026-12-15): "save that to a new note in ideas with the link" after a web answer saved nothing.
+    @Test
+    fun `a typed message may ask to keep an answer from the web, never a question back`() {
+        val page = ReadPage(address = "https://example.org", text = "Dune")
+
+        assertEquals(
+            expected = listOf(true, false, false),
+            actual = listOf(
+                answered.copy(pages = listOf(page), sources = emptyList()),
+                // The first batch's web 3: "guárdala" kept a recipe "no encontrada".
+                answered.copy(answer = "No se encuentra una receta fácil en los textos proporcionados."),
+                answered.copy(askedBack = "Which note?")
+            ).map { SavedAnswer.isKeepable(entry = it) }
+        )
+    }
+
     private fun source(number: Int, note: String) = AnswerSource(
         number = number,
         note = RelativePath(value = note),

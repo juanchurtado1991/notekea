@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.loop.route
 
 import app.notekea.chat.data.GhostModelJson
+import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.skill.BuiltInSkills
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -128,6 +129,36 @@ class TurnRouterTest {
 
             assertEquals(
                 expected = listOf(false, true, false, false, false, true, true, true),
+                actual = routed
+            )
+        }
+
+    // The first batch's web 5 (2026-12-15): the model copied the offer's long question cut short, and the notes were
+    // searched again. A private person's life is not looked up by the offer's words either.
+    @Test
+    fun `the web's offer taken is a search whatever the model copies, never of a private person`() =
+        runTest {
+            val routed = listOf("no", "yes").map { person ->
+                engine.reply = { messages ->
+                    val asked = messages.first().text
+
+                    when {
+                        "asks to use the web" in asked -> WEB_NO
+                        "private person" in asked -> "{\"person\": \"$person\"}"
+                        else -> ASK
+                    }
+                }
+
+                val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
+                    task = WebAsked.offerOf(question = "¿cuánto cuesta el metro de encimera de cuarzo?"),
+                    skills = emptyList()
+                )
+
+                route.kind to route.isWeb
+            }
+
+            assertEquals(
+                expected = listOf(WorkKind.WEB to true, WorkKind.ASK to false),
                 actual = routed
             )
         }

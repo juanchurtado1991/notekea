@@ -13,14 +13,14 @@ object AnswerPrompt {
             "(the )?(excerpts?|passages?|notes?) (do|does) not|i (could not|couldn't|cannot|can't) " +
             "find|(it is )?not (mentioned|found|stated)|no se puede (determinar|saber|decir)|" +
             "i cannot (tell|determine|say))\\b[^.]*\\b(extractos?|fragmentos?|excerpts?|passages?|notas|notes?|" +
-            "mention\\w*|menciona\\w*|lista|list|informaci[oó]n|information)",
+            "textos?|texts?|mention\\w*|menciona\\w*|lista|list|informaci[oó]n|information)",
         option = RegexOption.IGNORE_CASE
     )
 
     // "No hay…", "There is no…" also begin real answers ("No hay azúcar en la lista de ingredientes [1]."): they
     // say not found only of the notes themselves, and never with a citation (the code review of 2026-11-13).
     private val SAYS_NONE = Regex(
-        pattern = "^\\W*(no (hay|encontr\\w*|aparece)|there is no|no \\w+( \\w+){0,3} (was|were|is|are) " +
+        pattern = "^\\W*(no (hay|(he )?encontr\\w*|aparece)|there is no|no \\w+( \\w+){0,3} (was|were|is|are) " +
             "(found|mentioned|listed))\\b[^.]*\\b(extractos?|fragmentos?|excerpts?|passages?|notas|notes?)",
         option = RegexOption.IGNORE_CASE
     )
@@ -30,7 +30,8 @@ object AnswerPrompt {
     private val NOTES_LACK = Regex(
         pattern = "^\\W*(the |your )?(excerpts?|passages?|notes?) (do|does) not (contain|hold|include|have|say|" +
             "mention|give|state|tell|list)\\b|^\\W*(las |tus )?(notas|extractos?) no (contienen|incluyen|dicen|" +
-            "mencionan|tienen|indican|dan)\\b",
+            "mencionan|tienen|indican|dan)\\b|" +
+            "^\\W*en (las|tus) notas no se (menciona|encuentra|dice|indica|especifica)\\b",
         option = RegexOption.IGNORE_CASE
     )
 
@@ -45,10 +46,10 @@ object AnswerPrompt {
         return isNotFoundReply(text = trimmed) || isShortAndSaysSo
     }
 
-    /** Whether [text] says the notes do not answer, or in one of its sentences what they lack beside what they hold. */
+    /** Whether [text] says the notes do not answer, or in one of its clauses what they lack beside what they hold. */
     fun saysLack(text: String): Boolean = isNotFound(text = text) ||
         text
-            .split(SENTENCE_END)
+            .split(CLAUSE_END)
             .filter { it.isNotBlank() }
             .any { saysSo(text = it.trim()) }
 
@@ -61,6 +62,13 @@ object AnswerPrompt {
 
     // Where a sentence ends: after its stop, or at a line's end.
     private val SENTENCE_END = Regex(pattern = "(?<=[.!?])\\s+|\\n+")
+
+    // Where a clause ends as well: "James Clear wrote the book, but the notes do not contain its release date" offered
+    // no web (practice web 13, 2026-12-15).
+    private val CLAUSE_END = Regex(
+        pattern = "${SENTENCE_END.pattern}|[,;]\\s+(but|although|though|however|pero|aunque)[,\\s]+",
+        option = RegexOption.IGNORE_CASE
+    )
 
     /** Whether [text] is no answer at all, or the [NOT_FOUND] reply, never read from how an answer is worded. */
     fun isNotFoundReply(text: String): Boolean = text.isBlank() || NOT_FOUND in text

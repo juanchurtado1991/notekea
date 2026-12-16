@@ -1,5 +1,6 @@
 package app.notekea.chat.presentation.viewmodel
 
+import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.presentation.model.ActionStatus
 import app.notekea.chat.presentation.model.ChatEntry
@@ -65,7 +66,8 @@ internal class ChatAnswering(
         // "conecta las notas relacionadas" after "abre la nota de Python" opened it again (the developer, 2026-12-14).
         val going = earlier?.takeUnless { it.action?.isOver == true }
 
-        val asked = savedOf(task = task, earlier = earlier)
+        val asked = searchedOf(task = task, earlier = earlier)
+            ?: savedOf(task = task, earlier = earlier)
             ?: agent.requestOf(message = task, earlier = going?.task)
 
         if (asked != task) host.update(entry.id) { it.copy(task = asked) }
@@ -79,6 +81,14 @@ internal class ChatAnswering(
         ?.takeIf { it.status == ActionStatus.DONE }
         ?.steps
         .orEmpty()
+
+    // The request the web's offer under [earlier] words, when [task] takes it; else null. "dale" is no word that asks
+    // for the web, so the notes were searched again (practice web 3, 4 and 12, 2026-12-15).
+    private suspend fun searchedOf(task: String, earlier: ChatEntry?): String? {
+        val offering = earlier?.takeIf { it.canSearchWeb } ?: return null
+        val isTaken = agent.isSearchTaken(message = task, question = offering.task)
+        return WebAsked.offerOf(question = offering.task).takeIf { isTaken }
+    }
 
     // The request Save as note words for [earlier]'s answer, when [task] asks to keep it; else null.
     private suspend fun savedOf(task: String, earlier: ChatEntry?): String? {

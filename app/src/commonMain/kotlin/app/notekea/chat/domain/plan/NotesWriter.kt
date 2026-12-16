@@ -85,32 +85,43 @@ internal class NotesWriter(
 
         // Its last step, as a person rereads their work: no placeholders, and no figure the notes do not hold, in
         // the part said to be from them ([GeneralPart]).
-        val wrong = problemsOf(text = first, sources = sources) ?: return finished(
-            text = first,
+        val wrong = problemsOf(text = first, sources = sources, request = request)
+
+        val text = if (wrong == null) {
+            first
+        } else {
+            writtenAgain(
+                messages = messages + WritePrompt.again(problem = wrong),
+                maxTokens = maxTokens,
+                pages = step.pages,
+                sources = sources
+            )
+        }
+
+        return finished(
+            text = text,
             sources = sources,
             pages = step.pages,
             request = request,
             isGeneral = isGeneral
         )
+    }
 
+    // The body written once more, told what was wrong with it; one that still holds placeholders is no note.
+    private suspend fun writtenAgain(
+        messages: List<ChatMessage>,
+        maxTokens: Int,
+        pages: List<ReadPage>,
+        sources: List<Pair<String, String>>
+    ): String {
         val again = PageLinks.kept(
-            text = written(
-                messages = messages + WritePrompt.again(problem = wrong),
-                maxTokens = maxTokens
-            ),
-            pages = step.pages
+            text = written(messages = messages, maxTokens = maxTokens),
+            pages = pages
         )
 
         val isFilled = hasPlaceholders(text = again, sources = sources)
         if (isFilled) throw ComposeProblem(problem = ActionProblem.NotBacked)
-
-        return finished(
-            text = again,
-            sources = sources,
-            pages = step.pages,
-            request = request,
-            isGeneral = isGeneral
-        )
+        return again
     }
 
     // The writer says the notes hold nothing for the note: NOT_FOUND, or only sentences of what the notes lack.
@@ -221,13 +232,17 @@ internal class NotesWriter(
     // What is wrong with a body, as the model is told before it writes it again; null when nothing is. A source's
     // citation backs the figures it writes: a page cited as https://example.org/2019/arepas holds 2019.
     // The figures are checked in the part said to be from the notes ([GeneralPart]); placeholders everywhere.
-    private fun problemsOf(text: String, sources: List<Pair<String, String>>): String? {
+    private fun problemsOf(
+        text: String,
+        sources: List<Pair<String, String>>,
+        request: String
+    ): String? {
         val texts = sources.map { it.second }
         val (backed, general) = GeneralPart.split(text = text)
 
         val figures = BackedFigures.missingIn(
             text = backed,
-            sources = sources.map { (cited, read) -> "$cited\n$read" }
+            sources = sources.map { (cited, read) -> "$cited\n$read" } + request
         )
 
         val isFilled = Placeholders.isIn(text = "$backed\n${general.orEmpty()}", sources = texts)

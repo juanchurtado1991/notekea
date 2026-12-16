@@ -106,15 +106,8 @@ class RunTurnUseCase(
         vaultGuide = vaultGuide
     )
 
-    private val router = TurnRouter(llmEngine = llmEngine, modelJson = modelJson)
-
-    /** [message], or the [earlier] request going on with it when it only goes on with that one ([TurnRouter]). */
-    suspend fun requestOf(message: String, earlier: String?): String =
-        router.requestOf(task = message, earlier = earlier)
-
-    /** Whether [message] asks to keep the chat's last [answer] as a note, word for word ([TurnRouter]). */
-    suspend fun isSaveAsked(message: String, answer: String): Boolean =
-        router.isSaveAsked(task = message, answer = answer)
+    /** What a message asks, said before its turn starts: whether it goes on with the one before, keeps or searches. */
+    val router = TurnRouter(llmEngine = llmEngine, modelJson = modelJson)
 
     operator fun invoke(
         task: String,

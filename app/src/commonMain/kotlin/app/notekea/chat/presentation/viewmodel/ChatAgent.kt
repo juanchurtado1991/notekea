@@ -135,11 +135,15 @@ internal class ChatAgent(
 
     /** [message], or the [earlier] request going on with it when it only goes on with that one. */
     suspend fun requestOf(message: String, earlier: String?): String =
-        loop.runTurn.requestOf(message = message, earlier = earlier)
+        loop.runTurn.router.requestOf(task = message, earlier = earlier)
 
     /** Whether [message] asks to keep the last [answer] as a note, word for word: "ok save that", "guárdalo". */
     suspend fun isSaveAsked(message: String, answer: String): Boolean =
-        loop.runTurn.isSaveAsked(message = message, answer = answer)
+        loop.runTurn.router.isSaveAsked(task = message, answer = answer)
+
+    /** Whether [message] takes the chat's offer to search the web for [question]: "dale", "yes please". */
+    suspend fun isSearchTaken(message: String, question: String): Boolean =
+        loop.runTurn.router.isSearchTaken(task = message, question = question)
 
     // With the memory off, a question back offers no Remember. A line kept at once is answered by the code, as the
     // model's reply still asked to confirm (third batch case 38, 2026-12-11).

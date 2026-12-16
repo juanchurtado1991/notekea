@@ -92,7 +92,7 @@ class UnansweredPagesTest {
             )
 
             assertEquals(
-                expected = listOf(listOf(CLUB, RULES), DISTANCE),
+                expected = listOf(listOf(CLUB, RULES), "$DISTANCE ([athletics.example.org]($RULES))"),
                 actual = listOf(fetches, (end as? AgentStep.Finished)?.summary)
             )
         }

@@ -54,6 +54,14 @@ internal object WebAsked {
         input = task.replace(regex = ADDRESS, replacement = "the page")
     )
 
+    /** The request the web's offer makes of [question], in the words of its button (`chat_web_search_request`). */
+    fun offerOf(question: String): String = "${OFFERS.first()}$question"
+
+    /** Whether [task] is the web's offer taken, by its button or by the person's yes. */
+    fun isOfferTaken(task: String): Boolean = OFFERS.any { task.startsWith(prefix = it) }
+
+    private val OFFERS = listOf("Search the web: ", "Busca en internet: ")
+
     // An address's dots would end the sentence the note is asked for in: "add what https://a.org/b says to my note".
     private val ADDRESS = Regex(pattern = "https?://\\S+")
 

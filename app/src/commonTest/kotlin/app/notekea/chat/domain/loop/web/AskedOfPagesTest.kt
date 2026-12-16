@@ -100,7 +100,7 @@ class AskedOfPagesTest {
             val (end, isOfferedAgain) = run()
 
             assertEquals(
-                expected = listOf(TIMES, false),
+                expected = listOf("$TIMES ([marathon.example.org]($PAGE))", false),
                 actual = listOf((end as? AgentStep.Finished)?.summary, isOfferedAgain)
             )
         }

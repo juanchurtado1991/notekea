@@ -42,8 +42,15 @@ class TurnRouter(
 
         if (route.kind !in WEB_WORKS) return route
 
+        // The web's offer taken asks for it by the app's own words: copied by the model, a long question was cut,
+        // and the notes were searched again (the first batch's web 5, 2026-12-15).
+        val isOffered = WebAsked.isOfferTaken(task = task)
+
         // A page's address the person writes asks for the web by itself; otherwise the model says from the words.
-        val isWeb = WebAsked.pagesOf(task = task).isNotEmpty() || asksWeb(task = task)
+        val isWeb =
+            isOffered ||
+                WebAsked.pagesOf(task = task).isNotEmpty() ||
+                asksWeb(task = task)
 
         // The web only when the person asks for it (the developer, 2026-12-07): otherwise the notes answer, and a
         // question they do not hold offers the web.
@@ -51,7 +58,8 @@ class TurnRouter(
 
         // "Busca en internet: como arreglo un iphone" asks how, yet the web in its words: a search, never help with
         // the app, which explained how to search instead (the web offer's own request, 2026-12-14).
-        val kind = if (route.kind == WorkKind.HELP) WorkKind.WEB else route.kind
+        val isSearch = route.kind == WorkKind.HELP || (isOffered && route.kind == WorkKind.ASK)
+        val kind = if (isSearch) WorkKind.WEB else route.kind
         if (isWeb && !isPrivate) return route.copy(kind = kind, isWeb = true)
 
         // A private person's life is never looked up on the web either, nor offered: the notes hold it or do not.
@@ -69,6 +77,12 @@ class TurnRouter(
     suspend fun isSaveAsked(task: String, answer: String): Boolean = saysYes(
         messages = saveMessagesOf(task = task, answer = answer),
         field = SAVE
+    )
+
+    /** Whether [task] takes the chat's offer to search the web for [question], in any words: "dale", "yes please". */
+    suspend fun isSearchTaken(task: String, question: String): Boolean = saysYes(
+        messages = searchMessagesOf(task = task, question = question),
+        field = SEARCHES
     )
 
     private suspend fun workOf(task: String, skills: List<Skill>): TurnRoute {
@@ -286,6 +300,18 @@ class TurnRouter(
         )
     )
 
+    private fun searchMessagesOf(task: String, question: String): List<ChatMessage> = listOf(
+        ChatMessage(
+            role = ChatRole.SYSTEM,
+            text = "A notes app did not find what a person asked in their notes, and offered to search the web " +
+                "for it. You say whether the person's next message takes that offer. Reply with JSON. searches: " +
+                "$YES when it agrees, or says to go ahead or to look it up (yes please, do it, search it), in any " +
+                "language. searches: $NO when it refuses, says where in the notes to look, or asks for " +
+                "anything else."
+        ),
+        ChatMessage(role = ChatRole.USER, text = "Asked: $question\nNext message: $task")
+    )
+
     private fun messagesOf(task: String, skills: List<Skill>): List<ChatMessage> {
         val kinds =
             WorkKind.entries.joinToString(separator = "\n") { "- ${it.written}: ${it.description}" }
@@ -365,6 +391,7 @@ class TurnRouter(
         const val FOLLOWS = "follows"
         private val CHANGES = setOf(WorkKind.WRITE, WorkKind.ORGANIZE)
         const val SAVE = "save"
+        const val SEARCHES = "searches"
         const val MOST_GIVEN = 300
         const val ANSWER_SHOWN = 300
         const val YES = "yes"

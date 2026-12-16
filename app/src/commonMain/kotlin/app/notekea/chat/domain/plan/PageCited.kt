@@ -33,6 +33,29 @@ internal object PageCited {
             .joinToString(separator = "\n")
     }
 
+    /**
+     * [text] with the link of the page that backs it whole under it, when it links none: opening hours listed a day a
+     * line, or the titles of three books, say too little in each line to cite it (the first batch's web 4 and 6,
+     * 2026-12-15). A table stays as it is, as a line under it would end it.
+     */
+    fun underOf(text: String, pages: List<ReadPage>): String {
+        val isTable = text.trimEnd().lines().last().trimStart().startsWith(prefix = "|")
+
+        val isLeft =
+            "http" in text ||
+                isTable ||
+                pages.isEmpty()
+
+        if (isLeft) return text
+
+        val read = pages.distinctBy { it.address }.map {
+            it to windowsOf(text = it.text)
+        }
+
+        val page = backingOf(line = text, read = read) ?: return text
+        return "${text.trimEnd()}\n\n[${page.host}](${page.address})"
+    }
+
     // A line that names a page's site already says where it is from: the sources listed under the note link it.
     private fun citedOf(line: String, read: List<Pair<ReadPage, List<Set<String>>>>): String {
         val lower = line.lowercase()
@@ -112,12 +135,20 @@ internal object PageCited {
         } + listOf(words.takeLast(n = WINDOW).toSet())
     }
 
-    // Its words of four letters or more, in order, the ones that say what it is about; each by its first letters,
-    // so "pinch" is the page's "pinching" (suite3 web 5, batch 17w, 2026-12-13).
+    // Its figures and its words of four letters or more, in order, the ones that say what it is about; each word by
+    // its first letters, so "pinch" is the page's "pinching" (suite3 web 5, batch 17w, 2026-12-13). "Germination:
+    // 6-14 days (at 80°F)" has little but its figures to be known by (the first batch's web 1, 2026-12-15).
     private fun wordsOf(text: String): List<String> = WORD
-        .findAll(input = text.lowercase())
+        .findAll(
+            input = LIST_NUMBER.replace(
+                input = text.lowercase(),
+                replacement = ""
+            )
+        )
         .map { it.value }
-        .filter { it.length >= LONG }
+        .filter {
+            it.length >= LONG || it.first().isDigit()
+        }
         .map { it.take(n = STEM) }
         .toList()
 
@@ -132,5 +163,6 @@ internal object PageCited {
     private const val SHARED = 4
     private const val SHARE_PARTS = 3
     private const val SHARE = 2
-    private val WORD = Regex(pattern = "\\p{L}+")
+    private val WORD = Regex(pattern = "\\p{L}+|\\d+")
+    private val LIST_NUMBER = Regex(pattern = "(?m)^\\s*\\d+[.)]\\s")
 }

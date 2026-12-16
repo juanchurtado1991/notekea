@@ -26,11 +26,11 @@ class TallyScopeTest {
 
     private val tally = TallyTool(noteTextCache = NoteTextCache(contentStore = store))
 
-    private suspend fun said(items: String): String = tally
+    private suspend fun said(items: String, how: String = "sum"): String = tally
         .run(
             call = ToolCall(
                 name = TallyTool.NAME,
-                arguments = mapOf("how" to "sum", "items" to items)
+                arguments = mapOf("how" to how, "items" to items)
             ),
             context = ToolContext(
                 vaultPath = VAULT,
@@ -50,4 +50,27 @@ class TallyScopeTest {
             actual = listOf(said(items = "120 | Plumber"), said(items = "45 | Lunch"))
         )
     }
+
+    // Practice 1 (2026-12-15): what is left of a budget, asked as one difference of eight figures, came out as 1190.
+    @Test
+    fun `a difference is of two figures, more are told to be worked out as one expression`() =
+        runTest {
+            assertEquals(
+                expected = true,
+                actual = "(a + b) - (c + d)" in tally
+                    .run(
+                        call = ToolCall(
+                            name = TallyTool.NAME,
+                            arguments = mapOf("how" to "difference", "items" to "120 | Plumber\n45 | Lunch\n45 | Lunch")
+                        ),
+                        context = ToolContext(
+                            vaultPath = VAULT,
+                            notes = emptyList(),
+                            task = "how much is left?",
+                            openNote = null
+                        )
+                    )
+                    .forModel
+            )
+        }
 }

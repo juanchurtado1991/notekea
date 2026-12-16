@@ -57,7 +57,7 @@ class UnsettledEndTest {
     }
 
     @Test
-    fun `an entry left open holds back no cards of the note, and holds back a changed line`() {
+    fun `an entry left open holds back no cards of the note nor a chart, and holds back a changed line`() {
         val cards = PlannedStep(kind = ActionKind.MAKE_CARDS, notes = listOf(NOTE))
 
         val line = PlannedStep(
@@ -66,7 +66,10 @@ class UnsettledEndTest {
             notes = listOf(NOTE)
         )
 
-        val held = listOf(cards, line).map { step ->
+        // Practice 18 (2026-12-15): a pie of the budget's rows asked which row to update.
+        val chart = PlannedStep(kind = ActionKind.CREATE_CHART)
+
+        val held = listOf(cards, line, chart).map { step ->
             UnsettledEnd.heldOf(
                 call = ToolCall(name = ProposeTool.NAME, arguments = emptyMap()),
                 state = stateOf(step = step),
@@ -75,7 +78,7 @@ class UnsettledEndTest {
         }
 
         assertEquals(
-            expected = listOf(false, true),
+            expected = listOf(false, true, false),
             actual = held.map { it != null }
         )
     }

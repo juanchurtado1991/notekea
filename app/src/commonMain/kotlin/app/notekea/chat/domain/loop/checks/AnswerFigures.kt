@@ -33,7 +33,9 @@ internal object AnswerFigures {
         // The loop's own notes, in brackets, back none: held, "the text added says 2950, 360" backed the same wrong
         // total called again (held-out 2, batch 18y).
         val results = state.found.filterNot { it.startsWith(prefix = "(") }
-        val backed = (results + state.task + said).flatMap { FigureValues.allIn(text = it) }
+
+        val backed = (results + state.task + said).flatMap { FigureValues.allIn(text = it) } +
+            results.flatMap { LineFigures.workedOut(text = it) }
 
         val unbacked = FigureValues
             .writtenIn(text = text)

@@ -6,6 +6,7 @@ import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.steps.LoopPrompt
 import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.ActionContext
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.tool.app.DateTool
 import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.change.ProposeTool
@@ -186,6 +187,51 @@ class TurnEndTest {
                 actual = said
             )
         }
+
+    // Practice 20 and 22 (2026-12-15): "cuánta agua llevan? y cambia el reposo" showed the change alone. A task of
+    // changes alone is given no answer to fill, and a line that quotes an English note is still Spanish.
+    @Test
+    fun `a card says the answer to a question asked beside its changes, else its line, quotes and all`() =
+        runTest {
+            val answer = "El libro de Dune lo escribió Frank Herbert."
+            val summary = "Cambié la línea 'The spice is in the sand and this is the note' de Dune."
+            val tagged = """{"tool":"add_tag","notes":["Dune"],"tag":"later"}"""
+
+            val said = listOf(
+                "quién escribió Dune? y etiquétalo con later" to """"answer":"$answer",""",
+                "etiqueta Dune con later" to ""
+            ).map { (task, answered) ->
+                script(
+                    work = "organize",
+                    calls = listOf(tagged),
+                    last = """{"tool":"propose",$answered"summary":"$summary"}"""
+                )
+
+                val card = run(task = task, language = "Spanish").last() as AgentStep.Proposed
+                card.summary
+            }
+
+            assertEquals(
+                expected = listOf(answer, summary),
+                actual = said
+            )
+        }
+
+    @Test
+    fun `a question is beside a change only when the message says more than it`() {
+        val tasks = listOf(
+            "how much garden money do i have left? add it as a line at the end of the garden plan",
+            "etiqueta Dune con later; quién lo escribió?",
+            "can you rename the vendor call note to Stone and Co? thanks",
+            "borra la receta de pancakes, ya no la uso",
+            "cuánto me queda?${PastedText.GOES_ON}ponle un total a la tabla"
+        )
+
+        assertEquals(
+            expected = listOf(true, true, false, false, false),
+            actual = tasks.map { ProposeTool.isAskedIn(task = it) }
+        )
+    }
 
     @Test
     fun `an answer after a refused change is written from what the model concluded, told nothing changed`() =

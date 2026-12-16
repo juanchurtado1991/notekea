@@ -6,6 +6,7 @@ import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.chat.domain.tool.change.ChangeTools
+import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.lookup.FetchTool
 import app.notekea.chat.domain.tool.web.WebSearchTool
 
@@ -33,9 +34,15 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
         // wrote "search the web for how to keep basil from flowering" into a new note (third web suite 5, 2026-12-12).
         val isAnswerOnly = kind == WorkKind.WEB && !WebAsked.isWritingAsked(task = task)
 
-        val tools = (byKind[kind] ?: byKind[WorkKind.ASK].orEmpty()).filterNot {
-            isAnswerOnly && it.effect == ToolEffect.PROPOSES
-        }
+        val isAsked = ProposeTool.isAskedIn(task = task)
+
+        val tools = (byKind[kind] ?: byKind[WorkKind.ASK].orEmpty())
+            .filterNot {
+                isAnswerOnly && it.effect == ToolEffect.PROPOSES
+            }
+            .map {
+                if (isAsked && it is ProposeTool) ProposeTool(isAsked = true) else it
+            }
 
         val isWebAsked = isWeb || WebAsked.pagesOf(task = task).isNotEmpty()
         val webNames = WEB_TOOLS[kind].orEmpty()
