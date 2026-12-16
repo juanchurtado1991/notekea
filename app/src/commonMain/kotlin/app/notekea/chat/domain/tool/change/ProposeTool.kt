@@ -58,10 +58,12 @@ class ProposeTool(private val isAsked: Boolean = false) : ChatTool {
         }
 
         // From a question's own word to its mark, the order before it in the sentence aside. In Spanish the words that
-        // join sentences as well ("como", "cuando") ask only with their accent.
+        // join sentences as well ("como", "cuando") ask with their accent, or as a sentence's first word: "q se decidio
+        // en el kickoff? y agrega una tarea…" was not answered (practice 22, 2026-12-16).
         private val QUESTION = Regex(
-            pattern = "(?<!\\p{L})(how|what|which|who|whose|when|where|why|qu[eé] tan|qué|cómo|cuándo|dónde|quién(es)?|" +
-                "cu[aá]l(es)?|cu[aá]nt[oa]s?)(?!\\p{L})[^.;!?\\n]*\\?",
+            pattern = "((?<!\\p{L})(how|what|which|who|whose|when|where|why|qu[eé] tan|qué|cómo|cuándo|dónde|" +
+                "quién(es)?|cu[aá]l(es)?|cu[aá]nt[oa]s?)|" +
+                "(^|[.;!?¿\\n])\\s*(q|que|como|cuando|donde|quien(es)?))(?!\\p{L})[^.;!?\\n]*\\?",
             option = RegexOption.IGNORE_CASE
         )
         private val ADDRESS = Regex(pattern = "https?://\\S+")

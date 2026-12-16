@@ -55,12 +55,15 @@ internal object AnswerFigures {
             .distinct()
 
         // A figure written into a note is held twice: held once, the 12B added the same wrong total again (held-out 2,
-        // batch 18w). An answer is held once, then said as the model has it.
+        // batch 18w). So is an answer when a tool worked a figure out: told 6290, the 12B said 3,000 twice (practice
+        // 1, 2026-12-16). With nothing worked out it is held once, then said as the model has it.
         val isWritten = call.name == ChangeTools.append.name
+        val worked = workedOutOf(results = results)
+        val isTwice = isWritten || worked.isNotEmpty()
 
         val isHeld = unbacked.isNotEmpty() && (
             state.told.add(element = "$TOLD ${call.name}") ||
-                (isWritten && state.told.add(element = "$TOLD ${call.name} again"))
+                (isTwice && state.told.add(element = "$TOLD ${call.name} again"))
             )
 
         if (!isHeld) return null
@@ -77,10 +80,28 @@ internal object AnswerFigures {
 
         val given = sums?.let { " The app worked out the $it." }.orEmpty()
 
-        return "(Not done: $what says ${unbacked.joinToString()}, which no tool gave.$given Work each figure out " +
-            "with tally, calculate or days from the lines you read, or leave it out.)"
+        val told = worked
+            .takeIf { it.isNotEmpty() }
+            ?.joinToString(separator = "; ", prefix = " The tools gave: ", postfix = ".")
+            .orEmpty()
+
+        return "(Not done: $what says ${unbacked.joinToString()}, which no tool gave.$given$told Work each figure " +
+            "out with tally, calculate or days from the lines you read, or leave it out.)"
     }
 
+    // What calculate and tally worked out this turn, a line each: "(4500 + 300) - 120 = 4680".
+    private fun workedOutOf(results: List<String>): List<String> = results
+        .map { it.lineSequence().first() }
+        .filter { line ->
+            val isSum = WORKED.containsMatchIn(input = line)
+            isSum && FigureValues.allIn(text = line).isNotEmpty()
+        }
+        .distinct()
+        .takeLast(n = MOST_WORKED)
+
+    // "tally: not worked out, …" gave no figure.
+    private val WORKED = Regex(pattern = "^(calculate: .* = |tally \\p{L}+ of )")
+    private const val MOST_WORKED = 4
     private const val MIN_DIGITS = 2
     private const val TOLD = "answer figures"
 }
