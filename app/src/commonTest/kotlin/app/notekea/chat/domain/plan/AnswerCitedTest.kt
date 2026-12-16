@@ -129,6 +129,31 @@ class AnswerCitedTest {
         )
     }
 
+    @Test
+    fun `a title found on the one page read is linked to it, one the person writes is not`() {
+        val page = ReadPage(
+            address = "https://libros.es/dune",
+            text = "1. La quinta estación, de N. K. Jemisin."
+        )
+
+        val step = PlannedStep(
+            kind = ActionKind.APPEND_TEXT,
+            fields = mapOf(ActionField.TEXT to "- [ ] [[La quinta estación]]")
+        )
+
+        val linked = listOf("agrega un libro como Dune", "agrega La quinta estacion").map { task ->
+            "libros.es" in AnswerCited
+                .of(steps = listOf(step), answer = null, read = listOf(page), task = task)
+                .single()[ActionField.TEXT]
+                .orEmpty()
+        }
+
+        assertEquals(
+            expected = listOf(true, false),
+            actual = linked
+        )
+    }
+
     // The review of 2026-12-17: a dinner "20:30" was linked to a recipe's "20-30 min" of the answer before.
     @Test
     fun `a text in another language is cited by its figures from the one page read now, never the person's own`() {

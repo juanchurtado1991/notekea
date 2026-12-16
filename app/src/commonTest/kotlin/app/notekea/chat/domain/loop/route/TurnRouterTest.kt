@@ -306,7 +306,8 @@ class TurnRouterTest {
             val tasks = listOf(
                 "Busca en internet cuántas páginas tiene Dune y ponlo en su nota",
                 "averigua cuántas páginas tiene Dune y ponlo en su nota",
-                "search duplicate recipes and delete them"
+                "search duplicate recipes and delete them",
+                "añade la tarea: buscar en internet vuelos a Roma"
             )
 
             val routed = tasks.map { task ->
@@ -333,11 +334,29 @@ class TurnRouterTest {
                 expected = listOf(
                     Triple(WorkKind.ORGANIZE, true, 1),
                     Triple(WorkKind.ORGANIZE, false, 0),
+                    Triple(WorkKind.ORGANIZE, false, 0),
                     Triple(WorkKind.ORGANIZE, false, 0)
                 ),
                 actual = routed
             )
         }
+
+    // "garden plan in one line pls" (practice, 2026-12-18) wrote the note again as one line.
+    @Test
+    fun `an answer asked short is no note to write, one asked to be made short is`() = runTest {
+        engine.reply = { "{\"work\": \"write\", \"skill\": \"none\"}" }
+        val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
+
+        val kinds =
+            listOf("garden plan in one line pls", "rewrite the garden plan in one line").map {
+                router.route(task = it, skills = emptyList()).kind
+            }
+
+        assertEquals(
+            expected = listOf(WorkKind.ASK, WorkKind.WRITE),
+            actual = kinds
+        )
+    }
 
     private companion object {
         const val CHART = "{\"work\":\"write\",\"skill\":\"flowchart\"}"

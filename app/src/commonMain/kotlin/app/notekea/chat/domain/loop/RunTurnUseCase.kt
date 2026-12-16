@@ -17,6 +17,7 @@ import app.notekea.chat.domain.loop.checks.UnsettledEnd
 import app.notekea.chat.domain.loop.end.ProposalReview
 import app.notekea.chat.domain.loop.end.TurnEnd
 import app.notekea.chat.domain.loop.frame.FrameSource
+import app.notekea.chat.domain.loop.route.NamedInTalk
 import app.notekea.chat.domain.loop.route.TurnRoute
 import app.notekea.chat.domain.loop.route.TurnRouter
 import app.notekea.chat.domain.loop.route.WorkKind
@@ -126,7 +127,15 @@ class RunTurnUseCase(
         )
 
         val isAsk = isOffGuide(route = routed, task = task)
-        val route = if (isAsk) routed.copy(kind = WorkKind.ASK) else routed
+
+        val guided = if (isAsk) routed.copy(kind = WorkKind.ASK) else routed
+
+        val route = NamedInTalk.routed(
+            route = guided,
+            task = task,
+            notes = notes,
+            isFirst = context.history.isEmpty()
+        )
 
         if (route.kind.isReply) return@flow emit(value = AgentStep.Replied(kind = route.kind))
 

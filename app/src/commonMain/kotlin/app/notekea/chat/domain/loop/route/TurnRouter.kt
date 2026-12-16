@@ -2,6 +2,7 @@ package app.notekea.chat.domain.loop.route
 
 import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.plan.PastedText
+import app.notekea.chat.domain.prompt.ShortAsked
 import app.notekea.chat.domain.skill.Skill
 import app.notekea.chat.domain.tool.ModelJson
 import app.notekea.core.llm.domain.ChatMessage
@@ -138,13 +139,22 @@ class TurnRouter(
     // A skill whose work is an answer writes a note only when the person's words ask for one; a text the request
     // gives (an answer typed to be saved, "guárdalo" and the summary) is written.
     private fun isAnswered(said: WorkKind, task: String, skill: Skill?): Boolean {
-        val isWrittenAnswer = said == WorkKind.WRITE && skill?.isAnswer == true
+        // "garden plan in one line pls" wrote the whole note again as a line (practice, 2026-12-18).
+        val isShort =
+            said == WorkKind.WRITE &&
+                skill == null &&
+                isShortAnswer(task = task)
+
+        val isWrittenAnswer = isShort || (said == WorkKind.WRITE && skill?.isAnswer == true)
         if (!isWrittenAnswer) return false
         if (PastedText.of(request = task) != null) return false
         val words = PastedText.wordsOf(request = task)
         if (WebAsked.isNoteAsked(task = words)) return false
         return !PUT_IN_NOTE.containsMatchIn(input = words)
     }
+
+    private fun isShortAnswer(task: String): Boolean = ShortAsked.isIn(task = task) &&
+        !MADE.containsMatchIn(input = foldedOf(text = PastedText.wordsOf(request = task)))
 
     // A question of yes or no, asked apart from the work and from each other: beside the work, a small model takes
     // a yes to the web for a vote for the web's work, and questions of the notes go to the web. Its reply is one
@@ -207,8 +217,11 @@ class TurnRouter(
         if (!isWebNamed(folded = folded)) return false
 
         // A change that only says "search" searches the notes it changes: "search duplicate recipes and delete them".
+        // What it dictates after a colon asks nothing: "añade la tarea: buscar en internet vuelos a Roma".
+        val asking = folded.substringBefore(delimiter = ": ")
+
         val isNamed =
-            WEB_NAMED.containsMatchIn(input = folded) || RESEARCHED.containsMatchIn(input = folded)
+            WEB_NAMED.containsMatchIn(input = asking) || RESEARCHED.containsMatchIn(input = asking)
 
         if (kind == WorkKind.ORGANIZE && !isNamed) return false
 
@@ -400,6 +413,12 @@ class TurnRouter(
 
         // A search never of the notes alone, even in a change of them.
         val RESEARCHED = Regex(pattern = "\\b(investig\\w*|research\\w*)\\b")
+
+        // A labelled word list, accents folded: something written or changed is asked for.
+        val MADE = Regex(
+            pattern = "\\b(make|turn|(re)?write|shorten|change|replace|edit|create|add|put|cut|haz\\w*|deja\\w*|" +
+                "(re)?escrib\\w*|acort\\w*|cambi\\w*|conviert\\w*|cre[ae]\\w*|agreg\\w*|anad\\w*|pon\\w*)\\b"
+        )
 
         val NOTES_SEARCHED = Regex(
             pattern = "\\b(busc\\w*|search\\w*|look (it |this |that )?up)( \\w+){0,3} " +

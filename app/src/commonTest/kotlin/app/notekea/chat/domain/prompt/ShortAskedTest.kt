@@ -13,6 +13,7 @@ class ShortAskedTest {
             "resume la llamada en una sola frase",
             "dune in ten words or 10 words",
             "author of dune, just the name",
+            "tldr of the website launch",
             "cuánto llevo gastado en viajes?",
             "summarize the vendor call",
             "not just the total, each expense too",
@@ -30,11 +31,13 @@ class ShortAskedTest {
                 )
                 .last()
                 .text
-                .endsWith(suffix = ShortAsked.RULE)
+                .let {
+                    "The task says how short" in it || "two sentences at most" in it
+                }
         }
 
         assertEquals(
-            expected = listOf(0, 1, 2, 3),
+            expected = listOf(0, 1, 2, 3, 4),
             actual = told
         )
     }

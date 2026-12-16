@@ -87,11 +87,13 @@ object FoundAnswerPrompt {
                         ?.let {
                             // Batch 12 (2026-12-12): drafts that named Stone & Co, a meeting's date or Ana's task
                             // were rewritten shorter and lost them; a fact the found text backs is kept.
+                            if (ShortAsked.isIn(task = task)) return@let "\n\nYour conclusion while working: $it"
+
                             "\n\nYour conclusion while working (the answer keeps every fact of it the found text " +
                                 "backs, its names, dates and figures, and leaves the rest out without saying so): $it"
                         }
                         .orEmpty() +
-                    ShortAsked.RULE.takeIf { ShortAsked.isIn(task = task) }.orEmpty()
+                    ShortAsked.ruleOf(task = task)
             )
         )
     }

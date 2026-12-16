@@ -69,7 +69,7 @@ class AddedFiguresTest {
 
     // Practice web of 2026-12-17: "Plant in [Sowing Month]" went on the card beside the line that says it.
     @Test
-    fun `a text added with words left to be filled is held once, brackets a note writes and links are not`() {
+    fun `a text added with words left to be filled is never added, brackets a note writes and links are not`() {
         val state = stateOf().also {
             it.found += "read \"Garden\": Beds [north side] by the fence."
         }
@@ -82,12 +82,15 @@ class AddedFiguresTest {
         )
 
         assertEquals(
-            expected = listOf(0),
+            expected = listOf(0, 1),
             actual = texts.indices.filter {
-                UnfilledText.heldOf(
+                // Held, its note is among what the turn found, as the loop adds it.
+                val held = UnfilledText.heldOf(
                     call = appended(row = texts[it]),
                     state = state
-                ) != null
+                )
+
+                held?.also { said -> state.found += said } != null
             }
         )
     }

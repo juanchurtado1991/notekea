@@ -19,8 +19,14 @@ class TaskFramerEntriesTest {
 
     private fun candidate(
         path: String,
-        entries: List<String>
-    ) = FrameCandidates.Candidate(path = RelativePath(value = path), gist = "", entries = entries)
+        entries: List<String>,
+        headings: Map<String, String> = emptyMap()
+    ) = FrameCandidates.Candidate(
+        path = RelativePath(value = path),
+        gist = "",
+        entries = entries,
+        headings = headings
+    )
 
     // Each question's reply, by the prompt that asks it.
     private suspend fun frameOf(
@@ -35,6 +41,34 @@ class TaskFramerEntriesTest {
             candidates = candidates,
             memory = emptyList(),
             isChange = true
+        )
+    }
+
+    // "ponle huevos a los ingredientes de las arepas" asked which ingredient (practice, 2026-12-18).
+    @Test
+    fun `a thing added to a section named whole opens none of its entries`() = runTest {
+        val lines = listOf("- 2 cups of corn flour", "- 1 teaspoon of salt")
+
+        val arepas = candidate(
+            path = "Recipes/Arepas.md",
+            entries = lines,
+            headings = lines.associateWith { "Ingredients" }
+        )
+
+        val frame = frameOf(
+            task = "ponle huevos a los ingredientes de las arepas",
+            candidates = listOf(arepas),
+            replies = mapOf(
+                FramePrompts.COUNT to
+                    """{"count":"one","words":"los ingredientes de las arepas","which":"","thing":"item"}""",
+                FramePrompts.PICK to """{"pick":"N1"}""",
+                FramePrompts.MARK_ENTRIES to """{"E1":"no","E2":"no"}"""
+            )
+        )
+
+        assertEquals(
+            expected = listOf(arepas.path, false),
+            actual = listOf(frame?.meant, frame?.isOpen)
         )
     }
 
