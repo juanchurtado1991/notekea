@@ -20,6 +20,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     /**
      * The answer to [task] from [found], kept to its [conclusion]; the move's own [summary], never a held draft, when
      * it looked nothing up or the model fails. The person's [memory] is true as the notes are: "my sister" is Rosa.
+     * An answer [isFromWeb] has more room, as its links take it.
      */
     suspend fun written(
         task: String,
@@ -28,7 +29,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         memory: List<String>,
         onText: suspend (String) -> Unit,
         language: String? = null,
-        conclusion: String = summary
+        conclusion: String = summary,
+        isFromWeb: Boolean = false
     ): String {
         // "(search … again: its result is above)" is no result.
         val looked = found.filter { isResult(entry = it) }
@@ -44,7 +46,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             language = language
         )
 
-        val written = streamed(messages = messages, onText = onText) ?: return summary
+        val room = if (isFromWeb) WEB_ANSWER_TOKENS else ANSWER_TOKENS
+        val written = streamed(messages = messages, room = room, onText = onText) ?: return summary
 
         // Said to answer, a reply written from it that says only what the notes lack is a slip, and the move's own
         // answer from the same results stands (never a held draft): "summarize all my book notes" read the five books
@@ -64,6 +67,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             messages = messages,
             conclusion = conclusion,
             looked = looked,
+            room = room,
             onText = onText
         )
 
@@ -87,6 +91,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         messages: List<ChatMessage>,
         conclusion: String,
         looked: List<String>,
+        room: Int,
         onText: suspend (String) -> Unit
     ): String {
         if (AnswerPrompt.isNotFoundReply(text = first)) return first
@@ -95,6 +100,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
         val second = streamed(
             messages = messages + FoundAnswerPrompt.again(answer = first, lost = lost),
+            room = room,
             onText = onText
         )
 
@@ -114,6 +120,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
     // model fails.
     private suspend fun streamed(
         messages: List<ChatMessage>,
+        room: Int,
         onText: suspend (String) -> Unit
     ): String? {
         val written = StringBuilder()
@@ -122,7 +129,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
             llmEngine
                 .generate(
                     messages = messages,
-                    options = GenerationOptions(maxTokens = ANSWER_TOKENS, temperature = 0f)
+                    options = GenerationOptions(maxTokens = room, temperature = 0f)
                 )
                 .collect { piece ->
                     written.append(piece)
@@ -229,9 +236,10 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         }
 
         private const val NOTHING = "nothing found"
+        private const val ANSWER_TOKENS = 700
 
         // A recipe with its page linked in every line was cut in its third step at 700 (the first batch's web 3).
-        private const val ANSWER_TOKENS = 1_200
+        private const val WEB_ANSWER_TOKENS = 1_200
         private const val ANSWERS_TOKENS = 16
         private val NOT_ANSWERED = Regex(pattern = "\"answers\"\\s*:\\s*false")
         private val ANSWERED = Regex(pattern = "\"answers\"\\s*:\\s*true")
