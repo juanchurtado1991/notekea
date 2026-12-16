@@ -32,7 +32,9 @@ internal class RequestReader(
 
         return Asked(
             web = read.firstOrNull { it.isWeb }?.web.orEmpty(),
-            changes = read.firstOrNull { it.changes.isNotEmpty() }?.changes.orEmpty()
+            changes = read.firstOrNull { it.changes.isNotEmpty() }?.changes.orEmpty(),
+            // The newest message's own: the length the one before asked was of its answer.
+            short = read.first().short
         )
     }
 
@@ -64,7 +66,11 @@ internal class RequestReader(
                 .filter {
                     it.written in changes
                 }
-                .toSet()
+                .toSet(),
+            short = copiedOf(
+                said = said,
+                words = fields[RequestPrompt.SHORT]
+            )
         )
     }
 

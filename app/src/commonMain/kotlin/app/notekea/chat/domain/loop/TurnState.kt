@@ -36,6 +36,7 @@ internal class TurnState(
     val reading: Asked? = null
 ) {
     val writes: Writes? = reading?.writes
+    val short: String = reading?.short.orEmpty()
 
     val found = mutableListOf<String>()
     val made = mutableSetOf<String>()
