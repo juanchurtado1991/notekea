@@ -11,6 +11,7 @@ import app.notekea.chat.domain.tool.work.TurnWork
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.templates.TemplateSettings
 import app.notekea.core.web.domain.SourceTrust
 
 /**
@@ -46,7 +47,9 @@ class ToolContext(
     // The chat's last answer as the model was given it: text appended from it cites its pages ([AnswerCited]).
     val lastAnswer: String? = null,
     // What the request asks for, when it could be read (`RequestReader`).
-    val reading: Asked? = null
+    val reading: Asked? = null,
+    // The vault's own folder of templates, as its settings say; blank when it has none.
+    private val templates: String = TemplateSettings.DEFAULT_FOLDER
 ) {
     /** The notes the looking tools see: the [scope]'s, or the whole vault's. */
     val looked: Collection<NoteEntry> = scope?.let { only ->
@@ -72,6 +75,13 @@ class ToolContext(
     fun noteNamed(name: String): RelativePath? = runCatching {
         names.noteOf(name = name)
     }.getOrNull()
+
+    /** Whether [path], a note or a folder, is in the vault's folder of templates, or is that folder. */
+    fun isTemplate(path: RelativePath): Boolean {
+        val folder = templates.trim('/')
+        val isSet = folder.isNotEmpty()
+        return isSet && "${path.value}/".startsWith(prefix = "$folder/", ignoreCase = true)
+    }
 
     /** The note [name] names when it is one the looking tools see ([looked]); null otherwise. */
     fun lookedNamed(name: String): RelativePath? = noteNamed(name = name)?.takeIf {

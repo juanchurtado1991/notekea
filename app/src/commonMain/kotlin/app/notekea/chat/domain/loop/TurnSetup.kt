@@ -17,6 +17,7 @@ import app.notekea.core.memory.domain.MemoryNote
 import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.NoteEntry
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.templates.TemplateSettings
 import app.notekea.core.web.domain.Countries
 import app.notekea.core.web.domain.SourceTrust
 
@@ -62,7 +63,8 @@ internal object TurnSetup {
         lastProperties: List<String> = emptyList(),
         routed: WorkKind? = null,
         lastAnswer: String? = null,
-        reading: Asked? = null
+        reading: Asked? = null,
+        templates: String? = null
     ): ToolContext = ToolContext(
         vaultPath = vaultPath,
         notes = notes,
@@ -82,7 +84,8 @@ internal object TurnSetup {
         remembered = remembered.map { it.text },
         routed = routed,
         lastAnswer = lastAnswer,
-        reading = reading
+        reading = reading,
+        templates = templates ?: TemplateSettings.DEFAULT_FOLDER
     )
 
     /**
@@ -185,4 +188,10 @@ internal object TurnSetup {
         .filter { it.section == MemorySection.ABOUT }
         .sortedByDescending { it.text.startsWith(prefix = MemoryField.COUNTRY.prefix) }
         .firstNotNullOfOrNull { Countries.codeIn(text = it.text) }
+
+    /** The vault's charts, and the ones the last answer drew. */
+    fun chartsOf(context: ActionContext): Set<RelativePath> = (context.lastNotes + context.charts)
+        .map { RelativePath(value = it) }
+        .filter { it.isChart }
+        .toSet()
 }

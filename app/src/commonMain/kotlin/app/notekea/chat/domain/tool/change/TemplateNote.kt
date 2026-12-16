@@ -29,7 +29,7 @@ internal object TemplateNote {
 
         val isFromOthers = PastedText.of(request = context.task) != null ||
             step.notes.any {
-                it != template && isNamed(note = it, template = template, task = context.task)
+                it != template && isNamed(note = it, template = template, context = context)
             }
 
         if (isFromOthers) return step
@@ -75,16 +75,21 @@ internal object TemplateNote {
     // A note the task names by its name or by a folder it is in: "my Dune notes" names Books/Dune, "the notes in my
     // Books folder" Books/Dune too. A templates folder, or one named as the template is ("Journal/Daily" for the Daily
     // template), names no source: its word is the template's.
-    private fun isNamed(note: String, template: String, task: String): Boolean {
+    private fun isNamed(note: String, template: String, context: ToolContext): Boolean {
         val parts = note.split('/')
         val own = template.substringAfterLast(delimiter = '/')
 
-        val folders = parts.dropLast(n = 1).filterNot {
-            val isTemplates = ChangeChecks.isTemplateFolder(folder = RelativePath(it))
-            isTemplates || ChangeMisuse.isWritten(value = it, task = own)
+        val isTemplate = context.isTemplate(path = RelativePath(value = note))
+
+        val folders = if (isTemplate) {
+            emptyList()
+        } else {
+            parts.dropLast(n = 1).filterNot { ChangeMisuse.isWritten(value = it, task = own) }
         }
 
-        return (folders + parts.last()).any { ChangeMisuse.isWritten(value = it, task = task) }
+        return (folders + parts.last()).any {
+            ChangeMisuse.isWritten(value = it, task = context.task)
+        }
     }
 
     /**

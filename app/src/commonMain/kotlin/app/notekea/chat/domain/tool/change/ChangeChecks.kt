@@ -159,14 +159,7 @@ internal object ChangeChecks {
     // A note in a templates folder.
     private fun isTemplate(name: String, context: ToolContext): Boolean = context
         .noteNamed(name = name)
-        ?.parent
-        ?.let { isTemplateFolder(folder = it) } == true
-
-    /** Whether [folder] or one it is in is a templates' folder ("Templates", "_plantillas"). */
-    fun isTemplateFolder(folder: RelativePath): Boolean = folder
-        .value
-        .split('/')
-        .any { TEMPLATE_FOLDER.matches(input = it.lowercase()) }
+        ?.let { context.isTemplate(path = it) } == true
 
     /**
      * A change the vault cannot take, said before the card: a new note where one is, a task no open task of the note
@@ -246,7 +239,7 @@ internal object ChangeChecks {
             val isLast =
                 file.bare() in context.lastNotes || file.nameWithoutExtension in context.lastNotes
 
-            val isTemplate = file.parent?.let { isTemplateFolder(folder = it) } == true
+            val isTemplate = context.isTemplate(path = file)
 
             isHere || (
                 isNamed &&
@@ -456,5 +449,4 @@ internal object ChangeChecks {
     )
     private val REPEATED_WORD = Regex(pattern = "\\p{L}+")
     private val TEMPLATE_WORD = Regex(pattern = "\\b(templates?|plantillas?)\\b")
-    private val TEMPLATE_FOLDER = Regex(pattern = "(_)?(templates?|plantillas?)")
 }
