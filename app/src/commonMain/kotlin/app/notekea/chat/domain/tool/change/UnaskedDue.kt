@@ -13,13 +13,18 @@ import app.notekea.core.domain.time.CalendarDate
  */
 internal object UnaskedDue {
     /**
-     * [steps] with no due day [today] on a task added when [task], with what it pastes, names no time, and with a day
+     * [steps] with no due day [today] on a task added when the request names no time ([isTimed]), and with a day
      * long past that it names without its year moved to the next one.
      */
-    fun of(steps: List<PlannedStep>, task: String, today: CalendarDate?): List<PlannedStep> {
+    fun of(
+        steps: List<PlannedStep>,
+        task: String,
+        isTimed: Boolean,
+        today: CalendarDate?
+    ): List<PlannedStep> {
         if (today == null) return steps
 
-        if (DatePhrases.isTimeNamed(text = task)) {
+        if (isTimed) {
             return steps.map { comingOf(step = it, task = task, today = today) }
         }
 

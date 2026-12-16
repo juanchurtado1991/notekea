@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tool
 
 import app.notekea.chat.domain.FakeActionRunner
+import app.notekea.chat.domain.loop.route.Asked
 import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.plan.FoundNotes
 import app.notekea.chat.domain.plan.FoundRow
@@ -22,7 +23,7 @@ import kotlin.test.assertTrue
 class ToolMisuseTest {
     private val runner = FakeActionRunner()
 
-    private fun contextOf(task: String, asked: Set<AskedChange>) = ToolContext(
+    private fun contextOf(task: String, asked: Set<AskedChange>, time: String) = ToolContext(
         vaultPath = VAULT,
         notes = listOf(
             entry(path = "Projects/Kitchen renovation.md"),
@@ -30,16 +31,17 @@ class ToolMisuseTest {
         ),
         task = task,
         openNote = null,
-        asked = asked
+        reading = Asked(web = "", changes = asked, time = time)
     )
 
     private suspend fun said(
         tool: ChatTool,
         task: String,
         vararg arguments: Pair<String, String>,
-        asked: Set<AskedChange> = emptySet()
+        asked: Set<AskedChange> = emptySet(),
+        time: String = ""
     ): String {
-        val context = contextOf(task = task, asked = asked)
+        val context = contextOf(task = task, asked = asked, time = time)
 
         val call = ToolCall(
             name = tool.name,
@@ -128,7 +130,8 @@ class ToolMisuseTest {
                 tasks,
                 "my open tasks due in January 2027",
                 "from" to "2027-01-01",
-                "to" to "2027-01-31"
+                "to" to "2027-01-31",
+                time = "in January 2027"
             )
 
             val all = said(tasks, "my open tasks")

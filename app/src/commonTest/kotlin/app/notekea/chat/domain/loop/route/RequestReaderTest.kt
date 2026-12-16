@@ -43,7 +43,8 @@ class RequestReaderTest {
                     AskedChange.TAG,
                     AskedChange.MOVE
                 ),
-                short = words
+                short = words,
+                time = words
             ),
             actual = reader.of(task = words)
         )
@@ -121,6 +122,31 @@ class RequestReaderTest {
             actual = said
         )
     }
+
+    // Suite3 27: a follow-up that names no week of its own asks for every task, and the task added keeps its day.
+    @Test
+    fun `the time is the newest message's, and the request's when any message names one`() =
+        runTest {
+            engine.reply = { messages ->
+                val time = if ("week" in messages.last().text) "next week" else ""
+                ReadingReply.of(time = time)
+            }
+
+            val said = listOf(
+                "what's due next week?",
+                "what's due next week?${PastedText.GOES_ON}y las demás?",
+                "q tareas tengo pendientes?"
+            ).map { task ->
+                reader.of(task = task)?.let {
+                    it.time to it.isTimed
+                }
+            }
+
+            assertEquals(
+                expected = listOf("next week" to true, "" to true, "" to false),
+                actual = said
+            )
+        }
 
     @Test
     fun `a reply that is no reading says nothing`() = runTest {

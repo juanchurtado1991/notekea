@@ -2,7 +2,7 @@ package app.notekea.chat.domain.loop
 
 import app.notekea.chat.domain.loop.frame.FrameSource
 import app.notekea.chat.domain.loop.frame.TaskFrame
-import app.notekea.chat.domain.loop.route.AskedChange
+import app.notekea.chat.domain.loop.route.Asked
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.skill.Skill
@@ -62,7 +62,7 @@ internal object TurnSetup {
         lastProperties: List<String> = emptyList(),
         routed: WorkKind? = null,
         lastAnswer: String? = null,
-        asked: Set<AskedChange> = emptySet()
+        reading: Asked? = null
     ): ToolContext = ToolContext(
         vaultPath = vaultPath,
         notes = notes,
@@ -82,7 +82,7 @@ internal object TurnSetup {
         remembered = remembered.map { it.text },
         routed = routed,
         lastAnswer = lastAnswer,
-        asked = asked
+        reading = reading
     )
 
     /**

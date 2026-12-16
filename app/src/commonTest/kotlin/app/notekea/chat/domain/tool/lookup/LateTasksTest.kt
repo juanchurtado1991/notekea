@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tool.lookup
 
 import app.notekea.chat.domain.FakeActionRunner
+import app.notekea.chat.domain.loop.route.Asked
 import app.notekea.chat.domain.plan.FoundNotes
 import app.notekea.chat.domain.plan.FoundRow
 import app.notekea.chat.domain.tool.ToolCall
@@ -77,13 +78,15 @@ class LateTasksTest {
         val pending = saidOf(
             from = "2026-12-12",
             to = "2026-12-12",
-            task = "q tareas tengo pendientes?"
+            task = "q tareas tengo pendientes?",
+            time = ""
         )
 
         val nextWeek = saidOf(
             from = "2026-12-14",
             to = "2026-12-20",
-            task = "what is due next week?"
+            task = "what is due next week?",
+            time = "next week"
         )
 
         assertEquals(
@@ -104,14 +107,16 @@ class LateTasksTest {
     private suspend fun saidOf(
         from: String,
         to: String,
-        task: String = "tengo algo pendiente con fecha?"
+        task: String = "tengo algo pendiente con fecha?",
+        time: String = "con fecha"
     ): String {
         val context = ToolContext(
             vaultPath = VAULT,
             notes = emptyList(),
             task = task,
             openNote = null,
-            today = today
+            today = today,
+            reading = Asked(web = "", changes = emptySet(), time = time)
         )
 
         return TasksTool(actionRunner = runner)

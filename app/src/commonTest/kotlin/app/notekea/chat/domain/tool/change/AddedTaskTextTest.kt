@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tool.change
 
+import app.notekea.chat.domain.loop.route.Asked
 import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
@@ -20,7 +21,7 @@ class AddedTaskTextTest {
             notes = listOf(entry(path = "Finances.md")),
             task = task,
             openNote = null,
-            asked = setOf(asked)
+            reading = Asked(web = "", changes = setOf(asked))
         )
 
         return ChangeTools
