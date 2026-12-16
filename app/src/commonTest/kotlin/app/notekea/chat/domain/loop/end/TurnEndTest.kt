@@ -232,7 +232,8 @@ class TurnEndTest {
             "add https://www.youtube.com/watch?v=abc123 to my videos note",
             // Practice 22 (2026-12-16): the question's word with no accent asks at a sentence's start alone.
             "q se decidio en el kickoff? y agrega una tarea para avisarle a marta",
-            "puedes anotar que llame a marta? es para mañana temprano"
+            "puedes anotar que llame a marta? es para mañana temprano",
+            "Como ya terminé Dune, ¿puedes marcarlo como leído? Muchas gracias"
         )
 
         assertEquals(

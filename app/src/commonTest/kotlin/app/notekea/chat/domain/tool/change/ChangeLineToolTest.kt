@@ -96,12 +96,17 @@ class ChangeLineToolTest {
     @Test
     fun `a line called with an empty text is taken out, one not there or with no text at all is not`() =
         runTest {
-            store.texts[day] = "# Friday\n- 10:00 Interview with Ana\n- 12:00 Lunch with Leo\n"
+            store.texts[day] = "# Friday\n- 12:00 Lunch with Leo\n- Milk\n# Costco\n- Milk\n" +
+                "- Pay rent 📅 2026-12-01\n- Pay rent 📅 2027-01-01\n"
 
             val steps = listOf(
                 mapOf("line" to "Lunch with Leo", "text" to ""),
                 mapOf("line" to "Dinner with Eva", "text" to ""),
-                mapOf("line" to "Lunch with Leo")
+                mapOf("line" to "Lunch with Leo"),
+                // The review of 2026-12-16: in two lists, one saying less, and one told apart by its date.
+                mapOf("line" to "Milk", "text" to ""),
+                mapOf("line" to "Almond milk", "text" to ""),
+                mapOf("line" to "- Pay rent 📅 2027-01-01", "text" to "")
             ).map { written ->
                 val context = contextOf()
 
@@ -122,7 +127,10 @@ class ChangeLineToolTest {
                 expected = listOf(
                     listOf(ActionKind.REMOVE_LINE to "- 12:00 Lunch with Leo"),
                     emptyList(),
-                    emptyList()
+                    emptyList(),
+                    emptyList(),
+                    emptyList(),
+                    listOf(ActionKind.REMOVE_LINE to "- Pay rent 📅 2027-01-01")
                 ),
                 actual = steps
             )

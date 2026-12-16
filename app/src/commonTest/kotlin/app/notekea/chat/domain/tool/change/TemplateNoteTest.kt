@@ -86,7 +86,11 @@ class TemplateNoteTest {
     @Test
     fun `a note the proposal makes from a template stays so when written again from notes the task does not name`() =
         runTest {
-            val kept = listOf("Call with Marta", "Another note").map { title ->
+            val kept = listOf(
+                "Call with Marta" to null,
+                "Another note" to null,
+                "Call with Marta" to "Archive"
+            ).map { (title, folder) ->
                 val context = ToolContext(
                     vaultPath = VAULT,
                     notes = NOTES.map { entry(path = it) },
@@ -104,7 +108,12 @@ class TemplateNoteTest {
 
                 val again = PlannedStep(
                     kind = ActionKind.WRITE_FROM_NOTES,
-                    fields = mapOf(ActionField.TITLE to title),
+                    fields = mapOf(ActionField.TITLE to title) +
+                        listOfNotNull(
+                            folder?.let {
+                                ActionField.FOLDER to it
+                            }
+                        ),
                     notes = listOf("Meetings/Design review")
                 )
 
@@ -112,7 +121,7 @@ class TemplateNoteTest {
             }
 
             assertEquals(
-                expected = listOf("Templates/Meeting", null),
+                expected = listOf("Templates/Meeting", null, null),
                 actual = kept
             )
         }
