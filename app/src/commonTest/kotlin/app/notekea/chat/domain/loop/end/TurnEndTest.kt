@@ -224,11 +224,16 @@ class TurnEndTest {
             "etiqueta Dune con later; quién lo escribió?",
             "can you rename the vendor call note to Stone and Co? thanks",
             "borra la receta de pancakes, ya no la uso",
-            "cuánto me queda?${PastedText.GOES_ON}ponle un total a la tabla"
+            "cuánto me queda?${PastedText.GOES_ON}ponle un total a la tabla",
+            // The review of 2026-12-15: an order before the question, a change asked politely, an address's "?".
+            "cambia el reposo a 20 minutos y cuánta agua llevan?",
+            "can you add milk to my shopping list? thanks a lot",
+            "¿puedes mover esta nota a Recetas? es la de arepas",
+            "add https://www.youtube.com/watch?v=abc123 to my videos note"
         )
 
         assertEquals(
-            expected = listOf(true, true, false, false, false),
+            expected = listOf(true, true, false, false, false, true, false, false, false),
             actual = tasks.map { ProposeTool.isAskedIn(task = it) }
         )
     }

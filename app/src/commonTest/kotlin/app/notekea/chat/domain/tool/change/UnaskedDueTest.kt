@@ -52,6 +52,30 @@ class UnaskedDueTest {
         )
     }
 
+    // Practice 10 (2026-12-15): in December, "before march 1" was due nine months ago.
+    @Test
+    fun `a day long past named without its year is the next one, a late or a written one stands`() {
+        val requests = listOf(
+            "add a task to call Marta before march 1" to "2026-03-01",
+            "add a task to call Marta before march 1, 2026" to "2026-03-01",
+            "add a task to call Marta, it was due november 30" to "2026-11-30",
+            "add a task to call Marta before december 20" to "2026-12-20"
+        )
+
+        assertEquals(
+            expected = listOf("2027-03-01", "2026-03-01", "2026-11-30", "2026-12-20"),
+            actual = requests.map { (request, due) ->
+                UnaskedDue
+                    .of(
+                        steps = listOf(task.copy(fields = task.fields + (ActionField.DUE to due))),
+                        task = request,
+                        today = TODAY
+                    )
+                    .single()[ActionField.DUE]
+            }
+        )
+    }
+
     private companion object {
         val TODAY = CalendarDate(year = 2026, month = 12, day = 13)
     }

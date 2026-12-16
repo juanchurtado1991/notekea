@@ -59,6 +59,21 @@ class AppendedAgainTest {
         )
     }
 
+    // The first batch's web 6 (2026-12-15): three books appended, then the first alone, and the card had one.
+    @Test
+    fun `a correction that leaves lines out is held once, then taken`() = runTest {
+        val marta = "Meetings/Call with Marta"
+
+        assertEquals(
+            expected = listOf("append: added", "append: not added yet", "append: added"),
+            actual = listOf(
+                appended(note = marta, text = "- Digital Minimalism\n- Slow Productivity"),
+                appended(note = marta, text = "- Digital Minimalism"),
+                appended(note = marta, text = "- Digital Minimalism")
+            )
+        )
+    }
+
     private companion object {
         // Long enough to be taken for prose said again, so the earlier append is the one it puts right.
         const val REVIEW = "- Review the panel layout before the release review"
