@@ -91,6 +91,9 @@ internal object AnswerFigures {
             .joinToString(separator = "; ")
     }
 
+    /** Whether a tool worked a figure out this turn. */
+    fun isWorked(state: TurnState): Boolean = workedOutOf(state = state).isNotEmpty()
+
     // The figures of [text] that nothing found, nor the task, the memory or today, writes.
     private fun unbackedOf(text: String, state: TurnState): List<String> {
         // Today and what the person's memory says back a figure as a tool's result does: "## 2026-12-14" in a journal.
