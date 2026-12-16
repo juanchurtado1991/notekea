@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.loop.web
 
 import app.notekea.chat.domain.loop.TurnState
+import app.notekea.chat.domain.loop.route.Writes
 
 /**
  * A page the request asks to keep as a note, in its own words and of no note of the vault it names: "save <address>
@@ -10,7 +11,9 @@ import app.notekea.chat.domain.loop.TurnState
 internal object KeptPage {
     /** Whether the turn's task asks so. */
     fun isAsked(state: TurnState): Boolean =
-        !isNoteNamed(state = state) && WebAsked.isPageKept(task = state.task)
+        state.writes == Writes.NEW_NOTE &&
+            !isNoteNamed(state = state) &&
+            WebAsked.isOnePageGiven(task = state.task)
 
     // Whether the note the frame says is meant is one the request's words name ("add it to my Lisbon trip note").
     // One the model only picked for the page's subject is no note of the request: the E2B picked one in 14 of 27

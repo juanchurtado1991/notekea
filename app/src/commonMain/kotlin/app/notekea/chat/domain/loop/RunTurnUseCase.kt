@@ -88,6 +88,7 @@ class RunTurnUseCase(
         proposal = proposal,
         review = ProposalReview(llmEngine = llmEngine, modelJson = modelJson),
         isAboutPerson = { router.isAboutPerson(task = it) },
+        writesOf = { router.writesOf(task = it) },
         webQueryOf = { webQuery.of(task = it) }
     )
 
@@ -200,7 +201,7 @@ class RunTurnUseCase(
             lastAnswer = context.history.lastOrNull()?.reply
         )
 
-        val given = toolsets.of(kind = route.kind, task = task, isWeb = route.isWeb)
+        val given = toolsets.of(route.kind, task, route.isWeb, route.writes)
 
         val tools = StepRecall.toolsOf(
             tools = route.withheld.fold(initial = given) { left, name ->
@@ -238,6 +239,7 @@ class RunTurnUseCase(
             kind = route.kind,
             isWeb = route.isWeb,
             isPrivate = route.isPrivate,
+            writes = route.writes,
             budget = budgetOf(system, task, named)
         )
     }

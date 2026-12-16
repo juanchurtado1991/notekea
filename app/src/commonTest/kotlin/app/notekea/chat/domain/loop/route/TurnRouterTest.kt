@@ -280,7 +280,15 @@ class TurnRouterTest {
     @Test
     fun `a summary is answered unless the request asks for a note`() = runTest {
         engine.reply = { messages ->
-            if ("asks to use the web" in messages.first().text) WEB_NO else SUMMARY_WRITTEN
+            val system = messages.first().text
+            val isOnlyRead = "resúmeme todas" in messages.last().text
+
+            when {
+                "asks to use the web" in system -> WEB_NO
+                !system.endsWith(suffix = WRITES_ASKED) -> SUMMARY_WRITTEN
+                isOnlyRead -> WRITES_NOTHING
+                else -> WRITES_NEW
+            }
         }
 
         val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
@@ -346,7 +354,16 @@ class TurnRouterTest {
     // "garden plan in one line pls" (practice, 2026-12-18) wrote the note again as one line.
     @Test
     fun `an answer asked short is no note to write, one asked to be made short is`() = runTest {
-        engine.reply = { "{\"work\": \"write\", \"skill\": \"none\"}" }
+        engine.reply = { messages ->
+            val isOnlyShort = "garden plan in one line pls" in messages.last().text
+
+            when {
+                !messages.first().text.endsWith(suffix = WRITES_ASKED) -> "{\"work\": \"write\", \"skill\": \"none\"}"
+                isOnlyShort -> WRITES_NOTHING
+                else -> WRITES_NEW
+            }
+        }
+
         val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
 
         val kinds = listOf(
@@ -363,6 +380,9 @@ class TurnRouterTest {
     }
 
     private companion object {
+        const val WRITES_ASKED = "or asks to find, open, move or delete notes."
+        const val WRITES_NOTHING = "{\"writes\": \"nothing\"}"
+        const val WRITES_NEW = "{\"writes\": \"new\"}"
         const val CHART = "{\"work\":\"write\",\"skill\":\"flowchart\"}"
         const val SUMMARY_WRITTEN = "{\"work\":\"write\",\"skill\":\"document summary\"}"
         const val CARDS_ORGANIZED = "{\"work\":\"organize\",\"skill\":\"study cards\"}"

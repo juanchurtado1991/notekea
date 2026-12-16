@@ -101,10 +101,11 @@ class TurnStartTest {
             }
 
             // Organizing can use it since 2026-12-17: "busca en internet… y agrégalo a la nota" is often routed there.
-            // Nine calls and three more: a request that asks for the web is asked whether it is about a person; the
+            // Nine calls and six more: a request that asks for the web is asked whether it is about a person, and what
+            // it asks written; the
             // web's work the web was not asked for goes to the notes (2026-12-07).
             assertEquals(
-                expected = listOf(listOf(true, true, false, true, false), false, 12),
+                expected = listOf(listOf(true, true, false, true, false), false, 15),
                 actual = listOf(routes, isAskedTogether, engine.options.size)
             )
         }
