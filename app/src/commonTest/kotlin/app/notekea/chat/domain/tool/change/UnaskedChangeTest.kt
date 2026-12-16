@@ -23,14 +23,16 @@ class UnaskedChangeTest {
     private fun contextOf(
         task: String,
         frame: TaskFrame? = null,
-        asked: Set<AskedChange> = emptySet()
+        asked: Set<AskedChange> = emptySet(),
+        tag: String = ""
     ) = ToolContext(
         vaultPath = VAULT,
         notes = listOf("Home.md", "Projects/Trip to Lisbon.md").map { entry(path = it) },
         task = task,
         openNote = null,
         frame = frame,
-        reading = Asked(web = "", changes = asked)
+        reading = Asked(web = "", changes = asked),
+        words = SaidWords(tag = tag)
     )
 
     private suspend fun said(
@@ -76,8 +78,10 @@ class UnaskedChangeTest {
     @Test
     fun `a tag the task writes is used in place of the model's, and a value loses a broken call's braces`() =
         runTest {
-            val context =
-                contextOf(task = "¿Puedes etiquetar con viaje todas las notas que escriben la palabra Lisbon?")
+            val context = contextOf(
+                task = "¿Puedes etiquetar con viaje todas las notas que escriben la palabra Lisbon?",
+                tag = "viaje"
+            )
 
             val priority = contextOf(task = "set priority 2 on my Lisbon trip")
             val open = contextOf(task = "give my Lisbon trip a tag that fits")
@@ -126,21 +130,6 @@ class UnaskedChangeTest {
                     "tag" to "urgent"
                 )
             )
-        )
-    }
-
-    @Test
-    fun `the tag a task names is the word after its last with, or after as, and no word of the sentence`() {
-        assertEquals(
-            expected = listOf("on-menu", "pending", "urgent", "latina", null, null),
-            actual = listOf(
-                "tag the recipes the weekly menu uses with on-menu",
-                "tag the projects with open tasks with pending",
-                "tag it as urgent",
-                "busca las recetas venezolanas y etiquétalas con latina",
-                "tag the notes I wrote with my sister",
-                "add a task to call the bank with Ana"
-            ).map { ChangeMisuse.tagNamed(task = it) }
         )
     }
 

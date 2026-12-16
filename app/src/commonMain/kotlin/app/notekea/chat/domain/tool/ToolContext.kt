@@ -7,6 +7,7 @@ import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.FoundNotes
 import app.notekea.chat.domain.plan.VaultNames
 import app.notekea.chat.domain.skill.Skill
+import app.notekea.chat.domain.tool.change.ChangeWords
 import app.notekea.chat.domain.tool.work.TurnWork
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteEntry
@@ -48,6 +49,8 @@ class ToolContext(
     val lastAnswer: String? = null,
     // What the request asks for, when it could be read (`RequestReader`).
     val reading: Asked? = null,
+    // What its words say of a change, asked when a tool is about to make it.
+    val words: ChangeWords? = null,
     // The vault's own folder of templates, as its settings say; blank when it has none.
     private val templates: String = TemplateSettings.DEFAULT_FOLDER
 ) {

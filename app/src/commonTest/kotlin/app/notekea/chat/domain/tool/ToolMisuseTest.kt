@@ -6,6 +6,7 @@ import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.plan.FoundNotes
 import app.notekea.chat.domain.plan.FoundRow
 import app.notekea.chat.domain.tool.change.ChangeTools
+import app.notekea.chat.domain.tool.change.SaidWords
 import app.notekea.chat.domain.tool.lookup.TasksTool
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -23,7 +24,12 @@ import kotlin.test.assertTrue
 class ToolMisuseTest {
     private val runner = FakeActionRunner()
 
-    private fun contextOf(task: String, asked: Set<AskedChange>, time: String) = ToolContext(
+    private fun contextOf(
+        task: String,
+        asked: Set<AskedChange>,
+        time: String,
+        holds: String
+    ) = ToolContext(
         vaultPath = VAULT,
         notes = listOf(
             entry(path = "Projects/Kitchen renovation.md"),
@@ -31,7 +37,8 @@ class ToolMisuseTest {
         ),
         task = task,
         openNote = null,
-        reading = Asked(web = "", changes = asked, time = time)
+        reading = Asked(web = "", changes = asked, time = time),
+        words = SaidWords(holds = holds)
     )
 
     private suspend fun said(
@@ -39,9 +46,10 @@ class ToolMisuseTest {
         task: String,
         vararg arguments: Pair<String, String>,
         asked: Set<AskedChange> = emptySet(),
-        time: String = ""
+        time: String = "",
+        holds: String = ""
     ): String {
-        val context = contextOf(task = task, asked = asked, time = time)
+        val context = contextOf(task = task, asked = asked, time = time, holds = holds)
 
         val call = ToolCall(
             name = tool.name,
@@ -57,7 +65,8 @@ class ToolMisuseTest {
             val filled = said(
                 tool = ChangeTools.createNote,
                 task = "write a note Authors listing every book with its author",
-                "title" to "Authors"
+                "title" to "Authors",
+                holds = "listing every book with its author"
             )
 
             val empty = said(

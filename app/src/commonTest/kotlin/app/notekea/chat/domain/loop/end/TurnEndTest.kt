@@ -87,6 +87,7 @@ class TurnEndTest {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"$work","skill":"none"}"""
                 asked.startsWith(prefix = CALLS) -> left.removeFirstOrNull() ?: last
                 asked.startsWith(prefix = REVIEW) -> marks
+                "template: the words" in asked -> """{"template":"the template","holds":""}"""
                 else -> WRITTEN
             }
         }
