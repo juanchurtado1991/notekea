@@ -3,8 +3,9 @@ package app.notekea.chat.domain.loop.web
 import app.notekea.chat.data.GhostTextNotesReader
 import app.notekea.chat.domain.agent.AgentStep
 import app.notekea.chat.domain.agent.ProposalCheck
-import app.notekea.chat.domain.loop.WebAskedReply
+import app.notekea.chat.domain.loop.ReadingReply
 import app.notekea.chat.domain.loop.loopTurn
+import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.ActionContext
@@ -108,7 +109,7 @@ class WebChecksTest {
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
 
-                "asks to use the web" in asked -> WebAskedReply.yesOf(messages = messages)
+                ReadingReply.ASKED in asked -> ReadingReply.webOf(messages = messages)
 
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
 
@@ -190,7 +191,7 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
-                "asks to use the web" in asked -> WebAskedReply.yesOf(messages = messages)
+                ReadingReply.ASKED in asked -> ReadingReply.webOf(messages = messages)
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 !asked.startsWith(prefix = CALLS) -> DONE
                 messages.any { "the person's own note" in it.text } -> """{"tool":"answer","text":"$DONE"}"""
@@ -232,7 +233,7 @@ class WebChecksTest {
 
                 when {
                     asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
-                    "asks to use the web" in asked -> WebAskedReply.yesOf(messages = messages)
+                    ReadingReply.ASKED in asked -> ReadingReply.webOf(messages = messages)
                     asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                     !asked.startsWith(prefix = CALLS) -> DONE
                     else -> buy
@@ -265,7 +266,7 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
-                "asks to use the web" in asked -> WebAskedReply.yesOf(messages = messages)
+                ReadingReply.ASKED in asked -> ReadingReply.webOf(messages = messages)
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 !asked.startsWith(prefix = CALLS) -> DONE
                 messages.any { "is never looked up" in it.text } -> """{"tool":"answer","text":"$DONE"}"""
@@ -296,7 +297,7 @@ class WebChecksTest {
 
                 when {
                     asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
-                    "asks to use the web" in asked -> WebAskedReply.yesOf(messages = messages)
+                    ReadingReply.ASKED in asked -> ReadingReply.webOf(messages = messages)
                     asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                     !asked.startsWith(prefix = CALLS) -> DONE
                     messages.any { "is never looked up" in it.text } -> """{"tool":"answer","text":"$DONE"}"""
@@ -322,8 +323,7 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
-                "asks to use the web" in asked -> WebAskedReply.yesOf(messages = messages)
-                "to be written in the person's notes" in asked -> """{"writes":"new"}"""
+                ReadingReply.ASKED in asked -> ReadingReply.webOf(messages, AskedChange.NEW_NOTE)
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 !asked.startsWith(prefix = CALLS) -> DONE
                 messages.any { "clip: added" in it.text } -> """{"tool":"propose","summary":"$DONE"}"""
@@ -352,9 +352,7 @@ class WebChecksTest {
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
 
-                "asks to use the web" in asked -> WebAskedReply.yesOf(messages = messages)
-
-                "to be written in the person's notes" in asked -> """{"writes":"into"}"""
+                ReadingReply.ASKED in asked -> ReadingReply.webOf(messages, AskedChange.ADD_TEXT)
 
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
 
@@ -394,7 +392,7 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
-                "asks to use the web" in asked -> WebAskedReply.yesOf(messages = messages)
+                ReadingReply.ASKED in asked -> ReadingReply.webOf(messages = messages)
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"HTTP is a protocol."}"""
                 else -> DONE

@@ -1,8 +1,9 @@
 package app.notekea.chat.domain.loop.web
 
 import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.loop.WebAskedReply
+import app.notekea.chat.domain.loop.ReadingReply
 import app.notekea.chat.domain.loop.loopTurn
+import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.ActionContext
@@ -61,7 +62,8 @@ class PageSourcesTest {
                 when {
                     asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
 
-                    "asks to use the web" in asked -> WebAskedReply.yesOf(messages = messages)
+                    ReadingReply.ASKED in asked ->
+                        ReadingReply.webOf(messages, AskedChange.NEW_NOTE)
 
                     asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
 

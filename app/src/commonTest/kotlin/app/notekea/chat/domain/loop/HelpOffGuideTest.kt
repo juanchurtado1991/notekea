@@ -47,12 +47,8 @@ class HelpOffGuideTest {
                     """{"work":"help"}"""
                 }
 
-                asked.startsWith(prefix = WEB_ASKED) && webWords.isNotEmpty() -> {
-                    """{"words":"$webWords","web":"yes"}"""
-                }
-
-                asked.startsWith(prefix = WEB_ASKED) -> {
-                    """{"words":"","web":"no"}"""
+                ReadingReply.ASKED in asked -> {
+                    ReadingReply.of(web = webWords)
                 }
 
                 asked.startsWith(prefix = PERSON_ASKED) -> {
@@ -107,8 +103,6 @@ class HelpOffGuideTest {
     }
 
     private companion object {
-        const val WEB_ASKED =
-            "You say whether a request to a person's notes app asks to use the web"
         const val PERSON_ASKED = "You say whether a request asks to find out about a private"
     }
 }
