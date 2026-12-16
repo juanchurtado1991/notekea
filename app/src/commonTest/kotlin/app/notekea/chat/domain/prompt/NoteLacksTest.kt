@@ -14,11 +14,13 @@ class NoteLacksTest {
             "It is for spring, but the Lisbon trip note doesn't mention the price.",
             "The recipe does not contain sugar.",
             "The **Budget** note does not give one figure: Kitchen says 4500, Garden 300.",
-            "**Dune** is finished."
+            "**Dune** is finished.",
+            "The **Dune** note does not contain the page count.",
+            "La nota Dune no tiene el número de páginas."
         )
 
         assertEquals(
-            expected = listOf(0, 1, 2, 3),
+            expected = listOf(0, 1, 2, 3, 7, 8),
             actual = answers.indices.filter { AnswerPrompt.saysNoteLacks(text = answers[it]) }
         )
     }

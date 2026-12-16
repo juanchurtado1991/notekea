@@ -59,7 +59,9 @@ class ComposeNotesUseCase(
         }
 
         ActionKind.APPEND_TEXT -> {
-            Outcome.Success(value = listed(step = step, vaultPath = vaultPath, notes = notes))
+            Outcome.Success(
+                value = listed(step = step, vaultPath = vaultPath, notes = notes, earlier = earlier)
+            )
         }
 
         else -> {
@@ -113,7 +115,8 @@ class ComposeNotesUseCase(
     private suspend fun listed(
         step: ActionStep,
         vaultPath: String,
-        notes: Collection<NoteEntry>
+        notes: Collection<NoteEntry>,
+        earlier: List<ActionStep>
     ): ActionStep {
         val text = step.text ?: return step
 
@@ -126,7 +129,15 @@ class ComposeNotesUseCase(
             ?.body
             .orEmpty()
 
-        return step.copy(text = ListedLine.of(text = text, body = body))
+        // The lines the turn adds before it count: two steps added to a numbered list are its 3 and its 4.
+        val added = earlier
+            .filter {
+                it.kind == ActionKind.APPEND_TEXT && it.notes == step.notes
+            }
+            .mapNotNull { it.text }
+
+        val whole = (listOf(body) + added).joinToString(separator = "\n")
+        return step.copy(text = ListedLine.of(text = text, body = whole))
     }
 
     private suspend fun rewritten(

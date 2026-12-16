@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.plan
 
+import app.notekea.core.domain.markdown.FenceTracker
 import app.notekea.core.notes.domain.TextFolder
 
 /**
@@ -12,6 +13,8 @@ internal object Placeholders {
     private val SLOT = Regex(pattern = "^[(\\[]\\s*([^!^()\\[\\]\\s][^()\\[\\]]*)[)\\]][.:;,]?$")
 
     private val INSIDE = Regex(pattern = "(?<![\\[\\]!\\w])\\[\\p{L}[^\\[\\]\\n]+](?![(\\[\\]:])")
+
+    private val CODE = Regex(pattern = "`[^`\\n]+`")
 
     fun isIn(text: String, sources: List<String>): Boolean {
         val written = TextFolder.fold(text = sources.joinToString(separator = "\n"))
@@ -31,13 +34,20 @@ internal object Placeholders {
 
     /**
      * The words in square brackets [text] leaves to be filled, inside a line too, that no source writes: "Plant in
-     * [Sowing Month]" (practice web, 2026-12-17). Not a link, a citation, a callout nor a task's box.
+     * [Sowing Month]" (practice web, 2026-12-17). Not a link, a citation, a callout, a task's box nor code.
      */
     fun slotIn(text: String, sources: List<String>): String? {
         val written = TextFolder.fold(text = sources.joinToString(separator = "\n"))
 
+        val fences = FenceTracker()
+
+        val prose = text
+            .lines()
+            .filterNot { fences.read(text = it) }
+            .joinToString(separator = "\n") { it.replace(regex = CODE, replacement = "") }
+
         return INSIDE
-            .findAll(input = text)
+            .findAll(input = prose)
             .map { it.value }
             .firstOrNull {
                 TextFolder.fold(text = it) !in written

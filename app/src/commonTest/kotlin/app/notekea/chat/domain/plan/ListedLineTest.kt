@@ -13,7 +13,9 @@ class ListedLineTest {
             "Hyperion" to "- [[Dune]]\n- [[Sapiens]]\n",
             "Hyperion\n\n$link" to "# Books\n\n- [x] [[Dune]]\n- [x] [[Sapiens]]",
             "Rest it" to "1. Mix\n2. Fold",
-            "- Hyperion\n\n$link" to "- Dune\n- Sapiens"
+            "- Hyperion\n\n$link" to "- Dune\n- Sapiens",
+            "The hotel is Hotel Baixa" to "- [ ] Book the flights\n- [ ] Find a flat",
+            "Sow them ^sow\n\n$link" to "- Dune\n- Sapiens"
         ).map { (text, body) -> ListedLine.of(text = text, body = body) }
 
         assertEquals(
@@ -21,7 +23,9 @@ class ListedLineTest {
                 "- Hyperion",
                 "- [ ] Hyperion ($link)",
                 "3. Rest it",
-                "- Hyperion ($link)"
+                "- Hyperion ($link)",
+                "- The hotel is Hotel Baixa",
+                "Sow them ^sow\n\n$link"
             ),
             actual = written
         )

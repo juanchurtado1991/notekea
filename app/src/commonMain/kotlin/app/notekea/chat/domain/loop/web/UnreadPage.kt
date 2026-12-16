@@ -25,7 +25,12 @@ internal object UnreadPage {
     fun pageOf(state: TurnState): String? {
         val page = pagesOf(state = state).firstOrNull() ?: return null
         val isKept = WebChecks.isClipped(state = state) || KeptPage.isAsked(state = state)
-        val isLeft = isKept || isRead(state = state)
+
+        val isLeft =
+            isKept ||
+                isRead(state = state) ||
+                WebChecks.isOnlyNamed(state = state)
+
         if (isLeft) return null
         val isFirst = state.told.add(element = UNREAD)
         return page.takeIf { isFirst }

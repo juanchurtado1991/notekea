@@ -6,6 +6,7 @@ import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.Placeholders
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.change.ChangeTools
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * A text added to a note with words left to be filled ("Plant in [Sowing Month]"): never added, as the right line
@@ -13,7 +14,8 @@ import app.notekea.chat.domain.tool.change.ChangeTools
  */
 internal object UnfilledText {
     fun heldOf(call: ToolCall, state: TurnState): String? {
-        if (call.name !in ADDING) return null
+        val isBlankAsked = BLANK.containsMatchIn(input = TextFolder.fold(text = state.task))
+        if (call.name !in ADDING || isBlankAsked) return null
 
         val slot = Placeholders.slotIn(
             text = call.text(name = ActionField.TEXT.written),
@@ -24,6 +26,10 @@ internal object UnfilledText {
         return "(Not done: the text leaves $slot to be filled, which nothing read says. Write what was found in " +
             "its place, or leave it out.)"
     }
+
+    // A labelled word list, accents folded: words left to be filled are what is asked for.
+    private val BLANK =
+        Regex(pattern = "\\b(blanks?|templates?|placeholders?|plantillas?|en blanco|por rellenar|to fill( in)?)\\b")
 
     private val ADDING =
         setOf(ChangeTools.append.name, ChangeTools.addTask.name, ChangeTools.changeLine.name)

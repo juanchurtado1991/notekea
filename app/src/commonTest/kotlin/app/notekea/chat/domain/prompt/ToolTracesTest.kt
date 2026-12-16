@@ -26,4 +26,19 @@ class ToolTracesTest {
             actual = answers.map { ToolTraces.without(answer = it) }
         )
     }
+
+    // The suite's web 3 and a practice (2026-12-16) told the person the call itself, over the card.
+    @Test
+    fun `a change's call written as its summary says nothing, words about the change stay`() {
+        val said = listOf(
+            "create_note(title=\"Trains\", folder=\"Projects\")",
+            "set_property: Books/Dune, year, 2021",
+            "The note is created in Projects."
+        ).map { ToolTraces.ofChange(summary = it) }
+
+        assertEquals(
+            expected = listOf("", "", "The note is created in Projects."),
+            actual = said
+        )
+    }
 }
