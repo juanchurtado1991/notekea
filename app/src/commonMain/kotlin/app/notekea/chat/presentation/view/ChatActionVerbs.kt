@@ -23,6 +23,7 @@ import app.notekea.resources.chat_action_notes_from_text
 import app.notekea.resources.chat_action_open
 import app.notekea.resources.chat_action_panel
 import app.notekea.resources.chat_action_remember
+import app.notekea.resources.chat_action_remove_line
 import app.notekea.resources.chat_action_rename
 import app.notekea.resources.chat_action_rewrite_note
 import app.notekea.resources.chat_action_search
@@ -54,6 +55,7 @@ private fun verbOf(kind: ActionKind): StringResource = when (kind) {
     ActionKind.ADD_TASK -> Res.string.chat_action_add_task
     ActionKind.COMPLETE_TASK -> Res.string.chat_action_complete_task
     ActionKind.CHANGE_LINE -> Res.string.chat_action_change_line
+    ActionKind.REMOVE_LINE -> Res.string.chat_action_remove_line
     ActionKind.REWRITE_NOTE -> Res.string.chat_action_rewrite_note
     ActionKind.LINK_NOTES -> Res.string.chat_action_link_notes
     ActionKind.BOOKMARK -> Res.string.chat_action_bookmark
