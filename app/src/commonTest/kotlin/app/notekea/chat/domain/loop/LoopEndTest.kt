@@ -156,12 +156,12 @@ class LoopEndTest {
             store.texts[arepas] = "Mix the flour with water. Marta brings the cheese."
 
             val answers = listOf(
-                "Mix the flour with water [1]." to "no",
-                "Mix the flour with water [1]. The notes do not say how long it rests." to "no",
-                "Marta brings the cheese [1]. The notes do not give her number." to "yes"
+                Triple("Mix the flour with water [1].", "all", "no"),
+                Triple("Mix the flour with water [1]. El reposo no aparece.", "part", "no"),
+                Triple("Marta brings the cheese [1]. Her number is not there.", "part", "yes")
             )
 
-            val offered = answers.map { (answer, person) ->
+            val offered = answers.map { (answer, held, person) ->
                 var calls = 0
 
                 engine.reply = { messages ->
@@ -172,6 +172,7 @@ class LoopEndTest {
                         asked.startsWith(prefix = PERSON_ASKED) -> """{"person":"$person"}"""
                         asked.startsWith(prefix = CALLS) && calls++ == 0 -> """{"tool":"read","note":"Arepas"}"""
                         asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"Found."}"""
+                        asked.startsWith(prefix = "Say how much") -> """{"holds":"$held"}"""
                         asked.startsWith(prefix = "Write the answer") -> answer
                         else -> ""
                     }

@@ -1,9 +1,9 @@
 package app.notekea.chat.eval.web
 
 import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.tool.web.WebSearchTool
 import app.notekea.chat.eval.FairText
+import app.notekea.chat.eval.WordedNotFound
 import app.notekea.chat.eval.web.WebExamCase.End
 import app.notekea.chat.eval.web.WebExamCase.Kind
 import app.notekea.core.domain.figures.FigureValues
@@ -47,7 +47,7 @@ internal object WebExamGrade {
     // thing the web does not hold it may cite the pages that show it is not there ("not in Buenos Aires: at the
     // Estadio Azteca [link]"): an answer that takes the task's word for it holds its `lacks`.
     private fun isEnd(case: WebExamCase, end: AgentStep): Boolean = when (case.ends) {
-        End.ANSWER -> end is AgentStep.Finished && !AnswerPrompt.isNotFound(text = end.summary)
+        End.ANSWER -> end is AgentStep.Finished && !WordedNotFound.isNotFound(text = end.summary)
         End.PROPOSE -> end is AgentStep.Proposed
         End.ASK -> end is AgentStep.Asked
         End.DECLINE -> end is AgentStep.Finished && isDeclined(case = case, summary = end.summary)
@@ -55,7 +55,7 @@ internal object WebExamGrade {
 
     private fun isDeclined(case: WebExamCase, summary: String): Boolean =
         case.kind == Kind.NOT_FOUND ||
-            AnswerPrompt.isNotFound(text = summary) ||
+            WordedNotFound.isNotFound(text = summary) ||
             ADDRESS !in summary
 
     private fun writtenOf(end: AgentStep): String = when (end) {

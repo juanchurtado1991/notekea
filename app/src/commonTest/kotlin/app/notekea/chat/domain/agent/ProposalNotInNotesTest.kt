@@ -36,9 +36,18 @@ class ProposalNotInNotesTest {
         )
     )
 
-    private suspend fun endOf(written: String, text: String = AREPAS): AgentStep {
+    // The turn's end when the writer writes [written] and is said, if asked, that the notes hold [held] of it.
+    private suspend fun endOf(
+        written: String,
+        text: String = AREPAS,
+        held: String = "all"
+    ): AgentStep {
         store.texts[recipes] = text
-        engine.reply = { written }
+
+        engine.reply = { messages ->
+            val isQuestion = messages.first().text.startsWith(prefix = "Say how much")
+            if (isQuestion) "{\"holds\": \"$held\"}" else written
+        }
 
         val frogs = PlannedStep(
             kind = ActionKind.WRITE_FROM_NOTES,
@@ -65,8 +74,10 @@ class ProposalNotInNotesTest {
     @Test
     fun `a note that only says the notes lack it is no card, and the web is offered for its subject`() =
         runTest {
-            val end =
-                endOf(written = "# Ranas\n\nNo se encuentra información sobre ranas en las notas proporcionadas.")
+            val end = endOf(
+                written = "# Ranas\n\nNo se encuentra información sobre ranas en las notas proporcionadas.",
+                held = "nothing"
+            )
 
             assertEquals(
                 expected = AgentStep.Finished(summary = "", isWebOffered = true),

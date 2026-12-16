@@ -35,7 +35,7 @@ class FinalAnswerTest {
 
             assertEquals(
                 expected = listOf("The rent is 950 euros.", "The rent is 950 euros.", SUMMARY),
-                actual = answers
+                actual = answers.map { it.text }
             )
         }
 
@@ -56,7 +56,7 @@ class FinalAnswerTest {
                 isFromWeb = isFromWeb
             )
 
-            answer.length == long.length
+            answer.text.length == long.length
         }
 
         assertEquals(
@@ -70,10 +70,10 @@ class FinalAnswerTest {
         runTest {
             // Asked whether it answers, the model says no; asked for the answer, it would apologize in its own words.
             engine.reply = { messages ->
-                val isQuestion = messages.first().text.startsWith(prefix = "Say whether")
+                val isQuestion = messages.first().text.startsWith(prefix = "Say how much")
 
                 if (isQuestion) {
-                    "{\"answers\": false}"
+                    "{\"holds\": \"nothing\"}"
                 } else {
                     "Lo siento, pero no encuentro información en tus notas."
                 }
@@ -87,14 +87,17 @@ class FinalAnswerTest {
                 onText = {}
             )
 
-            assertEquals(expected = "", actual = answer)
+            assertEquals(
+                expected = FoundAnswer(text = "", held = Held.NOTHING),
+                actual = answer
+            )
         }
 
     // A conclusion the found text backs, such as why a change cannot be made, is weighed too (the code review of
     // 2026-12-01).
     @Test
     fun `whether what was found answers is asked with the loop's conclusion`() = runTest {
-        engine.reply = { "{\"answers\": true}" }
+        engine.reply = { "{\"holds\": \"all\"}" }
 
         finalAnswer.written(
             task = "move the lease to Archive",
@@ -116,8 +119,8 @@ class FinalAnswerTest {
     @Test
     fun `a not found answer from what was said to answer leaves the move's own answer`() = runTest {
         engine.reply = { messages ->
-            val isQuestion = messages.first().text.startsWith(prefix = "Say whether")
-            if (isQuestion) "{\"answers\": true}" else "NOT_FOUND"
+            val isQuestion = messages.first().text.startsWith(prefix = "Say how much")
+            if (isQuestion) "{\"holds\": \"all\"}" else "NOT_FOUND"
         }
 
         val answers = listOf("Dune, by Frank Herbert, rated 5.", "").map { summary ->
@@ -133,65 +136,70 @@ class FinalAnswerTest {
 
         assertEquals(
             expected = listOf("Dune, by Frank Herbert, rated 5.", "NOT_FOUND"),
-            actual = answers
+            actual = answers.map { it.text }
         )
     }
 
-    // Suite3 26 (batch 18w): the same answer came back as "the notes do not provide a summary of all book notes"; an
-    // answer that names one gap beside what it found stands (review of 49490a03e).
+    // How much was found goes with the answer: the web is offered under one that lacks something, whatever its words
+    // and its language ("**Garden plan** does not specify when to plant" offered none, the second batch, 2026-12-16).
     @Test
-    fun `an answer from what was said to answer that says only what the notes lack leaves the move's own answer`() =
+    fun `an answer says how much of the task was found, as the model says and not as it is worded`() =
         runTest {
-            val answers = listOf(LACKING, GAP).map { written ->
+            val held = listOf("all", "part", "some").map { said ->
                 engine.reply = { messages ->
-                    val isQuestion = messages.first().text.startsWith(prefix = "Say whether")
-                    if (isQuestion) "{\"answers\": true}" else written
+                    val isQuestion = messages.first().text.startsWith(prefix = "Say how much")
+                    if (isQuestion) "{\"holds\": \"$said\"}" else LACKING
                 }
 
                 finalAnswer.written(
-                    task = "summarize my book notes",
-                    found = listOf("read Books/Dune:\nauthor: Frank Herbert\nrating: 5"),
-                    summary = "The move's own answer.",
+                    task = "when do I plant the tomatoes?",
+                    found = listOf("read Garden plan:\nTomatoes: bed 2"),
+                    summary = SUMMARY,
                     memory = emptyList(),
                     onText = {}
                 )
             }
 
             assertEquals(
-                expected = listOf("The move's own answer.", GAP),
-                actual = answers
+                expected = listOf(Held.ALL, Held.PART, null).map {
+                    FoundAnswer(text = LACKING, held = it)
+                },
+                actual = held
             )
         }
 
-    // Fresh web 2 (2026-12-16): "a week in April" of a trip's note was told as the best time to visit Sintra.
+    // Fresh web 2 (2026-12-16): "a week in April" of a trip's note was told as the best time to visit Sintra: the
+    // answer that did not say April was asked to be written again with it.
     @Test
-    fun `an answer that says the notes lack it stands when the task is of no note`() = runTest {
-        engine.reply = { messages ->
-            val isQuestion = messages.first().text.startsWith(prefix = "Say whether")
-            if (isQuestion) "{\"answers\": true}" else LACKING
-        }
+    fun `what a task of no note lacks is not pushed back into its answer`() = runTest {
+        val asked = listOf(true, false).map { isOfNoNote ->
+            engine.generated.clear()
 
-        val answers = listOf(true, false).map { isOfNoNote ->
+            engine.reply = { messages ->
+                val isQuestion = messages.first().text.startsWith(prefix = "Say how much")
+                if (isQuestion) "{\"holds\": \"part\"}" else LACKING
+            }
+
             finalAnswer.written(
                 task = "when is the best time to visit Sintra?",
-                found = listOf("read Trip to Lisbon:\nA week in April. A day in Sintra."),
-                summary = "The best time is April, as Trip to Lisbon says.",
+                found = listOf("read Trip to Lisbon:\nFrom 2027-04-03 to 2027-04-09. A day in Sintra."),
+                summary = "The best time is 2027-04-03, as Trip to Lisbon says.",
                 memory = emptyList(),
                 onText = {},
                 isOfNoNote = isOfNoNote
             )
+
+            engine.generated.size
         }
 
         assertEquals(
-            expected = listOf(LACKING, "The best time is April, as Trip to Lisbon says."),
-            actual = answers
+            expected = listOf(2, 3),
+            actual = asked
         )
     }
 
     private companion object {
         const val SUMMARY = "The summary."
-        const val DUNE = "Dune, by Frank Herbert, rated 5."
-        const val GAP = "$DUNE The notes do not say when you read it."
-        const val LACKING = "The notes do not provide a summary of all book notes."
+        const val LACKING = "**Garden plan** no dice cuándo."
     }
 }

@@ -65,7 +65,7 @@ class UnansweredPagesTest {
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages = messages)
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 asked.startsWith(prefix = CALLS) -> """{"tool":"answer","text":"A marathon is long."}"""
-                asked.startsWith(prefix = ANSWERS) -> """{"answers": $isRead}"""
+                asked.startsWith(prefix = ANSWERS) -> """{"holds":"${if (isRead) "all" else "nothing"}"}"""
                 else -> DISTANCE
             }
         }
@@ -125,7 +125,7 @@ class UnansweredPagesTest {
 
     private companion object {
         const val CALLS = "You work on a task in the person's notes"
-        const val ANSWERS = "Say whether what was found below answers the task"
+        const val ANSWERS = "Say how much of what the task asks"
         const val CLUB = "https://runclub.example.org/news"
         const val RULES = "https://athletics.example.org/rules"
         const val NEWS = "The club meets on Tuesdays."

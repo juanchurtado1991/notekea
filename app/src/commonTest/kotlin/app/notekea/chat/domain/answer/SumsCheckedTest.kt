@@ -33,8 +33,8 @@ class SumsCheckedTest {
         val engine = FakeLlmEngine()
 
         engine.reply = { messages ->
-            val isQuestion = messages.first().text.startsWith(prefix = "Say whether")
-            if (isQuestion) "{\"answers\": true}" else "The budget is 4500 + 300 = 5000 dollars."
+            val isQuestion = messages.first().text.startsWith(prefix = "Say how much")
+            if (isQuestion) "{\"holds\": \"all\"}" else "The budget is 4500 + 300 = 5000 dollars."
         }
 
         val answer = AgentFinalAnswer(llmEngine = engine).written(
@@ -45,6 +45,6 @@ class SumsCheckedTest {
             onText = {}
         )
 
-        assertEquals(expected = "The budget is 4500 + 300 = 4800 dollars.", actual = answer)
+        assertEquals(expected = "The budget is 4500 + 300 = 4800 dollars.", actual = answer.text)
     }
 }
