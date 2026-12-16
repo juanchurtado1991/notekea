@@ -4,7 +4,7 @@ import app.notekea.ai.data.LlamaLlmEngine
 import app.notekea.ai.domain.ModelSetup
 import app.notekea.ai.domain.ModelSize
 import app.notekea.chat.data.GhostModelJson
-import app.notekea.chat.domain.loop.route.TurnRouter
+import app.notekea.chat.domain.loop.route.RequestReader
 import app.notekea.chat.domain.loop.route.Writes
 import app.notekea.chat.domain.loop.route.Writes.IN_A_NOTE
 import app.notekea.chat.domain.loop.route.Writes.NEW_NOTE
@@ -26,8 +26,8 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 
 /**
- * What the router's model says a request asks written, in six languages: a list of verbs knew two, and only the verbs
- * it held (the developer, 2026-12-16). Seconds, with no loop. The report: `build/reports/writes-<size>.md`.
+ * What the one reading of a request says it asks written, in six languages: a list of verbs knew two, and only the
+ * verbs it held (the developer, 2026-12-16). Seconds, with no loop. Report: `build/reports/writes-<size>.md`.
  */
 class WritesEvalChatModelTest {
     private val folder = Path.of(System.getProperty(MODELS_PROPERTY).orEmpty())
@@ -48,7 +48,7 @@ class WritesEvalChatModelTest {
         dispatchers = JvmAppDispatchers()
     )
 
-    private val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
+    private val reader = RequestReader(llmEngine = engine, modelJson = GhostModelJson())
 
     @AfterTest
     fun tearDown() {
@@ -56,7 +56,7 @@ class WritesEvalChatModelTest {
     }
 
     @Test
-    fun `the router says what a request asks written`() = runBlocking {
+    fun `a request is read for what it asks written`() = runBlocking {
         assumeTrue(Files.isRegularFile(Path.of(setup.modelPath)))
 
         val slots = Semaphore(permits = SLOTS)
@@ -65,7 +65,7 @@ class WritesEvalChatModelTest {
             ASKED
                 .map { (task, expected) ->
                     async {
-                        slots.withPermit { Triple(task, expected, router.writesOf(task = task)) }
+                        slots.withPermit { Triple(task, expected, reader.of(task = task)?.writes) }
                     }
                 }
                 .awaitAll()

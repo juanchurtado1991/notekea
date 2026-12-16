@@ -3,6 +3,7 @@ package app.notekea.chat.presentation
 import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.TurnOutcome
+import app.notekea.chat.domain.loop.ReadingReply
 import app.notekea.chat.domain.plan.PageProgress
 import app.notekea.chat.domain.sources.ClippedPage
 import app.notekea.chat.domain.sources.SourcePage
@@ -358,7 +359,7 @@ class ChatSiteSearchTest : ViewModelTestBase() {
 
             when {
                 asked.startsWith("You say how a request") -> """{"work":"ask","skill":"none"}"""
-                "asks to use the web" in asked -> """{"words":"buscala en google","web":"yes"}"""
+                ReadingReply.ASKED in asked -> ReadingReply.of(web = "buscala en google")
                 isPersonAsked -> """{"person":"yes"}"""
                 asked.startsWith("You work on a task") -> """{"tool":"answer","text":"NOT_FOUND"}"""
                 else -> "NOT_FOUND"

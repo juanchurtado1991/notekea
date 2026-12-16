@@ -9,7 +9,6 @@ internal object RouterQuestions {
     const val FOLLOWS = "follows"
     const val SAVE = "save"
     const val SEARCHES = "searches"
-    const val WRITES = "writes"
     const val YES = "yes"
     const val NO = "no"
     private const val ANSWER_SHOWN = 300
@@ -29,19 +28,6 @@ internal object RouterQuestions {
                 "price or a fee they pay, a plan, what a note says of them. person: $NO too when it is about " +
                 "someone the public knows (an athlete, an artist, a politician, a writer, a scientist), about a " +
                 "company, a shop or an office and how to reach it, or about anything else."
-        ),
-        ChatMessage(role = ChatRole.USER, text = "Request: $task")
-    )
-
-    fun writesOf(task: String): List<ChatMessage> = listOf(
-        ChatMessage(
-            role = ChatRole.SYSTEM,
-            text = "You say what a request to a notes app asks to be written in the person's notes, in any " +
-                "language. Reply with JSON. $WRITES: \"${Writes.NEW_NOTE.written}\" when it asks for a new note, or " +
-                "to save or keep a web page or what is found. \"${Writes.IN_A_NOTE.written}\" when it asks to add, " +
-                "put or change something in a note, a list or a plan they have. \"${Writes.NOTHING.written}\" when " +
-                "it only wants an answer, even one laid out as a list or a table, or asks to find, open, move or " +
-                "delete notes."
         ),
         ChatMessage(role = ChatRole.USER, text = "Request: $task")
     )

@@ -1,13 +1,14 @@
 package app.notekea.chat.domain.loop.web
 
 import app.notekea.chat.domain.agent.AgentStep
-import app.notekea.chat.domain.loop.WebAskedReply
+import app.notekea.chat.domain.loop.ReadingReply
 import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.frame.FrameReason
 import app.notekea.chat.domain.loop.frame.FrameSource
 import app.notekea.chat.domain.loop.frame.FrameTarget
 import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.loop.loopTurn
+import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.ActionContext
@@ -97,16 +98,13 @@ class KeptPageTest {
                     """{"work":"web","skill":"none"}"""
                 }
 
-                "asks to use the web" in asked -> {
-                    WebAskedReply.yesOf(messages = messages)
-                }
+                ReadingReply.ASKED in asked -> {
+                    val isInto = "Add what" in messages.last().text
 
-                "to be written in the person's notes" in asked -> {
-                    if ("Add what" in messages.last().text) {
-                        """{"writes":"into"}"""
-                    } else {
-                        """{"writes":"new"}"""
-                    }
+                    ReadingReply.webOf(
+                        messages,
+                        if (isInto) AskedChange.ADD_TEXT else AskedChange.NEW_NOTE
+                    )
                 }
 
                 asked.startsWith(prefix = "You say whether a request") -> {

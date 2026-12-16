@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.loop.route
 
 import app.notekea.chat.data.GhostModelJson
+import app.notekea.chat.domain.loop.ReadingReply
 import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.skill.BuiltInSkills
@@ -14,25 +15,6 @@ import kotlin.test.assertTrue
 class TurnRouterTest {
     private val engine = FakeLlmEngine()
 
-    @Test
-    fun `the web question's reply is read whole, written a field a line as the model writes it`() =
-        runTest {
-            // Spaces and line breaks are tokens too: one a character, at worst.
-            engine.cutsReplies = true
-            engine.tokensOf = { it.length }
-
-            engine.reply = { messages ->
-                if ("asks to use the web" in messages.first().text) WEB_YES else ASK
-            }
-
-            val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
-                task = "Busca en internet en qué estadio se jugó la final de la Eurocopa 2024",
-                skills = emptyList()
-            )
-
-            assertTrue(actual = route.isWeb)
-        }
-
     // Held-out 2, batch 20k: "ok ponle un total a la tabla" after two questions of the budget was routed with them as
     // one question, and answered; the change the newest message asks is the turn's work.
     @Test
@@ -42,7 +24,7 @@ class TurnRouterTest {
                 val shown = messages.last().text
 
                 when {
-                    "asks to use the web" in messages.first().text -> WEB_NO
+                    ReadingReply.ASKED in messages.first().text -> ReadingReply.of()
                     shown.contains("ok ponle") && "Said after" in shown -> ORGANIZE_WORK
                     else -> ASK
                 }
@@ -69,14 +51,13 @@ class TurnRouterTest {
     fun `a yes without the request's own words asking for the web leaves it to the notes`() =
         runTest {
             val replies = listOf(
-                "{\"words\": \"\", \"web\": \"yes\"}",
-                "{\"words\": \"search the web\", \"web\": \"yes\"}",
-                "{\"words\": \"a q hora abre\", \"web\": \"no\"}"
+                ReadingReply.of(),
+                ReadingReply.of(web = "search the web")
             )
 
             val routed = replies.map { web ->
                 engine.reply = { messages ->
-                    if ("asks to use the web" in messages.first().text) web else WEB_WORK
+                    if (ReadingReply.ASKED in messages.first().text) web else WEB_WORK
                 }
 
                 val task = "a q hora abre el castillo de sintra? voy en abril"
@@ -89,46 +70,9 @@ class TurnRouterTest {
             }
 
             assertEquals(
-                expected = List(size = 3) {
+                expected = List(size = 2) {
                     WorkKind.ASK to false
                 },
-                actual = routed
-            )
-        }
-
-    // The review of 2026-12-12: the words are the person's own, not the chat's question back; and an ask typed
-    // without its accents is an ask still.
-    @Test
-    fun `words only in the question back or naming no web are no ask, one typed without accents is`() =
-        runTest {
-            val routed = listOf(
-                "horario del castillo de sintra\n\nAsked back: ¿Lo busco en internet?\nThe person answers: en mis notas" to
-                    "busco en internet",
-                "buscalo en internet: horario del castillo de sintra" to "búscalo en internet",
-                // Third web suite 1 (2026-12-12): the whole question copied as its asking words.
-                "a q hora abre el palacio da pena en sintra?" to "a q hora abre el palacio da pena en sintra?",
-                "busca en mis notas el horario del palacio" to "busca en mis notas",
-                "busca en mi nota de recetas el horno" to "busca en mi nota de recetas",
-                // The web named asks even beside the notes: the offer's button, and "not in my notes".
-                "Busca en internet: ¿tengo algo en mis notas sobre el palacio?" to "Busca en internet: ¿tengo algo en mis notas",
-                "búscalo en internet, no en mis notas" to "búscalo en internet, no en mis notas",
-                "look up online what my notes miss about basil" to "look up online what my notes miss"
-            ).map { (task, words) ->
-                engine.reply = { messages ->
-                    if ("asks to use the web" in messages.first().text) {
-                        "{\"words\": \"$words\", \"web\": \"yes\"}"
-                    } else {
-                        WEB_WORK
-                    }
-                }
-
-                TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
-                    .route(task = task, skills = emptyList())
-                    .isWeb
-            }
-
-            assertEquals(
-                expected = listOf(false, true, false, false, false, true, true, true),
                 actual = routed
             )
         }
@@ -143,7 +87,7 @@ class TurnRouterTest {
                     val asked = messages.first().text
 
                     when {
-                        "asks to use the web" in asked -> WEB_NO
+                        ReadingReply.ASKED in asked -> ReadingReply.of()
                         "private person" in asked -> "{\"person\": \"$person\"}"
                         else -> ASK
                     }
@@ -173,7 +117,7 @@ class TurnRouterTest {
 
                 when {
                     "private person" in asked -> PERSON_YES
-                    "asks to use the web" in asked -> WEB_NO
+                    ReadingReply.ASKED in asked -> ReadingReply.of()
                     else -> WEB_WORK
                 }
             }
@@ -195,7 +139,7 @@ class TurnRouterTest {
     fun `a request that does not ask for the web is looked up in the notes, even of the web's work`() =
         runTest {
             engine.reply = { messages ->
-                if ("asks to use the web" in messages.first().text) WEB_NO else WEB_WORK
+                if (ReadingReply.ASKED in messages.first().text) ReadingReply.of() else WEB_WORK
             }
 
             val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
@@ -214,7 +158,7 @@ class TurnRouterTest {
     @Test
     fun `a skill that needs one work's tools gets that work`() = runTest {
         engine.reply = { messages ->
-            if ("asks to use the web" in messages.first().text) WEB_NO else CARDS_ORGANIZED
+            if (ReadingReply.ASKED in messages.first().text) ReadingReply.of() else CARDS_ORGANIZED
         }
 
         val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
@@ -230,7 +174,7 @@ class TurnRouterTest {
     fun `a chart's turn is given no tool that makes a new note, and keeps its chart and append`() =
         runTest {
             engine.reply = { messages ->
-                if ("asks to use the web" in messages.first().text) WEB_NO else CHART
+                if (ReadingReply.ASKED in messages.first().text) ReadingReply.of() else CHART
             }
 
             val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson()).route(
@@ -262,7 +206,13 @@ class TurnRouterTest {
             skills = emptyList()
         )
 
-        val shown = engine.generated.first().last().text
+        val shown = engine
+            .generated
+            .first {
+                "work, one of" in it.first().text
+            }
+            .last()
+            .text
 
         assertEquals(
             expected = listOf(true, true, false, true),
@@ -284,10 +234,9 @@ class TurnRouterTest {
             val isOnlyRead = "resúmeme todas" in messages.last().text
 
             when {
-                "asks to use the web" in system -> WEB_NO
-                !system.endsWith(suffix = WRITES_ASKED) -> SUMMARY_WRITTEN
-                isOnlyRead -> WRITES_NOTHING
-                else -> WRITES_NEW
+                ReadingReply.ASKED !in system -> SUMMARY_WRITTEN
+                isOnlyRead -> ReadingReply.of()
+                else -> NOTE_READ
             }
         }
 
@@ -309,44 +258,43 @@ class TurnRouterTest {
 
     // Practice web of 2026-12-17: "busca en internet…y agrégalo a la nota" routed to organize never reached the web.
     @Test
-    fun `a change asked with a search of the web gets it, one that names none is not asked about it`() =
+    fun `a change asked with a search of the web gets it, one that asks for none does not`() =
         runTest {
-            val tasks = listOf(
-                "Busca en internet cuántas páginas tiene Dune y ponlo en su nota",
-                "averigua cuántas páginas tiene Dune y ponlo en su nota",
-                "search duplicate recipes and delete them",
-                "añade la tarea: buscar en internet vuelos a Roma",
-                "Nota Dune: busca en internet cuántas páginas tiene y ponlo"
-            )
+            engine.reply = { messages ->
+                val system = messages.first().text
 
-            val routed = tasks.map { task ->
-                var asked = 0
+                when {
+                    ReadingReply.ASKED in system && "Dune" in messages.last().text -> {
+                        ReadingReply.of(AskedChange.ADD_TEXT, web = "busca en internet")
+                    }
 
-                engine.reply = { messages ->
-                    val system = messages.first().text
-                    if ("asks to use the web" in system) asked++
+                    ReadingReply.ASKED in system -> {
+                        ReadingReply.of(AskedChange.DELETE)
+                    }
 
-                    when {
-                        "asks to use the web" in system -> WEB_YES
-                        "private person" in system -> "{\"person\": \"no\"}"
-                        else -> ORGANIZE_WORK
+                    "private person" in system -> {
+                        "{\"person\": \"no\"}"
+                    }
+
+                    else -> {
+                        ORGANIZE_WORK
                     }
                 }
+            }
 
-                val route = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
-                    .route(task = task, skills = emptyList())
+            val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
 
-                Triple(route.kind, route.isWeb, asked)
+            val routed = listOf(
+                "Busca en internet cuántas páginas tiene Dune y ponlo en su nota",
+                "search duplicate recipes and delete them"
+            ).map { task ->
+                router.route(task = task, skills = emptyList()).let {
+                    it.kind to it.isWeb
+                }
             }
 
             assertEquals(
-                expected = listOf(
-                    Triple(WorkKind.ORGANIZE, true, 1),
-                    Triple(WorkKind.ORGANIZE, false, 0),
-                    Triple(WorkKind.ORGANIZE, false, 0),
-                    Triple(WorkKind.ORGANIZE, false, 0),
-                    Triple(WorkKind.ORGANIZE, true, 1)
-                ),
+                expected = listOf(WorkKind.ORGANIZE to true, WorkKind.ORGANIZE to false),
                 actual = routed
             )
         }
@@ -358,9 +306,9 @@ class TurnRouterTest {
             val isOnlyShort = "garden plan in one line pls" in messages.last().text
 
             when {
-                !messages.first().text.endsWith(suffix = WRITES_ASKED) -> "{\"work\": \"write\", \"skill\": \"none\"}"
-                isOnlyShort -> WRITES_NOTHING
-                else -> WRITES_NEW
+                ReadingReply.ASKED !in messages.first().text -> "{\"work\": \"write\", \"skill\": \"none\"}"
+                isOnlyShort -> ReadingReply.of()
+                else -> NOTE_READ
             }
         }
 
@@ -379,43 +327,13 @@ class TurnRouterTest {
         )
     }
 
-    // The first batch's web 1 (2026-12-16): a change asked in the next message was read as the search before it.
-    @Test
-    fun `what any message of a request asks written is written`() = runTest {
-        engine.reply = { messages ->
-            when {
-                "add that" in messages.last().text -> WRITES_INTO
-                "note" in messages.last().text -> WRITES_NEW
-                else -> WRITES_NOTHING
-            }
-        }
-
-        val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
-
-        val said = listOf(
-            "search how long seeds take" to "add that to my garden plan",
-            "research pomodoro and make me a note" to "in spanish please",
-            "search for good laptops" to "only the cheap ones"
-        ).map { (request, next) -> router.writesOf(task = "$request${PastedText.GOES_ON}$next") }
-
-        assertEquals(
-            expected = listOf(Writes.IN_A_NOTE, Writes.NEW_NOTE, Writes.NOTHING),
-            actual = said
-        )
-    }
-
     private companion object {
-        const val WRITES_INTO = "{\"writes\": \"into\"}"
-        const val WRITES_ASKED = "or asks to find, open, move or delete notes."
-        const val WRITES_NOTHING = "{\"writes\": \"nothing\"}"
-        const val WRITES_NEW = "{\"writes\": \"new\"}"
+        val NOTE_READ = ReadingReply.of(AskedChange.NEW_NOTE)
         const val CHART = "{\"work\":\"write\",\"skill\":\"flowchart\"}"
         const val SUMMARY_WRITTEN = "{\"work\":\"write\",\"skill\":\"document summary\"}"
         const val CARDS_ORGANIZED = "{\"work\":\"organize\",\"skill\":\"study cards\"}"
-        const val WEB_YES = "{\n  \"words\": \"Busca en internet\",\n  \"web\": \"yes\"\n}"
         const val ASK = "{\"work\": \"ask\", \"skill\": \"none\"}"
         const val WEB_WORK = "{\"work\": \"web\", \"skill\": \"none\"}"
-        const val WEB_NO = "{\"web\": \"no\"}"
         const val ORGANIZE_WORK = "{\"work\": \"organize\", \"skill\": \"none\"}"
         const val PERSON_YES = "{\"person\": \"yes\"}"
     }

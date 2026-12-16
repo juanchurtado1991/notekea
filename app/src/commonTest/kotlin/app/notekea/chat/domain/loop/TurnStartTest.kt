@@ -41,7 +41,9 @@ class TurnStartTest {
                 )
             )
 
-            val options = engine.options.first()
+            val options = engine.options.first {
+                "\"work\"" in it.jsonSchema.orEmpty()
+            }
 
             assertEquals(
                 expected = listOf(true, true, name),
@@ -74,21 +76,16 @@ class TurnStartTest {
             val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
 
             val routes = listOf(
-                "write" to "yes",
-                "ask" to "yes",
-                "web" to "no",
-                "organize" to "yes",
-                "app" to "yes"
+                "write" to "research",
+                "ask" to "research",
+                "web" to "",
+                "organize" to "research",
+                "app" to "research"
             ).map { (work, web) ->
                 engine.reply = { messages ->
                     val isWorkAsked = "work, one of" in messages.first().text
                     val routed = """{"work":"$work","skill":"none"}"""
-
-                    if (isWorkAsked) {
-                        routed
-                    } else {
-                        """{"words":"research","web":"$web","person":"no"}"""
-                    }
+                    if (isWorkAsked) routed else """{"web":"$web","changes":[],"person":"no"}"""
                 }
 
                 router.route(task = "research compost", skills = emptyList()).isWeb
@@ -101,11 +98,10 @@ class TurnStartTest {
             }
 
             // Organizing can use it since 2026-12-17: "busca en internet… y agrégalo a la nota" is often routed there.
-            // Nine calls and six more: a request that asks for the web is asked whether it is about a person, and what
-            // it asks written; the
-            // web's work the web was not asked for goes to the notes (2026-12-07).
+            // Two calls each, the reading and the work, and whether it is about a person for the three that ask for
+            // the web; the web's work the web was not asked for goes to the notes (2026-12-07).
             assertEquals(
-                expected = listOf(listOf(true, true, false, true, false), false, 15),
+                expected = listOf(listOf(true, true, false, true, false), false, 13),
                 actual = listOf(routes, isAskedTogether, engine.options.size)
             )
         }
