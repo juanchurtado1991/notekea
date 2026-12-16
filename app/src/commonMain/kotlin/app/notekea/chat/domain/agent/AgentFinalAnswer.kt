@@ -23,7 +23,8 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
 
     /**
      * The answer to [task] from [found], kept to its [conclusion]; the move's own [summary], never a held draft, when
-     * it looked nothing up or the model fails. Of no note ([isOfNoNote]), one saying the notes lack it stands.
+     * it looked nothing up or the model fails. Of no note ([isOfNoNote]), one saying the notes lack it stands; of
+     * each of several ([isOfEach]), a short one still tells of them all.
      */
     suspend fun written(
         task: String,
@@ -35,6 +36,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         conclusion: String = summary,
         isFromWeb: Boolean = false,
         isOfNoNote: Boolean = false,
+        isOfEach: Boolean = false,
         short: String = ""
     ): FoundAnswer {
         // "(search … again: its result is above)" is no result.
@@ -68,8 +70,10 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         if (isSlip) onText(summary)
         val first = if (isSlip) summary else written
 
-        // An answer asked short leaves facts out as asked.
-        val isLeft = short.isNotEmpty() || AnswerPrompt.isNotFoundReply(text = first)
+        // An answer asked short leaves facts out as asked, but none of the notes asked about: the quick summary of
+        // October's meetings lost one of the five its conclusion told (held-out 11, 2026-12-16).
+        val isBrief = short.isNotEmpty()
+        val isLeft = (isBrief && !isOfEach) || AnswerPrompt.isNotFoundReply(text = first)
 
         val kept = if (isLeft) {
             first
@@ -82,6 +86,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
                 // visit, over the answer that said the notes lack it (fresh web 2, 2026-12-16).
                 conclusion = if (held != Held.ALL && isOfNoNote) "" else conclusion,
                 looked = looked,
+                isBrief = isBrief,
                 room = room,
                 onText = onText
             )
@@ -110,11 +115,21 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         messages: List<ChatMessage>,
         conclusion: String,
         looked: List<String>,
+        isBrief: Boolean,
         room: Int,
         onText: suspend (String) -> Unit
     ): String {
         val lostOf = { answer: String ->
-            AnswerFacts.lost(conclusion = conclusion, found = looked, answer = answer, task = task)
+            if (isBrief) {
+                AnswerFacts.notesLost(conclusion = conclusion, found = looked, answer = answer)
+            } else {
+                AnswerFacts.lost(
+                    conclusion = conclusion,
+                    found = looked,
+                    answer = answer,
+                    task = task
+                )
+            }
         }
 
         val lost = lostOf(first)

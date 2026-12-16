@@ -100,13 +100,13 @@ internal object PointedNote {
                 it.value.length >= NAME_LETTERS && it.value in words
             }
 
-        // Where the request says it goes, read in any language; with no reading, no place is said.
+        // Where the request says it goes, read in any language; unread, it may say one, and is told once.
         val place = context.reading?.place.orEmpty()
         val isThere = place.isNotEmpty() && context.reading?.writes == Writes.IN_A_NOTE
 
         return when {
             isNamed || isThere -> null
-            place.isEmpty() -> KEPT_NOWHERE
+            place.isEmpty() && context.reading != null -> KEPT_NOWHERE
             context.work.warn(about = KEPT_NOWHERE) -> "$KEPT_NOWHERE If their words do mean ${note.bare()}, call it again."
             else -> null
         }

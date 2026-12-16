@@ -23,8 +23,9 @@ internal object UnfilledText {
         ) ?: return null
 
         // Words left to be filled may be what is asked for.
-        val isBlankAsked = !state.turn.wordsFor(question = WordsQuestions.BLANKS).isNullOrEmpty()
-        if (isBlankAsked) return null
+        val blanks = state.turn.wordsFor(question = WordsQuestions.BLANKS)
+        val isHeld = if (blanks == null) state.told.add(element = slot) else blanks.isEmpty()
+        if (!isHeld) return null
 
         return "(Not done: the text leaves $slot to be filled, which nothing read says. Write what was found in " +
             "its place, or leave it out.)"

@@ -24,7 +24,7 @@ class DictatedTextTest {
             val long = "el dentista me dijo q vuelva en marzo y que use hilo"
 
             assertEquals(
-                expected = listOf(long, "Oma ruft an", null, null, null, null),
+                expected = listOf(long, "Oma ruft an", null, null, null, null, null),
                 actual = listOf(
                     // Only the first words of a long text are copied.
                     givenBy(task = "anota esto: $long", copied = "el dentista me dijo q vuelva"),
@@ -38,7 +38,9 @@ class DictatedTextTest {
                     givenBy(
                         task = "note that the gym opens at 7:30",
                         copied = "the gym opens at 7:30"
-                    )
+                    ),
+                    // The web's offer taken is the app's own sentence.
+                    givenBy(task = "Busca en internet: los vuelos", copied = "los vuelos")
                 )
             )
         }
