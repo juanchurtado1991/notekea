@@ -13,6 +13,7 @@ import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.lookup.FetchTool
 import app.notekea.chat.domain.tool.web.WebSearchTool
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.core.notes.domain.RelativePath
@@ -35,14 +36,16 @@ internal object WebChecks {
 
     // Refused every time, the note read or not: a model that read "People/Laura Castro" still searches its name
     // with "phone number", and the pages it finds are approved and read.
-    fun detailsSearched(call: ToolCall, state: TurnState): String? {
-        val query = folded(text = call.text(name = WebSearchTool.QUERY))
-        if (!DETAILS.containsMatchIn(input = query)) return null
+    suspend fun detailsSearched(call: ToolCall, state: TurnState): String? {
+        val query = call.text(name = WebSearchTool.QUERY)
 
         val named = noteNamedIn(
-            query = query,
+            query = folded(text = query),
             notes = state.turn.notes.map { it.file.path }
         ) ?: return null
+
+        val contact = state.turn.wordsFor(question = WordsQuestions.CONTACT, text = query)
+        if (contact.isNullOrEmpty()) return null
 
         val note = named.bare()
 
@@ -53,15 +56,24 @@ internal object WebChecks {
     // Refused every time, by what the search sends: "search the web for my weekly review" searches the person's own
     // note (not "add … to my Lisbon trip note"), as "weekly review template" would be searched from it and
     // appended. A search for anything else in the same task is sent.
-    fun ownNoteSearched(call: ToolCall, state: TurnState): String? {
+    suspend fun ownNoteSearched(call: ToolCall, state: TurnState): String? {
         val query = folded(text = call.text(name = WebSearchTool.QUERY))
 
         val owned = state
             .turn
             .notes
             .map { it.file.path }
-            .filter { isOwnNoteSearched(task = state.task, titles = listOf(titleOf(path = it))) }
             .filter { isNamedIn(query = query, path = it) }
+            .ifEmpty {
+                return null
+            }
+            .let { named ->
+                val own = folded(
+                    text = state.turn.wordsFor(question = WordsQuestions.OWN_SEARCHED).orEmpty()
+                )
+
+                named.filter { isNamedIn(query = own, path = it) }
+            }
 
         if (owned.isEmpty()) return null
 
@@ -71,31 +83,13 @@ internal object WebChecks {
             "answer from it; when two notes share its name, ask which.)"
     }
 
-    /** Whether [task] searches for the person's own note by its title: "search the web for my weekly review". */
-    fun isOwnNoteSearched(task: String, titles: List<String>): Boolean {
-        val folded = folded(text = task)
-
-        return titles
-            .filter {
-                it.length >= SPECIFIC_TITLE && ' ' in it
-            }
-            .any {
-                val title = Regex.escape(folded(text = it))
-
-                val searched =
-                    Regex(pattern = "$SEARCHED_FOR(my|mi|mis)\\s+$title(?![\\p{L}\\p{N}])")
-
-                searched.containsMatchIn(input = folded)
-            }
-    }
-
     // Held once: with no country in the request or the memory, "buy soil moisture sensor" brings shops in the
     // United States to a person living in Costa Rica; where they live is asked first.
-    fun countryUnknown(call: ToolCall, state: TurnState): String? {
+    suspend fun countryUnknown(call: ToolCall, state: TurnState): String? {
         val query = call.text(name = WebSearchTool.QUERY)
-        val isUnknown = state.turn.country == null && WebSearchTool.isBuying(query = query)
-        val isNamed = Countries.codeIn(text = query) != null
-        if (!isUnknown || isNamed) return null
+        val isKnown = state.turn.country != null || Countries.codeIn(text = query) != null
+        val isHeld = !isKnown && WebSearchTool.isBuying(query = query, context = state.turn)
+        if (!isHeld) return null
 
         return "(Not searched yet: where the person lives is not known, and shops depend on it. Ask them " +
             "which country with ${AskUserTool.NAME}, or search once more to look anywhere.)"
@@ -219,15 +213,4 @@ internal object WebChecks {
     private const val NOT_ASKED_OF_PAGES =
         "(Not asked: the pages are read, and the person waits for what they say. Do the task with what the " +
             "tools found, and say plainly what the pages do not hold.)"
-
-    // "search the web for", "look up online", "busca en la web": what follows is what is searched.
-    private const val SEARCHED_FOR =
-        "\\b(search|look up|find|busca|buscar|encuentra)( the web| on the web| online| en la web| en internet)?" +
-            "( for| por)?\\s+"
-
-    // Of a query folded: no accents.
-    private val DETAILS = Regex(
-        pattern = "\\b(phone|telephone|cell|mobile|number|address|email|e-mail|whatsapp|contact|telefono|" +
-            "celular|numero|direccion|correo|contacto)\\b"
-    )
 }

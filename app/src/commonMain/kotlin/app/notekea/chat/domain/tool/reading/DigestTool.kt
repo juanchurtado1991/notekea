@@ -42,7 +42,7 @@ class DigestTool(
 
     override val effect = ToolEffect.READS
 
-    override fun targetOf(
+    override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
     ): String = call.list(name = NOTES).joinToString {
@@ -50,7 +50,7 @@ class DigestTool(
     }
 
     // The same notes asked another question are read again: what they say about it is another answer.
-    override fun sameAs(
+    override suspend fun sameAs(
         call: ToolCall,
         context: ToolContext
     ): String = "${targetOf(call = call, context = context)}: ${call.text(name = QUESTION)}"

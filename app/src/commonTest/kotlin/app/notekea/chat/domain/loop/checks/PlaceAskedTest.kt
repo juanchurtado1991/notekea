@@ -7,6 +7,8 @@ import app.notekea.chat.domain.loop.rules.RulesOfApp
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolRegistry
+import app.notekea.chat.domain.tool.words.SaidWords
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -19,7 +21,7 @@ import kotlin.test.assertEquals
  * request that said what to write. Where a change goes is held back once; another question is asked.
  */
 class PlaceAskedTest {
-    private fun stateOf(): TurnState = TurnState(
+    private fun stateOf(where: String = ""): TurnState = TurnState(
         task = TASK,
         context = ActionContext(today = "2026-12-13"),
         system = "",
@@ -30,7 +32,8 @@ class PlaceAskedTest {
             notes = emptyList(),
             today = "2026-12-13",
             remembered = emptyList(),
-            openNote = null
+            openNote = null,
+            words = SaidWords(WordsQuestions.WHERE to listOf(where))
         ),
         budget = ContextBudget(
             llmEngine = FakeLlmEngine(),
@@ -50,7 +53,7 @@ class PlaceAskedTest {
 
     @Test
     fun `where a change goes is held back once, another question is asked`() = runTest {
-        val state = stateOf()
+        val state = stateOf(where = "Where")
 
         val created = asked(question = "Where should I create the new note 'Focus'?")
         val saved = asked(question = "¿Dónde guardo las tarjetas?")

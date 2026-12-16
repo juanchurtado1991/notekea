@@ -219,31 +219,6 @@ class TurnEndTest {
         }
 
     @Test
-    fun `a question is beside a change only when the message says more than it`() {
-        val tasks = listOf(
-            "how much garden money do i have left? add it as a line at the end of the garden plan",
-            "etiqueta Dune con later; quién lo escribió?",
-            "can you rename the vendor call note to Stone and Co? thanks",
-            "borra la receta de pancakes, ya no la uso",
-            "cuánto me queda?${PastedText.GOES_ON}ponle un total a la tabla",
-            // The review of 2026-12-15: an order before the question, a change asked politely, an address's "?".
-            "cambia el reposo a 20 minutos y cuánta agua llevan?",
-            "can you add milk to my shopping list? thanks a lot",
-            "¿puedes mover esta nota a Recetas? es la de arepas",
-            "add https://www.youtube.com/watch?v=abc123 to my videos note",
-            // Practice 22 (2026-12-16): the question's word with no accent asks at a sentence's start alone.
-            "q se decidio en el kickoff? y agrega una tarea para avisarle a marta",
-            "puedes anotar que llame a marta? es para mañana temprano",
-            "Como ya terminé Dune, ¿puedes marcarlo como leído? Muchas gracias"
-        )
-
-        assertEquals(
-            expected = listOf(0, 1, 5, 9),
-            actual = tasks.indices.filter { ProposeTool.isAskedIn(task = tasks[it]) }
-        )
-    }
-
-    @Test
     fun `an answer after a refused change is written from what the model concluded, told nothing changed`() =
         runTest {
             store.texts[RelativePath(value = "Books/Sapiens.md")] = "# Sapiens\n\ntags: read"

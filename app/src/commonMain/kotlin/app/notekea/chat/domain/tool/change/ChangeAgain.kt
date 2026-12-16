@@ -9,7 +9,7 @@ import app.notekea.chat.domain.tool.ToolContext
  */
 internal object ChangeAgain {
     /** What [tool] says instead of adding [step], an [earlier] change put right or one beside it, else null. */
-    fun heldOf(
+    suspend fun heldOf(
         step: PlannedStep,
         context: ToolContext,
         tool: String,

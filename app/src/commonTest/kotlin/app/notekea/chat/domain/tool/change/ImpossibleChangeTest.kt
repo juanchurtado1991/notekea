@@ -4,6 +4,8 @@ import app.notekea.chat.domain.loop.route.Asked
 import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.chat.domain.tool.words.SaidWords
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteMetadata
@@ -37,8 +39,9 @@ class ImpossibleChangeTest {
         task = task,
         openNote = null,
         lastNotes = lastNotes,
-        reading = Asked(web = "", changes = asked),
-        words = SaidWords(template = template)
+        // Every word of a task these tests give may name its place.
+        reading = Asked(web = "", changes = asked, place = task),
+        words = SaidWords(WordsQuestions.NEW_NOTE to listOf(template))
     )
 
     private suspend fun said(

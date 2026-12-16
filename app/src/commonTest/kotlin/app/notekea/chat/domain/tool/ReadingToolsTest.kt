@@ -275,7 +275,7 @@ class ReadingToolsTest {
 
     // The code review of 2026-11-22: the same notes asked another question had the same key, and were not read.
     @Test
-    fun `a digest of the same notes with another question is another call`() {
+    fun `a digest of the same notes with another question is another call`() = runTest {
         val digest = DigestTool(llmEngine = engine, noteTextCache = cache)
 
         val registry = ToolRegistry(tools = listOf(digest))

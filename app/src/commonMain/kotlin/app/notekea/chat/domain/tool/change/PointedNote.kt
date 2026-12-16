@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tool.change
 
+import app.notekea.chat.domain.loop.route.Writes
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ActionStep
 import app.notekea.chat.domain.plan.PastedText
@@ -99,18 +100,13 @@ internal object PointedNote {
                 it.value.length >= NAME_LETTERS && it.value in words
             }
 
-        val isHere = note == context.openNote && HERE.containsMatchIn(input = said)
-
-        val isPointed =
-            isNamed ||
-                isHere ||
-                THE_NOTE.containsMatchIn(input = said)
-
-        val isPlace = PLACE.containsMatchIn(input = said)
+        // Where the request says it goes, read in any language; with no reading, no place is said.
+        val place = context.reading?.place.orEmpty()
+        val isThere = place.isNotEmpty() && context.reading?.writes == Writes.IN_A_NOTE
 
         return when {
-            isPointed -> null
-            !isPlace -> KEPT_NOWHERE
+            isNamed || isThere -> null
+            place.isEmpty() -> KEPT_NOWHERE
             context.work.warn(about = KEPT_NOWHERE) -> "$KEPT_NOWHERE If their words do mean ${note.bare()}, call it again."
             else -> null
         }
@@ -144,13 +140,6 @@ internal object PointedNote {
         return context.pathOf(name = name)?.takeIf { !isShared } ?: name
     }
 
-    // The words that point at a note there is, accents folded: "en la nota de…", "to my trip note", "aquí".
-    private val THE_NOTE = Regex(
-        pattern = "\\b(a la|en la|en mi|a mi|en esa|en esta) (nota|lista)\\b|" +
-            "\\b(to|in|into) (the|my|that|this)( \\p{L}+){0,3} (note|list)\\b"
-    )
-    private val HERE = Regex(pattern = "\\b(here|aqui|aca)\\b")
-    private val PLACE = Regex(pattern = "\\b(to|into|in|on|onto|en|a|al)\\b")
     private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
 
     // "to", "del" and "de" of a note's name name nothing.

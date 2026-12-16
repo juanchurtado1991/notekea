@@ -29,7 +29,10 @@ class FetchTool(
     override val arguments = listOf(ToolArgument(name = URL))
     override val effect = ToolEffect.READS
 
-    override fun targetOf(call: ToolCall, context: ToolContext): String = call.text(name = URL)
+    override suspend fun targetOf(
+        call: ToolCall,
+        context: ToolContext
+    ): String = call.text(name = URL)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val asked = call.text(name = URL)

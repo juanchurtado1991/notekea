@@ -12,6 +12,7 @@ import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolResult
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
 
@@ -43,8 +44,12 @@ internal object AsWritten {
             val value = called[field] ?: return@filter false
             val isTemplate = field == ActionField.TEMPLATE
 
-            val isNamed =
-                PlaceNamed.of(field, value, task, context.notes, called[ActionField.TITLE])
+            val isNamed = PlaceNamed.of(
+                field = field,
+                value = value,
+                title = called[ActionField.TITLE],
+                context = context
+            )
 
             // One asked for is kept in any words ("la plantilla de reuniones" for Templates/Meeting, the user suite of
             // 2026-12-08), and refused when no note has its name; one never asked for that names no note is left out,
@@ -72,7 +77,7 @@ internal object AsWritten {
             ?.takeIf {
                 called.kind == ActionKind.ADD_TAG && it.lowercase() !in task.lowercase()
             }
-            ?.let { context.words?.tag() }
+            ?.let { context.wordsFor(question = WordsQuestions.TAG)?.trimStart('#') }
 
         val isOther = !named.isNullOrEmpty()
 
@@ -90,7 +95,15 @@ internal object AsWritten {
             step.notes.any { ChangeChecks.isTemplate(name = it, context = context) }
 
         val isAsked = isEmpty || isFromTemplate
-        return context.words?.takeIf { isAsked }?.newNote() ?: NewNoteWords()
+        if (!isAsked) return NewNoteWords()
+
+        val said = context.fieldsFor(question = WordsQuestions.NEW_NOTE)?.values?.toList()
+            ?: return NewNoteWords()
+
+        return NewNoteWords(
+            template = said.first(),
+            holds = said.last()
+        )
     }
 
     // Where a new note goes: left out when the task does not name it; a due date or the notes stay as written.

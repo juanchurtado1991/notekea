@@ -2,6 +2,8 @@ package app.notekea.chat.domain.tool.change
 
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.chat.domain.tool.words.SaidWords
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import kotlinx.coroutines.test.runTest
@@ -20,7 +22,7 @@ class AskedTemplateTest {
             notes = listOf("Templates/Meeting.md", "Meetings/1-1 Ana.md").map { entry(path = it) },
             task = task,
             openNote = null,
-            words = SaidWords(template = template)
+            words = SaidWords(WordsQuestions.NEW_NOTE to listOf(template))
         )
 
         return ChangeTools
