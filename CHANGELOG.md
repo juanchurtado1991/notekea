@@ -72,6 +72,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- "Yes, search it" typed under the chat's offer to search the web takes it, and the offer shows whenever the answer says
+  what the notes lack.
+- An answer from the web is kept as a note with its links when you type "save it", and goes into a note there is only
+  when your words name one.
+- A question asked beside a change ("how much is left? and add it to the note") is answered on the card.
+- The chat's new card keeps the changes of the waiting card it replaces, and a list it adds is never cut short without
+  saying so.
+- Adding what the web says to a note no longer proposes new notes beside it.
+- A task due on a day said without its year ("before March 1", in December) is due the next one, not the past one.
+- Asked what is open in one note, the chat lists that note's tasks, not the whole vault's.
+- A table written from web pages has its sources linked under it, and a site named as a source opens its page.
+- A mind map drawn by the chat has its branches around the centre, not in a chain.
 - A note link in the text being edited opens on a click, and shows the hand over it, as it does in the rest of the note
   (the links of the list the cursor was under did nothing); on the cursor's line the link is still edited.
 - The graph of a note linked to nothing says so below the note, not over it.

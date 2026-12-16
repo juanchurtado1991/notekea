@@ -1047,3 +1047,46 @@ to Projects" names Budget 2026, already there, by half its name, which `LayoutLi
 
 **Open, the router:** "how should i organize my Recipes folder?" and "cómo organizarías mejor la carpeta de
 Projects?" are answered as help with the app, how to make a folder.
+
+## 2026-12-15, the second fresh batch and the open practice (batches 22a to 22e)
+
+The second fresh batch (`fresh-2026-12-14`, 26 of chat and 6 of web, never read) scored 24 of 32 on #267, its web 2 of 6,
+and the first batch's web had flaws in 4 of 6. A fresh batch is 32 conversations, chat and web: 29 pass it. So as not to
+tune on it, a new open set was written (`practice-2026-12-15`, 26, and `practice-web-2026-12-15`, 14): 29 of 40 on #267.
+
+| Request | What happened | Fix |
+|---|---|---|
+| "dale", "sí búscalo" under the web's offer | The notes searched again | The offer taken is the request its button makes (`WebAsked.offerOf`) |
+| "guárdalo" under an answer from the web | No page to write from, or the memory tried four times | A typed save keeps it with its links (`SavedAnswer`); never a memory line (`MemoryTool`) |
+| "si guárdalo" under a train's price | Put in Trip to Lisbon, which only the answer named | Only where the person's own words point (`PointedNote.keptElsewhere`) |
+| "add them to my reading list", books of the web | A new note for each book beside the lines | None once the note named has its lines, unless the person's words ask for a note (`NewNoteOfTarget`) |
+| "what's still open for the lisbon trip?" (suite 28) | Its two tasks, the note as a third, and the vault's 18 listed | That note's tasks alone (`TurnSources.tablesOf`); a name the question says is not lost (`AnswerFacts`) |
+| A note of companion plants with its sources (held-out web 5) | A table with no source, the sites bare | The pages that back a table linked under it (`PageCited.tablesOf`); a site named links its page (`SiteLinks`) |
+| The same | Three books appended, then one in their place | A shorter list is held once (`AppendedAgain`); a change put back goes back in (`MadeCalls`) |
+| "márcalo tmb en la lista" after a card | The new card lost the rating of the one it replaced | Told once of what it lacks (`WaitingChanges`) |
+| "cuánta agua llevan? y cambia el reposo" | The card, and no answer | `propose` has an answer where the message asks one (`ProposeTool.isAskedIn`) |
+| "before march 1", said in December | Due nine months ago | A new task's day half a year past is next year's (`UnaskedDue`) |
+| "Las notas y páginas no contienen…" | No web offered | Read as a lack (`AnswerPrompt`) |
+| A mind map of the recipes (suite 14) | A chain of steps named "-> Arepas", in every batch; judges read the text, not the chart | An arrow with nothing before it leaves the step above (`ChartScript`) |
+
+**Batch 22a, and what not to do:** 55 of 66, five below main. One line in the context of every turn ("Write what you tell
+the person in Spanish."), a reworded tool and a reworded writer's prompt changed 45 of 98 conversations: the total row, the
+money spent on trips and the saved train were lost. With the prompts as on main, and the extra words given only where the
+code knows they apply, 8 of 98 changed. A word in a prompt every turn reads is measured on the whole suite before it stays.
+
+**The pool, seed 11, at 383 against main's 384:** one task lost in three batches running, so a rule, not chance. The app
+worked out 210 * 5 = 1050, and `LineFigures`, which backs a figure with two others of one line, took 1050 less 210 for a
+note's line: 840, the wrong total, was no longer held. It reads notes only now. Seen by listing the lost task's calls by
+tool and figure, without its words: the pool is still unread.
+
+**Batch 22i** (Linux, the last commit, asked afresh on 2026-12-16 as the date is in the prompts): suite 60/66 (90.9 %), the
+pool 384/435 and 391/439, the same as main. Failing: suite 2 (the Marta note lost its template and took Kickoff's tasks),
+9 (Retro October told as having no decision), 25 (Stone & Co left out), 26 (Atomic Habits by its title alone), held-out 20
+(a decision of another meeting added beside the agenda item) and held-out web 5 (one point with no link).
+
+**The first fresh batch and the practice on 22i:** 27 of 32 (22 and 5), and 36 of 40 (22 and 14). Fresh 13 and 14 failed
+on their cards being kept in the notes studied, which the judges before took as the app's way; with them, 29. Also
+failing: fresh 2 and 20 (a meeting or a detail left out), fresh web 2 (a trip in April told as the best time), practice 1
+(3,000 left, where `calculate` gave 6290), 18 (a chart file, not a pie in the note), 22 (a question beside a task, not
+answered) and 26 ("a que soy alergico?" not found, though the memory holds it).
+
