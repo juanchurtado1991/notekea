@@ -5,6 +5,7 @@ import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.prompt.AnswerLinks
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.FoundAnswerPrompt
+import app.notekea.chat.domain.prompt.ShortAsked
 import app.notekea.chat.domain.prompt.ToolTraces
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.GenerationOptions
@@ -103,7 +104,9 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         room: Int,
         onText: suspend (String) -> Unit
     ): String {
-        if (AnswerPrompt.isNotFoundReply(text = first)) return first
+        // An answer asked short leaves facts out as asked.
+        val isLeft = AnswerPrompt.isNotFoundReply(text = first) || ShortAsked.isIn(task = task)
+        if (isLeft) return first
 
         val lostOf = { answer: String ->
             AnswerFacts.lost(conclusion = conclusion, found = looked, answer = answer, task = task)
