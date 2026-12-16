@@ -68,7 +68,7 @@ class PointedAppendTest {
     @Test
     fun `text goes only to a note the task points at, by name or by the frame`() = runTest {
         assertEquals(
-            expected = listOf(0, 1, 1, 1, 1),
+            expected = listOf(0, 1, 1, 1, 1, 0, 0),
             actual = listOf(
                 addedTo(note = "Home", task = "remember that I am allergic to peanuts"),
                 addedTo(
@@ -89,7 +89,56 @@ class PointedAppendTest {
                 addedTo(
                     note = "Projects/Garden",
                     task = "ponlo en la nota del huerto${PastedText.KEPT}San Marzano is from Campania."
+                ),
+                // Held-out web 3 (2026-12-15): only the answer's own text names the note, or the frame guesses it.
+                addedTo(
+                    note = "Projects/Garden",
+                    task = "si guárdalo${PastedText.KEPT}The garden train to Sintra costs 2,55 €.",
+                    framed = "Projects/Garden"
+                ),
+                addedTo(
+                    note = "Projects/Garden",
+                    task = "guárdalo en la carpeta Projects${PastedText.KEPT}The garden beds need mulch."
                 )
+            )
+        )
+    }
+
+    // The review of 2026-12-15: the person's words say where a kept answer goes, by a word of the note's name, "here"
+    // with it open, or a place the model reads, asked about once.
+    @Test
+    fun `a kept answer goes where the person's words point, and nowhere else`() = runTest {
+        suspend fun kept(message: String, tries: Int = 1, isOpen: Boolean = false): Int {
+            val context = ToolContext(
+                vaultPath = VAULT,
+                notes = listOf(entry(path = "Projects/Trip to Lisbon.md")),
+                task = "$message${PastedText.KEPT}The train from Lisbon costs 2,55 €.",
+                openNote = RelativePath(value = "Projects/Trip to Lisbon.md").takeIf { isOpen }
+            )
+
+            repeat(times = tries) {
+                ChangeTools.append.run(
+                    call = ToolCall(
+                        name = ChangeTools.append.name,
+                        arguments = mapOf("note" to "Projects/Trip to Lisbon", "text" to "2,55 €")
+                    ),
+                    context = context
+                )
+            }
+
+            return context.work.changes.size
+        }
+
+        assertEquals(
+            expected = listOf(1, 1, 1, 0, 0, 0, 1),
+            actual = listOf(
+                kept(message = "add it to Lisbon"),
+                kept(message = "agrégalo aquí", isOpen = true),
+                kept(message = "ponlo en la nota del viaje"),
+                kept(message = "si guárdalo", tries = 2),
+                kept(message = "si guárdalo", tries = 2, isOpen = true),
+                kept(message = "save it in the app"),
+                kept(message = "ponlo en el viaje", tries = 2)
             )
         )
     }

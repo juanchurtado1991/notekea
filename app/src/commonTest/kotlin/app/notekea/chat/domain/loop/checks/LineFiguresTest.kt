@@ -10,11 +10,13 @@ class LineFiguresTest {
         val texts = listOf(
             "| Garden | 300 | 120 |",
             "Planned 300\nSpent 120",
-            "1 2 3 4 300 120"
+            "1 2 3 4 300 120",
+            // The review of 2026-12-15: a day is no figure to add up (192 less 12).
+            "2026-12-09 | 192"
         )
 
         assertEquals(
-            expected = listOf(true, false, false),
+            expected = listOf(true, false, false, false),
             actual = texts.map {
                 180.0 in LineFigures.workedOut(text = it)
             }

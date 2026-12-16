@@ -45,18 +45,20 @@ internal object NewNoteOfTarget {
         }
     }
 
-    // The note the newest message names whole, asking for no new one: "add them to my reading list" of books found on
+    // The note the newest message puts something in, by its whole name: "add them to my reading list" of books found on
     // the web also wrote a note New Books (the first batch's web 6, 2026-12-15).
     private fun namedOf(context: ToolContext): RelativePath? {
         val message = context.task.substringAfterLast(delimiter = PastedText.GOES_ON)
         val said = wordsOf(text = PastedText.wordsOf(request = message))
-        if (NEW.containsMatchIn(input = said)) return null
 
         return context
             .notes
             .map { it.file.path }
-            .filter {
-                " ${wordsOf(text = it.nameWithoutExtension)} " in " $said "
+            .filter { note ->
+                val name = Regex.escape(literal = wordsOf(text = note.nameWithoutExtension))
+
+                Regex(pattern = "\\b(to|into|in|en|a|al)( (the|my|la|el|mi))?( (nota|note))?( (de|del|of))? $name\\b")
+                    .containsMatchIn(input = said)
             }
             .maxByOrNull { it.nameWithoutExtension.length }
     }
@@ -66,6 +68,5 @@ internal object NewNoteOfTarget {
         .joinToString(separator = " ") { it.value }
 
     private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
-    private val NEW = Regex(pattern = "\\b(new|another|nuev[ao]|otra)\\b")
     private const val WARNED = "new note of the target"
 }

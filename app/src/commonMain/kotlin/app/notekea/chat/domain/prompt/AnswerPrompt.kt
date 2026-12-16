@@ -28,8 +28,8 @@ object AnswerPrompt {
     // "The notes do not contain the cost of a single ride…": the notes are its subject, saying what they lack, with
     // none of the words above after it (the web's evaluation, 2026-11-16, where the web was then never offered).
     private val NOTES_LACK = Regex(
-        pattern = "^\\W*(the |your )?(excerpts?|passages?|notes?) (do|does) not (contain|hold|include|have|say|" +
-            "mention|give|state|tell|list)\\b|^\\W*(las |tus )?(notas|extractos?) no (contienen|incluyen|dicen|" +
+        pattern = "^\\W*(the |your )?(excerpts?|passages?|notes?)( (and|or) pages)? (do|does) not (contain|hold|include|have|say|" +
+            "mention|give|state|tell|list)\\b|^\\W*(las |tus )?(notas|extractos?)( [yo] páginas)? no (contienen|incluyen|dicen|" +
             "mencionan|tienen|indican|dan)\\b|" +
             "^\\W*en (las|tus) notas no se (menciona|encuentra|dice|indica|especifica)\\b",
         option = RegexOption.IGNORE_CASE

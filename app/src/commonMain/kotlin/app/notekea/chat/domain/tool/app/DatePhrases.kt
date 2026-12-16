@@ -2,7 +2,6 @@ package app.notekea.chat.domain.tool.app
 
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.TextFolder
-import kotlin.math.abs
 
 /**
  * The day a phrase names, counted from today by the app: "tomorrow", "next Friday", "in 3 weeks", "end of month",
@@ -218,8 +217,8 @@ internal object DatePhrases {
         ).takeIf { it.isValid }
     }
 
-    // A day and a month's name, the nearest one to today when no year is written: said in December, "before march 1" is
-    // next year's, and a task was due nine months ago (practice 10, 2026-12-15).
+    // A day and a month's name, in this year when none is written: the date tool could not say "el 15 de noviembre"
+    // (the loop's fifth run, both models).
     private fun named(said: String, today: CalendarDate): CalendarDate? {
         val dayFirst = DAY_MONTH
             .findAll(input = said)
@@ -238,19 +237,11 @@ internal object DatePhrases {
 
             if (index < 0) return@firstNotNullOfOrNull null
 
-            val years = year.toIntOrNull()?.let { listOf(it) }
-                ?: listOf(today.year, today.year + 1, today.year - 1)
-
-            years
-                .map {
-                    CalendarDate(
-                        year = it,
-                        month = index + 1,
-                        day = day.toInt()
-                    )
-                }
-                .filter { it.isValid }
-                .minByOrNull { abs(it.epochDay - today.epochDay) }
+            CalendarDate(
+                year = year.toIntOrNull() ?: today.year,
+                month = index + 1,
+                day = day.toInt()
+            ).takeIf { it.isValid }
         }
     }
 

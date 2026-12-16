@@ -9,7 +9,7 @@ import app.notekea.core.domain.figures.FigureValues
 internal object LineFigures {
     /** Every sum and difference of two figures of one line of [text]. */
     fun workedOut(text: String): List<Double> = text.lines().flatMap { line ->
-        val figures = FigureValues.allIn(text = line)
+        val figures = FigureValues.allIn(text = line.replace(regex = DAY, replacement = " "))
         if (figures.size !in MOST) return@flatMap emptyList()
 
         figures.indices.flatMap { at ->
@@ -21,6 +21,9 @@ internal object LineFigures {
                 }
         }
     }
+
+    // A day's year, month and day are no figures to add up.
+    private val DAY = Regex(pattern = "\\d{4}-\\d{2}-\\d{2}")
 
     // A long line holds enough figures to back any other by chance.
     private val MOST = 2..4

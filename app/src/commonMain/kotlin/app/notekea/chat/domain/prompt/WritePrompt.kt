@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.prompt
 
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.core.llm.domain.ChatMessage
 import app.notekea.core.llm.domain.ChatRole
 
@@ -38,8 +39,8 @@ object WritePrompt {
             "for and neither it nor the notes say (a step) may be added from what you know, at the very end, after " +
             "a line with $GENERAL_MARK alone, once."
 
-    // Two things or more listed after a colon.
-    private val LISTS = Regex(pattern = "\\p{L}: *\\n?[^:\\n]+[,;\\n][^:]+")
+    // Two things or more listed after a colon, on its line.
+    private val LISTS = Regex(pattern = "\\p{L}: *[^:\\n]+[,;][^:\\n]+")
 
     private const val FROM_NOTES =
         "You write the body of a Markdown note for a notes app, in the language of the request. Use only what the " +
@@ -112,7 +113,7 @@ object WritePrompt {
     // What the writer is told of what the notes lack: nothing when it writes from pages.
     private fun generalOf(request: String, isGeneral: Boolean): String = when {
         !isGeneral -> ""
-        LISTS.containsMatchIn(input = request) -> GIVEN
+        LISTS.containsMatchIn(input = PastedText.wordsOf(request = request)) -> GIVEN
         else -> GENERAL
     }
 

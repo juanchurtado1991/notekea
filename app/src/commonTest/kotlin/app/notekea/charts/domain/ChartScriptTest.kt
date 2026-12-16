@@ -28,6 +28,38 @@ class ChartScriptTest {
         assertNull(actual = ChartScript.chartOf(script = " \n- \n"))
     }
 
+    // Suite3 14 (2026-12-15): the recipes' mind map was drawn as a chain, its steps named "-> Arepas".
+    @Test
+    fun `arrows with nothing before them leave the step written above`() {
+        val chart = ChartScript.chartOf(script = "Recipes\n\n-> Arepas\n-> Pancakes")
+
+        assertEquals(
+            expected = listOf("Recipes", "Arepas", "Pancakes", "n1>n2", "n1>n3"),
+            actual = chart?.nodes?.map { it.text }.orEmpty() +
+                chart?.edges?.map { "${it.from}>${it.to}" }.orEmpty()
+        )
+    }
+
+    @Test
+    fun `an arrow with nothing before it leaves what the arrow above it left, and each step its own`() {
+        val chart = ChartScript.chartOf(script = "Soups -> Tomato\n-> Lentil\nSalads\n-> Greek")
+
+        assertEquals(
+            expected = setOf("Soups>Tomato", "Soups>Lentil", "Salads>Greek"),
+            actual = chart
+                ?.edges
+                .orEmpty()
+                .map { edge ->
+                    val names = chart?.nodes.orEmpty().associate {
+                        it.id to it.text
+                    }
+
+                    "${names[edge.from]}>${names[edge.to]}"
+                }
+                .toSet()
+        )
+    }
+
     // The Mac's probe of the charts PR: the E4B's last call listed the steps alone, and the chart had no arrow.
     @Test
     fun `steps with no arrow follow each other in their order`() {
