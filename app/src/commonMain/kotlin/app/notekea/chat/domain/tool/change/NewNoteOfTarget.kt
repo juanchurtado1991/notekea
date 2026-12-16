@@ -10,7 +10,7 @@ import app.notekea.core.notes.domain.RelativePath
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * A new note written from the one note an organizing turn means, held once: "ok ponle un total a la tabla" of Budget
+ * A new note written from the one note an organizing turn means, held back: "ok ponle un total a la tabla" of Budget
  * 2026 wrote a note Budget Summary from it (held-out 2, batches 13 to 17g, 2026-12-13). What is asked goes in it.
  */
 internal object NewNoteOfTarget {
@@ -26,19 +26,15 @@ internal object NewNoteOfTarget {
 
         if (target == null) return null
 
-        // The note named has what was asked, and no other is asked for: two notes of the books added to the reading
-        // list were written beside it, after the one told once (the first batch's web 6, 2026-12-15).
-        val isDone =
-            context.routed == WorkKind.WEB &&
-                !isNoteAsked(target = target, context = context) &&
-                context.work.changes.any { it.isTo(note = target, context = context) }
+        // Once the note named has its lines, a new one is held once more: two notes of the books added to the reading
+        // list were written beside it, each after the one told once (the first batch's web 6, 2026-12-15).
+        val isDone = context.routed == WorkKind.WEB &&
+            context.work.changes.any { it.isTo(note = target, context = context) }
 
-        if (isDone) {
-            return "$tool: not added. The request asks for no new note, only for ${target.bare()}, whose change is in " +
-                "the proposal: call propose."
-        }
+        val isHeld = context.work.warn(about = WARNED) ||
+            (isDone && context.work.warn(about = DONE))
 
-        if (!context.work.warn(about = WARNED)) return null
+        if (!isHeld) return null
 
         val named = step[ActionField.TITLE].orEmpty()
         val title = if (named.isBlank()) "" else " \"$named\""
@@ -81,20 +77,11 @@ internal object NewNoteOfTarget {
         return kind == ActionKind.APPEND_TEXT && context.noteNamed(name = named) == note
     }
 
-    // Whether the newest message says "note" apart from where it points at [target]: "to the note Reading list".
-    private fun isNoteAsked(target: RelativePath, context: ToolContext): Boolean {
-        val message = context.task.substringAfterLast(delimiter = PastedText.GOES_ON)
-        val said = wordsOf(text = PastedText.wordsOf(request = message))
-        val name = Regex.escape(literal = wordsOf(text = target.nameWithoutExtension))
-        val pointed = Regex(pattern = "\\b((nota|note) )?((de|del|of) )?$name( note)?\\b")
-        return NOTE.containsMatchIn(input = pointed.replace(input = said, replacement = " "))
-    }
-
     private fun wordsOf(text: String): String = WORD
         .findAll(input = TextFolder.fold(text = text))
         .joinToString(separator = " ") { it.value }
 
     private val WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
-    private val NOTE = Regex(pattern = "\\b(notes?|notas?)\\b")
     private const val WARNED = "new note of the target"
+    private const val DONE = "new note beside the target's lines"
 }

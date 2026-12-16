@@ -57,8 +57,15 @@ internal object TurnSources {
         meant: RelativePath? = null
     ): List<FoundNotes> = tables
         .map { table ->
-            val own = table.rows.filter { it.note == meant }
-            if (table.isTasks && own.isNotEmpty()) table.copy(rows = own) else table
+            val (own, others) = table.rows.partition { it.note == meant }
+
+            // An answer that tells of another note's task is of more than the one: "what else, besides the trip?".
+            val isOfOne =
+                table.isTasks &&
+                    own.any { isFrom(answer = answer, row = it) } &&
+                    others.none { isQuoted(answer = answer, row = it) }
+
+            if (isOfOne) table.copy(rows = own) else table
         }
         .distinctBy { table ->
             if (table.isTasks && meant != null) table.rows else table
@@ -69,12 +76,11 @@ internal object TurnSources {
 
     private fun isFrom(answer: String, row: FoundRow): Boolean {
         val isNamed = namedAt(answer, row.note.nameWithoutExtension) != null
+        return isNamed || isQuoted(answer = answer, row = row)
+    }
 
-        val isQuoted = row.cells.any {
-            it.length >= MIN_CELL && answer.contains(it, ignoreCase = true)
-        }
-
-        return isNamed || isQuoted
+    private fun isQuoted(answer: String, row: FoundRow): Boolean = row.cells.any {
+        it.length >= MIN_CELL && answer.contains(it, ignoreCase = true)
     }
 
     /**

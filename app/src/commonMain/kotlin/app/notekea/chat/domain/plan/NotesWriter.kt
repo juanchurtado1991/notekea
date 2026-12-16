@@ -287,7 +287,10 @@ internal class NotesWriter(
             cited = sources.map { it.first }
         )
 
-        val cited = PageCited.of(text = once, pages = pages)
+        val cited = PageCited.tablesOf(
+            text = PageCited.of(text = once, pages = pages),
+            pages = pages
+        )
 
         // Not about anything the request asks and the notes lack: left out, never added as if asked.
         if (general == null || request == null) return cited
