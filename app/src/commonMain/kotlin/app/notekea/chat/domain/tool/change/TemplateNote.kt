@@ -24,6 +24,7 @@ internal object TemplateNote {
             .notes
             .distinct()
             .singleOrNull { ChangeChecks.isAskedTemplate(name = it, context = context) }
+            ?: proposedOf(step = step, context = context)
             ?: return step
 
         val isFromOthers = PastedText.of(request = context.task) != null ||
@@ -42,6 +43,17 @@ internal object TemplateNote {
             fields = kept + (ActionField.TEMPLATE to template)
         )
     }
+
+    // The template the proposal makes this same new note from: written again without it, the fifth time, the note lost
+    // its headings and took two other meetings' tasks (suite 2, 2026-12-16).
+    private fun proposedOf(step: PlannedStep, context: ToolContext): String? = context
+        .work
+        .changes
+        .lastOrNull { other ->
+            other.kind == ActionKind.CREATE_NOTE &&
+                other[ActionField.TITLE].equals(other = step[ActionField.TITLE], ignoreCase = true)
+        }
+        ?.get(field = ActionField.TEMPLATE)
 
     // A note the task names by its name or by a folder it is in: "my Dune notes" names Books/Dune, "the notes in my
     // Books folder" Books/Dune too. A templates folder, or one named as the template is ("Journal/Daily" for the Daily

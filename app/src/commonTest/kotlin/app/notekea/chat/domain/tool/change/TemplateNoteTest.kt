@@ -2,6 +2,7 @@ package app.notekea.chat.domain.tool.change
 
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.app.DateTool
@@ -78,6 +79,41 @@ class TemplateNoteTest {
                     listOf(ActionKind.CREATE_NOTE, "Templates/Daily")
                 ),
                 actual = listOf(asked, unasked, named, byFolder, daily)
+            )
+        }
+
+    // Suite 2 (2026-12-16): the fifth write_note of one title named two meetings and no template.
+    @Test
+    fun `a note the proposal makes from a template stays so when written again from notes the task does not name`() =
+        runTest {
+            val kept = listOf("Call with Marta", "Another note").map { title ->
+                val context = ToolContext(
+                    vaultPath = VAULT,
+                    notes = NOTES.map { entry(path = it) },
+                    task = "new meeting note for a call with Marta about the sidebar, use my meeting template",
+                    openNote = null
+                )
+
+                ChangeTools.createNote.run(
+                    call = ToolCall(
+                        name = ChangeTools.createNote.name,
+                        arguments = mapOf("title" to "Call with Marta", "template" to "Templates/Meeting")
+                    ),
+                    context = context
+                )
+
+                val again = PlannedStep(
+                    kind = ActionKind.WRITE_FROM_NOTES,
+                    fields = mapOf(ActionField.TITLE to title),
+                    notes = listOf("Meetings/Design review")
+                )
+
+                TemplateNote.of(step = again, context = context)[ActionField.TEMPLATE]
+            }
+
+            assertEquals(
+                expected = listOf("Templates/Meeting", null),
+                actual = kept
             )
         }
 
