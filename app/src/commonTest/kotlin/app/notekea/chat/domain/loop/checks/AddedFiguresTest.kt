@@ -7,6 +7,7 @@ import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.chat.domain.tool.change.ChangeTools
+import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import kotlin.test.Test
@@ -63,6 +64,33 @@ class AddedFiguresTest {
         assertEquals(
             expected = listOf(true, true, false, false),
             actual = held.map { it != null }
+        )
+    }
+
+    // Practice 1 (2026-12-16): calculate gave 6290, and the answer said 3,000, held once, then said so again.
+    @Test
+    fun `a figure made up in an answer is held again when a tool worked one out`() {
+        val sum = "calculate: (4500 + 300 + 2000 + 250) - (120 + 450 + 190) = 6290"
+
+        val answered = ToolCall(
+            name = AnswerTool.NAME,
+            arguments = mapOf(AnswerTool.TEXT to "Te quedan 3,000 en total.")
+        )
+
+        val unmade = "tally: not worked out, a difference is of 2 figures."
+
+        val (told, untold) = listOf(sum, unmade).map { result ->
+            val state = stateOf().also { it.found += result }
+            List(size = 3) { AnswerFigures.heldOf(call = answered, state = state).orEmpty() }
+        }
+
+        assertEquals(
+            expected = listOf(2, 1, true),
+            actual = listOf(
+                told.count { it.isNotEmpty() },
+                untold.count { it.isNotEmpty() },
+                "The tools gave: $sum." in told.first()
+            )
         )
     }
 

@@ -229,12 +229,15 @@ class TurnEndTest {
             "cambia el reposo a 20 minutos y cuánta agua llevan?",
             "can you add milk to my shopping list? thanks a lot",
             "¿puedes mover esta nota a Recetas? es la de arepas",
-            "add https://www.youtube.com/watch?v=abc123 to my videos note"
+            "add https://www.youtube.com/watch?v=abc123 to my videos note",
+            // Practice 22 (2026-12-16): the question's word with no accent asks at a sentence's start alone.
+            "q se decidio en el kickoff? y agrega una tarea para avisarle a marta",
+            "puedes anotar que llame a marta? es para mañana temprano"
         )
 
         assertEquals(
-            expected = listOf(true, true, false, false, false, true, false, false, false),
-            actual = tasks.map { ProposeTool.isAskedIn(task = it) }
+            expected = listOf(0, 1, 5, 9),
+            actual = tasks.indices.filter { ProposeTool.isAskedIn(task = tasks[it]) }
         )
     }
 
