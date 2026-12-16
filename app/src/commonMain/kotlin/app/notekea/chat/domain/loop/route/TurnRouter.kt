@@ -2,6 +2,7 @@ package app.notekea.chat.domain.loop.route
 
 import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.plan.PastedText
+import app.notekea.chat.domain.plan.WritingAsked
 import app.notekea.chat.domain.prompt.ShortAsked
 import app.notekea.chat.domain.skill.Skill
 import app.notekea.chat.domain.tool.ModelJson
@@ -149,12 +150,11 @@ class TurnRouter(
         if (!isWrittenAnswer) return false
         if (PastedText.of(request = task) != null) return false
         val words = PastedText.wordsOf(request = task)
-        if (WebAsked.isNoteAsked(task = words)) return false
-        return !PUT_IN_NOTE.containsMatchIn(input = words)
+        return !WritingAsked.isIn(task = words)
     }
 
     private fun isShortAnswer(task: String): Boolean = ShortAsked.isIn(task = task) &&
-        !MADE.containsMatchIn(input = foldedOf(text = PastedText.wordsOf(request = task)))
+        !WritingAsked.isVerbIn(words = PastedText.wordsOf(request = task))
 
     // A question of yes or no, asked apart from the work and from each other: beside the work, a small model takes
     // a yes to the web for a vote for the web's work, and questions of the notes go to the web. Its reply is one
@@ -220,7 +220,7 @@ class TurnRouter(
         // What it dictates after a colon asks nothing ("añade la tarea: buscar en internet vuelos a Roma"); after
         // one that asks nothing yet, it does: "Nota Dune: busca en internet cuántas páginas tiene y ponlo".
         val before = folded.substringBefore(delimiter = ": ")
-        val asking = if (MADE.containsMatchIn(input = before)) before else folded
+        val asking = if (WritingAsked.isVerbIn(words = before)) before else folded
 
         val isNamed =
             WEB_NAMED.containsMatchIn(input = asking) || RESEARCHED.containsMatchIn(input = asking)
@@ -416,14 +416,6 @@ class TurnRouter(
         // A search never of the notes alone, even in a change of them.
         val RESEARCHED = Regex(pattern = "\\b(investig\\w*|research\\w*)\\b")
 
-        // A labelled word list, accents folded: something written or changed is asked for.
-        val MADE = Regex(
-            pattern = "\\b(make|turn|(re)?write|draft|shorten|change|replace|edit|create|add|append|insert|include|put|cut|" +
-                "save|haz\\w*|deja\\w*|(re)?escrib\\w*|redact\\w*|acort\\w*|cambi\\w*|conviert\\w*|cre[ae]\\w*|" +
-                "agreg\\w*|anad\\w*|pon\\w*|met[ea]\\w*|inclu[iy]\\w*|guard\\w*|" +
-                "new note|nueva nota|nota nueva|(note|nota) (about|on|sobre|acerca))\\b"
-        )
-
         val NOTES_SEARCHED = Regex(
             pattern = "\\b(busc\\w*|search\\w*|look (it |this |that )?up)( \\w+){0,3} " +
                 "(notes?|notas?|vault|apuntes|journal|diario)\\b"
@@ -457,12 +449,5 @@ class TurnRouter(
                 "\"$WEB\":{\"enum\":[\"$YES\",\"$NO\"]}},\"required\":[\"$WORDS\",\"$WEB\"]}"
 
         val NONE = TurnRoute(kind = WorkKind.ASK, skill = null)
-
-        // What is done put in a note, or kept: "resúmelas en una nota", "into my notes", "y guárdalo", "save it".
-        private val PUT_IN_NOTE = Regex(
-            pattern = "\\b(in|into|as|en|como) (a |an |una |un )?(new |nueva )?(note|nota)\\b|\\binto my notes\\b|" +
-                "\\bguárd|\\bguard[ae]|\\bsave\\b",
-            option = RegexOption.IGNORE_CASE
-        )
     }
 }

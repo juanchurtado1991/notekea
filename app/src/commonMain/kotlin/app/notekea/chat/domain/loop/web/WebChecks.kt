@@ -5,6 +5,7 @@ import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ReadPage
+import app.notekea.chat.domain.plan.WritingAsked
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolEffect
@@ -166,13 +167,13 @@ internal object WebChecks {
         val isHeld =
             canClip &&
                 !isWritten &&
-                WebAsked.isNoteAsked(task = state.task)
+                WritingAsked.isNoteIn(task = state.task)
 
         if (!isHeld) return null
 
-        return "(Not done: the task asks for a note, and an answer writes nothing. ${ChangeTools.clip.name} a page " +
-            "the task wrote, or ${ChangeTools.append.name} what the pages say, each with its link, to the note " +
-            "the task names; then ${ProposeTool.NAME}.)"
+        return "(Not done: the task asks for a note, and an answer writes nothing. For a new note, call " +
+            "${ChangeTools.writeNote.name} with the pages' addresses among the notes; to a note the task names, " +
+            "${ChangeTools.append.name} what the pages say, each with its link; then ${ProposeTool.NAME}.)"
     }
 
     /** Whether a change only names its page ("delete the note that links to https://…"), read if the model wants it. */

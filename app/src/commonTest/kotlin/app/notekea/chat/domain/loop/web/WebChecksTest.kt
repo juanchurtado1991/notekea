@@ -11,6 +11,7 @@ import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.CheckPlanUseCase
 import app.notekea.chat.domain.plan.ComposeNotesUseCase
+import app.notekea.chat.domain.plan.WritingAsked
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.change.ProposeTool
@@ -393,7 +394,7 @@ class WebChecksTest {
                 "find three good beginner books on statistics and add them to my reading list",
                 "busca en internet lo que dice mi nota de sueño y memoria sobre el sueño REM",
                 "check online whether the hotels in my Lisbon trip note have good reviews"
-            ).map { WebAsked.isNoteAsked(task = it) }
+            ).map { WritingAsked.isNoteIn(task = it) }
         )
     }
 
