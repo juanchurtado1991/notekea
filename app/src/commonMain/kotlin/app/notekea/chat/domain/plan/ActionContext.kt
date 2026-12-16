@@ -27,7 +27,9 @@ data class ActionContext(
     val charts: List<String> = emptyList(),
     val language: String? = null,
     val working: String? = null,
-    val asksBeforePages: Boolean = false
+    val asksBeforePages: Boolean = false,
+    // The changes of the card this turn's one replaces, given to its checks only.
+    val waiting: List<ActionStep> = emptyList()
 ) {
     /**
      * The context as the model reads it, a line each. The last answer's charts are said apart: "add a step to the
@@ -40,9 +42,6 @@ data class ActionContext(
 
         return listOfNotNull(
             "Today: $today",
-            // Told nothing, the 12B summed up a Spanish request's changes in English, and the answer in them was left
-            // out with it (practice 20, 2026-12-15).
-            language?.takeIf { it != ENGLISH }?.let { "Write what you tell the person in $it." },
             working,
             // Where the person is says the open note already, as what "this note" means: said twice, it read as the
             // task's subject (the developer's smoke of 2026-12-14).
@@ -76,7 +75,6 @@ data class ActionContext(
 
     companion object {
         private const val MAX_NAMES = 60
-        private const val ENGLISH = "English"
         private const val VAULT_CHARTS = "Charts (put in a note by link, changed by make_chart)"
         private const val CHARTS =
             "Charts of the last answer (a chart is changed by make_chart, drawn again whole with its title)"

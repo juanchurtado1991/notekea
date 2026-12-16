@@ -20,7 +20,12 @@ internal object MadeCalls {
         shared: String?
     ) {
         val key = state.tools.keyOf(call, state.turn)
-        val isNew = state.made.add(key)
+
+        // A change another one took the place of is not in the proposal: made again it goes back in, once, or two of
+        // them would take turns. Three books appended, then two, then the three again left two (first batch's web 6,
+        // 2026-12-15).
+        val isBack = key in state.replaced && state.told.add(element = "$BACK$key")
+        val isNew = state.made.add(key) || isBack
         if (!isNew) state.repeated += key
 
         // A shared name asked again counts as made again, or the same append to "Ideas" is made over and over.
@@ -71,5 +76,26 @@ internal object MadeCalls {
         }
 
         if (isRefused) state.refused += key
+
+        // Each call's change, so the one whose change left the proposal is known.
+        if (isChange && !isRefused) {
+            val now = state.turn.work.changes
+
+            state
+                .changeOf
+                .filterValues {
+                    it !in now
+                }
+                .keys
+                .forEach { state.replaced += it }
+
+            state.replaced -= key
+
+            now.firstOrNull {
+                it !in before
+            }?.let { state.changeOf[key] = it }
+        }
     }
+
+    private const val BACK = "back "
 }
