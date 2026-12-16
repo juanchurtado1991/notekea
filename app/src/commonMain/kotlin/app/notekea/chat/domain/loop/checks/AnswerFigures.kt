@@ -41,7 +41,7 @@ internal object AnswerFigures {
         val results = state.found.filterNot { it.startsWith(prefix = "(") }
 
         val backed = (results + state.task + said).flatMap { FigureValues.allIn(text = it) } +
-            results.flatMap { LineFigures.workedOut(text = it) }
+            results.flatMap { LineFigures.workedOut(found = it) }
 
         val unbacked = FigureValues
             .writtenIn(text = text)
