@@ -55,4 +55,28 @@ class NewNoteTitleTest {
             )
         )
     }
+
+    // Practice 15 (2026-12-16): "Meetings/Stone and Co call" for a note in Meetings, a name the rename refuses.
+    @Test
+    fun `a rename's title written with the note's own folder is the title alone, another folder's stays`() {
+        val titles = listOf(
+            "Diary/2026-11-10" to "Diary/First day",
+            "Queen" to "Music/Queen live",
+            "Queen" to "Diary/Queen",
+            "Queen" to "AC/DC"
+        ).map { (note, title) ->
+            NewNoteTitle.placed(
+                step = PlannedStep(
+                    kind = ActionKind.RENAME,
+                    fields = mapOf(ActionField.NOTE to note, ActionField.TITLE to title)
+                ),
+                notes = notes
+            )[ActionField.TITLE]
+        }
+
+        assertEquals(
+            expected = listOf("First day", "Queen live", "Diary/Queen", "AC/DC"),
+            actual = titles
+        )
+    }
 }
