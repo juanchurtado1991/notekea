@@ -180,18 +180,21 @@ class AnswerFactsTest {
     fun `a name the task itself says is not lost`() {
         val drafted = "Still open for the Lisbon trip: book the flights with Marta."
 
-        val lost =
-            listOf("what's open for the lisbon trip?", "what's open for the trip?").map { task ->
-                AnswerFacts.lost(
-                    conclusion = drafted,
-                    found = listOf("Trip to Lisbon: book the flights with Marta"),
-                    answer = "Book the flights with Marta: still open.",
-                    task = task
-                )
-            }
+        val lost = listOf(
+            "what's open for the lisbon trip?",
+            "what's open for the trip?",
+            "where is lisbonne?"
+        ).map { task ->
+            AnswerFacts.lost(
+                conclusion = drafted,
+                found = listOf("Trip to Lisbon: book the flights with Marta"),
+                answer = "Book the flights with Marta: still open.",
+                task = task
+            )
+        }
 
         assertEquals(
-            expected = listOf(emptyList(), listOf("Lisbon")),
+            expected = listOf(emptyList(), listOf("Lisbon"), listOf("Lisbon")),
             actual = lost
         )
     }

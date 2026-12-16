@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.agent
 
+import app.notekea.chat.domain.plan.PastedText
+
 /**
  * The dates, figures and names an answer lost: written in the loop's conclusion and in what was found, missing from
  * the answer written from them. Figures are compared by their digits (1,550 and 1.550 are one), a date by its day
@@ -38,7 +40,7 @@ internal object AnswerFacts {
         val isAlike = isSameLanguage(conclusion = conclusion, answer = answer)
         if (!isAlike) return facts.distinct()
 
-        val names = namesLost(conclusion = conclusion, found = found, answer = "$task\n$answer")
+        val names = namesLost(conclusion = conclusion, found = found, answer = answer, task = task)
         val tasks = tasksLost(conclusion = conclusion, found = found, answer = answer)
 
         return (facts + names + tasks).distinct()
@@ -46,9 +48,22 @@ internal object AnswerFacts {
 
     // The names the conclusion writes and the found text backs, missing from the answer: the conclusion named the
     // vendor Stone & Co, the answer written from it did not (suite3 25, batch 20n).
-    private fun namesLost(conclusion: String, found: List<String>, answer: String): List<String> {
+    private fun namesLost(
+        conclusion: String,
+        found: List<String>,
+        answer: String,
+        task: String
+    ): List<String> {
         val backed = found.joinToString(separator = "\n")
         val said = answer.lowercase()
+
+        // The newest message's own words, each whole: "mañana" says no Ana.
+        val newest = task.substringAfterLast(delimiter = PastedText.GOES_ON)
+
+        val asked = ASKED
+            .findAll(input = PastedText.wordsOf(request = newest).lowercase())
+            .map { it.value }
+            .toSet()
 
         return NAME
             .findAll(input = conclusion)
@@ -57,7 +72,8 @@ internal object AnswerFacts {
             }
             .filter { name ->
                 val isBacked = name in backed
-                isBacked && name.lowercase() !in said
+                val isSaid = name.lowercase() in said || name.lowercase() in asked
+                isBacked && !isSaid
             }
             .toList()
     }
@@ -162,4 +178,5 @@ internal object AnswerFacts {
     private val LINK = Regex(pattern = "\\[\\[[^\\]]*]]")
     private val READ = Regex(pattern = "^read \"([^\"]+)\"")
     private val WORD = Regex(pattern = "\\p{L}{4,}")
+    private val ASKED = Regex(pattern = "\\p{L}+")
 }

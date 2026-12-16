@@ -14,59 +14,92 @@ internal object PageCited {
     fun of(text: String, pages: List<ReadPage>): String {
         if (pages.isEmpty()) return text
 
-        val read = pages
-            .distinctBy { it.address }
-            .map { page ->
-                page to windowsOf(text = page.text)
-            }
-
+        val read = readOf(pages = pages)
         val lines = text.lines()
         val properties = propertiesEnd(lines = lines)
         val fences = FenceTracker()
 
-        val cited = lines.mapIndexed { index, line ->
+        return lines
+            .mapIndexed { index, line ->
+                val isCode = fences.read(text = line)
+                val isLeft = isCode || index < properties
+                if (isLeft) line else citedOf(line = line, read = read)
+            }
+            .joinToString(separator = "\n")
+    }
+
+    /**
+     * [text] with each table that links nothing given, under it, the links of the pages that back more than half of its
+     * rows: seventeen plants of one page were a table with no source (held-out web 5, 2026-12-15). Never where a line
+     * after it links already, nor in code.
+     */
+    fun tablesOf(text: String, pages: List<ReadPage>): String {
+        val read = readOf(pages = pages)
+        val lines = text.lines()
+        val fences = FenceTracker()
+
+        val isRow = lines.map { line ->
             val isCode = fences.read(text = line)
-            val isLeft = isCode || index < properties
-            if (isLeft) line else citedOf(line = line, read = read)
+            !isCode && line.trimStart().startsWith(prefix = "|")
         }
 
-        return tablesCited(lines = cited, read = read).joinToString(separator = "\n")
+        return lines
+            .flatMapIndexed { index, line ->
+                val isLast = isRow[index] && isRow.getOrNull(index = index + 1) != true
+                if (!isLast) return@flatMapIndexed listOf(line)
+
+                val from = isRow.subList(
+                    fromIndex = 0,
+                    toIndex = index
+                ).lastIndexOf(element = false) + 1
+
+                val after = lines.drop(n = index + 1)
+                val isLinked = "http" in after.firstOrNull { it.isNotBlank() }.orEmpty()
+
+                val links = linksOf(
+                    table = lines.subList(
+                        fromIndex = from,
+                        toIndex = index + 1
+                    ),
+                    read = read
+                )
+
+                if (isLinked || links.isEmpty()) return@flatMapIndexed listOf(line)
+
+                val space = listOf("").takeIf {
+                    after.firstOrNull()?.isNotBlank() == true
+                }.orEmpty()
+
+                listOf(line, "", links.joinToString(separator = ", ")) + space
+            }
+            .joinToString(separator = "\n")
     }
 
-    // A table that links nothing has the page that backs most of its rows, two at least, linked under it: seventeen
-    // plants of one page were a table with no source (held-out web 5, 2026-12-15).
-    private fun tablesCited(
-        lines: List<String>,
+    // The links of the pages that back the rows of [table], the one that backs most first; none when they back half
+    // of them or fewer.
+    private fun linksOf(
+        table: List<String>,
         read: List<Pair<ReadPage, List<Set<String>>>>
     ): List<String> {
-        val table = mutableListOf<String>()
+        val rows = table.drop(n = HEADER_ROWS)
+        if (table.any { "http" in it }) return emptyList()
 
-        return (lines + "").flatMap { line ->
-            if (line.trimStart().startsWith(prefix = "|")) {
-                table += line
-                return@flatMap listOf(line)
-            }
+        val backing = rows.mapNotNull { backingOf(line = it, read = read) }
+        if (backing.size * 2 <= rows.size) return emptyList()
 
-            val page = tablePageOf(rows = table, read = read)
-            table.clear()
-            if (page == null) listOf(line) else listOf("", "[${page.host}](${page.address})", line)
-        }.dropLast(n = 1)
-    }
-
-    private fun tablePageOf(
-        rows: List<String>,
-        read: List<Pair<ReadPage, List<Set<String>>>>
-    ): ReadPage? {
-        if (rows.any { "http" in it }) return null
-
-        return rows
-            .mapNotNull { backingOf(line = it, read = read) }
+        return backing
             .groupingBy { it }
             .eachCount()
-            .filterValues { it >= MIN_ROWS }
-            .maxByOrNull { it.value }
-            ?.key
+            .entries
+            .sortedByDescending { it.value }
+            .map { (page, _) -> "[${page.host}](${page.address})" }
     }
+
+    private fun readOf(pages: List<ReadPage>): List<Pair<ReadPage, List<Set<String>>>> = pages
+        .distinctBy { it.address }
+        .map { page ->
+            page to windowsOf(text = page.text)
+        }
 
     /**
      * [text] with the link of the page that backs it whole under it, when it links none: opening hours listed a day a
@@ -83,10 +116,7 @@ internal object PageCited {
 
         if (isLeft) return text
 
-        val read = pages.distinctBy { it.address }.map {
-            it to windowsOf(text = it.text)
-        }
-
+        val read = readOf(pages = pages)
         val page = backingOf(line = text, read = read) ?: return text
         return "${text.trimEnd()}\n\n[${page.host}](${page.address})"
     }
@@ -99,7 +129,8 @@ internal object PageCited {
             page.host in lower
         }
 
-        val alone = read.firstOrNull { (page, _) ->
+        // Of two pages of one site, nothing says which.
+        val alone = read.singleOrNull { (page, _) ->
             SITE
                 .matchEntire(input = lower)
                 ?.groupValues
@@ -211,7 +242,9 @@ internal object PageCited {
     private val SITE = Regex(pattern = "\\s*(?:[-*+]\\s+|\\d+[.)]\\s+)?([\\w.-]+\\.\\w{2,})\\s*")
 
     private const val FENCE = "---"
-    private const val MIN_ROWS = 2
+
+    // A table's names and the line under them.
+    private const val HEADER_ROWS = 2
     private const val WORDS = 3
     private const val LONG = 4
     private const val WINDOW = 40
