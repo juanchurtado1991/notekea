@@ -77,7 +77,8 @@ class TurnStartTest {
                 "write" to "yes",
                 "ask" to "yes",
                 "web" to "no",
-                "organize" to "yes"
+                "organize" to "yes",
+                "app" to "yes"
             ).map { (work, web) ->
                 engine.reply = { messages ->
                     val isWorkAsked = "work, one of" in messages.first().text
@@ -99,10 +100,11 @@ class TurnStartTest {
                 "\"work\"" in schema && "\"web\":{" in schema
             }
 
-            // Seven calls and two more: a request that asks for the web is asked whether it is about a person; the
+            // Organizing can use it since 2026-12-17: "busca en internet… y agrégalo a la nota" is often routed there.
+            // Nine calls and three more: a request that asks for the web is asked whether it is about a person; the
             // web's work the web was not asked for goes to the notes (2026-12-07).
             assertEquals(
-                expected = listOf(listOf(true, true, false, false), false, 9),
+                expected = listOf(listOf(true, true, false, true, false), false, 12),
                 actual = listOf(routes, isAskedTogether, engine.options.size)
             )
         }

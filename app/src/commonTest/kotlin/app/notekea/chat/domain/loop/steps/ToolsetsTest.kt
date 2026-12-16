@@ -9,6 +9,8 @@ import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolResult
 import app.notekea.chat.domain.tool.change.ChangeTools
+import app.notekea.chat.domain.tool.change.MemoryTool
+import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.lookup.FetchTool
 import app.notekea.chat.domain.tool.web.WebSearchTool
 import kotlin.test.Test
@@ -90,6 +92,32 @@ class ToolsetsTest {
         assertEquals(
             expected = listOf(false, false, true, true, true, false, false, false, true, true),
             actual = named
+        )
+    }
+
+    // Organizing's set is full: the web's tools take the places of those nothing read on the web asks for.
+    @Test
+    fun `a change asked with the web has its tools, the ends still there and no more than the limit`() {
+        val web = listOf(WebSearchTool.NAME, FetchTool.NAME, ChangeTools.clip.name).map {
+            NamedTool(name = it)
+        }
+
+        val own = toolsNamed(count = LARGEST - 4) +
+            listOf(ChangeTools.trash, ChangeTools.bookmark, MemoryTool.forget, ProposeTool())
+
+        val offered = Toolsets(byKind = mapOf(WorkKind.ORGANIZE to own, WorkKind.WEB to web))
+            .of(kind = WorkKind.ORGANIZE, task = "look it up online and add it", isWeb = true)
+            .tools
+            .map { it.name }
+
+        assertEquals(
+            expected = listOf(LARGEST, true, ProposeTool.NAME, false),
+            actual = listOf(
+                offered.size,
+                offered.containsAll(elements = web.map { it.name }),
+                offered.last(),
+                ChangeTools.trash.name in offered
+            )
         )
     }
 

@@ -176,8 +176,14 @@ internal class TurnEnd(
         // details (holdout web 6: a neighbour's phone offered twice): a question's, or a note's to write ("crea notas
         // sobre gemma 4" found nothing and offered nothing, 2026-12-14). The router knows when the web was asked;
         // else asked of such an answer alone, as it costs a call.
+        // A change asked of a note there is, with what it needs not in the notes, is offered it too: "averigua cuántas
+        // páginas tiene dune y ponlo en su nota" (practice web, 2026-12-17). Never when the note itself is not found.
+        val kind = state.kind ?: WorkKind.ASK
+
+        val isFactLacked = kind == WorkKind.ORGANIZE && state.frame?.meant != null
+
         val isOffered =
-            (state.kind ?: WorkKind.ASK) in WEB_OFFERED &&
+            (kind in WEB_OFFERED || isFactLacked) &&
                 pages.isEmpty() &&
                 AnswerPrompt.saysLack(text = text)
 

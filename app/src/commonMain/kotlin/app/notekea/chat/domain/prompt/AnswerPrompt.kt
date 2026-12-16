@@ -20,7 +20,7 @@ object AnswerPrompt {
     // "No hay…", "There is no…" also begin real answers ("No hay azúcar en la lista de ingredientes [1]."): they
     // say not found only of the notes themselves, and never with a citation (the code review of 2026-11-13).
     private val SAYS_NONE = Regex(
-        pattern = "^\\W*(no (hay|(he )?encontr\\w*|aparece)|there is no|no \\w+( \\w+){0,3} (was|were|is|are) " +
+        pattern = "^\\W*(no (hay|(he )?(podido |pude |se pudo )?encontr\\w*|aparece)|there is no|no \\w+( \\w+){0,3} (was|were|is|are) " +
             "(found|mentioned|listed))\\b[^.]*\\b(extractos?|fragmentos?|excerpts?|passages?|notas|notes?)",
         option = RegexOption.IGNORE_CASE
     )
