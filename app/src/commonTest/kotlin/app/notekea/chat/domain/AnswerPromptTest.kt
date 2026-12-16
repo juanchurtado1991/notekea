@@ -51,11 +51,13 @@ class AnswerPromptTest {
             "No he encontrado información sobre la distancia en tus notas.",
             "En las notas no se especifica el precio por metro del cuarzo.",
             // The first batch's web 5 (2026-12-15): the chat names its pages beside its notes, and no web was offered.
-            "Las notas y páginas no contienen información sobre el costo; la nota Budget 2026 indica 4500."
+            "Las notas y páginas no contienen información sobre el costo; la nota Budget 2026 indica 4500.",
+            // Practice web 1 (2026-12-16): a verb the list left out offered no web.
+            "The notes do not specify how much water basil needs. The Garden plan note says early in the morning."
         )
 
         assertEquals(
-            expected = listOf(true, true, true, false, true, true, true, true, true),
+            expected = listOf(true, true, true, false, true, true, true, true, true, true),
             actual = answers.map { AnswerPrompt.saysLack(text = it) }
         )
     }

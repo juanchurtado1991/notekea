@@ -244,7 +244,7 @@ class VaultActionRunner(
             writer.completeTask(step = step)
         }
 
-        ActionKind.CHANGE_LINE -> {
+        ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE -> {
             writer.changeLine(step = step)
         }
 

@@ -286,7 +286,7 @@ internal class OtherTargets(
     private fun lineOf(changes: List<PlannedStep>): String? = changes
         .mapNotNull {
             when (it.kind) {
-                ActionKind.CHANGE_LINE -> it[ActionField.LINE]
+                ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE -> it[ActionField.LINE]
                 ActionKind.COMPLETE_TASK -> it[ActionField.TEXT]
                 else -> null
             }
@@ -316,6 +316,7 @@ internal class OtherTargets(
             ActionKind.ADD_TASK,
             ActionKind.COMPLETE_TASK,
             ActionKind.CHANGE_LINE,
+            ActionKind.REMOVE_LINE,
             ActionKind.REWRITE_NOTE,
             ActionKind.RENAME,
             ActionKind.MOVE,

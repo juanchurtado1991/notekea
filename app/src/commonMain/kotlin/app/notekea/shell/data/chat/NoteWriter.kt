@@ -254,11 +254,17 @@ internal class NoteWriter(
 
         val before = noteContentStore.read(vaultPath = vaultPath, path = path) ?: return unknown
 
-        val after = LineEdit.changed(
-            text = before,
-            old = step.line.orEmpty(),
-            new = step.text.orEmpty()
-        ) ?: return unknown
+        val old = step.line.orEmpty()
+
+        val after = if (step.kind == ActionKind.REMOVE_LINE) {
+            LineEdit.removed(text = before, old = old)
+        } else {
+            LineEdit.changed(
+                text = before,
+                old = old,
+                new = step.text.orEmpty()
+            )
+        } ?: return unknown
 
         rewrite(
             rewrite = NoteRewrite(path = path, original = before, updated = after, linkCount = 0)

@@ -111,4 +111,33 @@ class LineEditTest {
             )
         )
     }
+
+    // "el huerto mejor lo dejo para otoño" (practice, 2026-12-16): the line's other sentence was taken out with it.
+    @Test
+    fun `a piece of a line is changed in its place, the rest kept, unless the new one writes it`() {
+        val old = "- Water early. Harvest from late July."
+
+        assertEquals(
+            expected = listOf(
+                "Water early. Harvest in autumn.",
+                "Water early. Harvest in autumn.",
+                "Harvest in autumn.",
+                "Water late. Harvest from late July."
+            ),
+            actual = listOf(
+                LineEdit.inPlaceOf(
+                    part = "Harvest from late July.",
+                    old = old,
+                    new = "Harvest in autumn."
+                ),
+                LineEdit.inPlaceOf(
+                    part = "Harvest from late July.",
+                    old = old,
+                    new = "Water early. Harvest in autumn."
+                ),
+                LineEdit.inPlaceOf(part = old, old = old, new = "Harvest in autumn."),
+                LineEdit.inPlaceOf(part = "Water early", old = old, new = "Water late")
+            )
+        )
+    }
 }

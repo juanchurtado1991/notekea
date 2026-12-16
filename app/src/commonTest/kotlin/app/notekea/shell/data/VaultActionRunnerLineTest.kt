@@ -41,6 +41,37 @@ class VaultActionRunnerLineTest {
     }
 
     @Test
+    fun `a line is taken out alone, Undo writes it back, and one no longer there leaves the note as it was`() =
+        runTest {
+            val before =
+                "---\ntags: [books]\n---\n# List\r\n- [ ] [[Deep Work]]\r\n- [ ] [[Dune]]\r\n"
+
+            store.texts[DAY] = before
+
+            val removed = ActionStep(
+                kind = ActionKind.REMOVE_LINE,
+                notes = listOf(DAY),
+                line = "- [ ] [[Deep Work]]"
+            )
+
+            val done = fixture.run(notes, removed)
+            val after = store.texts[DAY]
+            val again = fixture.run(notes, removed)
+            val kept = store.texts[DAY]
+            fixture.undo(done = done)
+
+            assertEquals(
+                expected = listOf(
+                    "---\ntags: [books]\n---\n# List\r\n- [ ] [[Dune]]\r\n",
+                    Outcome.Failure(error = ActionProblem.UnknownLine(text = "- [ ] [[Deep Work]]")),
+                    after,
+                    before
+                ),
+                actual = listOf(after, again, kept, store.texts[DAY])
+            )
+        }
+
+    @Test
     fun `a line no longer in the note fails the plan and leaves the note as it was`() = runTest {
         val before = "# Friday\n- 12:00 Lunch\n"
         store.texts[DAY] = before

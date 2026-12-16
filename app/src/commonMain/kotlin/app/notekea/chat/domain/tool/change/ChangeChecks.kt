@@ -119,6 +119,7 @@ internal object ChangeChecks {
         ActionKind.ADD_TASK,
         ActionKind.COMPLETE_TASK,
         ActionKind.CHANGE_LINE,
+        ActionKind.REMOVE_LINE,
         ActionKind.REWRITE_NOTE
     )
 
