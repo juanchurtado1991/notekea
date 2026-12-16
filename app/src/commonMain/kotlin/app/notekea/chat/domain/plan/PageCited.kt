@@ -24,13 +24,48 @@ internal object PageCited {
         val properties = propertiesEnd(lines = lines)
         val fences = FenceTracker()
 
-        return lines
-            .mapIndexed { index, line ->
-                val isCode = fences.read(text = line)
-                val isLeft = isCode || index < properties
-                if (isLeft) line else citedOf(line = line, read = read)
+        val cited = lines.mapIndexed { index, line ->
+            val isCode = fences.read(text = line)
+            val isLeft = isCode || index < properties
+            if (isLeft) line else citedOf(line = line, read = read)
+        }
+
+        return tablesCited(lines = cited, read = read).joinToString(separator = "\n")
+    }
+
+    // A table that links nothing has the page that backs most of its rows, two at least, linked under it: seventeen
+    // plants of one page were a table with no source (held-out web 5, 2026-12-15).
+    private fun tablesCited(
+        lines: List<String>,
+        read: List<Pair<ReadPage, List<Set<String>>>>
+    ): List<String> {
+        val table = mutableListOf<String>()
+
+        return (lines + "").flatMap { line ->
+            if (line.trimStart().startsWith(prefix = "|")) {
+                table += line
+                return@flatMap listOf(line)
             }
-            .joinToString(separator = "\n")
+
+            val page = tablePageOf(rows = table, read = read)
+            table.clear()
+            if (page == null) listOf(line) else listOf("", "[${page.host}](${page.address})", line)
+        }.dropLast(n = 1)
+    }
+
+    private fun tablePageOf(
+        rows: List<String>,
+        read: List<Pair<ReadPage, List<Set<String>>>>
+    ): ReadPage? {
+        if (rows.any { "http" in it }) return null
+
+        return rows
+            .mapNotNull { backingOf(line = it, read = read) }
+            .groupingBy { it }
+            .eachCount()
+            .filterValues { it >= MIN_ROWS }
+            .maxByOrNull { it.value }
+            ?.key
     }
 
     /**
@@ -56,12 +91,29 @@ internal object PageCited {
         return "${text.trimEnd()}\n\n[${page.host}](${page.address})"
     }
 
-    // A line that names a page's site already says where it is from: the sources listed under the note link it.
+    // A line that names a page's site already says where it is from; one that is the site's name alone links it.
     private fun citedOf(line: String, read: List<Pair<ReadPage, List<Set<String>>>>): String {
         val lower = line.lowercase()
 
         val isNamed = read.any { (page, _) ->
             page.host in lower
+        }
+
+        val alone = read.firstOrNull { (page, _) ->
+            SITE
+                .matchEntire(input = lower)
+                ?.groupValues
+                ?.get(1) == page.host
+        }
+
+        if (alone != null) {
+            val (page, _) = alone
+
+            return line.replace(
+                oldValue = page.host,
+                newValue = "[${page.host}](${page.address})",
+                ignoreCase = true
+            )
         }
 
         if (isNamed || !isClaim(line = line)) return line
@@ -155,7 +207,11 @@ internal object PageCited {
     private val TASK = Regex(pattern = "^(?:[-*+]|\\d+[.)])\\s+\\[.]\\s")
     private val BLOCK_ID = Regex(pattern = "\\s\\^[\\w-]+$")
 
+    // A line that is one site's name alone, in a list or not.
+    private val SITE = Regex(pattern = "\\s*(?:[-*+]\\s+|\\d+[.)]\\s+)?([\\w.-]+\\.\\w{2,})\\s*")
+
     private const val FENCE = "---"
+    private const val MIN_ROWS = 2
     private const val WORDS = 3
     private const val LONG = 4
     private const val WINDOW = 40

@@ -183,7 +183,11 @@ internal class TurnEnd(
 
         return AgentStep.Finished(
             summary = text,
-            tables = TurnSources.tablesOf(answer = text, tables = state.turn.tables),
+            tables = TurnSources.tablesOf(
+                answer = text,
+                tables = state.turn.tables,
+                meant = state.frame?.takeUnless { it.isGuessed }?.meant
+            ),
             sources = sources,
             pages = pages,
             isWebOffered = isWebOffered,

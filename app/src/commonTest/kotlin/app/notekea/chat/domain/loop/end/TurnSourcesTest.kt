@@ -81,4 +81,36 @@ class TurnSourcesTest {
             actual = TurnSources.of(answer = "", passages = listOf(passage), read = listOf(arepas))
         )
     }
+
+    // Suite 28 (2026-12-15): "what's still open for the lisbon trip?" listed the vault's 18 open tasks, twice over.
+    @Test
+    fun `asked of one note, a list of tasks shows that note's alone, when it has any`() {
+        val own = FoundRow(note = soup, cells = listOf("Buy the leeks"))
+        val other = FoundRow(note = lease, cells = listOf("Sign the lease"))
+
+        val week = FoundNotes(
+            rows = listOf(other, own),
+            isTasks = true,
+            period = "week"
+        )
+
+        val shown = listOf(soup, arepas, null).map { meant ->
+            TurnSources
+                .tablesOf(
+                    answer = "Buy the leeks, for the Soup.",
+                    tables = listOf(week, week.copy(period = "year")),
+                    meant = meant
+                )
+                .map { it.rows }
+        }
+
+        assertEquals(
+            expected = listOf(
+                listOf(listOf(own)),
+                listOf(listOf(other, own)),
+                listOf(listOf(other, own), listOf(other, own))
+            ),
+            actual = shown
+        )
+    }
 }

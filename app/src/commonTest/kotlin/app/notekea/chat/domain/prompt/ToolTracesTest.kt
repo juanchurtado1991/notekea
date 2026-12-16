@@ -11,6 +11,7 @@ class ToolTracesTest {
             "James Clear wrote it, according to the note `read \"Atomic Habits\" (13 words)`.",
             "1. **Dune** (nota: `find_notes books rated 5`)",
             "**Book the flights** (due 2026-11-20) (show_tasks)",
+            "1. **Find a flat** (no date) from `show_tasks`",
             "I read \"Dune\" (the note) twice."
         )
 
@@ -19,6 +20,7 @@ class ToolTracesTest {
                 "James Clear wrote it, according to the note Atomic Habits.",
                 "1. **Dune**",
                 "**Book the flights** (due 2026-11-20)",
+                "1. **Find a flat** (no date)",
                 answers.last()
             ),
             actual = answers.map { ToolTraces.without(answer = it) }
