@@ -11,7 +11,6 @@ import app.notekea.chat.domain.help.HelpGuideSource
 import app.notekea.chat.domain.loop.checks.ConditionMembers
 import app.notekea.chat.domain.loop.checks.OtherTargets
 import app.notekea.chat.domain.loop.checks.SharedNames
-import app.notekea.chat.domain.loop.checks.TurnChecks
 import app.notekea.chat.domain.loop.checks.UnreadConclusion
 import app.notekea.chat.domain.loop.checks.UnsettledEnd
 import app.notekea.chat.domain.loop.end.ProposalReview
@@ -21,6 +20,7 @@ import app.notekea.chat.domain.loop.route.NamedInTalk
 import app.notekea.chat.domain.loop.route.TurnRoute
 import app.notekea.chat.domain.loop.route.TurnRouter
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.rules.ChatRules
 import app.notekea.chat.domain.loop.steps.LoopPrompt
 import app.notekea.chat.domain.loop.steps.MadeCalls
 import app.notekea.chat.domain.loop.steps.OfferedTools
@@ -95,16 +95,9 @@ class RunTurnUseCase(
 
     private val unanswered = UnansweredPages(turnEnd = turnEnd)
 
-    private val otherTargets = OtherTargets(
-        llmEngine = llmEngine,
-        modelJson = modelJson,
-        vaultGuide = vaultGuide
-    )
-
-    private val members = ConditionMembers(
-        llmEngine = llmEngine,
-        modelJson = modelJson,
-        vaultGuide = vaultGuide
+    private val rules = ChatRules.of(
+        otherTargets = OtherTargets(llmEngine, modelJson, vaultGuide),
+        members = ConditionMembers(llmEngine, modelJson, vaultGuide)
     )
 
     /** What a message asks, said before its turn starts: whether it goes on with the one before, keeps or searches. */
@@ -361,9 +354,8 @@ class RunTurnUseCase(
             return first.told
         }
 
-        return TurnChecks.heldOf(call = call, state = state, tool = tool)
-            ?: otherTargets.heldOf(call = call, state = state)
-            ?: members.heldOf(call = call, state = state)
+        val next = if (number + 1 >= MAX_STEPS) state.tools.ending() else state.tools
+        return rules.heldOf(call = call, state = state, tool = tool, next = next)
     }
 
     // A call that reads or works: shown as a step, run once, and told when it is made again.

@@ -35,9 +35,7 @@ internal object UnreadChoice {
             }
             .map { it.bare() }
 
-        val isHeld = unread.isNotEmpty() && state.told.add(UNREAD)
-
-        return if (isHeld) {
+        return if (unread.isNotEmpty()) {
             "(Not asked yet: you have not read ${unread.joinToString()}. Read them to see which one the task " +
                 "means, then do it; ask only if they still leave it open.)"
         } else {
@@ -75,6 +73,4 @@ internal object UnreadChoice {
                 path == wanted || path.substringAfterLast(delimiter = '/') == wanted
             }
     }
-
-    private const val UNREAD = "unread choice"
 }

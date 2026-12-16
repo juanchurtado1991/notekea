@@ -3,6 +3,7 @@ package app.notekea.chat.domain.loop
 import app.notekea.chat.domain.context.ContextBudget
 import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.rules.Move
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.tool.ToolContext
@@ -61,6 +62,10 @@ internal class TurnState(
 
     // What the turn was told once, so it is not told again: that it proposed with nothing added.
     val told = mutableSetOf<String>()
+
+    // The moves a rule asked for, and those a ban refused (`TurnRules`).
+    internal val asked = mutableSetOf<Move>()
+    internal val banned = mutableSetOf<Move>()
 
     // The notes marked as meeting the condition an answer is about, so one still left out is named again.
     val members = mutableSetOf<RelativePath>()

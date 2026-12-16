@@ -10,10 +10,9 @@ import app.notekea.chat.domain.tool.work.AnswerTool
  * (`docs/agent-frame.md`): "which of my two budgets is larger?" answered from one. Held once, told which.
  */
 internal object SeveralUnread {
-    fun heldOf(call: ToolCall, state: TurnState): String? {
+    fun heldOf(state: TurnState): String? {
         val frame = state.frame ?: return null
-        val isSeveral = call.name == AnswerTool.NAME && frame.isSeveral
-        if (!isSeveral) return null
+        if (!frame.isSeveral) return null
 
         val reads = state.turn.reads
         val read = reads.read.toSet()
@@ -24,7 +23,7 @@ internal object SeveralUnread {
 
         // Every one a condition picks: only the notes it outlined while finding them, whose headings say not what
         // they hold (third suite 26, 2026-12-12), and never as notes the task means.
-        val held = when {
+        return when {
             frame.count == FrameCount.SEVERAL && unread.isNotEmpty() ->
                 "(Not done: the task means each of ${frame.notes.joinToString { it.bare() }}, and you have not " +
                     "read ${unread.joinToString { it.bare() }}. Read it, then answer from all of them.)"
@@ -35,9 +34,5 @@ internal object SeveralUnread {
 
             else -> null
         }
-
-        return held?.takeIf { state.told.add(element = TOLD) }
     }
-
-    private const val TOLD = "several unread"
 }

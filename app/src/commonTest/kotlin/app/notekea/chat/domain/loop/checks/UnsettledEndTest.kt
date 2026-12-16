@@ -11,7 +11,6 @@ import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.PlannedStep
-import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.core.llm.domain.FakeLlmEngine
@@ -72,11 +71,7 @@ class UnsettledEndTest {
         val chart = PlannedStep(kind = ActionKind.CREATE_CHART)
 
         val held = listOf(cards, line, chart).map { step ->
-            UnsettledEnd.heldOf(
-                call = ToolCall(name = ProposeTool.NAME, arguments = emptyMap()),
-                state = stateOf(step = step),
-                tool = ProposeTool()
-            )
+            UnsettledEnd.heldOf(state = stateOf(step = step))
         }
 
         assertEquals(
