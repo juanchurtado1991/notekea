@@ -1090,3 +1090,36 @@ failing: fresh 2 and 20 (a meeting or a detail left out), fresh web 2 (a trip in
 (3,000 left, where `calculate` gave 6290), 18 (a chart file, not a pie in the note), 22 (a question beside a task, not
 answered) and 26 ("a que soy alergico?" not found, though the memory holds it).
 
+## 2026-12-16, nothing unasked and the answers (batches 23a to 24c)
+
+After #268 the second fresh batch scored 26 of 32, still unread: only its general causes were asked of the judge. A new
+open set was written from them (`practice-2026-12-16`, 12, and `practice-web-2026-12-16`, 4), what each must do before
+any of it ran.
+
+| Request | What happened | Fix |
+|---|---|---|
+| A note for a call with Marta, from the Meeting template (suite 2, held-out 20) | The template, read, said "Read them too" of the other meetings, whose tasks went into the note | A note of headings and empty bullets points to no other (`TopicNotes`); a note the proposal makes from a template stays so (`TemplateNote`) |
+| "cuánto me queda?" with 6290 worked out (practice 1) | 3,000 said, held once, said again | Held twice, with what the tools gave beside it, and written from that when it is still made up (`AnswerFigures`) |
+| "q se decidio en el kickoff? y agrega una tarea" | No answer on the card | A question word without its accent asks at a sentence's start (`ProposeTool`) |
+| "a que soy alergico?" | Not found, though the memory holds it | The probe did not read the vault again after a memory kept with no card; the memory is headed as true as the notes |
+| "rename the vendor call note…" | Title `Meetings/Stone and Co call`, refused at Do it | The note's own folder is left out of the title (`NewNoteTitle`) |
+| "mejor época para visitar sintra?" (fresh web 2) | A trip in April told as the best time | An answer that says the notes lack it stands when the frame says no note is meant and no page was read (`TurnEnd`) |
+| "el huerto mejor lo dejo para otoño" | One sentence changed, the line's other one lost | A sentence is changed in its place; any other piece is told once, with the whole line (`LineEdit.inPlaceOf`) |
+| "take deep work off my reading list" | Refused four times, nothing done | `change_line` with an empty text takes the line out (`REMOVE_LINE`), only the very line the card shows |
+| "I finished reading Sapiens, mark it" | `read: true` beside `finished: false` | A property is written only as a word of its own ("reading" wrote "read"), and the note's own are told (`UnwrittenWords`) |
+| "how much water do basil plants need?" | "The notes do not specify…", no web offered | A lack with any verb, unless a colon says what they hold (`AnswerPrompt`) |
+
+**What not to do:** asking the model whether the found text states the draft was wrong as often as the draft: it still
+approved the trip in April and broke held-out 2. Taken out. A model asked about its own answer decides nothing.
+
+**The review** (an agent with no context, 11 findings, before any of it left this branch): two could damage a note. Taking
+a line out used the search by likeness, so with "Milk" gone Do it deleted "Milk chocolate"; and a changed piece kept both
+its old and new time ("12:00 13:00 Lunch"). Left: a question with no accent after a comma ("oye, que se decidió…?"), one
+wrong figure that drops a second sum beside it, and "what tags do I have?" if the frame says no note is meant.
+
+**Batch 24c** (Linux, Compact, `1c9253d64`): suite 62/66 (93.9 %; its conversations word for word those judged in 23c),
+pool 384/435 and 392/439 (main 384 and 391). Failing: suite 9, 25, 26 and held-out web 5. Open practice of the 16th: 12 of 16
+(9 and 3); failing: the garden's harvest line changed and not its `season`, two answers longer than asked, and a cooking
+time added with no link. **The second fresh batch: 27 of 32** (23 and 4; 29 pass it), no text lost, nothing unasked
+proposed. Its causes, as the judge may tell them: answered from another field than the one asked about, a list in place
+of the change, a reply too long, no web offered under a lack, and a look-up asked for that only searched the notes.
