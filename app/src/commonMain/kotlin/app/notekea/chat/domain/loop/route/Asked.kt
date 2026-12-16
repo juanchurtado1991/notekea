@@ -8,7 +8,10 @@ package app.notekea.chat.domain.loop.route
 data class Asked(
     val web: String,
     val changes: Set<AskedChange>,
-    val short: String = ""
+    val short: String = "",
+    // The words of the newest message that name a day or a period, and whether any message of the request has some.
+    val time: String = "",
+    val isTimed: Boolean = time.isNotEmpty()
 ) {
     val isWeb: Boolean = web.isNotEmpty()
 

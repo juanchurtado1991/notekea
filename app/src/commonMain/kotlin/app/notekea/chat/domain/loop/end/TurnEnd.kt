@@ -15,6 +15,7 @@ import app.notekea.chat.domain.loop.route.Writes
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.AnswerCited
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.ToolTraces
 import app.notekea.chat.domain.tool.ChatTool
@@ -221,6 +222,10 @@ internal class TurnEnd(
             state.turn.web.pagesRead.isEmpty() &&
             !AnswerFigures.isWorked(state = state)
 
+    // A text the request gives may hold the day of its tasks, and one not read may name one.
+    private fun isTimed(state: TurnState): Boolean =
+        state.reading?.isTimed != false || PastedText.of(request = state.task) != null
+
     // The card of what the review left: a summary written before it would tell of notes the card no longer changes.
     private suspend fun reviewed(
         summary: String,
@@ -291,6 +296,7 @@ internal class TurnEnd(
                             context = state.turn
                         ),
                         task = state.turn.task,
+                        isTimed = isTimed(state = state),
                         today = state.turn.today
                     ),
                     answer = state.turn.lastAnswer,

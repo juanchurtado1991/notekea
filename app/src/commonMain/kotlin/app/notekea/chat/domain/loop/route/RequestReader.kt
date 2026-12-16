@@ -34,7 +34,9 @@ internal class RequestReader(
             web = read.firstOrNull { it.isWeb }?.web.orEmpty(),
             changes = read.firstOrNull { it.changes.isNotEmpty() }?.changes.orEmpty(),
             // The newest message's own: the length the one before asked was of its answer.
-            short = read.first().short
+            short = read.first().short,
+            time = read.first().time,
+            isTimed = read.any { it.isTimed }
         )
     }
 
@@ -70,6 +72,10 @@ internal class RequestReader(
             short = copiedOf(
                 said = said,
                 words = fields[RequestPrompt.SHORT]
+            ),
+            time = copiedOf(
+                said = said,
+                words = fields[RequestPrompt.WHEN]
             )
         )
     }

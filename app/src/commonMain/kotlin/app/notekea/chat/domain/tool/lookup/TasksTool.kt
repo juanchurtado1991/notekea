@@ -41,7 +41,8 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         // A range only when the request names a day or a period: asked "q tareas tengo pendientes?", the 12B gave
         // one anyway, a year or today, and every task with no date was left out (suite3 27, batches 13 to 17o).
-        val isRanged = DatePhrases.isTimeNamed(text = latestOf(request = context.task))
+        // Of the newest message alone: "y las demás?" after "what's due next week?" names no week of its own.
+        val isRanged = context.reading?.time != ""
 
         val written = listOf(call.text(name = FROM), call.text(name = TO)).map { day ->
             day.takeIf { isRanged }.orEmpty()
@@ -85,14 +86,6 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
             leftOut = { rows -> leftOutOf(rows = rows) }
         )
     }
-
-    // The person's last message of [request], without a file attached or a text pasted after it: "y las demás?"
-    // after "what's due next week?" names no week of its own.
-    private fun latestOf(request: String): String = request
-        .substringBefore(delimiter = PastedText.ASKED_BACK)
-        .split(PastedText.GOES_ON)
-        .last()
-        .substringBefore(delimiter = "\n\n")
 
     // Which the range left out, told apart: "16 left out, dated outside it or with no date" had the E4B and the 12B
     // at 4 bits look on for dated tasks (suite3 29, batch 17g), when all 16 had no date.

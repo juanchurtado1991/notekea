@@ -8,6 +8,7 @@ internal object RequestPrompt {
     const val WEB = "web"
     const val CHANGES = "changes"
     const val SHORT = "short"
+    const val WHEN = "when"
     private const val MOST_WORDS = 60
     private const val MOST_CHANGES = 4
 
@@ -50,7 +51,7 @@ internal object RequestPrompt {
     val SCHEMA =
         "{\"type\":\"object\",\"properties\":{\"$WEB\":$TEXT,\"$CHANGES\":{\"type\":\"array\"," +
             "\"items\":{\"enum\":[$NAMES]},\"maxItems\":$MOST_CHANGES},\"$SHORT\":$TEXT,\"place\":$TEXT," +
-            "\"when\":$TEXT},\"required\":[\"$WEB\",\"$CHANGES\",\"$SHORT\",\"place\",\"when\"]}"
+            "\"$WHEN\":$TEXT},\"required\":[\"$WEB\",\"$CHANGES\",\"$SHORT\",\"place\",\"$WHEN\"]}"
 
     fun of(said: String): List<ChatMessage> {
         val shown = EXAMPLES.flatMap { (request, reply) ->
@@ -71,7 +72,7 @@ internal object RequestPrompt {
             List(size = MOST_CHANGES) { "    \"$change\"" }.joinToString(separator = ",\n")
 
         return "{\n  \"$WEB\": \"$words\",\n  \"$CHANGES\": [\n$changes\n  ],\n  \"$SHORT\": \"$words\",\n" +
-            "  \"place\": \"$words\",\n  \"when\": \"$words\"\n}\n"
+            "  \"place\": \"$words\",\n  \"$WHEN\": \"$words\"\n}\n"
     }
 
     private fun askedOf(said: String) = ChatMessage(role = ChatRole.USER, text = "Request: $said")
