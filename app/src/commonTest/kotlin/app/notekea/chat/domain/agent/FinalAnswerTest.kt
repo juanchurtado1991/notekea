@@ -93,6 +93,53 @@ class FinalAnswerTest {
             )
         }
 
+    // Pool 11 (2026-12-16): "does anyone keep a dog?" over many notes that write of none was said to find nothing, and
+    // the answer already worked out was thrown away.
+    @Test
+    fun `an answer that says there is none is kept, one that says it is not known is the not found one`() =
+        runTest {
+            val none = "No one has a dog; Ana keeps two cats."
+            val unknown = "The notes do not say who has a dog."
+
+            engine.reply = { messages ->
+                when {
+                    messages.first().text.startsWith(prefix = "Say how much") -> {
+                        """{"holds":"nothing"}"""
+                    }
+
+                    messages.first().text.startsWith(prefix = "You are given what") -> {
+                        if (none in messages.last().text) {
+                            """{"told":"yes"}"""
+                        } else {
+                            """{"told":"no"}"""
+                        }
+                    }
+
+                    else -> {
+                        none
+                    }
+                }
+            }
+
+            val answers = listOf(none, unknown).map {
+                finalAnswer.written(
+                    task = "does anyone keep a dog?",
+                    found = listOf("read Neighbours/Ana:\nTwo cats."),
+                    summary = it,
+                    memory = emptyList(),
+                    onText = {}
+                )
+            }
+
+            assertEquals(
+                expected = listOf(
+                    FoundAnswer(text = none, held = Held.ALL),
+                    FoundAnswer(text = "", held = Held.NOTHING)
+                ),
+                actual = answers
+            )
+        }
+
     // A conclusion the found text backs, such as why a change cannot be made, is weighed too (the code review of
     // 2026-12-01).
     @Test
