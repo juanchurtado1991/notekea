@@ -126,4 +126,34 @@ class NewNoteOfTargetTest {
                 actual = said
             )
         }
+
+    // The first batch's web 6 again (2026-12-15): told once, the model wrote two notes beside the lines added.
+    @Test
+    fun `from the web, once the named note has its lines no new note is added, unless one is asked for`() =
+        runTest {
+            suspend fun last(message: String): String {
+                val task = "search books after Deep Work${PastedText.GOES_ON}$message"
+                val context = contextOf(routed = WorkKind.WEB, task = task)
+
+                ChangeTools.append.run(
+                    call = ToolCall(
+                        name = ChangeTools.append.name,
+                        arguments = mapOf("note" to "Projects/Budget 2026", "text" to "- Slow Productivity")
+                    ),
+                    context = context
+                )
+
+                said(context = context, notes = "Books/Deep Work")
+                return said(context = context, notes = "Books/Deep Work")
+            }
+
+            assertEquals(
+                expected = listOf("write_note: not added", "write_note: not added", "write_note: added"),
+                actual = listOf(
+                    last(message = "add them to my budget 2026"),
+                    last(message = "agrégalos a la nota Budget 2026"),
+                    last(message = "add them to my budget 2026 and make a note of them")
+                )
+            )
+        }
 }
