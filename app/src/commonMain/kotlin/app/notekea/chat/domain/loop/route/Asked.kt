@@ -2,11 +2,13 @@ package app.notekea.chat.domain.loop.route
 
 /**
  * What a request asks for, as the model read it ([RequestReader]), in whatever language it is written: the words that
- * ask for the web ([web]), the person's own or empty when none do, and what it asks done to the notes ([changes]).
+ * ask for the web ([web]) and that say how short its answer must be ([short]), the person's own or empty when none do,
+ * and what it asks done to the notes ([changes]).
  */
 data class Asked(
     val web: String,
-    val changes: Set<AskedChange>
+    val changes: Set<AskedChange>,
+    val short: String = ""
 ) {
     val isWeb: Boolean = web.isNotEmpty()
 

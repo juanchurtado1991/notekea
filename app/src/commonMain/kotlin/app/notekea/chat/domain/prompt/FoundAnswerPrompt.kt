@@ -62,12 +62,26 @@ object FoundAnswerPrompt {
         )
     )
 
-    /** The messages that write a task's answer from what its moves [found], in [language] when it is known. */
+    // The person's own words are the rule, quoted: no list says which lengths there are.
+    private fun ruleOf(short: String): String = if (short.isEmpty()) {
+        ""
+    } else {
+        "\n\nThe task says how short or how bare the answer is: \"$short\". Write that and nothing beside it, with " +
+            "no note named, no reason and no other figure unless the task asks for them. When those words give no " +
+            "length of their own, two sentences at most; a list the task asks for is given whole, each item as " +
+            "short as it can be."
+    }
+
+    /**
+     * The messages that write a task's answer from what its moves [found], in [language] when it is known, as [short]
+     * as the task's own words say.
+     */
     fun answer(
         task: String,
         found: List<String>,
         conclusion: String = "",
-        language: String? = null
+        language: String? = null,
+        short: String = ""
     ): List<ChatMessage> {
         val seen = found.joinToString(separator = "\n\n")
 
@@ -87,13 +101,13 @@ object FoundAnswerPrompt {
                         ?.let {
                             // Batch 12 (2026-12-12): drafts that named Stone & Co, a meeting's date or Ana's task
                             // were rewritten shorter and lost them; a fact the found text backs is kept.
-                            if (ShortAsked.isIn(task = task)) return@let "\n\nYour conclusion while working: $it"
+                            if (short.isNotEmpty()) return@let "\n\nYour conclusion while working: $it"
 
                             "\n\nYour conclusion while working (the answer keeps every fact of it the found text " +
                                 "backs, its names, dates and figures, and leaves the rest out without saying so): $it"
                         }
                         .orEmpty() +
-                    ShortAsked.ruleOf(task = task)
+                    ruleOf(short = short)
             )
         )
     }

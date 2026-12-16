@@ -7,6 +7,7 @@ import app.notekea.core.llm.domain.ChatRole
 internal object RequestPrompt {
     const val WEB = "web"
     const val CHANGES = "changes"
+    const val SHORT = "short"
     private const val MOST_WORDS = 60
     private const val MOST_CHANGES = 4
 
@@ -48,8 +49,8 @@ internal object RequestPrompt {
 
     val SCHEMA =
         "{\"type\":\"object\",\"properties\":{\"$WEB\":$TEXT,\"$CHANGES\":{\"type\":\"array\"," +
-            "\"items\":{\"enum\":[$NAMES]},\"maxItems\":$MOST_CHANGES},\"short\":$TEXT,\"place\":$TEXT," +
-            "\"when\":$TEXT},\"required\":[\"$WEB\",\"$CHANGES\",\"short\",\"place\",\"when\"]}"
+            "\"items\":{\"enum\":[$NAMES]},\"maxItems\":$MOST_CHANGES},\"$SHORT\":$TEXT,\"place\":$TEXT," +
+            "\"when\":$TEXT},\"required\":[\"$WEB\",\"$CHANGES\",\"$SHORT\",\"place\",\"when\"]}"
 
     fun of(said: String): List<ChatMessage> {
         val shown = EXAMPLES.flatMap { (request, reply) ->
@@ -69,7 +70,7 @@ internal object RequestPrompt {
         val changes =
             List(size = MOST_CHANGES) { "    \"$change\"" }.joinToString(separator = ",\n")
 
-        return "{\n  \"$WEB\": \"$words\",\n  \"$CHANGES\": [\n$changes\n  ],\n  \"short\": \"$words\",\n" +
+        return "{\n  \"$WEB\": \"$words\",\n  \"$CHANGES\": [\n$changes\n  ],\n  \"$SHORT\": \"$words\",\n" +
             "  \"place\": \"$words\",\n  \"when\": \"$words\"\n}\n"
     }
 

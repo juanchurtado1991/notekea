@@ -8,7 +8,6 @@ import app.notekea.chat.domain.loop.route.RouterQuestions.SEARCHES
 import app.notekea.chat.domain.loop.route.RouterQuestions.YES
 import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.plan.PastedText
-import app.notekea.chat.domain.prompt.ShortAsked
 import app.notekea.chat.domain.skill.Skill
 import app.notekea.chat.domain.tool.ModelJson
 import app.notekea.core.llm.domain.ChatMessage
@@ -161,7 +160,7 @@ class TurnRouter(
         val isShort =
             said == WorkKind.WRITE &&
                 skill == null &&
-                ShortAsked.isIn(task = task)
+                asked?.short.orEmpty().isNotEmpty()
 
         val isWrittenAnswer = isShort || (said == WorkKind.WRITE && skill?.isAnswer == true)
         if (!isWrittenAnswer) return false
