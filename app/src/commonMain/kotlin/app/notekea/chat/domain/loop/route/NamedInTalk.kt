@@ -1,7 +1,8 @@
 package app.notekea.chat.domain.loop.route
 
-import app.notekea.chat.domain.loop.frame.FrameWords
+import app.notekea.chat.domain.loop.end.TurnSources
 import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * Whether a message routed as talk is about a note all the same: it writes a note's whole name and either opens the
@@ -25,11 +26,12 @@ internal object NamedInTalk {
         val isTold = isFirst || task.any { it.isDigit() }
         if (!isTold) return false
 
-        val said = FrameWords.of(text = task)
+        val said = TextFolder.fold(text = task)
 
+        // The whole name, word by word: "Plan B" is not named by "qué plan hay?", nor a day's note by its year.
         return notes.any { note ->
-            val name = FrameWords.of(text = note.file.path.nameWithoutExtension)
-            name.isNotEmpty() && said.containsAll(elements = name)
+            val name = TextFolder.fold(text = note.file.path.nameWithoutExtension)
+            name.any { it.isLetter() } && TurnSources.namedAt(answer = said, name = name) != null
         }
     }
 }

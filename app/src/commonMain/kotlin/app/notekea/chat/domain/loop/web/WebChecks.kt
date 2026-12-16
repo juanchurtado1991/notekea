@@ -2,6 +2,7 @@ package app.notekea.chat.domain.loop.web
 
 import app.notekea.chat.domain.loop.TurnState
 import app.notekea.chat.domain.loop.checks.TurnChecks
+import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.ReadPage
@@ -147,7 +148,9 @@ internal object WebChecks {
 
     private fun pagesUnread(state: TurnState): String? {
         val pages = UnreadPage.pagesOf(state = state)
-        if (pages.isEmpty()) return null
+
+        val isLeft = pages.isEmpty() || isOnlyNamed(state = state)
+        if (isLeft) return null
 
         val isRead = UnreadPage.isRead(state = state) || isClipped(state = state)
         if (isRead) return null
@@ -228,6 +231,12 @@ internal object WebChecks {
 
         return held.takeIf { state.told.add(element = NOT_WRITTEN) }
     }
+
+    /** Whether a change only names its page ("delete the note that links to https://…"), read if the model wants it. */
+    fun isOnlyNamed(state: TurnState): Boolean =
+        state.kind == WorkKind.ORGANIZE &&
+            !state.isWeb &&
+            !WebAsked.isPageWritten(task = state.task)
 
     /** Whether the turn keeps a page whole, clipped into a note: the clip reads it. */
     fun isClipped(state: TurnState): Boolean = state.turn.work.changes.any {

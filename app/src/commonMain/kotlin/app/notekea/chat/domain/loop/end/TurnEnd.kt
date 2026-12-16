@@ -17,6 +17,7 @@ import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.AnswerCited
 import app.notekea.chat.domain.prompt.AnswerPrompt
 import app.notekea.chat.domain.prompt.ShortAsked
+import app.notekea.chat.domain.prompt.ToolTraces
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.change.ProposeTool
@@ -231,7 +232,7 @@ internal class TurnEnd(
         // The answer to a question asked beside the changes stands whatever becomes of them, and is said alone: the
         // card shows the changes.
         val said = answer.ifBlank {
-            if (isCut) "" else summary
+            if (isCut) "" else ToolTraces.ofChange(summary = summary)
         }
 
         return proposed(

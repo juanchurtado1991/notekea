@@ -229,10 +229,7 @@ class TaskFramer(
             // None marked: the code tells the records apart itself, by the task's words and dates, with no rivals.
             val all = meant.entries
 
-            val isSection = isSectionMeant(words = reply.words, meant = meant)
-
             val open = when {
-                marked.isEmpty() && isSection -> emptyList()
                 marked.isEmpty() -> EntryRivals.unmarkedOf(task, name, all)
                 marked.size == 1 -> EntryRivals.of(task, name, marked.single(), all, meant.headings)
                 else -> marked
@@ -247,28 +244,6 @@ class TaskFramer(
 
         return listOf(target) to if (entries.isEmpty()) reason else FrameReason.ENTRY
     }
-
-    // The thing is a section of several entries by its own name, as something is added to it: "los ingredientes de las
-    // arepas" asked which ingredient to add eggs to (practice, 2026-12-18).
-    private fun isSectionMeant(words: String, meant: FrameCandidates.Candidate): Boolean {
-        val said = pluralsOf(text = words)
-
-        // A table's rows are dated records, told apart as such.
-        if (meant.entries.any { it.startsWith(prefix = "|") }) return false
-
-        return meant.headings.values.any { heading ->
-            pluralsOf(text = heading).any {
-                it in said
-            }
-        }
-    }
-
-    // The plural words of [text] without their ending: "ingredients" and "ingredientes" are one.
-    private fun pluralsOf(text: String): Set<String> = FrameWords
-        .of(text = text)
-        .filter { it.endsWith(char = 's') }
-        .map { it.removeSuffix(suffix = "s").removeSuffix(suffix = "e") }
-        .toSet()
 
     // A property the note has, named by the task, is a change to the note, none of its entries: "set the status
     // of T-1052" opens none of its tasks. Unless another of its words is written by some entries and not all:

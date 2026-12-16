@@ -53,6 +53,27 @@ internal object WebAsked {
             isPageKept(task = task)
     }
 
+    /**
+     * Whether a change asks for what the page it writes says: added somewhere, whatever the place is called ("add what
+     * https://… says to the garden plan"), or an update with it.
+     */
+    fun isPageWritten(task: String): Boolean {
+        val words = PastedText.wordsOf(request = task).replace(
+            regex = ADDRESS,
+            replacement = "the page"
+        )
+
+        val isPut = PAGE_PUT.containsMatchIn(input = TextFolder.fold(text = words))
+        return pagesOf(task = task).isNotEmpty() && (isPut || isWritingAsked(task = task))
+    }
+
+    // A labelled word list, accents folded, read only of a change that writes a page's address.
+    private val PAGE_PUT = Regex(
+        pattern = "\\b(add|append|put|insert|include|write|copy|agreg\\w*|anad\\w*|pon\\w*|met[ea]\\w*|inclu\\w*|" +
+            "escrib\\w*|copi\\w*)\\b[^?!\\n]*\\b(to|into|in|on|onto|en|a|al)\\b|" +
+            "\\b(update|fill|complete|actualiz\\w*|complet\\w*)\\b[^?!\\n]*\\b(with|from|con|desde|segun)\\b"
+    )
+
     /** Whether [task] asks for a note to be written or added to, not only for an answer. */
     fun isNoteAsked(task: String): Boolean = NOTE_ASKED.containsMatchIn(
         input = task.replace(regex = ADDRESS, replacement = "the page")

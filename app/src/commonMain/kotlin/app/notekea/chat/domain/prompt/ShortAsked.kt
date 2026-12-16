@@ -10,6 +10,13 @@ import app.notekea.core.notes.domain.TextFolder
 internal object ShortAsked {
     private const val PIECES = "(words?|palabras?|sentences?|frases?|oracion(es)?|lines?|lineas?)"
 
+    private const val NUMBER =
+        "(one|a|two|three|four|five|six|seven|eight|nine|ten|a few|few|una?|dos|tres|cuatro|" +
+            "cinco|seis|siete|ocho|nueve|diez|unas pocas|pocas|\\d{1,2})"
+
+    private const val BOUND =
+        "(max|maximum|at most|no more than|up to|maximo|como maximo|como mucho|no mas de)"
+
     private const val BRIEF = "briefly|brevemente|tl;?dr|short answer|respuesta corta"
     private val IS_BRIEF = Regex(pattern = "\\b($BRIEF)\\b")
 
@@ -17,8 +24,8 @@ internal object ShortAsked {
     private val ASKED = Regex(
         pattern = "\\b(yes or no|si o no|" +
             "(in|en|with|con|use|usa) ((just|only|solo) )?" +
-            "(one|a|two|three|four|five|ten|few|una?|dos|tres|cuatro|cinco|diez|pocas|\\d{1,2}) " +
-            "((short|single|sola) )?$PIECES|(una sola|a single|one short) $PIECES|" +
+            "($BOUND )?$NUMBER ((short|single|sola) )?$PIECES|" +
+            "$BOUND $NUMBER $PIECES|$NUMBER $PIECES $BOUND|(una sola|a single|one short) $PIECES|" +
             "(?<!not )(?<!no )(just|only|solo|solamente) " +
             "(the (name|number|date|total|title)s?|el (nombre|numero|total|titulo)|la fecha|dime|tell me|say)|" +
             "(name|number|date|nombre|numero|fecha) (only|nada mas)|" +
@@ -30,7 +37,8 @@ internal object ShortAsked {
             "it, with no note named, no reason and no other figure unless the task asks for them."
 
     private const val BRIEF_RULE =
-        "\n\nThe task asks for a short answer: write what matters most in two sentences at most, with no list."
+        "\n\nThe task asks for a short answer: write what matters most in two sentences at most, with no list; " +
+            "a list the task asks for is given whole, each item as short as it can be."
 
     fun isIn(task: String): Boolean = ASKED.containsMatchIn(input = foldedOf(task = task))
 

@@ -307,7 +307,8 @@ class TurnRouterTest {
                 "Busca en internet cuántas páginas tiene Dune y ponlo en su nota",
                 "averigua cuántas páginas tiene Dune y ponlo en su nota",
                 "search duplicate recipes and delete them",
-                "añade la tarea: buscar en internet vuelos a Roma"
+                "añade la tarea: buscar en internet vuelos a Roma",
+                "Nota Dune: busca en internet cuántas páginas tiene y ponlo"
             )
 
             val routed = tasks.map { task ->
@@ -335,7 +336,8 @@ class TurnRouterTest {
                     Triple(WorkKind.ORGANIZE, true, 1),
                     Triple(WorkKind.ORGANIZE, false, 0),
                     Triple(WorkKind.ORGANIZE, false, 0),
-                    Triple(WorkKind.ORGANIZE, false, 0)
+                    Triple(WorkKind.ORGANIZE, false, 0),
+                    Triple(WorkKind.ORGANIZE, true, 1)
                 ),
                 actual = routed
             )
@@ -347,13 +349,15 @@ class TurnRouterTest {
         engine.reply = { "{\"work\": \"write\", \"skill\": \"none\"}" }
         val router = TurnRouter(llmEngine = engine, modelJson = GhostModelJson())
 
-        val kinds =
-            listOf("garden plan in one line pls", "rewrite the garden plan in one line").map {
-                router.route(task = it, skills = emptyList()).kind
-            }
+        val kinds = listOf(
+            "garden plan in one line pls",
+            "rewrite the garden plan in one line",
+            "new note on composting in three sentences",
+            "incluye un resumen en dos frases al inicio del plan del jardín"
+        ).map { router.route(task = it, skills = emptyList()).kind }
 
         assertEquals(
-            expected = listOf(WorkKind.ASK, WorkKind.WRITE),
+            expected = listOf(WorkKind.ASK, WorkKind.WRITE, WorkKind.WRITE, WorkKind.WRITE),
             actual = kinds
         )
     }

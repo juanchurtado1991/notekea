@@ -78,7 +78,9 @@ class AddedFiguresTest {
             "- Tomatoes: plant in [Sowing Month].",
             "- Tomatoes: plant in [Sowing Month].",
             "- [ ] Plant on the [north side] ([site](https://a.org)), see [[Garden plan]] [1]",
-            "> [!note] Plant them early"
+            "> [!note] Plant them early",
+            "Match `x [a-z]+` in:\n```toml\n[dependencies]\n```"
+
         )
 
         assertEquals(
