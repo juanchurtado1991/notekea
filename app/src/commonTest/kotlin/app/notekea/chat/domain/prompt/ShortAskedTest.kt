@@ -15,6 +15,9 @@ class ShortAskedTest {
             "author of dune, just the name",
             "cuánto llevo gastado en viajes?",
             "summarize the vendor call",
+            "not just the total, each expense too",
+            "resume el viaje en 500 palabras",
+            "en que nota escribi una frase sobre el mar?",
             // The newest message's length alone is asked, and one a note's text writes is none.
             "dime en una frase qué es Dune${PastedText.GOES_ON}y quién lo escribió?"
         )

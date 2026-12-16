@@ -45,8 +45,18 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
                 if (isAsked && it is ProposeTool) ProposeTool(isAsked = true) else it
             }
 
-        val isWebAsked = isWeb || WebAsked.pagesOf(task = task).isNotEmpty()
-        val webNames = WEB_TOOLS[kind].orEmpty()
+        val isPaged = WebAsked.pagesOf(task = task).isNotEmpty()
+
+        // A change that only writes an address asks for that page when what it says is to be written, and for no
+        // search: "delete the note that links to https://…" keeps its trash.
+        val isOnlyPaged = kind == WorkKind.ORGANIZE && !isWeb
+        val isPageAsked = isPaged && (!isOnlyPaged || WebAsked.isWritingAsked(task = task))
+        val isWebAsked = isWeb || isPageAsked
+
+        val webNames = WEB_TOOLS[kind].orEmpty().filterNot {
+            isOnlyPaged && it == WebSearchTool.NAME
+        }
+
         if (!isWebAsked || webNames.isEmpty()) return ToolRegistry(tools = tools)
 
         val kept = if (tools.size + webNames.size > WORK_TOOLS) {

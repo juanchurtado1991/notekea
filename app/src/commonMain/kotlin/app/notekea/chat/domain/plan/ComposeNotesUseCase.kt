@@ -58,6 +58,10 @@ class ComposeNotesUseCase(
             rewritten(step = step, vaultPath = vaultPath, notes = notes)
         }
 
+        ActionKind.APPEND_TEXT -> {
+            Outcome.Success(value = listed(step = step, vaultPath = vaultPath, notes = notes))
+        }
+
         else -> {
             composed(step = step, request = request, vaultPath = vaultPath, notes = notes)
         }
@@ -104,6 +108,25 @@ class ComposeNotesUseCase(
         Outcome.Failure(error = ActionProblem.Failed(ChatError.Model(exception.error)))
     } catch (problem: ComposeProblem) {
         Outcome.Failure(error = problem.problem)
+    }
+
+    private suspend fun listed(
+        step: ActionStep,
+        vaultPath: String,
+        notes: Collection<NoteEntry>
+    ): ActionStep {
+        val text = step.text ?: return step
+
+        val note = notes.firstOrNull {
+            it.file.path == step.notes.singleOrNull()
+        } ?: return step
+
+        val body = noteTextCache
+            .textsOf(vaultPath = vaultPath, notes = listOf(note))[note.file.path]
+            ?.body
+            .orEmpty()
+
+        return step.copy(text = ListedLine.of(text = text, body = body))
     }
 
     private suspend fun rewritten(

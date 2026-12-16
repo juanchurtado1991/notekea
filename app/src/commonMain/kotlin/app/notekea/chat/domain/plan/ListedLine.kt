@@ -1,0 +1,66 @@
+package app.notekea.chat.domain.plan
+
+/**
+ * One short line added to a note that ends in a list is written as its next item, the page it is from linked in it: a
+ * book added to a list of books went under it as a paragraph of its own (the second batch's web, 2026-12-16).
+ */
+internal object ListedLine {
+    private val ITEM = Regex(pattern = "^(?:[-*+]|\\d+[.)])\\s.*\\S")
+    private val NUMBERED = Regex(pattern = "^(\\d+)([.)]\\s+)")
+    private val LINK = Regex(pattern = "^\\[[^\\]]+]\\(https?://\\S+\\)$")
+
+    // Words, bold or not, a link or a quoted title: never a heading, a table's row, a picture, a tag nor a callout.
+    private val WORDS = Regex(pattern = "^(?:\\*\\*|\\[|[\"“«¿¡])*[\\p{L}\\p{N}].*")
+
+    private const val ITEMS = 2
+    private const val MOST = 160
+
+    /** [text] as it goes at the end of [body]: an item when [body] ends in a list of them, else as it is. */
+    fun of(text: String, body: String): String {
+        val lines = text.lines().filter { it.isNotBlank() }
+        val line = lines.firstOrNull()?.trim().orEmpty()
+        val link = lines.getOrNull(index = 1)?.trim()
+
+        val isOne = lines.size == 1 || (
+            lines.size == 2 &&
+                link != null &&
+                LINK.matches(input = link)
+            )
+
+        val last = body
+            .lines()
+            .filter { it.isNotBlank() }
+            .takeLast(n = ITEMS)
+
+        val isList = last.size == ITEMS && last.all { ITEM.matches(input = it) }
+
+        val isItem = ITEM.matches(input = line)
+        val isShort = line.length <= MOST && (isItem || WORDS.matches(input = line))
+
+        if (!isOne ||
+            !isList ||
+            !isShort
+        ) {
+            return text
+        }
+
+        // A sentence that ends as none of the list's items does is a paragraph of its own.
+        val isSentence = line.endsWith(char = '.') && !last.last().trimEnd().endsWith(char = '.')
+        if (isSentence && !isItem) return text
+
+        val marks = if (isItem) "" else marksAfter(item = last.last())
+        val cited = if (link == null) "" else " ($link)"
+        return marks + line + cited
+    }
+
+    // The marks of the item after [item]: the next number, a task not done.
+    private fun marksAfter(item: String): String {
+        val marks = LineEdit.marksOf(line = item)
+
+        return NUMBERED
+            .replace(input = marks) { found ->
+                "${found.groupValues[1].toInt() + 1}${found.groupValues[2]}"
+            }
+            .replace(oldValue = "[x]", newValue = "[ ]", ignoreCase = true)
+    }
+}
