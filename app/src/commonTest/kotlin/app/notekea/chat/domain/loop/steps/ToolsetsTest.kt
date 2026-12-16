@@ -81,7 +81,9 @@ class ToolsetsTest {
             "look up how to add a column in excel",
             "busca en internet cómo guardar semillas",
             "busca en internet cómo podar y actualiza mi plan de jardín",
-            "look it up online and resume it en una nota"
+            "look it up online and resume it en una nota",
+            "busca en internet cuantas paginas tiene dune y ponlo en su nota",
+            "look up when to plant tomatoes and add that to the garden plan"
         ).map { task ->
             toolsets
                 .of(kind = WorkKind.WEB, task = task, isWeb = true)
@@ -90,8 +92,10 @@ class ToolsetsTest {
         }
 
         assertEquals(
-            expected = listOf(false, false, true, true, true, false, false, false, true, true),
-            actual = named
+            expected = listOf(2, 3, 4, 8, 9, 10, 11),
+            actual = named.indices.filter {
+                named[it]
+            }
         )
     }
 
