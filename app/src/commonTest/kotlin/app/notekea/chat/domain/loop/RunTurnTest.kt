@@ -229,7 +229,12 @@ class RunTurnTest {
 
             val steps = run(task = "tag the lease as home")
 
-            val system = engine.generated[1].first().text
+            val system = engine
+                .generated
+                .map { it.first().text }
+                .first {
+                    "- add_tag" in it
+                }
 
             val proposed = steps.last() as AgentStep.Proposed
             val tagged = listOf(ActionKind.ADD_TAG)

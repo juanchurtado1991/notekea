@@ -1,0 +1,19 @@
+package app.notekea.chat.domain.loop.route
+
+/**
+ * What a request asks for, as the model read it ([RequestReader]), in whatever language it is written: the words that
+ * ask for the web ([web]), the person's own or empty when none do, and what it asks done to the notes ([changes]).
+ */
+data class Asked(
+    val web: String,
+    val changes: Set<AskedChange>
+) {
+    val isWeb: Boolean = web.isNotEmpty()
+
+    /** What it asks written in the notes: a note to tag, link, move, rename or delete has nothing written in it. */
+    val writes: Writes = when {
+        AskedChange.NEW_NOTE in changes -> Writes.NEW_NOTE
+        changes.any { it.isWritten } -> Writes.IN_A_NOTE
+        else -> Writes.NOTHING
+    }
+}

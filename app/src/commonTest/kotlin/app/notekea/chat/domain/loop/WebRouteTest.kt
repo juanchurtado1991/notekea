@@ -92,11 +92,11 @@ class WebRouteTest {
                 }
 
                 // The web's work is asked for in words here ("online", "search the web").
-                "asks to use the web" in asked -> {
+                ReadingReply.ASKED in asked -> {
                     if (work == "web") {
-                        WebAskedReply.yesOf(messages = messages)
+                        ReadingReply.webOf(messages = messages)
                     } else {
-                        """{"web":"no"}"""
+                        ReadingReply.of()
                     }
                 }
 

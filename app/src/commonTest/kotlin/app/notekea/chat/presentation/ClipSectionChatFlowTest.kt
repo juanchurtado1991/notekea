@@ -3,7 +3,8 @@ package app.notekea.chat.presentation
 import app.notekea.chat.domain.FakeActionRunner
 import app.notekea.chat.domain.FakeChatHistoryStore
 import app.notekea.chat.domain.language.ReplyLanguage
-import app.notekea.chat.domain.loop.WebAskedReply
+import app.notekea.chat.domain.loop.ReadingReply
+import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.plan.NoteDraft
 import app.notekea.chat.domain.plan.PageProblem
 import app.notekea.chat.domain.plan.PageProgress
@@ -40,7 +41,7 @@ class ClipSectionChatFlowTest : ViewModelTestBase() {
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
 
-                "asks to use the web" in asked -> WebAskedReply.yesOf(messages = messages)
+                ReadingReply.ASKED in asked -> ReadingReply.webOf(messages, AskedChange.NEW_NOTE)
 
                 // Each turn clips the page, then proposes the clip.
                 asked.startsWith(prefix = "You work on a task in the person's notes") ->

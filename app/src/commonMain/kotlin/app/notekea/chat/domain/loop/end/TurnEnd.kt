@@ -37,7 +37,6 @@ internal class TurnEnd(
     private val proposal: ProposalCheck,
     private val review: ProposalReview,
     private val isAboutPerson: suspend (task: String) -> Boolean = { false },
-    private val writesOf: suspend (task: String) -> Writes? = { null },
     private val webQueryOf: suspend (task: String) -> String? = { null }
 ) {
     /** The step the turn ends on; what it shows while it writes its notes or its answer goes to [report]. */
@@ -192,7 +191,7 @@ internal class TurnEnd(
             isLacking &&
                 kind == WorkKind.ORGANIZE &&
                 state.frame?.notes.orEmpty().isNotEmpty() &&
-                (state.writes ?: writesOf(state.task)) in WRITTEN
+                state.writes in WRITTEN
 
         val isOffered = isLacking && (kind in WEB_OFFERED || isFactLacked)
 

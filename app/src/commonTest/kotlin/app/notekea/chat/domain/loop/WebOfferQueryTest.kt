@@ -5,6 +5,7 @@ import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.frame.FrameSource
 import app.notekea.chat.domain.loop.frame.FrameTarget
 import app.notekea.chat.domain.loop.frame.TaskFrame
+import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.ActionContext
@@ -94,11 +95,11 @@ class WebOfferQueryTest {
                     """{"work":"$work","skill":"none"}"""
                 }
 
-                "to be written in the person's notes" in asked -> {
+                ReadingReply.ASKED in asked -> {
                     if ("ponlo" in messages.last().text) {
-                        """{"writes":"into"}"""
+                        ReadingReply.of(AskedChange.ADD_TEXT)
                     } else {
-                        """{"writes":"nothing"}"""
+                        ReadingReply.of()
                     }
                 }
 
