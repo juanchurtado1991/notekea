@@ -67,6 +67,31 @@ class AddedFiguresTest {
         )
     }
 
+    // Practice web of 2026-12-17: "Plant in [Sowing Month]" went on the card beside the line that says it.
+    @Test
+    fun `a text added with words left to be filled is held once, brackets a note writes and links are not`() {
+        val state = stateOf().also {
+            it.found += "read \"Garden\": Beds [north side] by the fence."
+        }
+
+        val texts = listOf(
+            "- Tomatoes: plant in [Sowing Month].",
+            "- Tomatoes: plant in [Sowing Month].",
+            "- [ ] Plant on the [north side] ([site](https://a.org)), see [[Garden plan]] [1]",
+            "> [!note] Plant them early"
+        )
+
+        assertEquals(
+            expected = listOf(0),
+            actual = texts.indices.filter {
+                UnfilledText.heldOf(
+                    call = appended(row = texts[it]),
+                    state = state
+                ) != null
+            }
+        )
+    }
+
     // Practice 1 (2026-12-16): calculate gave 6290, and the answer said 3,000, held once, then said so again.
     @Test
     fun `a figure made up in an answer is held again when a tool worked one out`() {

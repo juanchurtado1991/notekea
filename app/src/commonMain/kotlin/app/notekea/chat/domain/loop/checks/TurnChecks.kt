@@ -42,7 +42,9 @@ internal object TurnChecks {
         // An answer with notes of its topic still unread.
         { call, state, _ -> TopicUnread.heldOf(call, state) },
         // A figure no tool gave.
-        { call, state, _ -> AnswerFigures.heldOf(call, state) }
+        { call, state, _ -> AnswerFigures.heldOf(call, state) },
+        // A text added with words left to be filled.
+        { call, state, _ -> UnfilledText.heldOf(call, state) }
     )
 
     private fun noToolOf(call: ToolCall, tool: ChatTool?): String? =
