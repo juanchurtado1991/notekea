@@ -4,6 +4,7 @@ import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.frame.FrameTarget
 import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.plan.ActionField
+import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.FakeNoteContentStore
@@ -88,6 +89,42 @@ class ChangeLineToolTest {
                     line = "10:00 Interview with Ana",
                     text = "16:00 Interview with Ana (call)"
                 )
+            )
+        }
+
+    // "take deep work off my reading list" (practice, 2026-12-16): the line with an empty text was a field left out.
+    @Test
+    fun `a line called with an empty text is taken out, one not there or with no text at all is not`() =
+        runTest {
+            store.texts[day] = "# Friday\n- 10:00 Interview with Ana\n- 12:00 Lunch with Leo\n"
+
+            val steps = listOf(
+                mapOf("line" to "Lunch with Leo", "text" to ""),
+                mapOf("line" to "Dinner with Eva", "text" to ""),
+                mapOf("line" to "Lunch with Leo")
+            ).map { written ->
+                val context = contextOf()
+
+                tool.run(
+                    call = ToolCall(
+                        name = tool.name,
+                        arguments = written + ("note" to "2026-11-20")
+                    ),
+                    context = context
+                )
+
+                context.work.changes.map {
+                    it.kind to it[ActionField.LINE]
+                }
+            }
+
+            assertEquals(
+                expected = listOf(
+                    listOf(ActionKind.REMOVE_LINE to "- 12:00 Lunch with Leo"),
+                    emptyList(),
+                    emptyList()
+                ),
+                actual = steps
             )
         }
 

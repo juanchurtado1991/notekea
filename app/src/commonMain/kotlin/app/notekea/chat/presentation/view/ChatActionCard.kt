@@ -269,7 +269,7 @@ private fun StepLine(
             }
         }
 
-        if (step.kind == ActionKind.CHANGE_LINE) ChatLineChange(step = step)
+        if (step.kind in LINE_CHANGES) ChatLineChange(step = step)
 
         if (onPlace != null) {
             ChatNotePlace(
@@ -354,7 +354,7 @@ private fun targetOf(step: ActionStep): String {
         ActionKind.COMPLETE_TASK -> "$notes\n${step.text}"
 
         // The note and both lines show in the box under it.
-        ActionKind.CHANGE_LINE -> ""
+        ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE -> ""
 
         ActionKind.LINK_NOTES ->
             notes + ARROW + step.target?.nameWithoutExtension.orEmpty()
@@ -393,6 +393,8 @@ private fun iconOf(kind: ActionKind): ImageVector = when (kind) {
     ActionKind.BOOKMARK -> NotekeaIcons.Bookmark
 
     ActionKind.CREATE_FOLDER -> NotekeaIcons.NewFolder
+
+    ActionKind.REMOVE_LINE -> NotekeaIcons.Delete
 
     ActionKind.RENAME, ActionKind.CHANGE_LINE, ActionKind.REWRITE_NOTE -> NotekeaIcons.Rename
 

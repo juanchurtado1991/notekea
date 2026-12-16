@@ -91,6 +91,13 @@ enum class ActionKind(
         isWriting = true
     ),
 
+    // A line the person asks to take out ("take Deep Work off my reading list"): change_line with an empty text.
+    REMOVE_LINE(
+        written = "remove_line",
+        needs = setOf(ActionField.NOTE, ActionField.LINE),
+        isWriting = true
+    ),
+
     // A note's own text written again as asked (formatted, tidied, made clearer), every fact kept (2026-12-07).
     REWRITE_NOTE(
         written = "rewrite_note",

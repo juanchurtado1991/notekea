@@ -27,9 +27,13 @@ import app.notekea.core.presentation.designsystem.theme.NotekeaDimensions
 private const val REMOVED = "−"
 private const val ADDED = "+"
 
+/** The changes the card shows as a line before and after. */
+internal val LINE_CHANGES = setOf(ActionKind.CHANGE_LINE, ActionKind.REMOVE_LINE)
+
 /**
  * A changed line on the card (4.2, design B): the note, then the line as it is (−) and as it will be (+), each without
- * its list or heading marks, the words that change struck through in the one and marked in the other.
+ * its list or heading marks, the words that change struck through in the one and marked in the other. A line taken
+ * out is shown alone, all of it struck through.
  */
 @Composable
 internal fun ChatLineChange(step: ActionStep) {
@@ -56,7 +60,9 @@ internal fun ChatLineChange(step: ActionStep) {
 
         ChangedLine(mark = REMOVED, text = before, changed = change.old, isNew = false)
 
-        ChangedLine(mark = ADDED, text = after, changed = change.new, isNew = true)
+        if (step.kind != ActionKind.REMOVE_LINE) {
+            ChangedLine(mark = ADDED, text = after, changed = change.new, isNew = true)
+        }
     }
 }
 

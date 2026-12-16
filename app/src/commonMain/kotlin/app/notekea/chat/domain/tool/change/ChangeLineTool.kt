@@ -19,7 +19,8 @@ import app.notekea.core.notes.domain.RelativePath
  */
 class ChangeLineTool(
     private val noteTextCache: NoteTextCache,
-    private val change: ChangeTool = ChangeTools.changeLine
+    private val change: ChangeTool = ChangeTools.changeLine,
+    private val removal: ChangeTool = ChangeTools.removeLine
 ) : ChatTool by change {
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val path = context.noteNamed(name = call.text(name = ActionField.NOTE.written))
@@ -31,10 +32,15 @@ class ChangeLineTool(
 
         val entry = context.notes.firstOrNull { it.file.path == path }
 
+        // "take deep work off my reading list" was called with the line and an empty text three times, refused as a
+        // field left out, then written again without it and not kept (practice, 2026-12-16).
+        val isRemoved =
+            call.arguments[ActionField.TEXT.written]?.isBlank() == true && said.size == 1
+
         // What is missing or unknown the change itself says.
         if (path == null ||
             entry == null ||
-            said.size < 2
+            (said.size < 2 && !isRemoved)
         ) {
             return change.run(call = call, context = context)
         }
@@ -52,6 +58,16 @@ class ChangeLineTool(
             ?.body
             ?.lines()
             .orEmpty()
+
+        if (isRemoved) {
+            return removed(
+                call = call,
+                path = path,
+                lines = lines,
+                wanted = said.single(),
+                context = context
+            )
+        }
 
         // The entry the frame settled is the line, as the code showed it; else the one a written line means.
         val settled = context.frame?.takeIf { it.meant == path }?.entry
@@ -75,7 +91,31 @@ class ChangeLineTool(
             !isAsWritten(it, found.line)
         }
 
-        return changed(call = call, old = found.line, new = new, context = context)
+        val whole = new?.let {
+            LineEdit.inPlaceOf(
+                part = said.last(),
+                old = found.line,
+                new = it
+            )
+        }
+
+        return changed(call = call, old = found.line, new = whole, context = context)
+    }
+
+    private suspend fun removed(
+        call: ToolCall,
+        path: RelativePath,
+        lines: List<String>,
+        wanted: String,
+        context: ToolContext
+    ): ToolResult {
+        val found = LineMatch.of(lines = lines, wanted = wanted) as? LineMatch.One
+            ?: return unfound(path = path, lines = lines, wanted = wanted)
+
+        return removal.run(
+            call = call.copy(arguments = call.arguments + (ActionField.LINE.written to found.line)),
+            context = context
+        )
     }
 
     // A line written as a property of the note ("rating: 4"): the frontmatter is set_property's, never a line's.

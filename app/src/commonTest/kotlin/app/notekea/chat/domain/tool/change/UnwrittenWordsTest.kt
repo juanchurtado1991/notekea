@@ -22,13 +22,15 @@ class UnwrittenWordsTest {
         )
     )
 
-    private fun contextOf(): ToolContext = ToolContext(
+    private fun contextOf(
+        task: String = "ponle 5 estrellas a sapiens y a dune"
+    ): ToolContext = ToolContext(
         vaultPath = VAULT,
         notes = listOf(
             entry(path = "Books/Sapiens.md", metadata = rated),
             entry(path = "Books/Dune.md")
         ),
-        task = "ponle 5 estrellas a sapiens y a dune",
+        task = task,
         openNote = null
     )
 
@@ -54,6 +56,32 @@ class UnwrittenWordsTest {
             assertEquals(
                 expected = listOf(true, false),
                 actual = added
+            )
+        }
+
+    // "I finished reading Sapiens, mark it" (practice, 2026-12-16): "read" was taken as written, being in "reading".
+    @Test
+    fun `a property written only inside another word is held, told with the ones the note has`() =
+        runTest {
+            val said =
+                listOf("I finished reading Sapiens, mark it", "set read on Sapiens").map { task ->
+                    ChangeTools
+                        .setProperty
+                        .run(
+                            call = ToolCall(
+                                name = "set_property",
+                                arguments = mapOf("notes" to "Sapiens", "property" to "read", "value" to "true")
+                            ),
+                            context = contextOf(task = task)
+                        )
+                        .forModel
+                }
+
+            assertEquals(
+                expected = listOf(false to true, true to false),
+                actual = said.map {
+                    it.startsWith(prefix = "set_property: added") to ("The notes have rating" in it)
+                }
             )
         }
 

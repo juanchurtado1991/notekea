@@ -119,6 +119,14 @@ object ChangeTools {
         fields = listOf(ActionField.NOTE, ActionField.LINE, ActionField.TEXT)
     )
 
+    // What change_line adds when its text is empty: the line taken out, shown struck through on the card.
+    val removeLine = ChangeTool(
+        name = changeLine.name,
+        description = changeLine.description,
+        kind = ActionKind.REMOVE_LINE,
+        fields = listOf(ActionField.NOTE, ActionField.LINE)
+    )
+
     // "Make the note pretty", "format it": the developer's CV note could only be written anew (2026-12-07).
     val rewriteNote = ChangeTool(
         name = "rewrite_note",

@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tool.change
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.core.memory.domain.MemoryLines
 
 /**
  * A tag or a property name the task does not write, told once: the task may leave the word to the model. A property
@@ -12,19 +13,46 @@ import app.notekea.chat.domain.tool.ToolContext
 internal object UnwrittenWords {
     /** What [tool] is told of [step]'s word the task does not write; null when there is none, or it was told. */
     fun of(tool: String, step: PlannedStep, context: ToolContext): String? {
-        val words = context.task.lowercase()
+        val tag = step[ActionField.TAG]
+            ?.trim('#')
+            ?.takeIf {
+                it.lowercase() !in context.task.lowercase()
+            }
 
-        val unwritten = listOf(ActionField.TAG, ActionField.PROPERTY)
-            .mapNotNull { step[it]?.trim('#') }
-            .firstOrNull {
-                it.lowercase() !in words
-            } ?: return null
+        // A property is a word of its own: "I finished reading Sapiens, mark it" wrote no "read", and one was set
+        // beside its finished: false (practice, 2026-12-16).
+        val property = step[ActionField.PROPERTY]?.takeIf {
+            !MemoryLines.says(text = context.task, said = it)
+        }
+
+        val unwritten = tag ?: property ?: return null
 
         if (isHeld(step = step, context = context)) return null
         if (!context.work.warn(about = "$tool words")) return null
 
-        return "$tool: not added yet. The task does not write \"$unwritten\". When the task names it, use its " +
+        val own = if (tag == null) ownOf(step = step, context = context) else ""
+
+        return "$tool: not added yet. The task does not write \"$unwritten\".$own When the task names it, use its " +
             "words as the task writes them; if the task leaves it to you, call $tool again."
+    }
+
+    // The properties the step's notes have, as one of them may be what the task means.
+    private fun ownOf(step: PlannedStep, context: ToolContext): String {
+        val paths = step.notes.mapNotNull { context.noteNamed(name = it) }.toSet()
+
+        val keys = context
+            .notes
+            .filter {
+                it.file.path in paths
+            }
+            .flatMap { it.metadata.properties }
+            .map { it.key }
+            .distinct()
+
+        if (keys.isEmpty()) return ""
+
+        return " The notes have ${keys.joinToString()}: when one of those says what the task means, " +
+            "call ${step.kind.written} with it."
     }
 
     // Whether the step's property is one each note it names has, spelt as the note spells it (a "rating" beside a
