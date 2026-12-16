@@ -44,7 +44,8 @@ class RequestReaderTest {
                     AskedChange.MOVE
                 ),
                 short = words,
-                time = words
+                time = words,
+                place = words
             ),
             actual = reader.of(task = words)
         )

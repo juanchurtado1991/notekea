@@ -33,7 +33,7 @@ class ListTool(actionRunner: ActionRunner) : ChatTool {
 
     override val effect = ToolEffect.READS
 
-    override fun targetOf(
+    override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
     ): String = call.text(name = FOLDER).ifEmpty { call.text(name = TAG) }

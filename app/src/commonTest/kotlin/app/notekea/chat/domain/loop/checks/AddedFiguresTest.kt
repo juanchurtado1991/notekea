@@ -10,6 +10,7 @@ import app.notekea.chat.domain.tool.change.ChangeTools
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -69,33 +70,34 @@ class AddedFiguresTest {
 
     // Practice web of 2026-12-17: "Plant in [Sowing Month]" went on the card beside the line that says it.
     @Test
-    fun `a text added with words left to be filled is never added, brackets a note writes and links are not`() {
-        val state = stateOf().also {
-            it.found += "read \"Garden\": Beds [north side] by the fence."
-        }
-
-        val texts = listOf(
-            "- Tomatoes: plant in [Sowing Month].",
-            "- Tomatoes: plant in [Sowing Month].",
-            "- [ ] Plant on the [north side] ([site](https://a.org)), see [[Garden plan]] [1]",
-            "> [!note] Plant them early",
-            "Match `x [a-z]+` in:\n```toml\n[dependencies]\n```"
-
-        )
-
-        assertEquals(
-            expected = listOf(0, 1),
-            actual = texts.indices.filter {
-                // Held, its note is among what the turn found, as the loop adds it.
-                val held = UnfilledText.heldOf(
-                    call = appended(row = texts[it]),
-                    state = state
-                )
-
-                held?.also { said -> state.found += said } != null
+    fun `a text added with words left to be filled is never added, brackets a note writes and links are not`() =
+        runTest {
+            val state = stateOf().also {
+                it.found += "read \"Garden\": Beds [north side] by the fence."
             }
-        )
-    }
+
+            val texts = listOf(
+                "- Tomatoes: plant in [Sowing Month].",
+                "- Tomatoes: plant in [Sowing Month].",
+                "- [ ] Plant on the [north side] ([site](https://a.org)), see [[Garden plan]] [1]",
+                "> [!note] Plant them early",
+                "Match `x [a-z]+` in:\n```toml\n[dependencies]\n```"
+
+            )
+
+            assertEquals(
+                expected = listOf(0, 1),
+                actual = texts.indices.filter {
+                    // Held, its note is among what the turn found, as the loop adds it.
+                    val held = UnfilledText.heldOf(
+                        call = appended(row = texts[it]),
+                        state = state
+                    )
+
+                    held?.also { said -> state.found += said } != null
+                }
+            )
+        }
 
     // Practice 1 (2026-12-16): calculate gave 6290, and the answer said 3,000, held once, then said so again.
     @Test

@@ -11,6 +11,7 @@ import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.skill.VaultGuide
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolRegistry
+import app.notekea.chat.domain.tool.words.WordsReader
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.FakeNoteContentStore
 import app.notekea.core.notes.domain.NoteEntry
@@ -35,7 +36,8 @@ internal object RulesOfApp {
         tools: List<ChatTool>,
         notes: List<NoteEntry> = emptyList(),
         frame: TaskFrame? = null,
-        isWeb: Boolean = false
+        isWeb: Boolean = false,
+        words: WordsReader? = null
     ): TurnState = TurnState(
         task = task,
         context = ActionContext(today = TODAY),
@@ -47,7 +49,8 @@ internal object RulesOfApp {
             notes = notes,
             today = TODAY,
             remembered = emptyList(),
-            openNote = null
+            openNote = null,
+            words = words
         ),
         budget = ContextBudget(
             llmEngine = FakeLlmEngine(),

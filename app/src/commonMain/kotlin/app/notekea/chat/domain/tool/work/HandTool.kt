@@ -22,7 +22,7 @@ class HandTool(
 
     override val effect = ToolEffect.ENDS
 
-    override fun targetOf(call: ToolCall, context: ToolContext): String = ""
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String = ""
 
     override suspend fun run(
         call: ToolCall,

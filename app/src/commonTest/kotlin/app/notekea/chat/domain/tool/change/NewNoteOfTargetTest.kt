@@ -3,10 +3,14 @@ package app.notekea.chat.domain.tool.change
 import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.frame.FrameTarget
 import app.notekea.chat.domain.loop.frame.TaskFrame
+import app.notekea.chat.domain.loop.route.Asked
+import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.chat.domain.tool.words.SaidWords
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
@@ -24,7 +28,9 @@ class NewNoteOfTargetTest {
     private fun contextOf(
         routed: WorkKind,
         frame: TaskFrame = meaning(isGuessed = false),
-        task: String = "ok ponle un total a la tabla"
+        task: String = "ok ponle un total a la tabla",
+        reading: Asked? = null,
+        note: String = ""
     ) = ToolContext(
         vaultPath = VAULT,
         notes = listOf("Projects/Budget 2026.md", "Books/Deep Work.md").map { path ->
@@ -33,7 +39,9 @@ class NewNoteOfTargetTest {
         task = task,
         openNote = null,
         frame = frame,
-        routed = routed
+        routed = routed,
+        reading = reading,
+        words = SaidWords(WordsQuestions.NOTE_ASKED to listOf(note))
     )
 
     private fun meaning(isGuessed: Boolean) = TaskFrame(
@@ -93,48 +101,41 @@ class NewNoteOfTargetTest {
         )
     }
 
-    // The first batch's web 6 (2026-12-15): "add them to my reading list", of books found on the web, wrote a note New
-    // Books beside the lines added.
-    @Test
-    fun `from the web, a new note is held once where the message adds to a note it names`() =
-        runTest {
-            val said = listOf(
-                "add them to my budget 2026",
-                "save them in a new note beside Budget 2026",
-                "make me a note of them",
-                // The review of 2026-12-15: a note named as the subject is not one to add to; new books are no new
-                // note.
-                "write a note about the Budget 2026",
-                "find new ones and add them to Budget 2026"
-            ).map { message ->
-                val task = "search books after Deep Work${PastedText.GOES_ON}$message"
+    private val added = Asked(
+        web = "",
+        changes = setOf(AskedChange.ADD_TEXT),
+        place = "to my budget 2026"
+    )
 
-                said(
-                    context = contextOf(routed = WorkKind.WEB, task = task),
-                    notes = "Books/Deep Work"
-                )
-            }
+    // The first batch's web 6 (2026-12-15): "add them to my reading list", of books found on the web, wrote a note New
+    // Books beside the lines added. A note asked for, or one there is named as the subject, holds nothing.
+    @Test
+    fun `from the web, a new note is held once where the request adds to a note it names`() =
+        runTest {
+            val asked = listOf(
+                added,
+                added.copy(changes = setOf(AskedChange.NEW_NOTE)),
+                added.copy(place = ""),
+                added.copy(place = "to my budget")
+            )
 
             assertEquals(
-                expected = listOf(
-                    "write_note: not added yet",
-                    "write_note: added",
-                    "write_note: added",
-                    "write_note: added",
-                    "write_note: not added yet"
-                ),
-                actual = said
+                expected = listOf("write_note: not added yet", ADDED, ADDED, ADDED),
+                actual = asked.map {
+                    said(
+                        context = contextOf(routed = WorkKind.WEB, reading = it),
+                        notes = "Books/Deep Work"
+                    )
+                }
             )
         }
 
-    // The first batch's web 6 again (2026-12-15): told once, then twice, the model still wrote notes beside the lines
-    // added. The review's cases: a note asked for in the message before, or one whose name begins as the target's.
+    // The same batch again (2026-12-15): told once, then twice, the model still wrote notes beside the lines added.
     @Test
     fun `from the web, once the named note has its lines a new one is added only when the words ask for a note`() =
         runTest {
-            suspend fun last(request: String, message: String): String {
-                val task = "$request${PastedText.GOES_ON}$message"
-                val context = contextOf(routed = WorkKind.WEB, task = task)
+            suspend fun last(note: String): String {
+                val context = contextOf(routed = WorkKind.WEB, reading = added, note = note)
 
                 val append = ToolCall(
                     name = ChangeTools.append.name,
@@ -146,26 +147,9 @@ class NewNoteOfTargetTest {
                 return List(size = 4) { said(context = context, notes = "Books/Deep Work") }.last()
             }
 
-            val books = "search books after Deep Work"
-
             assertEquals(
-                expected = listOf(REFUSED, REFUSED, ADDED, ADDED, ADDED),
-                actual = listOf(
-                    last(request = books, message = "add them to my budget 2026"),
-                    last(request = books, message = "agrégalos a la nota Budget 2026"),
-                    last(
-                        request = books,
-                        message = "add them to my budget 2026 and make a note of them"
-                    ),
-                    last(
-                        request = books,
-                        message = "add them to my budget 2026 and make a note Budget 2026 summary"
-                    ),
-                    last(
-                        request = "$books and make a note of each",
-                        message = "and add them to my budget 2026"
-                    )
-                )
+                expected = listOf(REFUSED, ADDED),
+                actual = listOf(last(note = ""), last(note = "make a note of each"))
             )
         }
 

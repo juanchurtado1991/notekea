@@ -10,6 +10,7 @@ import app.notekea.chat.domain.tool.lookup.FetchTool
 import app.notekea.chat.domain.tool.lookup.ReadTool
 import app.notekea.chat.domain.tool.web.WebSearchTool
 import app.notekea.chat.domain.tool.web.pagePassagesOf
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.core.domain.Outcome
@@ -89,6 +90,11 @@ class WebRouteTest {
             when {
                 asked.startsWith(prefix = "You say how a request") -> {
                     """{"work":"$work","skill":"none"}"""
+                }
+
+                asked == WordsQuestions.BUYING.system -> {
+                    val query = messages.last().text
+                    if ("buy" in query) """{"buying":"buy"}""" else """{"buying":""}"""
                 }
 
                 // The web's work is asked for in words here ("online", "search the web").

@@ -1,5 +1,7 @@
 package app.notekea.chat.domain.tool.change
 
+import app.notekea.chat.domain.loop.route.Asked
+import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -14,12 +16,14 @@ import kotlin.test.assertEquals
  */
 class FolderLeftOutTest {
     private fun contextOf(
-        task: String = "ok save that\n\nYour notes: Books, Meetings and Recipes."
+        task: String = "ok save that\n\nYour notes: Books, Meetings and Recipes.",
+        place: String = ""
     ) = ToolContext(
         vaultPath = VAULT,
         notes = listOf(entry(path = "Home.md")),
         task = task,
-        openNote = null
+        openNote = null,
+        reading = Asked(web = "", changes = setOf(AskedChange.NEW_NOTE), place = place)
     )
 
     private fun folder() = ToolCall(
@@ -48,7 +52,10 @@ class FolderLeftOutTest {
             val beside = ChangeTools.createFolder.run(call = folder(), context = context).forModel
 
             // A folder the person asks for without its name is still asked about, beside the note.
-            val asked = contextOf(task = "make a note of that and put it in a new subfolder")
+            val asked = contextOf(
+                task = "make a note of that and put it in a new subfolder",
+                place = "in a new subfolder"
+            )
 
             ChangeTools.createNote.run(
                 call = ToolCall(

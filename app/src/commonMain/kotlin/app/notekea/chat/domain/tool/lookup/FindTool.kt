@@ -24,7 +24,10 @@ class FindTool(actionRunner: ActionRunner) : ChatTool {
     override val arguments = listOf(ToolArgument(name = QUERY))
     override val effect = ToolEffect.READS
 
-    override fun targetOf(call: ToolCall, context: ToolContext): String = call.text(name = QUERY)
+    override suspend fun targetOf(
+        call: ToolCall,
+        context: ToolContext
+    ): String = call.text(name = QUERY)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult = foundRows.of(
         step = ActionStep(

@@ -2,55 +2,45 @@ package app.notekea.chat.domain.tool.change
 
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.NewNotePlace
-import app.notekea.core.notes.domain.NoteEntry
+import app.notekea.chat.domain.plan.PastedText
+import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.TextFolder
 
 /**
- * Whether the task names the place a change goes. A folder the vault does not have is named only when the task asks
- * for a folder or says it as a place ("in Drinks"): "make me some flashcards" names no folder "Flashcards", which the
- * model made up, then asked where to put the cards when the vault had none (a fresh batch, 2026-12-13).
+ * Whether the task names the place a change goes. A folder the vault does not have is named only where the request
+ * says something goes ("in Drinks"): "make me some flashcards" names no folder "Flashcards", which the model made up,
+ * then asked where to put the cards when the vault had none (a fresh batch, 2026-12-13).
  */
 internal object PlaceNamed {
-    /** Whether [task] names [value], the [field] of a step titled [title], in a vault of [notes]. */
-    fun of(
-        field: ActionField,
-        value: String,
-        task: String,
-        notes: Collection<NoteEntry>,
-        title: String?
-    ): Boolean {
-        val wanted = value.trim().trim('/')
-
-        val isKept = NewNotePlace.foldersOf(notes = notes).any { folder ->
-            listOf(folder.value, folder.name).any { it.equals(wanted, ignoreCase = true) }
-        }
-
-        // Accents aside: "en Biología" says the folder the model writes "Biologia".
-        val place = placeOf(wanted = TextFolder.fold(text = wanted))
-
-        val isAskedFor = FOLDER_WORD.containsMatchIn(input = task) ||
-            place.containsMatchIn(input = TextFolder.fold(text = task))
-
-        val isUnasked =
-            field == ActionField.FOLDER &&
-                !isKept &&
-                !isAskedFor
-
-        if (isUnasked) return false
-
-        return ChangeMisuse.isPlaceWritten(value = value, task = task, title = title)
+    /** Whether the task names [value], the [field] of a step titled [title]. */
+    fun of(field: ActionField, value: String, context: ToolContext, title: String?): Boolean {
+        val isNew = field == ActionField.FOLDER && !isKept(folder = value, context = context)
+        val isUnsaid = isNew && !isSaidAsPlace(folder = value, context = context)
+        if (isUnsaid) return false
+        return ChangeMisuse.isPlaceWritten(value = value, task = context.task, title = title)
     }
 
-    // The folder said as a place: "in Drinks", "a shopping list in Lists", "en Recetas", "into my Archive".
-    private fun placeOf(wanted: String): Regex = Regex(
-        pattern = "\\b(?:in|into|to|under|en|dentro de)\\s+(?:(?:the|my|a|la|el|mi|mis)\\s+)?" +
-            Regex.escape(literal = wanted) + "(?![\\p{L}\\p{N}_])",
-        option = RegexOption.IGNORE_CASE
-    )
+    private fun isKept(folder: String, context: ToolContext): Boolean {
+        val wanted = wantedOf(folder = folder)
 
-    // A folder the task asks for in no word ("a new subfolder", "una carpeta" are asked, the name to ask).
-    val FOLDER_WORD = Regex(
-        pattern = "\\b(sub)?(folders?|carpetas?|director(y|ies|io|ios))\\b",
-        option = RegexOption.IGNORE_CASE
-    )
+        return NewNotePlace.foldersOf(notes = context.notes).any { kept ->
+            listOf(kept.value, kept.name).any { it.equals(wanted, ignoreCase = true) }
+        }
+    }
+
+    // Among the words that say where, or in the person's answer to a question back; accents aside, as "en Biología"
+    // says the folder the model writes "Biologia". With no reading to look in, the words of the task are enough.
+    private fun isSaidAsPlace(folder: String, context: ToolContext): Boolean {
+        val place = context.reading?.place ?: return true
+
+        val answers = context.task.substringAfter(
+            delimiter = PastedText.ASKED_BACK,
+            missingDelimiterValue = ""
+        )
+
+        val said = TextFolder.fold(text = "$place\n$answers")
+        return TextFolder.fold(text = wantedOf(folder = folder)) in said
+    }
+
+    private fun wantedOf(folder: String): String = folder.trim().trim('/')
 }

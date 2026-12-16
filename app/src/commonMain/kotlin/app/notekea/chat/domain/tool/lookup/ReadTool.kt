@@ -34,7 +34,7 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
     override val effect = ToolEffect.READS
 
     // A note read is listed by its path in the vault ("Read Recipes/Arepas"), however the model named it.
-    override fun targetOf(call: ToolCall, context: ToolContext): String {
+    override suspend fun targetOf(call: ToolCall, context: ToolContext): String {
         val named = call.text(name = NOTE)
 
         // A section is another read: the same note read by two of its sections is not a call made twice.

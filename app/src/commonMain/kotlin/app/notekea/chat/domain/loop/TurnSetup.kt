@@ -1,15 +1,20 @@
 package app.notekea.chat.domain.loop
 
+import app.notekea.chat.domain.context.StepMemory
 import app.notekea.chat.domain.loop.frame.FrameSource
 import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.loop.route.Asked
+import app.notekea.chat.domain.loop.route.TurnRoute
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.loop.steps.QuestionBeside
+import app.notekea.chat.domain.loop.steps.StepRecall
+import app.notekea.chat.domain.loop.steps.Toolsets
 import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.skill.Skill
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.chat.domain.tool.app.ShowTools
-import app.notekea.chat.domain.tool.change.ChangeWords
+import app.notekea.chat.domain.tool.words.WordsReader
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.memory.domain.MemoryField
 import app.notekea.core.memory.domain.MemoryLine
@@ -47,6 +52,26 @@ internal object TurnSetup {
         return if (setsTheme) context else context.copy(themes = emptyList())
     }
 
+    /** The tools a turn sent down [route] is given: its work's, without those the route withholds. */
+    suspend fun toolsOf(
+        toolsets: Toolsets,
+        route: TurnRoute,
+        turn: ToolContext,
+        memory: StepMemory?
+    ): ToolRegistry {
+        val given = toolsets.of(
+            kind = route.kind,
+            task = turn.task,
+            isWeb = route.isWeb,
+            writes = route.asked?.writes,
+            isAsked = QuestionBeside.isIn(context = turn)
+        )
+
+        val tools = route.withheld.fold(initial = given) { left, name -> left.without(name = name) }
+
+        return StepRecall.toolsOf(tools = tools, memory = memory)
+    }
+
     fun contextOf(
         task: String,
         vaultPath: String,
@@ -65,7 +90,7 @@ internal object TurnSetup {
         routed: WorkKind? = null,
         lastAnswer: String? = null,
         reading: Asked? = null,
-        words: ChangeWords? = null,
+        words: WordsReader? = null,
         templates: String? = null
     ): ToolContext = ToolContext(
         vaultPath = vaultPath,

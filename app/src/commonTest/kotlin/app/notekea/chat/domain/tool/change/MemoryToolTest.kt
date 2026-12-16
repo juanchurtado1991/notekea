@@ -5,6 +5,8 @@ import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.chat.domain.tool.words.SaidWords
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.memory.domain.MemorySection
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -15,13 +17,19 @@ import kotlin.test.assertEquals
 
 /** `remember` and `forget` as tools of the loop (`docs/agent-memory.md`, "How a line is written"). */
 class MemoryToolTest {
-    private fun contextOf(task: String, remembered: List<String> = emptyList()) = ToolContext(
+    // Whether [task] asks the chat itself to remember is the model's to read; a test says it.
+    private fun contextOf(
+        task: String,
+        remembered: List<String> = emptyList(),
+        isAsked: Boolean = true
+    ) = ToolContext(
         vaultPath = VAULT,
         notes = listOf("People/Laura Castro.md", "Clips/Tomato tips.md").map { entry(path = it) },
         task = task,
         openNote = null,
         today = CalendarDate(year = 2026, month = 11, day = 16),
-        remembered = remembered
+        remembered = remembered,
+        words = SaidWords(WordsQuestions.REMEMBER to listOf(if (isAsked) task else ""))
     )
 
     private fun call(tool: MemoryTool, line: String, section: String = "") = ToolCall(
@@ -52,59 +60,27 @@ class MemoryToolTest {
         }
 
     // Suite3 3 (2026-12-11): "anota esto: el dentista me dijo q vuelva en marzo…" went to the chat's memory, and no
-    // note was made. What the person asks written down is a note's.
+    // note was made. What the person asks written down is a note's; asked remembered as well, the line is kept.
     @Test
-    fun `what the person asks written down is not remembered, and the model is told to make a note`() =
+    fun `what the person does not ask to be remembered is not, and the model is told of a note`() =
         runTest {
-            val context = contextOf(task = "anota esto: el dentista me dijo q vuelva en marzo")
-
-            val result = MemoryTool.remember.run(
-                call = call(MemoryTool.remember, "el dentista me dijo q vuelva en marzo"),
-                context = context
-            )
-
-            // Asked remembered too, the memory line is kept; "note that" is no asking to write down.
-            val both =
+            val contexts = listOf(
+                contextOf(task = "anota esto: vuelvo en marzo", isAsked = false),
                 contextOf(task = "anota esto: vuelvo en marzo, y recuerda que prefiero notas cortas")
-
-            val noteThat = contextOf(task = "Laura is Laura Castro, note that she moved")
-
-            // A note whose own text says "recuerda" is still a note.
-            val inText = contextOf(task = "anota: recuerda llamar al dentista en marzo")
-
-            val inTextSaid = MemoryTool.remember.run(
-                call = call(MemoryTool.remember, "llamar al dentista en marzo"),
-                context = inText
             )
 
-            // Without a colon, the words after the asking phrase are the note's too.
-            val noColon = contextOf(task = "jot down that I should remember to call mom")
-
-            val noColonSaid = MemoryTool.remember.run(
-                call = call(MemoryTool.remember, "I should remember to call mom"),
-                context = noColon
-            )
-
-            MemoryTool.remember.run(
-                call = call(MemoryTool.remember, "prefiero notas cortas"),
-                context = both
-            )
-
-            MemoryTool.remember.run(
-                call = call(MemoryTool.remember, "Laura is Laura Castro"),
-                context = noteThat
-            )
+            val said = contexts.map {
+                MemoryTool.remember.run(
+                    call = call(MemoryTool.remember, "prefiero notas cortas"),
+                    context = it
+                )
+            }
 
             assertEquals(
-                expected = listOf(true, emptyList<Any>(), 1, 1, true, true),
-                actual = listOf(
-                    "create_note" in result.forModel,
-                    context.work.changes,
-                    both.work.changes.size,
-                    noteThat.work.changes.size,
-                    "create_note" in inTextSaid.forModel,
-                    "create_note" in noColonSaid.forModel
-                )
+                expected = listOf(true to 0, false to 1),
+                actual = said.zip(contexts) { result, context ->
+                    ("create_note" in result.forModel) to context.work.changes.size
+                }
             )
         }
 
@@ -173,8 +149,10 @@ class MemoryToolTest {
     // kept.
     @Test
     fun `an answer to keep is a note, never a memory line`() = runTest {
-        val context =
-            contextOf(task = "si guárdalo${PastedText.KEPT}El tren a Sintra cuesta 2,55 €.")
+        val context = contextOf(
+            task = "si guárdalo${PastedText.KEPT}El tren a Sintra cuesta 2,55 €.",
+            isAsked = false
+        )
 
         val result = MemoryTool.remember.run(
             call = call(MemoryTool.remember, "El tren a Sintra cuesta 2,55 €."),

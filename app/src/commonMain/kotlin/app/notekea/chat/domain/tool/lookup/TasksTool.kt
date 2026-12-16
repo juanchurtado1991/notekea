@@ -31,7 +31,7 @@ class TasksTool(actionRunner: ActionRunner) : ChatTool {
 
     override val effect = ToolEffect.READS
 
-    override fun targetOf(
+    override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
     ): String = listOf(call.text(name = FROM), call.text(name = TO))

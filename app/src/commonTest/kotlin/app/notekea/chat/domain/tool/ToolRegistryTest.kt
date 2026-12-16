@@ -86,26 +86,27 @@ class ToolRegistryTest {
     }
 
     @Test
-    fun `a call made twice is told by its tool and what it acts on, however it is written`() {
-        val named = ToolCall(
-            name = "read",
-            arguments = mapOf("note" to "arepas")
-        )
-
-        val byPath = ToolCall(
-            name = "read",
-            arguments = mapOf("note" to "Recipes/Arepas.md")
-        )
-
-        assertEquals(
-            expected = listOf("read:recipes/arepas", "read:recipes/arepas", "tasks:"),
-            actual = listOf(
-                registry.keyOf(named, context),
-                registry.keyOf(byPath, context),
-                registry.keyOf(ToolCall(name = "tasks"), context)
+    fun `a call made twice is told by its tool and what it acts on, however it is written`() =
+        runTest {
+            val named = ToolCall(
+                name = "read",
+                arguments = mapOf("note" to "arepas")
             )
-        )
-    }
+
+            val byPath = ToolCall(
+                name = "read",
+                arguments = mapOf("note" to "Recipes/Arepas.md")
+            )
+
+            assertEquals(
+                expected = listOf("read:recipes/arepas", "read:recipes/arepas", "tasks:"),
+                actual = listOf(
+                    registry.keyOf(named, context),
+                    registry.keyOf(byPath, context),
+                    registry.keyOf(ToolCall(name = "tasks"), context)
+                )
+            )
+        }
 
     @Test
     fun `what a turn read is kept apart from what held no text, and blind only when nothing held any`() {

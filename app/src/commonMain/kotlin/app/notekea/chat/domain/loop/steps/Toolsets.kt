@@ -28,15 +28,19 @@ class Toolsets(private val byKind: Map<WorkKind, List<ChatTool>>) {
 
     /**
      * The tools for [kind], and the web's own when the turn asks for the web ([WEB_TOOLS]): a question that needs it
-     * searches and reads pages beside the notes, a note written from it clips them too. The web is asked for when
-     * the router says so ([isWeb]) or [task] writes a page's address.
+     * searches and reads pages beside the notes, a note written from it clips them too. A page's address in
+     * [task] asks for the web as [isWeb] does. A question [isAsked] beside the changes is answered with them.
      */
-    fun of(kind: WorkKind, task: String, isWeb: Boolean, writes: Writes? = null): ToolRegistry {
+    fun of(
+        kind: WorkKind,
+        task: String,
+        isWeb: Boolean,
+        writes: Writes? = null,
+        isAsked: Boolean = false
+    ): ToolRegistry {
         // A research the person asks only an answer of is not written: with write_note at hand, the 12B at 3 bits
         // wrote "search the web for how to keep basil from flowering" into a new note (third web suite 5, 2026-12-12).
         val isAnswerOnly = kind == WorkKind.WEB && writes == Writes.NOTHING
-
-        val isAsked = ProposeTool.isAskedIn(task = task)
 
         val tools = (byKind[kind] ?: byKind[WorkKind.ASK].orEmpty())
             .filterNot {

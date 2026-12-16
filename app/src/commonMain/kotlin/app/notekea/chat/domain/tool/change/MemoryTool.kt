@@ -2,15 +2,14 @@ package app.notekea.chat.domain.tool.change
 
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.ActionKind
-import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.PlannedStep
-import app.notekea.chat.domain.plan.WrittenDown
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolArgument
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolResult
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.core.memory.domain.MemoryCheck
 import app.notekea.core.memory.domain.MemoryLines
 import app.notekea.core.memory.domain.MemorySection
@@ -33,31 +32,22 @@ class MemoryTool private constructor(
 
     override val effect = ToolEffect.PROPOSES
 
-    override fun targetOf(call: ToolCall, context: ToolContext): String = call.text(name = LINE)
+    override suspend fun targetOf(
+        call: ToolCall,
+        context: ToolContext
+    ): String = call.text(name = LINE)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val line = call.text(name = LINE).trim()
         val section = sectionOf(written = call.text(name = SECTION))
 
-        // Written down, not remembered: "anota esto: el dentista me dijo q vuelva en marzo" went to the chat's
-        // memory, and no note was made (suite3 3, 2026-12-11).
-        val asking = WrittenDown.askingOf(task = context.task)
+        // Written down or kept, not remembered: "anota esto: el dentista me dijo q vuelva en marzo" went to the chat's
+        // memory, and no note was made (suite3 3, 2026-12-11); "si guárdalo" under a train's price tried it four
+        // times, and nothing was kept (held-out web 3, 2026-12-15).
+        val isUnasked = kind == ActionKind.REMEMBER &&
+            context.wordsFor(question = WordsQuestions.REMEMBER) == ""
 
-        val isWrittenDown =
-            kind == ActionKind.REMEMBER &&
-                asking != null &&
-                !isRememberAsked(task = context.task, asking = asking)
-
-        // An answer to keep is a note: "si guárdalo" under a train's price tried the memory four times, and nothing was
-        // kept (held-out web 3, 2026-12-15).
-        val said = PastedText.wordsOf(request = context.task)
-
-        val isAnswerKept =
-            kind == ActionKind.REMEMBER &&
-                PastedText.KEPT in context.task &&
-                !isRememberAsked(task = context.task, asking = said)
-
-        if (isWrittenDown || isAnswerKept) return ToolResult(forModel = WRITE_IT)
+        if (isUnasked) return ToolResult(forModel = UNASKED)
 
         // Held already: "gracias!!" after "recuerda que soy alergico al mani" remembered it again (held-out 17,
         // 4-bit batch 17e, 2026-12-12).
@@ -123,32 +113,10 @@ class MemoryTool private constructor(
         const val SECTION = "section"
         private const val HOW = "chat: you said"
 
-        // Remembering asked in the asking words, or after the text as a sentence or a clause of its own: "anota esto:
-        // vuelvo en marzo, y recuerda que prefiero notas cortas", "… en marzo. Recuérdalo."
-        private fun isRememberAsked(task: String, asking: String): Boolean {
-            val words = PastedText.wordsOf(request = task)
-
-            val isJoined = Regex(
-                pattern = "(\\b(y|and|also|también),?|[.!?]) +${REMEMBER_ASKED.pattern}",
-                option = RegexOption.IGNORE_CASE
-            )
-                .containsMatchIn(input = words)
-
-            return isJoined || REMEMBER_ASKED.containsMatchIn(input = asking)
-        }
-
-        // Asked remembered as well: "anota esto: …, y recuerda que prefiero notas cortas" keeps its memory line.
-        private val REMEMBER_ASKED = Regex(
-            pattern = "\\b(remember|recuerda|recuérdalo|acuérdate|don't forget|no olvides|keep in mind|ten en cuenta|" +
-                "memoriza|from now on|de ahora en adelante)" +
-                "(?![\\p{L}\\p{N}])",
-            option = RegexOption.IGNORE_CASE
-        )
-
-        private const val WRITE_IT =
-            "remember: not added, the person asks for it written down in a note, not remembered. " +
-                "Call create_note " +
-                "with a short title: the app writes their words in it."
+        private const val UNASKED =
+            "remember: not added, the person does not ask the chat to remember it. What they ask written down or " +
+                "kept goes in a note: call create_note with a short title, and the app writes their words in it. A " +
+                "fact they only say needs nothing."
 
         val remember = MemoryTool(
             name = "remember",

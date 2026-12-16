@@ -6,6 +6,8 @@ import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.app.DateTool
+import app.notekea.chat.domain.tool.words.SaidWords
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
@@ -28,7 +30,9 @@ class TemplateNoteTest {
             notes = NOTES.map { entry(path = it) },
             task = task,
             openNote = null,
-            words = SaidWords(template = if ("template" in task) "template" else "")
+            words = SaidWords(
+                WordsQuestions.NEW_NOTE to listOf(if ("template" in task) "template" else "")
+            )
         )
 
         val said = ChangeTools.writeNote.run(
@@ -97,7 +101,7 @@ class TemplateNoteTest {
                     notes = NOTES.map { entry(path = it) },
                     task = "new meeting note for a call with Marta about the sidebar, use my meeting template",
                     openNote = null,
-                    words = SaidWords(template = "my meeting template")
+                    words = SaidWords(WordsQuestions.NEW_NOTE to listOf("my meeting template"))
                 )
 
                 ChangeTools.createNote.run(
@@ -167,7 +171,7 @@ class TemplateNoteTest {
             task = task,
             openNote = null,
             today = CalendarDate(year = 2026, month = 12, day = 11),
-            words = SaidWords(template = "the template")
+            words = SaidWords(WordsQuestions.NEW_NOTE to listOf("the template"))
         )
 
         val date = ToolCall(

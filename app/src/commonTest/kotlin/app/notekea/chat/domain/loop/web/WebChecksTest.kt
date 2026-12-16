@@ -19,6 +19,7 @@ import app.notekea.chat.domain.tool.lookup.FetchTool
 import app.notekea.chat.domain.tool.lookup.ReadTool
 import app.notekea.chat.domain.tool.web.WebSearchTool
 import app.notekea.chat.domain.tool.web.pagePassagesOf
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.core.domain.Outcome
@@ -150,6 +151,13 @@ class WebChecksTest {
             then = """{"tool":"read","note":"Personal/Weekly review"}"""
         )
 
+        val scripted = engine.reply
+
+        engine.reply = { messages ->
+            val isOwnAsked = messages.first().text == WordsQuestions.OWN_SEARCHED.system
+            if (isOwnAsked) """{"mine":"my weekly review"}""" else scripted(messages)
+        }
+
         val steps = run(
             task = "search the web for my weekly review",
             paths = listOf("Personal/Weekly review.md")
@@ -191,6 +199,7 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked == WordsQuestions.OWN_SEARCHED.system -> """{"mine":"my weekly review"}"""
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages = messages)
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 !asked.startsWith(prefix = CALLS) -> DONE
@@ -211,17 +220,6 @@ class WebChecksTest {
         )
     }
 
-    @Test
-    fun `a search for the web added to the person's note is not refused as the note searched`() {
-        assertEquals(
-            expected = listOf(true, false),
-            actual = listOf(
-                "search the web for my weekly review",
-                "look up things to do and add them to my weekly review"
-            ).map { WebChecks.isOwnNoteSearched(task = it, titles = listOf("Weekly review")) }
-        )
-    }
-
     // The web's third run: "buy soil moisture sensor" with no country known brought shops in the United States.
     @Test
     fun `a search for where to buy with no country known is held once, to ask where the person lives`() =
@@ -233,6 +231,7 @@ class WebChecksTest {
 
                 when {
                     asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                    asked == WordsQuestions.BUYING.system -> """{"buying":"buy"}"""
                     ReadingReply.ASKED in asked -> ReadingReply.webOf(messages = messages)
                     asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                     !asked.startsWith(prefix = CALLS) -> DONE
@@ -266,6 +265,7 @@ class WebChecksTest {
 
             when {
                 asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                asked == WordsQuestions.CONTACT.system -> """{"contact":"phone"}"""
                 ReadingReply.ASKED in asked -> ReadingReply.webOf(messages = messages)
                 asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                 !asked.startsWith(prefix = CALLS) -> DONE
@@ -297,6 +297,7 @@ class WebChecksTest {
 
                 when {
                     asked.startsWith(prefix = "You say how a request") -> """{"work":"web","skill":"none"}"""
+                    asked == WordsQuestions.CONTACT.system -> """{"contact":"teléfono"}"""
                     ReadingReply.ASKED in asked -> ReadingReply.webOf(messages = messages)
                     asked.startsWith(prefix = "You say whether a request") -> """{"web":"yes"}"""
                     !asked.startsWith(prefix = CALLS) -> DONE

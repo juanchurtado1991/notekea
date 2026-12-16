@@ -3,6 +3,8 @@ package app.notekea.chat.domain.tool.change
 import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.frame.FrameTarget
 import app.notekea.chat.domain.loop.frame.TaskFrame
+import app.notekea.chat.domain.loop.route.Asked
+import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.tool.ToolCall
@@ -24,7 +26,9 @@ class PointedAppendTest {
         note: String,
         task: String,
         framed: String? = null,
-        made: String? = null
+        made: String? = null,
+        place: String = "",
+        change: AskedChange = AskedChange.ADD_TEXT
     ): Int {
         val target = framed?.let { RelativePath(value = "$it.md") }
 
@@ -35,6 +39,7 @@ class PointedAppendTest {
             },
             task = task,
             openNote = null,
+            reading = Asked(web = "", changes = setOf(change), place = place),
             frame = target?.let {
                 TaskFrame(
                     targets = listOf(FrameTarget(note = it)),
@@ -88,7 +93,8 @@ class PointedAppendTest {
                 // Practice web 14 (2026-12-15): the answer kept in the note named in another language.
                 addedTo(
                     note = "Projects/Garden",
-                    task = "ponlo en la nota del huerto${PastedText.KEPT}San Marzano is from Campania."
+                    task = "ponlo en la nota del huerto${PastedText.KEPT}San Marzano is from Campania.",
+                    place = "en la nota del huerto"
                 ),
                 // Held-out web 3 (2026-12-15): only the answer's own text names the note, or the frame guesses it.
                 addedTo(
@@ -98,22 +104,30 @@ class PointedAppendTest {
                 ),
                 addedTo(
                     note = "Projects/Garden",
-                    task = "guárdalo en la carpeta Projects${PastedText.KEPT}The garden beds need mulch."
+                    task = "guárdalo en la carpeta Projects${PastedText.KEPT}The garden beds need mulch.",
+                    place = "en la carpeta Projects",
+                    change = AskedChange.NEW_NOTE
                 )
             )
         )
     }
 
-    // The review of 2026-12-15: the person's words say where a kept answer goes, by a word of the note's name, "here"
-    // with it open, or a place the model reads, asked about once.
+    // The review of 2026-12-15: the person's words say where a kept answer goes, by a word of the note's name or a
+    // place text is added to, in any language; a place something new goes to is asked about once.
     @Test
     fun `a kept answer goes where the person's words point, and nowhere else`() = runTest {
-        suspend fun kept(message: String, tries: Int = 1, isOpen: Boolean = false): Int {
+        suspend fun kept(
+            message: String,
+            place: String,
+            change: AskedChange = AskedChange.ADD_TEXT,
+            tries: Int = 1
+        ): Int {
             val context = ToolContext(
                 vaultPath = VAULT,
                 notes = listOf(entry(path = "Projects/Trip to Lisbon.md")),
                 task = "$message${PastedText.KEPT}The train from Lisbon costs 2,55 €.",
-                openNote = RelativePath(value = "Projects/Trip to Lisbon.md").takeIf { isOpen }
+                openNote = RelativePath(value = "Projects/Trip to Lisbon.md"),
+                reading = Asked(web = "", changes = setOf(change), place = place)
             )
 
             repeat(times = tries) {
@@ -129,16 +143,22 @@ class PointedAppendTest {
             return context.work.changes.size
         }
 
+        val new = AskedChange.NEW_NOTE
+
         assertEquals(
-            expected = listOf(1, 1, 1, 0, 0, 0, 1),
+            expected = listOf(1, 1, 1, 0, 0, 1),
             actual = listOf(
-                kept(message = "add it to Lisbon"),
-                kept(message = "agrégalo aquí", isOpen = true),
-                kept(message = "ponlo en la nota del viaje"),
-                kept(message = "si guárdalo", tries = 2),
-                kept(message = "si guárdalo", tries = 2, isOpen = true),
-                kept(message = "save it in the app"),
-                kept(message = "ponlo en el viaje", tries = 2)
+                kept(message = "add it to Lisbon", place = ""),
+                kept(message = "agrégalo aquí", place = "aquí"),
+                kept(message = "mets-le dans la note du voyage", place = "dans la note du voyage"),
+                kept(message = "si guárdalo", place = "", change = new, tries = 2),
+                kept(message = "save it in the app", place = "in the app", change = new),
+                kept(
+                    message = "save it in the trip",
+                    place = "in the trip",
+                    change = new,
+                    tries = 2
+                )
             )
         )
     }

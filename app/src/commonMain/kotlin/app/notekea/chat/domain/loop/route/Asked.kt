@@ -11,7 +11,9 @@ data class Asked(
     val short: String = "",
     // The words of the newest message that name a day or a period, and whether any message of the request has some.
     val time: String = "",
-    val isTimed: Boolean = time.isNotEmpty()
+    val isTimed: Boolean = time.isNotEmpty(),
+    // The words that name the note, list or folder to change, or where something is to be put.
+    val place: String = ""
 ) {
     val isWeb: Boolean = web.isNotEmpty()
 

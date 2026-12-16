@@ -149,7 +149,7 @@ class ToolsetsTest {
         override val arguments = emptyList<ToolArgument>()
         override val effect = ToolEffect.READS
 
-        override fun targetOf(call: ToolCall, context: ToolContext): String = ""
+        override suspend fun targetOf(call: ToolCall, context: ToolContext): String = ""
 
         override suspend fun run(
             call: ToolCall,

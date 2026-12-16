@@ -5,9 +5,11 @@ import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.loop.route.Asked
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.plan.FoundNotes
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.VaultNames
 import app.notekea.chat.domain.skill.Skill
-import app.notekea.chat.domain.tool.change.ChangeWords
+import app.notekea.chat.domain.tool.words.WordsQuestion
+import app.notekea.chat.domain.tool.words.WordsReader
 import app.notekea.chat.domain.tool.work.TurnWork
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.notes.domain.NoteEntry
@@ -49,8 +51,8 @@ class ToolContext(
     val lastAnswer: String? = null,
     // What the request asks for, when it could be read (`RequestReader`).
     val reading: Asked? = null,
-    // What its words say of a change, asked when a tool is about to make it.
-    val words: ChangeWords? = null,
+    // Reads which of its words say one thing, asked by the rule that needs it.
+    private val words: WordsReader? = null,
     // The vault's own folder of templates, as its settings say; blank when it has none.
     private val templates: String = TemplateSettings.DEFAULT_FOLDER
 ) {
@@ -73,6 +75,21 @@ class ToolContext(
     val passages = mutableListOf<AnswerSource>()
 
     private val names = VaultNames(notes = notes, openNote = openNote)
+
+    /**
+     * The words of [text], the request when none is given, that answer [question]'s first field: "" when none of them
+     * do, null when nothing could read them.
+     */
+    suspend fun wordsFor(
+        question: WordsQuestion,
+        text: String = PastedText.wordsOf(request = task)
+    ): String? = fieldsFor(question = question, text = text)?.values?.first()
+
+    /** The same, of every field of [question] by its name. */
+    suspend fun fieldsFor(
+        question: WordsQuestion,
+        text: String = PastedText.wordsOf(request = task)
+    ): Map<String, String>? = words?.of(question = question, text = text)
 
     /** The note [name] names (its name, its path, "this note"); null when the vault has none. */
     fun noteNamed(name: String): RelativePath? = runCatching {

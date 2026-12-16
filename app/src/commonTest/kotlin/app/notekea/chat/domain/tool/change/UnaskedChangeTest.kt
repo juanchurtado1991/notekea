@@ -7,6 +7,8 @@ import app.notekea.chat.domain.loop.route.Asked
 import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.chat.domain.tool.words.SaidWords
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.RelativePath
@@ -32,7 +34,7 @@ class UnaskedChangeTest {
         openNote = null,
         frame = frame,
         reading = Asked(web = "", changes = asked),
-        words = SaidWords(tag = tag)
+        words = SaidWords(WordsQuestions.TAG to listOf(tag))
     )
 
     private suspend fun said(

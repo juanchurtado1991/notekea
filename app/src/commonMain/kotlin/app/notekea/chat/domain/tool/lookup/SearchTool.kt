@@ -28,7 +28,10 @@ class SearchTool(
     override val arguments = listOf(ToolArgument(name = QUERY))
     override val effect = ToolEffect.READS
 
-    override fun targetOf(call: ToolCall, context: ToolContext): String = call.text(name = QUERY)
+    override suspend fun targetOf(
+        call: ToolCall,
+        context: ToolContext
+    ): String = call.text(name = QUERY)
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val query = call.text(name = QUERY)

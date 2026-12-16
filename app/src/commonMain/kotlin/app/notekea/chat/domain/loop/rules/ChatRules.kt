@@ -44,7 +44,9 @@ internal object ChatRules {
         Correction("a choice of notes unread", ASKS, YIELDS, Move.READ_NOTE) { call, state ->
             UnreadChoice.of(call, state)
         },
-        Correction("a place asked", ASKS, YIELDS, null) { call, _ -> PlaceAsked.of(call) },
+        Correction("a place asked", ASKS, YIELDS, null) { call, state ->
+            PlaceAsked.of(call, state)
+        },
         Correction(ASKED_BACK, ASKS, YIELDS, null, EVERY_TIME) { _, state ->
             NeedlessEnd.askedBackOf(state)
         },

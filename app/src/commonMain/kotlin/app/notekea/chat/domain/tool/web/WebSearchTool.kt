@@ -7,6 +7,7 @@ import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolOrigin
 import app.notekea.chat.domain.tool.ToolResult
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.core.domain.Outcome
 import app.notekea.core.web.domain.Countries
 import app.notekea.core.web.domain.FoundSource
@@ -29,7 +30,7 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
     override val arguments = listOf(ToolArgument(name = QUERY))
     override val effect = ToolEffect.READS
 
-    override fun targetOf(
+    override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
     ): String = queryOf(call = call, context = context)
@@ -90,7 +91,7 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
     // The query sent and shown. A search for where to buy something is made in the turn's country by its name too:
     // the region alone still brought shops in the United States to a person living in Costa Rica (the web's
     // evaluation, 2026-11-16, "buy soil moisture sensor").
-    private fun queryOf(call: ToolCall, context: ToolContext): String {
+    private suspend fun queryOf(call: ToolCall, context: ToolContext): String {
         val written = call
             .text(name = QUERY)
             .take(n = MOST_QUERY_CHARS)
@@ -99,7 +100,8 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
             .country
             ?.let { Countries.nameOf(code = it) }
             ?.takeIf {
-                BUYING.containsMatchIn(input = written) && Countries.codeIn(text = written) == null
+                val isPlaced = Countries.codeIn(text = written) != null
+                !isPlaced && isBuying(query = written, context = context)
             }
 
         return if (written.isEmpty() || country == null) written else "$written $country"
@@ -120,12 +122,7 @@ class WebSearchTool(private val provider: WebSearchProvider) : ChatTool {
             "fetch reads only the trusted ones, the person approves the rest"
 
         /** Whether [query] looks for where to buy something: it is made in the person's country. */
-        fun isBuying(query: String): Boolean = BUYING.containsMatchIn(input = query)
-
-        private val BUYING = Regex(
-            pattern = "\\b(buy|purchase|shop|shops|store|stores|sell|sells|offers?|deals?|comprar?|compro|" +
-                "venden?|tiendas?|ofertas?|dónde consigo|donde consigo)\\b",
-            option = RegexOption.IGNORE_CASE
-        )
+        suspend fun isBuying(query: String, context: ToolContext): Boolean =
+            !context.wordsFor(question = WordsQuestions.BUYING, text = query).isNullOrEmpty()
     }
 }

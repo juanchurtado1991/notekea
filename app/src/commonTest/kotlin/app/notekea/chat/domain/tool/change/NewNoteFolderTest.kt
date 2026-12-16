@@ -3,6 +3,8 @@ package app.notekea.chat.domain.tool.change
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.chat.domain.tool.words.SaidWords
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
 import app.notekea.core.notes.domain.NoteFixtures.entry
 import app.notekea.core.notes.domain.NoteFixtures.tags
@@ -40,7 +42,7 @@ class NewNoteFolderTest {
             task = "make a note for my new dish from the recipe template",
             openNote = null,
             newNotes = newNotes,
-            words = SaidWords(template = "the recipe template")
+            words = SaidWords(WordsQuestions.NEW_NOTE to listOf("the recipe template"))
         )
 
         ChangeTools.createNote.run(

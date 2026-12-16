@@ -34,14 +34,14 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
 
     override val effect = ToolEffect.READS
 
-    override fun targetOf(
+    override suspend fun targetOf(
         call: ToolCall,
         context: ToolContext
     ): String = "${call.text(name = HOW)} of ${call.list(name = ITEMS).size}"
 
     // Two sums of three lines are two calls: a tally refused, then made again with its figures put right, was told
     // "its result is above" and never worked out.
-    override fun sameAs(call: ToolCall, context: ToolContext): String =
+    override suspend fun sameAs(call: ToolCall, context: ToolContext): String =
         "${call.text(name = HOW)} of ${call.list(name = ITEMS).joinToString(separator = SEPARATOR)}"
 
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
