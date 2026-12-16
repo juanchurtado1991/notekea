@@ -39,7 +39,8 @@ class NewNoteFolderTest {
             notes = notes,
             task = "make a note for my new dish from the recipe template",
             openNote = null,
-            newNotes = newNotes
+            newNotes = newNotes,
+            words = SaidWords(template = "the recipe template")
         )
 
         ChangeTools.createNote.run(

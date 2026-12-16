@@ -1,0 +1,105 @@
+package app.notekea.chat.domain.tool.change
+
+import app.notekea.chat.domain.loop.frame.FrameCount
+import app.notekea.chat.domain.plan.ActionField
+import app.notekea.chat.domain.plan.ActionKind
+import app.notekea.chat.domain.plan.CheckPlanUseCase
+import app.notekea.chat.domain.plan.PastedText
+import app.notekea.chat.domain.plan.PlannedStep
+import app.notekea.chat.domain.tool.ChatTool
+import app.notekea.chat.domain.tool.ToolArgument
+import app.notekea.chat.domain.tool.ToolCall
+import app.notekea.chat.domain.tool.ToolContext
+import app.notekea.chat.domain.tool.ToolEffect
+import app.notekea.chat.domain.tool.ToolResult
+import app.notekea.core.domain.Outcome
+import app.notekea.core.notes.domain.RelativePath
+
+/**
+ * A change put in the person's own words: the tag the task writes in place of another the model wrote for it
+ * ("travel" for "con viaje"), and a place it does not name left out.
+ */
+internal object AsWritten {
+    /** [called] as the task writes it; changed here and said, as told to change it the models wrote it again. */
+    suspend fun of(
+        called: PlannedStep,
+        optional: Set<ActionField>,
+        context: ToolContext,
+        words: NewNoteWords
+    ): PlannedStep {
+        val task = context.task
+
+        // A folder or a template the task does not name is left out: the new note goes where the app puts it; a
+        // template of the vault the task asks for, in any words, is kept. A
+        // folder a change reads, as a folder's cards, is left out only beside a note it names (the E4B's cards of a
+        // new note "in Biologia"); alone, the model is told to ask for it, never given the open note in its place.
+        val places = when {
+            called.kind in PLACED -> PLACES
+            called[ActionField.NOTE] != null -> setOf(ActionField.FOLDER)
+            else -> emptySet()
+        }
+
+        val unnamed = (optional intersect places).filter { field ->
+            val value = called[field] ?: return@filter false
+            val isTemplate = field == ActionField.TEMPLATE
+
+            val isNamed =
+                PlaceNamed.of(field, value, task, context.notes, called[ActionField.TITLE])
+
+            // One asked for is kept in any words ("la plantilla de reuniones" for Templates/Meeting, the user suite of
+            // 2026-12-08), and refused when no note has its name; one never asked for that names no note is left out,
+            // as the person's words written as one were refused again and again (suite3 3, batch 18w).
+            val isAsked = words.template.isNotEmpty()
+            val isNote = context.noteNamed(name = value) != null
+            val isVaults = ChangeChecks.isTemplate(name = value, context = context)
+
+            if (isTemplate) {
+                !(isAsked && (isVaults || isNamed)) && !(isNote && isNamed)
+            } else {
+                !isNamed
+            }
+        }
+
+        val step = NewNoteFolder.placed(
+            step = called.copy(fields = called.fields - unnamed.toSet()),
+            context = context
+        )
+
+        val tag = step[ActionField.TAG]?.trim('#')
+
+        // Asked only of a tag the task does not write.
+        val named = tag
+            ?.takeIf {
+                called.kind == ActionKind.ADD_TAG && it.lowercase() !in task.lowercase()
+            }
+            ?.let { context.words?.tag() }
+
+        val isOther = !named.isNullOrEmpty()
+
+        if (!isOther) return step
+
+        return step.copy(fields = step.fields + (ActionField.TAG to named.orEmpty()))
+    }
+
+    /** What the task says of the note [step] makes: with no text given, or written from a note of templates. */
+    suspend fun wordsOf(step: PlannedStep, context: ToolContext): NewNoteWords {
+        val isEmpty = step.kind == ActionKind.CREATE_NOTE &&
+            (step[ActionField.TEMPLATE] != null || PastedText.of(request = context.task) == null)
+
+        val isFromTemplate = step.kind == ActionKind.WRITE_FROM_NOTES &&
+            step.notes.any { ChangeChecks.isTemplate(name = it, context = context) }
+
+        val isAsked = isEmpty || isFromTemplate
+        return context.words?.takeIf { isAsked }?.newNote() ?: NewNoteWords()
+    }
+
+    // Where a new note goes: left out when the task does not name it; a due date or the notes stay as written.
+    val PLACED = setOf(
+        ActionKind.CREATE_NOTE,
+        ActionKind.WRITE_FROM_NOTES,
+        ActionKind.NOTES_FROM_TEXT,
+        ActionKind.CREATE_CHART
+    )
+
+    private val PLACES = setOf(ActionField.FOLDER, ActionField.TEMPLATE)
+}

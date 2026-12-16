@@ -27,7 +27,8 @@ class TemplateNoteTest {
             vaultPath = VAULT,
             notes = NOTES.map { entry(path = it) },
             task = task,
-            openNote = null
+            openNote = null,
+            words = SaidWords(template = if ("template" in task) "template" else "")
         )
 
         val said = ChangeTools.writeNote.run(
@@ -95,7 +96,8 @@ class TemplateNoteTest {
                     vaultPath = VAULT,
                     notes = NOTES.map { entry(path = it) },
                     task = "new meeting note for a call with Marta about the sidebar, use my meeting template",
-                    openNote = null
+                    openNote = null,
+                    words = SaidWords(template = "my meeting template")
                 )
 
                 ChangeTools.createNote.run(
@@ -117,7 +119,11 @@ class TemplateNoteTest {
                     notes = listOf("Meetings/Design review")
                 )
 
-                TemplateNote.of(step = again, context = context)[ActionField.TEMPLATE]
+                TemplateNote.of(
+                    step = again,
+                    context = context,
+                    isAsked = true
+                )[ActionField.TEMPLATE]
             }
 
             assertEquals(
@@ -160,7 +166,8 @@ class TemplateNoteTest {
             notes = NOTES.map { entry(path = it) },
             task = task,
             openNote = null,
-            today = CalendarDate(year = 2026, month = 12, day = 11)
+            today = CalendarDate(year = 2026, month = 12, day = 11),
+            words = SaidWords(template = "the template")
         )
 
         val date = ToolCall(

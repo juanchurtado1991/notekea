@@ -17,11 +17,12 @@ import kotlin.test.assertEquals
  * place of the one before.
  */
 class ChangeArgumentsTest {
-    private fun contextOf(task: String) = ToolContext(
+    private fun contextOf(task: String, template: String = "") = ToolContext(
         vaultPath = VAULT,
         notes = listOf("Home.md", "Projects/Trip to Lisbon.md").map { entry(path = it) },
         task = task,
-        openNote = null
+        openNote = null,
+        words = SaidWords(template = template)
     )
 
     private suspend fun said(
@@ -146,7 +147,10 @@ class ChangeArgumentsTest {
     @Test
     fun `a template the task asks for that names no note is refused`() = runTest {
         val said = said(
-            context = contextOf(task = "crea una nota con la plantilla Reunion semanal"),
+            context = contextOf(
+                task = "crea una nota con la plantilla Reunion semanal",
+                template = "la plantilla Reunion semanal"
+            ),
             arguments = mapOf(
                 "title" to "Lunes",
                 "template" to "Reunion semanal"

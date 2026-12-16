@@ -125,11 +125,11 @@ internal object ChangeChecks {
 
     /**
      * create_note from a note that is no template: "Lista de compras" made from another note was a copy of it, and
-     * passed as one the task says what to hold (T3). A template is one the task calls so, or one in a templates folder.
+     * passed as one the task says what to hold (T3). A template is one the task calls so ([isAsked]), or one in the
+     * vault's templates folder.
      */
-    fun notTemplate(step: PlannedStep, context: ToolContext): String? {
+    fun notTemplate(step: PlannedStep, context: ToolContext, isAsked: Boolean): String? {
         val template = step[ActionField.TEMPLATE] ?: return null
-        val isAsked = asksTemplate(task = context.task)
         val isFine = isAsked || isTemplate(name = template, context = context)
         if (isFine) return null
 
@@ -138,26 +138,8 @@ internal object ChangeChecks {
             "without a template."
     }
 
-    /**
-     * Whether the task asks for a template and [name] is one of the vault's: kept though the task names it in other
-     * words ("la plantilla de reuniones" for Templates/Meeting was left out, the user suite of 2026-12-08).
-     */
-    fun isAskedTemplate(name: String, context: ToolContext): Boolean =
-        asksTemplate(task = context.task) && isTemplate(name = name, context = context)
-
-    /**
-     * Whether a template [name] the task never asks for names no note, and is left out: the person's words written as
-     * one were refused again and again (suite3 3, batch 18w). One asked for under another name is refused.
-     */
-    fun isNoTemplate(name: String, context: ToolContext): Boolean =
-        !asksTemplate(task = context.task) && context.noteNamed(name = name) == null
-
-    // Whether [task] says "template" or "plantilla".
-    private fun asksTemplate(task: String): Boolean =
-        TEMPLATE_WORD.containsMatchIn(input = task.lowercase())
-
-    // A note in a templates folder.
-    private fun isTemplate(name: String, context: ToolContext): Boolean = context
+    /** Whether [name] is a note of the vault's templates folder. */
+    fun isTemplate(name: String, context: ToolContext): Boolean = context
         .noteNamed(name = name)
         ?.let { context.isTemplate(path = it) } == true
 
@@ -448,5 +430,4 @@ internal object ChangeChecks {
         pattern = "(?m)^\\s*(?:>\\s*)*(?:\\||(?:[-*+]|\\d+[.)])\\s+\\[.])|\\]\\(|\\[\\[|://"
     )
     private val REPEATED_WORD = Regex(pattern = "\\p{L}+")
-    private val TEMPLATE_WORD = Regex(pattern = "\\b(templates?|plantillas?)\\b")
 }

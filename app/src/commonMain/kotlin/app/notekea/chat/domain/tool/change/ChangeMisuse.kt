@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.tool.change
 
 import app.notekea.chat.domain.plan.ActionField
+import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.plan.PlannedStep
 import app.notekea.chat.domain.plan.UrlsNamed
@@ -11,11 +12,12 @@ import app.notekea.core.notes.domain.TextFolder
  * fails"): what to call instead, told once, or null when the call fits the task.
  */
 internal object ChangeMisuse {
-    /** create_note for a note the task says what to hold: it would be made empty. */
-    fun emptyNote(task: String, step: PlannedStep): String? {
+    /** create_note for a note the task says what to hold, in its own [words]: it would be made empty. */
+    fun emptyNote(task: String, step: PlannedStep, words: NewNoteWords): String? {
         // The text the task gives the note goes in it with create_note (`PastedText`): nothing else to read.
         val isFilled =
-            HOLDS.containsMatchIn(input = task.lowercase()) &&
+            step.kind == ActionKind.CREATE_NOTE &&
+                words.holds.isNotEmpty() &&
                 step[ActionField.TEMPLATE] == null &&
                 PastedText.of(request = task) == null
 
@@ -111,45 +113,5 @@ internal object ChangeMisuse {
             "call write_note with the page's address in notes, a title of its own and text, what the note holds."
     }
 
-    /**
-     * The tag the task itself writes (tag … with X, etiqueta con X, tag it as X), as written; null when it leaves
-     * the word to the model. The loop's eighth run refused "travel" for "con viaje" ten times in a row: the tag is
-     * the task's, so it is used, not argued over.
-     */
-    fun tagNamed(task: String): String? {
-        if (!TAGS.containsMatchIn(input = task.lowercase())) return null
-
-        val named = TAG_AS.find(input = task) ?: TAG_NAMED.findAll(input = task).lastOrNull()
-
-        return named
-            ?.groupValues
-            ?.get(index = 1)
-            ?.takeIf {
-                it.lowercase() !in NO_TAG
-            }
-    }
-
-    private val TAG_NAMED = Regex(
-        pattern = "\\b(?:with|con)\\s+#?([\\p{L}\\p{N}_/-]+)",
-        option = RegexOption.IGNORE_CASE
-    )
-
-    private val TAG_AS = Regex(
-        pattern = "\\b(?:as|como)\\s+#?([\\p{L}\\p{N}_/-]+)",
-        option = RegexOption.IGNORE_CASE
-    )
-
-    // A word after "with" that is no tag: "with my sister", "with the open tasks", "as I asked".
-    private val NO_TAG = setOf(
-        "the", "a", "an", "my", "its", "their", "that", "this", "those", "open", "i", "you", "it", "tasks",
-        "el", "la", "los", "las", "un", "una", "mi", "mis", "su", "sus", "ese", "esa", "tareas"
-    )
-
     private val WRITTEN_WORD = Regex(pattern = "[\\p{L}\\p{N}]+")
-
-    private val TAGS =
-        Regex(pattern = "\\b(tag|tags|etiqueta|etiquetas|etiquétalas|etiquetalas|etiquetar)\\b")
-
-    // "a note X with…", "listing…", "Lisbon plan: the places…", "con las recetas…".
-    private val HOLDS = Regex(pattern = "\\b(with|listing|holding|con|listando|que tenga)\\b|\\w: ")
 }

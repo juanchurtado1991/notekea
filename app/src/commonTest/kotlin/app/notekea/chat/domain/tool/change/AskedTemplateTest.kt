@@ -14,12 +14,13 @@ import kotlin.test.assertEquals
  */
 class AskedTemplateTest {
     // What the tool says of the new note the model asked for with Templates/Meeting, for [task].
-    private suspend fun saidFor(task: String): String {
+    private suspend fun saidFor(task: String, template: String = ""): String {
         val context = ToolContext(
             vaultPath = VAULT,
             notes = listOf("Templates/Meeting.md", "Meetings/1-1 Ana.md").map { entry(path = it) },
             task = task,
-            openNote = null
+            openNote = null,
+            words = SaidWords(template = template)
         )
 
         return ChangeTools
@@ -44,7 +45,10 @@ class AskedTemplateTest {
 
             assertEquals(
                 expected = listOf(false, true),
-                actual = listOf(saidFor(task = asked), saidFor(task = unasked)).map {
+                actual = listOf(
+                    saidFor(task = asked, template = "la plantilla de reuniones"),
+                    saidFor(task = unasked)
+                ).map {
                     leftOut in it
                 }
             )

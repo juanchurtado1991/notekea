@@ -262,6 +262,13 @@ class RunTurnTest {
                 work = "organize"
             )
 
+            val scripted = engine.reply
+
+            engine.reply = { messages ->
+                val isTagAsked = "tag: the tag to put" in messages.first().text
+                if (isTagAsked) """{"tag":"hogar"}""" else scripted(messages)
+            }
+
             val steps = run(task = "etiqueta el contrato Lease como hogar")
 
             assertEquals(
