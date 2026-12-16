@@ -72,6 +72,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The chat takes a line out of a note ("take Deep Work off my reading list"), shown struck through on its card, with
+  Undo; only that very line, never one like it.
+- A sentence changed by the chat no longer takes the rest of its line with it.
+- The chat no longer adds a new property ("read") beside the one the note has for it ("finished") without checking.
+- A note the chat makes from a template no longer takes tasks and decisions from other meetings.
+- A figure the chat makes up is replaced by the one it worked out.
+- Renaming a note from the chat works when the model writes the folder in the new name.
 - "Yes, search it" typed under the chat's offer to search the web takes it, and the offer shows whenever the answer says
   what the notes lack.
 - An answer from the web is kept as a note with its links when you type "save it", and goes into a note there is only

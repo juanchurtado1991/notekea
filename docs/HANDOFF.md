@@ -89,6 +89,12 @@ tools say "Read them too"), a memory not answered from (practice 26), a meeting'
 conversations before, 998 s or less wanted). **A word added to a prompt every turn reads changes half the Spanish
 answers:** batch 22a lost five cases to three of them; add it only where the code knows it applies.
 
+**2026-12-16, batches 23a to 24c:** suite 62/66 (93.9 %), pool 384/435 and 392/439 (main 384 and 391), the second fresh batch
+27 of 32 (29 pass it, still unread): **goal point 2 is still open**. What was fixed, and what asking the model about its
+own answer cost, is in `docs/dogfood-2026-12.md`, the last section. The chat can take a line out now (`REMOVE_LINE`). Next:
+a look-up asked for that never reaches the web, the web not offered under some lacks, a change written in the body where
+a property holds it, answers longer than asked; then both fresh batches again and point 8.
+
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
 
