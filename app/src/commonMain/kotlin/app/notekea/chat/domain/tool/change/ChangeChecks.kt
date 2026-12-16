@@ -192,6 +192,11 @@ internal object ChangeChecks {
 
         ActionKind.SET_PROPERTY -> {
             FollowedValue.unasked(step = checked, context = context)
+                ?: HeldAlready.unneeded(step = checked, before = before, context = context)
+        }
+
+        ActionKind.ADD_TAG -> {
+            HeldAlready.unneeded(step = checked, before = before, context = context)
         }
 
         else -> {
