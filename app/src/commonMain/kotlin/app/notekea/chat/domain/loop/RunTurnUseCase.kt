@@ -40,6 +40,7 @@ import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.chat.domain.tool.app.ShowTool
+import app.notekea.chat.domain.tool.change.ModelChangeWords
 import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
@@ -198,6 +199,7 @@ class RunTurnUseCase(
             routed = route.kind,
             lastAnswer = context.history.lastOrNull()?.reply,
             reading = route.asked,
+            words = ModelChangeWords(llmEngine, modelJson, task),
             templates = vaultSettings?.templates(vaultPath = vaultPath)?.folder
         )
 

@@ -29,14 +29,16 @@ class ImpossibleChangeTest {
     private fun contextOf(
         task: String,
         lastNotes: List<String> = emptyList(),
-        asked: Set<AskedChange> = emptySet()
+        asked: Set<AskedChange> = emptySet(),
+        template: String = ""
     ) = ToolContext(
         vaultPath = VAULT,
         notes = listOf(home) + OTHERS.map { entry(path = it) },
         task = task,
         openNote = null,
         lastNotes = lastNotes,
-        reading = Asked(web = "", changes = asked)
+        reading = Asked(web = "", changes = asked),
+        words = SaidWords(template = template)
     )
 
     private suspend fun said(
@@ -44,11 +46,12 @@ class ImpossibleChangeTest {
         task: String,
         arguments: Map<String, String>,
         lastNotes: List<String> = emptyList(),
-        asked: Set<AskedChange> = emptySet()
+        asked: Set<AskedChange> = emptySet(),
+        template: String = ""
     ): String = tool
         .run(
             call = ToolCall(name = tool.name, arguments = arguments),
-            context = contextOf(task = task, lastNotes = lastNotes, asked = asked)
+            context = contextOf(task, lastNotes, asked, template)
         )
         .forModel
         .substringBefore(delimiter = ".")
@@ -151,6 +154,7 @@ class ImpossibleChangeTest {
                     said(
                         tool = ChangeTools.createNote,
                         task = "create a note Groceries from the shopping list template",
+                        template = "the shopping list template",
                         arguments = mapOf(
                             "title" to "Groceries",
                             "template" to "Shopping list"

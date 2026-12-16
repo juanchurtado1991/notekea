@@ -16,14 +16,13 @@ import app.notekea.core.notes.domain.RelativePath
  * that template, as "New note from template" does: its properties, date and headings, filled by the app.
  */
 internal object TemplateNote {
-    /** [step] made from its template when it writes from one the task asks for; as it is otherwise. */
-    fun of(step: PlannedStep, context: ToolContext): PlannedStep {
+    /** [step] made from its template when it writes from one the task asks for ([isAsked]); as it is otherwise. */
+    fun of(step: PlannedStep, context: ToolContext, isAsked: Boolean): PlannedStep {
         if (step.kind != ActionKind.WRITE_FROM_NOTES) return step
 
-        val template = step
-            .notes
-            .distinct()
-            .singleOrNull { ChangeChecks.isAskedTemplate(name = it, context = context) }
+        val template = step.notes.distinct().singleOrNull {
+            isAsked && ChangeChecks.isTemplate(name = it, context = context)
+        }
             ?: proposedOf(step = step, context = context)
             ?: return step
 

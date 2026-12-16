@@ -37,8 +37,7 @@ object ChangeTools {
             "a note the task says what to hold: that is write_note.",
         kind = ActionKind.CREATE_NOTE,
         fields = listOf(ActionField.TITLE, ActionField.FOLDER, ActionField.TEMPLATE),
-        optional = setOf(ActionField.FOLDER, ActionField.TEMPLATE),
-        misuse = ChangeMisuse::emptyNote
+        optional = setOf(ActionField.FOLDER, ActionField.TEMPLATE)
     )
 
     val append = ChangeTool(

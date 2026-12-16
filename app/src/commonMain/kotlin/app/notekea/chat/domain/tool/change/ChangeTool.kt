@@ -53,12 +53,23 @@ class ChangeTool(
     override suspend fun run(call: ToolCall, context: ToolContext): ToolResult {
         val titled = NewNoteTitle.placed(step = calledOf(call = call), notes = context.notes)
 
-        val called = TemplateNote.of(step = titled, context = context)
+        val words = AsWritten.wordsOf(step = titled, context = context)
+
+        val called = TemplateNote.of(
+            step = titled,
+            context = context,
+            isAsked = words.template.isNotEmpty()
+        )
 
         val empty = emptyOf(call = call)
         if (empty != null) return ToolResult(forModel = "$name: not added. $empty")
 
-        val written = asWritten(called = called, context = context)
+        val written = AsWritten.of(
+            called = called,
+            optional = optional,
+            context = context,
+            words = words
+        )
 
         // A change put right replaces the one it corrects, so it is checked in that one's place.
         val earlier = ChangeChecks.corrected(step = written, changes = context.work.changes)
@@ -71,7 +82,8 @@ class ChangeTool(
             call = call,
             step = step,
             before = context.work.changes - listOfNotNull(earlier).toSet(),
-            context = context
+            context = context,
+            words = words
         )
 
         if (refused != null) return ToolResult(forModel = refused)
@@ -120,7 +132,8 @@ class ChangeTool(
         call: ToolCall,
         step: PlannedStep,
         before: List<PlannedStep>,
-        context: ToolContext
+        context: ToolContext,
+        words: NewNoteWords
     ): String? {
         // Checked with the changes before it, so a note moved into a folder the turn creates is found there.
         val checked = checkPlan(
@@ -148,7 +161,11 @@ class ChangeTool(
 
         val found = (checked as Outcome.Success).value
 
-        val refused = refusedOf(step = step, context = context) ?: ChangeChecks.impossible(
+        val refused = refusedOf(
+            step = step,
+            context = context,
+            words = words
+        ) ?: ChangeChecks.impossible(
             checked = found.last(),
             before = found.dropLast(n = 1),
             context = context,
@@ -295,9 +312,13 @@ class ChangeTool(
     }
 
     // A change the task does not ask, every time; a call another tool is for, once.
-    private fun refusedOf(step: PlannedStep, context: ToolContext): String? {
+    private fun refusedOf(step: PlannedStep, context: ToolContext, words: NewNoteWords): String? {
         val template = ChangeChecks
-            .notTemplate(step = step, context = context)
+            .notTemplate(
+                step = step,
+                context = context,
+                isAsked = words.template.isNotEmpty()
+            )
             ?.takeIf { kind == ActionKind.CREATE_NOTE }
 
         val pasted = pastedTwiceOf(step = step, context = context)
@@ -324,57 +345,10 @@ class ChangeTool(
         val isLoose = kind == ActionKind.APPEND_TEXT && embeds == false
         if (isLoose) return LOOSE_APPEND
 
-        return misuse(context.task, step)?.takeIf { context.work.warn(about = "$name misuse") }
-    }
+        val wrong = misuse(context.task, step)
+            ?: ChangeMisuse.emptyNote(task = context.task, step = step, words = words)
 
-    // The tag the task writes in place of another the model wrote for it: "travel" for "con viaje", "latina" for
-    // "with latin". Changed here and said, as told to change it the models wrote the same tag again.
-    private fun asWritten(called: PlannedStep, context: ToolContext): PlannedStep {
-        val task = context.task
-
-        // A folder or a template the task does not name is left out: the new note goes where the app puts it; a
-        // template of the vault the task asks for, in any words, is kept. A
-        // folder a change reads, as a folder's cards, is left out only beside a note it names (the E4B's cards of a
-        // new note "in Biologia"); alone, the model is told to ask for it, never given the open note in its place.
-        val places = when {
-            kind in PLACED -> PLACES
-            called[ActionField.NOTE] != null -> setOf(ActionField.FOLDER)
-            else -> emptySet()
-        }
-
-        val unnamed = (optional intersect places).filter { field ->
-            val value = called[field] ?: return@filter false
-            val isTemplate = field == ActionField.TEMPLATE
-
-            val isNoTemplate =
-                isTemplate && ChangeChecks.isNoTemplate(name = value, context = context)
-
-            val isAsked =
-                isTemplate && ChangeChecks.isAskedTemplate(name = value, context = context)
-
-            val isNamed =
-                PlaceNamed.of(field, value, task, context.notes, called[ActionField.TITLE])
-
-            isNoTemplate || (!isAsked && !isNamed)
-        }
-
-        val step = NewNoteFolder.placed(
-            step = called.copy(fields = called.fields - unnamed.toSet()),
-            context = context
-        )
-
-        val tag = step[ActionField.TAG]?.trim('#')
-
-        val named = ChangeMisuse.tagNamed(task = task).takeIf { kind == ActionKind.ADD_TAG }
-
-        val isOther =
-            tag != null &&
-                named != null &&
-                tag.lowercase() !in task.lowercase()
-
-        if (!isOther) return step
-
-        return step.copy(fields = step.fields + (ActionField.TAG to named.orEmpty()))
+        return wrong?.takeIf { context.work.warn(about = "$name misuse") }
     }
 
     // The text the task gives ([PastedText]) is one note's: the E4B made a note of each of its seven lines, each
@@ -412,7 +386,7 @@ class ChangeTool(
         if (places.isEmpty()) return ""
 
         val named = places.joinToString(separator = " and ")
-        val after = if (kind in PLACED) PLACED_NOTE else NAMED_NOTE
+        val after = if (kind in AsWritten.PLACED) PLACED_NOTE else NAMED_NOTE
         return " Left out, as the task does not name it: $named.$after"
     }
 
@@ -468,14 +442,6 @@ class ChangeTool(
             "This turn draws a chart: append only puts the chart in a note, as ![[Chart title.canvas]]. A step or " +
                 "an idea of the chart is added by calling make_chart again, the whole chart with it."
 
-        // Where a new note goes: left out when the task does not name it; a due date or the notes stay as written.
-        val PLACES = setOf(ActionField.FOLDER, ActionField.TEMPLATE)
-        val PLACED = setOf(
-            ActionKind.CREATE_NOTE,
-            ActionKind.WRITE_FROM_NOTES,
-            ActionKind.NOTES_FROM_TEXT,
-            ActionKind.CREATE_CHART
-        )
         const val PLACED_NOTE = " Notekea places the note; nothing to ask about it."
         const val NAMED_NOTE = " The change is of the note named alone."
         const val PASTED_TWICE =

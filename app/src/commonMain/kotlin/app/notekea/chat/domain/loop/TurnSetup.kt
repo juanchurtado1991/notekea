@@ -9,6 +9,7 @@ import app.notekea.chat.domain.skill.Skill
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.chat.domain.tool.app.ShowTools
+import app.notekea.chat.domain.tool.change.ChangeWords
 import app.notekea.core.domain.time.CalendarDate
 import app.notekea.core.memory.domain.MemoryField
 import app.notekea.core.memory.domain.MemoryLine
@@ -64,6 +65,7 @@ internal object TurnSetup {
         routed: WorkKind? = null,
         lastAnswer: String? = null,
         reading: Asked? = null,
+        words: ChangeWords? = null,
         templates: String? = null
     ): ToolContext = ToolContext(
         vaultPath = vaultPath,
@@ -85,6 +87,7 @@ internal object TurnSetup {
         routed = routed,
         lastAnswer = lastAnswer,
         reading = reading,
+        words = words,
         templates = templates ?: TemplateSettings.DEFAULT_FOLDER
     )
 
