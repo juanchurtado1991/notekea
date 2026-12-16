@@ -34,31 +34,13 @@ internal object AnswerFigures {
             }
         }
 
-        // Today and what the person's memory says back a figure as a tool's result does: "## 2026-12-14" in a journal.
-        val said = state.memory.map { it.text } + state.context.today
-        // The loop's own notes, in brackets, back none: held, "the text added says 2950, 360" backed the same wrong
-        // total called again (held-out 2, batch 18y).
-        val results = state.found.filterNot { it.startsWith(prefix = "(") }
-
-        val backed = (results + state.task + said).flatMap { FigureValues.allIn(text = it) } +
-            results.flatMap { LineFigures.workedOut(found = it) }
-
-        val unbacked = FigureValues
-            .writtenIn(text = text)
-            .filter { written ->
-                written.count { it.isDigit() } >= MIN_DIGITS
-            }
-            .filter { written ->
-                val value = FigureValues.valueOf(written = written) ?: return@filter false
-                backed.none { FigureValues.isSame(one = it, other = value) }
-            }
-            .distinct()
+        val unbacked = unbackedOf(text = text, state = state)
 
         // A figure written into a note is held twice: held once, the 12B added the same wrong total again (held-out 2,
         // batch 18w). So is an answer when a tool worked a figure out: told 6290, the 12B said 3,000 twice (practice
         // 1, 2026-12-16). With nothing worked out it is held once, then said as the model has it.
         val isWritten = call.name == ChangeTools.append.name
-        val worked = workedOutOf(results = results)
+        val worked = workedOutOf(state = state)
         val isTwice = isWritten || worked.isNotEmpty()
 
         val isHeld = unbacked.isNotEmpty() && (
@@ -89,8 +71,54 @@ internal object AnswerFigures {
             "out with tally, calculate or days from the lines you read, or leave it out.)"
     }
 
+    /**
+     * What the tools worked out, in place of a [conclusion] that still gives a figure none of them gave; null when it
+     * gives none. Held twice with its 6290 beside, the 12B ended on 5,700, and the answer took it (practice 1).
+     */
+    fun workedFor(conclusion: String, state: TurnState): String? {
+        val worked = workedOutOf(state = state)
+
+        val isMadeUp =
+            worked.isNotEmpty() && unbackedOf(text = conclusion, state = state).isNotEmpty()
+
+        if (!isMadeUp) return null
+
+        // A whole expression worked out says it alone: a tally that added what was spent to what was planned went
+        // into the answer beside it.
+        return worked
+            .filter { it.startsWith(prefix = CALCULATED) }
+            .ifEmpty { worked }
+            .joinToString(separator = "; ")
+    }
+
+    // The figures of [text] that nothing found, nor the task, the memory or today, writes.
+    private fun unbackedOf(text: String, state: TurnState): List<String> {
+        // Today and what the person's memory says back a figure as a tool's result does: "## 2026-12-14" in a journal.
+        val said = state.memory.map { it.text } + state.context.today
+        val results = resultsOf(state = state)
+
+        val backed = (results + state.task + said).flatMap { FigureValues.allIn(text = it) } +
+            results.flatMap { LineFigures.workedOut(found = it) }
+
+        return FigureValues
+            .writtenIn(text = text)
+            .filter { written ->
+                written.count { it.isDigit() } >= MIN_DIGITS
+            }
+            .filter { written ->
+                val value = FigureValues.valueOf(written = written) ?: return@filter false
+                backed.none { FigureValues.isSame(one = it, other = value) }
+            }
+            .distinct()
+    }
+
+    // The loop's own notes, in brackets, back none: held, "the text added says 2950, 360" backed the same wrong total
+    // called again (held-out 2, batch 18y).
+    private fun resultsOf(state: TurnState): List<String> =
+        state.found.filterNot { it.startsWith(prefix = "(") }
+
     // What calculate and tally worked out this turn, a line each: "(4500 + 300) - 120 = 4680".
-    private fun workedOutOf(results: List<String>): List<String> = results
+    private fun workedOutOf(state: TurnState): List<String> = resultsOf(state = state)
         .map { it.lineSequence().first() }
         .filter { line ->
             val isSum = WORKED.containsMatchIn(input = line)
@@ -100,7 +128,8 @@ internal object AnswerFigures {
         .takeLast(n = MOST_WORKED)
 
     // "tally: not worked out, …" gave no figure.
-    private val WORKED = Regex(pattern = "^(calculate: .* = |tally \\p{L}+ of )")
+    private const val CALCULATED = "calculate: "
+    private val WORKED = Regex(pattern = "^($CALCULATED.* = |tally \\p{L}+ of )")
     private const val MOST_WORKED = 4
     private const val MIN_DIGITS = 2
     private const val TOLD = "answer figures"

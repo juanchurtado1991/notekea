@@ -84,6 +84,18 @@ class AddedFiguresTest {
             List(size = 3) { AnswerFigures.heldOf(call = answered, state = state).orEmpty() }
         }
 
+        val state = stateOf().also { it.found += listOf(sum, "tally sum of 7: 7810") }
+
+        // A conclusion with the figure still in it is not what the answer is written from; one the sum backs is.
+        val concluded = listOf("Te quedan 3,000.", "Te quedan 6,290.").map {
+            AnswerFigures.workedFor(conclusion = it, state = state)
+        }
+
+        assertEquals(
+            expected = listOf(sum, null),
+            actual = concluded
+        )
+
         assertEquals(
             expected = listOf(2, 1, true),
             actual = listOf(
