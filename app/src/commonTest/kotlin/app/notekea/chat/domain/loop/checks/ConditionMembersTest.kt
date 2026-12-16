@@ -138,7 +138,8 @@ class ConditionMembersTest {
         notes: List<NoteEntry> = meetings.map { entry(path = it.value) },
         held: String = ANSWER_HELD,
         isReadWhenTold: Boolean = true,
-        until: String = ")"
+        until: String = ")",
+        frame: TaskFrame = october
     ): String {
         val budget = if (notes.any { it.metadata.properties.isNotEmpty() }) KITCHEN else OCTOBER
         val texts = listOf(OCTOBER, OCTOBER, budget, "Ana wants focused time.")
@@ -173,7 +174,7 @@ class ConditionMembersTest {
                     )
                 )
             ),
-            frames = FrameSource { _, _, _, _, _, _, _ -> october }
+            frames = FrameSource { _, _, _, _, _, _, _ -> frame }
         )(
             task = "what was decided in the October meetings?",
             vaultPath = VAULT,
@@ -275,6 +276,23 @@ class ConditionMembersTest {
                 actual = listOf(held.startsWith(prefix = told), given in held)
             )
         }
+
+    // The second fresh batch, 2026-12-16: the frame kept the condition apart from the noun, every note was asked by the
+    // noun alone, and one that does not meet the condition was put in the answer.
+    @Test
+    fun `a condition the frame keeps apart from its words is asked with them`() = runTest {
+        val held = heldAnswering(
+            "Kickoff",
+            "Design review",
+            frame = every.copy(words = "the October", which = "meetings")
+        )
+
+        assertEquals(
+            expected = "(Not done: the task is about every note that meets the request, and Meetings/Budget " +
+                "meets it too, unread. Read it, then answer from all of them.)",
+            actual = held
+        )
+    }
 
     // Suite3 31, batch 18w: the Vendor call's date is in its frontmatter alone, and shown its text, it was no meeting
     // of October.

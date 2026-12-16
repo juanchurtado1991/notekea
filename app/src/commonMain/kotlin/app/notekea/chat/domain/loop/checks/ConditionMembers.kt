@@ -99,7 +99,7 @@ internal class ConditionMembers(
 
         // Asked by the frame's words for the notes ("las reuniones de octubre"), not the question: asked "what was
         // decided in them", the Budget meeting, whose text never says "decided", was marked no (batch 14).
-        val condition = state.frame?.words?.takeIf { it.isNotBlank() } ?: state.task
+        val condition = state.frame?.condition?.ifBlank { null } ?: state.task
 
         val meeting = meetingOf(
             candidates = unanswered,
