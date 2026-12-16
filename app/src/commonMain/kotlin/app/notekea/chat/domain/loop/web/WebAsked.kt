@@ -32,8 +32,11 @@ internal object WebAsked {
     private val KEPT_IT = Regex(
         pattern = "\\b((save|store|clip|and (add|put|write|append|include)) (it|this|that|them|these|those)|" +
             "(clip|recorta|save|guarda|keep) (this |the |esta |la )?(page|pagina|https?://)|" +
-            "(guarda|apunta|anota|recorta|agrega|anade|mete|pon|escribe|incluye)(lo|la|los|las|me|melo|mela|melos|melas)|" +
-            "(update|actualiza|edit|edita) (my|mi|mis))\\b"
+            "(guarda|apunta|anota|recorta|agrega|anade|mete)(lo|la|los|las|me|melo|mela|melos|melas)|" +
+            "(pon|escribe|incluye)(me)?(lo|la|los|las)|" +
+            "(update|actualiza|edit|edita) (my|mi|mis))\\b" +
+            // Where an answer is laid out is no place to keep it.
+            "(?! (in|into|as|en|como) (a |an |una? )?(tabl[ea]|list|lista|bullets?)\\b)"
     )
 
     /**

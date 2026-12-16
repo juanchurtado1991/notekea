@@ -60,7 +60,11 @@ internal class NoteRewriter(
 
         // The lines that were only links or tags are put back: a table of the note kept its text, not its "[[Dune]]".
         val written = RewriteKept.restored(
-            written = RewriteKept.boxed(written = drafted, body = body),
+            written = RewriteKept.boxed(
+                written = drafted,
+                body = body,
+                what = step.text.orEmpty()
+            ),
             body = body
         )
 

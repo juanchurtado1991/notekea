@@ -46,11 +46,14 @@ class TurnRouter(
         // and the notes were searched again (the first batch's web 5, 2026-12-15).
         val isOffered = WebAsked.isOfferTaken(task = task)
 
-        // A page's address the person writes asks for the web by itself; otherwise the model says from the words.
+        // A page's address the person writes asks for the web by itself, but of a change, which reads that page alone
+        // ([Toolsets]); otherwise the model says from the words.
+        val isPaged = route.kind != WorkKind.ORGANIZE && WebAsked.pagesOf(task = task).isNotEmpty()
+
         val isWeb =
             isOffered ||
-                WebAsked.pagesOf(task = task).isNotEmpty() ||
-                asksWeb(task = task)
+                isPaged ||
+                asksWeb(task = task, kind = route.kind)
 
         // The web only when the person asks for it (the developer, 2026-12-07): otherwise the notes answer, and a
         // question they do not hold offers the web.
@@ -194,13 +197,20 @@ class TurnRouter(
      * Whether [task] asks for the web in its own words. A bare yes was not enough: the 12B at 3 bits said yes to "a q
      * hora abre el castillo de sintra?" (held-out case 10), so the words that ask are copied too, and must be there.
      */
-    private suspend fun asksWeb(task: String): Boolean {
+    private suspend fun asksWeb(task: String, kind: WorkKind): Boolean {
         // The person's own words, without a question back, a file attached or an earlier answer kept: the words
         // copied are looked for there, and the reply is sized from them, not from a run of one letter.
         val said = PastedText.wordsOf(request = task)
 
         // Nothing of it names the web or a search: no copy of its words could, so the model is not asked.
-        if (!isWebNamed(folded = foldedOf(text = said))) return false
+        val folded = foldedOf(text = said)
+        if (!isWebNamed(folded = folded)) return false
+
+        // A change that only says "search" searches the notes it changes: "search duplicate recipes and delete them".
+        val isNamed =
+            WEB_NAMED.containsMatchIn(input = folded) || RESEARCHED.containsMatchIn(input = folded)
+
+        if (kind == WorkKind.ORGANIZE && !isNamed) return false
 
         val reply = "{\n  \"$WORDS\": \"${said.take(n = MOST_WORDS)}\",\n  \"$WEB\": \"$YES\"\n}"
 
@@ -222,7 +232,7 @@ class TurnRouter(
         val words = fields[WORDS]?.trim().orEmpty()
 
         val copied = foldedOf(text = words)
-        val isCopied = copied.isNotEmpty() && foldedOf(text = said).contains(other = copied)
+        val isCopied = copied.isNotEmpty() && folded.contains(other = copied)
 
         // The words copied must name the web or a search of it: the 12B at 3 bits copied the whole question "a q
         // hora abre el palacio da pena en sintra?" as its asking words (third web suite 1, 2026-12-12).
@@ -387,6 +397,9 @@ class TurnRouter(
         val WEB_SEARCHED = Regex(
             pattern = "\\b(busc\\w*|search\\w*|look (it |this |that )?up|investig\\w*|research\\w*)\\b"
         )
+
+        // A search never of the notes alone, even in a change of them.
+        val RESEARCHED = Regex(pattern = "\\b(investig\\w*|research\\w*)\\b")
 
         val NOTES_SEARCHED = Regex(
             pattern = "\\b(busc\\w*|search\\w*|look (it |this |that )?up)( \\w+){0,3} " +

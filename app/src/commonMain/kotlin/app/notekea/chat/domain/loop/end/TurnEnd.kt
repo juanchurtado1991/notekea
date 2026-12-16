@@ -16,6 +16,7 @@ import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.AnswerCited
 import app.notekea.chat.domain.prompt.AnswerPrompt
+import app.notekea.chat.domain.prompt.ShortAsked
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.change.ProposeTool
@@ -167,7 +168,8 @@ internal class TurnEnd(
         val sources = TurnSources.of(
             answer = text,
             passages = state.turn.passages,
-            read = state.turn.reads.read
+            read = state.turn.reads.read,
+            isShort = ShortAsked.isIn(task = state.task) && !AnswerPrompt.saysLack(text = text)
         )
 
         val pages = TurnSources.pagesOf(answer = text, read = state.turn.web.pagesRead)
@@ -181,12 +183,15 @@ internal class TurnEnd(
         // ponlo en su nota" (practice web, 2026-12-17). Never a note to delete or tag that is not there.
         val kind = state.kind ?: WorkKind.ASK
 
-        val isFactLacked = kind == WorkKind.ORGANIZE && WebAsked.isWritingAsked(task = state.task)
+        val isFactLacked =
+            kind == WorkKind.ORGANIZE &&
+                state.frame?.notes.orEmpty().isNotEmpty() &&
+                WebAsked.isWritingAsked(task = state.task)
 
         val isOffered =
             (kind in WEB_OFFERED || isFactLacked) &&
                 pages.isEmpty() &&
-                AnswerPrompt.saysLack(text = text)
+                (AnswerPrompt.saysLack(text = text) || AnswerPrompt.saysNoteLacks(text = text))
 
         // The person is said not to be searched only when the web was asked for them; an answer that merely names
         // someone gets no offer and no word on it.
@@ -287,7 +292,8 @@ internal class TurnEnd(
                         today = state.turn.today
                     ),
                     answer = state.turn.lastAnswer,
-                    read = state.turn.web.pagesRead
+                    read = state.turn.web.pagesRead,
+                    task = state.turn.task
                 )
             ),
             read = state.turn.reads.sources

@@ -181,6 +181,19 @@ class NoteRewriterTest {
             )
         }
 
+    @Test
+    fun `a rewrite asked to tick a task is refused, never shown with the tick undone`() {
+        val body = "- [ ] Milk\n- [ ] Bread"
+        val ticked = "- [ ] Bread\n- [x] Milk"
+
+        assertEquals(
+            expected = listOf(ticked, "- [ ] Bread\n- [ ] Milk"),
+            actual = listOf("Sort the list and mark the milk as done", "Sort it, keep the checkboxes").map { what ->
+                RewriteKept.boxed(written = ticked, body = body, what = what)
+            }
+        )
+    }
+
     // "ordena mi lista de lectura alfabeticamente" (practice, 2026-12-17): its boxes came back all ticked.
     @Test
     fun `a list put in order keeps each task's box as the note has it`() = runTest {

@@ -129,6 +129,41 @@ class AnswerCitedTest {
         )
     }
 
+    // The review of 2026-12-17: a dinner "20:30" was linked to a recipe's "20-30 min" of the answer before.
+    @Test
+    fun `a text in another language is cited by its figures from the one page read now, never the person's own`() {
+        val page = ReadPage(
+            address = "https://frijol.es/olla",
+            text = "Olla: 20 a 25 minutos en remojo."
+        )
+
+        val twin = page.copy(address = "https://otro.es/olla")
+        val text = "Pressure cooker: 20-25 minutes."
+
+        val step = PlannedStep(
+            kind = ActionKind.APPEND_TEXT,
+            fields = mapOf(ActionField.TEXT to text)
+        )
+
+        fun linked(
+            read: List<ReadPage>,
+            task: String = "",
+            answer: String? = null
+        ): Boolean = AnswerCited
+            .of(steps = listOf(step), answer = answer, read = read, task = task)
+            .single()[ActionField.TEXT] != text
+
+        assertEquals(
+            expected = listOf(true, false, false, false),
+            actual = listOf(
+                linked(read = listOf(page)),
+                linked(read = listOf(page, twin)),
+                linked(read = listOf(page), task = "agrega 20-25 minutos a la receta"),
+                linked(read = emptyList(), answer = "Asar 20 a 25 min [site](https://asado.es/a)")
+            )
+        )
+    }
+
     // The first batch's web 1 (2026-12-15): added in three words and three figures, it had no link.
     @Test
     fun `a short line is known by its figures, and one with other figures is not`() {

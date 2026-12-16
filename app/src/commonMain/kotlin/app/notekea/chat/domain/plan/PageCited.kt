@@ -102,11 +102,16 @@ internal object PageCited {
         }
 
     /**
-     * [text] with the link of the page that backs it whole under it, when it links none: opening hours listed a day a
-     * line, or the titles of three books, say too little in each line to cite it (the first batch's web 4 and 6,
-     * 2026-12-15). A table stays as it is, as a line under it would end it.
+     * [text] with the link of the page that backs it whole under it, when it links none and is no table, which a line
+     * under it would end: a line of opening hours says too little to be cited alone (the first batch's web 4 and 6,
+     * 2026-12-15). A page [read] in the turn backs it by its figures too, the ones the person's [task] writes aside.
      */
-    fun underOf(text: String, pages: List<ReadPage>): String {
+    fun underOf(
+        text: String,
+        pages: List<ReadPage>,
+        read: List<ReadPage> = emptyList(),
+        task: String = ""
+    ): String {
         val isTable = text.trimEnd().lines().last().trimStart().startsWith(prefix = "|")
 
         val isLeft =
@@ -116,34 +121,28 @@ internal object PageCited {
 
         if (isLeft) return text
 
-        val read = readOf(pages = pages)
-
-        val page = backingOf(line = text, read = read)
-            ?: figuredOf(text = text, pages = pages)
+        val page = backingOf(line = text, read = readOf(pages = pages))
+            ?: figuredOf(text = text, pages = read, task = task)
             ?: return text
 
         return "${text.trimEnd()}\n\n[${page.host}](${page.address})"
     }
 
-    // The page that writes every figure of [text], two or more: the words of a page in another language back none, as
-    // cooking times read in Spanish and added in English had no link (practice web 3, 2026-12-16).
-    private fun figuredOf(text: String, pages: List<ReadPage>): ReadPage? {
-        val figures = FIGURE
-            .findAll(input = text)
-            .map { it.value }
-            .toSet()
-
+    // The one page that writes every figure of [text], two or more: the words of a page in another language back
+    // none, as cooking times read in Spanish and added in English had no link (practice web 3, 2026-12-16).
+    private fun figuredOf(text: String, pages: List<ReadPage>, task: String): ReadPage? {
+        val figures = figuresOf(text = text) - figuresOf(text = task)
         if (figures.size < FIGURES) return null
 
-        return pages.firstOrNull { page ->
-            val written = FIGURE
-                .findAll(input = page.text)
-                .map { it.value }
-                .toSet()
-
-            written.containsAll(elements = figures)
-        }
+        return pages
+            .distinctBy { it.address }
+            .singleOrNull { page -> figuresOf(text = page.text).containsAll(elements = figures) }
     }
+
+    private fun figuresOf(text: String): Set<String> = FIGURE
+        .findAll(input = text)
+        .map { it.value }
+        .toSet()
 
     // A line that names a page's site already says where it is from.
     private fun citedOf(line: String, read: List<Pair<ReadPage, List<Set<String>>>>): String {

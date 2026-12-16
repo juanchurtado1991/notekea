@@ -83,7 +83,9 @@ class ToolsetsTest {
             "busca en internet cómo podar y actualiza mi plan de jardín",
             "look it up online and resume it en una nota",
             "busca en internet cuantas paginas tiene dune y ponlo en su nota",
-            "look up when to plant tomatoes and add that to the garden plan"
+            "look up when to plant tomatoes and add that to the garden plan",
+            "busca en internet como podar tomates y escribeme un resumen corto",
+            "look up tomato varieties and put them in a table"
         ).map { task ->
             toolsets
                 .of(kind = WorkKind.WEB, task = task, isWeb = true)
@@ -122,6 +124,30 @@ class ToolsetsTest {
                 offered.last(),
                 ChangeTools.trash.name in offered
             )
+        )
+    }
+
+    // The review of 2026-12-17: an address alone took "trash" from a note to delete, and gave a search none asked.
+    @Test
+    fun `a change that only writes an address reads that page when asked to write it, and never searches`() {
+        val web = listOf(WebSearchTool.NAME, FetchTool.NAME).map { NamedTool(name = it) }
+        val own = toolsNamed(count = LARGEST - 1) + ChangeTools.trash
+        val toolsets = Toolsets(byKind = mapOf(WorkKind.ORGANIZE to own, WorkKind.WEB to web))
+
+        val offered = listOf(
+            "delete the note that links to https://foo.com/a",
+            "add what https://foo.com/a says to my garden note"
+        ).map { task ->
+            toolsets
+                .of(kind = WorkKind.ORGANIZE, task = task, isWeb = false)
+                .tools
+                .map { it.name }
+                .filterNot { it.startsWith(prefix = "tool_") }
+        }
+
+        assertEquals(
+            expected = listOf(listOf(ChangeTools.trash.name), listOf(FetchTool.NAME)),
+            actual = offered
         )
     }
 
