@@ -3,6 +3,7 @@ package app.notekea.chat.domain.tool.change
 import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.frame.FrameTarget
 import app.notekea.chat.domain.loop.frame.TaskFrame
+import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -18,12 +19,17 @@ import kotlin.test.assertEquals
  * told once, and set a priority of "{2}".
  */
 class UnaskedChangeTest {
-    private fun contextOf(task: String, frame: TaskFrame? = null) = ToolContext(
+    private fun contextOf(
+        task: String,
+        frame: TaskFrame? = null,
+        asked: Set<AskedChange> = emptySet()
+    ) = ToolContext(
         vaultPath = VAULT,
         notes = listOf("Home.md", "Projects/Trip to Lisbon.md").map { entry(path = it) },
         task = task,
         openNote = null,
-        frame = frame
+        frame = frame,
+        asked = asked
     )
 
     private suspend fun said(
@@ -41,8 +47,15 @@ class UnaskedChangeTest {
     @Test
     fun `a task is not added where the task asks to tag, each time it is tried, and is where it asks for one`() =
         runTest {
-            val tagging = contextOf(task = "tag the notes about my home renovation with house")
-            val asking = contextOf(task = "add a task to Home to call the plumber")
+            val tagging = contextOf(
+                task = "tag the notes about my home renovation with house",
+                asked = setOf(AskedChange.TAG)
+            )
+
+            val asking = contextOf(
+                task = "add a task to Home to call the plumber",
+                asked = setOf(AskedChange.ADD_TASK)
+            )
 
             val task = mapOf(
                 "note" to "Home",

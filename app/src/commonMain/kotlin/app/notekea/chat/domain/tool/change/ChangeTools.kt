@@ -47,8 +47,7 @@ object ChangeTools {
             "row added after the table that ends it joins it. Never a " +
             "task (add_task), a tag (add_tag), a property (set_property) or a line changed (change_line).",
         kind = ActionKind.APPEND_TEXT,
-        fields = listOf(ActionField.NOTE, ActionField.TEXT),
-        misuse = ChangeMisuse::taskAppended
+        fields = listOf(ActionField.NOTE, ActionField.TEXT)
     )
 
     val makeChart = ChangeTool(
@@ -87,8 +86,7 @@ object ChangeTools {
         description = "a property set on notes: the notes, the property as the vault names it, and its value " +
             "(a status, a priority, a date: never complete_task for them).",
         kind = ActionKind.SET_PROPERTY,
-        fields = listOf(ActionField.NOTES, ActionField.PROPERTY, ActionField.VALUE),
-        misuse = ChangeMisuse::tagAsProperty
+        fields = listOf(ActionField.NOTES, ActionField.PROPERTY, ActionField.VALUE)
     )
 
     val addTask = ChangeTool(
@@ -97,8 +95,7 @@ object ChangeTools {
             "tool when the task has a day. Call it once for each task. Never a task marked done (complete_task).",
         kind = ActionKind.ADD_TASK,
         fields = listOf(ActionField.NOTE, ActionField.TEXT, ActionField.DUE),
-        optional = setOf(ActionField.DUE),
-        unasked = ChangeMisuse::taskUnasked
+        optional = setOf(ActionField.DUE)
     )
 
     val completeTask = ChangeTool(
@@ -106,8 +103,7 @@ object ChangeTools {
         description = "a task marked done: its note and the task's text as the tasks tool gave it. Never a " +
             "task added (add_task) or a status set (set_property).",
         kind = ActionKind.COMPLETE_TASK,
-        fields = listOf(ActionField.NOTE, ActionField.TEXT),
-        misuse = ChangeMisuse::doneUnasked
+        fields = listOf(ActionField.NOTE, ActionField.TEXT)
     )
 
     val changeLine = ChangeTool(

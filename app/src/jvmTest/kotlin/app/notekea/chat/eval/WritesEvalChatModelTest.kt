@@ -141,6 +141,12 @@ class WritesEvalChatModelTest {
             "rewrite the garden plan in one line" to IN_A_NOTE,
             "incluye un resumen en dos frases al inicio del plan del jardín" to IN_A_NOTE,
 
+            // A task's own words name another change.
+            "Add pay the property tax to Finances" to IN_A_NOTE,
+            "añade revisar las etiquetas del archivo a Finances" to IN_A_NOTE,
+            "add move the couch to my Home note" to IN_A_NOTE,
+            "add the tag couch to Home" to NOTHING,
+
             // Gone on in a next message: what either asks.
             on("search how long tomato seeds take", "add that to my garden plan") to IN_A_NOTE,
             on("busca en internet qué es el compost", "guárdalo como nota") to NEW_NOTE,

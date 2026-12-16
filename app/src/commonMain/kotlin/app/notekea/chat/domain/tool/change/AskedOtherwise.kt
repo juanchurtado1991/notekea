@@ -1,0 +1,54 @@
+package app.notekea.chat.domain.tool.change
+
+import app.notekea.chat.domain.loop.route.AskedChange
+import app.notekea.chat.domain.loop.route.AskedChange.ADD_TASK
+import app.notekea.chat.domain.loop.route.AskedChange.ADD_TEXT
+import app.notekea.chat.domain.loop.route.AskedChange.EDIT_TEXT
+import app.notekea.chat.domain.loop.route.AskedChange.FINISH_TASK
+import app.notekea.chat.domain.loop.route.AskedChange.NEW_NOTE
+import app.notekea.chat.domain.loop.route.AskedChange.PROPERTY
+import app.notekea.chat.domain.loop.route.AskedChange.TAG
+import app.notekea.chat.domain.plan.ActionKind
+
+/**
+ * A change that is not what the request asks, by what its reading says it does (`Asked`): a task added where a tag is
+ * asked, a property set where a note is tagged. Nothing is said when the reading names no change.
+ */
+internal object AskedOtherwise {
+    // The changes asked that a call of each kind answers: a task is written as text as often, and a line as a task.
+    private val WRITING = setOf(NEW_NOTE, ADD_TEXT, EDIT_TEXT)
+
+    private val ANSWERS = mapOf(
+        ActionKind.ADD_TASK to WRITING + ADD_TASK,
+        ActionKind.APPEND_TEXT to WRITING,
+        ActionKind.COMPLETE_TASK to setOf(FINISH_TASK, EDIT_TEXT),
+        ActionKind.SET_PROPERTY to setOf(PROPERTY, FINISH_TASK, EDIT_TEXT)
+    )
+
+    // The calls for the changes those kinds are taken for.
+    private val CALLS = mapOf(
+        ADD_TASK to "add_task adds a task",
+        TAG to "add_tag adds a tag",
+        PROPERTY to "set_property sets a property"
+    )
+
+    /** What the model is told when a call of [kind] answers none of the changes [asked], else null. */
+    fun of(kind: ActionKind, asked: Set<AskedChange>): String? {
+        val answers = ANSWERS[kind] ?: return null
+        val isAnswer = asked.isEmpty() || asked.any { it in answers }
+        if (isAnswer) return null
+
+        val calls = asked.mapNotNull {
+            CALLS[it]
+        }
+
+        // Only a task is never asked for by another change: text, a property or a task done may be part of one.
+        val isLeft = calls.isEmpty() && kind != ActionKind.ADD_TASK
+        if (isLeft) return null
+
+        val instead = if (calls.isEmpty()) "" else " ${calls.joinToString()}."
+
+        return "The task does not ask for that, and nothing it does not ask for is added.$instead When the " +
+            "proposal holds what the task asks, call propose now."
+    }
+}

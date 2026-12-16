@@ -189,15 +189,13 @@ class RunTurnUseCase(
             sources = sourceSites?.sitesOf(vaultPath = vaultPath).orEmpty(),
             scope = scope,
             asksFirst = context.asksBeforePages,
-            charts = (context.lastNotes + context.charts)
-                .map { RelativePath(value = it) }
-                .filter { it.isChart }
-                .toSet(),
+            charts = chartsOf(context = context),
             skill = route.skill,
             lastNotes = context.lastNotes,
             lastProperties = context.lastProperties,
             routed = route.kind,
-            lastAnswer = context.history.lastOrNull()?.reply
+            lastAnswer = context.history.lastOrNull()?.reply,
+            asked = route.asked?.changes.orEmpty()
         )
 
         val given = toolsets.of(route.kind, task, route.isWeb, route.asked?.writes)
@@ -242,6 +240,13 @@ class RunTurnUseCase(
             budget = budgetOf(system, task, named)
         )
     }
+
+    // The vault's charts, and the ones the last answer drew.
+    private fun chartsOf(context: ActionContext): Set<RelativePath> =
+        (context.lastNotes + context.charts)
+            .map { RelativePath(value = it) }
+            .filter { it.isChart }
+            .toSet()
 
     // The retry's room is kept as well as the work's: less overflows a small context.
     private suspend fun budgetOf(

@@ -305,6 +305,13 @@ class ChangeTool(
         val refused = template ?: pasted ?: written ?: unaskedOf(step = step, context = context)
         if (refused != null) return refused
 
+        // A task no one asked for is refused each time it is tried, another change once.
+        val otherwise = AskedOtherwise.of(kind = kind, asked = context.asked)?.takeIf {
+            kind == ActionKind.ADD_TASK || context.work.warn(about = "$name otherwise")
+        }
+
+        if (otherwise != null) return otherwise
+
         // A chart's turn appends only the chart's embed ([Skill.appends]).
         val embeds = context
             .skill
