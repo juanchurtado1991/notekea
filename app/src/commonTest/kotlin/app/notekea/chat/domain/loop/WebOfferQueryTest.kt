@@ -115,6 +115,10 @@ class WebOfferQueryTest {
                     """{"tool":"answer","text":"Not there."}"""
                 }
 
+                asked.startsWith(prefix = "Say how much") -> {
+                    """{"holds":"part"}"""
+                }
+
                 asked.startsWith(prefix = "Write the answer") -> {
                     "The notes do not say what frogs eat."
                 }

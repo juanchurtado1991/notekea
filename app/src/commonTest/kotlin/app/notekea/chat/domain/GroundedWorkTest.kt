@@ -153,7 +153,7 @@ class GroundedWorkTest {
     fun `many long notes and a long source are written within the model's context`() = runTest {
         val many = (1..30).map { RelativePath(value = "Folder/Note $it.md") }
         many.forEach { store.texts[it] = "A fact about the lease. ".repeat(n = 40) }
-        script(written = listOf("A summary of the lease."))
+        script(written = listOf(SUMMARY))
 
         compose(
             ActionStep(
@@ -189,7 +189,7 @@ class GroundedWorkTest {
         runTest {
             val long = RelativePath(value = "Folder/Long.md")
             store.texts[long] = "A fact about the lease. ".repeat(n = 500)
-            script(written = listOf("A digest.", "A digest.", "A summary.", "A summary."))
+            script(written = List(size = 4) { SUMMARY })
 
             val step = ActionStep(
                 kind = ActionKind.WRITE_FROM_NOTES,
@@ -224,7 +224,7 @@ class GroundedWorkTest {
     fun `a source longer than its share of digests is read to its end`() = runTest {
         val long = RelativePath(value = "Folder/Long.md")
         store.texts[long] = "A fact about the lease. ".repeat(n = 3_750) + "The deposit comes back in May."
-        script(written = listOf("A summary."))
+        script(written = listOf(SUMMARY))
 
         compose(
             ActionStep(
@@ -329,6 +329,8 @@ class GroundedWorkTest {
     }
 
     private companion object {
+        // Longer than the line or two that may only say the notes lack it, which is asked about.
+        val SUMMARY = "A summary of the lease, as its notes tell it. ".repeat(n = 8).trim()
         const val TERMS = "The lease lasts 12 months. Rent is 950 dollars a month, paid on day 5."
         const val TABLE =
             "| Pros | Cons |\n| --- | --- |\n| A lease of 12 months | Rent of 950 dollars |"

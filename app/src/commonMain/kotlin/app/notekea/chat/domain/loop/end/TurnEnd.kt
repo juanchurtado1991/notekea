@@ -3,7 +3,9 @@ package app.notekea.chat.domain.loop.end
 import app.notekea.chat.domain.agent.AgentFinalAnswer
 import app.notekea.chat.domain.agent.AgentProposal
 import app.notekea.chat.domain.agent.AgentStep
+import app.notekea.chat.domain.agent.FoundAnswer
 import app.notekea.chat.domain.agent.GroundedSteps
+import app.notekea.chat.domain.agent.Held
 import app.notekea.chat.domain.agent.ProposalCheck
 import app.notekea.chat.domain.agent.ProposalVault
 import app.notekea.chat.domain.language.SpokenLanguage
@@ -159,13 +161,18 @@ internal class TurnEnd(
             short = state.short
         )
 
-        val text = AnswerCited.inAnswer(answer = written, read = state.turn.web.pagesRead)
+        val text = AnswerCited.inAnswer(answer = written.text, read = state.turn.web.pagesRead)
+
+        val isLacked = isLacked(
+            answer = written.copy(text = text),
+            state = state
+        )
 
         val sources = TurnSources.of(
             answer = text,
             passages = state.turn.passages,
             read = state.turn.reads.read,
-            isShort = state.short.isNotEmpty() && !AnswerPrompt.saysLack(text = text)
+            isShort = state.short.isNotEmpty() && !isLacked
         )
 
         val pages = TurnSources.pagesOf(answer = text, read = state.turn.web.pagesRead)
@@ -179,8 +186,7 @@ internal class TurnEnd(
         // ponlo en su nota" (practice web, 2026-12-17). Never a note to delete or tag that is not there.
         val kind = state.kind ?: WorkKind.ASK
 
-        val isLacking = pages.isEmpty() &&
-            (AnswerPrompt.saysLack(text = text) || AnswerPrompt.saysNoteLacks(text = text))
+        val isLacking = pages.isEmpty() && isLacked
 
         val isFactLacked =
             isLacking &&
@@ -214,6 +220,18 @@ internal class TurnEnd(
             isPersonWithheld = state.isPrivate,
             webTopic = webTopic
         )
+    }
+
+    // Whether the notes lack some of what the task asks: asked of what was found before the answer is written, never
+    // read from its words; where nothing was looked up, they lack what its frame found no note about.
+    private fun isLacked(answer: FoundAnswer, state: TurnState): Boolean {
+        if (AnswerPrompt.isNotFoundReply(text = answer.text)) return true
+
+        return when (answer.held) {
+            Held.ALL -> false
+            Held.PART, Held.NOTHING -> true
+            null -> isOfNoNote(state = state)
+        }
     }
 
     // Neither a page read nor a sum worked out is the notes lacking it.

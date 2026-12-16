@@ -187,7 +187,7 @@ class RunTurnTest {
             val last = engine
                 .options
                 .mapNotNull { it.jsonSchema }
-                .last { it != FoundAnswerPrompt.ANSWERS_SCHEMA }
+                .last { it != FoundAnswerPrompt.HELD_SCHEMA }
 
             assertEquals(
                 expected = listOf(true, true, false, true),

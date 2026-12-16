@@ -140,7 +140,7 @@ class AnswerFactsTest {
     private suspend fun answerOf(
         first: String,
         second: String,
-        answers: String = "{\"answers\": true}"
+        answers: String = "{\"holds\": \"all\"}"
     ): Pair<String, Int> {
         val engine = FakeLlmEngine()
         var told = 0
@@ -149,7 +149,7 @@ class AnswerFactsTest {
             val last = messages.last().text
 
             when {
-                messages.first().text.startsWith(prefix = "Say whether") -> {
+                messages.first().text.startsWith(prefix = "Say how much") -> {
                     answers
                 }
 
@@ -172,7 +172,7 @@ class AnswerFactsTest {
             onText = {}
         )
 
-        return answer to told
+        return answer.text to told
     }
 
     // Suite 28 (2026-12-15): asked about the Lisbon trip, the answer was written again for not saying Lisbon.

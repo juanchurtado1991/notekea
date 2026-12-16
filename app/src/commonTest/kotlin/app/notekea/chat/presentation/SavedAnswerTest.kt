@@ -86,7 +86,7 @@ class SavedAnswerTest {
             actual = listOf(
                 answered.copy(pages = listOf(page), sources = emptyList()),
                 // The first batch's web 3: "guárdala" kept a recipe "no encontrada".
-                answered.copy(answer = "No se encuentra una receta fácil en los textos proporcionados."),
+                answered.copy(outcome = TurnOutcome.NOT_FOUND),
                 answered.copy(askedBack = "Which note?")
             ).map { SavedAnswer.isKeepable(entry = it) }
         )

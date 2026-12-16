@@ -37,12 +37,20 @@ class FollowedRequestTest : ViewModelTestBase() {
 
             when {
                 system.startsWith(prefix = FOLLOW_ASKED) -> """{"follows":"$follows"}"""
+
                 system.startsWith(prefix = OFFER_ASKED) -> """{"searches":"$searches"}"""
-                system.startsWith(prefix = ANSWERS_ASKED) -> """{"answers":false}"""
+
+                system.startsWith(prefix = ANSWERS_ASKED) -> """{"holds":"nothing"}"""
+
                 system.startsWith(prefix = PERSON_ASKED) -> """{"person":"no"}"""
-                system.startsWith(prefix = LOOP_ASKED) && work == "ask" -> NOTHING_FOUND
+
+                system.startsWith(prefix = LOOP_ASKED) && work == "ask" ->
+                    if ("nothing found" in messages.last().text) NOTHING_FOUND else SEARCHED
+
                 system.startsWith(prefix = ROUTE_ASKED) -> """{"work":"$work","skill":"none"}"""
+
                 system.startsWith(prefix = LOOP_ASKED) -> """{"tool":"open_note","note":"Books/Deep Work"}"""
+
                 else -> "Two ideas: focus is rare, and meetings break it."
             }
         }
@@ -175,8 +183,9 @@ class FollowedRequestTest : ViewModelTestBase() {
             "qué ideas principales tiene mi nota de Deep Work? quiero guardarlas en una nota nueva"
         const val FOLLOW_ASKED = "You say whether a person's message"
         const val OFFER_ASKED = "A notes app did not find what a person asked"
-        const val ANSWERS_ASKED = "Say whether what was found"
+        const val ANSWERS_ASKED = "Say how much of what the task asks"
         const val PERSON_ASKED = "You say whether a request asks to find out about a private person"
+        const val SEARCHED = """{"tool":"search","query":"australia"}"""
         const val NOTHING_FOUND = """{"tool":"answer","text":"The notes do not say it."}"""
         const val ROUTE_ASKED = "You say how a request"
         const val LOOP_ASKED = "You work on a task in the person's notes"
