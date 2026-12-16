@@ -18,10 +18,10 @@ object ReadingReply {
         )
     }
 
-    /** One that asks for [changes], and copies [web] as the words asking for it. */
-    fun of(vararg changes: AskedChange, web: String = ""): String {
+    /** One that asks for [changes], and copies [web] and [short] as its words for them. */
+    fun of(vararg changes: AskedChange, web: String = "", short: String = ""): String {
         val words = web.replace("\"", "\\\"").replace("\n", "\\n")
         val names = changes.joinToString(separator = ",") { "\"${it.written}\"" }
-        return """{"web":"$words","changes":[$names],"short":"","place":"","when":""}"""
+        return """{"web":"$words","changes":[$names],"short":"$short","place":"","when":""}"""
     }
 }

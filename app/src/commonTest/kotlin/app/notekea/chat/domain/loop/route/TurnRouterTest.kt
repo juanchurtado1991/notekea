@@ -307,8 +307,8 @@ class TurnRouterTest {
 
             when {
                 ReadingReply.ASKED !in messages.first().text -> "{\"work\": \"write\", \"skill\": \"none\"}"
-                isOnlyShort -> ReadingReply.of()
-                else -> NOTE_READ
+                isOnlyShort -> ReadingReply.of(short = "in one line")
+                else -> ReadingReply.of(AskedChange.EDIT_TEXT, short = "in one line")
             }
         }
 

@@ -16,7 +16,6 @@ import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.plan.ActionField
 import app.notekea.chat.domain.plan.AnswerCited
 import app.notekea.chat.domain.prompt.AnswerPrompt
-import app.notekea.chat.domain.prompt.ShortAsked
 import app.notekea.chat.domain.prompt.ToolTraces
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
@@ -146,12 +145,6 @@ internal class TurnEnd(
         // answered "no dated task" over the two its held drafts named (batch 14, 2026-12-12).
         val drafted = summary.ifBlank { state.drafts.lastOrNull().orEmpty() }
 
-        // Neither a page read nor a sum worked out is the notes lacking it.
-        val isOfNoNote =
-            state.frame?.count == FrameCount.NONE &&
-                state.turn.web.pagesRead.isEmpty() &&
-                !AnswerFigures.isWorked(state = state)
-
         val written = finalAnswer.written(
             task = state.task,
             found = found ?: fittedOf(state = state),
@@ -161,7 +154,8 @@ internal class TurnEnd(
             language = state.context.language,
             conclusion = AnswerFigures.workedFor(conclusion = drafted, state = state) ?: drafted,
             isFromWeb = state.turn.web.pagesRead.isNotEmpty(),
-            isOfNoNote = isOfNoNote
+            isOfNoNote = isOfNoNote(state = state),
+            short = state.short
         )
 
         val text = AnswerCited.inAnswer(answer = written, read = state.turn.web.pagesRead)
@@ -170,7 +164,7 @@ internal class TurnEnd(
             answer = text,
             passages = state.turn.passages,
             read = state.turn.reads.read,
-            isShort = ShortAsked.isIn(task = state.task) && !AnswerPrompt.saysLack(text = text)
+            isShort = state.short.isNotEmpty() && !AnswerPrompt.saysLack(text = text)
         )
 
         val pages = TurnSources.pagesOf(answer = text, read = state.turn.web.pagesRead)
@@ -220,6 +214,12 @@ internal class TurnEnd(
             webTopic = webTopic
         )
     }
+
+    // Neither a page read nor a sum worked out is the notes lacking it.
+    private fun isOfNoNote(state: TurnState): Boolean =
+        state.frame?.count == FrameCount.NONE &&
+            state.turn.web.pagesRead.isEmpty() &&
+            !AnswerFigures.isWorked(state = state)
 
     // The card of what the review left: a summary written before it would tell of notes the card no longer changes.
     private suspend fun reviewed(

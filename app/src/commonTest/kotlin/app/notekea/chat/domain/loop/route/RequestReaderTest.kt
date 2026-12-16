@@ -42,7 +42,8 @@ class RequestReaderTest {
                     AskedChange.FINISH_TASK,
                     AskedChange.TAG,
                     AskedChange.MOVE
-                )
+                ),
+                short = words
             ),
             actual = reader.of(task = words)
         )
@@ -99,6 +100,25 @@ class RequestReaderTest {
                 "search" to Writes.NOTHING
             ),
             actual = read
+        )
+    }
+
+    // A length the message before asked was of its own answer.
+    @Test
+    fun `how short an answer is asked is the newest message's alone`() = runTest {
+        engine.reply = { messages ->
+            val short = if ("frase" in messages.last().text) "en una frase" else ""
+            ReadingReply.of(short = short)
+        }
+
+        val said = listOf(
+            "dime en una frase qué es Dune",
+            "dime en una frase qué es Dune${PastedText.GOES_ON}y quién lo escribió?"
+        ).map { reader.of(task = it)?.short }
+
+        assertEquals(
+            expected = listOf("en una frase", ""),
+            actual = said
         )
     }
 
