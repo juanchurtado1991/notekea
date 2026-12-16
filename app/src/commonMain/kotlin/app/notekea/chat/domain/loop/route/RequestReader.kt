@@ -37,7 +37,8 @@ internal class RequestReader(
             short = read.first().short,
             time = read.first().time,
             isTimed = read.any { it.isTimed },
-            place = read.firstOrNull { it.place.isNotEmpty() }?.place.orEmpty()
+            place = read.firstOrNull { it.place.isNotEmpty() }?.place.orEmpty(),
+            everyChange = read.flatMap { it.changes }.toSet()
         )
     }
 
@@ -89,7 +90,13 @@ internal class RequestReader(
     // internet" is copied "búscalo en internet".
     private fun copiedOf(said: String, words: String?): String {
         val copied = foldedOf(text = words.orEmpty())
-        return if (copied in foldedOf(text = said)) copied else ""
+        val written = foldedOf(text = said)
+        if (copied in written) return copied
+
+        // A copy that slips in its last word ("… monastery in lis본" for "lisbon", fresh web 4, 2026-12-16) is the
+        // person's words up to it. One that differs before is not theirs.
+        val whole = copied.substringBeforeLast(delimiter = " ", missingDelimiterValue = "")
+        return if (" $whole " in " $written ") whole else ""
     }
 
     private fun foldedOf(text: String): String = TextFolder

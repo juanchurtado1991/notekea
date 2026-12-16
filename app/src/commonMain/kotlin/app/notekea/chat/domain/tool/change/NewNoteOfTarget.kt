@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tool.change
 
+import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.loop.route.WorkKind
 import app.notekea.chat.domain.loop.route.Writes
 import app.notekea.chat.domain.plan.ActionField
@@ -55,9 +56,26 @@ internal object NewNoteOfTarget {
     private fun sourceOf(step: PlannedStep, context: ToolContext): RelativePath? {
         val frame = context.frame ?: return null
 
-        return frame.meant?.takeIf { meant ->
+        val meant = frame.meant?.takeIf { meant ->
             !frame.isGuessed && step.notes.any { context.noteNamed(name = it) == meant }
         }
+
+        return meant ?: changedOf(step = step, context = context)
+    }
+
+    // With no note meant, the one note [step] is written from, when the request only changes text: the total asked of
+    // the table made a note of its own again, its frame naming none (held-out 2, 2026-12-16).
+    private fun changedOf(step: PlannedStep, context: ToolContext): RelativePath? {
+        val asked = context.reading?.everyChange.orEmpty()
+
+        val isInNote = AskedChange.NEW_NOTE !in asked &&
+            (AskedChange.ADD_TEXT in asked || AskedChange.EDIT_TEXT in asked)
+
+        return step
+            .notes
+            .singleOrNull()
+            ?.takeIf { isInNote }
+            ?.let { context.noteNamed(name = it) }
     }
 
     // The note the request puts something in, by its whole name: "add them to my reading list" of books found on the

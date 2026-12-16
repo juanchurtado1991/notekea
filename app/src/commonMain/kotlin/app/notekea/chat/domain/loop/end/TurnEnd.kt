@@ -25,6 +25,7 @@ import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.change.ProposeTool
 import app.notekea.chat.domain.tool.change.TemplateNote
 import app.notekea.chat.domain.tool.change.UnaskedDue
+import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.chat.domain.tool.work.AskUserTool
 import app.notekea.core.notes.domain.ChartFile
@@ -158,6 +159,7 @@ internal class TurnEnd(
             conclusion = AnswerFigures.workedFor(conclusion = drafted, state = state) ?: drafted,
             isFromWeb = state.turn.web.pagesRead.isNotEmpty(),
             isOfNoNote = isOfNoNote(state = state),
+            isOfEach = state.frame?.count == FrameCount.EVERY,
             short = state.short
         )
 
@@ -240,9 +242,21 @@ internal class TurnEnd(
             state.turn.web.pagesRead.isEmpty() &&
             !AnswerFigures.isWorked(state = state)
 
-    // A text the request gives may hold the day of its tasks, and one not read may name one.
-    private fun isTimed(state: TurnState): Boolean =
-        state.reading?.isTimed != false || PastedText.of(request = state.task) != null
+    // Whether the request names a day, or the text it gives, which is asked only for a task due today; one that could
+    // not be read may name one.
+    private suspend fun isTimed(state: TurnState): Boolean {
+        if (state.reading?.isTimed != false) return true
+
+        val given = PastedText.of(request = state.task) ?: return false
+        val today = state.turn.today?.iso
+
+        val isDueToday = state.turn.work.changes.any {
+            it[ActionField.DUE] == today
+        }
+
+        return isDueToday &&
+            state.turn.wordsFor(question = WordsQuestions.WHEN, text = given) != ""
+    }
 
     // The card of what the review left: a summary written before it would tell of notes the card no longer changes.
     private suspend fun reviewed(

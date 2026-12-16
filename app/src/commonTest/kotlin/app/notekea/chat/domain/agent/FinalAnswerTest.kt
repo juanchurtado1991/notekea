@@ -101,6 +101,9 @@ class FinalAnswerTest {
             val none = "No one has a dog; Ana keeps two cats."
             val unknown = "The notes do not say who has a dog."
 
+            // The review of 2026-12-16: made up, it answers as well as a true one.
+            val invented = "It is old Bernardo who has a dog."
+
             engine.reply = { messages ->
                 when {
                     messages.first().text.startsWith(prefix = "Say how much") -> {
@@ -108,10 +111,10 @@ class FinalAnswerTest {
                     }
 
                     messages.first().text.startsWith(prefix = "You are given what") -> {
-                        if (none in messages.last().text) {
-                            """{"told":"yes"}"""
-                        } else {
+                        if (unknown in messages.last().text) {
                             """{"told":"no"}"""
+                        } else {
+                            """{"told":"yes"}"""
                         }
                     }
 
@@ -121,7 +124,7 @@ class FinalAnswerTest {
                 }
             }
 
-            val answers = listOf(none, unknown).map {
+            val answers = listOf(none, unknown, invented).map {
                 finalAnswer.written(
                     task = "does anyone keep a dog?",
                     found = listOf("read Neighbours/Ana:\nTwo cats."),
@@ -134,9 +137,46 @@ class FinalAnswerTest {
             assertEquals(
                 expected = listOf(
                     FoundAnswer(text = none, held = Held.ALL),
+                    FoundAnswer(text = "", held = Held.NOTHING),
                     FoundAnswer(text = "", held = Held.NOTHING)
                 ),
                 actual = answers
+            )
+        }
+
+    // Held-out 11 (2026-12-16): "resumen rapido" of October's meetings lost the vendor call its conclusion told.
+    @Test
+    fun `a short answer about each of several notes leaves none of them out, one about a note may be as short`() =
+        runTest {
+            val all = "Kickoff: the launch. Vendor call: quartz."
+            val some = "Kickoff: the launch."
+
+            engine.reply = { messages ->
+                when {
+                    messages.first().text.startsWith(prefix = "Say how much") -> """{"holds":"all"}"""
+                    "left out Vendor call," in messages.last().text -> all
+                    else -> some
+                }
+            }
+
+            val answers = listOf(true, false).map { isOfEach ->
+                finalAnswer.written(
+                    task = "october's meetings, quick summary",
+                    found = listOf(
+                        "read \"2026-10-21 Kickoff\" (3 words):\nThe launch.",
+                        "read \"Vendor call\" (2 words):\nQuartz."
+                    ),
+                    summary = "In Kickoff, the launch. In Vendor call, quartz counters.",
+                    memory = emptyList(),
+                    onText = {},
+                    isOfEach = isOfEach,
+                    short = "quick summary"
+                )
+            }
+
+            assertEquals(
+                expected = listOf(all, some),
+                actual = answers.map { it.text }
             )
         }
 

@@ -7,6 +7,7 @@ import app.notekea.chat.domain.plan.ActionContext
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolRegistry
 import app.notekea.chat.domain.tool.change.ChangeTools
+import app.notekea.chat.domain.tool.words.SaidWords
 import app.notekea.chat.domain.tool.work.AnswerTool
 import app.notekea.core.llm.domain.FakeLlmEngine
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -30,7 +31,8 @@ class AddedFiguresTest {
             notes = emptyList(),
             today = "2026-12-14",
             remembered = emptyList(),
-            openNote = null
+            openNote = null,
+            words = SaidWords()
         ),
         budget = ContextBudget(
             llmEngine = FakeLlmEngine(),

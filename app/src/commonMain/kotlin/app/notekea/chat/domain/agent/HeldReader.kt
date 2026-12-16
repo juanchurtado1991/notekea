@@ -22,10 +22,15 @@ internal class HeldReader(private val llmEngine: LlmEngine) {
 
         val said = HOLDS.find(input = reply)?.groupValues?.last()
         val held = Held.entries.firstOrNull { it.written == said }
-        val isDenied = held == Held.NOTHING && conclusion.isNotBlank()
+
+        val isDenied =
+            held == Held.NOTHING &&
+                conclusion.isNotBlank() &&
+                AnswerFacts.isBacked(answer = conclusion, sources = found + task)
 
         // "No one has a dog, two have cats" is an answer, over many notes that write of no dog: said to be nothing, it
-        // was thrown away and the web offered in its place (pool 11, 2026-12-16).
+        // was thrown away and the web offered in its place (pool 11, 2026-12-16). One that names what nothing found
+        // writes is made up, however well it answers.
         val isAnswer = isDenied && isTold(task = task, answer = conclusion)
         return if (isAnswer) Held.ALL else held
     }

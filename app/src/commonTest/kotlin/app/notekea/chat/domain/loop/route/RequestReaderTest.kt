@@ -62,14 +62,50 @@ class RequestReaderTest {
                 copied = "busco en internet"
             ),
             webOf(task = "buscalo en internet: el castillo", copied = "búscalo  en Internet"),
-            webOf(task = "schau im Internet nach", copied = "schau im Internet nach")
+            webOf(task = "schau im Internet nach", copied = "schau im Internet nach"),
+            // Fresh web 4 (2026-12-16): the copy slipped in its last word, and the web was never searched.
+            webOf(task = "look up the hours in lisbon", copied = "look up the hours in lis본"),
+            webOf(task = "look up the hours in lisbon", copied = "search 본")
         )
 
         assertEquals(
-            expected = listOf("", "", "buscalo en internet", "schau im internet nach"),
+            expected = listOf(
+                "",
+                "",
+                "buscalo en internet",
+                "schau im internet nach",
+                "look up the hours in",
+                ""
+            ),
             actual = said
         )
     }
+
+    // The review of 2026-12-16: "and tag it travel" lost the task still waiting on the card it replaced.
+    @Test
+    fun `what every message asks done counts, and a note asked for is still one to write`() =
+        runTest {
+            engine.reply = { messages ->
+                val asked = if ("tag" in messages.last().text) {
+                    AskedChange.TAG
+                } else {
+                    AskedChange.NEW_NOTE
+                }
+
+                ReadingReply.of(asked)
+            }
+
+            val read = reader.of(task = "make a note of it${PastedText.GOES_ON}and tag it travel")
+
+            assertEquals(
+                expected = listOf(
+                    setOf(AskedChange.TAG),
+                    setOf(AskedChange.TAG, AskedChange.NEW_NOTE),
+                    Writes.NEW_NOTE
+                ),
+                actual = listOf(read?.changes, read?.everyChange, read?.writes)
+            )
+        }
 
     // The first batch's web 1 (2026-12-16): a change asked in the next message was read as the search before it.
     @Test

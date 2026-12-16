@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.loop.route
 
+import app.notekea.chat.domain.loop.web.WebAsked
 import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.tool.words.WordsQuestions
 import app.notekea.chat.domain.tool.words.WordsReader
@@ -14,8 +15,10 @@ internal class DictatedText(private val words: WordsReader) {
     suspend fun of(task: String): String {
         val said = task.substringBefore(delimiter = "\n\n")
         val colon = COLON.find(input = said)
-        val isGiven = PastedText.of(request = task) != null
-        if (colon == null || isGiven) return task
+
+        // The web's offer taken is the app's own sentence, with its colon.
+        val isRead = PastedText.of(request = task) != null || WebAsked.isOfferTaken(task = task)
+        if (colon == null || isRead) return task
 
         val text = said.substring(startIndex = colon.range.last)
 

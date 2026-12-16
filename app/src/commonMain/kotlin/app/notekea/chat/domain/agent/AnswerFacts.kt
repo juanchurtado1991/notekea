@@ -46,6 +46,36 @@ internal object AnswerFacts {
         return (facts + names + tasks).distinct()
     }
 
+    /** The notes read, of [found], that [conclusion] tells of and [answer] does not name, the date of a name aside. */
+    fun notesLost(conclusion: String, found: List<String>, answer: String): List<String> {
+        val concluded = told(answer = conclusion.lowercase())
+        val said = answer.lowercase()
+
+        return found
+            .mapNotNull {
+                READ
+                    .find(input = it)
+                    ?.groupValues
+                    ?.get(1)
+            }
+            .map { it.replace(regex = NAME_DATE, replacement = "") }
+            .filter { it.length >= MIN_NAME }
+            .distinct()
+            .filter {
+                it.lowercase() in concluded && it.lowercase() !in said
+            }
+    }
+
+    /** Whether [sources] write every name, date and figure [answer] does. */
+    fun isBacked(answer: String, sources: List<String>): Boolean {
+        val written = sources.joinToString(separator = "\n").lowercase()
+        val digits = digitsOf(facts = factsOf(text = written))
+        val names = NAME.findAll(input = answer).map { it.groupValues[1].lowercase() }
+
+        return names.all { it in written } &&
+            factsOf(text = answer).all { digitsOf(fact = it) in digits }
+    }
+
     // The names the conclusion writes and the found text backs, missing from the answer: the conclusion named the
     // vendor Stone & Co, the answer written from it did not (suite3 25, batch 20n).
     private fun namesLost(
@@ -171,6 +201,8 @@ internal object AnswerFacts {
     // A word of three letters or more begun with a capital after a word begun with a small letter: a name inside a
     // sentence, never a sentence's first word nor a heading's.
     private val NAME = Regex(pattern = "(?<=\\p{Ll}\\p{L}{0,40} )(\\p{Lu}\\p{L}{2,})")
+    private val NAME_DATE = Regex(pattern = "^\\d{4}-\\d{2}-\\d{2}\\s*")
+    private const val MIN_NAME = 3
     private const val MIN_DIGITS = 2
     private const val SHARE_OF = 3
 

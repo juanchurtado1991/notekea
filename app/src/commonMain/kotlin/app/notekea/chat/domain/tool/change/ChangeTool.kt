@@ -15,6 +15,7 @@ import app.notekea.chat.domain.tool.ToolEffect
 import app.notekea.chat.domain.tool.ToolResult
 import app.notekea.core.domain.Outcome
 import app.notekea.core.notes.domain.RelativePath
+import app.notekea.core.notes.domain.TextFolder
 
 /**
  * A change to the vault as a tool (step 5): it only adds a step of [kind] to the proposal confirmed on the card. A
@@ -308,7 +309,7 @@ class ChangeTool(
         val isBeside =
             kind == ActionKind.CREATE_FOLDER &&
                 context.work.changes.isNotEmpty() &&
-                context.reading?.place.isNullOrEmpty()
+                context.reading?.place == ""
 
         return if (isBeside) FOLDER_LEFT_OUT else refused
     }
@@ -331,9 +332,12 @@ class ChangeTool(
         // A task no one asked for is refused each time it is tried, another change once.
         val otherwise = AskedOtherwise.of(
             kind = kind,
-            asked = context.reading?.changes.orEmpty()
+            asked = context.reading?.everyChange.orEmpty()
         )?.takeIf {
-            kind == ActionKind.ADD_TASK || context.work.warn(about = "$name otherwise")
+            val isWarned =
+                kind == ActionKind.ADD_TASK || context.work.warn(about = "$name otherwise")
+
+            !isUnderPlace(step = step, context = context) && isWarned
         }
 
         if (otherwise != null) return otherwise
@@ -351,6 +355,17 @@ class ChangeTool(
             ?: ChangeMisuse.emptyNote(task = context.task, step = step, words = words)
 
         return wrong?.takeIf { context.work.warn(about = "$name misuse") }
+    }
+
+    // Whether the text added writes the place the request names, its heading: "agenda: go over the inspector panel" is
+    // read as a task, and its line, refused under "## Agenda", was then added loose (held-out 20, 2026-12-16).
+    private fun isUnderPlace(step: PlannedStep, context: ToolContext): Boolean {
+        val place = TextFolder.fold(text = context.reading?.place.orEmpty()).trim()
+        val text = TextFolder.fold(text = step[ActionField.TEXT].orEmpty())
+
+        return kind == ActionKind.APPEND_TEXT &&
+            place.isNotEmpty() &&
+            text.lines().any { it.startsWith(prefix = "#") && it.trim('#', ' ', ':') == place }
     }
 
     // The text the task gives ([PastedText]) is one note's: the E4B made a note of each of its seven lines, each

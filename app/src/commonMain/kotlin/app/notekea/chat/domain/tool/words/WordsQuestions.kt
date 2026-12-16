@@ -118,8 +118,8 @@ internal object WordsQuestions {
     val BUYING = WordsQuestion(
         fields = listOf(
             "buying" to
-                "the words that ask where to buy something, or for a shop, an offer or a " +
-                "price to pay. \"\" when the words ask for anything else."
+                "the words that ask where to buy something, or for a shop, an offer or the " +
+                "price of a thing a shop sells. \"\" for the price of a ticket, a trip or a service, and when the words ask for anything else."
         ),
         examples = listOf(
             "wo kann ich Zement kaufen" to
@@ -129,7 +129,11 @@ internal object WordsQuestions {
             "cheap hiking boots" to
                 """{"buying":"cheap hiking boots"}""",
             "historia de la tienda Zara" to
-                """{"buying":""}"""
+                """{"buying":""}""",
+            "tarif du musée d'Orsay" to
+                """{"buying":""}""",
+            "combien coûte un vélo" to
+                """{"buying":"combien coûte un vélo"}"""
         )
     )
 
@@ -178,8 +182,8 @@ internal object WordsQuestions {
     val WHERE = WordsQuestion(
         fields = listOf(
             "where" to
-                "the words that ask where, or in which folder or note, something is to be " +
-                "put. \"\" when the question asks anything else."
+                "the words that ask where, or in which folder, something is to be put. " +
+                "\"\" when the question asks which note, or anything else."
         ),
         examples = listOf(
             "Dans quel dossier dois-je mettre la note ?" to
@@ -188,10 +192,29 @@ internal object WordsQuestions {
                 """{"where":""}""",
             "¿Dónde compraste la harina?" to
                 """{"where":""}""",
-            "Should I save it in Home or in Projects?" to
-                """{"where":"in Home or in Projects"}"""
+            "Should I save it in Work or in Personal?" to
+                """{"where":"in Work or in Personal"}""",
+            "In which note do I write it, Films or Series?" to
+                """{"where":""}"""
         ),
         about = "a question to a person"
+    )
+
+    /** The words of a text given that name a day or a time. */
+    val WHEN = WordsQuestion(
+        fields = listOf(
+            "when" to
+                "the words that name a day, a date, an hour or a period of time. \"\" when no words do."
+        ),
+        examples = listOf(
+            "Milch kaufen\nOma am Sonntag anrufen" to
+                """{"when":"am Sonntag"}""",
+            "call the bank\nbuy bread" to
+                """{"when":""}""",
+            "pagar la luz hoy" to
+                """{"when":"hoy"}"""
+        ),
+        about = "a list or a text"
     )
 
     /** The words a request dictates, to be written as they are said. */

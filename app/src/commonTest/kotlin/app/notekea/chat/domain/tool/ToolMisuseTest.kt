@@ -29,7 +29,8 @@ class ToolMisuseTest {
         task: String,
         asked: Set<AskedChange>,
         time: String,
-        holds: String
+        holds: String,
+        place: String
     ) = ToolContext(
         vaultPath = VAULT,
         notes = listOf(
@@ -38,7 +39,7 @@ class ToolMisuseTest {
         ),
         task = task,
         openNote = null,
-        reading = Asked(web = "", changes = asked, time = time),
+        reading = Asked(web = "", changes = asked, time = time, place = place),
         words = SaidWords(WordsQuestions.NEW_NOTE to listOf("", holds))
     )
 
@@ -48,9 +49,16 @@ class ToolMisuseTest {
         vararg arguments: Pair<String, String>,
         asked: Set<AskedChange> = emptySet(),
         time: String = "",
-        holds: String = ""
+        holds: String = "",
+        place: String = ""
     ): String {
-        val context = contextOf(task = task, asked = asked, time = time, holds = holds)
+        val context = contextOf(
+            task = task,
+            asked = asked,
+            time = time,
+            holds = holds,
+            place = place
+        )
 
         val call = ToolCall(
             name = tool.name,
@@ -92,6 +100,22 @@ class ToolMisuseTest {
 
         assertTrue(actual = "add_task adds a task" in appended)
     }
+
+    // Held-out 20 (2026-12-16): read as a task, the line was refused under its heading, then added loose at the end.
+    @Test
+    fun `a line put under the heading the task names is added, though it reads as a task`() =
+        runTest {
+            val appended = said(
+                tool = ChangeTools.append,
+                task = "agenda of the kickoff: go over the inspector panel",
+                "note" to "Meetings/2026-10-21 Kickoff",
+                "text" to "## Agenda\n\n- go over the inspector panel",
+                asked = setOf(AskedChange.ADD_TASK),
+                place = "agenda"
+            )
+
+            assertTrue(actual = appended.startsWith(prefix = "append: added."))
+        }
 
     @Test
     fun `complete_task where a status is set or a task added is pointed to the tool for it`() =
