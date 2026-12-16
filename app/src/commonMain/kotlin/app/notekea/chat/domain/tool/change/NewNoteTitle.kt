@@ -58,7 +58,8 @@ internal object NewNoteTitle {
             notes.any {
                 val path = it.file.path.bare()
                 val isNamed = "/$path".endsWith(suffix = "/$named", ignoreCase = true)
-                isNamed && path.substringBeforeLast(SEPARATOR, "").equals(folder, ignoreCase = true)
+                val own = "/${path.substringBeforeLast(SEPARATOR, "")}"
+                isNamed && own.endsWith(suffix = "/$folder", ignoreCase = true)
             }
 
         if (named.isEmpty() || !isItsOwn) return step

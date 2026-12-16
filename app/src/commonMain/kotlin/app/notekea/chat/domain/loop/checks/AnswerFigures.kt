@@ -103,6 +103,13 @@ internal object AnswerFigures {
         val backed = (results + state.task + said).flatMap { FigureValues.allIn(text = it) } +
             results.flatMap { LineFigures.workedOut(found = it) }
 
+        // What was worked out may be said rounded, and a share as a percentage: 0.6667 as "67 %".
+        val worked = workedOutOf(state = state)
+            .mapNotNull { FigureValues.allIn(text = it).lastOrNull() }
+            .flatMap {
+                listOfNotNull(it, (it * PERCENT).takeIf { share -> share <= MOST_SHARE })
+            }
+
         return FigureValues
             .writtenIn(text = text)
             .filter { written ->
@@ -110,7 +117,8 @@ internal object AnswerFigures {
             }
             .filter { written ->
                 val value = FigureValues.valueOf(written = written) ?: return@filter false
-                backed.none { FigureValues.isSame(one = it, other = value) }
+                val isBacked = backed.any { FigureValues.isSame(one = it, other = value) }
+                !isBacked && worked.none { FigureValues.isRounded(value = it, written = written) }
             }
             .distinct()
     }
@@ -135,5 +143,9 @@ internal object AnswerFigures {
     private val WORKED = Regex(pattern = "^($CALCULATED.* = |tally \\p{L}+ of )")
     private const val MOST_WORKED = 4
     private const val MIN_DIGITS = 2
+    private const val PERCENT = 100
+
+    // A share worth saying as a percentage: ten times the whole.
+    private const val MOST_SHARE = 1000.0
     private const val TOLD = "answer figures"
 }

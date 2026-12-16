@@ -80,6 +80,29 @@ class ChangeLineTool(
             wanted = said.last()
         )
 
+        val new = newOf(said = said, lines = lines, found = found)
+
+        return wholeOf(
+            line = found.line,
+            part = said.last(),
+            new = new,
+            context = context
+        )
+            ?: changed(
+                call = call,
+                old = found.line,
+                new = new?.let {
+                    LineEdit.inPlaceOf(
+                        part = said.last(),
+                        old = found.line,
+                        new = it
+                    ) ?: it
+                },
+                context = context
+            )
+    }
+
+    private fun newOf(said: List<String>, lines: List<String>, found: LineMatch.One): String? {
         // The new line is the one written that does not mean the line found; when both do ("Call mom tonight"
         // holds "Call mom"), the one that does not read as it.
         val meaning = said.filter {
@@ -87,19 +110,27 @@ class ChangeLineTool(
             (match as? LineMatch.One)?.at == found.at
         }
 
-        val new = (said - meaning.toSet()).firstOrNull() ?: said.firstOrNull {
+        return (said - meaning.toSet()).firstOrNull() ?: said.firstOrNull {
             !isAsWritten(it, found.line)
         }
+    }
 
-        val whole = new?.let {
-            LineEdit.inPlaceOf(
-                part = said.last(),
-                old = found.line,
-                new = it
-            )
-        }
+    // A piece of the line written as the line, and a new one that may lose the rest: told once, with the whole line.
+    private fun wholeOf(
+        line: String,
+        part: String,
+        context: ToolContext,
+        new: String?
+    ): ToolResult? {
+        val isPiece = new != null && LineEdit.inPlaceOf(part = part, old = line, new = new) == null
 
-        return changed(call = call, old = found.line, new = whole, context = context)
+        val isTold = isPiece && context.work.warn(about = "$name piece")
+        if (!isTold) return null
+
+        return ToolResult(
+            forModel = "$name: not added yet. \"$part\" is only a piece of the line, which reads " +
+                "\"${line.trim()}\". Call $name with line as that whole line, and text as the whole line must read."
+        )
     }
 
     private suspend fun removed(
@@ -109,14 +140,44 @@ class ChangeLineTool(
         wanted: String,
         context: ToolContext
     ): ToolResult {
-        val found = LineMatch.of(lines = lines, wanted = wanted) as? LineMatch.One
-            ?: return unfound(path = path, lines = lines, wanted = wanted)
+        val alike = removableOf(lines = lines, wanted = wanted)
+        val texts = alike.map { it.trim() }.distinct()
+
+        if (texts.size > 1) {
+            return ToolResult(forModel = "$name: not added. ${severalOf(path = path, lines = texts, wanted = wanted)}")
+        }
+
+        val found = texts.singleOrNull() ?: return ToolResult(
+            forModel = "$name: not added. ${noneOf(path = path, lines = lines, wanted = wanted)}"
+        )
+
+        if (alike.size > 1) {
+            return ToolResult(
+                forModel = "$name: not added. ${path.bare()} writes \"$found\" ${alike.size} times, and $name " +
+                    "cannot tell them apart: call ${ChangeTools.rewriteNote.name} with the one to leave out, by the " +
+                    "heading it is under."
+            )
+        }
 
         return removal.run(
-            call = call.copy(arguments = call.arguments + (ActionField.LINE.written to found.line)),
+            call = call.copy(arguments = call.arguments + (ActionField.LINE.written to found)),
             context = context
         )
     }
+
+    // The lines [wanted] may mean to take out: the one written so, else those of its words, else those that hold them.
+    // Never one that says less ("Milk" for "almond milk"), and each place counts: "- Milk" is in two shops' lists.
+    private fun removableOf(lines: List<String>, wanted: String): List<String> = lines
+        .filter {
+            it.trim() == wanted
+        }
+        .ifEmpty {
+            TaskMatch.closest(
+                items = lines.filter { it.isNotBlank() },
+                wanted = LineEdit.textOf(line = wanted),
+                isShown = true
+            ) { LineEdit.textOf(line = it) }
+        }
 
     // A line written as a property of the note ("rating: 4"): the frontmatter is set_property's, never a line's.
     private fun propertyOf(entry: NoteEntry, said: List<String>): ToolResult? {
@@ -135,23 +196,27 @@ class ChangeLineTool(
     }
 
     private fun unfound(path: RelativePath, lines: List<String>, wanted: String): ToolResult {
-        val note = path.bare()
-
         val match = LineMatch.of(lines = lines, wanted = wanted)
 
         val said = if (match is LineMatch.Several) {
-            "${match.lines.size} lines of $note read like \"$wanted\":\n" +
-                match.lines.joinToString(separator = "\n") +
-                "\nCall $name with the one the task means as line, or ask_user with them as the options when " +
-                "it does not say."
+            severalOf(path = path, lines = match.lines, wanted = wanted)
         } else {
-            "No line of $note reads like \"$wanted\". Its lines:\n" +
-                shownOf(lines = lines, wanted = wanted) +
-                "\nCall $name with line as the note writes it, or say the line is not there."
+            noneOf(path = path, lines = lines, wanted = wanted)
         }
 
         return ToolResult(forModel = "$name: not added. $said")
     }
+
+    private fun severalOf(path: RelativePath, lines: List<String>, wanted: String): String =
+        "${lines.size} lines of ${path.bare()} read like \"$wanted\":\n" +
+            lines.joinToString(separator = "\n") +
+            "\nCall $name with the one the task means as line, or ask_user with them as the options when it does " +
+            "not say."
+
+    private fun noneOf(path: RelativePath, lines: List<String>, wanted: String): String =
+        "No line of ${path.bare()} reads like \"$wanted\". Its lines:\n" +
+            shownOf(lines = lines, wanted = wanted) +
+            "\nCall $name with line as the note writes it, or say the line is not there."
 
     private suspend fun changed(
         call: ToolCall,

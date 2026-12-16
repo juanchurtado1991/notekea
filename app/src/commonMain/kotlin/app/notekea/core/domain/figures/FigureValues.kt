@@ -1,5 +1,7 @@
 package app.notekea.core.domain.figures
 
+import kotlin.math.pow
+
 /**
  * The value of a figure as notes write it, in English or Spanish style: "1,234.50", "1.234,50", "€ 120", "38,5".
  * A comma or a point followed by exactly three digits groups thousands (2.500 €, 12,000); else it marks decimals.
@@ -74,6 +76,25 @@ internal object FigureValues {
     /** Whether [one] and [other] are the same value, as a figure and its copy are. */
     fun isSame(one: Double, other: Double): Boolean = kotlin.math.abs(one - other) < EPSILON
 
+    /** Whether [written] is [value] rounded to the decimals it is written with: "67" of 66.67, "38,5" of 38.46. */
+    fun isRounded(value: Double, written: String): Boolean {
+        val said = valueOf(written = written) ?: return false
+        val isWhole = said == kotlin.math.floor(said)
+
+        val decimals = if (isWhole) {
+            0
+        } else {
+            written.length - 1 - written.indexOfLast {
+                !it.isDigit()
+            }
+        }
+
+        val half = HALF / 10.0.pow(n = decimals)
+
+        return kotlin.math.abs(value - said) <= half + EPSILON
+    }
+
+    private const val HALF = 0.5
     private const val THOUSANDS = 3
     private const val EPSILON = 1e-9
 }

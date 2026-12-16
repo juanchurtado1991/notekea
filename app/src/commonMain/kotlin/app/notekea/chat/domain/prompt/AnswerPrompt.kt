@@ -27,11 +27,12 @@ object AnswerPrompt {
 
     // "The notes do not contain the cost of a single ride…": the notes are its subject, saying what they lack, with
     // none of the words above after it (the web's evaluation, 2026-11-16, where the web was then never offered).
-    // Whatever the verb: "do not specify how much water" offered no web either (practice, 2026-12-16).
+    // Whatever the verb: "do not specify how much water" offered no web either (practice, 2026-12-16); never one whose
+    // sentence goes on to say what they hold: "The notes do not agree: Budget says 300, Trip 450."
     private val NOTES_LACK = Regex(
-        pattern = "^\\W*(the |your )?(excerpts?|passages?|notes?)( (and|or) pages)? (do|does)(n't| not) \\p{L}+|" +
-            "^\\W*(las |tus )?(notas|extractos?)( [yo] páginas)? no (lo )?\\p{L}+n\\b|" +
-            "^\\W*en (las|tus) notas no se \\p{L}+\\b",
+        pattern = "^\\W*((the |your )?(excerpts?|passages?|notes?)( (and|or) pages)? (do|does)(n't| not) \\p{L}+|" +
+            "(las |tus )?(notas|extractos?)( [yo] páginas)? no (lo )?\\p{L}+n\\b|" +
+            "en (las|tus) notas no se \\p{L}+\\b)(?![^.\\n]*:\\s)",
         option = RegexOption.IGNORE_CASE
     )
 

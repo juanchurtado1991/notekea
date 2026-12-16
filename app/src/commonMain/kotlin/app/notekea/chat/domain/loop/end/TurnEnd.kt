@@ -143,8 +143,11 @@ internal class TurnEnd(
         // answered "no dated task" over the two its held drafts named (batch 14, 2026-12-12).
         val drafted = summary.ifBlank { state.drafts.lastOrNull().orEmpty() }
 
+        // Neither a page read nor a sum worked out is the notes lacking it.
         val isOfNoNote =
-            state.frame?.count == FrameCount.NONE && !AnswerFigures.isWorked(state = state)
+            state.frame?.count == FrameCount.NONE &&
+                state.turn.web.pagesRead.isEmpty() &&
+                !AnswerFigures.isWorked(state = state)
 
         val written = finalAnswer.written(
             task = state.task,

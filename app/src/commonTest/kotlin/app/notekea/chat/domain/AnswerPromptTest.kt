@@ -53,12 +53,14 @@ class AnswerPromptTest {
             // The first batch's web 5 (2026-12-15): the chat names its pages beside its notes, and no web was offered.
             "Las notas y páginas no contienen información sobre el costo; la nota Budget 2026 indica 4500.",
             // Practice web 1 (2026-12-16): a verb the list left out offered no web.
-            "The notes do not specify how much water basil needs. The Garden plan note says early in the morning."
+            "The notes do not specify how much water basil needs. The Garden plan note says early in the morning.",
+            "The notes do not agree: Budget 2026 says 300, Trip to Lisbon says 450.",
+            "Las notas no coinciden: el presupuesto dice 300."
         )
 
         assertEquals(
-            expected = listOf(true, true, true, false, true, true, true, true, true, true),
-            actual = answers.map { AnswerPrompt.saysLack(text = it) }
+            expected = listOf(3, 10, 11),
+            actual = answers.indices.filterNot { AnswerPrompt.saysLack(text = answers[it]) }
         )
     }
 }

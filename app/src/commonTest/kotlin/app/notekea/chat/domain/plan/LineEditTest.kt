@@ -114,30 +114,46 @@ class LineEditTest {
 
     // "el huerto mejor lo dejo para otoño" (practice, 2026-12-16): the line's other sentence was taken out with it.
     @Test
-    fun `a piece of a line is changed in its place, the rest kept, unless the new one writes it`() {
-        val old = "- Water early. Harvest from late July."
+    fun `a sentence of a line is changed in its place, any other piece only when the new one writes the rest`() {
+        val garden = "- Water early. Harvest from late July."
+        val lunch = "- 12:00 Lunch with Leo"
+
+        val read = listOf(
+            Triple("Harvest from late July.", garden, "Harvest in autumn."),
+            Triple("Harvest from late July.", garden, "Water early. Harvest in autumn."),
+            Triple(garden, garden, "Harvest in autumn."),
+            Triple("Water early", garden, "Water late"),
+            Triple("Lunch with Leo", lunch, "12:00 Lunch with Eva"),
+            // The review of 2026-12-16: both times were kept, "12:00 13:00 Lunch with Leo".
+            Triple("Lunch with Leo", lunch, "13:00 Lunch with Leo"),
+            Triple("Budget", "- Budget: 300 €", "Budget: 400 €"),
+            Triple("Salad", "| Tuesday | Beans | Salad |", "Arepas")
+        ).map { (part, old, new) -> LineEdit.inPlaceOf(part = part, old = old, new = new) }
 
         assertEquals(
             expected = listOf(
                 "Water early. Harvest in autumn.",
                 "Water early. Harvest in autumn.",
                 "Harvest in autumn.",
-                "Water late. Harvest from late July."
+                "Water late. Harvest from late July.",
+                "12:00 Lunch with Eva",
+                null,
+                null,
+                null
             ),
-            actual = listOf(
-                LineEdit.inPlaceOf(
-                    part = "Harvest from late July.",
-                    old = old,
-                    new = "Harvest in autumn."
-                ),
-                LineEdit.inPlaceOf(
-                    part = "Harvest from late July.",
-                    old = old,
-                    new = "Water early. Harvest in autumn."
-                ),
-                LineEdit.inPlaceOf(part = old, old = old, new = "Harvest in autumn."),
-                LineEdit.inPlaceOf(part = "Water early", old = old, new = "Water late")
-            )
+            actual = read
+        )
+    }
+
+    // The review of 2026-12-16: the line gone since the card, "Milk chocolate" was taken out for "Milk".
+    @Test
+    fun `only the very line the card showed is taken out, never one like it nor one of two`() {
+        val texts =
+            listOf("# A\n- Milk\n- Milk chocolate", "# A\n- Milk chocolate", "# A\n- Milk\n# B\n- Milk")
+
+        assertEquals(
+            expected = listOf("# A\n- Milk chocolate", null, null),
+            actual = texts.map { LineEdit.removed(text = it, old = "- Milk") }
         )
     }
 }

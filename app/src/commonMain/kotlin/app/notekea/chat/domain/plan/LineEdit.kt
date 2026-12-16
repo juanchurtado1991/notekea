@@ -34,10 +34,11 @@ object LineEdit {
     }
 
     /**
-     * [new] as the whole line must read when [part] is only a piece of [old]: the rest of [old] is kept, unless [new]
-     * writes it already. "Harvest from late July." changed took "Water early in the morning." out with it (2026-12-16).
+     * [new] as the whole line must read when [part] is only a piece of [old]: a sentence is changed in its place, as
+     * "Harvest from late July." took "Water early in the morning." out with it (2026-12-16). Null when [new] leaves out
+     * a rest that is no sentence, so whether it goes cannot be told.
      */
-    fun inPlaceOf(part: String, old: String, new: String): String {
+    fun inPlaceOf(part: String, old: String, new: String): String? {
         val piece = textOf(line = part)
         val line = textOf(line = old)
         val at = line.indexOf(string = piece)
@@ -46,19 +47,26 @@ object LineEdit {
         val before = line.substring(startIndex = 0, endIndex = at)
         val after = line.substring(startIndex = at + piece.length)
 
-        val isWritten = listOf(before, after).any { rest ->
-            rest.any { it.isLetterOrDigit() } && rest.trim() in new
-        }
+        val left = listOf(before, after)
+            .filter { rest ->
+                rest.any { it.isLetterOrDigit() }
+            }
+            .filter {
+                it.trim() !in new
+            }
 
-        val isCut = listOfNotNull(before.lastOrNull(), after.firstOrNull()).any {
-            it.isLetterOrDigit()
-        }
+        val isSentence = (before.isBlank() || ENDED.containsMatchIn(input = before)) &&
+            (after.isBlank() || BEGUN.containsMatchIn(input = piece.takeLast(n = 1) + after))
 
-        return if (isWritten || isCut) {
-            new
-        } else {
+        val isAllLeft = left.size == listOf(before, after).count { it.isNotBlank() }
+
+        return when {
+            left.isEmpty() -> new
+
             // With the new one's own marks, a box it ticks above all.
-            marksOf(line = new) + before + textOf(line = new) + after
+            isSentence && isAllLeft -> marksOf(line = new) + before + textOf(line = new) + after
+
+            else -> null
         }
     }
 
@@ -82,10 +90,20 @@ object LineEdit {
             .joinToString(separator = "\n")
     }
 
-    /** [text] without the line [old] means, found as [changed] finds it; null when none, or several alike, read so. */
+    /**
+     * [text] without the line [old], the one a card showed, word for word: null when it is not there, or is there more
+     * than once. A line that only reads like it is another ("Milk chocolate" for "Milk"), never taken out for it.
+     */
     fun removed(text: String, old: String): String? {
         val lines = text.split('\n')
-        val (at, _) = lineOf(lines = lines, old = old) ?: return null
+        val start = bodyStartOf(lines = lines)
+
+        val at = lines
+            .indices
+            .filter {
+                it >= start && lines[it].trim() == old.trim()
+            }
+            .singleOrNull() ?: return null
 
         return lines
             .filterIndexed { index, _ -> index != at }
@@ -123,5 +141,8 @@ object LineEdit {
         return if (closing < 0) 0 else closing + 2
     }
 
+    // A sentence's end before a piece of a line, and after it, the stop the piece's own or the rest's.
+    private val ENDED = Regex(pattern = "[.;!?]\\s+$")
+    private val BEGUN = Regex(pattern = "^(.?[.;!?]|[.;!?])(\\s|$)")
     private const val FENCE = "---"
 }
