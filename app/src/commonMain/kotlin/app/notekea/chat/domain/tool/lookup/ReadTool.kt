@@ -105,9 +105,11 @@ class ReadTool(private val noteTextCache: NoteTextCache) : ChatTool {
             ) { it.bare() }
             .orEmpty()
 
+        val apart = TicksApart.of(note = note, context = context)
+
         return ToolResult(
             forModel = "read \"$shown\" ($words words$with):\n$properties" +
-                "${CalloutText.plain(text = read.text.take(n = NOTE_CHARS))}$more$unread$also"
+                "${CalloutText.plain(text = read.text.take(n = NOTE_CHARS))}$more$unread$also$apart"
         )
     }
 
