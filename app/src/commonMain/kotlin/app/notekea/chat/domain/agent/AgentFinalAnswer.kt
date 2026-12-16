@@ -221,7 +221,7 @@ internal class AgentFinalAnswer(private val llmEngine: LlmEngine) {
         emptyList()
     } else {
         listOf(
-            "The person's memory, what they told the chat before, as true as the notes:\n" +
+            "read \"Memory\" (what the person told the chat before, as true as the notes):\n" +
                 memory.joinToString(separator = "\n") { "- $it" }
         )
     }
