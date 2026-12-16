@@ -38,17 +38,22 @@ internal object AskedOtherwise {
         val isAnswer = asked.isEmpty() || asked.any { it in answers }
         if (isAnswer) return null
 
+        // A task no one asked for leaves nothing else to call: told of add_tag, the 12B went on tagging and ran out
+        // of steps, where told to propose it ended (pool 10, 2026-12-16).
+        if (kind == ActionKind.ADD_TASK) return TASK_UNASKED
+
         val calls = asked.mapNotNull {
             CALLS[it]
         }
 
-        // Only a task is never asked for by another change: text, a property or a task done may be part of one.
-        val isLeft = calls.isEmpty() && kind != ActionKind.ADD_TASK
-        if (isLeft) return null
+        // Text, a property or a task done may be part of a change with no call of its own here.
+        if (calls.isEmpty()) return null
 
-        val instead = if (calls.isEmpty()) "" else " ${calls.joinToString()}."
-
-        return "The task does not ask for that, and nothing it does not ask for is added.$instead When the " +
-            "proposal holds what the task asks, call propose now."
+        return "The task does not ask for that. ${calls.joinToString()}. When the proposal holds what the task asks, " +
+            "call propose now."
     }
+
+    private const val TASK_UNASKED =
+        "The task asks for no task, and nothing it does not ask for is added. When the " +
+            "proposal holds what the task asks, call propose now."
 }
