@@ -25,6 +25,19 @@ class DatePhrasesTest {
         )
     }
 
+    // Practice 10 (2026-12-15): in December, "before march 1" was due nine months ago.
+    @Test
+    fun `a day with no year is the nearest one, and a year written stands`() {
+        val today = CalendarDate(year = 2026, month = 12, day = 15)
+
+        assertEquals(
+            expected = listOf("2027-03-01", "2026-11-15", "2026-12-24", "2026-03-01"),
+            actual = listOf("march 1", "15 de noviembre", "december 24", "march 1, 2026").map {
+                DatePhrases.of(phrase = it, today = today)?.iso
+            }
+        )
+    }
+
     // Suite3 27 and its review (2026-12-13): a request names a time by its whole words, "player" no "ayer" and
     // "may I" no May; a year and "con fecha" do.
     @Test

@@ -49,11 +49,15 @@ internal object PointedNote {
             made.content.any { it.path == note }
         }
 
+        // An answer asked to be kept in a note names it in the person's words, which the model reads: "ponlo en la nota
+        // del huerto" is Garden plan (practice web 14, 2026-12-15).
+        val isKept = PastedText.KEPT in context.task
         val isFramed = context.frame?.targets.orEmpty().any { it.note == note }
 
         val isMeant =
             isEmbed ||
                 isMade ||
+                isKept ||
                 isFramed ||
                 isPointed(note = note, context = context)
 

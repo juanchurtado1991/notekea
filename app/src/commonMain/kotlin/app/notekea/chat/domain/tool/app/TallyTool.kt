@@ -22,7 +22,7 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
 
     override val description =
         "figures from lines of the notes you read, worked out by the app: ${FigureReason.TEXT}, how (sum, average, count, product, " +
-            "min, max or difference), items (each \"figure | the line it is on\", one for every line that counts), " +
+            "min, max, or difference of two), items (each \"figure | the line it is on\", one for every line that counts), " +
             "left_out (each \"line | why it does not count\": refunded, paid, another year). Never add up yourself."
 
     override val arguments = listOf(
@@ -52,6 +52,11 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
 
         val items = call.list(name = ITEMS).filter { it.isNotBlank() }
         if (items.isEmpty()) return ToolResult(forModel = "tally: no items. Give each \"figure | line\".")
+
+        // A total less another total was asked as one difference of eight figures, and worked out as the first less all
+        // the rest: 1190 left of a budget with 6290 (practice 1, 2026-12-15).
+        val isUnclear = how == Tally.DIFFERENCE && items.size > 2
+        if (isUnclear) return ToolResult(forModel = UNCLEAR)
 
         val lines = linesOf(context = context)
 
@@ -240,6 +245,9 @@ class TallyTool(private val noteTextCache: NoteTextCache) :
         const val ITEMS = "items"
         const val LEFT_OUT = "left_out"
         private const val SEPARATOR = "|"
+        private const val UNCLEAR =
+            "tally: not worked out, a difference is of two figures. For the sum of some less the sum of others, " +
+                "call calculate with the whole expression: (a + b) - (c + d)."
         private const val LINE = 140
     }
 }

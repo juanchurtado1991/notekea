@@ -4,6 +4,7 @@ import app.notekea.chat.domain.loop.frame.FrameCount
 import app.notekea.chat.domain.loop.frame.FrameTarget
 import app.notekea.chat.domain.loop.frame.TaskFrame
 import app.notekea.chat.domain.loop.route.WorkKind
+import app.notekea.chat.domain.plan.PastedText
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
 import app.notekea.core.notes.domain.NoteFixtures.VAULT
@@ -22,13 +23,14 @@ class NewNoteOfTargetTest {
 
     private fun contextOf(
         routed: WorkKind,
-        frame: TaskFrame = meaning(isGuessed = false)
+        frame: TaskFrame = meaning(isGuessed = false),
+        task: String = "ok ponle un total a la tabla"
     ) = ToolContext(
         vaultPath = VAULT,
         notes = listOf("Projects/Budget 2026.md", "Books/Deep Work.md").map { path ->
             entry(path = path)
         },
-        task = "ok ponle un total a la tabla",
+        task = task,
         openNote = null,
         frame = frame,
         routed = routed
@@ -90,4 +92,28 @@ class NewNoteOfTargetTest {
             )
         )
     }
+
+    // The first batch's web 6 (2026-12-15): "add them to my reading list", of books found on the web, wrote a note New
+    // Books beside the lines added.
+    @Test
+    fun `from the web, a new note is held once where the message adds to a note it names`() =
+        runTest {
+            val said = listOf(
+                "add them to my budget 2026",
+                "save them in a new note beside Budget 2026",
+                "make me a note of them"
+            ).map { message ->
+                val task = "search books after Deep Work${PastedText.GOES_ON}$message"
+
+                said(
+                    context = contextOf(routed = WorkKind.WEB, task = task),
+                    notes = "Books/Deep Work"
+                )
+            }
+
+            assertEquals(
+                expected = listOf("write_note: not added yet", "write_note: added", "write_note: added"),
+                actual = said
+            )
+        }
 }

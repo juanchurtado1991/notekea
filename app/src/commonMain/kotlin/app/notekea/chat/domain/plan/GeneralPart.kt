@@ -9,7 +9,8 @@ import app.notekea.core.notes.domain.TextFolder
  * (the developer's choice, 2026-12-09: "crea una nota con la receta de arepas de queso" had no cheese).
  */
 internal object GeneralPart {
-    private const val MARK = WritePrompt.GENERAL_MARK
+    // The mark as the model writes it, a sign more or less: "@general@@" was left in a note (practice 11, 2026-12-15).
+    private val MARK = Regex(pattern = "@+${WritePrompt.GENERAL_MARK.trim('@')}@+")
 
     /**
      * [text] cut at [MARK]: what the notes back, and what they do not, null when there is none; every mark taken

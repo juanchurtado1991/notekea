@@ -1,6 +1,7 @@
 package app.notekea.chat.domain.loop.checks
 
 import app.notekea.chat.domain.loop.TurnState
+import app.notekea.chat.domain.plan.ActionKind
 import app.notekea.chat.domain.tool.ChatTool
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolEffect
@@ -19,7 +20,8 @@ internal object UnsettledEnd {
 
         val frame = state.frame?.takeIf { it.isOpen } ?: return null
         // Entries left open hold back no proposal whose every change is to the note as a whole: giving Begoña's note
-        // a phone property asks about none of her entries.
+        // a phone property asks about none of her entries; nor does a new note or chart, which changes none of them (a
+        // pie of the budget's four rows asked which row to update, practice 18, 2026-12-15).
         val isWholeNote = frame.openNotes.isEmpty() && isOnNote(state = state)
         if (isWholeNote) return null
 
@@ -31,14 +33,17 @@ internal object UnsettledEnd {
             "${frame.options.joinToString(separator = "; ")}. Ask the person with ask_user, these as the options.)"
     }
 
-    // Whether the proposal holds changes, every one of them to a note as a whole.
+    // Whether the proposal holds changes, every one of them to a note as a whole or a new file.
     private fun isOnNote(state: TurnState): Boolean {
         val changes = state.turn.work.changes
-        return changes.isNotEmpty() && changes.all { it.kind.isOnNote }
+        return changes.isNotEmpty() && changes.all { it.kind.isOnNote || it.kind in NEW_FILES }
     }
 
     /** Whether the next call may only be ask_user: the turn was held back for a question it must ask. */
     fun mustAsk(state: TurnState): Boolean = MUST_ASK in state.told
 
     const val MUST_ASK = "must ask"
+
+    private val NEW_FILES =
+        setOf(ActionKind.CREATE_NOTE, ActionKind.WRITE_FROM_NOTES, ActionKind.CREATE_CHART)
 }

@@ -27,12 +27,20 @@ import kotlin.test.assertEquals
 class FollowedRequestTest : ViewModelTestBase() {
     private val engine = FakeLlmEngine()
 
-    private fun TestScope.started(follows: String, work: String = "talk"): ChatViewModel {
+    private fun TestScope.started(
+        follows: String,
+        work: String = "talk",
+        searches: String = "no"
+    ): ChatViewModel {
         engine.reply = { messages ->
             val system = messages.first().text
 
             when {
                 system.startsWith(prefix = FOLLOW_ASKED) -> """{"follows":"$follows"}"""
+                system.startsWith(prefix = OFFER_ASKED) -> """{"searches":"$searches"}"""
+                system.startsWith(prefix = ANSWERS_ASKED) -> """{"answers":false}"""
+                system.startsWith(prefix = PERSON_ASKED) -> """{"person":"no"}"""
+                system.startsWith(prefix = LOOP_ASKED) && work == "ask" -> NOTHING_FOUND
                 system.startsWith(prefix = ROUTE_ASKED) -> """{"work":"$work","skill":"none"}"""
                 system.startsWith(prefix = LOOP_ASKED) -> """{"tool":"open_note","note":"Books/Deep Work"}"""
                 else -> "Two ideas: focus is rare, and meetings break it."
@@ -142,10 +150,34 @@ class FollowedRequestTest : ViewModelTestBase() {
             )
         }
 
+    // Practice web 3, 4 and 12 (2026-12-15): "dale" to the web offered searched the notes again and offered it again.
+    @Test
+    fun `a yes to the web offered asks what the offer's button asks, another message does not`() =
+        runTest(testDispatcher) {
+            val requests = listOf("yes", "no").map { searches ->
+                val viewModel = started(follows = "no", work = "ask", searches = searches)
+                asked(viewModel = viewModel, question = "cual es la capital de australia")
+                asked(viewModel = viewModel, question = "dale")
+                routed().last()
+            }
+
+            assertEquals(
+                expected = listOf(
+                    "Request: Search the web: cual es la capital de australia",
+                    "Request: dale"
+                ),
+                actual = requests
+            )
+        }
+
     private companion object {
         const val EARLIER =
             "qué ideas principales tiene mi nota de Deep Work? quiero guardarlas en una nota nueva"
         const val FOLLOW_ASKED = "You say whether a person's message"
+        const val OFFER_ASKED = "A notes app did not find what a person asked"
+        const val ANSWERS_ASKED = "Say whether what was found"
+        const val PERSON_ASKED = "You say whether a request asks to find out about a private person"
+        const val NOTHING_FOUND = """{"tool":"answer","text":"The notes do not say it."}"""
         const val ROUTE_ASKED = "You say how a request"
         const val LOOP_ASKED = "You work on a task in the person's notes"
     }
