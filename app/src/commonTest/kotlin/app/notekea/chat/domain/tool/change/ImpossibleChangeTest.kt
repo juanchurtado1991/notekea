@@ -1,5 +1,6 @@
 package app.notekea.chat.domain.tool.change
 
+import app.notekea.chat.domain.loop.route.Asked
 import app.notekea.chat.domain.loop.route.AskedChange
 import app.notekea.chat.domain.tool.ToolCall
 import app.notekea.chat.domain.tool.ToolContext
@@ -35,7 +36,7 @@ class ImpossibleChangeTest {
         task = task,
         openNote = null,
         lastNotes = lastNotes,
-        asked = asked
+        reading = Asked(web = "", changes = asked)
     )
 
     private suspend fun said(

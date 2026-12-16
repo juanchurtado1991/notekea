@@ -31,9 +31,9 @@ class UnaskedDueTest {
 
         assertEquals(
             expected = listOf(null, "2026-12-13"),
-            actual = listOf(unnamed, named).map { request ->
+            actual = listOf(unnamed to false, named to true).map { (request, isTimed) ->
                 UnaskedDue
-                    .of(steps = listOf(task), task = request, today = TODAY)
+                    .of(steps = listOf(task), task = request, isTimed = isTimed, today = TODAY)
                     .single()[ActionField.DUE]
             }
         )
@@ -47,7 +47,12 @@ class UnaskedDueTest {
         assertEquals(
             expected = "2026-12-20",
             actual = UnaskedDue
-                .of(steps = listOf(copied), task = "copia las tareas", today = TODAY)
+                .of(
+                    steps = listOf(copied),
+                    task = "copia las tareas",
+                    isTimed = false,
+                    today = TODAY
+                )
                 .single()[ActionField.DUE]
         )
     }
@@ -69,6 +74,7 @@ class UnaskedDueTest {
                     .of(
                         steps = listOf(task.copy(fields = task.fields + (ActionField.DUE to due))),
                         task = request,
+                        isTimed = true,
                         today = TODAY
                     )
                     .single()[ActionField.DUE]

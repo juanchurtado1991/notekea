@@ -47,38 +47,6 @@ internal object DatePhrases {
     private val MONTH_DAY =
         Regex(pattern = "\\b([a-z]+) (\\d{1,2})(?:st|nd|rd|th)?\\b(?:,? (\\d{4}))?")
 
-    // The words of a period or of dates as such, folded: what "of" reads names one day, these a stretch of them.
-    private val PERIODS = setOf(
-        "week", "weeks", "weekend", "month", "months", "year", "years", "quarter", "date", "dates", "dated",
-        "due", "deadline", "deadlines", "overdue", "late", "soon", "upcoming", "next", "tonight", "semana",
-        "semanas", "finde", "mes", "meses", "ano", "anos", "trimestre", "fecha", "fechas", "plazo", "plazos",
-        "pronto", "daily", "weekly", "monthly", "yearly", "diario", "diaria", "semanal", "mensual", "anual",
-        "noon", "mediodia", "midnight", "medianoche"
-    )
-    private val PERIOD_STARTS = listOf("vence", "vencid", "atrasad", "proxim")
-
-    // A day by its word alone: today, tomorrow, a weekday; the parts of a day too.
-    private val DAYS = setOf(
-        "today", "tomorrow", "yesterday", "hoy", "manana", "ayer", "dia", "dias", "day", "days", "morning",
-        "afternoon", "evening", "tarde", "noche"
-    ) + WEEKDAYS.flatten()
-
-    private const val MAY = "may"
-
-    // "May" is a month beside a day's number only ("May 3", "3 may"); alone it is "may I".
-    private val MAY_DATED = Regex(pattern = "\\bmay \\d{1,2}\\b|\\b\\d{1,2} (?:de )?may\\b")
-
-    // A date written in numbers, a year, or a count of days or weeks ahead or back.
-    private val NUMBERED = listOf(
-        ISO,
-        Regex(pattern = "\\b\\d{1,2}/\\d{1,2}(?:/\\d{2,4})?\\b"),
-        Regex(pattern = "\\b(?:19|20)\\d{2}\\b"),
-        AHEAD,
-        BACK,
-        Regex(pattern = "\\b\\d{1,2}(?::\\d{2})? ?(?:am|pm)\\b|\\ba las \\d{1,2}\\b"),
-        Regex(pattern = "\\bel \\d{1,2}\\b|\\b\\d{1,2}(?:st|nd|rd|th)\\b")
-    )
-
     private val NAMES =
         listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
@@ -160,35 +128,6 @@ internal object DatePhrases {
                 it + 1
             }
             .toSet()
-    }
-
-    /**
-     * Whether [text] names a day, a period or dates at all ("next week", "en diciembre", "con fecha", "2027"), by
-     * its whole words: "q tareas tengo pendientes?" names none, and asks for every open task; "player" holds no
-     * "ayer", and "may I" names no May.
-     */
-    fun isTimeNamed(text: String): Boolean {
-        val said = TextFolder.fold(text = text)
-
-        val words = WORDS
-            .findAll(input = said)
-            .map { it.value }
-            .toSet()
-
-        val isWord = words.any { word ->
-            word in PERIODS ||
-                word in DAYS ||
-                PERIOD_STARTS.any { word.startsWith(prefix = it) }
-        }
-
-        val isMonth = MONTHS.flatten().any { it != MAY && it in words } ||
-            MAY_DATED.containsMatchIn(input = said)
-
-        val isWritten = NUMBERED.any { it.containsMatchIn(input = said) }
-
-        return isWord ||
-            isMonth ||
-            isWritten
     }
 
     /** [date] as `2026-11-20 (Friday)`. */
