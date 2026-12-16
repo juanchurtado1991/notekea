@@ -7,7 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import app.notekea.chat.domain.plan.ClipWords
+import app.notekea.chat.domain.plan.ClipAsked
 import app.notekea.chat.domain.plan.SectionAsked
 import app.notekea.core.presentation.designsystem.components.NotekeaMutedText
 import app.notekea.core.presentation.designsystem.components.NotekeaOptionRow
@@ -122,7 +122,7 @@ private fun Found(
 
         NotekeaOptionRow(
             title = replyString(resource = Res.string.chat_section_full),
-            onClick = { onChoose(true, true, ClipWords.FULL_DEPTH) },
+            onClick = { onChoose(true, true, ClipAsked.FULL_DEPTH) },
             supportingText = replyString(resource = Res.string.chat_section_full_hint),
             trailing = all
         )
@@ -135,7 +135,7 @@ private fun Counted(
     onChoose: (isWhole: Boolean, isEvery: Boolean, depth: Int) -> Unit
 ) {
     val pages = section.count + 1
-    val isFull = section.depth >= ClipWords.FULL_DEPTH
+    val isFull = section.depth >= ClipAsked.FULL_DEPTH
 
     val found = if (isFull) {
         replyString(Res.string.chat_section_counted_full, pages)

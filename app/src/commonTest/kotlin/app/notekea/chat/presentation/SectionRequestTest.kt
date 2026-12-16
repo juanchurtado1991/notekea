@@ -1,6 +1,7 @@
 package app.notekea.chat.presentation
 
-import app.notekea.chat.domain.plan.ClipWords
+import app.notekea.chat.domain.plan.ClipAsked
+import app.notekea.chat.domain.plan.ClipRequest
 import app.notekea.chat.domain.plan.SectionAsked
 import app.notekea.chat.presentation.viewmodel.SectionRequest
 import kotlin.test.Test
@@ -23,14 +24,14 @@ class SectionRequestTest {
 
     @Test
     fun `a deep choice and the whole documentation are counted first, and clipped once confirmed`() {
-        val counted = section.copy(depth = ClipWords.FULL_DEPTH, isCounted = true)
+        val counted = section.copy(depth = ClipAsked.FULL_DEPTH, isCounted = true)
 
         val requests = listOf(
             requestOf(asked = section, isWhole = false, depth = 1),
             requestOf(asked = section, isWhole = true, depth = 1),
             requestOf(asked = section, isWhole = true, depth = 2),
-            requestOf(asked = section, isWhole = true, depth = ClipWords.FULL_DEPTH),
-            requestOf(asked = counted, isWhole = true, depth = ClipWords.FULL_DEPTH)
+            requestOf(asked = section, isWhole = true, depth = ClipAsked.FULL_DEPTH),
+            requestOf(asked = counted, isWhole = true, depth = ClipAsked.FULL_DEPTH)
         )
 
         assertEquals(
@@ -46,21 +47,22 @@ class SectionRequestTest {
     }
 
     @Test
-    fun `the requests are read back as what they ask, how deep, whether whole and whether to count first`() {
-        val full = "clip $URL with its linked pages, the whole documentation, count first"
-        val deep = "clip $URL with its linked pages, 2 levels deep"
+    fun `the requests are read back as what was chosen, and the person's own words are not`() {
+        val chosen = listOf(
+            ClipAsked(isOnly = true),
+            ClipAsked(isSection = true),
+            ClipAsked(isSection = true, isEvery = true),
+            ClipAsked(isSection = true, depth = 2, isCounted = true),
+            ClipAsked(isSection = true, depth = ClipAsked.FULL_DEPTH)
+        )
+
+        val said = listOf("clip $URL", "clip only $URL please", "recorta $URL con sus enlaces")
 
         assertEquals(
-            expected = listOf<Any>(ClipWords.FULL_DEPTH, true, true, 2, false, false, true),
-            actual = listOf(
-                ClipWords.depthOf(request = full),
-                ClipWords.isFull(request = full),
-                ClipWords.isCounted(request = full),
-                ClipWords.depthOf(request = deep),
-                ClipWords.isFull(request = deep),
-                ClipWords.isCounted(request = deep),
-                ClipWords.isFull(request = "recorta $URL, la documentación completa")
-            )
+            expected = chosen + said.map { null },
+            actual = (chosen.map { ClipRequest.of(url = URL, asked = it) } + said).map {
+                ClipRequest.askedIn(request = it)
+            }
         )
     }
 
