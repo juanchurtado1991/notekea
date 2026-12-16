@@ -18,7 +18,8 @@ internal object TopicNotes {
         cache: NoteTextCache
     ): List<RelativePath> {
         val words = FrameWords.of(text = context.task)
-        if (words.isEmpty()) return emptyList()
+        val isAboutNothing = words.isEmpty() || isBlank(text = text)
+        if (isAboutNothing) return emptyList()
 
         val read = context.reads.read.toSet() + note.file.path
 
@@ -53,6 +54,13 @@ internal object TopicNotes {
             .take(n = MOST)
     }
 
+    // Headings and empty bullets alone, as a template or the note just made from one: it is about nothing yet. Told to
+    // read the other meetings, the 12B put their decisions in it (held-out 20 and suite 2, 2026-12-16).
+    private fun isBlank(text: String): Boolean = text.lines().all { line ->
+        HEADING.containsMatchIn(input = line) || line.none { it.isLetterOrDigit() }
+    }
+
+    private val HEADING = Regex(pattern = "^\\s*#{1,6}\\s")
     private val LINK = Regex(pattern = "\\[\\[([^\\]|#^]+)")
     private const val MOST = 3
 
