@@ -9,9 +9,14 @@ internal object ToolTraces {
     fun without(answer: String): String = answer
         .replace(regex = READ, replacement = "$1")
         .replace(regex = LISTED, replacement = "")
+        .replace(regex = FROM, replacement = "")
 
     private val READ = Regex(pattern = "`?\\bread \"([^\"\\n]+)\" \\(\\d+ words\\)`?")
 
     private val LISTED =
         Regex(pattern = "[ \\t]*\\((?:(?:note|nota): ?)?`?(?:find_notes|show_tasks)\\b[^)`\\n]*`?\\)")
+
+    // "… (no date) from `show_tasks`" (suite 28, 2026-12-15).
+    private val FROM =
+        Regex(pattern = "[ \\t]*\\b(?:from|in|de|en) `(?:find_notes|show_tasks)\\b[^`\\n]*`")
 }
