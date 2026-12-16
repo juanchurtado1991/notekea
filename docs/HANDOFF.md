@@ -67,7 +67,8 @@ fresh 2, 9, 13 (status: planning, the developer's rule), 16, 24, 25 and web 2, 3
 
 **2026-12-14 and 15, batches 20a to 21k (pull request #267):** the suite now grades 66 cases and the fresh batch 26. On
 Compact: 21c (Linux) 61/66 (92.4 %) and 24/26 (92.3 %), 21d (the Mac, with the review's fixes) 60/66 (90.9 %) and
-24/26, 21k (Linux, the last) 60/66 and 24/26. Goal point 1 and the first of point 2's two fresh batches are met. What
+24/26, 21k (Linux, the last) 60/66 and 24/26. Goal point 1 is met; the
+first fresh batch was not, as said here: a batch is 32 conversations, 6 of them of the web, judged since. What
 changed: a layout names only notes that would move (`LayoutLines`), a callout reaches the model as prose
 (`CalloutText`), an answer that loses a name or a task of its conclusion is written again once (`AnswerFacts`), a
 turn's record leaves out the changes it tried (`TurnRecord`), and each thing asked of the whole vault has its own
@@ -75,6 +76,18 @@ prompt (`OverviewKind`, `VaultAskReader`). Next: the second fresh batch (`suites
 `fresh-web-2026-12-14.txt`), run on merged main and never read for tuning, then the speed of a turn (point 8). Still
 failing: s9, s17, s25, s28, s32, hw5, f2, f9; open, the router takes "how should I organize my Recipes folder?" for
 help with the app; each batch's row in `docs/dogfood-2026-12.md`.
+
+**2026-12-15 and 16, batches 22a to 22i:** the second fresh batch scored 24 of 32 on #267 (its web 2 of 6): **goal point 2
+is not met**. So as not to tune on it, 40 open conversations were written (`suites/practice-2026-12-15.txt` and
+`practice-web-2026-12-15.txt`), and what they showed was fixed by rules of the code: the web's offer taken by typing,
+answers kept with their links, no note or place nobody named, a question answered beside a change, one note's tasks alone.
+On the last commit, Linux, Compact: suite 60/66 (90.9 %, no margin), pool 384/435 and 391/439 (as main), practice 36 of
+40. The first fresh batch is 27 of 32 read strictly, 29 if study cards kept in their note count, as the judges before did;
+29 pass. Next, by what fails most: what a note takes from others nobody asked of (suite 2, held-out 20: after a read the
+tools say "Read them too"), a memory not answered from (practice 26), a meeting's decision or vendor left out (suite 9,
+25). Then both fresh batches again, a new one nobody has read, and the speed of a turn (point 8: 1248 s over 46
+conversations before, 998 s or less wanted). **A word added to a prompt every turn reads changes half the Spanish
+answers:** batch 22a lost five cases to three of them; add it only where the code knows it applies.
 
 The state of the work for the next agent, whichever it is (`AGENTS.md` has the rules). Update this file whenever a
 milestone, a release candidate or the open work changes, so it never needs a conversation's memory to be understood.
