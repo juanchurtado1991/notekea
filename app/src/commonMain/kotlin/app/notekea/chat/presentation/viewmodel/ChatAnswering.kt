@@ -33,7 +33,12 @@ internal class ChatAnswering(
             lastProperties = keeping.lastPropertiesBefore(id = id),
             openNote = openNote,
             scope = notesOf(entry.scope, host.notes, openNote),
-            done = doneBefore(id = id).takeIf { asked != task }.orEmpty()
+            done = stepsBefore(id = id, status = ActionStatus.DONE).takeIf {
+                asked != task
+            }.orEmpty(),
+            waiting = replaced?.let {
+                stepsBefore(id = id, status = ActionStatus.REPLACED)
+            }.orEmpty()
         )
 
         if (reply != null) {
@@ -74,11 +79,11 @@ internal class ChatAnswering(
         return asked
     }
 
-    // The steps the request before [id] made, when it was done.
-    private fun doneBefore(id: Long): List<ActionStep> = keeping
+    // The steps of the card of the request before [id], when it stands as [status].
+    private fun stepsBefore(id: Long, status: ActionStatus): List<ActionStep> = keeping
         .lastKeptBefore(id = id)
         ?.action
-        ?.takeIf { it.status == ActionStatus.DONE }
+        ?.takeIf { it.status == status }
         ?.steps
         .orEmpty()
 
