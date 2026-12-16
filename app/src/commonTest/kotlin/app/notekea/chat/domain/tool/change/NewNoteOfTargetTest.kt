@@ -127,15 +127,13 @@ class NewNoteOfTargetTest {
             )
         }
 
-    // The first batch's web 6 again (2026-12-15): told once, the model wrote two notes beside the lines added. One more
-    // word, never a refusal for good: a note asked for in the message before is one to write.
+    // The first batch's web 6 again (2026-12-15): told once, then twice, the model still wrote notes beside the lines
+    // added. The review's cases: a note asked for in the message before, or one whose name begins as the target's.
     @Test
-    fun `from the web, a new note is held once more where the named note has its lines`() =
+    fun `from the web, once the named note has its lines a new one is added only when the words ask for a note`() =
         runTest {
-            suspend fun saidWith(isAdded: Boolean): List<String> {
-                val task =
-                    "search books after Deep Work${PastedText.GOES_ON}add them to my budget 2026"
-
+            suspend fun last(request: String, message: String): String {
+                val task = "$request${PastedText.GOES_ON}$message"
                 val context = contextOf(routed = WorkKind.WEB, task = task)
 
                 val append = ToolCall(
@@ -143,20 +141,36 @@ class NewNoteOfTargetTest {
                     arguments = mapOf("note" to "Projects/Budget 2026", "text" to "- Slow Productivity")
                 )
 
-                if (isAdded) ChangeTools.append.run(call = append, context = context)
+                ChangeTools.append.run(call = append, context = context)
 
-                return List(size = 3) { said(context = context, notes = "Books/Deep Work") }
+                return List(size = 4) { said(context = context, notes = "Books/Deep Work") }.last()
             }
 
+            val books = "search books after Deep Work"
+
             assertEquals(
-                expected = listOf(
-                    listOf("write_note: not added yet", "write_note: not added yet", "write_note: added"),
-                    listOf("write_note: not added yet", "write_note: added")
-                ),
+                expected = listOf(REFUSED, REFUSED, ADDED, ADDED, ADDED),
                 actual = listOf(
-                    saidWith(isAdded = true),
-                    saidWith(isAdded = false).take(n = 2)
+                    last(request = books, message = "add them to my budget 2026"),
+                    last(request = books, message = "agrégalos a la nota Budget 2026"),
+                    last(
+                        request = books,
+                        message = "add them to my budget 2026 and make a note of them"
+                    ),
+                    last(
+                        request = books,
+                        message = "add them to my budget 2026 and make a note Budget 2026 summary"
+                    ),
+                    last(
+                        request = "$books and make a note of each",
+                        message = "and add them to my budget 2026"
+                    )
                 )
             )
         }
+
+    private companion object {
+        const val REFUSED = "write_note: not added"
+        const val ADDED = "write_note: added"
+    }
 }
